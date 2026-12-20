@@ -2,11 +2,11 @@
  "id": "dk-bond-tracker-deployment-design",
  "kind": "deployment_design",
  "title": "Deployment design — DK Bond Tracker",
- "version": "0.7.3-dev.1+files-moved-to-the-new-folder-plan",
+ "version": "0.7.3-dev.2+files-moved-to-the-new-folder-plan",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
- "rule": "One home for how builds reach the owner's phone. It does not copy the masters: AGENTS.md (versioning and branch rules), .github/workflows/ (release.yml, ci.yml, contract-lint.yml, db-migrate.yml, version-check.yml, tag-check.yml, structure-check.yml), tools/versioning/release.py, design/backend/runtime/runtime-outline.json and design/backend/runtime/runtime-detail.json (config, flags, start, shutdown), design/db/operations/ (migrations, backup, runbooks), design/security/ (signing, supply chain).",
+ "rule": "One home for how builds reach the owner's phone. It does not copy the masters: AGENTS.md (versioning and branch rules), .github/workflows/ (release.yml, ci.yml, contract-lint.yml, db-migrate.yml, version-check.yml, tag-check.yml, structure-check.yml), tools/versioning/release.py, design/backend/runtime-config/runtime-outline.json and design/backend/runtime-config/runtime-detail.json (config, flags, start, shutdown), design/db/operations/ (migrations, backup, runbooks), design/security/ (signing, supply chain).",
  "overview_2026_12": {
   "scope_in": "One Android APK — the Flutter shell with the embedded Python 3.13 engine (serious_python) and the SQLite schema migrations it runs at start — built and signed in CI and published as a GitHub Release asset; the owner installs it on their phone (sideload). Environments: debug builds on developer devices and emulators, CI runners (tests, contract, layer and migration checks), the release build on the owner's phone. Also in scope: the repository release process on feat (release.yml: VERSION+suffix tag, CHANGELOG, GitHub Release) that versions every design and code change.",
   "scope_out": "(1) servers, containers, cloud hosting and infrastructure-as-code — none exist (local-first app); (2) a web front end — dropped by platform scope; (3) Google Play distribution — not used in v1 (revisited if the app is published; Play rules are kept in view: HO-NFR-08); (4) switching on the Google Drive backup — it is in version 1, but its flag DRIVE_BACKUP stays off until the proofs of SEC-P7 pass; (5) iOS — not planned.",
@@ -16,7 +16,7 @@
    "design/nfr/nfr-design.json (RTO / RPO, REL-005 / 007, FLX-001 / 002, CMP-002)",
    "design/security/ (signing SEC-08 / SEC-19, supply chain devsecops_2026_12, HO-SEC-05 / 06)",
    "design/db/operations/ (migration at start, backup and restore, runbooks)",
-   "design/backend/runtime/ (config, flags, start-up, shutdown, ADR-BE-0008)",
+   "design/backend/runtime-config/ (config, flags, start-up, shutdown, ADR-BE-0008)",
    "observability signals: local logs and daily metrics (errors-logs, integration S8-L6) — checklist 11 not done yet"
   ],
   "acceptance": "a release may reach the owner only when: all CI checks are green; every Must NFR has current evidence (NFR.12, nfr verification_2026_12.release.evidence); no open critical or high defect (Issues & Gate); the release load run, the device passes (start-up, kill / restore, accessibility, install / update) and the migration test on a copy of real-shaped data pass; the APK signature is verified (config/scripts/check-release-signature.sh). Agreed by the Developer (PROVISIONAL).",
@@ -53,7 +53,7 @@
    }
   ],
   "release_types": "from Conventional Commits (release.py): MAJOR — breaking contract or data change (also a new database baseline); MINOR — a feature; PATCH — a fix, and (since 2026-12-17) every docs / ci / chore landing; emergency — a PATCH that runs the same automated gates (CI, signature check) the same day, while the human review (auditors) follows within 2 working days (change_control_2026_12.policy.types; Issues & Gate SEV1). Cadence: on ready, no fixed calendar; an APK is built for a release that changes the app (code or migrations), not for docs-only tags.",
-  "cm_contingency_policy": "configuration management: everything is in git; versions follow AGENTS.md (VERSION+suffix, -dev.N on branches, finalized on feat); baselines are the lock records (contracts/locks/contract-baseline.json, design/backend/be-lock.json, design/security/risks.json lock_record, design/integration/lock-record.json, design/nfr/lock-record.json, the DB baseline tag db-baseline-1.1.0); change = PR + CI + auditor review + Developer approval. Contingency: a bad release is fixed forward by a patch release; data recovery from the backup (local restore now, Drive once the flag DRIVE_BACKUP is on); a lost signing key → design/backend/auth/incident-runbook.json case \"release-signing key or CI secret exposed\". Owner: the Developer; review: yearly and on any platform change (next 2027-12-17).",
+  "cm_contingency_policy": "configuration management: everything is in git; versions follow AGENTS.md (VERSION+suffix, -dev.N on branches, finalized on feat); baselines are the lock records (contracts/locks/contract-baseline.json, design/backend/be-lock.json, design/security/risks.json lock_record, design/integration/lock-record.json, design/nfr/lock-record.json, the DB baseline tag db-baseline-1.1.0); change = PR + CI + auditor review + Developer approval. Contingency: a bad release is fixed forward by a patch release; data recovery from the backup (local restore now, Drive once the flag DRIVE_BACKUP is on); a lost signing key → design/backend/auth-security/incident-runbook.json case \"release-signing key or CI secret exposed\". Owner: the Developer; review: yearly and on any platform change (next 2027-12-17).",
   "cm_plan": {
    "items": "source code, the contract and its locks, design files, database changelog, workflows, tools, the release keystore (outside git, in Actions secrets), the APK artifacts (GitHub Releases)",
    "baselines": "the lock records above + the release tags on feat",
@@ -119,7 +119,7 @@
   "delivery_measures": "design/nfr/nfr-design.json compatibility_maintainability_2026_12.upkeep.delivery: deployment frequency on ready; change lead time ≤ 1 day for small changes; change failure rate target 0 (a release losing data or failing a Must NFR); failed-release recovery ≤ 1 day by a roll-forward release; release success rate = releases installed without a fix release / all releases, target ≥ 90 %. Measured from the GitHub Releases and Actions history. Rework rate (DORA's fifth metric) = fix or roll-forward releases made to repair a previous release, as a share of all app releases in the quarter; tracked only to improve the process, never to rank anyone.",
   "release_review": "every failed or emergency release gets an Issues & Gate record with cause and actions, tracked to closure (security incident post_mortem_rotation).",
   "communication": "before: release notes in the GitHub Release (CHANGELOG entry); during: nothing to tell (no service outage); after: the in-app update check shows the new version (About / update modal); stakeholders = the owner.",
-  "operator_readiness": "runbooks exist before the first release: design/db/operations/runbooks.md, design/backend/integrations/integration-runbook.json, design/backend/auth/incident-runbook.json; the operator (owner) installs and updates through the update modal and GitHub Releases — no extra training needed.",
+  "operator_readiness": "runbooks exist before the first release: design/db/operations/runbooks.md, design/backend/integrations/integration-runbook.json, design/backend/auth-security/incident-runbook.json; the operator (owner) installs and updates through the update modal and GitHub Releases — no extra training needed.",
   "review_cadence": "this design is reviewed yearly (next 2027-12-17) and on any platform change (Play publication, a server, iOS); version history = git history + the version line.",
   "model": "push pipeline: GitHub Actions builds, signs and publishes; the owner pulls the APK by installing it. GitOps does not apply (no cluster or declarative runtime state).",
   "golden_path": "commit on contract-upgrade → PR into feat → CI green → merge → release.yml tags VERSION+suffix and publishes the GitHub Release → (app releases) the Android release job builds the APK once, signs it with the release key, verifies the signature and attaches it → the owner installs it. The Android release job is not wired yet (HO-SEC-06 (4)); deviations are recorded in the release notes.",
@@ -132,7 +132,7 @@
   "risk_acceptance": "residual risk of DR-01…DR-06 after the treatments above is accepted by its owner, the Developer — PROVISIONAL under delegation, final with the signature (recorded again in the Deployment Lock)."
  },
  "environments_2026_12": {
-  "note": "Environments & Config Baseline (checklist 10 subtab 2), 2026-12-17 — PROVISIONAL. Mobile, local-first app: an \"environment\" is a build variant on a device, not a server. Config rules: design/backend/runtime/runtime-outline.json S10-L1-1.1…1.8 and design/backend/runtime/runtime-detail.json.",
+  "note": "Environments & Config Baseline (checklist 10 subtab 2), 2026-12-17 — PROVISIONAL. Mobile, local-first app: an \"environment\" is a build variant on a device, not a server. Config rules: design/backend/runtime-config/runtime-outline.json S10-L1-1.1…1.8 and design/backend/runtime-config/runtime-detail.json.",
   "environments": {
    "names": "Local = debug build (DKBT_BUILD=debug) on a developer phone or emulator, plus CI runners for automated tests; Staging = the release-signed build installed as a separate app (applicationId suffix .staging, label \"DKBT Staging\") on the reference test phone; Production = the release build on the owner's phone. Everything else (preview, sandbox) does not exist.",
    "data": "Local: fixtures and the seeded synthetic data sets (design/db fixtures, NFR-CAP-001 max-volume set); Staging: the same synthetic sets, plus a restore of a masked copy only with written approval (below); Production: the owner's real data, which never leaves the phone except as the encrypted Drive backup (off until its proofs pass). Recorded public source pages (fixtures) are public data.",
@@ -153,7 +153,7 @@
    "tls": "not applicable for the app itself: no domain or server; the engine listens on 127.0.0.1 (no TLS on loopback, security A14); outbound HTTPS to the vendors uses their certificates and the Android trust store.",
    "static_assets": "assets are packaged inside the APK (Flutter assets); no CDN; a new APK replaces them all, so stale files cannot be served.",
    "iac": "not applicable: no infrastructure; the closest items — GitHub workflows and repository settings — are code in .github/ reviewed by PR (settings: HO-DEP-02).",
-   "backing_services": "the database is a file path from config (DKBT_DATA_DIR/bonds.db) and vendors are base URLs from the allow-list (design/backend/runtime/runtime-outline.json S10-L1-1.6); no cache, queue or mail server.",
+   "backing_services": "the database is a file path from config (DKBT_DATA_DIR/bonds.db) and vendors are base URLs from the allow-list (design/backend/runtime-config/runtime-outline.json S10-L1-1.6); no cache, queue or mail server.",
    "provider": "hosting provider = GitHub (repository, Actions, Releases) under GitHub's terms; shared responsibility: GitHub runs the runners and storage, the Developer owns workflow code, secrets and access; exit plan: the repository is plain git, builds can run locally with the same scripts, releases can move to another host.",
    "capacity": "GitHub Actions free-tier minutes and storage are far above use (CI ≤ 15 min per PR, NFR-MNT-004); on the phone: storage forecast ≈ 11.6 MB database (design/db/operations/topology.md), SQLITE_FULL runbook.",
    "policy_as_code": "not applicable: no infrastructure; workflow policies are checked by CI (version check, structure check) and pinned actions (HO-SEC-06).",
@@ -167,15 +167,15 @@
    "segmentation": "adapted: the engine binds 127.0.0.1 only (no port reachable from the network), the database is a private file reachable only through the repository layer, and outbound calls go only to allow-listed hosts (integration S8-L2-3.17).",
    "certs_keys": "inventory: the APK release signing key of the old app is kept, so that the new app installs as an update (Developer 2026-12-20): certificate CN=DK Bond Tracker, SHA-256 64193af35c7c0d8ed79a8f8bd240127d56fe1e35f52b1d555dfa2237c71018c8, created 2026-11-14, valid to 2054-04-01, checked in the published APKs 1.0.8, 1.0.9 and 1.0.12; the four DKBT_RELEASE_* secrets exist in GitHub Actions; the Flutter scaffold still signs with the debug key until the release job is built (HO-SEC-05); the Google OAuth client ids (no expiry); no TLS certificates of ours.",
    "time": "one time source: the phone's network time (Android automatic time); logs use UTC; token expiry is checked against the same clock.",
-   "patching": "app dependencies: Dependabot weekly + security SLA 7 / 30 / 90 days (nfr compatibility_maintainability_2026_12.upkeep.freshness); runtime: CPython 3.13 inside security support to 2029-10 (design/backend/runtime/runtime-outline.json S10-L1-1.8); the phone OS is patched by its maker (outside our control, minSdk floor HO-NFR-01)."
+   "patching": "app dependencies: Dependabot weekly + security SLA 7 / 30 / 90 days (nfr compatibility_maintainability_2026_12.upkeep.freshness); runtime: CPython 3.13 inside security support to 2029-10 (design/backend/runtime-config/runtime-outline.json S10-L1-1.8); the phone OS is patched by its maker (outside our control, minSdk floor HO-NFR-01)."
   },
   "baseline": {
-   "per_env": "baseline = the release tag: pubspec.lock (Flutter / serious_python), requirements.lock with hashes (Python, design/backend/runtime/runtime-detail.json S10-L2-4.1), CPython 3.13, schema version (PRAGMA user_version), config.py constants, minSdk / targetSdk; debug and staging use the same locks with DKBT_BUILD different.",
+   "per_env": "baseline = the release tag: pubspec.lock (Flutter / serious_python), requirements.lock with hashes (Python, design/backend/runtime-config/runtime-detail.json S10-L2-4.1), CPython 3.13, schema version (PRAGMA user_version), config.py constants, minSdk / targetSdk; debug and staging use the same locks with DKBT_BUILD different.",
    "benchmark": "secure settings from a named benchmark: OWASP MASVS v2.1 L2 (design/security/masvs-l2.csv) for the app and the security design's Android settings (allowBackup=false, network security config, recent-apps preview hidden (setRecentsScreenshotEnabled(false), Android 13+)); deviations recorded there (W-01 resilience waived). CIS benchmarks do not apply (no servers).",
    "least_functionality": "release build: DEBUG_TOOLS off, ENGINE_LOG_LEVEL ignored, no debug endpoints (the contract has none), engine bound to 127.0.0.1, no exported components beyond the launcher (HO-SEC-04 manifest review), cleartext only to loopback.",
    "previous": "the last known-good release stays available as a GitHub Release asset with its tag and locks; it can be rebuilt from the tag. It cannot be installed over a newer version (Android downgrade rule) — it is kept for rebuilds and comparison.",
    "config_items": "configuration items with name, owner (the Developer) and location: config.py, pubspec.yaml / .lock, requirements.lock, build.gradle.kts, AndroidManifest.xml, network_security_config.xml, the db changelog, .github/workflows/*, Actions secret names (RELEASE_KEYSTORE, …), OAuth client ids.",
-   "authorized_software": "only packages in the hash-locked requirements.lock and pubspec.lock are packaged (pip --require-hashes, design/backend/runtime/runtime-detail.json S10-L2-4.1); nothing else is installed into the app."
+   "authorized_software": "only packages in the hash-locked requirements.lock and pubspec.lock are packaged (pip --require-hashes, design/backend/runtime-config/runtime-detail.json S10-L2-4.1); nothing else is installed into the app."
   },
   "config_rules": {
    "env_vars": "adapted: one code base for every build; per build the differences are build configuration only — DKBT_BUILD (release / debug) passed at start, and in Gradle the applicationId suffix (.staging), the app label / banner and the public Google OAuth client id (one per build, integration outline S8-L1-1.12); business logic never branches on the environment beyond the debug tools and log level (runtime-outline S10-L1-1.1).",
@@ -255,7 +255,7 @@
   }
  ],
  "build_pipeline_2026_12": {
-  "note": "Build Pipeline & Artifact Integrity (checklist 10 subtab 3), 2026-12-17 — PROVISIONAL. Pipeline security is designed in design/security/security-design.json › devsecops_2026_12 (pipeline, build_integrity) and design/backend/runtime/runtime-detail.json S10-L2-4.1 / S10-L4-8.1–8.3; this section shapes them into the build path. Today CI runs tests, layer guard, contract lint, migration check, version / tag / structure checks; the Android release job and the scanners are designed, not wired.",
+  "note": "Build Pipeline & Artifact Integrity (checklist 10 subtab 3), 2026-12-17 — PROVISIONAL. Pipeline security is designed in design/security/security-design.json › devsecops_2026_12 (pipeline, build_integrity) and design/backend/runtime-config/runtime-detail.json S10-L2-4.1 / S10-L4-8.1–8.3; this section shapes them into the build path. Today CI runs tests, layer guard, contract lint, migration check, version / tag / structure checks; the Android release job and the scanners are designed, not wired.",
   "source": {
    "protected": "feat / dev are not protected branches today: reviews happen by PR and auditors, enforced by process — HO-DEP-02 (required PR + checks); repository write access = the Developer only (single maintainer).",
    "outside": "outside contributors: none; GitHub's default \"require approval for first-time contributors\" applies to fork PRs; release secrets are not exposed to fork PRs.",
@@ -268,17 +268,17 @@
    "pinned": "designed: Python requirements.lock with hashes (pip-compile --generate-hashes, installed with --require-hashes — runtime-detail S10-L2-4.1); Dart / Flutter pubspec.lock; CPython 3.13 via the serious_python version pinned in pubspec.lock. Today: apps/frontend/pubspec.lock exists for the scaffold; apps/backend/requirements.lock and the serious_python dependency are added at implementation start (TP3-P10, ADR-BE-0008). No hidden system packages in the APK.",
    "sources": "PyPI and pub.dev only (no other registries); a new dependency is vetted before first use: maintenance, licence, OpenSSF Scorecard (security devsecops_2026_12.pipeline.dependency_health).",
    "base_images": "not applicable: no container images; the CI runner image is GitHub's ubuntu-latest (provider-managed).",
-   "licences": "designed: SBOM licence allow-list check in CI (design/backend/runtime/runtime-detail.json S10-L4-8.3); not wired (TP3-P10)."
+   "licences": "designed: SBOM licence allow-list check in CI (design/backend/runtime-config/runtime-detail.json S10-L4-8.3); not wired (TP3-P10)."
   },
   "stages": {
    "defined": "build path for an app release: checkout → Python tests (pytest) + layer guard + contract lint + migration check → (designed) SAST + SCA + secret scan → Flutter analyze + tests → build the release APK once → sign → verify signature → SBOM → attach to the GitHub Release → staging install on the reference phone (device passes) → acceptance (overview_2026_12.acceptance). Built and tested once; no rebuild for production.",
    "fail_stops": "every CI job fails the workflow on error (no continue-on-error anywhere — verified); no stage is skipped by hand; an exception needs a waiver with approver and expiry (security risks.json waiver_path).",
-   "security_testing": "designed, not wired: SAST (ruff security rules, flutter analyze), SCA (pip-audit, osv-scanner — design/backend/runtime/runtime-detail.json S10-L4-8.1), DAST (Schemathesis + ZAP on loopback with the first engine code) — R-01.",
+   "security_testing": "designed, not wired: SAST (ruff security rules, flutter analyze), SCA (pip-audit, osv-scanner — design/backend/runtime-config/runtime-detail.json S10-L4-8.1), DAST (Schemathesis + ZAP on loopback with the first engine code) — R-01.",
    "image_scan": "not applicable: no images; the APK is scanned by the MASVS release checks (security dynamic.mobile_scan) — planned.",
    "acceptance": "deployment-design.json overview_2026_12.acceptance."
   },
   "security_gates": {
-   "thresholds": "CRITICAL / HIGH findings fail the build unless a time-limited waiver with reason and expiry exists (design/backend/runtime/runtime-detail.json S10-L4-8.1).",
+   "thresholds": "CRITICAL / HIGH findings fail the build unless a time-limited waiver with reason and expiry exists (design/backend/runtime-config/runtime-detail.json S10-L4-8.1).",
    "tracked": "every finding becomes an Issues & Gate record with owner and deadline by severity (7 / 30 / 90 days — security vulnerability.patch_sla).",
    "build_settings": "Python: no debug in release (DKBT_BUILD=release), ruff with warnings as errors; Dart / Flutter: flutter analyze with the Flutter lints as errors, release mode (AOT, asserts off); Gradle: release buildType — set in HO-SEC-05.",
    "android_release": "required: debuggable false (release buildType default), R8 shrinking and obfuscation on with keep rules, targetSdk at Play's current level — not in the scaffold yet (release signs with the debug key, no minify): HO-SEC-05, HO-NFR-01."
@@ -295,7 +295,7 @@
    "signed_hashed": "every APK is signed (APK signature scheme v2+) and its SHA-256 published in the release notes; verified by scripts/check-release-signature.sh.",
    "keys": "adapted: no KMS / HSM (no cloud); the release keystore lives encrypted in GitHub Actions secrets, exposed only to the release job, with two offline backups held by the Developer; one key holder (one-person team) — the two-holder rule is not possible and is recorded as an accepted risk; recovery and rotation through the incident runbook.",
    "provenance": "planned: GitHub artifact attestation (SLSA Build L2 provenance signed by the build platform) in the release job — HO-SEC-06 (2).",
-   "sbom": "CycloneDX SBOM per build, archived with the release (design/backend/runtime/runtime-detail.json S10-L4-8.2) — designed, not wired (TP3-P10).",
+   "sbom": "CycloneDX SBOM per build, archived with the release (design/backend/runtime-config/runtime-detail.json S10-L4-8.2) — designed, not wired (TP3-P10).",
    "verify": "Android checks the APK signing key itself on every update (a different key is rejected); CI runs config/scripts/check-release-signature.sh against the expected release fingerprint before publishing; the SHA-256 in the release notes is a manual check the owner can do on the downloaded asset (the in-app update check carries no hash — contracts/schemas/about.json); provenance verification (gh attestation verify) once attestation exists (HO-SEC-06 (2)).",
    "archived": "GitHub Releases keep every APK with its tag, notes, hashes and (when wired) SBOM and provenance; the repository history is the archive of the sources.",
    "sbom_format": "CycloneDX JSON with the NTIA minimum elements (supplier, component, version, unique id (purl), dependency links, author, timestamp).",
@@ -402,7 +402,7 @@
   "note": "Deployment Strategy & Rollout (checklist 10 subtab 5), 2026-12-17 — PROVISIONAL. One user, one phone, a sideloaded APK: the rollout is one install by the owner. Server-fleet tactics (canary, blue-green, traffic shifting) do not exist; their purpose — limit the blast radius and watch before widening — is met by staging first, the owner's explicit install, the observation window and roll-forward.",
   "strategy": {
    "chosen": "big bang to one device, after staging: the APK is installed first as the staging app on the reference phone (synthetic data, device passes), then by the owner on their phone; recorded as ADR-DEP-0001 in design/deployment/adr/ (written with this batch).",
-   "flags": "build-time flags with owner and removal condition (design/backend/runtime/runtime-outline.json S10-L1-1.3): DRIVE_BACKUP (removed when SEC-P7 is decided), DEBUG_TOOLS (debug builds only, permanent by design, not debt); a stale flag is removed in the next release after its condition is met (design/backend/runtime/runtime-detail.json S10-L2-3.6 flag debt limit).",
+   "flags": "build-time flags with owner and removal condition (design/backend/runtime-config/runtime-outline.json S10-L1-1.3): DRIVE_BACKUP (removed when SEC-P7 is decided), DEBUG_TOOLS (debug builds only, permanent by design, not debt); a stale flag is removed in the next release after its condition is met (design/backend/runtime-config/runtime-detail.json S10-L2-3.6 flag debt limit).",
    "as_written": "the release follows the golden path and the strategy above exactly; there is no rollout shape to improvise.",
    "itil": "ITIL approach: pull (the owner chooses when to install) with a big-bang cut-over on the one device.",
    "automated": "build, sign, verify and publish run in the pipeline (Android release job, HO-SEC-06 (4) — not wired yet); the only manual step is the owner installing the APK, written in this design; only CI-built, signed APKs are published.",
@@ -438,17 +438,17 @@
    "tested_backup": "today: CI (db-migrate.yml) runs every migration on an empty database — Liquibase validate / update and the phone runner, compared by schema fingerprint. Designed for every v002+ version: a rehearsal on the heavy load (p3_workload.py / p8_measure.py) and on a copy of a 12-month database, time and result in the PR (design/db/migration-plan.md), plus the staging phone with synthetic data. Restore point: the release notes tell the owner to make a backup first; an automatic local copy of bonds.db before a migration is not designed yet — HO-DEP-07.",
    "repeatable": "forward migrations run by schema version (PRAGMA user_version) per folder db/on-device/vNNN, each folder one atomic upgrade (design/db/adr/0005), recorded by the version number (the ledger); today 0 errors on an empty database in CI; the run on a populated / heavy copy is required for every v002+ (design/db/migration-plan.md) and is not wired yet (only v001 exists).",
    "order": "adapted: there is no deploy window with old code running — the app and its migrations ship as one unit, the old engine stops before the new one starts, and the new engine migrates before serving; expand-contract across versions is still used for data that later releases depend on (DB lane rules), but no old code ever reads the new schema.",
-   "one_off": "deviation (recorded): migrations run inside engine start-up, before the port opens (design/backend/runtime/runtime-detail.json readiness), because a phone app has no separate admin process; the same release and config are used and the step is atomic per version.",
+   "one_off": "deviation (recorded): migrations run inside engine start-up, before the port opens (design/backend/runtime-config/runtime-detail.json readiness), because a phone app has no separate admin process; the same release and config are used and the step is atomic per version.",
    "big_tables": "not applicable at this size: the largest table is ≈ 30,000 rows at 10 years (design/db/physical/P8_measured_baseline.md); a migration is one transaction well under the start-up budget (≤ 10 s, NFR-REL-005).",
    "verified": "after migrating, the engine runs quick_check and foreign_key_check before serving (design/db/operations/runbooks.md); CI compares the schema fingerprint of the two runners on an empty database. Row-count / checksum comparison before and after a migration on populated data is part of the v002+ rehearsal (design/db/migration-plan.md) — not wired yet (HO-DEP-08)."
   },
   "zero_downtime": {
    "contracts": "adapted: the app and engine ship together, so no older app talks to a newer engine during a rollout; the contract still follows SemVer with the 12-month deprecation window (contracts/changelog.json rules), which governs any later separation.",
-   "health": "design/backend/runtime/runtime-detail.json S10-L3-5.1 liveness (engine thread alive) and S10-L3-5.2 readiness (getHealth) wired to the shell, which shows the start-up error and restarts the engine once.",
+   "health": "design/backend/runtime-config/runtime-detail.json S10-L3-5.1 liveness (engine thread alive) and S10-L3-5.2 readiness (getHealth) wired to the shell, which shows the start-up error and restarts the engine once.",
    "green_before_traffic": "the shell sends no request until getHealth answers 200, and the port opens only after migrations (runtime-detail S10-L3-5.2, S10-L3-5.9 readiness false first).",
-   "draining": "design/backend/runtime/runtime-detail.json S10-L3-5.4 / 5.8: correctness never depends on a clean stop (atomic writes, job leases, outbox); an orderly stop finishes the open transaction.",
+   "draining": "design/backend/runtime-config/runtime-detail.json S10-L3-5.4 / 5.8: correctness never depends on a clean stop (atomic writes, job leases, outbox); an orderly stop finishes the open transaction.",
    "flag_removal": "when DRIVE_BACKUP's condition is met its code paths are removed in the next release (one path again); stale flags are treated as bugs (S10-L2-3.6).",
-   "stateless": "adapted: one engine per phone; in-memory state is limited to what is safe to lose and listed (design/backend/runtime/runtime-outline.json S10-L1-1.5); user data lives in bonds.db.",
+   "stateless": "adapted: one engine per phone; in-memory state is limited to what is safe to lose and listed (design/backend/runtime-config/runtime-outline.json S10-L1-1.5); user data lives in bonds.db.",
    "startup": "designed targets: engine ready ≤ 2.0 s without a migration, ≤ 10 s with one (NFR-REL-005, runtime-detail S10-L3-5.3); cold-start timing is measured in the Iteration 0 spike (HO-NFR-03).",
    "flag_changes": "flags are build-time constants: turning one on or off is a code change through change control (PR, review, release) — logged in git."
   },
@@ -478,7 +478,7 @@
   "business": {
    "bia": "design/nfr/nfr-design.json reliability_2026_12.inputs.bia (impact over time; tiers) — MTD 1 day for the app, signed PROVISIONAL with the Developer.",
    "rto_rpo": "design/nfr/nfr-design.json reliability_2026_12.availability.rpo_rto: RPO 0 committed writes on a crash, off-device RPO = last Drive backup (unbounded while the flag DRIVE_BACKUP is off); RTO restart ≤ 10 s, restore ≤ 5 min — all shorter than the 1-day MTD.",
-   "plan": "contingency plan = this section + design/nfr/nfr-design.json reliability_2026_12.readiness (severity, runbooks) + design/backend/auth/incident-runbook.json + design/db/operations/runbooks.md; roles: the Developer (incident lead, communications, scribe — one person), contacts: vendor contacts in the integration vendor rows; order of recovery below.",
+   "plan": "contingency plan = this section + design/nfr/nfr-design.json reliability_2026_12.readiness (severity, runbooks) + design/backend/auth-security/incident-runbook.json + design/db/operations/runbooks.md; roles: the Developer (incident lead, communications, scribe — one person), contacts: vendor contacts in the integration vendor rows; order of recovery below.",
    "scenarios": [
     {
      "scenario": "phone lost / reset",
@@ -549,7 +549,7 @@
    "slo_check": "the 7-day observation compares the release's local metrics and the NFR targets with the previous release; a drop counts as a failed release (fix forward)."
   },
   "handover": {
-   "operations": "runbooks (design/db/operations/runbooks.md, integration-runbook, design/backend/auth/incident-runbook.json), local monitoring, on-call (the Developer) and the owner (same person) ready before the first release.",
+   "operations": "runbooks (design/db/operations/runbooks.md, integration-runbook, design/backend/auth-security/incident-runbook.json), local monitoring, on-call (the Developer) and the owner (same person) ready before the first release.",
    "early_life": "adapted: the Developer gives early-life support for the 7-day observation window (the checklist asks 14 days — the window is shorter because there is one user and every signal is local; extended to 14 days for a release that migrates data).",
    "dora": "the five DORA measures — deployment frequency, change lead time, change fail rate, failed-deployment recovery time and rework rate — are defined in overview_2026_12.delivery_measures (plus release success rate), measured from GitHub Releases and Actions, and tracked to improve, not to rank people.",
    "closed": "the Developer closes the release once the observation window ends and acceptance is confirmed — recorded as a line in the release verification record, which is not in place yet (HO-DEP-06).",

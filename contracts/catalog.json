@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-contract-catalog",
  "kind": "contract_catalog",
  "title": "DK Bond Tracker — contract catalog, inventory and exceptions register",
- "version": "0.1.4-dev.1+files-moved-to-the-new-folder-plan",
+ "version": "0.1.4-dev.2+files-moved-to-the-new-folder-plan",
  "status": "draft — contract checklist audit batch 1 (Overview); approval PROVISIONAL (Developer's delegation), final sign-off pending",
  "date": "2026-12-16",
  "owner": "Developer (contract owner; approves every contract change) — CODEOWNERS /contracts/ @Adi-Mudi",
@@ -348,10 +348,10 @@
    "features": "alerts, e-mail copies, feedback relay, update check (watchlistExpiry and autoFetchSync are off in version 1: DBC-11, DBC-12)"
   }
  ],
- "not_contracts": "Android OS storage, the app shell start channel (one-time file), and the mail client hand-off are platform behaviour, not contracts; they are described in design/backend/runtime/ and design/backend/auth/.",
+ "not_contracts": "Android OS storage, the app shell start channel (one-time file), and the mail client hand-off are platform behaviour, not contracts; they are described in design/backend/runtime-config/ and design/backend/auth-security/.",
  "reviewers": {
   "every_change": "provider author (PM/Claude) + consumer view (Developer, who also builds the Flutter client) + two independent auditors (AGY, OpenCode) with the same brief",
-  "security_review": "when auth, data class or a vendor changes: security checkpoints of design/security/ and design/backend/auth/ re-run by the same auditors",
+  "security_review": "when auth, data class or a vendor changes: security checkpoints of design/security/ and design/backend/auth-security/ re-run by the same auditors",
   "business_review": "Developer as product owner reviews names and behaviour",
   "entry_criteria": "contract-lint.yml must pass first: parse + $ref check, Spectral (0 errors), example validation, oasdiff breaking (0 ERR)"
  },
@@ -607,7 +607,7 @@
   },
   {
    "id": "HO-CT-04",
-   "to": "back-end design (design/backend/auth/auth-detail.json 6.9, design/backend/api/api-detail.json 6.4)",
+   "to": "back-end design (design/backend/auth-security/auth-detail.json 6.9, design/backend/api/api-detail.json 6.4)",
    "item": "contract 0.4.0-dev.4 documents: every 401 sends WWW-Authenticate: DKBT-Nonce; 414 / 431 answered with the Problem shape; a second request with an Idempotency-Key that is still running waits and gets the stored answer (no in-progress 409). Add these to the backend design.",
    "status": "open"
   },
@@ -633,7 +633,7 @@
   },
   {
    "id": "HO-CT-08",
-   "to": "back-end design (design/backend/auth/auth-detail.json S7-L5-7.4; integration-outline D6-3)",
+   "to": "back-end design (design/backend/auth-security/auth-detail.json S7-L5-7.4; integration-outline D6-3)",
    "item": "Desktop-app OAuth client: Google issues it a client secret and its token endpoint may require it even with PKCE. The key / scope audit says 'no client secret anywhere'. At the first OAuth build (test account) confirm and, if required, record it as public installed-app configuration (not a protecting secret, not in CI logs as a secret) — third_party_contract 4_9, TP3-P8.",
    "status": "open",
    "raised": "2026-12-17",
@@ -1074,7 +1074,7 @@
    "remove a response field or enum value the client reads"
   ],
   "review_sla": "auditors answer within one working day of dispatch; the Developer decides within two working days; a change waiting longer is raised in the next status report (no change waits silently). — PROVISIONAL (Developer confirms at the final sign-off).",
-  "review_tiers": "low risk (additive, normal-tier contract): owner + both auditors (the minimum in this project); high risk (breaking, security, personal data, vendor): owner + both auditors + the security checkpoints of design/security/ and design/backend/auth/ re-run.",
+  "review_tiers": "low risk (additive, normal-tier contract): owner + both auditors (the minimum in this project); high risk (breaking, security, personal data, vendor): owner + both auditors + the security checkpoints of design/security/ and design/backend/auth-security/ re-run.",
   "design_first": "a contract change is merged and audited before the code that implements it (pre-implementation sequence; every back-end hand-off HO-CT-* waits for its contract revision).",
   "docs_build": "docs are generated from the contract files, never written separately (Redoc / Swagger UI locally); a docs build on every merge is not wired yet — HO-CT-13.",
   "discovery": "not applicable: no public or partner API; the engine listens on 127.0.0.1 only and has one client (catalog.clients).",
@@ -1102,7 +1102,7 @@
    "standard": "IEEE 828-2012 change control · EIA-649C · ITIL 4 Change Enablement",
    "request": "After the contract lock every change starts as a change request CR-API-NN recorded in contracts/changelog.json (and the brief docs/reviews/contract-design/cr-api-NN-brief.md) naming: items (files and operations), reason, class (governance.change_classes: additive / behaviour / breaking; security if it touches auth, personal data or a vendor), linked issue, and impact. Examples: CR-API-04, CR-API-05.",
    "impact_analysis": "each request lists affected consumers (catalog.clients — today the Flutter app), affected stages (S1…S6 lock records in contracts/locks/), tests (examples, Spectral, oasdiff, parity test, Schemathesis) and data (design/db tables and migrations; a DB change also gets its separate report in docs/reviews/db-changes/).",
-   "approval_by_class": "additive: contract owner (the Developer) after both auditors pass; behaviour: owner + both auditors; breaking or security: owner (as architect) + both auditors + the security reviewer step (design/security/ and design/backend/auth/ checkpoints re-run).",
+   "approval_by_class": "additive: contract owner (the Developer) after both auditors pass; behaviour: owner + both auditors; breaking or security: owner (as architect) + both auditors + the security reviewer step (design/security/ and design/backend/auth-security/ checkpoints re-run).",
    "change_board": "the Developer (architect, owning lead and product owner — one person in this project) decides; the PM (Claude) prepares; AGY and OpenCode review; the security reviewer step is the security checklist re-run. Named here because one person holds several roles.",
    "rerun_stage_gate": "the changed stage's gate (S1…S6 Level 4 sign-off rows) is re-run before the new version is locked; contract-baseline.json gets the new checksums, and a new lock record v0.N+1.0 is written in contracts/locks/ only when a file that record hashes changed (pass 1 records hash their whole files — e.g. s5 hashes all of third_party_contract.json).",
    "new_baseline_tag": "an approved change produces a new release tag through release.yml on landing (AGENTS.md versioning); old tags are kept, never moved or deleted (policy; tag-check.yml checks every tag's format), so every earlier baseline stays reachable.",

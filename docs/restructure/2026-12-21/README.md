@@ -46,11 +46,26 @@ Locks: every current lock record rehashed; the contract baseline got CR-API-15, 
 
 The automatic checks that name paths were updated in the same commit: `.github/workflows/ci.yml` (install file and layer guard), `db-migrate.yml` (builder path). The folder checker `tools/structure/check_structure.py` was kept (the new kit has none) and reads the new plan.
 
+## Batch 2: design sub-folders (after the Developer's kit 2.5.545)
+
+The Developer answered the open question with kit 2.5.545: the plan now names the design sub-folders (`design/db/inputs`, `conceptual`, `logical`, `physical`; the back-end stage folders; `contracts/schemas/`), so the locked design files stay where they are. What was still outside the plan moved:
+
+| Old place | New place | Why (plan entry) |
+|---|---|---|
+| `design/backend/async/`, `auth/`, `runtime/` | `design/backend/async-jobs/`, `auth-security/`, `runtime-config/` | the plan's names for these stage folders |
+| `design/backend/coverage/` (2 generated files) | `design/backend/inputs/` | traceability of the requirements the back end uses |
+| `design/backend/checklist-audit/` | `docs/reviews/be-design/` | `docs/reviews/{gate}/` |
+| `design/backend/tools/` | `tools/be-design/` | `tools/{tool}/` |
+| `design/db/checklist_audit/` (with `reports/`), `logical/L6_audit/`, `physical/P7_audit/` | `docs/reviews/db-design/` | `docs/reviews/{gate}/`; database change record CR-021 |
+| `design/db/tools/`, `design/db/physical/tools/` | `tools/db-design/`, `tools/db-physical/` | `tools/{tool}/` |
+| `design/db/physical/tests/` | `tests/integration/` | `tests/integration/` |
+
+The folder rule in `CLAUDE.md` (back-end design stage folders) now names the new folder names.
+
 ## How it was verified
 
-All local checks pass (versions, locks, contract lock, database tests and drift, back-end and requirement generators) except the two items below. The folder check: 30 errors left, all in batch 2.
+After batch 2 all local checks pass, the folder check included, except the back-end count check (the new kit checkpoints below).
 
 ## Still open
 
-- **Batch 2:** the plan has no place for the sub-folders of the database design (`design/db/`: `checklist_audit`, `conceptual`, `inputs`, `logical`, `physical`, `tools`), of the back-end design (`design/backend/`: 14 stage folders) and for `contracts/schemas/`. These hold locked design files; the way to place them waits for the Developer's choice.
-- **New kit checkpoint:** the back-end checklist in kit 2.5.518 has a new point 10-3.8 "One settings list" (`design/backend/settings.json`). The back-end count check shows it as not yet written; it is design work, not a move.
+- **New kit checkpoints (not a move):** the back-end checklist of kits 2.5.518 and 2.5.545 has 16 new points (section 4: +3, section 5: +3, section 6: +3, section 7: +3, section 10: +4), for example 10-3.8 "One settings list" (`design/backend/settings.json`). The back-end count check (`tools/be-design/check_counts.py`) lists them as not yet written. They are design work for a separate batch.

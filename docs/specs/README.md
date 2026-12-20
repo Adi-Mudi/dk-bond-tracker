@@ -73,7 +73,7 @@ A table with these rows, in this order:
 The scaffold reads only locked or living sources and never invents a value:
 
 - **Front end:** the page and board of the feature inventory; components and their states from `docs/planning/feature-component-map.csv` and `docs/planning/component-inventory.csv`.
-- **Contract:** the operations of the locked back-end coverage (`design/backend/coverage/coverage.csv`), with method, path and response codes read from `contracts/openapi.yaml`.
+- **Contract:** the operations of the locked back-end coverage (`design/backend/inputs/coverage.csv`), with method, path and response codes read from `contracts/openapi.yaml`.
 - **Database:** the tables and CRUD letters of the coverage, all in the locked schema `design/db/schema.sql`; a migration is "no" unless the feature adds a table or column.
 - **Back end:** the services of the coverage; every write is one transaction (NFR-CAP-002); every call passes the nonce guard (SEC-15) and the service rules.
 - **Privacy:** the personal-data columns of `design/db/governance/classification.csv` among the feature's tables.

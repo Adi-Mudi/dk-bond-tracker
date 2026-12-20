@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-observability-design",
  "kind": "observability_design",
  "title": "Observability design — DK Bond Tracker",
- "version": "1.0.2-dev.1+files-moved-to-the-new-folder-plan",
+ "version": "1.0.2-dev.2+files-moved-to-the-new-folder-plan",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "LOCKED WITH CONDITIONS — PROVISIONAL (2026-12-17)",
@@ -784,7 +784,7 @@
   }
  ],
  "response_2026_12": {
-  "note": "Response Readiness (checklist 11 subtab 8), 2026-12-17 — PROVISIONAL. One-person project: the Developer is owner, on-call, incident commander and only responder (errors-detail S9-L6-8.7, accepted limit). Files: observability/runbooks/ (9 runbooks: engine-start-failed, db-open-failed, errors-spiking, auth-anomaly, telemetry-gap, source-down, source-layout-changed, google-grant-lost, release-regression); observability/runbooks/runbook-template.md, incident-note.md, postmortem.md, problem-record.md. The back-end runbooks stay where they are (design/backend/auth/incident-runbook.json, design/backend/integrations/integration-runbook.json) and are linked. Drills and reviews are planned here and run in Maintenance.",
+  "note": "Response Readiness (checklist 11 subtab 8), 2026-12-17 — PROVISIONAL. One-person project: the Developer is owner, on-call, incident commander and only responder (errors-detail S9-L6-8.7, accepted limit). Files: observability/runbooks/ (9 runbooks: engine-start-failed, db-open-failed, errors-spiking, auth-anomaly, telemetry-gap, source-down, source-layout-changed, google-grant-lost, release-regression); observability/runbooks/runbook-template.md, incident-note.md, postmortem.md, problem-record.md. The back-end runbooks stay where they are (design/backend/auth-security/incident-runbook.json, design/backend/integrations/integration-runbook.json) and are linked. Drills and reviews are planned here and run in Maintenance.",
   "decisions": {
    "definition": "incident = an unplanned break the owner notices or could notice (app cannot open, data at risk, a feature broken, a secret exposed, a source down > 3 days); problem = the cause of one or more incidents (problem-record.md, opened on a repeat); service request = an owner's wish or question (new feature, how-to) — GitHub issue, never an incident.",
    "on_call": "adapted: no rotation, shifts, handover or pay — the Developer is the only responder; pages reach the owner in the app and tickets reach the Developer at the next USB pull or release check; the page cap is the alert noise policy (once a day per rule, errors-detail S9-L6-8.8).",
@@ -815,7 +815,7 @@
    "vendors": "adapted: the public sources and Google offer no support contract or contract number (integration outline 1.3); source-down.md points to integration-runbook case 1 and to checking the source in a browser.",
    "two_person": "adapted: one person — data-changing steps are made safe instead: never uninstall or clear data, take the pre-migration copy (HO-DEP-07) first, keep evidence before restarting; AGY / OpenCode review the postmortem.",
    "safe_steps": "runbook steps are read-only (USB pull, jq) or owner-safe app actions; the repeated step — the USB pull command and its jq query — is written out in each runbook that needs logs.",
-   "security": "auth-anomaly.md and google-grant-lost.md route into design/backend/auth/incident-runbook.json (NIST SP 800-61, ISO 27001 A.5.26) with evidence preserved first."
+   "security": "auth-anomaly.md and google-grant-lost.md route into design/backend/auth-security/incident-runbook.json (NIST SP 800-61, ISO 27001 A.5.26) with evidence preserved first."
   },
   "communication": {
    "templates": "investigating / identified / monitoring / resolved lines in templates/incident-note.md.",

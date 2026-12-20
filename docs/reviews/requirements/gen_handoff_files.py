@@ -12,7 +12,7 @@ Sources, nothing typed twice:
   * docs/planning/component-inventory.csv — THE Component Inventory (derived: Design link, Used by features,
     Drafted by); docs/planning/component-inventory.html is a view generated from it.
   * docs/planning/asset-inventory.csv — icons, fonts and images with source and licence (checked for blanks).
-  * design/backend/coverage/coverage.csv (locked back-end coverage) -> the "API Endpoint" and "DB Table(s)"
+  * design/backend/inputs/coverage.csv (locked back-end coverage) -> the "API Endpoint" and "DB Table(s)"
     columns of docs/planning/feature-component-map.csv (every other column of the map is kept as it is).
 
     python3 -B docs/reviews/requirements/gen_handoff_files.py          # write
@@ -37,7 +37,7 @@ SOURCE = {
     "Essentials": ("design/frontend/stitch/confirmed/essentials/", "docs/planning/essentials_psrs_20261130.json"),
     "App shell (all pages)": ("design/frontend/stitch/confirmed/app_frame/", "docs/planning/app_frame_psrs_20261130.json"),
     "App frame (contract)": ("design/frontend/stitch/confirmed/app_frame/", "docs/planning/app_frame_psrs_20261130.json"),
-    "Engine (no screen)": ("design/backend/async/async-catalog.json", "docs/planning/db_claude_core_rules_psrs_20261209.json"),
+    "Engine (no screen)": ("design/backend/async-jobs/async-catalog.json", "docs/planning/db_claude_core_rules_psrs_20261209.json"),
 }
 APPROVED_BY = {
     True: "the Developer (locked board; design/frontend/stitch/confirmed/STITCH_LOCK_REGISTRY.json)",
@@ -61,7 +61,7 @@ ONLINE_FEATS = {"FEAT-163"}  # Google Drive backup connect flow (IF-EXT-002, beh
 OFFLINE_TEXT = {
     "offline": "works offline",
     "partly": "online only for the outside call (fetch, Google or update server); the rest works offline",
-    "online": "needs the network (a background job; while offline its outside call does not happen — retry rule per job in design/backend/async/async-catalog.json)",
+    "online": "needs the network (a background job; while offline its outside call does not happen — retry rule per job in design/backend/async-jobs/async-catalog.json)",
 }
 
 # Risk class (Feature Inventory 3.9). All data is the owner's own financial data on the owner's own phone, so the
@@ -107,7 +107,7 @@ def to_csv(header, rows):
 
 
 def coverage():
-    return {r["id"]: r for r in csv.DictReader(P("design/backend/coverage/coverage.csv").open(encoding="utf-8")) if r["kind"] == "feature"}
+    return {r["id"]: r for r in csv.DictReader(P("design/backend/inputs/coverage.csv").open(encoding="utf-8")) if r["kind"] == "feature"}
 
 
 def derive(r, cov):
@@ -171,8 +171,8 @@ CLS = ["id", "name", "desc", "page", "dep", "pri", "st", "sl", "risk", "off"]
 
 def feature_view(all_rows):
     # The view shows the screen features only: the locked back-end design reads this table as its list of page
-    # features (design/backend/tools/gen_coverage.py, gen_plans.py) and traces the engine jobs on its own
-    # (design/backend/async/async-catalog.json). The engine features stay in the CSV.
+    # features (tools/be-design/gen_coverage.py, gen_plans.py) and traces the engine jobs on its own
+    # (design/backend/async-jobs/async-catalog.json). The engine features stay in the CSV.
     s = P("docs/planning/feature-inventory.html").read_text(encoding="utf-8")
     rows = [r for r in all_rows if r["Page"] != "Engine (no screen)"]
     eng = [r["Feature ID"] for r in all_rows if r["Page"] == "Engine (no screen)"]

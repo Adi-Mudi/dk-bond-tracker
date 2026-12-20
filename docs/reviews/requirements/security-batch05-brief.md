@@ -9,7 +9,7 @@ Checklist: `tools/checklists/requirements/06_security.json`, groups 14 (logging 
 
 ## 1. What to audit
 - For each of the 18 rows: is the verdict right and the evidence real? Every n/a needs a true reason; check each partial is not really a pass or a fail.
-- §12: is each quote in its named source and does it answer the checkpoint? Is each "Note — … this document" line true (check `design/backend/auth/auth-detail.json` S7-L5-7.1 and 7.10, OD-AR-1 in `design/architecture/architecture-design.json`, `design/backend/integrations/integration-detail.json` alert limits, ADR-0007, `apps/frontend/android/app/src/main/AndroidManifest.xml` and `res/xml/network_security_config.xml` — read only)? Is CR-SEC-04 sound and consistent with the locked front-end design and the back-end errors-and-logs design, with the lock record updated? Are the 2 partials honest?
+- §12: is each quote in its named source and does it answer the checkpoint? Is each "Note — … this document" line true (check `design/backend/auth-security/auth-detail.json` S7-L5-7.1 and 7.10, OD-AR-1 in `design/architecture/architecture-design.json`, `design/backend/integrations/integration-detail.json` alert limits, ADR-0007, `apps/frontend/android/app/src/main/AndroidManifest.xml` and `res/xml/network_security_config.xml` — read only)? Is CR-SEC-04 sound and consistent with the locked front-end design and the back-end errors-and-logs design, with the lock record updated? Are the 2 partials honest?
 - The pass 1 chapters are untouched (`check_locks.py`).
 - Run: `check_versions.py --base origin/feat` (fetch the real `origin feat` first), `check_locks.py`, `gen_security_requirements.py --check`, `gen_traceability.py --check`, `gen_glossary.py --check`, the structure check.
 

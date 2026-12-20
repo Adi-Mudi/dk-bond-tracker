@@ -42,10 +42,15 @@ HAND = ["Test file", "GitHub Issue", "Defect", "Build/Commit", "Test result date
 # App test folders (design-stage tests under design/ trace to the design's own rules, not to matrix rows).
 TEST_DIRS = ["tests", "apps/frontend/test", "apps/frontend/integration_test", "apps/backend/tests"]
 TEST_EXEMPT = {"apps/frontend/test/widget_test.dart": "the Flutter project template; removed when the first real widget test lands"}
+# database design proof tests, moved on 2026-12-21 from design/db/physical/tests/ (folder plan 2.5.545, CR-021); they prove the
+# locked schema, not a feature, and are traced in design/db/coverage/, so they name no matrix row
+TEST_EXEMPT.update({f"tests/integration/{n}.py": "database design proof test (CR-021); traced in design/db/coverage/" for n in (
+    "test_p2_rules", "test_p3_indexes", "test_p4_views", "test_p5_storage", "test_p6_migrations", "test_p8_examples",
+    "test_p9_concurrency", "test_p9_layout", "test_p9_lint", "test_p10_restore_volume", "test_p11_cr009")})
 STATUS = {"Draft", "Implemented", "Partial", "Verified", "Deferred", "Retired"}
 EVIDENCE_STATUS = {"Implemented", "Partial", "Verified"}  # the source documents give Draft / Deferred / Retired
 RTM_STATUS = {"accepted": "Draft", "on_hold": "Deferred", "superseded": "Retired"}
-# Engine features: their job (design/backend/async/async-catalog.json) and the database CRUD row that realises it.
+# Engine features: their job (design/backend/async-jobs/async-catalog.json) and the database CRUD row that realises it.
 ENGINE_JOB = {"FEAT-231": ("midnightJobRun", "SYS-MIDNIGHT"), "FEAT-232": ("alertRules", "SYS-ALERT-RULES"),
               "FEAT-233": ("alertEmailCopy", None), "FEAT-234": ("updateCheck", "CON-checkUpdates"),
               "FEAT-235": ("feedbackOutboxRelay", "CON-sendFeedback"), "FEAT-236": ("firstStart", "SYS-INSTALL"),
@@ -106,7 +111,7 @@ def build():
         else:
             job, crud = ENGINE_JOB[f["Feature ID"]]
             tabs = crud_tables(crud) if crud else None
-            design = f"job {job} (design/backend/async/async-catalog.json); " + (f"tables {tabs} (database CRUD row {crud})" if tabs else "tables: none of its own (see the job's consumer)") + "; no screen"
+            design = f"job {job} (design/backend/async-jobs/async-catalog.json); " + (f"tables {tabs} (database CRUD row {crud})" if tabs else "tables: none of its own (see the job's consumer)") + "; no screen"
         rows.append({"ID": f["Feature ID"], "Kind": "feature", "Requirement version": fp(f["Feature Name"], f["One-sentence description"], f["Page"], f["Depends On"]),
                      "Description": f"{f['Feature Name']} — {f['One-sentence description']}", "Source": f["Source"],
                      "Design element": design,

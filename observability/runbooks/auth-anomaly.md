@@ -18,7 +18,7 @@ Another app on the phone may be probing the engine on 127.0.0.1:5000, or the non
 2. List apps installed or updated near the first failure (Settings → Apps).
 
 ## Fix
-Follow `design/backend/auth/incident-runbook.json` (case "Loopback nonce suspected exposed" or "Google token suspected stolen").
+Follow `design/backend/auth-security/incident-runbook.json` (case "Loopback nonce suspected exposed" or "Google token suspected stolen").
 
 ## Escalate / declare
 Security incident path: the Developer as security reviewer; evidence kept with sha256 and chain of custody (errors-detail S9-L5-7.13); if personal data of anyone other than the owner were involved, the breach decision rule applies (response_2026_12.decisions.regulatory).
@@ -27,4 +27,4 @@ Security incident path: the Developer as security reviewer; evidence kept with s
 - Health view: `observability/dashboards/daily-summary.md`
 - Log query: see Confirm 1
 - Way back from a bad release: roll forward — a fixed release with a higher version (`design/deployment/deployment-design.json`, roll-forward rule; Android blocks a downgrade)
-- design/backend/auth/incident-runbook.json; security design SEC-10
+- design/backend/auth-security/incident-runbook.json; security design SEC-10

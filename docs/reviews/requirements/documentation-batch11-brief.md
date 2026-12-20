@@ -12,7 +12,7 @@ Changed: `docs/planning/domain-model.md` 0.3.0 — new §9 invariants (the 38 bu
 ## 1. What to audit
 The author's verdicts are in `docs/reviews/requirements/documentation-batch11.json` (19 pass, 6 partial, 1 n/a). Look hardest at:
 - **§9:** is every rule's "Belongs to" right — check the derived ones against the schema objects and the fixed ones (`RULE_OWNER`) against conceptual §12.6 and the rule text? Are the layer counts (10 both, 23 database, 5 engine) and the contract count (12 of 50) right? Is 10.1 a fair pass (short statements, every rule names its tests)?
-- **§10:** do the 8 rows match `design/backend/async/async-catalog.json`, and the after-commit and outbox text `design/backend/layers/layers-detail.json` S3-L2-4.12 / 4.13? Is 12.6's partial right?
+- **§10:** do the 8 rows match `design/backend/async-jobs/async-catalog.json`, and the after-commit and outbox text `design/backend/layers/layers-detail.json` S3-L2-4.12 / 4.13? Is 12.6's partial right?
 - **§12:** match `design/db/coverage/entities.csv`; the personal-data erasure sentence against the erasure rules.
 - **Verdicts:** 12.2, 12.3, 13.1 (row_version as ETag), 13.4; partials 10.3, 10.4, 12.6, 14.x.
 - **Side effects:** `gen_domain_model.py --check`, the pass 1 lock still matching, every other check.

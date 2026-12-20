@@ -3,10 +3,10 @@
 - Date: 2026-12-10 · Status: **COMPLETE** · Physical ERD v0.3.0
 - Method: Connolly & Begg Step 4 ("analyse transactions → choose indexes → estimate cost"). SQLite docs: query planner, partial indexes, EXPLAIN QUERY PLAN.
 - Rule used: **measure, don't guess.** An index costs space and slows every write, so it is added only when a real screen query shows a full scan or an extra sort step, and measuring proves the gain.
-- Checker 0 errors · tests: `python3 -m unittest design/db/physical/tests/test_p2_rules.py design/db/physical/tests/test_p3_indexes.py` → **38 pass**.
+- Checker 0 errors · tests: `python3 -m unittest tests/integration/test_p2_rules.py tests/integration/test_p3_indexes.py` → **38 pass**.
 
 ## 1. Workload (what the screens actually ask)
-Tool: `design/db/physical/tools/p3_workload.py`. The heavy-but-realistic volume:
+Tool: `tools/db-physical/p3_workload.py`. The heavy-but-realistic volume:
 - 400 companies, bonds and positions;
 - **250 holdings × 10 years = 30,000 payment rows**;
 - 5,400 alerts;
@@ -52,7 +52,7 @@ Final measurement: Q1 0.003 · Q2 2.1 · Q3 0.012 · Q4 6.4 · Q6 0.021 · Q7 0.
 - Statistics (`ANALYZE` / `PRAGMA optimize`) are set in P5 so the planner keeps choosing well as data grows.
 
 ## 5. Tests
-`design/db/physical/tests/test_p3_indexes.py` checks the query plan, so if a later change breaks an index the test fails:
+`tests/integration/test_p3_indexes.py` checks the query plan, so if a later change breaks an index the test fails:
 - B1 name match uses its index;
 - unpaid months use the partial index with **no sort step**;
 - feed and purge use the alert-time index;

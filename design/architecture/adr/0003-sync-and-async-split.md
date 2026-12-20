@@ -45,7 +45,7 @@ Chosen option: "user requests sync; everything else on the in-process job door",
 
 ### Confirmation
 
-the async catalog (design/backend/async/async-catalog.json) lists every job with producer, consumer, timeout and idempotency; tests per job are planned in the back-end test design.
+the async catalog (design/backend/async-jobs/async-catalog.json) lists every job with producer, consumer, timeout and idempotency; tests per job are planned in the back-end test design.
 
 ## Pros and Cons of the Options
 
@@ -87,5 +87,5 @@ run cost 0; effort: the chosen option needs one scheduler and one queue in the e
 * Reversibility: **two-way**.
 * Revisit when: the owner needs alerts while the app is closed (then WorkManager or a foreground service — async-outline HO-S4-01).
 * Related: ADR-BE-0004, ADR-BE-0005, ADR-AR-0001
-* Design: design/backend/async/
+* Design: design/backend/async-jobs/
 * Quality scenarios: reliability (batch 5)

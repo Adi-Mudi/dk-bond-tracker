@@ -292,7 +292,7 @@ def pass2_rules(T, E):
     import csv
     names = [t for t, _, _ in T]
     rules = list(csv.DictReader(P("design/db/coverage/business-rules.csv").open(encoding="utf-8")))
-    cat = json.loads(P("design/backend/async/async-catalog.json").read_text(encoding="utf-8"))
+    cat = json.loads(P("design/backend/async-jobs/async-catalog.json").read_text(encoding="utf-8"))
     out = ["## 9. Invariants (pass 2)", "",
            f"The {len(rules)} business rules of the locked database design (`design/db/coverage/business-rules.csv`) are the invariants. Each is a plain, testable statement with its own tests; it belongs to the entity whose database object enforces it (two or more entities = the relationship between them).", "",
            "| Rule | Invariant | Belongs to | Enforced in | Database object | Tests | Source |", "|---|---|---|---|---|---|---|"]

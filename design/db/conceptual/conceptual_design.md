@@ -377,7 +377,7 @@ Imaginary rows. Every line holds both ways, with 0 orphans, 0 duplicates and 0 a
 | Alert A1 *rating downgrade* about INE601U07238 (R9); Alert A2 *payment due Feb* about H1 (R10); Alert A3 *fetch failed* with no bond (R9/R10 optional) | R9, R10 |
 | A second position on INE601U07246 while P1 is active → **refused** (BR2): the sample confirms the rule | BR2 |
 
-The same rows are loaded as real data by `design/db/physical/tests/test_p8_examples.py`.
+The same rows are loaded as real data by `tests/integration/test_p8_examples.py`.
 
 ### 12.10 Query walk-through on the conceptual model (S6-4.9)
 

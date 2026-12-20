@@ -85,7 +85,7 @@ Every test file now builds its database **through the real migration**, so the t
 - `tools/db-changelog/build_changelog.py`
 - `tools/db-changelog/migrate.py`
 - `design/db/schema.sql` (generated snapshot)
-- `design/db/physical/tests/test_p6_migrations.py`
+- `tests/integration/test_p6_migrations.py`
 
 ## 6. Remaining dev-tool step
 **Run Liquibase itself once against a test file.** Liquibase 5.0.4 is installed, but it has no SQLite driver. The `sqlite-jdbc` jar (open source, Apache-2.0, from Maven Central) has to be downloaded. P0 recorded that I would ask before downloading anything. With the jar, the check is:

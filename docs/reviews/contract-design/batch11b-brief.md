@@ -10,7 +10,7 @@ Same method as batch 1 (`batch01-brief.md` §0). AGENTS.md "Checklist Audit Loop
 
 ## 1. What to audit
 Author's verdicts: `docs/reviews/contract-design/batch11b-lock.json`. New in this batch: RTM `contract_items` on all 304 rows (docs/planning/dk_bond_tracker_global_rtm_20261130.json), status accounting in contracts/locks/contract-baseline.json (pending_changes, history), 4 glossary terms (docs/planning/glossary.csv), catalog EX-9 review. Run `python3 -B contracts/locks/check_contract_lock.py --check` and `python3 tools/versioning/check_versions.py --base origin/feat`.
-Look hardest at: 3.1 (sample RTM contract_items against design/backend/coverage/coverage.csv and design/db/coverage/business-rules.csv; is any requirement that needs an interface marked presentation-only?); 3.3 honest split (breaking changes approved but CI gate not yet); 3.5 threat-model coverage of every outside boundary; 3.6 no TBD; 4.2 back-end consistency; 4.7 status accounting accuracy (pending_changes matched by name — over- or under-matched?).
+Look hardest at: 3.1 (sample RTM contract_items against design/backend/inputs/coverage.csv and design/db/coverage/business-rules.csv; is any requirement that needs an interface marked presentation-only?); 3.3 honest split (breaking changes approved but CI gate not yet); 3.5 threat-model coverage of every outside boundary; 3.6 no TBD; 4.2 back-end consistency; 4.7 status accounting accuracy (pending_changes matched by name — over- or under-matched?).
 
 ## 2. How to judge
 As batch 1 §2.

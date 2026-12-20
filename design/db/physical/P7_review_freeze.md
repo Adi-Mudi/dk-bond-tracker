@@ -72,6 +72,6 @@ Learned while testing #14: `PRAGMA incremental_vacuum` frees **one page per resu
 | indexes (named + automatic) | 24 + 17 = 41, each with its query or rule | `index-list.md` |
 | CHECK constraints · triggers · views | on every column with a domain rule · 58 · 2 | `schema.sql`, P2, P4 |
 | level checker | 0 errors (conceptual, logical, physical) | `tools/drawdb/check_levels.py` |
-| tests | all pass (`design/db/physical/tests/`) | CI `db-migrate.yml` |
+| tests | all pass (`tests/integration/`) | CI `db-migrate.yml` |
 | measured baseline | Q1–Q12 under 13 ms at 10-year volume | `P8_measured_baseline.md` |
 

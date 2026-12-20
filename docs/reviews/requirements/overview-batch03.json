@@ -1,7 +1,7 @@
 {
  "id": "requirements-overview-batch03",
  "title": "Requirements audit (step 4.2) — overview checklist batch 3, groups 9 to 13",
- "version": "0.1.2-dev.1+files-moved-to-the-new-folder-plan",
+ "version": "0.1.2-dev.2+files-moved-to-the-new-folder-plan",
  "date": "2026-12-18",
  "checklist": "tools/checklists/requirements/01_overview.json",
  "changed_files": [
@@ -69,7 +69,7 @@
    "id": "10.6",
    "check": "Each requirement links up to its source and down to design, code and test; each test links back to a requirement",
    "verdict": "partial",
-   "where": "source attribute (up); RTM contract_items, design/backend/coverage/coverage.csv, design/backend/output-gate/verification-trace.csv (down); test_bindings (test back to requirement)",
+   "where": "source attribute (up); RTM contract_items, design/backend/inputs/coverage.csv, design/backend/output-gate/verification-trace.csv (down); test_bindings (test back to requirement)",
    "note": "up: source on all 308; down: RTM contract_items, back-end coverage and verification trace for the requirements the engine serves; the 84 screen-only requirements link to their board only through docs/reviews/fe-design/requirement-screen-check.json, not in the RTM; links to code come when the code exists"
   },
   {
@@ -259,7 +259,7 @@
    "id": "RQ-F-01",
    "severity": "REAL",
    "found": "2026-12-18 while checking BR-S23 (AGY round 1, row 12.8)",
-   "what": "The locked back-end design schedules a \"Watchlist expiry\" job that removes watching-only entries after prefs.watchlistAutoDeleteDays (default 3): design/backend/async/async-catalog.json (watchlistExpiry), design/backend/tools/gen_plans.py JOBS, and the contract describes the setting as auto-delete (openapi.yaml watchlistAutoDeleteDays). The owner ruling DBC-11 says there is NO automatic deletion in version 1 (WL-X7 and ST-X5 superseded; DBC-H2 coming soon, with approval). A builder following the back-end design would delete the owner's watchlist entries.",
+   "what": "The locked back-end design schedules a \"Watchlist expiry\" job that removes watching-only entries after prefs.watchlistAutoDeleteDays (default 3): design/backend/async-jobs/async-catalog.json (watchlistExpiry), tools/be-design/gen_plans.py JOBS, and the contract describes the setting as auto-delete (openapi.yaml watchlistAutoDeleteDays). The owner ruling DBC-11 says there is NO automatic deletion in version 1 (WL-X7 and ST-X5 superseded; DBC-H2 coming soon, with approval). A builder following the back-end design would delete the owner's watchlist entries.",
    "fix": "a separate change batch after the overview: back-end CR (the job is not run in version 1; returns with DBC-H2), contract CR (wording only), database: no change needed (the column and job type stay for DBC-H2) — each audited by both auditors",
    "status": "fixed and closed 2026-12-18 in change batch RQ-F-01 (CR-BE-L-05, CR-API-07, CR-BE-A-01); both auditors PASS in round 4 — docs/reviews/requirements/rq-f01-watchlist-expiry.json"
   }

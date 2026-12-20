@@ -1,7 +1,7 @@
 # Readiness checklist — before the schema ships in a build
 
 - [x] Design tagged: `v0.5.1-db-claude-physical` (P7 freeze approved by the Developer on 2026-12-10, `design/db/gates.md`).
-- [x] All tests in `design/db/physical/tests/` pass through the real migration path (97 on 2026-12-10); drift check `drift: none`; checker 0 errors on all three levels.
+- [x] All tests in `tests/integration/` pass through the real migration path (97 on 2026-12-10); drift check `drift: none`; checker 0 errors on all three levels.
 - [x] Changelog v001 generated and checked; master lists all versions.
 - [x] Pragmas, startup checks and refusals tested (P5, P6, P7).
 - [ ] Liquibase CLI cross-check (needs the `sqlite-jdbc` download; inputs §17 O1).

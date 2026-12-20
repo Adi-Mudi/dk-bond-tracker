@@ -10,7 +10,7 @@
 | 4 | 62 triggers (was 60); `schema.sql`, `P2_triggers.sql` and `db/on-device/v001/030_triggers.sql` regenerated | follows 1 to 3 |
 | 5 | Documents: L4 rules B1 and B18, physical P2, quality rules, conceptual design, ADR-0012, coverage (DBC-01, DBC-02, DBC-10, DBC-22) | follows 1 to 3 |
 
-**Tests:** 128 pass (120 before). The 8 new ones in `design/db/physical/tests/test_p14_cr016.py` cover the nine cases of `docs/planning/v1-change-batch.md`, a broker filled in later, and a refused Move that removes nothing.
+**Tests:** 128 pass (120 before). The 8 new ones in `tests/integration/test_p14_cr016.py` cover the nine cases of `docs/planning/v1-change-batch.md`, a broker filled in later, and a refused Move that removes nothing.
 
 **Open:** the note boxes inside the two diagrams (`design/db/erd/logical_erd.json`, `physical_erd.json`) still say "one active ISIN per company". Diagrams are changed in DrawDB first, and the DrawDB server could not be reached on 2026-12-20. The note is text only; no rule is generated from it.
 

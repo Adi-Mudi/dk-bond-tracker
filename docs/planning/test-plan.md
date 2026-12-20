@@ -326,7 +326,7 @@ ID, requirement, preconditions, inputs, steps, expected result, priority (P1 to 
 | Reference data (the 11 sources) | `db/on-device`, `design/db/seed-data-plan.md` | every test with a database |
 | Rows made by each test | the test itself | L1, L3 |
 | Saved pages of the sources | `design/integration/fixtures/` | gateways, lookup, sync |
-| The 10-year heavy set (400 bonds, 30,000 monthly payments) | measured in `design/db/physical/P8_measured_baseline.md`, made by `design/db/physical/tools/p8_measure.py` | database speed |
+| The 10-year heavy set (400 bonds, 30,000 monthly payments) | measured in `design/db/physical/P8_measured_baseline.md`, made by `tools/db-physical/p8_measure.py` | database speed |
 | The full data set of NFR-CAP-001 (500 bonds, 10,000 payments, 1,000 alerts, 5,000 cached facts) | **still to be made**: a generator in the same style is written with the first engine code, before the first speed test | speed and volume (9.1, 9.16) |
 | Boundary values | per field: empty, longest, Indian and other characters, zero, the highest allowed value; negative amounts must be refused (the contract bounds, `minimum: 0` in `contracts/openapi.yaml`); amounts in whole paise with at most 2 decimals (DBC-17) | L1, L3 |
 
@@ -402,7 +402,7 @@ Nothing reaches the owner's phone before all of these are true:
 4. 0 open critical or major faults.
 5. Every quality target met, or its gap accepted by the Developer in writing.
 6. 0 failures of WCAG 2.2 A or AA on the five main journeys.
-7. 0 open critical or high security findings, unless a time-limited waiver with a reason and an end date exists (deployment design, security gates; `design/backend/runtime/runtime-detail.json` S10-L4-8.1). Every security finding has an owner and a fix deadline: critical 7 days, high 30 days, medium 90 days, low by the next release (security design, patch_sla).
+7. 0 open critical or high security findings, unless a time-limited waiver with a reason and an end date exists (deployment design, security gates; `design/backend/runtime-config/runtime-detail.json` S10-L4-8.1). Every security finding has an owner and a fix deadline: critical 7 days, high 30 days, medium 90 days, low by the next release (security design, patch_sla).
 8. Tests that fail now and then: not more than 2 % of all tests.
 9. The way back is tested before the release: the new APK is installed as an update over the previous release on the staging app with data and the migration passes (the roll-forward path; for the first release there is no previous release, so a fresh install with made-up data and the first migration are tested, and an update over an earlier build of the same version on staging), and the local restore drill passes within 5 minutes with no data lost (deployment design, restore_drill; Drive restore waits for SEC-P7). Going back to an older APK is impossible on Android, so a bad release that has shipped is fixed by a new version (ARCH-R-09). Until the first release has run both on staging, this item is an open condition (deployment design, rollback_proven; HO-DEP-01).
 10. The Developer signs the test report with the date. A release without this signature is not a release.

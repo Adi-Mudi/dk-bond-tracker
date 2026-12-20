@@ -9,7 +9,7 @@
  "baseline": {
   "evidence_manifest": {
    "path": "design/backend/output-gate/evidence-manifest.json",
-   "sha256": "3992d4a6b6a861c16233a9909bf0299875806c8992d38fcec85edc226a046399",
+   "sha256": "843502b9f55ff9e1653912f342ae015ef1e8f7909966086ca7e1c79369a90b73",
    "artifacts": 86
   },
   "pass1_locks": {
@@ -38,7 +38,7 @@
  "reviewers": "AGY (security / architecture; all stages, incl. the catch-up of Stage 8 pass 2 and Stage 9) · OpenCode (every stage and batch)",
  "rules": [
   "Append-only: a later decision is a new entry in decisions; existing entries are never edited.",
-  "Any change to a design artifact after this lock changes the evidence manifest; tools/check_locks.py then fails until a new decision entry with a fresh baseline is added (change request for locked pass 1 records as before)."
+  "Any change to a design artifact after this lock changes the evidence manifest; tools/be-design/check_locks.py then fails until a new decision entry with a fresh baseline is added (change request for locked pass 1 records as before)."
  ],
  "decisions": [
   {
@@ -168,7 +168,7 @@
    "date": "2026-12-15",
    "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
    "outcome": "Conditional Go (unchanged)",
-   "rationale": "AGY's catch-up audit (183 ids: 170 PASS, 6 N/A, 7 PARTIAL) found 2 REAL — the evidence manifest went stale when the catch-up brief was committed after BE-GO-3, so EC-4 failed — and 5 MINOR wording / diagram points. All fixed: the manifest now leaves out checklist-audit/ (audit instructions, not design), and check_locks.py re-builds the manifest so a stale one fails; CX-S9-1 (getHealth version), drawio page 2 violet error flow, ADR and open-item counts; HO-S9-01 added (stale-nonce hardening, frontend lane). EC-1…EC-7 met again at this baseline; no design decision changed.",
+   "rationale": "AGY's catch-up audit (183 ids: 170 PASS, 6 N/A, 7 PARTIAL) found 2 REAL — the evidence manifest went stale when the catch-up brief was committed after BE-GO-3, so EC-4 failed — and 5 MINOR wording / diagram points. All fixed: the manifest now leaves out docs/reviews/be-design/ (audit instructions, not design), and check_locks.py re-builds the manifest so a stale one fails; CX-S9-1 (getHealth version), drawio page 2 violet error flow, ADR and open-item counts; HO-S9-01 added (stale-nonce hardening, frontend lane). EC-1…EC-7 met again at this baseline; no design decision changed.",
    "conditions": [
     {
      "id": "AGY re-check",

@@ -9,7 +9,7 @@
   - SEC-15: tokens live in the Keystore;
   - DBC-22: Remove leaves no trace;
   - IR-04: a restore validates first and applies atomically.
-- Code: `design/db/physical/P5_pragmas.sql` · tests `design/db/physical/tests/test_p5_storage.py`. Full suite: **51 tests pass**.
+- Code: `design/db/physical/P5_pragmas.sql` · tests `tests/integration/test_p5_storage.py`. Full suite: **51 tests pass**.
 
 ## 1. Promises on the locked Settings screen, and how the database keeps them
 

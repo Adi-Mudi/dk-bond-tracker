@@ -144,7 +144,7 @@ Owner of every table's data: Developer (data owner). Writer = who creates rows (
 
 ## 10. Logical model validation walks (checklist S7-9.1 … 9.6, 10.1, 10.3)
 
-**Sample data (9.1).** The spec examples and ≥ 3 edge rows per entity of `design/db/physical/tests/test_p8_examples.py` were loaded against tables that carry exactly this model's keys, links and rules (Physical adds only types, indexes and triggers); all load and all bad rows are refused. Result: 0 key, link or rule gaps.
+**Sample data (9.1).** The spec examples and ≥ 3 edge rows per entity of `tests/integration/test_p8_examples.py` were loaded against tables that carry exactly this model's keys, links and rules (Physical adds only types, indexes and triggers); all load and all bad rows are refused. Result: 0 key, link or rule gaps.
 
 **Query join paths Q1–Q12 (9.2)** (`inputs/inputs_baseline.md` §7) — every path follows declared links only:
 

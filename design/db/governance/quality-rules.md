@@ -10,7 +10,7 @@
 | Currentness | age of facts and of the last backup visible | always shown | `last_fetched_at`, `fetch_run`, `last_backup_at` |
 | Uniqueness | one bought bond per company, one watched entry per ISIN and broker; one payment per month; one reminder per month | 100 % | B1 triggers, UNIQUE |
 
-Measured by: all automated tests in `design/db/physical/tests/` (run on every change in CI). Owner: Developer (data steward).
+Measured by: all automated tests in `tests/integration/` (run on every change in CI). Owner: Developer (data steward).
 
 **When a rule fails (S9-10.3):** nothing is quarantined, because a bad write is refused whole (CHECK, FK or trigger → the transaction rolls back) and the engine returns the contract error (L4 §5a), so the owner fixes the input on the screen. A failed fetch keeps the last good facts, writes `fetch_run` = failed and raises a fetch-failed alert. A failed startup check (`quick_check`, `foreign_key_check`) stops the app with the restore offer (`operations/runbooks.md`). Issue owner: the Developer; fix by the next release.
 

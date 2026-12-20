@@ -27,4 +27,4 @@ The Developer is the only responder and decides (errors-detail S9-L6-8.7). Decla
 - Health view: `observability/dashboards/daily-summary.md`
 - Log query: see Confirm 1
 - Way back from a bad release: roll forward — a fixed release with a higher version (`design/deployment/deployment-design.json`, roll-forward rule; Android blocks a downgrade)
-- design/backend/auth/incident-runbook.json; integration-runbook case 3
+- design/backend/auth-security/incident-runbook.json; integration-runbook case 3

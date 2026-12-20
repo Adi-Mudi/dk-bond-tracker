@@ -16,7 +16,7 @@ Baseline: **db-baseline 1.1.0** (locked 2026-12-11, tag `db-baseline-1.1.0`; 1.0
 | Migration policy | `design/db/migration-plan.md` (v1.1) |
 | Verification evidence | `design/db/verification/` (proof plan, evidence pack, configuration audit, go-live plan) |
 | Locks, gates, decisions | `design/db/locks/`, `design/db/gates.md`, `design/db/adr/`, `design/db/standards_register.md` |
-| Review records | `design/db/checklist_audit/` (briefs, AGY + OpenCode reports, `batchNN_dispositions.md`) |
+| Review records | `docs/reviews/db-design/` (briefs, AGY + OpenCode reports, `batchNN_dispositions.md`) |
 
 ## 2. Checks before the lock
 

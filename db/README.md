@@ -8,7 +8,7 @@ This folder **creates the real `bonds.db`**. Everything in `db/on-device/` is **
 | `changelog/v001/000_on_create_notx.sql` | create-time settings: `auto_vacuum`, `application_id` (outside a transaction) |
 | `changelog/v001/010_tables.sql` | 17 STRICT tables + 24 indexes (from `design/db/erd/physical_erd.json`) |
 | `changelog/v001/020_views.sql` | `v_bond_position`, `v_payment` (from `design/db/physical/P4_views.sql`) |
-| `changelog/v001/030_triggers.sql` | 62 rule triggers (from `design/db/physical/tools/gen_triggers.py`) |
+| `changelog/v001/030_triggers.sql` | 62 rule triggers (from `tools/db-physical/gen_triggers.py`) |
 | `changelog/v001/040_seed_reference.sql` | the 11 data websites (reference rows) |
 | `changelog/v001/090_version.sql` | `PRAGMA user_version = 1` |
 | `changelog/connection_pragmas.sql` | settings the engine runs on **every** connection (from P5) |

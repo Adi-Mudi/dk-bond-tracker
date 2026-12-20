@@ -20,7 +20,7 @@ OUT = ROOT / "docs/planning/security-requirements.md"
 VERSION = "0.4.0-dev.2+own-security-check"
 DATE = "2026-12-20"
 AREAS = [  # checklist area -> SEC ids whose statement covers it, and the design part that details it
-    ("4.1 Authentication", ["SEC-02", "SEC-11", "SEC-15"], "identity_access_2026_12; design/backend/auth/"),
+    ("4.1 Authentication", ["SEC-02", "SEC-11", "SEC-15"], "identity_access_2026_12; design/backend/auth-security/"),
     ("4.2 Session management", ["SEC-02", "SEC-15"], "identity_access_2026_12 (app lock timeout; loopback nonce per engine start)"),
     ("4.3 Authorization", ["SEC-01", "SEC-16"], "identity_access_2026_12; roles.json"),
     ("4.4 Data protection", ["SEC-01", "SEC-03", "SEC-04", "SEC-06", "SEC-12", "SEC-13", "SEC-14", "SEC-17"], "data_transport_2026_12; crypto-policy.json"),
@@ -121,7 +121,7 @@ MOBILE = [  # checklist groups 14 (logging and detection) and 15 (Android app, M
     ("14.1 Security events logged", [f"{AP}.logging.events", f"{LK}.audit_events", "NOTE:no sign-in, admin action or data export exists; the actor is always the one owner"]),
     ("14.2 No sensitive data in logs", [f"{AP}.logging.hygiene", f"{DT}.leakage.logs"]),
     ("14.3 Log retention and protection", [f"{DO}.incident.forensics", f"{AP}.logging.tamper", f"{LK}.audit_events"]),
-    ("14.4 Alerting on attacks", [f"{AP}.logging.denial_alerting", "NOTE:the written threshold: more than 20 auth_failed in 10 minutes, or 3 rejected OAuth callbacks in 10 minutes, logs auth_anomaly once and flags the daily summary line; no one is paged — there is no operator (design/backend/auth/auth-detail.json › S7-L5-7.10)"]),
+    ("14.4 Alerting on attacks", [f"{AP}.logging.denial_alerting", "NOTE:the written threshold: more than 20 auth_failed in 10 minutes, or 3 rejected OAuth callbacks in 10 minutes, logs auth_anomaly once and flags the daily summary line; no one is paged — there is no operator (design/backend/auth-security/auth-detail.json › S7-L5-7.10)"]),
     ("14.5 Time source", [f"{DO}.incident.forensics", "NOTE:there is no server; the phone's clock is set by Android from the network, and every log line is written in UTC"]),
     ("14.6 Incident readiness", [f"{DO}.incident.severity", f"{DO}.incident.actions", f"{DO}.incident.comms", f"{DO}.vulnerability.intake"]),
     ("15.1 Secure storage", [f"{IA}.tokens_and_sessions.google_refresh_token", f"{DT}.rest_and_keys.key_lifecycle"]),

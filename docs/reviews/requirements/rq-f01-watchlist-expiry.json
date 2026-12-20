@@ -1,7 +1,7 @@
 {
   "id": "requirements-rq-f01-watchlist-expiry",
   "title": "Change batch RQ-F-01 — the watchlist expiry job is off in version 1 (DBC-11)",
-  "version": "0.1.0+closed-both-pass",
+  "version": "0.1.1-dev.1+files-moved-to-the-new-folder-plan",
   "date": "2026-12-18",
   "finding": "docs/reviews/requirements/overview-batch03.json › findings › RQ-F-01",
   "decision_source": "DBC-11 (owner ruling, core data rules): there SHALL be NO automatic deletion of Watchlist entries in MVP; supersedes WL-X7 and ST-X5; DBC-H2 (coming soon) brings an expiry that asks the owner first. Already followed by design/architecture (job \"off in version 1, DBC-11\"), contracts/catalog.json and contracts/schemas/prefs.json.",
@@ -9,14 +9,14 @@
     {
       "id": "CR-BE-L-05",
       "files": [
-        "design/backend/tools/gen_plans.py",
+        "tools/be-design/gen_plans.py",
         "design/backend/service-layer-plan.json (generated)",
-        "design/backend/async/async-catalog.json 1.0.2",
+        "design/backend/async-jobs/async-catalog.json 1.0.2",
         "design/backend/layers/layers-detail.json 1.3.12 (change_requests)",
         "design/backend/locks/s3-layers-pass1-v0.6.0.json (new pass 1 lock)",
         "design/backend/be-lock.json (s3 → v0.6.0, BE-GO-17)",
         "design/backend/README.md",
-        "design/backend/async/async-detail.json 1.3.7",
+        "design/backend/async-jobs/async-detail.json 1.3.7",
         "design/backend/data-access/data-access-detail.json 1.3.5",
         "design/backend/api/api-detail.json 1.3.4"
       ],
@@ -37,9 +37,9 @@
     {
       "id": "CR-BE-A-01",
       "files": [
-        "design/backend/async/async-outline.json 1.0.2 (job list item 2, ordering rule, changelog)",
+        "design/backend/async-jobs/async-outline.json 1.0.2 (job list item 2, ordering rule, changelog)",
         "design/backend/locks/s6-async-pass1-v0.2.0.json (new pass 1 lock)",
-        "design/backend/async/async-detail.json (lock_basis)",
+        "design/backend/async-jobs/async-detail.json (lock_basis)",
         "design/backend/be-lock.json (s6 → v0.2.0, BE-GO-18)",
         "design/backend/README.md"
       ],

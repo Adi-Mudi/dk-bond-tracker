@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.8.7-dev.1+files-moved-to-the-new-folder-plan",
+ "version": "0.8.7-dev.2+files-moved-to-the-new-folder-plan",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -1066,12 +1066,12 @@
   "response_time": {
    "api": "per call on loopback (design/backend/inputs/inputs.json latency_budget, approved): reads p95 ≤ 200 ms, p99 ≤ 500 ms; writes p95 ≤ 300 ms, p99 ≤ 800 ms; fetch p95 ≤ 15 s, p99 ≤ 30 s; measured over 20 runs at the NFR-CAP-001 volume.",
    "screen": "NFR-PERF-001 warm screen open ≤ 2.0 s p95 (5 opens, reference device, offline); NFR-CAP-001 ≤ 3.0 s p95 at 500 bonds / 10,000 ledger rows.",
-   "cold_start": "NFR-PERF-004 cold open ≤ 3.5 s worst of 3; engine share ≤ 2.0 s to the first getHealth 200 without a migration (design/backend/runtime/runtime-detail.json S10-L3-5.3); restart after a kill ≤ 10 s (NFR-REL-005).",
+   "cold_start": "NFR-PERF-004 cold open ≤ 3.5 s worst of 3; engine share ≤ 2.0 s to the first getHealth 200 without a migration (design/backend/runtime-config/runtime-detail.json S10-L3-5.3); restart after a kill ≤ 10 s (NFR-REL-005).",
    "db_query": "every hot query is measured on the 10-year heavy load: Q1–Q12 ≤ 12.7 ms (Q4 returns ledger 12.626 ms is a full scan by design; Q12 scans watchlist_entry; Q11 shows a scan only on the goal-less fixture — the planner uses ix_bond_position_goal_id once goals exist) (design/db/physical/P8_measured_baseline.md); database share of a screen ≤ 13 ms (design/db/operations/topology.md); per-endpoint query-count and time budgets in design/backend/data-access/data-access-detail.json S5-L3-5.6 (getDashboard ≤ 8 queries / ≤ 40 ms …); a hot query over 50 ms is logged as slow.",
    "throughput": "no throughput target beyond the peak (≈ 10 requests / s for under 1 s, one user); the latency budgets govern (design/db/inputs/inputs_baseline.md §7 \"Throughput\").",
    "tail": "p99 set for every call type (500 ms / 800 ms / 30 s) and hard maxima: app timeouts read 5 s, save 10 s, fetch 30 s; cold open as the worst of 3.",
    "end_to_end": "screen open 2.0 s = app render + loopback call(s) p95 ≤ 200 ms each + database share ≤ 13 ms; fetch 30 s = loopback + engine + up to 11 sources (each connect 5 s / read 10 s, 2 at a time) inside the 30 s request deadline (ADR-BE-0004, integration S8-L2-3.10).",
-   "async": "design/backend/async/async-detail.json S6-L2-3.5 job deadlines: midnight job 5 min, watchlist expiry 1 min (the job is OFF in version 1: DBC-11, CR-BE-A-01), alert rules 1 min, alert e-mail copy 30 s, auto-fetch 30 s per source / 5 min per run, update check 30 s, feedback send 30 s per message, first start 1 min; queue wait: one job thread, jobs due at app open run within the run."
+   "async": "design/backend/async-jobs/async-detail.json S6-L2-3.5 job deadlines: midnight job 5 min, watchlist expiry 1 min (the job is OFF in version 1: DBC-11, CR-BE-A-01), alert rules 1 min, alert e-mail copy 30 s, auto-fetch 30 s per source / 5 min per run, update check 30 s, feedback send 30 s per message, first start 1 min; queue wait: one job thread, jobs due at app open run within the run."
   },
   "client_vitals": {
    "web": "not applicable: no web pages (Core Web Vitals, TTFB and Lighthouse lab metrics are web metrics).",
@@ -1084,7 +1084,7 @@
    "pools_n_plus_1": "design/backend/data-access/data-access-detail.json S5-L3-6.1 (4 request threads, small read pool + one writer), S5-L3-6.7 pool size by Little's Law, S5-L3-5.2 / S5-L5-8.7 no N+1 (fixed query count per list, query-counter test); HTTP pool one per host (integration S8-L2-3.9)."
   },
   "resources": {
-   "cpu_memory": "engine peak RSS ≤ 150 MB at the NFR-CAP-001 volume, memory_high warning above 300 MB in a day (design/backend/runtime/runtime-detail.json S10-L2-4.4); no CPU % target on a phone — the frame stall target (NFR-CAP-003) and screen times stand for it.",
+   "cpu_memory": "engine peak RSS ≤ 150 MB at the NFR-CAP-001 volume, memory_high warning above 300 MB in a day (design/backend/runtime-config/runtime-detail.json S10-L2-4.4); no CPU % target on a phone — the frame stall target (NFR-CAP-003) and screen times stand for it.",
    "payload_network": "responses ≈ 150 KB largest, requests per screen ≤ 3 at once (api-detail chattiness), JSON only on loopback (no compression needed); outbound pages capped at 2 MB / 25 MB with gzip / br decoded (integration S8-L2-3.13).",
    "mobile": "background work: no WorkManager job and no foreground service in v1 — jobs run while the app process is alive (ADR-BE-0008), so no wake locks; battery: no background polling. Not set yet: an APK download-size budget and a whole-app memory budget (engine 150 MB is set) — HO-NFR-05.",
    "energy": "not applicable as a measured target: one user, short sessions, no server; battery behaviour covered by \"no background work\" above.",
@@ -1152,7 +1152,7 @@
      "limit": "job deadlines",
      "value": "midnight run 5 min; watchlist expiry 1 min (the job is OFF in version 1: DBC-11, CR-BE-A-01); alert rules 1 min; alert e-mail copy 30 s; auto-fetch 30 s per source / 5 min per run; update check 30 s; feedback send 30 s per message; first start 1 min",
      "where": "job runner",
-     "source": "design/backend/async/async-detail.json S6-L2-3.5"
+     "source": "design/backend/async-jobs/async-detail.json S6-L2-3.5"
     },
     {
      "limit": "DB acquire timeout",
@@ -1176,7 +1176,7 @@
      "limit": "engine memory",
      "value": "≤ 150 MB peak (warn 300 MB)",
      "where": "engine",
-     "source": "design/backend/runtime/runtime-detail.json S10-L2-4.4"
+     "source": "design/backend/runtime-config/runtime-detail.json S10-L2-4.4"
     },
     {
      "limit": "logs",
@@ -1212,7 +1212,7 @@
      "limit": "feedback send attempts",
      "value": "5 per row (15 min × 2^(n−1) ± 20 %)",
      "where": "outbox job",
-     "source": "design/backend/async/async-detail.json S6-L3-6.2"
+     "source": "design/backend/async-jobs/async-detail.json S6-L3-6.2"
     },
     {
      "limit": "debug failure pages",
@@ -1248,7 +1248,7 @@
      "limit": "shell start-up poll",
      "value": "getHealth every 200 ms for up to 15 s, then the start-up error with Retry",
      "where": "Flutter shell",
-     "source": "design/backend/runtime/runtime-detail.json S10-L3-5.3"
+     "source": "design/backend/runtime-config/runtime-detail.json S10-L3-5.3"
     },
     {
      "limit": "recursion depth",
@@ -1357,7 +1357,7 @@
    "target": "no server uptime %: availability = 100 % clean local start after an abnormal exit (NFR-REL-006) and 100 % of tier-1 flows working offline (NFR-PERF-002) (design/db/operations/topology.md service levels). Not 100 % uptime of anything remote.",
    "mtd": "maximum tolerable downtime of the app: 1 day (the owner records payments monthly and checks payouts a few times a week); of an outside source: indefinite (last-known data, 11 sources).",
    "rpo_rto": "RPO: zero committed writes lost on a crash (NFR-REL-001); on phone loss — the last Drive backup (NFR-REL-004), but the flag DRIVE_BACKUP is off, so today the off-device RPO is unbounded. RTO: restart ≤ 10 s (NFR-REL-005), full restore ≤ 5 min for ≤ 10k ledger rows (NFR-REL-007).",
-   "available_defined": "\"available\" = the app starts and getHealth answers 200 (bonds.db opens, schema version matches, a write lock can be taken — design/backend/runtime/runtime-detail.json S10-L3-5.2) and tier-1 screens open within NFR-PERF-001; measured on the device in the L3 passes; there is no planned maintenance.",
+   "available_defined": "\"available\" = the app starts and getHealth answers 200 (bonds.db opens, schema version matches, a write lock can be taken — design/backend/runtime-config/runtime-detail.json S10-L3-5.2) and tier-1 screens open within NFR-PERF-001; measured on the device in the L3 passes; there is no planned maintenance.",
    "mtbf_mttr": "MTBF: 0 crashes in a 30-minute soak (NFR-REL-003) and Android vitals crash rate below 1.09 % / ANR below 0.47 %; MTTR: restart ≤ 10 s (REL-005), restore ≤ 5 min (REL-007).",
    "chain": "hard dependencies of tier 1 are all on the phone (OS, file, engine) — no remote dependency in the chain, so the local target is not capped by any vendor; tier 2 / 3 depend on vendors without SLA and are allowed to degrade."
   },
@@ -1383,11 +1383,11 @@
    "fail_safe": "critical flows stop in a safe state: a failed save writes nothing (one transaction); Move verifies the holding and commits all schedule rows or none; a failed restore leaves the current file untouched (refusal, never partial — NFR-REL-002); unknown errors deny (500, no partial write). Safety as an ISO 25010 characteristic is NA (NFR-SAFE-NA1: no physical harm)."
   },
   "self_healing": {
-   "health": "design/backend/runtime/runtime-detail.json S10-L3-5.1 liveness (engine thread alive), S10-L3-5.2 readiness (getHealth: file opens, schema version, write lock), S10-L3-5.10 at most one automatic restart, then the owner retries.",
+   "health": "design/backend/runtime-config/runtime-detail.json S10-L3-5.1 liveness (engine thread alive), S10-L3-5.2 readiness (getHealth: file opens, schema version, write lock), S10-L3-5.10 at most one automatic restart, then the owner retries.",
    "load_shedding": "429 with Retry-After on the 20 rate-grouped operations; DatabaseBusy after the 2 s acquire wait → 500 and app Retry (performance_capacity_2026_12.scale.overload).",
-   "shutdown": "design/backend/runtime/runtime-detail.json S10-L3-5.4 / 5.8: Android may kill without warning, so correctness never depends on a clean stop (atomic writes, job leases taken over at next start, outbox resends); an orderly stop finishes the open transaction within the grace period.",
-   "dead_letter": "feedback_outbox rows that fail 5 times stay failed, are shown to the owner and can be resent (retryFeedback); consumers are idempotent by row id (design/backend/async/async-detail.json S6-L3-6.2).",
-   "kill_switches": "runtime switches the owner controls without an update: autoFetch, emailAlert, disconnectGmail, disconnectDrive; build flags DRIVE_BACKUP (off until its proofs pass) and DEBUG_TOOLS (design/backend/runtime/runtime-detail.json S10-L2-3.6); a source is switched off by is_enabled in a release."
+   "shutdown": "design/backend/runtime-config/runtime-detail.json S10-L3-5.4 / 5.8: Android may kill without warning, so correctness never depends on a clean stop (atomic writes, job leases taken over at next start, outbox resends); an orderly stop finishes the open transaction within the grace period.",
+   "dead_letter": "feedback_outbox rows that fail 5 times stay failed, are shown to the owner and can be resent (retryFeedback); consumers are idempotent by row id (design/backend/async-jobs/async-detail.json S6-L3-6.2).",
+   "kill_switches": "runtime switches the owner controls without an update: autoFetch, emailAlert, disconnectGmail, disconnectDrive; build flags DRIVE_BACKUP (off until its proofs pass) and DEBUG_TOOLS (design/backend/runtime-config/runtime-detail.json S10-L2-3.6); a source is switched off by is_enabled in a release."
   },
   "client": {
    "process_death": "saved data survives (every save is committed); unsaved form input and screen position after Android kills the app in the background are not designed yet (Flutter state restoration) — HO-NFR-06.",
@@ -1529,13 +1529,13 @@
    "export": "no export by owner ruling (ST-D1, retention-and-erasure.md): the Drive backup is the only copy-out and it is off until the flag DRIVE_BACKUP is switched on; the owner is the only data subject and holds the file on the phone. This is final: nothing is ever exported or shared from the app (Developer ruling FE-S-06, 2026-12-18; PRD AF-A11, WL-F2)."
   },
   "flexibility": {
-   "adaptability": "behaviour that differs per build is configuration, not code: config_keys table and flags in design/backend/runtime/runtime-detail.json (outline config sources); one market (India, INR) — no per-market switches needed.",
+   "adaptability": "behaviour that differs per build is configuration, not code: config_keys table and flags in design/backend/runtime-config/runtime-detail.json (outline config sources); one market (India, INR) — no per-market switches needed.",
    "i18n": "Unicode throughout (UTF-8, NFC), dates and money formatted by one shared formatter (INR, Indian grouping, en-IN); all UI text through Flutter l10n resources (HO-FE-04 localisation rule); English only, RTL not applicable for an English-only app (HO-FE-04 says so).",
    "installability": "install, update over the old version (data kept, NFR-CMP-002) and uninstall pass on the reference device in the release pass; update path: a signed APK from GitHub Releases (NFR-FLX-002); install size budget HO-NFR-05.",
    "replaceability": "vendors sit behind one gateway module each (integration S8-L1-1.13), the engine behind the HTTP contract, the database behind the repository layer; hardest to replace: serious_python (the embedding, ADR-BE-0008) and SQLite.",
    "localisation": "not applicable now: English only; the l10n resource rule keeps a new language a resource change (no translation workflow until a second language is wanted).",
    "portability": "the app runs the same in debug and release builds; no cloud host to move; provider-specific services: Google (Gmail, Drive backup) and GitHub Releases, each with an exit plan (integration lock_2026_12.decision.exit).",
-   "flags": "design/backend/runtime/runtime-detail.json S10-L2-3.6: DRIVE_BACKUP (owner: Developer, purpose: keep Drive off until the proofs of SEC-P7 pass, removed in the release after that), DEBUG_TOOLS (debug builds only, permanent by design)."
+   "flags": "design/backend/runtime-config/runtime-detail.json S10-L2-3.6: DRIVE_BACKUP (owner: Developer, purpose: keep Drive off until the proofs of SEC-P7 pass, removed in the release after that), DEBUG_TOOLS (debug builds only, permanent by design)."
   },
   "code_quality": {
    "modularity": "three layers with closed boundaries and feature folders (design/backend/layers, ADR-BE-0001…0003); 19 import-linter contracts in apps/backend/.importlinter.ini forbid upward and cross-feature imports and cycles.",

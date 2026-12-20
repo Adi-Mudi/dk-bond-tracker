@@ -6,11 +6,11 @@ Repository (absolute): `/mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_exc
 
 ## 0. Background
 The app: Flutter Android shell + embedded Python 3.13 engine on `127.0.0.1:5000` (X-DKBT-Nonce), SQLite `bonds.db`; one owner, one phone; outbound only to public market sources, the Gmail API (gmail.send), GitHub Releases; Google Drive held behind SEC-P7. The contract checklist (04) is closed. Now the security design checklist `tools/checklists/design/07_security.json` is audited in 6 batches, one per subtab. Print the checkpoints: `python3 -B docs/reviews/security-design/show_batch.py 1` (md5 `7fa3fc0cc7e1e93b855c6f62549286d6`). Approvals are PROVISIONAL (Developer's delegation); the Developer signs once at the end. AGENTS.md "Checklist Audit Loop" applies.
-Security design home: `design/security/` — `security-design.json` (approved Security Plan v1.1.0 as `baseline_security_plan`, `current_alignment_2026_12` A1…A12, and the new `overview_2026_12`), `threat-model.json`, `asvs-l2.csv`, `masvs-l2.csv`, `roles.json`, `crypto-policy.json`, `risks.json`. Back-end security homes: `design/backend/auth/`, `design/backend/integrations/`.
+Security design home: `design/security/` — `security-design.json` (approved Security Plan v1.1.0 as `baseline_security_plan`, `current_alignment_2026_12` A1…A12, and the new `overview_2026_12`), `threat-model.json`, `asvs-l2.csv`, `masvs-l2.csv`, `roles.json`, `crypto-policy.json`, `risks.json`. Back-end security homes: `design/backend/auth-security/`, `design/backend/integrations/`.
 
 ## 1. What to audit
 All 39 checkpoints S1-L1-1.1 … S1-L3-7.3. Author's verdicts and evidence: `docs/reviews/security-design/batch01-overview.json`. New in this batch: `overview_2026_12` in security-design.json.
-Look hardest at: 2.7 regulation check (is the DPDP personal-purpose exemption claim right? CRA?); 4.2 the OWASP Top 10 2025 / API Top 10 2023 category names and whether each control is real (cross-check contracts/openapi.yaml, design/backend/auth/); 2.4 SoA honesty; 3.1 "one section per subtab"; 6.2 / 6.4 avoided or only claimed; pending vs partial.
+Look hardest at: 2.7 regulation check (is the DPDP personal-purpose exemption claim right? CRA?); 4.2 the OWASP Top 10 2025 / API Top 10 2023 category names and whether each control is real (cross-check contracts/openapi.yaml, design/backend/auth-security/); 2.4 SoA honesty; 3.1 "one section per subtab"; 6.2 / 6.4 avoided or only claimed; pending vs partial.
 
 ## 2. How to judge
 PASS = the verdict is right for this system and the evidence exists and says what the row claims. PARTIAL = something missing or a claim wrong. FAIL = not answered or verdict wrong. REAL = would mislead a builder or breaks a rule; MINOR = wording / count.

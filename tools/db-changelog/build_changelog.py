@@ -5,7 +5,7 @@ from the design sources. Never hand-edit the generated files — change the desi
     python3 tools/db-changelog/build_changelog.py --check    (drift guard; exit 1 on any drift)
 
 Sources: design/db/erd/physical_erd.json (tables, CHECKs, indexes), design/db/physical/P4_views.sql,
-design/db/physical/tools/gen_triggers.py (triggers → also design/db/physical/P2_triggers.sql),
+tools/db-physical/gen_triggers.py (triggers → also design/db/physical/P2_triggers.sql),
 design/db/physical/P5_pragmas.sql, and SEED below (reference data).
 Build order: on-create pragmas → tables → views → triggers → seed → version.
 
@@ -94,8 +94,8 @@ def pragma_block(name):
 
 def design_files(version):
     """The whole schema as the design builds it, as base-version changelog files (name → body)."""
-    trig_sql = run(D("design", "db", "physical", "tools", "gen_triggers.py"), D("design", "db", "erd", "physical_erd.json"))
-    tables = statements(run(D("design", "db", "physical", "tools", "gen_ddl.py"), D("design", "db", "erd", "physical_erd.json")))
+    trig_sql = run(D("tools", "db-physical", "gen_triggers.py"), D("design", "db", "erd", "physical_erd.json"))
+    tables = statements(run(D("tools", "db-physical", "gen_ddl.py"), D("design", "db", "erd", "physical_erd.json")))
     views = [s.strip() + ";" for s in re.sub(r"--[^\n]*", "", _read(D("design", "db", "physical", "P4_views.sql"))).split(";") if s.strip()]
     seed = [f"INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('{seed_id(i)}', '{c}', '{n}', '{u}', {rank});"
             for i, (c, n, u, rank) in enumerate(SEED, 1)]

@@ -108,7 +108,7 @@ Method: for every table the functional dependencies are written from the busines
 
 ## 8. Anomaly check per table (checklist S7-7.15)
 
-Each table was walked for the three anomalies with the edge rows of `design/db/physical/tests/test_p8_examples.py` (≥ 3 per entity, same keys and rules as this model):
+Each table was walked for the three anomalies with the edge rows of `tests/integration/test_p8_examples.py` (≥ 3 per entity, same keys and rules as this model):
 
 | Anomaly | Result | Why |
 |---|---|---|

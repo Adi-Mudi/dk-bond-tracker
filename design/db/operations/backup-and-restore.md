@@ -12,7 +12,7 @@
   - RPO = the last successful backup, its age shown (NFR-REL-004);
   - restore ≤ 5 min for ≤ 10k ledger rows (NFR-REL-007);
   - restart ≤ 10 s (NFR-REL-005).
-- **Tested by:** `design/db/physical/tests/test_p5_storage.py` (snapshot + verified restore; refuses foreign or newer files).
+- **Tested by:** `tests/integration/test_p5_storage.py` (snapshot + verified restore; refuses foreign or newer files).
 - **Key on a new phone:** `design/security/backup-encryption.md` (CR-018, closes inputs §17 O2).
 
 ## Backup and restore rules (checklist S10-6.x, S10-4.5, S10-4.6; 2026-12-10)

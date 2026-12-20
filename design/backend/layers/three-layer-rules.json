@@ -29,10 +29,10 @@
     "S1-L1-1.3": {
       "title": "Subtab order followed",
       "status": "done (deviations DV-1, DV-2 recorded)",
-      "design": "Inputs (gate 2026-12-13) → Layers → API → Data access → Async → Auth → Integrations → Errors & logs → Runtime → Output, each gate before the next (stages.json; pass2-review gates dated 2026-12-14…15); every pass 1 lock before its pass 2 (tools/check_locks.py: pass 2 after lock for all 8). Two deviations, recorded in deviations: DV-1 this subtab's own record was written last (2026-12-15) although its rules were followed from the start; DV-2 the Layers pass 1 outline was first committed 43 minutes before the Inputs gate decision was committed.",
+      "design": "Inputs (gate 2026-12-13) → Layers → API → Data access → Async → Auth → Integrations → Errors & logs → Runtime → Output, each gate before the next (stages.json; pass2-review gates dated 2026-12-14…15); every pass 1 lock before its pass 2 (tools/be-design/check_locks.py: pass 2 after lock for all 8). Two deviations, recorded in deviations: DV-1 this subtab's own record was written last (2026-12-15) although its rules were followed from the start; DV-2 the Layers pass 1 outline was first committed 43 minutes before the Inputs gate decision was committed.",
       "evidence": [
         "stages.json",
-        "tools/check_locks.py",
+        "tools/be-design/check_locks.py",
         "deviations"
       ]
     },
@@ -61,7 +61,7 @@
       "evidence": [
         "locks/",
         "*/pass1-walkthrough.json",
-        "tools/check_locks.py"
+        "tools/be-design/check_locks.py"
       ]
     },
     "S1-L2-2.1": {
@@ -84,9 +84,9 @@
     "S1-L2-2.3": {
       "title": "Async catalog",
       "status": "done",
-      "design": "async/async-catalog.json: every job, its producer, consumer, schedule, input schema, owner, the outbox queue and the state machines.",
+      "design": "async-jobs/async-catalog.json: every job, its producer, consumer, schedule, input schema, owner, the outbox queue and the state machines.",
       "evidence": [
-        "async/async-catalog.json"
+        "async-jobs/async-catalog.json"
       ]
     },
     "S1-L2-2.4": {
@@ -101,10 +101,10 @@
     "S1-L2-2.5": {
       "title": "Data-access + runtime notes",
       "status": "done",
-      "design": "Data access per service: data-access/service-notes.json (generated: transaction, tables, queries per service) with data-access-detail (cache rule: none, ADR-BE-0009). Runtime: runtime/runtime-detail.json config key table and probes — one engine process, so one runtime note.",
+      "design": "Data access per service: data-access/service-notes.json (generated: transaction, tables, queries per service) with data-access-detail (cache rule: none, ADR-BE-0009). Runtime: runtime-config/runtime-detail.json config key table and probes — one engine process, so one runtime note.",
       "evidence": [
         "data-access/service-notes.json",
-        "runtime/runtime-detail.json"
+        "runtime-config/runtime-detail.json"
       ]
     },
     "S1-L2-2.6": {
@@ -147,7 +147,7 @@
       "design": "Card 3 of the overview (drawio page 3), new: fetch_run, job_run, feedback_outbox, Gmail link, engine process and goal — states from schema.sql CHECK values and the async / auth / runtime records; update_check keeps only its last result, so it has none.",
       "evidence": [
         "backend_design_overview.html card 3",
-        "async/async-catalog.json state_machines"
+        "async-jobs/async-catalog.json state_machines"
       ]
     },
     "S1-L2-2.11": {
@@ -157,7 +157,7 @@
       "evidence": [
         "backend_design_overview.html card 1",
         "inputs/inputs.json trust_boundaries",
-        "auth/auth-detail.json S7-L5-7.6"
+        "auth-security/auth-detail.json S7-L5-7.6"
       ]
     },
     "S1-L2-2.12": {
@@ -182,7 +182,7 @@
       "design": "locks/ holds the current lock of all 8 two-pass subtabs (v0.N.0, SHA-256 of every pass 1 record, approver name, role, date); s3 v0.1.0 signed by the Developer, current ones PROVISIONAL until the final signature.",
       "evidence": [
         "locks/",
-        "tools/check_locks.py"
+        "tools/be-design/check_locks.py"
       ]
     },
     "S1-L2-3.1": {
@@ -281,9 +281,9 @@
       "status": "done (AGY catch-up pending for Runtime pass 2)",
       "design": "AGY, the security reviewer of the Security Plan roles, reviewed Auth (subtab 7), Integrations (8) and Runtime pass 1 (10); Runtime pass 2 and Stage 9 wait for AGY's catch-up (open item, before the final sign-off).",
       "evidence": [
-        "auth/pass2-review.json",
+        "auth-security/pass2-review.json",
         "integrations/pass2-review.json",
-        "runtime/pass2-review.json"
+        "runtime-config/pass2-review.json"
       ]
     },
     "S1-L3-4.4": {
@@ -292,9 +292,9 @@
       "design": "Checked absent, each with its record: retries without idempotency (Idempotency-Key on writes, job claims, outbox delete-after-send — api-detail, async-detail); idempotency keys made by the server (the app makes the key — api-detail); transactions in controllers (unit of work owned by the first service — layers-detail 4.x); N+1 queries and unbounded queries (query-index-map; list bounds and keyset paging — data-access-detail, api-detail); dual writes (outbox in the same transaction — data-access-outline, async-detail); threads in request handlers (long work on the job door — ADR-BE-0004, 0005); secrets in config files (none ship — auth-detail S7-L4-6.4, S7-L5-7.19).",
       "evidence": [
         "api/api-detail.json",
-        "async/async-detail.json",
+        "async-jobs/async-detail.json",
         "data-access/data-access-detail.json",
-        "auth/auth-detail.json"
+        "auth-security/auth-detail.json"
       ]
     },
     "S1-L3-4.5": {
@@ -460,7 +460,7 @@
       "budget": "zero running cost: no server, no paid API, free Google and GitHub quotas"
     },
     "quality_goals": "inputs/inputs.json quality_goals (ranked 1–5 with numbers)",
-    "design": "Three layers in feature folders (layers/), API (contracts/, api/), data access and transactions (data-access/), async and jobs (async/), auth (auth/), integrations (integrations/), errors and logs (errors-logs/), runtime and config (runtime/); cards 1–3 of the overview",
+    "design": "Three layers in feature folders (layers/), API (contracts/, api/), data access and transactions (data-access/), async and jobs (async-jobs/), auth (auth-security/), integrations (integrations/), errors and logs (errors-logs/), runtime and config (runtime-config/); cards 1–3 of the overview",
     "alternatives": [
       {
         "decision": "layering",
@@ -525,7 +525,7 @@
   "deviations": [
     {
       "id": "DV-1",
-      "what": "subtab 1 (this record) was never written before Inputs opened; it was found missing by tools/check_counts.py on 2026-12-15 and written last",
+      "what": "subtab 1 (this record) was never written before Inputs opened; it was found missing by tools/be-design/check_counts.py on 2026-12-15 and written last",
       "impact": "none on the design: its rules (three layers, feature folders, subtab order, two passes, design before code) were followed and are each evidenced above",
       "owner": "Developer (accept at the final sign-off)"
     },

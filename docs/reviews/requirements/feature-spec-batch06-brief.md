@@ -9,7 +9,7 @@ Checklist: `tools/checklists/requirements/08_feature-spec.json`, subtab 4 Impact
 
 ## 1. What to audit
 - For each of the 70 rows: is the verdict right and the evidence real? Are the 5 partials (1.2, 8.2, 8.4, 9.3, 10.2) honest? Is "not applicable for this feature, rule written in the template" a fair verdict for the migration (group 5), parallel window (4) and rollout rows?
-- FEAT-009 §4: are the derived lines true against `design/backend/coverage/coverage.csv` and `docs/planning/feature-component-map.csv`? Is the "what crosses each link" text right? Is the client list complete (assumption A5, contract EX-8)?
+- FEAT-009 §4: are the derived lines true against `design/backend/inputs/coverage.csv` and `docs/planning/feature-component-map.csv`? Is the "what crosses each link" text right? Is the client list complete (assumption A5, contract EX-8)?
 - FEAT-009 §12: is each breaking-change answer, impact decision and launch record true (contract 0.4.3, schema, threat model TB3, NFR-CAP-001, NFR-REL-003, NFR-OBS-002, DC-004, DC-016, DC-020, ADR-0007, ADR-OBS-0001, user docs plan)?
 - The scaffold and lint: does `dependencies()` derive correctly for other features (try one or two codes), and does the lint catch a drifted §4 line and a missing §12 part?
 - Run: `check_versions.py --base origin/feat` (fetch the real `origin feat` first), `check_locks.py`, `gen_feature_spec.py --check`, `check_feature_specs.py`, `gen_traceability.py --check`, `gen_glossary.py --check`, the structure check.

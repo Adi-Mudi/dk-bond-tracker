@@ -4,7 +4,7 @@
 - Input: physical v0.1.0 (P1) + L4 integrity rules B1–B16 (logical v0.5.0) + contract enums (`contracts/shared-conventions.json`).
 - Method: Connolly & Begg Step 3.3 ("design general constraints"). SQLite docs: CHECK, generated columns, CREATE TRIGGER, RAISE.
 - Checker: `check_levels.py physical … --against logical … --technical created_at,updated_at` → **0 errors**.
-- Tests: `python3 -m unittest design/db/physical/tests/test_p2_rules.py` → **33 tests, all pass**. Each rule is tried with good data (must pass) and bad data (must be refused).
+- Tests: `python3 -m unittest tests/integration/test_p2_rules.py` → **33 tests, all pass**. Each rule is tried with good data (must pass) and bad data (must be refused).
 
 ## 1. Where each kind of rule lives
 
@@ -72,7 +72,7 @@ Every message starts with its rule id (e.g. `B1: DBC-01 …`), so the engine map
 Already enforced by P1 keys: **B3** one holding per position (PK), **B9** one payment per month (UNIQUE), one reminder per holding + month + type (UNIQUE), raw data cleared with its fetch run (Cascade). **B10** single writer is enforced by the engine (only the fetch merge writes facts).
 
 ## 6. Tests and what they caught
-`design/db/physical/tests/test_p2_rules.py`: 33 tests in 10 groups (domains, reference, B1, B2, B4–B6, B7, B8/B9/B16, B11/B12, B14, technical).
+`tests/integration/test_p2_rules.py`: 33 tests in 10 groups (domains, reference, B1, B2, B4–B6, B7, B8/B9/B16, B11/B12, B14, technical).
 
 | Found by testing | Fix |
 |---|---|
@@ -82,9 +82,9 @@ Already enforced by P1 keys: **B3** one holding per position (PK), **B9** one pa
 ## 7. Files
 - `design/db/erd/physical_erd.json`: physical v0.2.0 (column checks, generated column, anchored table rules)
 - `design/db/physical/P2_triggers.sql`: 62 triggers since CR-016 (60 since CR-011, 58 at P7, 56 at P2; generated, do not hand-edit)
-- `design/db/physical/tools/gen_ddl.py`: diagram → CREATE TABLE / INDEX SQL
-- `design/db/physical/tools/gen_triggers.py`: diagram → trigger SQL
-- `design/db/physical/tests/test_p2_rules.py`: the rule tests
+- `tools/db-physical/gen_ddl.py`: diagram → CREATE TABLE / INDEX SQL
+- `tools/db-physical/gen_triggers.py`: diagram → trigger SQL
+- `tests/integration/test_p2_rules.py`: the rule tests
 
 Next: **P3, indexes** for the screens' filters, sorts and searches.
 

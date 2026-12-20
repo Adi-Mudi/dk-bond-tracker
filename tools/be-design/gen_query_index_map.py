@@ -1,0 +1,120 @@
+"""Query-to-index map (backend checklist S5-L5-9.2): loads the DB lane's heavy 10-year volume
+(tools/db-physical/p3_workload.py, random.seed(1), so the data is the same on every run), runs
+EXPLAIN QUERY PLAN for every designed repository query and writes design/backend/data-access/query-index-map.json.
+Timings are machine-dependent and are kept in the DB lane's P8 record, not here; plans are deterministic for
+one SQLite version, so --check compares the plans.
+    python3 -B tools/be-design/gen_query_index_map.py          # write
+    python3 -B tools/be-design/gen_query_index_map.py --check  # fresh | stale
+"""
+import contextlib, io, json, os, re, runpy, sqlite3, sys
+
+W = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+P = lambda *a: os.path.join(W, *a)
+OUT = P("design/backend/data-access/query-index-map.json")
+VER = "1.0.6+files-moved-to-the-new-folder-plan"
+
+argv = sys.argv[:]
+sys.argv = ["p3_workload.py", P("design/db/erd/physical_erd.json")]
+with contextlib.redirect_stdout(io.StringIO()):
+    g = runpy.run_path(P("tools/db-physical/p3_workload.py"))
+sys.argv = argv
+c, U = g["c"], g["U"]
+
+# (id, repository method, used by, SQL with named parameters, sample parameters, note)
+Q = [
+ ("R1", "issuer_company.find_by_normalised_name", "createBond, lookupIsin (DB Q1)",
+  "SELECT id, issuer_code, company_name FROM issuer_company WHERE normalised_name = :n", {"n": "company 7"}, ""),
+ ("R2", "bond_instrument.find_by_isin", "lookupIsin, createBond, applyLookup, triggerSync and refresh merges (DB Q9)",
+  "SELECT id, issuer_company_id, bond_name FROM bond_instrument WHERE isin = :isin", {"isin": "INE0007070001"}, ""),
+ ("R3", "monthly_payment.matrix_year", "getCashflowMatrix (DB Q2)",
+  "SELECT holding_id, payout_month, principal_minor, received_minor FROM monthly_payment WHERE holding_id IN (SELECT bond_position_id FROM holding) AND payout_month > :y0 AND payout_month < :y1",
+  {"y0": "2026-00", "y1": "2026-13"}, ""),
+ ("R4", "monthly_payment.open_from_month", "getDashboard next payouts, getPayoutSchedule page (DB Q3, keyset)",
+  "SELECT id, holding_id, payout_month, principal_minor FROM monthly_payment WHERE recorded_at IS NULL AND payout_month >= :from AND (payout_month, id) > (:k, :id) ORDER BY payout_month, id LIMIT :n",
+  {"from": "2026-12", "k": "2026-12", "id": "", "n": 101}, "the index gives the order of the first sort key; only rows that tie on it are sorted by id (temporary b-tree for the last ORDER BY term), within the LIMIT"),
+ ("R5", "monthly_payment.received_per_month", "getDashboard returns ledger (DB Q4)",
+  "SELECT payout_month, sum(received_minor) FROM monthly_payment WHERE recorded_at IS NOT NULL GROUP BY payout_month", {},
+  "full scan by design: every paid row is summed; an index was measured slower (DB P3 §3)"),
+ ("R6", "monthly_payment.page_of_holding", "getPayments page (DB Q5, keyset)",
+  "SELECT id, payout_month, cycle_number, received_minor FROM monthly_payment WHERE holding_id = :h AND (payout_month, id) > (:k, :id) ORDER BY payout_month, id LIMIT :n",
+  {"h": U("P", 7), "k": "", "id": "", "n": 101}, ""),
+ ("R7", "alert.feed_page", "getAlerts page, getDashboard recentAlerts (DB Q6, keyset)",
+  "SELECT id, alert_type, severity, title, raised_at FROM alert WHERE dismissed_at IS NULL AND raised_at > :cleared AND (raised_at, id) < (:k, :id) ORDER BY raised_at DESC, id DESC LIMIT :n",
+  {"cleared": 0, "k": 9e18, "id": "~", "n": 51}, "the index gives the order of the first sort key; only rows that tie on it are sorted by id (temporary b-tree for the last ORDER BY term), within the LIMIT"),
+ ("R8", "alert.purge_batch", "midnight_job_run alert retention (DB Q7, batch of 500)",
+  "DELETE FROM alert WHERE rowid IN (SELECT rowid FROM alert WHERE raised_at < :before LIMIT 500)", {"before": 2000}, ""),
+ ("R9", "change_log.history_page", "getBondHistory page (DB Q8, keyset)",
+  "SELECT id, action_code, changed_field, old_value, new_value, logged_at FROM change_log WHERE bond_position_id = :p AND (logged_at, id) < (:k, :id) ORDER BY logged_at DESC, id DESC LIMIT :n",
+  {"p": U("P", 7), "k": 9e18, "id": "~", "n": 101}, "the sort uses a temporary b-tree over the rows of one position (≤ ~100)"),
+ ("R10", "fetch_run.last", "getSyncState, getDashboard top bar (DB Q10)",
+  "SELECT id, started_at, finished_at, run_outcome FROM fetch_run ORDER BY started_at DESC LIMIT 1", {}, "walks uq_fetch_run_started_at from the newest end and stops after one row"),
+ ("R11", "bond_position.linked_to_goal", "getGoalDetail linkedBonds (DB Q11)",
+  "SELECT id, bond_instrument_id, planned_amount_minor FROM bond_position WHERE goal_id = :g LIMIT 500", {"g": U("G", 1)},
+  "the heavy load has no goals, so ANALYZE makes the planner scan; with goals it uses ix_bond_position_goal_id (DB test_p3_indexes.py)"),
+ ("R12", "bond_position.watching_page", "getBonds page, view watching (DB Q12, keyset)",
+  "SELECT p.id, p.bond_instrument_id, p.broker_name, p.saved_at FROM bond_position p JOIN watchlist_entry w ON w.bond_position_id = p.id WHERE w.moved_at IS NULL AND (p.saved_at, p.id) > (:k, :id) ORDER BY p.saved_at, p.id LIMIT :n",
+  {"k": 0, "id": "", "n": 101}, "≤ 400 positions: scan of watchlist_entry, primary-key lookup of each position"),
+ ("R13", "goal.page", "getGoals page (keyset)",
+  "SELECT id, goal_name, monthly_amount_minor, start_on, end_on, goal_status FROM goal WHERE (start_on, id) > (:k, :id) ORDER BY start_on, id LIMIT :n",
+  {"k": "", "id": "", "n": 101}, "≤ 20 goals (inputs §8): a scan is cheaper than any index"),
+ ("R14", "bond_instrument.facts_page", "browseFacts page (keyset)",
+  "SELECT id, isin, bond_name, credit_rating FROM bond_instrument WHERE (bond_name, id) > (:k, :id) ORDER BY bond_name, id LIMIT :n",
+  {"k": "", "id": "", "n": 101}, "≤ 400 instruments: scan + sort"),
+ ("R15", "search.entities", "searchEntities (LIKE with ESCAPE)",
+  "SELECT b.id, b.isin, b.bond_name, i.company_name FROM bond_instrument b JOIN issuer_company i ON i.id = b.issuer_company_id WHERE b.bond_name LIKE :q ESCAPE '\\' OR b.isin LIKE :q ESCAPE '\\' OR i.company_name LIKE :q ESCAPE '\\' ORDER BY b.bond_name, b.id LIMIT :n",
+  {"q": "%abc%", "n": 101}, "a contains-search cannot use a b-tree index; ≤ 400 instruments + 400 companies"),
+ ("R16", "monthly_payment.update_versioned", "updatePayment (optimistic, S5-L1-1.4)",
+  "UPDATE monthly_payment SET note = :note WHERE id = :id AND row_version = :v", {"note": "x", "id": U("M", 1), "v": 1}, ""),
+ ("R17", "holding.update_versioned", "updateBond holding part (primary key bond_position_id)",
+  "UPDATE holding SET broker_ref = :r WHERE bond_position_id = :id AND row_version = :v", {"r": "x", "id": U("P", 7), "v": 1}, ""),
+ ("R18", "job_run.claim", "every MaintenanceService job: midnight_job_run, watchlist_expiry, alert_rules, sync_on_the_auto_fetch_setting, update_check, feedback_outbox_retry (S5-L2-4.7)",
+  "INSERT INTO job_run (id, job_type, run_on, started_at, created_at, updated_at) VALUES (:id, :t, :d, :now, :now, :now) ON CONFLICT (job_type, run_on) DO UPDATE SET run_outcome = 'running', attempt_number = attempt_number + 1, started_at = excluded.started_at, finished_at = NULL WHERE job_run.run_outcome = 'failed' OR (job_run.run_outcome = 'running' AND job_run.started_at < :stale_before)",
+  {"id": "0" * 26, "t": "rawDataClear", "d": "2026-12-15", "now": 1, "stale_before": 0}, "an INSERT has no query plan; the conflict check uses uq_job_run_1 (job_type, run_on); 1 row changed = claimed, 0 = done or a fresh run is going (CX-S4-5)"),
+ ("R19", "feedback_outbox.pending", "feedback_outbox_retry job, retryFeedback",
+  "SELECT id, message_body, send_attempts FROM feedback_outbox WHERE send_status = 'pending' ORDER BY submitted_at LIMIT 50", {},
+  "a few rows until sent (inputs §8): scan"),
+ ("R20", "app_settings.get", "getPrefs, updatePrefs, autoFetchConsent, autoFetchSync, testEmailAlert, startGmailConnect, oauthCallback, disconnectGmail, getDashboard",
+  "SELECT id, is_amounts_hidden, is_startup_amounts_hidden, row_version FROM app_settings LIMIT 1", {}, "single-row table (trigger ONE)"),
+ ("R21", "app_settings.update_versioned", "updatePrefs, autoFetchConsent, oauthCallback, disconnectGmail (optimistic, S5-L1-1.4)",
+  "UPDATE app_settings SET is_amounts_hidden = :h WHERE id = :id AND row_version = :v", {"h": 0, "id": "0" * 26, "v": 1}, ""),
+ ("R22", "update_check.get", "getAbout, dismissUpdate, checkUpdates, update_check job",
+  "SELECT id, check_status, latest_version, is_update_dismissed, row_version FROM update_check LIMIT 1", {}, "single-row table (trigger ONE)"),
+ ("R23", "feedback_outbox.find_by_key", "sendFeedback replay (S5-L2-4.8)",
+  "SELECT id, send_status FROM feedback_outbox WHERE idempotency_key = :k", {"k": "00000000-0000-4000-8000-000000000000"}, ""),
+ ("R24", "app_settings.backup_state", "getPrefs, listBackups, createBackup, setExtraLock, removeExtraLock, disconnectDrive (the key, the address and the grant are in the SecretStore)",
+  "SELECT id, is_drive_connected, last_backup_at, snapshot_status, last_backup_schema_version, last_backup_hash_algorithm, row_version FROM app_settings LIMIT 1", {}, "single-row table (trigger ONE)"),
+ ("R25", "app_settings.update_backup_state", "createBackup, setExtraLock, removeExtraLock after the upload is checked (optimistic, S5-L1-1.4)",
+  "UPDATE app_settings SET last_backup_at = :t, snapshot_status = :s, last_backup_schema_version = :n, last_backup_hash_algorithm = :a WHERE id = :id AND row_version = :v", {"t": 1, "s": "fresh", "n": 1, "a": "SHA-256", "id": "0" * 26, "v": 1}, ""),
+ ("R26", "app.is_empty", "restoreBackup (BK-4): refused as soon as one bond or goal is saved",
+  "SELECT EXISTS (SELECT 1 FROM bond_position) OR EXISTS (SELECT 1 FROM goal)", {}, "stops at the first row"),
+ ("R27", "app.count_restored", "restoreBackup answer: number of bonds and goals",
+  "SELECT (SELECT COUNT(*) FROM bond_position), (SELECT COUNT(*) FROM goal)", {}, "once per restore, at most some hundred rows: scan"),
+ ("R28", "app_settings.set_drive_connected", "oauthCallback (Drive grant stored), disconnectDrive (the time of the last backup stays) (optimistic, S5-L1-1.4)",
+  "UPDATE app_settings SET is_drive_connected = :c WHERE id = :id AND row_version = :v", {"c": 1, "id": "0" * 26, "v": 1}, ""),
+]
+
+def plan(sql, p):
+    return " | ".join(r[3] for r in c.execute("EXPLAIN QUERY PLAN " + sql, p))
+
+rows = []
+for qid, method, used, sql, p, note in Q:
+    pl = plan(sql, p)
+    idx = sorted(set(re.findall(r"(?:INDEX|PRIMARY KEY) ?([a-z_0-9]*)", pl)) - {""})
+    if "PRIMARY KEY" in pl or "INTEGER PRIMARY KEY" in pl: idx.append("primary key")
+    scans = [x for x in pl.split(" | ") if x.startswith("SCAN ") and " USING " not in x]
+    rows.append({"id": qid, "repository_method": method, "used_by": used, "sql": sql, "plan": pl,
+                 "indexes": idx or ["none"], "full_scan": bool(scans), "why_ok": note or ("index lookup" if idx else "")})
+bad = [r["id"] for r in rows if r["full_scan"] and not r["why_ok"]]
+doc = {"id": "backend-query-index-map", "kind": "query_index_map", "checkpoint": "S5-L5-9.2", "version": VER,
+       "generated_by": "tools/be-design/gen_query_index_map.py",
+       "data": "DB lane P3 heavy 10-year load (random.seed(1)): 400 companies / instruments / positions, 250 holdings × 120 months = 30,000 payments, ~5,400 alerts, 20,000 change-log rows",
+       "sqlite": sqlite3.sqlite_version,
+       "rule": "every repository query is listed here with its plan; a full scan needs a written reason; a new or changed query adds its row in the same change (S5-L3-5.12)",
+       "queries": rows, "unexplained_full_scans": bad}
+text = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
+if "--check" in argv:
+    old = open(OUT, encoding="utf-8").read() if os.path.exists(OUT) else ""
+    print("fresh" if old == text else "stale", "| unexplained full scans:", len(bad))
+    sys.exit(0 if old == text and not bad else 1)
+open(OUT, "w", encoding="utf-8").write(text)
+print(len(rows), "queries | unexplained full scans:", bad)

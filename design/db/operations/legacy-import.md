@@ -101,6 +101,6 @@ From the old app the new one takes four things only: the application id, the sig
 ## 7. Links to other documents
 
 - Requirement and test: NFR-CMP-002 (100 % of the rows kept, update-path test) and DC-018. No new requirement is needed; the cases of §5 are its acceptance cases.
-- Back End: the import is a step of the start sequence, before the migrations (`design/backend/runtime/runtime-outline.json` D8-3).
+- Back End: the import is a step of the start sequence, before the migrations (`design/backend/runtime-config/runtime-outline.json` D8-3).
 - Deployment: the signing key record (`design/deployment/deployment-design.json` certs_keys).
 - No table, column or contract operation changes.

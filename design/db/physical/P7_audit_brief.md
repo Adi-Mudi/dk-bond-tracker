@@ -13,9 +13,9 @@ The database for an Android bond-tracking app. A local Python engine (Python 3.1
 | 2 | Stage records P0–P6 (decisions) | `design/db/physical/P0_entry_gate.md` … `P6_migrations_tests.md` |
 | 3 | Rules (56 triggers B1–B16), views, pragmas | `design/db/physical/P2_triggers.sql`, `P4_views.sql`, `P5_pragmas.sql` |
 | 4 | Full generated schema (readable snapshot) | `design/db/schema.sql` |
-| 5 | Generators | `design/db/physical/tools/gen_ddl.py`, `gen_triggers.py`, `p3_workload.py` |
+| 5 | Generators | `tools/db-physical/gen_ddl.py`, `gen_triggers.py`, `p3_workload.py` |
 | 6 | Delivery: Liquibase changelog v001 + phone migration runner | `db/README.md`, `db/on-device/**`, `tools/db-changelog/build_changelog.py`, `tools/db-changelog/migrate.py` |
-| 7 | Tests (56) | `design/db/physical/tests/test_p*.py` |
+| 7 | Tests (56) | `tests/integration/test_p*.py` |
 | 8 | Requirements (DBC-01..44, H1..H4) | `docs/planning/db_claude_core_rules_psrs_20261209.json` |
 
 Reference inputs (truth; do not audit them): `design/db/erd/logical_erd.json`, `design/db/logical/L4_integrity_rules.md` (rules B1–B16), `contracts/openapi.yaml`, `contracts/schemas/*.json`, `contracts/shared-conventions.json`, `design/frontend/stitch/confirmed/`.

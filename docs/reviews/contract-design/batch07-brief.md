@@ -10,7 +10,7 @@ Print the checkpoints: `python3 -B docs/reviews/contract-design/show_batch.py 7`
 
 ## 1. What to audit
 **All 102 checkpoints S7-L1-1.1 … S7-L4-11.3.** Author's verdicts: `docs/reviews/contract-design/batch07-stage-4.json` (pass 18, n/a 84). Row 1.1: "Stage 0 output includes Stage 4? No → mark this tab N/A and stop". `contracts/stage_selection.json` records Stage 4 = No; batch 3 asked both auditors whether that is still right with 8 in-process jobs and both said yes.
-Judge: is Stage 4 = No still true at HEAD (any broker, queue, webhook, event stream, AsyncAPI channel or out-of-process scheduler in `contracts/`, `design/backend/`, `requirements*.txt`, `.github/workflows/`)? Is N/A correctly applied? The group-10 "common async errors" rows each carry their own reason, checked against the in-process jobs in `design/backend/async/` (async-detail.json, async-catalog.json) — is each reason true and specific to its row (10.8 time zone and 10.9 missed-run need the closest look)?
+Judge: is Stage 4 = No still true at HEAD (any broker, queue, webhook, event stream, AsyncAPI channel or out-of-process scheduler in `contracts/`, `design/backend/`, `requirements*.txt`, `.github/workflows/`)? Is N/A correctly applied? The group-10 "common async errors" rows each carry their own reason, checked against the in-process jobs in `design/backend/async-jobs/` (async-detail.json, async-catalog.json) — is each reason true and specific to its row (10.8 time zone and 10.9 missed-run need the closest look)?
 Out of scope: other subtabs.
 
 ## 2. How to judge

@@ -2,7 +2,7 @@
 
 Every requirement in scope (global PRD v1.4: 262 incl. DS-01..06 since CR-010 and AF-A12, AF-A13, ST-X7, ST-X8 since CR-012, WL-D9, PF-E10 since CR-015 · DB requirements v1.6: 48) is mapped to the entities it creates (C),
 reads (R), updates (U) or deletes (D) — or given a recorded "no data" reason. The generator
-(design/db/tools/gen_coverage.py) expands every acceptance criterion to its own inventory row (S4-16.2).
+(tools/db-design/gen_coverage.py) expands every acceptance criterion to its own inventory row (S4-16.2).
 Entity codes: IC issuer_company · DS data_source · BI bond_instrument · ICH instrument_change · GO goal · BP bond_position ·
 WE watchlist_entry · HO holding · MP monthly_payment · CL change_log · AL alert · SS source_snapshot · FR fetch_run ·
 JR job_run · AS app_settings · FO feedback_outbox · UC update_check.

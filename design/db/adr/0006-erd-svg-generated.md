@@ -11,7 +11,7 @@ The checklist wants one SVG per level, but the DrawDB MCP has no SVG export.
 - no SVG
 
 ## Decision
-`design/db/tools/gen_docs.py` draws `design/db/erd/<level>_erd.svg` from `<level>_erd.json` (same positions, areas, tables, links). `--check` fails when a picture is out of date.
+`tools/db-design/gen_docs.py` draws `design/db/erd/<level>_erd.svg` from `<level>_erd.json` (same positions, areas, tables, links). `--check` fails when a picture is out of date.
 
 ## Consequences
 The pictures can never drift from the diagram; the DrawDB JSON stays the source.
