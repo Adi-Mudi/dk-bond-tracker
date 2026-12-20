@@ -25,7 +25,7 @@ Bond investors in India track their holdings and monthly payouts in spreadsheets
 
 ## Platform
 
-Android only. The minimum Android version is set in the non-functional design (NFR-CMP-001: API 24; the final floor is decided in HO-NFR-01). The checklist expects web as well; the web app was dropped by the Developer's platform decision, so there is no browser set (deployment design: "a web front end — dropped by platform scope").
+Android only. The minimum Android version is set in the non-functional design (NFR-CMP-001: Android 9, API 28, decided 2026-12-20). The checklist expects web as well; the web app was dropped by the Developer's platform decision, so there is no browser set (deployment design: "a web front end — dropped by platform scope").
 
 ## Regulations
 

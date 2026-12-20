@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-design",
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
- "version": "1.2.6+backup-operations-in-contract",
+ "version": "1.2.7-dev.1+own-security-check",
  "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
  "date": "2026-12-17",
  "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
@@ -649,7 +649,7 @@
     "owner": "Developer",
     "severity": "minor",
     "status": "DECIDED-deferred-to-phase",
-    "decision": "Pen-test/ASVS spot-check before Play submission",
+    "decision": "Own ASVS / MASVS check before the first public app release; no paid outside check (Developer 2026-12-20, OQ-10)",
     "phase": "pre-release"
    },
    {
@@ -746,7 +746,7 @@
     "phase": "pre-release"
    },
    "SEC-P4": {
-    "decision": "Pen-test/ASVS spot-check before Play submission",
+    "decision": "Own ASVS / MASVS check before the first public app release; no paid outside check (Developer 2026-12-20, OQ-10)",
     "phase": "pre-release"
    },
    "SEC-P5": {
@@ -1346,7 +1346,7 @@
   },
   "dynamic": {
    "dast": "designed (adapted — no staging server): CI starts the engine on loopback 127.0.0.1:5000 with a test nonce and runs Schemathesis plus an OWASP ZAP API scan against contracts/openapi.yaml (auth-detail S7-L4-6.13, S7-L5-7.3; api-detail S4-L6-8.6) — added with the first backend code; plus the official Flutter device tests per release candidate.",
-   "external_check": "before 1.0.0 and after a major architecture change: an ASVS / MASVS spot-check of auth, backup and fetch by an outside reviewer (baseline 6_verification_and_testing_plan, Pre-release — \"pending scheduling\").",
+   "external_check": "before the first public app release and after a major architecture change: our own ASVS / MASVS check of app lock, backup and fetch, reviewed by AGY and OpenCode; no paid outside check (Developer 2026-12-20, OQ-10). The outside reviewer of the baseline (6_verification_and_testing_plan) is dropped; a volunteer from the open source project is welcome.",
    "containers": "not applicable: nothing is containerised (one APK).",
    "iac": "not applicable: no infrastructure — only GitHub workflows, which are reviewed in pull requests.",
    "mobile_scan": "per release: MASTG-based checks of the release APK (MobSF-class static scan + manual MASTG tests for STORAGE, NETWORK, PLATFORM) — planned in the test plan."

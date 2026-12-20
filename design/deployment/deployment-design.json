@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-deployment-design",
  "kind": "deployment_design",
  "title": "Deployment design — DK Bond Tracker",
- "version": "0.7.1+backup-and-screenshot-wording",
+ "version": "0.7.2-dev.1+old-app-signing-key-kept",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -165,7 +165,7 @@
    "orchestrator": "not applicable: no containers, hosts or orchestrator — the engine is a library process inside the Android app (ADR-BE-0008).",
    "container": "not applicable: no containers, hosts or orchestrator — the engine is a library process inside the Android app (ADR-BE-0008).",
    "segmentation": "adapted: the engine binds 127.0.0.1 only (no port reachable from the network), the database is a private file reachable only through the repository layer, and outbound calls go only to allow-listed hosts (integration S8-L2-3.17).",
-   "certs_keys": "inventory: the APK release signing key — not created yet (the scaffold signs release builds with the debug key, HO-SEC-05); when created it must be valid ≥ 25 years (Android requirement) and its creation and expiry dates are recorded here (HO-DEP-03); the Google OAuth client ids (no expiry); no TLS certificates of ours.",
+   "certs_keys": "inventory: the APK release signing key of the old app is kept, so that the new app installs as an update (Developer 2026-12-20): certificate CN=DK Bond Tracker, SHA-256 64193af35c7c0d8ed79a8f8bd240127d56fe1e35f52b1d555dfa2237c71018c8, created 2026-11-14, valid to 2054-04-01, checked in the published APKs 1.0.8, 1.0.9 and 1.0.12; the four DKBT_RELEASE_* secrets exist in GitHub Actions; the Flutter scaffold still signs with the debug key until the release job is built (HO-SEC-05); the Google OAuth client ids (no expiry); no TLS certificates of ours.",
    "time": "one time source: the phone's network time (Android automatic time); logs use UTC; token expiry is checked against the same clock.",
    "patching": "app dependencies: Dependabot weekly + security SLA 7 / 30 / 90 days (nfr compatibility_maintainability_2026_12.upkeep.freshness); runtime: CPython 3.13 inside security support to 2029-10 (design/backend/runtime/runtime-outline.json S10-L1-1.8); the phone OS is patched by its maker (outside our control, minSdk floor HO-NFR-01)."
   },
@@ -214,7 +214,7 @@
   {
    "id": "HO-DEP-03",
    "to": "Developer (when the release keystore is created, HO-SEC-05)",
-   "item": "Create the release signing key with ≥ 25 years validity, record its creation and expiry dates and the offline backup locations in environments_2026_12.network_runtime.certs_keys.",
+   "item": "Keep the release signing key of the old app (recorded 2026-12-20 in environments_2026_12.network_runtime.certs_keys). Still open: the Developer tests the password and keeps two offline copies of the key file and the password.",
    "status": "open",
    "raised": "2026-12-17"
   },
@@ -565,7 +565,7 @@
   "readiness": {
    "environments": "Local and Production exist as build variants; Staging (the .staging variant + banner) is designed, not built — HO-DEP-01; data rules and deploy permissions are written (environments_2026_12).",
    "rollback_proven": "no rollback exists to prove (Android downgrade rule); the roll-forward path and the restore are proven only when the first app release runs them on staging — condition.",
-   "config_secrets": "config is code; the release keystore secrets in Actions are not created yet (HO-DEP-03, HO-SEC-05 / 06); nothing hardcoded (pattern scan 0 findings).",
+   "config_secrets": "config is code; the release keystore secrets in Actions exist since 2026-11-14; the release job that uses them is not built yet (HO-DEP-03, HO-SEC-05 / 06); nothing hardcoded (pattern scan 0 findings).",
    "strategy": "ADR-DEP-0001 recorded (staging, then owner install); no store rollout percentages (no store in v1).",
    "baseline": "baseline per environment = the release tag + locks (environments_2026_12.baseline); no app release tag exists yet — the first app release sets it.",
    "access": "designed: only the release job publishes, keystore only in its secrets; not enforced yet (HO-DEP-02, HO-DEP-03, HO-SEC-06 (4)).",

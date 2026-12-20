@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.8.5+backup-operations-in-contract",
+ "version": "0.8.6-dev.2+android-nine-is-the-lowest",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -169,14 +169,14 @@
      "requirements": [
       {
        "id": "NFR-CMP-001",
-       "statement": "The app must run on Android 7.0 (API 24) and newer.",
+       "statement": "The app must run on Android 9 (API 28) and newer.",
        "metric": "minSdk",
-       "threshold": "24 (legacy android/app/build.gradle baseline; Flutter minSdk = flutter default — CONFIRM at first build, NFR-P2)",
-       "conditions": "supported-device matrix = Android 7.0 (API 24)+ images; Flutter Android staging image verified first, then physical devices as available",
+       "threshold": "28 (Developer 2026-12-20, OQ-08; before that 24, the legacy build)",
+       "conditions": "supported-device matrix = Android 9 (API 28)+ images; Flutter Android staging image verified first, then physical devices as available",
        "verification": "install + smoke on oldest supported image",
        "priority": "Must",
        "status": "signed-via-NFR-P4-pack",
-       "coverage": "partly existing (legacy minSdk 24)",
+       "coverage": "new (the old app had minSdk 24)",
        "rationale": "States the support floor so QA and users share one expectation.",
        "note": "Covered by NFR-P4 signed pack 2026-12-05"
       },
@@ -663,14 +663,14 @@
    "6_open_targets": [
     {
      "id": "NFR-P1",
-     "item": "Developer signs the DRAFT numeric thresholds: screen-open <= 2.0 s, WCAG level AA, soak 30 min / 0 crashes, minSdk 24 confirmation",
+     "item": "Developer signs the DRAFT numeric thresholds: screen-open <= 2.0 s, WCAG level AA, soak 30 min / 0 crashes (the Android level is decided: API 28, 2026-12-20)",
      "severity": "MAJOR",
      "owner": "Developer",
      "note": "separate from NFR-P4; not signed in 2026-12-05 NFR-P4 pack"
     },
     {
      "id": "NFR-P2",
-     "item": "Confirm Flutter minSdk (frontend/app uses flutter.minSdkVersion default) vs legacy minSdk 24 at first build",
+     "item": "Pin minSdk 28 (decided 2026-12-20) in frontend/android at the first build; the scaffold uses the Flutter default",
      "severity": "MAJOR",
      "owner": "W + Developer"
     },
@@ -808,7 +808,7 @@
   },
   "A4_minsdk": {
    "baseline": "NFR-CMP-001 minSdk 24 (legacy build.gradle); NFR-P2 confirm Flutter minSdk",
-   "now": "the scaffold frontend/android/app/build.gradle.kts uses flutter.minSdkVersion / targetSdkVersion (not pinned). NFR-P2 stays open: pin minSdk 24 (or the Flutter default if higher) at the first build — handoff HO-NFR-01."
+   "now": "the scaffold frontend/android/app/build.gradle.kts uses flutter.minSdkVersion / targetSdkVersion (not pinned). NFR-P2: the Developer decided API 28 (Android 9) on 2026-12-20; it is pinned at the first build — handoff HO-NFR-01."
   },
   "A5_signed_status": {
    "baseline": "NFR-P1 says screen-open 2.0 s, WCAG AA, soak 30 min and minSdk 24 are NOT in the NFR-P4 pack, while those records carry status signed-via-NFR-P4-pack",
@@ -818,7 +818,7 @@
    "now": "the back-end design uses the same numbers: inputs.json quality_goals (PERF-001 2.0 s, CAP-001 3.0 s, PERF-004 3.5 s, REL-005 10 s, REL-007 5 min), errors-detail NFR-OBS-001 (7 days / 5 MB), DB inputs_baseline §7 latency targets. One source: this register."
   },
   "A7_requirement_quality": {
-   "check": "ISO/IEC/IEEE 29148 quality check of the 34 records (2026-12-17): all have one metric, one threshold, conditions and a verification (verifiable, unambiguous). Not singular: NFR-FLX-002 (signature check + in-place update without data loss — two requirements) and NFR-CAP-002 (behaviour + the SQLite design that meets it). Inconsistent: NFR-CMP-001 (API 24) vs the Android PSRS (API 28) — HO-NFR-01. Inactive until the flag DRIVE_BACKUP is switched on: NFR-REL-004 and the Drive half of REL-002 / REL-007 (A2). Also: NFR-MNT-003 is compound (one living home + an AGY gate) and names AGY only, while the audit rule now uses two auditors (AGY + OpenCode); NFR-UX-002 keeps an open choice inside its threshold (\"Developer confirms AA vs AAA\") — the target in use is AA.",
+   "check": "ISO/IEC/IEEE 29148 quality check of the 34 records (2026-12-17): all have one metric, one threshold, conditions and a verification (verifiable, unambiguous). Not singular: NFR-FLX-002 (signature check + in-place update without data loss — two requirements) and NFR-CAP-002 (behaviour + the SQLite design that meets it). NFR-CMP-001 was inconsistent with the Android PSRS until 2026-12-20; both say API 28 now (HO-NFR-01). Inactive until the flag DRIVE_BACKUP is switched on: NFR-REL-004 and the Drive half of REL-002 / REL-007 (A2). Also: NFR-MNT-003 is compound (one living home + an AGY gate) and names AGY only, while the audit rule now uses two auditors (AGY + OpenCode); NFR-UX-002 keeps an open choice inside its threshold (\"Developer confirms AA vs AAA\") — the target in use is AA.",
    "resolution": "the approved register is not edited here; HO-NFR-09 proposes to the Developer at final sign-off: split FLX-002, CAP-002 and MNT-003 into singular records, update MNT-003 to the two-auditor rule, and close the AA / AAA choice in UX-002 (AA)."
   },
   "A8_rollback_correction": {
@@ -908,7 +908,7 @@
    ]
   },
   "traceability": "need → NFR: each record's rationale and category; NFR → design: back-end inputs quality_goals, DB inputs §7, security design; NFR → test: verification field + 5_verification_matrix (Test Plan levels). Gap: the RTM (docs/requirements/…_rtm_20261130.json) has no NFR rows yet and the Test Plan is not written — HO-NFR-02.",
-  "constraints": "kept apart from quality targets, listed here: Android only (no web); Flutter shell + embedded Python 3.13 engine on loopback; SQLite file on the phone; no server, no paid service (budget zero); one user; minimum Android level. Overlap stated: the register records the minimum Android level as NFR-CMP-001 (minSdk 24) under compatibility — it is a platform constraint written in requirement form, kept there because it carries its own verification. The separate design-constraints record is written at pre-implementation stage 4 (requirements checklist 05_design-constraints.json); no file exists yet.",
+  "constraints": "kept apart from quality targets, listed here: Android only (no web); Flutter shell + embedded Python 3.13 engine on loopback; SQLite file on the phone; no server, no paid service (budget zero); one user; minimum Android level. Overlap stated: the register records the minimum Android level as NFR-CMP-001 (minSdk 28) under compatibility — it is a platform constraint written in requirement form, kept there because it carries its own verification. The separate design-constraints record is written at pre-implementation stage 4 (requirements checklist 05_design-constraints.json); no file exists yet.",
   "metric_definitions": "each metric is defined once in its record (what is counted, unit, percentile, window, measuring point — e.g. PERF-001 \"warm screen-open time, p95 of 5 consecutive opens\", REL-005 \"worst case (max) of 5 kill-restart runs\"). The measuring tool for screen-open is open (NFR-P3).",
   "levels": "each threshold (all 34 records, signed or draft) is the minimum acceptable value and also the target; no stretch values are set (optional). Failing the threshold fails the requirement (register NFR.12: Must = exit gate, Should = tracked).",
   "horizon": "all targets hold at the first release and stay through the growth plan; load assumed = 500 bonds / 10,000 ledger rows / one user (NFR-CAP-001).",
@@ -993,7 +993,7 @@
   {
    "id": "HO-NFR-01",
    "to": "app implementation (first build)",
-   "item": "Reconcile the minimum Android level: NFR-CMP-001 says minSdk 24 (Android 7.0), the Android PSRS says Android 9+ (API 28) — the Developer picks the floor (default: 28, the stricter); then pin minSdk to it (or the Flutter default if higher) and targetSdk to Play's current requirement in frontend/android/app/build.gradle.kts; close NFR-P2.",
+   "item": "Reconcile the minimum Android level: NFR-CMP-001 says minSdk 24 (Android 7.0), the Android PSRS says Android 9+ (API 28) — decided 2026-12-20: API 28; now pin minSdk to it (or the Flutter default if higher) and targetSdk to Play's current requirement in frontend/android/app/build.gradle.kts; close NFR-P2.",
    "status": "open",
    "raised": "2026-12-17"
   },
@@ -1510,9 +1510,9 @@
    "ownership": "the Developer maintains everything (app, engine, database) with the PM (Claude) drafting changes and AGY / OpenCode reviewing; skills match the stack (Flutter / Dart, Python, SQLite); upkeep budget: zero money, time only."
   },
   "support_matrix": {
-   "devices": "Android phones, Android 9+ (Android PSRS) with minSdk 24 per NFR-CMP-001 (Android 7.0) — the two disagree: the build pins the higher of the two (HO-NFR-01); floor device = the mid-range reference phone (HO-NFR-04); low-end floor (RAM) not set yet.",
+   "devices": "Android phones, Android 9+ (minSdk 28, NFR-CMP-001, decided 2026-12-20): the build pins it (HO-NFR-01); floor device = the mid-range reference phone (HO-NFR-04); low-end floor (RAM) not set yet.",
    "browsers": "not applicable: no web build.",
-   "api_levels": "minSdk 24 (NFR-CMP-001) and targetSdk kept at the current Android level (Play's yearly rule followed as good practice; the app is not on Play, ADR-0007) — not pinned in the scaffold yet (flutter.minSdkVersion / targetSdkVersion) — HO-NFR-01.",
+   "api_levels": "minSdk 28 (NFR-CMP-001) and targetSdk kept at the current Android level (Play's yearly rule followed as good practice; the app is not on Play, ADR-0007) — not pinned in the scaffold yet (flutter.minSdkVersion / targetSdkVersion) — HO-NFR-01.",
    "screens": "phones portrait and landscape; the locked layout is fluid to tablet widths (DESIGN.md §5 breakpoints) — tablets and foldables are not in the v1 test matrix (usability_accessibility_2026_12.presentation.layout).",
    "review": "the matrix is reviewed every 6 months and at each targetSdk raise (with the quarterly NFR review, NFR.10); an Android version is dropped only with a release note.",
    "web_baseline": "not applicable: no web build.",
@@ -1558,7 +1558,7 @@
    "delivery": "targets: deployment frequency — a release when a change is ready (no fixed cadence); change lead time ≤ 1 day for small changes; change failure rate: any release that loses data or fails a Must NFR = failure, target 0; failed-release recovery: a fix (roll-forward) release within 1 day — the previous APK cannot be reinstalled over a newer one without deleting the app data. Measured from the GitHub release history."
   },
   "errors_avoided": {
-   "unbounded_matrix": "the matrix has a floor (minSdk 24 / Android 9+), no web, phones only in the test matrix, and a 6-month review",
+   "unbounded_matrix": "the matrix has a floor (minSdk 28, Android 9+), no web, phones only in the test matrix, and a 6-month review",
    "unmeasured": "maintainability numbers: CI ≤ 15 min (MNT-004), 0 failed tests (MNT-001), static analysis 0 errors, change lead time ≤ 1 day"
   }
  },
@@ -1653,7 +1653,7 @@
    "ci_budgets": "defined: query-count / query-time budgets fail the build (S5-L3-5.6); the accessibility gate (HO-FE-07) and code-quality gate (R-01) are designed, not wired.",
    "a11y_audit": "first audit = the release accessibility check (usability_accessibility_2026_12.evaluation.audit) at WCAG 2.2 AA on the first release candidate; gaps logged as Issues & Gate records.",
    "reliability_drill": "kill-during-write, restart and local restore drill at the first release candidate against RTO 10 s / 5 min and RPO 0 committed writes (reliability_2026_12.readiness.drills); Drive restore when the flag DRIVE_BACKUP is switched on.",
-   "matrix_smoke": "the five core journeys on the lowest supported Android level (API 24 or 28 per HO-NFR-01) on the reference device; no browser (no web).",
+   "matrix_smoke": "the five core journeys on the lowest supported Android level (API 28, Android 9) on the reference device; no browser (no web).",
    "evidence_index": "design/nfr/lock-record.json evidence_index (target → evidence).",
    "monitoring": "production signals per target are designed in the back-end (local daily metrics, gap alerts) but Observability Design (checklist 11) is not done yet — each target's signal is confirmed there.",
    "usability_test": "the NFR-UX-007 walkthrough by the owner on the first release candidate, recorded against 5 / 5 and the owner's yes / no.",

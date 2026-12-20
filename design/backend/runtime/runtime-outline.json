@@ -2,7 +2,7 @@
   "id": "backend-runtime-outline",
   "kind": "pass1_outline",
   "title": "Stage 8 · Runtime & config — pass 1 outline (subtab 10 group 1)",
-  "version": "1.0.2+backup-operations-in-contract",
+  "version": "1.0.3+import-step-at-first-start",
   "status": "pass 1 outline — locked by design/backend/locks/s10-runtime-pass1-v0.2.0.json (PROVISIONAL)",
   "stage": 8,
   "pass": 1,
@@ -18,7 +18,7 @@
     },
     {
       "id": "D8-3",
-      "decision": "start sequence: the shell starts the engine with the start environment → the engine reads config, opens bonds.db, runs migrations, calls OauthService.retry_pending_revokes once (HO-S6-01, D6-5), makes the per-run nonce and writes it to the start channel, starts the threads, then binds 127.0.0.1:5000; the shell reads the start channel and polls getHealth. Start channel = DKBT_DATA_DIR/run/nonce: removed at every engine start before a new one is written; written to a temp name with mode 0600 and renamed into place; the shell reads it once, keeps the value in memory and deletes the file; app-private storage (no other app can read it) and outside every backup (allowBackup = false, SEC-13). After an engine restart a 401 tells the shell to read the new file (errors-and-logs authRequired next_action)."
+      "decision": "start sequence: the shell starts the engine with the start environment → the engine reads config, imports the old app's data if its file is found (first start after the update, design/db/operations/legacy-import.md), opens bonds.db, runs migrations, calls OauthService.retry_pending_revokes once (HO-S6-01, D6-5), makes the per-run nonce and writes it to the start channel, starts the threads, then binds 127.0.0.1:5000; the shell reads the start channel and polls getHealth. Start channel = DKBT_DATA_DIR/run/nonce: removed at every engine start before a new one is written; written to a temp name with mode 0600 and renamed into place; the shell reads it once, keeps the value in memory and deletes the file; app-private storage (no other app can read it) and outside every backup (allowBackup = false, SEC-13). After an engine restart a 401 tells the shell to read the new file (errors-and-logs authRequired next_action)."
     },
     {
       "id": "D8-4",

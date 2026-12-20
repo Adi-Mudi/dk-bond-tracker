@@ -17,7 +17,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 SEC = ROOT / "design/security"
 OUT = ROOT / "docs/planning/security-requirements.md"
-VERSION = "0.4.0-dev.1+library-adoption-rule-additions"
+VERSION = "0.4.0-dev.2+own-security-check"
 DATE = "2026-12-20"
 AREAS = [  # checklist area -> SEC ids whose statement covers it, and the design part that details it
     ("4.1 Authentication", ["SEC-02", "SEC-11", "SEC-15"], "identity_access_2026_12; design/backend/auth/"),
@@ -140,7 +140,7 @@ MOBILE = [  # checklist groups 14 (logging and detection) and 15 (Android app, M
 
 VERIFY = {  # checklist 18.1: one method per SEC requirement (automated test, scan, code review, outside test) and where the test plan holds it
     "SEC-01": ("scan + code review", "import-boundary check in CI (no screen reads the database); review of every data path", "§7.3, §9.2"),
-    "SEC-02": ("automated test + outside test", "device tests of the app lock (success, failure, timeout, background); outside spot check before 1.0.0", "§9.2 (TR-13)"),
+    "SEC-02": ("automated test + outside test", "device tests of the app lock (success, failure, timeout, background); own ASVS / MASVS check before the first public app release", "§9.2 (TR-13)"),
     "SEC-03": ("automated test", "widget tests: every money value masked while hide amounts is on; stored values unchanged", "§9.15"),
     "SEC-04": ("automated test + code review", "route-vs-spec parity test (no export or share route exists); review of every outbound path", "§8.4, §9.15"),
     "SEC-05": ("automated test + scan", "provider contract tests with saved answers; bandit-class scan for string-built SQL", "§9.2, §9.20"),
@@ -149,7 +149,7 @@ VERIFY = {  # checklist 18.1: one method per SEC requirement (automated test, sc
     "SEC-08": ("automated test + code review", "scripts/check-release-signature.sh on every release APK; review of the release workflow", "§9.6, §9.2"),
     "SEC-09": ("automated test", "error-body tests and generated requests (Schemathesis, ZAP API scan): no stack trace, SQL, path, ISIN or amount", "§8.6, §9.2"),
     "SEC-10": ("code review", "the release gate record lists every security defect with its severity and its fix or waiver", "§12.3"),
-    "SEC-11": ("automated test + scan + outside test", "Google connection tests (keys only in the Keystore, never in the log); APK storage hand checks; outside spot check", "§9.2 (TR-14), §9.14"),
+    "SEC-11": ("automated test + scan + outside test", "Google connection tests (keys only in the Keystore, never in the log); APK storage hand checks; own ASVS / MASVS check", "§9.2 (TR-14), §9.14"),
     "SEC-12": ("automated test", "device test: a screenshot works; on Android 13 and newer the recent-apps preview shows no app content", "§9.15"),
     "SEC-13": ("scan", "manifest and network-config check of the release APK (allowBackup false, cleartext only to loopback)", "§9.2"),
     "SEC-14": ("scan + automated test", "APK network hand check and ZAP; device test: no plain-text traffic leaves the phone", "§9.2"),

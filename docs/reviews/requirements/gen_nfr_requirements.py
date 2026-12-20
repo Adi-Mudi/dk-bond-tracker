@@ -188,7 +188,7 @@ def build():
     a(f"- **In scope:** " + "; ".join(sec["1_scope"]["in_scope"]))
     a(f"- **Out of scope:** " + "; ".join(sec["1_scope"]["out_of_scope"]) + f" (register wording of {reg['date']}; the global PRD now has {prd_n} product requirements)")
     a(f"- **Platforms and constraints:** {ov['constraints']}")
-    a("- **Minimum Android level, open:** NFR-CMP-001 says Android 7.0 (API 24, the legacy build); the Android area document (`docs/requirements/dk_bond_tracker_android_psrs_20261109.json`) tests on Android 9+, and the context of use says Android 9+. The Developer confirms the level at the first build (NFR-P1, NFR-P2); until then API 24 is the floor that is tested.")
+    a("- **Minimum Android level, decided 2026-12-20:** Android 9 (API 28), NFR-CMP-001; the same level as the Android area document and the context of use. It is pinned in the build at the first build (HO-NFR-01).")
     a(f"- **Context of use and usage estimates:** {ov['context_of_use']} Users at launch and after 12 months: 1 (the owner; no accounts). Peak concurrency: {perf['capacity']['concurrency']} Region: India.")
     a(f"- **Laws that set quality floors:** {ov['legal_obligations']} (law screen: `docs/planning/problem.md`).")
     a(f"- **Stakeholders consulted:** {ov['stakeholders_owners']} Operations, security, support, accessibility and product are all roles of the one owner (`docs/planning/stakeholders.md`); the Developer's rulings are the recorded session (register approver: {reg['approver']}).")
