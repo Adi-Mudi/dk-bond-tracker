@@ -45,6 +45,21 @@ The very first open after the installation unpacks Python and creates the databa
 
 For CPython 3.13 the Android index has only `cryptography` 43.0.1, which has known high-severity holes (fixed in 46.0.5, 48.0.1 and 49.0.0). It is not used. Proposal: the AES-256-GCM step of the backup runs in Android's own crypto service, called from the shell. It needs a change request against `design/security/backup-encryption.md` before the backup is built (SEC-P7).
 
+## Results on the Developer's phone, 2026-12-21
+
+OPPO RMX1801, Android 10, arm64-v8a; release build; eight starts, the screen on; the trial app was removed afterwards. Approved by the Developer ("proceed to install").
+
+| No. | Result | Verdict |
+|---|---|---|
+| 2 | all import on arm64-v8a; the web request could not be tried because the phone had no internet at that moment | pass for the imports |
+| 3 | same 17 tables, 24 indexes, 62 triggers, 2 views; WAL; integrity ok | pass |
+| 4 | engine start to the first health answer: 1.26 to 1.29 s in starts 2 to 8 | pass (≤ 2.0 s) |
+| 5 | tap to the screen with the health answer: 1.61 to 1.65 s in starts 2 to 8 | pass (≤ 3.5 s) |
+| 6 | seven restarts after a stop, worst 1.65 s, all data kept | pass (≤ 10 s) |
+
+First open after the installation: 4.29 s, because Python is unpacked once. Memory of the whole app: 96 MB. **The riskiest point of the stack passes on a real phone.**
+
 ## Still to do
 
-Run the arm64-v8a build on a real phone for marks 2, 4, 5 and 6. This needs the Developer's yes, because it installs a trial app. The secret-store bridge (HO-S6-01) is proved with the skeleton.
+- The secret-store bridge (HO-S6-01) is proved with the walking skeleton.
+- A secure web request on a real phone with internet, in the foundation step.
