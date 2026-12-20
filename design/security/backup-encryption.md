@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Version | 0.1.0 · 2026-12-20 |
-| Status | approach decided by the Developer on 2026-12-20 (a password the owner chooses); this design is PROVISIONAL until the audit by AGY and OpenCode and the final signature |
+| Version | 0.2.0 · 2026-12-20 |
+| Status | decided by the Developer on 2026-12-20: a password the owner chooses, and restore only after a new installation, as WhatsApp does it; this design is PROVISIONAL until the audit by AGY and OpenCode and the final signature |
 | Serves | ST-D1, DBC-44, SEC-04, SEC-P2, SEC-P7, OQ-07, NFR-REL-004, NFR-REL-007, ARCH-R-01 |
 | Keeps | no local file, no export, no share: the app's hidden folder in the owner's Google Drive is the only place a copy goes |
 
@@ -11,7 +11,7 @@
 
 1. **Turn on:** connect Google Drive, choose a backup password and type it twice, tick "I wrote this password down". The page says: "If you forget this password, nobody can open your backup."
 2. **Every day:** nothing to type. The app backs up by itself at most once a day, when it is opened, is online and something changed. "Back up now" works at any time. The page shows the time of the last backup.
-3. **New phone:** install the app, connect the same Google account, choose a backup by its date, type the password.
+3. **New phone or new installation:** at the first start the app asks "Do you have a backup?". The owner connects the same Google account, chooses a backup by its date and types the password, or goes on without a backup. The question comes only at this first start.
 4. **Password forgotten, phone still there:** fingerprint or phone lock, choose a new password, the app makes a new backup at once. The old backups still need the old password until they are replaced.
 5. **Phone and password both lost:** the backup cannot be opened by anyone.
 
@@ -21,10 +21,10 @@
 |---|---|---|
 | BK-1 | The password has 12 to 128 characters; every character and pasting are allowed; no rule about capitals or signs. The page suggests four or more unrelated words. A short list of very common passwords is refused | someone who copies the file can try passwords without any limit, so length matters most |
 | BK-2 | The password is never stored, logged or sent. The phone keeps only the key made from it, in the Android Keystore storage (SecretStore), never in `bonds.db` | a stolen database or log gives nothing |
-| BK-3 | Setting or changing the password, restoring and disconnecting ask for the app lock first | someone holding the unlocked phone cannot take over the backup |
-| BK-4 | A restore is possible only when the app holds no bonds and no goals, or when its data file is damaged. Otherwise the page says: "Restore works only on a new or empty app" | the core rule: saved bonds and payments are never removed or replaced by older data |
+| BK-3 | Setting or changing the password and disconnecting ask for the app lock first | someone holding the unlocked phone cannot take over the backup |
+| BK-4 | Restore exists only at the first start after an installation, before any bond or goal is saved. There is no restore in Settings and no mixing of a backup with data on the phone | the Developer, 2026-12-20; saved bonds and payments are never removed or replaced by older data |
 | BK-5 | A restore is never automatic. Before it starts, the page shows the date of the backup and says that later changes are not in it | the owner decides |
-| BK-6 | The newest three backups are kept. The oldest is removed only after a new one is uploaded and checked | a failed upload never costs the last good copy |
+| BK-6 | The newest three backups of this installation are kept. The oldest is removed only after a new one is uploaded and checked. The newest backup of an earlier installation is also kept | a failed upload never costs the last good copy; an owner who went on without restoring can install again and restore it |
 | BK-7 | Any failure leaves the data on the phone and the backups in Drive as they were, and is shown at once with "Try again" | NFR-REL-002, S10-6.5 |
 | BK-8 | The owner cannot delete, download or share a backup in the app | FE-S-06 |
 | BK-9 | Disconnecting stops new backups and removes the Drive permission and the key from the phone. The page says that the backups stay in Drive | no silent loss |
@@ -50,14 +50,17 @@ Accepted numbers are fixed per format number: a file that names other scrypt num
 
 ## 4. Restore, step by step (SEC-P2)
 
-1. The app is empty or damaged (BK-4), the app lock is passed, Drive is connected.
-2. The list shows up to three backups with date and app version. A backup made by a newer app is shown, not selectable: "Update the app first".
+1. First start after an installation (BK-4), Drive is connected. If the phone has a screen lock, it is asked first.
+2. The list shows the backups with date and app version. A backup made by a newer app is shown, not selectable: "Update the app first".
 3. Download into memory, at most 100 MB; compare size and SHA-256.
 4. Check mark, format and numbers; make the password key; open the data key. If this fails: "Wrong password, or this backup was changed. Try again." There is a growing wait after five wrong tries.
 5. Open the body. If this fails: "This backup is damaged. Choose another one."
 6. Check the copy: app marker `DKBT`, schema version not newer than the app, `integrity_check`, `foreign_key_check`, and every trigger, view and index equal to the app's own schema (a changed file could carry its own rules).
 7. Write the copy to a new file in the private folder, run open migrations on it, then replace `bonds.db` in one step. Until this step nothing on the phone has changed.
-8. Keep the password key on this phone. Gmail is not connected after a restore: permissions are never in a backup.
+8. Keep the password key on this phone, so that daily backups go on.
+9. A restore that fails or is stopped leaves the app empty, and the question is asked again.
+10. If the data file of an app in use is damaged, the owner installs the app again and restores; the fault page says so.
+11. Gmail is not connected after a restore: permissions are never in a backup.
 
 ## 5. Google Drive
 
@@ -73,7 +76,7 @@ Accepted numbers are fixed per format number: a file that names other scrypt num
 | Someone gets into the Google account | sees only locked files; must guess a password of 12 or more characters, each try costs about 128 MiB of memory |
 | Lost or stolen phone | app lock and Android encryption protect the phone; the backup restores on a new one |
 | A changed or damaged backup | refused before anything on the phone changes |
-| An old backup put back to hide payments | not possible while the app holds data (BK-4); the date is shown (BK-5) |
+| An old backup put back to hide payments | not possible in an app that is in use (BK-4) |
 | Someone with the Google account deletes the backups | **not prevented.** The phone still has the data and makes a new backup |
 | Phone and password both lost | **accepted by the Developer, 2026-12-20:** the data is lost |
 
