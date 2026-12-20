@@ -4,6 +4,19 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.1.4] - 2026-12-20 — 2.1.4+the-test-job-installs-pyyaml
+
+### Changed
+
+- structure: move files to the new folder plan 2.5.545, batch 2 (move only, no file removed) (49f1183f)
+- structure: move files to the new folder plan 2.5.518, batch 1 (move only, no file removed) (bc1fa427)
+
+### Fixed
+
+- ci: the test job installs pyyaml; the database design tests now run there (moved to tests/integration) (75b68279)
+- structure: audit round 1 of the folder move (OpenCode) (5a8e9ab4)
+- structure: audit round 1 of the folder move (AGY) (e78cac21)
+
 ## [2.1.3] - 2026-12-20 — 2.1.3+final-document-passed-by-both-auditors
 
 ### Changed
