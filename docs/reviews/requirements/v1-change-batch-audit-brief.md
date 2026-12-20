@@ -49,3 +49,7 @@ Check: (1) each round 2 finding is closed, (2) no new mistake (`git diff 38200e8
 ## Round 4 (small, after `a8e76c25`)
 The Developer confirmed on 2026-12-20 a help line on the fault screen: `frontend/confirmed/app-start/fault.html`, its picture, notes and source record, FE-S-08 in the developer list. Glossary 1.4.0: Danger, Maturing, Matured, On-going, Google Drive Backup reworded; new: Missed payout, Rating lowered, Restore, Extra lock, Back up now, Fault screen.
 Check only `git diff a8e76c25 <commit>` (words agree with DBC-29 and `backup-encryption.md`) and part G. Same reply format and TAG lines. Never run rm.
+
+## Round 5 (small, final)
+Results: round 3 AGY PASS, OpenCode PASS-WITH-MINORS; round 4 AGY PASS-WITH-MINORS. Fixed: 19 import rules, 28 queries in order R1–R28, 13 services; the two glossary lines (On-going, Google Drive Backup). Found while fixing: the backup feature was missing in `layers-detail.json` `layer_map`, in the architecture overview picture and in the context map of ADR-AR-0004 (dated line added, decision unchanged).
+Check only the diff: AGY from `4a22a413`, OpenCode from `a8e76c25` (so also round 4 above), plus part G. Same reply format and TAG lines. Never run rm.

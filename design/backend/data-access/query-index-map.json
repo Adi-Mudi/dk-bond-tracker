@@ -2,7 +2,7 @@
   "id": "backend-query-index-map",
   "kind": "query_index_map",
   "checkpoint": "S5-L5-9.2",
-  "version": "1.0.4+backup-operations-in-contract",
+  "version": "1.0.5+backup-operations-in-contract",
   "generated_by": "design/backend/tools/gen_query_index_map.py",
   "data": "DB lane P3 heavy 10-year load (random.seed(1)): 400 companies / instruments / positions, 250 holdings × 120 months = 30,000 payments, ~5,400 alerts, 20,000 change-log rows",
   "sqlite": "3.46.1",
@@ -311,18 +311,6 @@
       "why_ok": "index lookup"
     },
     {
-      "id": "R28",
-      "repository_method": "app_settings.set_drive_connected",
-      "used_by": "oauthCallback (Drive grant stored), disconnectDrive (the time of the last backup stays) (optimistic, S5-L1-1.4)",
-      "sql": "UPDATE app_settings SET is_drive_connected = :c WHERE id = :id AND row_version = :v",
-      "plan": "SEARCH app_settings USING INDEX sqlite_autoindex_app_settings_1 (id=?)",
-      "indexes": [
-        "sqlite_autoindex_app_settings_1"
-      ],
-      "full_scan": false,
-      "why_ok": "index lookup"
-    },
-    {
       "id": "R26",
       "repository_method": "app.is_empty",
       "used_by": "restoreBackup (BK-4): refused as soon as one bond or goal is saved",
@@ -347,6 +335,18 @@
       ],
       "full_scan": true,
       "why_ok": "once per restore, at most some hundred rows: scan"
+    },
+    {
+      "id": "R28",
+      "repository_method": "app_settings.set_drive_connected",
+      "used_by": "oauthCallback (Drive grant stored), disconnectDrive (the time of the last backup stays) (optimistic, S5-L1-1.4)",
+      "sql": "UPDATE app_settings SET is_drive_connected = :c WHERE id = :id AND row_version = :v",
+      "plan": "SEARCH app_settings USING INDEX sqlite_autoindex_app_settings_1 (id=?)",
+      "indexes": [
+        "sqlite_autoindex_app_settings_1"
+      ],
+      "full_scan": false,
+      "why_ok": "index lookup"
     }
   ],
   "unexplained_full_scans": []

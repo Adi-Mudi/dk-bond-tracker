@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 1.4.0+bond-state-and-backup-terms · 2026-12-20 |
+| Version | 1.4.1+bond-state-and-backup-terms · 2026-12-20 |
 | Owner | the Developer (domain expert and approver); Claude keeps it current |
 | Source | `docs/planning/glossary.csv` — edit the CSV, then run `python3 -B docs/reviews/requirements/gen_glossary.py`; this file is generated |
 | Terms | 219 · approved 72 · draft 135 · deprecated 12 |
@@ -100,7 +100,7 @@ Status: **approved** = approved by the Developer (PROVISIONAL until the final si
 | Global RTM | The requirements-axis traceability (dk_bond_tracker_global_rtm JSON): requirement to test-case bindings with zero-uncovered coverage. | requirement RTM | — | — | draft | internal | — | — | global PRD/RTM suite |
 | Goal | A savings target with monthly amount and date range; target and months are derived read-only; invested/returns derive from portfolio. | — | — | — | draft | user-facing | table goal | — | domain-model v1.1.0 |
 | Goal lifecycle | Active → Achieved (automatic at target) or Archived (user); no delete path in the domain; portfolio and linked bonds never affected. | — | — | — | draft | internal | — | — | domain-model v1.1.0 |
-| Google Drive Backup | An encrypted copy of the app's data in the hidden app folder of the owner's own Google account. Made at most once a day when something changed, and when the owner taps Back up now; the last 3 copies stay. | Drive backup | — | — | draft | user-facing | — | — | design/security/backup-encryption.md; frontend/confirmed/backup · confirmed by the Developer 2026-12-20 |
+| Google Drive Backup | An encrypted copy of the app's data in the hidden app folder of the owner's own Google account. Made at most once a day when something changed, and when the owner taps Back up now; the last 3 copies stay, plus the newest one of an earlier installation. | Drive backup | — | — | draft | user-facing | — | — | design/security/backup-encryption.md; frontend/confirmed/backup · confirmed by the Developer 2026-12-20 |
 | Grandfather | An existing document keeps its current home until the developer orders migration (DOC.15: move + update links in one commit + log). | — | — | — | draft | internal | — | — | ADR-001/002 |
 | Hash algorithm | The hash used to verify the last backup, SHA-256 (DBC-44). (column app_settings.last_backup_hash_algorithm) | last_backup_hash_algorithm | — | — | draft | internal | — | — | design/db/conceptual/glossary.json v0.3.0 |
 | Held | The phase of a Bond Position after Move: a bought holding shown in the portfolio (the opposite of a watch candidate). | holding; held bond | — | — | approved | user-facing | — | — | contract 0.4.0 moveBond · approved PROVISIONAL under the Developer's delegation 2026-12-17 |
@@ -150,7 +150,7 @@ Status: **approved** = approved by the Developer (PROVISIONAL until the final si
 | Nordic Mist | The PRIMARY theme (light family star): bg #EFF2F5 · accent #28595B · ink #18212C · border #CFD7E2; the single focused base until the developer confirms it complete (Q12). | Nordic Mist Light, primary theme | — | — | draft | internal | — | — | foundations/themes.md; Q12 NAMED BASE |
 | NSDL (National Securities Depository Limited) | One of India's two securities depositories; the first data source for bond facts and issuer codes. | — | NSDL = National Securities Depository Limited | — | draft | internal | — | — | added 2026-12-18 (glossary audit: an abbreviation used in other definitions); drafted by Claude |
 | OAuth | Version 2.1 of the open authorization standard, which the Backend engine uses with Google for Gmail send (native client with PKCE). | — | — | — | approved | internal | — | — | design/backend Stage 9 (S11-L3-3.16) · approved PROVISIONAL under the Developer's delegation 2026-12-14 · reworded 2026-12-18 so the definition does not use its own term (meaning unchanged) |
-| On-going | Bond state: no missed payout, no lowered rating and more than 90 days to the maturity date; shown in green. | active, running | — | — | draft | user-facing | — | — | DBC-29 · confirmed by the Developer 2026-12-20 |
+| On-going | Bond state: the final payment is not recorded, no missed payout, no lowered rating and more than 90 days to the maturity date; shown in green. | active, running | — | — | draft | user-facing | — | — | DBC-29 · confirmed by the Developer 2026-12-20 |
 | One-source rule | One source of truth per design decision; no reconciliation copies. | SSOT | — | — | approved | internal | — | — | app_essentials Essential 17 · approved PROVISIONAL under the Developer's delegation 2026-12-17 (integration lock) |
 | Outbox relay | The job that sends rows waiting in an outbox table (Feedback Outbox, alert e-mail copies) and retries failed sends. | — | — | — | approved | internal | — | — | design/backend Stage 9 (S11-L3-3.16) · approved PROVISIONAL under the Developer's delegation 2026-12-14 |
 | Page-specific component | Built with its page (not reused); flagged NEW when not yet in the design system. | local component | — | — | draft | internal | — | — | CI checkpoint (CI-3) |

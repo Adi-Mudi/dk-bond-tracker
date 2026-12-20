@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-layer-contract-v1",
  "kind": "layer_contract",
  "title": "DK Bond Tracker — Level 2: Internal Layer Contract",
- "version": "1.2.2-dev.3+backup-service-and-methods",
+ "version": "1.2.2-dev.4+backup-service-and-methods",
  "status": "frozen — SIGNED 2026-12-13",
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
@@ -1469,7 +1469,7 @@
    "4.7_workers": "Background workers follow Level-1 1.6: same three layers via Service — never direct get_conn (legacy app.py startup paths = INT-P3 debt).",
    "4.8_correlation": "correlationId (Problem field, shared-conventions) is generated at the controller edge, passed through Service and Repository call signatures (optional context param), and included in every logged error and Problem response — never dropped. Workers create their own correlationId per job run.",
    "4.9_one_document": "THIS file is the one layer-contract document for the whole app; feature/wave detail is appended here just before that feature builds; no new contract file per feature (D4 intact).",
-   "current_note": "2026-12-16 (CR-BE-01): layers live inside each feature folder: controller.py → service.py → (repository.py | gateway.py) → rules.py (pure domain + typing.Protocol ports); shared/ imports no feature; sqlite3 only in shared/db and repositories; flask only in controllers and shared/http. Guard = import-linter 2.16, root package backend, 18 contracts in .importlinter.ini (all six layers.json planned contracts + one independence contract per feature), CI job layer-guard in .github/workflows/ci.yml: skips while backend/src has no Python code, BLOCKING from the first code commit. Tested 2026-12-16 on a scratch skeleton: clean tree 18 kept; six planted violations all broken. Workers: the job door backend/src/features/maintenance/jobs.py calls services only (4.7). Trace: the request id (ULID) is the trace id; W3C traceparent not used (catalog EX-4).",
+   "current_note": "2026-12-16 (CR-BE-01): layers live inside each feature folder: controller.py → service.py → (repository.py | gateway.py) → rules.py (pure domain + typing.Protocol ports); shared/ imports no feature; sqlite3 only in shared/db and repositories; flask only in controllers and shared/http. Guard = import-linter 2.16, root package backend, 19 contracts in .importlinter.ini (all six layers.json planned contracts + one independence contract per feature), CI job layer-guard in .github/workflows/ci.yml: skips while backend/src has no Python code, BLOCKING from the first code commit. Tested 2026-12-16 on a scratch skeleton: clean tree 18 kept; six planted violations all broken. Workers: the job door backend/src/features/maintenance/jobs.py calls services only (4.7). Trace: the request id (ULID) is the trace id; W3C traceparent not used (catalog EX-4).",
    "4.5_current_note": "2026-12-16: superseded — the guard is blocking from the first backend/src commit (no continue-on-error, no INT-P2 flip).",
    "4.9_package_markers": "Every package folder under backend/src (features/, shared/, each feature, gateways/) carries an __init__.py: the guard (grimp) does not scan namespace packages (contract checklist batch 5 round 2)."
   },

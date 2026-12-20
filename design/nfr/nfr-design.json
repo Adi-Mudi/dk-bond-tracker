@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.8.5-dev.3+backup-operations-in-contract",
+ "version": "0.8.5-dev.4+backup-operations-in-contract",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -1538,12 +1538,12 @@
    "flags": "design/backend/runtime/runtime-detail.json S10-L2-3.6: DRIVE_BACKUP (owner: Developer, purpose: keep Drive off until the proofs of SEC-P7 pass, removed in the release after that), DEBUG_TOOLS (debug builds only, permanent by design)."
   },
   "code_quality": {
-   "modularity": "three layers with closed boundaries and feature folders (design/backend/layers, ADR-BE-0001…0003); 18 import-linter contracts in .importlinter.ini forbid upward and cross-feature imports and cycles.",
+   "modularity": "three layers with closed boundaries and feature folders (design/backend/layers, ADR-BE-0001…0003); 19 import-linter contracts in .importlinter.ini forbid upward and cross-feature imports and cycles.",
    "measures": "static analysis planned: ruff (with the bandit-class security rules) for Python and flutter analyze for Dart, zero errors to merge; ISO/IEC 5055 categories are covered by those rule sets — designed, not wired (R-01, TP3-P10).",
    "testability": "layers are testable in isolation (services take repositories and gateways by interface; stub HTTP server; heavy fixture database); coverage targets per layer are set in the Test Plan (not written yet — pre-implementation stage 4).",
    "analysability": "structured JSON logs with requestId (errors-logs), ADRs, the design files in the repository; target: a new reader finds the failing layer from one log line plus the error code within 30 minutes.",
    "standard": "Python: PEP 8 via ruff format + ruff check; Dart: the Flutter lints package + dart format; \"no comments in delivered source\" (NFR-MNT-002); checked in CI once code exists (R-01).",
-   "fitness": "the layer guard job (ci.yml layer-guard: import-linter on 18 contracts) — blocking from the first backend/src code; the method-contract generator check (gen_method_contracts.py --check) in contract-lint.",
+   "fitness": "the layer guard job (ci.yml layer-guard: import-linter on 19 contracts) — blocking from the first backend/src code; the method-contract generator check (gen_method_contracts.py --check) in contract-lint.",
    "docs_as_code": "README per folder, runbooks, ADRs and design files live in the repository and change in the same pull request (AGENTS.md rules; structure-check)."
   },
   "upkeep": {

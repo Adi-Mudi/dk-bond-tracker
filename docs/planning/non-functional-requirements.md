@@ -473,8 +473,8 @@ Each topic of the non-functional checklist (groups 7, 10, 11, 12 and 13) with wh
 
 ### 13.6 Modularity rules
 
-- three layers with closed boundaries and feature folders (design/backend/layers, ADR-BE-0001…0003); 18 import-linter contracts in .importlinter.ini forbid upward and cross-feature imports and cycles. — *design/nfr/nfr-design.json › compatibility_maintainability_2026_12.code_quality.modularity*
-- the layer guard job (ci.yml layer-guard: import-linter on 18 contracts) — blocking from the first backend/src code; the method-contract generator check (gen_method_contracts.py --check) in contract-lint. — *design/nfr/nfr-design.json › compatibility_maintainability_2026_12.code_quality.fitness*
+- three layers with closed boundaries and feature folders (design/backend/layers, ADR-BE-0001…0003); 19 import-linter contracts in .importlinter.ini forbid upward and cross-feature imports and cycles. — *design/nfr/nfr-design.json › compatibility_maintainability_2026_12.code_quality.modularity*
+- the layer guard job (ci.yml layer-guard: import-linter on 19 contracts) — blocking from the first backend/src code; the method-contract generator check (gen_method_contracts.py --check) in contract-lint. — *design/nfr/nfr-design.json › compatibility_maintainability_2026_12.code_quality.fitness*
 
 ### 13.7 Adaptability
 
@@ -560,7 +560,7 @@ Each topic of checklist groups 14–17 with the rule or design part that settles
 - designed: the query-counter and query-time budget tests (data-access S5-L3-5.6) fail the build; no bundle or route budget yet (APK size budget HO-NFR-05). — *design/nfr/nfr-design.json › verification_2026_12.ci.perf_budget*
 - designed: ruff / flutter analyze 0 errors and coverage not dropping block the merge — not wired yet (R-01). — *design/nfr/nfr-design.json › verification_2026_12.ci.quality_gate*
 - planned: Flutter accessibility guideline tests per component in the restored Flutter workflow — HO-FE-07; no Flutter CI job today. — *design/nfr/nfr-design.json › verification_2026_12.ci.a11y_gate*
-- the layer guard job (ci.yml layer-guard: import-linter on 18 contracts) — blocking from the first backend/src code; the method-contract generator check (gen_method_contracts.py --check) in contract-lint. — *design/nfr/nfr-design.json › compatibility_maintainability_2026_12.code_quality.fitness*
+- the layer guard job (ci.yml layer-guard: import-linter on 19 contracts) — blocking from the first backend/src code; the method-contract generator check (gen_method_contracts.py --check) in contract-lint. — *design/nfr/nfr-design.json › compatibility_maintainability_2026_12.code_quality.fitness*
 
 ### 16.6 Production measurement
 

@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
 SRC, OUT = "docs/planning/glossary.csv", "docs/planning/glossary.md"
-VERSION = "1.4.0+bond-state-and-backup-terms"
+VERSION = "1.4.1+bond-state-and-backup-terms"
 COLS = ["Term", "Definition", "Aliases", "Abbreviation", "Example", "Source", "Status", "Audience", "Code name", "Replaced by"]
 STATUS = {"draft", "approved", "deprecated"}
 AUDIENCE = {"user-facing", "internal"}

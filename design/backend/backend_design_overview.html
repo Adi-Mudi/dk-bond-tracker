@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Backend design overview</title>
 <meta name="claude:search" content="The backend design of a bond tracker app as three live animated charts. The first shows the whole system with the engine outlined as three layers: communication, service and repository. The second opens every part of the engine; the third shows the lifecycles as state diagrams. Coloured dots run continuously along routed arrows for every data flow, like a live system map.">
-<meta name="design-version" content="1.11.0+backup-feature">
+<meta name="design-version" content="1.11.1+backup-feature">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#23282c);--ink:light-dark(#0b0c0d,#f2f4f5);--mut:light-dark(#4a5258,#a9b2b8);--line:light-dark(#8e989f,#5a646b);--card:light-dark(#ffffff,#1c2024);--l1:light-dark(#eef1f3,#1f2427);--l2:light-dark(#e4e8eb,#252a2e);--l3:light-dark(#d9dee2,#2b3135);
@@ -110,7 +110,7 @@ nodes:{
 owner:[20,240,135,120,"Owner",["[Person]","phone user","taps · reads","hides amounts"],1],
 app:[200,205,200,190,"Flutter app",["[Container: Flutter, Dart]","Dashboard · Watchlist","Portfolio · Goals","Alerts · Search","Settings · About","412dp · Nordic Mist"]],
 comm:[455,146,280,80,"1 · Communication layer",["[Components]","Request ID · Loopback nonce","12 feature routes · Job scheduler"]],
-svc:[455,265,280,84,"2 · Service layer",["[Components]","Watchlist · Portfolio · Goals · Alerts","Search · Sync · Settings · About"]],
+svc:[455,265,280,84,"2 · Service layer",["[Components]","Watchlist · Portfolio · Goals · Alerts","Search · Sync · Settings · About · Backup"]],
 rp:[455,395,136,84,"3 · Repositories",["[Components]","database only","17 tables · SQL"]],
 gw:[599,395,136,84,"3 · Gateways",["[Components]","internet only","HTTPS clients"]],
 db:[440,530,160,130,"SQLite database",["[Container: SQLite]","17 tables · 62 triggers","WAL · one writer","Liquibase migrations"]],
@@ -149,7 +149,7 @@ bond:[268,345,145,96,"Bond services",["Watchlist · Portfolio","Payments · Goal
 rules:[425,345,145,96,"Domain rules",["TDS math · goal totals","DS-03 merge","cooldowns"]],
 sync:[582,345,145,96,"Sync service",["Fetch Run","DS-03 merge","Source Snapshot"]],
 alrt:[739,345,145,96,"Alerts service",["Alert rules","Danger · Mismatch","Reminder"]],
-acct:[896,345,145,96,"Settings & About",["App Settings · Gmail link","Update Check","Feedback Outbox"]],
+acct:[896,345,145,96,"Settings & About",["App Settings · Gmail link","Update Check · Drive backup","Feedback Outbox"]],
 log:[1053,345,145,96,"Logger",["JSON lines · local","7 days / 5 MB","daily metrics"]],
 tx:[268,462,302,30,"Transaction · unit of work",[]],
 conn:[268,620,140,118,"Connection",["WAL mode","foreign keys","busy_timeout"]],
