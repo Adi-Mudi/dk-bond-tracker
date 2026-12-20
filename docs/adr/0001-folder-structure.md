@@ -3,7 +3,7 @@
 - Status: accepted
 - Date: 2026-12-08
 - Deciders: developer (direct order), PM session
-- Manifest: `tools/structure/structure.json` (manifestVersion 1.0.0), schema-validated
+- Manifest: `tools/structure/structure.json` (first accepted with manifestVersion 1.0.0; today 1.2.0, see Updates), schema-validated
 
 ## Context
 
@@ -68,3 +68,9 @@ The repository is being converted from a hobby-era layout to a professional-grad
 - The checker (`tools/structure/check_structure.py`) is the acceptance gate for every restructure batch; baseline 2026-12-08 records 183 errors (152 missing-required, 12 unlisted-top-level, 12 duplicate-content, 7 case).
 - `frontend/confirmed/` is the frontend agent's lane; its move into `design/frontend/` happens only with lane-owner coordination, per the lane permission ruling.
 - AGENTS.md store-lane sections (db-store, pre-commit projector gate) are stale after the db-store removal and hook removal; they are updated in the restructure.
+
+## Updates
+
+- **2026-12-20 (condition C7 of the Design Gate).** The manifest is at version 1.2.0; the tailoring above still applies. The checker now reports files in closed folders under the manifest's own rule key `unlistedFolderInClosedFolder` (it used a different word before, so the severity set in the manifest was not read; the default was the same, "error"). The run record is `docs/restructure/2026-12-08/README.md`.
+- **Moves of the table "Root tooling dispositions".** Done: launcher scripts in `config/scripts/`, `RELEASING.md` in `docs/release/`. Still open until the code is written (condition C5): `pyproject.toml`, `requirements.txt`, `requirements-dev.txt` to `backend/`; the two release scripts in `scripts/`.
+- **"Not applicable yet" lines that changed.** `design/db/` and `db/` were rebuilt and locked on 2026-12-11.

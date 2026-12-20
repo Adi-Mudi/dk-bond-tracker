@@ -2,7 +2,7 @@
  "id": "system-architecture-design",
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
- "version": "0.6.1+backup-operations-in-contract",
+ "version": "0.6.2-dev.1+backup-operations-in-contract",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
@@ -113,7 +113,7 @@
   "requirements": "Global PRD v1.1 (docs/requirements/dk_bond_tracker_global_prd_20261130.json; last changed by CR-010 / CR-011) and Global RTM 1.2.0+all-ops-traced (docs/requirements/dk_bond_tracker_global_rtm_20261130.json) with the page PSRS consolidated into the PRD; feature inventory docs/planning/feature-inventory.html.",
   "nfr": "design/nfr/nfr-design.json (lock 1.0.1, LOCKED WITH CONDITIONS — PROVISIONAL): performance (PERF-001 warm ≤ 2.0 s p95, PERF-004 cold ≤ 3.5 s), capacity (CAP-001 ≤ 3.0 s p95 at 500 bonds / 10k ledger rows), reliability (REL-001 0 rows lost, REL-005 restart ≤ 10 s, REL-007 restore ≤ 5 min), offline (PERF-002 100 %), privacy (OBS-003 0 sensitive values in logs); cost 0 (no paid service).",
   "constraints": "legal: India, DPDP Act personal-use exemption (security regulation_check); platform: Android only, Flutter + embedded Python (serious_python, ADR-BE-0008), SQLite on the device; budget: 0 money per month; timeline: back-end working code by 2027-01-31 (D-BE0-3); skills: one developer (Flutter, Python, SQL); mandated: no server, no data export, sideload from GitHub Releases.",
-  "security": "design/security/security-design.json 1.2.0 (draft — PROVISIONAL), threat-model.json, risks.json, asvs-l2.csv, masvs-l2.csv; data classes tagged in the contract (0.4.0 data-class tags).",
+  "security": "design/security/security-design.json 1.2.0 (draft — PROVISIONAL), threat-model.json, risks.json, asvs-l2.csv, masvs-l2.csv; data classes tagged in the contract (0.5.0, data-class tags).",
   "siblings": [
    {
     "design": "Front end",
@@ -121,7 +121,7 @@
    },
    {
     "design": "Contract",
-    "version": "contracts/ OpenAPI 0.4.0+data-class-tags"
+    "version": "contracts/ OpenAPI 0.5.0+backup-errors-and-page-values"
    },
    {
     "design": "Database",
@@ -193,7 +193,7 @@
     "id": "AR-IN-05",
     "input": "Contract",
     "source": "contracts/",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "owner": "Developer",
     "status": "received"
    },
@@ -675,6 +675,15 @@
    "impact_on_pass2": "context data flows, containers data lifecycle and runtime.async corrected with it",
    "status": "done 2026-12-17",
    "new_lock": "locks/context-pass1-v0.4.0.json, locks/containers-pass1-v0.2.0.json"
+  },
+  {
+   "id": "CR-ARCH-05",
+   "date": "2026-12-20",
+   "subtab": "S2 context pass 1, S3 containers pass 1, diagrams",
+   "change": "the Google Drive backup is a connection of its own in the model, the partner list and the edge list; secure storage also holds the backup key; contract 0.5.0; one picture (SVG) per diagram in design/architecture/diagrams/",
+   "reason": "condition C7; contract CR-API-13",
+   "impact_on_pass2": "none: the security, integration and back-end designs already describe the backup",
+   "status": "done 2026-12-20 (PROVISIONAL)"
   }
  ],
  "containers": {
@@ -691,7 +700,7 @@
     {
      "name": "Engine",
      "technology": "Python 3.13 in serious_python (ADR-BE-0008)",
-     "responsibility": "local API (contract 0.4.0): business rules, single DB writer, gateways to sources / Google / GitHub, job door, logging",
+     "responsibility": "local API (contract 0.5.0): business rules, single DB writer, gateways to sources / Google / GitHub, job door, logging",
      "address": "http://127.0.0.1:5000 (loopback only)",
      "deployable": "partly: ships in the same APK"
     },
@@ -719,7 +728,7 @@
     {
      "name": "Secure storage",
      "technology": "Android Keystore-backed secure storage",
-     "responsibility": "Google refresh token only (restricted)",
+     "responsibility": "Google tokens and the backup locking key (restricted)",
      "address": "Android Keystore entries of the applicationId",
      "deployable": "platform-managed"
     }

@@ -1,7 +1,7 @@
 /*
  * DK Bond Tracker — dynamic views (C4 runtime), extending the one model in workspace.dsl without editing it.
- * version: 0.2.0-dev.1+reply-protocol-and-numbering · 2026-12-17 · owner: the Developer · PROVISIONAL
- * By design (built in Implementation): the calls are the designed flows of the back-end design and contract 0.4.0.
+ * version: 0.2.1-dev.1+contract-version-updated · 2026-12-20 · owner: the Developer · PROVISIONAL
+ * By design (built in Implementation): the calls are the designed flows of the back-end design and contract 0.5.0.
  */
 workspace extends workspace.dsl {
     views {

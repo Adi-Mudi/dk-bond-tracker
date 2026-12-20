@@ -1,8 +1,8 @@
 {
  "id": "container-edges",
  "kind": "container_edge_register",
- "version": "0.2.1+backup-operations-in-contract",
- "date": "2026-12-17",
+ "version": "0.2.2-dev.1+backup-operations-in-contract",
+ "date": "2026-12-20",
  "owner": "the Developer",
  "source": "design/architecture/architecture-design.json › containers.pass1.edges; design/architecture/workspace.dsl",
  "legend": "sync = solid line (request-reply); async = dashed (through the named in-process queue or the feedback_outbox table)",
@@ -42,7 +42,7 @@
   {
    "from": "App shell",
    "to": "Secure storage",
-   "what": "stores / reads the Google token",
+   "what": "stores / reads the Google tokens and the backup key",
    "protocol": "Android platform channel",
    "sync": "sync",
    "style": "platform API"
@@ -50,7 +50,7 @@
   {
    "from": "Engine",
    "to": "App shell",
-   "what": "asks for the Google token through the SecretStore bridge (first-build spike)",
+   "what": "asks for the Google tokens and the backup key through the SecretStore bridge (first-build spike)",
    "protocol": "SecretStore port over the platform bridge (ADR-BE-0008)",
    "sync": "sync",
    "style": "port call"
@@ -85,6 +85,14 @@
    "what": "sends feedback from the outbox and alert copies from a job",
    "protocol": "HTTPS, Gmail API JSON",
    "sync": "async (feedback_outbox and alertEmailCopy job)",
+   "style": "REST (Google APIs)"
+  },
+  {
+   "from": "Engine",
+   "to": "Google",
+   "what": "saves, lists and restores the encrypted backup (flag DRIVE_BACKUP off until its proofs pass)",
+   "protocol": "HTTPS, Drive API v3 (drive.appdata)",
+   "sync": "sync",
    "style": "REST (Google APIs)"
   },
   {

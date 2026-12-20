@@ -181,7 +181,7 @@ class Checker:
                 for name in dirnames + filenames:
                     child = Path(dirpath).relative_to(self.root).as_posix() + "/" + name
                     if not self.path_allowed_under(folder, child):
-                        self.add("unlistedInClosedFolder", child, f"not listed inside closed folder {folder}/")
+                        self.add("unlistedFolderInClosedFolder", child, f"not listed inside closed folder {folder}/")
 
     def placeholder_instances(self, rx):
         hits = 0
