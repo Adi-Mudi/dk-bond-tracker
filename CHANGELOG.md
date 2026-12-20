@@ -4,6 +4,21 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.1.2] - 2026-12-20 — 2.1.2+last-audit-points-of-the-old
+
+### Changed
+
+- design: last audit points of the old-data import closed (CR-019) (e5a22c2b)
+- rules: ten working rules for AI helpers and five corrections, approved by the Developer (C4) (384cc3b4)
+- design: money unit, saved time and rounding of the old data stated, audit round 1 points closed (CR-019) (a864ef95)
+- planning: page map refreshed with the current company rule (DBC-01) (92a3752a)
+- design: import of the old data proved against the real schema, own security check, Android 9 in the last texts (CR-019, OQ-10) (7eeab3e3)
+- planning: import steps at the first start, darker typing-box line, proposed working rules, defaults for the last open questions (CR-019, FE-S-12) (c0ec5b9d)
+- planning: the ten MVP parts the Developer checks one by one (bcdfd5d8)
+- design: import plan of the old app's data, open points decided (CR-019) (aab7cbf1)
+- planning: version of the front-end decision list raised (FE-S-12) (e9c062c5)
+- planning: plan for importing the old app's data, Android 9 as the lowest version, the Developer's answers recorded (DC-018, OQ-01, OQ-08, CR-019) (4127e201)
+
 ## [2.1.1] - 2026-12-20 — 2.1.1+records-before-the-signature-closed-both
 
 ### Changed
