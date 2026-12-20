@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-integration-design",
  "kind": "integration_design",
  "title": "Integration design — DK Bond Tracker",
- "version": "0.6.1-dev.1+backup-operations-in-contract",
+ "version": "0.6.1-dev.2+backup-operations-in-contract",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -14,7 +14,7 @@
   "boundary": "the engine starts every exchange (pull); the browser OAuth redirect is the only inbound call and it lands on the loopback callback. System of record: bonds.db for the owner's holdings and the merged facts (DS-03 merge with provenance DS-06); each source is the system of record only for its own published fact; Google for the grant; GitHub for release metadata (outline S8-L1-1.10).",
   "stakeholders": "per seam in design/backend/integrations/integration-outline.json S8-L1-1.7 (split owners) and S8-L1-1.4 (escalation): users of the data = the owner; payer = nobody (all free / owner's own Google account); break owner = the Developer; agreement signer = none for public sources (site terms only), the owner's own Google / GitHub terms.",
   "style": "remote procedure call (HTTPS request-reply) for 13 seams; file transfer for Drive backup (off until its proofs pass). No shared database with any outside owner; no messaging.",
-  "data_class": "per seam in catalog.json data_class: sources and GitHub carry public data only; Google OAuth + Gmail carries confidential (e-mail address, mail text) and restricted (tokens); Drive would carry the whole encrypted bonds.db — internal ledger plus confidential rows (app_settings.email_address, feedback_outbox) — held. Both Google seams are marked for privacy review (done for Gmail in security batch 3, data_transport_2026_12; Drive re-reviewed when SEC-P7 is decided).",
+  "data_class": "per seam in catalog.json data_class: sources and GitHub carry public data only; Google OAuth + Gmail carries confidential (e-mail address, mail text) and restricted (tokens); Drive would carry the whole encrypted bonds.db — internal ledger plus confidential rows (app_settings.email_address, feedback_outbox) — off until its proofs pass. Both Google seams are marked for privacy review (done for Gmail in security batch 3, data_transport_2026_12; Drive reviewed with design/security/backup-encryption.md).",
   "principles": [
    "design for failure — every call has a timeout, a bounded retry and a breaker; last-known data is kept",
    "contract first — the vendor row in third_party_contract.json and its fixtures exist before the wrapper",
@@ -193,7 +193,7 @@
   "sub_processors": "only Google touches personal data, under the owner's own account; its published subprocessor list and notice process apply (outline S8-L1-1.9); no other fourth party receives our data.",
   "data_location": "Gmail: processed in Google's global data centres under the owner's Google terms. Feedback: user-initiated mail from the owner's Gmail to the developer's support mailbox (integration-outline S8-L1-1.2; the developer acts as controller of what they receive). Drive backup (off until the proofs of SEC-P7 pass): stored in the owner's own Google account region, encrypted on the phone before upload (retention-and-erasure.md S9-2.3, DBC-44). bonds.db itself stays on the phone in India. GDPR transfer rules not applicable (personal-use app, security regulation_check); India DPDP — no restricted country notified. Sources and GitHub receive no personal data.",
   "sdk_pinning": "no vendor SDK: the engine uses one HTTP client and parsers (no Google or GitHub SDK); versions pinned in the lock file with hashes and listed in the SBOM with licence check (S8-L4-5.5, SEC-07, runtime-detail S10-L4-8.2/8.3) — designed; requirements.txt today pins only flask==3.1.3 and the SBOM / licence gate is not wired (TP3-P10).",
-  "concentration": "Google backs two functions (Gmail alert copies + feedback delivery; Drive backup when SEC-P7 opens) — neither is critical: alerts stay in the app and feedback waits in the outbox; Drive is held. GitHub backs one (update check). NSDL + CDSL back bond identity — mitigated by the other 9 sources and the CC0 ISIN snapshot seed (exit_plan).",
+  "concentration": "Google backs two functions (Gmail alert copies + feedback delivery; Drive backup) — neither is critical: alerts stay in the app and feedback waits in the outbox; the Drive backup is tried again later. GitHub backs one (update check). NSDL + CDSL back bond identity — mitigated by the other 9 sources and the CC0 ISIN snapshot seed (exit_plan).",
   "calls": {
    "timeouts": "design/backend/integrations/integration-detail.json S8-L2-3.1: connect 5 s, read 10 s (30 s bulk catalogs, job only)",
    "retries": "design/backend/integrations/integration-detail.json S8-L2-3.2 + 3.11: ≤ 3 attempts, 0.5 s × 2^(n−1) full jitter capped 4 s, only idempotent calls; Gmail send never retried in-call",
@@ -358,7 +358,7 @@
   "baseline": {
    "change_path": "after lock: change = Issues & Gate record → impact on contract / security / back end → Developer re-approval → new version of the changed file and a new lock-record.json entry (same path as contract governance.change_control).",
    "tag": "the release tag made when this lock lands on feat (VERSION+suffix, release.yml) is the integration baseline; written into lock-record.json by the next change.",
-   "fca": "each seam traces to its requirement: IF-EXT-001 (DS-01…06 bond facts), IF-EXT-002 (Drive backup, held), IF-EXT-003 (update check), IF-EXT-004 (Gmail alert copy + feedback) — design/backend/inputs/inputs.json BE-IN-14; RTM rows carry the contract operations that use them.",
+   "fca": "each seam traces to its requirement: IF-EXT-001 (DS-01…06 bond facts), IF-EXT-002 (Drive backup), IF-EXT-003 (update check), IF-EXT-004 (Gmail alert copy + feedback) — design/backend/inputs/inputs.json BE-IN-14; RTM rows carry the contract operations that use them.",
    "pca": "design/integration/lock-record.json files lists every file under design/integration/ except lock-record.json itself (a record cannot hold its own hash): README.md, catalog.json and the 28 fixtures with sha256, integration-design.json by version (changes by change control) — checked against the files on disk 2026-12-17.",
    "glossary": "terms used match docs/planning/glossary.csv: Data Source, Source Snapshot, Gateway, Feedback Outbox, Outbox relay, One-source rule — all active; the four that were draft were approved PROVISIONAL under the Developer's delegation on 2026-12-17 (final with the signature); seam / webhook / event are generic words, not product terms."
   },

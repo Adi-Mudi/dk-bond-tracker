@@ -42,7 +42,7 @@ AUTH = [  # checklist groups 6 (authentication) and 7 (sessions) -> design field
     ("6.4 Breached-password check", ["NOTE:not applicable — no password is ever set"]),
     ("6.5 Login throttling", [f"{IA}.lockout"]),
     ("6.6 Phishing-resistant option", [f"{IA}.login_and_mfa", "NOTE:no account and no administrator exist; the app lock is bound to the phone, and Google sign-in happens on Google's own page in the system browser"]),
-    ("6.7 Account recovery", ["NOTE:not applicable — no account exists; a lost phone is covered by the backup and restore (held, SEC-P7)"]),
+    ("6.7 Account recovery", ["NOTE:not applicable — no account exists; a lost phone is covered by the backup and restore (design/security/backup-encryption.md)"]),
     ("6.8 Re-authentication for sensitive actions", [f"{IA}.privileged_actions"]),
     ("6.9 App sign-in standard", [f"{IA}.oauth"]),
     ("6.10 No account enumeration", ["NOTE:not applicable — no sign-in, sign-up or recovery endpoint exists"]),

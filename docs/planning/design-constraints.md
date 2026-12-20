@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.1.0-dev.4+flow-lifecycle-approval · 2026-12-19 · PROVISIONAL (final signature at step 6.2) |
+| Version | 0.2.0-dev.1+backup-wording · 2026-12-20 · PROVISIONAL (final signature at step 6.2) |
 | Owner | the Developer (owns and accepts every constraint); written by Claude |
 | Sources | `docs/planning/problem.md` (law screen, budget, team) · `design/architecture/architecture-design.json` (inputs.constraints, constraints) · `design/backend/inputs/inputs.json` (milestones, decisions) · `design/nfr/nfr-design.json` · `design/security/security-design.json` · `contracts/third_party_contract.json` · `design/deployment/deployment-design.json` · the Developer's rulings |
 | Check | `python3 -B docs/reviews/requirements/check_design_constraints.py` (runs before every merge) |
@@ -14,7 +14,7 @@ A design constraint is a limit the design must obey with no free choice: law, th
 
 - **Regulation screen:** each law is marked applies or not, with its reason, in `docs/planning/problem.md` (GDPR no, applied as good practice; India DPDP Act 2023 no — personal or domestic use, Sec. 3(c)(i); European Accessibility Act no — not on the EU market; EU Cyber Resilience Act no — not a commercial product on the EU market; payments: none). No law in the screen applies, so no row below has category legal (§4).
 - **Sponsor limits:** budget 0 money per month (no paid service); schedule: back-end working code by 2027-01-31 (D-BE0-3; the app release date follows the build); team: one developer (the owner) with Claude writing and AGY and OpenCode auditing.
-- **Existing systems, data and accounts that must be kept:** the legacy Android package and the owner's data in it (the new app updates it in place and keeps every row, NFR-CMP-002); the release signing keystore and its GitHub secrets (`docs/release/RELEASING.md`); the GitHub repository and its Releases; the owner's Google account (Gmail; Drive held) and the app's OAuth client; the 11 public bond data sites.
+- **Existing systems, data and accounts that must be kept:** the legacy Android package and the owner's data in it (the new app updates it in place and keeps every row, NFR-CMP-002); the release signing keystore and its GitHub secrets (`docs/release/RELEASING.md`); the GitHub repository and its Releases; the owner's Google account (Gmail; Drive backup) and the app's OAuth client; the 11 public bond data sites.
 
 ## 2. Order of work
 
@@ -37,7 +37,7 @@ Categories: legal · platform · contractual · technical · organisational · c
 | DC-009 | GitHub's REST API allows 60 unauthenticated requests per hour per IP address, and the app pins the API version it reads. | contractual | `contracts/third_party_contract.json` › GitHub Releases | IR-007 (one check a day) | the Developer | the update-check job test | no | 2027-03-19 | active | low — one call a day | IR-007 |
 | DC-010 | Each public data site's terms of use and robots.txt decide whether and how its pages may be read automatically; a site that forbids it is retired. | contractual | integration design per_integration.contract.terms_of_use; DS-05 | IR-003; the 11 source gateways | the Developer | the terms check per source (HO-INT-03) | no | before each release or 2027-12-19, whichever is first | open — recorded for CDSL only (HO-INT-03) | medium — a terms check per source; a source may be retired | IR-003; DS-05; HO-INT-03 |
 | DC-011 | Nothing is ever exported or shared from the app: no share, export or send action anywhere. | organisational | Developer ruling FE-S-06 (2026-12-18); PRD AF-A11, WL-F2, ST-X2 | every screen, the contract (no export operation), the user docs | the Developer | design and code review; requirement checks (no share wording) | no | 2027-03-19 | active | low — features are not built (no share, no export) | FE-S-06; AF-A11, WL-F2, ST-X2, ST-D1 |
-| DC-012 | Personal data stays on the phone; the only copies that leave it go to the owner's own Google account (Gmail sends now, the Drive backup when SEC-P7 opens). | organisational | Developer rulings ST-D1, OD-3; architecture context residency | IR-004, IR-005, IR-006; no other outside service gets personal data | the Developer | interface review (data class per interface); log check (NFR-OBS-003) | no | 2027-03-19 | active | low — no outside service except Google gets personal data | ST-D1, OD-3; IR-004…006; SEC-P7 |
+| DC-012 | Personal data stays on the phone; the only copies that leave it go to the owner's own Google account (Gmail sends now, the Drive backup once its proofs pass). | organisational | Developer rulings ST-D1, OD-3; architecture context residency | IR-004, IR-005, IR-006; no other outside service gets personal data | the Developer | interface review (data class per interface); log check (NFR-OBS-003) | no | 2027-03-19 | active | low — no outside service except Google gets personal data | ST-D1, OD-3; IR-004…006; SEC-P7 |
 | DC-013 | No automatic deletion in version 1; a record can be deleted only by the owner while its bond is on the watchlist. | organisational | DBC-11, DBC-22; Developer ruling FE-S-06 | the watchlist expiry job (off), the remove flow, the database rules | the Developer | database tests of the delete rules; job configuration review | no | 2027-03-19 | active | low — the expiry job stays off; guarded remove only | DBC-11, DBC-22, DBC-H2; WL-F3 |
 | DC-014 | The locked front-end design is not changed; requirements and other documents follow it. | organisational | Developer rulings 2026-12-08 and 2026-12-17 (`frontend/confirmed/`) | requirements wording, components, the feature list | the Developer | review: no change under `frontend/confirmed/` or `design/frontend/` | no | 2027-03-19 | active | medium — documents and code follow the boards | FE-S-* answers; requirement screen check |
 | DC-015 | The legacy code is reference only: it is never edited, built or tested. | legacy | AGENTS.md; `.github/workflows/ci.yml` (legacy/ excluded) | all new code is written in `frontend/` and `backend/` | the Developer | CI and the structure check exclude legacy/ | no | 2027-03-19 | active | low — nothing to maintain in legacy/ | AGENTS.md; ci.yml |
@@ -146,7 +146,7 @@ For each outside source, the clause as the design that read it recorded it, with
 | Legal and privacy contact | the Developer (self-assessed, `docs/planning/stakeholders.md`) | approved — PROVISIONAL, as above | 2026-12-19 |
 
 - **Open before the baseline:** DC-002 (Android floor, NFR-P1 / NFR-P2), DC-003 (16 KB pages, HO-NFR-08), DC-007 (release manifest, HO-SEC-04), DC-010 (terms of 10 sources, HO-INT-03), DC-025 (licence step in CI, TP3-P10); the conflicts of §7 waiting for the Developer (the Android floor; OQ-10).
-- **Lock:** `docs/planning/locks/design-constraints-v0.1.0.json` (the whole registry, PROVISIONAL).
+- **Lock:** `docs/planning/locks/design-constraints-v0.2.0.json` (the whole registry, PROVISIONAL).
 - **Baseline:** with the requirements at step 4.3; the baseline tag is the release tag of the landing that carries it. Design works within these limits.
 
 ## 9. Difference from the checklist

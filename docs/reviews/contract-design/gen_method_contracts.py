@@ -33,7 +33,7 @@ SERVICE_RAISES = {
     '422': 'RuleViolated → 422 validationError',
     '502': 'UpstreamFailed → 502 fetchFailed',
 }
-BACKUP_CODES = {'list_backups': 'driveNotConnected', 'create_backup': 'driveNotConnected / conflict', 'set_extra_lock': 'driveNotConnected / conflict', 'remove_extra_lock': 'driveNotConnected / conflict', 'restore_backup': 'appNotEmpty / appUpdateRequired / backupDamaged / driveNotConnected; RuleViolated → 400 backupPasswordWrong'}
+BACKUP_CODES = {'list_backups': 'driveNotConnected', 'create_backup': 'driveNotConnected / conflict', 'set_extra_lock': 'driveNotConnected / conflict', 'remove_extra_lock': 'driveNotConnected / conflict', 'restore_backup': 'appNotEmpty / appUpdateRequired / backupDamaged / driveNotConnected; BackupPasswordWrong → 400 backupPasswordWrong'}
 MIDDLEWARE = '400 / 413 / 415 schema and size checks, 401 nonce guard, 429 rate group, 500 central handler — raised before or around the service, never by it'
 
 

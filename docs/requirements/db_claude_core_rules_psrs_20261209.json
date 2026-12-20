@@ -2,7 +2,7 @@
  "id": "db_claude_core_rules_psrs_20261209",
  "kind": "srs_rtm",
  "title": "Core business rules for the database design (db-claude lane) — requirements & RTM",
- "version": "1.10.0-dev.2+four-state-names-and-danger-reason",
+ "version": "1.10.0-dev.3+maturing-ninety-days-confirmed",
  "status": "approved",
  "project": "dk-bond-tracker",
  "lane": "db-claude (worktree 01_excel_dashboard-db-claude, branch db-claude)",
@@ -773,6 +773,11 @@
      "given": "a holding with the final exit recorded",
      "when": "the portfolio opens",
      "then": "status shows Matured"
+    },
+    {
+     "given": "a holding that matures in 60 days and has a missed payout",
+     "when": "the portfolio opens",
+     "then": "only one label shows, Danger with the reason Missed payout, and the Danger filter lists it; after the payout is recorded it shows Maturing"
     }
    ]
   },
@@ -1887,7 +1892,7 @@
   },
   {
    "date": "2026-12-20",
-   "note": "DBC-29: four states (Danger with its reason, Maturing, On-going, Matured) and the exact order of the rules; Delayed and Settled are no longer states (FE-S-20). DBC-02 wording follows. The 90 days before maturity are a working value, to be confirmed by the Developer."
+   "note": "DBC-29: four states (Danger with its reason, Maturing, On-going, Matured) and the exact order of the rules; Delayed and Settled are no longer states (FE-S-20). DBC-02 wording follows. The Developer confirmed on 2026-12-20: Maturing starts 90 days before maturity; one label at a time, Danger always before Maturing."
   }
  ],
  "approval_record": {

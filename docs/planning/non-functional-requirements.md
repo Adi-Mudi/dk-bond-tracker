@@ -89,7 +89,7 @@ Levels: each threshold (all 34 records, signed or draft) is the minimum acceptab
 The approved register is carried unchanged; these notes from the locked design (`current_alignment_2026_12`) say how to read it today:
 
 - **A1** (security by reference): security design locked PROVISIONAL 2026-12-17: design/security/ (security checklist 07 closed by both auditors; risks.json lock_record). NFR-SEC-001 now points there.
-- **A2** (drive backup held): Drive backup is off until the proofs of SEC-P7 pass (contract 0.5.0 has the operations, the flag DRIVE_BACKUP is off). REL-004 and the Drive half of REL-002 / REL-007 activate when the flag is switched on; local-file restore targets stay as written.
+- **A2** (drive backup flag): Drive backup is off until the proofs of SEC-P7 pass (contract 0.5.0 has the operations, the flag DRIVE_BACKUP is off). REL-004 and the Drive half of REL-002 / REL-007 activate when the flag is switched on; local-file restore targets stay as written.
 - **A3** (test baseline): those counts were the legacy suite; legacy/ is never tested (ci.yml) and tests/ holds no tests yet. The threshold (0 failed tests per commit) stands; the baseline count restarts with the first new code.
 - **A4** (minsdk): the scaffold frontend/android/app/build.gradle.kts uses flutter.minSdkVersion / targetSdkVersion (not pinned). NFR-P2 stays open: pin minSdk 24 (or the Flutter default if higher) at the first build — handoff HO-NFR-01.
 - **A5** (signed status): read as: the numbers were signed in the NFR-P4 pack (approval_record signed_items NFR-P4, 2026-12-05); NFR-P1 is left only for the measuring tool and minSdk confirmation (NFR-P2, NFR-P3). Final confirmation with the Developer signature.

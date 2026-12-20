@@ -2,7 +2,7 @@
  "id": "system-architecture-design",
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
- "version": "0.6.1-dev.2+backup-operations-in-contract",
+ "version": "0.6.1-dev.3+backup-operations-in-contract",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
@@ -848,7 +848,7 @@
    "note": "Containers pass 2 (detail), written after the pass 1 lock (design/architecture/locks/containers-pass1-v0.1.0.json, commit 6b0ef625). Inner design: design/backend (engine), frontend/confirmed + design/frontend (shell, locked).",
    "containers": {
     "stateless": "adapted: the engine keeps no session state — every request carries the nonce, request id and ETag; state lives in bonds.db; it is one process per app (no scale-out), so \"stateless\" serves restart safety (REL-005 / 006), not load balancing.",
-    "config_secrets": "start environment (set by the shell): DKBT_DATA_DIR (required), DKBT_PORT (default 5000), DKBT_BUILD (release | debug), ENGINE_LOG_LEVEL (ignored in release, fixed INFO); config.py flags and constants: DRIVE_BACKUP (false, held — SEC-P7), DEBUG_TOOLS (debug only), BIND_HOST (127.0.0.1, not configurable) — runtime-detail config_keys. Secrets: the per-start nonce (run/nonce file, deleted after the shell reads it) and the Google token in the Keystore through the SecretStore — never in config or the DB (ADR-BE-0006).",
+    "config_secrets": "start environment (set by the shell): DKBT_DATA_DIR (required), DKBT_PORT (default 5000), DKBT_BUILD (release | debug), ENGINE_LOG_LEVEL (ignored in release, fixed INFO); config.py flags and constants: DRIVE_BACKUP (false until the proofs of SEC-P7 pass), DEBUG_TOOLS (debug only), BIND_HOST (127.0.0.1, not configurable) — runtime-detail config_keys. Secrets: the per-start nonce (run/nonce file, deleted after the shell reads it) and the Google token in the Keystore through the SecretStore — never in config or the DB (ADR-BE-0006).",
     "components": "engine: component view = design/backend layers and feature folders (layers-detail, feature-folder-map.json, backend_design_overview.drawio); shell: screens and components = frontend/confirmed and design/frontend/components_contract.json (locked). Linked, not redrawn.",
     "code_view": "C4 level 4 is not maintained by hand; class / module diagrams are generated from the code on demand (e.g. pyreverse, dart doc) once it exists.",
     "title_legend": "the workspace.dsl Containers view names its system in its title (\"Container View: DK Bond Tracker\"); the styles block is the key: a solid line is a call that waits for its answer, a dashed line is background work through an in-process queue or the outbox. The same rule is in container-edges.json and README.md (CR-ARCH-03)."

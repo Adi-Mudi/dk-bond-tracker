@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.4.0 · 2026-12-20 |
+| Version | 0.4.1 · 2026-12-20 |
 | Status | collected from the Developer's answers of 2026-12-20; applied in one batch to the requirements, the contract and the database |
 | Detail | `docs/planning/front-end-gaps-report.html` |
 
@@ -28,7 +28,7 @@ The Developer, 2026-12-20: one company, one active bond; this core rule stands a
 
 ## Other changes
 
-**State on 2026-12-20:** changes 2 to 13 and 15 are written into the PRD, the RTM, the core rules, the contract (0.5.0), the security design, the feature list and the traceability list (not yet audited). "Maturing" starts 90 days before the maturity date: a working value, to be confirmed by the Developer.
+**State on 2026-12-20:** changes 2 to 13 and 15 are written into the PRD, the RTM, the core rules, the contract (0.5.0), the security design, the feature list and the traceability list (not yet audited). The Developer confirmed on 2026-12-20: Maturing starts 90 days before maturity; one label at a time, Danger always before Maturing.
 
 | # | Change | Source |
 |---|---|---|

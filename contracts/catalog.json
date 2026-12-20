@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-contract-catalog",
  "kind": "contract_catalog",
  "title": "DK Bond Tracker — contract catalog, inventory and exceptions register",
- "version": "0.1.2-dev.2+backup-operations-in-contract",
+ "version": "0.1.2-dev.3+backup-operations-in-contract",
  "status": "draft — contract checklist audit batch 1 (Overview); approval PROVISIONAL (Developer's delegation), final sign-off pending",
  "date": "2026-12-16",
  "owner": "Developer (contract owner; approves every contract change) — CODEOWNERS /contracts/ @Adi-Mudi",
@@ -650,7 +650,7 @@
   {
    "id": "HO-CT-10",
    "to": "back-end design (api-detail, service-notes, errors-and-logs, layers-detail rate-limit middleware, auth-detail) via change request",
-   "item": "CR-API-05 contract changes the back end must follow: (1) createBond / updateBond bodies no longer carry the official facts — the schema check rejects them (400) instead of the service ignoring them; (2) qty / quantity are integers 1…10,000,000, cycleNumber ≤ 1,200, moveBond.goalId ≤ 30 characters, Money.amountMinor ≤ 2^53 − 1 and executionDate is required non-null at the schema level (the 422 service checks stay as defence); PATCH /prefs emailAddress carries format: email (a malformed address is a 400 schema error); (3) searchEntities reads q; (4) rate-limited answers carry RateLimit-Policy / RateLimit instead of X-RateLimit-*; (5) setListingStatus is deprecated in the contract (deprecated: true); no Deprecation / Sunset header while app and engine ship together (EX-8); (6) prefs.gmailConnected is derived from the SecretStore grant and prefs.driveConnected reads app_settings.is_drive_connected (Drive grant, false until SEC-P7); (7) the version 1 app never sends limitOverride.",
+   "item": "CR-API-05 contract changes the back end must follow: (1) createBond / updateBond bodies no longer carry the official facts — the schema check rejects them (400) instead of the service ignoring them; (2) qty / quantity are integers 1…10,000,000, cycleNumber ≤ 1,200, moveBond.goalId ≤ 30 characters, Money.amountMinor ≤ 2^53 − 1 and executionDate is required non-null at the schema level (the 422 service checks stay as defence); PATCH /prefs emailAddress carries format: email (a malformed address is a 400 schema error); (3) searchEntities reads q; (4) rate-limited answers carry RateLimit-Policy / RateLimit instead of X-RateLimit-*; (5) setListingStatus is deprecated in the contract (deprecated: true); no Deprecation / Sunset header while app and engine ship together (EX-8); (6) prefs.gmailConnected is derived from the SecretStore grant and prefs.driveConnected reads app_settings.is_drive_connected (Drive grant, false until the owner connects Drive); (7) the version 1 app never sends limitOverride.",
    "status": "open",
    "raised": "2026-12-17",
    "source": "CR-API-05 (OD-1…OD-4)"

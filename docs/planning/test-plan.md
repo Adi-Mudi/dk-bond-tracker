@@ -126,7 +126,7 @@ Impact 5 = money data lost or wrong for ever · 4 = app unusable or data seen by
 | TR-12 | A package from outside brings harmful code | 3 | 4 | 12 medium | ARCH-R-03, SEC-07 | build |
 | TR-13 | The app lock can be passed, or the owner is locked out | 2 | 4 | 8 medium | SEC-02, T-01 | app lock, return to the app |
 | TR-14 | The Google connection leaks its key, or stays broken without notice | 2 | 4 | 8 medium | SEC-11, SEC-14, SEC-15, HO-SEC-02 | email alerts, feedback, connect and disconnect |
-| TR-15 | The phone is lost and no second copy exists | 2 | 5 | 10 medium | ARCH-R-01, SEC-P7 | backup: cannot be tested before it is designed; open until then |
+| TR-15 | The phone is lost and no second copy exists | 2 | 5 | 10 medium | ARCH-R-01, SEC-P7 | backup: the proofs of `design/security/backup-encryption.md` section 8; open until they pass |
 
 TR-02 and TR-03 are treated as high although their score is lower: their result cannot be undone. Where a risk also stands in `design/architecture/risk-register.json`, the score is the same; a different score is explained in the row.
 
@@ -285,7 +285,7 @@ ID, requirement, preconditions, inputs, steps, expected result, priority (P1 to 
 | 9.5 | Language | English only, so no right-to-left layout; a pseudo-locale (every text 40 % longer, with accents) in the widget tests; 200 % text on every page (NFR-UX-003) | nothing cut off or overlapping | L2, L5 |
 | 9.6 | Install, update, migration | fresh install; update from every released version still in use (at first: none) with data; migration of the database from every older version | no data lost, signature checked | L3, L5 |
 | 9.7 | Network and interruptions | offline, slow network (the throttled 4G profile of HO-NFR-04), a call during a save, turning the phone, the app in the background, Android closing the app, a permission refused (the Google sign-in cancelled, notifications refused once they exist) | typed text kept (HO-NFR-06), no double save, a message with Retry | L5 |
-| 9.8 | Recovery | the app killed during a save, repeated; restart; a source down | no saved data lost, the database starts cleanly every time (NFR-REL-006), usable again in ≤ 10 s (NFR-REL-005). Backup and restore, with their recovery point and time: added with SEC-P7. No failover: one phone, no server | L3, L5 |
+| 9.8 | Recovery | the app killed during a save, repeated; restart; a source down | no saved data lost, the database starts cleanly every time (NFR-REL-006), usable again in ≤ 10 s (NFR-REL-005). Backup and restore, with their recovery point and time: the proofs of SEC-P7. No failover: one phone, no server | L3, L5 |
 | 9.9 | Usability | the owner does the five main journeys without help (NFR-UX-007). Five or more users are not possible: one owner | 5 of 5 journeys; the owner says yes | L6 |
 | 9.10 | Exploratory | a 30-minute session with a written goal for every high-risk feature when it is finished, and again before each release; notes kept | findings recorded | L5 |
 | 9.11 | Pictures | golden files of the shared parts and the main pages at 360 and 412 dp and at 200 % text, compared on every pull request; screenshots of the main pages on the reference phone with each release | no change that was not intended | L2, L5 |

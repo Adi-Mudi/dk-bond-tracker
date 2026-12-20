@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-design",
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
- "version": "1.2.5-dev.4+backup-encryption-and-screenshots-allowed",
+ "version": "1.2.5-dev.5+backup-operations-in-contract",
  "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
  "date": "2026-12-17",
  "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
@@ -59,7 +59,7 @@
   },
   "A7_backup": {
    "replaces": "baseline SEC-04 wording \"UI copy says client-side encrypted\"",
-   "text": "Drive backup is in version 1. Its encryption is designed (SEC-P7, the Developer 2026-12-20): always encrypted on the phone, opened by the same Google account, with an optional password as extra lock, design/security/backup-encryption.md. The operations ship only after the contract carries them and the proofs of that document pass (restore validation SEC-P2); until then prefs.driveConnected stays false and no backup operation exists in the contract (OD-3)."
+   "text": "Drive backup is in version 1. Its encryption is designed (SEC-P7, the Developer 2026-12-20): always encrypted on the phone, opened by the same Google account, with an optional password as extra lock, design/security/backup-encryption.md. The contract has the eight operations since 0.5.0 (CR-API-13); the flag DRIVE_BACKUP stays off, and prefs.driveConnected false, until the proofs of that document pass (restore validation SEC-P2)."
   },
   "A8_outbound_limits": {
    "replaces": "baseline SEC-20 generic text",
@@ -243,7 +243,7 @@
      "developer documentation store (store/ SQLite projection) — planning artefact, never shipped inside the app bundle"
     ],
     "data_classification": {
-     "confidential": "bond holdings, payment amounts, goals, broker names, ISINs held locally — never leaves the device except (a) backup to the user's own Google Drive (UI copy says 'client-side encrypted' but the encryption spec — cipher + key derivation via Android Keystore — does NOT exist yet: see SEC-P7, must land before backup ships), (b) depository fetch requests (ISIN query only)",
+     "confidential": "bond holdings, payment amounts, goals, broker names, ISINs held locally — never leaves the device except (a) backup to the user's own Google Drive (encrypted on the phone, design/security/backup-encryption.md), (b) depository fetch requests (ISIN query only)",
      "internal": "alert messages, preferences, recent searches (local)",
      "public": "bond_master reference facts after fetch (already public market data)",
      "pii": "none collected — no accounts, no email identity required beyond optional Google Sign-In for Drive"
@@ -672,7 +672,7 @@
    },
    {
     "id": "SEC-P7",
-    "item": "Backup encryption spec (cipher + key derivation via Android Keystore) AND ruff/CI static-analysis wiring",
+    "item": "Backup encryption spec (done 2026-12-20: design/security/backup-encryption.md) AND ruff/CI static-analysis wiring",
     "owner": "Developer",
     "severity": "MAJOR — blocks backup shipping + matches UI 'client-side encrypted' copy",
     "status": "DECIDED-deferred-to-phase",
@@ -1139,7 +1139,7 @@
   {
    "id": "HO-SEC-02",
    "to": "back-end design (design/backend/auth/auth-detail.json S7-L2-4.2 GrantLost, data-access R21 disconnect) via change request — part of the CR-API-05 follow-up HO-CT-10",
-   "item": "When the Gmail grant is lost (invalid_grant) or disconnected, clear the Gmail grant only (delete the SecretStore token; Prefs.gmailConnected becomes false). Do not write app_settings.is_drive_connected — since OD-3 it means the Drive backup grant (false until SEC-P7).",
+   "item": "When the Gmail grant is lost (invalid_grant) or disconnected, clear the Gmail grant only (delete the SecretStore token; Prefs.gmailConnected becomes false). Do not write app_settings.is_drive_connected — since OD-3 it means the Drive backup grant (false until the owner connects Drive).",
    "status": "open",
    "raised": "2026-12-17",
    "source": "security checklist batch 2 (AGY)"

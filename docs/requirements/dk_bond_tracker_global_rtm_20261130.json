@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_rtm_20261130",
  "kind": "global_rtm",
  "title": "DK Bond Tracker — Global RTM (single traceability matrix)",
- "version": "1.5.0-dev.4+four-state-names-and-backup-operations",
+ "version": "1.5.0-dev.5+maturing-ninety-days-confirmed",
  "status": "draft",
  "project": "dk-bond-tracker",
  "source": "docs/requirements/dk_bond_tracker_global_prd_20261130.json (computed trace from test_bindings)",
@@ -3623,7 +3623,7 @@
    "requirement_text": "Holding status SHALL be one of four states on every page: Danger, Maturing, On-going, Matured. The backend engine SHALL calculate it when read and SHALL NOT store it in the database. The first rule that fits applies: (1) Matured: the final exit is recorded (DBC-02); (2) Danger, reason Missed payout: a payout month is past its credit day and not recorded; (3) Danger, reason Rating lowered: the newest rating change since the purchase is a downgrade; it ends with a later upgrade; (4) Maturing: the maturity date is 90 days away or less, or has passed; (5) On-going: every other bond.",
    "test_case_id": "TC-DBC-29",
    "covers": "full",
-   "acceptance_count": 5,
+   "acceptance_count": 6,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": "engine / database rule C-STATUS — no own operation; enforced inside the write operations (design/db/coverage/business-rules.csv)"
@@ -3962,7 +3962,7 @@
   },
   {
    "date": "2026-12-20",
-   "note": "DBC-29: four states (Danger with its reason, Maturing, On-going, Matured) and the exact order of the rules; Delayed and Settled are no longer states (FE-S-20). DBC-02 wording follows. The 90 days before maturity are a working value, to be confirmed by the Developer."
+   "note": "DBC-29: four states (Danger with its reason, Maturing, On-going, Matured) and the exact order of the rules; Delayed and Settled are no longer states (FE-S-20). DBC-02 wording follows. The Developer confirmed on 2026-12-20: Maturing starts 90 days before maturity; one label at a time, Danger always before Maturing."
   },
   {
    "date": "2026-12-20",

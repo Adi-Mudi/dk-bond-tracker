@@ -112,7 +112,7 @@ Data category per DAMA: **reference** · **master** · **transaction** · **hist
 - Business attributes: month, cycle number, payment type {interest after TDS, gross interest, interest + principal, principal only,
   maturity redemption, early exit}, principal part, TDS, credited amount, credit date, remarks, exit proceeds (early exit only).
   *Derived at read time, not stored:* scheduled gross, expected net, interest part (L3 F1, DBC-25/27/31).
-- States: due → scheduled → paid → settled.
+- States: scheduled → recorded (the page shows Due or Paid).
 - Rules: generated as expected when the holding is created (assumption ⓒ); the user confirms the credit; an exit payout
   replaces the regular row for that month.
 
@@ -174,7 +174,7 @@ Verbs read both ways: child *verb* parent / parent *verb* child.
 
 - **Watchlist Entry:** watching → moved (Move) · watching → deleted (human Remove only). No automatic expiry in MVP.
 - **Holding:** on-going → maturing → matured; side state danger with its reason, missed payout or rating lowered. No delete.
-- **Monthly Payment:** due → scheduled → paid → settled.
+- **Monthly Payment:** scheduled → recorded.
 - **Fetch Run (Logical):** running → succeeded | partly succeeded | failed.
 - **Job Run (Logical):** running → done | failed (one per job type and date).
 - **Alert:** unread → read → dismissed.
@@ -186,7 +186,7 @@ Verbs read both ways: child *verb* parent / parent *verb* child.
 2. **Move to Portfolio:** purchase details → Holding added to the Bond Position → Watchlist Entry = moved → Monthly Payment schedule generated → Change Log (moved).
 3. **Fill an empty field:** allowed only when empty → value saved → locks → Change Log (field filled).
 4. **Midnight:** Job Run (raw data clear) deletes the Source Snapshots older than today. The small Fetch Run log is kept, so the last-synced time and the failure state survive (DBC-14). Nothing else changes.
-5. **Monthly payout:** payment due → user confirms credit → paid → settled; delays raise Alerts.
+5. **Monthly payout:** payment due → user confirms credit → recorded; a missed payout raises an Alert.
 
 ## 7a. Design decisions (v0.2.1)
 

@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.8.5-dev.2+backup-operations-in-contract",
+ "version": "0.8.5-dev.3+backup-operations-in-contract",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -798,7 +798,7 @@
    "baseline": "NFR-SEC-001: Security Plan APPROVED with SEC-01..20 active (status draft-pending-approval)",
    "now": "security design locked PROVISIONAL 2026-12-17: design/security/ (security checklist 07 closed by both auditors; risks.json lock_record). NFR-SEC-001 now points there."
   },
-  "A2_drive_backup_held": {
+  "A2_drive_backup_flag": {
    "baseline": "NFR-REL-004 shows the age of the last Drive backup; NFR-REL-002 / REL-007 restore targets",
    "now": "Drive backup is off until the proofs of SEC-P7 pass (contract 0.5.0 has the operations, the flag DRIVE_BACKUP is off). REL-004 and the Drive half of REL-002 / REL-007 activate when the flag is switched on; local-file restore targets stay as written."
   },
@@ -1370,7 +1370,7 @@
    "backup": "what: the whole bonds.db as a consistent SQLite online-backup snapshot, encrypted on the phone, SHA-256 stored (design/db/operations/backup-and-restore.md); where: the owner's Google Drive appDataFolder (off-device); how often: at most once a day when something changed, after the app is opened, and on Back up now; kept: the last three, and the newest of an earlier installation (design/security/backup-encryption.md). Status: contract 0.5.0 has the operations (CR-API-13); the flag DRIVE_BACKUP stays off until the proofs in design/security/backup-encryption.md section 8 pass.",
    "restore_test": "now: test_p5_storage.py restores a snapshot and verifies it on every CI run, and the local-file restore drill on the device runs with each release and at least every 90 days while releasing (readiness.drills); Drive restore joins the drill when Drive backup is enabled (SEC-P7). Stays partial until the Test Plan schedules it and the first device drill has run.",
    "pitr": "not provided by design: recovery is to the last full backup; no WAL replay or delayed copy (the WAL is checkpointed after Remove and the midnight purge, DBC-43, so removed data cannot come back) — design/db/operations/backup-and-restore.md recovery window.",
-   "dr": "strategy: backup and restore (the only one that fits one phone) — new phone → install → restore from Drive; HELD with Drive.",
+   "dr": "strategy: backup and restore (the only one that fits one phone) — new phone → install → restore from Drive; possible once the flag DRIVE_BACKUP is on.",
    "durability": "on the phone: one copy in app-private storage on flash with file-based encryption (no replication); off-device: one encrypted Drive copy (off until its proofs pass). Durability target: no committed write lost while the phone works (NFR-REL-001); phone loss is covered only once Drive backup exists."
   },
   "degraded": {
@@ -1534,7 +1534,7 @@
    "installability": "install, update over the old version (data kept, NFR-CMP-002) and uninstall pass on the reference device in the release pass; update path: a signed APK from GitHub Releases (NFR-FLX-002); install size budget HO-NFR-05.",
    "replaceability": "vendors sit behind one gateway module each (integration S8-L1-1.13), the engine behind the HTTP contract, the database behind the repository layer; hardest to replace: serious_python (the embedding, ADR-BE-0008) and SQLite.",
    "localisation": "not applicable now: English only; the l10n resource rule keeps a new language a resource change (no translation workflow until a second language is wanted).",
-   "portability": "the app runs the same in debug and release builds; no cloud host to move; provider-specific services: Google (Gmail, Drive held) and GitHub Releases, each with an exit plan (integration lock_2026_12.decision.exit).",
+   "portability": "the app runs the same in debug and release builds; no cloud host to move; provider-specific services: Google (Gmail, Drive backup) and GitHub Releases, each with an exit plan (integration lock_2026_12.decision.exit).",
    "flags": "design/backend/runtime/runtime-detail.json S10-L2-3.6: DRIVE_BACKUP (owner: Developer, purpose: keep Drive off until the proofs of SEC-P7 pass, removed in the release after that), DEBUG_TOOLS (debug builds only, permanent by design)."
   },
   "code_quality": {

@@ -6,7 +6,7 @@ Repository: `/mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_excel_dashboar
 
 ## 1. What the Developer decided (do not question the decision; check that it is written correctly everywhere)
 1. Company rule (DBC-01): one bought, unfinished bond per company. Before buying, the same ISIN may be on the Watchlist once per broker. Once bought, no bond of that company is accepted. A Move keeps only the bought entry. DB CR-016, ADR-0012, CR-API-11.
-2. Four bond states (DBC-29, PF-H3, PF-H4): Danger with its reason (missed payout | rating lowered), Maturing, On-going, Matured. CR-API-12. The 90 days for "Maturing" are a working value; the Developer confirms it later.
+2. Four bond states (DBC-29, PF-H3, PF-H4): Danger with its reason (missed payout | rating lowered), Maturing, On-going, Matured. CR-API-12. The 90 days for "Maturing" and "Danger before Maturing" were confirmed by the Developer on 2026-12-20.
 3. Google Drive backup (ST-D1, `design/security/backup-encryption.md`): always encrypted on the phone; the same Google account opens it; a password is an optional extra lock, off at the start; at most once a day when something changed, and Back up now; the last three kept; restore only at the first start after an installation. CR-API-13, ADR-BE-0010.
 4. Email alerts and backup stay in version 1; 16 pages approved. "Depository Mismatch Alerts" removed; two alert switches (ST-N2).
 5. Screenshots allowed; the recent-apps preview hidden on Android 13 and newer (SEC-12). Smallest text 11 (AF-A13).
@@ -35,3 +35,13 @@ Round 1 (`daf128b6`): AGY FAIL, OpenCode FAIL. All findings fixed except these, 
 Fixed: own 502 text per backup operation; one error code per cause (`driveNotConnected`, `appNotEmpty`, `appUpdateRequired`, `backupDamaged`, `backupPasswordWrong`); `prefs.driveEmailAddress` and `prefs.lastEmailSentAt` (kept in the SecretStore, no column); password minimum only when it is set; WAL side files and the Drive checksum in `backup-encryption.md`; queries R24 to R27; old counts and "held" wording; `P2` §8 marked as history; Python bytecode removed from git.
 
 Check: (1) each round 1 finding is really closed, (2) the fixes brought no new mistake (`git diff daf128b6 <commit>`), (3) part G again. Same reply format and TAG lines. Never run rm.
+
+## Round 3
+Round 2 (`38200e8e`): AGY PASS-WITH-MINORS, OpenCode FAIL. All findings fixed:
+- every current document searched for "held / deferred / out of scope / not designed" next to the Drive backup; about 40 lines corrected (records of past decisions, locks, change logs and superseded files stay as they were);
+- `backupPasswordWrong` has its own exception name in the method contracts; "ErrorCode (13 codes)"; the sentence on 200 bodies; R25 writes only the backup columns and the new R28 only `is_drive_connected`;
+- monthly payment states `scheduled → recorded` in the conceptual design; third-party and non-functional wording.
+
+New since round 2: the Developer confirmed on 2026-12-20 that Maturing starts 90 days before maturity, that one label shows at a time and that Danger comes before Maturing (DBC-29, sixth acceptance case).
+
+Check: (1) each round 2 finding is closed, (2) no new mistake (`git diff 38200e8e <commit>`), (3) part G. Same reply format and TAG lines. Never run rm.

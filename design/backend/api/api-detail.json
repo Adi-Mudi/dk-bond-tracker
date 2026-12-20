@@ -2,7 +2,7 @@
   "id": "backend-api-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 2 · Backend API — pass 2 detail (subtab 4 groups 4–8)",
-  "version": "1.3.6+backup-operations-in-contract",
+  "version": "1.3.7+backup-operations-in-contract",
   "stage": 2,
   "pass": 2,
   "status": "complete — 85 checkpoints (groups 4–8) audited clean by both auditors (rounds 1–5); gate PROVISIONAL (api/pass2-review.json)",
@@ -774,7 +774,7 @@
     "S4-L6-8.17": {
       "title": "No 200 with an error body",
       "status": "done",
-      "design": "Every failure has a 4xx / 5xx status with a Problem body (house rule house-problem-json-errors). Three kinds of 200 body carry an outcome on purpose and are not errors: backup-result {made} says whether an automatic backup was due, testEmailAlert {sent, error} reports whether the e-mail provider accepted a test mail the user asked for, and SyncResult {state, stale, error} reports the last background sync; both describe a third party's result, and a failure of the call itself is still 502 / 500.",
+      "design": "Every failure has a 4xx / 5xx status with a Problem body (house rule house-problem-json-errors). Three kinds of 200 body carry an outcome on purpose and are not errors: backup-result {made} says whether an automatic backup was due, testEmailAlert {sent, error} reports whether the e-mail provider accepted a test mail the user asked for, and SyncResult {state, stale, error} reports the last background sync; the last two describe a third party's result, and a failure of the call itself is still 502 / 500.",
       "evidence": [
         "contracts/openapi.yaml 0.3.0 testEmailAlert, getSyncState"
       ]

@@ -11,7 +11,7 @@ import contextlib, io, json, os, re, runpy, sqlite3, sys
 W = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 P = lambda *a: os.path.join(W, *a)
 OUT = P("design/backend/data-access/query-index-map.json")
-VER = "1.0.3+backup-operations-in-contract"
+VER = "1.0.4+backup-operations-in-contract"
 
 argv = sys.argv[:]
 sys.argv = ["p3_workload.py", P("design/db/erd/physical_erd.json")]
@@ -83,8 +83,10 @@ Q = [
   "SELECT id, send_status FROM feedback_outbox WHERE idempotency_key = :k", {"k": "00000000-0000-4000-8000-000000000000"}, ""),
  ("R24", "app_settings.backup_state", "getPrefs, listBackups, createBackup, setExtraLock, removeExtraLock, disconnectDrive (the key, the address and the grant are in the SecretStore)",
   "SELECT id, is_drive_connected, last_backup_at, snapshot_status, last_backup_schema_version, last_backup_hash_algorithm, row_version FROM app_settings LIMIT 1", {}, "single-row table (trigger ONE)"),
- ("R25", "app_settings.update_backup_state", "createBackup, setExtraLock, removeExtraLock after the upload is checked; oauthCallback and disconnectDrive set is_drive_connected (optimistic, S5-L1-1.4)",
-  "UPDATE app_settings SET is_drive_connected = :c, last_backup_at = :t, snapshot_status = :s, last_backup_schema_version = :n, last_backup_hash_algorithm = :a WHERE id = :id AND row_version = :v", {"c": 1, "t": 1, "s": "fresh", "n": 1, "a": "SHA-256", "id": "0" * 26, "v": 1}, ""),
+ ("R25", "app_settings.update_backup_state", "createBackup, setExtraLock, removeExtraLock after the upload is checked (optimistic, S5-L1-1.4)",
+  "UPDATE app_settings SET last_backup_at = :t, snapshot_status = :s, last_backup_schema_version = :n, last_backup_hash_algorithm = :a WHERE id = :id AND row_version = :v", {"t": 1, "s": "fresh", "n": 1, "a": "SHA-256", "id": "0" * 26, "v": 1}, ""),
+ ("R28", "app_settings.set_drive_connected", "oauthCallback (Drive grant stored), disconnectDrive (the time of the last backup stays) (optimistic, S5-L1-1.4)",
+  "UPDATE app_settings SET is_drive_connected = :c WHERE id = :id AND row_version = :v", {"c": 1, "id": "0" * 26, "v": 1}, ""),
  ("R26", "app.is_empty", "restoreBackup (BK-4): refused as soon as one bond or goal is saved",
   "SELECT EXISTS (SELECT 1 FROM bond_position) OR EXISTS (SELECT 1 FROM goal)", {}, "stops at the first row"),
  ("R27", "app.count_restored", "restoreBackup answer: number of bonds and goals",

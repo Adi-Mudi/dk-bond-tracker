@@ -2,7 +2,7 @@
   "id": "backend_inputs",
   "kind": "backend_design_inputs",
   "title": "Backend Stage 0 — Foundation / Inputs record",
-  "version": "3.2.0+stage0-verified",
+  "version": "3.2.1+backup-operations-in-contract",
   "status": "approved and verified — Stage 0 gate passed 2026-12-13; final audit PASS 60/60 by AGY and OpenCode 2026-12-14; changes only through change control",
   "stage": 0,
   "checklist": "tools/checklists/design/06_back-end.json subtab 2 (60 checkpoints); print with python3 -B design/backend/checklist-audit/show_batch.py 2",
@@ -250,7 +250,7 @@
       "No data export / CSV (ST-D1)",
       "No tax computation",
       "No automatic fetch on app start (DS-05) and no auto-fetch (coming soon, DBC-H3)",
-      "No Drive backup/restore operations until the SEC-P7 encryption spec (contract hold)",
+      "Drive backup is in version 1 since contract 0.5.0 (CR-API-13); its flag DRIVE_BACKUP stays off until the proofs of SEC-P7 pass",
       "No storing of OAuth tokens or lock secrets in the database",
       "No analytics or reporting copy"
     ]
@@ -344,7 +344,7 @@
     {
       "system": "Google (OAuth PKCE sign-in, Gmail alert send, Drive backup)",
       "owner": "Developer",
-      "failure_expectation": "502 fetchFailed; the opt-in feature stays off; local data unaffected (IF-EXT-004 OAuth PKCE + Gmail send; IF-EXT-002 Drive backup, held behind SEC-P7)"
+      "failure_expectation": "502 fetchFailed; the opt-in feature stays off; local data unaffected (IF-EXT-004 OAuth PKCE + Gmail send; IF-EXT-002 Drive backup, flag DRIVE_BACKUP off until the proofs of SEC-P7 pass)"
     },
     {
       "system": "GitHub Releases (Update Check)",
@@ -1005,7 +1005,7 @@
       "id": "S2-L3-5.5",
       "title": "FILE HANDLING NEED",
       "status": "received",
-      "answer": "No uploads or downloads through the API; no CSV import/export (ruling ST-D1, FEAT-217). The only file is the encrypted Drive backup (backup/restore ops deferred behind SEC-P7).",
+      "answer": "No uploads or downloads through the API; no CSV import/export (ruling ST-D1, FEAT-217). The only file is the encrypted Drive backup (backup and restore operations in contract 0.5.0, CR-API-13).",
       "evidence": [
         "BE-IN-01 ST-D1",
         "contracts/openapi.yaml header ruling 2026-12-08"

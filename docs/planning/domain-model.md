@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Version | 0.3.2-dev.2+company-rule-and-four-states · 2026-12-18 |
-| State | pass 1 (§1–§6) locked 2026-12-18 (PROVISIONAL, `docs/planning/locks/domain-model-pass1-v0.1.0.json`); pass 2 (§7 onward) in progress |
+| Version | 0.3.2-dev.3+company-rule-states-and-backup · 2026-12-18 |
+| State | pass 1 (§1–§6) locked 2026-12-18 (PROVISIONAL, `docs/planning/locks/domain-model-pass1-v0.2.0.json`); pass 2 (§7 onward) in progress |
 | Owner | the Developer (data owner); Claude keeps it generated and current |
 | Reviewers | the Developer as product owner, database designer and back-end lead (one person), with AGY and OpenCode |
 | Generated | by `docs/reviews/requirements/gen_domain_model.py` from the locked database design — do not edit by hand |
@@ -102,7 +102,7 @@ All 17 entities are **owned**: the app creates, reads, updates or deletes them o
 | Bond facts on the data websites | the 11 data websites in `data_source` (the depositories NSDL and CDSL, the regulators RBI and SEBI, the exchanges NSE and BSE, and the rating agencies) | explicit fetch by the owner (triggerSync); scheduled auto-fetch is coming soon (DBC-H3) | the app keeps its own merged copy as Bond Instrument; raw replies are kept 1 day as Source Snapshot |
 | App releases | GitHub Releases | API call by the daily update check (checkUpdates) | the app keeps only the last check result (Update Check) |
 | Google account and Gmail | Google, under the owner's own account | OAuth sign-in and Gmail API calls (alert e-mail copy, feedback) | the app keeps the e-mail address and grant state in App Settings; the mails live in Gmail |
-| Google Drive backup file | Google Drive (appDataFolder) | held until the backup encryption design (SEC-P7) | out of scope for version 1 |
+| Google Drive backup file | Google Drive (appDataFolder) | designed (design/security/backup-encryption.md) | in version 1, switched off until its proofs pass |
 
 ## 6. Class diagram
 

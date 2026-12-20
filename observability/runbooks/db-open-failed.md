@@ -20,7 +20,7 @@ No data can be read or saved. Committed data must not be touched.
 3. On the copy: `sqlite3 bonds.db "PRAGMA integrity_check; PRAGMA user_version;"`.
 
 ## Fix
-Schema newer than the app → install the release that matches it (roll forward). Corruption → restore from the pre-migration copy (HO-DEP-07) or the last backup (Drive backup is held, SEC-P7) and write a postmortem (Sev0 if rows were lost).
+Schema newer than the app → install the release that matches it (roll forward). Corruption → restore from the pre-migration copy (HO-DEP-07) or the last backup (Drive backup: install again and restore, once the flag DRIVE_BACKUP is on) and write a postmortem (Sev0 if rows were lost).
 
 ## Escalate / declare
 The Developer is the only responder and decides (errors-detail S9-L6-8.7). Declare an incident when the severity is Sev0–Sev2 (observability-design response_2026_12.decisions.severity); write the incident note (observability/templates/incident-note.md). Data loss is Sev0: same day.
