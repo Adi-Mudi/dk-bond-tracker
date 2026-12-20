@@ -67,7 +67,7 @@ jobs:
           mkdir -p /tmp/lblib
           curl -fsSL -o /tmp/lblib/sqlite-jdbc-3.47.1.0.jar https://repo1.maven.org/maven2/org/xerial/sqlite-jdbc/3.47.1.0/sqlite-jdbc-3.47.1.0.jar
           rm -f /tmp/lb_bonds.db
-          ARGS=(--url=jdbc:sqlite:/tmp/lb_bonds.db --changeLogFile=changelog/db.changelog-master.yaml --classpath=/tmp/lblib/sqlite-jdbc-3.47.1.0.jar)
+          ARGS=(--url=jdbc:sqlite:/tmp/lb_bonds.db --changeLogFile=on-device/db.changelog-master.yaml --classpath=/tmp/lblib/sqlite-jdbc-3.47.1.0.jar)
           cd db
           "$LB" "${ARGS[@]}" validate
           "$LB" "${ARGS[@]}" update

@@ -109,7 +109,9 @@ class Checker:
                 if (self.root / child / ".git").is_file():
                     dirnames.remove(d)
                     continue
-                if any(m(child, True) for m in self.nc):
+                # a folder the plan itself lists (and does not mark committed=false) is a real project folder, e.g.
+                # design/db/coverage/ or docs/build/, even when its name equals a never-committed name such as coverage/
+                if any(m(child, True) for m in self.nc) and not self.listed_committed_folder(child):
                     self.nc_hits.append(child)
                     dirnames.remove(d)
                 else:
@@ -132,7 +134,8 @@ class Checker:
 
     def check_never_committed(self):
         for p in self.nc_hits:
-            if self.tracked is None or p in self.tracked:
+            # a folder hit counts when git tracks any file inside it
+            if self.tracked is None or p in self.tracked or any(f.startswith(p + "/") for f in self.tracked):
                 self.add("neverCommittedPresent", p, "tracked file matches a neverCommitted pattern")
 
     def entry_first_segments(self):
@@ -167,6 +170,14 @@ class Checker:
                 rx_src = e["rx"].pattern[:-1].rstrip("/")
                 if re.match(rx_src + suffix, child):
                     return True
+        return False
+
+    def listed_committed_folder(self, d):
+        for e in self.entries:
+            if e["kind"] != "folder" or e.get("committed") is False:
+                continue
+            if (e["rx"] is None and e["rpath"].rstrip("/") == d) or (e["rx"] is not None and e["rx"].match(d)):
+                return True
         return False
 
     def listed_folder(self, d):
