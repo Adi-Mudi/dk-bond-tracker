@@ -1,6 +1,6 @@
-# Proposed additions to AGENTS.md (waiting for the Developer's yes)
+# Proposed additions to AGENTS.md (approved and added 2026-12-20)
 
-Version 0.1.1 · 2026-12-20 · `AGENTS.md` itself is not changed before the Developer says yes.
+Version 1.0.0 · 2026-12-20 · approved by the Developer ("add") and written into `AGENTS.md` the same day.
 
 ## Text to add
 
