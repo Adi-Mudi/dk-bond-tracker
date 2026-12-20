@@ -1,6 +1,6 @@
 # Import of the old app's data (first start after the update)
 
-**Version 0.3.2 · 2026-12-20 · draft, not audited yet.** Requirement: NFR-CMP-002 and DC-018 (the new app updates the old one in place and keeps 100 % of the rows). Developer order of 2026-12-20: the new app installs as an update, never as a second app.
+**Version 0.3.3 · 2026-12-20 · draft, not audited yet.** Requirement: NFR-CMP-002 and DC-018 (the new app updates the old one in place and keeps 100 % of the rows). Developer order of 2026-12-20: the new app installs as an update, never as a second app.
 
 ## 1. Facts checked
 
@@ -84,7 +84,7 @@ No value is invented and no row is dropped silently. Order of the import: bought
 - **Amount above the company limit (DBC-06):** `limit_override_minor` = the old amount and `limit_override_acknowledged_at` = import time, because the purchase already happened.
 - **Stays in `legacy-bonds.db`:** a bond without a valid ISIN, a second unfinished bond of one company (§6), a watched bond of a company with a bought one, a goal without its dates or amount.
 
-Each row that stays is named in one alert, so the owner can add it by hand. No alert type fits exactly; `fetchFailed` with its own title and message is used, so no table changes (PROVISIONAL); `severity` = `Reminder`, `raised_at` = import time, no link to a bond or holding. Payments that wait for the Move and payments of a bond that stays are named in the alert of their bond, not one by one.
+Each row that stays is named in one alert, so the owner can add it by hand. Each bought bond that went to the Watchlist because a detail is missing gets one alert too: which bond, and how many recorded payments come in when the owner moves it to the Portfolio. No alert type fits exactly; `fetchFailed` with its own title and message is used, so no table changes (PROVISIONAL); `severity` = `Reminder`, `raised_at` = import time, no link to a bond or holding. Payments have no alert of their own: their number is in the alert of their bond.
 
 ## 5. Proof and tests
 
