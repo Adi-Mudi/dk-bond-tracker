@@ -17,8 +17,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 SEC = ROOT / "design/security"
 OUT = ROOT / "docs/planning/security-requirements.md"
-VERSION = "0.3.0-dev.2+backup-and-screenshot-wording"
-DATE = "2026-12-19"
+VERSION = "0.4.0-dev.1+library-adoption-rule-additions"
+DATE = "2026-12-20"
 AREAS = [  # checklist area -> SEC ids whose statement covers it, and the design part that details it
     ("4.1 Authentication", ["SEC-02", "SEC-11", "SEC-15"], "identity_access_2026_12; design/backend/auth/"),
     ("4.2 Session management", ["SEC-02", "SEC-15"], "identity_access_2026_12 (app lock timeout; loopback nonce per engine start)"),

@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-design",
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
- "version": "1.2.5+backup-operations-in-contract",
+ "version": "1.2.6-dev.1+backup-operations-in-contract",
  "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
  "date": "2026-12-17",
  "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
@@ -473,7 +473,7 @@
      },
      {
       "id": "SEC-16",
-      "text": "Action and lifecycle guards live in the src/ service/repository layer (not only UI): held-bond and Goal hard-deletes are refused (ties Q-DELETE), BondMaster and derived Goal.target_amount reject direct writes, and every write goes through the repository transaction path.",
+      "text": "Action and lifecycle guards live in the src/ service/repository layer (not only UI): held-bond and Goal hard-deletes are refused (ties Q-DELETE), Bond Instrument facts and derived Goal.target_amount reject direct writes, and every write goes through the repository transaction path.",
       "maps_to": "authorization at service layer; DM invariants; ASVS V1"
      },
      {
@@ -1341,7 +1341,7 @@
    "pre_commit": "today: a commit-msg hook (user-level hooksPath); designed: a pre-commit secret scan (gitleaks-class) and ruff before push — not set up yet (SEC-P10).",
    "build_once": "designed: one APK per release, built and signed in CI with the release key (SEC-08, SEC-19), checked by scripts/check-release-signature.sh and attached to the GitHub release — the same file is what the owner installs, no rebuild. Not wired: release.yml today only bumps versions, tags and creates the GitHub release; no workflow builds or signs an APK yet (HO-SEC-06). No staging environment exists.",
    "provenance": "not yet: SLSA build provenance (GitHub artifact attestation, SLSA Build L2) planned with the release job — HO-SEC-06.",
-   "dependency_health": "active: Dependabot weekly for pip, pub and GitHub Actions (.github/dependabot.yml). Designed, not wired: the SBOM licence allow-list check in CI (design/backend/runtime/runtime-detail.json S10-L4-8.3, TP3-P10). Adoption rule (decided here): a new package is added only by change request that records its maintenance activity (release in the last 12 months), licence (on the allow-list) and OpenSSF Scorecard score (≥ 5 or a written reason); for an Android or Flutter SDK it also records the data the SDK collects and the Android permissions it asks for — an SDK that adds a tracker (SEC-06) or a permission the app does not already declare is refused.",
+   "dependency_health": "active: Dependabot weekly for pip, pub and GitHub Actions (.github/dependabot.yml). Designed, not wired: the SBOM licence allow-list check in CI (design/backend/runtime/runtime-detail.json S10-L4-8.3, TP3-P10). Adoption rule (decided here): a new package is added only by change request that records its maintenance activity (release in the last 12 months), licence (on the allow-list) and OpenSSF Scorecard score (≥ 5 or a written reason); for an Android or Flutter SDK it also records the data the SDK collects and the Android permissions it asks for — an SDK that adds a tracker (SEC-06) or a permission the app does not already declare is refused. The change request also records (added 2026-12-20, LIB-4.3, 5.5, 5.6, 6.4): two or more active maintainers or a verified publisher, or a written reason; the security record (a published security policy, the OpenSSF Best Practices badge when there is one, and the time the last three vulnerabilities took to fix); the unsafe options the package offers and the safe setting we use; and, for a package with native code or install scripts, what those scripts do and the difference in the merged Android manifest before and after.",
    "pipeline_hardening": "partial: release.yml sets permissions; the other workflows use the default token, and actions are pinned by major tag (actions/checkout@v4 …), not by commit hash — HO-SEC-06."
   },
   "dynamic": {

@@ -12,6 +12,7 @@ The zoomed-out map of the app: one Android app on the owner's phone, made of a F
 | `context-partners.json`, `container-edges.json` | outside systems; every connection with its protocol |
 | `adr/` | eight system-level decisions (MADR 4.0) |
 | `quality-scenarios.json`, `risk-register.json` | measurable quality goals; risks, non-risks and technical debt |
+| `diagrams/` | one picture (SVG) per diagram, drawn from the sources above |
 | `lock-record.json` | the architecture lock: file checksums, exceptions, open items |
 | `locks/` | signed outline (pass 1) lock records |
 | `system-architecture-overview.html` | animated companion picture |
@@ -25,6 +26,8 @@ A solid line is a call that waits for its answer. A dashed line is work done in 
 ## How to check the model
 
 Run the Structurizr CLI (v2025.11.09 was used) on `workspace.dsl` and `dynamic-views.dsl` with `validate`, then `inspect -severity error,warning`. Both must finish with exit code 0 and no output.
+
+The pictures in `diagrams/` are drawn on this computer after every change of a source: `structurizr-cli export -format plantuml/c4plantuml`, then PlantUML (`-tsvg`, layout `smetana`). They are never edited by hand.
 
 ## Changing anything here
 

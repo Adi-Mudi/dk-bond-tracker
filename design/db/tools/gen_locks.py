@@ -59,7 +59,11 @@ def files(patterns):
 
 
 def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    """Hash of the released form: release.py removes "-dev.N" after signing; that changes no content
+    (same rule as tools/versioning/check_locks.py)."""
+    sys.path.insert(0, str(ROOT / "tools/versioning"))
+    from check_locks import file_hash
+    return file_hash(path.resolve().relative_to(ROOT).as_posix())
 
 
 def record(num, slug, name, patterns, version=VERSION, history=""):
