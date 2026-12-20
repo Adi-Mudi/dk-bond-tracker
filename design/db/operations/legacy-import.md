@@ -15,14 +15,22 @@
 
 ## 2. Steps, before the engine opens its own database
 
-1. If `files/bonds.db` does not exist: nothing to import.
-2. Open it read-only. New app: `application_id` is ours. Old app: `application_id` 0 and the tables `bonds` and `payment_ledger` exist. Anything else: stop with the fault screen; nothing is changed.
-3. Old app: checkpoint the WAL, close, rename the file to `files/legacy-bonds.db` (one atomic rename, with its side files). It is never written again and never deleted by the app.
-4. Create the new `bonds.db` (v001) and import in **one transaction**. A crash rolls the import back.
-5. The state is read from the files: `legacy-bonds.db` present and no finished import in `bonds.db` means "import again". Finished = the import marker, written in the same transaction (its place is decided with the Back End change; `schema.sql` has no field for it today).
-6. Count check before COMMIT: every old bond, payment and goal is either imported or in the list of rows not imported. A difference rolls back.
+1. `files/bonds.db` is ours (`application_id`): start normally. No database file at all: create a new one, nothing to import.
+2. `files/bonds.db` is the old app's (`application_id` 0 and the tables `bonds` and `payment_ledger` exist): import, steps 3 to 6. Any other file: stop with the fault screen; nothing is changed.
+3. Delete a left-over `files/bonds.new.db`, create it again with v001, and import in one transaction. The old file is opened read-only.
+4. Count check before COMMIT: every old bond, payment and goal is either imported or in the list of rows not imported; the paise totals agree. A difference rolls back and shows the fault screen. The old file stays as it was.
+5. Checkpoint and close both files, so that no `-wal` or `-shm` file is left. Rename `bonds.db` to `legacy-bonds.db`, then `bonds.new.db` to `bonds.db`.
+6. Remove the old Google tokens from `legacy-bonds.db`.
 
-`migrate.py` refuses a foreign `application_id`, so without step 3 the new app would stop at its first start on every phone that has the old app.
+**A stop at any moment is safe, and no marker is needed, because the file names tell the state:**
+
+| Found at the start | Meaning | Action |
+|---|---|---|
+| old `bonds.db`, with or without `bonds.new.db` | the import did not finish | step 3 again |
+| no `bonds.db`, but `legacy-bonds.db` and `bonds.new.db` | stopped between the two renames | do the second rename |
+| our `bonds.db` and `legacy-bonds.db` | the import is finished | start; do step 6 if tokens are still there |
+
+`legacy-bonds.db` is kept as a safety copy; the app never deletes it and it is not part of the Drive backup. `migrate.py` refuses a foreign `application_id`, so without these steps the new app would stop at its first start on every phone that has the old app.
 
 ## 3. Field map
 
@@ -42,7 +50,7 @@
 | `paid = 0` | an open month | |
 | `financial_goals` | `goal` | a goal without dates or monthly amount goes to the list |
 | `notifications`, `alert_prefs`, `bond_master` | not copied | old messages, app switches and a cache that is fetched again; they stay in `legacy-bonds.db` |
-| `gmail_*` keys in `alert_prefs` | not copied | the owner connects Google again; tokens are kept only in the Keystore (SEC). The old values are also removed from `legacy-bonds.db` once the import has finished: the one exception to "never written again" |
+| `gmail_*` keys in `alert_prefs` | not copied | the owner connects Google again; tokens are kept only in the Keystore (SEC). The old values are removed from `legacy-bonds.db` once the import has finished; nothing else in that file is changed |
 
 ## 4. Rows that do not fit
 
@@ -63,6 +71,9 @@ DBC-01 stays as it is: one unfinished bought bond per company. If old data has t
 
 From the old app the new one takes four things only: the application id, the signing key, a higher versionCode and the owner's data. No old code, screen or rule is taken over.
 
-## 7. Follow-up in other documents
+## 7. Links to other documents
 
-Back End: an import step in the start sequence and the import marker. Deployment: signing key record (done 2026-12-20). Requirements: one new core rule for the import, its test cases and RTM rows.
+- Requirement and test: NFR-CMP-002 (100 % of the rows kept, update-path test) and DC-018. No new requirement is needed; the cases of §5 are its acceptance cases.
+- Back End: the import is a step of the start sequence, before the migrations (`design/backend/runtime/runtime-outline.json` D8-3).
+- Deployment: the signing key record (`design/deployment/deployment-design.json` certs_keys).
+- No table, column or contract operation changes.
