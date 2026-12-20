@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.12-dev.6+app-name-icon-start-and-schedule-decided",
+ "version": "0.2.12-dev.7+app-name-icon-start-and-schedule-decided",
  "date": "2026-12-20",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -16,7 +16,7 @@
    "title": "Loading, empty and error states are not drawn on every page",
    "page": "Dashboard, Portfolio, Goals; loading on every page",
    "why": "If nothing is drawn, the builder has to guess what you see while data loads or when a save fails.",
-   "decision": "AGY designs the missing empty, loading and error pages with Stitch (brief: tmp/missing_screens_v2/BRIEF.md). Waits for AGY's quota, 2026-12-24 19:21.",
+   "decision": "AGY draws the missing empty, loading and error pages with Stitch (sent 2026-12-20).",
    "decision_by": "Developer, 2026-12-20"
   },
   {
@@ -237,11 +237,11 @@
    "why": "The builder would build them now, or you would see buttons that do nothing.",
    "suggestion": "leave the two cards and the broker names out of version 1; alerts are on the Alerts page anyway",
    "severity": "medium",
-   "status": "decided",
+   "status": "waiting",
    "file": "frontend/confirmed/watchlist/watchlist_all_sections.html, windows 01 and 02",
    "picture": "fe-s-17-later-version-cards.png",
    "caption": "The two cards that belong to a later version.",
-   "decision": "Version 1: the rating alert card (WL-B1, WL-B2), the compare-brokers card (WL-D6, WL-D7) and the suggested broker names (WL-C13) are important and are built in version 1. The same ISIN at several brokers then has to be allowed on the Watchlist; this is worked out in a change request.",
+   "decision": "Version 1: the rating alert card (WL-B1, WL-B2) and the suggested broker names (WL-C13). The rules are not changed: one company has one active bond (DBC-01), so the same ISIN cannot be saved for two brokers. Still to confirm: the compare-brokers card (WL-D6, WL-D7) then stays in a later version.",
    "decision_by": "Developer, 2026-12-20"
   },
   {
@@ -272,7 +272,7 @@
    "status": "decided",
    "picture": "fe-s-19-no-page-behind.png",
    "caption": "Rows and buttons without a drawn page behind them.",
-   "decision": "Edit goal is already designed (GL-27: the goal form filled in). Everything else in this point is shown as COMING SOON. Still to confirm for Google Drive backup and email alerts, which were planned for version 1.",
+   "decision": "Edit goal is already designed (GL-27). Google Drive backup and email alerts are in version 1 and need their pages; the backup also needs its encryption design first (SEC-P7). Everything else in this point is shown as COMING SOON.",
    "decision_by": "Developer, 2026-12-20"
   },
   {
@@ -284,9 +284,11 @@
    "why": "The same bond would be \"Danger\" on one page and \"Delayed\" on the next.",
    "suggestion": "four names on every page: Danger, Maturing, On-going, Matured; beside \"Danger\" the card says why: \"Missed payout\" or \"Rating lowered\"; \"Last payout\" stays as the text beside the date",
    "severity": "medium",
-   "status": "open",
+   "status": "decided",
    "picture": "fe-s-20-two-names.png",
-   "caption": "The same kind of problem, two names."
+   "caption": "The same kind of problem, two names.",
+   "decision": "Four names on every page: Danger, Maturing, On-going, Matured. Danger shows its reason: \"Missed payout\" (was Delayed) or \"Rating lowered\". Settled becomes Matured.",
+   "decision_by": "Developer, 2026-12-20"
   },
   {
    "id": "FE-S-21",
@@ -405,12 +407,14 @@
    "type": "document",
    "point": "The header of the locked Goals board still says \"BASE · AWAITING DEVELOPER CONFIRMATION\" although the page is locked since 2026-11-28.",
    "suggestion": "correct the label on the board; it is not part of the app screen",
-   "status": "open",
+   "status": "decided",
    "title": "Goals board still says \"awaiting confirmation\"",
    "why": "Misleading: it looks as if you have not approved the page.",
    "kind": "misleading",
    "picture": "fe-d-07-goals-label.png",
-   "caption": "The top of the locked Goals board. Only the small label in the red frame is meant; it is above the phones, not in the app."
+   "caption": "The top of the locked Goals board. Only the small label in the red frame is meant; it is above the phones, not in the app.",
+   "decision": "Corrected on the board: the label now says that the Developer confirmed it on 2026-11-28.",
+   "decision_by": "Developer, 2026-12-20"
   },
   {
    "id": "FE-D-08",
@@ -445,7 +449,9 @@
    "point": "app_essentials.html §2 describes notification links and an external bond link (dkbond://bond/…). No requirement asks for them, and phone notifications are coming soon (OD-AR-1).",
    "why": "A builder could add a link that opens the app from any web page, which then needs its own safety checks.",
    "suggestion": "not in version 1: decide it together with the phone notifications",
-   "status": "open"
+   "status": "decided",
+   "decision": "Not in version 1; a later feature.",
+   "decision_by": "Developer, 2026-12-20"
   },
   {
    "id": "FE-D-11",
@@ -454,7 +460,9 @@
    "point": "The parts used on several pages (buttons, cards, tabs …) are counted three times: 22 in app_essentials, 40 in app_components, 25 in the inventory. Filter chips, the back bar and the setting rows are drawn on several pages but in no list as shared. The list app_components still names a CSV receipt. Its 40 rows also carry no status (approved, experimental, removed).",
    "why": "The builder would not know which list is right and could build the same part twice.",
    "suggestion": "say yes to the one prepared list: 35 shared parts, 10 of them built first (docs/reviews/fe-design/shared-components.proposed.json). Every old number has its place in it; no screen changes",
-   "status": "open"
+   "status": "decided",
+   "decision": "Approved: the one list of 35 shared parts, documented in docs/planning/shared-parts.md.",
+   "decision_by": "Developer, 2026-12-20"
   },
   {
    "id": "FE-D-12",
@@ -464,7 +472,9 @@
    "point": "app_essentials.html §1, §5, §11 and §12 speak of a server address https://api…, a login token that is renewed, limits of 5 seconds to connect and 15 to receive, an online crash service (Crashlytics, Sentry) that is silent in test versions, \"export\" settings, and PAN or birth date for CDSL. Your decided design is different: the engine runs inside the phone (127.0.0.1:5000) with a one-time key, the limits are 5 seconds for reading, 10 for saving and 30 for fetching, and errors are only written to a file on the phone, also in the test version.",
    "why": "A builder who follows this page would cut off every slow fetch after 15 seconds, or send error reports to a company outside.",
    "suggestion": "no screen changes: the later designs win (design/architecture, design/security, observability), and these parts of the page count as out of date",
-   "status": "open"
+   "status": "decided",
+   "decision": "The internet-server parts of app_essentials.html (§1, §5, §11, §12) count as out of date; design/architecture, design/security and observability apply.",
+   "decision_by": "Developer, 2026-12-20"
   },
   {
    "id": "FE-D-13",
@@ -481,11 +491,11 @@
    "type": "build",
    "point": "Most buttons are drawn smaller than 48 x 48 dp (for example the top-bar icons at 32 x 32).",
    "suggestion": "keep the look and add an invisible 48 dp touch area (already decided: app_essentials locked decision 4); check it with a widget test",
-   "status": "on hold",
+   "status": "decided",
    "title": "Small buttons need a larger touch area",
    "why": "Small targets are easy to miss with a thumb.",
-   "decision": "On hold.",
-   "decision_by": "Developer, 2026-12-17",
+   "decision": "As suggested: the look stays, the touch area is at least 48 x 48 dp. Neighbouring touch areas must not overlap.",
+   "decision_by": "Developer, 2026-12-20",
    "caption": "The buttons look the same; the dashed frames show the larger invisible area that would react to your thumb.",
    "picture": "fe-b-01-touch-area.png"
   },
