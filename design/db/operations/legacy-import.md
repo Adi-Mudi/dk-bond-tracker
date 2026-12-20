@@ -1,6 +1,6 @@
 # Import of the old app's data (first start after the update)
 
-**Version 0.1.0 · 2026-12-20 · draft, one owner question open (§6).** Requirement: NFR-CMP-002 and DC-018 (the new app updates the old one in place and keeps 100 % of the rows). Developer order of 2026-12-20: the new app installs as an update, never as a second app.
+**Version 0.2.0 · 2026-12-20 · draft, not audited yet.** Requirement: NFR-CMP-002 and DC-018 (the new app updates the old one in place and keeps 100 % of the rows). Developer order of 2026-12-20: the new app installs as an update, never as a second app.
 
 ## 1. Facts checked
 
@@ -48,7 +48,7 @@
 
 No value is invented and no row is dropped silently.
 
-- **Bought bond without purchase date, quantity or amount, or with a part of a unit:** it is imported as a Watchlist entry. The owner moves it to the Portfolio with the right values; its old payments are then filled in from `legacy-bonds.db`.
+- **(Approved by the Developer 2026-12-20.) Bought bond without purchase date, quantity or amount, or with a part of a unit:** it is imported as a Watchlist entry. The owner moves it to the Portfolio with the right values; its old payments are then filled in from `legacy-bonds.db`.
 - **Amount above the company limit (DBC-06):** imported with the limit override of that bond set to the old amount, because the purchase already happened.
 - **No valid ISIN:** stays in `legacy-bonds.db` and is named in one alert, so that the owner can add it by hand.
 - **Two unfinished bonds of one company (DBC-01):** §6.
@@ -57,10 +57,12 @@ No value is invented and no row is dropped silently.
 
 Update 1.0.8, 1.0.9 and 1.0.12 → new app on Android 9 and the newest Android; counts and paise totals equal; a kill at every step; a second start imports nothing twice; an empty old database; every case of §4; the signature check of the release job against the fingerprint of §1. Last, the Developer's own phone, with a copy of the old data first.
 
-## 6. Open question for the Developer
+## 6. Two unfinished bonds of one company
 
-DBC-01 allows one unfinished bought bond per company. The old app did not check this. If an old phone has two, the database refuses the second. Proposed: the owner's rule stays as it is, and the second bond stays in `legacy-bonds.db` and is named in an alert.
+DBC-01 stays as it is: one unfinished bought bond per company. If old data has two, the one bought first is imported; the other stays in `legacy-bonds.db` and is named in an alert. Default chosen by Claude on 2026-12-20 under the Developer's order to focus on the new app and to decide such points without asking; PROVISIONAL until the final signature.
+
+From the old app the new one takes four things only: the application id, the signing key, a higher versionCode and the owner's data. No old code, screen or rule is taken over.
 
 ## 7. Follow-up in other documents
 
-Back End: an import step in the start sequence and the import marker. Deployment: signing key record (done 2026-12-20). Requirements: one new core rule for the import, its test cases and RTM rows, after §6 is answered.
+Back End: an import step in the start sequence and the import marker. Deployment: signing key record (done 2026-12-20). Requirements: one new core rule for the import, its test cases and RTM rows.
