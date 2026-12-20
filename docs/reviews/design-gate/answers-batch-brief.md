@@ -21,3 +21,7 @@ Reply: 1 commit, 2 findings table (number, REAL or MINOR, what, evidence, fix), 
 Round 1 (`c0ec5b9d`), AGY: FAIL. All six points fixed: complete field map with every old column and every required new value; limit override time; finished bonds; token removal with VACUUM; a design proof that runs the import against the real schema (`design/db/verification/legacy_import_proof.py`); Android 9 in the remaining live texts (texts that describe the old app or the history keep API 24); the outside security check replaced by our own (OQ-10) in the test plan, security, auth and risk records; folder map and retired notes in the proposed working rules. Check each point, then look for new mistakes, then part H.
 
 Round 1, OpenCode: FAIL, five points, all fixed: Android 9 texts; rupees to paise stated for every money column; every old column mapped or listed with its reason (`created_at` becomes `saved_at`; `start_date` stays out because the start is an official fact, DBC-28); B17 and the TDS rounding; the page map regenerated.
+
+## Result
+
+Round 2: AGY PASS (`92a3752a`), OpenCode PASS-WITH-MINORS (`a864ef95`). Round 3: AGY PASS on `384cc3b4` (with the ten working rules). The three minors of OpenCode are fixed: percent scale and column names, open months, severity and time of the import alert (now also in the proof).

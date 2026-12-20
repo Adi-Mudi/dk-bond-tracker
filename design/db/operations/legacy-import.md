@@ -1,6 +1,6 @@
 # Import of the old app's data (first start after the update)
 
-**Version 0.3.1 · 2026-12-20 · draft, not audited yet.** Requirement: NFR-CMP-002 and DC-018 (the new app updates the old one in place and keeps 100 % of the rows). Developer order of 2026-12-20: the new app installs as an update, never as a second app.
+**Version 0.3.2 · 2026-12-20 · draft, not audited yet.** Requirement: NFR-CMP-002 and DC-018 (the new app updates the old one in place and keeps 100 % of the rows). Developer order of 2026-12-20: the new app installs as an update, never as a second app.
 
 ## 1. Facts checked
 
@@ -44,7 +44,7 @@ The old app writes fewer columns than its tables have. Columns marked "never wri
 |---|---|---|
 | `isin` | `bond_instrument.isin`; characters 4–7 → `issuer_company.issuer_code` | trimmed, upper case, check digit verified |
 | `company`, `name` | `company_name`, `bond_name` | |
-| `face_value`, `coupon_pct`, `rating`, `rating_agency`, `payout_cycle`, `issuer_type`, `secured`, `listing_status`, `maturity_date` | the same facts of `bond_instrument` | first the fetched value of the old `bond_master`, then this one; `field_sources` = `{"all":"oldApp"}`, `last_fetched_at` = import time; the next successful fetch replaces them (DBC-28) |
+| `face_value`, `coupon_pct`, `rating`, `rating_agency`, `payout_cycle`, `issuer_type`, `secured`, `listing_status`, `maturity_date` | `face_value_minor`, `coupon_percent`, `credit_rating`, `rating_agency`, `payout_cycle`, `issuer_type`, `is_secured`, `listing_status`, `maturity_on` | coupon: percent × 10,000, exact decimal (8.5 → 85,000); face value in paise; first the fetched value of the old `bond_master`, then this one; `field_sources` = `{"all":"oldApp"}`, `last_fetched_at` = import time; the next successful fetch replaces them (DBC-28) |
 | `broker`, `expected_yield_pct`, `source_note`, `goal_id` | `broker_name`, `offered_yield_percent`, `source_note`, `goal_id` | percent × 10,000, exact decimal |
 | `watch_investment` (bought bond: `amount`) | `planned_amount_minor` | rupees to paise, exact decimal |
 | `qty` | `planned_quantity`, `holding.quantity` | whole units only |
@@ -57,7 +57,7 @@ The old app writes fewer columns than its tables have. Columns marked "never wri
 
 Required new values without an old one: ids are new ULIDs; one `app_settings` row with its defaults is written first.
 
-**`payment_ledger`** (rows with `paid = 1` and an amount above 0; the other rows are open months and hold no data)
+**`payment_ledger`** (rows with `paid = 1` and an amount above 0; the other rows are open months: an amount typed there without "paid" is not money received, so it is not imported; the new app calculates the expected amount)
 
 | New column | Value |
 |---|---|
@@ -84,7 +84,7 @@ No value is invented and no row is dropped silently. Order of the import: bought
 - **Amount above the company limit (DBC-06):** `limit_override_minor` = the old amount and `limit_override_acknowledged_at` = import time, because the purchase already happened.
 - **Stays in `legacy-bonds.db`:** a bond without a valid ISIN, a second unfinished bond of one company (§6), a watched bond of a company with a bought one, a goal without its dates or amount.
 
-Each row that stays is named in one alert, so the owner can add it by hand. No alert type fits exactly; `fetchFailed` with its own title and message is used, so no table changes (PROVISIONAL).
+Each row that stays is named in one alert, so the owner can add it by hand. No alert type fits exactly; `fetchFailed` with its own title and message is used, so no table changes (PROVISIONAL); `severity` = `Reminder`, `raised_at` = import time, no link to a bond or holding. Payments that wait for the Move and payments of a bond that stays are named in the alert of their bond, not one by one.
 
 ## 5. Proof and tests
 

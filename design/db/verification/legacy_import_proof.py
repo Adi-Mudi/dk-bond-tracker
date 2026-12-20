@@ -156,6 +156,10 @@ def start(folder, stop_at=None):
         ids = {x[1] for x in left if x[0] == "payment"}
         money = sum(paise(r[1]) for r in old.execute("SELECT id, amount FROM payment_ledger WHERE paid = 1 AND amount > 0") if r[0] not in ids)
         assert money == (n("SELECT sum(received_minor) FROM monthly_payment", new) or 0), "payment total"
+        for k, i, why in left:
+            if k != "payment":
+                new.execute("INSERT INTO alert (id, alert_type, severity, title, message, raised_at) VALUES (?, 'fetchFailed', 'Reminder', ?, ?, ?)",
+                            (new_id(), "Not brought over from the old app", f"Old {k} {i}: please add it by hand.", NOW))
         assert not new.execute("PRAGMA foreign_key_check").fetchall()
         new.execute("COMMIT"); new.execute("PRAGMA wal_checkpoint(TRUNCATE)"); new.close(); old.close(); step("import done")
         os.replace(live, kept); step("between the renames")
@@ -194,7 +198,7 @@ def old_data(folder):
     for i, (k, m, a, t) in enumerate([("normal", "2026-02", 384.38, 1), ("normal", "2026-03", 427.09, 0), ("normal", "2026-04", 0.01, 1), ("over limit", "2026-04", 1921.88, 1), ("no purchase date", "2026-04", 150, 1),
                                       ("matured", "2025-12", 230.4, 1), ("matured", "2026-01", 30230.4, 1), ("after matured", "2026-04", 307.5, 1), ("second unfinished", "2026-06", 76.88, 1)]):
         ins("payment_ledger", bond_id=b[k], month=m, amount=a, paid=1, tds_applied=t)
-    ins("payment_ledger", bond_id=b["normal"], month="2026-05", amount=0, paid=0, tds_applied=1)
+    ins("payment_ledger", bond_id=b["normal"], month="2026-05", amount=99, paid=0, tds_applied=1)
     for k in TOKENS: ins("alert_prefs", key=k, value="SECRET-" + k)
     c.commit(); c.close(); return b
 
@@ -215,6 +219,8 @@ def main():
                        payments=n("SELECT count(*) FROM monthly_payment"), finished=n("SELECT count(*) FROM v_bond_position WHERE has_final_exit"), goals=n("SELECT count(*) FROM goal"), net=n("SELECT sum(received_minor) FROM monthly_payment"))
             assert got == dict(positions=7, holdings=4, watching=3, payments=7, finished=1, goals=2, net=38438 + 42709 + 1 + 192188 + 23040 + 3023040 + 30750), got
             assert n("SELECT count(*) FROM bond_position WHERE saved_at <> " + str(NOW)) == 7, "saved_at"
+            assert n("SELECT count(*) FROM alert") == 4, "one alert per row that stays"
+            assert n("SELECT coupon_percent FROM bond_instrument WHERE coupon_percent IS NOT NULL LIMIT 1") == 102500, "percent scale"
             assert n("PRAGMA integrity_check") == "ok"; c.close()
             print(f"stop: {stop or 'none':22} {got}")
             if stop is None:
