@@ -46,7 +46,7 @@ People-read records stay in `docs/`. The rest of the repository:
 | `tools/` | The folder standard, the version and lock checks, the checklists |
 | `scripts/` | Two release scripts; they move to `config/scripts/` with the release work |
 | `generated/`, `tmp/` | Build output and temporary files; only a placeholder is committed |
-| `.github/`, `.githooks/`, `.agents/` | Automatic checks, git hooks, agent skills |
+| `.github/`, `.githooks/`, `.agents/`, `.devcontainer/` | Automatic checks, git hooks, agent skills, ready-made development environment |
 
 `legacy/` is a frozen reference of the old application and is never modified. `legacy/pre-professional/` holds displaced older files (moved, never deleted).
 

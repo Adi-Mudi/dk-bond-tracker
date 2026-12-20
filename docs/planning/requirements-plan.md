@@ -46,6 +46,8 @@ Interviews and workshops did not happen: there is one person. Each ruling of the
 
 ### Old IDs still cited
 
+The ten requirement suites of 2026-11-09 to 2026-11-23 were written before the PRD. They carry the status superseded since 2026-12-20 and are history; `frontend_redesign_track_brief_20261123.json` is a design brief, not a requirement document.
+
 Some locked designs and change logs still cite IDs from documents written before the PRD. They are not requirements of the set; this table gives the current ID for each.
 
 | Old ID | Came from | Current requirement |

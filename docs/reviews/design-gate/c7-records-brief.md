@@ -18,3 +18,14 @@ Read-only. Never run rm. Fresh clone of the commit named in the message. Reply: 
 Decided, not a finding: the back-end design has no separate SVG files. The project rule allows one back-end design file only, and `backend_design_overview.html` already holds its pictures as SVG.
 
 The database is unchanged; only a version text in `design/db/coverage/README.md` was regenerated after the release, and one sentence of the CR-018 report now says that the Developer confirmed the 90 days.
+
+## Round 2
+
+Round 1 (`a345e3ec`): AGY FAIL, OpenCode FAIL. All points fixed:
+- the ten requirement suites of 2026-11-09 to 2026-11-23 are marked superseded by the PRD (only status, version and pointer changed); the baseline says what is not included, `requirements-plan.md` §4 explains it;
+- `docs/INDEX.json` database entry; `.devcontainer/` in `docs/README.md`;
+- security requirements document and generator at 0.4.0, like the lock;
+- design-gate wording for Security and Integration; C7 shown as "in audit"; the Drive cipher wording in the readiness document;
+- findings register: date raised per finding.
+
+Check: (1) each point closed, (2) no new mistake (`git diff a345e3ec <commit>`), (3) part J. C7 is shown as closed only after both pass. Never run rm.
