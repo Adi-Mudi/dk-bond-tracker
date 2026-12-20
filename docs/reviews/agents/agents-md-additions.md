@@ -1,6 +1,6 @@
 # Proposed additions to AGENTS.md (waiting for the Developer's yes)
 
-Version 0.1.0 · 2026-12-20 · `AGENTS.md` itself is not changed before the Developer says yes.
+Version 0.1.1 · 2026-12-20 · `AGENTS.md` itself is not changed before the Developer says yes.
 
 ## Text to add
 
@@ -24,5 +24,7 @@ Version 0.1.0 · 2026-12-20 · `AGENTS.md` itself is not changed before the Deve
 | Q9 | work is cut from `dev` and merged into `dev` | work is done on the current branch and merged by pull request into `feat` |
 | Q1 | a new worktree for each issue | one branch at a time, the current one |
 | Q8, Q10 | test on the official Flutter Android build | the same, on the official Android emulator (Android 9 and 16) and the Developer's phone |
+| top of the file | no folder map | one line: the map of all folders is in `docs/README.md` |
+| Q5 to Q7, Waydroid notes | old helper roles and the retired Waydroid path | marked as retired |
 
-The rest of the file stays as it is. Review of these rules: every 90 days.
+The rest of the file stays as it is. The wider set-up of the AI helpers (policy, tool register, guards) is condition C4 of the readiness document and comes at the start of the build. Review of these rules: every 90 days.

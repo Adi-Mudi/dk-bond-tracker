@@ -15,3 +15,7 @@ Check:
 - **H** Whole repository: versions, locks, contract lock, all `--check` generators, database tests, structure check.
 
 Reply: 1 commit, 2 findings table (number, REAL or MINOR, what, evidence, fix), 3 parts A to H, last line the TAG.
+
+## Round 2
+
+Round 1 (`c0ec5b9d`), AGY: FAIL. All six points fixed: complete field map with every old column and every required new value; limit override time; finished bonds; token removal with VACUUM; a design proof that runs the import against the real schema (`design/db/verification/legacy_import_proof.py`); Android 9 in the remaining live texts (texts that describe the old app or the history keep API 24); the outside security check replaced by our own (OQ-10) in the test plan, security, auth and risk records; folder map and retired notes in the proposed working rules. Check each point, then look for new mistakes, then part H.

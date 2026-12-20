@@ -1,6 +1,6 @@
 # Import of the old app's data (first start after the update)
 
-**Version 0.2.0 · 2026-12-20 · draft, not audited yet.** Requirement: NFR-CMP-002 and DC-018 (the new app updates the old one in place and keeps 100 % of the rows). Developer order of 2026-12-20: the new app installs as an update, never as a second app.
+**Version 0.3.0 · 2026-12-20 · draft, not audited yet.** Requirement: NFR-CMP-002 and DC-018 (the new app updates the old one in place and keeps 100 % of the rows). Developer order of 2026-12-20: the new app installs as an update, never as a second app.
 
 ## 1. Facts checked
 
@@ -20,7 +20,7 @@
 3. Delete a left-over `files/bonds.new.db`, create it again with v001, and import in one transaction. The old file is opened read-only.
 4. Count check before COMMIT: every old bond, payment and goal is either imported or in the list of rows not imported; the paise totals agree. A difference rolls back and shows the fault screen. The old file stays as it was.
 5. Checkpoint and close both files, so that no `-wal` or `-shm` file is left. Rename `bonds.db` to `legacy-bonds.db`, then `bonds.new.db` to `bonds.db`.
-6. Remove the old Google tokens from `legacy-bonds.db`.
+6. Open `legacy-bonds.db` read-write once and remove the old Google tokens: `secure_delete` on, delete the four `gmail_*` keys, `VACUUM`, checkpoint, close. No token byte stays in free pages.
 
 **A stop at any moment is safe, and no marker is needed, because the file names tell the state:**
 
@@ -34,36 +34,60 @@
 
 ## 3. Field map
 
-| Old | New | Rule |
+The old app writes fewer columns than its tables have. Columns marked "never written" exist in `legacy/src/db.py`, but no code of 1.0.8 to 1.0.12 fills them; if one holds a value after all, the value is used before the calculated one.
+
+**`bonds`**
+
+| Old column | New | Rule |
 |---|---|---|
-| `bonds.isin` | `bond_instrument.isin`, `issuer_company.issuer_code` (characters 4–7) | upper case, trimmed; check digit verified |
-| `company`, `name` | `company_name`, `bond_name` | trimmed |
-| `coupon_pct`, `expected_yield_pct` | `coupon_percent`, `offered_yield_percent` | percent to the integer scale of `conventions.md`, exact decimal |
-| `face_value`, `rating`, `rating_agency`, `payout_cycle`, `issuer_type`, `secured`, `listing_status`, `maturity_date` | the same facts of `bond_instrument` | empty stays empty; the next sync refreshes them |
-| `broker`, `broker_ref`, `goal_id`, `source_note` | `bond_position`, `holding.broker_ref` | cut never; a text that is too long goes to the list |
-| `watch_state = 'watching'` with `watch_investment`, `qty` | `watchlist_entry`, `planned_amount_minor`, `planned_quantity` | |
-| `watch_state = 'holding'` with `amount`, `qty`, `purchase_date`, `credit_day` | `watchlist_entry` then `holding` (the Move rule B4) | rupees to paise by exact decimal; no guessed value |
-| `payment_ledger.amount`, `paid = 1` | `received_minor` | the old amount is the **net** amount (`legacy/src/phase4.py` tds_breakdown) |
-| `tds_applied` | `tds_minor` | 1: net ÷ 0.9 × 0.1, rounded to the paisa; 0: zero |
-| `credit_date`, `note` | `credit_on`, `note` | empty stays empty |
-| (no old field) | `remarks_chip` | `other`: the old app did not ask for it |
-| `paid = 0` | an open month | |
-| `financial_goals` | `goal` | a goal without dates or monthly amount goes to the list |
-| `notifications`, `alert_prefs`, `bond_master` | not copied | old messages, app switches and a cache that is fetched again; they stay in `legacy-bonds.db` |
-| `gmail_*` keys in `alert_prefs` | not copied | the owner connects Google again; tokens are kept only in the Keystore (SEC). The old values are removed from `legacy-bonds.db` once the import has finished; nothing else in that file is changed |
+| `isin` | `bond_instrument.isin`; characters 4–7 → `issuer_company.issuer_code` | trimmed, upper case, check digit verified |
+| `company`, `name` | `company_name`, `bond_name` | |
+| `face_value`, `coupon_pct`, `rating`, `rating_agency`, `payout_cycle`, `issuer_type`, `secured`, `listing_status`, `maturity_date` | the same facts of `bond_instrument` | first the fetched value of the old `bond_master`, then this one; `field_sources` = `{"all":"oldApp"}`, `last_fetched_at` = import time; the next successful fetch replaces them (DBC-28) |
+| `broker`, `expected_yield_pct`, `source_note`, `goal_id` | `broker_name`, `offered_yield_percent`, `source_note`, `goal_id` | percent × 10,000, exact decimal |
+| `watch_investment` (bought bond: `amount`) | `planned_amount_minor` | rupees to paise, exact decimal |
+| `qty` | `planned_quantity`, `holding.quantity` | whole units only |
+| `amount`, `purchase_date`, `credit_day` | `invested_minor`, `purchase_on`, `credit_day` | only with `watch_state = 'holding'` |
+| `broker_ref` | `holding.broker_ref` | never written |
+| `start_date`, `end_date`, `tenure_months` | not stored | used for `cycle_number` and for "finished" (§4); the new app calculates the schedule |
+| `status` | not stored | the new app calculates the state (DBC-29) |
+| `maturity`, `interest_payout`, `interest_payout_minor`, `tlp_amount`, `payment_type`, `created_at` | not copied | calculated or unused values; they stay in `legacy-bonds.db` |
+
+Required new values without an old one: ids are new ULIDs; `saved_at` = import time; one `app_settings` row with its defaults is written first.
+
+**`payment_ledger`** (rows with `paid = 1` and an amount above 0; the other rows are open months and hold no data)
+
+| New column | Value |
+|---|---|
+| `payout_month` | `month` |
+| `cycle_number` | (month − month of `start_date`) ÷ months of the payout cycle + 1; without `start_date` the first paid month counts as the first; at least 1 |
+| `received_minor` | `amount` in paise: the old amount is the **net** amount (`legacy/src/phase4.py` tds_breakdown) |
+| `tds_minor` | `tds_applied` 1: net ÷ 9, rounded to the paisa (10 % of the gross amount); 0: zero. `tds_minor` of the old table: never written |
+| `principal_minor` | 0: the old app did not record principal. `principal_minor`, `interest_minor` of the old table: never written |
+| `payment_type` | `interestAfterTds` with TDS, `grossInterest` without; `maturityRedemption` for the last payment of a finished bond (§4) |
+| `remarks_chip`, `note` | `other`, "From the old app". `remarks_chip`, `note`, `exit_remark` of the old table: never written |
+| `credit_on` | empty: `credit_date` was never written |
+| `recorded_at` | import time |
+
+**`financial_goals`:** `name`, `monthly_amount`, `start_date`, `target_end_date`, `note` → `goal`; `status` `archived` stays archived, every other value becomes `active`. `target_amount`, `saved_amount` and `checkins` are not copied, because the new app calculates them from the amount, the dates and the payments. A goal without a monthly amount or a date goes to the list.
+
+**Not copied:** `notifications` (old messages), `alert_prefs` (switches of the old app), `bond_master` as a table. The four Google tokens are not copied and are removed (§2, step 6); the owner connects Google again.
 
 ## 4. Rows that do not fit
 
-No value is invented and no row is dropped silently.
+No value is invented and no row is dropped silently. Order of the import: bought bonds before watched ones, finished ones first, then by purchase date; each bond with its payments before the next one, so that rule B1 sees the finished exit.
 
-- **(Approved by the Developer 2026-12-20.) Bought bond without purchase date, quantity or amount, or with a part of a unit:** it is imported as a Watchlist entry. The owner moves it to the Portfolio with the right values; its old payments are then filled in from `legacy-bonds.db`.
-- **Amount above the company limit (DBC-06):** imported with the limit override of that bond set to the old amount, because the purchase already happened.
-- **No valid ISIN:** stays in `legacy-bonds.db` and is named in one alert, so that the owner can add it by hand.
-- **Two unfinished bonds of one company (DBC-01):** §6.
+- **(Approved by the Developer 2026-12-20.) Bought bond without purchase date, quantity or amount, or with a part of a unit:** it is imported as a Watchlist entry. The owner moves it to the Portfolio with the right values. The same transaction then fills in its old payments from `legacy-bonds.db`, from the purchase month on; B4 is met because the Move has just been made, B17 because the holding has no final exit yet.
+- **Finished bond** (the end date has passed; the old app calls it Matured): its last payment becomes the final exit (`maturityRedemption`) with the amount as recorded, principal 0 and the note "From the old app; the principal was not recorded there". Without it the bond would count as unfinished and block the company for ever (DBC-01). A finished bond without any payment stays unfinished; the owner records its exit.
+- **Amount above the company limit (DBC-06):** `limit_override_minor` = the old amount and `limit_override_acknowledged_at` = import time, because the purchase already happened.
+- **Stays in `legacy-bonds.db`:** a bond without a valid ISIN, a second unfinished bond of one company (§6), a watched bond of a company with a bought one, a goal without its dates or amount.
 
-## 5. Tests (written before the code)
+Each row that stays is named in one alert, so the owner can add it by hand. No alert type fits exactly; `fetchFailed` with its own title and message is used, so no table changes (PROVISIONAL).
 
-Update 1.0.8, 1.0.9 and 1.0.12 → new app on Android 9 and the newest Android; counts and paise totals equal; a kill at every step; a second start imports nothing twice; an empty old database; every case of §4; the signature check of the release job against the fingerprint of §1. Last, the Developer's own phone, with a copy of the old data first.
+## 5. Proof and tests
+
+**Design proof:** `design/db/verification/legacy_import_proof.py` fills the old tables (`legacy/src/db.py`) with every case of §4, imports them into the real new schema with all its triggers, stops the start sequence after each of its steps and starts again. Result 2026-12-20: OK, the same 7 bonds, 7 payments and paise total after each stop, no second import, no token left in the old file.
+
+**Tests of the app (written before its code):** update 1.0.8, 1.0.9 and 1.0.12 → new app on Android 9 and the newest Android; counts and paise totals equal; a kill at every step; a second start imports nothing twice; an empty old database; every case of §4; the signature check of the release job against the fingerprint of §1. Last, the Developer's own phone.
 
 ## 6. Two unfinished bonds of one company
 

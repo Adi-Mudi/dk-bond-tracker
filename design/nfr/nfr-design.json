@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.8.6-dev.1+android-nine-is-the-lowest",
+ "version": "0.8.6-dev.2+android-nine-is-the-lowest",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -176,7 +176,7 @@
        "verification": "install + smoke on oldest supported image",
        "priority": "Must",
        "status": "signed-via-NFR-P4-pack",
-       "coverage": "partly existing (legacy minSdk 24)",
+       "coverage": "new (the old app had minSdk 24)",
        "rationale": "States the support floor so QA and users share one expectation.",
        "note": "Covered by NFR-P4 signed pack 2026-12-05"
       },
@@ -663,14 +663,14 @@
    "6_open_targets": [
     {
      "id": "NFR-P1",
-     "item": "Developer signs the DRAFT numeric thresholds: screen-open <= 2.0 s, WCAG level AA, soak 30 min / 0 crashes, minSdk 24 confirmation",
+     "item": "Developer signs the DRAFT numeric thresholds: screen-open <= 2.0 s, WCAG level AA, soak 30 min / 0 crashes (the Android level is decided: API 28, 2026-12-20)",
      "severity": "MAJOR",
      "owner": "Developer",
      "note": "separate from NFR-P4; not signed in 2026-12-05 NFR-P4 pack"
     },
     {
      "id": "NFR-P2",
-     "item": "Confirm Flutter minSdk (frontend/app uses flutter.minSdkVersion default) vs legacy minSdk 24 at first build",
+     "item": "Pin minSdk 28 (decided 2026-12-20) in frontend/android at the first build; the scaffold uses the Flutter default",
      "severity": "MAJOR",
      "owner": "W + Developer"
     },
@@ -908,7 +908,7 @@
    ]
   },
   "traceability": "need → NFR: each record's rationale and category; NFR → design: back-end inputs quality_goals, DB inputs §7, security design; NFR → test: verification field + 5_verification_matrix (Test Plan levels). Gap: the RTM (docs/requirements/…_rtm_20261130.json) has no NFR rows yet and the Test Plan is not written — HO-NFR-02.",
-  "constraints": "kept apart from quality targets, listed here: Android only (no web); Flutter shell + embedded Python 3.13 engine on loopback; SQLite file on the phone; no server, no paid service (budget zero); one user; minimum Android level. Overlap stated: the register records the minimum Android level as NFR-CMP-001 (minSdk 24) under compatibility — it is a platform constraint written in requirement form, kept there because it carries its own verification. The separate design-constraints record is written at pre-implementation stage 4 (requirements checklist 05_design-constraints.json); no file exists yet.",
+  "constraints": "kept apart from quality targets, listed here: Android only (no web); Flutter shell + embedded Python 3.13 engine on loopback; SQLite file on the phone; no server, no paid service (budget zero); one user; minimum Android level. Overlap stated: the register records the minimum Android level as NFR-CMP-001 (minSdk 28) under compatibility — it is a platform constraint written in requirement form, kept there because it carries its own verification. The separate design-constraints record is written at pre-implementation stage 4 (requirements checklist 05_design-constraints.json); no file exists yet.",
   "metric_definitions": "each metric is defined once in its record (what is counted, unit, percentile, window, measuring point — e.g. PERF-001 \"warm screen-open time, p95 of 5 consecutive opens\", REL-005 \"worst case (max) of 5 kill-restart runs\"). The measuring tool for screen-open is open (NFR-P3).",
   "levels": "each threshold (all 34 records, signed or draft) is the minimum acceptable value and also the target; no stretch values are set (optional). Failing the threshold fails the requirement (register NFR.12: Must = exit gate, Should = tracked).",
   "horizon": "all targets hold at the first release and stay through the growth plan; load assumed = 500 bonds / 10,000 ledger rows / one user (NFR-CAP-001).",
