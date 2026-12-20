@@ -62,6 +62,12 @@ The Developer answered the open question with kit 2.5.545: the plan now names th
 
 The folder rule in `CLAUDE.md` (back-end design stage folders) now names the new folder names.
 
+## Audit round 1 — what was kept on purpose
+
+- **The Developer's tools kit keeps `db/changelog/`.** The plan (`tools/structure/structure.json`) and four checklists name `db/changelog/` for a server-side Liquibase changelog. This app has none: its only changelog is the on-device one in `db/on-device/` (plan entry `db/on-device/{schema-version}/`), so the conditional `db/changelog/` entries stay unused. The kit's own texts are the Developer's and are not edited here; read `db/changelog/` in them as `db/on-device/` for this project.
+- **The locked Stitch screens keep their old self-paths.** About 20 files in `design/frontend/stitch/confirmed/` (`INDEX.json`, `STITCH_LOCK_REGISTRY.json`, the manifests, `DESIGN.md`, …) still write `frontend/confirmed/`. They are locked and byte-identical to the approved import, so they are left as they are; the path means `design/frontend/stitch/confirmed/` today.
+- **Old review records** (briefs and responses of earlier batches) keep the paths of their day.
+
 ## How it was verified
 
 After batch 2 all local checks pass, the folder check included, except the back-end count check (the new kit checkpoints below).
