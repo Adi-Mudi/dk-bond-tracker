@@ -15,3 +15,5 @@ Reply: audited commit; findings (number, REAL or MINOR, what, evidence with file
 AGY PASS-WITH-MINORS, then PASS on the part in simple words. OpenCode FAIL, three points, all fixed: 197 files in the front-end lock; the requirement checkers are now part of C5 and the new workflow steps are approved by the Developer's signature; the phone's Android version is recorded in OQ-05.
 
 Round 2: AGY PASS. OpenCode FAIL, one point, fixed: the meaning of "Partial" now names everything a partial waits for, also the Developer's signature.
+
+Round 3: OpenCode PASS-WITH-MINORS; its wording point (partials that record a deviation) is added. Both auditors passed.
