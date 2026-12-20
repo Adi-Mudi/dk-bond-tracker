@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-design",
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
- "version": "1.2.5-dev.1+company-rule-wording",
+ "version": "1.2.5-dev.2+company-rule-and-backup-encryption",
  "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
  "date": "2026-12-17",
  "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
@@ -59,7 +59,7 @@
   },
   "A7_backup": {
    "replaces": "baseline SEC-04 wording \"UI copy says client-side encrypted\"",
-   "text": "Drive backup is in version 1 but its operations ship only with the encryption spec SEC-P7 (cipher + Keystore key) and the restore-validation test SEC-P2; until then prefs.driveConnected stays false and no backup operation exists in the contract (OD-3)."
+   "text": "Drive backup is in version 1. Its encryption is designed (SEC-P7, the Developer 2026-12-20): a password the owner chooses, design/security/backup-encryption.md. The operations ship only after the contract carries them and the proofs of that document pass (restore validation SEC-P2); until then prefs.driveConnected stays false and no backup operation exists in the contract (OD-3)."
   },
   "A8_outbound_limits": {
    "replaces": "baseline SEC-20 generic text",
@@ -1220,7 +1220,7 @@
   },
   "crypto": {
    "policy": "crypto-policy.json (approved algorithms, TLS floor 1.2, owners); owner of the policy: the Developer.",
-   "map_by_class": "public / internal / confidential at rest: Android file-based encryption of the app's private storage (AES-256, platform key bound to the device credential); restricted: Android Keystore-backed storage (AES-GCM, non-exportable key, hardware-backed where available); Drive backup: cipher to be fixed by SEC-P7 (candidate AES-256-GCM with a Keystore key) — crypto-policy.json \"to be fixed by SEC-P7\", risks.json R-02.",
+   "map_by_class": "public / internal / confidential at rest: Android file-based encryption of the app's private storage (AES-256, platform key bound to the device credential); restricted: Android Keystore-backed storage (AES-GCM, non-exportable key, hardware-backed where available); Drive backup: AES-256-GCM with a data key locked by a key made from the owner's password (scrypt) — backup-encryption.md, risks.json R-02.",
    "policy_as_code": "not yet: a CI check that fails on cleartext (http:// outside the loopback base URL in engine outbound code, cleartextTrafficPermitted beyond 127.0.0.1 in the manifest) is planned — HO-SEC-03.",
    "annual_review": "yearly (with the first yearly supplier review TP3-P9): the Developer reviews crypto-policy.json against NIST SP 800-131A and the Android / Python platform defaults; deprecated items are logged in crypto-policy.json.",
    "exceptions": "one: the shell ↔ engine hop is plain HTTP on 127.0.0.1 — it never leaves the phone, so TLS adds nothing (auth-outline S7-L1-1.5); compensating: loopback-only bind + nonce. Signed with this design; re-open if the API leaves loopback (EX-14).",
