@@ -1,7 +1,7 @@
 {
   "$schema": "./structure.schema.json",
-  "manifestVersion": "2.5.518",
-  "tailoredFrom": "2.5.518",
+  "manifestVersion": "2.5.545",
+  "tailoredFrom": "2.5.545",
   "title": "Repository folder structure — web + Android full-stack application",
   "source": "Architecture Map · Folders",
   "rules": {
@@ -513,7 +513,7 @@
       "stage": "overview",
       "presence": "conditional",
       "condition": "the first design document is written",
-      "purpose": "Design baseline, one folder per design area",
+      "purpose": "Design baseline, one folder per design area; other names moved here: docs/design/",
       "closed": true,
       "readOnlyAfter": "design-gate"
     },
@@ -523,7 +523,7 @@
       "stage": "overview",
       "presence": "conditional",
       "condition": "the first contract file is written",
-      "purpose": "API, event and layer contracts (machine-read source of truth)",
+      "purpose": "API, event and layer contracts (machine-read source of truth); other names moved here: api/ when it holds contract files",
       "closed": true,
       "readOnlyAfter": "contract-lock"
     },
@@ -647,7 +647,7 @@
       "stage": "overview",
       "presence": "conditional",
       "condition": "the first study starts",
-      "purpose": "Experiments and studies; product code never imports it",
+      "purpose": "Experiments and studies; product code never imports it; other names moved here: docs/research/, notebooks/",
       "closed": true
     },
     {
@@ -736,7 +736,7 @@
       "kind": "folder",
       "stage": "overview",
       "presence": "required",
-      "purpose": "Project developer tools; tools/structure/ holds the structure standard and checker",
+      "purpose": "Project developer tools; tools/structure/ holds the structure standard and checker; other names moved here: scripts/ for developer scripts",
       "closed": true
     },
     {
@@ -891,7 +891,7 @@
       "stage": "requirements",
       "presence": "conditional",
       "condition": "its first file is written",
-      "purpose": "Living requirement documents, one file each, updated in place",
+      "purpose": "Living requirement documents, one file each, updated in place; other names moved here: docs/requirements/, docs/glossary/",
       "closed": true
     },
     {
@@ -999,7 +999,7 @@
       "stage": "design",
       "presence": "conditional",
       "condition": "its first file is written",
-      "purpose": "System Architecture",
+      "purpose": "System Architecture; other names moved here: docs/architecture/",
       "closed": true
     },
     {
@@ -1137,6 +1137,42 @@
       "closed": true
     },
     {
+      "path": "design/db/inputs/",
+      "kind": "folder",
+      "stage": "design",
+      "presence": "conditional",
+      "condition": "its first file is written",
+      "purpose": "Signed database inputs (Path A or Path B), one versioned baseline",
+      "closed": true
+    },
+    {
+      "path": "design/db/conceptual/",
+      "kind": "folder",
+      "stage": "design",
+      "presence": "conditional",
+      "condition": "its first file is written",
+      "purpose": "Conceptual model records: entity list, relationship list, walkthrough",
+      "closed": true
+    },
+    {
+      "path": "design/db/logical/",
+      "kind": "folder",
+      "stage": "design",
+      "presence": "conditional",
+      "condition": "its first file is written",
+      "purpose": "Logical model records: dictionary, denormalisation register, validation record",
+      "closed": true
+    },
+    {
+      "path": "design/db/physical/",
+      "kind": "folder",
+      "stage": "design",
+      "presence": "conditional",
+      "condition": "its first file is written",
+      "purpose": "Physical model records: types, indexes, index decision log, tuning record",
+      "closed": true
+    },
+    {
       "path": "design/backend/",
       "kind": "folder",
       "stage": "design",
@@ -1152,6 +1188,105 @@
       "presence": "conditional",
       "condition": "its first file is written",
       "purpose": "Pass 1 (outline) lock records, one per two-pass Back End subtab",
+      "closed": true
+    },
+    {
+      "path": "design/backend/adr/",
+      "kind": "folder",
+      "stage": "design",
+      "presence": "conditional",
+      "condition": "its first file is written",
+      "purpose": "Back End decisions",
+      "closed": true
+    },
+    {
+      "path": "design/backend/inputs/",
+      "kind": "folder",
+      "stage": "design",
+      "presence": "conditional",
+      "condition": "its first file is written",
+      "purpose": "Back End Inputs design records",
+      "closed": true
+    },
+    {
+      "path": "design/backend/layers/",
+      "kind": "folder",
+      "stage": "design",
+      "presence": "conditional",
+      "condition": "its first file is written",
+      "purpose": "Back End Layers design records",
+      "closed": true
+    },
+    {
+      "path": "design/backend/api/",
+      "kind": "folder",
+      "stage": "design",
+      "presence": "conditional",
+      "condition": "its first file is written",
+      "purpose": "Back End API design records",
+      "closed": true
+    },
+    {
+      "path": "design/backend/data-access/",
+      "kind": "folder",
+      "stage": "design",
+      "presence": "conditional",
+      "condition": "its first file is written",
+      "purpose": "Back End Data access and transactions design records",
+      "closed": true
+    },
+    {
+      "path": "design/backend/async-jobs/",
+      "kind": "folder",
+      "stage": "design",
+      "presence": "conditional",
+      "condition": "its first file is written",
+      "purpose": "Back End Async and jobs design records",
+      "closed": true
+    },
+    {
+      "path": "design/backend/auth-security/",
+      "kind": "folder",
+      "stage": "design",
+      "presence": "conditional",
+      "condition": "its first file is written",
+      "purpose": "Back End Auth and security design records",
+      "closed": true
+    },
+    {
+      "path": "design/backend/integrations/",
+      "kind": "folder",
+      "stage": "design",
+      "presence": "conditional",
+      "condition": "its first file is written",
+      "purpose": "Back End Integrations design records",
+      "closed": true
+    },
+    {
+      "path": "design/backend/errors-logs/",
+      "kind": "folder",
+      "stage": "design",
+      "presence": "conditional",
+      "condition": "its first file is written",
+      "purpose": "Back End Errors and logs design records",
+      "closed": true
+    },
+    {
+      "path": "design/backend/runtime-config/",
+      "kind": "folder",
+      "stage": "design",
+      "presence": "conditional",
+      "condition": "its first file is written",
+      "purpose": "Back End Runtime and config design records",
+      "closed": true
+    },
+    {
+      "path": "design/backend/output-gate/",
+      "kind": "folder",
+      "stage": "design",
+      "presence": "conditional",
+      "condition": "its first file is written",
+      "purpose": "Back End Output and gate design records",
       "closed": true
     },
     {
@@ -1250,6 +1385,25 @@
       "presence": "optional",
       "purpose": "Common types reused by 2 or more contracts",
       "closed": true
+    },
+    {
+      "path": "contracts/schemas/",
+      "kind": "folder",
+      "stage": "design",
+      "presence": "conditional",
+      "condition": "its first file is written",
+      "purpose": "JSON Schema 2020-12 files of request, response and message bodies, referenced by $ref from openapi.json and asyncapi.json",
+      "closed": true
+    },
+    {
+      "path": "contracts/schemas/{provider}/",
+      "kind": "folder",
+      "stage": "design",
+      "presence": "conditional",
+      "condition": "the project has third-party integrations",
+      "purpose": "Body schemas of one outside provider, one folder per provider",
+      "closed": true,
+      "repeat": true
     },
     {
       "path": "contracts/.spectral.yaml",
@@ -1978,7 +2132,7 @@
       "stage": "implementation",
       "presence": "conditional",
       "condition": "its first file is written",
-      "purpose": "Back-end tests, mirrors src/features/",
+      "purpose": "Back-end tests, mirrors src/ (features, engines, adapters, runners)",
       "closed": true,
       "mirrors": "apps/backend/src/"
     },
@@ -1990,6 +2144,16 @@
       "condition": "its first file is written",
       "purpose": "Synthetic data for back-end tests",
       "closed": true
+    },
+    {
+      "path": "apps/backend/tests/fixtures/{provider}/",
+      "kind": "folder",
+      "stage": "implementation",
+      "presence": "conditional",
+      "condition": "the project has third-party integrations",
+      "purpose": "Recorded or synthetic data of one outside provider, one folder per provider",
+      "closed": true,
+      "repeat": true
     },
     {
       "path": "apps/backend/{dependency-file}",
@@ -2150,7 +2314,7 @@
       "stage": "implementation",
       "presence": "conditional",
       "condition": "its first file is written",
-      "purpose": "Settings of one area",
+      "purpose": "Settings of one area; other names moved here: config/[area]/",
       "closed": true,
       "repeat": true
     },
@@ -3261,6 +3425,18 @@
                   "title": "EVERY TAB PATH COVERED",
                   "condition": "Every file or folder path named on any workshop tab appears in a Folders syntax card; uncovered paths = 0",
                   "citation": "IEEE 828-2012 configuration identification"
+                },
+                {
+                  "id": "4.10",
+                  "title": "PLACEHOLDER NAMES FIXED IN THE PROJECT COPY",
+                  "condition": "Every folder row written with a placeholder name (Example: {generated}/, {editor-folder}/) has its real name in the project copy of <code>tools/structure/structure.json</code> before the first pull request that creates it; placeholders left in a created path = 0",
+                  "citation": "IEEE 828-2012 configuration identification · ISO/IEC/IEEE 12207:2026 Annex A tailoring"
+                },
+                {
+                  "id": "4.11",
+                  "title": "RENAMES WRITTEN IN THE STRUCTURE FILE",
+                  "condition": "Each role the tailoring record marks renamed has the new path in the project copy of <code>tools/structure/structure.json</code>, and each role marked dropped has no row; records and structure file that disagree = 0",
+                  "citation": "IEEE 828-2012 · EIA-649C functional configuration audit"
                 }
               ]
             }
@@ -3593,7 +3769,7 @@
                 {
                   "id": "9.7",
                   "title": "CHECK AND AUDIT REPORTS NOT COMMITTED",
-                  "condition": "Reports that tools write on every run (checker, audit, lint, coverage, scan) go to .IDE_Plans/ on a workstation and to pipeline artifacts in CI; tracked report files = 0",
+                  "condition": "Reports that tools write on every run (checker, audit, lint, coverage, scan) go to .IDE_Plans/ on a workstation and to pipeline artifacts in CI; records that people sign (Example: test status reports, SLO reports) are not tool reports; tracked report files = 0, except the proof of a feature or release kept in docs/evidence/",
                   "citation": "GitHub Actions workflow artifacts documentation · Git documentation (gitignore)"
                 },
                 {
@@ -3619,6 +3795,12 @@
                   "title": "AUDIT REPORTS NEVER UNDER THE DOCS FOLDER",
                   "condition": "Audit, checker and review reports written by tools or agents under docs/ = 0; a path guard fails the commit at the git hook and again as a required pipeline check",
                   "citation": "IEEE 828-2012 · NIST SSDF PO.3"
+                },
+                {
+                  "id": "9.12",
+                  "title": "NO DATABASE DUMPS IN THE REPOSITORY",
+                  "condition": "Database dumps and copies (Example: .dump, .sqlite and .bak files) and files holding real personal data in the repository = 0; the ignore file lists these types and a check on every pull request fails on 1",
+                  "citation": "GDPR Art. 5(1)(f) · OWASP Top 10 2025 A02"
                 }
               ]
             },
@@ -3703,6 +3885,18 @@
                   "title": "NEW RECORD TYPE MADE CENTRAL BEFORE ITS SECOND USE",
                   "condition": "A record type that is about to appear on a second page or in a second file gets its master file, schema and check first; record types used in 2 places without a master file = 0",
                   "citation": "IEEE 828-2012 configuration identification"
+                },
+                {
+                  "id": "10.14",
+                  "title": "LOGS NEVER COMMITTED",
+                  "condition": "Run logs, tool caches and crash dumps (Example: logs/, .pytest_cache/, .mypy_cache/, .ruff_cache/) are listed in the ignore file; tracked files inside them = 0, checked on every pull request",
+                  "citation": "Twelve-Factor App XI · OWASP Logging Cheat Sheet"
+                },
+                {
+                  "id": "10.15",
+                  "title": "NO SCRIPTS INSIDE RECORD FOLDERS",
+                  "condition": "Executable files (Example: .py, .sh, .dart scripts) inside <code>docs/</code>, <code>design/</code> or <code>contracts/</code> = 0; developer tools live in <code>tools/</code> and run scripts in <code>config/scripts/</code>, checked on every pull request",
+                  "citation": "IEEE 828-2012 · architecture fitness functions"
                 }
               ]
             },
@@ -3764,6 +3958,18 @@
                   "title": "TAG BEFORE REMOVALS OVER 500 LINES",
                   "condition": "Before a removal of more than 500 lines or a whole module, the last commit holding it is tagged (Example: pre-remove-[module])",
                   "citation": "IEEE 828-2012 baseline"
+                },
+                {
+                  "id": "12.5",
+                  "title": "NOTHING LEFT BEHIND AFTER A FEATURE IS REMOVED",
+                  "condition": "The pull request that removes a feature also removes its folders, tests, text keys, pictures, flags, settings, jobs and access rights; a script searches for the feature ID and its names and finds 0 in code and settings; database change files and decision records stay",
+                  "citation": "ISO/IEC/IEEE 14764:2022 · Fowler, feature toggles"
+                },
+                {
+                  "id": "12.6",
+                  "title": "UNUSED TEXTS, PICTURES AND FONTS REPORTED",
+                  "condition": "On every pull request a script lists text keys, pictures, icons and fonts that no code uses; a new unused one fails the pull request, an old one is removed within 90 days",
+                  "citation": "ISO/IEC 5055:2021 · Flutter documentation, assets"
                 }
               ]
             },
@@ -3847,7 +4053,7 @@
                 {
                   "id": "15.3",
                   "title": "STRUCTURE CHANGES MIGRATE FORWARD",
-                  "condition": "When a folder is renamed or moved, the old location is not silently deleted. A migration step moves existing files, updates all references, and the change is logged. No file disappears without a trace",
+                  "condition": "When a folder is renamed or moved, the old location is not silently deleted. A migration step moves existing files (database change files that already ran stay where they are), updates all references, and the change is logged. No file disappears without a trace",
                   "citation": "IEEE 828-2012 change control"
                 },
                 {
@@ -4984,7 +5190,7 @@
                 {
                   "id": "5.5",
                   "title": "BACK END DESIGN FILES",
-                  "condition": "design/backend/ holds inputs, layers, feature-folder map, errors-and-logs, route plan and service plan files",
+                  "condition": "design/backend/ holds 1 folder per Back End design step (inputs/, layers/, api/, data-access/, async-jobs/, auth-security/, integrations/, errors-logs/, runtime-config/, output-gate/) with the records of that step; the route plan, the service plan and the central lists (flags.json, settings.json, caches.json) stay at its root",
                   "citation": "IEEE 1016-2009"
                 },
                 {
@@ -4992,6 +5198,18 @@
                   "title": "BACK END PASS 1 LOCK RECORDS",
                   "condition": "design/backend/locks/ holds 1 signed pass 1 (outline design) lock record per two-pass Back End subtab (8: Layers, API, Data access, Async, Auth, Integrations, Errors & logs, Runtime & config), each with version v0.N.0, the SHA-256 of its records and the approver’s name, role and date",
                   "citation": "IEEE 828-2012 baselines · EIA-649C"
+                },
+                {
+                  "id": "5.7",
+                  "title": "DATABASE RECORDS FILED PER MODEL STEP",
+                  "condition": "The records of the database inputs and of each model level live in <code>design/db/inputs/</code>, <code>design/db/conceptual/</code>, <code>design/db/logical/</code> and <code>design/db/physical/</code>; the DrawDB files stay in <code>design/db/erd/</code>; records of a model step outside its folder = 0",
+                  "citation": "DAMA-DMBOK2 metadata · IEEE 828-2012 configuration items"
+                },
+                {
+                  "id": "5.8",
+                  "title": "CONTRACT BODY SCHEMAS FILED",
+                  "condition": "Request, response and message body schemas live in <code>contracts/schemas/</code> as JSON Schema 2020-12 files referenced by <code>$ref</code>; a type used by 2 or more contracts lives in <code>contracts/shared/</code>; body schemas written inline in 2 or more places = 0",
+                  "citation": "OpenAPI 3.1 · AsyncAPI 3.0 · JSON Schema 2020-12"
                 }
               ]
             },
@@ -6107,7 +6325,7 @@
                 {
                   "id": "1.1",
                   "title": "TEST PLAN APPROVED",
-                  "condition": "docs/planning/test-plan is approved and names the test levels and types",
+                  "condition": "The requirements test plan docs/planning/test-plan is approved and names the test levels and types",
                   "citation": "ISO/IEC/IEEE 29119-3"
                 },
                 {
@@ -6138,7 +6356,7 @@
                 {
                   "id": "2.1",
                   "title": "TESTS ORGANIZED BY LEVEL",
-                  "condition": "Unit tests live beside the code they test, inside each stage's tests folder. Integration tests and end-to-end tests live in a shared tests folder at the project root, each in their own sub-folder",
+                  "condition": "Unit tests live beside the code they test, inside each stage's tests folder (apps/frontend/test/ for the front end, the name the framework requires). Integration tests and end-to-end tests live in a shared tests folder at the project root, each in their own sub-folder",
                   "citation": "ISO/IEC/IEEE 29119-2 test levels · test pyramid"
                 },
                 {
@@ -6150,7 +6368,7 @@
                 {
                   "id": "2.3",
                   "title": "FIXTURES AND HELPERS IN ONE PLACE",
-                  "condition": "Test data, factories, and shared helper functions live in dedicated folders inside the tests root. They are not duplicated across individual test files",
+                  "condition": "Test data, factories, and shared helper functions live in dedicated folders inside the tests root. Data used by 1 app stays in the tests folder of that app, data used by 2 or more stays in tests/fixtures/. They are not duplicated across individual test files",
                   "citation": "ISO/IEC/IEEE 29119-3 test data"
                 },
                 {
@@ -7603,7 +7821,7 @@
                 {
                   "id": "3.1",
                   "title": "MAP EQUALS REPOSITORY",
-                  "condition": "A script compares docs/README.md with the top-level folders: 0 missing, 0 extra",
+                  "condition": "A script compares tools/structure/structure.json with every tracked folder at every depth: 0 missing with a true condition, 0 extra outside a folder marked Open",
                   "citation": "EIA-649C physical configuration audit"
                 },
                 {
@@ -7634,7 +7852,7 @@
                 {
                   "id": "4.1",
                   "title": "STRUCTURE CHECK BLOCKS MERGE",
-                  "condition": "The pipeline fails a pull request that adds a top-level folder not in the folder map",
+                  "condition": "The pipeline fails a pull request that adds a folder at any depth not in tools/structure/structure.json",
                   "citation": "architecture fitness functions"
                 },
                 {
@@ -7684,6 +7902,12 @@
                   "title": "NO EMPTY FOLDERS",
                   "condition": "Folders that hold 0 files or only a placeholder file = 0 on the main branch, checked on every pull request",
                   "citation": "XP YAGNI · architecture fitness functions"
+                },
+                {
+                  "id": "4.10",
+                  "title": "FILE NAMES CHECKED BY A SCRIPT",
+                  "condition": "On every pull request a script fails on a name outside the written pattern of its file type, 2 names in 1 folder that differ only in capital letters, a copy ending (Example: -old, -v2, -final), a path over 200 characters, a link that points outside the repository, a space, a character outside letters, digits, - _ . and /, or a name Windows reserves (Example: CON, NUL)",
+                  "citation": "Git documentation, core.ignoreCase · Microsoft, maximum path length"
                 }
               ]
             }

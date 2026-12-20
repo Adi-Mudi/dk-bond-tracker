@@ -1,6 +1,6 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "2.5.518",
+  "checklistVersion": "2.5.545",
   "phase": "design",
   "tab": {
     "order": 5,
@@ -8,7 +8,7 @@
     "label": "Database"
   },
   "source": "Architecture Map · Design › Database",
-  "checkpointCount": 1229,
+  "checkpointCount": 1238,
   "subtabs": [
     {
       "order": 1,
@@ -1447,7 +1447,7 @@
                 {
                   "id": "15.9",
                   "title": "INPUTS BASELINED",
-                  "condition": "The signed inputs are committed as a versioned baseline (e.g. design/db/inputs v1.0); later changes go through change control",
+                  "condition": "The signed inputs are committed as a versioned baseline (e.g. design/db/inputs/ v1.0); later changes go through change control",
                   "citation": "IEEE 828"
                 },
                 {
@@ -2213,7 +2213,7 @@
                 {
                   "id": "15.8",
                   "title": "INPUTS BASELINED",
-                  "condition": "The signed inputs are committed as a versioned baseline (e.g. design/db/inputs v1.0); later changes go through change control",
+                  "condition": "The signed inputs are committed as a versioned baseline (e.g. design/db/inputs/ v1.0); later changes go through change control",
                   "citation": "IEEE 828"
                 },
                 {
@@ -2624,7 +2624,7 @@
                 {
                   "id": "8.6",
                   "title": "OWNER, PRIVACY AND RETENTION",
-                  "condition": "Each element names its data owner, privacy class (public, internal, personal, special category) and retention period",
+                  "condition": "Each element names its data owner, classification (public, internal, confidential, restricted) and personal-data tag (personal, special category, none) and retention period",
                   "citation": "DAMA-DMBOK2 data governance · GDPR Art. 5(1)(e) · Art. 30"
                 },
                 {
@@ -3288,7 +3288,7 @@
                 {
                   "id": "3.14",
                   "title": "LEVEL MAP CONNECTS THE THREE DIAGRAMS",
-                  "condition": "design/db/erd/README.md lists the conceptual, logical and physical DrawDB files with one shared version, and a map of each entity → its logical table(s) → its physical table; the same names are used in all three, so a change is traced across levels without a separate master diagram",
+                  "condition": "design/db/erd/README.md lists the conceptual, logical and physical DrawDB files with one shared version, and a map of each entity → its logical table(s) → its physical table; the same names are used in all three (a plural table name counts as the same name as its singular entity), so a change is traced across levels without a separate master diagram",
                   "citation": "IEEE 828-2012 configuration identification · DAMA-DMBOK2 model management · ISO/IEC/IEEE 42010:2022 correspondences"
                 }
               ]
@@ -3385,7 +3385,7 @@
                 {
                   "id": "6.3",
                   "title": "LOCAL TIME FOR DISPLAY ONLY",
-                  "condition": "Display-only local: front end converts UTC to user local time — DB never stores local wall time",
+                  "condition": "Display-only local: front end converts UTC to user local time — DB never stores local wall time, except future local-time events, which keep the local time with an IANA time-zone ID",
                   "citation": "ISO 8601 · W3C i18n"
                 },
                 {
@@ -4043,7 +4043,7 @@
                 {
                   "id": "5.16",
                   "title": "OPTIONALITY SET ON EVERY LINE",
-                  "condition": "Every DrawDB line has startParticipation and endParticipation set to mandatory or optional, and the relationship list in design/db/conceptual writes the same minimum (0 or 1) on both ends; lines without both = 0",
+                  "condition": "Every DrawDB line has startParticipation and endParticipation set to mandatory or optional, and the relationship list in design/db/conceptual/ writes the same minimum (0 or 1) on both ends; lines without both = 0",
                   "citation": "Barker ER notation · DAMA-DMBOK2 conceptual model"
                 }
               ]
@@ -4485,7 +4485,7 @@
                 {
                   "id": "11.4",
                   "title": "DELIVERABLES IN REPO",
-                  "condition": "Deliverables in repo: design/db/erd/conceptual.json + .svg and the Entity Definition list (name, purpose, owner) in design/db/conceptual",
+                  "condition": "Deliverables in repo: design/db/erd/conceptual.json + .svg and the Entity Definition list (name, purpose, owner) in design/db/conceptual/",
                   "citation": "IEEE 828 configuration identification"
                 },
                 {
@@ -4708,7 +4708,7 @@
         "format": {
           "title": "Format — a correct Conceptual DrawDB file and its two lists",
           "lead": "Generic example (shop). The diagram holds names, lines and notes only; the definition and relationship lists hold the words. Same file: tools/drawdb/examples/conceptual.good.json.",
-          "text": "design/db/erd/conceptual.json            DrawDB export · database: generic · title = database · level · version · date\n{\n  \"title\": \"shop · conceptual · v1.0.0 · 2026-12-09\",\n  \"database\": \"generic\",                                                    ← or not set (DrawDB default)\n  \"tables\": [\n    { \"name\": \"Customer\", \"comment\": \"\", \"indices\": [],\n      \"fields\": [ { \"name\": \"customer identity — one per email\",          ← 1 identity field, written in words\n                    \"type\": \"\", \"default\": \"\", \"check\": \"\", \"comment\": \"\",\n                    \"primary\": false, \"unique\": false, \"notNull\": false, \"increment\": false } ] },\n    { \"name\": \"Order\", \"indices\": [],\n      \"fields\": [ { \"name\": \"order identity — one per order number\", ... },\n                  { \"name\": \"placed by customer\", ... } ] },                ← link field: the many end of \"places\"\n    { \"name\": \"Product\", \"indices\": [],\n      \"fields\": [ { \"name\": \"product identity — one per catalogue code\", ... } ] }\n  ],\n  \"relationships\": [\n    { \"name\": \"places\", \"cardinality\": \"many_to_one\",                       ← verb + cardinality\n      \"startParticipation\": \"mandatory\", \"endParticipation\": \"optional\",   ← optionality on both ends\n      \"updateConstraint\": \"No action\", \"deleteConstraint\": \"No action\" }   ← default kept: decided in Logical\n  ],\n  \"notes\": [ { \"title\": \"Legend · v1.0.0\",\n               \"content\": \"Crow's foot. Order contains Product = many-to-many; junction waits for Logical.\" } ],\n  \"subjectAreas\": [ { \"name\": \"Sales\" } ],\n  \"enums\": [], \"types\": []\n}\n\ndesign/db/conceptual — entity definition list (one row per box)\n  Customer | This stores one person who buys. | owner: Sales | category: master | identity: one Customer per email | states: prospect → active → closed | source: REQ-012\n  Order    | This stores one purchase request. | owner: Sales | category: transaction | identity: one Order per order number | states: placed → shipped → closed | source: REQ-020\n\ndesign/db/conceptual — relationship list (one row per relationship, both readings)\n  Customer (1..1) places Order (0..N)   — each Customer may place many Orders; each Order must be placed by one Customer\n  Order (0..N) contains Product (0..N)  — many-to-many: listed here and as a note; no line, no junction box"
+          "text": "design/db/erd/conceptual.json            DrawDB export · database: generic · title = database · level · version · date\n{\n  \"title\": \"shop · conceptual · v1.0.0 · 2026-12-09\",\n  \"database\": \"generic\",                                                    ← or not set (DrawDB default)\n  \"tables\": [\n    { \"name\": \"Customer\", \"comment\": \"\", \"indices\": [],\n      \"fields\": [ { \"name\": \"customer identity — one per email\",          ← 1 identity field, written in words\n                    \"type\": \"\", \"default\": \"\", \"check\": \"\", \"comment\": \"\",\n                    \"primary\": false, \"unique\": false, \"notNull\": false, \"increment\": false } ] },\n    { \"name\": \"Order\", \"indices\": [],\n      \"fields\": [ { \"name\": \"order identity — one per order number\", ... },\n                  { \"name\": \"placed by customer\", ... } ] },                ← link field: the many end of \"places\"\n    { \"name\": \"Product\", \"indices\": [],\n      \"fields\": [ { \"name\": \"product identity — one per catalogue code\", ... } ] }\n  ],\n  \"relationships\": [\n    { \"name\": \"places\", \"cardinality\": \"many_to_one\",                       ← verb + cardinality\n      \"startParticipation\": \"mandatory\", \"endParticipation\": \"optional\",   ← optionality on both ends\n      \"updateConstraint\": \"No action\", \"deleteConstraint\": \"No action\" }   ← default kept: decided in Logical\n  ],\n  \"notes\": [ { \"title\": \"Legend · v1.0.0\",\n               \"content\": \"Crow's foot. Order contains Product = many-to-many; junction waits for Logical.\" } ],\n  \"subjectAreas\": [ { \"name\": \"Sales\" } ],\n  \"enums\": [], \"types\": []\n}\n\ndesign/db/conceptual/ — entity definition list (one row per box)\n  Customer | This stores one person who buys. | owner: Sales | category: master | identity: one Customer per email | states: prospect → active → closed | source: REQ-012\n  Order    | This stores one purchase request. | owner: Sales | category: transaction | identity: one Order per order number | states: placed → shipped → closed | source: REQ-020\n\ndesign/db/conceptual/ — relationship list (one row per relationship, both readings)\n  Customer (1..1) places Order (0..N)   — each Customer may place many Orders; each Order must be placed by one Customer\n  Order (0..N) contains Product (0..N)  — many-to-many: listed here and as a note; no line, no junction box"
         },
         "badExample": {
           "title": "Bad example — what a Conceptual file must not contain",
@@ -5051,6 +5051,12 @@
                   "title": "CROSS-SERVICE REFERENCES",
                   "condition": "A reference to data owned by another service or database is stored as its ID with no foreign key, and the copy, sync or lookup rule and its owner are written",
                   "citation": "microservices.io — database per service · DAMA-DMBOK2"
+                },
+                {
+                  "id": "4.17",
+                  "title": "TENANT KEPT IN CHILD KEYS",
+                  "condition": "In a multi-tenant model, a child of a tenant-scoped parent references it by (tenant ID, parent ID), so a row can never point to a parent of another tenant; such links on 1 key only = 0",
+                  "citation": "OWASP Multi-Tenant Security Cheat Sheet · AWS SaaS Lens"
                 }
               ]
             },
@@ -5176,7 +5182,7 @@
                 {
                   "id": "6.10",
                   "title": "PERSONAL DATA COLUMNS TAGGED",
-                  "condition": "Entities flagged personal in Conceptual carry their tag down to each column (PII / special category / none)",
+                  "condition": "Entities flagged personal in Conceptual carry their tag down to each column (personal / special category / none), next to the classification public, internal, confidential, restricted",
                   "citation": "GDPR Art. 30 · ISO/IEC 27001:2022 A.5.12"
                 },
                 {
@@ -5362,7 +5368,7 @@
                 {
                   "id": "7.18",
                   "title": "DENORMALISATION REGISTER",
-                  "condition": "Each denormalised column is listed in design/db/logical with its source column, the way it is kept in sync (generated column, trigger, job or materialised view), the check that finds drift, and the measured gain that justified it",
+                  "condition": "Each denormalised column is listed in design/db/logical/ with its source column, the way it is kept in sync (generated column, trigger, job or materialised view), the check that finds drift, and the measured gain that justified it",
                   "citation": "DAMA-DMBOK2 · ISO/IEC 25010:2023 performance efficiency"
                 },
                 {
@@ -5465,7 +5471,7 @@
                 {
                   "id": "9.6",
                   "title": "VALIDATION RECORD KEPT",
-                  "condition": "The walk results (transaction, tables used, finding, fix) are kept in design/db/logical with the model version; open findings = 0 at the gate",
+                  "condition": "The walk results (transaction, tables used, finding, fix) are kept in design/db/logical/ with the model version; open findings = 0 at the gate",
                   "citation": "IEEE 1028-2008 · IEEE 828-2012"
                 }
               ]
@@ -5738,7 +5744,7 @@
                 {
                   "id": "14.1",
                   "title": "LDM DIAGRAM IN REPO",
-                  "condition": "LDM diagram (design/db/erd/logical.json + .svg) and design/db/logical (tables, keys, foreign-key rules, denormalisation register) in repo",
+                  "condition": "LDM diagram (design/db/erd/logical.json + .svg) and design/db/logical/ (tables, keys, foreign-key rules, denormalisation register) in repo",
                   "citation": "IEEE 828 configuration identification"
                 },
                 {
@@ -5870,7 +5876,7 @@
                 {
                   "id": "14.23",
                   "title": "HELD-BACK LIST FOR PHYSICAL",
-                  "condition": "Items decided now but built in Physical (Example: technical columns, engine-specific storage, triggers) are listed in design/db/logical with their target group; items dropped without a target = 0",
+                  "condition": "Items decided now but built in Physical (Example: technical columns, engine-specific storage, triggers) are listed in design/db/logical/ with their target group; items dropped without a target = 0",
                   "citation": "IEEE 828-2012 configuration items"
                 }
               ]
@@ -5989,7 +5995,7 @@
         "format": {
           "title": "Format — a correct Logical DrawDB file and its dictionary row",
           "lead": "Generic example (shop). Every table names its Conceptual box, has a key and a unique business key; every field has a domain; every line a decided rule; no engine detail. Same file: tools/drawdb/examples/logical.good.json.",
-          "text": "design/db/erd/logical.json               DrawDB export · database: generic · own diagram, copied from the locked Conceptual\n{\n  \"title\": \"shop · logical · v1.0.0 · 2026-12-09\",\n  \"database\": \"generic\",\n  \"tables\": [\n    { \"name\": \"customer\", \"comment\": \"entity: Customer\", \"indices\": [], \"fields\": [     ← table comment names its Conceptual box\n        { \"name\": \"customer_id\", \"type\": \"BIGINT\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"email\", \"type\": \"TEXT\", \"unique\": true, \"notNull\": true, \"comment\": \"domain: text\" },     ← business key UNIQUE\n        { \"name\": \"full_name\", \"type\": \"TEXT\", \"notNull\": true, \"comment\": \"domain: text\" } ] },\n    { \"name\": \"sales_order\", \"comment\": \"entity: Order\", \"indices\": [], \"fields\": [\n        { \"name\": \"sales_order_id\", \"type\": \"BIGINT\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"order_number\", \"type\": \"TEXT\", \"unique\": true, \"notNull\": true, \"comment\": \"domain: code\" },\n        { \"name\": \"customer_id\", \"type\": \"BIGINT\", \"notNull\": true, \"comment\": \"domain: identifier\" },      ← FK field, has a line\n        { \"name\": \"placed_at\", \"type\": \"TIMESTAMP\", \"notNull\": true, \"comment\": \"domain: instant\" },\n        { \"name\": \"status\", \"type\": \"TEXT\", \"notNull\": true, \"check\": \"status IN ('placed','shipped','closed')\", \"comment\": \"domain: code\" } ] },\n    { \"name\": \"order_line\", \"comment\": \"junction: Order contains Product\", \"indices\": [], \"fields\": [\n        { \"name\": \"sales_order_id\", \"type\": \"BIGINT\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"product_id\", \"type\": \"BIGINT\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"quantity\", \"type\": \"INT\", \"notNull\": true, \"check\": \"quantity > 0\", \"comment\": \"domain: count\" },\n        { \"name\": \"unit_price_minor\", \"type\": \"BIGINT\", \"notNull\": true, \"comment\": \"domain: amount\" } ] },\n    { \"name\": \"job_run\", \"comment\": \"system: one row per scheduled job run; writer: job scheduler\", \"fields\": [   ← app-owned System table, inside the System area\n        { \"name\": \"job_run_id\", \"type\": \"BIGINT\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"job_name\", \"type\": \"TEXT\", \"notNull\": true, \"comment\": \"domain: code\" },\n        { \"name\": \"started_at\", \"type\": \"TIMESTAMP\", \"notNull\": true, \"comment\": \"domain: instant\" } ] }\n  ],\n  \"subjectAreas\": [ { \"name\": \"Sales\" }, { \"name\": \"System\" } ],                 ← Conceptual areas + 1 System area\n  \"relationships\": [\n    { \"name\": \"places\",   \"cardinality\": \"many_to_one\", \"deleteConstraint\": \"Restrict\", \"updateConstraint\": \"No action\" },\n    { \"name\": \"contains\", \"cardinality\": \"many_to_one\", \"deleteConstraint\": \"Cascade\",  \"updateConstraint\": \"No action\" }\n  ],\n  \"notes\": [ { \"title\": \"Legend · v1.0.0\", \"content\": \"Generic types; domain in each field comment; delete rules with reasons in the dictionary.\" } ]\n}\nTypes: DrawDB Generic list only. Domains: identifier · code · text · amount · decimal · count · date · instant · boolean · binary · document.\n\ndesign/db/logical — dictionary row (one per column)\n  table | column | meaning | domain | required | key role | FK + delete rule | normal form | source element\n  sales_order | customer_id | the buyer of this order | identifier | yes | FK | customer · Restrict (orders kept) | 3NF | DRI-031"
+          "text": "design/db/erd/logical.json               DrawDB export · database: generic · own diagram, copied from the locked Conceptual\n{\n  \"title\": \"shop · logical · v1.0.0 · 2026-12-09\",\n  \"database\": \"generic\",\n  \"tables\": [\n    { \"name\": \"customer\", \"comment\": \"entity: Customer\", \"indices\": [], \"fields\": [     ← table comment names its Conceptual box\n        { \"name\": \"customer_id\", \"type\": \"BIGINT\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"email\", \"type\": \"TEXT\", \"unique\": true, \"notNull\": true, \"comment\": \"domain: text\" },     ← business key UNIQUE\n        { \"name\": \"full_name\", \"type\": \"TEXT\", \"notNull\": true, \"comment\": \"domain: text\" } ] },\n    { \"name\": \"sales_order\", \"comment\": \"entity: Order\", \"indices\": [], \"fields\": [\n        { \"name\": \"sales_order_id\", \"type\": \"BIGINT\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"order_number\", \"type\": \"TEXT\", \"unique\": true, \"notNull\": true, \"comment\": \"domain: code\" },\n        { \"name\": \"customer_id\", \"type\": \"BIGINT\", \"notNull\": true, \"comment\": \"domain: identifier\" },      ← FK field, has a line\n        { \"name\": \"placed_at\", \"type\": \"TIMESTAMP\", \"notNull\": true, \"comment\": \"domain: instant\" },\n        { \"name\": \"status\", \"type\": \"TEXT\", \"notNull\": true, \"check\": \"status IN ('placed','shipped','closed')\", \"comment\": \"domain: code\" } ] },\n    { \"name\": \"order_line\", \"comment\": \"junction: Order contains Product\", \"indices\": [], \"fields\": [\n        { \"name\": \"sales_order_id\", \"type\": \"BIGINT\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"product_id\", \"type\": \"BIGINT\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"quantity\", \"type\": \"INT\", \"notNull\": true, \"check\": \"quantity > 0\", \"comment\": \"domain: count\" },\n        { \"name\": \"unit_price_minor\", \"type\": \"BIGINT\", \"notNull\": true, \"comment\": \"domain: amount\" } ] },\n    { \"name\": \"job_run\", \"comment\": \"system: one row per scheduled job run; writer: job scheduler\", \"fields\": [   ← app-owned System table, inside the System area\n        { \"name\": \"job_run_id\", \"type\": \"BIGINT\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"job_name\", \"type\": \"TEXT\", \"notNull\": true, \"comment\": \"domain: code\" },\n        { \"name\": \"started_at\", \"type\": \"TIMESTAMP\", \"notNull\": true, \"comment\": \"domain: instant\" } ] }\n  ],\n  \"subjectAreas\": [ { \"name\": \"Sales\" }, { \"name\": \"System\" } ],                 ← Conceptual areas + 1 System area\n  \"relationships\": [\n    { \"name\": \"places\",   \"cardinality\": \"many_to_one\", \"deleteConstraint\": \"Restrict\", \"updateConstraint\": \"No action\" },\n    { \"name\": \"contains\", \"cardinality\": \"many_to_one\", \"deleteConstraint\": \"Cascade\",  \"updateConstraint\": \"No action\" }\n  ],\n  \"notes\": [ { \"title\": \"Legend · v1.0.0\", \"content\": \"Generic types; domain in each field comment; delete rules with reasons in the dictionary.\" } ]\n}\nTypes: DrawDB Generic list only. Domains: identifier · code · text · amount · decimal · count · date · instant · boolean · binary · document.\n\ndesign/db/logical/ — dictionary row (one per column)\n  table | column | meaning | domain | required | key role | FK + delete rule | normal form | source element\n  sales_order | customer_id | the buyer of this order | identifier | yes | FK | customer · Restrict (orders kept) | 3NF | DRI-031"
         },
         "badExample": {
           "title": "Bad example — what a Logical file must not contain",
@@ -6048,7 +6054,7 @@
                 {
                   "id": "1.3",
                   "title": "TOP TRANSACTIONS AND VOLUMES AT HAND",
-                  "condition": "The Inputs top-query list with frequency per hour at peak and the 12-month row volume per entity are signed and linked from design/db/physical",
+                  "condition": "The Inputs top-query list with frequency per hour at peak and the 12-month row volume per entity are signed and linked from design/db/physical/",
                   "citation": "Connolly & Begg, Database Systems, physical design Step 4.1 analyse transactions"
                 },
                 {
@@ -6307,7 +6313,7 @@
                 {
                   "id": "3.14",
                   "title": "DATABASE CODE LIMITED",
-                  "condition": "Triggers and stored functions exist only for audit, history, updated_at and integrity rules the schema cannot express; each is listed with its purpose and test in design/db/physical; business logic in the database needs an ADR",
+                  "condition": "Triggers and stored functions exist only for audit, history, updated_at and integrity rules the schema cannot express; each is listed with its purpose and test in design/db/physical/; business logic in the database needs an ADR",
                   "citation": "GitLab database guidelines · Karwin, SQL Antipatterns"
                 },
                 {
@@ -6315,6 +6321,30 @@
                   "title": "INTEGRITY RULE MAP COMPLETE",
                   "condition": "Every rule in the Logical integrity-constraints check and every cross-row marker maps to a named DDL object (constraint, unique index, trigger) or to a recorded service transaction, with a test ID that tries to break it; unmapped rules = 0",
                   "citation": "Connolly & Begg, Database Systems, physical design Step 3.3 design general constraints · ISO/IEC/IEEE 29119-4"
+                },
+                {
+                  "id": "3.16",
+                  "title": "TIME RANGES CHECKED",
+                  "condition": "Every pair of start and end columns has a CHECK start ≤ end, and the record states whether the end is included",
+                  "citation": "ISO/IEC 9075 (SQL) · Snodgrass, Developing Time-Oriented Database Applications in SQL"
+                },
+                {
+                  "id": "3.17",
+                  "title": "AMOUNT SIGN CHECKED",
+                  "condition": "Each amount and quantity column has a CHECK on its sign (Example: unit price ≥ 0); a negative value is allowed only in a column typed for it (Example: refund, adjustment)",
+                  "citation": "ISO/IEC 9075 (SQL) · DAMA-DMBOK2, data quality"
+                },
+                {
+                  "id": "3.18",
+                  "title": "STATUS AND ITS TIMES AGREE",
+                  "condition": "A row with a status and status time columns (Example: approved_at) has a CHECK that each time is set only when the status says so",
+                  "citation": "ISO/IEC 9075 (SQL) · DAMA-DMBOK2, data quality"
+                },
+                {
+                  "id": "3.19",
+                  "title": "FILE ROWS HOLD STATUS AND A SERVER KEY",
+                  "condition": "A file row stores a key made by the server, never a path from the user, the original name with unsafe characters removed apart, and a status (pending, scanned, passed, blocked, deleted); only files with status passed are served",
+                  "citation": "OWASP File Upload Cheat Sheet · CWE-22"
                 }
               ]
             },
@@ -6464,7 +6494,7 @@
                 {
                   "id": "5.14",
                   "title": "INDEX USAGE CHECK PLANNED",
-                  "condition": "The index-usage check is planned in design/db/physical: after go-live, index use is read from the engine’s index statistics (Example: pg_stat_user_indexes on PostgreSQL); an index with 0 scans for 30 days is listed for drop",
+                  "condition": "The index-usage check is planned in design/db/physical/: after go-live, index use is read from the engine’s index statistics (Example: pg_stat_user_indexes on PostgreSQL); an index with 0 scans for 30 days is listed for drop",
                   "citation": "selected engine docs — cumulative statistics"
                 },
                 {
@@ -6476,8 +6506,26 @@
                 {
                   "id": "5.16",
                   "title": "INDEX DECISION LOG",
-                  "condition": "Every candidate index is listed in design/db/physical with the named query it serves, the decision added or rejected, and the p95 time in ms before and after on the test data; candidates without a decision or both timings = 0",
+                  "condition": "Every candidate index is listed in design/db/physical/ with the named query it serves, the decision added or rejected, and the p95 time in ms before and after on the test data; candidates without a decision or both timings = 0",
                   "citation": "Connolly & Begg Step 4.3 choose indexes · Use The Index, Luke"
+                },
+                {
+                  "id": "5.17",
+                  "title": "LINK TABLE INDEXED BOTH WAYS",
+                  "condition": "A many-to-many link table read from both sides has an index on (a, b) and on (b, a)",
+                  "citation": "Use The Index, Luke · selected engine’s documentation"
+                },
+                {
+                  "id": "5.18",
+                  "title": "LARGE LISTS PAGE BY KEY",
+                  "condition": "A list on a table that can pass 10 000 rows pages by key with a unique sort order (keyset), never by an OFFSET over 1 000 rows; exact counts of such lists are not shown on every page",
+                  "citation": "Use The Index, Luke, paging through results · Google AIP-158"
+                },
+                {
+                  "id": "5.19",
+                  "title": "SEARCH WITHOUT A LEADING WILDCARD",
+                  "condition": "A text search on a table that can pass 10 000 rows uses a full-text or trigram index or a search service; LIKE with a leading % on such a table = 0, and the search term has a length limit and a statement time limit",
+                  "citation": "Use The Index, Luke · OWASP API4:2023"
                 }
               ]
             },
@@ -6548,7 +6596,7 @@
                 {
                   "id": "6.11",
                   "title": "MOBILE SCHEMA MIRRORED",
-                  "condition": "If an on-device store exists (Select on-device store lock), its Room entities follow the same names, types and UTC rule, and the schema JSON is exported",
+                  "condition": "If an on-device store exists (Select on-device store lock), its tables follow the same names, types and UTC rule, and the schema JSON is exported",
                   "citation": "Android offline-first guidance"
                 },
                 {
@@ -6597,13 +6645,13 @@
                 {
                   "id": "7.5",
                   "title": "PERFORMANCE BASELINE SAVED",
-                  "condition": "EXPLAIN plans and timings for the top queries on realistic data are saved in design/db/physical as the baseline for later checks",
+                  "condition": "EXPLAIN plans and timings for the top queries on realistic data are saved in design/db/physical/ as the baseline for later checks",
                   "citation": "ISO/IEC 25010 performance efficiency · selected engine docs — EXPLAIN"
                 },
                 {
                   "id": "7.6",
                   "title": "VALIDATION RECORD KEPT",
-                  "condition": "The results (query, plan, timing, volume, finding, fix) are kept in design/db/physical with the model version; every fix is made in the DrawDB diagram first and re-run; open findings = 0 at the gate",
+                  "condition": "The results (query, plan, timing, volume, finding, fix) are kept in design/db/physical/ with the model version; every fix is made in the DrawDB diagram first and re-run; open findings = 0 at the gate",
                   "citation": "IEEE 1028-2008 · IEEE 828-2012"
                 }
               ]
@@ -6828,7 +6876,7 @@
                 {
                   "id": "11.1",
                   "title": "PDM DOCUMENTED",
-                  "condition": "PDM / DDL-ready schema documented in design/db/physical: tables with real types, constraints, index list — beside design/db/erd/physical.json",
+                  "condition": "PDM / DDL-ready schema documented in design/db/physical/: tables with real types, constraints, index list — beside design/db/erd/physical.json",
                   "citation": "IEEE 828 configuration identification"
                 },
                 {
@@ -6978,7 +7026,7 @@
                 {
                   "id": "11.26",
                   "title": "HAND-OVER LIST FOR LATER SUBTABS",
-                  "condition": "Items decided in Physical but built or proved later (Governance & Security, Operations & Resilience, Migrations, Verification) are listed in design/db/physical with their target subtab; items dropped without a target = 0",
+                  "condition": "Items decided in Physical but built or proved later (Governance & Security, Operations & Resilience, Migrations, Verification) are listed in design/db/physical/ with their target subtab; items dropped without a target = 0",
                   "citation": "IEEE 828-2012 configuration items"
                 }
               ]
@@ -7098,7 +7146,7 @@
         "format": {
           "title": "Format — a correct Physical DrawDB file and its index list row",
           "lead": "Generic example (shop), engine-neutral: the kit holds the same file built for every DrawDB engine (tools/drawdb/examples/physical.good.<engine>.json).",
-          "text": "design/db/erd/physical.json              DrawDB export · database: the engine from Select 9.1 · copied from the locked Logical\n{\n  \"title\": \"shop · physical · v1.0.0 · 2026-12-09\",\n  \"database\": \"<engine from Select 9.1>\",                            ← any DrawDB engine name; never generic\n  \"tables\": [\n    { \"name\": \"customer\", \"comment\": \"entity: Customer\", \"fields\": [                 ← comments kept from Logical\n        { \"name\": \"customer_id\", \"type\": \"<identifier type>\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"email\", \"type\": \"<text type>\", \"notNull\": true, \"comment\": \"domain: text\" } ],\n      \"indices\": [ { \"name\": \"uq_customer_email\", \"fields\": [\"email\"], \"unique\": true } ] },\n    { \"name\": \"sales_order\", \"comment\": \"entity: Order\", \"fields\": [\n        { \"name\": \"customer_id\", \"type\": \"<identifier type>\", \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"placed_at\", \"type\": \"<instant type>\", \"notNull\": true, \"comment\": \"domain: instant\" } ],\n      \"indices\": [ { \"name\": \"ix_sales_order_customer_id\", \"fields\": [\"customer_id\"], \"unique\": false } ] },  ← every FK indexed\n    { \"name\": \"order_line\", \"comment\": \"junction: Order contains Product\", \"fields\": [\n        { \"name\": \"unit_price_minor\", \"type\": \"<amount type>\", \"notNull\": true, \"check\": \"unit_price_minor >= 0\", \"comment\": \"domain: amount\" } ] }\n  ],\n  \"relationships\": [\n    { \"name\": \"fk_sales_order_customer\", \"deleteConstraint\": \"Restrict\", \"updateConstraint\": \"No action\" }\n  ]\n}\n<… type> = a type from the engine's column in the \"Engine types per domain\" table below (tools/drawdb/engine-types.json).\n\ndesign/db/physical — index list row (one per index)\n  name | table | columns | query it serves | unique | partial condition\n  ix_sales_order_customer_id | sales_order | customer_id | Q3 orders of one customer, newest first | no | —"
+          "text": "design/db/erd/physical.json              DrawDB export · database: the engine from Select 9.1 · copied from the locked Logical\n{\n  \"title\": \"shop · physical · v1.0.0 · 2026-12-09\",\n  \"database\": \"<engine from Select 9.1>\",                            ← any DrawDB engine name; never generic\n  \"tables\": [\n    { \"name\": \"customer\", \"comment\": \"entity: Customer\", \"fields\": [                 ← comments kept from Logical\n        { \"name\": \"customer_id\", \"type\": \"<identifier type>\", \"primary\": true, \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"email\", \"type\": \"<text type>\", \"notNull\": true, \"comment\": \"domain: text\" } ],\n      \"indices\": [ { \"name\": \"uq_customer_email\", \"fields\": [\"email\"], \"unique\": true } ] },\n    { \"name\": \"sales_order\", \"comment\": \"entity: Order\", \"fields\": [\n        { \"name\": \"customer_id\", \"type\": \"<identifier type>\", \"notNull\": true, \"comment\": \"domain: identifier\" },\n        { \"name\": \"placed_at\", \"type\": \"<instant type>\", \"notNull\": true, \"comment\": \"domain: instant\" } ],\n      \"indices\": [ { \"name\": \"ix_sales_order_customer_id\", \"fields\": [\"customer_id\"], \"unique\": false } ] },  ← every FK indexed\n    { \"name\": \"order_line\", \"comment\": \"junction: Order contains Product\", \"fields\": [\n        { \"name\": \"unit_price_minor\", \"type\": \"<amount type>\", \"notNull\": true, \"check\": \"unit_price_minor >= 0\", \"comment\": \"domain: amount\" } ] }\n  ],\n  \"relationships\": [\n    { \"name\": \"fk_sales_order_customer\", \"deleteConstraint\": \"Restrict\", \"updateConstraint\": \"No action\" }\n  ]\n}\n<… type> = a type from the engine's column in the \"Engine types per domain\" table below (tools/drawdb/engine-types.json).\n\ndesign/db/physical/ — index list row (one per index)\n  name | table | columns | query it serves | unique | partial condition\n  ix_sales_order_customer_id | sales_order | customer_id | Q3 orders of one customer, newest first | no | —"
         },
         "badExample": {
           "title": "Bad example — what a Physical file must not contain",
@@ -8390,20 +8438,20 @@
               "checkpoints": [
                 {
                   "id": "8.1",
-                  "title": "ROOM SCHEMA EXPORTED",
-                  "condition": "exportSchema on; the JSON schema for every version committed in git",
+                  "title": "ON-DEVICE SCHEMA EXPORTED",
+                  "condition": "The on-device store exports its schema (Example: drift schema dump, Room exportSchema); the schema for every version committed in git",
                   "citation": "Android offline-first guidance"
                 },
                 {
                   "id": "8.2",
-                  "title": "ROOM MIGRATIONS DEFINED",
-                  "condition": "Every version step has a Migration or AutoMigration; no destructive fallback in release builds",
+                  "title": "ON-DEVICE MIGRATIONS DEFINED",
+                  "condition": "Every version step of the on-device store has a migration step (Example: drift MigrationStrategy, Room Migration); no destructive fallback in release builds",
                   "citation": "Android Room migration guide"
                 },
                 {
                   "id": "8.3",
-                  "title": "ROOM MIGRATIONS TESTED",
-                  "condition": "MigrationTestHelper runs each path and checks both schema and data",
+                  "title": "ON-DEVICE MIGRATIONS TESTED",
+                  "condition": "A migration test (Example: drift schema verifier, Room MigrationTestHelper) runs each path and checks both schema and data",
                   "citation": "Android Room testing"
                 },
                 {
@@ -8427,7 +8475,7 @@
                 {
                   "id": "8.7",
                   "title": "OFF-MAIN-THREAD ACCESS",
-                  "condition": "All Room queries run off the main thread (coroutines / Flow); main-thread queries are not allowed in release builds",
+                  "condition": "All on-device queries run off the UI thread (Example: drift background isolate, Room with coroutines); main-thread queries are not allowed in release builds",
                   "citation": "Android offline-first guidance"
                 }
               ]
@@ -8878,8 +8926,8 @@
                 },
                 {
                   "id": "5.17",
-                  "title": "ANDROID MIGRATION IN PIPELINE",
-                  "condition": "When the Room version changes, MigrationTestHelper tests run in CI for each step from the last released version",
+                  "title": "ON-DEVICE MIGRATION IN PIPELINE",
+                  "condition": "When the on-device schema version changes, its migration tests run in CI for each step from the last released version",
                   "citation": "Android Room testing"
                 },
                 {
@@ -9013,6 +9061,12 @@
                   "title": "ABORT CRITERIA SET",
                   "condition": "Before a production run, thresholds for lock wait, lock-queue depth and pool saturation are written with a named person who stops the migration — lock queues behind one ALTER are a common outage",
                   "citation": "selected engine docs — explicit locking · incident reports — community"
+                },
+                {
+                  "id": "6.21",
+                  "title": "REMOVED VALUE CHECKED FIRST",
+                  "condition": "Removing a fixed value (Example: a status or a type code) runs only after a query finds 0 rows that use it, or with a migration that moves those rows to a named new value",
+                  "citation": "Fowler, parallel change · ISO/IEC 25012, consistency"
                 }
               ]
             }
@@ -9255,7 +9309,7 @@
                 {
                   "id": "2.4",
                   "title": "INDEXES USED",
-                  "condition": "Indexes exist as listed in the Physical index list; EXPLAIN on named queries uses them (not silent full scans on tables over 1 million rows)",
+                  "condition": "Indexes exist as listed in the Physical index list; EXPLAIN on named queries uses them (not silent full scans on tables over 10 000 rows, unless recorded)",
                   "citation": "Use The Index, Luke · selected engine docs — query plans"
                 },
                 {
