@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-20 — 2.1.1+records-before-the-signature-closed-both
+
+### Changed
+
+- planning: records before the signature closed, both auditors passed (C7) (79966948)
+- planning: ten old requirement suites marked superseded, audit round 1 points of the records closed (C7) (9080b911)
+- planning: design gate file, requirements baseline, diagram pictures and the last records before the signature (C7) (a345e3ec)
+
 ## [2.1.0] - 2026-12-20 — 2.1.0+help-line-on-the-fault-screen
 
 ### Added
