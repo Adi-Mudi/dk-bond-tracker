@@ -45,3 +45,7 @@ Round 2 (`38200e8e`): AGY PASS-WITH-MINORS, OpenCode FAIL. All findings fixed:
 New since round 2: the Developer confirmed on 2026-12-20 that Maturing starts 90 days before maturity, that one label shows at a time and that Danger comes before Maturing (DBC-29, sixth acceptance case).
 
 Check: (1) each round 2 finding is closed, (2) no new mistake (`git diff 38200e8e <commit>`), (3) part G. Same reply format and TAG lines. Never run rm.
+
+## Round 4 (small, after `a8e76c25`)
+The Developer confirmed on 2026-12-20 a help line on the fault screen: `frontend/confirmed/app-start/fault.html`, its picture, notes and source record, FE-S-08 in the developer list. Glossary 1.4.0: Danger, Maturing, Matured, On-going, Google Drive Backup reworded; new: Missed payout, Rating lowered, Restore, Extra lock, Back up now, Fault screen.
+Check only `git diff a8e76c25 <commit>` (words agree with DBC-29 and `backup-encryption.md`) and part G. Same reply format and TAG lines. Never run rm.
