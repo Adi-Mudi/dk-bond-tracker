@@ -53,3 +53,6 @@ Check only `git diff a8e76c25 <commit>` (words agree with DBC-29 and `backup-enc
 ## Round 5 (small, final)
 Results: round 3 AGY PASS, OpenCode PASS-WITH-MINORS; round 4 AGY PASS-WITH-MINORS. Fixed: 19 import rules, 28 queries in order R1–R28, 13 services; the two glossary lines (On-going, Google Drive Backup). Found while fixing: the backup feature was missing in `layers-detail.json` `layer_map`, in the architecture overview picture and in the context map of ADR-AR-0004 (dated line added, decision unchanged).
 Check only the diff: AGY from `4a22a413`, OpenCode from `a8e76c25` (so also round 4 above), plus part G. Same reply format and TAG lines. Never run rm.
+
+## Result
+Round 5 (`29e50f31`): AGY PASS, OpenCode PASS-WITH-MINORS. The three minors are closed: the help line was also made in Stitch (new screen id in `app_start_stitch_source.json`), "(job door)" is back in the architecture picture with today's contract versions, and the non-functional requirements have a new version and date. Batch closed.
