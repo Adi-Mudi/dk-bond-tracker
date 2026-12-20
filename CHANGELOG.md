@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.1.3] - 2026-12-20 — 2.1.3+final-document-passed-by-both-auditors
+
+### Changed
+
+- planning: final document passed by both auditors, last wording point added (fcd0d95f)
+- planning: the meaning of "Partial" in the final document names everything it waits for (a46d7dfa)
+- planning: three facts of the final document corrected after the audit (C5, OQ-05) (011f5d7a)
+- planning: the simple part of the final document names the two main open details of C6 (60edddc9)
+- planning: final document with a part in simple words and a status per condition (8d5415d4)
+- planning: final document shows the decided points as decided, alert for old bonds with a missing detail (C2, C3, CR-019) (07dc2012)
+
 ## [2.1.2] - 2026-12-20 — 2.1.2+last-audit-points-of-the-old
 
 ### Changed
