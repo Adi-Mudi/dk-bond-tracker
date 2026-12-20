@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.12-dev.5+app-name-icon-start-and-schedule-decided",
+ "version": "0.2.12-dev.6+app-name-icon-start-and-schedule-decided",
  "date": "2026-12-20",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -12,10 +12,12 @@
    "point": "Checked page by page. Drawn: the empty Watchlist, Alerts without alerts, Search at first open and without a result, the first open of About, and the sync states in the global frame. Not drawn: Dashboard and Portfolio without any bond, Goals without a goal and without linked bonds (your rules GL-05 and GL-32), grey loading shapes on every list (WL-H1, GL-12), and the red strip with Try again (WL-H2, GL-31).",
    "suggestion": "build them from your written rules (app_essentials §14 and §15) with the prepared texts: grey shapes of the cards while loading, the Watchlist empty page as the pattern for the other empty pages, one red strip for errors",
    "severity": "medium (missing states)",
-   "status": "open",
+   "status": "waiting",
    "title": "Loading, empty and error states are not drawn on every page",
    "page": "Dashboard, Portfolio, Goals; loading on every page",
-   "why": "If nothing is drawn, the builder has to guess what you see while data loads or when a save fails."
+   "why": "If nothing is drawn, the builder has to guess what you see while data loads or when a save fails.",
+   "decision": "AGY designs the missing empty, loading and error pages with Stitch (brief: tmp/missing_screens_v2/BRIEF.md). Waits for AGY's quota, 2026-12-24 19:21.",
+   "decision_by": "Developer, 2026-12-20"
   },
   {
    "id": "FE-S-02",
@@ -152,9 +154,11 @@
    "why": "Small grey text is hard to read on a phone, above all outside.",
    "suggestion": "nothing smaller than 11 in the app: 8, 9 and 10 become 11, the rest stays. That is the smallest size Google uses in its own design rules, and Apple recommends the same minimum. Some rows get one or two dots higher",
    "severity": "medium (easy to read)",
-   "status": "open",
+   "status": "decided",
    "picture": "fe-s-11-small-text.png",
-   "caption": "Payment Edit on the Portfolio board, real size: the grey texts are 9 and 10."
+   "caption": "Payment Edit on the Portfolio board, real size: the grey texts are 9 and 10.",
+   "decision": "As suggested: nothing smaller than 11. The size comes from one shared place (FE-D-01). The text size option inside the app stays coming soon (ST-X7); version 1 follows the phone's text size.",
+   "decision_by": "Developer, 2026-12-20"
   },
   {
    "id": "FE-S-12",
@@ -165,9 +169,11 @@
    "why": "In bright light the fields can look like plain text.",
    "suggestion": "a slightly darker line for input fields only (#7A8696); cards and dividers keep the light line",
    "severity": "low",
-   "status": "open",
+   "status": "on hold",
    "picture": "fe-s-12-field-edge.png",
-   "caption": "Left: the line as drawn. Right: the darker line #7A8696; the teal line of the fields you fill in stays."
+   "caption": "Left: the line as drawn. Right: the darker line #7A8696; the teal line of the fields you fill in stays.",
+   "decision": "Coming soon: the light line stays in version 1; looked at again after version 1.",
+   "decision_by": "Developer, 2026-12-20"
   },
   {
    "id": "FE-S-13",
@@ -178,9 +184,11 @@
    "why": "In an app about money and privacy, a wrong promise is worse than no text.",
    "suggestion": "use the corrected texts; only words change, no layout. The full list, old and new side by side: docs/reviews/fe-design/screen-texts.proposed.json, part \"not_true\"",
    "severity": "high (wrong statements)",
-   "status": "open",
+   "status": "waiting",
    "picture": "fe-s-13-untrue-texts.png",
-   "caption": "Two examples, from Settings and About."
+   "caption": "Two examples, from Settings and About.",
+   "decision": "Decided: \"Storage Engine IndexedDB AES-256\" and \"Offline by design — data never leaves your device.\" are removed and must never appear in the app. Still to confirm: the other corrected texts of the list.",
+   "decision_by": "Developer, 2026-12-20"
   },
   {
    "id": "FE-S-14",
@@ -229,10 +237,12 @@
    "why": "The builder would build them now, or you would see buttons that do nothing.",
    "suggestion": "leave the two cards and the broker names out of version 1; alerts are on the Alerts page anyway",
    "severity": "medium",
-   "status": "open",
+   "status": "decided",
    "file": "frontend/confirmed/watchlist/watchlist_all_sections.html, windows 01 and 02",
    "picture": "fe-s-17-later-version-cards.png",
-   "caption": "The two cards that belong to a later version."
+   "caption": "The two cards that belong to a later version.",
+   "decision": "Version 1: the rating alert card (WL-B1, WL-B2), the compare-brokers card (WL-D6, WL-D7) and the suggested broker names (WL-C13) are important and are built in version 1. The same ISIN at several brokers then has to be allowed on the Watchlist; this is worked out in a change request.",
+   "decision_by": "Developer, 2026-12-20"
   },
   {
    "id": "FE-S-18",
@@ -243,10 +253,12 @@
    "why": "Every goal would show ₹ 0 saved and \"missed\" months for ever.",
    "suggestion": "take \"Link to goal\" on the Move page into version 1; nothing new has to be drawn. For bonds you already own, allow the goal to be filled once on Bond Detail: one small new row there and one new field in the engine call updateBond",
    "severity": "high (a page without data)",
-   "status": "open",
+   "status": "decided",
    "file": "frontend/confirmed/watchlist/watchlist_all_sections.html, window 03",
    "picture": "fe-s-18-link-to-goal.png",
-   "caption": "The link on the Move to Portfolio page; it is marked for a later version."
+   "caption": "The link on the Move to Portfolio page; it is marked for a later version.",
+   "decision": "Version 1: a bond can be linked to a goal on Move to Portfolio or later in the Portfolio. Once linked, the goal is never changed (DBC-24).",
+   "decision_by": "Developer, 2026-12-20"
   },
   {
    "id": "FE-S-19",
@@ -257,9 +269,11 @@
    "why": "Small pages, but each one would be a guess.",
    "suggestion": "simple pages in the style of Settings: text pages for Privacy, Release notes and License (Privacy also says that uninstalling the app deletes all data); a form with one text field for Feedback; a short accessibility note on About (HO-NFR-07); three rows for email alerts; the backup page is drawn when its encryption is designed (SEC-P7); Edit goal is the goal form filled in; a slide-up list for filter and sort; the search button opens Search; the DK circle opens Settings",
    "severity": "medium (missing small screens)",
-   "status": "open",
+   "status": "decided",
    "picture": "fe-s-19-no-page-behind.png",
-   "caption": "Rows and buttons without a drawn page behind them."
+   "caption": "Rows and buttons without a drawn page behind them.",
+   "decision": "Edit goal is already designed (GL-27: the goal form filled in). Everything else in this point is shown as COMING SOON. Still to confirm for Google Drive backup and email alerts, which were planned for version 1.",
+   "decision_by": "Developer, 2026-12-20"
   },
   {
    "id": "FE-S-20",
@@ -283,9 +297,11 @@
    "why": "When two sources differ, you want to see which one the app believed.",
    "suggestion": "a tap on the \"auto\" label shows one line, for example \"NSDL, 17 Dec 2026\"; the look stays the same",
    "severity": "low",
-   "status": "open",
+   "status": "decided",
    "picture": "fe-s-21-auto-label.png",
-   "caption": "The \"auto\" label on Add Bond."
+   "caption": "Full Add Bond screen. The dark box shows the suggestion: it appears when you tap \"auto\".",
+   "decision": "As suggested: a tap on \"auto\" shows which of the 11 sources gave the value, and from which day.",
+   "decision_by": "Developer, 2026-12-20"
   },
   {
    "id": "FE-S-22",
@@ -296,9 +312,11 @@
    "why": "This line tells you for which bond and month you are typing the amount.",
    "suggestion": "put the same line on a teal strip (#28595B) directly above the sheet",
    "severity": "low",
-   "status": "open",
+   "status": "decided",
    "picture": "fe-s-22-strip-suggested.png",
-   "caption": "Left: now. Right: the suggestion, the same line on a teal strip."
+   "caption": "Left: now. Right: the suggestion, the same line on a teal strip.",
+   "decision": "As suggested: white text on a teal strip.",
+   "decision_by": "Developer, 2026-12-20"
   },
   {
    "id": "FE-S-23",
@@ -310,7 +328,7 @@
    "suggestion": "block everywhere in the released app: simple, and no page is forgotten; the test version allows screenshots",
    "severity": "medium (privacy)",
    "status": "decided",
-   "decision": "Screenshots are allowed. The security rule SEC-12 changes with it (change request, together with the other answers). Still to confirm: hiding the small preview in the list of open apps.",
+   "decision": "Screenshots are allowed. The small preview in the list of open apps is hidden where Android can do both (Android 13 and newer). The security rule SEC-12 changes with it (change request, together with the other answers).",
    "decision_by": "Developer, 2026-12-20"
   },
   {
@@ -318,9 +336,11 @@
    "type": "document",
    "point": "The colours, text sizes and spacing are written in two texts (DESIGN.md and app_essentials.html), which disagree in places: normal text 15 or 14, button corners 10 or 8, error colour #9C3B44 or #F87171, press effect 0.99, 0.94 or 0.9. The drawn screens were measured: the colours follow DESIGN.md, the button corners are 8. A ready file is prepared: docs/reviews/fe-design/tokens.proposed.json (99 values, taken from the two texts and, where they disagree, from the boards; all text colours readable).",
    "suggestion": "say yes to the prepared file; the Flutter theme is then made from it. It follows the boards: only the smallest texts (FE-S-11) and the edge of the input fields (FE-S-12) would differ, and only if you agree; the odd single values of FE-B-04 move to the nearest shared value",
-   "status": "open",
+   "status": "decided",
    "title": "No file with the design values (tokens)",
-   "why": "The builder would copy colours and sizes by hand and can make mistakes."
+   "why": "The builder would copy colours and sizes by hand and can make mistakes.",
+   "decision": "Approved: one shared file for text sizes, colours and spacing; every page uses it. It carries the smallest text size 11 (FE-S-11); the edge of the input fields stays as drawn (FE-S-12).",
+   "decision_by": "Developer, 2026-12-20"
   },
   {
    "id": "FE-D-02",
@@ -377,7 +397,7 @@
    "status": "waiting",
    "title": "The locked files have no seal",
    "why": "Nobody would notice an accidental change.",
-   "decision": "First the checks are finished, then the Developer seals the files.",
+   "decision": "The checksums are in the front-end lock. The Developer signs once, when everything is complete and before implementation.",
    "decision_by": "Developer, 2026-12-17"
   },
   {
@@ -390,7 +410,7 @@
    "why": "Misleading: it looks as if you have not approved the page.",
    "kind": "misleading",
    "picture": "fe-d-07-goals-label.png",
-   "caption": "The label at the top of the Goals board."
+   "caption": "The top of the locked Goals board. Only the small label in the red frame is meant; it is above the phones, not in the app."
   },
   {
    "id": "FE-D-08",
@@ -465,7 +485,9 @@
    "title": "Small buttons need a larger touch area",
    "why": "Small targets are easy to miss with a thumb.",
    "decision": "On hold.",
-   "decision_by": "Developer, 2026-12-17"
+   "decision_by": "Developer, 2026-12-17",
+   "caption": "The buttons look the same; the dashed frames show the larger invisible area that would react to your thumb.",
+   "picture": "fe-b-01-touch-area.png"
   },
   {
    "id": "FE-B-02",
