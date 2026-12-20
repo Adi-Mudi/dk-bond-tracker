@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "1.5.0-dev.2+rating-alerts-goal-link-and-backup",
+ "version": "1.5.0-dev.3+depository-mismatch-alert-removed",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -3584,14 +3584,14 @@
    "owner": "Developer",
    "source": "docs/requirements/settings_psrs_20261130.json · board frontend/confirmed/settings/settings_all_sections.html",
    "rationale": "the owner approved this on the locked board frontend/confirmed/settings/settings_all_sections.html",
-   "rationale_status": "derived from the source",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-24, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "the user opens Settings",
      "when": "the root renders",
-     "then": "grouped rows render with current values: Hide amounts Off, Biometric lock On, App lock timeout Immediate, Alerts 3 active, Email alert Not configured, Backup Google Drive only Not connected, Auto-fetch COMING SOON Never synced, Privacy statement, Version 1.0.4-dev; each row ends in a chevron"
+     "then": "grouped rows render with current values: Hide amounts Off, Biometric lock On, App lock timeout Immediate, Alerts 2 active, Email alert Not configured, Backup Google Drive only Not connected, Auto-fetch COMING SOON Never synced, Privacy statement, Version 1.0.4-dev; each row ends in a chevron"
     },
     {
      "given": "a value changes in a subscreen",
@@ -3633,14 +3633,14 @@
    "owner": "Developer",
    "source": "docs/requirements/settings_psrs_20261130.json · board frontend/confirmed/settings/settings_all_sections.html",
    "rationale": "the owner approved this on the locked board frontend/confirmed/settings/settings_all_sections.html",
-   "rationale_status": "derived from the source",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-24, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-19",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "the Settings root renders",
      "when": "remaining groups are shown",
-     "then": "Alerts (3 active), Email alert (Not configured), Backup (Google Drive only · Not connected), Auto-fetch with COMING SOON pill (Never synced), Privacy statement with NEW pill + helper line, Version (1.0.4-dev)"
+     "then": "Alerts (2 active), Email alert (Not configured), Backup (Google Drive only · Not connected), Auto-fetch with COMING SOON pill (Never synced), Privacy statement with NEW pill + helper line, Version (1.0.4-dev)"
     }
    ]
   },
@@ -3764,7 +3764,7 @@
   },
   {
    "id": "ST-N2",
-   "text": "Notifications SHALL list three alert preference toggles, ALL enabled by default, with descriptions and a defaults caption.",
+   "text": "Notifications SHALL list two alert preference toggles, both enabled by default, with descriptions and a defaults caption. There is no Depository Mismatch Alerts toggle: the app reads no depository statements.",
    "category": "notifications",
    "check_method": "ui_review",
    "status": "accepted",
@@ -3772,14 +3772,14 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/settings_psrs_20261130.json · board frontend/confirmed/settings/settings_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-24, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-19",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "Notifications subscreen",
      "when": "it is rendered",
-     "then": "Alert Preferences (Local) · 3 Active shows three switch rows all ON: Danger and Rating Mismatch Alerts (CRISIL/ICRA negative outlook & downgrade advisories), Payout & Coupon Reminders (3-day advance notice for scheduled payouts), Depository Mismatch Alerts (Flag CAS discrepancies between NSDL/CDSL); caption Defaults: all alerts enabled"
+     "then": "Alert Preferences (Local) · 2 Active shows two switch rows, both ON: Danger and Rating Mismatch Alerts (CRISIL/ICRA negative outlook & downgrade advisories) and Payout & Coupon Reminders (3-day advance notice for scheduled payouts); caption Defaults: all alerts enabled"
     }
    ]
   },
@@ -3984,14 +3984,14 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/settings_psrs_20261130.json · board frontend/confirmed/settings/settings_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-24, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "factory-default state",
      "when": "the app is first opened",
-     "then": "defaults match: alerts 3 active, Hide amounts Off, Biometric On, Email alert Not configured, Auto-fetch Never synced, Backup Not connected"
+     "then": "defaults match: alerts 2 active, Hide amounts Off, Biometric On, Email alert Not configured, Auto-fetch Never synced, Backup Not connected"
     }
    ]
   },
@@ -7630,8 +7630,8 @@
    "id": "TC-ST-O1",
    "title": "ST-O1 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by ST-O1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "grouped rows render with current values: Hide amounts Off, Biometric lock On, App lock timeout Immediate, Alerts 3 active, Email alert Not configured, Backup Google Drive only Not connected, Auto-fetch COMING SOON Never synced, Privacy statement, Version 1.0.4-dev; each row ends in a chevron | THEN: the overview row shows the updated value",
+   "steps": "(1) Given the user opens Settings; when the root renders. (2) Given a value changes in a subscreen; when the user returns to the root.",
+   "expected": "(1) grouped rows render with current values: Hide amounts Off, Biometric lock On, App lock timeout Immediate, Alerts 2 active, Email alert Not configured, Backup Google Drive only Not connected, Auto-fetch COMING SOON Never synced, Privacy statement, Version 1.0.4-dev; each row ends in a chevron. (2) the overview row shows the updated value.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7648,8 +7648,8 @@
    "id": "TC-ST-O3",
    "title": "ST-O3 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by ST-O3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "Alerts (3 active), Email alert (Not configured), Backup (Google Drive only · Not connected), Auto-fetch with COMING SOON pill (Never synced), Privacy statement with NEW pill + helper line, Version (1.0.4-dev)",
+   "steps": "(1) Given the Settings root renders; when remaining groups are shown.",
+   "expected": "(1) Alerts (2 active), Email alert (Not configured), Backup (Google Drive only · Not connected), Auto-fetch with COMING SOON pill (Never synced), Privacy statement with NEW pill + helper line, Version (1.0.4-dev).",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7702,8 +7702,8 @@
    "id": "TC-ST-N2",
    "title": "ST-N2 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by ST-N2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "Alert Preferences (Local) · 3 Active shows three switch rows all ON: Danger and Rating Mismatch Alerts (CRISIL/ICRA negative outlook & downgrade advisories), Payout & Coupon Reminders (3-day advance notice for scheduled payouts), Depository Mismatch Alerts (Flag CAS discrepancies between NSDL/CDSL); caption Defaults: all alerts enabled",
+   "steps": "(1) Given Notifications subscreen; when it is rendered.",
+   "expected": "(1) Alert Preferences (Local) · 2 Active shows two switch rows, both ON: Danger and Rating Mismatch Alerts (CRISIL/ICRA negative outlook & downgrade advisories) and Payout & Coupon Reminders (3-day advance notice for scheduled payouts); caption Defaults: all alerts enabled.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7774,8 +7774,8 @@
    "id": "TC-ST-X4",
    "title": "ST-X4 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by ST-X4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "defaults match: alerts 3 active, Hide amounts Off, Biometric On, Email alert Not configured, Auto-fetch Never synced, Backup Not connected",
+   "steps": "(1) Given factory-default state; when the app is first opened.",
+   "expected": "(1) defaults match: alerts 2 active, Hide amounts Off, Biometric On, Email alert Not configured, Auto-fetch Never synced, Backup Not connected.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10145,7 +10145,11 @@
   },
   {
    "date": "2026-12-20",
-   "note": "version 1 change batch (docs/planning/v1-change-batch.md, changes 2 to 8 and 11 to 13), the Developer's answers of 2026-12-20: app name DK Bond Alert; rating alert card, suggested brokers and goal link in version 1; compare card later; COMING SOON menu items; four state names; ten texts removed; Google Drive backup and email alerts; source shown on auto; upcoming payouts only. ST-N2 is not changed: the Depository Mismatch Alerts switch waits for a decision."
+   "note": "version 1 change batch (docs/planning/v1-change-batch.md, changes 2 to 8 and 11 to 13), the Developer's answers of 2026-12-20: app name DK Bond Alert; rating alert card, suggested brokers and goal link in version 1; compare card later; COMING SOON menu items; four state names; ten texts removed; Google Drive backup and email alerts; source shown on auto; upcoming payouts only."
+  },
+  {
+   "date": "2026-12-20",
+   "note": "FE-S-24, the Developer 2026-12-20: Depository Mismatch Alerts removed (ST-N2, ST-O1, ST-O3, ST-X4); two alert switches. The stored sync-failure setting alertSync is another alert; it has no switch and stays on."
   }
  ],
  "attribute_rules": {

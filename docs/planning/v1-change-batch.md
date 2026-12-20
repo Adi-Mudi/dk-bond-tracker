@@ -28,7 +28,7 @@ The Developer, 2026-12-20: one company, one active bond; this core rule stands a
 
 ## Other changes
 
-**State on 2026-12-20:** changes 2 to 8 and 11 to 13 are written into the PRD, the RTM, the feature list and the traceability list (not yet audited). Still to write: the four state names in DBC-29, the contract and the status lists; the backup operations in the contract; the screenshot rule SEC-12 (9); the smallest text size (10); the open point FE-S-24.
+**State on 2026-12-20:** changes 2 to 8, 11 to 13 and 15 are written into the PRD, the RTM, the feature list and the traceability list (not yet audited). Still to write: the four state names in DBC-29, the contract and the status lists; the backup operations in the contract; the screenshot rule SEC-12 (9); the smallest text size (10).
 
 | # | Change | Source |
 |---|---|---|
@@ -44,4 +44,5 @@ The Developer, 2026-12-20: one company, one active bond; this core rule stands a
 | 11 | Google Drive backup (encrypted on the phone, opened by the same Google account, optional password as extra lock, at most once a day, three copies, restore only after a new installation; `design/security/backup-encryption.md`) and email alerts stay in version 1; 16 pages confirmed (`frontend/confirmed/backup/`, `frontend/confirmed/email-alerts/`); other undrawn pages are COMING SOON | FE-S-19 |
 | 12 | Tap on "auto" shows the source and the day | FE-S-21 |
 | 13 | Complete payout schedule: upcoming payouts only (DB-C5) | FE-S-09 |
+| 15 | "Depository Mismatch Alerts" removed; two alert switches (ST-N2, ST-O1, ST-O3, ST-X4) | FE-S-24 |
 | 14 | Empty, loading and error pages are drawn (`frontend/confirmed/page-states/`) | FE-S-01 |
