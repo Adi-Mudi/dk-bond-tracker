@@ -36,6 +36,11 @@ def day(v):
     except ValueError: return None
 
 
+def instant(v):
+    try: return int(dt.datetime.fromisoformat(v).replace(tzinfo=dt.timezone.utc).timestamp() * 1000)
+    except (TypeError, ValueError): return NOW
+
+
 def whole(v): return int(v) if v is not None and D(v) == int(v) and v >= 1 else None
 
 
@@ -100,7 +105,7 @@ def import_rows(old, new):
             new.execute("INSERT INTO bond_position (id, bond_instrument_id, goal_id, broker_name, planned_amount_minor, offered_yield_percent, source_note, limit_override_minor,"
                         " limit_override_acknowledged_at, saved_at, planned_quantity) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                         (pid, iid, goals.get(b["goal_id"]), b["broker"], None if plan is None else paise(plan), percent(b["expected_yield_pct"]), b["source_note"], over,
-                         NOW if over else None, NOW, qty))
+                         NOW if over else None, instant(b["created_at"]), qty))
             new.execute("INSERT INTO watchlist_entry (bond_position_id) VALUES (?)", (pid,))
             if full:
                 new.execute("INSERT INTO holding (bond_position_id, purchase_on, quantity, invested_minor, credit_day, broker_ref) VALUES (?,?,?,?,?,?)",
@@ -209,6 +214,7 @@ def main():
             got = dict(positions=n("SELECT count(*) FROM bond_position"), holdings=n("SELECT count(*) FROM holding"), watching=n("SELECT count(*) FROM watchlist_entry WHERE moved_at IS NULL"),
                        payments=n("SELECT count(*) FROM monthly_payment"), finished=n("SELECT count(*) FROM v_bond_position WHERE has_final_exit"), goals=n("SELECT count(*) FROM goal"), net=n("SELECT sum(received_minor) FROM monthly_payment"))
             assert got == dict(positions=7, holdings=4, watching=3, payments=7, finished=1, goals=2, net=38438 + 42709 + 1 + 192188 + 23040 + 3023040 + 30750), got
+            assert n("SELECT count(*) FROM bond_position WHERE saved_at <> " + str(NOW)) == 7, "saved_at"
             assert n("PRAGMA integrity_check") == "ok"; c.close()
             print(f"stop: {stop or 'none':22} {got}")
             if stop is None:

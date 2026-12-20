@@ -1,6 +1,6 @@
 # Import of the old app's data (first start after the update)
 
-**Version 0.3.0 · 2026-12-20 · draft, not audited yet.** Requirement: NFR-CMP-002 and DC-018 (the new app updates the old one in place and keeps 100 % of the rows). Developer order of 2026-12-20: the new app installs as an update, never as a second app.
+**Version 0.3.1 · 2026-12-20 · draft, not audited yet.** Requirement: NFR-CMP-002 and DC-018 (the new app updates the old one in place and keeps 100 % of the rows). Developer order of 2026-12-20: the new app installs as an update, never as a second app.
 
 ## 1. Facts checked
 
@@ -34,6 +34,8 @@
 
 ## 3. Field map
 
+**Money:** every old amount is in rupees (REAL) and becomes whole paise: exact decimal × 100, half up. This holds for all money columns below.
+
 The old app writes fewer columns than its tables have. Columns marked "never written" exist in `legacy/src/db.py`, but no code of 1.0.8 to 1.0.12 fills them; if one holds a value after all, the value is used before the calculated one.
 
 **`bonds`**
@@ -48,11 +50,12 @@ The old app writes fewer columns than its tables have. Columns marked "never wri
 | `qty` | `planned_quantity`, `holding.quantity` | whole units only |
 | `amount`, `purchase_date`, `credit_day` | `invested_minor`, `purchase_on`, `credit_day` | only with `watch_state = 'holding'` |
 | `broker_ref` | `holding.broker_ref` | never written |
-| `start_date`, `end_date`, `tenure_months` | not stored | used for `cycle_number` and for "finished" (§4); the new app calculates the schedule |
+| `created_at` | `bond_position.saved_at` | UTC time to milliseconds; import time when it is empty |
+| `start_date`, `end_date`, `tenure_months` | not stored | typed by the owner in the old app; `bond_instrument.start_on` is an official fact and comes only from a data source (DBC-28). Used for `cycle_number` and for "finished" (§4); the new app calculates the schedule |
 | `status` | not stored | the new app calculates the state (DBC-29) |
-| `maturity`, `interest_payout`, `interest_payout_minor`, `tlp_amount`, `payment_type`, `created_at` | not copied | calculated or unused values; they stay in `legacy-bonds.db` |
+| `maturity`, `interest_payout`, `interest_payout_minor`, `tlp_amount`, `payment_type` | not copied | calculated or unused values; they stay in `legacy-bonds.db` |
 
-Required new values without an old one: ids are new ULIDs; `saved_at` = import time; one `app_settings` row with its defaults is written first.
+Required new values without an old one: ids are new ULIDs; one `app_settings` row with its defaults is written first.
 
 **`payment_ledger`** (rows with `paid = 1` and an amount above 0; the other rows are open months and hold no data)
 
@@ -61,14 +64,14 @@ Required new values without an old one: ids are new ULIDs; `saved_at` = import t
 | `payout_month` | `month` |
 | `cycle_number` | (month − month of `start_date`) ÷ months of the payout cycle + 1; without `start_date` the first paid month counts as the first; at least 1 |
 | `received_minor` | `amount` in paise: the old amount is the **net** amount (`legacy/src/phase4.py` tds_breakdown) |
-| `tds_minor` | `tds_applied` 1: net ÷ 9, rounded to the paisa (10 % of the gross amount); 0: zero. `tds_minor` of the old table: never written |
+| `tds_minor` | `tds_applied` 1: net ÷ 9, rounded to the paisa (10 % of the gross amount); 0: zero. The old app showed net and TDS rounded to whole rupees but never stored the TDS; that rounding is not kept. `tds_minor` of the old table: never written |
 | `principal_minor` | 0: the old app did not record principal. `principal_minor`, `interest_minor` of the old table: never written |
 | `payment_type` | `interestAfterTds` with TDS, `grossInterest` without; `maturityRedemption` for the last payment of a finished bond (§4) |
 | `remarks_chip`, `note` | `other`, "From the old app". `remarks_chip`, `note`, `exit_remark` of the old table: never written |
 | `credit_on` | empty: `credit_date` was never written |
 | `recorded_at` | import time |
 
-**`financial_goals`:** `name`, `monthly_amount`, `start_date`, `target_end_date`, `note` → `goal`; `status` `archived` stays archived, every other value becomes `active`. `target_amount`, `saved_amount` and `checkins` are not copied, because the new app calculates them from the amount, the dates and the payments. A goal without a monthly amount or a date goes to the list.
+**`financial_goals`:** `name` → `goal_name`, `monthly_amount` → `monthly_amount_minor` (paise), `start_date` → `start_on`, `target_end_date` → `end_on`, `note` → `note`; `status` `archived` stays archived, every other value becomes `active`. `target_amount`, `saved_amount` and `checkins` are not copied, because the new app calculates them from the amount, the dates and the payments. A goal without a monthly amount or a date goes to the list.
 
 **Not copied:** `notifications` (old messages), `alert_prefs` (switches of the old app), `bond_master` as a table. The four Google tokens are not copied and are removed (§2, step 6); the owner connects Google again.
 
