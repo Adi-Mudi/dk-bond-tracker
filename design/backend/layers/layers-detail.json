@@ -2,7 +2,7 @@
  "id": "backend_layers_detail",
  "kind": "backend_design_layers_detail",
  "title": "Backend Stage 1 — Layers: pass 2 detail record",
- "version": "1.3.15+backup-operations-in-contract",
+ "version": "1.3.16+backup-operations-in-contract",
  "status": "pass 2 complete — all 172 checkpoints audited clean by AGY and OpenCode (rounds 1–4); Stage 1 gate PROVISIONAL pending the Developer's final sign-off",
  "stage": 1,
  "pass": 2,
@@ -14,7 +14,7 @@
  },
  "inputs": [
   "contracts/layer_contract.json 1.0.0 (signed) — sections 1_controller_rules, 2_service_rules, 3_repository_rules, 4_boundaries, 5_tests_rules, 6_exception_map",
-  "contracts/openapi.yaml 0.2.9 — 50 operations, 12 tags, 25 POST/PATCH writes all carrying Idempotency-Key",
+  "contracts/openapi.yaml 0.5.0 — 58 operations, 13 tags, 31 POST/PATCH writes all carrying Idempotency-Key",
   "contracts/shared-conventions.json — Problem, ErrorCode (7 codes), IdempotencyKey, Cursor, pagination",
   "contracts/third_party_contract.json (signed) — SEC-20 outbound timeouts and retry policy",
   "design/db/schema.sql + design/db/adr (ADR-0003 delete policy, ADR-0004 no tenancy, ADR-0008 row_version concurrency)",
@@ -222,7 +222,7 @@
    },
    "S3-L2-3.17": {
     "title": "Controller size limit",
-    "design": "One controller per resource tag (11 controllers + the health ops door). Each action body ≤ 15 lines; with action_shape most are 3–5. Checked by the same AST rule in CI (function length in features/*/controller.py) and by the layer review checklist (10.6). A controller that needs more is refactored: the extra logic moves to the service or schemas.py."
+    "design": "One controller per resource tag (12 controllers + the health ops door). Each action body ≤ 15 lines; with action_shape most are 3–5. Checked by the same AST rule in CI (function length in features/*/controller.py) and by the layer review checklist (10.6). A controller that needs more is refactored: the extra logic moves to the service or schemas.py."
    },
    "S3-L2-3.18": {
     "title": "Controller slice tests",
@@ -335,7 +335,7 @@
    },
    "S3-L2-4.6": {
     "title": "Long work enqueued",
-    "design": "Background work runs on the job door, never on the request path: midnight job, auto-fetch sync, watchlist expiry, alert rules, alert email, update check, feedback outbox retry (MaintenanceService jobs). Feedback send returns 202 and leaves the message in the outbox. Export does not exist (SEC-P8). The user-started fetches the contract defines as request-reply (lookupIsin, applyLookup, refreshBondFacts, refreshWatchlist, moveBond, triggerSync, autoFetchSync, testEmailAlert, checkUpdates, searchEntities: 200 or 502; plus retryFeedback, disconnectGmail and disconnectDrive: 204 or 502; plus the backup calls listBackups, createBackup, restoreBackup, setExtraLock, removeExtraLock, ADR-BE-0010) stay synchronous on purpose because the user waits on that screen for the result; they are bounded by the 30 s deadline (3.13), the four long backup calls by 5 minutes (ADR-BE-0010), do their network work outside any write transaction, and do not block other requests (WAL reads, separate request threads). Recorded as ADR-BE-0004."
+    "design": "Background work runs on the job door, never on the request path: midnight job, auto-fetch sync, watchlist expiry, alert rules, alert email, update check, feedback outbox retry (MaintenanceService jobs). Feedback send returns 202 and leaves the message in the outbox. Export does not exist (SEC-P8). The user-started fetches the contract defines as request-reply (lookupIsin, applyLookup, refreshBondFacts, refreshWatchlist, moveBond, triggerSync, autoFetchSync, testEmailAlert, checkUpdates, searchEntities: 200 or 502; plus retryFeedback, disconnectGmail and disconnectDrive: 204 or 502; plus the backup calls listBackups, createBackup, restoreBackup, setExtraLock, removeExtraLock, and checkExtraLock without an outside call, ADR-BE-0010) stay synchronous on purpose because the user waits on that screen for the result; they are bounded by the 30 s deadline (3.13), the four long backup calls by 5 minutes (ADR-BE-0010), do their network work outside any write transaction, and do not block other requests (WAL reads, separate request threads). Recorded as ADR-BE-0004."
    },
    "S3-L2-4.7": {
     "title": "Readable methods",

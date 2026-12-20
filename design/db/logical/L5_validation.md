@@ -60,7 +60,7 @@ C = create · R = read · U = update · D = delete · calc = computed by the bac
 | holding | moveBond | never (fill-once fields only) | never (B5) |
 | monthly_payment | moveBond (schedule rows); createPayment inserts only when no row exists for that month (off-cycle Early exit) | createPayment fills the existing month row; updatePayment fills empty fields (fill-once) | **R2**: unrecorded rows after a final exit |
 | change_log | every position action | never | only with its position (B6) |
-| alert | backend rules (payout due/delayed, rating, maturity, fetch) | dismissAlert, markAllAlertsRead | retention purge (notification_retention_days) |
+| alert | backend rules (payout due or missed, rating, maturity, fetch) | dismissAlert, markAllAlertsRead | retention purge (notification_retention_days) |
 | source_snapshot | fetch | never | midnight clear (rows older than today) |
 | fetch_run | fetch / sync | fetch end | never (kept for last-synced time and failure state; L6) |
 | job_run | midnight job | job end | never |

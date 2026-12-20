@@ -2,7 +2,7 @@
   "id": "backend-api-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 2 · Backend API — pass 2 detail (subtab 4 groups 4–8)",
-  "version": "1.3.5+backup-operations-in-contract",
+  "version": "1.3.6+backup-operations-in-contract",
   "stage": 2,
   "pass": 2,
   "status": "complete — 85 checkpoints (groups 4–8) audited clean by both auditors (rounds 1–5); gate PROVISIONAL (api/pass2-review.json)",
@@ -87,7 +87,7 @@
     "S4-L2-4.2": {
       "title": "Auth decided before approval",
       "status": "done",
-      "design": "Authentication is fixed in the contract before any endpoint approval: global security LoopbackNonce (apiKey header X-DKBT-Nonce, per-run single-use nonce, loopback transport only) on 55 of 58 operations; 3 public operations are explicit (security: []): startGmailConnect, startDriveConnect and oauthCallback, because the browser cannot attach the nonce. What each caller may do: there is one caller (the owner's app) with full rights on its own data; no scopes, no roles (DB ADR-0004 one owner). Errors and tests depend on it: 401 authRequired is on all 48 secured operations.",
+      "design": "Authentication is fixed in the contract before any endpoint approval: global security LoopbackNonce (apiKey header X-DKBT-Nonce, per-run single-use nonce, loopback transport only) on 55 of 58 operations; 3 public operations are explicit (security: []): startGmailConnect, startDriveConnect and oauthCallback, because the browser cannot attach the nonce. What each caller may do: there is one caller (the owner's app) with full rights on its own data; no scopes, no roles (DB ADR-0004 one owner). Errors and tests depend on it: 401 authRequired is on all 55 secured operations.",
       "evidence": [
         "contracts/openapi.yaml 0.3.0 › security, components.securitySchemes.LoopbackNonce",
         "contracts/api_style_selection.json 1_11_output_line",
@@ -106,7 +106,7 @@
     "S4-L2-4.4": {
       "title": "Traceability",
       "status": "done",
-      "design": "49 of 50 operations carry x-feature-ids (feature inventory ids); CR-API-01 closed the 2 gaps of 0.2.9 (updateBond, getBondHistory). The 50th, getHealth, is marked x-infra: true — it serves the health door (layers-detail entry_points) and NFR-REL-006 clean start, not a product feature. Generated reverse trace: design/backend/coverage/ (gen_coverage.py: gaps 0; unused operations: getHealth only, as expected). Audit round 1 fix: gen_coverage.py and gen_plans.py now read a contracts/schemas file that only one operation uses as that operation's own text, so ids written in the 5 moved schemas still trace (requirements linked 55 → 73, features linked 63 → 66, gaps 0); inputs/requirement-screen.json regenerated (fresh).",
+      "design": "57 of 58 operations carry x-feature-ids (feature inventory ids); CR-API-01 closed the 2 gaps of 0.2.9 (updateBond, getBondHistory). The 58th, getHealth, is marked x-infra: true — it serves the health door (layers-detail entry_points) and NFR-REL-006 clean start, not a product feature. Generated reverse trace: design/backend/coverage/ (gen_coverage.py: gaps 0; unused operations: getHealth only, as expected). Audit round 1 fix: gen_coverage.py and gen_plans.py now read a contracts/schemas file that only one operation uses as that operation's own text, so ids written in the 5 moved schemas still trace (requirements linked 55 → 73, features linked 63 → 66, gaps 0); inputs/requirement-screen.json regenerated (fresh).",
       "evidence": [
         "contracts/openapi.yaml 0.3.0 x-feature-ids / x-infra",
         "design/backend/coverage/coverage-report.md",
@@ -357,7 +357,7 @@
     "S4-L4-6.6": {
       "title": "Rate limit",
       "status": "done (one justified deviation)",
-      "design": "20 operations can answer 429 rateLimited with Retry-After + X-RateLimit-Limit / Remaining / Reset (CR-API-01 added the headers to the shared response). Groups follow SEC-18 (numbers live in the Security Plan, one source): the strict groups are the ones that reach outside the phone — provider fetch (refreshBondFacts, lookupIsin, applyLookup, refreshWatchlist, triggerSync, autoFetchSync, getBondFacts, browseFacts, and moveBond, which verifies the holding against the depository before it saves — hence its 429 and 502), e-mail (testEmailAlert) and update check (checkUpdates), with the DS-05 60-second cooldown. Read groups (dashboard, lists, prefs, about) have a loose limit against a runaway client loop. Justified deviation from 'stricter on writes': plain local writes (create / update / delete with no outside call) have no rate group: they are one-row SQLite transactions protected by the nonce and the Idempotency-Key, so a limit would only block the user. Every 429 is logged once as a warning event rate_limited with operation and group (never the body) — abuse visible in the local log (Stage 7).",
+      "design": "22 operations can answer 429 rateLimited with Retry-After + X-RateLimit-Limit / Remaining / Reset (CR-API-01 added the headers to the shared response). Groups follow SEC-18 (numbers live in the Security Plan, one source): the strict groups are the ones that reach outside the phone — provider fetch (refreshBondFacts, lookupIsin, applyLookup, refreshWatchlist, triggerSync, autoFetchSync, getBondFacts, browseFacts, and moveBond, which verifies the holding against the depository before it saves — hence its 429 and 502), e-mail (testEmailAlert), password tries (restoreBackup and checkExtraLock: a growing wait after five wrong passwords) and update check (checkUpdates), with the DS-05 60-second cooldown. Read groups (dashboard, lists, prefs, about) have a loose limit against a runaway client loop. Justified deviation from 'stricter on writes': plain local writes (create / update / delete with no outside call) have no rate group: they are one-row SQLite transactions protected by the nonce and the Idempotency-Key, so a limit would only block the user. Every 429 is logged once as a warning event rate_limited with operation and group (never the body) — abuse visible in the local log (Stage 7).",
       "evidence": [
         "contracts/openapi.yaml 0.3.0 429 responses",
         "contracts/api_style_selection.json 1.7_rate_limit_tiers",
@@ -367,7 +367,7 @@
     "S4-L4-6.7": {
       "title": "OWASP API Top 10 pass",
       "status": "done",
-      "design": "API1 BOLA: one owner, no other principal; ids opaque and prefixed (5.14); object checks in the service (6.2). API2 broken auth: per-run nonce in a header, loopback only, constant-time compare; OAuth with PKCE + state. API3 object-property authz: closed request objects; responses screen-shaped (6.12). API4 resource consumption: 64 KiB body cap, bounded strings and lists, limit caps on paging, rate groups, deadlines 5/10/30 s. API5 function-level authz: no admin functions exist. API6 sensitive flows: see 6.18. API7 SSRF: provider URLs are fixed in the gateways, never taken from a request. API8 misconfiguration: loopback bind, no CORS, no-store, safe Problem bodies. API9 inventory: one contract file, 58 operations, oasdiff on every change. API10 unsafe consumption: gateways validate and map every fetched page/JSON before use (Stage 6).",
+      "design": "API1 BOLA: one owner, no other principal; ids opaque and prefixed (5.14); object checks in the service (6.2). API2 broken auth: per-run nonce in a header, loopback only, constant-time compare; OAuth with PKCE + state. API3 object-property authz: closed request objects; responses screen-shaped (6.12). API4 resource consumption: 64 KiB body cap, bounded strings and lists, limit caps on paging, rate groups, deadlines 5/10/30 s, backup and restore 5 min. API5 function-level authz: no admin functions exist. API6 sensitive flows: see 6.18. API7 SSRF: provider URLs are fixed in the gateways, never taken from a request. API8 misconfiguration: loopback bind, no CORS, no-store, safe Problem bodies. API9 inventory: one contract file, 58 operations, oasdiff on every change. API10 unsafe consumption: gateways validate and map every fetched page/JSON before use (Stage 6).",
       "evidence": [
         "OWASP API Security Top 10 2023",
         "layers-detail › errors_absent, cross_cutting"
@@ -472,7 +472,7 @@
     "S4-L4-6.19": {
       "title": "Method + media errors",
       "status": "done (CR-API-01)",
-      "design": "405 with an Allow header for any unlisted method on a listed path (components.responses.MethodNotAllowed). 406 when Accept excludes application/json and application/problem+json (components.responses.NotAcceptable). 415 when a body is not application/json (listed on the 13 body operations). 405 and 406 can happen on every operation, so they are stated once for all operations in info.description instead of being repeated 50 times; Spectral therefore reports the two components as 'unused' (accepted warnings).",
+      "design": "405 with an Allow header for any unlisted method on a listed path (components.responses.MethodNotAllowed). 406 when Accept excludes application/json and application/problem+json (components.responses.NotAcceptable). 415 when a body is not application/json (listed on the 17 body operations). 405 and 406 can happen on every operation, so they are stated once for all operations in info.description instead of being repeated 58 times; Spectral therefore reports the two components as 'unused' (accepted warnings).",
       "evidence": [
         "contracts/openapi.yaml 0.3.0 components.responses MethodNotAllowed, NotAcceptable, UnsupportedMediaType"
       ]
@@ -521,7 +521,7 @@
     "S4-L5-7.5": {
       "title": "Versioning",
       "status": "done",
-      "design": "Strategy chosen: no version in the path or a header; the contract carries SemVer in info.version (now 0.3.0), and every change is checked by oasdiff and logged in contracts/changelog.json. Additive = MINOR, stays in the same API; breaking (remove / rename a field, tighten a type, change the error shape) = MAJOR. Why no /v1 path: the API and its only consumer ship inside the same Android package and are always the same build, so two live versions never meet; a path version would add a segment to 58 operations with nothing to route. The engine reports its contract version in GET /health (version) and the app compares it at start-up. Re-open (path /v2) only if a second, independently released consumer appears (7.12).",
+      "design": "Strategy chosen: no version in the path or a header; the contract carries SemVer in info.version (now 0.5.0), and every change is checked by oasdiff and logged in contracts/changelog.json. Additive = MINOR, stays in the same API; breaking (remove / rename a field, tighten a type, change the error shape) = MAJOR. Why no /v1 path: the API and its only consumer ship inside the same Android package and are always the same build, so two live versions never meet; a path version would add a segment to 58 operations with nothing to route. The engine reports its contract version in GET /health (version) and the app compares it at start-up. Re-open (path /v2) only if a second, independently released consumer appears (7.12).",
       "evidence": [
         "contracts/changelog.json rules",
         "contracts/openapi.yaml 0.3.0 info.version, getHealth",
@@ -625,7 +625,7 @@
     "S4-L5-7.17": {
       "title": "Chattiness checked",
       "status": "done",
-      "design": "First load per main screen (every screen that shows the shared sync chip in its top bar also reads GET /sync — inputs.json hot_paths; About and the Search sheet have no sync chip): Dashboard — getDashboard + getSyncState = 2; Watchlist — getBonds (view=watch) + getWatchMonths + getSyncState = 3; Portfolio — getBonds (view=portfolio) + getCashflowMatrix + getSyncState = 3; Bond detail — getBondDetail + getSyncState = 2; Goals — getGoals + getSyncState = 2; Goal detail — getGoalDetail + getSyncState = 2; Alerts — getAlerts + getSyncState = 2; Search — searchEntities on submit; Settings — getPrefs + getSyncState = 2; About — getAbout = 1. No screen needs a call per list row: list items already carry what the row shows (payoutBlock, status, rating on Bond; health, paceText on Goal), and the detail screens are composite reads (5.20). Maximum 3 calls on first load.",
+      "design": "First load per main screen (every screen that shows the shared sync chip in its top bar also reads GET /sync — inputs.json hot_paths; About and the Search sheet have no sync chip): Dashboard — getDashboard + getSyncState = 2; Watchlist — getBonds (view=watch) + getWatchMonths + getSyncState = 3; Portfolio — getBonds (view=portfolio) + getCashflowMatrix + getSyncState = 3; Bond detail — getBondDetail + getSyncState = 2; Goals — getGoals + getSyncState = 2; Goal detail — getGoalDetail + getSyncState = 2; Alerts — getAlerts + getSyncState = 2; Search — searchEntities on submit; Settings — getPrefs + getSyncState = 2; first start after an installation — listBackups after the owner connects Drive = 1; About — getAbout = 1. No screen needs a call per list row: list items already carry what the row shows (payoutBlock, status, rating on Bond; health, paceText on Goal), and the detail screens are composite reads (5.20). Maximum 3 calls on first load.",
       "evidence": [
         "contracts/schemas/dashboard-summary.json, bond-detail.json, goal-detail.json, portfolio-matrix.json",
         "design/backend/inputs/inputs.json hot_paths"
@@ -740,7 +740,7 @@
     "S4-L6-8.13": {
       "title": "Inventory + catalog updated",
       "status": "done",
-      "design": "The inventory is the contract (58 operations, 48 paths) and the generated design/backend/api-route-plan.json (operation → controller → service), regenerated for 0.3.0; contracts/changelog.json lists the version. No retired versions exist; no developer portal (one consumer).",
+      "design": "The inventory is the contract (58 operations, 48 paths) and the generated design/backend/api-route-plan.json (operation → controller → service), regenerated for 0.5.0; contracts/changelog.json lists the version. No retired versions exist; no developer portal (one consumer).",
       "evidence": [
         "design/backend/api-route-plan.json",
         "contracts/changelog.json"
@@ -774,7 +774,7 @@
     "S4-L6-8.17": {
       "title": "No 200 with an error body",
       "status": "done",
-      "design": "Every failure has a 4xx / 5xx status with a Problem body (house rule house-problem-json-errors). Two 200 bodies carry an outcome on purpose and are not errors: testEmailAlert {sent, error} reports whether the e-mail provider accepted a test mail the user asked for, and SyncResult {state, stale, error} reports the last background sync; both describe a third party's result, and a failure of the call itself is still 502 / 500.",
+      "design": "Every failure has a 4xx / 5xx status with a Problem body (house rule house-problem-json-errors). Three kinds of 200 body carry an outcome on purpose and are not errors: backup-result {made} says whether an automatic backup was due, testEmailAlert {sent, error} reports whether the e-mail provider accepted a test mail the user asked for, and SyncResult {state, stale, error} reports the last background sync; both describe a third party's result, and a failure of the call itself is still 502 / 500.",
       "evidence": [
         "contracts/openapi.yaml 0.3.0 testEmailAlert, getSyncState"
       ]

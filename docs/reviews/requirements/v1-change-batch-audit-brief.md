@@ -26,3 +26,12 @@ Known and open, not findings: the note boxes in the two ERD files (DrawDB could 
 
 ## 3. Reply format — at most 6000 characters
 1. Audited commit. 2. Findings: `# | REAL/MINOR | what | evidence (file:line) | suggested fix`. 3. One line per part A to G: checked / not checked, result. Last line exactly: `TAG: V1-CHANGE-BATCH <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: V1-CHANGE-BATCH-OC <…>` (OpenCode). Send to terminal **t29y** with `hc send t29y "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1 (`daf128b6`): AGY FAIL, OpenCode FAIL. All findings fixed except these, which are answered, not changed:
+- `docs/requirements/settings_psrs_20261130.json` and `portfolio_psrs_20261129.json` have `"status": "superseded"`; they are history and stay as they were. The valid text is the global PRD.
+- "64 %" on `backup_running` and "three newest backups" on `restore_choose` stay on the approved pages; `frontend/confirmed/backup/` notes tell the builder what to show.
+
+Fixed: own 502 text per backup operation; one error code per cause (`driveNotConnected`, `appNotEmpty`, `appUpdateRequired`, `backupDamaged`, `backupPasswordWrong`); `prefs.driveEmailAddress` and `prefs.lastEmailSentAt` (kept in the SecretStore, no column); password minimum only when it is set; WAL side files and the Drive checksum in `backup-encryption.md`; queries R24 to R27; old counts and "held" wording; `P2` §8 marked as history; Python bytecode removed from git.
+
+Check: (1) each round 1 finding is really closed, (2) the fixes brought no new mistake (`git diff daf128b6 <commit>`), (3) part G again. Same reply format and TAG lines. Never run rm.

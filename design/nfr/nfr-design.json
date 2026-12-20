@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.8.5-dev.1+backup-operations-in-contract",
+ "version": "0.8.5-dev.2+backup-operations-in-contract",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -818,7 +818,7 @@
    "now": "the back-end design uses the same numbers: inputs.json quality_goals (PERF-001 2.0 s, CAP-001 3.0 s, PERF-004 3.5 s, REL-005 10 s, REL-007 5 min), errors-detail NFR-OBS-001 (7 days / 5 MB), DB inputs_baseline §7 latency targets. One source: this register."
   },
   "A7_requirement_quality": {
-   "check": "ISO/IEC/IEEE 29148 quality check of the 34 records (2026-12-17): all have one metric, one threshold, conditions and a verification (verifiable, unambiguous). Not singular: NFR-FLX-002 (signature check + in-place update without data loss — two requirements) and NFR-CAP-002 (behaviour + the SQLite design that meets it). Inconsistent: NFR-CMP-001 (API 24) vs the Android PSRS (API 28) — HO-NFR-01. Inactive until SEC-P7: NFR-REL-004 and the Drive half of REL-002 / REL-007 (A2). Also: NFR-MNT-003 is compound (one living home + an AGY gate) and names AGY only, while the audit rule now uses two auditors (AGY + OpenCode); NFR-UX-002 keeps an open choice inside its threshold (\"Developer confirms AA vs AAA\") — the target in use is AA.",
+   "check": "ISO/IEC/IEEE 29148 quality check of the 34 records (2026-12-17): all have one metric, one threshold, conditions and a verification (verifiable, unambiguous). Not singular: NFR-FLX-002 (signature check + in-place update without data loss — two requirements) and NFR-CAP-002 (behaviour + the SQLite design that meets it). Inconsistent: NFR-CMP-001 (API 24) vs the Android PSRS (API 28) — HO-NFR-01. Inactive until the flag DRIVE_BACKUP is switched on: NFR-REL-004 and the Drive half of REL-002 / REL-007 (A2). Also: NFR-MNT-003 is compound (one living home + an AGY gate) and names AGY only, while the audit rule now uses two auditors (AGY + OpenCode); NFR-UX-002 keeps an open choice inside its threshold (\"Developer confirms AA vs AAA\") — the target in use is AA.",
    "resolution": "the approved register is not edited here; HO-NFR-09 proposes to the Developer at final sign-off: split FLX-002, CAP-002 and MNT-003 into singular records, update MNT-003 to the two-auditor rule, and close the AA / AAA choice in UX-002 (AA)."
   },
   "A8_rollback_correction": {
@@ -1302,7 +1302,7 @@
      "failure": "phone lost or reset",
      "effect": "all local data gone",
      "detection": "—",
-     "mitigation": "Drive backup — HELD until SEC-P7; today no off-device copy exists (accepted risk while held)",
+     "mitigation": "Drive backup — designed, off until the flag DRIVE_BACKUP is switched on; today no off-device copy exists (accepted risk until then)",
      "severity": "H",
      "likelihood": "L"
     },
@@ -1356,7 +1356,7 @@
   "availability": {
    "target": "no server uptime %: availability = 100 % clean local start after an abnormal exit (NFR-REL-006) and 100 % of tier-1 flows working offline (NFR-PERF-002) (design/db/operations/topology.md service levels). Not 100 % uptime of anything remote.",
    "mtd": "maximum tolerable downtime of the app: 1 day (the owner records payments monthly and checks payouts a few times a week); of an outside source: indefinite (last-known data, 11 sources).",
-   "rpo_rto": "RPO: zero committed writes lost on a crash (NFR-REL-001); on phone loss — the last Drive backup (NFR-REL-004), but Drive is held (SEC-P7), so today the off-device RPO is unbounded. RTO: restart ≤ 10 s (NFR-REL-005), full restore ≤ 5 min for ≤ 10k ledger rows (NFR-REL-007).",
+   "rpo_rto": "RPO: zero committed writes lost on a crash (NFR-REL-001); on phone loss — the last Drive backup (NFR-REL-004), but the flag DRIVE_BACKUP is off, so today the off-device RPO is unbounded. RTO: restart ≤ 10 s (NFR-REL-005), full restore ≤ 5 min for ≤ 10k ledger rows (NFR-REL-007).",
    "available_defined": "\"available\" = the app starts and getHealth answers 200 (bonds.db opens, schema version matches, a write lock can be taken — design/backend/runtime/runtime-detail.json S10-L3-5.2) and tier-1 screens open within NFR-PERF-001; measured on the device in the L3 passes; there is no planned maintenance.",
    "mtbf_mttr": "MTBF: 0 crashes in a 30-minute soak (NFR-REL-003) and Android vitals crash rate below 1.09 % / ANR below 0.47 %; MTTR: restart ≤ 10 s (REL-005), restore ≤ 5 min (REL-007).",
    "chain": "hard dependencies of tier 1 are all on the phone (OS, file, engine) — no remote dependency in the chain, so the local target is not capped by any vendor; tier 2 / 3 depend on vendors without SLA and are allowed to degrade."
@@ -1501,7 +1501,7 @@
    "change_scenarios": [
     "a new data source: one gateway module + fixtures + vendor row (≈ 1–2 days; integration S8-L1-1.13)",
     "a source retired: is_enabled off + gateway removed (≈ ½ day; outline S8-L1-1.11)",
-    "Drive backup enabled after SEC-P7: flag DRIVE_BACKUP cleared, contract MINOR (≈ 1 week)",
+    "Drive backup enabled after the proofs of SEC-P7: flag DRIVE_BACKUP switched on (≈ 1 week)",
     "10× data (5,000 bonds): index and paging review against P8 (≈ 2 days; capacity growth_trigger)",
     "a second platform (iOS): Flutter shell reuse, engine embedding re-done (weeks; not planned)",
     "new contract MAJOR (OD-1 bundle): version 1.0.0 with deprecation window (contract governance)"
@@ -1526,7 +1526,7 @@
    "coexistence": "one app sandbox: no background services or wake locks in v1, app-private storage only, no global settings changed, the engine binds 127.0.0.1 only; uninstall removes everything (backup in Drive stays — owner's choice).",
    "old_versions": "the engine ships inside the same APK as the shell, so app and engine are always the same version — no old client talks to a newer server; the update check tells the owner about a new release (About / update modal); no forced update.",
    "contract_tests": "shell ↔ engine: the OpenAPI contract with Spectral, oasdiff and Schemathesis against the engine in CI (contract-lint; api-detail S4-L6-8.6 with the first engine code); engine ↔ vendors: fixture parser tests (integration S8-L4-5.2).",
-   "export": "no export by owner ruling (ST-D1, retention-and-erasure.md): the Drive backup is the only copy-out and it is held (SEC-P7); the owner is the only data subject and holds the file on the phone. This is final: nothing is ever exported or shared from the app (Developer ruling FE-S-06, 2026-12-18; PRD AF-A11, WL-F2)."
+   "export": "no export by owner ruling (ST-D1, retention-and-erasure.md): the Drive backup is the only copy-out and it is off until the flag DRIVE_BACKUP is switched on; the owner is the only data subject and holds the file on the phone. This is final: nothing is ever exported or shared from the app (Developer ruling FE-S-06, 2026-12-18; PRD AF-A11, WL-F2)."
   },
   "flexibility": {
    "adaptability": "behaviour that differs per build is configuration, not code: config_keys table and flags in design/backend/runtime/runtime-detail.json (outline config sources); one market (India, INR) — no per-market switches needed.",
@@ -1535,7 +1535,7 @@
    "replaceability": "vendors sit behind one gateway module each (integration S8-L1-1.13), the engine behind the HTTP contract, the database behind the repository layer; hardest to replace: serious_python (the embedding, ADR-BE-0008) and SQLite.",
    "localisation": "not applicable now: English only; the l10n resource rule keeps a new language a resource change (no translation workflow until a second language is wanted).",
    "portability": "the app runs the same in debug and release builds; no cloud host to move; provider-specific services: Google (Gmail, Drive held) and GitHub Releases, each with an exit plan (integration lock_2026_12.decision.exit).",
-   "flags": "design/backend/runtime/runtime-detail.json S10-L2-3.6: DRIVE_BACKUP (owner: Developer, purpose: hold Drive until SEC-P7, removed in the release after the decision), DEBUG_TOOLS (debug builds only, permanent by design)."
+   "flags": "design/backend/runtime/runtime-detail.json S10-L2-3.6: DRIVE_BACKUP (owner: Developer, purpose: keep Drive off until the proofs of SEC-P7 pass, removed in the release after that), DEBUG_TOOLS (debug builds only, permanent by design)."
   },
   "code_quality": {
    "modularity": "three layers with closed boundaries and feature folders (design/backend/layers, ADR-BE-0001…0003); 18 import-linter contracts in .importlinter.ini forbid upward and cross-feature imports and cycles.",
@@ -1652,7 +1652,7 @@
    "load_test": "verification_2026_12.load (api-detail S4-L5-7.11, pass line written; results stored in the release record).",
    "ci_budgets": "defined: query-count / query-time budgets fail the build (S5-L3-5.6); the accessibility gate (HO-FE-07) and code-quality gate (R-01) are designed, not wired.",
    "a11y_audit": "first audit = the release accessibility check (usability_accessibility_2026_12.evaluation.audit) at WCAG 2.2 AA on the first release candidate; gaps logged as Issues & Gate records.",
-   "reliability_drill": "kill-during-write, restart and local restore drill at the first release candidate against RTO 10 s / 5 min and RPO 0 committed writes (reliability_2026_12.readiness.drills); Drive restore when SEC-P7 opens.",
+   "reliability_drill": "kill-during-write, restart and local restore drill at the first release candidate against RTO 10 s / 5 min and RPO 0 committed writes (reliability_2026_12.readiness.drills); Drive restore when the flag DRIVE_BACKUP is switched on.",
    "matrix_smoke": "the five core journeys on the lowest supported Android level (API 24 or 28 per HO-NFR-01) on the reference device; no browser (no web).",
    "evidence_index": "design/nfr/lock-record.json evidence_index (target → evidence).",
    "monitoring": "production signals per target are designed in the back-end (local daily metrics, gap alerts) but Observability Design (checklist 11) is not done yet — each target's signal is confirmed there.",
@@ -1676,7 +1676,7 @@
   },
   "decision": {
    "subtab_gates": "batches 1–6 closed by both auditors; their exit ticks wait on the Developer.",
-   "accepted": "traded-off or unmet targets accepted by the Developer (PROVISIONAL): no off-device backup while SEC-P7 is held (REL-004), no satisfaction scale for one user, no field telemetry, no staged rollout for a direct APK.",
+   "accepted": "traded-off or unmet targets accepted by the Developer (PROVISIONAL): no off-device backup while the flag DRIVE_BACKUP is off (REL-004), no satisfaction scale for one user, no field telemetry, no staged rollout for a direct APK.",
    "signoff": "product owner, engineering and operations are all the Developer — one signature (PROVISIONAL now, final at the end).",
    "communicated": "the baseline id and change rules are in this file and the lock record in the repository (the place every builder reads) and in the PR that lands the lock.",
    "recorded": "lock-record.json decision: LOCKED WITH CONDITIONS — PROVISIONAL, 2026-12-17; conditions = open_items with owners and due points."

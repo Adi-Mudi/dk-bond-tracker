@@ -29,7 +29,7 @@
 | BK-7 | Any failure leaves the data on the phone and the backups in Drive as they were, and is shown at once with "Try again" | NFR-REL-002, S10-6.5 |
 | BK-8 | The owner cannot delete, download or share a backup in the app | FE-S-06 |
 | BK-9 | Disconnecting stops new backups and removes the Drive permission and the key from the phone. The page says that the backups stay in Drive | no silent loss |
-| BK-10 | When the extra lock is turned on, off or gets a new password, the app makes a new backup, checks it, and only then removes the older backups; with the extra lock on it also removes the account key file | an older copy without the password would make the extra lock useless |
+| BK-10 | When the extra lock is turned on, off or gets a new password, the app makes a new backup, checks it, and only then removes **all** older backups, also the one of an earlier installation that BK-6 keeps; with the extra lock on it also removes the account key file | an older copy without the password would make the extra lock useless |
 
 ## 3. The file
 
@@ -48,7 +48,7 @@ One file per backup, name `dkba-<UTC time>.bin`, about 13 MB at heavy use. Order
    **Password key (extra lock):** scrypt, N = 2^17, r = 8, p = 1, a new random 16-byte salt each time a password is set, 32-byte result. The password is first put in one fixed Unicode form (NFKC), so that the same password typed on another keyboard gives the same key. Python needs `maxmem` raised to 256 MiB; the work uses about 128 MiB for under a few seconds, once, when the password is set or typed.
 3. **Data key:** a new random 256-bit key for every backup. It locks the body with AES-256-GCM and a new random 12-byte nonce. The mark and the whole header are bound to the body, so that a changed header is noticed.
 4. **Locked data key:** the data key, locked with the account key or the password key by AES-256-GCM and a new nonce, stands in the header.
-5. **Check sum:** SHA-256 of the finished file is kept in the Drive file properties and compared after the upload. The hash of the plain copy is not published.
+5. **Check sum:** the engine takes the SHA-256 of the finished file before the upload and compares it with the checksum Google Drive reports for the stored file (`sha256Checksum`; `md5Checksum` when Google does not send the first), so nothing is downloaded again. The SHA-256 is also kept in the file's private properties for the restore. The hash of the plain copy is not published.
 
 Accepted numbers are fixed per format number: a file that names other scrypt numbers is refused, so that a made-up file cannot exhaust the phone.
 
@@ -60,7 +60,7 @@ Accepted numbers are fixed per format number: a file that names other scrypt num
 4. Check mark, format and numbers; take the account key from Drive, or ask for the password and make the password key; open the data key. If this fails with the extra lock: "Wrong password, or this backup was changed. Try again.", with a growing wait after five wrong tries. Without it: "This backup cannot be opened. Choose another one."
 5. Open the body. If this fails: "This backup is damaged. Choose another one."
 6. Check the copy: app marker `DKBT`, schema version not newer than the app, `integrity_check`, `foreign_key_check`, and every trigger, view and index equal to the app's own schema (a changed file could carry its own rules).
-7. Write the copy to a new file in the private folder, run open migrations on it, then replace `bonds.db` in one step. Until this step nothing on the phone has changed.
+7. Write the copy to a new file in the private folder, run open migrations on it, then close every database connection, replace `bonds.db` in one step, remove the old `bonds.db-wal` and `bonds.db-shm`, and open it again. The old side files must go: SQLite would apply them to the new file. Until this step nothing on the phone has changed.
 8. Keep the locking key on this phone, so that daily backups go on.
 9. A restore that fails or is stopped leaves the app empty, and the question is asked again.
 10. If the data file of an app in use is damaged, the owner installs the app again and restores; the fault page says so.
@@ -92,7 +92,7 @@ Accepted numbers are fixed per format number: a file that names other scrypt num
 | Part | Work |
 |---|---|
 | App shell | extra lock pages, reminder, app lock check, SecretStore for the locking key |
-| Engine, backup service | copy, lock, upload, list, restore; the password reaches it once over the guarded local connection and is dropped after use |
+| Engine, backup service | copy, lock, upload, list, restore; the password reaches it once over the guarded local connection and is dropped after use. The Drive account's address and the time of the last e-mail are kept with the two Google connections in the SecretStore, not in the database |
 | Database | no change: `is_drive_connected`, `last_backup_at`, `snapshot_status`, `last_backup_schema_version` and `last_backup_hash_algorithm` exist |
 | Libraries | scrypt from Python's `hashlib`; AES-256-GCM from the `cryptography` package; no own encryption code |
 
@@ -103,7 +103,7 @@ Operations (contract 0.5.0, CR-API-13): `startDriveConnect`, `disconnectDrive`, 
 | # | Test | State |
 |---|---|---|
 | 1 | Right password gives back the same data; wrong password, changed header, damaged and cut-short file are refused; no readable text in the file | **tried on 2026-12-20** on the computer with the real schema and 12.7 MB: all as expected, password key in 0.7 s. This becomes an automatic test |
-| 2 | `cryptography` and scrypt with these numbers run on the test phone under Python 3.13 | open, before building: Flet lists prebuilt Android packages of `cryptography`, but a build for exactly this version is not confirmed |
+| 2 | `cryptography` and scrypt with these numbers run on the test phone under Python 3.13 | open, before building: Flet lists prebuilt Android packages of `cryptography`, but a build for exactly this version is not confirmed. The test also watches the memory: scrypt needs 128 MiB for a moment, which a phone with little memory may refuse; then the owner sees "Could not back up" and nothing changes |
 | 3 | Backup on one phone, restore on another, within 5 minutes | open |
 | 4 | Upload cut off half-way keeps the older backups | open |
 | 5 | Foreign file, newer schema, changed triggers are refused | partly covered by `test_p5_storage.py` |

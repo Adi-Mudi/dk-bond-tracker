@@ -2,7 +2,7 @@
   "id": "backend-query-index-map",
   "kind": "query_index_map",
   "checkpoint": "S5-L5-9.2",
-  "version": "1.0.2+backup-operations-in-contract",
+  "version": "1.0.3+backup-operations-in-contract",
   "generated_by": "design/backend/tools/gen_query_index_map.py",
   "data": "DB lane P3 heavy 10-year load (random.seed(1)): 400 companies / instruments / positions, 250 holdings × 120 months = 30,000 payments, ~5,400 alerts, 20,000 change-log rows",
   "sqlite": "3.46.1",
@@ -241,7 +241,7 @@
     {
       "id": "R20",
       "repository_method": "app_settings.get",
-      "used_by": "getPrefs, updatePrefs, autoFetchConsent, autoFetchSync, testEmailAlert, startGmailConnect, oauthCallback, disconnectGmail, startDriveConnect, disconnectDrive, listBackups, createBackup, restoreBackup, setExtraLock, removeExtraLock, checkExtraLock, getDashboard",
+      "used_by": "getPrefs, updatePrefs, autoFetchConsent, autoFetchSync, testEmailAlert, startGmailConnect, oauthCallback, disconnectGmail, getDashboard",
       "sql": "SELECT id, is_amounts_hidden, is_startup_amounts_hidden, row_version FROM app_settings LIMIT 1",
       "plan": "SCAN app_settings",
       "indexes": [
@@ -253,7 +253,7 @@
     {
       "id": "R21",
       "repository_method": "app_settings.update_versioned",
-      "used_by": "updatePrefs, autoFetchConsent, oauthCallback, disconnectGmail, disconnectDrive, createBackup, setExtraLock, removeExtraLock (optimistic, S5-L1-1.4)",
+      "used_by": "updatePrefs, autoFetchConsent, oauthCallback, disconnectGmail (optimistic, S5-L1-1.4)",
       "sql": "UPDATE app_settings SET is_amounts_hidden = :h WHERE id = :id AND row_version = :v",
       "plan": "SEARCH app_settings USING INDEX sqlite_autoindex_app_settings_1 (id=?)",
       "indexes": [
@@ -285,6 +285,56 @@
       ],
       "full_scan": false,
       "why_ok": "index lookup"
+    },
+    {
+      "id": "R24",
+      "repository_method": "app_settings.backup_state",
+      "used_by": "getPrefs, listBackups, createBackup, setExtraLock, removeExtraLock, disconnectDrive (the key, the address and the grant are in the SecretStore)",
+      "sql": "SELECT id, is_drive_connected, last_backup_at, snapshot_status, last_backup_schema_version, last_backup_hash_algorithm, row_version FROM app_settings LIMIT 1",
+      "plan": "SCAN app_settings",
+      "indexes": [
+        "none"
+      ],
+      "full_scan": true,
+      "why_ok": "single-row table (trigger ONE)"
+    },
+    {
+      "id": "R25",
+      "repository_method": "app_settings.update_backup_state",
+      "used_by": "createBackup, setExtraLock, removeExtraLock after the upload is checked; oauthCallback and disconnectDrive set is_drive_connected (optimistic, S5-L1-1.4)",
+      "sql": "UPDATE app_settings SET is_drive_connected = :c, last_backup_at = :t, snapshot_status = :s, last_backup_schema_version = :n, last_backup_hash_algorithm = :a WHERE id = :id AND row_version = :v",
+      "plan": "SEARCH app_settings USING INDEX sqlite_autoindex_app_settings_1 (id=?)",
+      "indexes": [
+        "sqlite_autoindex_app_settings_1"
+      ],
+      "full_scan": false,
+      "why_ok": "index lookup"
+    },
+    {
+      "id": "R26",
+      "repository_method": "app.is_empty",
+      "used_by": "restoreBackup (BK-4): refused as soon as one bond or goal is saved",
+      "sql": "SELECT EXISTS (SELECT 1 FROM bond_position) OR EXISTS (SELECT 1 FROM goal)",
+      "plan": "SCAN CONSTANT ROW | SCALAR SUBQUERY 1 | SCAN bond_position USING COVERING INDEX ix_bond_position_goal_id | SCALAR SUBQUERY 2 | SCAN goal USING COVERING INDEX sqlite_autoindex_goal_1",
+      "indexes": [
+        "ix_bond_position_goal_id",
+        "sqlite_autoindex_goal_1"
+      ],
+      "full_scan": true,
+      "why_ok": "stops at the first row"
+    },
+    {
+      "id": "R27",
+      "repository_method": "app.count_restored",
+      "used_by": "restoreBackup answer: number of bonds and goals",
+      "sql": "SELECT (SELECT COUNT(*) FROM bond_position), (SELECT COUNT(*) FROM goal)",
+      "plan": "SCAN CONSTANT ROW | SCALAR SUBQUERY 1 | SCAN bond_position USING COVERING INDEX ix_bond_position_goal_id | SCALAR SUBQUERY 2 | SCAN goal USING COVERING INDEX sqlite_autoindex_goal_1",
+      "indexes": [
+        "ix_bond_position_goal_id",
+        "sqlite_autoindex_goal_1"
+      ],
+      "full_scan": true,
+      "why_ok": "once per restore, at most some hundred rows: scan"
     }
   ],
   "unexplained_full_scans": []

@@ -70,7 +70,7 @@ OFFLINE_TEXT = {
 #            removal or move of a bond, the privacy and lock controls, backup, and the data-clearing jobs.
 #   Normal = could write a wrong value: every other feature that changes stored data or starts a fetch.
 #   Low    = could only show a wrong or missing value or a layout fault: read-only and presentation features.
-HIGH_OPS = {"startGmailConnect", "oauthCallback", "disconnectGmail", "startDriveConnect", "disconnectDrive", "createBackup", "restoreBackup", "setExtraLock", "removeExtraLock", "testEmailAlert", "sendFeedback", "retryFeedback",
+HIGH_OPS = {"startGmailConnect", "oauthCallback", "disconnectGmail", "startDriveConnect", "disconnectDrive", "createBackup", "restoreBackup", "setExtraLock", "removeExtraLock", "checkExtraLock", "testEmailAlert", "sendFeedback", "retryFeedback",
             "deleteWatchBond", "removeInvalidBond", "moveBond", "autoFetchConsent"}
 HIGH_FEATS = {"FEAT-034", "FEAT-151", "FEAT-156", "FEAT-157", "FEAT-158", "FEAT-163", "FEAT-197", "FEAT-231", "FEAT-239"}
 # Normal: writes stored data (a C, U or D letter in the coverage tables) or starts an outside call (a gateway, or an

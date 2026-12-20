@@ -195,6 +195,8 @@ FORMULA = {
  "payout-schedule-page.items": ("monthly_payment rows over all holdings in date order; kind sched = not recorded, paid = recorded, matured = maturity or exit; scheduled amount = bond.interestPayout (DB-C5)", "Monthly Payment"),
  "prefs.gmailConnected": ("TRUE while the SecretStore (Android Keystore) holds a Gmail send-only grant; never read from the database (OD-3)", "App Settings"),
  "prefs.extraLockOn": ("TRUE while the backup key in the SecretStore was made from a password; never read from the database (CR-API-13)", "App Settings"),
+ "prefs.driveEmailAddress": ("the address Google Drive gave when the owner connected; never read from the database (CR-API-13)", "App Settings"),
+ "prefs.lastEmailSentAt": ("time of the last e-mail Gmail accepted; kept with the connection, never read from the database (CR-API-13)", "App Settings"),
  "restore-result.bonds": ("COUNT(*) of bond_position after the restore", "Bond Position"),
  "restore-result.goals": ("COUNT(*) of goal after the restore", "Goal"),
  "search-page.items": (SEARCH + "each row per search-result.*", "Bond Position"),

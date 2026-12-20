@@ -2,7 +2,7 @@
   "id": "backend-data-access-service-notes",
   "kind": "data_access_notes",
   "checkpoint": "S5-L5-9.1",
-  "version": "1.1.1+backup-operations-in-contract",
+  "version": "1.1.2+backup-operations-in-contract",
   "generated_by": "design/backend/tools/gen_data_access_notes.py",
   "sources": [
     "design/backend/service-layer-plan.json",
@@ -507,7 +507,8 @@
       ],
       "queries": [
         "R20",
-        "R21"
+        "R21",
+        "R24"
       ],
       "isolation": "SERIALIZABLE (SQLite: one writer at a time by the database write lock; a read transaction sees one WAL snapshot) — S5-L1-1.2",
       "locks": "no row locks; the database write lock is taken at BEGIN IMMEDIATE, waiting at most busy_timeout = min(deadline, 5 s) — S5-L1-1.5, S5-L3-6.2",
@@ -652,7 +653,9 @@
       ],
       "queries": [
         "R20",
-        "R21"
+        "R21",
+        "R24",
+        "R25"
       ],
       "isolation": "SERIALIZABLE (SQLite: one writer at a time by the database write lock; a read transaction sees one WAL snapshot) — S5-L1-1.2",
       "locks": "no row locks; the database write lock is taken at BEGIN IMMEDIATE, waiting at most busy_timeout = min(deadline, 5 s) — S5-L1-1.5, S5-L3-6.2",
@@ -730,8 +733,10 @@
         }
       ],
       "queries": [
-        "R20",
-        "R21"
+        "R24",
+        "R25",
+        "R26",
+        "R27"
       ],
       "isolation": "SERIALIZABLE (SQLite: one writer at a time by the database write lock; a read transaction sees one WAL snapshot) — S5-L1-1.2",
       "locks": "no row locks; the database write lock is taken at BEGIN IMMEDIATE, waiting at most busy_timeout = min(deadline, 5 s) — S5-L1-1.5, S5-L3-6.2",

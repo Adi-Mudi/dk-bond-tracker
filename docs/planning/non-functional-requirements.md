@@ -94,12 +94,12 @@ The approved register is carried unchanged; these notes from the locked design (
 - **A4** (minsdk): the scaffold frontend/android/app/build.gradle.kts uses flutter.minSdkVersion / targetSdkVersion (not pinned). NFR-P2 stays open: pin minSdk 24 (or the Flutter default if higher) at the first build — handoff HO-NFR-01.
 - **A5** (signed status): read as: the numbers were signed in the NFR-P4 pack (approval_record signed_items NFR-P4, 2026-12-05); NFR-P1 is left only for the measuring tool and minSdk confirmation (NFR-P2, NFR-P3). Final confirmation with the Developer signature.
 - **A6** (backend numbers): the back-end design uses the same numbers: inputs.json quality_goals (PERF-001 2.0 s, CAP-001 3.0 s, PERF-004 3.5 s, REL-005 10 s, REL-007 5 min), errors-detail NFR-OBS-001 (7 days / 5 MB), DB inputs_baseline §7 latency targets. One source: this register.
-- **A7** (requirement quality): ISO/IEC/IEEE 29148 quality check of the 34 records (2026-12-17): all have one metric, one threshold, conditions and a verification (verifiable, unambiguous). Not singular: NFR-FLX-002 (signature check + in-place update without data loss — two requirements) and NFR-CAP-002 (behaviour + the SQLite design that meets it). Inconsistent: NFR-CMP-001 (API 24) vs the Android PSRS (API 28) — HO-NFR-01. Inactive until SEC-P7: NFR-REL-004 and the Drive half of REL-002 / REL-007 (A2). Also: NFR-MNT-003 is compound (one living home + an AGY gate) and names AGY only, while the audit rule now uses two auditors (AGY + OpenCode); NFR-UX-002 keeps an open choice inside its threshold ("Developer confirms AA vs AAA") — the target in use is AA. the approved register is not edited here; HO-NFR-09 proposes to the Developer at final sign-off: split FLX-002, CAP-002 and MNT-003 into singular records, update MNT-003 to the two-auditor rule, and close the AA / AAA choice in UX-002 (AA).
+- **A7** (requirement quality): ISO/IEC/IEEE 29148 quality check of the 34 records (2026-12-17): all have one metric, one threshold, conditions and a verification (verifiable, unambiguous). Not singular: NFR-FLX-002 (signature check + in-place update without data loss — two requirements) and NFR-CAP-002 (behaviour + the SQLite design that meets it). Inconsistent: NFR-CMP-001 (API 24) vs the Android PSRS (API 28) — HO-NFR-01. Inactive until the flag DRIVE_BACKUP is switched on: NFR-REL-004 and the Drive half of REL-002 / REL-007 (A2). Also: NFR-MNT-003 is compound (one living home + an AGY gate) and names AGY only, while the audit rule now uses two auditors (AGY + OpenCode); NFR-UX-002 keeps an open choice inside its threshold ("Developer confirms AA vs AAA") — the target in use is AA. the approved register is not edited here; HO-NFR-09 proposes to the Developer at final sign-off: split FLX-002, CAP-002 and MNT-003 into singular records, update MNT-003 to the two-auditor rule, and close the AA / AAA choice in UX-002 (AA).
 - **A8** (rollback correction): date: 2026-12-17; change: after lock, by change control (minor wording; no target changed): "previous APK reinstalled / kept for rollback" corrected to roll-forward in verification_2026_12.release.rollout and compatibility_maintainability_2026_12.upkeep.delivery — Android blocks APK downgrade without uninstall. Found while drafting the deployment design.; approval: PROVISIONAL under the Developer's delegation; recorded in design/nfr/lock-record.json changes
 
 ## 9. Requirements by category
 
-Read every table with §8: for example NFR-REL-004 and the Drive half of NFR-REL-002 / REL-007 are inactive until SEC-P7 opens (A2), and the NFR-UX-002 target in use is AA (A7).
+Read every table with §8: for example NFR-REL-004 and the Drive half of NFR-REL-002 / REL-007 are inactive until the flag DRIVE_BACKUP is switched on (A2), and the NFR-UX-002 target in use is AA (A7).
 
 ### ISO 25010-1 functional suitability
 
@@ -258,8 +258,8 @@ Each topic of the non-functional checklist (groups 7, 10, 11, 12 and 13) with wh
 - design/integration/catalog.json (14 seams with versions: GitHub API 2022-11-28, Gmail API v1, OAuth 2.0, unversioned sources pinned by fixtures) + local formats: JSON over loopback (contracts/openapi.yaml OAS 3.1.1), SQLite 3 file format, encrypted backup file (off until its proofs pass). Owner: the Developer. — *design/nfr/nfr-design.json › compatibility_maintainability_2026_12.inputs.integrations_formats*
 - UTF-8, JSON (RFC 8259) with OpenAPI 3.1.1, RFC 3339 / ISO 8601 UTC timestamps, ISO 4217 money in minor units, RFC 9457 problem details, OAuth 2.0 authorization code + PKCE (Google) — contracts/shared-conventions.json. — *design/nfr/nfr-design.json › compatibility_maintainability_2026_12.interop.standards*
 - one app sandbox: no background services or wake locks in v1, app-private storage only, no global settings changed, the engine binds 127.0.0.1 only; uninstall removes everything (backup in Drive stays — owner's choice). — *design/nfr/nfr-design.json › compatibility_maintainability_2026_12.interop.coexistence*
-- no export by owner ruling (ST-D1, retention-and-erasure.md): the Drive backup is the only copy-out and it is held (SEC-P7); the owner is the only data subject and holds the file on the phone. This is final: nothing is ever exported or shared from the app (Developer ruling FE-S-06, 2026-12-18; PRD AF-A11, WL-F2). — *design/nfr/nfr-design.json › compatibility_maintainability_2026_12.interop.export*
-- Note — the Drive backup named here is held behind SEC-P7 in version 1 (§8 A2): until the encryption spec is signed, no backup copy leaves the phone — *this document*
+- no export by owner ruling (ST-D1, retention-and-erasure.md): the Drive backup is the only copy-out and it is off until the flag DRIVE_BACKUP is switched on; the owner is the only data subject and holds the file on the phone. This is final: nothing is ever exported or shared from the app (Developer ruling FE-S-06, 2026-12-18; PRD AF-A11, WL-F2). — *design/nfr/nfr-design.json › compatibility_maintainability_2026_12.interop.export*
+- Note — the Drive backup named here is off until its proofs pass (§8 A2, design/security/backup-encryption.md): until then no backup copy leaves the phone — *this document*
 
 ### 7.2 Flexibility — scalability, adaptability, installability
 
@@ -282,7 +282,7 @@ Each topic of the non-functional checklist (groups 7, 10, 11, 12 and 13) with wh
 - Drive OAuth + auto-fetch toggles stored in alert_prefs/app; not a multi-user consent register (single user) — *design/security/security-design.json › baseline_security_plan.erasure_map.consent_records*
 - no dark patterns: no ads, no upsell, no nagging; consent is an action and is reversible (email alerts, Gmail connect); no streaks or pressure. — *design/nfr/nfr-design.json › usability_accessibility_2026_12.principles.engagement*
 - database ≈ 11.6 MB at 10 years; logs ≤ 5 MB × 5 files, 7 days (NFR-OBS-001); debug failure pages ≤ 10 files, 7 days; SQLITE_FULL runbook (design/db/operations/runbooks.md). — *design/nfr/nfr-design.json › performance_capacity_2026_12.capacity.storage_logs*
-- Note — the Drive backup named here is held behind SEC-P7 in version 1 (§8 A2): until the encryption spec is signed, no backup copy leaves the phone — *this document*
+- Note — the Drive backup named here is off until its proofs pass (§8 A2, design/security/backup-encryption.md): until then no backup copy leaves the phone — *this document*
 
 ### 7.5 Localisation — locales, text expansion, RTL
 
@@ -387,7 +387,7 @@ Each topic of the non-functional checklist (groups 7, 10, 11, 12 and 13) with wh
 
 ### 11.2 RPO and RTO
 
-- RPO: zero committed writes lost on a crash (NFR-REL-001); on phone loss — the last Drive backup (NFR-REL-004), but Drive is held (SEC-P7), so today the off-device RPO is unbounded. RTO: restart ≤ 10 s (NFR-REL-005), full restore ≤ 5 min for ≤ 10k ledger rows (NFR-REL-007). — *design/nfr/nfr-design.json › reliability_2026_12.availability.rpo_rto*
+- RPO: zero committed writes lost on a crash (NFR-REL-001); on phone loss — the last Drive backup (NFR-REL-004), but the flag DRIVE_BACKUP is off, so today the off-device RPO is unbounded. RTO: restart ≤ 10 s (NFR-REL-005), full restore ≤ 5 min for ≤ 10k ledger rows (NFR-REL-007). — *design/nfr/nfr-design.json › reliability_2026_12.availability.rpo_rto*
 - maximum tolerable downtime of the app: 1 day (the owner records payments monthly and checks payouts a few times a week); of an outside source: indefinite (last-known data, 11 sources). — *design/nfr/nfr-design.json › reliability_2026_12.availability.mtd*
 
 ### 11.3 Degraded behaviour
@@ -478,7 +478,7 @@ Each topic of the non-functional checklist (groups 7, 10, 11, 12 and 13) with wh
 
 ### 13.7 Adaptability
 
-- a new data source: one gateway module + fixtures + vendor row (≈ 1–2 days; integration S8-L1-1.13); a source retired: is_enabled off + gateway removed (≈ ½ day; outline S8-L1-1.11); Drive backup enabled after SEC-P7: flag DRIVE_BACKUP cleared, contract MINOR (≈ 1 week); 10× data (5,000 bonds): index and paging review against P8 (≈ 2 days; capacity growth_trigger); a second platform (iOS): Flutter shell reuse, engine embedding re-done (weeks; not planned); new contract MAJOR (OD-1 bundle): version 1.0.0 with deprecation window (contract governance) — *design/nfr/nfr-design.json › compatibility_maintainability_2026_12.inputs.change_scenarios*
+- a new data source: one gateway module + fixtures + vendor row (≈ 1–2 days; integration S8-L1-1.13); a source retired: is_enabled off + gateway removed (≈ ½ day; outline S8-L1-1.11); Drive backup enabled after the proofs of SEC-P7: flag DRIVE_BACKUP switched on (≈ 1 week); 10× data (5,000 bonds): index and paging review against P8 (≈ 2 days; capacity growth_trigger); a second platform (iOS): Flutter shell reuse, engine embedding re-done (weeks; not planned); new contract MAJOR (OD-1 bundle): version 1.0.0 with deprecation window (contract governance) — *design/nfr/nfr-design.json › compatibility_maintainability_2026_12.inputs.change_scenarios*
 - a change touching ≤ 3 files: PR, CI ≤ 15 minutes (NFR-MNT-004), auditor review, merge — target ≤ 1 day from start to merged. — *design/nfr/nfr-design.json › compatibility_maintainability_2026_12.upkeep.modifiability*
 
 ### 13.8 Form factors
@@ -488,7 +488,7 @@ Each topic of the non-functional checklist (groups 7, 10, 11, 12 and 13) with wh
 
 ### 13.9 Export formats
 
-- no export by owner ruling (ST-D1, retention-and-erasure.md): the Drive backup is the only copy-out and it is held (SEC-P7); the owner is the only data subject and holds the file on the phone. This is final: nothing is ever exported or shared from the app (Developer ruling FE-S-06, 2026-12-18; PRD AF-A11, WL-F2). — *design/nfr/nfr-design.json › compatibility_maintainability_2026_12.interop.export*
+- no export by owner ruling (ST-D1, retention-and-erasure.md): the Drive backup is the only copy-out and it is off until the flag DRIVE_BACKUP is switched on; the owner is the only data subject and holds the file on the phone. This is final: nothing is ever exported or shared from the app (Developer ruling FE-S-06, 2026-12-18; PRD AF-A11, WL-F2). — *design/nfr/nfr-design.json › compatibility_maintainability_2026_12.interop.export*
 - Note — nothing is ever exported or shared from the app (Developer ruling FE-S-06, PRD AF-A11, ST-X2); there is no export format, and none is planned — *this document*
 
 ### 13.10 Support hours and response
@@ -513,7 +513,7 @@ Each topic of checklist groups 14–17 with the rule or design part that settles
 
 ### 14.3 One requirement = one measurable claim
 
-- ISO/IEC/IEEE 29148 quality check of the 34 records (2026-12-17): all have one metric, one threshold, conditions and a verification (verifiable, unambiguous). Not singular: NFR-FLX-002 (signature check + in-place update without data loss — two requirements) and NFR-CAP-002 (behaviour + the SQLite design that meets it). Inconsistent: NFR-CMP-001 (API 24) vs the Android PSRS (API 28) — HO-NFR-01. Inactive until SEC-P7: NFR-REL-004 and the Drive half of REL-002 / REL-007 (A2). Also: NFR-MNT-003 is compound (one living home + an AGY gate) and names AGY only, while the audit rule now uses two auditors (AGY + OpenCode); NFR-UX-002 keeps an open choice inside its threshold ("Developer confirms AA vs AAA") — the target in use is AA. the approved register is not edited here; HO-NFR-09 proposes to the Developer at final sign-off: split FLX-002, CAP-002 and MNT-003 into singular records, update MNT-003 to the two-auditor rule, and close the AA / AAA choice in UX-002 (AA). — *design/nfr/nfr-design.json › current_alignment_2026_12 › A7_requirement_quality*
+- ISO/IEC/IEEE 29148 quality check of the 34 records (2026-12-17): all have one metric, one threshold, conditions and a verification (verifiable, unambiguous). Not singular: NFR-FLX-002 (signature check + in-place update without data loss — two requirements) and NFR-CAP-002 (behaviour + the SQLite design that meets it). Inconsistent: NFR-CMP-001 (API 24) vs the Android PSRS (API 28) — HO-NFR-01. Inactive until the flag DRIVE_BACKUP is switched on: NFR-REL-004 and the Drive half of REL-002 / REL-007 (A2). Also: NFR-MNT-003 is compound (one living home + an AGY gate) and names AGY only, while the audit rule now uses two auditors (AGY + OpenCode); NFR-UX-002 keeps an open choice inside its threshold ("Developer confirms AA vs AAA") — the target in use is AA. the approved register is not edited here; HO-NFR-09 proposes to the Developer at final sign-off: split FLX-002, CAP-002 and MNT-003 into singular records, update MNT-003 to the two-auditor rule, and close the AA / AAA choice in UX-002 (AA). — *design/nfr/nfr-design.json › current_alignment_2026_12 › A7_requirement_quality*
 
 ### 14.4 Meter named
 

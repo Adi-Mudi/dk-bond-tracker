@@ -33,6 +33,7 @@ SERVICE_RAISES = {
     '422': 'RuleViolated → 422 validationError',
     '502': 'UpstreamFailed → 502 fetchFailed',
 }
+BACKUP_CODES = {'list_backups': 'driveNotConnected', 'create_backup': 'driveNotConnected / conflict', 'set_extra_lock': 'driveNotConnected / conflict', 'remove_extra_lock': 'driveNotConnected / conflict', 'restore_backup': 'appNotEmpty / appUpdateRequired / backupDamaged / driveNotConnected; RuleViolated → 400 backupPasswordWrong'}
 MIDDLEWARE = '400 / 413 / 415 schema and size checks, 401 nonce guard, 429 rate group, 500 central handler — raised before or around the service, never by it'
 
 
@@ -154,6 +155,8 @@ for s in notes['services']:
             errs = [SERVICE_RAISES[c] for c in SERVICE_RAISES if c in op['responses']]
             if op_id == 'moveBond':
                 errs = [e.replace('409 conflict', '409 conflict / companyLimitExceeded') for e in errs]
+            if o['function'] in BACKUP_CODES:
+                errs = [e.replace('409 conflict', '409 ' + BACKUP_CODES[o['function']]) for e in errs]
             rows.append({
                 'service': s['service'], 'method': fn, 'door': f'{m} {path} ({op_id})',
                 'inputs': inputs_of(op), 'output': output_of(op),

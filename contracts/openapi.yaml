@@ -2,7 +2,7 @@ openapi: 3.1.1
 jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
 info:
   title: DK Bond Tracker — JSON API
-  version: 0.5.0-dev.3+four-states-and-drive-backup
+  version: 0.5.0-dev.4+backup-errors-and-page-values
   description: 'Layer-1 contract: the future JSON API that the Flutter app (consumer) calls over loopback HTTP.
     Contract-first — written before the JSON API wave implements it.
 
@@ -4783,6 +4783,8 @@ paths:
                 gmailConnected: false
                 driveConnected: false
                 extraLockOn: false
+                driveEmailAddress: null
+                lastEmailSentAt: null
           headers:
             ETag:
               description: Opaque version of the item (from row_version, DB ADR-0008); send it back in If-Match on PATCH.
@@ -4842,7 +4844,7 @@ paths:
             schema:
               type: object
               additionalProperties: false
-              description: Partial prefs update — only user-settable fields; gmailConnected, driveConnected, extraLockOn + autoFetchComingSoon
+              description: Partial prefs update — only user-settable fields; gmailConnected, driveConnected, extraLockOn, driveEmailAddress, lastEmailSentAt + autoFetchComingSoon
                 are server-managed and not client-writable.
               properties:
                 hideAmounts:
@@ -4950,8 +4952,10 @@ paths:
                 gmailConnected: false
                 driveConnected: false
                 extraLockOn: false
+                driveEmailAddress: null
+                lastEmailSentAt: null
         '400':
-          description: Body contains unknown fields, wrong types, or attempts to set server-managed fields (gmailConnected/driveConnected/extraLockOn/autoFetchComingSoon)
+          description: Body contains unknown fields, wrong types, or attempts to set server-managed fields (gmailConnected/driveConnected/extraLockOn/driveEmailAddress/lastEmailSentAt/autoFetchComingSoon)
           content:
             application/problem+json:
               schema:
@@ -5073,6 +5077,8 @@ paths:
                 gmailConnected: false
                 driveConnected: false
                 extraLockOn: false
+                driveEmailAddress: null
+                lastEmailSentAt: null
         '400':
           description: consent missing or not boolean
           content:
@@ -5994,19 +6000,21 @@ paths:
                   hasExtraLock: false
                   isRestorable: true
         '409':
-          description: Google Drive is not connected
+          description: Google Drive is not connected (driveNotConnected)
           content:
             application/problem+json:
               schema:
                 $ref: ./schemas/problem.json
-              example:
-                code: conflict
-                title: Not possible now
-                status: 409
-                detail: Connect Google Drive first.
-                correlationId: 01J8XK9Q2M
+              examples:
+                notConnected:
+                  value:
+                    code: driveNotConnected
+                    title: Google Drive is not connected
+                    status: 409
+                    detail: Connect Google Drive first.
+                    correlationId: 01J8XK9Q2M
         '502':
-          description: Google revocation call failed — local Keystore cleared, retry revoke (IF-EXT-001)
+          description: 'Google Drive did not answer, or the permission has ended. Nothing changed.'
           content:
             application/problem+json:
               schema:
@@ -6015,7 +6023,7 @@ paths:
                 code: fetchFailed
                 title: Upstream fetch failed
                 status: 502
-                detail: An outside source did not answer; last-known data is kept. Retry later.
+                detail: Google Drive could not be reached. Nothing changed.
                 correlationId: 01J8XK9Q2M
         '500':
           description: Unexpected error — safe problem shape only, no internals (SEC-09)
@@ -6100,19 +6108,28 @@ paths:
                 detail: Check the request.
                 correlationId: 01J8XK9Q2M
         '409':
-          description: Google Drive is not connected, or another backup is running
+          description: Google Drive is not connected (driveNotConnected), or another backup is running (conflict)
           content:
             application/problem+json:
               schema:
                 $ref: ./schemas/problem.json
-              example:
-                code: conflict
-                title: Not possible now
-                status: 409
-                detail: Connect Google Drive first.
-                correlationId: 01J8XK9Q2M
+              examples:
+                notConnected:
+                  value:
+                    code: driveNotConnected
+                    title: Google Drive is not connected
+                    status: 409
+                    detail: Connect Google Drive first.
+                    correlationId: 01J8XK9Q2M
+                running:
+                  value:
+                    code: conflict
+                    title: Another backup is running
+                    status: 409
+                    detail: Wait until the backup has finished.
+                    correlationId: 01J8XK9Q2M
         '502':
-          description: Google revocation call failed — local Keystore cleared, retry revoke (IF-EXT-001)
+          description: 'The backup could not be uploaded: no connection, Drive is full, or the permission has ended. The phone data and the older backups stay as they were (BK-7).'
           content:
             application/problem+json:
               schema:
@@ -6121,7 +6138,7 @@ paths:
                 code: fetchFailed
                 title: Upstream fetch failed
                 status: 502
-                detail: An outside source did not answer; last-known data is kept. Retry later.
+                detail: Google Drive could not be reached. Nothing changed.
                 correlationId: 01J8XK9Q2M
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
@@ -6188,7 +6205,7 @@ paths:
                   type: 
                   - string
                   - 'null'
-                  minLength: 12
+                  minLength: 1
                   maxLength: 128
                   writeOnly: true
                   x-data-class: restricted
@@ -6211,35 +6228,60 @@ paths:
                 bonds: 14
                 goals: 3
         '400':
-          description: Wrong password, or this backup was changed (errors names password)
+          description: Wrong password, or this backup was changed (backupPasswordWrong); body not valid (validationError)
           content:
             application/problem+json:
               schema:
                 $ref: ./schemas/problem.json
-              example:
-                code: validationError
-                title: Request not valid
-                status: 400
-                detail: The password has 12 to 128 characters.
-                correlationId: 01J8XK9Q2M
+              examples:
+                password:
+                  value:
+                    code: backupPasswordWrong
+                    title: Wrong password, or this backup was changed
+                    status: 400
+                    detail: Try again.
+                    correlationId: 01J8XK9Q2M
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description: The app already holds data, the backup was made by a newer app, or the file is damaged
+          description: 'One code per cause: appNotEmpty, appUpdateRequired, backupDamaged, driveNotConnected'
           content:
             application/problem+json:
               schema:
                 $ref: ./schemas/problem.json
-              example:
-                code: conflict
-                title: Not possible now
-                status: 409
-                detail: Restore works only in a new app.
-                correlationId: 01J8XK9Q2M
+              examples:
+                notEmpty:
+                  value:
+                    code: appNotEmpty
+                    title: The app already holds data
+                    status: 409
+                    detail: Restore works only in a new app.
+                    correlationId: 01J8XK9Q2M
+                newer:
+                  value:
+                    code: appUpdateRequired
+                    title: Update the app first
+                    status: 409
+                    detail: This backup was made by a newer app.
+                    correlationId: 01J8XK9Q2M
+                damaged:
+                  value:
+                    code: backupDamaged
+                    title: This backup is damaged
+                    status: 409
+                    detail: Choose another backup.
+                    correlationId: 01J8XK9Q2M
+                notConnected:
+                  value:
+                    code: driveNotConnected
+                    title: Google Drive is not connected
+                    status: 409
+                    detail: Connect Google Drive first.
+                    correlationId: 01J8XK9Q2M
         '429':
           $ref: '#/components/responses/RateLimited'
         '502':
-          description: Google revocation call failed — local Keystore cleared, retry revoke (IF-EXT-001)
+          description: 'The backup could not be downloaded. The app stays empty and the owner can try again (BK-7).'
           content:
             application/problem+json:
               schema:
@@ -6248,7 +6290,7 @@ paths:
                 code: fetchFailed
                 title: Upstream fetch failed
                 status: 502
-                detail: An outside source did not answer; last-known data is kept. Retry later.
+                detail: Google Drive could not be reached. Nothing changed.
                 correlationId: 01J8XK9Q2M
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
@@ -6361,19 +6403,28 @@ paths:
                 detail: The password has 12 to 128 characters.
                 correlationId: 01J8XK9Q2M
         '409':
-          description: Google Drive is not connected, or another backup is running
+          description: Google Drive is not connected (driveNotConnected), or another backup is running (conflict)
           content:
             application/problem+json:
               schema:
                 $ref: ./schemas/problem.json
-              example:
-                code: conflict
-                title: Not possible now
-                status: 409
-                detail: Connect Google Drive first.
-                correlationId: 01J8XK9Q2M
+              examples:
+                notConnected:
+                  value:
+                    code: driveNotConnected
+                    title: Google Drive is not connected
+                    status: 409
+                    detail: Connect Google Drive first.
+                    correlationId: 01J8XK9Q2M
+                running:
+                  value:
+                    code: conflict
+                    title: Another backup is running
+                    status: 409
+                    detail: Wait until the backup has finished.
+                    correlationId: 01J8XK9Q2M
         '502':
-          description: Google revocation call failed — local Keystore cleared, retry revoke (IF-EXT-001)
+          description: 'The new backup could not be uploaded. The extra lock and the older backups stay as they were (BK-7).'
           content:
             application/problem+json:
               schema:
@@ -6382,7 +6433,7 @@ paths:
                 code: fetchFailed
                 title: Upstream fetch failed
                 status: 502
-                detail: An outside source did not answer; last-known data is kept. Retry later.
+                detail: Google Drive could not be reached. Nothing changed.
                 correlationId: 01J8XK9Q2M
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
@@ -6455,19 +6506,35 @@ paths:
                   hasExtraLock: false
                   isRestorable: true
         '409':
-          description: Google Drive is not connected, the extra lock is off, or another backup is running
+          description: Google Drive is not connected (driveNotConnected), the extra lock is off or another backup is running (conflict)
           content:
             application/problem+json:
               schema:
                 $ref: ./schemas/problem.json
-              example:
-                code: conflict
-                title: Not possible now
-                status: 409
-                detail: The extra lock is off.
-                correlationId: 01J8XK9Q2M
+              examples:
+                notConnected:
+                  value:
+                    code: driveNotConnected
+                    title: Google Drive is not connected
+                    status: 409
+                    detail: Connect Google Drive first.
+                    correlationId: 01J8XK9Q2M
+                lockOff:
+                  value:
+                    code: conflict
+                    title: The extra lock is off
+                    status: 409
+                    detail: The extra lock is off.
+                    correlationId: 01J8XK9Q2M
+                running:
+                  value:
+                    code: conflict
+                    title: Another backup is running
+                    status: 409
+                    detail: Wait until the backup has finished.
+                    correlationId: 01J8XK9Q2M
         '502':
-          description: Google revocation call failed — local Keystore cleared, retry revoke (IF-EXT-001)
+          description: 'The new backup could not be uploaded. The extra lock stays on and the older backups stay as they were (BK-7).'
           content:
             application/problem+json:
               schema:
@@ -6476,7 +6543,7 @@ paths:
                 code: fetchFailed
                 title: Upstream fetch failed
                 status: 502
-                detail: An outside source did not answer; last-known data is kept. Retry later.
+                detail: Google Drive could not be reached. Nothing changed.
                 correlationId: 01J8XK9Q2M
         '500':
           description: Unexpected error — safe problem shape only, no internals (SEC-09)
@@ -6535,7 +6602,7 @@ paths:
               properties:
                 password:
                   type: string
-                  minLength: 12
+                  minLength: 1
                   maxLength: 128
                   writeOnly: true
                   x-data-class: restricted

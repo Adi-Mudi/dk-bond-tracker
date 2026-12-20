@@ -2,14 +2,14 @@
  "id": "dk-bond-tracker-deployment-design",
  "kind": "deployment_design",
  "title": "Deployment design — DK Bond Tracker",
- "version": "0.7.1-dev.1+backup-and-screenshot-wording",
+ "version": "0.7.1-dev.2+backup-and-screenshot-wording",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
  "rule": "One home for how builds reach the owner's phone. It does not copy the masters: AGENTS.md (versioning and branch rules), .github/workflows/ (release.yml, ci.yml, contract-lint.yml, db-migrate.yml, version-check.yml, tag-check.yml, structure-check.yml), tools/versioning/release.py, design/backend/runtime/runtime-outline.json and design/backend/runtime/runtime-detail.json (config, flags, start, shutdown), design/db/operations/ (migrations, backup, runbooks), design/security/ (signing, supply chain).",
  "overview_2026_12": {
   "scope_in": "One Android APK — the Flutter shell with the embedded Python 3.13 engine (serious_python) and the SQLite schema migrations it runs at start — built and signed in CI and published as a GitHub Release asset; the owner installs it on their phone (sideload). Environments: debug builds on developer devices and emulators, CI runners (tests, contract, layer and migration checks), the release build on the owner's phone. Also in scope: the repository release process on feat (release.yml: VERSION+suffix tag, CHANGELOG, GitHub Release) that versions every design and code change.",
-  "scope_out": "(1) servers, containers, cloud hosting and infrastructure-as-code — none exist (local-first app); (2) a web front end — dropped by platform scope; (3) Google Play distribution — not used in v1 (revisited if the app is published; Play rules are kept in view: HO-NFR-08); (4) Google Drive backup operations — off until the proofs of SEC-P7 pass; (5) iOS — not planned.",
+  "scope_out": "(1) servers, containers, cloud hosting and infrastructure-as-code — none exist (local-first app); (2) a web front end — dropped by platform scope; (3) Google Play distribution — not used in v1 (revisited if the app is published; Play rules are kept in view: HO-NFR-08); (4) switching on the Google Drive backup — it is in version 1, but its flag DRIVE_BACKUP stays off until the proofs of SEC-P7 pass; (5) iOS — not planned.",
   "deploy_vs_release": "deploy = the owner installs a new APK (the code reaches the phone); release = a feature becomes usable. They are separated by build-time feature flags (runtime-outline S10-L1-1.3: DRIVE_BACKUP held off until SEC-P7, DEBUG_TOOLS debug-only) and by the \"coming soon\" states of the locked design for v1.1 features; a repository release on feat (a tag) is not a deployment to the phone.",
   "transition_constraints": "no server and no remote update channel: an update reaches the phone only when the owner installs it; Android refuses a lower versionCode over a newer one without uninstalling (which deletes the app data), so there is no downgrade; the database migrates forward at start (≤ 10 s, NFR-REL-005) and an older engine refuses a newer database; signing: every update must be signed with the same release key, or Android rejects it; data stays on the phone in India (no residency issue); Play review time does not apply in v1.",
   "inputs": [

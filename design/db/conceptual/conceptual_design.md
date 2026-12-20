@@ -282,7 +282,7 @@ Owner of every entity: **Developer (data owner)**. Kind: **main** = stands alone
 | Instrument Change | This stores one change of a bond fact found by a fetch. | main · history | one per changed value | — (append-only) | DBC-28, DBC-41 |
 | Bond Position | This stores the owner's interest in one bond at one broker. | main · master (supertype) | one per save; ≤ 1 bought and unfinished per company (CR-016) | watching → holding → finished | DBC-01, DBC-07, DBC-35 |
 | Watchlist Entry | This stores the considering phase of a position. | main · master (subtype) | one per position | watching → moved / removed | DBC-11, DBC-22 |
-| Holding | This stores the purchase of a bond. | main · transaction (subtype) | one per position | on-going → maturing → matured; danger / delayed (derived) | DBC-10, DBC-23 |
+| Holding | This stores the purchase of a bond. | main · transaction (subtype) | one per position | on-going → maturing → matured; danger with its reason (derived) | DBC-10, DBC-23 |
 | Goal | This stores a savings target of the owner. | main · master | one per goal | active → achieved / archived | GL-13..36 |
 | Monthly Payment | This stores one payout of one holding for one month. | main · transaction | one per holding and month | scheduled → recorded | DBC-16, DBC-25, DBC-40 |
 | Change Log | This stores one action on a position. | main · history | one per action | — (append-only) | DBC-24 |

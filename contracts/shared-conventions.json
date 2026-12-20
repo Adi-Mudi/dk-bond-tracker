@@ -191,9 +191,14 @@
     "fetchFailed",
     "authRequired",
     "internalError",
-    "companyLimitExceeded"
+    "companyLimitExceeded",
+    "driveNotConnected",
+    "appNotEmpty",
+    "appUpdateRequired",
+    "backupDamaged",
+    "backupPasswordWrong"
    ],
-   "description": "Machine error code. companyLimitExceeded (409, moveBond only): invested amount above the company maximum (DBC-05/06); the owner acknowledges it (DBC-06); moveBond accepts limitOverride (DBC-07) but the version 1 app has no override screen and never sends it (OD-1, CR-API-05). Clients must tolerate unknown codes. x-catalog lists every code once with its statuses, problem type URI, title, when it happens, whether a retry helps and what the client does (the seven codes of design/backend/errors-logs/errors-and-logs.json plus companyLimitExceeded, added by CR-API-04; hand-off HO-CT-01 asks the back-end design to add it there). Codes are never removed or given a new meaning without a MAJOR version.",
+   "description": "Machine error code. companyLimitExceeded (409, moveBond only): invested amount above the company maximum (DBC-05/06); the owner acknowledges it (DBC-06); moveBond accepts limitOverride (DBC-07) but the version 1 app has no override screen and never sends it (OD-1, CR-API-05). Clients must tolerate unknown codes. x-catalog lists every code once with its statuses, problem type URI, title, when it happens, whether a retry helps and what the client does (the seven codes of design/backend/errors-logs/errors-and-logs.json plus companyLimitExceeded, added by CR-API-04, and the five backup codes, added by CR-API-13; hand-off HO-CT-01 asks the back-end design to add them there). Codes are never removed or given a new meaning without a MAJOR version.",
    "x-catalog": [
     {
      "code": "validationError",
@@ -288,6 +293,61 @@
      "when": "bug, unexpected exception, database busy past its timeout",
      "retryable": true,
      "clientAction": "retry once with the same Idempotency-Key; if it repeats, report it via feedback with the correlationId"
+    },
+    {
+     "code": "driveNotConnected",
+     "status": [
+      409
+     ],
+     "type": "https://dk-bond-tracker.local/problems/drive-not-connected",
+     "title": "Google Drive is not connected",
+     "when": "a backup operation without the Drive grant",
+     "retryable": false,
+     "clientAction": "show Connect Google Drive"
+    },
+    {
+     "code": "appNotEmpty",
+     "status": [
+      409
+     ],
+     "type": "https://dk-bond-tracker.local/problems/app-not-empty",
+     "title": "The app already holds data",
+     "when": "restoreBackup when one bond or goal is saved (BK-4)",
+     "retryable": false,
+     "clientAction": "leave the restore pages and open the Dashboard"
+    },
+    {
+     "code": "appUpdateRequired",
+     "status": [
+      409
+     ],
+     "type": "https://dk-bond-tracker.local/problems/app-update-required",
+     "title": "Update the app first",
+     "when": "restoreBackup of a backup made by a newer app",
+     "retryable": false,
+     "clientAction": "show Update the app first"
+    },
+    {
+     "code": "backupDamaged",
+     "status": [
+      409
+     ],
+     "type": "https://dk-bond-tracker.local/problems/backup-damaged",
+     "title": "This backup is damaged",
+     "when": "restoreBackup when the file fails its checks",
+     "retryable": false,
+     "clientAction": "go back to the list and choose another backup"
+    },
+    {
+     "code": "backupPasswordWrong",
+     "status": [
+      400
+     ],
+     "type": "https://dk-bond-tracker.local/problems/backup-password-wrong",
+     "title": "Wrong password, or this backup was changed",
+     "when": "restoreBackup with the extra lock when the password does not open the file",
+     "retryable": false,
+     "clientAction": "stay on the password page and let the owner try again"
     }
    ],
    "x-extensible-enum": [

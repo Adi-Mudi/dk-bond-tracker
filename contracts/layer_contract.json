@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-layer-contract-v1",
  "kind": "layer_contract",
  "title": "DK Bond Tracker — Level 2: Internal Layer Contract",
- "version": "1.2.2-dev.1+backup-service-and-methods",
+ "version": "1.2.2-dev.2+backup-service-and-methods",
  "status": "frozen — SIGNED 2026-12-13",
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
@@ -1173,7 +1173,7 @@
       ],
       "output": "200 backup-list",
       "errors_raised": [
-       "Conflict → 409 conflict",
+       "Conflict → 409 driveNotConnected",
        "UpstreamFailed → 502 fetchFailed"
       ],
       "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
@@ -1191,7 +1191,7 @@
       ],
       "output": "200 backup-result",
       "errors_raised": [
-       "Conflict → 409 conflict",
+       "Conflict → 409 driveNotConnected / conflict",
        "RuleViolated → 422 validationError",
        "UpstreamFailed → 502 fetchFailed"
       ],
@@ -1213,7 +1213,7 @@
       "output": "200 restore-result",
       "errors_raised": [
        "NotFound → 404 notFound",
-       "Conflict → 409 conflict",
+       "Conflict → 409 appNotEmpty / appUpdateRequired / backupDamaged / driveNotConnected; RuleViolated → 400 backupPasswordWrong",
        "RuleViolated → 422 validationError",
        "UpstreamFailed → 502 fetchFailed"
       ],
@@ -1233,7 +1233,7 @@
       ],
       "output": "200 backup-result",
       "errors_raised": [
-       "Conflict → 409 conflict",
+       "Conflict → 409 driveNotConnected / conflict",
        "RuleViolated → 422 validationError",
        "UpstreamFailed → 502 fetchFailed"
       ],
@@ -1253,7 +1253,7 @@
       ],
       "output": "200 backup-result",
       "errors_raised": [
-       "Conflict → 409 conflict",
+       "Conflict → 409 driveNotConnected / conflict",
        "UpstreamFailed → 502 fetchFailed"
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",

@@ -42,7 +42,7 @@ P0 type rules plus NULL-safe guards:
 |---|---|---|
 | **B8** two payment sets | `monthly_payment.recorded_at` | Not recorded: all amount and exit fields empty. **Regular**: received, TDS, principal and remarks filled; exit fields empty; principal ≤ received + TDS; **TDS ≤ 10% of interest** (half-paisa rounding allowed). **Early exit**: exit date, proceeds, reason and remark filled; regular amounts empty. |
 | **B13** override pair | `bond_position.limit_override_acknowledged_at` | override amount and acknowledgement both set or both empty |
-| **B14** alert targets | `alert.holding_id`, `alert.direction` | rating → bond only · payment due/delayed → holding + month · maturity → holding · fetch failed → neither · direction only on rating alerts |
+| **B14** alert targets | `alert.holding_id`, `alert.direction` | rating → bond only · payment due or missed → holding + month · maturity → holding · fetch failed → neither · direction only on rating alerts |
 | Date order | `goal.end_on`, `bond_instrument.maturity_on`, `fetch_run`/`job_run.finished_at` | end after start |
 
 ## 4. Generated column
@@ -88,8 +88,8 @@ Already enforced by P1 keys: **B3** one holding per position (PK), **B9** one pa
 
 Next: **P3, indexes** for the screens' filters, sorts and searches.
 
-## 8. P7 update (dual audit)
-- **58 triggers** now (56 + 2):
+## 8. P7 update (dual audit; history, today's count is in §7)
+- **58 triggers** at that time (56 + 2):
   - `tr_issuer_company_au_b1_rename`: B1 on a company rename (DBC-03);
   - `tr_alert_bu_dbc30_history`: alert type, severity and raised time never change (DBC-30).
 - Stricter CHECKs:
