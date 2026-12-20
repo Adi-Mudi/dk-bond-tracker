@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.12-dev.7+app-name-icon-start-and-schedule-decided",
+ "version": "0.2.12-dev.8+app-name-icon-start-and-schedule-decided",
  "date": "2026-12-20",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -99,11 +99,12 @@
    "suggestion": "\"Edit target\" opens the Add Bond form with the saved values; filled fields are shown locked and only empty ones can be filled, because your rule DBC-24 says entered data is never changed. \"View history\" opens a simple list of changes (date, what changed, old value, new value) in the style of the Payment rows; the watched bond page uses the Bond Detail layout without the payment parts",
    "severity": "high (missing screens)",
    "file": "frontend/confirmed/watchlist/watchlist_features.html, F2 destinations; watchlist_all_sections.html, lines 1088–1092",
-   "status": "on hold",
+   "status": "decided",
    "correction": "2026-12-18: the first suggestion forgot rule DBC-24",
-   "decision": "On hold: the Developer will look at it later (after version 1). (Developer, 2026-12-18)",
+   "decision": "Both menu items are shown with a COMING SOON label in version 1.",
    "picture": "fe-s-07-watchlist-menu.png",
-   "caption": "The menu on the Watchlist board: View history and Edit target parameters have no page behind them. \"Share prospectus\" is not built (FE-S-06)."
+   "caption": "The menu on the Watchlist board: View history and Edit target parameters have no page behind them. \"Share prospectus\" is not built (FE-S-06).",
+   "decision_by": "Developer, 2026-12-20"
   },
   {
    "id": "FE-S-08",
@@ -184,10 +185,10 @@
    "why": "In an app about money and privacy, a wrong promise is worse than no text.",
    "suggestion": "use the corrected texts; only words change, no layout. The full list, old and new side by side: docs/reviews/fe-design/screen-texts.proposed.json, part \"not_true\"",
    "severity": "high (wrong statements)",
-   "status": "waiting",
+   "status": "decided",
    "picture": "fe-s-13-untrue-texts.png",
    "caption": "Two examples, from Settings and About.",
-   "decision": "Decided: \"Storage Engine IndexedDB AES-256\" and \"Offline by design — data never leaves your device.\" are removed and must never appear in the app. Still to confirm: the other corrected texts of the list.",
+   "decision": "The app stays clean: ten of the 18 texts are removed, not reworded (list: screen-texts.proposed.json, \"remove this text\"). The others use the corrected words; the Watchlist text about brokers follows change 1 in docs/planning/v1-change-batch.md.",
    "decision_by": "Developer, 2026-12-20"
   },
   {
@@ -237,11 +238,11 @@
    "why": "The builder would build them now, or you would see buttons that do nothing.",
    "suggestion": "leave the two cards and the broker names out of version 1; alerts are on the Alerts page anyway",
    "severity": "medium",
-   "status": "waiting",
+   "status": "decided",
    "file": "frontend/confirmed/watchlist/watchlist_all_sections.html, windows 01 and 02",
    "picture": "fe-s-17-later-version-cards.png",
    "caption": "The two cards that belong to a later version.",
-   "decision": "Version 1: the rating alert card (WL-B1, WL-B2) and the suggested broker names (WL-C13). The rules are not changed: one company has one active bond (DBC-01), so the same ISIN cannot be saved for two brokers. Still to confirm: the compare-brokers card (WL-D6, WL-D7) then stays in a later version.",
+   "decision": "Version 1: the rating alert card (WL-B1, WL-B2) and the suggested broker names (WL-C13). The compare-brokers card (WL-D6, WL-D7) comes in a later version. The company rule is written out in docs/planning/v1-change-batch.md, change 1.",
    "decision_by": "Developer, 2026-12-20"
   },
   {
@@ -484,7 +485,9 @@
    "point": "Files in the locked folder design/frontend (guidelines/overview.md, components_contract.json and others) still name docs/design/, frontend/app and app_structure.html. The folders were renamed on 2026-12-08. The change list design/frontend/CHANGELOG.md ends on 2026-12-04.",
    "why": "Someone who follows these links finds nothing, or the old folder plan.",
    "suggestion": "allow me to correct only these links and the change list when the folders are locked (step 5.2); no design text and no screen changes",
-   "status": "open"
+   "status": "decided",
+   "decision": "Corrected: the old folder links in design/frontend now point to the present folders.",
+   "decision_by": "Developer, 2026-12-20"
   },
   {
    "id": "FE-B-01",
