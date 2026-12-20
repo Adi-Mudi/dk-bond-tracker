@@ -66,6 +66,8 @@ The folder rule in `CLAUDE.md` (back-end design stage folders) now names the new
 
 - **The Developer's tools kit keeps `db/changelog/`.** The plan (`tools/structure/structure.json`) and four checklists name `db/changelog/` for a server-side Liquibase changelog. This app has none: its only changelog is the on-device one in `db/on-device/` (plan entry `db/on-device/{schema-version}/`), so the conditional `db/changelog/` entries stay unused. The kit's own texts are the Developer's and are not edited here; read `db/changelog/` in them as `db/on-device/` for this project.
 - **The locked Stitch screens keep their old self-paths.** About 20 files in `design/frontend/stitch/confirmed/` (`INDEX.json`, `STITCH_LOCK_REGISTRY.json`, the manifests, `DESIGN.md`, …) still write `frontend/confirmed/`. They are locked and byte-identical to the approved import, so they are left as they are; the path means `design/frontend/stitch/confirmed/` today.
+- **`tmp/.gitkeep` taken out of version control** (audit round 1, AGY): the plan keeps `tmp/` as local scratch that is never committed. The empty file stays on disk; nothing was deleted.
+- **The kit's checklists:** when the implementation steps run (02_stack 3.2, 03_foundation, 08_db-build), their `db/changelog/` points are answered for `db/on-device/` (OpenCode round 2 note).
 - **Old review records** (briefs and responses of earlier batches) keep the paths of their day.
 
 ## How it was verified
