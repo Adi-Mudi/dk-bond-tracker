@@ -121,6 +121,7 @@ def import_rows(old, new):
                                  "maturityRedemption" if last else "interestAfterTds" if tds else "grossInterest", tds, net,
                                  "From the old app; the principal was not recorded there" if last else "From the old app", NOW))
             elif mine: left += [("payment", p["id"], "filled in after the Move") for p in mine]
+            if hold and not full: left.append(("incomplete", b["id"], f"in the Watchlist: a detail is missing; {len(mine)} payment(s) come in at the Move"))
             new.execute("RELEASE one")
         except (ValueError, sqlite3.IntegrityError) as e:
             new.execute("ROLLBACK TO one"); new.execute("RELEASE one")
@@ -159,7 +160,8 @@ def start(folder, stop_at=None):
         for k, i, why in left:
             if k != "payment":
                 new.execute("INSERT INTO alert (id, alert_type, severity, title, message, raised_at) VALUES (?, 'fetchFailed', 'Reminder', ?, ?, ?)",
-                            (new_id(), "Not brought over from the old app", f"Old {k} {i}: please add it by hand.", NOW))
+                            (new_id(), "Please complete this bond" if k == "incomplete" else "Not brought over from the old app",
+                             f"Old bond {i}: {why}." if k == "incomplete" else f"Old {k} {i}: please add it by hand.", NOW))
         assert not new.execute("PRAGMA foreign_key_check").fetchall()
         new.execute("COMMIT"); new.execute("PRAGMA wal_checkpoint(TRUNCATE)"); new.close(); old.close(); step("import done")
         os.replace(live, kept); step("between the renames")
@@ -219,13 +221,14 @@ def main():
                        payments=n("SELECT count(*) FROM monthly_payment"), finished=n("SELECT count(*) FROM v_bond_position WHERE has_final_exit"), goals=n("SELECT count(*) FROM goal"), net=n("SELECT sum(received_minor) FROM monthly_payment"))
             assert got == dict(positions=7, holdings=4, watching=3, payments=7, finished=1, goals=2, net=38438 + 42709 + 1 + 192188 + 23040 + 3023040 + 30750), got
             assert n("SELECT count(*) FROM bond_position WHERE saved_at <> " + str(NOW)) == 7, "saved_at"
-            assert n("SELECT count(*) FROM alert") == 4, "one alert per row that stays"
+            assert n("SELECT count(*) FROM alert WHERE title LIKE 'Not brought%'") == 4, "one alert per row that stays"
+            assert n("SELECT count(*) FROM alert WHERE title LIKE 'Please complete%'") == 2, "one alert per bond with a missing detail"
             assert n("SELECT coupon_percent FROM bond_instrument WHERE coupon_percent IS NOT NULL LIMIT 1") == 102500, "percent scale"
             assert n("PRAGMA integrity_check") == "ok"; c.close()
             print(f"stop: {stop or 'none':22} {got}")
             if stop is None:
                 names = {v: k for k, v in ids.items()}
-                for k, i, why in left: print("   stays in the old file:", k, names.get(i, i) if k == "bond" else i, "|", why)
+                for k, i, why in left: print("   named to the owner:" if k != "payment" else "   stays in the old file:", k, names.get(i, i) if k in ("bond", "incomplete") else i, "|", why)
     print("legacy import proof: OK")
 
 

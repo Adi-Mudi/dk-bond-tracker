@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.13+darker-typing-box-line-decided",
+ "version": "0.2.14-dev.1+builder-notes-approved",
  "date": "2026-12-20",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -533,7 +533,9 @@
    "point": "The design says each item remembers its screens and typed text is kept, but not what happens after Android itself closes the app to free memory. The quality targets ask for it (HO-NFR-06: typed text and position survive). The new Android back preview is mentioned nowhere.",
    "why": "You could lose a half-filled form after taking a call.",
    "suggestion": "build HO-NFR-06: restore the last screen, the scroll position and the typed text (never the amounts while the app is locked), and support the Android back preview; test both on the phone",
-   "status": "open"
+   "status": "decided",
+   "decision": "As suggested.",
+   "decision_by": "Developer, 2026-12-20"
   },
   {
    "id": "FE-B-04",
@@ -542,7 +544,9 @@
    "point": "The Goals page draws 11 icons of its own instead of the shared icon set (Material Symbols), and icons come in 16 different sizes. Some pages use slightly different greens, greys corner sizes (4, 6, 7, 8, 10, 12) and gaps (6, 10, 14 beside the usual 4, 8, 12, 16).",
    "why": "The pages would look almost, but not quite, the same.",
    "suggestion": "the builder uses the shared icons in three sizes (16, 24, 32) and the values of the one file (FE-D-01)",
-   "status": "open"
+   "status": "decided",
+   "decision": "As suggested.",
+   "decision_by": "Developer, 2026-12-20"
   },
   {
    "id": "FE-B-05",
@@ -551,7 +555,9 @@
    "point": "The rule exists (what happened, why, what to do next), but the messages were not written. They are now proposed: 20 situations, all 8 error codes of the engine and \"offline\".",
    "why": "Otherwise the builder writes \"Something went wrong\".",
    "suggestion": "use the part \"error_messages\" of screen-texts.proposed.json; all texts go into one text file, never into the code; whole sentences with named places, and an own text for one and for many (\"1 payout\", \"2 payouts\")",
-   "status": "open"
+   "status": "decided",
+   "decision": "As suggested.",
+   "decision_by": "Developer, 2026-12-20"
   },
   {
    "id": "FE-B-06",
@@ -560,7 +566,9 @@
    "point": "For Watchlist (36 parts) and Goals (21 parts) the seven questions are answered for each part: data, actions, states, feedback, rules, connection, screen sizes. Dashboard, Portfolio, Settings, Alerts, Search and About have only the short inventory row.",
    "why": "The builder would have to guess what a part shows while loading or when empty.",
    "suggestion": "before a part is built, its seven answers and its list of inputs are written in the same form and checked; the parts of the prepared list first. Its description stands beside the code of the part; the contract file only lists the parts (the two texts disagree on this today)",
-   "status": "open"
+   "status": "decided",
+   "decision": "As suggested.",
+   "decision_by": "Developer, 2026-12-20"
   },
   {
    "id": "FE-B-07",
@@ -569,7 +577,9 @@
    "point": "Two things are written nowhere: how \"Undo\" works after dismissing an alert (the engine has no call to bring an alert back), and that short messages stay longer when the phone is set so. Four more are only in the quality targets (design/nfr), not in the front-end texts: the right keyboard for each field, the phone turned sideways, messages read aloud, nothing flashes.",
    "why": "The builder would decide alone.",
    "suggestion": "the app sends \"dismiss\" only after the Undo time (5 seconds) is over; messages follow Android's own setting for longer display; the builder also gets the rules of design/nfr, usability part",
-   "status": "open"
+   "status": "decided",
+   "decision": "As suggested.",
+   "decision_by": "Developer, 2026-12-20"
   },
   {
    "id": "FE-B-08",
@@ -578,7 +588,9 @@
    "point": "Some texts inside the phones are notes for the review, not for the app: \"TAP ROW → opens BOND DETAIL\", \"BURIES HERE\", \"Step 1: Tap Details\", \"Search mounted in dynamic viewport …\", \"On save: matrix cell updates …\". The + button is drawn on forms and over the last rows (it covers \"Details\" on Goals and \"Confirm Move\"), although your rule AF-A7 hides it in forms. The date field on Move shows mm/dd/yyyy instead of your format.",
    "why": "A builder who copies the board would show these notes to you every day.",
    "suggestion": "leave the notes out; no + button on forms and inner pages; free space below the last row of a list; dates as 18 Dec 2026 (Goals keeps months only, such as Jan 2027, because it counts whole months); the keyboard and the bars never cover the field you are typing in",
-   "status": "open"
+   "status": "decided",
+   "decision": "As suggested.",
+   "decision_by": "Developer, 2026-12-20"
   },
   {
    "id": "FE-B-09",
@@ -587,7 +599,9 @@
    "point": "Written: pages never call the engine directly, one store for shared data (Riverpod), one place for calls (Dio). Not written: one state object per page, data that cannot be changed by accident, one place that hands out the parts (so tests can replace them), and how the data classes follow the API contract (open since the contract design, HO-CT-16).",
    "why": "Without these rules every page would be built a little differently.",
    "suggestion": "one Riverpod state class per page; data classes that cannot be changed, made from contracts/openapi.yaml; all parts handed out by Riverpod; timers, streams and listeners stop when their page closes; written into the folder standard (step 5.2) before the first page",
-   "status": "open"
+   "status": "decided",
+   "decision": "As suggested.",
+   "decision_by": "Developer, 2026-12-20"
   },
   {
    "id": "FE-B-10",
@@ -596,7 +610,9 @@
    "point": "The targets are set (a page opens within 2 seconds, the first start within 3.5 seconds), and the API design already says which calls each page makes when it opens (at most 3). Not written for the pages: which part must be visible first, that long lists build only the rows you see, that nothing is loaded in advance, and that the two fonts are stored inside the app (the boards load them from the internet). The essentials page also keeps all bonds in memory, which does not fit 500 bonds and paged lists. The API design (S4-L5-7.17) also assumes that About and Search show no sync time; with the one global top bar they do, and the number on the bell is needed on every page.",
    "why": "The app must also work without internet and with 500 bonds.",
    "suggestion": "the sync time and the number on the bell are asked once and kept in the shared memory for all pages, so no page makes more than 3 calls; first visible: the two number cards on Dashboard, the first card on the other lists; each page makes only the calls of the API design and loads nothing in advance; the shared memory holds the loaded pages, not everything; lists build rows on demand; Inter, JetBrains Mono and the icons are packed into the app, only the used signs",
-   "status": "open"
+   "status": "decided",
+   "decision": "As suggested.",
+   "decision_by": "Developer, 2026-12-20"
   },
   {
    "id": "FE-B-11",
@@ -605,7 +621,9 @@
    "point": "Your decision on FE-B-02 covers the screen reader and large text. Four things are not written: use by voice or by an outside button (Voice Access, Switch Access), another way for \"type the ISIN and hold 2 seconds\", that the spoken name contains the written text of a button, and stronger colours when the phone is set to high contrast.",
    "why": "Someone who cannot hold a button for 2 seconds could never remove a bond.",
    "suggestion": "the look stays the same; when a help tool is on, Remove asks a second time instead of the 2-second hold (the ISIN is still typed); the spoken name starts with the written text; with high contrast the light lines become darker; tested once with each tool",
-   "status": "open"
+   "status": "decided",
+   "decision": "As suggested.",
+   "decision_by": "Developer, 2026-12-20"
   }
  ],
  "checked_and_not_a_problem": [
