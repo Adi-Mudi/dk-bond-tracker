@@ -52,7 +52,7 @@ workspace "DK Bond Tracker" "A personal, local-first Android app that tracks one
         owner -> github "Downloads and installs the APK (sideload)" "HTTPS"
 
         deploymentEnvironment "Release" {
-            deploymentNode "Owner's Android phone" "Android 9+ (API 28+, default floor pending HO-NFR-01), arm64" "Android" {
+            deploymentNode "Owner's Android phone" "Android 9+ (API 28+, decided 2026-12-20), arm64" "Android" {
                 deploymentNode "App sandbox (applicationId, release build)" "The release app's private process and files: shell, engine, bonds.db and logs; no other app can read them." "Android app process" {
                     containerInstance dkbt.shell
                     containerInstance dkbt.engine
