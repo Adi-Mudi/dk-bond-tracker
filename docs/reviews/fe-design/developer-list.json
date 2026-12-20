@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.12-dev.4+app-name-icon-start-and-schedule-decided",
+ "version": "0.2.12-dev.5+app-name-icon-start-and-schedule-decided",
  "date": "2026-12-20",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -99,7 +99,9 @@
    "file": "frontend/confirmed/watchlist/watchlist_features.html, F2 destinations; watchlist_all_sections.html, lines 1088–1092",
    "status": "on hold",
    "correction": "2026-12-18: the first suggestion forgot rule DBC-24",
-   "decision": "On hold: the Developer will look at it later (after version 1). (Developer, 2026-12-18)"
+   "decision": "On hold: the Developer will look at it later (after version 1). (Developer, 2026-12-18)",
+   "picture": "fe-s-07-watchlist-menu.png",
+   "caption": "The menu on the Watchlist board: View history and Edit target parameters have no page behind them. \"Share prospectus\" is not built (FE-S-06)."
   },
   {
    "id": "FE-S-08",
@@ -163,7 +165,9 @@
    "why": "In bright light the fields can look like plain text.",
    "suggestion": "a slightly darker line for input fields only (#7A8696); cards and dividers keep the light line",
    "severity": "low",
-   "status": "open"
+   "status": "open",
+   "picture": "fe-s-12-field-edge.png",
+   "caption": "Left: the line as drawn. Right: the darker line #7A8696; the teal line of the fields you fill in stays."
   },
   {
    "id": "FE-S-13",
@@ -174,7 +178,9 @@
    "why": "In an app about money and privacy, a wrong promise is worse than no text.",
    "suggestion": "use the corrected texts; only words change, no layout. The full list, old and new side by side: docs/reviews/fe-design/screen-texts.proposed.json, part \"not_true\"",
    "severity": "high (wrong statements)",
-   "status": "open"
+   "status": "open",
+   "picture": "fe-s-13-untrue-texts.png",
+   "caption": "Two examples, from Settings and About."
   },
   {
    "id": "FE-S-14",
@@ -224,7 +230,9 @@
    "suggestion": "leave the two cards and the broker names out of version 1; alerts are on the Alerts page anyway",
    "severity": "medium",
    "status": "open",
-   "file": "frontend/confirmed/watchlist/watchlist_all_sections.html, windows 01 and 02"
+   "file": "frontend/confirmed/watchlist/watchlist_all_sections.html, windows 01 and 02",
+   "picture": "fe-s-17-later-version-cards.png",
+   "caption": "The two cards that belong to a later version."
   },
   {
    "id": "FE-S-18",
@@ -236,7 +244,9 @@
    "suggestion": "take \"Link to goal\" on the Move page into version 1; nothing new has to be drawn. For bonds you already own, allow the goal to be filled once on Bond Detail: one small new row there and one new field in the engine call updateBond",
    "severity": "high (a page without data)",
    "status": "open",
-   "file": "frontend/confirmed/watchlist/watchlist_all_sections.html, window 03"
+   "file": "frontend/confirmed/watchlist/watchlist_all_sections.html, window 03",
+   "picture": "fe-s-18-link-to-goal.png",
+   "caption": "The link on the Move to Portfolio page; it is marked for a later version."
   },
   {
    "id": "FE-S-19",
@@ -247,7 +257,9 @@
    "why": "Small pages, but each one would be a guess.",
    "suggestion": "simple pages in the style of Settings: text pages for Privacy, Release notes and License (Privacy also says that uninstalling the app deletes all data); a form with one text field for Feedback; a short accessibility note on About (HO-NFR-07); three rows for email alerts; the backup page is drawn when its encryption is designed (SEC-P7); Edit goal is the goal form filled in; a slide-up list for filter and sort; the search button opens Search; the DK circle opens Settings",
    "severity": "medium (missing small screens)",
-   "status": "open"
+   "status": "open",
+   "picture": "fe-s-19-no-page-behind.png",
+   "caption": "Rows and buttons without a drawn page behind them."
   },
   {
    "id": "FE-S-20",
@@ -258,7 +270,9 @@
    "why": "The same bond would be \"Danger\" on one page and \"Delayed\" on the next.",
    "suggestion": "four names on every page: Danger, Maturing, On-going, Matured; beside \"Danger\" the card says why: \"Missed payout\" or \"Rating lowered\"; \"Last payout\" stays as the text beside the date",
    "severity": "medium",
-   "status": "open"
+   "status": "open",
+   "picture": "fe-s-20-two-names.png",
+   "caption": "The same kind of problem, two names."
   },
   {
    "id": "FE-S-21",
@@ -269,7 +283,9 @@
    "why": "When two sources differ, you want to see which one the app believed.",
    "suggestion": "a tap on the \"auto\" label shows one line, for example \"NSDL, 17 Dec 2026\"; the look stays the same",
    "severity": "low",
-   "status": "open"
+   "status": "open",
+   "picture": "fe-s-21-auto-label.png",
+   "caption": "The \"auto\" label on Add Bond."
   },
   {
    "id": "FE-S-22",
@@ -281,8 +297,8 @@
    "suggestion": "put the same line on a teal strip (#28595B) directly above the sheet",
    "severity": "low",
    "status": "open",
-   "picture": "fe-s-22-cell-selected.png",
-   "caption": "The white line above the sheet."
+   "picture": "fe-s-22-strip-suggested.png",
+   "caption": "Left: now. Right: the suggestion, the same line on a teal strip."
   },
   {
    "id": "FE-S-23",
@@ -293,7 +309,9 @@
    "why": "It protects your amounts from other apps and from people who see your open apps, but you will notice it.",
    "suggestion": "block everywhere in the released app: simple, and no page is forgotten; the test version allows screenshots",
    "severity": "medium (privacy)",
-   "status": "open"
+   "status": "decided",
+   "decision": "Screenshots are allowed. The security rule SEC-12 changes with it (change request, together with the other answers). Still to confirm: hiding the small preview in the list of open apps.",
+   "decision_by": "Developer, 2026-12-20"
   },
   {
    "id": "FE-D-01",
@@ -370,7 +388,9 @@
    "status": "open",
    "title": "Goals board still says \"awaiting confirmation\"",
    "why": "Misleading: it looks as if you have not approved the page.",
-   "kind": "misleading"
+   "kind": "misleading",
+   "picture": "fe-d-07-goals-label.png",
+   "caption": "The label at the top of the Goals board."
   },
   {
    "id": "FE-D-08",
