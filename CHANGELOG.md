@@ -4,6 +4,26 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-20 — 2.1.0+help-line-on-the-fault-screen
+
+### Added
+
+- design: help line on the fault screen, glossary words for bond states and backup (FE-S-08, DBC-29) (4a22a413)
+- contract: Google Drive backup operations, four bond states, screenshots allowed (contract 0.5.0, DB CR-018) (daf128b6)
+- requirements: Depository Mismatch Alerts removed, two alert switches (FE-S-24) (ae447dda)
+- requirements: version 1 change batch in PRD and RTM, 16 backup and email alert pages confirmed (FE-S-19, DB CR-017) (b7e37b2c)
+- frontend: empty, loading and error pages confirmed (FE-S-01) (ed77b956)
+- design: company rule — same ISIN once per broker on the Watchlist, a Move keeps only the bought entry (DB CR-016, contract 0.5.0 CR-API-11) (4b11513b)
+- android: app icon and the label DK Bond Alert (57aa069a)
+- design: start, locked and fault screens and the complete payout schedule confirmed (e2fb6e4a)
+
+### Fixed
+
+- design: help line made in Stitch, contract versions in the architecture picture, audit round 5 points closed (FE-S-08) (7837adbe)
+- design: backup service in every list and picture, counts of rules, queries and services corrected, audit round 3 and 4 points closed (CR-API-13) (29e50f31)
+- design: Drive backup wording brought up to date everywhere, Maturing from 90 days confirmed, audit round 2 findings closed (DBC-29, CR-API-13) (a8e76c25)
+- contract: one error code per backup failure, account address and last e-mail time, audit round 1 findings closed (CR-API-13) (38200e8e)
+
 ## [2.0.105] - 2026-12-19 — 2.0.105+readiness-the-conditions-in-three-groups
 
 ### Changed
