@@ -1,741 +1,746 @@
 {
-  "id": "backend-data-access-detail",
-  "kind": "pass2_detail_record",
-  "title": "Stage 3 · Data access & transactions — pass 2 detail (subtab 5 groups 3–9)",
-  "version": "1.3.5+watchlist-expiry-off",
-  "stage": 3,
-  "pass": 2,
-  "status": "complete — all batches audited clean; gate PROVISIONAL (pass2-review.json)",
-  "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 5",
-  "lock_basis": "design/backend/locks/s5-data-access-pass1-v0.1.0.json (PROVISIONAL, commit 5c781841) — pass 2 starts after it",
-  "engine": "SQLite (WAL) on the phone: one writer connection (BEGIN IMMEDIATE), read connections opened with PRAGMA query_only = ON, busy_timeout = min(remaining deadline, 5 s); plain sqlite3, no ORM, no pooler, no replica.",
-  "batches": [
-    {
-      "batch": "A",
-      "groups": "3 Transaction boundaries, 4 Concurrency control",
-      "status": "written"
-    },
-    {
-      "batch": "B",
-      "groups": "5 Data access patterns, 6 Connections",
-      "status": "written"
-    },
-    {
-      "batch": "C",
-      "groups": "7 Cache design, 8 Errors checked absent",
-      "status": "written"
-    },
-    {
-      "batch": "D",
-      "groups": "9 Output & gate",
-      "status": "written"
-    }
-  ],
-  "checkpoints": {
-    "S5-L2-3.1": {
-      "title": "Short transactions",
-      "status": "done",
-      "design": "Inside `uow.write` only SQL runs. Outside calls happen before BEGIN (provider fetch, depository check of moveBond, Google token exchange / revoke, update check) or after COMMIT through tx.on_commit (test e-mail, alert e-mail copy, sync-state refresh). No file I/O in a transaction: the pre-upgrade backup copy and log writes happen outside it; no user wait (the API is request-reply). Rule in code review + test: a fake gateway that asserts `uow.in_transaction is False` when called.",
-      "evidence": [
-        "data-access-outline S5-L1-1.3",
-        "layers-detail › S3-L2-4.12 on_commit",
-        "api-detail › S4-L5-7.1"
-      ]
-    },
-    "S5-L2-3.2": {
-      "title": "Serialization retry",
-      "status": "done (adapted)",
-      "design": "SQLite has no SQLSTATE 40001: write transactions start with BEGIN IMMEDIATE, so a writer gets the write lock before it reads and can never fail later with a serialization error; read transactions never write (query_only connection), so SQLITE_BUSY_SNAPSHOT cannot happen. The one contention error is SQLITE_BUSY at BEGIN after busy_timeout (another writer — in practice a background job — held the lock for more than min(deadline, 5 s)). Handling: no extra app-level retry loop (busy_timeout already is the bounded wait); the unit of work raises DatabaseBusy, logged as warning db_busy with the operation, and answered 500 internalError (the contract has no 503; the user taps Retry, and the app re-sends with the same Idempotency-Key). Jobs keep their transactions short (one batch per commit, 5.8) so a user write waits at most one batch.",
-      "evidence": [
-        "design/db/physical/P5_pragmas.sql busy_timeout",
-        "SQLite docs — BEGIN IMMEDIATE, SQLITE_BUSY"
-      ]
-    },
-    "S5-L2-3.3": {
-      "title": "Deadlock order",
-      "status": "done (not possible by construction)",
-      "design": "No deadlock can form: there are no row locks, and writers take the single database write lock at BEGIN IMMEDIATE before touching any row, so two writers never hold parts each other need. The classic SQLite deadlock (two read transactions both trying to upgrade to write) is excluded because reads run on query_only connections and writes always start IMMEDIATE. Lock order inside a transaction is therefore free; nothing to retry, but a SQLITE_BUSY at BEGIN is logged (3.2).",
-      "evidence": [
-        "SQLite docs — locking and WAL"
-      ]
-    },
-    "S5-L2-3.4": {
-      "title": "Rollback on any error",
-      "status": "done",
-      "design": "`uow.write` is a context manager: COMMIT only when the block ends normally; ROLLBACK on any exception (including KeyboardInterrupt / SystemExit, via BaseException) and when the deadline passes before COMMIT; then the exception goes on to the central handler. Repositories translate sqlite3.IntegrityError / trigger RAISE(ABORT) into Conflict or ValidationFailed and re-raise — they never catch and continue. Tests (integration, real SQLite): (1) a service writes two rows and raises before the end → neither row exists; (2) a trigger refusal on the second statement → the first insert is gone; (3) on_commit callbacks did not run after the rollback.",
-      "evidence": [
-        "layers-detail › S3-L2-4.3",
-        "transaction-control AST rule (CX-S3-2)"
-      ]
-    },
-    "S5-L2-3.5": {
-      "title": "Write skew covered",
-      "status": "done",
-      "design": "Every multi-row invariant is protected twice: by SQLite's serialised writers (no two write transactions overlap, so read-then-write inside one transaction cannot be raced) and by a database rule that also holds for the job door: one active position per ISIN + broker — trigger tr_bond_position_bi_b1_one_active (B1); one payment row per holding and month — uq_monthly_payment_1; one goal per name + dates — uq_goal_1; one alert per type + holding + month — uq_alert_1 (holding-month alert types only, see note); one job run per type + day — uq_job_run_1; one feedback row per Idempotency-Key — uq_feedback_outbox_idempotency_key; one instrument per ISIN — uq_bond_instrument_isin. Rules that span rows are in the database too: a held bond cannot be deleted (fk_holding_bond_position ON DELETE RESTRICT and trigger B5), goal links (fk_bond_position_goal ON DELETE RESTRICT), the company limit (trigger B2 tr_holding_bi_b2_company_limit). Service-side checks of the same rules run inside the same write transaction, so their read and the write cannot be raced. Note on NULLs: uq_alert_1 (alert_type, holding_id, payout_month) only de-duplicates paymentDue, paymentDelayed and maturityNear, where both columns are NOT NULL by ck_alert_holding_id; for ratingChange and fetchFailed, holding_id (and payout_month) are NULL and SQLite treats NULLs as distinct, so the key cannot catch a repeat. Those two are raised exactly once by construction instead: a ratingChange alert is inserted in the same transaction as the instrument_change row it reports (one per change, uq_instrument_change_1), and a fetchFailed alert in the transaction that closes its fetch_run (one per run, uq_fetch_run_started_at).",
-      "evidence": [
-        "design/db/schema.sql unique indexes and B-triggers",
-        "design/db/schema.sql ck_alert_holding_id, uq_alert_1"
-      ]
-    },
-    "S5-L2-3.6": {
-      "title": "Read-only transactions marked",
-      "status": "done",
-      "design": "Read use cases run on read connections opened with PRAGMA query_only = ON (any write there fails; connection setup is recorded in group 6, batch B). A single-query read runs in autocommit without BEGIN; `uow.read` (deferred BEGIN, one WAL snapshot) is used only when a use case needs two or more queries that must agree (dashboard, bond detail, goal detail, cashflow matrix). No replica exists.",
-      "evidence": [
-        "layers-detail › S3-L2-4.3 uow.read"
-      ]
-    },
-    "S5-L2-3.7": {
-      "title": "Savepoints only by design",
-      "status": "done (none used)",
-      "design": "No savepoints: no use case needs a partial retry inside a transaction (each write family is small and all-or-nothing, api-detail 7.1). A failed statement aborts the whole unit of work (3.4); SAVEPOINT / RELEASE are covered by the transaction-control AST rule, so a future use only appears in shared/db with a design change.",
-      "evidence": [
-        "transaction-control AST rule (CX-S3-2)"
-      ]
-    },
-    "S5-L2-3.8": {
-      "title": "Long transactions watched",
-      "status": "done",
-      "design": "The unit of work times every transaction: > 250 ms → warning event slow_transaction (operation, duration, statements); > 1 s → error event long_transaction and a counter in the daily metrics_summary line of the local log (CX-S7-1; an in-app view is open item OI-S7-01). So any transaction over 60 s is always caught (the error event fires at 1 s). Request transactions are bounded by the request deadline (read 5 s, save 10 s); a job's whole run may take up to 5 min, but it commits per batch (5.8), and each batch transaction is bounded at 1 s of target work; the unit of work rolls back when a deadline passes.",
-      "evidence": [
-        "layers-detail › S3-L2-3.13 deadline",
-        "api-detail › S4-L5-7.8 metrics"
-      ]
-    },
-    "S5-L2-4.1": {
-      "title": "Conflict response",
-      "status": "done",
-      "design": "Two cases, both never a silent overwrite. (1) The app sent If-Match (it read the item earlier): the UPDATE carries `AND row_version = :if_match`; 0 rows changed → 412 PreconditionFailed (code conflict). (2) No If-Match: the service reads the row and writes it inside the same BEGIN IMMEDIATE transaction, so no other writer can run in between; the version read there cannot be stale and no version conflict is possible. 409 Conflict is used only when a database rule refuses the change (duplicate key, fill-once trigger, delete of a held bond); after CR-API-02 (0.3.1) and CR-API-03 (0.3.2) every user write that a database rule can refuse declares 409: createBond, createPayment, createGoal, updateBond, updatePayment, updateGoal, moveBond, deleteWatchBond, removeInvalidBond (held or moved position: B5, B6, B11). Per remaining write family, why no 409: updatePrefs — no rule can refuse it (app_settings has only the single-row and audit triggers); the fetch merges (refreshBondFacts, refreshWatchlist, triggerSync, autoFetchSync, and applyLookup, which fetches and merges one ISIN) — a refusal there concerns a provider record, not the caller's request: the service checks each record first (ISIN characters 4–7 = issuer code, L4-4; ISIN and issuer link and issuer code never change, B10 — records are matched by ISIN / issuer code, so those columns are never updated); if a trigger still fires, SQLite's RAISE(ABORT) undoes only that statement and the transaction stays open (tested), so the merge catches the repository's RecordRejected, skips that record (it keeps its last-known values), logs warning data_rejected with the source and rule, and goes on; the answer stays 200 SyncResult (success = false with a fetchFailed Problem only when no record could be merged); the other writes (setListingStatus, dismissAlert, markAllAlertsRead, clearAlerts, archiveGoal, autoFetchConsent, dismissUpdate, testEmailAlert, disconnectGmail, sendFeedback, retryFeedback) touch tables whose triggers cannot refuse the designed change (only audit/row_version triggers, or a state the service checks inside the same write); if one ever fires it is a bug → 500 internalError with an error event.",
-      "evidence": [
-        "contracts/openapi.yaml 0.3.2 (CR-API-02, CR-API-03)",
-        "api-detail › S4-L4-6.5 (corrected, CX-S3-3)",
-        "design/db/schema.sql B5, B6, B7, B10, B11, L4-4 triggers, uq_goal_1"
-      ]
-    },
-    "S5-L2-4.2": {
-      "title": "Atomic counters",
-      "status": "done",
-      "design": "No stored balances: money totals are always computed from ledger rows. The few counters change in one statement: feedback_outbox.send_attempts (`SET send_attempts = send_attempts + 1`), row_version (trigger), job_run counts written once at the end of the run. No read-modify-write of a number in app code.",
-      "evidence": [
-        "design/db/schema.sql feedback_outbox, job_run"
-      ]
-    },
-    "S5-L2-4.3": {
-      "title": "Uniqueness in the database",
-      "status": "done",
-      "design": "Every 'only one' rule is a unique index or a BEFORE INSERT trigger in the same serialised transaction — never SELECT-then-INSERT: the list in 3.5 plus uq_app_settings_install_key, uq_update_check_install_key, uq_data_source_source_code, uq_issuer_company_issuer_code, uq_fetch_run_started_at. The B1 rule is a trigger (not a unique index) because 'active' is a derived state; uq_bond_position_1 keeps the row key itself unique.",
-      "evidence": [
-        "design/db/schema.sql"
-      ]
-    },
-    "S5-L2-4.4": {
-      "title": "Upsert for races",
-      "status": "done",
-      "design": "Insert-if-absent uses INSERT … ON CONFLICT (<named target>) DO UPDATE / DO NOTHING: the fetch merge — issuer_company ON CONFLICT (issuer_code), bond_instrument ON CONFLICT (isin); first start — data_source seed ON CONFLICT (source_code) DO NOTHING; app_settings and update_check are single-row tables whose BEFORE INSERT triggers (tr_app_settings_bi_single_row, tr_update_check_bi_single_row) raise before ON CONFLICT is looked at, so they are seeded with `INSERT … SELECT … WHERE NOT EXISTS (SELECT 1 FROM <table>)` inside uow.write (BEGIN IMMEDIATE: no other writer between the check and the insert, and the trigger is the backstop) — tested on the real schema: first run 1 row, second run 0 rows, no error; alert rules — paymentDue / paymentDelayed / maturityNear alerts ON CONFLICT (alert_type, holding_id, payout_month) DO NOTHING (ratingChange and fetchFailed: see 3.5 note); job_run ON CONFLICT (job_type, run_on) DO UPDATE … WHERE the day failed or its run is stale (1 row = run it, 0 rows = skip; corrected CX-S4-5, see 4.7). Creates the user starts (bond, payment, goal) use plain INSERT on purpose, so a duplicate becomes 409 instead of being merged.",
-      "evidence": [
-        "design/db/schema.sql unique indexes",
-        "design/db/schema.sql tr_app_settings_bi_single_row, tr_update_check_bi_single_row"
-      ]
-    },
-    "S5-L2-4.5": {
-      "title": "Concurrent test",
-      "status": "done (planned with the first repository code)",
-      "design": "One integration test per guard fires two calls at once from two threads against one engine and a real SQLite file and expects exactly one winner: (1) two updateBond calls with the same If-Match → one 200, one 412; (2) the same createBond twice with different keys and the same ISIN + broker → one 201, one 409 (B1); (3) createPayment for the same holding + month → one 201, one 409; (4) createGoal duplicate → one 201, one 409; (5) the same Idempotency-Key twice → one action, the second gets the stored answer; (5b) sendFeedback replayed after an engine restart → 202 with the stored outbox row, still one row; (6) two job starts for the same type + day → one run (uq_job_run_1); (7) a user write during a long job batch → waits, then succeeds within busy_timeout. Marker integration; part of the 20 % repository share.",
-      "evidence": [
-        "layers-detail › enforcement test pyramid"
-      ]
-    },
-    "S5-L2-4.6": {
-      "title": "Lock-skipping claim for work queues",
-      "status": "not applicable",
-      "design": "The one table queue (feedback_outbox) has a single consumer: the outbox job on the job door, which runs one job at a time (4.7). There are no parallel workers to block each other, and SQLite has no SKIP LOCKED. Re-open if jobs ever run in parallel.",
-      "evidence": [
-        "layers-detail › cross_cutting jobs"
-      ]
-    },
-    "S5-L2-4.7": {
-      "title": "Advisory locks named",
-      "status": "done (adapted)",
-      "design": "SQLite has no advisory locks. Mutual exclusion that the app needs: (1) jobs — the job_run row is the lock: key scheme (job_type, run_on), claimed with `INSERT … ON CONFLICT (job_type, run_on) DO UPDATE SET run_outcome = 'running', attempt_number = attempt_number + 1, started_at = now, finished_at = NULL WHERE run_outcome = 'failed' OR (run_outcome = 'running' AND started_at < now − the job's deadline)`: 1 row changed = this job owns the run; 0 rows = the day is done, or a fresh run is still going, so the job exits. A failed day is therefore retried (attempt_number counts), and a run left 'running' by a killed process is taken over once its deadline has passed — tested on the real schema (first claim 1, fresh running 0, after failed 1 with attempt 2, stale running 1, after done 0) (corrected in Stage 4, CX-S4-5); plus an in-process threading.Lock in the job door so two jobs never overlap; (2) writes — the SQLite write lock (BEGIN IMMEDIATE) with busy_timeout as the timeout.",
-      "evidence": [
-        "design/db/schema.sql uq_job_run_1"
-      ]
-    },
-    "S5-L2-4.8": {
-      "title": "Unique keys for idempotent writes",
-      "status": "done",
-      "design": "Every idempotent create has a database key behind the replay store: createBond — B1 trigger (ISIN + broker active); createPayment — uq_monthly_payment_1; createGoal — uq_goal_1; sendFeedback — uq_feedback_outbox_idempotency_key (the key itself is stored, so a replay is answered 202 from the existing row, not 409 — while the row is pending or failed; a sent row is deleted with its key by the retention rule, so a replay after an engine restart can send a second copy: accepted at-least-once, Stage 4 async-detail 6.1, CX-S4-4); holding-month alerts — uq_alert_1 (ratingChange / fetchFailed once by construction, 3.5 note); jobs — uq_job_run_1. For the other creates a retried insert after a lost answer hits the key → 409 Conflict, declared on each of them in contract 0.3.1 — never a second row (Stage 1 3.14, corrected CX-S3-4).",
-      "evidence": [
-        "layers-detail › S3-L2-3.14"
-      ]
-    },
-    "S5-L3-5.1": {
-      "title": "Parameterised only",
-      "status": "done",
-      "design": "Every statement is a constant SQL string with named placeholders (:name) and a parameter dict; values are never formatted into SQL. Things that cannot be bound come from allow-lists in the repository: the sort order is a dict from the contract enum (e.g. getBonds sort) to a fixed ORDER BY text, filter enums map to fixed WHERE fragments; an unknown value never reaches SQL (the schema check already refuses it, 400). Text search (searchEntities q) uses `LIKE :pattern ESCAPE '\\'` with %, _ and \\ escaped in the pattern. Enforced by the AST rule 'no SQL keywords in string constants outside repositories …' (5.11 of Stage 1) and, inside repositories, a new AST rule: no f-string, % or .format() on a string that contains SQL keywords (CX-S3-5).",
-      "evidence": [
-        "OWASP SQL Injection Prevention Cheat Sheet",
-        "layers-detail › enforcement ast_rules (8th rule, CX-S3-5)"
-      ]
-    },
-    "S5-L3-5.2": {
-      "title": "No N+1",
-      "status": "done",
-      "design": "Each list use case runs a fixed number of queries whatever the page size: one joined query for the rows, plus at most one batched `IN (…)` or GROUP BY query for child data (e.g. getGoals: goals page + one GROUP BY goal_id for linked counts; getBonds: one join of bond_position, watchlist_entry / holding, bond_instrument, issuer_company; the cashflow matrix: one query for the year, Q2). Checked in tests: a query counter (sqlite3 set_trace_callback in the test fixture) asserts the same count for limit 1 and limit 100.",
-      "evidence": [
-        "api-detail › S4-L3-5.2 pagination"
-      ]
-    },
-    "S5-L3-5.3": {
-      "title": "Bounded reads",
-      "status": "done",
-      "design": "Paged lists run `LIMIT :limit + 1` (the extra row says whether nextCursor is set), with limit from the contract bounds (getGoals etc. 1..1000 default 100, getAlerts ≤ 200, searchEntities ≤ 100). Unpaged lists carry a SQL LIMIT equal to the contract maxItems: getWatchMonths 24, dashboard recentAlerts 3 and holdings 500, matrix rows 500, goal linkedBonds 500. Aggregates (sums, counts) read many rows but return one row per group. No unbounded SELECT on a request path; only jobs scan whole tables, in batches (5.8).",
-      "evidence": [
-        "api-detail › S4-L3-5.2",
-        "contracts/openapi.yaml 0.3.2 maxItems"
-      ]
-    },
-    "S5-L3-5.4": {
-      "title": "Named columns",
-      "status": "done",
-      "design": "Repositories name every column, in the order the row mapper reads it; `SELECT *` is refused by the same new AST rule set (CX-S3-5: no `SELECT *` or `.*` in any SQL string), so a schema migration that adds a column cannot change what a query returns.",
-      "evidence": [
-        "layers-detail › enforcement ast_rules (CX-S3-5)"
-      ]
-    },
-    "S5-L3-5.5": {
-      "title": "Keyset for deep pages",
-      "status": "done",
-      "design": "All 8 paged lists use keyset paging: cursor = opaque encoding of (last sort key, id), next page `WHERE (sort_key, id) > (:k, :id) ORDER BY sort_key, id LIMIT :n` (SQLite row values, 3.15+); no OFFSET anywhere (the contract has no offset, page or skip parameter, and the house Spectral rule house-cursor-pagination requires cursor + limit on every list GET). The tables that exceed 10,000 rows in the 10-year load — monthly_payment (30,000) and change_log (20,000) — are read by getPayments, getPayoutSchedule and getBondHistory, all keyset-paged.",
-      "evidence": [
-        "design/db/inputs/inputs_baseline.md §8 (10-year heavy volumes: largest table monthly_payment 30,000 rows, change_log 20,000, alert 5,400)",
-        "contracts/spectral/house-cursor-pagination.js"
-      ]
-    },
-    "S5-L3-5.6": {
-      "title": "Query budget",
-      "status": "done",
-      "design": "Per hot endpoint, at the 10-year heavy data set (P8): getDashboard ≤ 8 queries / ≤ 40 ms database time (Q3, Q4 12.6 ms, Q6, Q10, holdings, totals); getBonds ≤ 3 / ≤ 10 ms (Q12); getCashflowMatrix ≤ 2 / ≤ 15 ms (Q2 4.1 ms); getPayoutSchedule ≤ 2 / ≤ 5 ms (Q3); getAlerts ≤ 3 / ≤ 5 ms (Q6); getSyncState 1 / ≤ 1 ms (Q10); every write ≤ 12 statements / ≤ 30 ms. Checked in the integration tests on the heavy fixture (query counter + timer per request) and in production by the per-query statistics (5.7).",
-      "evidence": [
-        "design/db/physical/P8_measured_baseline.md",
-        "inputs.json latency budget 200 ms read p95"
-      ]
-    },
-    "S5-L3-5.7": {
-      "title": "Slow query log",
-      "status": "done (adapted)",
-      "design": "SQLite has no server log or pg_stat_statements, so the repository's execute wrapper (shared/db) times each statement: ≥ 100 ms → warning event slow_query with the query name (never the parameters); per named query, in-memory statistics (calls, total ms, max ms) written in the daily metrics_summary line of the local log (CX-S7-1; an in-app view is open item OI-S7-01). Release checklist: review the top 10 named queries by total time from a heavy-fixture test run, compared with the previous release.",
-      "evidence": [
-        "api-detail › S4-L5-7.8 local metrics"
-      ]
-    },
-    "S5-L3-5.8": {
-      "title": "Bulk paths batched",
-      "status": "done",
-      "design": "Bulk writes use executemany inside one transaction per batch, never one commit per row: the fetch merge writes source_snapshot / instrument_change rows with executemany in its one merge transaction; payment-schedule generation for a holding inserts its ≤ 120 rows in one executemany; the midnight purge and the watchlist expiry (off in version 1, DBC-11; designed for DBC-H2) delete in batches of 500 rows (`DELETE … WHERE rowid IN (SELECT rowid … LIMIT 500)`) with a commit per batch, so a user write waits at most one batch (3.2, 3.8). There is no bulk import feature in the contract; restore is a whole-file copy (Stage 1 backup rule).",
-      "evidence": [
-        "design/db/inputs/inputs_baseline.md Q7 purge"
-      ]
-    },
-    "S5-L3-5.9": {
-      "title": "ORM SQL reviewed",
-      "status": "not applicable (no ORM)",
-      "design": "No ORM: every SQL statement is written by hand in the repository and reviewed as source code. The driver defaults are set on purpose in shared/db: isolation_level=None (the unit of work issues BEGIN itself), detect_types off (the mapper converts types), row_factory = sqlite3.Row, cached_statements left at 128 per connection, check_same_thread=False because pooled connections are handed to different request threads (the pool gives one connection to one thread at a time, so no connection is used by two threads at once).",
-      "evidence": [
-        "layers-detail › repository 5.x"
-      ]
-    },
-    "S5-L3-5.10": {
-      "title": "Explicit fetch plans",
-      "status": "done (adapted)",
-      "design": "No ORM associations, so nothing loads lazily by surprise: each repository method's SQL names exactly the tables it joins and the columns it reads; the full list of queries with their tables and indexes is the query-to-index map (9.2, batch D).",
-      "evidence": [
-        "data-access-detail › S5-L5-9.2"
-      ]
-    },
-    "S5-L3-5.11": {
-      "title": "No exact count on big tables",
-      "status": "not applicable (no table reaches 100,000 rows)",
-      "design": "The largest table in the 10-year heavy load is monthly_payment at 30,000 rows; count fields in the contract (getBonds counts, getGoals total and counts, getAlerts counts, browseFacts total) count tables of ≤ 5,400 rows, once per request with an index. Re-open if a volume estimate passes 100,000 rows.",
-      "evidence": [
-        "design/db/inputs/inputs_baseline.md §8 (10-year heavy volumes: largest table monthly_payment 30,000 rows, change_log 20,000, alert 5,400)"
-      ]
-    },
-    "S5-L3-5.12": {
-      "title": "EXPLAIN in review",
-      "status": "done",
-      "design": "No table is expected to exceed 100,000 rows (5.11), but the stricter house practice from P8 applies to every query anyway: a test runs EXPLAIN QUERY PLAN for each named query on the heavy fixture and compares it with the plan recorded in the query-to-index map (9.2); a new or changed query must add its plan there in the same change, so the plan is part of the review.",
-      "evidence": [
-        "design/db/physical/P8_measured_baseline.md"
-      ]
-    },
-    "S5-L3-5.13": {
-      "title": "Prepared statements + pooler checked",
-      "status": "not applicable (no pooler)",
-      "design": "No external pooler. Python sqlite3 caches up to 128 prepared statements per connection; connections are long-lived in the engine's own small pool (6.1), so the cache is effective and has no pooler mode to conflict with.",
-      "evidence": [
-        "Python sqlite3 docs — cached_statements"
-      ]
-    },
-    "S5-L3-6.1": {
-      "title": "Pool sized",
-      "status": "done (adapted)",
-      "design": "SQLite has no max_connections. Numbers: the engine serves requests on 4 request threads (decided here for the WSGI server; Stage 8 Runtime configures it) and 1 job thread. Connections (opened with check_same_thread=False, used by one thread at a time through the pool, 5.9): 1 writer connection (writes are serialised by SQLite anyway, so more would only queue) + 3 read connections, total 4; the migration runner uses its own connection at start, closed before the port opens. Instance count = 1 (one engine process).",
-      "evidence": [
-        "data-access-outline › engine_facts"
-      ]
-    },
-    "S5-L3-6.2": {
-      "title": "Pool timeouts",
-      "status": "done (adapted)",
-      "design": "Acquire timeout: a request waits at most min(remaining deadline, 2 s) for a free read connection or the writer, then DatabaseBusy → logged, 500. Statement timeout: SQLite has none, so every connection has a progress handler (set_progress_handler, every 1,000 VM steps) that interrupts the running statement when the request or job deadline has passed. Idle-in-transaction timeout: a transaction cannot stay open idle because only the unit of work opens one and closes it in the same `with` block; a watchdog on its own daemon thread (6.9) stops any transaction open > 30 s (interrupt of a running statement, or expiry on the next database call). Lock timeout: busy_timeout = min(deadline, 5 s).",
-      "evidence": [
-        "design/db/physical/P5_pragmas.sql busy_timeout",
-        "layers-detail › S3-L2-3.13 deadline"
-      ]
-    },
-    "S5-L3-6.3": {
-      "title": "Connections returned",
-      "status": "done",
-      "design": "Connections are taken from the pool only through the unit of work's context manager, which returns them in `finally` (after ROLLBACK if a transaction is still open). The AST rule from Stage 1 4.19 already forbids sqlite3.connect outside app.py; the pool's checkout is internal to shared/db. Leak detection: the test fixture asserts that all 4 connections are back in the pool after every test; debug builds log a warning when a connection has been checked out for more than 10 s.",
-      "evidence": [
-        "layers-detail › enforcement ast_rules (4.19)"
-      ]
-    },
-    "S5-L3-6.4": {
-      "title": "Pooler decided",
-      "status": "not applicable",
-      "design": "No external pooler (PgBouncer is for server databases); the engine's in-process pool of 4 connections is the only one.",
-      "evidence": [
-        "engine_facts"
-      ]
-    },
-    "S5-L3-6.5": {
-      "title": "Read replica rules",
-      "status": "not applicable",
-      "design": "No replica: one database file on the phone. WAL read connections always see the latest committed data when their transaction starts, so read-your-own-write holds on every path.",
-      "evidence": [
-        "engine_facts"
-      ]
-    },
-    "S5-L3-6.6": {
-      "title": "Least-privilege database role",
-      "status": "done (adapted)",
-      "design": "SQLite has no roles or GRANT. Equivalent controls: (1) the file lives in the app's private storage, readable only by the app's Linux user; (2) read connections run with PRAGMA query_only = ON; (3) DDL and PRAGMA writes are allowed only in the migration runner (shared/db/migrations) which runs at start before the port opens — features cannot run DDL (Stage 1 AST rule 'no DDL or PRAGMA writes in backend/src/features'); (4) PRAGMA trusted_schema = OFF limits what schema code can call (P5).",
-      "evidence": [
-        "design/db/physical/P5_pragmas.sql trusted_schema",
-        "layers-detail › enforcement ast_rules"
-      ]
-    },
-    "S5-L3-6.7": {
-      "title": "Pool size by formula",
-      "status": "done",
-      "design": "Little's Law: connections in use = arrival rate × time held. Peak: one person, a screen's first load sends ≤ 3 calls at once (api-detail chattiness) plus one job → ≤ 4 concurrent requests; each holds a read connection ≤ 40 ms (5.6 budget). Even at a burst of 50 requests/s, 50 × 0.04 s = 2 read connections busy on average; 3 readers leave headroom, and the 4 request threads cap demand. The writer stays 1 by design. Tuned only from measurement: the waiting count (6.8) must stay 0 on the heavy-fixture load test (9.4) before any change.",
-      "evidence": [
-        "api-detail › chattiness (≤ 3 calls per screen first load)"
-      ]
-    },
-    "S5-L3-6.8": {
-      "title": "Pool metrics alerted",
-      "status": "done (adapted)",
-      "design": "The pool keeps active, idle and waiting counts and the acquire time (p50/p95) in the daily metrics_summary line of the local log (CX-S7-1; an in-app view is open item OI-S7-01). There is no on-call or paging for a phone app: waiting > 0 for more than 30 s is written as a warning event pool_waiting in the log, and counted in the daily metrics_summary line of the local log (CX-S7-1; an in-app view is open item OI-S7-01), so a slow device or a stuck job is visible in a support log.",
-      "evidence": [
-        "api-detail › S4-L5-7.8 local metrics"
-      ]
-    },
-    "S5-L3-6.9": {
-      "title": "Idle-in-transaction monitored",
-      "status": "done (adapted)",
-      "design": "SQLite has no activity view, so the unit of work keeps the start time and connection of every open transaction. A watchdog on its own daemon thread (threading.Timer-style, not the job thread, which may be busy with one job for up to 5 min) checks every 5 s. A transaction open > 30 s raises error event long_transaction_stuck (operation, age) and is stopped: (a) if a statement is running, connection.interrupt() aborts it — the statement fails with OperationalError 'interrupted' and the unit of work's exception path issues ROLLBACK; (b) if the transaction is idle in Python between statements (interrupt() does nothing there), the unit of work marks it expired, so its next database call raises TransactionExpired and the `with` block exits through ROLLBACK; a transaction can only be idle inside a `with uow.write` block, whose code is SQL plus in-memory work (3.1), so (b) means a bug. The 1 s long_transaction event (3.8) catches slow ones much earlier.",
-      "evidence": [
-        "data-access-detail › S5-L2-3.8",
-        "Python sqlite3 docs — Connection.interrupt()"
-      ]
-    },
-    "S5-L3-6.10": {
-      "title": "Failover reconnect",
-      "status": "done (adapted)",
-      "design": "No failover (one local file). A connection that fails with a connection-level error — sqlite3.DatabaseError or OperationalError other than SQLITE_BUSY ('database is locked'), SQLITE_INTERRUPT ('interrupted', from 6.2 / 6.9) and constraint or trigger refusals (for example 'disk I/O error' or a file replaced by a restore) is closed and dropped from the pool; the pool opens a new one, applying the P5 pragmas, and the call is retried once after 100 ms — only for reads and only before any write in the unit of work; a second failure → 500 and the error event db_connection_failed. SQLITE_BUSY is handled by 3.2 (no retry loop) and SQLITE_INTERRUPT by 6.2 / 6.9 (deadline passed: no retry).",
-      "evidence": [
-        "design/db/physical/P5_pragmas.sql"
-      ]
-    },
-    "S5-L3-6.11": {
-      "title": "Serverless connections",
-      "status": "not applicable",
-      "design": "No short-lived functions: the engine is one long-running process that keeps its 4 connections open for its whole life.",
-      "evidence": [
-        "engine_facts"
-      ]
-    },
-    "S5-L4-7.1": {
-      "title": "TTL on every key",
-      "status": "not applicable (no cache)",
-      "design": "No application cache exists (pass 1 S5-L1-1.7: every hot read is measured far inside the 200 ms budget; a cache is added only on measured evidence, cache-aside, invalidated in tx.on_commit, S5-L1-1.8). If a cache is ever added under the 1.7 trigger, this checkpoint becomes a required part of that change: every key gets a TTL, hot keys ± 10 % random jitter.",
-      "evidence": [
-        "data-access-outline › S5-L1-1.7, 1.8"
-      ]
-    },
-    "S5-L4-7.2": {
-      "title": "Invalidation on write",
-      "status": "not applicable (no cache)",
-      "design": "No application cache exists (pass 1 S5-L1-1.7: every hot read is measured far inside the 200 ms budget; a cache is added only on measured evidence, cache-aside, invalidated in tx.on_commit, S5-L1-1.8). If a cache is ever added under the 1.7 trigger, this checkpoint becomes a required part of that change: the write path deletes the key in tx.on_commit, listed per entity. Provider data stored in bond_instrument / source_snapshot is database data with per-source cache_hours (DB ADR-0009), refreshed by the fetch merge, not a cache entry.",
-      "evidence": [
-        "data-access-outline › S5-L1-1.7, 1.8",
-        "design/db/adr/0009-fetch-limits-error-detail-backup-check.md"
-      ]
-    },
-    "S5-L4-7.3": {
-      "title": "Stampede guard",
-      "status": "done (adapted, provider fetch)",
-      "design": "No application cache, so no key stampede. The one 'miss → expensive reload' path is the provider fetch when stored data is older than its cache_hours: concurrent requests for the same refresh are single-flighted — one in-process lock per (source, ISIN or 'all') in the fetch service; a second caller waits for the running fetch and reads its result instead of calling the provider again; the rate limit (429) and the SEC-20 token bucket bound the rest.",
-      "evidence": [
-        "data-access-detail › S5-L4-7.3 (the single-flight lock is designed here)",
-        "layers-detail › cross_cutting outbound HTTP client (rate limit, SEC-20 token bucket)",
-        "contracts/openapi.yaml 0.3.2 429 on fetch operations"
-      ]
-    },
-    "S5-L4-7.4": {
-      "title": "Key naming + scope",
-      "status": "not applicable (no cache, single user)",
-      "design": "No application cache exists (pass 1 S5-L1-1.7: every hot read is measured far inside the 200 ms budget; a cache is added only on measured evidence, cache-aside, invalidated in tx.on_commit, S5-L1-1.8). There is one user per install (DB ADR-0004 no tenancy), so a cross-tenant key cannot exist. If a cache is ever added under the 1.7 trigger, this checkpoint becomes a required part of that change: keys follow `v<schema>:<entity>:<id>`.",
-      "evidence": [
-        "design/db/adr/0004-no-tenancy.md"
-      ]
-    },
-    "S5-L4-7.5": {
-      "title": "No secrets or raw PII in cache",
-      "status": "done",
-      "design": "Nothing is cached in memory beyond the 24 h Idempotency-Key replay store (Stage 1 3.14), which holds response bodies of writes for one user. Response bodies never contain secrets: Gmail tokens and the nonce are never in a response (contract), and the e-mail address appears only in getPrefs / updatePrefs answers, which are kept 24 h in memory only and lost on restart — shorter than its source (app_settings, kept until changed). No disk cache of responses.",
-      "evidence": [
-        "layers-detail › S3-L2-3.14 replay store",
-        "ISO/IEC 27001:2022 A.8.11"
-      ]
-    },
-    "S5-L4-7.6": {
-      "title": "Cache down = database fallback",
-      "status": "not applicable (no cache)",
-      "design": "No application cache exists (pass 1 S5-L1-1.7: every hot read is measured far inside the 200 ms budget; a cache is added only on measured evidence, cache-aside, invalidated in tx.on_commit, S5-L1-1.8). The replay store is in-process memory and cannot be 'down' separately from the engine; if it is empty (restart) the database keys are the backstop (4.8). If a cache is ever added under the 1.7 trigger, this checkpoint becomes a required part of that change: a cache outage falls back to a database read within the request deadline, never an error.",
-      "evidence": [
-        "data-access-detail › S5-L2-4.8"
-      ]
-    },
-    "S5-L4-7.7": {
-      "title": "HTTP cache headers",
-      "status": "done",
-      "design": "Every GET answers Cache-Control: no-store (contract api_style_selection §1.9: loopback reads are fresh SQLite reads and all data is private to the user); ETag is set on item reads and PATCH answers for If-Match only (not for conditional GET).",
-      "evidence": [
-        "contracts/api_style_selection.json §1.9",
-        "api-detail › S4-L4-6.5"
-      ]
-    },
-    "S5-L4-7.8": {
-      "title": "Cache metrics",
-      "status": "not applicable (no cache)",
-      "design": "No application cache exists (pass 1 S5-L1-1.7: every hot read is measured far inside the 200 ms budget; a cache is added only on measured evidence, cache-aside, invalidated in tx.on_commit, S5-L1-1.8). If a cache is ever added under the 1.7 trigger, this checkpoint becomes a required part of that change: hit rate (target ≥ 80 %, 1.7), evictions and memory go into the local metrics with a warning event when the hit rate stays under target for a day. The replay store reports its size and hit count in the local metrics today.",
-      "evidence": [
-        "api-detail › S4-L5-7.8 local metrics"
-      ]
-    },
-    "S5-L4-7.9": {
-      "title": "Negative caching bounded",
-      "status": "not applicable (no cache)",
-      "design": "No application cache exists (pass 1 S5-L1-1.7: every hot read is measured far inside the 200 ms budget; a cache is added only on measured evidence, cache-aside, invalidated in tx.on_commit, S5-L1-1.8). 'Not found' answers (404) are never cached: every read goes to the database, so a new record appears at once. If a cache is ever added under the 1.7 trigger, this checkpoint becomes a required part of that change: 'not found' entries get a TTL ≤ 60 s.",
-      "evidence": [
-        "data-access-outline › S5-L1-1.7"
-      ]
-    },
-    "S5-L5-8.1": {
-      "title": "No transaction across a network call",
-      "status": "done (checked absent)",
-      "design": "Design rule 3.1 and the outline 1.3 order every outside call before BEGIN or after COMMIT. Check: a test fake for every gateway asserts `uow.in_transaction is False` when called; code review item from Stage 1 10.6.",
-      "evidence": [
-        "data-access-detail › S5-L2-3.1",
-        "data-access-outline › S5-L1-1.3"
-      ]
-    },
-    "S5-L5-8.2": {
-      "title": "No idle-in-transaction leak",
-      "status": "done (checked absent)",
-      "design": "Only the unit of work opens a transaction (transaction-control AST rule, CX-S3-2) and only as a `with` block whose exit always commits or rolls back (3.4); the watchdog (6.9) and the pool leak check in tests (6.3) catch the rest.",
-      "evidence": [
-        "data-access-detail › S5-L2-3.4, S5-L3-6.3, 6.9"
-      ]
-    },
-    "S5-L5-8.3": {
-      "title": "No max_connections as the fix",
-      "status": "done (checked absent)",
-      "design": "SQLite has no max_connections; the pool is fixed at 1 writer + 3 readers by the Little's Law sizing (6.7) and may change only after measurement shows waiting > 0 on the heavy-fixture load test (9.4). More writers cannot help (one write lock), so slow writes are fixed by shorter transactions and batches.",
-      "evidence": [
-        "data-access-detail › S5-L3-6.1, 6.7"
-      ]
-    },
-    "S5-L5-8.4": {
-      "title": "No read-modify-write in app code",
-      "status": "done (checked absent)",
-      "design": "Every update of an editable row carries `AND row_version = :expected` (outline 1.4) and runs inside BEGIN IMMEDIATE; counters change in one statement (4.2). A repository test lists every UPDATE statement in the code and fails if one on a row_version table lacks the row_version condition.",
-      "evidence": [
-        "data-access-outline › S5-L1-1.4",
-        "data-access-detail › S5-L2-4.2"
-      ]
-    },
-    "S5-L5-8.5": {
-      "title": "No check-then-insert",
-      "status": "done (checked absent)",
-      "design": "Uniqueness is enforced by unique indexes and triggers (4.3); a service-side pre-check exists only to give a friendly message and runs inside the same write transaction, with the database rule as the real guard. The only 'insert if absent' by a NOT EXISTS select is the single-row seeding of app_settings / update_check (4.4), inside BEGIN IMMEDIATE with the single-row trigger as backstop.",
-      "evidence": [
-        "data-access-detail › S5-L2-4.3, 4.4"
-      ]
-    },
-    "S5-L5-8.6": {
-      "title": "No untuned ORM defaults",
-      "status": "not applicable (no ORM)",
-      "design": "No ORM, no session or lazy loading; the driver defaults are set on purpose (5.9).",
-      "evidence": [
-        "data-access-detail › S5-L3-5.9"
-      ]
-    },
-    "S5-L5-8.7": {
-      "title": "No N+1 or SELECT *",
-      "status": "done (checked absent)",
-      "design": "Fixed query counts per list, checked by the query-counter test (5.2); SELECT * refused by the AST rule (5.4, CX-S3-5).",
-      "evidence": [
-        "data-access-detail › S5-L3-5.2, 5.4"
-      ]
-    },
-    "S5-L5-8.8": {
-      "title": "No deep OFFSET paging",
-      "status": "done (checked absent)",
-      "design": "Keyset paging on all 8 paged lists; the contract has no offset/page/skip parameter (5.5).",
-      "evidence": [
-        "data-access-detail › S5-L3-5.5"
-      ]
-    },
-    "S5-L5-8.9": {
-      "title": "No cache without invalidation",
-      "status": "done (checked absent)",
-      "design": "There is no cache entity at all (7.1–7.9); the replay store entries expire after 24 h.",
-      "evidence": [
-        "data-access-detail › S5-L4-7.1"
-      ]
-    },
-    "S5-L5-8.10": {
-      "title": "No swallowed serialization failures",
-      "status": "done (checked absent, adapted)",
-      "design": "SQLite raises no 40001 / 40P01 (3.2, 3.3). The equivalents — SQLITE_BUSY, SQLITE_INTERRUPT, constraint / trigger refusals — are never caught and ignored: busy → DatabaseBusy (warning event, 500); interrupt → rollback and error event; refusals → Conflict / ValidationFailed, or, in a fetch merge only, a logged data_rejected record skip (4.1). Enforced by the Stage 1 rule that only the central handler and the unit of work catch broad exceptions (layers-detail 3.16 no try in controllers; code review 10.6).",
-      "evidence": [
-        "data-access-detail › S5-L2-3.2, 4.1",
-        "layers-detail › enforcement"
-      ]
-    },
-    "S5-L5-8.11": {
-      "title": "No missing timeouts",
-      "status": "done (checked absent)",
-      "design": "Statement timeout: progress handler at the deadline (6.2); lock timeout: busy_timeout = min(deadline, 5 s) (P5, 6.2); pool-acquire timeout: min(deadline, 2 s) (6.2); stuck transaction: watchdog 30 s (6.9). A start-up check asserts busy_timeout and the progress handler are set on every pooled connection.",
-      "evidence": [
-        "data-access-detail › S5-L3-6.2, 6.9"
-      ]
-    },
-    "S5-L5-8.12": {
-      "title": "Detail written before the outline lock",
-      "status": "done (checked absent)",
-      "design": "data-access-detail.json first appears in commit e99703b4, after the lock commit 5c781841; the pass 1 files (data-access-outline.json, pass1-walkthrough.json) have not changed since the lock (git log 5c781841..HEAD on them is empty and their SHA-256 still matches locks/s5-data-access-pass1-v0.1.0.json). Changes to earlier stages made in this stage went through recorded corrections (CX-S3-1 … CX-S3-5) and contract change requests (CR-API-02, CR-API-03), not silent edits.",
-      "evidence": [
-        "design/backend/locks/s5-data-access-pass1-v0.1.0.json",
-        "git log"
-      ]
-    },
-    "S5-L5-9.1": {
-      "title": "Data-access note",
-      "status": "done",
-      "design": "design/backend/data-access/service-notes.json — one entry per service (12, from service-layer-plan.json): each operation with its transaction rule (read: autocommit or uow.read; write: one uow.write; jobs: commit per batch) and its 409 / 412 statuses from the contract, isolation level, locks, pool numbers, cache list (none) and the repository queries it uses (ids in the query-to-index map). Generated by design/backend/tools/gen_data_access_notes.py, with --check, so it cannot drift from the service plan or the contract.",
-      "evidence": [
-        "design/backend/data-access/service-notes.json",
-        "design/backend/tools/gen_data_access_notes.py"
-      ]
-    },
-    "S5-L5-9.2": {
-      "title": "Query-to-index map",
-      "status": "done",
-      "design": "design/backend/data-access/query-index-map.json — 23 designed repository queries (R1–R23: the DB lane's Q1–Q12 as repository methods with keyset paging, plus list pages, optimistic updates, job claim, purge batch, single-row reads, the replay lookup), each with its SQL, the EXPLAIN QUERY PLAN measured on the DB lane's heavy 10-year load (random seed 1) and the index that serves it; every full scan has a written reason (R5 sum of all paid rows, R11 no goals in the load, small tables ≤ 400 / ≤ 20 rows, contains-search). Generated by design/backend/tools/gen_query_index_map.py; --check fails on a changed plan or an unexplained full scan. With the first repository code, every new query adds its row (5.12).",
-      "evidence": [
-        "design/backend/data-access/query-index-map.json",
-        "design/backend/tools/gen_query_index_map.py",
-        "design/db/physical/tools/p3_workload.py"
-      ]
-    },
-    "S5-L5-9.3": {
-      "title": "Tests on the real engine",
-      "status": "done (planned with the first repository code)",
-      "design": "Repository and unit-of-work tests run on SQLite itself — the same engine the phone runs — on a temporary database file (not ':memory:'), because WAL, the write lock, busy_timeout and query_only behave differently in memory; the schema is built by the real migration runner and the P5 pragmas. The SQLite version in CI is pinned to the version bundled with the APK's Python (pinned in Stage 8 Runtime; ≥ 3.37 per DB ADR-0001). The concurrency tests (4.5), the rollback tests (3.4) and the plan check (9.2) are part of this suite.",
-      "evidence": [
-        "design/db/adr/0001-engine-sqlite.md",
-        "data-access-detail › S5-L2-3.4, 4.5"
-      ]
-    },
-    "S5-L5-9.4": {
-      "title": "Load test on hot paths",
-      "status": "done (planned with the first engine build)",
-      "design": "NFR peak for one person on one phone: a screen's first load (≤ 3 calls at once) while a job runs. Load test on the heavy fixture: 4 concurrent clients for 60 s over getDashboard, getBonds, getCashflowMatrix, getPayoutSchedule, getAlerts, getSyncState and createPayment / updateBond, while the midnight job runs its batches. Recorded: p95 per endpoint (approved targets, inputs.json: reads p95 ≤ 200 ms / p99 ≤ 500 ms, writes p95 ≤ 300 ms / p99 ≤ 800 ms, at the NFR-CAP-001 maximum data set), pool waiting count and acquire time (must stay 0 waiting, 6.7), SQLITE_BUSY count and lock waits, slow_query / long_transaction events. Runs in CI on every release candidate; results kept with the release.",
-      "evidence": [
-        "inputs.json latency budget",
-        "data-access-detail › S5-L3-6.7, 6.8"
-      ]
-    },
-    "S5-L5-9.5": {
-      "title": "Review signed",
-      "status": "done (PROVISIONAL)",
-      "design": "design/backend/data-access/pass2-review.json — reviewers AGY and OpenCode (identical read-only briefs, checklist-audit/batch06_brief.md), every round with commit, verdict and every finding with its fix and re-check; Developer approval PROVISIONAL under the delegation of 2026-12-14, final sign-off at the end.",
-      "evidence": [
-        "design/backend/data-access/pass2-review.json"
-      ]
-    },
-    "S5-L5-9.6": {
-      "title": "Gate",
-      "status": "done (PROVISIONAL)",
-      "design": "Groups 1–9 ticked when batch D is confirmed clean by both auditors → Stage 4 Async & jobs opens. Gate recorded PROVISIONAL in pass2-review.json and stages.json.",
-      "evidence": [
-        "design/backend/data-access/pass2-review.json",
-        "design/backend/stages.json"
-      ]
-    }
+ "id": "backend-data-access-detail",
+ "kind": "pass2_detail_record",
+ "title": "Stage 3 · Data access & transactions — pass 2 detail (subtab 5 groups 3–9)",
+ "version": "1.3.8+backup-operations-in-contract",
+ "stage": 3,
+ "pass": 2,
+ "status": "complete — all batches audited clean; gate PROVISIONAL (pass2-review.json)",
+ "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 5",
+ "lock_basis": "design/backend/locks/s5-data-access-pass1-v0.1.0.json (PROVISIONAL, commit 5c781841) — pass 2 starts after it",
+ "engine": "SQLite (WAL) on the phone: one writer connection (BEGIN IMMEDIATE), read connections opened with PRAGMA query_only = ON, busy_timeout = min(remaining deadline, 5 s); plain sqlite3, no ORM, no pooler, no replica.",
+ "batches": [
+  {
+   "batch": "A",
+   "groups": "3 Transaction boundaries, 4 Concurrency control",
+   "status": "written"
   },
-  "changelog": [
-    {
-      "date": "2026-12-15",
-      "version": "1.0.0+batch-a",
-      "note": "Batch A (groups 3–4, 16 checkpoints; with lock checks 2.2–2.3 the audit covers 18)"
-    },
-    {
-      "date": "2026-12-15",
-      "version": "1.0.1+batch-a-fixes",
-      "note": "Round 1 fixes; CR-API-02 contract 0.3.1"
-    },
-    {
-      "date": "2026-12-15",
-      "version": "1.0.2+batch-a-r2-fix",
-      "note": "4.1 round 2 fix; CR-API-03 contract 0.3.2"
-    },
-    {
-      "date": "2026-12-15",
-      "version": "1.1.0+batch-b",
-      "note": "Batch B (groups 5–6, 24 checkpoints)"
-    },
-    {
-      "date": "2026-12-15",
-      "version": "1.1.1+batch-b-fixes",
-      "note": "Batch B round 1 fixes"
-    },
-    {
-      "date": "2026-12-15",
-      "version": "1.1.2+batch-b-fixes-applied",
-      "note": "Round 3 fixes actually applied (6.9, 6.10, 5.9, 6.1, 6.2)"
-    },
-    {
-      "date": "2026-12-15",
-      "version": "1.2.0+batch-c",
-      "note": "Batch C (groups 7–8, 21 checkpoints)"
-    },
-    {
-      "date": "2026-12-15",
-      "version": "1.3.0+batch-d",
-      "note": "Batch C minors; batch D (2.4 + group 9, 7 checkpoints); query-index-map and service-notes generated"
-    },
-    {
-      "date": "2026-12-15",
-      "version": "1.3.1+stage3-final",
-      "note": "Batch D clean; Stage 3 gate PROVISIONAL"
-    },
-    {
-      "date": "2026-12-15",
-      "version": "1.3.2+cx-s4-4",
-      "note": "4.8 sendFeedback replay limit (Stage 4 CX-S4-4)"
-    },
-    {
-      "date": "2026-12-15",
-      "version": "1.3.3+cx-s4-5",
-      "note": "4.4 / 4.7 retrying job_run claim (Stage 4 CX-S4-5)"
-    },
-    {
-      "date": "2026-12-15",
-      "version": "1.3.4+cx-s7-1",
-      "note": "CX-S7-1 (Stage 7): 'Settings › System information' does not exist in the contract or the confirmed frontend; local metrics go to the daily metrics_summary log line; an in-app view is open item OI-S7-01"
-    }
-  ],
-  "round_1": {
-    "commit": "e99703b4",
-    "AGY": "FAIL tag — 14 PASS / 4 PARTIAL REAL (4.1, 4.4, 4.5, 4.8)",
-    "OpenCode": "PASS-WITH-MINORS — 16 PASS / 2 PARTIAL MINOR (3.5, 3.8) + note 3.6",
-    "fixes": [
-      "4.1/4.5/4.8: contract 0.3.1 (CR-API-02, additive) — 409 on updateBond, createGoal, updateGoal; stale If-Match = 412; without If-Match no stale write; sendFeedback replay = 202",
-      "4.4: singleton seeding by INSERT … WHERE NOT EXISTS (tested)",
-      "3.5: database-side rules named",
-      "3.8: 60 s always caught by the 1 s event; per-batch bound",
-      "3.6: query_only recorded in group 6 (batch B)",
-      "api-detail 6.5 corrected (CX-S3-3); layers-detail 3.14 corrected (CX-S3-4)"
-    ]
+  {
+   "batch": "B",
+   "groups": "5 Data access patterns, 6 Connections",
+   "status": "written"
   },
-  "corrections": [
-    {
-      "id": "CX-S3-3",
-      "file": "design/backend/api/api-detail.json S4-L4-6.5",
-      "was": "a call without If-Match … a lost race is 409 conflict",
-      "now": "no stale write is possible without If-Match; 409 only for database-rule refusals (contract 0.3.1)"
-    },
-    {
-      "id": "CX-S3-4",
-      "file": "design/backend/layers/layers-detail.json S3-L2-3.14",
-      "was": "every replayed create becomes 409",
-      "now": "sendFeedback replay → 202 from the stored row; the other creates 409 (declared in 0.3.1)"
-    }
-  ],
-  "round_2": {
-    "commit": "1635edd0",
-    "AGY": "PASS 18/18",
-    "OpenCode": "FAIL tag — 17 PASS / 1 PARTIAL REAL (4.1: removeInvalidBond and fetch merges)",
-    "fixes": [
-      "contract 0.3.2 (CR-API-03, additive): 409 on removeInvalidBond",
-      "4.1: per write family reason for no 409; fetch merges skip refused records (statement-level abort tested)"
-    ]
+  {
+   "batch": "C",
+   "groups": "7 Cache design, 8 Errors checked absent",
+   "status": "written"
   },
-  "round_3": {
-    "commit": "c0fbc2cf",
-    "AGY": "FAIL tag — 22 PASS / 3 PARTIAL (6.9 REAL; 4.1, 6.10 MINOR)",
-    "OpenCode": "PASS-WITH-MINORS 25/25 (note: 5.3 version label)",
-    "fixes": [
-      "6.9: watchdog on its own daemon thread; interrupt() only aborts a running statement (UoW then ROLLBACK); idle transactions expire on the next database call",
-      "6.10: reconnect excludes SQLITE_BUSY, SQLITE_INTERRUPT and constraint refusals",
-      "5.9/6.1: check_same_thread=False, one thread per connection at a time",
-      "4.1 contract: example on removeInvalidBond 409; applyLookup named in the v0.3.2 note",
-      "5.3: evidence label 0.3.2"
-    ]
-  },
-  "round_4": {
-    "commit": "71c6cc4e",
-    "AGY": "FAIL tag — 21 PASS / 4 PARTIAL (6.9 REAL; 5.9, 6.1, 6.10 MINOR)",
-    "OpenCode": "FAIL tag — same 4 ids",
-    "cause": "the round 3 fix script ended without writing the file; round_3.fixes was recorded but the 4 checkpoint texts were not changed",
-    "fixes": [
-      "6.9, 6.10, 5.9, 6.1 texts applied as listed in round_3",
-      "6.2 cross-reference to the 6.9 watchdog updated",
-      "process: every fix is now checked by reading the saved file back before commit"
-    ]
-  },
-  "round_5": {
-    "commit": "1e4fe5af",
-    "AGY": "PASS 26/26",
-    "OpenCode": "PASS-WITH-MINORS 24/2 (7.6, 7.9 MINOR; note 7.3)",
-    "fixes": [
-      "7.6, 7.9: re-open rule added",
-      "7.3: evidence names this record for the single-flight lock"
-    ]
-  },
-  "round_6": {
-    "commit": "6d1deb6a",
-    "AGY": "PASS-WITH-MINORS 9/1/0",
-    "OpenCode": "PASS 10/10",
-    "fixes": [
-      "pass2-review D-1 scope and this changelog line name 2.4"
-    ]
+  {
+   "batch": "D",
+   "groups": "9 Output & gate",
+   "status": "written"
   }
+ ],
+ "checkpoints": {
+  "S5-L2-3.1": {
+   "title": "Short transactions",
+   "status": "done",
+   "design": "Inside `uow.write` only SQL runs. Outside calls happen before BEGIN (provider fetch, depository check of moveBond, Google token exchange / revoke, update check) or after COMMIT through tx.on_commit (test e-mail, alert e-mail copy, sync-state refresh). No file I/O in a transaction: the pre-upgrade backup copy and log writes happen outside it; no user wait (the API is request-reply). Rule in code review + test: a fake gateway that asserts `uow.in_transaction is False` when called.",
+   "evidence": [
+    "data-access-outline S5-L1-1.3",
+    "layers-detail › S3-L2-4.12 on_commit",
+    "api-detail › S4-L5-7.1"
+   ]
+  },
+  "S5-L2-3.2": {
+   "title": "Serialization retry",
+   "status": "done (adapted)",
+   "design": "SQLite has no SQLSTATE 40001: write transactions start with BEGIN IMMEDIATE, so a writer gets the write lock before it reads and can never fail later with a serialization error; read transactions never write (query_only connection), so SQLITE_BUSY_SNAPSHOT cannot happen. The one contention error is SQLITE_BUSY at BEGIN after busy_timeout (another writer — in practice a background job — held the lock for more than min(deadline, 5 s)). Handling: no extra app-level retry loop (busy_timeout already is the bounded wait); the unit of work raises DatabaseBusy, logged as warning db_busy with the operation, and answered 500 internalError (the contract has no 503; the user taps Retry, and the app re-sends with the same Idempotency-Key). Jobs keep their transactions short (one batch per commit, 5.8) so a user write waits at most one batch.",
+   "evidence": [
+    "design/db/physical/P5_pragmas.sql busy_timeout",
+    "SQLite docs — BEGIN IMMEDIATE, SQLITE_BUSY"
+   ]
+  },
+  "S5-L2-3.3": {
+   "title": "Deadlock order",
+   "status": "done (not possible by construction)",
+   "design": "No deadlock can form: there are no row locks, and writers take the single database write lock at BEGIN IMMEDIATE before touching any row, so two writers never hold parts each other need. The classic SQLite deadlock (two read transactions both trying to upgrade to write) is excluded because reads run on query_only connections and writes always start IMMEDIATE. Lock order inside a transaction is therefore free; nothing to retry, but a SQLITE_BUSY at BEGIN is logged (3.2).",
+   "evidence": [
+    "SQLite docs — locking and WAL"
+   ]
+  },
+  "S5-L2-3.4": {
+   "title": "Rollback on any error",
+   "status": "done",
+   "design": "`uow.write` is a context manager: COMMIT only when the block ends normally; ROLLBACK on any exception (including KeyboardInterrupt / SystemExit, via BaseException) and when the deadline passes before COMMIT; then the exception goes on to the central handler. Repositories translate sqlite3.IntegrityError / trigger RAISE(ABORT) into Conflict or ValidationFailed and re-raise — they never catch and continue. Tests (integration, real SQLite): (1) a service writes two rows and raises before the end → neither row exists; (2) a trigger refusal on the second statement → the first insert is gone; (3) on_commit callbacks did not run after the rollback.",
+   "evidence": [
+    "layers-detail › S3-L2-4.3",
+    "transaction-control AST rule (CX-S3-2)"
+   ]
+  },
+  "S5-L2-3.5": {
+   "title": "Write skew covered",
+   "status": "done",
+   "design": "Every multi-row invariant is protected twice: by SQLite's serialised writers (no two write transactions overlap, so read-then-write inside one transaction cannot be raced) and by a database rule that also holds for the job door: one watched entry per ISIN + broker and one bought bond per company — triggers tr_bond_position_bi_b1_one_active and tr_bond_position_bu_b1_same_broker (B1); a Move removes the other brokers' entries — trigger tr_holding_ai_b18_drop_other_brokers (B18); one payment row per holding and month — uq_monthly_payment_1; one goal per name + dates — uq_goal_1; one alert per type + holding + month — uq_alert_1 (holding-month alert types only, see note); one job run per type + day — uq_job_run_1; one feedback row per Idempotency-Key — uq_feedback_outbox_idempotency_key; one instrument per ISIN — uq_bond_instrument_isin. Rules that span rows are in the database too: a held bond cannot be deleted (fk_holding_bond_position ON DELETE RESTRICT and trigger B5), goal links (fk_bond_position_goal ON DELETE RESTRICT), the company limit (trigger B2 tr_holding_bi_b2_company_limit). Service-side checks of the same rules run inside the same write transaction, so their read and the write cannot be raced. Note on NULLs: uq_alert_1 (alert_type, holding_id, payout_month) only de-duplicates paymentDue, paymentDelayed and maturityNear, where both columns are NOT NULL by ck_alert_holding_id; for ratingChange and fetchFailed, holding_id (and payout_month) are NULL and SQLite treats NULLs as distinct, so the key cannot catch a repeat. Those two are raised exactly once by construction instead: a ratingChange alert is inserted in the same transaction as the instrument_change row it reports (one per change, uq_instrument_change_1), and a fetchFailed alert in the transaction that closes its fetch_run (one per run, uq_fetch_run_started_at).",
+   "evidence": [
+    "design/db/schema.sql unique indexes and B-triggers",
+    "design/db/schema.sql ck_alert_holding_id, uq_alert_1"
+   ]
+  },
+  "S5-L2-3.6": {
+   "title": "Read-only transactions marked",
+   "status": "done",
+   "design": "Read use cases run on read connections opened with PRAGMA query_only = ON (any write there fails; connection setup is recorded in group 6, batch B). A single-query read runs in autocommit without BEGIN; `uow.read` (deferred BEGIN, one WAL snapshot) is used only when a use case needs two or more queries that must agree (dashboard, bond detail, goal detail, cashflow matrix). No replica exists.",
+   "evidence": [
+    "layers-detail › S3-L2-4.3 uow.read"
+   ]
+  },
+  "S5-L2-3.7": {
+   "title": "Savepoints only by design",
+   "status": "done (none used)",
+   "design": "No savepoints: no use case needs a partial retry inside a transaction (each write family is small and all-or-nothing, api-detail 7.1). A failed statement aborts the whole unit of work (3.4); SAVEPOINT / RELEASE are covered by the transaction-control AST rule, so a future use only appears in shared/db with a design change.",
+   "evidence": [
+    "transaction-control AST rule (CX-S3-2)"
+   ]
+  },
+  "S5-L2-3.8": {
+   "title": "Long transactions watched",
+   "status": "done",
+   "design": "The unit of work times every transaction: > 250 ms → warning event slow_transaction (operation, duration, statements); > 1 s → error event long_transaction and a counter in the daily metrics_summary line of the local log (CX-S7-1; an in-app view is open item OI-S7-01). So any transaction over 60 s is always caught (the error event fires at 1 s). Request transactions are bounded by the request deadline (read 5 s, save 10 s); a job's whole run may take up to 5 min, but it commits per batch (5.8), and each batch transaction is bounded at 1 s of target work; the unit of work rolls back when a deadline passes.",
+   "evidence": [
+    "layers-detail › S3-L2-3.13 deadline",
+    "api-detail › S4-L5-7.8 metrics"
+   ]
+  },
+  "S5-L2-4.1": {
+   "title": "Conflict response",
+   "status": "done",
+   "design": "Two cases, both never a silent overwrite. (1) The app sent If-Match (it read the item earlier): the UPDATE carries `AND row_version = :if_match`; 0 rows changed → 412 PreconditionFailed (code conflict). (2) No If-Match: the service reads the row and writes it inside the same BEGIN IMMEDIATE transaction, so no other writer can run in between; the version read there cannot be stale and no version conflict is possible. 409 Conflict is used only when a database rule refuses the change (duplicate key, fill-once trigger, delete of a held bond); after CR-API-02 (0.3.1) and CR-API-03 (0.3.2) every user write that a database rule can refuse declares 409: createBond, createPayment, createGoal, updateBond, updatePayment, updateGoal, moveBond, deleteWatchBond, removeInvalidBond (held or moved position: B5, B6, B11). The backup operations (contract 0.5.0, CR-API-13) answer 409 for their own causes (driveNotConnected, appNotEmpty, appUpdateRequired, backupDamaged, one backup at a time), not for a database rule: createBackup, setExtraLock and removeExtraLock write only the backup columns of app_settings in one short transaction after the upload is checked; listBackups and checkExtraLock write nothing; disconnectDrive clears is_drive_connected; restoreBackup checks inside an exclusive lock that bond_position and goal are empty, closes every connection, replaces the file, removes the old -wal and -shm files and opens it again. Per remaining write family, why no 409: updatePrefs — no rule can refuse it (app_settings has only the single-row and audit triggers); the fetch merges (refreshBondFacts, refreshWatchlist, triggerSync, autoFetchSync, and applyLookup, which fetches and merges one ISIN) — a refusal there concerns a provider record, not the caller's request: the service checks each record first (ISIN characters 4–7 = issuer code, L4-4; ISIN and issuer link and issuer code never change, B10 — records are matched by ISIN / issuer code, so those columns are never updated); if a trigger still fires, SQLite's RAISE(ABORT) undoes only that statement and the transaction stays open (tested), so the merge catches the repository's RecordRejected, skips that record (it keeps its last-known values), logs warning data_rejected with the source and rule, and goes on; the answer stays 200 SyncResult (success = false with a fetchFailed Problem only when no record could be merged); the other writes (setListingStatus, dismissAlert, markAllAlertsRead, clearAlerts, archiveGoal, autoFetchConsent, dismissUpdate, testEmailAlert, disconnectGmail, sendFeedback, retryFeedback) touch tables whose triggers cannot refuse the designed change (only audit/row_version triggers, or a state the service checks inside the same write); if one ever fires it is a bug → 500 internalError with an error event.",
+   "evidence": [
+    "contracts/openapi.yaml 0.3.2 (CR-API-02, CR-API-03)",
+    "api-detail › S4-L4-6.5 (corrected, CX-S3-3)",
+    "design/db/schema.sql B5, B6, B7, B10, B11, L4-4 triggers, uq_goal_1"
+   ]
+  },
+  "S5-L2-4.2": {
+   "title": "Atomic counters",
+   "status": "done",
+   "design": "No stored balances: money totals are always computed from ledger rows. The few counters change in one statement: feedback_outbox.send_attempts (`SET send_attempts = send_attempts + 1`), row_version (trigger), job_run counts written once at the end of the run. No read-modify-write of a number in app code.",
+   "evidence": [
+    "design/db/schema.sql feedback_outbox, job_run"
+   ]
+  },
+  "S5-L2-4.3": {
+   "title": "Uniqueness in the database",
+   "status": "done",
+   "design": "Every 'only one' rule is a unique index or a BEFORE INSERT trigger in the same serialised transaction — never SELECT-then-INSERT: the list in 3.5 plus uq_app_settings_install_key, uq_update_check_install_key, uq_data_source_source_code, uq_issuer_company_issuer_code, uq_fetch_run_started_at. The B1 rule is a trigger (not a unique index) because 'active' is a derived state; uq_bond_position_1 keeps the row key itself unique.",
+   "evidence": [
+    "design/db/schema.sql"
+   ]
+  },
+  "S5-L2-4.4": {
+   "title": "Upsert for races",
+   "status": "done",
+   "design": "Insert-if-absent uses INSERT … ON CONFLICT (<named target>) DO UPDATE / DO NOTHING: the fetch merge — issuer_company ON CONFLICT (issuer_code), bond_instrument ON CONFLICT (isin); first start — data_source seed ON CONFLICT (source_code) DO NOTHING; app_settings and update_check are single-row tables whose BEFORE INSERT triggers (tr_app_settings_bi_single_row, tr_update_check_bi_single_row) raise before ON CONFLICT is looked at, so they are seeded with `INSERT … SELECT … WHERE NOT EXISTS (SELECT 1 FROM <table>)` inside uow.write (BEGIN IMMEDIATE: no other writer between the check and the insert, and the trigger is the backstop) — tested on the real schema: first run 1 row, second run 0 rows, no error; alert rules — paymentDue / paymentDelayed / maturityNear alerts ON CONFLICT (alert_type, holding_id, payout_month) DO NOTHING (ratingChange and fetchFailed: see 3.5 note); job_run ON CONFLICT (job_type, run_on) DO UPDATE … WHERE the day failed or its run is stale (1 row = run it, 0 rows = skip; corrected CX-S4-5, see 4.7). Creates the user starts (bond, payment, goal) use plain INSERT on purpose, so a duplicate becomes 409 instead of being merged.",
+   "evidence": [
+    "design/db/schema.sql unique indexes",
+    "design/db/schema.sql tr_app_settings_bi_single_row, tr_update_check_bi_single_row"
+   ]
+  },
+  "S5-L2-4.5": {
+   "title": "Concurrent test",
+   "status": "done (planned with the first repository code)",
+   "design": "One integration test per guard fires two calls at once from two threads against one engine and a real SQLite file and expects exactly one winner: (1) two updateBond calls with the same If-Match → one 200, one 412; (2) the same createBond twice with different keys and the same ISIN + broker → one 201, one 409 (B1); (3) createPayment for the same holding + month → one 201, one 409; (4) createGoal duplicate → one 201, one 409; (5) the same Idempotency-Key twice → one action, the second gets the stored answer; (5b) sendFeedback replayed after an engine restart → 202 with the stored outbox row, still one row; (6) two job starts for the same type + day → one run (uq_job_run_1); (7) a user write during a long job batch → waits, then succeeds within busy_timeout. Marker integration; part of the 20 % repository share.",
+   "evidence": [
+    "layers-detail › enforcement test pyramid"
+   ]
+  },
+  "S5-L2-4.6": {
+   "title": "Lock-skipping claim for work queues",
+   "status": "not applicable",
+   "design": "The one table queue (feedback_outbox) has a single consumer: the outbox job on the job door, which runs one job at a time (4.7). There are no parallel workers to block each other, and SQLite has no SKIP LOCKED. Re-open if jobs ever run in parallel.",
+   "evidence": [
+    "layers-detail › cross_cutting jobs"
+   ]
+  },
+  "S5-L2-4.7": {
+   "title": "Advisory locks named",
+   "status": "done (adapted)",
+   "design": "SQLite has no advisory locks. Mutual exclusion that the app needs: (1) jobs — the job_run row is the lock: key scheme (job_type, run_on), claimed with `INSERT … ON CONFLICT (job_type, run_on) DO UPDATE SET run_outcome = 'running', attempt_number = attempt_number + 1, started_at = now, finished_at = NULL WHERE run_outcome = 'failed' OR (run_outcome = 'running' AND started_at < now − the job's deadline)`: 1 row changed = this job owns the run; 0 rows = the day is done, or a fresh run is still going, so the job exits. A failed day is therefore retried (attempt_number counts), and a run left 'running' by a killed process is taken over once its deadline has passed — tested on the real schema (first claim 1, fresh running 0, after failed 1 with attempt 2, stale running 1, after done 0) (corrected in Stage 4, CX-S4-5); plus an in-process threading.Lock in the job door so two jobs never overlap; (2) writes — the SQLite write lock (BEGIN IMMEDIATE) with busy_timeout as the timeout.",
+   "evidence": [
+    "design/db/schema.sql uq_job_run_1"
+   ]
+  },
+  "S5-L2-4.8": {
+   "title": "Unique keys for idempotent writes",
+   "status": "done",
+   "design": "Every idempotent create has a database key behind the replay store: createBond — B1 trigger (ISIN + broker active); createPayment — uq_monthly_payment_1; createGoal — uq_goal_1; sendFeedback — uq_feedback_outbox_idempotency_key (the key itself is stored, so a replay is answered 202 from the existing row, not 409 — while the row is pending or failed; a sent row is deleted with its key by the retention rule, so a replay after an engine restart can send a second copy: accepted at-least-once, Stage 4 async-detail 6.1, CX-S4-4); holding-month alerts — uq_alert_1 (ratingChange / fetchFailed once by construction, 3.5 note); jobs — uq_job_run_1. For the other creates a retried insert after a lost answer hits the key → 409 Conflict, declared on each of them in contract 0.3.1 — never a second row (Stage 1 3.14, corrected CX-S3-4).",
+   "evidence": [
+    "layers-detail › S3-L2-3.14"
+   ]
+  },
+  "S5-L3-5.1": {
+   "title": "Parameterised only",
+   "status": "done",
+   "design": "Every statement is a constant SQL string with named placeholders (:name) and a parameter dict; values are never formatted into SQL. Things that cannot be bound come from allow-lists in the repository: the sort order is a dict from the contract enum (e.g. getBonds sort) to a fixed ORDER BY text, filter enums map to fixed WHERE fragments; an unknown value never reaches SQL (the schema check already refuses it, 400). Text search (searchEntities q) uses `LIKE :pattern ESCAPE '\\'` with %, _ and \\ escaped in the pattern. Enforced by the AST rule 'no SQL keywords in string constants outside repositories …' (5.11 of Stage 1) and, inside repositories, a new AST rule: no f-string, % or .format() on a string that contains SQL keywords (CX-S3-5).",
+   "evidence": [
+    "OWASP SQL Injection Prevention Cheat Sheet",
+    "layers-detail › enforcement ast_rules (8th rule, CX-S3-5)"
+   ]
+  },
+  "S5-L3-5.2": {
+   "title": "No N+1",
+   "status": "done",
+   "design": "Each list use case runs a fixed number of queries whatever the page size: one joined query for the rows, plus at most one batched `IN (…)` or GROUP BY query for child data (e.g. getGoals: goals page + one GROUP BY goal_id for linked counts; getBonds: one join of bond_position, watchlist_entry / holding, bond_instrument, issuer_company; the cashflow matrix: one query for the year, Q2). Checked in tests: a query counter (sqlite3 set_trace_callback in the test fixture) asserts the same count for limit 1 and limit 100.",
+   "evidence": [
+    "api-detail › S4-L3-5.2 pagination"
+   ]
+  },
+  "S5-L3-5.3": {
+   "title": "Bounded reads",
+   "status": "done",
+   "design": "Paged lists run `LIMIT :limit + 1` (the extra row says whether nextCursor is set), with limit from the contract bounds (getGoals etc. 1..1000 default 100, getAlerts ≤ 200, searchEntities ≤ 100). Unpaged lists carry a SQL LIMIT equal to the contract maxItems: getWatchMonths 24, dashboard recentAlerts 3 and holdings 500, matrix rows 500, goal linkedBonds 500. Aggregates (sums, counts) read many rows but return one row per group. No unbounded SELECT on a request path; only jobs scan whole tables, in batches (5.8).",
+   "evidence": [
+    "api-detail › S4-L3-5.2",
+    "contracts/openapi.yaml 0.3.2 maxItems"
+   ]
+  },
+  "S5-L3-5.4": {
+   "title": "Named columns",
+   "status": "done",
+   "design": "Repositories name every column, in the order the row mapper reads it; `SELECT *` is refused by the same new AST rule set (CX-S3-5: no `SELECT *` or `.*` in any SQL string), so a schema migration that adds a column cannot change what a query returns.",
+   "evidence": [
+    "layers-detail › enforcement ast_rules (CX-S3-5)"
+   ]
+  },
+  "S5-L3-5.5": {
+   "title": "Keyset for deep pages",
+   "status": "done",
+   "design": "All 8 paged lists use keyset paging: cursor = opaque encoding of (last sort key, id), next page `WHERE (sort_key, id) > (:k, :id) ORDER BY sort_key, id LIMIT :n` (SQLite row values, 3.15+); no OFFSET anywhere (the contract has no offset, page or skip parameter, and the house Spectral rule house-cursor-pagination requires cursor + limit on every list GET). The tables that exceed 10,000 rows in the 10-year load — monthly_payment (30,000) and change_log (20,000) — are read by getPayments, getPayoutSchedule and getBondHistory, all keyset-paged.",
+   "evidence": [
+    "design/db/inputs/inputs_baseline.md §8 (10-year heavy volumes: largest table monthly_payment 30,000 rows, change_log 20,000, alert 5,400)",
+    "contracts/spectral/house-cursor-pagination.js"
+   ]
+  },
+  "S5-L3-5.6": {
+   "title": "Query budget",
+   "status": "done",
+   "design": "Per hot endpoint, at the 10-year heavy data set (P8): getDashboard ≤ 8 queries / ≤ 40 ms database time (Q3, Q4 12.6 ms, Q6, Q10, holdings, totals); getBonds ≤ 3 / ≤ 10 ms (Q12); getCashflowMatrix ≤ 2 / ≤ 15 ms (Q2 4.1 ms); getPayoutSchedule ≤ 2 / ≤ 5 ms (Q3); getAlerts ≤ 3 / ≤ 5 ms (Q6); getSyncState 1 / ≤ 1 ms (Q10); every write ≤ 12 statements / ≤ 30 ms. Checked in the integration tests on the heavy fixture (query counter + timer per request) and in production by the per-query statistics (5.7).",
+   "evidence": [
+    "design/db/physical/P8_measured_baseline.md",
+    "inputs.json latency budget 200 ms read p95"
+   ]
+  },
+  "S5-L3-5.7": {
+   "title": "Slow query log",
+   "status": "done (adapted)",
+   "design": "SQLite has no server log or pg_stat_statements, so the repository's execute wrapper (shared/db) times each statement: ≥ 100 ms → warning event slow_query with the query name (never the parameters); per named query, in-memory statistics (calls, total ms, max ms) written in the daily metrics_summary line of the local log (CX-S7-1; an in-app view is open item OI-S7-01). Release checklist: review the top 10 named queries by total time from a heavy-fixture test run, compared with the previous release.",
+   "evidence": [
+    "api-detail › S4-L5-7.8 local metrics"
+   ]
+  },
+  "S5-L3-5.8": {
+   "title": "Bulk paths batched",
+   "status": "done",
+   "design": "Bulk writes use executemany inside one transaction per batch, never one commit per row: the fetch merge writes source_snapshot / instrument_change rows with executemany in its one merge transaction; payment-schedule generation for a holding inserts its ≤ 120 rows in one executemany; the midnight purge and the watchlist expiry (off in version 1, DBC-11; designed for DBC-H2) delete in batches of 500 rows (`DELETE … WHERE rowid IN (SELECT rowid … LIMIT 500)`) with a commit per batch, so a user write waits at most one batch (3.2, 3.8). There is no bulk import feature in the contract; restore is a whole-file copy (Stage 1 backup rule).",
+   "evidence": [
+    "design/db/inputs/inputs_baseline.md Q7 purge"
+   ]
+  },
+  "S5-L3-5.9": {
+   "title": "ORM SQL reviewed",
+   "status": "not applicable (no ORM)",
+   "design": "No ORM: every SQL statement is written by hand in the repository and reviewed as source code. The driver defaults are set on purpose in shared/db: isolation_level=None (the unit of work issues BEGIN itself), detect_types off (the mapper converts types), row_factory = sqlite3.Row, cached_statements left at 128 per connection, check_same_thread=False because pooled connections are handed to different request threads (the pool gives one connection to one thread at a time, so no connection is used by two threads at once).",
+   "evidence": [
+    "layers-detail › repository 5.x"
+   ]
+  },
+  "S5-L3-5.10": {
+   "title": "Explicit fetch plans",
+   "status": "done (adapted)",
+   "design": "No ORM associations, so nothing loads lazily by surprise: each repository method's SQL names exactly the tables it joins and the columns it reads; the full list of queries with their tables and indexes is the query-to-index map (9.2, batch D).",
+   "evidence": [
+    "data-access-detail › S5-L5-9.2"
+   ]
+  },
+  "S5-L3-5.11": {
+   "title": "No exact count on big tables",
+   "status": "not applicable (no table reaches 100,000 rows)",
+   "design": "The largest table in the 10-year heavy load is monthly_payment at 30,000 rows; count fields in the contract (getBonds counts, getGoals total and counts, getAlerts counts, browseFacts total) count tables of ≤ 5,400 rows, once per request with an index. Re-open if a volume estimate passes 100,000 rows.",
+   "evidence": [
+    "design/db/inputs/inputs_baseline.md §8 (10-year heavy volumes: largest table monthly_payment 30,000 rows, change_log 20,000, alert 5,400)"
+   ]
+  },
+  "S5-L3-5.12": {
+   "title": "EXPLAIN in review",
+   "status": "done",
+   "design": "No table is expected to exceed 100,000 rows (5.11), but the stricter house practice from P8 applies to every query anyway: a test runs EXPLAIN QUERY PLAN for each named query on the heavy fixture and compares it with the plan recorded in the query-to-index map (9.2); a new or changed query must add its plan there in the same change, so the plan is part of the review.",
+   "evidence": [
+    "design/db/physical/P8_measured_baseline.md"
+   ]
+  },
+  "S5-L3-5.13": {
+   "title": "Prepared statements + pooler checked",
+   "status": "not applicable (no pooler)",
+   "design": "No external pooler. Python sqlite3 caches up to 128 prepared statements per connection; connections are long-lived in the engine's own small pool (6.1), so the cache is effective and has no pooler mode to conflict with.",
+   "evidence": [
+    "Python sqlite3 docs — cached_statements"
+   ]
+  },
+  "S5-L3-6.1": {
+   "title": "Pool sized",
+   "status": "done (adapted)",
+   "design": "SQLite has no max_connections. Numbers: the engine serves requests on 4 request threads (decided here for the WSGI server; Stage 8 Runtime configures it) and 1 job thread. Connections (opened with check_same_thread=False, used by one thread at a time through the pool, 5.9): 1 writer connection (writes are serialised by SQLite anyway, so more would only queue) + 3 read connections, total 4; the migration runner uses its own connection at start, closed before the port opens. Instance count = 1 (one engine process).",
+   "evidence": [
+    "data-access-outline › engine_facts"
+   ]
+  },
+  "S5-L3-6.2": {
+   "title": "Pool timeouts",
+   "status": "done (adapted)",
+   "design": "Acquire timeout: a request waits at most min(remaining deadline, 2 s) for a free read connection or the writer, then DatabaseBusy → logged, 500. Statement timeout: SQLite has none, so every connection has a progress handler (set_progress_handler, every 1,000 VM steps) that interrupts the running statement when the request or job deadline has passed. Idle-in-transaction timeout: a transaction cannot stay open idle because only the unit of work opens one and closes it in the same `with` block; a watchdog on its own daemon thread (6.9) stops any transaction open > 30 s (interrupt of a running statement, or expiry on the next database call). Lock timeout: busy_timeout = min(deadline, 5 s).",
+   "evidence": [
+    "design/db/physical/P5_pragmas.sql busy_timeout",
+    "layers-detail › S3-L2-3.13 deadline"
+   ]
+  },
+  "S5-L3-6.3": {
+   "title": "Connections returned",
+   "status": "done",
+   "design": "Connections are taken from the pool only through the unit of work's context manager, which returns them in `finally` (after ROLLBACK if a transaction is still open). The AST rule from Stage 1 4.19 already forbids sqlite3.connect outside app.py; the pool's checkout is internal to shared/db. Leak detection: the test fixture asserts that all 4 connections are back in the pool after every test; debug builds log a warning when a connection has been checked out for more than 10 s.",
+   "evidence": [
+    "layers-detail › enforcement ast_rules (4.19)"
+   ]
+  },
+  "S5-L3-6.4": {
+   "title": "Pooler decided",
+   "status": "not applicable",
+   "design": "No external pooler (PgBouncer is for server databases); the engine's in-process pool of 4 connections is the only one.",
+   "evidence": [
+    "engine_facts"
+   ]
+  },
+  "S5-L3-6.5": {
+   "title": "Read replica rules",
+   "status": "not applicable",
+   "design": "No replica: one database file on the phone. WAL read connections always see the latest committed data when their transaction starts, so read-your-own-write holds on every path.",
+   "evidence": [
+    "engine_facts"
+   ]
+  },
+  "S5-L3-6.6": {
+   "title": "Least-privilege database role",
+   "status": "done (adapted)",
+   "design": "SQLite has no roles or GRANT. Equivalent controls: (1) the file lives in the app's private storage, readable only by the app's Linux user; (2) read connections run with PRAGMA query_only = ON; (3) DDL and PRAGMA writes are allowed only in the migration runner (shared/db/migrations) which runs at start before the port opens — features cannot run DDL (Stage 1 AST rule 'no DDL or PRAGMA writes in backend/src/features'); (4) PRAGMA trusted_schema = OFF limits what schema code can call (P5).",
+   "evidence": [
+    "design/db/physical/P5_pragmas.sql trusted_schema",
+    "layers-detail › enforcement ast_rules"
+   ]
+  },
+  "S5-L3-6.7": {
+   "title": "Pool size by formula",
+   "status": "done",
+   "design": "Little's Law: connections in use = arrival rate × time held. Peak: one person, a screen's first load sends ≤ 3 calls at once (api-detail chattiness) plus one job → ≤ 4 concurrent requests; each holds a read connection ≤ 40 ms (5.6 budget). Even at a burst of 50 requests/s, 50 × 0.04 s = 2 read connections busy on average; 3 readers leave headroom, and the 4 request threads cap demand. The writer stays 1 by design. Tuned only from measurement: the waiting count (6.8) must stay 0 on the heavy-fixture load test (9.4) before any change.",
+   "evidence": [
+    "api-detail › chattiness (≤ 3 calls per screen first load)"
+   ]
+  },
+  "S5-L3-6.8": {
+   "title": "Pool metrics alerted",
+   "status": "done (adapted)",
+   "design": "The pool keeps active, idle and waiting counts and the acquire time (p50/p95) in the daily metrics_summary line of the local log (CX-S7-1; an in-app view is open item OI-S7-01). There is no on-call or paging for a phone app: waiting > 0 for more than 30 s is written as a warning event pool_waiting in the log, and counted in the daily metrics_summary line of the local log (CX-S7-1; an in-app view is open item OI-S7-01), so a slow device or a stuck job is visible in a support log.",
+   "evidence": [
+    "api-detail › S4-L5-7.8 local metrics"
+   ]
+  },
+  "S5-L3-6.9": {
+   "title": "Idle-in-transaction monitored",
+   "status": "done (adapted)",
+   "design": "SQLite has no activity view, so the unit of work keeps the start time and connection of every open transaction. A watchdog on its own daemon thread (threading.Timer-style, not the job thread, which may be busy with one job for up to 5 min) checks every 5 s. A transaction open > 30 s raises error event long_transaction_stuck (operation, age) and is stopped: (a) if a statement is running, connection.interrupt() aborts it — the statement fails with OperationalError 'interrupted' and the unit of work's exception path issues ROLLBACK; (b) if the transaction is idle in Python between statements (interrupt() does nothing there), the unit of work marks it expired, so its next database call raises TransactionExpired and the `with` block exits through ROLLBACK; a transaction can only be idle inside a `with uow.write` block, whose code is SQL plus in-memory work (3.1), so (b) means a bug. The 1 s long_transaction event (3.8) catches slow ones much earlier.",
+   "evidence": [
+    "data-access-detail › S5-L2-3.8",
+    "Python sqlite3 docs — Connection.interrupt()"
+   ]
+  },
+  "S5-L3-6.10": {
+   "title": "Failover reconnect",
+   "status": "done (adapted)",
+   "design": "No failover (one local file). A connection that fails with a connection-level error — sqlite3.DatabaseError or OperationalError other than SQLITE_BUSY ('database is locked'), SQLITE_INTERRUPT ('interrupted', from 6.2 / 6.9) and constraint or trigger refusals (for example 'disk I/O error' or a file replaced by a restore) is closed and dropped from the pool; the pool opens a new one, applying the P5 pragmas, and the call is retried once after 100 ms — only for reads and only before any write in the unit of work; a second failure → 500 and the error event db_connection_failed. SQLITE_BUSY is handled by 3.2 (no retry loop) and SQLITE_INTERRUPT by 6.2 / 6.9 (deadline passed: no retry).",
+   "evidence": [
+    "design/db/physical/P5_pragmas.sql"
+   ]
+  },
+  "S5-L3-6.11": {
+   "title": "Serverless connections",
+   "status": "not applicable",
+   "design": "No short-lived functions: the engine is one long-running process that keeps its 4 connections open for its whole life.",
+   "evidence": [
+    "engine_facts"
+   ]
+  },
+  "S5-L4-7.1": {
+   "title": "TTL on every key",
+   "status": "not applicable (no cache)",
+   "design": "No application cache exists (pass 1 S5-L1-1.7: every hot read is measured far inside the 200 ms budget; a cache is added only on measured evidence, cache-aside, invalidated in tx.on_commit, S5-L1-1.8). If a cache is ever added under the 1.7 trigger, this checkpoint becomes a required part of that change: every key gets a TTL, hot keys ± 10 % random jitter.",
+   "evidence": [
+    "data-access-outline › S5-L1-1.7, 1.8"
+   ]
+  },
+  "S5-L4-7.2": {
+   "title": "Invalidation on write",
+   "status": "not applicable (no cache)",
+   "design": "No application cache exists (pass 1 S5-L1-1.7: every hot read is measured far inside the 200 ms budget; a cache is added only on measured evidence, cache-aside, invalidated in tx.on_commit, S5-L1-1.8). If a cache is ever added under the 1.7 trigger, this checkpoint becomes a required part of that change: the write path deletes the key in tx.on_commit, listed per entity. Provider data stored in bond_instrument / source_snapshot is database data with per-source cache_hours (DB ADR-0009), refreshed by the fetch merge, not a cache entry.",
+   "evidence": [
+    "data-access-outline › S5-L1-1.7, 1.8",
+    "design/db/adr/0009-fetch-limits-error-detail-backup-check.md"
+   ]
+  },
+  "S5-L4-7.3": {
+   "title": "Stampede guard",
+   "status": "done (adapted, provider fetch)",
+   "design": "No application cache, so no key stampede. The one 'miss → expensive reload' path is the provider fetch when stored data is older than its cache_hours: concurrent requests for the same refresh are single-flighted — one in-process lock per (source, ISIN or 'all') in the fetch service; a second caller waits for the running fetch and reads its result instead of calling the provider again; the rate limit (429) and the SEC-20 token bucket bound the rest.",
+   "evidence": [
+    "data-access-detail › S5-L4-7.3 (the single-flight lock is designed here)",
+    "layers-detail › cross_cutting outbound HTTP client (rate limit, SEC-20 token bucket)",
+    "contracts/openapi.yaml 0.3.2 429 on fetch operations"
+   ]
+  },
+  "S5-L4-7.4": {
+   "title": "Key naming + scope",
+   "status": "not applicable (no cache, single user)",
+   "design": "No application cache exists (pass 1 S5-L1-1.7: every hot read is measured far inside the 200 ms budget; a cache is added only on measured evidence, cache-aside, invalidated in tx.on_commit, S5-L1-1.8). There is one user per install (DB ADR-0004 no tenancy), so a cross-tenant key cannot exist. If a cache is ever added under the 1.7 trigger, this checkpoint becomes a required part of that change: keys follow `v<schema>:<entity>:<id>`.",
+   "evidence": [
+    "design/db/adr/0004-no-tenancy.md"
+   ]
+  },
+  "S5-L4-7.5": {
+   "title": "No secrets or raw PII in cache",
+   "status": "done",
+   "design": "Nothing is cached in memory beyond the 24 h Idempotency-Key replay store (Stage 1 3.14), which holds response bodies of writes for one user. Response bodies never contain secrets: Gmail tokens and the nonce are never in a response (contract), and the e-mail address appears only in getPrefs / updatePrefs answers, which are kept 24 h in memory only and lost on restart — shorter than its source (app_settings, kept until changed). No disk cache of responses.",
+   "evidence": [
+    "layers-detail › S3-L2-3.14 replay store",
+    "ISO/IEC 27001:2022 A.8.11"
+   ]
+  },
+  "S5-L4-7.6": {
+   "title": "Cache down = database fallback",
+   "status": "not applicable (no cache)",
+   "design": "No application cache exists (pass 1 S5-L1-1.7: every hot read is measured far inside the 200 ms budget; a cache is added only on measured evidence, cache-aside, invalidated in tx.on_commit, S5-L1-1.8). The replay store is in-process memory and cannot be 'down' separately from the engine; if it is empty (restart) the database keys are the backstop (4.8). If a cache is ever added under the 1.7 trigger, this checkpoint becomes a required part of that change: a cache outage falls back to a database read within the request deadline, never an error.",
+   "evidence": [
+    "data-access-detail › S5-L2-4.8"
+   ]
+  },
+  "S5-L4-7.7": {
+   "title": "HTTP cache headers",
+   "status": "done",
+   "design": "Every GET answers Cache-Control: no-store (contract api_style_selection §1.9: loopback reads are fresh SQLite reads and all data is private to the user); ETag is set on item reads and PATCH answers for If-Match only (not for conditional GET).",
+   "evidence": [
+    "contracts/api_style_selection.json §1.9",
+    "api-detail › S4-L4-6.5"
+   ]
+  },
+  "S5-L4-7.8": {
+   "title": "Cache metrics",
+   "status": "not applicable (no cache)",
+   "design": "No application cache exists (pass 1 S5-L1-1.7: every hot read is measured far inside the 200 ms budget; a cache is added only on measured evidence, cache-aside, invalidated in tx.on_commit, S5-L1-1.8). If a cache is ever added under the 1.7 trigger, this checkpoint becomes a required part of that change: hit rate (target ≥ 80 %, 1.7), evictions and memory go into the local metrics with a warning event when the hit rate stays under target for a day. The replay store reports its size and hit count in the local metrics today.",
+   "evidence": [
+    "api-detail › S4-L5-7.8 local metrics"
+   ]
+  },
+  "S5-L4-7.9": {
+   "title": "Negative caching bounded",
+   "status": "not applicable (no cache)",
+   "design": "No application cache exists (pass 1 S5-L1-1.7: every hot read is measured far inside the 200 ms budget; a cache is added only on measured evidence, cache-aside, invalidated in tx.on_commit, S5-L1-1.8). 'Not found' answers (404) are never cached: every read goes to the database, so a new record appears at once. If a cache is ever added under the 1.7 trigger, this checkpoint becomes a required part of that change: 'not found' entries get a TTL ≤ 60 s.",
+   "evidence": [
+    "data-access-outline › S5-L1-1.7"
+   ]
+  },
+  "S5-L5-8.1": {
+   "title": "No transaction across a network call",
+   "status": "done (checked absent)",
+   "design": "Design rule 3.1 and the outline 1.3 order every outside call before BEGIN or after COMMIT. Check: a test fake for every gateway asserts `uow.in_transaction is False` when called; code review item from Stage 1 10.6.",
+   "evidence": [
+    "data-access-detail › S5-L2-3.1",
+    "data-access-outline › S5-L1-1.3"
+   ]
+  },
+  "S5-L5-8.2": {
+   "title": "No idle-in-transaction leak",
+   "status": "done (checked absent)",
+   "design": "Only the unit of work opens a transaction (transaction-control AST rule, CX-S3-2) and only as a `with` block whose exit always commits or rolls back (3.4); the watchdog (6.9) and the pool leak check in tests (6.3) catch the rest.",
+   "evidence": [
+    "data-access-detail › S5-L2-3.4, S5-L3-6.3, 6.9"
+   ]
+  },
+  "S5-L5-8.3": {
+   "title": "No max_connections as the fix",
+   "status": "done (checked absent)",
+   "design": "SQLite has no max_connections; the pool is fixed at 1 writer + 3 readers by the Little's Law sizing (6.7) and may change only after measurement shows waiting > 0 on the heavy-fixture load test (9.4). More writers cannot help (one write lock), so slow writes are fixed by shorter transactions and batches.",
+   "evidence": [
+    "data-access-detail › S5-L3-6.1, 6.7"
+   ]
+  },
+  "S5-L5-8.4": {
+   "title": "No read-modify-write in app code",
+   "status": "done (checked absent)",
+   "design": "Every update of an editable row carries `AND row_version = :expected` (outline 1.4) and runs inside BEGIN IMMEDIATE; counters change in one statement (4.2). A repository test lists every UPDATE statement in the code and fails if one on a row_version table lacks the row_version condition.",
+   "evidence": [
+    "data-access-outline › S5-L1-1.4",
+    "data-access-detail › S5-L2-4.2"
+   ]
+  },
+  "S5-L5-8.5": {
+   "title": "No check-then-insert",
+   "status": "done (checked absent)",
+   "design": "Uniqueness is enforced by unique indexes and triggers (4.3); a service-side pre-check exists only to give a friendly message and runs inside the same write transaction, with the database rule as the real guard. The only 'insert if absent' by a NOT EXISTS select is the single-row seeding of app_settings / update_check (4.4), inside BEGIN IMMEDIATE with the single-row trigger as backstop.",
+   "evidence": [
+    "data-access-detail › S5-L2-4.3, 4.4"
+   ]
+  },
+  "S5-L5-8.6": {
+   "title": "No untuned ORM defaults",
+   "status": "not applicable (no ORM)",
+   "design": "No ORM, no session or lazy loading; the driver defaults are set on purpose (5.9).",
+   "evidence": [
+    "data-access-detail › S5-L3-5.9"
+   ]
+  },
+  "S5-L5-8.7": {
+   "title": "No N+1 or SELECT *",
+   "status": "done (checked absent)",
+   "design": "Fixed query counts per list, checked by the query-counter test (5.2); SELECT * refused by the AST rule (5.4, CX-S3-5).",
+   "evidence": [
+    "data-access-detail › S5-L3-5.2, 5.4"
+   ]
+  },
+  "S5-L5-8.8": {
+   "title": "No deep OFFSET paging",
+   "status": "done (checked absent)",
+   "design": "Keyset paging on all 8 paged lists; the contract has no offset/page/skip parameter (5.5).",
+   "evidence": [
+    "data-access-detail › S5-L3-5.5"
+   ]
+  },
+  "S5-L5-8.9": {
+   "title": "No cache without invalidation",
+   "status": "done (checked absent)",
+   "design": "There is no cache entity at all (7.1–7.9); the replay store entries expire after 24 h.",
+   "evidence": [
+    "data-access-detail › S5-L4-7.1"
+   ]
+  },
+  "S5-L5-8.10": {
+   "title": "No swallowed serialization failures",
+   "status": "done (checked absent, adapted)",
+   "design": "SQLite raises no 40001 / 40P01 (3.2, 3.3). The equivalents — SQLITE_BUSY, SQLITE_INTERRUPT, constraint / trigger refusals — are never caught and ignored: busy → DatabaseBusy (warning event, 500); interrupt → rollback and error event; refusals → Conflict / ValidationFailed, or, in a fetch merge only, a logged data_rejected record skip (4.1). Enforced by the Stage 1 rule that only the central handler and the unit of work catch broad exceptions (layers-detail 3.16 no try in controllers; code review 10.6).",
+   "evidence": [
+    "data-access-detail › S5-L2-3.2, 4.1",
+    "layers-detail › enforcement"
+   ]
+  },
+  "S5-L5-8.11": {
+   "title": "No missing timeouts",
+   "status": "done (checked absent)",
+   "design": "Statement timeout: progress handler at the deadline (6.2); lock timeout: busy_timeout = min(deadline, 5 s) (P5, 6.2); pool-acquire timeout: min(deadline, 2 s) (6.2); stuck transaction: watchdog 30 s (6.9). A start-up check asserts busy_timeout and the progress handler are set on every pooled connection.",
+   "evidence": [
+    "data-access-detail › S5-L3-6.2, 6.9"
+   ]
+  },
+  "S5-L5-8.12": {
+   "title": "Detail written before the outline lock",
+   "status": "done (checked absent)",
+   "design": "data-access-detail.json first appears in commit e99703b4, after the lock commit 5c781841; the pass 1 files (data-access-outline.json, pass1-walkthrough.json) have not changed since the lock (git log 5c781841..HEAD on them is empty and their SHA-256 still matches locks/s5-data-access-pass1-v0.1.0.json). Changes to earlier stages made in this stage went through recorded corrections (CX-S3-1 … CX-S3-5) and contract change requests (CR-API-02, CR-API-03), not silent edits.",
+   "evidence": [
+    "design/backend/locks/s5-data-access-pass1-v0.1.0.json",
+    "git log"
+   ]
+  },
+  "S5-L5-9.1": {
+   "title": "Data-access note",
+   "status": "done",
+   "design": "design/backend/data-access/service-notes.json — one entry per service (13, from service-layer-plan.json): each operation with its transaction rule (read: autocommit or uow.read; write: one uow.write; jobs: commit per batch) and its 409 / 412 statuses from the contract, isolation level, locks, pool numbers, cache list (none) and the repository queries it uses (ids in the query-to-index map). Generated by design/backend/tools/gen_data_access_notes.py, with --check, so it cannot drift from the service plan or the contract.",
+   "evidence": [
+    "design/backend/data-access/service-notes.json",
+    "design/backend/tools/gen_data_access_notes.py"
+   ]
+  },
+  "S5-L5-9.2": {
+   "title": "Query-to-index map",
+   "status": "done",
+   "design": "design/backend/data-access/query-index-map.json — 28 designed repository queries (R1–R28: the DB lane's Q1–Q12 as repository methods with keyset paging, plus list pages, optimistic updates, job claim, purge batch, single-row reads, the replay lookup), each with its SQL, the EXPLAIN QUERY PLAN measured on the DB lane's heavy 10-year load (random seed 1) and the index that serves it; every full scan has a written reason (R5 sum of all paid rows, R11 no goals in the load, small tables ≤ 400 / ≤ 20 rows, contains-search). Generated by design/backend/tools/gen_query_index_map.py; --check fails on a changed plan or an unexplained full scan. With the first repository code, every new query adds its row (5.12).",
+   "evidence": [
+    "design/backend/data-access/query-index-map.json",
+    "design/backend/tools/gen_query_index_map.py",
+    "design/db/physical/tools/p3_workload.py"
+   ]
+  },
+  "S5-L5-9.3": {
+   "title": "Tests on the real engine",
+   "status": "done (planned with the first repository code)",
+   "design": "Repository and unit-of-work tests run on SQLite itself — the same engine the phone runs — on a temporary database file (not ':memory:'), because WAL, the write lock, busy_timeout and query_only behave differently in memory; the schema is built by the real migration runner and the P5 pragmas. The SQLite version in CI is pinned to the version bundled with the APK's Python (pinned in Stage 8 Runtime; ≥ 3.37 per DB ADR-0001). The concurrency tests (4.5), the rollback tests (3.4) and the plan check (9.2) are part of this suite.",
+   "evidence": [
+    "design/db/adr/0001-engine-sqlite.md",
+    "data-access-detail › S5-L2-3.4, 4.5"
+   ]
+  },
+  "S5-L5-9.4": {
+   "title": "Load test on hot paths",
+   "status": "done (planned with the first engine build)",
+   "design": "NFR peak for one person on one phone: a screen's first load (≤ 3 calls at once) while a job runs. Load test on the heavy fixture: 4 concurrent clients for 60 s over getDashboard, getBonds, getCashflowMatrix, getPayoutSchedule, getAlerts, getSyncState and createPayment / updateBond, while the midnight job runs its batches. Recorded: p95 per endpoint (approved targets, inputs.json: reads p95 ≤ 200 ms / p99 ≤ 500 ms, writes p95 ≤ 300 ms / p99 ≤ 800 ms, at the NFR-CAP-001 maximum data set), pool waiting count and acquire time (must stay 0 waiting, 6.7), SQLITE_BUSY count and lock waits, slow_query / long_transaction events. Runs in CI on every release candidate; results kept with the release.",
+   "evidence": [
+    "inputs.json latency budget",
+    "data-access-detail › S5-L3-6.7, 6.8"
+   ]
+  },
+  "S5-L5-9.5": {
+   "title": "Review signed",
+   "status": "done (PROVISIONAL)",
+   "design": "design/backend/data-access/pass2-review.json — reviewers AGY and OpenCode (identical read-only briefs, checklist-audit/batch06_brief.md), every round with commit, verdict and every finding with its fix and re-check; Developer approval PROVISIONAL under the delegation of 2026-12-14, final sign-off at the end.",
+   "evidence": [
+    "design/backend/data-access/pass2-review.json"
+   ]
+  },
+  "S5-L5-9.6": {
+   "title": "Gate",
+   "status": "done (PROVISIONAL)",
+   "design": "Groups 1–9 ticked when batch D is confirmed clean by both auditors → Stage 4 Async & jobs opens. Gate recorded PROVISIONAL in pass2-review.json and stages.json.",
+   "evidence": [
+    "design/backend/data-access/pass2-review.json",
+    "design/backend/stages.json"
+   ]
+  }
+ },
+ "changelog": [
+  {
+   "date": "2026-12-15",
+   "version": "1.0.0+batch-a",
+   "note": "Batch A (groups 3–4, 16 checkpoints; with lock checks 2.2–2.3 the audit covers 18)"
+  },
+  {
+   "date": "2026-12-15",
+   "version": "1.0.1+batch-a-fixes",
+   "note": "Round 1 fixes; CR-API-02 contract 0.3.1"
+  },
+  {
+   "date": "2026-12-15",
+   "version": "1.0.2+batch-a-r2-fix",
+   "note": "4.1 round 2 fix; CR-API-03 contract 0.3.2"
+  },
+  {
+   "date": "2026-12-15",
+   "version": "1.1.0+batch-b",
+   "note": "Batch B (groups 5–6, 24 checkpoints)"
+  },
+  {
+   "date": "2026-12-15",
+   "version": "1.1.1+batch-b-fixes",
+   "note": "Batch B round 1 fixes"
+  },
+  {
+   "date": "2026-12-15",
+   "version": "1.1.2+batch-b-fixes-applied",
+   "note": "Round 3 fixes actually applied (6.9, 6.10, 5.9, 6.1, 6.2)"
+  },
+  {
+   "date": "2026-12-15",
+   "version": "1.2.0+batch-c",
+   "note": "Batch C (groups 7–8, 21 checkpoints)"
+  },
+  {
+   "date": "2026-12-15",
+   "version": "1.3.0+batch-d",
+   "note": "Batch C minors; batch D (2.4 + group 9, 7 checkpoints); query-index-map and service-notes generated"
+  },
+  {
+   "date": "2026-12-15",
+   "version": "1.3.1+stage3-final",
+   "note": "Batch D clean; Stage 3 gate PROVISIONAL"
+  },
+  {
+   "date": "2026-12-15",
+   "version": "1.3.2+cx-s4-4",
+   "note": "4.8 sendFeedback replay limit (Stage 4 CX-S4-4)"
+  },
+  {
+   "date": "2026-12-15",
+   "version": "1.3.3+cx-s4-5",
+   "note": "4.4 / 4.7 retrying job_run claim (Stage 4 CX-S4-5)"
+  },
+  {
+   "date": "2026-12-15",
+   "version": "1.3.4+cx-s7-1",
+   "note": "CX-S7-1 (Stage 7): 'Settings › System information' does not exist in the contract or the confirmed frontend; local metrics go to the daily metrics_summary log line; an in-app view is open item OI-S7-01"
+  },
+  {
+   "date": "2026-12-20",
+   "version": "1.3.6",
+   "note": "S5-L2-3.5 follows the Developer's company rule of 2026-12-20 (DBC-01, DBC-10): one bought bond per company; before that the same ISIN once per broker on the Watchlist; a Move keeps only the bought entry"
+  }
+ ],
+ "round_1": {
+  "commit": "e99703b4",
+  "AGY": "FAIL tag — 14 PASS / 4 PARTIAL REAL (4.1, 4.4, 4.5, 4.8)",
+  "OpenCode": "PASS-WITH-MINORS — 16 PASS / 2 PARTIAL MINOR (3.5, 3.8) + note 3.6",
+  "fixes": [
+   "4.1/4.5/4.8: contract 0.3.1 (CR-API-02, additive) — 409 on updateBond, createGoal, updateGoal; stale If-Match = 412; without If-Match no stale write; sendFeedback replay = 202",
+   "4.4: singleton seeding by INSERT … WHERE NOT EXISTS (tested)",
+   "3.5: database-side rules named",
+   "3.8: 60 s always caught by the 1 s event; per-batch bound",
+   "3.6: query_only recorded in group 6 (batch B)",
+   "api-detail 6.5 corrected (CX-S3-3); layers-detail 3.14 corrected (CX-S3-4)"
+  ]
+ },
+ "corrections": [
+  {
+   "id": "CX-S3-3",
+   "file": "design/backend/api/api-detail.json S4-L4-6.5",
+   "was": "a call without If-Match … a lost race is 409 conflict",
+   "now": "no stale write is possible without If-Match; 409 only for database-rule refusals (contract 0.3.1)"
+  },
+  {
+   "id": "CX-S3-4",
+   "file": "design/backend/layers/layers-detail.json S3-L2-3.14",
+   "was": "every replayed create becomes 409",
+   "now": "sendFeedback replay → 202 from the stored row; the other creates 409 (declared in 0.3.1)"
+  }
+ ],
+ "round_2": {
+  "commit": "1635edd0",
+  "AGY": "PASS 18/18",
+  "OpenCode": "FAIL tag — 17 PASS / 1 PARTIAL REAL (4.1: removeInvalidBond and fetch merges)",
+  "fixes": [
+   "contract 0.3.2 (CR-API-03, additive): 409 on removeInvalidBond",
+   "4.1: per write family reason for no 409; fetch merges skip refused records (statement-level abort tested)"
+  ]
+ },
+ "round_3": {
+  "commit": "c0fbc2cf",
+  "AGY": "FAIL tag — 22 PASS / 3 PARTIAL (6.9 REAL; 4.1, 6.10 MINOR)",
+  "OpenCode": "PASS-WITH-MINORS 25/25 (note: 5.3 version label)",
+  "fixes": [
+   "6.9: watchdog on its own daemon thread; interrupt() only aborts a running statement (UoW then ROLLBACK); idle transactions expire on the next database call",
+   "6.10: reconnect excludes SQLITE_BUSY, SQLITE_INTERRUPT and constraint refusals",
+   "5.9/6.1: check_same_thread=False, one thread per connection at a time",
+   "4.1 contract: example on removeInvalidBond 409; applyLookup named in the v0.3.2 note",
+   "5.3: evidence label 0.3.2"
+  ]
+ },
+ "round_4": {
+  "commit": "71c6cc4e",
+  "AGY": "FAIL tag — 21 PASS / 4 PARTIAL (6.9 REAL; 5.9, 6.1, 6.10 MINOR)",
+  "OpenCode": "FAIL tag — same 4 ids",
+  "cause": "the round 3 fix script ended without writing the file; round_3.fixes was recorded but the 4 checkpoint texts were not changed",
+  "fixes": [
+   "6.9, 6.10, 5.9, 6.1 texts applied as listed in round_3",
+   "6.2 cross-reference to the 6.9 watchdog updated",
+   "process: every fix is now checked by reading the saved file back before commit"
+  ]
+ },
+ "round_5": {
+  "commit": "1e4fe5af",
+  "AGY": "PASS 26/26",
+  "OpenCode": "PASS-WITH-MINORS 24/2 (7.6, 7.9 MINOR; note 7.3)",
+  "fixes": [
+   "7.6, 7.9: re-open rule added",
+   "7.3: evidence names this record for the single-flight lock"
+  ]
+ },
+ "round_6": {
+  "commit": "6d1deb6a",
+  "AGY": "PASS-WITH-MINORS 9/1/0",
+  "OpenCode": "PASS 10/10",
+  "fixes": [
+   "pass2-review D-1 scope and this changelog line name 2.4"
+  ]
+ }
 }

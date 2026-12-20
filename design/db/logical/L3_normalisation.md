@@ -26,7 +26,7 @@
 | **F1** | `monthly_payment.scheduled_gross_minor` and `expected_net_minor` | gross = interest + principal; net = gross − TDS. Stored totals can disagree with their parts. | **Remove both.** Keep `interest_minor`, `principal_minor`, `tds_minor` as required (0 when none). Gross and net are computed — still exact, because they are sums of whole paise (DBC-17 M-4). |
 | **F2** | `monthly_payment.is_tds_applied` | Fully determined by `tds_minor > 0`. | **Remove**; computed. |
 | **F3** | `holding.interest_payout_minor` | Duplicates the per-cycle amount already stored on each `monthly_payment` row. | **Remove**; the API reads it from the schedule. |
-| **F4** | `holding.holding_status` (On-going / Maturing / Matured / Settled / Danger / Delayed) | Depends on today's date vs `maturity_on` and on payment rows — it changes with time, so a stored value goes stale unless a job rewrites it daily. | **Remove; compute at read time** from maturity date, payments and exit rows. |
+| **F4** | `holding.holding_status` (Danger / Maturing / On-going / Matured) | Depends on today's date vs `maturity_on` and on payment rows — it changes with time, so a stored value goes stale unless a job rewrites it daily. | **Remove; compute at read time** from maturity date, payments and exit rows. |
 | **F5** | `alert.severity` | Determined by `alert_type` + `direction` (e.g. rating downgrade → Danger, upgrade → positive, reminder → Reminder; AL-L3). | **Remove; compute** from a fixed mapping in the engine. |
 
 ### Checked and kept (not violations)

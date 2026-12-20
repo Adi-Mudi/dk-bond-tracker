@@ -2,7 +2,7 @@ openapi: 3.1.1
 jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
 info:
   title: DK Bond Tracker — JSON API
-  version: 0.4.3+share-prospectus-not-built-wording
+  version: 0.5.0-dev.4+backup-errors-and-page-values
   description: 'Layer-1 contract: the future JSON API that the Flutter app (consumer) calls over loopback HTTP.
     Contract-first — written before the JSON API wave implements it.
 
@@ -29,9 +29,8 @@ info:
 
     - EXCLUDED / DEFERRED (honest): legacy manual goal check-in excluded (E7 check-in form obsolete on locked Goals;
     GL-24 savedAmount auto-tracked, never client-entered); payout schedule endpoint deferred to portfolio per-page
-    finalisation (FEAT-141); Google Drive backup/restore ops deferred behind SEC-P7 encryption-spec hold — DATED
-    RULING 2026-12-08 (FEAT-163/IF-EXT-002, PRD-ST-1: Drive is the ONLY backup path; driveConnected + lastBackupAt
-    readable on prefs, connect/backup/restore ops land when the encryption spec is signed); the Share-prospectus
+    finalisation (FEAT-141); Google Drive backup operations added
+    by CR-API-13 (2026-12-20; FEAT-163, IF-EXT-002, design/security/backup-encryption.md), behind the flag DRIVE_BACKUP; the Share-prospectus
     action on the locked watchlist design is not built (Developer answer FE-S-06, 2026-12-18: nothing is ever shared from the
     app; PRD WL-F2, AF-A11), so the contract stays no-export and no-share; feedback 202 carries no body (outbox semantics live in code).
 
@@ -152,6 +151,8 @@ tags:
   description: Manual sync / refresh control (FEAT-047/087/123/218-220)
 - name: oauth
   description: Google Sign-In / Gmail connect-disconnect (PKCE; SEC-15 one-source)
+- name: backup
+  description: Google Drive backup — back up, list, restore at first start, extra lock (FEAT-163, FEAT-165; design/security/backup-encryption.md)
 - name: feedback
   description: User feedback with outbox retry (IF-ASYNC-001)
 - name: system
@@ -376,7 +377,7 @@ paths:
           - activeAccruing
           - maturingRedeemed
           default: allHoldings
-        description: 'PF-H1 filter chips: All Holdings | Active Accruing | Maturing/Redeemed.'
+        description: 'PF-H1 filter chips: All Holdings | Active Accruing | Maturing / Matured.'
       - name: sort
         in: query
         required: false
@@ -461,7 +462,7 @@ paths:
                       maturingRedeemed:
                         type: integer
                         minimum: 0
-                        description: Maturing/Redeemed chip count (PF-H1).
+                        description: Maturing / Matured chip count (PF-H1).
                     description: Chip counts for the active view (PF-H1/DB-O2).
               example:
                 items:
@@ -580,8 +581,8 @@ paths:
       - FEAT-085
     post:
       operationId: createBond
-      summary: Add a bond to the watchlist (ISIN + identity fields; duplicate ISIN + same broker -> 409 FEAT-011; one active ISIN per company, DBC-01; the same ISIN under a different broker is v1.1, DBC-H4)
-      description: 'Stores the ISIN, identity fields and the fill-once user fields. Official bond facts (face value, coupon, payout cycle, maturity, rating, listing status) come only from the depository sync and are read-only: they are not in this request body, so sending one is a 400 schema error (additionalProperties: false; DBC-28, CR-API-05). Entered user fields are fill-once (DBC-24). One active ISIN per company (DBC-01) answers 409 conflict. Handled by WatchlistService.create_bond (backend/src/features/watchlist/). Checks: loopback nonce, Idempotency-Key, schema check.'
+      summary: Add a bond to the watchlist (ISIN + identity fields; 409 when the ISIN is already there at the same broker, FEAT-011, or the company has another watched ISIN or a bought bond, DBC-01)
+      description: 'Stores the ISIN, identity fields and the fill-once user fields. Official bond facts (face value, coupon, payout cycle, maturity, rating, listing status) come only from the depository sync and are read-only: they are not in this request body, so sending one is a 400 schema error (additionalProperties: false; DBC-28, CR-API-05). Entered user fields are fill-once (DBC-24). The company rule (DBC-01): while nothing of the company is bought, the same ISIN is accepted once per broker; the same broker again, another ISIN of the company, or any bond of a company with a bought bond that is not finished answers 409 conflict. Handled by WatchlistService.create_bond (backend/src/features/watchlist/). Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - watchlist
       x-feature-ids:
@@ -601,7 +602,7 @@ paths:
                 defaults to zero Money for watch-only candidates pending the Move/amount step.
               properties:
                 isin:
-                  description: 'ISIN of the bond (12 characters, ISO 6166); one active ISIN per company (DBC-01).'
+                  description: 'ISIN of the bond (12 characters, ISO 6166); one bought bond per company; while nothing is bought, the same ISIN once per broker (DBC-01).'
                   $ref: ./shared-conventions.json#/$defs/Isin
                 company:
                   type: string
@@ -639,7 +640,7 @@ paths:
                   - string
                   - 'null'
                   maxLength: 60
-                  description: Broker/lead source (WL-C4; WL-D6 duplicate broker check).
+                  description: Broker or lead source; the same ISIN is accepted once per broker (DBC-01). Capitals and outer spaces do not count; no broker counts as one broker.
                 sourceNote:
                   x-data-class: user-text
                   type:
@@ -1750,7 +1751,7 @@ paths:
     post:
       operationId: moveBond
       summary: Confirm move of a watch candidate to held (verified against depository sync)
-      description: 'Moves a watch candidate to held after the depository check. Above the company limit (DBC-04 limit + DBC-05 buffer) it answers 409 companyLimitExceeded, which the app shows as an error the owner acknowledges (DBC-06). The version 1 app has no override screen (locked front-end design), so it never sends limitOverride; the optional field stays so the back end already supports DBC-07 / DBC-08 when a screen is designed (OD-1, CR-API-05). Handled by WatchlistService.move_bond (backend/src/features/watchlist/). Outside call: sync: Source gateways. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
+      description: 'Moves a watch candidate to held after the depository check. Only this entry is recorded; the other entries of the same ISIN (other brokers) are removed in the same transaction (DBC-10). Above the company limit (DBC-04 limit + DBC-05 buffer) it answers 409 companyLimitExceeded, which the app shows as an error the owner acknowledges (DBC-06). The version 1 app has no override screen (locked front-end design), so it never sends limitOverride; the optional field stays so the back end already supports DBC-07 / DBC-08 when a screen is designed (OD-1, CR-API-05). Handled by WatchlistService.move_bond (backend/src/features/watchlist/). Outside call: sync: Source gateways. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
       tags:
       - watchlist
       requestBody:
@@ -4781,6 +4782,9 @@ paths:
                 watchlistAutoDeleteDays: 3
                 gmailConnected: false
                 driveConnected: false
+                extraLockOn: false
+                driveEmailAddress: null
+                lastEmailSentAt: null
           headers:
             ETag:
               description: Opaque version of the item (from row_version, DB ADR-0008); send it back in If-Match on PATCH.
@@ -4840,7 +4844,7 @@ paths:
             schema:
               type: object
               additionalProperties: false
-              description: Partial prefs update — only user-settable fields; gmailConnected, driveConnected + autoFetchComingSoon
+              description: Partial prefs update — only user-settable fields; gmailConnected, driveConnected, extraLockOn, driveEmailAddress, lastEmailSentAt + autoFetchComingSoon
                 are server-managed and not client-writable.
               properties:
                 hideAmounts:
@@ -4947,8 +4951,11 @@ paths:
                 watchlistAutoDeleteDays: 3
                 gmailConnected: false
                 driveConnected: false
+                extraLockOn: false
+                driveEmailAddress: null
+                lastEmailSentAt: null
         '400':
-          description: Body contains unknown fields, wrong types, or attempts to set server-managed fields (gmailConnected/driveConnected/autoFetchComingSoon)
+          description: Body contains unknown fields, wrong types, or attempts to set server-managed fields (gmailConnected/driveConnected/extraLockOn/driveEmailAddress/lastEmailSentAt/autoFetchComingSoon)
           content:
             application/problem+json:
               schema:
@@ -5069,6 +5076,9 @@ paths:
                 watchlistAutoDeleteDays: 3
                 gmailConnected: false
                 driveConnected: false
+                extraLockOn: false
+                driveEmailAddress: null
+                lastEmailSentAt: null
         '400':
           description: consent missing or not boolean
           content:
@@ -5733,7 +5743,7 @@ paths:
       operationId: oauthCallback
       summary: OAuth redirect callback — path FIXED (registered redirect URI). Exempt from nonce (browser redirect
         cannot attach it). (OAuth access token lifetime <=60 min + rotating refresh per SEC-15)
-      description: 'Registered redirect URI; checks state and PKCE; no nonce (browser redirect). GET with a side effect, on purpose (catalog EX-13): the OAuth protocol (RFC 6749 / RFC 8252) delivers the code by a browser GET, so a valid callback exchanges the single-use code and stores the Gmail grant; a forged, replayed or failed callback stores nothing (400). Handled by OauthService.oauth_callback (backend/src/features/oauth/). Checks: schema check.'
+      description: 'Registered redirect URI; checks state and PKCE; the state tells whether the Gmail or the Drive grant is stored; no nonce (browser redirect). GET with a side effect, on purpose (catalog EX-13): the OAuth protocol (RFC 6749 / RFC 8252) delivers the code by a browser GET, so a valid callback exchanges the single-use code and stores that grant; a forged, replayed or failed callback stores nothing (400). Handled by OauthService.oauth_callback (backend/src/features/oauth/). Checks: schema check.'
       tags:
       - oauth
       security: []
@@ -5857,6 +5867,825 @@ paths:
       x-feature-ids:
       - FEAT-160
       - FEAT-210
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          $ref: ./shared-conventions.json#/$defs/IdempotencyKey
+        description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
+  /drive/connect:
+    get:
+      operationId: startDriveConnect
+      summary: Start Google Sign-In / Drive backup connect — browser redirect (PKCE, SEC-15) (OAuth access token lifetime
+        <=60 min + rotating refresh per SEC-15)
+      description: 'Browser redirect to Google Sign-In with PKCE; no nonce (a browser cannot send it). Asks for drive.appdata only, a grant apart from Gmail; oauthCallback receives it and the state tells which grant it is. Handled by OauthService.start_drive_connect (backend/src/features/oauth/). Checks: schema check.'
+      tags:
+      - oauth
+      security: []
+      responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
+        '302':
+          description: Redirect to Google consent
+          headers:
+            Cache-Control:
+              description: The redirect carries OAuth state; it must never be cached (RFC 9700).
+              schema:
+                type: string
+                enum:
+                - no-store
+              example: no-store
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: internalError
+                title: Error example
+                status: 500
+                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                correlationId: 01J8XK9Q2M
+      x-feature-ids:
+      - FEAT-163
+  /drive/disconnect:
+    post:
+      operationId: disconnectDrive
+      summary: Disconnect Google Drive — revokes token at Google AND clears Keystore copy (SEC-15) (OAuth access token
+        lifetime <=60 min + rotating refresh per SEC-15)
+      description: 'Revokes the Drive grant at Google and deletes the stored token and the backup key from the phone. The backups stay in Drive (BK-9). Handled by OauthService.disconnect_drive (backend/src/features/oauth/). Outside call: oauth: Google gateway. Checks: loopback nonce, Idempotency-Key, schema check.'
+      tags:
+      - oauth
+      responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
+        '204':
+          description: Disconnected
+        '502':
+          description: Google revocation call failed — local Keystore cleared, retry revoke (IF-EXT-001)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: fetchFailed
+                title: Upstream fetch failed
+                status: 502
+                detail: An outside source did not answer; last-known data is kept. Retry later.
+                correlationId: 01J8XK9Q2M
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: internalError
+                title: Internal error
+                status: 500
+                detail: Something unexpected went wrong; nothing was changed.
+                correlationId: 01J8XK9Q2M
+        '401':
+          description: Missing or invalid X-DKBT-Nonce header (SEC-15/18)
+          headers:
+            WWW-Authenticate:
+              description: 'Names the auth scheme the engine expects: DKBT-Nonce (the per-run nonce in X-DKBT-Nonce). RFC 9110 11.6.1.'
+              schema:
+                type: string
+                const: DKBT-Nonce
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: authRequired
+                title: Authentication required
+                status: 401
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
+                correlationId: 01J8XK9Q2M
+      x-feature-ids:
+      - FEAT-163
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          $ref: ./shared-conventions.json#/$defs/IdempotencyKey
+        description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
+  /backups:
+    get:
+      operationId: listBackups
+      summary: List the backups in the owner's Drive
+      description: 'Newest first, at most four (three of this installation and the newest of an earlier one, BK-6), so no pages. Used at the first start after an installation. Handled by BackupService.list_backups (backend/src/features/backup/). Outside call: backup: Google Drive gateway. Checks: loopback nonce, schema check.'
+      tags:
+      - backup
+      responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
+        '200':
+          description: Backups found; an empty list when there is none
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/backup-list.json
+              example:
+                backups:
+                - backupId: 01J8XK9Q2M4N6P8R0S2T4V6W8X
+                  createdAt: '2026-12-20T04:11:00Z'
+                  appVersion: 1.3.0
+                  hasExtraLock: false
+                  isRestorable: true
+        '409':
+          description: Google Drive is not connected (driveNotConnected)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              examples:
+                notConnected:
+                  value:
+                    code: driveNotConnected
+                    title: Google Drive is not connected
+                    status: 409
+                    detail: Connect Google Drive first.
+                    correlationId: 01J8XK9Q2M
+        '502':
+          description: 'Google Drive did not answer, or the permission has ended. Nothing changed.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: fetchFailed
+                title: Upstream fetch failed
+                status: 502
+                detail: Google Drive could not be reached. Nothing changed.
+                correlationId: 01J8XK9Q2M
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: internalError
+                title: Internal error
+                status: 500
+                detail: Something unexpected went wrong; nothing was changed.
+                correlationId: 01J8XK9Q2M
+        '401':
+          description: Missing or invalid X-DKBT-Nonce header (SEC-15/18)
+          headers:
+            WWW-Authenticate:
+              description: 'Names the auth scheme the engine expects: DKBT-Nonce (the per-run nonce in X-DKBT-Nonce). RFC 9110 11.6.1.'
+              schema:
+                type: string
+                const: DKBT-Nonce
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: authRequired
+                title: Authentication required
+                status: 401
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
+                correlationId: 01J8XK9Q2M
+      x-feature-ids:
+      - FEAT-163
+    post:
+      operationId: createBackup
+      summary: Back up now, or the daily automatic backup
+      description: 'Copies the database in memory, encrypts it and uploads it, checks the upload, then removes the oldest of more than three (design/security/backup-encryption.md). With automatic true the engine does nothing when nothing changed or a backup was made in the last 24 hours, and answers made false. A failure changes nothing on the phone or in Drive (BK-7). Time limit 5 minutes (ADR-BE-0010). Handled by BackupService.create_backup (backend/src/features/backup/). Outside call: backup: Google Drive gateway. Checks: loopback nonce, Idempotency-Key, schema check.'
+      tags:
+      - backup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                automatic:
+                  type: boolean
+                  description: true when the app asks by itself after it is opened; false for Back up now.
+              required:
+              - automatic
+            example:
+              automatic: false
+      responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
+        '200':
+          description: Backup made and checked, or not due
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/backup-result.json
+              example:
+                made: true
+                backup:
+                  backupId: 01J8XK9Q2M4N6P8R0S2T4V6W8X
+                  createdAt: '2026-12-20T04:11:00Z'
+                  appVersion: 1.3.0
+                  hasExtraLock: false
+                  isRestorable: true
+        '400':
+          description: Unknown field or wrong type
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: validationError
+                title: Request not valid
+                status: 400
+                detail: Check the request.
+                correlationId: 01J8XK9Q2M
+        '409':
+          description: Google Drive is not connected (driveNotConnected), or another backup is running (conflict)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              examples:
+                notConnected:
+                  value:
+                    code: driveNotConnected
+                    title: Google Drive is not connected
+                    status: 409
+                    detail: Connect Google Drive first.
+                    correlationId: 01J8XK9Q2M
+                running:
+                  value:
+                    code: conflict
+                    title: Another backup is running
+                    status: 409
+                    detail: Wait until the backup has finished.
+                    correlationId: 01J8XK9Q2M
+        '502':
+          description: 'The backup could not be uploaded: no connection, Drive is full, or the permission has ended. The phone data and the older backups stay as they were (BK-7).'
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: fetchFailed
+                title: Upstream fetch failed
+                status: 502
+                detail: Google Drive could not be reached. Nothing changed.
+                correlationId: 01J8XK9Q2M
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: internalError
+                title: Internal error
+                status: 500
+                detail: Something unexpected went wrong; nothing was changed.
+                correlationId: 01J8XK9Q2M
+        '401':
+          description: Missing or invalid X-DKBT-Nonce header (SEC-15/18)
+          headers:
+            WWW-Authenticate:
+              description: 'Names the auth scheme the engine expects: DKBT-Nonce (the per-run nonce in X-DKBT-Nonce). RFC 9110 11.6.1.'
+              schema:
+                type: string
+                const: DKBT-Nonce
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: authRequired
+                title: Authentication required
+                status: 401
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
+                correlationId: 01J8XK9Q2M
+      x-feature-ids:
+      - FEAT-163
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          $ref: ./shared-conventions.json#/$defs/IdempotencyKey
+        description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
+  /backups/{backupId}/restore:
+    post:
+      operationId: restoreBackup
+      summary: Restore a backup (only in an empty app, first start after an installation)
+      description: 'Downloads and checks the file, then replaces the empty database in one step (design/security/backup-encryption.md section 4). Refused with 409 as soon as one bond or goal is saved (BK-4). Until the last step nothing on the phone changes. Time limit 5 minutes (ADR-BE-0010). Handled by BackupService.restore_backup (backend/src/features/backup/). Outside call: backup: Google Drive gateway. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
+      tags:
+      - backup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                password:
+                  type: 
+                  - string
+                  - 'null'
+                  minLength: 1
+                  maxLength: 128
+                  writeOnly: true
+                  x-data-class: restricted
+                  description: Password of the extra lock; null when the backup has none. Never stored, logged or returned; the replay store keeps only a keyed hash of this body.
+              required:
+              - password
+            example:
+              password: null
+      responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
+        '200':
+          description: Data restored
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/restore-result.json
+              example:
+                createdAt: '2026-12-20T04:11:00Z'
+                bonds: 14
+                goals: 3
+        '400':
+          description: Wrong password, or this backup was changed (backupPasswordWrong); body not valid (validationError)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              examples:
+                password:
+                  value:
+                    code: backupPasswordWrong
+                    title: Wrong password, or this backup was changed
+                    status: 400
+                    detail: Try again.
+                    correlationId: 01J8XK9Q2M
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 'One code per cause: appNotEmpty, appUpdateRequired, backupDamaged, driveNotConnected'
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              examples:
+                notEmpty:
+                  value:
+                    code: appNotEmpty
+                    title: The app already holds data
+                    status: 409
+                    detail: Restore works only in a new app.
+                    correlationId: 01J8XK9Q2M
+                newer:
+                  value:
+                    code: appUpdateRequired
+                    title: Update the app first
+                    status: 409
+                    detail: This backup was made by a newer app.
+                    correlationId: 01J8XK9Q2M
+                damaged:
+                  value:
+                    code: backupDamaged
+                    title: This backup is damaged
+                    status: 409
+                    detail: Choose another backup.
+                    correlationId: 01J8XK9Q2M
+                notConnected:
+                  value:
+                    code: driveNotConnected
+                    title: Google Drive is not connected
+                    status: 409
+                    detail: Connect Google Drive first.
+                    correlationId: 01J8XK9Q2M
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          description: 'The backup could not be downloaded. The app stays empty and the owner can try again (BK-7).'
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: fetchFailed
+                title: Upstream fetch failed
+                status: 502
+                detail: Google Drive could not be reached. Nothing changed.
+                correlationId: 01J8XK9Q2M
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: internalError
+                title: Internal error
+                status: 500
+                detail: Something unexpected went wrong; nothing was changed.
+                correlationId: 01J8XK9Q2M
+        '401':
+          description: Missing or invalid X-DKBT-Nonce header (SEC-15/18)
+          headers:
+            WWW-Authenticate:
+              description: 'Names the auth scheme the engine expects: DKBT-Nonce (the per-run nonce in X-DKBT-Nonce). RFC 9110 11.6.1.'
+              schema:
+                type: string
+                const: DKBT-Nonce
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: authRequired
+                title: Authentication required
+                status: 401
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
+                correlationId: 01J8XK9Q2M
+      x-feature-ids:
+      - FEAT-163
+      parameters:
+      - name: backupId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+        description: Backup id from listBackups.
+        example: 01J8XK9Q2M4N6P8R0S2T4V6W8X
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          $ref: ./shared-conventions.json#/$defs/IdempotencyKey
+        description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
+  /backups/extra-lock:
+    post:
+      operationId: setExtraLock
+      summary: Turn the extra lock on, or change its password
+      description: 'Makes the key from the password, makes and checks a new backup with it, then removes the older backups and the account key (BK-10). The app lock is asked by the app shell first (BK-3). Time limit 5 minutes (ADR-BE-0010). Handled by BackupService.set_extra_lock (backend/src/features/backup/). Outside call: backup: Google Drive gateway. Checks: loopback nonce, Idempotency-Key, schema check.'
+      tags:
+      - backup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                password:
+                  type: string
+                  minLength: 12
+                  maxLength: 128
+                  writeOnly: true
+                  x-data-class: restricted
+                  description: New password, 12 to 128 characters. Never stored, logged or returned; the replay store keeps only a keyed hash of this body.
+              required:
+              - password
+            example:
+              password: correct horse battery staple
+      responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
+        '200':
+          description: Extra lock on; the new backup is made
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/backup-result.json
+              example:
+                made: true
+                backup:
+                  backupId: 01J8XK9Q2M4N6P8R0S2T4V6W8X
+                  createdAt: '2026-12-20T04:11:00Z'
+                  appVersion: 1.3.0
+                  hasExtraLock: true
+                  isRestorable: true
+        '400':
+          description: Password too short, too long or very common
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: validationError
+                title: Request not valid
+                status: 400
+                detail: The password has 12 to 128 characters.
+                correlationId: 01J8XK9Q2M
+        '409':
+          description: Google Drive is not connected (driveNotConnected), or another backup is running (conflict)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              examples:
+                notConnected:
+                  value:
+                    code: driveNotConnected
+                    title: Google Drive is not connected
+                    status: 409
+                    detail: Connect Google Drive first.
+                    correlationId: 01J8XK9Q2M
+                running:
+                  value:
+                    code: conflict
+                    title: Another backup is running
+                    status: 409
+                    detail: Wait until the backup has finished.
+                    correlationId: 01J8XK9Q2M
+        '502':
+          description: 'The new backup could not be uploaded. The extra lock and the older backups stay as they were (BK-7).'
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: fetchFailed
+                title: Upstream fetch failed
+                status: 502
+                detail: Google Drive could not be reached. Nothing changed.
+                correlationId: 01J8XK9Q2M
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: internalError
+                title: Internal error
+                status: 500
+                detail: Something unexpected went wrong; nothing was changed.
+                correlationId: 01J8XK9Q2M
+        '401':
+          description: Missing or invalid X-DKBT-Nonce header (SEC-15/18)
+          headers:
+            WWW-Authenticate:
+              description: 'Names the auth scheme the engine expects: DKBT-Nonce (the per-run nonce in X-DKBT-Nonce). RFC 9110 11.6.1.'
+              schema:
+                type: string
+                const: DKBT-Nonce
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: authRequired
+                title: Authentication required
+                status: 401
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
+                correlationId: 01J8XK9Q2M
+      x-feature-ids:
+      - FEAT-163
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          $ref: ./shared-conventions.json#/$defs/IdempotencyKey
+        description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
+  /backups/extra-lock/remove:
+    post:
+      operationId: removeExtraLock
+      summary: Turn the extra lock off
+      description: 'Makes a new account key, makes and checks a new backup with it, then removes the older backups (BK-10). The app lock is asked by the app shell first (BK-3). Time limit 5 minutes (ADR-BE-0010). Handled by BackupService.remove_extra_lock (backend/src/features/backup/). Outside call: backup: Google Drive gateway. Checks: loopback nonce, Idempotency-Key, schema check.'
+      tags:
+      - backup
+      responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
+        '200':
+          description: Extra lock off; the new backup is made
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/backup-result.json
+              example:
+                made: true
+                backup:
+                  backupId: 01J8XK9Q2M4N6P8R0S2T4V6W8X
+                  createdAt: '2026-12-20T04:11:00Z'
+                  appVersion: 1.3.0
+                  hasExtraLock: false
+                  isRestorable: true
+        '409':
+          description: Google Drive is not connected (driveNotConnected), the extra lock is off or another backup is running (conflict)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              examples:
+                notConnected:
+                  value:
+                    code: driveNotConnected
+                    title: Google Drive is not connected
+                    status: 409
+                    detail: Connect Google Drive first.
+                    correlationId: 01J8XK9Q2M
+                lockOff:
+                  value:
+                    code: conflict
+                    title: The extra lock is off
+                    status: 409
+                    detail: The extra lock is off.
+                    correlationId: 01J8XK9Q2M
+                running:
+                  value:
+                    code: conflict
+                    title: Another backup is running
+                    status: 409
+                    detail: Wait until the backup has finished.
+                    correlationId: 01J8XK9Q2M
+        '502':
+          description: 'The new backup could not be uploaded. The extra lock stays on and the older backups stay as they were (BK-7).'
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: fetchFailed
+                title: Upstream fetch failed
+                status: 502
+                detail: Google Drive could not be reached. Nothing changed.
+                correlationId: 01J8XK9Q2M
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: internalError
+                title: Internal error
+                status: 500
+                detail: Something unexpected went wrong; nothing was changed.
+                correlationId: 01J8XK9Q2M
+        '401':
+          description: Missing or invalid X-DKBT-Nonce header (SEC-15/18)
+          headers:
+            WWW-Authenticate:
+              description: 'Names the auth scheme the engine expects: DKBT-Nonce (the per-run nonce in X-DKBT-Nonce). RFC 9110 11.6.1.'
+              schema:
+                type: string
+                const: DKBT-Nonce
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: authRequired
+                title: Authentication required
+                status: 401
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
+                correlationId: 01J8XK9Q2M
+      x-feature-ids:
+      - FEAT-163
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          $ref: ./shared-conventions.json#/$defs/IdempotencyKey
+        description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
+  /backups/extra-lock/check:
+    post:
+      operationId: checkExtraLock
+      summary: Check that the owner still knows the password
+      description: 'For the reminder sheet: makes the key from the typed password and compares it with the key on the phone. Nothing is saved or sent. Handled by BackupService.check_extra_lock (backend/src/features/backup/). Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
+      tags:
+      - backup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                password:
+                  type: string
+                  minLength: 1
+                  maxLength: 128
+                  writeOnly: true
+                  x-data-class: restricted
+                  description: Password typed on the reminder sheet. Never stored, logged or returned; the replay store keeps only a keyed hash of this body.
+              required:
+              - password
+            example:
+              password: correct horse battery staple
+      responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
+        '200':
+          description: Result of the check
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/extra-lock-check.json
+              example:
+                isCorrect: true
+        '400':
+          description: Password missing or longer than allowed
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: validationError
+                title: Request not valid
+                status: 400
+                detail: The password has 12 to 128 characters.
+                correlationId: 01J8XK9Q2M
+        '409':
+          description: The extra lock is off
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: conflict
+                title: Not possible now
+                status: 409
+                detail: The extra lock is off.
+                correlationId: 01J8XK9Q2M
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: internalError
+                title: Internal error
+                status: 500
+                detail: Something unexpected went wrong; nothing was changed.
+                correlationId: 01J8XK9Q2M
+        '401':
+          description: Missing or invalid X-DKBT-Nonce header (SEC-15/18)
+          headers:
+            WWW-Authenticate:
+              description: 'Names the auth scheme the engine expects: DKBT-Nonce (the per-run nonce in X-DKBT-Nonce). RFC 9110 11.6.1.'
+              schema:
+                type: string
+                const: DKBT-Nonce
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: authRequired
+                title: Authentication required
+                status: 401
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
+                correlationId: 01J8XK9Q2M
+      x-feature-ids:
+      - FEAT-163
       parameters:
       - name: Idempotency-Key
         in: header
@@ -6205,7 +7034,7 @@ components:
             detail: No item with this id.
             correlationId: 01J8XK9Q2M
     Conflict:
-      description: Conflict — duplicate entry (same ISIN + same broker, FEAT-011; one active ISIN per company, DBC-01; the same ISIN under a different broker is v1.1, DBC-H4) or held-bond delete refused (SEC-16/Q-DELETE)
+      description: Conflict — duplicate entry (same ISIN + same broker, FEAT-011; another watched ISIN or a bought bond of the same company, DBC-01) or held-bond delete refused (SEC-16/Q-DELETE)
       content:
         application/problem+json:
           schema:

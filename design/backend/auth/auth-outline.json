@@ -2,8 +2,8 @@
   "id": "backend-auth-outline",
   "kind": "pass1_outline",
   "title": "Stage 5 · Auth & security — pass 1 outline (subtab 7 groups 1–2)",
-  "version": "1.0.1+pass1-locked",
-  "status": "pass 1 outline — locked by design/backend/locks/s7-auth-pass1-v0.1.0.json (PROVISIONAL)",
+  "version": "1.0.2+backup-operations-in-contract",
+  "status": "pass 1 outline — locked by design/backend/locks/s7-auth-pass1-v0.2.0.json (PROVISIONAL)",
   "stage": 5,
   "pass": 1,
   "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 7 (92 checkpoints)",
@@ -27,7 +27,7 @@
     },
     "S7-L1-1.2": {
       "title": "Endpoint inventory",
-      "outline": "50 operations: 48 authenticated (global security LoopbackNonce, including getHealth); 2 public by design — startGmailConnect (GET /gmail/connect) and oauthCallback (GET /auth/google/callback), because a browser redirect cannot carry the nonce; they are protected by the OAuth state + PKCE instead. Admin: none. Deny by default: the nonce guard is step 3 of the controller pipeline (after request id and the content-type / size check, layers-detail controller.request_pipeline) and the first check that admits or refuses a caller; it runs before routing to any operation; only the two named paths skip it; an unknown path answers after the guard (401 without nonce, 404 with).",
+      "outline": "58 operations: 55 authenticated (global security LoopbackNonce, including getHealth); 3 public by design — startGmailConnect (GET /gmail/connect), startDriveConnect (GET /drive/connect) and oauthCallback (GET /auth/google/callback), because a browser redirect cannot carry the nonce; they are protected by the OAuth state + PKCE instead. Admin: none. Deny by default: the nonce guard is step 3 of the controller pipeline (after request id and the content-type / size check, layers-detail controller.request_pipeline) and the first check that admits or refuses a caller; it runs before routing to any operation; only the two named paths skip it; an unknown path answers after the guard (401 without nonce, 404 with).",
       "evidence": [
         "contracts/openapi.yaml security (global) and the two security: [] operations",
         "layers-detail › controller pipeline"
@@ -128,7 +128,7 @@
     },
     "S7-L1-2.1": {
       "title": "Deny by default",
-      "outline": "The nonce guard denies every request without the current run's nonce (401 authRequired) before routing; the two public OAuth operations are listed explicitly in the contract (security: []) and in one allow-list constant in the guard; any other route without a nonce is 401.",
+      "outline": "The nonce guard denies every request without the current run's nonce (401 authRequired) before routing; the three public OAuth operations are listed explicitly in the contract (security: []) and in one allow-list constant in the guard; any other route without a nonce is 401.",
       "evidence": [
         "contracts/openapi.yaml"
       ]

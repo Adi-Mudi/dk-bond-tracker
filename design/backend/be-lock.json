@@ -1,717 +1,738 @@
 {
-  "id": "backend-design-lock",
-  "kind": "be_lock_record",
-  "standard": "IEEE 828-2012 baseline · IEEE 1028-2008",
-  "checkpoint": "S11-L1-1.19, S11-L5-5.5, S11-L5-5.15",
-  "title": "Back-end design lock — DK Bond Tracker engine",
-  "lock_date": "2026-12-15",
-  "scope": "everything in design/backend/ (11 checklist subtabs, 999 checkpoints) and the API contract contracts/openapi.yaml 0.3.2 it designs against",
-  "baseline": {
-    "evidence_manifest": {
-      "path": "design/backend/output-gate/evidence-manifest.json",
-      "sha256": "dc4254cbf9382eacba2fbd4cb24df62f329119e7720c6fbb94f75e1d87095a31",
-      "artifacts": 84
-    },
-    "pass1_locks": {
-      "s3": "design/backend/locks/s3-layers-pass1-v0.7.0.json",
-      "s4": "design/backend/locks/s4-api-pass1-v0.1.0.json",
-      "s5": "design/backend/locks/s5-data-access-pass1-v0.2.0.json",
-      "s6": "design/backend/locks/s6-async-pass1-v0.2.0.json",
-      "s7": "design/backend/locks/s7-auth-pass1-v0.1.0.json",
-      "s8": "design/backend/locks/s8-integrations-pass1-v0.1.0.json",
-      "s9": "design/backend/locks/s9-errors-pass1-v0.1.0.json",
-      "s10": "design/backend/locks/s10-runtime-pass1-v0.1.0.json"
-    },
-    "contract": "contracts/openapi.yaml 0.4.1+isin-character-wording (BE-GO-12; the lock of 2026-12-15 was made at 0.3.2)",
-    "database": "design/db baseline db-baseline-1.1.0 (DB lane)",
-    "tag": "VERSION+be-baseline — created by the auto-release workflow when this baseline reaches feat; never created by hand (versioning rule)",
-    "note": "current baseline = the newest decision's baseline_sha256; earlier ones stay in their decision entries"
+ "id": "backend-design-lock",
+ "kind": "be_lock_record",
+ "standard": "IEEE 828-2012 baseline · IEEE 1028-2008",
+ "checkpoint": "S11-L1-1.19, S11-L5-5.5, S11-L5-5.15",
+ "title": "Back-end design lock — DK Bond Tracker engine",
+ "lock_date": "2026-12-15",
+ "scope": "everything in design/backend/ (11 checklist subtabs, 999 checkpoints) and the API contract contracts/openapi.yaml 0.3.2 it designs against",
+ "baseline": {
+  "evidence_manifest": {
+   "path": "design/backend/output-gate/evidence-manifest.json",
+   "sha256": "e7038f9a91dc9f4cdb17f4eab13578ffffb1174ff57c5bb547cfc551a566c3be",
+   "artifacts": 86
   },
-  "signers": [
+  "pass1_locks": {
+   "s3": "design/backend/locks/s3-layers-pass1-v0.9.0.json",
+   "s4": "design/backend/locks/s4-api-pass1-v0.2.0.json",
+   "s5": "design/backend/locks/s5-data-access-pass1-v0.2.0.json",
+   "s6": "design/backend/locks/s6-async-pass1-v0.2.0.json",
+   "s7": "design/backend/locks/s7-auth-pass1-v0.2.0.json",
+   "s8": "design/backend/locks/s8-integrations-pass1-v0.2.0.json",
+   "s9": "design/backend/locks/s9-errors-pass1-v0.1.0.json",
+   "s10": "design/backend/locks/s10-runtime-pass1-v0.2.0.json"
+  },
+  "contract": "contracts/openapi.yaml 0.4.1+isin-character-wording (BE-GO-12; the lock of 2026-12-15 was made at 0.3.2)",
+  "database": "design/db baseline db-baseline-1.1.0 (DB lane)",
+  "tag": "VERSION+be-baseline — created by the auto-release workflow when this baseline reaches feat; never created by hand (versioning rule)",
+  "note": "current baseline = the newest decision's baseline_sha256; earlier ones stay in their decision entries"
+ },
+ "signers": [
+  {
+   "name": "Adi-Mudi",
+   "role": "Developer / product owner — decider",
+   "date": "2026-12-15",
+   "status": "PROVISIONAL — recorded by Claude under the Developer's delegation of 2026-12-14; the Developer signs once at the end (EC-8)"
+  }
+ ],
+ "reviewers": "AGY (security / architecture; all stages, incl. the catch-up of Stage 8 pass 2 and Stage 9) · OpenCode (every stage and batch)",
+ "rules": [
+  "Append-only: a later decision is a new entry in decisions; existing entries are never edited.",
+  "Any change to a design artifact after this lock changes the evidence manifest; tools/check_locks.py then fails until a new decision entry with a fresh baseline is added (change request for locked pass 1 records as before)."
+ ],
+ "decisions": [
+  {
+   "id": "BE-GO-1",
+   "date": "2026-12-15",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go",
+   "outcomes_available": "Go · Conditional Go · Hold · Stop (output-gate exit_criteria.outcomes)",
+   "rationale": "EC-1…EC-7 met: all 999 checkpoints answered (check_counts), every subtab audited with open findings 0, lock discipline clean, generators fresh, 0 traceability gaps and 0 orphan operations, every open item owned and dated, 0 open critical / high security findings. EC-8 (the Developer's signature) and the conditions below are open, so the outcome is Conditional Go, not Go.",
+   "conditions": [
     {
-      "name": "Adi-Mudi",
-      "role": "Developer / product owner — decider",
-      "date": "2026-12-15",
-      "status": "PROVISIONAL — recorded by Claude under the Developer's delegation of 2026-12-14; the Developer signs once at the end (EC-8)"
+     "id": "AGY catch-up",
+     "item": "AGY audit of Stage 8 rounds A-1…C-1 and of Stage 9 (single-auditor rounds)",
+     "owner": "Claude sends one brief; AGY audits",
+     "due": "AGY quota resets ~2026-12-18; before the final sign-off"
+    },
+    {
+     "id": "Developer final signature",
+     "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
+     "owner": "Developer",
+     "due": "end of Stage 9"
+    },
+    {
+     "id": "Glossary approval",
+     "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
+     "owner": "Developer",
+     "due": "final sign-off"
+    },
+    {
+     "id": "DV-1 / DV-2",
+     "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+     "owner": "Developer",
+     "due": "final sign-off"
     }
-  ],
-  "reviewers": "AGY (security / architecture; all stages, incl. the catch-up of Stage 8 pass 2 and Stage 9) · OpenCode (every stage and batch)",
-  "rules": [
-    "Append-only: a later decision is a new entry in decisions; existing entries are never edited.",
-    "Any change to a design artifact after this lock changes the evidence manifest; tools/check_locks.py then fails until a new decision entry with a fresh baseline is added (change request for locked pass 1 records as before)."
-  ],
-  "decisions": [
+   ],
+   "next_milestone": {
+    "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
+    "owner": "Developer",
+    "date": "build milestone 2027-01-31 (inputs P5)"
+   },
+   "communicated": "README status line and the DB / frontend lane handoffs (HO-S6-03, DB-HO-01/02, HO-S7-02, HO-S8-01) within 48 hours of the Developer's signature",
+   "baseline_sha256": "599e4e37fd7377332932ed0e25d65eb02bdbbbb8806668ea170bfb4b98120cb3"
+  },
+  {
+   "id": "BE-GO-2",
+   "date": "2026-12-15",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "Audit round E-1 passed both ids (BE-CHECKLIST-B12E-OC); its two MINOR findings were status lines only (README 'still to come' sentence, three-layer-rules status) and output-gate gained the audit_rounds summary. EC-2 is now met for Stage 9. No design decision changed; the baseline is re-cut so the lock matches the files.",
+   "conditions": [
     {
-      "id": "BE-GO-1",
-      "date": "2026-12-15",
-      "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
-      "outcome": "Conditional Go",
-      "outcomes_available": "Go · Conditional Go · Hold · Stop (output-gate exit_criteria.outcomes)",
-      "rationale": "EC-1…EC-7 met: all 999 checkpoints answered (check_counts), every subtab audited with open findings 0, lock discipline clean, generators fresh, 0 traceability gaps and 0 orphan operations, every open item owned and dated, 0 open critical / high security findings. EC-8 (the Developer's signature) and the conditions below are open, so the outcome is Conditional Go, not Go.",
-      "conditions": [
-        {
-          "id": "AGY catch-up",
-          "item": "AGY audit of Stage 8 rounds A-1…C-1 and of Stage 9 (single-auditor rounds)",
-          "owner": "Claude sends one brief; AGY audits",
-          "due": "AGY quota resets ~2026-12-18; before the final sign-off"
-        },
-        {
-          "id": "Developer final signature",
-          "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
-          "owner": "Developer",
-          "due": "end of Stage 9"
-        },
-        {
-          "id": "Glossary approval",
-          "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
-          "owner": "Developer",
-          "due": "final sign-off"
-        },
-        {
-          "id": "DV-1 / DV-2",
-          "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
-          "owner": "Developer",
-          "due": "final sign-off"
-        }
-      ],
-      "next_milestone": {
-        "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
-        "owner": "Developer",
-        "date": "build milestone 2027-01-31 (inputs P5)"
-      },
-      "communicated": "README status line and the DB / frontend lane handoffs (HO-S6-03, DB-HO-01/02, HO-S7-02, HO-S8-01) within 48 hours of the Developer's signature",
-      "baseline_sha256": "599e4e37fd7377332932ed0e25d65eb02bdbbbb8806668ea170bfb4b98120cb3"
+     "id": "AGY catch-up",
+     "item": "AGY audit of Stage 8 rounds A-1…C-1 and of Stage 9 (single-auditor rounds)",
+     "owner": "Claude sends one brief; AGY audits",
+     "due": "AGY quota resets ~2026-12-18; before the final sign-off"
     },
     {
-      "id": "BE-GO-2",
-      "date": "2026-12-15",
-      "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
-      "outcome": "Conditional Go (unchanged)",
-      "rationale": "Audit round E-1 passed both ids (BE-CHECKLIST-B12E-OC); its two MINOR findings were status lines only (README 'still to come' sentence, three-layer-rules status) and output-gate gained the audit_rounds summary. EC-2 is now met for Stage 9. No design decision changed; the baseline is re-cut so the lock matches the files.",
-      "conditions": [
-        {
-          "id": "AGY catch-up",
-          "item": "AGY audit of Stage 8 rounds A-1…C-1 and of Stage 9 (single-auditor rounds)",
-          "owner": "Claude sends one brief; AGY audits",
-          "due": "AGY quota resets ~2026-12-18; before the final sign-off"
-        },
-        {
-          "id": "Developer final signature",
-          "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
-          "owner": "Developer",
-          "due": "end of Stage 9"
-        },
-        {
-          "id": "Glossary approval",
-          "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
-          "owner": "Developer",
-          "due": "final sign-off"
-        },
-        {
-          "id": "DV-1 / DV-2",
-          "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
-          "owner": "Developer",
-          "due": "final sign-off"
-        }
-      ],
-      "baseline_sha256": "599e4e37fd7377332932ed0e25d65eb02bdbbbb8806668ea170bfb4b98120cb3",
-      "supersedes_baseline": "599e4e37fd7377332932ed0e25d65eb02bdbbbb8806668ea170bfb4b98120cb3",
-      "next_milestone": {
-        "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
-        "owner": "Developer",
-        "date": "build milestone 2027-01-31 (inputs P5)"
-      }
+     "id": "Developer final signature",
+     "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
+     "owner": "Developer",
+     "due": "end of Stage 9"
     },
     {
-      "id": "BE-GO-3",
-      "date": "2026-12-15",
-      "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
-      "outcome": "Conditional Go (unchanged)",
-      "correction": "BE-GO-2 (commit c6ef2630) was appended by a script whose edit step had failed: its fixes were not in that commit and its baseline_sha256 equals BE-GO-1's. BE-GO-2 stays as written (append-only); this entry carries the E-1 fixes and the re-cut baseline.",
-      "rationale": "Audit round E-1 passed both ids (BE-CHECKLIST-B12E-OC); its two MINOR findings were status lines only (README 'still to come' sentence, three-layer-rules status), fixed here, and output-gate gained audit_rounds A-1…E-1. EC-2 is now met for Stage 9. No design decision changed.",
-      "conditions": [
-        {
-          "id": "AGY catch-up",
-          "item": "AGY audit of Stage 8 rounds A-1…C-1 and of Stage 9 (single-auditor rounds)",
-          "owner": "Claude sends one brief; AGY audits",
-          "due": "AGY quota resets ~2026-12-18; before the final sign-off"
-        },
-        {
-          "id": "Developer final signature",
-          "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
-          "owner": "Developer",
-          "due": "end of Stage 9"
-        },
-        {
-          "id": "Glossary approval",
-          "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
-          "owner": "Developer",
-          "due": "final sign-off"
-        },
-        {
-          "id": "DV-1 / DV-2",
-          "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
-          "owner": "Developer",
-          "due": "final sign-off"
-        }
-      ],
-      "baseline_sha256": "8bb6789856c2eee5b163d3cf49dbd23e2025af6f88c0c87890c8bee132e43a34",
-      "supersedes_baseline": "599e4e37fd7377332932ed0e25d65eb02bdbbbb8806668ea170bfb4b98120cb3",
-      "next_milestone": {
-        "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
-        "owner": "Developer",
-        "date": "build milestone 2027-01-31 (inputs P5)"
-      }
+     "id": "Glossary approval",
+     "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
+     "owner": "Developer",
+     "due": "final sign-off"
     },
     {
-      "id": "BE-GO-4",
-      "date": "2026-12-15",
-      "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
-      "outcome": "Conditional Go (unchanged)",
-      "rationale": "AGY's catch-up audit (183 ids: 170 PASS, 6 N/A, 7 PARTIAL) found 2 REAL — the evidence manifest went stale when the catch-up brief was committed after BE-GO-3, so EC-4 failed — and 5 MINOR wording / diagram points. All fixed: the manifest now leaves out checklist-audit/ (audit instructions, not design), and check_locks.py re-builds the manifest so a stale one fails; CX-S9-1 (getHealth version), drawio page 2 violet error flow, ADR and open-item counts; HO-S9-01 added (stale-nonce hardening, frontend lane). EC-1…EC-7 met again at this baseline; no design decision changed.",
-      "conditions": [
-        {
-          "id": "AGY re-check",
-          "item": "AGY re-checks the 7 catch-up findings (BE-CHECKLIST-AGY-RECHECK)",
-          "owner": "AGY / Claude",
-          "due": "before the final sign-off"
-        },
-        {
-          "id": "Developer final signature",
-          "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
-          "owner": "Developer",
-          "due": "end of Stage 9"
-        },
-        {
-          "id": "Glossary approval",
-          "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
-          "owner": "Developer",
-          "due": "final sign-off"
-        },
-        {
-          "id": "DV-1 / DV-2",
-          "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
-          "owner": "Developer",
-          "due": "final sign-off"
-        }
-      ],
-      "baseline_sha256": "c6d3088c45a8465a6b7d321e7b9681e112b1499f7e416e18a105a227f634cdd1",
-      "supersedes_baseline": "8bb6789856c2eee5b163d3cf49dbd23e2025af6f88c0c87890c8bee132e43a34",
-      "next_milestone": {
-        "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
-        "owner": "Developer",
-        "date": "build milestone 2027-01-31 (inputs P5)"
-      }
-    },
-    {
-      "id": "BE-GO-5",
-      "date": "2026-12-15",
-      "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
-      "outcome": "Conditional Go (unchanged)",
-      "rationale": "AGY re-check PASS (BE-CHECKLIST-AGY-RECHECK): all 7 catch-up findings closed; its one new MINOR (output-gate 2.6 row count) fixed, the count now computed from the list. Every subtab is now audited by both auditors; open findings 0; EC-1…EC-7 met. Remaining conditions are the Developer's own.",
-      "conditions": [
-        {
-          "id": "Developer final signature",
-          "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
-          "owner": "Developer",
-          "due": "end of Stage 9"
-        },
-        {
-          "id": "Glossary approval",
-          "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
-          "owner": "Developer",
-          "due": "final sign-off"
-        },
-        {
-          "id": "DV-1 / DV-2",
-          "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
-          "owner": "Developer",
-          "due": "final sign-off"
-        }
-      ],
-      "baseline_sha256": "80d8fa00a6b9ffd082a6c5d0edcb45d91c0a2d01ac6bc1d8ffffb50f074d7b46",
-      "supersedes_baseline": "c6d3088c45a8465a6b7d321e7b9681e112b1499f7e416e18a105a227f634cdd1",
-      "next_milestone": {
-        "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
-        "owner": "Developer",
-        "date": "build milestone 2027-01-31 (inputs P5)"
-      }
-    },
-    {
-      "id": "BE-GO-6",
-      "date": "2026-12-15",
-      "decider": "Adi-Mudi (Developer) — four open-item decisions taken by the Developer in session; the outcome stays PROVISIONAL until the final signature",
-      "outcome": "Conditional Go (unchanged)",
-      "rationale": "Developer decided OI-S5-01 (contract wording kept; app copy handoff), OI-S6-01 (ROPA names Gmail and the owner's e-mail; DB-HO-03), OI-S7-01 (Share logs action, no diagnostics view; HO-S9-02 then CR-API-04) and OI-S8-01 (accepted for version 1; TD-4). Recorded in output-gate developer_decisions; RK-2 accepted, RK-6 closed. The final signature is held by the Developer.",
-      "conditions": [
-        {
-          "id": "Developer final signature",
-          "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
-          "owner": "Developer",
-          "due": "end of Stage 9"
-        },
-        {
-          "id": "Glossary approval",
-          "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
-          "owner": "Developer",
-          "due": "final sign-off"
-        },
-        {
-          "id": "DV-1 / DV-2",
-          "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
-          "owner": "Developer",
-          "due": "final sign-off"
-        }
-      ],
-      "baseline_sha256": "1c03af66149017f9b157be2e65d72bb7fcc89b5cd9bc9888450efe68a9f8681b",
-      "supersedes_baseline": "80d8fa00a6b9ffd082a6c5d0edcb45d91c0a2d01ac6bc1d8ffffb50f074d7b46",
-      "next_milestone": {
-        "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
-        "owner": "Developer",
-        "date": "build milestone 2027-01-31 (inputs P5)"
-      }
-    },
-    {
-      "id": "BE-GO-7",
-      "date": "2026-12-15",
-      "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
-      "outcome": "Conditional Go (unchanged)",
-      "rationale": "BE-CHECKLIST-DECISIONS audited PASS by AGY and OpenCode; their one shared MINOR (TD-5 called errors-detail a locked file) fixed in output-gate 1.5.1. The final signature is held by the Developer.",
-      "conditions": [
-        {
-          "id": "Developer final signature",
-          "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
-          "owner": "Developer",
-          "due": "end of Stage 9"
-        },
-        {
-          "id": "Glossary approval",
-          "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
-          "owner": "Developer",
-          "due": "final sign-off"
-        },
-        {
-          "id": "DV-1 / DV-2",
-          "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
-          "owner": "Developer",
-          "due": "final sign-off"
-        }
-      ],
-      "baseline_sha256": "551cd517c4b68e1b066ace639fc56323b95367c85b61ab2033e3b40ac7e5f73d",
-      "supersedes_baseline": "1c03af66149017f9b157be2e65d72bb7fcc89b5cd9bc9888450efe68a9f8681b",
-      "next_milestone": {
-        "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
-        "owner": "Developer",
-        "date": "build milestone 2027-01-31 (inputs P5)"
-      }
-    },
-    {
-      "id": "BE-GO-8",
-      "date": "2026-12-15",
-      "decider": "Adi-Mudi (Developer) — versioning rule ordered by the Developer in session; outcome PROVISIONAL until the final signature",
-      "outcome": "Conditional Go (unchanged)",
-      "rationale": "Version labels only, no design content: the new versioning rule (AGENTS.md \"Versioning\", SemVer 2.0.0 pre-release) — branch documents carry MAJOR.MINOR.PATCH-dev.N+suffix and release.yml finalizes them on feat. Baselined documents (hashed in this evidence manifest or a lock) and generated documents keep the released form, because the release must not edit them after they land: the 12 lock records (version field only; file names, ids and hashes unchanged), three-layer-rules, incident-runbook and two pass2-review records now carry released versions with clear suffixes; service-notes keeps its generator version; gen_plans and gen_data_access_notes quote only the contract number (output unchanged). Contract files carry -dev.1 (contracts/openapi.yaml 0.3.2-dev.1+concurrency-conflict-responses). The final signature is held by the Developer.",
-      "conditions": [
-        {
-          "id": "Developer final signature",
-          "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
-          "owner": "Developer",
-          "due": "end of Stage 9"
-        },
-        {
-          "id": "Glossary approval",
-          "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
-          "owner": "Developer",
-          "due": "final sign-off"
-        },
-        {
-          "id": "DV-1 / DV-2",
-          "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
-          "owner": "Developer",
-          "due": "final sign-off"
-        }
-      ],
-      "baseline_sha256": "8e349a9f65782f69c07e9b0232e60099b6cd93ffb9ae3c6d4a90eb44621284db",
-      "supersedes_baseline": "551cd517c4b68e1b066ace639fc56323b95367c85b61ab2033e3b40ac7e5f73d",
-      "next_milestone": {
-        "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
-        "owner": "Developer",
-        "date": "build milestone 2027-01-31 (inputs P5)"
-      }
-    },
-    {
-      "id": "BE-GO-9",
-      "date": "2026-12-15",
-      "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
-      "outcome": "Conditional Go (unchanged)",
-      "rationale": "BE-VERSIONING audits: AGY FAIL (1 REAL concurrent-branch deadlock, 3 MINOR) and OpenCode PASS (2 MINOR), all fixed: a -dev.N version is compared with the version where the branch started; the release job runs one at a time; finalize edits only the top-level version field; ordinary documents must carry -dev.N on a branch, generated (generated_by) and baselined (evidence manifest) documents the released form; AGENTS.md wording. gen_stage_tracker quotes only the stages.json number (stages.json 1.14.2-dev.1). CI no longer tests legacy/ (developer 2026-12-15). No design content changed. The final signature is held by the Developer.",
-      "conditions": [
-        {
-          "id": "Developer final signature",
-          "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
-          "owner": "Developer",
-          "due": "end of Stage 9"
-        },
-        {
-          "id": "Glossary approval",
-          "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
-          "owner": "Developer",
-          "due": "final sign-off"
-        },
-        {
-          "id": "DV-1 / DV-2",
-          "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
-          "owner": "Developer",
-          "due": "final sign-off"
-        }
-      ],
-      "baseline_sha256": "b75280a68b019378f370e2a9011e44efe9042cec1dc8a4e7ad186158a96cb361",
-      "supersedes_baseline": "8e349a9f65782f69c07e9b0232e60099b6cd93ffb9ae3c6d4a90eb44621284db",
-      "next_milestone": {
-        "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
-        "owner": "Developer",
-        "date": "build milestone 2027-01-31 (inputs P5)"
-      }
-    },
-    {
-      "id": "BE-GO-10",
-      "date": "2026-12-15",
-      "decider": "Adi-Mudi (Developer) — legacy test removal ordered by the Developer in session; outcome PROVISIONAL until the final signature",
-      "outcome": "Conditional Go (unchanged)",
-      "rationale": "Developer order 2026-12-15: legacy/ keeps code and documentation only — all legacy test scripts removed (legacy/tests, legacy/android/tests). The 28 saved provider samples they held are evidence for the contracts and Stage 6 integrations, so they moved to design/integration/fixtures/<provider>/ (folder standard path) instead of being deleted; integrations/integration-detail.json 1.4.5 points to the new home (path change only, no design change). The final signature is held by the Developer.",
-      "conditions": [
-        {
-          "id": "Developer final signature",
-          "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
-          "owner": "Developer",
-          "due": "end of Stage 9"
-        },
-        {
-          "id": "Glossary approval",
-          "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
-          "owner": "Developer",
-          "due": "final sign-off"
-        },
-        {
-          "id": "DV-1 / DV-2",
-          "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
-          "owner": "Developer",
-          "due": "final sign-off"
-        }
-      ],
-      "baseline_sha256": "b363c45f4f405b12aa28d34bc66384d3342950a5d735d70414e1759d4bf47fb1",
-      "supersedes_baseline": "b75280a68b019378f370e2a9011e44efe9042cec1dc8a4e7ad186158a96cb361",
-      "next_milestone": {
-        "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
-        "owner": "Developer",
-        "date": "build milestone 2027-01-31 (inputs P5)"
-      }
-    },
-    {
-      "id": "BE-GO-11",
-      "date": "2026-12-15",
-      "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
-      "outcome": "Conditional Go (unchanged)",
-      "rationale": "BE-LEGACY-TESTS audited PASS by AGY and OpenCode. Their minors fixed: integration-detail 6.5 says samples are read in place and 1.4.5 has its changelog entry (AGY); the last legacy test runners (legacy/scripts/test_local.sh, test_remote.sh, legacy/pre-professional/ci/tests-remote.yml) deleted under the same Developer order (OpenCode). CI treats \"no test files yet\" (pytest exit 5) as nothing to run, not a failure. The final signature is held by the Developer.",
-      "conditions": [
-        {
-          "id": "Developer final signature",
-          "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
-          "owner": "Developer",
-          "due": "end of Stage 9"
-        },
-        {
-          "id": "Glossary approval",
-          "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
-          "owner": "Developer",
-          "due": "final sign-off"
-        },
-        {
-          "id": "DV-1 / DV-2",
-          "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
-          "owner": "Developer",
-          "due": "final sign-off"
-        }
-      ],
-      "baseline_sha256": "be150d0a462ae5b9b1f0246e78d85f4fed36338782193dc86db22bddf38006b6",
-      "supersedes_baseline": "b363c45f4f405b12aa28d34bc66384d3342950a5d735d70414e1759d4bf47fb1",
-      "next_milestone": {
-        "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
-        "owner": "Developer",
-        "date": "build milestone 2027-01-31 (inputs P5)"
-      }
-    },
-    {
-      "id": "BE-GO-12",
-      "date": "2026-12-17",
-      "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
-      "outcome": "Conditional Go (unchanged)",
-      "rationale": "Developer decisions on the front-end gaps report. Coverage now covers all 308 requirements (it was generated at 256, contract 0.3.2) and takes the operations from the audited RTM; 0 gaps. Plans and service notes regenerated at contract 0.4.1 (CR-BE-L-04, CR-API-06 wording only). No owner, layer or endpoint changed.",
-      "conditions": [
-        {
-          "id": "Developer final signature",
-          "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
-          "owner": "Developer",
-          "due": "end of Stage 9"
-        },
-        {
-          "id": "Glossary approval",
-          "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
-          "owner": "Developer",
-          "due": "final sign-off"
-        },
-        {
-          "id": "DV-1 / DV-2",
-          "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
-          "owner": "Developer",
-          "due": "final sign-off"
-        }
-      ],
-      "baseline_sha256": "3197834e9384ed06aaf7c0ad271b5dcb558fe2bf36d088731a614159712c2ae4",
-      "supersedes_baseline": "be150d0a462ae5b9b1f0246e78d85f4fed36338782193dc86db22bddf38006b6",
-      "next_milestone": {
-        "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
-        "owner": "Developer",
-        "date": "build milestone 2027-01-31 (inputs P5)"
-      }
-    },
-    {
-      "id": "BE-GO-13",
-      "date": "2026-12-18",
-      "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
-      "outcome": "Conditional Go (unchanged)",
-      "rationale": "Requirement texts WL-A1, PF-A1, AL-A1, SE-A1 and AB-A1 aligned to the global top bar (AF-A2); coverage and trace lists regenerated. No owner, layer or endpoint changed.",
-      "conditions": [
-        {
-          "id": "Developer final signature",
-          "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
-          "owner": "Developer",
-          "due": "end of Stage 9"
-        },
-        {
-          "id": "Glossary approval",
-          "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
-          "owner": "Developer",
-          "due": "final sign-off"
-        },
-        {
-          "id": "DV-1 / DV-2",
-          "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
-          "owner": "Developer",
-          "due": "final sign-off"
-        }
-      ],
-      "baseline_sha256": "2aab069be7b5269ea98ac1335055750a376118c2b5f6f24375719840356a8269",
-      "supersedes_baseline": "3197834e9384ed06aaf7c0ad271b5dcb558fe2bf36d088731a614159712c2ae4",
-      "next_milestone": {
-        "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
-        "owner": "Developer",
-        "date": "build milestone 2027-01-31 (inputs P5)"
-      }
-    },
-    {
-      "id": "BE-GO-14",
-      "date": "2026-12-18",
-      "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
-      "outcome": "Conditional Go (unchanged)",
-      "rationale": "Requirements step 4.2 (overview batch 1) added priority, owner, source, rationale status, verification method and date of change to every requirement; no statement changed. The requirement screen records the new PRD checksum (1.3.0). Re-recorded under delegation (PROVISIONAL).",
-      "conditions": [
-        {
-          "id": "Developer final signature",
-          "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
-          "owner": "Developer",
-          "due": "end of Stage 9"
-        },
-        {
-          "id": "Glossary approval",
-          "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
-          "owner": "Developer",
-          "due": "final sign-off"
-        },
-        {
-          "id": "DV-1 / DV-2",
-          "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
-          "owner": "Developer",
-          "due": "final sign-off"
-        }
-      ],
-      "baseline_sha256": "16a61780ef6d926730a055cf266be9b273bdf0fea7a1d5aad3bfbe9edeb3f351",
-      "supersedes_baseline": "2aab069be7b5269ea98ac1335055750a376118c2b5f6f24375719840356a8269",
-      "next_milestone": {
-        "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
-        "owner": "Developer",
-        "date": "build milestone 2027-01-31 (inputs P5)"
-      }
-    },
-    {
-      "id": "BE-GO-15",
-      "date": "2026-12-18",
-      "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
-      "outcome": "Conditional Go (unchanged)",
-      "rationale": "CR-BE-C-01 (requirements step 4.2, overview batch 1, round 1): the RTM statuses are now also in the PRD (WL-C4, WL-X7, ST-X5 superseded). gen_coverage.py and gen_verification_trace.py gain the status 'superseded': such a requirement is not built and has no operation, the replacing rule carries the trace (before, the three were wrongly linked to createBond, deleteWatchBond, getWatchMonths, triggerSync, getPrefs, updatePrefs). Requirement screen 166 screened, 0 fail; orphan operations 0; gaps 0. No owner, layer, call or plan changes. PROVISIONAL.",
-      "conditions": [
-        {
-          "id": "Developer final signature",
-          "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
-          "owner": "Developer",
-          "due": "end of Stage 9"
-        },
-        {
-          "id": "Glossary approval",
-          "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
-          "owner": "Developer",
-          "due": "final sign-off"
-        },
-        {
-          "id": "DV-1 / DV-2",
-          "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
-          "owner": "Developer",
-          "due": "final sign-off"
-        }
-      ],
-      "baseline_sha256": "625311d3b72354536277a044fb7a79f7ec8346baef093ad2ca639488cfdd00d2",
-      "supersedes_baseline": "16a61780ef6d926730a055cf266be9b273bdf0fea7a1d5aad3bfbe9edeb3f351",
-      "next_milestone": {
-        "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
-        "owner": "Developer",
-        "date": "build milestone 2027-01-31 (inputs P5)"
-      }
-    },
-    {
-      "id": "BE-GO-16",
-      "date": "2026-12-18",
-      "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
-      "outcome": "Conditional Go (unchanged)",
-      "rationale": "Requirements step 4.2 overview batch 2: ES-1, ES-2 and DBC-20 name the full lists instead of 'etc.' in the PRD, the core data rules and the RTM; meaning unchanged. The requirement screen and coverage record the new texts and checksum. PROVISIONAL.",
-      "conditions": [
-        {
-          "id": "Developer final signature",
-          "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
-          "owner": "Developer",
-          "due": "end of Stage 9"
-        },
-        {
-          "id": "Glossary approval",
-          "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
-          "owner": "Developer",
-          "due": "final sign-off"
-        },
-        {
-          "id": "DV-1 / DV-2",
-          "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
-          "owner": "Developer",
-          "due": "final sign-off"
-        }
-      ],
-      "baseline_sha256": "04705963e02d7d294744471f68cad24082b08af6698faa931b8d175f8f59275f",
-      "supersedes_baseline": "625311d3b72354536277a044fb7a79f7ec8346baef093ad2ca639488cfdd00d2",
-      "next_milestone": {
-        "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
-        "owner": "Developer",
-        "date": "build milestone 2027-01-31 (inputs P5)"
-      }
-    },
-    {
-      "id": "BE-GO-17",
-      "date": "2026-12-18",
-      "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
-      "outcome": "Conditional Go (unchanged)",
-      "rationale": "CR-BE-L-05 and CR-API-07 (requirements audit finding RQ-F-01): the watchlist expiry job is OFF in version 1 (DBC-11: no automatic deletion; WL-X7, ST-X5 superseded); it returns as DBC-H2 with the owner's approval. Stated in gen_plans.py (plans 2.0.4), service-layer-plan.json, async-catalog.json, async-detail.json (start-up and idempotency), layers-detail.json (jobs table), data-access-detail.json, api-detail.json and the layer contract; contract wording follows prefs.json (openapi, prefs summary, bond.createdAt); s3 pass 1 lock v0.6.0. No owner, layer, call, table or field changed. PROVISIONAL.",
-      "conditions": [
-        {
-          "id": "Developer final signature",
-          "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
-          "owner": "Developer",
-          "due": "end of Stage 9"
-        },
-        {
-          "id": "Glossary approval",
-          "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
-          "owner": "Developer",
-          "due": "final sign-off"
-        },
-        {
-          "id": "DV-1 / DV-2",
-          "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
-          "owner": "Developer",
-          "due": "final sign-off"
-        }
-      ],
-      "baseline_sha256": "211775dc42544cc2212a12fd788120377634a603ec55538e745e6f98963ec623",
-      "supersedes_baseline": "04705963e02d7d294744471f68cad24082b08af6698faa931b8d175f8f59275f",
-      "next_milestone": {
-        "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
-        "owner": "Developer",
-        "date": "build milestone 2027-01-31 (inputs P5)"
-      }
-    },
-    {
-      "id": "BE-GO-18",
-      "date": "2026-12-18",
-      "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
-      "outcome": "Conditional Go (unchanged)",
-      "rationale": "CR-BE-A-01 (change batch RQ-F-01, round 2 and 3): the pass 1 async outline also says the watchlist expiry job is OFF in version 1 (DBC-11); with DBC-H2 it runs after the midnight job and asks the owner first; its status line names the new lock. New pass 1 lock s6-async-pass1-v0.2.0. No owner, door, queue, priority or table changed. PROVISIONAL.",
-      "conditions": [
-        {
-          "id": "Developer final signature",
-          "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
-          "owner": "Developer",
-          "due": "end of Stage 9"
-        },
-        {
-          "id": "Glossary approval",
-          "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
-          "owner": "Developer",
-          "due": "final sign-off"
-        },
-        {
-          "id": "DV-1 / DV-2",
-          "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
-          "owner": "Developer",
-          "due": "final sign-off"
-        }
-      ],
-      "baseline_sha256": "8f505685650c5b543616814c2a886705b50c0d266ddbfce9fdaf9ea2224136ed",
-      "supersedes_baseline": "211775dc42544cc2212a12fd788120377634a603ec55538e745e6f98963ec623",
-      "next_milestone": {
-        "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
-        "owner": "Developer",
-        "date": "build milestone 2027-01-31 (inputs P5)"
-      }
-    },
-    {
-      "id": "BE-GO-19",
-      "date": "2026-12-19",
-      "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
-      "outcome": "Conditional Go (unchanged)",
-      "rationale": "Change batch FE-ANS-1 (requirements step 4.2): the Developer's front-end answers of 2026-12-18 are written into the PRD v1.4 and the RTM — WL-F2 and AF-A11 no share, export or send action (FE-S-06), AF-A6 the More sheet (FE-S-05), new WL-D9 Browse NSDL disabled with COMING SOON (FE-S-10), PF-E8 and WL-E4 ask once before saving and new PF-E10 payment correction COMING SOON (FE-S-15), glossary words in 52 texts (FE-S-14), BondMaster → Bond Instrument in DS-03, DS-04, DS-06. Feature inventory: 43 feature texts and 14 names follow (FEAT-029 shows COMING SOON). Coverage, plans, requirement screen (166 screened, 155 pass, 11 pass-with-note, 0 fail) and verification trace regenerated; no operation, service, door or table changed. Contract 0.4.3 (CR-API-08, wording only: Share prospectus not built) recorded in the three plans; new pass 1 lock s3-layers-pass1-v0.7.0 (CR-BE-L-06). PROVISIONAL.",
-      "conditions": [
-        {
-          "id": "Developer final signature",
-          "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
-          "owner": "Developer",
-          "due": "end of Stage 9"
-        },
-        {
-          "id": "Glossary approval",
-          "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
-          "owner": "Developer",
-          "due": "final sign-off"
-        },
-        {
-          "id": "DV-1 / DV-2",
-          "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
-          "owner": "Developer",
-          "due": "final sign-off"
-        }
-      ],
-      "baseline_sha256": "dc4254cbf9382eacba2fbd4cb24df62f329119e7720c6fbb94f75e1d87095a31",
-      "supersedes_baseline": "8f505685650c5b543616814c2a886705b50c0d266ddbfce9fdaf9ea2224136ed",
-      "next_milestone": {
-        "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
-        "owner": "Developer",
-        "date": "build milestone 2027-01-31 (inputs P5)"
-      }
+     "id": "DV-1 / DV-2",
+     "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+     "owner": "Developer",
+     "due": "final sign-off"
     }
-  ]
+   ],
+   "baseline_sha256": "599e4e37fd7377332932ed0e25d65eb02bdbbbb8806668ea170bfb4b98120cb3",
+   "supersedes_baseline": "599e4e37fd7377332932ed0e25d65eb02bdbbbb8806668ea170bfb4b98120cb3",
+   "next_milestone": {
+    "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
+    "owner": "Developer",
+    "date": "build milestone 2027-01-31 (inputs P5)"
+   }
+  },
+  {
+   "id": "BE-GO-3",
+   "date": "2026-12-15",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go (unchanged)",
+   "correction": "BE-GO-2 (commit c6ef2630) was appended by a script whose edit step had failed: its fixes were not in that commit and its baseline_sha256 equals BE-GO-1's. BE-GO-2 stays as written (append-only); this entry carries the E-1 fixes and the re-cut baseline.",
+   "rationale": "Audit round E-1 passed both ids (BE-CHECKLIST-B12E-OC); its two MINOR findings were status lines only (README 'still to come' sentence, three-layer-rules status), fixed here, and output-gate gained audit_rounds A-1…E-1. EC-2 is now met for Stage 9. No design decision changed.",
+   "conditions": [
+    {
+     "id": "AGY catch-up",
+     "item": "AGY audit of Stage 8 rounds A-1…C-1 and of Stage 9 (single-auditor rounds)",
+     "owner": "Claude sends one brief; AGY audits",
+     "due": "AGY quota resets ~2026-12-18; before the final sign-off"
+    },
+    {
+     "id": "Developer final signature",
+     "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
+     "owner": "Developer",
+     "due": "end of Stage 9"
+    },
+    {
+     "id": "Glossary approval",
+     "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
+     "owner": "Developer",
+     "due": "final sign-off"
+    },
+    {
+     "id": "DV-1 / DV-2",
+     "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+     "owner": "Developer",
+     "due": "final sign-off"
+    }
+   ],
+   "baseline_sha256": "8bb6789856c2eee5b163d3cf49dbd23e2025af6f88c0c87890c8bee132e43a34",
+   "supersedes_baseline": "599e4e37fd7377332932ed0e25d65eb02bdbbbb8806668ea170bfb4b98120cb3",
+   "next_milestone": {
+    "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
+    "owner": "Developer",
+    "date": "build milestone 2027-01-31 (inputs P5)"
+   }
+  },
+  {
+   "id": "BE-GO-4",
+   "date": "2026-12-15",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "AGY's catch-up audit (183 ids: 170 PASS, 6 N/A, 7 PARTIAL) found 2 REAL — the evidence manifest went stale when the catch-up brief was committed after BE-GO-3, so EC-4 failed — and 5 MINOR wording / diagram points. All fixed: the manifest now leaves out checklist-audit/ (audit instructions, not design), and check_locks.py re-builds the manifest so a stale one fails; CX-S9-1 (getHealth version), drawio page 2 violet error flow, ADR and open-item counts; HO-S9-01 added (stale-nonce hardening, frontend lane). EC-1…EC-7 met again at this baseline; no design decision changed.",
+   "conditions": [
+    {
+     "id": "AGY re-check",
+     "item": "AGY re-checks the 7 catch-up findings (BE-CHECKLIST-AGY-RECHECK)",
+     "owner": "AGY / Claude",
+     "due": "before the final sign-off"
+    },
+    {
+     "id": "Developer final signature",
+     "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
+     "owner": "Developer",
+     "due": "end of Stage 9"
+    },
+    {
+     "id": "Glossary approval",
+     "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
+     "owner": "Developer",
+     "due": "final sign-off"
+    },
+    {
+     "id": "DV-1 / DV-2",
+     "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+     "owner": "Developer",
+     "due": "final sign-off"
+    }
+   ],
+   "baseline_sha256": "c6d3088c45a8465a6b7d321e7b9681e112b1499f7e416e18a105a227f634cdd1",
+   "supersedes_baseline": "8bb6789856c2eee5b163d3cf49dbd23e2025af6f88c0c87890c8bee132e43a34",
+   "next_milestone": {
+    "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
+    "owner": "Developer",
+    "date": "build milestone 2027-01-31 (inputs P5)"
+   }
+  },
+  {
+   "id": "BE-GO-5",
+   "date": "2026-12-15",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "AGY re-check PASS (BE-CHECKLIST-AGY-RECHECK): all 7 catch-up findings closed; its one new MINOR (output-gate 2.6 row count) fixed, the count now computed from the list. Every subtab is now audited by both auditors; open findings 0; EC-1…EC-7 met. Remaining conditions are the Developer's own.",
+   "conditions": [
+    {
+     "id": "Developer final signature",
+     "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
+     "owner": "Developer",
+     "due": "end of Stage 9"
+    },
+    {
+     "id": "Glossary approval",
+     "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
+     "owner": "Developer",
+     "due": "final sign-off"
+    },
+    {
+     "id": "DV-1 / DV-2",
+     "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+     "owner": "Developer",
+     "due": "final sign-off"
+    }
+   ],
+   "baseline_sha256": "80d8fa00a6b9ffd082a6c5d0edcb45d91c0a2d01ac6bc1d8ffffb50f074d7b46",
+   "supersedes_baseline": "c6d3088c45a8465a6b7d321e7b9681e112b1499f7e416e18a105a227f634cdd1",
+   "next_milestone": {
+    "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
+    "owner": "Developer",
+    "date": "build milestone 2027-01-31 (inputs P5)"
+   }
+  },
+  {
+   "id": "BE-GO-6",
+   "date": "2026-12-15",
+   "decider": "Adi-Mudi (Developer) — four open-item decisions taken by the Developer in session; the outcome stays PROVISIONAL until the final signature",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "Developer decided OI-S5-01 (contract wording kept; app copy handoff), OI-S6-01 (ROPA names Gmail and the owner's e-mail; DB-HO-03), OI-S7-01 (Share logs action, no diagnostics view; HO-S9-02 then CR-API-04) and OI-S8-01 (accepted for version 1; TD-4). Recorded in output-gate developer_decisions; RK-2 accepted, RK-6 closed. The final signature is held by the Developer.",
+   "conditions": [
+    {
+     "id": "Developer final signature",
+     "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
+     "owner": "Developer",
+     "due": "end of Stage 9"
+    },
+    {
+     "id": "Glossary approval",
+     "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
+     "owner": "Developer",
+     "due": "final sign-off"
+    },
+    {
+     "id": "DV-1 / DV-2",
+     "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+     "owner": "Developer",
+     "due": "final sign-off"
+    }
+   ],
+   "baseline_sha256": "1c03af66149017f9b157be2e65d72bb7fcc89b5cd9bc9888450efe68a9f8681b",
+   "supersedes_baseline": "80d8fa00a6b9ffd082a6c5d0edcb45d91c0a2d01ac6bc1d8ffffb50f074d7b46",
+   "next_milestone": {
+    "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
+    "owner": "Developer",
+    "date": "build milestone 2027-01-31 (inputs P5)"
+   }
+  },
+  {
+   "id": "BE-GO-7",
+   "date": "2026-12-15",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "BE-CHECKLIST-DECISIONS audited PASS by AGY and OpenCode; their one shared MINOR (TD-5 called errors-detail a locked file) fixed in output-gate 1.5.1. The final signature is held by the Developer.",
+   "conditions": [
+    {
+     "id": "Developer final signature",
+     "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
+     "owner": "Developer",
+     "due": "end of Stage 9"
+    },
+    {
+     "id": "Glossary approval",
+     "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
+     "owner": "Developer",
+     "due": "final sign-off"
+    },
+    {
+     "id": "DV-1 / DV-2",
+     "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+     "owner": "Developer",
+     "due": "final sign-off"
+    }
+   ],
+   "baseline_sha256": "551cd517c4b68e1b066ace639fc56323b95367c85b61ab2033e3b40ac7e5f73d",
+   "supersedes_baseline": "1c03af66149017f9b157be2e65d72bb7fcc89b5cd9bc9888450efe68a9f8681b",
+   "next_milestone": {
+    "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
+    "owner": "Developer",
+    "date": "build milestone 2027-01-31 (inputs P5)"
+   }
+  },
+  {
+   "id": "BE-GO-8",
+   "date": "2026-12-15",
+   "decider": "Adi-Mudi (Developer) — versioning rule ordered by the Developer in session; outcome PROVISIONAL until the final signature",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "Version labels only, no design content: the new versioning rule (AGENTS.md \"Versioning\", SemVer 2.0.0 pre-release) — branch documents carry MAJOR.MINOR.PATCH-dev.N+suffix and release.yml finalizes them on feat. Baselined documents (hashed in this evidence manifest or a lock) and generated documents keep the released form, because the release must not edit them after they land: the 12 lock records (version field only; file names, ids and hashes unchanged), three-layer-rules, incident-runbook and two pass2-review records now carry released versions with clear suffixes; service-notes keeps its generator version; gen_plans and gen_data_access_notes quote only the contract number (output unchanged). Contract files carry -dev.1 (contracts/openapi.yaml 0.3.2-dev.1+concurrency-conflict-responses). The final signature is held by the Developer.",
+   "conditions": [
+    {
+     "id": "Developer final signature",
+     "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
+     "owner": "Developer",
+     "due": "end of Stage 9"
+    },
+    {
+     "id": "Glossary approval",
+     "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
+     "owner": "Developer",
+     "due": "final sign-off"
+    },
+    {
+     "id": "DV-1 / DV-2",
+     "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+     "owner": "Developer",
+     "due": "final sign-off"
+    }
+   ],
+   "baseline_sha256": "8e349a9f65782f69c07e9b0232e60099b6cd93ffb9ae3c6d4a90eb44621284db",
+   "supersedes_baseline": "551cd517c4b68e1b066ace639fc56323b95367c85b61ab2033e3b40ac7e5f73d",
+   "next_milestone": {
+    "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
+    "owner": "Developer",
+    "date": "build milestone 2027-01-31 (inputs P5)"
+   }
+  },
+  {
+   "id": "BE-GO-9",
+   "date": "2026-12-15",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "BE-VERSIONING audits: AGY FAIL (1 REAL concurrent-branch deadlock, 3 MINOR) and OpenCode PASS (2 MINOR), all fixed: a -dev.N version is compared with the version where the branch started; the release job runs one at a time; finalize edits only the top-level version field; ordinary documents must carry -dev.N on a branch, generated (generated_by) and baselined (evidence manifest) documents the released form; AGENTS.md wording. gen_stage_tracker quotes only the stages.json number (stages.json 1.14.2-dev.1). CI no longer tests legacy/ (developer 2026-12-15). No design content changed. The final signature is held by the Developer.",
+   "conditions": [
+    {
+     "id": "Developer final signature",
+     "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
+     "owner": "Developer",
+     "due": "end of Stage 9"
+    },
+    {
+     "id": "Glossary approval",
+     "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
+     "owner": "Developer",
+     "due": "final sign-off"
+    },
+    {
+     "id": "DV-1 / DV-2",
+     "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+     "owner": "Developer",
+     "due": "final sign-off"
+    }
+   ],
+   "baseline_sha256": "b75280a68b019378f370e2a9011e44efe9042cec1dc8a4e7ad186158a96cb361",
+   "supersedes_baseline": "8e349a9f65782f69c07e9b0232e60099b6cd93ffb9ae3c6d4a90eb44621284db",
+   "next_milestone": {
+    "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
+    "owner": "Developer",
+    "date": "build milestone 2027-01-31 (inputs P5)"
+   }
+  },
+  {
+   "id": "BE-GO-10",
+   "date": "2026-12-15",
+   "decider": "Adi-Mudi (Developer) — legacy test removal ordered by the Developer in session; outcome PROVISIONAL until the final signature",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "Developer order 2026-12-15: legacy/ keeps code and documentation only — all legacy test scripts removed (legacy/tests, legacy/android/tests). The 28 saved provider samples they held are evidence for the contracts and Stage 6 integrations, so they moved to design/integration/fixtures/<provider>/ (folder standard path) instead of being deleted; integrations/integration-detail.json 1.4.5 points to the new home (path change only, no design change). The final signature is held by the Developer.",
+   "conditions": [
+    {
+     "id": "Developer final signature",
+     "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
+     "owner": "Developer",
+     "due": "end of Stage 9"
+    },
+    {
+     "id": "Glossary approval",
+     "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
+     "owner": "Developer",
+     "due": "final sign-off"
+    },
+    {
+     "id": "DV-1 / DV-2",
+     "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+     "owner": "Developer",
+     "due": "final sign-off"
+    }
+   ],
+   "baseline_sha256": "b363c45f4f405b12aa28d34bc66384d3342950a5d735d70414e1759d4bf47fb1",
+   "supersedes_baseline": "b75280a68b019378f370e2a9011e44efe9042cec1dc8a4e7ad186158a96cb361",
+   "next_milestone": {
+    "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
+    "owner": "Developer",
+    "date": "build milestone 2027-01-31 (inputs P5)"
+   }
+  },
+  {
+   "id": "BE-GO-11",
+   "date": "2026-12-15",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "BE-LEGACY-TESTS audited PASS by AGY and OpenCode. Their minors fixed: integration-detail 6.5 says samples are read in place and 1.4.5 has its changelog entry (AGY); the last legacy test runners (legacy/scripts/test_local.sh, test_remote.sh, legacy/pre-professional/ci/tests-remote.yml) deleted under the same Developer order (OpenCode). CI treats \"no test files yet\" (pytest exit 5) as nothing to run, not a failure. The final signature is held by the Developer.",
+   "conditions": [
+    {
+     "id": "Developer final signature",
+     "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
+     "owner": "Developer",
+     "due": "end of Stage 9"
+    },
+    {
+     "id": "Glossary approval",
+     "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
+     "owner": "Developer",
+     "due": "final sign-off"
+    },
+    {
+     "id": "DV-1 / DV-2",
+     "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+     "owner": "Developer",
+     "due": "final sign-off"
+    }
+   ],
+   "baseline_sha256": "be150d0a462ae5b9b1f0246e78d85f4fed36338782193dc86db22bddf38006b6",
+   "supersedes_baseline": "b363c45f4f405b12aa28d34bc66384d3342950a5d735d70414e1759d4bf47fb1",
+   "next_milestone": {
+    "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
+    "owner": "Developer",
+    "date": "build milestone 2027-01-31 (inputs P5)"
+   }
+  },
+  {
+   "id": "BE-GO-12",
+   "date": "2026-12-17",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "Developer decisions on the front-end gaps report. Coverage now covers all 308 requirements (it was generated at 256, contract 0.3.2) and takes the operations from the audited RTM; 0 gaps. Plans and service notes regenerated at contract 0.4.1 (CR-BE-L-04, CR-API-06 wording only). No owner, layer or endpoint changed.",
+   "conditions": [
+    {
+     "id": "Developer final signature",
+     "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
+     "owner": "Developer",
+     "due": "end of Stage 9"
+    },
+    {
+     "id": "Glossary approval",
+     "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
+     "owner": "Developer",
+     "due": "final sign-off"
+    },
+    {
+     "id": "DV-1 / DV-2",
+     "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+     "owner": "Developer",
+     "due": "final sign-off"
+    }
+   ],
+   "baseline_sha256": "3197834e9384ed06aaf7c0ad271b5dcb558fe2bf36d088731a614159712c2ae4",
+   "supersedes_baseline": "be150d0a462ae5b9b1f0246e78d85f4fed36338782193dc86db22bddf38006b6",
+   "next_milestone": {
+    "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
+    "owner": "Developer",
+    "date": "build milestone 2027-01-31 (inputs P5)"
+   }
+  },
+  {
+   "id": "BE-GO-13",
+   "date": "2026-12-18",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "Requirement texts WL-A1, PF-A1, AL-A1, SE-A1 and AB-A1 aligned to the global top bar (AF-A2); coverage and trace lists regenerated. No owner, layer or endpoint changed.",
+   "conditions": [
+    {
+     "id": "Developer final signature",
+     "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
+     "owner": "Developer",
+     "due": "end of Stage 9"
+    },
+    {
+     "id": "Glossary approval",
+     "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
+     "owner": "Developer",
+     "due": "final sign-off"
+    },
+    {
+     "id": "DV-1 / DV-2",
+     "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+     "owner": "Developer",
+     "due": "final sign-off"
+    }
+   ],
+   "baseline_sha256": "2aab069be7b5269ea98ac1335055750a376118c2b5f6f24375719840356a8269",
+   "supersedes_baseline": "3197834e9384ed06aaf7c0ad271b5dcb558fe2bf36d088731a614159712c2ae4",
+   "next_milestone": {
+    "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
+    "owner": "Developer",
+    "date": "build milestone 2027-01-31 (inputs P5)"
+   }
+  },
+  {
+   "id": "BE-GO-14",
+   "date": "2026-12-18",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "Requirements step 4.2 (overview batch 1) added priority, owner, source, rationale status, verification method and date of change to every requirement; no statement changed. The requirement screen records the new PRD checksum (1.3.0). Re-recorded under delegation (PROVISIONAL).",
+   "conditions": [
+    {
+     "id": "Developer final signature",
+     "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
+     "owner": "Developer",
+     "due": "end of Stage 9"
+    },
+    {
+     "id": "Glossary approval",
+     "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
+     "owner": "Developer",
+     "due": "final sign-off"
+    },
+    {
+     "id": "DV-1 / DV-2",
+     "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+     "owner": "Developer",
+     "due": "final sign-off"
+    }
+   ],
+   "baseline_sha256": "16a61780ef6d926730a055cf266be9b273bdf0fea7a1d5aad3bfbe9edeb3f351",
+   "supersedes_baseline": "2aab069be7b5269ea98ac1335055750a376118c2b5f6f24375719840356a8269",
+   "next_milestone": {
+    "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
+    "owner": "Developer",
+    "date": "build milestone 2027-01-31 (inputs P5)"
+   }
+  },
+  {
+   "id": "BE-GO-15",
+   "date": "2026-12-18",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "CR-BE-C-01 (requirements step 4.2, overview batch 1, round 1): the RTM statuses are now also in the PRD (WL-C4, WL-X7, ST-X5 superseded). gen_coverage.py and gen_verification_trace.py gain the status 'superseded': such a requirement is not built and has no operation, the replacing rule carries the trace (before, the three were wrongly linked to createBond, deleteWatchBond, getWatchMonths, triggerSync, getPrefs, updatePrefs). Requirement screen 166 screened, 0 fail; orphan operations 0; gaps 0. No owner, layer, call or plan changes. PROVISIONAL.",
+   "conditions": [
+    {
+     "id": "Developer final signature",
+     "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
+     "owner": "Developer",
+     "due": "end of Stage 9"
+    },
+    {
+     "id": "Glossary approval",
+     "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
+     "owner": "Developer",
+     "due": "final sign-off"
+    },
+    {
+     "id": "DV-1 / DV-2",
+     "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+     "owner": "Developer",
+     "due": "final sign-off"
+    }
+   ],
+   "baseline_sha256": "625311d3b72354536277a044fb7a79f7ec8346baef093ad2ca639488cfdd00d2",
+   "supersedes_baseline": "16a61780ef6d926730a055cf266be9b273bdf0fea7a1d5aad3bfbe9edeb3f351",
+   "next_milestone": {
+    "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
+    "owner": "Developer",
+    "date": "build milestone 2027-01-31 (inputs P5)"
+   }
+  },
+  {
+   "id": "BE-GO-16",
+   "date": "2026-12-18",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "Requirements step 4.2 overview batch 2: ES-1, ES-2 and DBC-20 name the full lists instead of 'etc.' in the PRD, the core data rules and the RTM; meaning unchanged. The requirement screen and coverage record the new texts and checksum. PROVISIONAL.",
+   "conditions": [
+    {
+     "id": "Developer final signature",
+     "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
+     "owner": "Developer",
+     "due": "end of Stage 9"
+    },
+    {
+     "id": "Glossary approval",
+     "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
+     "owner": "Developer",
+     "due": "final sign-off"
+    },
+    {
+     "id": "DV-1 / DV-2",
+     "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+     "owner": "Developer",
+     "due": "final sign-off"
+    }
+   ],
+   "baseline_sha256": "04705963e02d7d294744471f68cad24082b08af6698faa931b8d175f8f59275f",
+   "supersedes_baseline": "625311d3b72354536277a044fb7a79f7ec8346baef093ad2ca639488cfdd00d2",
+   "next_milestone": {
+    "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
+    "owner": "Developer",
+    "date": "build milestone 2027-01-31 (inputs P5)"
+   }
+  },
+  {
+   "id": "BE-GO-17",
+   "date": "2026-12-18",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "CR-BE-L-05 and CR-API-07 (requirements audit finding RQ-F-01): the watchlist expiry job is OFF in version 1 (DBC-11: no automatic deletion; WL-X7, ST-X5 superseded); it returns as DBC-H2 with the owner's approval. Stated in gen_plans.py (plans 2.0.4), service-layer-plan.json, async-catalog.json, async-detail.json (start-up and idempotency), layers-detail.json (jobs table), data-access-detail.json, api-detail.json and the layer contract; contract wording follows prefs.json (openapi, prefs summary, bond.createdAt); s3 pass 1 lock v0.6.0. No owner, layer, call, table or field changed. PROVISIONAL.",
+   "conditions": [
+    {
+     "id": "Developer final signature",
+     "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
+     "owner": "Developer",
+     "due": "end of Stage 9"
+    },
+    {
+     "id": "Glossary approval",
+     "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
+     "owner": "Developer",
+     "due": "final sign-off"
+    },
+    {
+     "id": "DV-1 / DV-2",
+     "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+     "owner": "Developer",
+     "due": "final sign-off"
+    }
+   ],
+   "baseline_sha256": "211775dc42544cc2212a12fd788120377634a603ec55538e745e6f98963ec623",
+   "supersedes_baseline": "04705963e02d7d294744471f68cad24082b08af6698faa931b8d175f8f59275f",
+   "next_milestone": {
+    "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
+    "owner": "Developer",
+    "date": "build milestone 2027-01-31 (inputs P5)"
+   }
+  },
+  {
+   "id": "BE-GO-18",
+   "date": "2026-12-18",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "CR-BE-A-01 (change batch RQ-F-01, round 2 and 3): the pass 1 async outline also says the watchlist expiry job is OFF in version 1 (DBC-11); with DBC-H2 it runs after the midnight job and asks the owner first; its status line names the new lock. New pass 1 lock s6-async-pass1-v0.2.0. No owner, door, queue, priority or table changed. PROVISIONAL.",
+   "conditions": [
+    {
+     "id": "Developer final signature",
+     "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
+     "owner": "Developer",
+     "due": "end of Stage 9"
+    },
+    {
+     "id": "Glossary approval",
+     "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
+     "owner": "Developer",
+     "due": "final sign-off"
+    },
+    {
+     "id": "DV-1 / DV-2",
+     "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+     "owner": "Developer",
+     "due": "final sign-off"
+    }
+   ],
+   "baseline_sha256": "8f505685650c5b543616814c2a886705b50c0d266ddbfce9fdaf9ea2224136ed",
+   "supersedes_baseline": "211775dc42544cc2212a12fd788120377634a603ec55538e745e6f98963ec623",
+   "next_milestone": {
+    "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
+    "owner": "Developer",
+    "date": "build milestone 2027-01-31 (inputs P5)"
+   }
+  },
+  {
+   "id": "BE-GO-19",
+   "date": "2026-12-19",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "Change batch FE-ANS-1 (requirements step 4.2): the Developer's front-end answers of 2026-12-18 are written into the PRD v1.4 and the RTM — WL-F2 and AF-A11 no share, export or send action (FE-S-06), AF-A6 the More sheet (FE-S-05), new WL-D9 Browse NSDL disabled with COMING SOON (FE-S-10), PF-E8 and WL-E4 ask once before saving and new PF-E10 payment correction COMING SOON (FE-S-15), glossary words in 52 texts (FE-S-14), BondMaster → Bond Instrument in DS-03, DS-04, DS-06. Feature inventory: 43 feature texts and 14 names follow (FEAT-029 shows COMING SOON). Coverage, plans, requirement screen (166 screened, 155 pass, 11 pass-with-note, 0 fail) and verification trace regenerated; no operation, service, door or table changed. Contract 0.4.3 (CR-API-08, wording only: Share prospectus not built) recorded in the three plans; new pass 1 lock s3-layers-pass1-v0.7.0 (CR-BE-L-06). PROVISIONAL.",
+   "conditions": [
+    {
+     "id": "Developer final signature",
+     "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
+     "owner": "Developer",
+     "due": "end of Stage 9"
+    },
+    {
+     "id": "Glossary approval",
+     "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
+     "owner": "Developer",
+     "due": "final sign-off"
+    },
+    {
+     "id": "DV-1 / DV-2",
+     "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+     "owner": "Developer",
+     "due": "final sign-off"
+    }
+   ],
+   "baseline_sha256": "dc4254cbf9382eacba2fbd4cb24df62f329119e7720c6fbb94f75e1d87095a31",
+   "supersedes_baseline": "8f505685650c5b543616814c2a886705b50c0d266ddbfce9fdaf9ea2224136ed",
+   "next_milestone": {
+    "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
+    "owner": "Developer",
+    "date": "build milestone 2027-01-31 (inputs P5)"
+   }
+  },
+  {
+   "id": "BE-GO-20",
+   "date": "2026-12-20",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "Company rule: the Developer's company rule of 2026-12-20 (DBC-01, DBC-10): one bought bond per company; before that the same ISIN once per broker on the Watchlist; a Move keeps only the bought entry. Contract 0.5.0 (CR-API-11), s3 lock v0.8.0 (CR-BE-L-07), database CR-016 (docs/reviews/db-changes/2026-12-20-cr-016-company-rule.md). Plans, coverage, service notes, requirement screen (166 screened, 155 pass, 11 pass-with-note, 0 fail) and trace regenerated; no operation, service, door, job or table changed."
+  },
+  {
+   "id": "BE-GO-21",
+   "date": "2026-12-20",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "Requirement texts of the version 1 change batch (PRD 1.5.0-dev.3): coverage, requirement screen and trace rebuilt; database CR-017 is texts only. No operation, service, door, job or table changed. The backup operations follow with the next contract version."
+  },
+  {
+   "id": "BE-GO-22",
+   "date": "2026-12-20",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "Contract 0.5.0 (CR-API-12, CR-API-13): four bond states with the reason of Danger; new feature backup with eight operations (58 operations, 13 services), ADR-BE-0010 (5 minute limit for backup and restore), third public redirect. Locks: s3 v0.9.0 (CR-BE-L-08); s4, s7, s8, s10 v0.2.0. Database CR-018 is texts only. The flag DRIVE_BACKUP stays off until the proofs pass."
+  }
+ ]
 }

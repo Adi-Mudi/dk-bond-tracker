@@ -11,7 +11,7 @@
 
 ## 1. Result in one line
 
-All 50 operations are covered. The checks found:
+All 58 operations are covered. The checks found:
 - **4 storage gaps (G1–G4)**: small column changes, no new tables.
 - **2 rule clarifications (R1–R2)**.
 - **4 contract notes (C1–C4)**: no database change; recorded for the contract owner.
@@ -42,6 +42,7 @@ C = create · R = read · U = update · D = delete · calc = computed by the bac
 | Settings | getPrefs, updatePrefs, autoFetchConsent, testEmailAlert | R/U app_settings · last sync from fetch_run | C2 (limit field) |
 | About | getAbout, checkUpdates, dismissUpdate | R/U update_check · version/licence are constants | OK |
 | Gmail | startGmailConnect, oauthCallback, disconnectGmail | none: tokens live in the Android Keystore (SEC-15), never in the database | OK |
+| Google Drive backup | startDriveConnect, disconnectDrive, listBackups, createBackup, restoreBackup, setExtraLock, removeExtraLock, checkExtraLock | R/U app_settings (is_drive_connected, last_backup_at, snapshot_status, last_backup_schema_version, last_backup_hash_algorithm) · restore replaces the whole file while no bond and no goal exists · token and backup key live in the Android Keystore | OK |
 | Feedback | sendFeedback, retryFeedback | C/U feedback_outbox | OK |
 | Health | getHealth | none | OK |
 
@@ -59,7 +60,7 @@ C = create · R = read · U = update · D = delete · calc = computed by the bac
 | holding | moveBond | never (fill-once fields only) | never (B5) |
 | monthly_payment | moveBond (schedule rows); createPayment inserts only when no row exists for that month (off-cycle Early exit) | createPayment fills the existing month row; updatePayment fills empty fields (fill-once) | **R2**: unrecorded rows after a final exit |
 | change_log | every position action | never | only with its position (B6) |
-| alert | backend rules (payout due/delayed, rating, maturity, fetch) | dismissAlert, markAllAlertsRead | retention purge (notification_retention_days) |
+| alert | backend rules (payout due or missed, rating, maturity, fetch) | dismissAlert, markAllAlertsRead | retention purge (notification_retention_days) |
 | source_snapshot | fetch | never | midnight clear (rows older than today) |
 | fetch_run | fetch / sync | fetch end | never (kept for last-synced time and failure state; L6) |
 | job_run | midnight job | job end | never |

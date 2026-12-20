@@ -42,7 +42,7 @@ P0 type rules plus NULL-safe guards:
 |---|---|---|
 | **B8** two payment sets | `monthly_payment.recorded_at` | Not recorded: all amount and exit fields empty. **Regular**: received, TDS, principal and remarks filled; exit fields empty; principal ≤ received + TDS; **TDS ≤ 10% of interest** (half-paisa rounding allowed). **Early exit**: exit date, proceeds, reason and remark filled; regular amounts empty. |
 | **B13** override pair | `bond_position.limit_override_acknowledged_at` | override amount and acknowledgement both set or both empty |
-| **B14** alert targets | `alert.holding_id`, `alert.direction` | rating → bond only · payment due/delayed → holding + month · maturity → holding · fetch failed → neither · direction only on rating alerts |
+| **B14** alert targets | `alert.holding_id`, `alert.direction` | rating → bond only · payment due or missed → holding + month · maturity → holding · fetch failed → neither · direction only on rating alerts |
 | Date order | `goal.end_on`, `bond_instrument.maturity_on`, `fetch_run`/`job_run.finished_at` | end after start |
 
 ## 4. Generated column
@@ -58,7 +58,7 @@ Every message starts with its rule id (e.g. `B1: DBC-01 …`), so the engine map
 |---|---|---|
 | Technical | 14 × `created_at` never changes · 14 × `updated_at` refreshed after every change | P0 §5 |
 | Reference | ISIN chars 4–7 = issuer code · ISIN / issuer link / issuer code never change · company, bond, goal, data source never deleted | L4 §4, B10, CRUD |
-| **B1 + B15** | before inserting a position: refuse if the same company (issuer code **or** normalised name) has a watching entry, or a holding **without a RECORDED** maturity redemption / early exit | DBC-01..03, DBC-37 |
+| **B1 + B15** | before inserting a position: refuse if the same company (issuer code **or** normalised name) has a watching entry of another ISIN or of the same ISIN at the same broker (CR-016), or a holding **without a RECORDED** maturity redemption / early exit | DBC-01..03, DBC-37 |
 | **B2** | before inserting a holding: invested ≤ (this position's override, else the default limit) + buffer; settings row must exist | DBC-04..08 |
 | **B4** | a holding only from an unmoved watchlist entry · `moved_at` set **automatically** by the Move, once, never faked · a new entry can't start as moved | conceptual BR4 |
 | **B5** | a holding is never deleted | DBC-23 |
@@ -81,15 +81,15 @@ Already enforced by P1 keys: **B3** one holding per position (PK), **B9** one pa
 
 ## 7. Files
 - `design/db/erd/physical_erd.json`: physical v0.2.0 (column checks, generated column, anchored table rules)
-- `design/db/physical/P2_triggers.sql`: 58 triggers since P7 (56 at P2; generated, do not hand-edit)
+- `design/db/physical/P2_triggers.sql`: 62 triggers since CR-016 (60 since CR-011, 58 at P7, 56 at P2; generated, do not hand-edit)
 - `design/db/physical/tools/gen_ddl.py`: diagram → CREATE TABLE / INDEX SQL
 - `design/db/physical/tools/gen_triggers.py`: diagram → trigger SQL
 - `design/db/physical/tests/test_p2_rules.py`: the rule tests
 
 Next: **P3, indexes** for the screens' filters, sorts and searches.
 
-## 8. P7 update (dual audit)
-- **58 triggers** now (56 + 2):
+## 8. P7 update (dual audit; history, today's count is in §7)
+- **58 triggers** at that time (56 + 2):
   - `tr_issuer_company_au_b1_rename`: B1 on a company rename (DBC-03);
   - `tr_alert_bu_dbc30_history`: alert type, severity and raised time never change (DBC-30).
 - Stricter CHECKs:

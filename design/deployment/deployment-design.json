@@ -2,15 +2,15 @@
  "id": "dk-bond-tracker-deployment-design",
  "kind": "deployment_design",
  "title": "Deployment design — DK Bond Tracker",
- "version": "0.7.0+relock-standards-trigger",
+ "version": "0.7.1-dev.3+backup-and-screenshot-wording",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
  "rule": "One home for how builds reach the owner's phone. It does not copy the masters: AGENTS.md (versioning and branch rules), .github/workflows/ (release.yml, ci.yml, contract-lint.yml, db-migrate.yml, version-check.yml, tag-check.yml, structure-check.yml), tools/versioning/release.py, design/backend/runtime/runtime-outline.json and design/backend/runtime/runtime-detail.json (config, flags, start, shutdown), design/db/operations/ (migrations, backup, runbooks), design/security/ (signing, supply chain).",
  "overview_2026_12": {
   "scope_in": "One Android APK — the Flutter shell with the embedded Python 3.13 engine (serious_python) and the SQLite schema migrations it runs at start — built and signed in CI and published as a GitHub Release asset; the owner installs it on their phone (sideload). Environments: debug builds on developer devices and emulators, CI runners (tests, contract, layer and migration checks), the release build on the owner's phone. Also in scope: the repository release process on feat (release.yml: VERSION+suffix tag, CHANGELOG, GitHub Release) that versions every design and code change.",
-  "scope_out": "(1) servers, containers, cloud hosting and infrastructure-as-code — none exist (local-first app); (2) a web front end — dropped by platform scope; (3) Google Play distribution — not used in v1 (revisited if the app is published; Play rules are kept in view: HO-NFR-08); (4) Google Drive backup operations — held behind SEC-P7; (5) iOS — not planned.",
-  "deploy_vs_release": "deploy = the owner installs a new APK (the code reaches the phone); release = a feature becomes usable. They are separated by build-time feature flags (runtime-outline S10-L1-1.3: DRIVE_BACKUP held off until SEC-P7, DEBUG_TOOLS debug-only) and by the \"coming soon\" states of the locked design for v1.1 features; a repository release on feat (a tag) is not a deployment to the phone.",
+  "scope_out": "(1) servers, containers, cloud hosting and infrastructure-as-code — none exist (local-first app); (2) a web front end — dropped by platform scope; (3) Google Play distribution — not used in v1 (revisited if the app is published; Play rules are kept in view: HO-NFR-08); (4) switching on the Google Drive backup — it is in version 1, but its flag DRIVE_BACKUP stays off until the proofs of SEC-P7 pass; (5) iOS — not planned.",
+  "deploy_vs_release": "deploy = the owner installs a new APK (the code reaches the phone); release = a feature becomes usable. They are separated by build-time feature flags (runtime-outline S10-L1-1.3: DRIVE_BACKUP off until the proofs of SEC-P7 pass, DEBUG_TOOLS debug-only) and by the \"coming soon\" states of the locked design for v1.1 features; a repository release on feat (a tag) is not a deployment to the phone.",
   "transition_constraints": "no server and no remote update channel: an update reaches the phone only when the owner installs it; Android refuses a lower versionCode over a newer one without uninstalling (which deletes the app data), so there is no downgrade; the database migrates forward at start (≤ 10 s, NFR-REL-005) and an older engine refuses a newer database; signing: every update must be signed with the same release key, or Android rejects it; data stays on the phone in India (no residency issue); Play review time does not apply in v1.",
   "inputs": [
    "design/nfr/nfr-design.json (RTO / RPO, REL-005 / 007, FLX-001 / 002, CMP-002)",
@@ -53,7 +53,7 @@
    }
   ],
   "release_types": "from Conventional Commits (release.py): MAJOR — breaking contract or data change (also a new database baseline); MINOR — a feature; PATCH — a fix, and (since 2026-12-17) every docs / ci / chore landing; emergency — a PATCH that runs the same automated gates (CI, signature check) the same day, while the human review (auditors) follows within 2 working days (change_control_2026_12.policy.types; Issues & Gate SEV1). Cadence: on ready, no fixed calendar; an APK is built for a release that changes the app (code or migrations), not for docs-only tags.",
-  "cm_contingency_policy": "configuration management: everything is in git; versions follow AGENTS.md (VERSION+suffix, -dev.N on branches, finalized on feat); baselines are the lock records (contracts/locks/contract-baseline.json, design/backend/be-lock.json, design/security/risks.json lock_record, design/integration/lock-record.json, design/nfr/lock-record.json, the DB baseline tag db-baseline-1.1.0); change = PR + CI + auditor review + Developer approval. Contingency: a bad release is fixed forward by a patch release; data recovery from the backup (local restore now, Drive when SEC-P7 opens); a lost signing key → design/backend/auth/incident-runbook.json case \"release-signing key or CI secret exposed\". Owner: the Developer; review: yearly and on any platform change (next 2027-12-17).",
+  "cm_contingency_policy": "configuration management: everything is in git; versions follow AGENTS.md (VERSION+suffix, -dev.N on branches, finalized on feat); baselines are the lock records (contracts/locks/contract-baseline.json, design/backend/be-lock.json, design/security/risks.json lock_record, design/integration/lock-record.json, design/nfr/lock-record.json, the DB baseline tag db-baseline-1.1.0); change = PR + CI + auditor review + Developer approval. Contingency: a bad release is fixed forward by a patch release; data recovery from the backup (local restore now, Drive once the flag DRIVE_BACKUP is on); a lost signing key → design/backend/auth/incident-runbook.json case \"release-signing key or CI secret exposed\". Owner: the Developer; review: yearly and on any platform change (next 2027-12-17).",
   "cm_plan": {
    "items": "source code, the contract and its locks, design files, database changelog, workflows, tools, the release keystore (outside git, in Actions secrets), the APK artifacts (GitHub Releases)",
    "baselines": "the lock records above + the release tags on feat",
@@ -135,7 +135,7 @@
   "note": "Environments & Config Baseline (checklist 10 subtab 2), 2026-12-17 — PROVISIONAL. Mobile, local-first app: an \"environment\" is a build variant on a device, not a server. Config rules: design/backend/runtime/runtime-outline.json S10-L1-1.1…1.8 and design/backend/runtime/runtime-detail.json.",
   "environments": {
    "names": "Local = debug build (DKBT_BUILD=debug) on a developer phone or emulator, plus CI runners for automated tests; Staging = the release-signed build installed as a separate app (applicationId suffix .staging, label \"DKBT Staging\") on the reference test phone; Production = the release build on the owner's phone. Everything else (preview, sandbox) does not exist.",
-   "data": "Local: fixtures and the seeded synthetic data sets (design/db fixtures, NFR-CAP-001 max-volume set); Staging: the same synthetic sets, plus a restore of a masked copy only with written approval (below); Production: the owner's real data, which never leaves the phone except as the encrypted Drive backup (held). Recorded public source pages (fixtures) are public data.",
+   "data": "Local: fixtures and the seeded synthetic data sets (design/db fixtures, NFR-CAP-001 max-volume set); Staging: the same synthetic sets, plus a restore of a masked copy only with written approval (below); Production: the owner's real data, which never leaves the phone except as the encrypted Drive backup (off until its proofs pass). Recorded public source pages (fixtures) are public data.",
    "who": "Local and Staging: the developer installs freely; Production: an update reaches the owner's phone only after the release acceptance criteria (overview_2026_12.acceptance) — approver the Developer.",
    "isolation": "each build has its own applicationId and therefore its own app sandbox, files, database and Keystore entries; Staging cannot read Production data (Android app isolation); separate Google OAuth clients for debug / release (integration outline S8-L1-1.12) and a separate test Google account for Staging.",
    "inventory": "components: the APK (shell + engine + migrations), bonds.db in app-private storage, Keystore entries, the Google OAuth clients (debug, release) in the Google Cloud console, the GitHub repository, Actions, Releases and secrets; no servers, buckets or domains. Owner: the Developer.",
@@ -145,7 +145,7 @@
   },
   "data_access": {
    "prod_copy": "copying the owner's real data to Staging needs the owner's written approval in an Issues & Gate record, uses a backup restore with amounts and broker references replaced (masked) before use, is logged, and the staging app is cleared after the test.",
-   "location": "all data on the owner's phone in India; the encrypted backup in the owner's own Google Drive (held); the repository and Actions on GitHub (no personal data); matches the residency note in design/db/governance/retention-and-erasure.md S9-2.3.",
+   "location": "all data on the owner's phone in India; the encrypted backup in the owner's own Google Drive (off until its proofs pass); the repository and Actions on GitHub (no personal data); matches the residency note in design/db/governance/retention-and-erasure.md S9-2.3.",
    "privileged": "production \"admin\" = the phone owner (device unlock + app lock); no remote admin access exists; GitHub and Google Cloud console access use the Developer's own accounts with 2-step verification; no shared accounts."
   },
   "platform": {
@@ -171,7 +171,7 @@
   },
   "baseline": {
    "per_env": "baseline = the release tag: pubspec.lock (Flutter / serious_python), requirements.lock with hashes (Python, design/backend/runtime/runtime-detail.json S10-L2-4.1), CPython 3.13, schema version (PRAGMA user_version), config.py constants, minSdk / targetSdk; debug and staging use the same locks with DKBT_BUILD different.",
-   "benchmark": "secure settings from a named benchmark: OWASP MASVS v2.1 L2 (design/security/masvs-l2.csv) for the app and the security design's Android settings (allowBackup=false, network security config, FLAG_SECURE); deviations recorded there (W-01 resilience waived). CIS benchmarks do not apply (no servers).",
+   "benchmark": "secure settings from a named benchmark: OWASP MASVS v2.1 L2 (design/security/masvs-l2.csv) for the app and the security design's Android settings (allowBackup=false, network security config, recent-apps preview hidden (setRecentsScreenshotEnabled(false), Android 13+)); deviations recorded there (W-01 resilience waived). CIS benchmarks do not apply (no servers).",
    "least_functionality": "release build: DEBUG_TOOLS off, ENGINE_LOG_LEVEL ignored, no debug endpoints (the contract has none), engine bound to 127.0.0.1, no exported components beyond the launcher (HO-SEC-04 manifest review), cleartext only to loopback.",
    "previous": "the last known-good release stays available as a GitHub Release asset with its tag and locks; it can be rebuilt from the tag. It cannot be installed over a newer version (Android downgrade rule) — it is kept for rebuilds and comparison.",
    "config_items": "configuration items with name, owner (the Developer) and location: config.py, pubspec.yaml / .lock, requirements.lock, build.gradle.kts, AndroidManifest.xml, network_security_config.xml, the db changelog, .github/workflows/*, Actions secret names (RELEASE_KEYSTORE, …), OAuth client ids.",
@@ -388,7 +388,7 @@
    "emergency_review": "every emergency change is documented and reviewed within 2 working days once stable (contracts/catalog.json governance.change_control.emergency_change).",
    "success_rate": "change success rate = releases not followed by a fix release for a regression / all releases (target ≥ 90 %, deployment overview delivery_measures); failed and successful releases reviewed at the quarterly NFR review.",
    "retention": "change records (PRs, releases, Issues & Gate) kept for the life of the product in GitHub and the repository.",
-   "controls_after": "after an app release is installed, the security controls it touched are re-checked on the installed build (nonce guard, FLAG_SECURE, backup refusal, allowBackup) and recorded in a release verification record (an Issues & Gate entry linked from the GitHub Release) — the record format comes with HO-DEP-06.",
+   "controls_after": "after an app release is installed, the security controls it touched are re-checked on the installed build (nonce guard, recent-apps preview hidden (setRecentsScreenshotEnabled(false), Android 13+), backup refusal, allowBackup) and recorded in a release verification record (an Issues & Gate entry linked from the GitHub Release) — the record format comes with HO-DEP-06.",
    "failed_change": "a failed or rolled-forward release is logged as an Issues & Gate incident and, if the cause is unclear, a problem record with a root-cause action.",
    "evidence_approval": "standard changes are approved by evidence (CI checks, auditor verdicts), not a meeting.",
    "dora_eu": "not applicable: the EU DORA regulation binds financial entities; this is a personal app."
@@ -458,9 +458,9 @@
   }
  },
  "recovery_2026_12": {
-  "note": "Rollback, Recovery & Verification (checklist 10 subtab 6), 2026-12-17 — PROVISIONAL. Recovery targets and analysis live in design/nfr/nfr-design.json reliability_2026_12 (BIA, RPO / RTO, FMEA, backup — Drive HELD behind SEC-P7); this section adds the release-specific way back and the post-release checks. Key fact: Android blocks an APK downgrade without uninstall, so the way back from a bad release is roll forward.",
+  "note": "Rollback, Recovery & Verification (checklist 10 subtab 6), 2026-12-17 — PROVISIONAL. Recovery targets and analysis live in design/nfr/nfr-design.json reliability_2026_12 (BIA, RPO / RTO, FMEA, backup — Drive off until the proofs of SEC-P7 pass); this section adds the release-specific way back and the post-release checks. Key fact: Android blocks an APK downgrade without uninstall, so the way back from a bad release is roll forward.",
   "rollback": {
-   "method": "per strategy (ADR-DEP-0001): no redeploy of the previous APK (Android refuses a lower versionCode without uninstall, which deletes the data); the way back = a fix (roll-forward) release built from the last good code with a higher versionCode; for data: restore from the backup (local now, Drive when SEC-P7 opens).",
+   "method": "per strategy (ADR-DEP-0001): no redeploy of the previous APK (Android refuses a lower versionCode without uninstall, which deletes the data); the way back = a fix (roll-forward) release built from the last good code with a higher versionCode; for data: restore from the backup (local now, Drive once the flag DRIVE_BACKUP is on).",
    "script": "migrations are forward-only; a reverse script does not exist by design (design/db/migration-plan.md \"forward-only\"); the restore point instead is the pre-migration copy (HO-DEP-07) or the owner's backup taken before the update (release notes).",
    "trigger": "roll forward (fix release) is triggered by: a failed start after the update (getHealth not 200 within 15 s twice), any data-integrity check failing (quick_check / foreign_key_check), a crash in a tier-1 journey, or a Must NFR failing in the 7-day observation; decision within 1 day (failed-release recovery target).",
    "rehearsed": "per release type the fix-forward path is the normal release path (rehearsed by every release on staging); the restore path is rehearsed on staging at each release that migrates (restore drill, design/nfr/nfr-design.json reliability_2026_12.readiness.drills) — first timed run at the first app release.",
@@ -477,13 +477,13 @@
   },
   "business": {
    "bia": "design/nfr/nfr-design.json reliability_2026_12.inputs.bia (impact over time; tiers) — MTD 1 day for the app, signed PROVISIONAL with the Developer.",
-   "rto_rpo": "design/nfr/nfr-design.json reliability_2026_12.availability.rpo_rto: RPO 0 committed writes on a crash, off-device RPO = last Drive backup (unbounded while held); RTO restart ≤ 10 s, restore ≤ 5 min — all shorter than the 1-day MTD.",
+   "rto_rpo": "design/nfr/nfr-design.json reliability_2026_12.availability.rpo_rto: RPO 0 committed writes on a crash, off-device RPO = last Drive backup (unbounded while the flag DRIVE_BACKUP is off); RTO restart ≤ 10 s, restore ≤ 5 min — all shorter than the 1-day MTD.",
    "plan": "contingency plan = this section + design/nfr/nfr-design.json reliability_2026_12.readiness (severity, runbooks) + design/backend/auth/incident-runbook.json + design/db/operations/runbooks.md; roles: the Developer (incident lead, communications, scribe — one person), contacts: vendor contacts in the integration vendor rows; order of recovery below.",
    "scenarios": [
     {
      "scenario": "phone lost / reset",
      "rating": "H impact, L likelihood",
-     "answer": "reinstall + Drive restore (held) — today unrecoverable (NR-02, AR accepted)"
+     "answer": "reinstall + Drive restore (off until its proofs pass) — today unrecoverable (NR-02, AR accepted)"
     },
     {
      "scenario": "data corruption / failed migration",
@@ -521,14 +521,14 @@
    "major_incident": "major incident = SEV1 (design/nfr/nfr-design.json reliability_2026_12.readiness.severity); roles incident lead, communications and scribe are all the Developer; escalation to vendors through their published contacts."
   },
   "backup_dr": {
-   "rpo": "local writes: RPO 0 by atomic commits (WAL); off-device: the encrypted Drive backup started by the owner from Settings (design/db/operations/backup-and-restore.md) — HELD behind SEC-P7, so today there is no off-device copy.",
+   "rpo": "local writes: RPO 0 by atomic commits (WAL); off-device: the encrypted Drive backup, at most once a day when something changed and on Back up now (design/db/operations/backup-and-restore.md) — off until the proofs of SEC-P7 pass, so today there is no off-device copy.",
    "restore_test": "test_p5_storage.py restores a snapshot on every db-migrate CI run (.github/workflows/db-migrate.yml, triggered by changes to db/, design/db/, tools/drawdb/); the device restore drill runs per release and at least every 90 days while releasing, timed against RTO 5 min (first run at the first app release).",
    "redundancy": "not applicable: no instances; availability is local (no failover target in the NFRs).",
    "secure_state": "after an incident the app is rebuilt from the baseline tag (locks + signed APK) and verified (signature, getHealth, integrity checks) before the owner uses it again.",
    "exercises": "restore and kill drills per release (≥ every 90 days); this plan is updated after each drill and each major change.",
-   "coverage": "bonds.db (the one data store) by the encrypted backup (held); config = code in git; the release keystore: two offline backups held by the Developer (HO-DEP-03); no uploaded files or infrastructure state exist. Retention: Drive backup — the latest file, retention rule open with SEC-P7; pre-migration copy — the last one (HO-DEP-07); code and config — git history for the life of the product; keystore backups — for the life of the key.",
+   "coverage": "bonds.db (the one data store) by the encrypted backup (off until its proofs pass); config = code in git; the release keystore: two offline backups held by the Developer (HO-DEP-03); no uploaded files or infrastructure state exist. Retention: Drive backup — the last three, and the newest of an earlier installation (BK-6); pre-migration copy — the last one (HO-DEP-07); code and config — git history for the life of the product; keystore backups — for the life of the key.",
    "immutable_access": "not met: the Drive copy (when enabled) is deletable by the owner's Google account; the keystore backups are offline. A separate-credential immutable copy of the user data is not designed — accepted for a personal app (recorded).",
-   "integrity": "each backup carries a SHA-256 checked on restore (design/db/operations/backup-and-restore.md); a 7-day integrity check of stored backups is not designed (backups are owner-started, not scheduled) — recorded gap.",
+   "integrity": "each backup carries a SHA-256 checked on restore (design/db/operations/backup-and-restore.md); a 7-day integrity check of stored backups is not designed (each upload is checked against the checksum of Google Drive) — recorded gap.",
    "alternate_site": "backups: the owner's Google Drive (another location, when enabled); processing: any Android phone with the app installed — no second site needed for RTO.",
    "dependency_recovery": "outside dependencies recover on their own (sources, Gmail, GitHub — no SLA); the app keeps working on local data; Google identity: reconnect Gmail (incident runbook); no DNS or payment provider.",
    "immutable_copy": "not met: no immutable or offline copy of the user data (3-2-1-1-0) — accepted for a personal app; the keystore has offline copies.",
@@ -556,7 +556,7 @@
    "review": "every failed release or recovery gets a blameless review in Issues & Gate; actions feed this plan and the checklists."
   },
   "errors_avoided": {
-   "untested_backups": "partly: the backup / restore code path is tested in CI on every db-migrate run (test_p5_storage.py) and drilled per release; the Drive backup itself is held, so no real off-device backup exists to go untested",
+   "untested_backups": "partly: the backup / restore code path is tested in CI on every db-migrate run (test_p5_storage.py) and drilled per release; the Drive backup itself is off until its proofs pass, so no real off-device backup exists to go untested",
    "rollback_breaks_data": "avoided by construction: code is never rolled back (Android forbids downgrade) — only rolled forward, and an older engine refuses a newer database"
   }
  },
@@ -575,7 +575,7 @@
   },
   "evidence": {
    "signed_e2e": "planned: the first app release builds one APK, signs it, verifies the signature (and provenance once HO-SEC-06 (2) lands) and installs it on staging before the owner — the end-to-end check, at the first app release.",
-   "restore_drill": "planned before the first release: local restore drill on staging timed against RTO 5 min / RPO 0 (recovery_2026_12.backup_dr.restore_test); Drive restore when SEC-P7 opens.",
+   "restore_drill": "planned before the first release: local restore drill on staging timed against RTO 5 min / RPO 0 (recovery_2026_12.backup_dr.restore_test); Drive restore once the flag DRIVE_BACKUP is on.",
    "subtab_gates": "batches 1–6 closed by both auditors; their exit ticks wait on the Developer.",
    "evidence_index": "design/deployment/lock-record.json evidence_index.",
    "rehearsal": "planned: a full dress rehearsal on staging with the exact production procedure (release job, migration, install, smoke, observation) at the first app release.",

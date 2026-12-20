@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-stage-selection-v1",
  "kind": "stage_selection",
  "title": "DK Bond Tracker — Stage 0: Contract Stage Selection",
- "version": "1.1.0+drive-decided-note",
+ "version": "1.1.1-dev.1+backup-operations-in-contract",
  "status": "frozen",
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
@@ -35,7 +35,7 @@
    "1.3_who_calls_you": {
     "answer": "Callers: (a) Flutter UI over loopback HTTP (127.0.0.1, bridge mechanism open as IF-P1/IF-SW-003); (b) direct device user; (c) 1 OAuth redirect inbound (/auth/google/callback, IF-ASYNC-001). Browser: None. Public API: None. Vendor callbacks: None.",
     "status": "confirmed-by-developer-2026-12-03",
-    "current_note": "2026-12-16: the IF-P1 bridge is decided — HTTP loopback (AGENTS.md IF-P1, confirmed 2026-12-05); open item S0-P3 closed. The system browser does call the engine for the two OAuth redirects (startGmailConnect, oauthCallback): Stage 1 HTTP GETs in CT-1 (catalog A10), not IF-ASYNC-001; there is no web-app browser client."
+    "current_note": "2026-12-16: the IF-P1 bridge is decided — HTTP loopback (AGENTS.md IF-P1, confirmed 2026-12-05); open item S0-P3 closed. The system browser does call the engine for the three OAuth redirects (startGmailConnect, startDriveConnect, oauthCallback): Stage 1 HTTP GETs in CT-1 (catalog A10), not IF-ASYNC-001; there is no web-app browser client."
    },
    "1.4_sync_or_async": {
     "answer": "No external message broker, queue, or webhooks. In-process async YES with examples: daily alert sweep, feedback outbox retry, scheduled collection jobs (IF-ASYNC-001); plus 1 OAuth redirect callback. AsyncAPI therefore skipped (no broker to contract).",
@@ -54,7 +54,7 @@
      "buy: OS Keystore/biometric"
     ],
     "status": "confirmed-by-developer-2026-12-03",
-    "current_note": "2026-12-17: e-mail is the Gmail API only (no SMTP, ADR-BE-0007, CR-API-04); Google Drive backup is decided in version 1 (OD-3, ruling 2026-12-08), its operations held behind the encryption spec SEC-P7 — no capability moved between build and buy."
+    "current_note": "2026-12-17: e-mail is the Gmail API only (no SMTP, ADR-BE-0007, CR-API-04); Google Drive backup is decided in version 1 (OD-3, ruling 2026-12-08), its operations are in contract 0.5.0 (CR-API-13), behind the flag DRIVE_BACKUP — no capability moved between build and buy."
    },
    "1.6_operational_maturity": {
     "answer": "CI/CD: Yes — 5 GitHub workflows + pre-commit local sanity + Flutter Android device staging (Q10). Monitoring/on-call: No — offline single-device app, no server fleet, no on-call rotation.",
@@ -83,7 +83,7 @@
    "1.10_existing_vs_new": {
     "answer": "Brownfield: legacy Python engine (legacy/src, 41 routes, current engine per Platform Scope) with in-place upgrade constraint (Q8) and legacy retirement track (SEC-P8). Greenfield: frontend/app Flutter from locked designs.",
     "status": "confirmed-by-developer-2026-12-03",
-    "current_note": "2026-12-16: legacy/src is retired (reference only); the new engine goes to backend/src/ (50 JSON operations / 41 paths, README skeletons only so far); the Flutter app lives at frontend/ (frontend/lib), not frontend/app."
+    "current_note": "2026-12-16: legacy/src is retired (reference only); the new engine goes to backend/src/ (58 JSON operations / 48 paths, README skeletons only so far); the Flutter app lives at frontend/ (frontend/lib), not frontend/app."
    },
    "1.11_budget_ceiling": {
     "answer": "Confirmed by Developer 2026-12-03. Target posture: ~$0 recurring server infrastructure (local-first; vendor APIs used on free/limited tiers). A stage split that busts the ceiling is rejected.",
@@ -153,7 +153,7 @@
     "2.7_real_time_adds_stage_4": "1.13 = No → no WebSocket / SSE channel → no Stage 4 from real time.",
     "2.8_webhooks_out_add_stage_4": "1.17 = No → no Stage 4 from webhooks.",
     "2.9_bff_rule": "1.12 = one client kind → one API, no BFF.",
-    "2.10_monolith_first": "applied: Stage 3 = No; module boundaries are the 12 feature folders inside one engine (design/backend/feature-folder-map.json).",
+    "2.10_monolith_first": "applied: Stage 3 = No; module boundaries are the 13 feature folders inside one engine (design/backend/feature-folder-map.json).",
     "2.11_style_candidates": "Stage 1: REST chosen over GraphQL and gRPC by the one consumer (api_style_selection 1.1); Stage 2: in-process calls with DTOs (internal_api_selection); Stage 5: each vendor's own interface (HTTPS scrape, Gmail REST v1, GitHub REST); Stage 6: props tables.",
     "2.12_compliance_split": "not applicable — 1.9 forces no isolation."
    }

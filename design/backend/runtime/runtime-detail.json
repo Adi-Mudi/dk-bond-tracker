@@ -2,7 +2,7 @@
   "id": "backend-runtime-detail",
   "kind": "pass2_detail",
   "title": "Stage 8 · Runtime & config — pass 2 detail (subtab 10 groups 3–10)",
-  "version": "1.2.2+cx-s9-1",
+  "version": "1.2.3+backup-operations-in-contract",
   "status": "complete — all 65 checkpoints of subtab 10 audited (OpenCode all rounds; AGY pass 1 only, catch-up pending); gate PROVISIONAL",
   "stage": 8,
   "pass": 2,
@@ -55,7 +55,7 @@
     "S10-L2-3.6": {
       "title": "Flag debt limit",
       "status": "done",
-      "design": "Two flags (outline 1.3): DRIVE_BACKUP — expires when SEC-P7 is decided (cleared → the flag is removed in the next release; dropped → the code is removed); DEBUG_TOOLS — permanent by design (debug builds only), not debt. The flag count and each expiry are a line of the go / no-go pack (integration-detail 14.9, written there by CX-S8-4); a flag past its condition for two releases fails the pack.",
+      "design": "Two flags (outline 1.3): DRIVE_BACKUP — expires when the proofs of SEC-P7 pass (cleared → the flag is removed in the next release; dropped → the code is removed); DEBUG_TOOLS — permanent by design (debug builds only), not debt. The flag count and each expiry are a line of the go / no-go pack (integration-detail 14.9, written there by CX-S8-4); a flag past its condition for two releases fails the pack.",
       "evidence": [
         "runtime-outline › S10-L1-1.3",
         "integration-detail › S8-L6-14.9"
@@ -494,7 +494,7 @@
       "source": "config.py flag",
       "required": false,
       "default": false,
-      "meaning": "Drive backup feature (held, SEC-P7)",
+      "meaning": "Drive backup feature (off until the proofs of SEC-P7 pass)",
       "debug_vs_release": "same"
     },
     {

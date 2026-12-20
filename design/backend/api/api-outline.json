@@ -1,262 +1,268 @@
 {
-  "id": "backend_api_outline",
-  "kind": "backend_design_api_outline",
-  "title": "Backend Stage 2 — API: pass 1 outline record (scope, consumers, style, inventory, resource outline)",
-  "version": "1.0.1+pass1-audit-fixes",
-  "status": "pass 1 outline — audited clean (rounds 1–2), locked by design/backend/locks/s4-api-pass1-v0.1.0.json (PROVISIONAL)",
-  "stage": 2,
-  "pass": 1,
-  "checklist": "tools/checklists/design/06_back-end.json subtab 4 Backend API, Level 1 groups 1–2 (1.1–1.10, 2.1–2.3) + pass 1 lock (3.1–3.4); print with python3 -B design/backend/checklist-audit/show_batch.py 4",
-  "inputs": [
-    "contracts/openapi.yaml 0.2.9 (OpenAPI 3.1.1, 50 operations, 41 paths, 12 tags) — the API description",
-    "contracts/api_style_selection.json (Contract Stage 1, FROZEN, Developer signed 2026-12-03) — style, auth, pagination, error shape, CORS, cache, SLA",
-    "contracts/shared-conventions.json — naming, money, dates, ids, Problem, pagination, Idempotency-Key, versioning",
-    "contracts/changelog.json + CHANGELOG.md — contract semver rules (additive = MINOR, breaking = MAJOR + 12-month deprecation)",
-    "contracts/.spectral.yaml + .github/workflows/contract-lint.yml — lint and checks",
-    "docs/requirements/dk_bond_tracker_global_prd_20261130.json — 256 requirements, 277 Given/When/Then acceptance criteria",
-    "design/backend/inputs/requirement-screen.json — the 169 requirements the backend serves",
-    "design/backend/coverage/coverage.csv — every feature and requirement traced to operation and service (gaps 0)",
-    "design/backend/layers/layers-detail.json (Stage 1, gate provisional) — status map, Idempotency-Key, CR-BE-02",
-    "design/db/schema.sql, design/db/migration-plan.md, design/db/coverage/crud-matrix.csv"
-  ],
-  "scope_note": "This is the per-feature API design checklist applied to the whole JSON API, which every feature shares (one API, one contract file). Style is not re-decided here (1.4).",
-  "checkpoints": {
-    "S4-L1-1.1": {
-      "title": "Scope",
-      "design": "Scope = the 50 contract operations serving the backend's 169 screened requirements (inputs/requirement-screen.json; 156 pass, 13 pass-with-note, 0 fail) and the 226 features in coverage/coverage.csv (each feature → operation → service, gaps 0). Acceptance criteria are Given/When/Then in the global PRD (277 criteria on 256 requirements, field acceptance_criteria: given / when / then). Trace keys in openapi.yaml today: 47 of 50 operations carry x-feature-ids; updateBond and getBondHistory carry only x-requirement-ids (WL-F2), and getHealth carries x-infra (ops, no feature). CR-API-01 (pass 2) adds x-feature-ids to the two: FEAT-035 (overflow sheet: View history, Edit target) for both, plus FEAT-018 (target fields) for updateBond; the regenerated coverage.csv then gets a feature row for getBondHistory (today it is traced only through WL-C6 and WL-F2)."
-    },
-    "S4-L1-1.2": {
-      "title": "Contract",
-      "design": "Every operation in contracts/openapi.yaml has method, path, parameters, request body schema (writes), success response and each error response with the Problem shape; the error matrix was completed in the 0.2.7 fix round (openapi.yaml info.description; contracts/changelog.json records it under 0.2.9). Gaps found by Stage 1 (413, 415, 422, rate-limit headers on the shared 429 response) are added in the pass 2 contract revision (CR-API-01, carrying CR-BE-02) before any code."
-    },
-    "S4-L1-1.3": {
-      "title": "Contract-first rule",
-      "design": "The contract is written and signed before the JSON API wave implements it (openapi.yaml info: 'Contract-first — written before the JSON API wave implements it'; Stage-0 frozen 2026-12-03). Rule for new or changed endpoints: the openapi.yaml change is reviewed and merged first; a code-first endpoint (route without a contract operation) fails the conformance check (8.6) and the route/contract parity test."
-    },
-    "S4-L1-1.4": {
-      "title": "Style not re-decided here",
-      "design": "Applied from contracts/api_style_selection.json (Contract Stage 1, signed): REST (1.1), openapi.yaml (1.2), version in info.version not the path (1.3), LoopbackNonce API key (1.4), cursor pagination (1.5), one Problem shape (1.6), single rate tier (1.7), no CORS — loopback only (1.8), GET no-store, ETag not used for caching (1.9), SLA (1.10), POST action sub-resources (path style note). This tab does not change any of them."
-    },
-    "S4-L1-1.5": {
-      "title": "Spec lives in git",
-      "design": "contracts/openapi.yaml is in git; the version is pinned in info.version (0.2.9 today) and every change gets a contracts/changelog.json entry (contract semver rules). Rule: the pull request that changes an endpoint also changes openapi.yaml and the changelog; contract-lint.yml runs on every change under contracts/ (parse, $ref check, Spectral, example validation, oasdiff)."
-    },
-    "S4-L1-1.6": {
-      "title": "Consumers and use cases",
-      "design": "See consumers below: one real consumer (the Flutter Android app over loopback), plus the system browser for the two OAuth redirects. No web, admin, partner or service consumer. The engine's own job door does not use the API (in-process service calls, Stage 1 9.1)."
-    },
-    "S4-L1-1.7": {
-      "title": "Format pinned",
-      "design": "OpenAPI 3.1.1 (openapi: 3.1.1) with the JSON Schema 2020-12 dialect. The dialect is the OAS 3.1 default today; pass 2 states it explicitly with jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base (CR-API-01). contract-lint asserts openapi starts with 3.1."
-    },
-    "S4-L1-1.8": {
-      "title": "Style guide adopted",
-      "design": "House style guide = contracts/shared-conventions.json x-conventions + api_style_selection.json, based on the Zalando RESTful API Guidelines; rules listed in style_guide below, each with its lint rule. Today .spectral.yaml extends spectral:oas only (0 errors, 52 warnings at 0.2.9); pass 2 adds the house rules as custom Spectral rules (8.2) so the guide is linted, not just written."
-    },
-    "S4-L1-1.9": {
-      "title": "Audience classified",
-      "design": "Internal — one first-party client on the same device, bound to 127.0.0.1 (SEC-18). Review depth: contract audit by two auditors + Developer approval; versioning promise: contract semver with 12-month deprecation window (changelog rules) even though client and server ship in one APK; docs: generated locally from the spec, not published (inventory below)."
-    },
-    "S4-L1-1.10": {
-      "title": "API inventory entry",
-      "design": "See inventory below: one API, one version line, owner, environment, audience, data class and status. No other HTTP API exists in the engine (legacy HTML routes are out of scope and retired with the JSON API wave). A route/contract parity test (8.6) keeps shadow or zombie endpoints at 0."
-    },
-    "S4-L1-2.1": {
-      "title": "Tables",
-      "design": "Tables per operation are in design/db/coverage/crud-matrix.csv and per service in service-layer-plan.json (owns_tables, reads_by_projection, writes_via_service; generated); api-route-plan.json gives operation → service → gateway; owners in layers.json. No migration is needed for the API: all 17 tables exist in design/db/schema.sql (database design locked). Migration rule from the DB design: forward-only migrations with PRAGMA user_version; rollback = restore the pre-migration backup, not down-migrations (design/db/migration-plan.md rollback strategy)."
-    },
-    "S4-L1-2.2": {
-      "title": "Resource model",
-      "design": "Plural nouns: /bonds, /goals, /alerts, /payments, /facts, /prefs, /updates; one canonical schema per resource used by list and item via $ref (getBonds items and getBond both use ./schemas/bond.json; also bond-master, payment, goal, alert). Deviations carried over from the frozen contract 0.2.9 (Contract Stage 1 path style note), listed in full: POST action sub-resources /bonds/{id}/refresh, /listing-status, /remove-invalid, /move, /watch/lookup/applied, /watch/refresh, /goals/{id}/archive, /alerts/read-all, /alerts/clear, /about/update/dismiss, /prefs/auto-fetch/consent, /prefs/auto-fetch/sync, /prefs/email/test, /gmail/disconnect, /feedback/retry, /sync (trigger); POST on an item without an action segment: /alerts/{alertId} (dismissAlert); GET with a verb-like name: /watch/lookup (lookupIsin, a safe read), /gmail/connect (browser redirect start); /auth/google/callback (path fixed by the Google OAuth registration). None is renamed in this stage (renaming before any consumer adds churn; style not re-decided, 1.4); 8.16 checks that no new verb URL is added."
-    },
-    "S4-L1-2.3": {
-      "title": "Methods per RFC 9110",
-      "design": "GET safe (24) · POST create returns 201 (createBond, createPayment, createGoal) · PATCH partial update (4) · DELETE idempotent 204 (deleteWatchBond) · no PUT. Actions are POST (200 or 204). Gap: the three 201 responses have no Location header — added in CR-API-01 (pass 2)."
-    }
+ "id": "backend_api_outline",
+ "kind": "backend_design_api_outline",
+ "title": "Backend Stage 2 — API: pass 1 outline record (scope, consumers, style, inventory, resource outline)",
+ "version": "1.0.3+backup-operations-in-contract",
+ "status": "pass 1 outline — audited clean (rounds 1–2), locked by design/backend/locks/s4-api-pass1-v0.2.0.json (PROVISIONAL)",
+ "stage": 2,
+ "pass": 1,
+ "checklist": "tools/checklists/design/06_back-end.json subtab 4 Backend API, Level 1 groups 1–2 (1.1–1.10, 2.1–2.3) + pass 1 lock (3.1–3.4); print with python3 -B design/backend/checklist-audit/show_batch.py 4",
+ "inputs": [
+  "contracts/openapi.yaml 0.5.0 (OpenAPI 3.1.1, 58 operations, 48 paths, 13 tags; pass 1 was written on 0.2.9 with 50 operations) — the API description",
+  "contracts/api_style_selection.json (Contract Stage 1, FROZEN, Developer signed 2026-12-03) — style, auth, pagination, error shape, CORS, cache, SLA",
+  "contracts/shared-conventions.json — naming, money, dates, ids, Problem, pagination, Idempotency-Key, versioning",
+  "contracts/changelog.json + CHANGELOG.md — contract semver rules (additive = MINOR, breaking = MAJOR + 12-month deprecation)",
+  "contracts/.spectral.yaml + .github/workflows/contract-lint.yml — lint and checks",
+  "docs/requirements/dk_bond_tracker_global_prd_20261130.json — 256 requirements, 277 Given/When/Then acceptance criteria",
+  "design/backend/inputs/requirement-screen.json — the 169 requirements the backend serves",
+  "design/backend/coverage/coverage.csv — every feature and requirement traced to operation and service (gaps 0)",
+  "design/backend/layers/layers-detail.json (Stage 1, gate provisional) — status map, Idempotency-Key, CR-BE-02",
+  "design/db/schema.sql, design/db/migration-plan.md, design/db/coverage/crud-matrix.csv"
+ ],
+ "scope_note": "This is the per-feature API design checklist applied to the whole JSON API, which every feature shares (one API, one contract file). Style is not re-decided here (1.4).",
+ "checkpoints": {
+  "S4-L1-1.1": {
+   "title": "Scope",
+   "design": "Scope = the 58 contract operations serving the backend's 169 screened requirements (inputs/requirement-screen.json; 156 pass, 13 pass-with-note, 0 fail) and the 226 features in coverage/coverage.csv (each feature → operation → service, gaps 0). Acceptance criteria are Given/When/Then in the global PRD (277 criteria on 256 requirements, field acceptance_criteria: given / when / then). Trace keys in openapi.yaml 0.2.9 (50 operations): 47 carried x-feature-ids; updateBond and getBondHistory carry only x-requirement-ids (WL-F2), and getHealth carries x-infra (ops, no feature). CR-API-01 (pass 2) adds x-feature-ids to the two: FEAT-035 (overflow sheet: View history, Edit target) for both, plus FEAT-018 (target fields) for updateBond; the regenerated coverage.csv then gets a feature row for getBondHistory (today it is traced only through WL-C6 and WL-F2)."
   },
-  "consumers": [
-    {
-      "consumer": "Flutter Android app (the only client)",
-      "how": "loopback HTTP 127.0.0.1:5000 with X-DKBT-Nonce",
-      "needs": "all 9 pages: dashboard, watchlist, portfolio, goals, alerts, search, settings, about, sync state; writes with Idempotency-Key; cursor lists; Problem errors with retry hints",
-      "operations": 48
-    },
-    {
-      "consumer": "System browser (Google sign-in redirect)",
-      "how": "GET /gmail/connect and GET /auth/google/callback, public by contract (security: [])",
-      "needs": "302 redirects for OAuth PKCE",
-      "operations": 2
-    },
-    {
-      "consumer": "Engine job door",
-      "how": "in-process service calls — NOT an API consumer",
-      "needs": "—",
-      "operations": 0
-    }
-  ],
-  "style_guide": [
-    {
-      "rule": "JSON properties camelCase",
-      "source": "shared-conventions jsonProperties · Zalando 118",
-      "lint": "house-camel-case-properties"
-    },
-    {
-      "rule": "Paths lowercase plural nouns; kebab-case segments; POST action sub-resources only as recorded",
-      "source": "shared-conventions paths · api_style path note · Zalando 129, 134",
-      "lint": "house-path-kebab"
-    },
-    {
-      "rule": "Every operation has operationId, tags, summary and description",
-      "source": "Zalando 101",
-      "lint": "spectral:oas operation-* rules"
-    },
-    {
-      "rule": "Every 4xx/5xx response uses application/problem+json with the shared Problem",
-      "source": "shared-conventions error_shape · RFC 9457 · Zalando 176",
-      "lint": "house-problem-json-errors"
-    },
-    {
-      "rule": "Every POST/PATCH write requires Idempotency-Key",
-      "source": "shared-conventions idempotency_key · Zalando 230",
-      "lint": "house-idempotency-key-on-writes"
-    },
-    {
-      "rule": "Every collection GET has cursor + limit and returns {items, nextCursor}",
-      "source": "shared-conventions pagination · Zalando 159/160",
-      "lint": "house-cursor-pagination"
-    },
-    {
-      "rule": "Money as integer minor units + ISO 4217; dates YYYY-MM-DD; timestamps RFC 3339 UTC",
-      "source": "shared-conventions money/timestamps · Zalando 169, 173",
-      "lint": "$ref to shared-conventions Money / DateUtc / DateTimeUtc (house-no-float-money)"
-    },
-    {
-      "rule": "IDs opaque prefixed strings",
-      "source": "shared-conventions ids · AIP-122",
-      "lint": "review"
-    },
-    {
-      "rule": "Object schemas closed (additionalProperties: false) on requests",
-      "source": "contract 0.2.6 adoption · unknown-field policy 6.15",
-      "lint": "house-closed-request-objects"
-    },
-    {
-      "rule": "Version in info.version, contract semver, changelog per change",
-      "source": "api_style 1.3 · changelog rules",
-      "lint": "oasdiff breaking check"
-    }
-  ],
-  "inventory": {
-    "api": "DK Bond Tracker JSON API",
-    "spec": "contracts/openapi.yaml",
-    "version": "0.2.9 (pass 2 revision 0.3.0 via CR-API-01)",
-    "owner": "Developer (approvals) · PM (design) — openapi info.contact",
-    "environment": "on-device engine, http://127.0.0.1:5000 only (SEC-18); no staging or production server",
-    "audience": "internal (one first-party client)",
-    "data_class": "personal financial data of one owner — confidential (no export, SEC-P8)",
-    "status": "designed, frozen contract; not yet implemented (JSON API wave)",
-    "retired": "legacy HTML routes (legacy/src/views) — out of scope, removed with the JSON API wave",
-    "docs": "Redoc / Swagger UI generated locally from the spec; not published online"
+  "S4-L1-1.2": {
+   "title": "Contract",
+   "design": "Every operation in contracts/openapi.yaml has method, path, parameters, request body schema (writes), success response and each error response with the Problem shape; the error matrix was completed in the 0.2.7 fix round (openapi.yaml info.description; contracts/changelog.json records it under 0.2.9). Gaps found by Stage 1 (413, 415, 422, rate-limit headers on the shared 429 response) are added in the pass 2 contract revision (CR-API-01, carrying CR-BE-02) before any code."
   },
-  "resources": [
-    {
-      "resource": "bonds (watchlist + holdings)",
-      "paths": "/bonds, /bonds/{bondId}, /bonds/{bondId}/detail, /bonds/{bondId}/history",
-      "actions": "refresh, listing-status, remove-invalid, move",
-      "owner_feature": "watchlist / portfolio"
-    },
-    {
-      "resource": "payments",
-      "paths": "/bonds/{bondId}/payments, /payments/{paymentId}",
-      "actions": "—",
-      "owner_feature": "portfolio"
-    },
-    {
-      "resource": "facts (official bond facts)",
-      "paths": "/facts, /facts/{isin}, /watch/lookup, /watch/lookup/applied, /watch/months, /watch/refresh",
-      "actions": "lookup apply, refresh",
-      "owner_feature": "watchlist (via sync)"
-    },
-    {
-      "resource": "portfolio views",
-      "paths": "/portfolio/cashflow, /portfolio/schedule",
-      "actions": "—",
-      "owner_feature": "portfolio"
-    },
-    {
-      "resource": "goals",
-      "paths": "/goals, /goals/{goalId}",
-      "actions": "archive",
-      "owner_feature": "goals"
-    },
-    {
-      "resource": "alerts",
-      "paths": "/alerts, /alerts/{alertId}",
-      "actions": "read-all, clear, dismiss (POST /alerts/{alertId})",
-      "owner_feature": "alerts"
-    },
-    {
-      "resource": "search",
-      "paths": "/search",
-      "actions": "—",
-      "owner_feature": "search"
-    },
-    {
-      "resource": "prefs (settings)",
-      "paths": "/prefs, /prefs/auto-fetch/consent, /prefs/auto-fetch/sync, /prefs/email/test",
-      "actions": "consent, sync, test e-mail",
-      "owner_feature": "settings"
-    },
-    {
-      "resource": "about + updates",
-      "paths": "/about, /about/update/dismiss, /updates",
-      "actions": "dismiss",
-      "owner_feature": "about"
-    },
-    {
-      "resource": "sync state",
-      "paths": "/sync",
-      "actions": "trigger (POST)",
-      "owner_feature": "sync"
-    },
-    {
-      "resource": "oauth",
-      "paths": "/gmail/connect, /auth/google/callback, /gmail/disconnect",
-      "actions": "disconnect",
-      "owner_feature": "oauth"
-    },
-    {
-      "resource": "feedback",
-      "paths": "/feedback, /feedback/retry",
-      "actions": "retry",
-      "owner_feature": "feedback"
-    },
-    {
-      "resource": "dashboard + health",
-      "paths": "/, /health",
-      "actions": "—",
-      "owner_feature": "dashboard / shared health"
-    }
-  ],
-  "pass2_after_lock": [
-    "Contract first 4.x",
-    "Resources and endpoints 5.x",
-    "Errors, authz and safety 6.x",
-    "Quality 7.x",
-    "Ship gate 8.x",
-    "contract revision 0.3.0 (CR-API-01, carrying Stage 1 CR-BE-02)"
-  ],
-  "changelog": [
-    {
-      "date": "2026-12-14",
-      "version": "1.0.0+pass1-outline",
-      "note": "Stage 2 API pass 1 outline: scope, contract, contract-first rule, applied style, consumers, format, house style guide, audience, inventory, resource outline"
-    },
-    {
-      "date": "2026-12-14",
-      "version": "1.0.1+pass1-audit-fixes",
-      "note": "Pass 1 audit (AGY PASS-WITH-MINORS 11/3/0, OpenCode FAIL tag 12/2/0, 2 REAL): 1.1 exact trace keys + CR-API-01 x-feature-ids; 2.2 full deviation list; 2.1 tables source; 1.2 citation; walkthrough record api/pass1-walkthrough.json"
-    }
-  ],
-  "prior_drafts": "design/backend/api-route-plan.json (generated by tools/gen_plans.py from the contract and layers.json; route → service → tables) existed before this stage as a Stage 1 generated plan. It is treated as an input to Stage 2 pass 1, not as pass 2 detail; no Stage 2 pass 2 item exists yet."
+  "S4-L1-1.3": {
+   "title": "Contract-first rule",
+   "design": "The contract is written and signed before the JSON API wave implements it (openapi.yaml info: 'Contract-first — written before the JSON API wave implements it'; Stage-0 frozen 2026-12-03). Rule for new or changed endpoints: the openapi.yaml change is reviewed and merged first; a code-first endpoint (route without a contract operation) fails the conformance check (8.6) and the route/contract parity test."
+  },
+  "S4-L1-1.4": {
+   "title": "Style not re-decided here",
+   "design": "Applied from contracts/api_style_selection.json (Contract Stage 1, signed): REST (1.1), openapi.yaml (1.2), version in info.version not the path (1.3), LoopbackNonce API key (1.4), cursor pagination (1.5), one Problem shape (1.6), single rate tier (1.7), no CORS — loopback only (1.8), GET no-store, ETag not used for caching (1.9), SLA (1.10), POST action sub-resources (path style note). This tab does not change any of them."
+  },
+  "S4-L1-1.5": {
+   "title": "Spec lives in git",
+   "design": "contracts/openapi.yaml is in git; the version is pinned in info.version (0.2.9 today) and every change gets a contracts/changelog.json entry (contract semver rules). Rule: the pull request that changes an endpoint also changes openapi.yaml and the changelog; contract-lint.yml runs on every change under contracts/ (parse, $ref check, Spectral, example validation, oasdiff)."
+  },
+  "S4-L1-1.6": {
+   "title": "Consumers and use cases",
+   "design": "See consumers below: one real consumer (the Flutter Android app over loopback), plus the system browser for the two OAuth redirects. No web, admin, partner or service consumer. The engine's own job door does not use the API (in-process service calls, Stage 1 9.1)."
+  },
+  "S4-L1-1.7": {
+   "title": "Format pinned",
+   "design": "OpenAPI 3.1.1 (openapi: 3.1.1) with the JSON Schema 2020-12 dialect. The dialect is the OAS 3.1 default today; pass 2 states it explicitly with jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base (CR-API-01). contract-lint asserts openapi starts with 3.1."
+  },
+  "S4-L1-1.8": {
+   "title": "Style guide adopted",
+   "design": "House style guide = contracts/shared-conventions.json x-conventions + api_style_selection.json, based on the Zalando RESTful API Guidelines; rules listed in style_guide below, each with its lint rule. Today .spectral.yaml extends spectral:oas only (0 errors, 52 warnings at 0.2.9); pass 2 adds the house rules as custom Spectral rules (8.2) so the guide is linted, not just written."
+  },
+  "S4-L1-1.9": {
+   "title": "Audience classified",
+   "design": "Internal — one first-party client on the same device, bound to 127.0.0.1 (SEC-18). Review depth: contract audit by two auditors + Developer approval; versioning promise: contract semver with 12-month deprecation window (changelog rules) even though client and server ship in one APK; docs: generated locally from the spec, not published (inventory below)."
+  },
+  "S4-L1-1.10": {
+   "title": "API inventory entry",
+   "design": "See inventory below: one API, one version line, owner, environment, audience, data class and status. No other HTTP API exists in the engine (legacy HTML routes are out of scope and retired with the JSON API wave). A route/contract parity test (8.6) keeps shadow or zombie endpoints at 0."
+  },
+  "S4-L1-2.1": {
+   "title": "Tables",
+   "design": "Tables per operation are in design/db/coverage/crud-matrix.csv and per service in service-layer-plan.json (owns_tables, reads_by_projection, writes_via_service; generated); api-route-plan.json gives operation → service → gateway; owners in layers.json. No migration is needed for the API: all 17 tables exist in design/db/schema.sql (database design locked). Migration rule from the DB design: forward-only migrations with PRAGMA user_version; rollback = restore the pre-migration backup, not down-migrations (design/db/migration-plan.md rollback strategy)."
+  },
+  "S4-L1-2.2": {
+   "title": "Resource model",
+   "design": "Plural nouns: /bonds, /goals, /alerts, /payments, /facts, /prefs, /updates; one canonical schema per resource used by list and item via $ref (getBonds items and getBond both use ./schemas/bond.json; also bond-master, payment, goal, alert). Deviations carried over from the frozen contract 0.2.9 (Contract Stage 1 path style note), listed in full: POST action sub-resources /bonds/{id}/refresh, /listing-status, /remove-invalid, /move, /watch/lookup/applied, /watch/refresh, /goals/{id}/archive, /alerts/read-all, /alerts/clear, /about/update/dismiss, /prefs/auto-fetch/consent, /prefs/auto-fetch/sync, /prefs/email/test, /gmail/disconnect, /feedback/retry, /sync (trigger); POST on an item without an action segment: /alerts/{alertId} (dismissAlert); GET with a verb-like name: /watch/lookup (lookupIsin, a safe read), /gmail/connect (browser redirect start); /auth/google/callback (path fixed by the Google OAuth registration). None is renamed in this stage (renaming before any consumer adds churn; style not re-decided, 1.4); 8.16 checks that no new verb URL is added."
+  },
+  "S4-L1-2.3": {
+   "title": "Methods per RFC 9110",
+   "design": "GET safe (24) · POST create returns 201 (createBond, createPayment, createGoal) · PATCH partial update (4) · DELETE idempotent 204 (deleteWatchBond) · no PUT. Actions are POST (200 or 204). Gap: the three 201 responses have no Location header — added in CR-API-01 (pass 2)."
+  }
+ },
+ "consumers": [
+  {
+   "consumer": "Flutter Android app (the only client)",
+   "how": "loopback HTTP 127.0.0.1:5000 with X-DKBT-Nonce",
+   "needs": "all 9 pages: dashboard, watchlist, portfolio, goals, alerts, search, settings, about, sync state; writes with Idempotency-Key; cursor lists; Problem errors with retry hints",
+   "operations": 55
+  },
+  {
+   "consumer": "System browser (Google sign-in redirect)",
+   "how": "GET /gmail/connect, GET /drive/connect and GET /auth/google/callback, public by contract (security: [])",
+   "needs": "302 redirects for OAuth PKCE",
+   "operations": 3
+  },
+  {
+   "consumer": "Engine job door",
+   "how": "in-process service calls — NOT an API consumer",
+   "needs": "—",
+   "operations": 0
+  }
+ ],
+ "style_guide": [
+  {
+   "rule": "JSON properties camelCase",
+   "source": "shared-conventions jsonProperties · Zalando 118",
+   "lint": "house-camel-case-properties"
+  },
+  {
+   "rule": "Paths lowercase plural nouns; kebab-case segments; POST action sub-resources only as recorded",
+   "source": "shared-conventions paths · api_style path note · Zalando 129, 134",
+   "lint": "house-path-kebab"
+  },
+  {
+   "rule": "Every operation has operationId, tags, summary and description",
+   "source": "Zalando 101",
+   "lint": "spectral:oas operation-* rules"
+  },
+  {
+   "rule": "Every 4xx/5xx response uses application/problem+json with the shared Problem",
+   "source": "shared-conventions error_shape · RFC 9457 · Zalando 176",
+   "lint": "house-problem-json-errors"
+  },
+  {
+   "rule": "Every POST/PATCH write requires Idempotency-Key",
+   "source": "shared-conventions idempotency_key · Zalando 230",
+   "lint": "house-idempotency-key-on-writes"
+  },
+  {
+   "rule": "Every collection GET has cursor + limit and returns {items, nextCursor}",
+   "source": "shared-conventions pagination · Zalando 159/160",
+   "lint": "house-cursor-pagination"
+  },
+  {
+   "rule": "Money as integer minor units + ISO 4217; dates YYYY-MM-DD; timestamps RFC 3339 UTC",
+   "source": "shared-conventions money/timestamps · Zalando 169, 173",
+   "lint": "$ref to shared-conventions Money / DateUtc / DateTimeUtc (house-no-float-money)"
+  },
+  {
+   "rule": "IDs opaque prefixed strings",
+   "source": "shared-conventions ids · AIP-122",
+   "lint": "review"
+  },
+  {
+   "rule": "Object schemas closed (additionalProperties: false) on requests",
+   "source": "contract 0.2.6 adoption · unknown-field policy 6.15",
+   "lint": "house-closed-request-objects"
+  },
+  {
+   "rule": "Version in info.version, contract semver, changelog per change",
+   "source": "api_style 1.3 · changelog rules",
+   "lint": "oasdiff breaking check"
+  }
+ ],
+ "inventory": {
+  "api": "DK Bond Tracker JSON API",
+  "spec": "contracts/openapi.yaml",
+  "version": "0.2.9 (pass 2 revision 0.3.0 via CR-API-01)",
+  "owner": "Developer (approvals) · PM (design) — openapi info.contact",
+  "environment": "on-device engine, http://127.0.0.1:5000 only (SEC-18); no staging or production server",
+  "audience": "internal (one first-party client)",
+  "data_class": "personal financial data of one owner — confidential (no export, SEC-P8)",
+  "status": "designed, frozen contract; not yet implemented (JSON API wave)",
+  "retired": "legacy HTML routes (legacy/src/views) — out of scope, removed with the JSON API wave",
+  "docs": "Redoc / Swagger UI generated locally from the spec; not published online"
+ },
+ "resources": [
+  {
+   "resource": "bonds (watchlist + holdings)",
+   "paths": "/bonds, /bonds/{bondId}, /bonds/{bondId}/detail, /bonds/{bondId}/history",
+   "actions": "refresh, listing-status, remove-invalid, move",
+   "owner_feature": "watchlist / portfolio"
+  },
+  {
+   "resource": "payments",
+   "paths": "/bonds/{bondId}/payments, /payments/{paymentId}",
+   "actions": "—",
+   "owner_feature": "portfolio"
+  },
+  {
+   "resource": "facts (official bond facts)",
+   "paths": "/facts, /facts/{isin}, /watch/lookup, /watch/lookup/applied, /watch/months, /watch/refresh",
+   "actions": "lookup apply, refresh",
+   "owner_feature": "watchlist (via sync)"
+  },
+  {
+   "resource": "portfolio views",
+   "paths": "/portfolio/cashflow, /portfolio/schedule",
+   "actions": "—",
+   "owner_feature": "portfolio"
+  },
+  {
+   "resource": "goals",
+   "paths": "/goals, /goals/{goalId}",
+   "actions": "archive",
+   "owner_feature": "goals"
+  },
+  {
+   "resource": "alerts",
+   "paths": "/alerts, /alerts/{alertId}",
+   "actions": "read-all, clear, dismiss (POST /alerts/{alertId})",
+   "owner_feature": "alerts"
+  },
+  {
+   "resource": "search",
+   "paths": "/search",
+   "actions": "—",
+   "owner_feature": "search"
+  },
+  {
+   "resource": "prefs (settings)",
+   "paths": "/prefs, /prefs/auto-fetch/consent, /prefs/auto-fetch/sync, /prefs/email/test",
+   "actions": "consent, sync, test e-mail",
+   "owner_feature": "settings"
+  },
+  {
+   "resource": "about + updates",
+   "paths": "/about, /about/update/dismiss, /updates",
+   "actions": "dismiss",
+   "owner_feature": "about"
+  },
+  {
+   "resource": "sync state",
+   "paths": "/sync",
+   "actions": "trigger (POST)",
+   "owner_feature": "sync"
+  },
+  {
+   "resource": "oauth",
+   "paths": "/gmail/connect, /drive/connect, /auth/google/callback, /gmail/disconnect, /drive/disconnect",
+   "actions": "disconnect",
+   "owner_feature": "oauth"
+  },
+  {
+   "resource": "backup",
+   "paths": "/backups, /backups/{backupId}/restore, /backups/extra-lock, /backups/extra-lock/remove, /backups/extra-lock/check",
+   "actions": "restore, extra-lock, remove, check",
+   "owner_feature": "backup"
+  },
+  {
+   "resource": "feedback",
+   "paths": "/feedback, /feedback/retry",
+   "actions": "retry",
+   "owner_feature": "feedback"
+  },
+  {
+   "resource": "dashboard + health",
+   "paths": "/, /health",
+   "actions": "—",
+   "owner_feature": "dashboard / shared health"
+  }
+ ],
+ "pass2_after_lock": [
+  "Contract first 4.x",
+  "Resources and endpoints 5.x",
+  "Errors, authz and safety 6.x",
+  "Quality 7.x",
+  "Ship gate 8.x",
+  "contract revision 0.3.0 (CR-API-01, carrying Stage 1 CR-BE-02)"
+ ],
+ "changelog": [
+  {
+   "date": "2026-12-14",
+   "version": "1.0.0+pass1-outline",
+   "note": "Stage 2 API pass 1 outline: scope, contract, contract-first rule, applied style, consumers, format, house style guide, audience, inventory, resource outline"
+  },
+  {
+   "date": "2026-12-14",
+   "version": "1.0.1+pass1-audit-fixes",
+   "note": "Pass 1 audit (AGY PASS-WITH-MINORS 11/3/0, OpenCode FAIL tag 12/2/0, 2 REAL): 1.1 exact trace keys + CR-API-01 x-feature-ids; 2.2 full deviation list; 2.1 tables source; 1.2 citation; walkthrough record api/pass1-walkthrough.json"
+  }
+ ],
+ "prior_drafts": "design/backend/api-route-plan.json (generated by tools/gen_plans.py from the contract and layers.json; route → service → tables) existed before this stage as a Stage 1 generated plan. It is treated as an input to Stage 2 pass 1, not as pass 2 detail; no Stage 2 pass 2 item exists yet."
 }

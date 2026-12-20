@@ -2,7 +2,7 @@
  "id": "design_confirmed_index",
  "kind": "design_index",
  "title": "Confirmed designs registry — the ONLY source of truth for what is developer-confirmed",
- "version": "v2.0",
+ "version": "2.1.0-dev.4+app-icon-start-and-schedule-added",
  "project": "dk-bond-tracker",
  "rules": {
   "R1": "frontend/confirmed/ contains ONLY confirmed designs, organized per page in its own subfolder (dashboard/, portfolio/, mobile/...). Anything not confirmed stays in the track worktrees and MUST NOT appear here.",
@@ -289,6 +289,156 @@
     "result": "PASS",
     "r5": "board HTML + stitch source + INDEX; layout bug fix verified at full resolution (pills fully visible below field) before lock"
    }
+  },
+  {
+   "page": "app-icon",
+   "folder": "frontend/confirmed/app-icon/",
+   "files": [
+    "_launcher_preview.html",
+    "_launcher_preview.png",
+    "_verify_preview.png",
+    "dk_bond_alert_icon.svg",
+    "icon-1024.png",
+    "icon-fg-1024.png",
+    "icon-fg.svg",
+    "mask-circle.png",
+    "mask-rounded.png",
+    "mask-squircle.png",
+    "s144.png",
+    "s192.png",
+    "s48.png",
+    "s512.png",
+    "s72.png",
+    "s96.png",
+    "verify.html"
+   ],
+   "confirmed_by": "Developer, 2026-12-20 (FE-D-08)",
+   "status": "confirmed",
+   "rework_items": []
+  },
+  {
+   "page": "app-start",
+   "folder": "frontend/confirmed/app-start/",
+   "files": [
+    "app_start_all_sections.html",
+    "app_start_design_notes.md",
+    "app_start_stitch_source.json",
+    "fault.html",
+    "fault.png",
+    "locked.html",
+    "locked.png",
+    "start.html",
+    "start.png"
+   ],
+   "confirmed_by": "Developer, 2026-12-20 (FE-S-08)",
+   "status": "confirmed",
+   "rework_items": []
+  },
+  {
+   "page": "payout-schedule",
+   "folder": "frontend/confirmed/payout-schedule/",
+   "files": [
+    "payout_schedule_all_sections.html",
+    "payout_schedule_design_notes.md",
+    "payout_schedule_stitch_source.json",
+    "schedule.html",
+    "schedule.png",
+    "schedule_empty.html",
+    "schedule_empty.png",
+    "schedule_hidden.html",
+    "schedule_hidden.png"
+   ],
+   "confirmed_by": "Developer, 2026-12-20 (FE-S-09)",
+   "status": "confirmed",
+   "rework_items": []
+  },
+  {
+   "page": "page-states",
+   "folder": "frontend/confirmed/page-states/",
+   "files": [
+    "dashboard_empty.html",
+    "dashboard_empty.png",
+    "dashboard_loading.html",
+    "dashboard_loading.png",
+    "error_strip_form.html",
+    "error_strip_form.png",
+    "error_strip_list.html",
+    "error_strip_list.png",
+    "goal_detail_no_linked_bonds.html",
+    "goal_detail_no_linked_bonds.png",
+    "goals_empty.html",
+    "goals_empty.png",
+    "goals_loading.html",
+    "goals_loading.png",
+    "page_states_all_sections.html",
+    "page_states_design_notes.md",
+    "page_states_stitch_source.json",
+    "portfolio_empty.html",
+    "portfolio_empty.png",
+    "portfolio_loading.html",
+    "portfolio_loading.png",
+    "watchlist_loading.html",
+    "watchlist_loading.png"
+   ],
+   "confirmed_by": "Developer, 2026-12-20 (FE-S-01)",
+   "status": "confirmed",
+   "rework_items": []
+  },
+  {
+   "page": "backup",
+   "folder": "frontend/confirmed/backup/",
+   "files": [
+    "backup_all_sections.html",
+    "backup_design_notes.md",
+    "backup_failed.html",
+    "backup_failed.png",
+    "backup_on.html",
+    "backup_on.png",
+    "backup_on_extra_lock.html",
+    "backup_on_extra_lock.png",
+    "backup_running.html",
+    "backup_running.png",
+    "backup_stitch_source.json",
+    "extra_lock_reminder.html",
+    "extra_lock_reminder.png",
+    "extra_lock_setup.html",
+    "extra_lock_setup.png",
+    "restore_choose.html",
+    "restore_choose.png",
+    "restore_done.html",
+    "restore_done.png",
+    "restore_none.html",
+    "restore_none.png",
+    "restore_password.html",
+    "restore_password.png",
+    "restore_question.html",
+    "restore_question.png",
+    "restore_running.html",
+    "restore_running.png"
+   ],
+   "confirmed_by": "Developer, 2026-12-20 (FE-S-19)",
+   "status": "confirmed",
+   "rework_items": []
+  },
+  {
+   "page": "email-alerts",
+   "folder": "frontend/confirmed/email-alerts/",
+   "files": [
+    "email_alerts_all_sections.html",
+    "email_alerts_design_notes.md",
+    "email_alerts_stitch_source.json",
+    "email_connect.html",
+    "email_connect.png",
+    "email_failed.html",
+    "email_failed.png",
+    "email_on.html",
+    "email_on.png",
+    "email_test_sent.html",
+    "email_test_sent.png"
+   ],
+   "confirmed_by": "Developer, 2026-12-20 (FE-S-19)",
+   "status": "confirmed",
+   "rework_items": []
   }
  ],
  "changelog": [
@@ -447,6 +597,14 @@
    "by": "PM",
    "result": "PASS",
    "r6": "SYNC-FIRST SWEEP (conformance to locked app_frame contract, Q1 approved): 7 boards reordered Sync→eye→bell→avatar via stitch — watchlist bb3ef2bd0253 · portfolio ac7fad3725a7 · dashboard 3a8f48798e10 · settings 52da88c84b53 · alerts a11f7237d388 · search 115a5f2592f9 · about 52ca1e4db16b; all verified sync_first=True before import; dashboard 3 window derivatives re-derived from board; goals SKIPPED (Q14 hold — G6 title bar has no shell cluster; stitch regen rejected for content drift); checklist in app_frame_psrs marked pass for 7 pages (v1.2)"
+  },
+  {
+   "date": "2026-12-20",
+   "entry": "page-states added: empty, loading and error pages (FE-S-01)"
+  },
+  {
+   "date": "2026-12-20",
+   "entry": "backup and email-alerts added: 16 pages (FE-S-19)"
   }
  ],
  "stitch_lock_registry": "frontend/confirmed/STITCH_LOCK_REGISTRY.json — authoritative list of locked Stitch screens; work ONLY with these",

@@ -2,7 +2,7 @@
  "id": "db_claude_core_rules_psrs_20261209",
  "kind": "srs_rtm",
  "title": "Core business rules for the database design (db-claude lane) — requirements & RTM",
- "version": "1.9.0+glossary-words-sync-list",
+ "version": "1.10.0-dev.3+maturing-ninety-days-confirmed",
  "status": "approved",
  "project": "dk-bond-tracker",
  "lane": "db-claude (worktree 01_excel_dashboard-db-claude, branch db-claude)",
@@ -64,40 +64,60 @@
  "requirements": [
   {
    "id": "DBC-01",
-   "text": "Only ONE ISIN per issuer company SHALL be active (watching or holding) at a time. While a company has an active ISIN, entering any other ISIN of the same company into the Watchlist SHALL be blocked with an error.",
+   "text": "Only ONE bond per issuer company SHALL be bought and not finished at a time. While the company has no bought bond, the Watchlist accepts one ISIN of the company, once per broker; another ISIN of the company, or the same ISIN at the same broker, is refused. While the company has a bought bond that is not finished, the Watchlist refuses every bond of the company, from any broker and by any way of input.",
    "category": "company_rule",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "Developer ruling 2026-12-09 (L0 D1); aligns isin_autofetch_psrs duplicate-company rule",
-   "rationale": "set by the owner: Developer ruling 2026-12-09 (L0 D1); aligns isin_autofetch_psrs duplicate-company rule",
+   "source": "Developer ruling 2026-12-09 (L0 D1); aligns isin_autofetch_psrs duplicate-company rule; Developer ruling 2026-12-20 (FE-S-17 and the company rule, docs/planning/v1-change-batch.md change 1)",
+   "rationale": "set by the owner: Developer ruling 2026-12-09 (L0 D1); aligns isin_autofetch_psrs duplicate-company rule; Developer ruling 2026-12-20 (FE-S-17 and the company rule, docs/planning/v1-change-batch.md change 1)",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-09",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
-     "given": "company X has active ISIN A",
-     "when": "the user enters ISIN B of company X in the Watchlist",
-     "then": "save is blocked with the duplicate-company error naming ISIN A"
+     "given": "company X has nothing on the Watchlist and nothing bought",
+     "when": "the user saves ISIN A at broker 1",
+     "then": "it is saved"
+    },
+    {
+     "given": "ISIN A of company X is on the Watchlist at broker 1 and nothing is bought",
+     "when": "the user saves ISIN A at broker 2",
+     "then": "it is saved as a second entry"
+    },
+    {
+     "given": "ISIN A of company X is on the Watchlist at broker 1",
+     "when": "the user saves ISIN A at broker 1 again",
+     "then": "save is refused, naming the existing broker"
+    },
+    {
+     "given": "ISIN A of company X is on the Watchlist and nothing is bought",
+     "when": "the user saves ISIN B of company X",
+     "then": "save is refused with the duplicate-company error naming ISIN A"
+    },
+    {
+     "given": "ISIN A of company X is bought and not finished",
+     "when": "the user saves any bond of company X from any broker",
+     "then": "save is refused with the duplicate-company error naming ISIN A"
     }
    ]
   },
   {
    "id": "DBC-02",
-   "text": "A company becomes free for ONE new ISIN only when its current ISIN is finished: (a) a watching-only entry is removed by the human (DBC-22), or (b) a holding has its FINAL EXIT recorded in Payment Edit — payment type 'Maturity redemption' (bond matured) or 'Early exit' (withdrawal: secondary-market sale, issuer call, put exercised or other, with Exit Date, Liquidation Proceeds and Exit Remarks). While a holding is On-going, Maturing or Delayed it stays active and the company stays blocked.",
+   "text": "A company becomes free for ONE new ISIN only when its current ISIN is finished: (a) every watching-only entry of that ISIN is removed by the human (DBC-22), or (b) a holding has its FINAL EXIT recorded in Payment Edit — payment type 'Maturity redemption' (bond matured) or 'Early exit' (withdrawal: secondary-market sale, issuer call, put exercised or other, with Exit Date, Liquidation Proceeds and Exit Remarks). Until then a holding in any state (Danger, Maturing, On-going) stays active and the company stays blocked.",
    "category": "company_rule",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "Developer ruling 2026-12-09 (L0 D1); confirmed 2026-12-10 (L4 decision 1) against locked front end PF-E4 (six payment types incl. Maturity redemption, Early exit) and PF-E9 (exit details)",
-   "rationale": "set by the owner: Developer ruling 2026-12-09 (L0 D1); confirmed 2026-12-10 (L4 decision 1) against locked front end PF-E4 (six payment types incl. Maturity redemption, Early exit) and PF-E9 (exit details)",
+   "source": "Developer ruling 2026-12-09 (L0 D1); confirmed 2026-12-10 (L4 decision 1) against locked front end PF-E4 (six payment types incl. Maturity redemption, Early exit) and PF-E9 (exit details); Developer ruling 2026-12-20 (FE-S-17 and the company rule, docs/planning/v1-change-batch.md change 1); Developer answer FE-S-20 (2026-12-20): four state names",
+   "rationale": "set by the owner: Developer ruling 2026-12-09 (L0 D1); confirmed 2026-12-10 (L4 decision 1) against locked front end PF-E4 (six payment types incl. Maturity redemption, Early exit) and PF-E9 (exit details); Developer ruling 2026-12-20 (FE-S-17 and the company rule, docs/planning/v1-change-batch.md change 1); Developer answer FE-S-20 (2026-12-20): four state names",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-10",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "company X holds ISIN A with no final exit recorded",
@@ -282,23 +302,33 @@
   },
   {
    "id": "DBC-10",
-   "text": "MVP SHALL allow one purchase per Bond Position; buying the same ISIN a second time is blocked.",
+   "text": "Version 1 SHALL record only the entry that was bought when a bond moves to the Portfolio: one purchase per Bond Position, the same ISIN cannot be bought a second time while the first is not finished, and the other brokers' Watchlist entries of this ISIN are removed in the same step, with their history.",
    "category": "position",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "Developer ruling 2026-12-09 (L0 D2)",
-   "rationale": "set by the owner: Developer ruling 2026-12-09 (L0 D2)",
+   "source": "Developer ruling 2026-12-09 (L0 D2); Developer ruling 2026-12-20 (FE-S-17 and the company rule, docs/planning/v1-change-batch.md change 1)",
+   "rationale": "set by the owner: Developer ruling 2026-12-09 (L0 D2); Developer ruling 2026-12-20 (FE-S-17 and the company rule, docs/planning/v1-change-batch.md change 1)",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-09",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "ISIN A is held",
      "when": "the user tries to buy ISIN A again",
      "then": "the action is not offered / blocked"
+    },
+    {
+     "given": "ISIN A is on the Watchlist at brokers 1, 2 and 3",
+     "when": "the user moves the broker 2 entry to the Portfolio",
+     "then": "the Portfolio holds the broker 2 entry, the broker 1 and 3 entries are gone, and the entries of other companies stay"
+    },
+    {
+     "given": "ISIN A is on the Watchlist at brokers 1 and 2",
+     "when": "the Move is refused, for example above the company limit",
+     "then": "both entries stay on the Watchlist"
     }
    ]
   },
@@ -547,18 +577,18 @@
   },
   {
    "id": "DBC-22",
-   "text": "Watchlist entries SHALL be deleted only by the human, through the confirmed guarded Remove flow (WL-F1..F4: type full ISIN + hold 2 s). Remove deletes the watching-only entry COMPLETELY — the entry, its position and its whole history log — and NO trace is kept (no 'removed' record). Held positions can never be removed.",
+   "text": "Watchlist entries SHALL be deleted only by the human, through the confirmed guarded Remove flow (WL-F1..F4: type full ISIN + hold 2 s). Remove deletes the watching-only entry COMPLETELY — the entry, its position and its whole history log — and NO trace is kept (no 'removed' record). The only other removal is the Move, which drops the other brokers' entries of the bought ISIN (DBC-10). Held positions can never be removed.",
    "category": "watchlist",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "Developer ruling 2026-12-09; confirmed WL-F1..F4; no-trace confirmed 2026-12-10 (L4 decision 2)",
-   "rationale": "set by the owner: Developer ruling 2026-12-09; confirmed WL-F1..F4; no-trace confirmed 2026-12-10 (L4 decision 2)",
+   "source": "Developer ruling 2026-12-09; confirmed WL-F1..F4; no-trace confirmed 2026-12-10 (L4 decision 2); Developer ruling 2026-12-20 (FE-S-17 and the company rule, docs/planning/v1-change-batch.md change 1)",
+   "rationale": "set by the owner: Developer ruling 2026-12-09; confirmed WL-F1..F4; no-trace confirmed 2026-12-10 (L4 decision 2); Developer ruling 2026-12-20 (FE-S-17 and the company rule, docs/planning/v1-change-batch.md change 1)",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-10",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "a watching entry with history log rows",
@@ -706,23 +736,48 @@
   },
   {
    "id": "DBC-29",
-   "text": "Holding status (On-going, Maturing, Matured, Delayed, Settled, Danger) SHALL be calculated by the backend engine when read — from paid months, today's date and the credit day, as the legacy src/status.py did — and SHALL NOT be stored in the database.",
+   "text": "Holding status SHALL be one of four states on every page: Danger, Maturing, On-going, Matured. The backend engine SHALL calculate it when read and SHALL NOT store it in the database. The first rule that fits applies: (1) Matured: the final exit is recorded (DBC-02); (2) Danger, reason Missed payout: a payout month is past its credit day and not recorded; (3) Danger, reason Rating lowered: the newest rating change since the purchase is a downgrade; it ends with a later upgrade; (4) Maturing: the maturity date is 90 days away or less, or has passed; (5) On-going: every other bond.",
    "category": "position",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "Developer lock 2026-12-09 (L3 F4); PF-H3/H4",
-   "rationale": "set by the owner: Developer lock 2026-12-09 (L3 F4); PF-H3/H4",
+   "source": "Developer lock 2026-12-09 (L3 F4); PF-H3/H4; Developer answer FE-S-20 (2026-12-20): four state names",
+   "rationale": "set by the owner: Developer lock 2026-12-09 (L3 F4); PF-H3/H4; Developer answer FE-S-20 (2026-12-20): four state names",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-09",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "a holding whose last month's payment is not recorded after the credit day",
      "when": "the portfolio opens",
-     "then": "status shows Delayed without any stored status being updated"
+     "then": "status shows Danger with the reason Missed payout without any stored status being updated"
+    },
+    {
+     "given": "a holding with all payouts recorded, whose newest rating change since the purchase is a downgrade",
+     "when": "the portfolio opens",
+     "then": "status shows Danger with the reason Rating lowered; after a later upgrade it no longer shows"
+    },
+    {
+     "given": "a holding with a missed payout and a lowered rating",
+     "when": "the portfolio opens",
+     "then": "the reason Missed payout shows"
+    },
+    {
+     "given": "a holding without danger that matures in 90 days",
+     "when": "the portfolio opens",
+     "then": "status shows Maturing; at 91 days it shows On-going"
+    },
+    {
+     "given": "a holding with the final exit recorded",
+     "when": "the portfolio opens",
+     "then": "status shows Matured"
+    },
+    {
+     "given": "a holding that matures in 60 days and has a missed payout",
+     "when": "the portfolio opens",
+     "then": "only one label shows, Danger with the reason Missed payout, and the Danger filter lists it; after the payout is recorded it shows Maturing"
     }
    ]
   },
@@ -1149,15 +1204,15 @@
  "test_cases": [
   {
    "id": "TC-DBC-01",
-   "title": "Only ONE ISIN per issuer company SHALL be active (watching or holding)",
+   "title": "Only ONE bond per issuer company SHALL be bought and not finished at a time. While the c",
    "type": "db_review",
-   "steps": "Given company X has active ISIN A; when the user enters ISIN B of company X in the Watchlist.",
-   "expected": "save is blocked with the duplicate-company error naming ISIN A",
+   "steps": "(1) Given company X has nothing on the Watchlist and nothing bought; when the user saves ISIN A at broker 1. (2) Given ISIN A of company X is on the Watchlist at broker 1 and nothing is bought; when the user saves ISIN A at broker 2. (3) Given ISIN A of company X is on the Watchlist at broker 1; when the user saves ISIN A at broker 1 again. (4) Given ISIN A of company X is on the Watchlist and nothing is bought; when the user saves ISIN B of company X. (5) Given ISIN A of company X is bought and not finished; when the user saves any bond of company X from any broker.",
+   "expected": "(1) it is saved. (2) it is saved as a second entry. (3) save is refused, naming the existing broker. (4) save is refused with the duplicate-company error naming ISIN A. (5) save is refused with the duplicate-company error naming ISIN A.",
    "status": "planned"
   },
   {
    "id": "TC-DBC-02",
-   "title": "A company becomes free for ONE new ISIN only when its current ISIN is finished: (a) a watc",
+   "title": "A company becomes free for ONE new ISIN only when its current ISIN is finished: (a) ever",
    "type": "db_review",
    "steps": "Given company X holds ISIN A with no final exit recorded; when the user enters ISIN B of company X.",
    "expected": "save is blocked with the duplicate-company error naming ISIN A",
@@ -1221,10 +1276,10 @@
   },
   {
    "id": "TC-DBC-10",
-   "title": "MVP SHALL allow one purchase per Bond Position; buying the same ISIN a",
+   "title": "Version 1 SHALL record only the entry that was bought when a bond moves to the Portfolio",
    "type": "db_review",
-   "steps": "Given ISIN A is held; when the user tries to buy ISIN A again.",
-   "expected": "the action is not offered / blocked",
+   "steps": "(1) Given ISIN A is held; when the user tries to buy ISIN A again. (2) Given ISIN A is on the Watchlist at brokers 1, 2 and 3; when the user moves the broker 2 entry to the Portfolio. (3) Given ISIN A is on the Watchlist at brokers 1 and 2; when the Move is refused, for example above the company limit.",
+   "expected": "(1) the action is not offered / blocked. (2) the Portfolio holds the broker 2 entry, the broker 1 and 3 entries are gone, and the entries of other companies stay. (3) both entries stay on the Watchlist.",
    "status": "planned"
   },
   {
@@ -1317,7 +1372,7 @@
   },
   {
    "id": "TC-DBC-22",
-   "title": "Watchlist entries SHALL be deleted only by the human, through the confirmed guarded Remove",
+   "title": "Watchlist entries SHALL be deleted only by the human, through the confirmed guarded Remo",
    "type": "db_review",
    "steps": "Given a watching entry with history log rows; when the user types the full ISIN and holds confirm 2 s.",
    "expected": "the entry, its position and all its history rows are deleted; nothing about it remains in the database",
@@ -1373,10 +1428,10 @@
   },
   {
    "id": "TC-DBC-29",
-   "title": "Holding status (On-going, Maturing, Matured, Delayed, Settled, Danger)",
+   "title": "Holding status SHALL be one of four states on every page: Danger, Maturing, On-going, Ma",
    "type": "db_review",
-   "steps": "Given a holding whose last month's payment is not recorded after the credit day; when the portfolio opens.",
-   "expected": "status shows Delayed without any stored status being updated",
+   "steps": "(1) Given a holding whose last month's payment is not recorded after the credit day; when the portfolio opens. (2) Given a holding with all payouts recorded, whose newest rating change since the purchase is a downgrade; when the portfolio opens. (3) Given a holding with a missed payout and a lowered rating; when the portfolio opens. (4) Given a holding without danger that matures in 90 days; when the portfolio opens. (5) Given a holding with the final exit recorded; when the portfolio opens.",
+   "expected": "(1) status shows Danger with the reason Missed payout without any stored status being updated. (2) status shows Danger with the reason Rating lowered; after a later upgrade it no longer shows. (3) the reason Missed payout shows. (4) status shows Maturing; at 91 days it shows On-going. (5) status shows Matured.",
    "status": "planned"
   },
   {
@@ -1830,6 +1885,14 @@
   {
    "date": "2026-12-19",
    "note": "change batch FE-ANS-1 round 2 (OpenCode minor 1, FE-S-14 glossary words): DBC-12, DBC-36, DBC-H3 — the dedicated Sync icon (not refresh), scheduled Sync, the alert list (not feed); meaning unchanged."
+  },
+  {
+   "date": "2026-12-20",
+   "note": "the Developer's company rule of 2026-12-20: DBC-01 (one bought bond per company; before that the same ISIN once per broker on the Watchlist), DBC-02, DBC-10 (the Move keeps only the bought entry and removes the other brokers' entries), DBC-22. DBC-03, the two ways to recognise a company, is unchanged."
+  },
+  {
+   "date": "2026-12-20",
+   "note": "DBC-29: four states (Danger with its reason, Maturing, On-going, Matured) and the exact order of the rules; Delayed and Settled are no longer states (FE-S-20). DBC-02 wording follows. The Developer confirmed on 2026-12-20: Maturing starts 90 days before maturity; one label at a time, Danger always before Maturing."
   }
  ],
  "approval_record": {

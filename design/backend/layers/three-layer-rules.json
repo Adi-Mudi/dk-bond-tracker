@@ -2,7 +2,7 @@
   "id": "backend-three-layer-rules",
   "kind": "rules_record",
   "title": "Three-layer rules — checklist subtab 1 (applies to every stage)",
-  "version": "1.0.1+three-layer-rules-audited",
+  "version": "1.0.3+backup-operations-in-contract",
   "status": "written 2026-12-15 (late — DV-1); audited 49/49 in Stage 9 batch D, PASS (BE-CHECKLIST-B12D-OC)",
   "stage": "R",
   "checklist": "tools/checklists/design/06_back-end.json v1.0.0 subtab 1 (49 checkpoints); runs once (no pass 1 lock)",
@@ -76,7 +76,7 @@
     "S1-L2-2.2": {
       "title": "API contract",
       "status": "done",
-      "design": "contracts/openapi.yaml 0.3.2: one OpenAPI 3.1 file with all 50 operations, the Problem error body (contracts/shared-conventions.json) on every error response and the LoopbackNonce security scheme.",
+      "design": "contracts/openapi.yaml 0.3.2: one OpenAPI 3.1 file with all 58 operations, the Problem error body (contracts/shared-conventions.json) on every error response and the LoopbackNonce security scheme.",
       "evidence": [
         "contracts/openapi.yaml"
       ]
@@ -196,7 +196,7 @@
     "S1-L2-3.2": {
       "title": "Goals + non-goals",
       "status": "done",
-      "design": "design_doc.goals (5 bullets) and design_doc.non_goals (from inputs scope.out: no server, no multi-user, no web client, no export, no tax computation, no auto-fetch, Drive held).",
+      "design": "design_doc.goals (5 bullets) and design_doc.non_goals (from inputs scope.out: no server, no multi-user, no web client, no export, no tax computation, no auto-fetch; Drive backup behind its flag).",
       "evidence": [
         "design_doc",
         "inputs/inputs.json scope"
@@ -438,7 +438,7 @@
   "design_doc": {
     "context": "DK Bond Tracker: a single-user, local-first Android app; the Flutter app talks to a Python 3.13 / Flask engine on 127.0.0.1:5000 inside the same app process; SQLite (bonds.db) holds the owner's ledger; the engine fetches public bond facts from 11 Data Sources and, only when the owner opts in, sends Gmail alerts, checks GitHub Releases and sends feedback. Card 1 of the overview.",
     "goals": [
-      "Serve every screen of the confirmed front end through the 50 operations of contract 0.3.2",
+      "Serve every screen of the confirmed front end through the 58 operations of contract 0.3.2",
       "Never lose or corrupt a committed ledger row (kill-safe, one writer)",
       "Keep the owner's data on the phone; nothing leaves except opted-in Gmail and public fetches",
       "Answer a screen open in ≤ 2.0 s (p95), cold start ≤ 3.5 s",
@@ -450,7 +450,7 @@
       "No data export / CSV (ST-D1)",
       "No tax computation",
       "No automatic fetch on app start or auto-fetch",
-      "No Drive backup / restore until the SEC-P7 encryption spec",
+      "No Drive backup / restore until the proofs of the backup design pass (SEC-P7, design/security/backup-encryption.md)",
       "No background service: jobs run while the app is open (OI-S8-01)"
     ],
     "constraints": {

@@ -46,7 +46,7 @@ Set column by column in `logical_erd.json` (L2/L3). Rule of thumb used: a value 
 
 | # | Rule | Req | ENGINE | DB (Physical) |
 |---|---|---|---|---|
-| B1 | **One active ISIN per company.** Same company = same issuer code OR same normalised name. "Active" = a Bond Position that is watching, or holding without a recorded final exit (maturity redemption / early exit). Saving a Watchlist entry for **any ISIN (same or different)** of an active company is refused with the existing duplicate-company error. Mechanism 2 uses the stored `issuer_company.normalised_name`. | DBC-01..03, DBC-10, AF-04 | check before save | trigger on `bond_position` insert |
+| B1 | **One bought bond per company** (changed by CR-016). Same company = same issuer code OR same normalised name. While the company has a bought bond without a recorded final exit, every bond of the company is refused on the Watchlist. While nothing is bought, the Watchlist takes the same ISIN once per broker (capitals and outer spaces do not count; no broker counts as one broker); another ISIN of the company is refused. Refusals use the existing duplicate-company error. Mechanism 2 uses the stored `issuer_company.normalised_name`. | DBC-01..03, AF-04 | check before save | triggers on `bond_position` insert and on a broker name filled later |
 | B2 | **Company limit.** At Move: `invested_minor` ≤ (`limit_override_minor` if set, else `app_settings.company_limit_minor`) + `company_limit_buffer_minor`. Above it the Move is refused until an acknowledged override is set on THIS position (override + `limit_override_acknowledged_at` set together, logged). Never carries over. | DBC-04..08 | check at Move | trigger on `holding` insert |
 | B3 | **One purchase per position; no re-buy.** A position has at most one Holding (1:1 key). | DBC-10 | — | PK on `holding` |
 | B4 | **Move is one-way and ordered.** A Holding may be created only for a position whose Watchlist entry exists; `watchlist_entry.moved_at` is set in the same transaction; no path back. | conceptual BR4 | Move transaction | trigger: `moved_at` write-once |
@@ -63,6 +63,7 @@ Set column by column in `logical_erd.json` (L2/L3). Rule of thumb used: a value 
 | B15 | **Final exit counts only when recorded** (added in L5). A holding is finished only when a `monthly_payment` row of type Maturity redemption or Early exit has `recorded_at` set. Expected-type schedule rows don't count. | DBC-02, DBC-37 | B1 check | trigger on `bond_position` insert reads recorded rows only |
 | B16 | **Early exit clean-up** (added in L5). Recording an Early exit deletes the later *unrecorded* schedule rows of that holding in the same transaction; recorded rows are never deleted, and **earlier** unpaid months stay (they are real missed payments). | DBC-38 | Record payment transaction | trigger BEFORE DELETE on `monthly_payment`: refuse when `recorded_at` is set |
 | B17 | **Nothing after a final exit** (added by CR-011). Once a holding has a recorded final exit (Maturity redemption or Early exit), no payment for a **later** month can be recorded and no second final exit can be recorded; late recording of an **earlier** month stays allowed. Credit date and note stay empty until the payment is recorded. | DBC-37 | Record payment transaction | triggers BEFORE INSERT / BEFORE UPDATE OF recorded_at on `monthly_payment` (`tr_monthly_payment_bi_b17`, `tr_monthly_payment_bu_b17`); `ck_monthly_payment_recorded_at` |
+| B18 | **A Move keeps only the bought entry** (added by CR-016). When a Holding is created, the other watching entries of the same ISIN are removed in the same transaction, with their history. A refused Move removes nothing. | DBC-10 | Move transaction | trigger on `holding` insert |
 
 ### 5a. What each refusal returns (checklist S7-8.4)
 
@@ -92,7 +93,7 @@ Contract errors are the Problem shape of `contracts/openapi.yaml` (`code` = vali
 
 ## 7. Developer decisions (locked 2026-12-10)
 
-1. **"Active" for B1 — CONFIRMED.** A holding stays active (company blocked) while it is On-going, Maturing or Delayed. It stops being active only when its final exit is recorded in Payment Edit: payment type **Maturity redemption** (matured) or **Early exit** (withdrawal — with Exit Date, Liquidation Proceeds, Exit Remarks). Checked against the locked front end: PF-E4 (six payment types) and PF-E9 (exit details). A watching-only entry frees its company when the human removes it. → DBC-02.
+1. **"Active" for B1 — CONFIRMED.** A holding stays active (company blocked) while it is in Danger, Maturing or On-going. It stops being active only when its final exit is recorded in Payment Edit: payment type **Maturity redemption** (matured) or **Early exit** (withdrawal — with Exit Date, Liquidation Proceeds, Exit Remarks). Checked against the locked front end: PF-E4 (six payment types) and PF-E9 (exit details). A watching-only entry frees its company when the human removes it. → DBC-02.
 2. **Remove leaves no trace — CONFIRMED.** Remove deletes the position's Change Log rows, the Watchlist entry and the Bond Position in one transaction; no "removed" record is kept. → DBC-22.
 
 ## 8. L6 dual-audit fixes (2026-12-10)

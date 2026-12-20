@@ -1,0 +1,29 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/backup-result.json",
+ "title": "Backup result",
+ "description": "Answer of createBackup, setExtraLock and removeExtraLock.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "made",
+  "backup"
+ ],
+ "properties": {
+  "made": {
+   "type": "boolean",
+   "description": "True when a new backup was made and checked; false when an automatic backup was not due."
+  },
+  "backup": {
+   "oneOf": [
+    {
+     "$ref": "./backup.json"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "The newest backup; null when there is none yet."
+  }
+ }
+}

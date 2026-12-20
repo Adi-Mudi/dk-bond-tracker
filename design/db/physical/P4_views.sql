@@ -9,7 +9,7 @@
 -- v_bond_position — the lifecycle state of every position, defined ONCE.
 --   watch_state    : contract WatchState — 'watching' (no holding yet) | 'holding' (moved to Portfolio)
 --   has_final_exit : a RECORDED Maturity redemption or Early exit exists (B15, DBC-37)
---   is_active      : counts for the one-active-ISIN-per-company rule (B1, DBC-01/02):
+--   is_active      : counts for the company rule (B1, DBC-01/02, CR-016):
 --                    a position not yet held (unmoved watchlist entry, or one still being saved),
 --                    or a holding without a recorded final exit
 CREATE VIEW v_bond_position AS

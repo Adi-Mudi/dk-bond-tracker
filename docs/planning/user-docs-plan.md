@@ -72,13 +72,13 @@ One article per message of `docs/reviews/fe-design/screen-texts.proposed.json` �
 
 ### Reference — for lookup, in tables
 - Settings: every row of Settings (`ST-*` requirements) with its default (ST-X4) and what it changes; COMING SOON rows marked.
-- Limits and rules: one active bond per company (DBC-01), the company limit ₹ 1,00,000 plus ₹ 5,000 (DBC-05..08), whole units (DBC-33), saved payments and moves are never changed (DBC-24), fields filled once, alert history kept 90 days by default (an owner setting, 1 to 365 days), no automatic deletion in version 1 (DBC-11).
+- Limits and rules: one bought bond per company; before that the same ISIN once per broker on the Watchlist (DBC-01); a Move keeps only the bought entry (DBC-10), the company limit ₹ 1,00,000 plus ₹ 5,000 (DBC-05..08), whole units (DBC-33), saved payments and moves are never changed (DBC-24), fields filled once, alert history kept 90 days by default (an owner setting, 1 to 365 days), no automatic deletion in version 1 (DBC-11).
 - Roles: one owner; no accounts, no other users.
 - Messages: the 20 messages with their meaning.
 - Accessibility: what the app supports (TalkBack, large text, 48 px touch targets, no colour-only meaning).
 
 ### Explanation — one per core idea (glossary user-facing terms)
-Watchlist and Portfolio · Holding states (On-going, Maturing, Matured, Settled, Delayed, Danger) · Payouts and their states (Due, Scheduled, Current, Paid) · TDS and the reconciled total · Sync and Fetch, and where the facts come from (sources and as-of dates) · Why a saved payment cannot be changed · Move to Portfolio is one-way · Goals and Saved so far · COMING SOON · Why nothing is ever shared, and what the backup is.
+Watchlist and Portfolio · Holding states (Danger with its reason, Maturing, On-going, Matured) · Payouts and their states (Due, Scheduled, Current, Paid) · TDS and the reconciled total · Sync and Fetch, and where the facts come from (sources and as-of dates) · Why a saved payment cannot be changed · Move to Portfolio is one-way · Goals and Saved so far · COMING SOON · Why nothing is ever shared, and what the backup is.
 
 ## 7. Legal and security information
 

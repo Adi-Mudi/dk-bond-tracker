@@ -18,6 +18,9 @@
   "autoFetchComingSoon",
   "gmailConnected",
   "driveConnected",
+  "extraLockOn",
+  "driveEmailAddress",
+  "lastEmailSentAt",
   "watchlistAutoDeleteDays",
   "emailAddress",
   "autoFetchLastSyncedAt",
@@ -173,7 +176,32 @@
   },
   "driveConnected": {
    "type": "boolean",
-   "description": "Whether Google Drive backup is connected (drive.appdata grant, app_settings.is_drive_connected). Drive is the only backup path (DATED RULING 2026-12-08); its connect / backup / restore operations land with the encryption spec SEC-P7, so this is false until then. Until CR-API-05 this field reported the Gmail grant — that meaning moved to gmailConnected (OD-3). Read-only."
+   "description": "Whether Google Drive backup is connected (drive.appdata grant, app_settings.is_drive_connected). Drive is the only backup path. Until CR-API-05 this field reported the Gmail grant; that meaning moved to gmailConnected (OD-3). Read-only."
+  },
+  "extraLockOn": {
+   "type": "boolean",
+   "description": "Whether the backups need the owner's password (extra lock). Derived from the key kept in the SecretStore, read-only; false while Drive is not connected."
+  },
+  "driveEmailAddress": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 254,
+   "format": "email",
+   "description": "Address of the Google account that holds the backups (Drive about.get, allowed with drive.appdata). Kept with the Drive grant in the SecretStore, never in the database; null while not connected or when Google does not send it. Read-only.",
+   "x-data-class": "personal"
+  },
+  "lastEmailSentAt": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DateTimeUtc"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "When the last alert e-mail or test e-mail was sent. Kept with the Gmail connection in the SecretStore, never in the database; stays when Google access ends, cleared by disconnectGmail; null when none was sent. Read-only."
   },
   "watchlistAutoDeleteDays": {
    "type": "integer",

@@ -2,7 +2,7 @@
   "id": "backend-output-gate",
   "kind": "gate_record",
   "title": "Stage 9 · Output & gate — checklist subtab 11",
-  "version": "1.5.1+td5-wording",
+  "version": "1.5.4+backup-operations-in-contract",
   "status": "Stage 9 complete — audited by both auditors; open findings 0; gate Conditional Go PROVISIONAL (be-lock)",
   "stage": 9,
   "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 11 (81 checkpoints); no pass 1 lock for this subtab (stages.json: pass1_lock n/a)",
@@ -259,7 +259,7 @@
     "S11-L2-2.10": {
       "title": "Reverse trace",
       "status": "done",
-      "design": "verification-trace.csv reverse rows: 50 contract operations, 49 used by a requirement or feature; getHealth has none and is marked intentional (start-up readiness poll); orphan operations 0. Jobs, log events and config keys trace to NFRs and checklist items in their stage records (async-catalog, event_catalog, config_keys), not to PRD requirements — intentional operational design.",
+      "design": "verification-trace.csv reverse rows: 58 contract operations, 49 used by a requirement or feature; getHealth has none and is marked intentional (start-up readiness poll); orphan operations 0. Jobs, log events and config keys trace to NFRs and checklist items in their stage records (async-catalog, event_catalog, config_keys), not to PRD requirements — intentional operational design.",
       "evidence": [
         "output-gate/verification-trace.csv"
       ]
@@ -464,7 +464,7 @@
     "S11-L4-4.4": {
       "title": "Rollback + feature flags",
       "status": "done",
-      "design": "Rollback written and testable: install the previous APK; data forward-only with the pre-upgrade backup; rehearsal N-1 → N → restore → N-1 before each schema-changing release (api-detail S4-L6-8.8). Flags: DRIVE_BACKUP (expires with SEC-P7) and DEBUG_TOOLS (debug builds only), per source data_source.is_enabled (runtime-detail S10-L2-3.6; integration-detail S8-L4-5.7).",
+      "design": "Rollback written and testable: install the previous APK; data forward-only with the pre-upgrade backup; rehearsal N-1 → N → restore → N-1 before each schema-changing release (api-detail S4-L6-8.8). Flags: DRIVE_BACKUP (removed after the proofs of SEC-P7 pass) and DEBUG_TOOLS (debug builds only), per source data_source.is_enabled (runtime-detail S10-L2-3.6; integration-detail S8-L4-5.7).",
       "evidence": [
         "api/api-detail.json S4-L6-8.8",
         "runtime/runtime-detail.json S10-L2-3.6"
@@ -687,7 +687,7 @@
     "S11-L5-5.14": {
       "title": "No silent scope cuts",
       "status": "checked absent",
-      "design": "Checked absent: the only requirement not served is ST-D1 Drive backup, held by a recorded ruling (2026-12-08, SEC-P7) and shown as 'deferred' in coverage; 0 gaps; scope changes go through inputs change_control.",
+      "design": "Checked absent: every requirement in scope is served; the Drive backup (ST-D1) has its operations since contract 0.5.0 (CR-API-13) and waits behind the flag DRIVE_BACKUP for its proofs; 0 gaps; scope changes go through inputs change_control.",
       "evidence": [
         "coverage/coverage-report.md",
         "inputs/inputs.json change_control"

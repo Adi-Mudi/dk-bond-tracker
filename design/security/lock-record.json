@@ -2,8 +2,8 @@
  "id": "security-lock-record",
  "kind": "lock_record",
  "title": "Security design — checksums of the locked files",
- "version": "1.0.4+ho-sec-07",
- "date": "2026-12-17",
+ "version": "1.0.5-dev.7+backup-operations-and-four-states",
+ "date": "2026-12-20",
  "standard": "IEEE 828-2012",
  "status": "LOCKED — PROVISIONAL",
  "lock_decision": "design/security/risks.json › lock_record (signature, audit, follow-ups); this file only adds the checksums that record did not have",
@@ -13,23 +13,27 @@
  "files": [
   {
    "path": "design/security/README.md",
-   "sha256": "9ce7440b74d5d96cd56604baed5e9ef211199ec8394c925ff1bac51ade31c27d"
+   "sha256": "c3f88c956a900676c17b103ed6c99585070844b22f681d5d2ad862c91c0bb215"
   },
   {
    "path": "design/security/asvs-l2.csv",
-   "sha256": "39d4653d6e048273d325c509c64f92533c5e058610ba6b977e38eb8fe76fa8b0"
+   "sha256": "dcf3df5691fd4eac995a55d97fba7881527cbf1959970c8f37a34a3c13e43101"
+  },
+  {
+   "path": "design/security/backup-encryption.md",
+   "sha256": "47dc665efcf4f88a6df027060b4a8e7af8da61f04c043c13f4c0e0b439a35acb"
   },
   {
    "path": "design/security/crypto-policy.json",
-   "sha256": "d5c8084ac500b25ead58e9acc94d12ba80e38c5e93f5b81d9adf33dbb8974034"
+   "sha256": "735e1f046f30d830dcf1ca333d3f961ee837e1b098269c24c1b57ffea965d71e"
   },
   {
    "path": "design/security/masvs-l2.csv",
-   "sha256": "4d3bca983e2817063ccebb8bf79a9689119052beef481a8fa7687330175d170f"
+   "sha256": "0d9a5b7ad04e79f3edf73978f97542c8b717e291f53d8e34a1b498a5c413c5a2"
   },
   {
    "path": "design/security/risks.json",
-   "sha256": "a84a82ce96359186e2b16fd3830ffd170cdc72b342b1d3c6a2f84875aa76198c"
+   "sha256": "4f4a87c42c11b1b723d5ab43bfc98fb02342725a223ee77ac35810762d0ebb75"
   },
   {
    "path": "design/security/roles.json",
@@ -37,11 +41,11 @@
   },
   {
    "path": "design/security/security-design.json",
-   "sha256": "5f87e3f82eda23be89622179cf2094355e85d9d021c7e50de4c7f07feec1fd04"
+   "sha256": "fce56c0a91cc8dcacd123cec92ca2427a8f927a9d203557f74cfd5a6ecdea092"
   },
   {
    "path": "design/security/threat-model.json",
-   "sha256": "4df581a598eca879c355d01a239c1dca7da1a820caf968a10d3fb234d0899d95"
+   "sha256": "445d5b132da23ce1e1be43e2e546d0fac8490a64a630aeb975b45dda03c5e5d9"
   }
  ],
  "changes": [
@@ -72,6 +76,27 @@
    "class": "minor (three statements added; no requirement meaning changed)",
    "item": "requirements security checklist 14.1 / 15.4 / 15.6: (1) application_api_2026_12.logging.events adds settings_changed (name only) for app-lock, lock-timeout, e-mail-alert and e-mail-address changes; (2) data_transport_2026_12.transit.android_network_config lists the release permissions with their purpose (INTERNET, USE_BIOMETRIC; no other in version 1); (3) data_transport_2026_12.leakage.client_side extends FLAG_SECURE to the Settings screen that shows the e-mail address. Carried to the back end and the shell by handoff HO-SEC-07 (errors-detail event_catalog; FLAG_SECURE; manifest permissions).",
    "approval": "PROVISIONAL"
+  },
+  {
+   "date": "2026-12-20",
+   "id": "CR-SEC-05",
+   "class": "minor (wording, no requirement meaning changed)",
+   "item": "business_limits names the Developer's company rule of 2026-12-20 (DBC-01, DBC-10): one bought bond per company; before that the same ISIN once per broker on the Watchlist; a Move keeps only the bought entry",
+   "approval": "PROVISIONAL"
+  },
+  {
+   "date": "2026-12-20",
+   "id": "CR-SEC-06",
+   "class": "design added (SEC-P7 decided); no operation is released by it",
+   "item": "backup-encryption.md: the Drive backup is always encrypted on the phone, opened by the same Google account, with an optional password as extra lock; crypto-policy Drive item, A7, the data-class map and risk R-02 follow; restore only after a new installation, no restore in Settings, three copies (the Developer, 2026-12-20)",
+   "approval": "approach: the Developer, 2026-12-20; design PROVISIONAL"
+  },
+  {
+   "date": "2026-12-20",
+   "id": "CR-SEC-07",
+   "class": "content follows approved answers; no measured target changed",
+   "item": "the Developer's answers of 2026-12-20: Google Drive backup operations (CR-API-13), four bond states with the reason of Danger (CR-API-12), screenshots allowed (SEC-12), smallest text 11 (AF-A13)",
+   "approval": "the Developer, 2026-12-20; final signature at step 6.2"
   }
  ]
 }

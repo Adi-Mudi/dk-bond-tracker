@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_rtm_20261130",
  "kind": "global_rtm",
  "title": "DK Bond Tracker — Global RTM (single traceability matrix)",
- "version": "1.4.0+business-needs-glossary-words",
+ "version": "1.5.0-dev.5+maturing-ninety-days-confirmed",
  "status": "draft",
  "project": "dk-bond-tracker",
  "source": "docs/requirements/dk_bond_tracker_global_prd_20261130.json (computed trace from test_bindings)",
@@ -24,7 +24,7 @@
   {
    "requirement_id": "AF-A1",
    "area": "App frame",
-   "requirement_text": "The static top app bar SHALL be 56px with brand DK Bond Tracker (bold 16px) left-aligned; page names NEVER appear in the bar.",
+   "requirement_text": "The static top app bar SHALL be 56px with brand DK Bond Alert (bold 16px) left-aligned; page names NEVER appear in the bar.",
    "test_case_id": "TC-AF-A1",
    "covers": "full",
    "acceptance_count": 1,
@@ -35,7 +35,7 @@
   {
    "requirement_id": "AF-A2",
    "area": "App frame",
-   "requirement_text": "The top bar SHALL be the one global bar of the final layout (frontend/confirmed/app_frame) on every page: app name DK Bond Tracker on the left; Sync (status, FIRST) → eye-off (Toggle Hide Amounts) → Bell (badge) → Avatar (DK) on the right.",
+   "requirement_text": "The top bar SHALL be the one global bar of the final layout (frontend/confirmed/app_frame) on every page: app name DK Bond Alert on the left; Sync (status, FIRST) → eye-off (Toggle Hide Amounts) → Bell (badge) → Avatar (DK) on the right.",
    "test_case_id": "TC-AF-A2",
    "covers": "full",
    "acceptance_count": 1,
@@ -221,7 +221,7 @@
    "test_case_id": "TC-WL-B1",
    "covers": "full",
    "acceptance_count": 1,
-   "phase": "v1.1",
+   "phase": "MVP",
    "status": "accepted",
    "contract_items": [
     "getBonds"
@@ -234,7 +234,7 @@
    "test_case_id": "TC-WL-B2",
    "covers": "full",
    "acceptance_count": 1,
-   "phase": "v1.1",
+   "phase": "MVP",
    "status": "accepted",
    "contract_items": [
     "dismissAlert"
@@ -286,7 +286,7 @@
    "acceptance_count": 1,
    "phase": "MVP",
    "status": "superseded",
-   "superseded_by": "DBC-01 (one active ISIN per issuer company)",
+   "superseded_by": "DBC-01 (one bought bond per company; the same ISIN once per broker on the Watchlist)",
    "contract_items": [
     "createBond"
    ]
@@ -398,11 +398,11 @@
   {
    "requirement_id": "WL-C13",
    "area": "Watchlist",
-   "requirement_text": "The broker field SHALL accept free-text entry (MVP); predefined suggestion chips are v1.1.",
+   "requirement_text": "The broker field SHALL accept free-text entry and SHALL offer suggested broker names.",
    "test_case_id": "TC-WL-C13",
    "covers": "full",
-   "acceptance_count": 1,
-   "phase": "split",
+   "acceptance_count": 2,
+   "phase": "MVP",
    "status": "accepted",
    "contract_items": [
     "createBond"
@@ -549,11 +549,11 @@
   {
    "requirement_id": "WL-E2",
    "area": "Watchlist",
-   "requirement_text": "Move SHALL optionally attach an existing goal.",
+   "requirement_text": "Move SHALL optionally attach an existing goal. A bond without a goal MAY get one later in the Portfolio. Once attached, the goal is never changed (DBC-24).",
    "test_case_id": "TC-WL-E2",
    "covers": "full",
-   "acceptance_count": 1,
-   "phase": "v1.1",
+   "acceptance_count": 3,
+   "phase": "MVP",
    "status": "accepted",
    "contract_items": [
     "moveBond"
@@ -566,7 +566,7 @@
    "test_case_id": "TC-WL-E3",
    "covers": "full",
    "acceptance_count": 1,
-   "phase": "v1.1",
+   "phase": "MVP",
    "status": "accepted",
    "contract_items": "none — presentation/layout only (design/backend/coverage/coverage.csv: no-backend)"
   },
@@ -597,10 +597,10 @@
   {
    "requirement_id": "WL-F2",
    "area": "Watchlist",
-   "requirement_text": "The overflow sheet SHALL list exactly three actions — View history, Edit target and Remove, with Remove in destructive styling — and no Share prospectus or any other share, export or send action (nothing is ever shared from the app).",
+   "requirement_text": "The overflow sheet SHALL list exactly three actions: View history and Edit target, each disabled with a COMING SOON label in version 1, and Remove in destructive styling. There is no Share prospectus or any other share, export or send action (nothing is ever shared from the app).",
    "test_case_id": "TC-WL-F2",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 2,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -827,7 +827,7 @@
   {
    "requirement_id": "WL-X6",
    "area": "Watchlist",
-   "requirement_text": "Assumption: single-user local MVP; goals integration paused per Q14; multi-broker compare, NSDL browse, alerts are v1.1 per PRD-WL-2.",
+   "requirement_text": "Assumption: single-user local app; version 1 has the rating alert card, suggested broker names and the link to a goal; multi-broker compare and NSDL browse come in a later version (PRD-WL-2).",
    "test_case_id": "TC-WL-X6",
    "covers": "full",
    "acceptance_count": 1,
@@ -916,10 +916,10 @@
   {
    "requirement_id": "PF-H3",
    "area": "Portfolio",
-   "requirement_text": "The payout-block label SHALL be derived from status: NEXT PAYOUT for On-going/Maturing, MISSED PAYOUT for Delayed, LAST PAYOUT for Settled.",
+   "requirement_text": "The payout-block label SHALL be derived from status: MISSED PAYOUT for Danger because of a missed payout, LAST PAYOUT for Matured, NEXT PAYOUT for all others.",
    "test_case_id": "TC-PF-H3",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 3,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -929,10 +929,10 @@
   {
    "requirement_id": "PF-H4",
    "area": "Portfolio",
-   "requirement_text": "Status pills SHALL use four states with colour+text: Delayed (red), Maturing (amber), On-going (green), Settled (grey).",
+   "requirement_text": "Status pills SHALL use four states with colour and text on every page: Danger (red), Maturing (amber), On-going (green), Matured (grey). Danger SHALL show its reason: Missed payout or Rating lowered. The Portfolio filter for finished and nearly finished bonds is named Maturing / Matured.",
    "test_case_id": "TC-PF-H4",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 3,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -989,7 +989,7 @@
   {
    "requirement_id": "PF-P2",
    "area": "Portfolio",
-   "requirement_text": "Each matrix cell SHALL show one of: Due (red pill), Scheduled (date pill), Paid (green ✓ amount), Settled (grey), or — for no activity.",
+   "requirement_text": "Each matrix cell SHALL show one of: Due (red pill), Scheduled (date pill), Paid (green ✓ amount), Matured (grey), or — for no activity.",
    "test_case_id": "TC-PF-P2",
    "covers": "full",
    "acceptance_count": 1,
@@ -1577,10 +1577,10 @@
   {
    "requirement_id": "DB-C5",
    "area": "Dashboard",
-   "requirement_text": "The Cashflow view SHALL offer a View Complete Schedule link to the full payout schedule.",
+   "requirement_text": "The Cashflow view SHALL offer a View Complete Schedule link to the full payout schedule, which lists upcoming payouts only, by month.",
    "test_case_id": "TC-DB-C5",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 2,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": "none — presentation/layout only (design/backend/coverage/coverage.csv: no-backend)"
@@ -1797,7 +1797,7 @@
   {
    "requirement_id": "ST-P4",
    "area": "Settings",
-   "requirement_text": "Privacy & General SHALL show read-only System & Environment spec rows plus the offline-by-design badge.",
+   "requirement_text": "Privacy & General SHALL show the app version and SHALL NOT show storage engine, depository standard or encryption statements.",
    "test_case_id": "TC-ST-P4",
    "covers": "full",
    "acceptance_count": 1,
@@ -1813,7 +1813,7 @@
    "requirement_text": "Notifications SHALL provide an Email alert master switch, OFF by default, with a helper line — no disabled/greyed input skeleton in the static design (renamed from Email dispatch; developer: the greyed loading look was not good).",
    "test_case_id": "TC-ST-N1",
    "covers": "full",
-   "acceptance_count": 2,
+   "acceptance_count": 3,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -1826,7 +1826,7 @@
   {
    "requirement_id": "ST-N2",
    "area": "Settings",
-   "requirement_text": "Notifications SHALL list three alert preference toggles, ALL enabled by default, with descriptions and a defaults caption.",
+   "requirement_text": "Notifications SHALL list two alert preference toggles, both enabled by default, with descriptions and a defaults caption. There is no Depository Mismatch Alerts toggle: the app reads no depository statements.",
    "test_case_id": "TC-ST-N2",
    "covers": "full",
    "acceptance_count": 1,
@@ -1852,13 +1852,23 @@
   {
    "requirement_id": "ST-D1",
    "area": "Settings",
-   "requirement_text": "Data & Backup SHALL provide Google Drive-only backup — no local file export/import anywhere (developer ruling: personal data never leaves except via the user's Google account).",
+   "requirement_text": "Data & Backup SHALL provide Google Drive-only backup, with no local file export or import anywhere. Every backup is encrypted on the phone before it is sent; the same Google account opens it; a password is an optional extra lock, off at the start. The app backs up at most once a day when something changed, and on Back up now; the last three backups are kept. Restore exists only at the first start after an installation (design/security/backup-encryption.md).",
    "test_case_id": "TC-ST-D1",
    "covers": "full",
-   "acceptance_count": 2,
+   "acceptance_count": 7,
    "phase": "MVP",
    "status": "accepted",
-   "contract_items": "none — deferred (contract defers Drive backup/restore ops behind SEC-P7 encryption spec (ruling 2)"
+   "contract_items": [
+    "startDriveConnect",
+    "oauthCallback",
+    "disconnectDrive",
+    "listBackups",
+    "createBackup",
+    "restoreBackup",
+    "setExtraLock",
+    "removeExtraLock",
+    "checkExtraLock"
+   ]
   },
   {
    "requirement_id": "ST-D2",
@@ -1878,14 +1888,15 @@
   {
    "requirement_id": "ST-D3",
    "area": "Settings",
-   "requirement_text": "Data & Backup SHALL show Ledger Snapshot Status and the local-first encryption footer.",
+   "requirement_text": "Data & Backup SHALL show the time of the last backup in plain words and SHALL NOT show technical snapshot rows.",
    "test_case_id": "TC-ST-D3",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 2,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
-    "getPrefs"
+    "getPrefs",
+    "listBackups"
    ]
   },
   {
@@ -2343,7 +2354,7 @@
   {
    "requirement_id": "SE-N5",
    "area": "Search",
-   "requirement_text": "The no-result screen SHALL show a local-index info callout describing what search indexes.",
+   "requirement_text": "The no-result screen SHALL NOT show a technical text about what the search indexes.",
    "test_case_id": "TC-SE-N5",
    "covers": "full",
    "acceptance_count": 1,
@@ -2400,7 +2411,7 @@
   {
    "requirement_id": "AB-F1",
    "area": "About",
-   "requirement_text": "First open SHALL show an identity block: app name, version, and tagline.",
+   "requirement_text": "First open SHALL show an identity block: app icon, app name and version number, without a tagline.",
    "test_case_id": "TC-AB-F1",
    "covers": "full",
    "acceptance_count": 1,
@@ -2425,7 +2436,7 @@
   {
    "requirement_id": "AB-P1",
    "area": "About",
-   "requirement_text": "The About content header SHALL show version with a Verified Stable pill.",
+   "requirement_text": "The About content header SHALL show the installed version number, without a Verified Stable pill.",
    "test_case_id": "TC-AB-P1",
    "covers": "full",
    "acceptance_count": 1,
@@ -2453,7 +2464,7 @@
   {
    "requirement_id": "AB-P3",
    "area": "About",
-   "requirement_text": "Provenance SHALL end with the offline-by-design footer.",
+   "requirement_text": "The About page SHALL NOT show an offline or \"data never leaves your device\" statement.",
    "test_case_id": "TC-AB-P3",
    "covers": "full",
    "acceptance_count": 1,
@@ -3261,7 +3272,7 @@
    "requirement_text": "Every fetched instrument fact stored in the Bond Instrument or surfaced to Bond prefill/detail SHALL carry per-value provenance naming its originating source identifier (nsdl, cdsl, bse, nse, rbi, sebi, crisil, icra, care, acuite, india_ratings, or snapshot) and UTC as-of date (fetched_at), extend fieldSources (fetch | user | default) across all 11 sources, and display both source badge and as-of date online and offline (extending WL-C6/WL-C14/AF-01/AF-14/PV-05).",
    "test_case_id": "TC-DS-06",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 2,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -3274,10 +3285,10 @@
   {
    "requirement_id": "DBC-01",
    "area": "Core data rules",
-   "requirement_text": "Only ONE ISIN per issuer company SHALL be active (watching or holding) at a time. While a company has an active ISIN, entering any other ISIN of the same company into the Watchlist SHALL be blocked with an error.",
+   "requirement_text": "Only ONE bond per issuer company SHALL be bought and not finished at a time. While the company has no bought bond, the Watchlist accepts one ISIN of the company, once per broker; another ISIN of the company, or the same ISIN at the same broker, is refused. While the company has a bought bond that is not finished, the Watchlist refuses every bond of the company, from any broker and by any way of input.",
    "test_case_id": "TC-DBC-01",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 5,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -3288,7 +3299,7 @@
   {
    "requirement_id": "DBC-02",
    "area": "Core data rules",
-   "requirement_text": "A company becomes free for ONE new ISIN only when its current ISIN is finished: (a) a watching-only entry is removed by the human (DBC-22), or (b) a holding has its FINAL EXIT recorded in Payment Edit — payment type 'Maturity redemption' (bond matured) or 'Early exit' (withdrawal: secondary-market sale, issuer call, put exercised or other, with Exit Date, Liquidation Proceeds and Exit Remarks). While a holding is On-going, Maturing or Delayed it stays active and the company stays blocked.",
+   "requirement_text": "A company becomes free for ONE new ISIN only when its current ISIN is finished: (a) every watching-only entry of that ISIN is removed by the human (DBC-22), or (b) a holding has its FINAL EXIT recorded in Payment Edit — payment type 'Maturity redemption' (bond matured) or 'Early exit' (withdrawal: secondary-market sale, issuer call, put exercised or other, with Exit Date, Liquidation Proceeds and Exit Remarks). Until then a holding in any state (Danger, Maturing, On-going) stays active and the company stays blocked.",
    "test_case_id": "TC-DBC-02",
    "covers": "full",
    "acceptance_count": 4,
@@ -3390,13 +3401,16 @@
   {
    "requirement_id": "DBC-10",
    "area": "Core data rules",
-   "requirement_text": "MVP SHALL allow one purchase per Bond Position; buying the same ISIN a second time is blocked.",
+   "requirement_text": "Version 1 SHALL record only the entry that was bought when a bond moves to the Portfolio: one purchase per Bond Position, the same ISIN cannot be bought a second time while the first is not finished, and the other brokers' Watchlist entries of this ISIN are removed in the same step, with their history.",
    "test_case_id": "TC-DBC-10",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 3,
    "phase": "MVP",
    "status": "accepted",
-   "contract_items": "engine / database rule B3 — no own operation; enforced inside the write operations (design/db/coverage/business-rules.csv)"
+   "contract_items": [
+    "moveBond",
+    "rules B3 B18"
+   ]
   },
   {
    "requirement_id": "DBC-11",
@@ -3529,7 +3543,7 @@
   {
    "requirement_id": "DBC-22",
    "area": "Core data rules",
-   "requirement_text": "Watchlist entries SHALL be deleted only by the human, through the confirmed guarded Remove flow (WL-F1..F4: type full ISIN + hold 2 s). Remove deletes the watching-only entry COMPLETELY — the entry, its position and its whole history log — and NO trace is kept (no 'removed' record). Held positions can never be removed.",
+   "requirement_text": "Watchlist entries SHALL be deleted only by the human, through the confirmed guarded Remove flow (WL-F1..F4: type full ISIN + hold 2 s). Remove deletes the watching-only entry COMPLETELY — the entry, its position and its whole history log — and NO trace is kept (no 'removed' record). The only other removal is the Move, which drops the other brokers' entries of the bought ISIN (DBC-10). Held positions can never be removed.",
    "test_case_id": "TC-DBC-22",
    "covers": "full",
    "acceptance_count": 2,
@@ -3606,10 +3620,10 @@
   {
    "requirement_id": "DBC-29",
    "area": "Core data rules",
-   "requirement_text": "Holding status (On-going, Maturing, Matured, Delayed, Settled, Danger) SHALL be calculated by the backend engine when read — from paid months, today's date and the credit day, as the legacy src/status.py did — and SHALL NOT be stored in the database.",
+   "requirement_text": "Holding status SHALL be one of four states on every page: Danger, Maturing, On-going, Matured. The backend engine SHALL calculate it when read and SHALL NOT store it in the database. The first rule that fits applies: (1) Matured: the final exit is recorded (DBC-02); (2) Danger, reason Missed payout: a payout month is past its credit day and not recorded; (3) Danger, reason Rating lowered: the newest rating change since the purchase is a downgrade; it ends with a later upgrade; (4) Maturing: the maturity date is 90 days away or less, or has passed; (5) On-going: every other bond.",
    "test_case_id": "TC-DBC-29",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 6,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": "engine / database rule C-STATUS — no own operation; enforced inside the write operations (design/db/coverage/business-rules.csv)"
@@ -3791,7 +3805,10 @@
    "acceptance_count": 1,
    "phase": "MVP",
    "status": "accepted",
-   "contract_items": "none — Drive backup deferred behind SEC-P7 (FEAT-163); no operation in this version"
+   "contract_items": [
+    "createBackup",
+    "restoreBackup"
+   ]
   },
   {
    "requirement_id": "DBC-H1",
@@ -3851,10 +3868,10 @@
   {
    "requirement_id": "AF-A13",
    "area": "App frame",
-   "requirement_text": "All text SHALL follow the font size chosen in the phone settings, up to 200 %, without cut-off or overlapping text and without losing a function.",
+   "requirement_text": "All text SHALL follow the font size chosen in the phone settings, up to 200 %, without cut-off or overlapping text and without losing a function. At 100 % no text SHALL be smaller than 11, taken from one shared design values file.",
    "test_case_id": "TC-AF-A13",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 2,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": "none — presentation only in version 1"
@@ -3930,6 +3947,26 @@
   {
    "date": "2026-12-19",
    "note": "change batch FE-ANS-1 round 2 (OpenCode minor 1, FE-S-14 glossary words): DBC-12, DBC-36, DBC-H3 — the dedicated Sync icon (not refresh), scheduled Sync, the alert list (not feed); meaning unchanged. change batch FE-ANS-1 round 2 (OpenCode minor 2): business needs PRD-WL-1 (move it to Portfolio, not convert), PRD-AL-1 (severity list), PRD-SE-2 (search text) use the glossary words."
+  },
+  {
+   "date": "2026-12-20",
+   "note": "the Developer's company rule of 2026-12-20: DBC-01 (one bought bond per company; before that the same ISIN once per broker on the Watchlist), DBC-02, DBC-10 (the Move keeps only the bought entry and removes the other brokers' entries), DBC-22. DBC-03, the two ways to recognise a company, is unchanged."
+  },
+  {
+   "date": "2026-12-20",
+   "note": "version 1 change batch (docs/planning/v1-change-batch.md, changes 2 to 8 and 11 to 13), the Developer's answers of 2026-12-20: app name DK Bond Alert; rating alert card, suggested brokers and goal link in version 1; compare card later; COMING SOON menu items; four state names; ten texts removed; Google Drive backup and email alerts; source shown on auto; upcoming payouts only."
+  },
+  {
+   "date": "2026-12-20",
+   "note": "FE-S-24, the Developer 2026-12-20: Depository Mismatch Alerts removed (ST-N2, ST-O1, ST-O3, ST-X4); two alert switches. The stored sync-failure setting alertSync is another alert; it has no switch and stays on."
+  },
+  {
+   "date": "2026-12-20",
+   "note": "DBC-29: four states (Danger with its reason, Maturing, On-going, Matured) and the exact order of the rules; Delayed and Settled are no longer states (FE-S-20). DBC-02 wording follows. The Developer confirmed on 2026-12-20: Maturing starts 90 days before maturity; one label at a time, Danger always before Maturing."
+  },
+  {
+   "date": "2026-12-20",
+   "note": "ST-D1, ST-D3 and DBC-44 point to the backup operations of contract 0.5.0 (CR-API-13)."
   }
  ],
  "traceability_note": "contract_items (2026-12-17, contract checklist S11-L2-4.1): each requirement links to its contract operations — from design/backend/coverage/coverage.csv for screen requirements and design/db/coverage/business-rules.csv for core data rules (DBC-*)."

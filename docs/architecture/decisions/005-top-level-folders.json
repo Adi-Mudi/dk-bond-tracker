@@ -1,0 +1,24 @@
+{
+  "adr": "ADR-005",
+  "title": "Top-level contracts/, design/, db/ folders — developer target tree",
+  "status": "accepted",
+  "date": "2026-12-08",
+  "context": "Developer target tree (2026-12-08) places machine-read contracts, design baseline, and database implementation at repository top level, not under docs/. Interview locks: (1) db-store/ worktree untouched (docs lane, out of scope), (2) legacy/ untouched, (3) move docs/contracts → contracts/, docs/design → design/, docs/database_design → db/, (4) create root governance/toolchain stubs. Step 1 = restructure only; content renewal is step 2.",
+  "decision": [
+    "Create top-level contracts/ (machine-read SoT: openapi.yaml, schemas/, fixtures/, layer and style contracts).",
+    "Create top-level design/ (design documentation baseline: foundations, guidelines, patterns, governance, changelog).",
+    "Create top-level db/ (schema.sql SSOT, liquibase/, migrations/, drawdb/ snapshots, design sequence JSONs).",
+    "Create skeleton folders observability/ tests/ config/ deploy/ shared/ tmp/ with README stubs.",
+    "Regroup loose docs/*.json into docs/planning/, docs/status/, docs/architecture/; docs/ root keeps only README.md, INDEX.json, design_catalog.json.",
+    "Update path references in .github/workflows/contract-lint.yml, .github/workflows/db-migrate.yml, scripts/release-checklist.sh, .github/CODEOWNERS, AGENTS.md, docs/INDEX.json, docs/README.md.",
+    "Supersedes path-layout portions of ADR-001 and ADR-004; those ADRs remain historical records (append-only).",
+    "legacy/ and db-store/ are explicitly out of scope."
+  ],
+  "consequences": [
+    "CI path literals must match new homes (updated in same pass).",
+    "External bookmarks citing docs/contracts|docs/design|docs/database_design need ADR-005 as redirect note.",
+    "design/ boundary rules from ADR-004 still apply (frontend/confirmed/ and src/design/ unchanged)."
+  ],
+  "supersedes": ["ADR-001 path layout (partial)", "ADR-004 folder path (partial)"],
+  "related": ["ADR-003", "developer target tree conversation 2026-12-08"]
+}

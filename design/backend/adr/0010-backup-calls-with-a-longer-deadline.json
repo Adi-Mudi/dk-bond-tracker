@@ -1,0 +1,46 @@
+{
+ "id": "ADR-BE-0010",
+ "title": "Backup and restore are request-reply with a 5 minute deadline",
+ "format": "MADR 4.0 fields in JSON (Born-JSON)",
+ "status": "accepted PROVISIONAL — final Developer signature at step 6.2",
+ "date": "2026-12-20",
+ "deciders": "Developer (approver); backend design (proposer)",
+ "stage": 2,
+ "context": "Contract 0.5.0 adds the Google Drive backup (CR-API-13). A copy can be about 13 MB; on a slow mobile connection the upload or download does not fit in the 30 s deadline of ADR-BE-0004. NFR-REL-007 allows 5 minutes for a restore.",
+ "decision_drivers": [
+  "the owner sees a progress page during restore, Back up now and the extra lock change",
+  "the daily backup starts after the app is opened and must not hold up any page",
+  "no write lock during the upload or download",
+  "a cut-off call leaves the older backups and the phone data as they were (BK-7)"
+ ],
+ "considered_options": [
+  {
+   "option": "Request-reply with RequestContext.deadline = now + 5 minutes for createBackup, restoreBackup, setExtraLock and removeExtraLock; 30 s for startDriveConnect, disconnectDrive, listBackups and checkExtraLock",
+   "verdict": "chosen"
+  },
+  {
+   "option": "A background job with a status to poll",
+   "verdict": "rejected — a second protocol for one user; the app shell already knows when its call ends"
+  },
+  {
+   "option": "Keep 30 s for all",
+   "verdict": "rejected — fails on slow connections"
+  }
+ ],
+ "decision_outcome": "The four long calls run in their own request thread; each Drive call uses min(remaining time, its own timeout) with at most 3 attempts; the in-memory copy of the database is taken first, so reads and writes of the app go on. One backup at a time: a second call answers 409. The app shell uses the same 5 minutes as its own timeout. The daily call (automatic true) runs without a progress page; its failure is shown only as the time of the last backup.",
+ "consequences": {
+  "good": [
+   "works on slow connections",
+   "same simple protocol as the other calls"
+  ],
+  "bad": [
+   "one request thread can be busy for up to 5 minutes"
+  ]
+ },
+ "confirmation": "integration test with a slow fake Drive gateway: pages answer within their budget during a backup; a call past 5 minutes answers 502 and changes nothing",
+ "links": [
+  "design/backend/adr/0004-user-fetch-is-request-reply.json",
+  "design/security/backup-encryption.md",
+  "contracts/openapi.yaml"
+ ]
+}

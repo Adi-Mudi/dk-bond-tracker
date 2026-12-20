@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.11.2-dev.1+constraint-rows-count · 2026-12-19 |
+| Version | 0.11.2-dev.2+constraint-rows-count · 2026-12-19 |
 | State | **planned, not run.** The outputs below exist as drafts (built 2026-12-02 from the locked boards); the formal handoff runs after the Design Gate (step 6.1) |
 | Owner | the Developer signs; Claude keeps this record current |
 | Checklist | `tools/checklists/requirements/02_documentation.json` › Handoff |
@@ -45,7 +45,7 @@ Generator: `python3 -B docs/reviews/requirements/gen_handoff_files.py` (`--check
 
 One role only: **the owner** (one person, one phone, no other users; `problem.md`). The owner may open every page and take every action on it. There is no sign-in and no second role.
 
-Sensitive = shows or sends the owner's money, holdings or personal data. Protection planned for every sensitive page: no screenshots in the app switcher (FLAG_SECURE, SEC-12), the eye button hides every amount fully (front-end decision FE-S-02, 2026-12-17), no export or share of anything (ST-X2, decision FE-D-02), no Android backup of app data (allowBackup=false, SEC-13).
+Sensitive = shows or sends the owner's money, holdings or personal data. Protection planned for every sensitive page: no preview in the app switcher (setRecentsScreenshotEnabled(false) on Android 13 and newer, SEC-12); screenshots are allowed (FE-S-23), the eye button hides every amount fully (front-end decision FE-S-02, 2026-12-17), no export or share of anything (ST-X2, decision FE-D-02), no Android backup of app data (allowBackup=false, SEC-13).
 
 **Still open (step 3.1, open-questions OQ-03):** FE-S-23 — screenshots blocked on the money pages only or everywhere (this sets the scope of SEC-12); the locked Search and Goals boards still show amounts in the old way and wait for the full-masking fix of FE-S-02 / FE-S-03 (`docs/reviews/fe-design/decisions-2026-12-17.md`).
 
@@ -104,7 +104,7 @@ draft → in-review → approved → verified; a retired version is deprecated o
 - **Derived on every run** of `gen_handoff_files.py` (never typed): Source, Approved by, Drafted by (from the page), Offline (from the outside systems the locked back end calls for the feature: works offline / online only for the outside call / a background job that needs the network, with its own retry rule (FEAT-233 alert e-mail copy is sent at most once); FEAT-163 Drive backup is online although the coverage names no gateway for it), Risk class (rule below), Requirement links (the contract operations: the interface requirements of the feature).
 - **Status:** Draft, Approved, Built, Verified, Deferred, Retired. Every row is Draft until the Developer approves it line by line; FEAT-238 and FEAT-239 are Deferred (off in version 1).
 - **Priority:** Must, Should or Could, or "—" until the Developer's MoSCoW decision (OQ-02). Today every row shows "—".
-- **Release slice:** v1; three v1 rows are shown but held (FEAT-016 and FEAT-164 COMING SOON, FEAT-163 Drive backup until SEC-P7); FEAT-238 and FEAT-239 come later.
+- **Release slice:** v1; two v1 rows are shown as COMING SOON (FEAT-016 and FEAT-164); FEAT-163 Drive backup is in version 1 and switched on after its proofs pass; FEAT-238 and FEAT-239 come later.
 - **Owner** the Developer, **Roles allowed** owner (engine features: none, they run inside the engine), **Platforms** Android.
 - **Feature flag:** yes for the five held or later features, no for the rest.
 - **Risk class:** all data is the owner's own financial data on the owner's phone, so the class sorts features by what a defect could do. High = could leak data, lose data or misuse a credential (Google sign-in and Gmail, feedback sent out, removal or move of a bond, the privacy and lock controls, backup, the data-clearing jobs); Normal = could write a wrong value or start a wrong outside call (every other feature that creates, changes or deletes stored data — a C, U or D letter in the locked coverage tables — or calls an outside system, and the other engine jobs); Low = could only show a wrong or missing value or a layout fault.

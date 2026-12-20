@@ -144,9 +144,9 @@ forward,ST-P4,inferred,getPrefs settings_service,contract test of getPrefs (Sche
 forward,ST-N1,linked,disconnectGmail oauthCallback startGmailConnect updatePrefs oauth_service settings_service Google gateway,contract test of disconnectGmail oauthCallback startGmailConnect updatePrefs (Schemathesis on merge to feat); unit + SQLite integration tests of oauth_service settings_service; device functional run before release (api-detail S4-L5-7.10 test stages)
 forward,ST-N2,inferred,testEmailAlert settings_service Google gateway,contract test of testEmailAlert (Schemathesis on merge to feat); unit + SQLite integration tests of settings_service; device functional run before release (api-detail S4-L5-7.10 test stages)
 forward,ST-N3,linked,updatePrefs settings_service,contract test of updatePrefs (Schemathesis on merge to feat); unit + SQLite integration tests of settings_service; device functional run before release (api-detail S4-L5-7.10 test stages)
-forward,ST-D1,deferred,Google gateway (Drive),not verified in v1: the contract holds the operation (SEC-P7); verified when the hold lifts
+forward,ST-D1,inferred,checkExtraLock createBackup disconnectDrive listBackups oauthCallback removeExtraLock restoreBackup setExtraLock startDriveConnect backup_service oauth_service Google Drive gateway Google gateway,contract test of checkExtraLock createBackup disconnectDrive listBackups oauthCallback removeExtraLock restoreBackup setExtraLock startDriveConnect (Schemathesis on merge to feat); unit + SQLite integration tests of backup_service oauth_service; device functional run before release (api-detail S4-L5-7.10 test stages)
 forward,ST-D2,linked,autoFetchConsent autoFetchSync updatePrefs settings_service Source gateways,contract test of autoFetchConsent autoFetchSync updatePrefs (Schemathesis on merge to feat); unit + SQLite integration tests of settings_service; device functional run before release (api-detail S4-L5-7.10 test stages)
-forward,ST-D3,inferred,getPrefs settings_service,contract test of getPrefs (Schemathesis on merge to feat); unit + SQLite integration tests of settings_service; device functional run before release (api-detail S4-L5-7.10 test stages)
+forward,ST-D3,inferred,getPrefs listBackups backup_service settings_service Google Drive gateway,contract test of getPrefs listBackups (Schemathesis on merge to feat); unit + SQLite integration tests of backup_service settings_service; device functional run before release (api-detail S4-L5-7.10 test stages)
 forward,ST-X1,no-backend,—,"front-end widget / screen test (frontend lane); nothing stored, no back-end test"
 forward,ST-X2,no-backend,—,"front-end widget / screen test (frontend lane); nothing stored, no back-end test"
 forward,ST-X3,no-backend,—,"front-end widget / screen test (frontend lane); nothing stored, no back-end test"
@@ -266,7 +266,7 @@ forward,DBC-06,linked,moveBond watchlist_service Source gateways,contract test o
 forward,DBC-07,inferred,—,contract test of  (Schemathesis on merge to feat); device functional run before release (api-detail S4-L5-7.10 test stages)
 forward,DBC-08,linked,moveBond watchlist_service Source gateways,contract test of moveBond (Schemathesis on merge to feat); unit + SQLite integration tests of watchlist_service; device functional run before release (api-detail S4-L5-7.10 test stages)
 forward,DBC-09,no-backend,—,"front-end widget / screen test (frontend lane); nothing stored, no back-end test"
-forward,DBC-10,inferred,—,contract test of  (Schemathesis on merge to feat); device functional run before release (api-detail S4-L5-7.10 test stages)
+forward,DBC-10,linked,moveBond watchlist_service Source gateways,contract test of moveBond (Schemathesis on merge to feat); unit + SQLite integration tests of watchlist_service; device functional run before release (api-detail S4-L5-7.10 test stages)
 forward,DBC-11,inferred,—,contract test of  (Schemathesis on merge to feat); device functional run before release (api-detail S4-L5-7.10 test stages)
 forward,DBC-12,linked,lookupIsin refreshBondFacts triggerSync portfolio_service sync_service watchlist_service Source gateways,contract test of lookupIsin refreshBondFacts triggerSync (Schemathesis on merge to feat); unit + SQLite integration tests of portfolio_service sync_service watchlist_service; device functional run before release (api-detail S4-L5-7.10 test stages)
 forward,DBC-13,inferred,—,contract test of  (Schemathesis on merge to feat); device functional run before release (api-detail S4-L5-7.10 test stages)
@@ -300,7 +300,7 @@ forward,DBC-40,inferred,—,contract test of  (Schemathesis on merge to feat); d
 forward,DBC-41,inferred,—,contract test of  (Schemathesis on merge to feat); device functional run before release (api-detail S4-L5-7.10 test stages)
 forward,DBC-42,inferred,—,contract test of  (Schemathesis on merge to feat); device functional run before release (api-detail S4-L5-7.10 test stages)
 forward,DBC-43,inferred,—,contract test of  (Schemathesis on merge to feat); device functional run before release (api-detail S4-L5-7.10 test stages)
-forward,DBC-44,deferred,Google gateway (Drive),not verified in v1: the contract holds the operation (SEC-P7); verified when the hold lifts
+forward,DBC-44,linked,createBackup restoreBackup backup_service Google Drive gateway,contract test of createBackup restoreBackup (Schemathesis on merge to feat); unit + SQLite integration tests of backup_service; device functional run before release (api-detail S4-L5-7.10 test stages)
 forward,DBC-H1,no-backend,—,"front-end widget / screen test (frontend lane); nothing stored, no back-end test"
 forward,DBC-H2,no-backend,—,"front-end widget / screen test (frontend lane); nothing stored, no back-end test"
 forward,DBC-H3,no-backend,—,"front-end widget / screen test (frontend lane); nothing stored, no back-end test"
@@ -320,9 +320,9 @@ reverse,getBondHistory,traced,"2 requirement(s), 1 feature(s)",FEAT-035 WL-C6 WL
 reverse,refreshBondFacts,traced,"9 requirement(s), 3 feature(s)",FEAT-103 FEAT-114 FEAT-118 PF-X1 PF-X5 SE-N3 DS-01 DS-03 DS-04 DS-05 DS-06 DBC-12
 reverse,setListingStatus,traced,"0 requirement(s), 2 feature(s)",FEAT-103 FEAT-118
 reverse,removeInvalidBond,traced,"0 requirement(s), 3 feature(s)",FEAT-042 FEAT-113 FEAT-118
-reverse,moveBond,traced,"13 requirement(s), 7 feature(s)",FEAT-021 FEAT-026 FEAT-030 FEAT-031 FEAT-033 FEAT-115 FEAT-118 WL-C8 WL-C14 WL-E1 WL-E2 WL-E4 …
-reverse,getBondFacts,traced,"1 requirement(s), 6 feature(s)",FEAT-013 FEAT-015 FEAT-017 FEAT-022 FEAT-025 FEAT-103 WL-C10
-reverse,browseFacts,traced,"2 requirement(s), 2 feature(s)",FEAT-029 FEAT-031 WL-A1 WL-G1
+reverse,moveBond,traced,"14 requirement(s), 7 feature(s)",FEAT-021 FEAT-026 FEAT-030 FEAT-031 FEAT-033 FEAT-115 FEAT-118 WL-C8 WL-C14 WL-E1 WL-E2 WL-E4 …
+reverse,getBondFacts,traced,"1 requirement(s), 7 feature(s)",FEAT-013 FEAT-015 FEAT-017 FEAT-022 FEAT-025 FEAT-031 FEAT-103 WL-C10
+reverse,browseFacts,traced,"2 requirement(s), 1 feature(s)",FEAT-029 WL-A1 WL-G1
 reverse,lookupIsin,traced,"16 requirement(s), 5 feature(s)",FEAT-009 FEAT-010 FEAT-012 FEAT-022 FEAT-199 WL-A1 WL-C2 WL-C3 WL-C5 WL-C7 WL-D5 WL-H7 …
 reverse,applyLookup,traced,"3 requirement(s), 3 feature(s)",FEAT-012 FEAT-014 FEAT-118 WL-X1 SE-N3 DS-03
 reverse,getWatchMonths,traced,"3 requirement(s), 4 feature(s)",FEAT-006 FEAT-022 FEAT-038 FEAT-044 WL-A3 WL-D5 WL-G1
@@ -354,8 +354,16 @@ reverse,checkUpdates,traced,"3 requirement(s), 3 feature(s)",FEAT-208 FEAT-209 F
 reverse,getSyncState,traced,"1 requirement(s), 2 feature(s)",FEAT-219 FEAT-220 AF-A3
 reverse,triggerSync,traced,"13 requirement(s), 8 feature(s)",FEAT-219 FEAT-220 FEAT-047 FEAT-087 FEAT-118 FEAT-123 FEAT-080 FEAT-186 WL-H7 WL-X1 PF-A4 PF-D4 …
 reverse,startGmailConnect,traced,"1 requirement(s), 2 feature(s)",FEAT-210 FEAT-160 ST-N1
-reverse,oauthCallback,traced,"1 requirement(s), 2 feature(s)",FEAT-210 FEAT-160 ST-N1
+reverse,oauthCallback,traced,"2 requirement(s), 2 feature(s)",FEAT-210 FEAT-160 ST-N1 ST-D1
 reverse,disconnectGmail,traced,"1 requirement(s), 3 feature(s)",FEAT-118 FEAT-210 FEAT-160 ST-N1
+reverse,startDriveConnect,traced,"1 requirement(s), 1 feature(s)",FEAT-163 ST-D1
+reverse,disconnectDrive,traced,"1 requirement(s), 2 feature(s)",FEAT-118 FEAT-163 ST-D1
+reverse,listBackups,traced,"2 requirement(s), 1 feature(s)",FEAT-163 ST-D1 ST-D3
+reverse,createBackup,traced,"2 requirement(s), 2 feature(s)",FEAT-118 FEAT-163 ST-D1 DBC-44
+reverse,restoreBackup,traced,"2 requirement(s), 2 feature(s)",FEAT-118 FEAT-163 ST-D1 DBC-44
+reverse,setExtraLock,traced,"1 requirement(s), 2 feature(s)",FEAT-118 FEAT-163 ST-D1
+reverse,removeExtraLock,traced,"1 requirement(s), 2 feature(s)",FEAT-118 FEAT-163 ST-D1
+reverse,checkExtraLock,traced,"1 requirement(s), 2 feature(s)",FEAT-118 FEAT-163 ST-D1
 reverse,sendFeedback,traced,"1 requirement(s), 2 feature(s)",FEAT-118 FEAT-210 AB-P2
 reverse,retryFeedback,traced,"1 requirement(s), 2 feature(s)",FEAT-118 FEAT-210 AB-P2
 reverse,getHealth,intentional,no requirement,"operations door: the app's start-up readiness poll (runtime-outline 1.5, HO-S8-01) — no PRD requirement, kept on purpose"

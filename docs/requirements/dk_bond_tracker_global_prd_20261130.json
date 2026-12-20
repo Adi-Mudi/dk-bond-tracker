@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "1.4.0+business-needs-glossary-words",
+ "version": "1.5.0-dev.4+smallest-text-size-eleven",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -40,7 +40,7 @@
  "totals": {
   "areas": 11,
   "requirements": 262,
-  "acceptance_criteria": 286,
+  "acceptance_criteria": 303,
   "test_cases": 262,
   "bindings": 262,
   "prd_items": 19
@@ -405,12 +405,12 @@
   },
   {
    "id": "PRD-WL-1",
-   "text": "Core loop MVP: add a bond, see it in the integrated ledger, move it to Portfolio or remove it.",
+   "text": "Core loop MVP: add a bond (the same ISIN once per broker while nothing of the company is bought), see it in the integrated ledger, move the one that was bought to Portfolio or remove it.",
    "area": "Watchlist"
   },
   {
    "id": "PRD-WL-2",
-   "text": "Post-MVP: alerts surfacing, multi-broker compare with buy-step, NSDL bulk browse, goals integration, default-history automation.",
+   "text": "Later version: multi-broker compare with buy-step, NSDL bulk browse, default-history automation. Version 1 has the rating alert card, suggested broker names and the link to a goal.",
    "area": "Watchlist"
   },
   {
@@ -440,7 +440,7 @@
   },
   {
    "id": "PRD-ST-2",
-   "text": "Clean trust-forward UI: Nordic Mist Light only, no sharing/export surface, no destructive purge, documented defaults, privacy statement visible at a glance.",
+   "text": "Clean trust-forward UI: Nordic Mist Light only, no sharing/export surface, no destructive purge, documented defaults.",
    "area": "Settings"
   },
   {
@@ -465,7 +465,7 @@
   },
   {
    "id": "PRD-AB-1",
-   "text": "Design-only about upgrade: quiet first-open init, hairline provenance (version/notes/source/feedback/license), offline-by-design trust line, and a silent update modal that appears only on newer versions — preserving about.py check_for_updates/release-popup behavior.",
+   "text": "Design-only about upgrade: quiet first-open init, hairline provenance (version/notes/source/feedback/license) and a silent update modal that appears only on newer versions — preserving about.py check_for_updates/release-popup behavior.",
    "area": "About"
   },
   {
@@ -480,7 +480,7 @@
   },
   {
    "id": "PRD-GL-2",
-   "text": "Post-MVP: goals detour from Watchlist Move (E2/E3, blocked by Q14), achievement analytics, multi-goal portfolio rollups.",
+   "text": "Later version: achievement analytics, multi-goal portfolio rollups. The goals detour from Watchlist Move (WL-E2, WL-E3) is in version 1.",
    "area": "Goals"
   },
   {
@@ -494,10 +494,70 @@
    "area": "Data Sources"
   }
  ],
+ "core_rule": {
+  "title": "The company rule: one company, one bought bond",
+  "decided_by": "the Developer, 2026-12-20; this rule stands above every other rule",
+  "requirements": [
+   "DBC-01",
+   "DBC-02",
+   "DBC-03",
+   "DBC-10",
+   "DBC-22"
+  ],
+  "defined_in": "docs/requirements/db_claude_core_rules_psrs_20261209.json",
+  "text": "Only ONE bond per issuer company SHALL be bought and not finished at a time. While the company has no bought bond, the Watchlist accepts one ISIN of the company, once per broker; another ISIN of the company, or the same ISIN at the same broker, is refused. While the company has a bought bond that is not finished, the Watchlist refuses every bond of the company, from any broker and by any way of input.",
+  "cases": [
+   {
+    "case": 1,
+    "situation": "the company is new",
+    "result": "allowed on the Watchlist"
+   },
+   {
+    "case": 2,
+    "situation": "the same ISIN at another broker, nothing bought",
+    "result": "allowed on the Watchlist"
+   },
+   {
+    "case": 3,
+    "situation": "the same ISIN at the same broker again",
+    "result": "refused"
+   },
+   {
+    "case": 4,
+    "situation": "another ISIN of the same company, nothing bought",
+    "result": "refused"
+   },
+   {
+    "case": 5,
+    "situation": "the owner buys one of the brokers' entries (Move to Portfolio)",
+    "result": "allowed, once"
+   },
+   {
+    "case": 6,
+    "situation": "a second purchase while the first is not finished",
+    "result": "refused"
+   },
+   {
+    "case": 7,
+    "situation": "any bond of a company that has a bond in the Portfolio",
+    "result": "refused on the Watchlist, from any broker and by any way of input"
+   },
+   {
+    "case": 8,
+    "situation": "the other brokers' entries when one is bought",
+    "result": "removed in the same step; only the bought one is recorded"
+   },
+   {
+    "case": 9,
+    "situation": "the bought bond is finished (matured or exited)",
+    "result": "the company is free again"
+   }
+  ]
+ },
  "requirements": [
   {
    "id": "AF-A1",
-   "text": "The static top app bar SHALL be 56px with brand DK Bond Tracker (bold 16px) left-aligned; page names NEVER appear in the bar.",
+   "text": "The static top app bar SHALL be 56px with brand DK Bond Alert (bold 16px) left-aligned; page names NEVER appear in the bar.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
@@ -505,9 +565,9 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/app_frame_psrs_20261130.json · board frontend/confirmed/app_frame/static_layout.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-D-08, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "any screen",
@@ -518,7 +578,7 @@
   },
   {
    "id": "AF-A2",
-   "text": "The top bar SHALL be the one global bar of the final layout (frontend/confirmed/app_frame) on every page: app name DK Bond Tracker on the left; Sync (status, FIRST) → eye-off (Toggle Hide Amounts) → Bell (badge) → Avatar (DK) on the right.",
+   "text": "The top bar SHALL be the one global bar of the final layout (frontend/confirmed/app_frame) on every page: app name DK Bond Alert on the left; Sync (status, FIRST) → eye-off (Toggle Hide Amounts) → Bell (badge) → Avatar (DK) on the right.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
@@ -526,14 +586,14 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/app_frame_psrs_20261130.json · board frontend/confirmed/app_frame/static_layout.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-D-08, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-18",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "any page, Goals included",
      "when": "the top bar renders",
-     "then": "the right cluster is Sync → eye-off → Bell → Avatar, with the app name DK Bond Tracker on the left — identical on every page"
+     "then": "the right cluster is Sync → eye-off → Bell → Avatar, with the app name DK Bond Alert on the left — identical on every page"
     }
    ]
   },
@@ -744,14 +804,14 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/watchlist_psrs_20261126.json · board frontend/confirmed/watchlist/watchlist_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-D-08, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-18",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "any app screen",
      "when": "it is opened",
-     "then": "the global top bar of AF-A2: app name DK Bond Tracker, then sync → eye-off → bell with badge → avatar; exactly one eye button"
+     "then": "the global top bar of AF-A2: app name DK Bond Alert, then sync → eye-off → bell with badge → avatar; exactly one eye button"
     }
    ]
   },
@@ -849,13 +909,13 @@
    "category": "notification",
    "check_method": "ui_review",
    "status": "accepted",
-   "phase": "v1.1",
-   "priority": "Could",
+   "phase": "MVP",
+   "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/watchlist_psrs_20261126.json · board frontend/confirmed/watchlist/watchlist_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-17, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "a critical rating-watch alert exists",
@@ -870,13 +930,13 @@
    "category": "notification",
    "check_method": "ui_review",
    "status": "accepted",
-   "phase": "v1.1",
-   "priority": "Could",
+   "phase": "MVP",
+   "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/watchlist_psrs_20261126.json · board frontend/confirmed/watchlist/watchlist_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-17, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "the alert card is visible",
@@ -1150,22 +1210,27 @@
   },
   {
    "id": "WL-C13",
-   "text": "The broker field SHALL accept free-text entry (MVP); predefined suggestion chips are v1.1.",
+   "text": "The broker field SHALL accept free-text entry and SHALL offer suggested broker names.",
    "category": "form",
    "check_method": "ui_review",
    "status": "accepted",
-   "phase": "split",
-   "priority": "Must (version-1 part); Could (later part)",
+   "phase": "MVP",
+   "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/watchlist_psrs_20261126.json · board frontend/confirmed/watchlist/watchlist_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-17, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "the broker field",
      "when": "any broker name is typed",
      "then": "it is accepted and saved"
+    },
+    {
+     "given": "the broker field shows suggested names",
+     "when": "the user taps one",
+     "then": "the field is filled with it and can still be changed before saving"
     }
    ]
   },
@@ -1310,9 +1375,9 @@
    "priority": "Could",
    "owner": "Developer",
    "source": "docs/requirements/watchlist_psrs_20261126.json · board frontend/confirmed/watchlist/watchlist_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-17, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "three broker rows for one ISIN",
@@ -1331,9 +1396,9 @@
    "priority": "Could",
    "owner": "Developer",
    "source": "docs/requirements/watchlist_psrs_20261126.json · board frontend/confirmed/watchlist/watchlist_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-17, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "the compare card",
@@ -1410,22 +1475,32 @@
   },
   {
    "id": "WL-E2",
-   "text": "Move SHALL optionally attach an existing goal.",
+   "text": "Move SHALL optionally attach an existing goal. A bond without a goal MAY get one later in the Portfolio. Once attached, the goal is never changed (DBC-24).",
    "category": "conversion",
    "check_method": "ui_review",
    "status": "accepted",
-   "phase": "v1.1",
-   "priority": "Could",
+   "phase": "MVP",
+   "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/watchlist_psrs_20261126.json · board frontend/confirmed/watchlist/watchlist_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-18, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "existing goals",
      "when": "one is selected in Link to Goal",
      "then": "the new position is attached to that goal"
+    },
+    {
+     "given": "a bond in the Portfolio without a goal",
+     "when": "the user links a goal",
+     "then": "the bond is attached to that goal"
+    },
+    {
+     "given": "a bond with a goal",
+     "when": "its detail is opened",
+     "then": "the goal is shown and cannot be changed or removed"
     }
    ]
   },
@@ -1435,13 +1510,13 @@
    "category": "conversion",
    "check_method": "ui_review",
    "status": "accepted",
-   "phase": "v1.1",
-   "priority": "Could",
+   "phase": "MVP",
+   "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/watchlist_psrs_20261126.json · board frontend/confirmed/watchlist/watchlist_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-18, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "partially filled move form",
@@ -1501,7 +1576,7 @@
   },
   {
    "id": "WL-F2",
-   "text": "The overflow sheet SHALL list exactly three actions — View history, Edit target and Remove, with Remove in destructive styling — and no Share prospectus or any other share, export or send action (nothing is ever shared from the app).",
+   "text": "The overflow sheet SHALL list exactly three actions: View history and Edit target, each disabled with a COMING SOON label in version 1, and Remove in destructive styling. There is no Share prospectus or any other share, export or send action (nothing is ever shared from the app).",
    "category": "removal",
    "check_method": "ui_review",
    "status": "accepted",
@@ -1509,17 +1584,21 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/watchlist_psrs_20261126.json · board frontend/confirmed/watchlist/watchlist_all_sections.html",
-   "rationale_status": "confirmed by the owner (front-end answer FE-S-06, 2026-12-18)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-07, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-19",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "the detail overflow menu",
      "when": "opened",
-     "then": "three actions show — View history, Edit target, Remove — with Remove styled red; no share, export or send action exists"
+     "then": "three actions show: View history and Edit target, disabled with COMING SOON, and Remove styled red; no share, export or send action exists"
+    },
+    {
+     "given": "the open menu",
+     "when": "View history or Edit target is tapped",
+     "then": "nothing opens"
     }
-   ],
-   "rationale": "the owner decided this in the front-end answers (FE-S-06, docs/reviews/fe-design/developer-list.json)"
+   ]
   },
   {
    "id": "WL-F3",
@@ -1887,7 +1966,7 @@
   },
   {
    "id": "WL-X6",
-   "text": "Assumption: single-user local MVP; goals integration paused per Q14; multi-broker compare, NSDL browse, alerts are v1.1 per PRD-WL-2.",
+   "text": "Assumption: single-user local app; version 1 has the rating alert card, suggested broker names and the link to a goal; multi-broker compare and NSDL browse come in a later version (PRD-WL-2).",
    "category": "assumption",
    "check_method": "ui_review",
    "status": "accepted",
@@ -1895,9 +1974,9 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/watchlist_psrs_20261126.json · board frontend/confirmed/watchlist/watchlist_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-17, FE-S-18, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-13",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "scope review",
@@ -1916,14 +1995,14 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/portfolio_psrs_20261129.json · board frontend/confirmed/portfolio/portfolio_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-D-08, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-18",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "any portfolio screen",
      "when": "it is opened",
-     "then": "the global top bar of AF-A2: app name DK Bond Tracker, then sync → eye-off → bell with badge → avatar; exactly one eye button"
+     "then": "the global top bar of AF-A2: app name DK Bond Alert, then sync → eye-off → bell with badge → avatar; exactly one eye button"
     }
    ]
   },
@@ -2037,7 +2116,7 @@
   },
   {
    "id": "PF-H3",
-   "text": "The payout-block label SHALL be derived from status: NEXT PAYOUT for On-going/Maturing, MISSED PAYOUT for Delayed, LAST PAYOUT for Settled.",
+   "text": "The payout-block label SHALL be derived from status: MISSED PAYOUT for Danger because of a missed payout, LAST PAYOUT for Matured, NEXT PAYOUT for all others.",
    "category": "logic",
    "check_method": "logic_review",
    "status": "accepted",
@@ -2045,20 +2124,30 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/portfolio_psrs_20261129.json · board frontend/confirmed/portfolio/portfolio_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-20, 2026-12-20)",
    "verification_method": "analysis",
-   "changed": "2026-11-30",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
-     "given": "a holding card with status Delayed",
+     "given": "a holding card with status Danger, reason Missed payout",
      "when": "the card renders",
-     "then": "the label reads MISSED PAYOUT (red) with the missed date; On-going/Maturing show NEXT PAYOUT; Settled shows LAST PAYOUT"
+     "then": "the label reads MISSED PAYOUT (red) with the missed date"
+    },
+    {
+     "given": "a holding card that is On-going, Maturing, or Danger with reason Rating lowered",
+     "when": "the card renders",
+     "then": "the label reads NEXT PAYOUT"
+    },
+    {
+     "given": "a matured holding card",
+     "when": "the card renders",
+     "then": "the label reads LAST PAYOUT"
     }
    ]
   },
   {
    "id": "PF-H4",
-   "text": "Status pills SHALL use four states with colour+text: Delayed (red), Maturing (amber), On-going (green), Settled (grey).",
+   "text": "Status pills SHALL use four states with colour and text on every page: Danger (red), Maturing (amber), On-going (green), Matured (grey). Danger SHALL show its reason: Missed payout or Rating lowered. The Portfolio filter for finished and nearly finished bonds is named Maturing / Matured.",
    "category": "holdings",
    "check_method": "ui_review",
    "status": "accepted",
@@ -2066,14 +2155,24 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/portfolio_psrs_20261129.json · board frontend/confirmed/portfolio/portfolio_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-20, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "holdings of each status",
      "when": "rendered",
-     "then": "each pill shows colour AND text; colour never alone"
+     "then": "each pill shows colour AND text; colour never alone; the words Delayed, Settled and Redeemed are not shown as a state"
+    },
+    {
+     "given": "a holding in Danger",
+     "when": "rendered",
+     "then": "the reason Missed payout or Rating lowered is shown"
+    },
+    {
+     "given": "the Portfolio filter",
+     "when": "rendered",
+     "then": "it reads Maturing / Matured"
     }
    ]
   },
@@ -2166,7 +2265,7 @@
   },
   {
    "id": "PF-P2",
-   "text": "Each matrix cell SHALL show one of: Due (red pill), Scheduled (date pill), Paid (green ✓ amount), Settled (grey), or — for no activity.",
+   "text": "Each matrix cell SHALL show one of: Due (red pill), Scheduled (date pill), Paid (green ✓ amount), Matured (grey), or — for no activity.",
    "category": "payout",
    "check_method": "ui_review",
    "status": "accepted",
@@ -2175,14 +2274,14 @@
    "owner": "Developer",
    "source": "docs/requirements/portfolio_psrs_20261129.json · board frontend/confirmed/portfolio/portfolio_all_sections.html",
    "rationale": "the owner approved this on the locked board frontend/confirmed/portfolio/portfolio_all_sections.html",
-   "rationale_status": "derived from the source",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-20, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-19",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "payout matrix incl. matured rows",
      "when": "cells render",
-     "then": "each cell shows exactly one state — Due/Scheduled/Paid/Settled/— — with the correct colour; Paid shows ✓ + amount"
+     "then": "each cell shows exactly one state — Due/Scheduled/Paid/Matured/— — with the correct colour; Paid shows ✓ + amount"
     }
    ]
   },
@@ -2728,14 +2827,14 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/dashboard_psrs_20261130.json · board frontend/confirmed/dashboard/dashboard_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-D-08, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-17",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "any dashboard screen (windows 01-04)",
      "when": "it is opened",
-     "then": "the right cluster is Sync → eye-off → Bell → Avatar, with the app name DK Bond Tracker on the left — identical on every page"
+     "then": "the right cluster is Sync → eye-off → Bell → Avatar, with the app name DK Bond Alert on the left — identical on every page"
     }
    ]
   },
@@ -2895,14 +2994,14 @@
    "owner": "Developer",
    "source": "docs/requirements/dashboard_psrs_20261130.json · board frontend/confirmed/dashboard/dashboard_all_sections.html",
    "rationale": "the owner approved this on the locked board frontend/confirmed/dashboard/dashboard_all_sections.html",
-   "rationale_status": "derived from the source",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-20, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-19",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "the Dashboard root",
      "when": "the holding list renders",
-     "then": "every card shows: company name, 4-tier status pill, INE… • instrument line, then Invested ₹ and either Received ₹, Maturity/Next date (active), or Settled date (matured) — identical anatomy for all cards"
+     "then": "every card shows: company name, 4-tier status pill, INE… • instrument line, then Invested ₹ and either Received ₹, Maturity/Next date (active), or Matured date (matured) — identical anatomy for all cards"
     }
    ]
   },
@@ -3202,7 +3301,7 @@
   },
   {
    "id": "DB-C5",
-   "text": "The Cashflow view SHALL offer a View Complete Schedule link to the full payout schedule.",
+   "text": "The Cashflow view SHALL offer a View Complete Schedule link to the full payout schedule, which lists upcoming payouts only, by month.",
    "category": "cashflow",
    "check_method": "ui_review",
    "status": "accepted",
@@ -3210,14 +3309,19 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/dashboard_psrs_20261130.json · board frontend/confirmed/dashboard/dashboard_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-09, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "the Cashflow view",
      "when": "the user taps View Complete Schedule →",
      "then": "navigation opens the complete payout schedule; link styled as button link-style, not a pill"
+    },
+    {
+     "given": "the complete payout schedule",
+     "when": "it renders",
+     "then": "only upcoming payouts show, grouped by month; past payouts are not listed"
     }
    ]
   },
@@ -3480,14 +3584,14 @@
    "owner": "Developer",
    "source": "docs/requirements/settings_psrs_20261130.json · board frontend/confirmed/settings/settings_all_sections.html",
    "rationale": "the owner approved this on the locked board frontend/confirmed/settings/settings_all_sections.html",
-   "rationale_status": "derived from the source",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-24, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "the user opens Settings",
      "when": "the root renders",
-     "then": "grouped rows render with current values: Hide amounts Off, Biometric lock On, App lock timeout Immediate, Alerts 3 active, Email alert Not configured, Backup Google Drive only Not connected, Auto-fetch COMING SOON Never synced, Privacy statement, Version 1.0.4-dev; each row ends in a chevron"
+     "then": "grouped rows render with current values: Hide amounts Off, Biometric lock On, App lock timeout Immediate, Alerts 2 active, Email alert Not configured, Backup Google Drive only Not connected, Auto-fetch COMING SOON Never synced, Privacy statement, Version 1.0.4-dev; each row ends in a chevron"
     },
     {
      "given": "a value changes in a subscreen",
@@ -3529,14 +3633,14 @@
    "owner": "Developer",
    "source": "docs/requirements/settings_psrs_20261130.json · board frontend/confirmed/settings/settings_all_sections.html",
    "rationale": "the owner approved this on the locked board frontend/confirmed/settings/settings_all_sections.html",
-   "rationale_status": "derived from the source",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-24, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-19",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "the Settings root renders",
      "when": "remaining groups are shown",
-     "then": "Alerts (3 active), Email alert (Not configured), Backup (Google Drive only · Not connected), Auto-fetch with COMING SOON pill (Never synced), Privacy statement with NEW pill + helper line, Version (1.0.4-dev)"
+     "then": "Alerts (2 active), Email alert (Not configured), Backup (Google Drive only · Not connected), Auto-fetch with COMING SOON pill (Never synced), Privacy statement with NEW pill + helper line, Version (1.0.4-dev)"
     }
    ]
   },
@@ -3608,7 +3712,7 @@
   },
   {
    "id": "ST-P4",
-   "text": "Privacy & General SHALL show read-only System & Environment spec rows plus the offline-by-design badge.",
+   "text": "Privacy & General SHALL show the app version and SHALL NOT show storage engine, depository standard or encryption statements.",
    "category": "privacy",
    "check_method": "ui_review",
    "status": "accepted",
@@ -3616,14 +3720,14 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/settings_psrs_20261130.json · board frontend/confirmed/settings/settings_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-13, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-19",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "Privacy and General subscreen",
      "when": "it is rendered",
-     "then": "spec rows: Version 1.0.4-dev (#4102), Storage Engine SQLite on this phone (Android file encryption, AES-256), Depository Standard SEBI / RBI FY 26-27; callout: Offline by design — master encryption keys never leave device secure hardware enclave"
+     "then": "the installed version number shows; no Storage Engine row, no Depository Standard row and no text about encryption keys"
     }
    ]
   },
@@ -3637,9 +3741,9 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/settings_psrs_20261130.json · board frontend/confirmed/settings/settings_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-19, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "Notifications subscreen",
@@ -3647,15 +3751,20 @@
      "then": "section EMAIL ALERT shows switch row Email alert with NEW pill, value Off, helper: Local notifications only — turn on to also get alerts by email; no greyed email input or greyed test button is drawn"
     },
     {
-     "given": "implementation",
-     "when": "the switch turns ON",
-     "then": "email field + Send test email become available (they are not part of the OFF-state static design)"
+     "given": "the switch is turned ON and Google is not connected",
+     "when": "the page renders",
+     "then": "Connect Google shows; after connecting, the address and Send test email show"
+    },
+    {
+     "given": "Google access has ended",
+     "when": "the page renders",
+     "then": "an error strip with Connect again shows and the state is Paused"
     }
    ]
   },
   {
    "id": "ST-N2",
-   "text": "Notifications SHALL list three alert preference toggles, ALL enabled by default, with descriptions and a defaults caption.",
+   "text": "Notifications SHALL list two alert preference toggles, both enabled by default, with descriptions and a defaults caption. There is no Depository Mismatch Alerts toggle: the app reads no depository statements.",
    "category": "notifications",
    "check_method": "ui_review",
    "status": "accepted",
@@ -3663,14 +3772,14 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/settings_psrs_20261130.json · board frontend/confirmed/settings/settings_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-24, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-19",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "Notifications subscreen",
      "when": "it is rendered",
-     "then": "Alert Preferences (Local) · 3 Active shows three switch rows all ON: Danger and Rating Mismatch Alerts (CRISIL/ICRA negative outlook & downgrade advisories), Payout & Coupon Reminders (3-day advance notice for scheduled payouts), Depository Mismatch Alerts (Flag CAS discrepancies between NSDL/CDSL); caption Defaults: all alerts enabled"
+     "then": "Alert Preferences (Local) · 2 Active shows two switch rows, both ON: Danger and Rating Mismatch Alerts (CRISIL/ICRA negative outlook & downgrade advisories) and Payout & Coupon Reminders (3-day advance notice for scheduled payouts); caption Defaults: all alerts enabled"
     }
    ]
   },
@@ -3697,7 +3806,7 @@
   },
   {
    "id": "ST-D1",
-   "text": "Data & Backup SHALL provide Google Drive-only backup — no local file export/import anywhere (developer ruling: personal data never leaves except via the user's Google account).",
+   "text": "Data & Backup SHALL provide Google Drive-only backup, with no local file export or import anywhere. Every backup is encrypted on the phone before it is sent; the same Google account opens it; a password is an optional extra lock, off at the start. The app backs up at most once a day when something changed, and on Back up now; the last three backups are kept. Restore exists only at the first start after an installation (design/security/backup-encryption.md).",
    "category": "data",
    "check_method": "ui_review",
    "status": "accepted",
@@ -3706,9 +3815,9 @@
    "owner": "Developer",
    "source": "docs/requirements/settings_psrs_20261130.json · board frontend/confirmed/settings/settings_all_sections.html",
    "rationale": "the owner approved this on the locked board frontend/confirmed/settings/settings_all_sections.html",
-   "rationale_status": "derived from the source",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-19, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "Data and Backup subscreen",
@@ -3719,6 +3828,31 @@
      "given": "the design is scanned",
      "when": "local backup controls are searched",
      "then": "no Export backup CSV, no Import backup file, no local backup formats exist on the board"
+    },
+    {
+     "given": "Drive is connected and data changed since the last backup",
+     "when": "the app is opened online for the first time that day",
+     "then": "one encrypted backup is made without asking"
+    },
+    {
+     "given": "three backups exist",
+     "when": "a new one is uploaded and checked",
+     "then": "the oldest is removed; a failed upload removes nothing"
+    },
+    {
+     "given": "the first start after an installation",
+     "when": "the app opens",
+     "then": "Do you have a backup? is asked, with Connect Google Drive and Start without a backup"
+    },
+    {
+     "given": "an app in use",
+     "when": "every page and menu is searched",
+     "then": "no restore action exists"
+    },
+    {
+     "given": "a backup made with the extra lock",
+     "when": "it is restored with a wrong password",
+     "then": "nothing is restored and the app stays empty"
     }
    ]
   },
@@ -3750,7 +3884,7 @@
   },
   {
    "id": "ST-D3",
-   "text": "Data & Backup SHALL show Ledger Snapshot Status and the local-first encryption footer.",
+   "text": "Data & Backup SHALL show the time of the last backup in plain words and SHALL NOT show technical snapshot rows.",
    "category": "data",
    "check_method": "ui_review",
    "status": "accepted",
@@ -3758,14 +3892,19 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/settings_psrs_20261130.json · board frontend/confirmed/settings/settings_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-13, FE-S-19, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
+    {
+     "given": "a backup was made",
+     "when": "Data and Backup is rendered",
+     "then": "the time of the last backup shows"
+    },
     {
      "given": "Data and Backup subscreen",
      "when": "it is rendered",
-     "then": "snapshot rows: DB Schema v2.4.1, Hashing Engine SHA-256 Ready, Records Ingested 0 (Factory state); footer callout: Strict local-first ledger. All backups client-side encrypted"
+     "then": "no DB Schema, Hashing Engine or Records Ingested row and no local-first ledger text"
     }
    ]
   },
@@ -3845,14 +3984,14 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/settings_psrs_20261130.json · board frontend/confirmed/settings/settings_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-24, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "factory-default state",
      "when": "the app is first opened",
-     "then": "defaults match: alerts 3 active, Hide amounts Off, Biometric On, Email alert Not configured, Auto-fetch Never synced, Backup Not connected"
+     "then": "defaults match: alerts 2 active, Hide amounts Off, Biometric On, Email alert Not configured, Auto-fetch Never synced, Backup Not connected"
     }
    ]
   },
@@ -3866,14 +4005,14 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/alerts_psrs_20261130.json · board frontend/confirmed/alerts/alerts_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-D-08, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-18",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "any alerts screen",
      "when": "it is rendered",
-     "then": "the global top bar of AF-A2: app name DK Bond Tracker, then sync → eye-off → bell with badge → avatar; exactly one eye button"
+     "then": "the global top bar of AF-A2: app name DK Bond Alert, then sync → eye-off → bell with badge → avatar; exactly one eye button"
     }
    ]
   },
@@ -4231,14 +4370,14 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/search_psrs_20261130.json · board frontend/confirmed/search/search_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-D-08, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-18",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "any search screen",
      "when": "it renders",
-     "then": "the global top bar of AF-A2: app name DK Bond Tracker, then sync → eye-off → bell with badge → avatar; exactly one eye button"
+     "then": "the global top bar of AF-A2: app name DK Bond Alert, then sync → eye-off → bell with badge → avatar; exactly one eye button"
     }
    ]
   },
@@ -4575,7 +4714,7 @@
   },
   {
    "id": "SE-N5",
-   "text": "The no-result screen SHALL show a local-index info callout describing what search indexes.",
+   "text": "The no-result screen SHALL NOT show a technical text about what the search indexes.",
    "category": "no_result",
    "check_method": "ui_review",
    "status": "accepted",
@@ -4583,14 +4722,14 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/search_psrs_20261130.json · board frontend/confirmed/search/search_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-13, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-19",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
-     "given": "the no-result screen renders",
-     "when": "callout appears",
-     "then": "info line: Search looks through your holdings, watchlist, saved bond facts and goals on this phone"
+     "given": "a search without a result",
+     "when": "the screen renders",
+     "then": "no callout about an index, IndexedDB or the NSDL database is shown; the recovery block of SE-N4 stays"
     }
    ]
   },
@@ -4648,14 +4787,14 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/about_psrs_20261130.json · board frontend/confirmed/about/about_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-D-08, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-18",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "any about screen",
      "when": "it renders",
-     "then": "the global top bar of AF-A2: app name DK Bond Tracker, then sync → eye-off → bell with badge → avatar; exactly one eye button"
+     "then": "the global top bar of AF-A2: app name DK Bond Alert, then sync → eye-off → bell with badge → avatar; exactly one eye button"
     }
    ]
   },
@@ -4682,7 +4821,7 @@
   },
   {
    "id": "AB-F1",
-   "text": "First open SHALL show an identity block: app name, version, and tagline.",
+   "text": "First open SHALL show an identity block: app icon, app name and version number, without a tagline.",
    "category": "first_open",
    "check_method": "ui_review",
    "status": "accepted",
@@ -4690,14 +4829,14 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/about_psrs_20261130.json · board frontend/confirmed/about/about_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-13, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "the user opens About with no update check yet",
      "when": "the screen renders",
-     "then": "centered block: DK Bond Tracker, Version 1.0.4-dev, tagline Local-first fixed income ledger & CAS reconciliation."
+     "then": "centered block: the app icon, DK Bond Alert and the installed version number; no tagline and no Verified Stable text"
     }
    ]
   },
@@ -4725,7 +4864,7 @@
   },
   {
    "id": "AB-P1",
-   "text": "The About content header SHALL show version with a Verified Stable pill.",
+   "text": "The About content header SHALL show the installed version number, without a Verified Stable pill.",
    "category": "provenance",
    "check_method": "ui_review",
    "status": "accepted",
@@ -4733,14 +4872,14 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/about_psrs_20261130.json · board frontend/confirmed/about/about_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-13, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "About content view",
      "when": "it renders",
-     "then": "Version 1.0.4-dev + Verified Stable green pill (#28614E/#E6F4EA) side by side"
+     "then": "the installed version number shows; no Verified Stable pill"
     }
    ]
   },
@@ -4767,7 +4906,7 @@
   },
   {
    "id": "AB-P3",
-   "text": "Provenance SHALL end with the offline-by-design footer.",
+   "text": "The About page SHALL NOT show an offline or \"data never leaves your device\" statement.",
    "category": "provenance",
    "check_method": "ui_review",
    "status": "accepted",
@@ -4775,14 +4914,14 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/about_psrs_20261130.json · board frontend/confirmed/about/about_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-13, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "About content view",
-     "when": "footer renders",
-     "then": "shield callout: Offline by design — data never leaves your device."
+     "when": "the footer renders",
+     "then": "no Offline by design text is shown"
     }
    ]
   },
@@ -4997,14 +5136,14 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/goals_psrs_20261129.json · board frontend/confirmed/goals/goals_single_page_base.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-D-08, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-17",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "any goals main screen",
      "when": "viewed",
-     "then": "the right cluster is Sync → eye-off → Bell → Avatar, with the app name DK Bond Tracker on the left — identical on every page; zero theme control in the bar"
+     "then": "the right cluster is Sync → eye-off → Bell → Avatar, with the app name DK Bond Alert on the left — identical on every page; zero theme control in the bar"
     }
    ]
   },
@@ -6170,14 +6309,19 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "design/backend/research/agy_scraping_research_20261125.json · board frontend/confirmed/—",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-21, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-19",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "a bond fact populated from any of the 11 sources or the bundled CC0 snapshot",
      "when": "viewed in the Add Bond fetch-details popup, Watchlist/Portfolio detail, or offline cache fallback",
      "then": "each value shows its source identifier, UTC as-of date, and fetch/user/default provenance chip without losing attribution when offline"
+    },
+    {
+     "given": "a value marked auto",
+     "when": "the user taps the mark",
+     "then": "the source name and the day of the value are shown"
     }
    ]
   },
@@ -6204,7 +6348,7 @@
   },
   {
    "id": "AF-A13",
-   "text": "All text SHALL follow the font size chosen in the phone settings, up to 200 %, without cut-off or overlapping text and without losing a function.",
+   "text": "All text SHALL follow the font size chosen in the phone settings, up to 200 %, without cut-off or overlapping text and without losing a function. At 100 % no text SHALL be smaller than 11, taken from one shared design values file.",
    "category": "accessibility",
    "check_method": "ui_review",
    "status": "accepted",
@@ -6214,12 +6358,17 @@
    "source": "docs/requirements/app_frame_psrs_20261130.json · board frontend/confirmed/app_frame/static_layout.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-12-17",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "the phone font size is set to its maximum (200 %)",
      "when": "any page opens",
      "then": "all text is larger, nothing overlaps or is cut off, every action is still reachable; rows may wrap or stack"
+    },
+    {
+     "given": "the phone font size is 100 %",
+     "when": "any page opens",
+     "then": "no text is smaller than 11 (sp), and every text size comes from the one shared design values file"
     }
    ]
   },
@@ -6281,7 +6430,7 @@
    "title": "AF-A2 check",
    "type": "uat",
    "steps": "1. Prepare the state described by AF-A2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "the right cluster is Sync → eye-off → Bell → Avatar, with the app name DK Bond Tracker on the left — identical on every page",
+   "expected": "the right cluster is Sync → eye-off → Bell → Avatar, with the app name DK Bond Alert on the left — identical on every page",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -6371,7 +6520,7 @@
    "title": "Shell bar presence (WL-A1)",
    "type": "ui",
    "steps": "1. Open each of the five pages. 2. Inspect the top bar.",
-   "expected": "the global top bar of AF-A2: app name DK Bond Tracker, then sync → eye-off → bell with badge → avatar; exactly one eye button",
+   "expected": "the global top bar of AF-A2: app name DK Bond Alert, then sync → eye-off → bell with badge → avatar; exactly one eye button",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -6541,8 +6690,8 @@
    "id": "TC-WL-C13",
    "title": "Broker free text (WL-C13)",
    "type": "ui",
-   "steps": "1. Type a custom broker name. 2. Save.",
-   "expected": "it is accepted and saved",
+   "steps": "(1) Given the broker field; when any broker name is typed. (2) Given the broker field shows suggested names; when the user taps one.",
+   "expected": "(1) it is accepted and saved. (2) the field is filled with it and can still be changed before saving.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -6649,8 +6798,8 @@
    "id": "TC-WL-E2",
    "title": "Goal attach (WL-E2)",
    "type": "ui",
-   "steps": "1. Select a goal during Move. 2. Confirm.",
-   "expected": "the new position is attached to that goal",
+   "steps": "(1) Given existing goals; when one is selected in Link to Goal. (2) Given a bond in the Portfolio without a goal; when the user links a goal. (3) Given a bond with a goal; when its detail is opened.",
+   "expected": "(1) the new position is attached to that goal. (2) the bond is attached to that goal. (3) the goal is shown and cannot be changed or removed.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -6685,8 +6834,8 @@
    "id": "TC-WL-F2",
    "title": "Overflow sheet actions (WL-F2)",
    "type": "ui",
-   "steps": "1. Open overflow menu.",
-   "expected": "three actions show — View history, Edit target, Remove — with Remove styled red; no share, export or send action exists",
+   "steps": "(1) Given the detail overflow menu; when opened. (2) Given the open menu; when View history or Edit target is tapped.",
+   "expected": "(1) three actions show: View history and Edit target, disabled with COMING SOON, and Remove styled red; no share, export or send action exists. (2) nothing opens.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -6857,7 +7006,7 @@
    "title": "shell check (PF-A1)",
    "type": "ui",
    "steps": "1. Prepare the state described by PF-A1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "the global top bar of AF-A2: app name DK Bond Tracker, then sync → eye-off → bell with badge → avatar; exactly one eye button",
+   "expected": "the global top bar of AF-A2: app name DK Bond Alert, then sync → eye-off → bell with badge → avatar; exactly one eye button",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -6910,8 +7059,8 @@
    "id": "TC-PF-H3",
    "title": "logic check (PF-H3)",
    "type": "logic",
-   "steps": "1. Prepare the state described by PF-H3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "the label reads MISSED PAYOUT (red) with the missed date; On-going/Maturing show NEXT PAYOUT; Settled shows LAST PAYOUT",
+   "steps": "(1) Given a holding card with status Danger, reason Missed payout; when the card renders. (2) Given a holding card that is On-going, Maturing, or Danger with reason Rating lowered; when the card renders. (3) Given a matured holding card; when the card renders.",
+   "expected": "(1) the label reads MISSED PAYOUT (red) with the missed date. (2) the label reads NEXT PAYOUT. (3) the label reads LAST PAYOUT.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -6919,8 +7068,8 @@
    "id": "TC-PF-H4",
    "title": "holdings check (PF-H4)",
    "type": "ui",
-   "steps": "1. Prepare the state described by PF-H4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "each pill shows colour AND text; colour never alone",
+   "steps": "(1) Given holdings of each status; when rendered. (2) Given a holding in Danger; when rendered. (3) Given the Portfolio filter; when rendered.",
+   "expected": "(1) each pill shows colour AND text; colour never alone; the words Delayed, Settled and Redeemed are not shown as a state. (2) the reason Missed payout or Rating lowered is shown. (3) it reads Maturing / Matured.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -6964,8 +7113,8 @@
    "id": "TC-PF-P2",
    "title": "payout check (PF-P2)",
    "type": "ui",
-   "steps": "1. Prepare the state described by PF-P2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "each cell shows exactly one state — Due/Scheduled/Paid/Settled/— — with the correct colour; Paid shows ✓ + amount",
+   "steps": "(1) Given payout matrix incl. matured rows; when cells render.",
+   "expected": "(1) each cell shows exactly one state — Due/Scheduled/Paid/Matured/— — with the correct colour; Paid shows ✓ + amount.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7190,7 +7339,7 @@
    "title": "DB-A1 check",
    "type": "uat",
    "steps": "1. Prepare the state described by DB-A1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "the right cluster is Sync → eye-off → Bell → Avatar, with the app name DK Bond Tracker on the left — identical on every page",
+   "expected": "the right cluster is Sync → eye-off → Bell → Avatar, with the app name DK Bond Alert on the left — identical on every page",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7252,8 +7401,8 @@
    "id": "TC-DB-O4",
    "title": "DB-O4 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by DB-O4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "every card shows: company name, 4-tier status pill, INE… • instrument line, then Invested ₹ and either Received ₹, Maturity/Next date (active), or Settled date (matured) — identical anatomy for all cards",
+   "steps": "(1) Given the Dashboard root; when the holding list renders.",
+   "expected": "(1) every card shows: company name, 4-tier status pill, INE… • instrument line, then Invested ₹ and either Received ₹, Maturity/Next date (active), or Matured date (matured) — identical anatomy for all cards.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7378,8 +7527,8 @@
    "id": "TC-DB-C5",
    "title": "DB-C5 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by DB-C5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "navigation opens the complete payout schedule; link styled as button link-style, not a pill",
+   "steps": "(1) Given the Cashflow view; when the user taps View Complete Schedule →. (2) Given the complete payout schedule; when it renders.",
+   "expected": "(1) navigation opens the complete payout schedule; link styled as button link-style, not a pill. (2) only upcoming payouts show, grouped by month; past payouts are not listed.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7486,8 +7635,8 @@
    "id": "TC-ST-O1",
    "title": "ST-O1 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by ST-O1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "grouped rows render with current values: Hide amounts Off, Biometric lock On, App lock timeout Immediate, Alerts 3 active, Email alert Not configured, Backup Google Drive only Not connected, Auto-fetch COMING SOON Never synced, Privacy statement, Version 1.0.4-dev; each row ends in a chevron | THEN: the overview row shows the updated value",
+   "steps": "(1) Given the user opens Settings; when the root renders. (2) Given a value changes in a subscreen; when the user returns to the root.",
+   "expected": "(1) grouped rows render with current values: Hide amounts Off, Biometric lock On, App lock timeout Immediate, Alerts 2 active, Email alert Not configured, Backup Google Drive only Not connected, Auto-fetch COMING SOON Never synced, Privacy statement, Version 1.0.4-dev; each row ends in a chevron. (2) the overview row shows the updated value.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7504,8 +7653,8 @@
    "id": "TC-ST-O3",
    "title": "ST-O3 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by ST-O3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "Alerts (3 active), Email alert (Not configured), Backup (Google Drive only · Not connected), Auto-fetch with COMING SOON pill (Never synced), Privacy statement with NEW pill + helper line, Version (1.0.4-dev)",
+   "steps": "(1) Given the Settings root renders; when remaining groups are shown.",
+   "expected": "(1) Alerts (2 active), Email alert (Not configured), Backup (Google Drive only · Not connected), Auto-fetch with COMING SOON pill (Never synced), Privacy statement with NEW pill + helper line, Version (1.0.4-dev).",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7540,8 +7689,8 @@
    "id": "TC-ST-P4",
    "title": "ST-P4 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by ST-P4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "spec rows: Version 1.0.4-dev (#4102), Storage Engine SQLite on this phone (Android file encryption, AES-256), Depository Standard SEBI / RBI FY 26-27; callout: Offline by design — master encryption keys never leave device secure hardware enclave",
+   "steps": "(1) Given Privacy and General subscreen; when it is rendered.",
+   "expected": "(1) the installed version number shows; no Storage Engine row, no Depository Standard row and no text about encryption keys.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7549,8 +7698,8 @@
    "id": "TC-ST-N1",
    "title": "ST-N1 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by ST-N1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "section EMAIL ALERT shows switch row Email alert with NEW pill, value Off, helper: Local notifications only — turn on to also get alerts by email; no greyed email input or greyed test button is drawn | THEN: email field + Send test email become available (they are not part of the OFF-state static design)",
+   "steps": "(1) Given Notifications subscreen; when it is rendered. (2) Given the switch is turned ON and Google is not connected; when the page renders. (3) Given Google access has ended; when the page renders.",
+   "expected": "(1) section EMAIL ALERT shows switch row Email alert with NEW pill, value Off, helper: Local notifications only — turn on to also get alerts by email; no greyed email input or greyed test button is drawn. (2) Connect Google shows; after connecting, the address and Send test email show. (3) an error strip with Connect again shows and the state is Paused.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7558,8 +7707,8 @@
    "id": "TC-ST-N2",
    "title": "ST-N2 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by ST-N2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "Alert Preferences (Local) · 3 Active shows three switch rows all ON: Danger and Rating Mismatch Alerts (CRISIL/ICRA negative outlook & downgrade advisories), Payout & Coupon Reminders (3-day advance notice for scheduled payouts), Depository Mismatch Alerts (Flag CAS discrepancies between NSDL/CDSL); caption Defaults: all alerts enabled",
+   "steps": "(1) Given Notifications subscreen; when it is rendered.",
+   "expected": "(1) Alert Preferences (Local) · 2 Active shows two switch rows, both ON: Danger and Rating Mismatch Alerts (CRISIL/ICRA negative outlook & downgrade advisories) and Payout & Coupon Reminders (3-day advance notice for scheduled payouts); caption Defaults: all alerts enabled.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7576,8 +7725,8 @@
    "id": "TC-ST-D1",
    "title": "ST-D1 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by ST-D1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "section Google Drive Backup shows: Backup to Google Drive row (Not connected, chevron), helper: Backup syncs only through your Google account — no local file backup, Connect Google Drive button, status: No backup yet — Google Drive not connected | THEN: no Export backup CSV, no Import backup file, no local backup formats exist on the board",
+   "steps": "(1) Given Data and Backup subscreen; when it is rendered. (2) Given the design is scanned; when local backup controls are searched. (3) Given Drive is connected and data changed since the last backup; when the app is opened online for the first time that day. (4) Given three backups exist; when a new one is uploaded and checked. (5) Given the first start after an installation; when the app opens. (6) Given an app in use; when every page and menu is searched. (7) Given a backup made with the extra lock; when it is restored with a wrong password.",
+   "expected": "(1) section Google Drive Backup shows: Backup to Google Drive row (Not connected, chevron), helper: Backup syncs only through your Google account — no local file backup, Connect Google Drive button, status: No backup yet — Google Drive not connected. (2) no Export backup CSV, no Import backup file, no local backup formats exist on the board. (3) one encrypted backup is made without asking. (4) the oldest is removed; a failed upload removes nothing. (5) Do you have a backup? is asked, with Connect Google Drive and Start without a backup. (6) no restore action exists. (7) nothing is restored and the app stays empty.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7594,8 +7743,8 @@
    "id": "TC-ST-D3",
    "title": "ST-D3 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by ST-D3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "snapshot rows: DB Schema v2.4.1, Hashing Engine SHA-256 Ready, Records Ingested 0 (Factory state); footer callout: Strict local-first ledger. All backups client-side encrypted",
+   "steps": "(1) Given a backup was made; when Data and Backup is rendered. (2) Given Data and Backup subscreen; when it is rendered.",
+   "expected": "(1) the time of the last backup shows. (2) no DB Schema, Hashing Engine or Records Ingested row and no local-first ledger text.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7630,8 +7779,8 @@
    "id": "TC-ST-X4",
    "title": "ST-X4 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by ST-X4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "defaults match: alerts 3 active, Hide amounts Off, Biometric On, Email alert Not configured, Auto-fetch Never synced, Backup Not connected",
+   "steps": "(1) Given factory-default state; when the app is first opened.",
+   "expected": "(1) defaults match: alerts 2 active, Hide amounts Off, Biometric On, Email alert Not configured, Auto-fetch Never synced, Backup Not connected.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7640,7 +7789,7 @@
    "title": "AL-A1 check",
    "type": "uat",
    "steps": "1. Prepare the state described by AL-A1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "the global top bar of AF-A2: app name DK Bond Tracker, then sync → eye-off → bell with badge → avatar; exactly one eye button",
+   "expected": "the global top bar of AF-A2: app name DK Bond Alert, then sync → eye-off → bell with badge → avatar; exactly one eye button",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7784,7 +7933,7 @@
    "title": "SE-A1 check",
    "type": "uat",
    "steps": "1. Prepare the state described by SE-A1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "the global top bar of AF-A2: app name DK Bond Tracker, then sync → eye-off → bell with badge → avatar; exactly one eye button",
+   "expected": "the global top bar of AF-A2: app name DK Bond Alert, then sync → eye-off → bell with badge → avatar; exactly one eye button",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7927,8 +8076,8 @@
    "id": "TC-SE-N5",
    "title": "SE-N5 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by SE-N5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "info line: Search looks through your holdings, watchlist, saved bond facts and goals on this phone",
+   "steps": "(1) Given a search without a result; when the screen renders.",
+   "expected": "(1) no callout about an index, IndexedDB or the NSDL database is shown; the recovery block of SE-N4 stays.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7955,7 +8104,7 @@
    "title": "AB-A1 check",
    "type": "uat",
    "steps": "1. Prepare the state described by AB-A1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "the global top bar of AF-A2: app name DK Bond Tracker, then sync → eye-off → bell with badge → avatar; exactly one eye button",
+   "expected": "the global top bar of AF-A2: app name DK Bond Alert, then sync → eye-off → bell with badge → avatar; exactly one eye button",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7972,8 +8121,8 @@
    "id": "TC-AB-F1",
    "title": "AB-F1 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by AB-F1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "centered block: DK Bond Tracker, Version 1.0.4-dev, tagline Local-first fixed income ledger & CAS reconciliation.",
+   "steps": "(1) Given the user opens About with no update check yet; when the screen renders.",
+   "expected": "(1) centered block: the app icon, DK Bond Alert and the installed version number; no tagline and no Verified Stable text.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7990,8 +8139,8 @@
    "id": "TC-AB-P1",
    "title": "AB-P1 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by AB-P1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "Version 1.0.4-dev + Verified Stable green pill (#28614E/#E6F4EA) side by side",
+   "steps": "(1) Given About content view; when it renders.",
+   "expected": "(1) the installed version number shows; no Verified Stable pill.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -8008,8 +8157,8 @@
    "id": "TC-AB-P3",
    "title": "AB-P3 check",
    "type": "uat",
-   "steps": "1. Prepare the state described by AB-P3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "shield callout: Offline by design — data never leaves your device.",
+   "steps": "(1) Given About content view; when the footer renders.",
+   "expected": "(1) no Offline by design text is shown.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -8099,7 +8248,7 @@
    "title": "shell check (GL-04)",
    "type": "ui",
    "steps": "1. Prepare the state described by GL-04. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "the right cluster is Sync → eye-off → Bell → Avatar, with the app name DK Bond Tracker on the left — identical on every page; zero theme control in the bar",
+   "expected": "the right cluster is Sync → eye-off → Bell → Avatar, with the app name DK Bond Alert on the left — identical on every page; zero theme control in the bar",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -8584,8 +8733,8 @@
    "id": "TC-DS-06",
    "title": "DS-06 check",
    "type": "ui",
-   "steps": "1. Fetch ISIN facts from multiple sources (including snapshot). 2. Inspect BondMaster/fieldSources and UI badges online and offline.",
-   "expected": "Every fetched value displays source badge + UTC as-of date; fetch/user/default chips preserved offline.",
+   "steps": "(1) Given a bond fact populated from any of the 11 sources or the bundled CC0 snapshot; when viewed in the Add Bond fetch-details popup, Watchlist/Portfolio detail, or offline cache fallback. (2) Given a value marked auto; when the user taps the mark.",
+   "expected": "(1) each value shows its source identifier, UTC as-of date, and fetch/user/default provenance chip without losing attribution when offline. (2) the source name and the day of the value are shown.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9994,6 +10143,22 @@
   {
    "date": "2026-12-19",
    "note": "change batch FE-ANS-1 round 2 (OpenCode minor 2): business needs PRD-WL-1 (move it to Portfolio, not convert), PRD-AL-1 (severity list), PRD-SE-2 (search text) use the glossary words."
+  },
+  {
+   "date": "2026-12-20",
+   "note": "core_rule added: the company rule written out case by case (DBC-01, DBC-02, DBC-03, DBC-10, DBC-22); PRD-WL-1 names it."
+  },
+  {
+   "date": "2026-12-20",
+   "note": "version 1 change batch (docs/planning/v1-change-batch.md, changes 2 to 8 and 11 to 13), the Developer's answers of 2026-12-20: app name DK Bond Alert; rating alert card, suggested brokers and goal link in version 1; compare card later; COMING SOON menu items; four state names; ten texts removed; Google Drive backup and email alerts; source shown on auto; upcoming payouts only."
+  },
+  {
+   "date": "2026-12-20",
+   "note": "FE-S-24, the Developer 2026-12-20: Depository Mismatch Alerts removed (ST-N2, ST-O1, ST-O3, ST-X4); two alert switches. The stored sync-failure setting alertSync is another alert; it has no switch and stays on."
+  },
+  {
+   "date": "2026-12-20",
+   "note": "AF-A13: smallest text 11 at 100 %, from one shared design values file (FE-S-11, FE-D-01)."
   }
  ],
  "attribute_rules": {

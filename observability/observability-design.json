@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-observability-design",
  "kind": "observability_design",
  "title": "Observability design — DK Bond Tracker",
- "version": "1.0.0+agy-lock-fixes",
+ "version": "1.0.1-dev.2+backup-operations-in-contract",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "LOCKED WITH CONDITIONS — PROVISIONAL (2026-12-17)",
@@ -481,7 +481,7 @@
    "deletion": "by design (built in Implementation): rotation and the start-up / midnight cleanup delete expired files; each cleanup counts the files removed in metrics_summary.",
    "residency": "logs stay on the phone in India.",
    "volume": "≈ 100 KB / day, ≈ 0.7 MB / 7 days, money cost 0 (telemetry-plan.json volume_estimate).",
-   "audit_backup": "audit tables are inside bonds.db, so they are backed up with it — the Drive backup is HELD (SEC-P7), so today no off-device copy exists."
+   "audit_backup": "audit tables are inside bonds.db, so they are backed up with it — the Drive backup is off until its proofs pass (flag DRIVE_BACKUP, SEC-P7), so today no off-device copy exists."
   },
   "errors_avoided": {
    "string_only": "by design (built in Implementation): JSON fields, no free text",
@@ -808,7 +808,7 @@
    "format": "markdown in the repository with fixed headings, owner, version and \"last tested\" (not yet — dry run before the first release).",
    "mitigate_first": "every runbook starts with \"Mitigate first\" (switch off, retry, do not uninstall, do not promote) before the checks.",
    "rollback": "adapted: the way back is roll forward — every runbook links the deployment roll-forward rule; there is no one-command rollback because Android blocks a downgrade (NFR A8).",
-   "kill_switches": "named in the runbooks where they exist: the auto-fetch toggle and disconnect Google (Settings); no remote switch exists (no server). DRIVE_BACKUP is held off (SEC-P7), so no runbook needs it.",
+   "kill_switches": "named in the runbooks where they exist: the auto-fetch toggle and disconnect Google (Settings); no remote switch exists (no server). DRIVE_BACKUP is off until its proofs pass (SEC-P7), so no runbook needs it.",
    "escalation": "adapted: no one to wake; each runbook says when to declare and who decides (the Developer).",
    "diagnosis": "each runbook names its jq log query and links the daily health view; there is no trace search (no spans, ADR-OBS-0001).",
    "access": "adapted: access = USB + a debug-capable build on the measured device (OD-OBS-1); no break-glass account exists; each evidence pull is recorded in the incident note with sha256 (S9-L5-7.13).",

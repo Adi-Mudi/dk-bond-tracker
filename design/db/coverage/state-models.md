@@ -49,7 +49,7 @@ Recorded deviation from "one status column" (S4-5.2): an alert's state is two in
 - **Allowed:** any → any by `checkUpdates`, because each check replaces the previous answer (a newer release, a lost network). **Illegal:** none by status. **Why none:** the status is a cache of the last check, not a business lifecycle; every value can legally follow every other. What IS refused: deleting the row (trigger, single row) and a second row (UNIQUE `install_key`).
 
 ## 9. Derived statuses (no column, DBC-29/31)
-- **Holding status:** On-going · Maturing · Matured · Delayed · Settled · Danger. Calculated from paid months, today and the maturity date.
+- **Holding status:** Danger (Missed payout or Rating lowered) · Maturing · On-going · Matured. Calculated from paid months, the credit day, rating changes, today, the maturity date and the final exit (DBC-29).
 - **Goal health:** Behind · On track · Safe · Achieved.
 
 There are no transitions to guard, because nothing is stored.

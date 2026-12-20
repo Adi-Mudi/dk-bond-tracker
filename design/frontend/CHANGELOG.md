@@ -9,3 +9,4 @@ Append-only · newest last.
 | 2026-11-29 | Q12 named base: Nordic Mist = single focused theme (Harbor/Warm/Fjord parked) | AGENTS.md Q12 · `caca9a61` |
 | 2026-11-29 | Watchlist all-sections re-themed + LOCKED to Nordic Mist PRIMARY via Stitch (screen `91967b25…`, md5 `936ba16a…`, content parity 381/381) | STITCH_LOCK_REGISTRY · INDEX changelog · `fe4d77c8` |
 | 2026-11-29 | docs/design/ structure created (README · foundations · guidelines · patterns · governance) | ADR-004 · `03fb19da` |
+| 2026-12-20 | Old folder links corrected in components_contract.json and guidelines/overview.md (folders renamed 2026-12-08); no design text changed | FE-D-13, the Developer 2026-12-20 |

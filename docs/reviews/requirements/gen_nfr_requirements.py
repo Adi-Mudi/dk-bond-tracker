@@ -18,8 +18,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 SRC = ROOT / "design/nfr/nfr-design.json"
 LOCK = ROOT / "design/nfr/lock-record.json"
 OUT = ROOT / "docs/planning/non-functional-requirements.md"
-VERSION = "0.2.0+approved-provisional"
-DATE = "2026-12-19"
+VERSION = "0.3.0-dev.2+drive-backup-wording"
+DATE = "2026-12-20"
 OWNER_ROLE = {
     "PM": "the Developer (product role; drafted by Claude)",
     "W": "the Developer (build role: app and engine)",
@@ -34,10 +34,10 @@ def released(v):
 
 PC, RL, CM, OV, UA = "performance_capacity_2026_12", "reliability_2026_12", "compatibility_maintainability_2026_12", "overview_2026_12", "usability_accessibility_2026_12"
 TOPICS = [  # checklist topic -> fields of the locked design that set it (one source); "PRD:" = requirement texts
-    ("7.1 Compatibility — interoperability, co-existence", [f"{CM}.inputs.integrations_formats", f"{CM}.interop.standards", f"{CM}.interop.coexistence", f"{CM}.interop.export", "NOTE:the Drive backup named here is held behind SEC-P7 in version 1 (§8 A2): until the encryption spec is signed, no backup copy leaves the phone"]),
+    ("7.1 Compatibility — interoperability, co-existence", [f"{CM}.inputs.integrations_formats", f"{CM}.interop.standards", f"{CM}.interop.coexistence", f"{CM}.interop.export", "NOTE:the Drive backup named here is off until its proofs pass (§8 A2, design/security/backup-encryption.md): until then no backup copy leaves the phone"]),
     ("7.2 Flexibility — scalability, adaptability, installability", [f"{PC}.scale.target", f"{PC}.scale.autoscaling", f"{CM}.flexibility.adaptability", f"{CM}.flexibility.installability"]),
     ("7.3 Safety — harm to people or property", ["NA:NFR-SAFE-NA1", f"{RL}.degraded.fail_safe"]),
-    ("7.4 Privacy and compliance — retention, data rights, consent", ["SEC:data_transport_2026_12.retention.periods_and_jobs", "SEC:data_transport_2026_12.retention.subject_requests", "SEC:data_transport_2026_12.retention.minimisation", "SEC:baseline_security_plan.ropa.legal_basis", "SEC:baseline_security_plan.erasure_map.consent_records", f"usability_accessibility_2026_12.principles.engagement", f"{PC}.capacity.storage_logs", "NOTE:the Drive backup named here is held behind SEC-P7 in version 1 (§8 A2): until the encryption spec is signed, no backup copy leaves the phone"]),
+    ("7.4 Privacy and compliance — retention, data rights, consent", ["SEC:data_transport_2026_12.retention.periods_and_jobs", "SEC:data_transport_2026_12.retention.subject_requests", "SEC:data_transport_2026_12.retention.minimisation", "SEC:baseline_security_plan.ropa.legal_basis", "SEC:baseline_security_plan.erasure_map.consent_records", f"usability_accessibility_2026_12.principles.engagement", f"{PC}.capacity.storage_logs", "NOTE:the Drive backup named here is off until its proofs pass (§8 A2, design/security/backup-encryption.md): until then no backup copy leaves the phone"]),
     ("7.5 Localisation — locales, text expansion, RTL", [f"{CM}.flexibility.i18n", f"{CM}.flexibility.localisation"]),
     ("7.6 Data quality — accuracy, completeness, timeliness", ["PRD:DS-03", "PRD:DS-04", "PRD:DS-06", "PRD:DBC-17", "PRD:DBC-28"]),
     ("7.7 Operability and support — deploy, rollback, support hours", [f"{CM}.upkeep.delivery", f"{CM}.upkeep.modifiability", "DEP:recovery_2026_12.errors_avoided.rollback_breaks_data", f"{RL}.inputs.service_hours", f"{RL}.readiness.severity"]),
@@ -256,7 +256,7 @@ def build():
     a("")
     a("## 9. Requirements by category")
     a("")
-    a("Read every table with §8: for example NFR-REL-004 and the Drive half of NFR-REL-002 / REL-007 are inactive until SEC-P7 opens (A2), and the NFR-UX-002 target in use is AA (A7).")
+    a("Read every table with §8: for example NFR-REL-004 and the Drive half of NFR-REL-002 / REL-007 are inactive until the flag DRIVE_BACKUP is switched on (A2), and the NFR-UX-002 target in use is AA (A7).")
     a("")
     for c in cats:
         owner = OWNER_ROLE.get(c["owner"], c["owner"])
@@ -342,7 +342,7 @@ def build():
         a(f"| {role} | the Developer (one person holds every role, `docs/planning/stakeholders.md`) | approved — PROVISIONAL, recorded by Claude under the Developer's delegation; final signature at step 6.2 | {DATE} |")
     a("")
     a("- Every applicable category has a live number and an owner (§3, §9); the sign-off items still open are listed in §11, the handoffs in §14 and §15.")
-    a("- Locks: pass 1 `docs/planning/locks/non-functional-pass1-v0.1.0.json`; whole document `docs/planning/locks/non-functional-requirements-v0.2.0.json`. The register itself is locked by `design/nfr/lock-record.json`.")
+    a("- Locks: pass 1 `docs/planning/locks/non-functional-pass1-v0.1.0.json`; whole document `docs/planning/locks/non-functional-requirements-v0.3.0.json`. The register itself is locked by `design/nfr/lock-record.json`.")
     a("- Baseline: this document is baselined with the requirements at step 4.3; the baseline tag is the release tag of the landing that carries it (tags are made only by release.yml).")
     a("- Design · Non-functional Design allocates these targets; it was written from the same register and is locked (`design/nfr/`).")
     a("")

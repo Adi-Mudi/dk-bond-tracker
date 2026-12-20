@@ -93,7 +93,7 @@ def main():
     ir2 = next((r for r in rows if r["ID"] == "IR-002"), None)
     if ir2 and f"{n_ops} operations" not in ir2["Status"]:
         errs.append(f"IR-002 status must name the {n_ops} operations of contracts/openapi.yaml")
-    lock = ROOT / "docs/planning/locks/interface-requirements-v0.2.0.json"
+    lock = ROOT / "docs/planning/locks/interface-requirements-v0.3.0.json"
     if lock.exists():
         listed = " ".join(json.loads(lock.read_text(encoding="utf-8")).get("open_items", []))
         for oid in sorted(set(re.findall(r"\b(HO-[A-Z]+-\d+|TP3-P\d+|DB-HO-\d+|SEC-P\d+|OD-[A-Z]+-\d+)\b", t))):

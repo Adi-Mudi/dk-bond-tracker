@@ -2,7 +2,7 @@
   "id": "backend-auth-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 5 · Auth & security — pass 2 detail (subtab 7 groups 4–7)",
-  "version": "1.3.2+cx-s7-1",
+  "version": "1.3.3+backup-operations-in-contract",
   "stage": 5,
   "pass": 2,
   "status": "complete — all batches audited clean; gate PROVISIONAL (pass2-review.json)",
@@ -64,7 +64,7 @@
     "S7-L2-4.4": {
       "title": "Revocation path",
       "status": "done",
-      "design": "Nonce: revoked by ending the run — every engine start makes a new one, and the old value is worthless; the owner can force it by closing the app. Google grant: disconnectGmail revokes at Google's revocation endpoint (RFC 7009) and removes the token from active use; a failed revoke keeps a revoke-only entry retried per CR-S3-01 (e) (owner HO-S5-02). A lost grant (4.2) is treated as revoked. No passwords, so no password-reset revocation.",
+      "design": "Nonce: revoked by ending the run — every engine start makes a new one, and the old value is worthless; the owner can force it by closing the app. Google grants (Gmail and Drive are two separate grants): disconnectGmail or disconnectDrive revokes at Google's revocation endpoint (RFC 7009) and removes the token from active use; a failed revoke keeps a revoke-only entry retried per CR-S3-01 (e) (owner HO-S5-02). A lost grant (4.2) is treated as revoked. No passwords, so no password-reset revocation.",
       "evidence": [
         "contracts/openapi.yaml disconnectGmail",
         "data-access-outline 1.3 (e) (CR-S3-01)"
@@ -181,7 +181,7 @@
     "S7-L2-4.18": {
       "title": "Refresh token limits",
       "status": "done (adapted)",
-      "design": "Bound to our client id by Google; revoked on disconnectGmail (4.4); deleted locally when the grant is lost (4.2). The absolute lifetime is Google's policy (e.g. refresh tokens of apps in 'testing' status expire after 7 days; unused ones expire after 6 months) — the engine treats each as a lost grant (4.2). There is no app logout or password.",
+      "design": "Bound to our client id by Google; revoked on disconnectGmail or disconnectDrive (4.4); deleted locally when the grant is lost (4.2). The absolute lifetime is Google's policy (e.g. refresh tokens of apps in 'testing' status expire after 7 days; unused ones expire after 6 months) — the engine treats each as a lost grant (4.2). There is no app logout or password.",
       "evidence": [
         "4.2, 4.4"
       ]
@@ -189,7 +189,7 @@
     "S7-L2-4.19": {
       "title": "Audience per API",
       "status": "done",
-      "design": "Least privilege per API: the engine's grant asks only for the Gmail send scope (https://www.googleapis.com/auth/gmail.send), nothing to read mail. Drive app-data backup (SEC-04, behind SEC-P7) is a separate grant with its own scope, asked for only when backup is turned on. Sending with gmail.send means the Gmail API send call; SMTP with OAuth (XOAUTH2) would need the full https://mail.google.com/ scope — the transport choice is HO-S5-03 to Stage 6 Integrations (third_party_contract lists SMTP).",
+      "design": "Least privilege per API: the engine's grant asks only for the Gmail send scope (https://www.googleapis.com/auth/gmail.send), nothing to read mail. Drive app-data backup (SEC-04, behind the proofs of SEC-P7) is a separate grant with its own scope, asked for only when backup is turned on. Sending with gmail.send means the Gmail API send call; SMTP with OAuth (XOAUTH2) would need the full https://mail.google.com/ scope — the transport choice is HO-S5-03 to Stage 6 Integrations (third_party_contract lists SMTP).",
       "evidence": [
         "contracts/third_party_contract.json Google Sign-In / Gmail + SMTP, Google Drive",
         "scope choice is first made here (the third-party rows name no scopes)"
@@ -260,7 +260,7 @@
     "S7-L3-5.8": {
       "title": "Authz matrix test",
       "status": "done",
-      "design": "Adapted matrix (one role, no tenants): for each of the 50 operations — no nonce → 401; wrong nonce → 401; old-run nonce → 401; right nonce → the contract's success status; the two public OAuth operations → never 401; oauthCallback with a missing, unknown or reused state → 400 (startGmailConnect takes no state and lists 302 / 500 only). 403 is never returned (layers-detail S3-L2-3.8). Ids: unknown / wrong prefix / another entity's id → 404 and no change. Generated from the contract so a new operation is covered automatically.",
+      "design": "Adapted matrix (one role, no tenants): for each of the 58 operations — no nonce → 401; wrong nonce → 401; old-run nonce → 401; right nonce → the contract's success status; the three public OAuth operations → never 401; oauthCallback with a missing, unknown or reused state → 400 (startGmailConnect takes no state and lists 302 / 500 only). 403 is never returned (layers-detail S3-L2-3.8). Ids: unknown / wrong prefix / another entity's id → 404 and no change. Generated from the contract so a new operation is covered automatically.",
       "evidence": [
         "layers-detail › S3-L2-3.8",
         "contracts/openapi.yaml"
@@ -286,7 +286,7 @@
     "S7-L3-5.11": {
       "title": "Bulk export authorized",
       "status": "n/a (reason)",
-      "design": "Not applicable: export surfaces were retired (SEC-04 no-export ruling, SEC-P8); the only bulk copy is the encrypted Drive backup to the owner's own app-data folder (SEC-P7), started by the owner. List endpoints are bounded (page sizes in the contract) and behind the nonce.",
+      "design": "Not applicable: export surfaces were retired (SEC-04 no-export ruling, SEC-P8); the only bulk copy is the encrypted Drive backup to the owner's own app-data folder (SEC-P7), connected by the owner. List endpoints are bounded (page sizes in the contract) and behind the nonce.",
       "evidence": [
         "Security Plan SEC-04, SEC-P7, SEC-P8"
       ]
