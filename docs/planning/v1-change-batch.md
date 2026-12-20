@@ -35,10 +35,11 @@ The Developer, 2026-12-20: one company, one active bond; this core rule stands a
 | 4 | Compare-brokers card: a later version (WL-D6, WL-D7) | FE-S-17 |
 | 5 | Link to goal in version 1, on Move to Portfolio or later in the Portfolio; never changed once set (WL-E2, WL-E3) | FE-S-18 |
 | 6 | "View history" and "Edit target" are shown with a COMING SOON label (WL-F2) | FE-S-07 |
-| 7 | Four state names: Danger with its reason, Maturing, On-going, Matured (PF-H3, PF-H4, PF-P2) | FE-S-20 |
+| 7 | Four state names: Danger with its reason, Maturing, On-going, Matured (PF-H3, PF-H4, PF-P2); the Portfolio filter is "Maturing / Matured" | FE-S-20 |
 | 8 | Removed from the app and never shown: the ten texts marked "remove this text" in `docs/reviews/fe-design/screen-texts.proposed.json` (changes AB-P3) | FE-S-13 |
 | 9 | Screenshots allowed; the recent-apps preview hidden on Android 13 and newer (SEC-12) | FE-S-23 |
 | 10 | Smallest text 11, from one shared design values file | FE-S-11, FE-D-01 |
 | 11 | Google Drive backup and email alerts stay in version 1; other undrawn pages are COMING SOON | FE-S-19 |
 | 12 | Tap on "auto" shows the source and the day | FE-S-21 |
 | 13 | Complete payout schedule: upcoming payouts only (DB-C5) | FE-S-09 |
+| 14 | Empty, loading and error pages are drawn (`frontend/confirmed/page-states/`) | FE-S-01 |
