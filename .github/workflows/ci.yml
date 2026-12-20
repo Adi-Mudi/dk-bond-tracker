@@ -14,7 +14,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install dependencies
-        run: pip install -r requirements-dev.txt
+        run: pip install -r apps/backend/requirements-dev.txt
       - name: Repository tool self-tests
         run: |
           python3 tools/versioning/check_versions.py --self-test
@@ -28,8 +28,8 @@ jobs:
           exit "$rc"
 
   # Layer guard (contracts/layer_contract.json 4.4 / 4.5, design/backend/layers/layers.json enforcement): import-linter
-  # checks the 18 contracts in .importlinter.ini. It skips while backend/src holds no Python code and is BLOCKING from
-  # the first backend/src code commit. legacy/ is never checked.
+  # checks the 19 contracts in apps/backend/.importlinter.ini. It skips while apps/backend/src holds no Python code and is BLOCKING from
+  # the first apps/backend/src code commit. legacy/ is never checked.
   layer-guard:
     runs-on: ubuntu-latest
     steps:
@@ -39,8 +39,8 @@ jobs:
           python-version: '3.12'
       - name: Check layer boundaries
         run: |
-          if ! find backend/src -name '*.py' -print -quit | grep -q .; then
-            echo "backend/src has no Python code yet — layer guard skips (blocking from the first code commit)"; exit 0
+          if ! find apps/backend/src -name '*.py' -print -quit | grep -q .; then
+            echo "apps/backend/src has no Python code yet — layer guard skips (blocking from the first code commit)"; exit 0
           fi
-          pip install -r requirements-dev.txt
-          PYTHONPATH=. lint-imports --config .importlinter.ini --no-logo
+          pip install -r apps/backend/requirements-dev.txt
+          cd apps && PYTHONPATH=. lint-imports --config backend/.importlinter.ini --no-logo

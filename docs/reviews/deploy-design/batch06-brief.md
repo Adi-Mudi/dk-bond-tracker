@@ -6,7 +6,7 @@ Repository (absolute): `/mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_exc
 
 ## 0. Background
 The app: Flutter Android shell + embedded Python 3.13 engine on `127.0.0.1:5000`, SQLite `bonds.db`; one owner, one phone. Contract (04), security (07), integration (08) and non-functional (09) checklists are closed. Now the deployment design checklist `tools/checklists/design/10_deployment.json` is audited in 7 batches, one per subtab. Print the checkpoints: `python3 -B docs/reviews/deploy-design/show_batch.py 6` (md5 `7e0440ba4962e123682b237466be003b`). Approvals are PROVISIONAL (Developer's delegation); the Developer signs once at the end; rows that need the final signature stay pending. AGENTS.md "Checklist Audit Loop" applies.
-Deployment home: `design/deployment/deployment-design.json` — new in this batch: `recovery_2026_12`. It builds on `design/nfr/nfr-design.json` reliability_2026_12 (BIA, RPO / RTO, FMEA, backup HELD), `design/db/operations/backup-and-restore.md`, `runbooks.md`, `design/backend/auth/incident-runbook.json`, ADR-DEP-0001. Batches 1–5 are closed or closing.
+Deployment home: `design/deployment/deployment-design.json` — new in this batch: `recovery_2026_12`. It builds on `design/nfr/nfr-design.json` reliability_2026_12 (BIA, RPO / RTO, FMEA, backup HELD), `design/db/operations/backup-and-restore.md`, `runbooks.md`, `design/backend/auth-security/incident-runbook.json`, ADR-DEP-0001. Batches 1–5 are closed or closing.
 
 ## 1. What to audit
 All 50 checkpoints S6-L1-1.1 … S6-L3-7.8. Author's verdicts and evidence: `docs/reviews/deploy-design/batch06-recovery.json`.

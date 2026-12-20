@@ -22,7 +22,7 @@ Bond facts are getting old; new bonds may not be identified.
 Follow `design/backend/integrations/integration-runbook.json` case 1 (a source down or blocked).
 
 ## Escalate / declare
-The Developer is the only responder and decides (errors-detail S9-L6-8.7). Declare an incident when the severity is Sev0–Sev2 (observability-design response_2026_12.decisions.severity); write the incident note (observability/templates/incident-note.md). Vendors offer no support contract (integration outline 1.3).
+The Developer is the only responder and decides (errors-detail S9-L6-8.7). Declare an incident when the severity is Sev0–Sev2 (observability-design response_2026_12.decisions.severity); write the incident note (docs/operations/incidents/incident-note.md). Vendors offer no support contract (integration outline 1.3).
 
 ## Links
 - Health view: `observability/dashboards/daily-summary.md`

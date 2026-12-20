@@ -1,20 +1,19 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "1.0.0",
+  "checklistVersion": "2.5.545",
   "phase": "requirements",
   "tab": {
     "order": 6,
     "id": "security",
-    "label": "Security",
-    "folder": "Workshop/04_requirements/06_security"
+    "label": "Security"
   },
-  "source": "Architecture Flow · Workshop/04_requirements/06_security · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design",
-  "checkpointCount": 159,
+  "source": "Architecture Map · Requirements › Security",
+  "checkpointCount": 162,
   "subtabs": [
     {
       "order": 1,
       "label": "Security Requirements",
-      "page": "Workshop/04_requirements/06_security/01_security-requirements.html",
+      "subtab": "01_security-requirements",
       "title": "Security Plan — Security Requirements",
       "lead": "Security is decided in planning because every layer depends on it: login shapes the contract, access rules shape the service layer, and secrets handling shapes every environment. This tab states what the product must guarantee (the requirements, each with an ID, a source and a verification method); Design · Security decides how. Sources most teams follow: OWASP ASVS 5.0 as the requirement catalogue (level chosen by data risk), OWASP MASVS v2.1 for the Android app, NIST SP 800-63-4 for identity, NIST SSDF PO.1 and ISO/IEC 27001:2022 A.8.26 for having written, approved security requirements, OWASP SAMM v2 Security Requirements practice for the process, and the EU CRA, GDPR and NIS2 where they apply. Pass 1 (outline: ASVS level, MASVS profile, tailoring and the areas that apply) ends in a signed lock (5.2); pass 2 (detail) starts only after it.",
       "levels": [
@@ -170,7 +169,7 @@
                 {
                   "id": "4.1",
                   "title": "AUTHENTICATION",
-                  "condition": "How users prove who they are: even for a single user, each operation is stated open or protected; token type and lifetime and where the front end stores it are decided",
+                  "condition": "How users prove who they are: even for a single user, each operation is stated open or protected; the token lifetime and the token guarantees are stated (Example: revocable, not readable by page scripts); the token type and its storage place are chosen in Design",
                   "citation": "OWASP ASVS 5.0 V6 · NIST SP 800-63B-4"
                 },
                 {
@@ -359,6 +358,12 @@
                   "title": "SERVICE-TO-SERVICE IDENTITY",
                   "condition": "Back-end services authenticate to each other with short-lived workload credentials; no shared static keys",
                   "citation": "NIST SP 800-207 · OWASP ASVS 5.0 V13"
+                },
+                {
+                  "id": "6.15",
+                  "title": "LOST SECOND FACTOR COVERED",
+                  "condition": "Where a second sign-in factor exists, the user gets single-use recovery codes or registers a second factor when switching it on; used codes stop working and new codes cancel the old set",
+                  "citation": "NIST SP 800-63B-4 · OWASP Multifactor Authentication CS"
                 }
               ]
             },
@@ -401,6 +406,12 @@
                   "title": "CROSS-SITE REQUEST FORGERY",
                   "condition": "Cookie-based sessions use SameSite cookies plus a CSRF token or origin check on every state-changing request",
                   "citation": "OWASP ASVS 5.0 V3 · OWASP CSRF Prevention CS"
+                },
+                {
+                  "id": "7.7",
+                  "title": "USER SEES AND ENDS OWN SESSIONS",
+                  "condition": "The user sees each signed-in device with last use, and can sign out 1 device or all other devices; an ended session is refused within a written number of seconds",
+                  "citation": "OWASP ASVS 5.0 V7"
                 }
               ]
             },
@@ -557,6 +568,12 @@
                   "title": "DATA LOCATION AND TRANSFERS",
                   "condition": "Where personal data is stored and processed is written; transfers outside the EEA have a legal basis",
                   "citation": "GDPR Chapter V"
+                },
+                {
+                  "id": "9.16",
+                  "title": "INACTIVE ACCOUNT RULE SET",
+                  "condition": "The number of months without sign-in after which an account is deleted or anonymised is stated, with ≥ 1 warning message ≥ 30 days before, and what stops the deletion (Example: a paid plan, a legal duty)",
+                  "citation": "GDPR Art. 5(1)(e) · ISO/IEC 27001:2022 A.8.10"
                 }
               ]
             },

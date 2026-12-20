@@ -2,18 +2,18 @@
   "id": "backend_feature_folder_map",
   "kind": "backend_design_feature_folders",
   "title": "Feature-folder map — one folder per feature, three layers inside",
-  "version": "2.2.0+backup-operations-added",
+  "version": "2.2.1+files-moved-to-the-new-folder-plan",
   "status": "draft",
   "stage": 1,
-  "generated_by": "design/backend/tools/gen_plans.py",
+  "generated_by": "tools/be-design/gen_plans.py",
   "sources": [
-    "contracts/openapi.yaml v0.5.0",
+    "contracts/openapi.yaml v0.5.1",
     "design/db/coverage/crud-matrix.csv",
     "docs/planning/feature-inventory.html",
-    "design/backend/layers/layers.json 2.2.0+backup-feature-added"
+    "design/backend/layers/layers.json 2.2.1+files-moved-to-the-new-folder-plan"
   ],
   "layout": {
-    "feature_folder": "backend/src/features/<feature>/",
+    "feature_folder": "apps/backend/src/features/<feature>/",
     "files_inside": {
       "controller.py": "layer 1",
       "service.py": "layer 2",
@@ -23,13 +23,13 @@
       "schemas.py": "request/response models at the edge"
     },
     "rule": "one feature = one folder = the three roles; grow files, never the layer count",
-    "tests": "backend/tests/features/<feature>/",
+    "tests": "apps/backend/tests/features/<feature>/",
     "gateways": "inside the feature that owns the outside system (sync, oauth, about, feedback, backup)",
-    "job_door": "backend/src/features/maintenance/jobs.py"
+    "job_door": "apps/backend/src/features/maintenance/jobs.py"
   },
   "folders": [
     {
-      "folder": "backend/src/features/dashboard/",
+      "folder": "apps/backend/src/features/dashboard/",
       "contract_tag": "dashboard",
       "api_calls": 1,
       "page_features": 31,
@@ -42,7 +42,7 @@
       "owns_tables": {}
     },
     {
-      "folder": "backend/src/features/watchlist/",
+      "folder": "apps/backend/src/features/watchlist/",
       "contract_tag": "watchlist",
       "api_calls": 10,
       "page_features": 42,
@@ -57,7 +57,7 @@
       }
     },
     {
-      "folder": "backend/src/features/portfolio/",
+      "folder": "apps/backend/src/features/portfolio/",
       "contract_tag": "portfolio",
       "api_calls": 12,
       "page_features": 36,
@@ -74,7 +74,7 @@
       }
     },
     {
-      "folder": "backend/src/features/goals/",
+      "folder": "apps/backend/src/features/goals/",
       "contract_tag": "goals",
       "api_calls": 5,
       "page_features": 36,
@@ -89,7 +89,7 @@
       }
     },
     {
-      "folder": "backend/src/features/alerts/",
+      "folder": "apps/backend/src/features/alerts/",
       "contract_tag": "alerts",
       "api_calls": 5,
       "page_features": 16,
@@ -104,7 +104,7 @@
       }
     },
     {
-      "folder": "backend/src/features/search/",
+      "folder": "apps/backend/src/features/search/",
       "contract_tag": "search",
       "api_calls": 1,
       "page_features": 19,
@@ -117,7 +117,7 @@
       "owns_tables": {}
     },
     {
-      "folder": "backend/src/features/settings/",
+      "folder": "apps/backend/src/features/settings/",
       "contract_tag": "settings",
       "api_calls": 5,
       "page_features": 19,
@@ -132,7 +132,7 @@
       }
     },
     {
-      "folder": "backend/src/features/about/",
+      "folder": "apps/backend/src/features/about/",
       "contract_tag": "about",
       "api_calls": 3,
       "page_features": 13,
@@ -148,7 +148,7 @@
       }
     },
     {
-      "folder": "backend/src/features/sync/",
+      "folder": "apps/backend/src/features/sync/",
       "contract_tag": "sync",
       "api_calls": 2,
       "page_features": 0,
@@ -169,7 +169,7 @@
       }
     },
     {
-      "folder": "backend/src/features/oauth/",
+      "folder": "apps/backend/src/features/oauth/",
       "contract_tag": "oauth",
       "api_calls": 5,
       "page_features": 0,
@@ -185,7 +185,7 @@
       }
     },
     {
-      "folder": "backend/src/features/backup/",
+      "folder": "apps/backend/src/features/backup/",
       "contract_tag": "backup",
       "api_calls": 6,
       "page_features": 0,
@@ -201,7 +201,7 @@
       }
     },
     {
-      "folder": "backend/src/features/feedback/",
+      "folder": "apps/backend/src/features/feedback/",
       "contract_tag": "feedback",
       "api_calls": 2,
       "page_features": 0,
@@ -217,13 +217,13 @@
       }
     },
     {
-      "folder": "backend/src/shared/health/",
+      "folder": "apps/backend/src/shared/health/",
       "contract_tag": "system",
       "api_calls": 1,
       "role": "ops door, not a layer"
     },
     {
-      "folder": "backend/src/features/maintenance/",
+      "folder": "apps/backend/src/features/maintenance/",
       "contract_tag": null,
       "api_calls": 0,
       "page": null,
@@ -238,7 +238,7 @@
     }
   ],
   "shared_folders": {
-    "backend/src/shared/": [
+    "apps/backend/src/shared/": [
       "config (typed settings)",
       "logging",
       "health (ops door, not a layer)",
@@ -252,7 +252,7 @@
     ],
     "rule": "depends on no feature; ≤ 10 % of backend code lines (checked at build); no 'utils' folder"
   },
-  "composition_root": "backend/src/app.py (the entry point in tools/structure/structure.json)",
+  "composition_root": "apps/backend/src/app.py (the entry point in tools/structure/structure.json)",
   "not_owned_by_one_page": {
     "front_end_shell_features": 14,
     "note": "App shell, Essentials and App frame features are front-end; their backend needs are covered by the shared middleware, sync and health. sync, oauth, feedback, backup and maintenance have no page of their own."

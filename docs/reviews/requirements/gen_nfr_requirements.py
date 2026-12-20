@@ -170,7 +170,7 @@ def build():
     recs = [r for c in cats for r in c["requirements"]]
     opened = [o for o in sec["6_open_targets"] if str(o.get("status", "")).upper() != "SIGNED"]
     signed = [o for o in sec["6_open_targets"] if str(o.get("status", "")).upper() == "SIGNED"]
-    prd_n = len(json.loads((ROOT / "docs/requirements/dk_bond_tracker_global_prd_20261130.json").read_text(encoding="utf-8"))["requirements"])
+    prd_n = len(json.loads((ROOT / "docs/planning/dk_bond_tracker_global_prd_20261130.json").read_text(encoding="utf-8"))["requirements"])
     nas = [a for c in cats for a in c["na"]]
     L = []
     a = L.append
@@ -311,7 +311,7 @@ def build():
     a("- One source: the register in the locked NFR design is the record; this document is generated from it, so the two cannot drift (`--check`).")
     a("")
     prd = {r["id"]: r["text"] for f in ("dk_bond_tracker_global_prd_20261130.json", "db_claude_core_rules_psrs_20261209.json")
-           for r in json.loads((ROOT / "docs/requirements" / f).read_text(encoding="utf-8"))["requirements"]}
+           for r in json.loads((ROOT / "docs/planning" / f).read_text(encoding="utf-8"))["requirements"]}
     a("## 14. Targets by checklist topic")
     a("")
     a("Each topic of the non-functional checklist (groups 7, 10, 11, 12 and 13) with what the locked designs set for it, quoted from its one source. \"Not applicable\" lines are decisions with their reason.")

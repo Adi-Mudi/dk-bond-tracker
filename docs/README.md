@@ -35,18 +35,18 @@ People-read records stay in `docs/`. The rest of the repository:
 
 | Folder | What lives there |
 | --- | --- |
-| `design/` | The design baseline: `architecture/`, `backend/`, `db/`, `deployment/`, `frontend/`, `integration/`, `nfr/`, `security/`, each with its decision records and lock record |
+| `design/` | The design baseline: `architecture/`, `apps/backend/`, `db/`, `deployment/`, `apps/frontend/`, `integration/`, `nfr/`, `security/`, each with its decision records and lock record |
 | `contracts/` | The API contract `openapi.yaml`, its schemas, shared conventions, layer and third-party contracts, lock records |
 | `db/` | Liquibase changelog (17 tables) and the migration runner of the phone; generated from `design/db/` |
-| `frontend/` | The Flutter scaffold and the confirmed page designs in `confirmed/` |
-| `backend/` | The Python engine; empty folders until the build starts |
+| `apps/frontend/` | The Flutter scaffold and the confirmed page designs in `confirmed/` |
+| `apps/backend/` | The Python engine; empty folders until the build starts |
 | `observability/` | Telemetry design, runbooks and lock record |
 | `tests/` | Tests that need more than one part of the app; empty until the build starts |
 | `config/` | Runtime configuration and helper scripts |
 | `tools/` | The folder standard, the version and lock checks, the checklists |
 | `scripts/` | Two release scripts; they move to `config/scripts/` with the release work |
 | `generated/`, `tmp/` | Build output and temporary files; only a placeholder is committed |
-| `.github/`, `.githooks/`, `.agents/`, `.devcontainer/` | Automatic checks, git hooks, agent skills, ready-made development environment |
+| `.github/`, `tools/git-hooks/`, `.agents/`, `.devcontainer/` | Automatic checks, git hooks, agent skills, ready-made development environment |
 
 `legacy/` is a frozen reference of the old application and is never modified. `legacy/pre-professional/` holds displaced older files (moved, never deleted).
 

@@ -1,20 +1,19 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "1.0.0",
+  "checklistVersion": "2.5.545",
   "phase": "design",
   "tab": {
     "order": 7,
     "id": "secdesign",
-    "label": "Security Design",
-    "folder": "Workshop/05_design/07_security"
+    "label": "Security Design"
   },
-  "source": "Architecture Flow · Workshop/05_design/07_security · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design",
-  "checkpointCount": 242,
+  "source": "Architecture Map · Design › Security Design",
+  "checkpointCount": 247,
   "subtabs": [
     {
       "order": 1,
       "label": "Overview",
-      "page": "Workshop/05_design/07_security/01_overview.html",
+      "subtab": "01_overview",
       "title": "Security Design",
       "lead": "Design-time security: identity, access, data and secrets decided once, then the security checks every feature applies, then the pipeline and threat model that prove it, then the lock (OWASP ASVS 5.0-aligned). The planning-level security requirements live in the Requirements → Security tab.",
       "levels": [
@@ -54,7 +53,7 @@
                 {
                   "id": "1.5",
                   "title": "ASSET LIST",
-                  "condition": "Assets worth protecting named — accounts, personal data, payment data, keys, admin functions, availability — with their owner",
+                  "condition": "Assets worth protecting named — accounts, personal data, payment data, keys, admin functions, build pipeline, domain names, backups, availability — with their owner",
                   "citation": "ISO/IEC 27001:2022 A.5.9"
                 },
                 {
@@ -139,31 +138,31 @@
                 {
                   "id": "3.1",
                   "title": "SECURITY DESIGN FILE",
-                  "condition": "security/security-design holds identity, data, application and pipeline decisions, one section per subtab",
+                  "condition": "design/security/security-design holds identity, data, application and pipeline decisions, one section per subtab",
                   "citation": "ISO/IEC/IEEE 42010"
                 },
                 {
                   "id": "3.2",
                   "title": "THREAT MODEL FILE",
-                  "condition": "security/threat-model (plus diagram source) holds the data-flow diagram, threats, mitigations and accepted risks",
+                  "condition": "design/security/threat-model (plus diagram source) holds the data-flow diagram, threats, mitigations and accepted risks",
                   "citation": "Threat Modeling Manifesto"
                 },
                 {
                   "id": "3.3",
                   "title": "ASVS CHECKLIST FILE",
-                  "condition": "security/asvs-L2.csv (or chosen level) lists each requirement with status and evidence link",
+                  "condition": "design/security/asvs-L2.json (or chosen level) lists each requirement with status and evidence link",
                   "citation": "OWASP ASVS 5.0"
                 },
                 {
                   "id": "3.4",
                   "title": "PERMISSION MATRIX FILE",
-                  "condition": "security/roles holds the role × permission matrix",
+                  "condition": "design/security/roles.json is the only list of roles and permissions: the role × permission matrix; every other role table (requirements, database, back end, monitoring) is built from it or compared with it, differences = 0",
                   "citation": "OWASP ASVS 5.0 V8"
                 },
                 {
                   "id": "3.5",
                   "title": "CRYPTO AND KEY POLICY FILE",
-                  "condition": "security/crypto-policy holds algorithms, key types, rotation and owners",
+                  "condition": "design/security/crypto-policy holds algorithms, key types, rotation and owners",
                   "citation": "NIST SP 800-57 Part 1 r5"
                 },
                 {
@@ -324,14 +323,11 @@
         {
           "scope": "tab",
           "title": "Where to start — Security Design work order",
-          "page": "Workshop/05_design/07_security/01_overview.html",
           "beforeStep1": "Design Overview exit ticked; the previous Design tab locked",
-          "startHere": "Workshop/05_design/07_security/01_overview.html",
           "steps": [
             {
               "step": 1,
               "work": "Overview",
-              "page": "Workshop/05_design/07_security/01_overview.html",
               "exitGate": "7.3",
               "cadence": "Once per project",
               "startsWhen": "Design Overview exit ticked; the previous Design tab locked",
@@ -340,7 +336,6 @@
             {
               "step": 2,
               "work": "Identity & access",
-              "page": "Workshop/05_design/07_security/02_identity-and-access.html",
               "exitGate": "5.4",
               "cadence": "Once per project",
               "startsWhen": "Step 1 exit ticked",
@@ -349,7 +344,6 @@
             {
               "step": 3,
               "work": "Data & transport",
-              "page": "Workshop/05_design/07_security/03_data-and-transport.html",
               "exitGate": "8.4",
               "cadence": "Once per project",
               "startsWhen": "Step 2 exit ticked",
@@ -358,7 +352,6 @@
             {
               "step": 4,
               "work": "Application & API",
-              "page": "Workshop/05_design/07_security/04_application-and-api.html",
               "exitGate": "8.4",
               "cadence": "Once per project",
               "startsWhen": "Step 3 exit ticked",
@@ -367,7 +360,6 @@
             {
               "step": 5,
               "work": "DevSecOps & threat model",
-              "page": "Workshop/05_design/07_security/05_devsecops-and-threat-model.html",
               "exitGate": "7.5",
               "cadence": "Once per project",
               "startsWhen": "Step 4 exit ticked",
@@ -376,7 +368,6 @@
             {
               "step": 6,
               "work": "Security Lock",
-              "page": "Workshop/05_design/07_security/06_security-lock.html",
               "exitGate": "7.3",
               "cadence": "Once per project",
               "startsWhen": "Step 5 exit ticked",
@@ -389,7 +380,7 @@
     {
       "order": 2,
       "label": "Identity & access",
-      "page": "Workshop/05_design/07_security/02_identity-and-access.html",
+      "subtab": "02_identity-and-access",
       "title": "Identity & access",
       "lead": "How users and services prove who they are and what each may do.",
       "levels": [
@@ -570,6 +561,12 @@
                   "title": "SEGREGATION OF DUTIES",
                   "condition": "Conflicting permissions (create and approve payment) cannot be held by one role",
                   "citation": "ISO/IEC 27001:2022 A.5.3"
+                },
+                {
+                  "id": "3.8",
+                  "title": "SUPPORT OPENS A USER RECORD WITH A REASON",
+                  "condition": "A support person sees a user’s data only after entering a case number or reason; each opening is logged, and secret or special-category fields stay hidden; N/A when the app has none",
+                  "citation": "GDPR Art. 5(1)(f) · ISO/IEC 27001:2022 A.8.3"
                 }
               ]
             },
@@ -592,7 +589,7 @@
                 {
                   "id": "4.3",
                   "title": "ACCESS REVIEW CADENCE",
-                  "condition": "Joiner-mover-leaver process plus scheduled recertification dates for standard and privileged roles",
+                  "condition": "Joiner-mover-leaver process in which a leaver loses all access within 1 working day, plus scheduled recertification dates for standard and privileged roles",
                   "citation": "ISO access control · ISO/IEC 27001:2022 A.5.18"
                 },
                 {
@@ -612,6 +609,18 @@
                   "title": "BREAK-GLASS ACCOUNT",
                   "condition": "Emergency admin access exists, is stored offline, alerts on every use and is reviewed after",
                   "citation": "ISO/IEC 27001:2022 A.8.2"
+                },
+                {
+                  "id": "4.7",
+                  "title": "ONE ACCESS LIST",
+                  "condition": "docs/security/access.json is the only list of who can enter production, code, store, domain, cloud and vendor accounts: 1 record per person or service account with role, owner, reason and end date; a weekly script compares it with the real accounts and reports each one that is not listed or not used for 90 days",
+                  "citation": "ISO/IEC 27001:2022 A.5.18 · NIST SP 800-53 AC-2"
+                },
+                {
+                  "id": "4.8",
+                  "title": "WORK COMPUTERS PROTECTED",
+                  "condition": "Each computer with access to code or production has an encrypted disk and a screen lock after ≤ 5 minutes; after a loss is reported, its sessions and keys are blocked within 4 hours",
+                  "citation": "ISO/IEC 27001:2022 A.8.1"
                 }
               ]
             },
@@ -656,7 +665,7 @@
     {
       "order": 3,
       "label": "Data & transport",
-      "page": "Workshop/05_design/07_security/03_data-and-transport.html",
+      "subtab": "03_data-and-transport",
       "title": "Data & transport",
       "lead": "Classify data, encrypt it in transit and at rest, manage keys, and control how long it lives and where it can leak.",
       "levels": [
@@ -805,7 +814,7 @@
                 {
                   "id": "3.4",
                   "title": "CERTIFICATE LIFECYCLE",
-                  "condition": "Expiry monitored, renewal automated, alert before lapse",
+                  "condition": "Expiry monitored, renewal automated, alerts 30 days and 7 days before lapse",
                   "citation": "NIST SP 800-52"
                 },
                 {
@@ -950,7 +959,7 @@
                 {
                   "id": "6.2",
                   "title": "RETENTION PERIODS + AUTOMATED DELETE",
-                  "condition": "Retention per data class with scheduled deletion or anonymization, including backups in scope",
+                  "condition": "Retention per data class, read from design/db/governance/retention-and-erasure.json, with scheduled deletion or anonymization, including backups in scope",
                   "citation": "GDPR storage limitation"
                 },
                 {
@@ -988,6 +997,12 @@
                   "title": "DATA SUBJECT REQUESTS",
                   "condition": "Access, export and correction requests have a workflow and a 1-month response clock",
                   "citation": "GDPR Art. 12–20"
+                },
+                {
+                  "id": "6.9",
+                  "title": "STORAGE PRIVATE, TEMPORARY FILES EXPIRE",
+                  "condition": "Object storage blocks public access by default and a policy check fails a change that opens it, except listed public assets; export and temporary files are deleted by a storage rule ≤ 7 days after they are made",
+                  "citation": "CIS Controls v8.1, control 3 · GDPR Art. 5(1)(e)"
                 }
               ]
             },
@@ -1074,7 +1089,7 @@
     {
       "order": 4,
       "label": "Application & API",
-      "page": "Workshop/05_design/07_security/04_application-and-api.html",
+      "subtab": "04_application-and-api",
       "title": "Application & API",
       "lead": "Security checks every feature applies at its endpoints: inputs, authorization, abuse limits, headers, errors and logging.",
       "levels": [
@@ -1225,6 +1240,12 @@
                   "title": "FIELD-LEVEL AUTHORIZATION",
                   "condition": "Responses return only the fields the caller may see; no 'filter in the client'",
                   "citation": "OWASP API Top 10 2023 API3"
+                },
+                {
+                  "id": "3.7",
+                  "title": "AI ACTIONS CHECKED ON THE SERVER",
+                  "condition": "When an AI feature can call functions, the server checks the user’s rights for each call as for any request, text from users or documents is never read as instructions, and an action that deletes, pays or sends needs the user’s confirmation",
+                  "citation": "OWASP Top 10 for LLM Applications 2025, LLM01 and LLM06 · OWASP ASVS 5.0 V8"
                 }
               ]
             },
@@ -1432,7 +1453,7 @@
     {
       "order": 5,
       "label": "DevSecOps & threat model",
-      "page": "Workshop/05_design/07_security/05_devsecops-and-threat-model.html",
+      "subtab": "05_devsecops-and-threat-model",
       "title": "DevSecOps & threat model",
       "lead": "The pipeline gates, threat model, incident response and supply-chain controls that keep the design true.",
       "levels": [
@@ -1467,13 +1488,13 @@
                   "id": "1.4",
                   "title": "BUILT ONCE, SAME ARTIFACT PROMOTED",
                   "condition": "Same signed artifact moves dev → staging → production; no rebuild at deploy",
-                  "citation": "SSDF · supply chain · SLSA v1.1 · NIST SP 800-218 SSDF PS"
+                  "citation": "SSDF · supply chain · SLSA v1.2 · NIST SP 800-218 SSDF PS"
                 },
                 {
                   "id": "1.5",
                   "title": "BUILD PROVENANCE",
                   "condition": "Builds produce signed provenance at the chosen SLSA build level",
-                  "citation": "SLSA v1.1"
+                  "citation": "SLSA v1.2"
                 },
                 {
                   "id": "1.6",
@@ -1485,7 +1506,7 @@
                   "id": "1.7",
                   "title": "PIPELINE HARDENING",
                   "condition": "CI runners least-privilege, third-party actions pinned by commit hash, secrets scoped per job",
-                  "citation": "NIST SP 800-218 SSDF PO.5 · SLSA v1.1"
+                  "citation": "NIST SP 800-218 SSDF PO.5 · SLSA v1.2"
                 }
               ]
             },
@@ -1508,7 +1529,7 @@
                 {
                   "id": "2.3",
                   "title": "CONTAINER IMAGE SCAN OR N/A",
-                  "condition": "Images scanned for OS/package CVEs after build; a CVSS ≥ 7.0 CVE blocks ship — or explicit not-containerized",
+                  "condition": "Images scanned for OS/package CVEs after build; a finding ranked Critical or High by the prioritisation rule (CVSS 4.0, EPSS and CISA KEV) blocks ship — or explicit not-containerized",
                   "citation": "Trivy-class · NIST SP 800-190"
                 },
                 {
@@ -1718,7 +1739,7 @@
     {
       "order": 6,
       "label": "Security Lock",
-      "page": "Workshop/05_design/07_security/06_security-lock.html",
+      "subtab": "06_security-lock",
       "title": "Security Lock",
       "lead": "The security baseline: artifacts ready, risks accepted, approval recorded, design frozen.",
       "levels": [
@@ -1782,7 +1803,7 @@
                 {
                   "id": "1.9",
                   "title": "SECURITY DESIGN FILES",
-                  "condition": "design/security/ holds security-design, threat-model, asvs-L2.csv, roles, crypto-policy, risks and lock-record files",
+                  "condition": "design/security/ holds security-design, threat-model, asvs-L2.json, roles, crypto-policy, risks and lock-record files",
                   "citation": "OWASP ASVS 5.0 · OWASP Threat Modeling"
                 }
               ]

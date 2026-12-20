@@ -6,7 +6,7 @@
 
 | Fact | Evidence |
 |---|---|
-| Application id `com.dkbondtracker.app` in both apps | `legacy/android/app/build.gradle`, `frontend/android/app/build.gradle.kts` |
+| Application id `com.dkbondtracker.app` in both apps | `legacy/android/app/build.gradle`, `apps/frontend/android/app/build.gradle.kts` |
 | Published APKs 1.0.8, 1.0.9 and 1.0.12 carry one certificate, SHA-256 `64193af35c7c0d8ed79a8f8bd240127d56fe1e35f52b1d555dfa2237c71018c8`, valid to 2054-04-01 | read from the APK signing block 2026-12-20; the CI run of 1.0.12 compared the same value |
 | 1.0.7 was signed with an Android debug key: it cannot be updated in place | same check |
 | Old versionCode 7 (1.0.8) to 11 (1.0.12); the new code starts above 2,000,000 | `design/deployment/deployment-design.json` versioning |
@@ -101,6 +101,6 @@ From the old app the new one takes four things only: the application id, the sig
 ## 7. Links to other documents
 
 - Requirement and test: NFR-CMP-002 (100 % of the rows kept, update-path test) and DC-018. No new requirement is needed; the cases of §5 are its acceptance cases.
-- Back End: the import is a step of the start sequence, before the migrations (`design/backend/runtime/runtime-outline.json` D8-3).
+- Back End: the import is a step of the start sequence, before the migrations (`design/backend/runtime-config/runtime-outline.json` D8-3).
 - Deployment: the signing key record (`design/deployment/deployment-design.json` certs_keys).
 - No table, column or contract operation changes.

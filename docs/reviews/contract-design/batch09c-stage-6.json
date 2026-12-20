@@ -2,7 +2,7 @@
  "id": "contract-checklist-batch09c",
  "kind": "checklist_audit_record",
  "title": "Contract design checklist — batch 9c: Stage 6 Component Contract (S9) groups 7–10",
- "version": "0.1.0+closed-both-pass",
+ "version": "0.1.1-dev.1+files-moved-to-the-new-folder-plan",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -16,7 +16,7 @@
   "n/a": 2,
   "pending": 4
  },
- "scope_rule": "As batches 9a / 9b: design/frontend/ and frontend/confirmed/ are locked and not edited; gaps → hand-offs. Group 9 (common errors) is judged as \"prevented by a written rule\" because no widget code exists yet.",
+ "scope_rule": "As batches 9a / 9b: design/frontend/ and design/frontend/stitch/confirmed/ are locked and not edited; gaps → hand-offs. Group 9 (common errors) is judged as \"prevented by a written rule\" because no widget code exists yet.",
  "fixed_in_this_batch": [
   "hand-off HO-FE-07 raised; HO-FE-01 gains 4_5_ci (flutter.yml retired)"
  ],
@@ -26,49 +26,49 @@
    "title": "TOUCH TARGET SIZE",
    "verdict": "pass",
    "note": "",
-   "evidence": "frontend/confirmed/essentials/app_essentials.html: icon hit areas stay ≥ 48×48dp (Essential 7, InkWell) — the 48dp Android target"
+   "evidence": "design/frontend/stitch/confirmed/essentials/app_essentials.html: icon hit areas stay ≥ 48×48dp (Essential 7, InkWell) — the 48dp Android target"
   },
   {
    "id": "S9-L3-7.2",
    "title": "CONTRAST",
    "verdict": "pass",
    "note": "",
-   "evidence": "frontend/confirmed/essentials/app_essentials.html § colour contrast: 4.5:1 body, 3:1 large, WCAG AA verified for the theme; one theme only (Q12 Nordic Mist Light)"
+   "evidence": "design/frontend/stitch/confirmed/essentials/app_essentials.html § colour contrast: 4.5:1 body, 3:1 large, WCAG AA verified for the theme; one theme only (Q12 Nordic Mist Light)"
   },
   {
    "id": "S9-L3-7.3",
    "title": "FOCUS VISIBLE AND ORDERED",
    "verdict": "partial",
    "note": "",
-   "evidence": "frontend/confirmed/essentials/app_essentials.html defines a visible focus style (.focus border + ring); focus order = reading order and no focus trap are not written. HO-FE-04"
+   "evidence": "design/frontend/stitch/confirmed/essentials/app_essentials.html defines a visible focus style (.focus border + ring); focus order = reading order and no focus trap are not written. HO-FE-04"
   },
   {
    "id": "S9-L3-7.4",
    "title": "SCREEN READER ROLE AND STATE",
    "verdict": "partial",
    "note": "",
-   "evidence": "frontend/confirmed/essentials/app_essentials.html: every icon button carries a Semantics label, TalkBack test on a real device — role, value and state (checked / expanded / disabled) per component not written. HO-FE-04"
+   "evidence": "design/frontend/stitch/confirmed/essentials/app_essentials.html: every icon button carries a Semantics label, TalkBack test on a real device — role, value and state (checked / expanded / disabled) per component not written. HO-FE-04"
   },
   {
    "id": "S9-L3-7.5",
    "title": "TEXT SCALING",
    "verdict": "pass",
    "note": "round 1",
-   "evidence": "frontend/confirmed/essentials/app_essentials.html mandatory rule M4 \"Text-scale test at 200% — reflow, no clip / overlap (text styles, not fixed px)\" + Visual section \"200% system scale … nothing overlaps, truncates, or overflows at any scale\" — same source as 7.1 / 7.2 / 7.6 / 7.7; the component contract lacks its own pointer (HO-FE-04)"
+   "evidence": "design/frontend/stitch/confirmed/essentials/app_essentials.html mandatory rule M4 \"Text-scale test at 200% — reflow, no clip / overlap (text styles, not fixed px)\" + Visual section \"200% system scale … nothing overlaps, truncates, or overflows at any scale\" — same source as 7.1 / 7.2 / 7.6 / 7.7; the component contract lacks its own pointer (HO-FE-04)"
   },
   {
    "id": "S9-L3-7.6",
    "title": "REDUCED MOTION",
    "verdict": "pass",
    "note": "",
-   "evidence": "frontend/confirmed/essentials/app_essentials.html \"Rules · reduced motion\": animations off when the phone setting is off"
+   "evidence": "design/frontend/stitch/confirmed/essentials/app_essentials.html \"Rules · reduced motion\": animations off when the phone setting is off"
   },
   {
    "id": "S9-L3-7.7",
    "title": "NOT COLOUR ALONE",
    "verdict": "pass",
    "note": "",
-   "evidence": "frontend/confirmed/essentials/app_essentials.html: errors use icon + text + colour, \"never colour alone\""
+   "evidence": "design/frontend/stitch/confirmed/essentials/app_essentials.html: errors use icon + text + colour, \"never colour alone\""
   },
   {
    "id": "S9-L3-7.8",
@@ -82,7 +82,7 @@
    "title": "DARK THEME",
    "verdict": "n/a",
    "note": "",
-   "evidence": "one theme only: Q12 \"the app implements Nordic Mist Light only — no ThemeMode switching\" (frontend/confirmed/essentials/app_essentials.html); dark families parked"
+   "evidence": "one theme only: Q12 \"the app implements Nordic Mist Light only — no ThemeMode switching\" (design/frontend/stitch/confirmed/essentials/app_essentials.html); dark families parked"
   },
   {
    "id": "S9-L3-8.1",
@@ -96,7 +96,7 @@
    "title": "GOLDEN TESTS PLANNED",
    "verdict": "partial",
    "note": "",
-   "evidence": "design/frontend/components_contract.json 1_7_visual_test / 4_2_golden_rule: one golden per shared component, images committed at build — the golden path frontend/app/test/goldens/ is stale (HO-FE-01)"
+   "evidence": "design/frontend/components_contract.json 1_7_visual_test / 4_2_golden_rule: one golden per shared component, images committed at build — the golden path apps/frontend/app/test/goldens/ is stale (HO-FE-01)"
   },
   {
    "id": "S9-L3-8.3",
@@ -194,7 +194,7 @@
    "title": "HARD-CODED VALUES",
    "verdict": "partial",
    "note": "round 1",
-   "evidence": "colours, spacing and font sizes: prevented by the tokens-only rule (design/frontend/components_contract.json 3_2_tokens; frontend/confirmed/essentials/app_essentials.html \"zero raw colours, font sizes, or spacing numbers\") — but hard-coded visible text is not banned (text via props / l10n missing, S9-L2-4.8) and the token decision 4.6 is partial (DTCG source, stale themes path). HO-FE-04, HO-FE-01"
+   "evidence": "colours, spacing and font sizes: prevented by the tokens-only rule (design/frontend/components_contract.json 3_2_tokens; design/frontend/stitch/confirmed/essentials/app_essentials.html \"zero raw colours, font sizes, or spacing numbers\") — but hard-coded visible text is not banned (text via props / l10n missing, S9-L2-4.8) and the token decision 4.6 is partial (DTCG source, stale themes path). HO-FE-04, HO-FE-01"
   },
   {
    "id": "S9-L4-9.6",
@@ -208,21 +208,21 @@
    "title": "ICON BUTTON WITHOUT LABEL",
    "verdict": "pass",
    "note": "",
-   "evidence": "prevented: frontend/confirmed/essentials/app_essentials.html every icon button carries a Semantics label"
+   "evidence": "prevented: design/frontend/stitch/confirmed/essentials/app_essentials.html every icon button carries a Semantics label"
   },
   {
    "id": "S9-L4-9.8",
    "title": "TINY TARGETS",
    "verdict": "pass",
    "note": "",
-   "evidence": "prevented: frontend/confirmed/essentials/app_essentials.html ≥ 48×48dp hit areas"
+   "evidence": "prevented: design/frontend/stitch/confirmed/essentials/app_essentials.html ≥ 48×48dp hit areas"
   },
   {
    "id": "S9-L4-9.9",
    "title": "FIXED-SIZE TEXT",
    "verdict": "pass",
    "note": "round 1",
-   "evidence": "prevented by frontend/confirmed/essentials/app_essentials.html M4 (200% text scale, text styles not fixed px) — same basis as 9.7 / 9.8; contract pointer missing (HO-FE-04)"
+   "evidence": "prevented by design/frontend/stitch/confirmed/essentials/app_essentials.html M4 (200% text scale, text styles not fixed px) — same basis as 9.7 / 9.8; contract pointer missing (HO-FE-04)"
   },
   {
    "id": "S9-L4-9.10",

@@ -42,7 +42,7 @@ Chosen option: "on-device only; signed APK on GitHub Releases, sideloaded", beca
 
 ### Confirmation
 
-today release.yml creates the version tag and the GitHub Release only. By design (built in Implementation): CI builds and signs the APK and attaches it to the release, and scripts/check-release-signature.sh verifies it (deployment design).
+today release.yml creates the version tag and the GitHub Release only. By design (built in Implementation): CI builds and signs the APK and attaches it to the release, and config/scripts/check-release-signature.sh verifies it (deployment design).
 
 ## Pros and Cons of the Options
 

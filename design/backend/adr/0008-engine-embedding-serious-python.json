@@ -44,7 +44,7 @@
     }
   ],
   "decision_outcome": "serious_python, CPython pinned to 3.13 explicitly (SERIOUS_PYTHON_VERSION=3.13 — the package default is 3.14) (security support to October 2029); the Flutter shell starts the engine once per app process and the engine lives as long as that process. No WorkManager job and no foreground service in v1: background work runs while the app process lives and catches up at the next start (HO-S4-01). The first build is a spike that must show: every pinned dependency imports on arm64-v8a, the engine answers getHealth within the boot target, and the SecretStore bridge works (HO-S6-01).",
-  "exit_cost": "low for the engine (plain Flask, no plugin imports outside backend/src/shared/runtime); medium for the shell's start code",
+  "exit_cost": "low for the engine (plain Flask, no plugin imports outside apps/backend/src/shared/runtime); medium for the shell's start code",
   "consequences": [
     "alert e-mails and the midnight job run only when the app has been opened that day — accepted limit, open item OI-S8-01 for the Developer",
     "one process: request threads, one scheduler thread, one job worker, one log listener",

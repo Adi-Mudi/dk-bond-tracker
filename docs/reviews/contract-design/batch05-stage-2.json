@@ -2,7 +2,7 @@
  "id": "contract-checklist-batch05",
  "kind": "checklist_audit_record",
  "title": "Contract design checklist — batch 5: Stage 2 Internal Layer Contract (S5)",
- "version": "0.1.0+batch-5-passed-both-auditors",
+ "version": "0.1.1-dev.2+files-moved-to-the-new-folder-plan",
  "date": "2026-12-16",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -21,8 +21,8 @@
  },
  "fixed_in_this_batch": [
   "CR-BE-01: layer_contract 2_catalog_current — 12 feature services with levels, owned tables, calls and gateways (was 12 legacy modules)",
-  ".importlinter.ini rewritten for backend.src: 5 contracts (feature layers, feature levels, controller bans, no flask below controller, shared imports no feature) — was the retired root src layout",
-  "layer_contract notes: backend/src layout, guard blocking from the first commit, legacy debt superseded, tables = schema.sql 17/17",
+  "apps/backend/.importlinter.ini rewritten for backend.src: 5 contracts (feature layers, feature levels, controller bans, no flask below controller, shared imports no feature) — was the retired root src layout",
+  "layer_contract notes: apps/backend/src layout, guard blocking from the first commit, legacy debt superseded, tables = schema.sql 17/17",
   "new rules: 3.8 not-found rule, 5.7 strict type check",
   "LC-P1 / LC-P2 superseded, LC-P4 + HO-CT-05 (type checker)"
  ],
@@ -53,7 +53,7 @@
    "title": "BOUNDARY GUARD",
    "verdict": "pass",
    "note": "round 2",
-   "evidence": "import-linter 2.16, .importlinter.ini (18 contracts), CI job layer-guard (.github/workflows/ci.yml); the round-1 edit of the locked record design/backend/layers/layers.json was reverted in round 2 (version check and lock check clean)"
+   "evidence": "import-linter 2.16, apps/backend/.importlinter.ini (18 contracts), CI job layer-guard (.github/workflows/ci.yml); the round-1 edit of the locked record design/backend/layers/layers.json was reverted in round 2 (version check and lock check clean)"
   },
   {
    "id": "S5-L1-1.5",
@@ -74,56 +74,56 @@
    "title": "DOWNWARD ONLY",
    "verdict": "pass",
    "note": "",
-   "evidence": "contracts/layer_contract.json 4_boundaries (+ current_note 2026-12-16) + .importlinter.ini (rewritten) + design/backend/layers/layers-detail.json"
+   "evidence": "contracts/layer_contract.json 4_boundaries (+ current_note 2026-12-16) + apps/backend/.importlinter.ini (rewritten) + design/backend/layers/layers-detail.json"
   },
   {
    "id": "S5-L1-2.2",
    "title": "NO SKIP-LAYER",
    "verdict": "pass",
    "note": "",
-   "evidence": "contracts/layer_contract.json 4_boundaries (+ current_note 2026-12-16) + .importlinter.ini (rewritten) + design/backend/layers/layers-detail.json"
+   "evidence": "contracts/layer_contract.json 4_boundaries (+ current_note 2026-12-16) + apps/backend/.importlinter.ini (rewritten) + design/backend/layers/layers-detail.json"
   },
   {
    "id": "S5-L1-2.3",
    "title": "NO UPWARD IMPORTS",
    "verdict": "pass",
    "note": "",
-   "evidence": "contracts/layer_contract.json 4_boundaries (+ current_note 2026-12-16) + .importlinter.ini (rewritten) + design/backend/layers/layers-detail.json"
+   "evidence": "contracts/layer_contract.json 4_boundaries (+ current_note 2026-12-16) + apps/backend/.importlinter.ini (rewritten) + design/backend/layers/layers-detail.json"
   },
   {
    "id": "S5-L1-2.4",
    "title": "SHARED OBJECTS MINIMAL",
    "verdict": "pass",
    "note": "",
-   "evidence": "DTO inventory contracts/layer_contract.json 4.6; DTOs live in each feature schemas.py — contracts/layer_contract.json 4_boundaries (+ current_note 2026-12-16) + .importlinter.ini (rewritten) + design/backend/layers/layers-detail.json"
+   "evidence": "DTO inventory contracts/layer_contract.json 4.6; DTOs live in each feature schemas.py — contracts/layer_contract.json 4_boundaries (+ current_note 2026-12-16) + apps/backend/.importlinter.ini (rewritten) + design/backend/layers/layers-detail.json"
   },
   {
    "id": "S5-L1-2.5",
    "title": "ONE DOCUMENT",
    "verdict": "pass",
    "note": "",
-   "evidence": "one file: contracts/layer_contract.json (no per-feature file) — contracts/layer_contract.json 4_boundaries (+ current_note 2026-12-16) + .importlinter.ini (rewritten) + design/backend/layers/layers-detail.json"
+   "evidence": "one file: contracts/layer_contract.json (no per-feature file) — contracts/layer_contract.json 4_boundaries (+ current_note 2026-12-16) + apps/backend/.importlinter.ini (rewritten) + design/backend/layers/layers-detail.json"
   },
   {
    "id": "S5-L1-2.6",
    "title": "NO CIRCULAR IMPORTS",
    "verdict": "pass",
    "note": "",
-   "evidence": "feature-levels contract (levels 3 → 0) + feature-layers contract in .importlinter.ini — contracts/layer_contract.json 4_boundaries (+ current_note 2026-12-16) + .importlinter.ini (rewritten) + design/backend/layers/layers-detail.json"
+   "evidence": "feature-levels contract (levels 3 → 0) + feature-layers contract in apps/backend/.importlinter.ini — contracts/layer_contract.json 4_boundaries (+ current_note 2026-12-16) + apps/backend/.importlinter.ini (rewritten) + design/backend/layers/layers-detail.json"
   },
   {
    "id": "S5-L1-2.7",
    "title": "DOMAIN FREE OF FRAMEWORK",
    "verdict": "pass",
    "note": "",
-   "evidence": "flask forbidden below the controller (.importlinter.ini); rules.py imports only the standard library and shared/ — contracts/layer_contract.json 4_boundaries (+ current_note 2026-12-16) + .importlinter.ini (rewritten) + design/backend/layers/layers-detail.json"
+   "evidence": "flask forbidden below the controller (apps/backend/.importlinter.ini); rules.py imports only the standard library and shared/ — contracts/layer_contract.json 4_boundaries (+ current_note 2026-12-16) + apps/backend/.importlinter.ini (rewritten) + design/backend/layers/layers-detail.json"
   },
   {
    "id": "S5-L1-2.8",
    "title": "ALL DOORS THROUGH SERVICES",
    "verdict": "pass",
    "note": "",
-   "evidence": "contracts/layer_contract.json 4_boundaries (+ current_note 2026-12-16) + .importlinter.ini (rewritten) + design/backend/layers/layers-detail.json"
+   "evidence": "contracts/layer_contract.json 4_boundaries (+ current_note 2026-12-16) + apps/backend/.importlinter.ini (rewritten) + design/backend/layers/layers-detail.json"
   },
   {
    "id": "S5-L1-3.1",
@@ -487,42 +487,42 @@
    "title": "GUARD JOB NAMED",
    "verdict": "pass",
    "note": "",
-   "evidence": "import-linter, CI job layer-guard — contracts/layer_contract.json 4_boundaries + .importlinter.ini"
+   "evidence": "import-linter, CI job layer-guard — contracts/layer_contract.json 4_boundaries + apps/backend/.importlinter.ini"
   },
   {
    "id": "S5-L3-8.2",
    "title": "GUARD FAILS THE BUILD",
    "verdict": "pass",
    "note": "",
-   "evidence": "blocking from the first backend/src commit (layers.json enforcement) — the old continue-on-error / INT-P2 flip is superseded — contracts/layer_contract.json 4_boundaries + .importlinter.ini"
+   "evidence": "blocking from the first apps/backend/src commit (layers.json enforcement) — the old continue-on-error / INT-P2 flip is superseded — contracts/layer_contract.json 4_boundaries + apps/backend/.importlinter.ini"
   },
   {
    "id": "S5-L3-8.3",
    "title": "WORKER RULE FOLLOWED",
    "verdict": "pass",
    "note": "",
-   "evidence": "contracts/layer_contract.json 4_boundaries + .importlinter.ini"
+   "evidence": "contracts/layer_contract.json 4_boundaries + apps/backend/.importlinter.ini"
   },
   {
    "id": "S5-L3-8.4",
    "title": "TRACE CONTEXT CARRIED",
    "verdict": "exception",
    "note": "",
-   "evidence": "the request id (ULID) is the trace id carried through the layers by the context; W3C traceparent not used (catalog EX-4) — contracts/layer_contract.json 4_boundaries + .importlinter.ini"
+   "evidence": "the request id (ULID) is the trace id carried through the layers by the context; W3C traceparent not used (catalog EX-4) — contracts/layer_contract.json 4_boundaries + apps/backend/.importlinter.ini"
   },
   {
    "id": "S5-L3-8.5",
    "title": "LOGGED ONCE",
    "verdict": "pass",
    "note": "",
-   "evidence": "logged once at the edge with the request id (errors-and-logs.json) — contracts/layer_contract.json 4_boundaries + .importlinter.ini"
+   "evidence": "logged once at the edge with the request id (errors-and-logs.json) — contracts/layer_contract.json 4_boundaries + apps/backend/.importlinter.ini"
   },
   {
    "id": "S5-L3-8.6",
    "title": "ASYNC END TO END",
    "verdict": "n/a",
    "note": "",
-   "evidence": "WSGI Flask, synchronous code — no async handlers — contracts/layer_contract.json 4_boundaries + .importlinter.ini"
+   "evidence": "WSGI Flask, synchronous code — no async handlers — contracts/layer_contract.json 4_boundaries + apps/backend/.importlinter.ini"
   },
   {
    "id": "S5-L3-9.1",
@@ -550,7 +550,7 @@
    "title": "GUARD ON EVERY BRANCH",
    "verdict": "pass",
    "note": "round 1",
-   "evidence": "CI job layer-guard in .github/workflows/ci.yml (runs on every PR; skips until backend/src has code, blocking from then); import-linter==2.16 in requirements-dev.txt"
+   "evidence": "CI job layer-guard in .github/workflows/ci.yml (runs on every PR; skips until apps/backend/src has code, blocking from then); import-linter==2.16 in apps/backend/requirements-dev.txt"
   },
   {
    "id": "S5-L3-9.5",
@@ -571,7 +571,7 @@
    "title": "ARCHITECTURE TESTS",
    "verdict": "pass",
    "note": "round 1",
-   "evidence": ".importlinter.ini: 18 contracts = the six layers.json planned contracts (feature layers incl. gateways/ and jobs, feature levels, independence per feature ×12, no web below controller, sqlite3 only in shared.db + repositories, shared imports no feature) + door bans; tested with lint-imports 2.16 on a scratch tree: clean 18 kept, six planted violations all broken; root package fixed to backend (backend.src is not top-level and made every run fail)"
+   "evidence": "apps/backend/.importlinter.ini: 18 contracts = the six layers.json planned contracts (feature layers incl. gateways/ and jobs, feature levels, independence per feature ×12, no web below controller, sqlite3 only in shared.db + repositories, shared imports no feature) + door bans; tested with lint-imports 2.16 on a scratch tree: clean 18 kept, six planted violations all broken; root package fixed to backend (backend.src is not top-level and made every run fail)"
   },
   {
    "id": "S5-L3-9.8",
@@ -704,7 +704,7 @@
   "audited_commit": "be70e8f3",
   "agy": "TAG: CT-CHECKLIST-B5 FAIL — 92/96 (9.7 REAL; 9.4, 7.5, 6.8 minor)",
   "opencode": "TAG: CT-CHECKLIST-B5-OC FAIL — 94/96 (9.7 REAL sqlite3 contract; 6.8 REAL method contracts) + residuals: layers.json status stale, 4.5 / 5.4 wording, CI job, 9.9 citation",
-  "own_finding": "root_packages = backend.src is not a top-level package: lint-imports exits 1 before checking anything (grimp NotATopLevelModule) — fixed to backend; neither auditor ran against a backend/ tree",
+  "own_finding": "root_packages = backend.src is not a top-level package: lint-imports exits 1 before checking anything (grimp NotATopLevelModule) — fixed to backend; neither auditor ran against a apps/backend/ tree",
   "dispositions": [
    "6.8 2_method_contracts (56 methods)",
    "7.5 ownership wording + migration-plan",
@@ -725,7 +725,7 @@
    "contract-lint now also runs on push / PR to feat (PRs go to feat; it ran on dev only) and on the generator's source files",
    "layer_contract 4.9 package markers + ini header note"
   ],
-  "process_fix": "before every commit run: check_versions.py (both modes) and design/backend/tools/check_locks.py --check"
+  "process_fix": "before every commit run: check_versions.py (both modes) and tools/be-design/check_locks.py --check"
  },
  "round_3": {
   "audited_commit": "cb44360a",

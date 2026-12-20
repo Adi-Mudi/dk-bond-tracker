@@ -232,7 +232,7 @@ Every later gate (batches 2–11, Schema Lock) adds a row here.
 
 **Two-pass rule and pass 1 locks (retrospective, checklist batch 1 on the 1,222-checkpoint checklist):**
 - The rule "pass 1 outline → signed lock → pass 2 detail" arrived with the developer's tools update of 2026-12-10. This design was already built and audited by then, so pass 1 and pass 2 share files and commits.
-- Actual order of the records: the P0/P1/P6 stage records (schema, migration and seed plans) came **before** the first migration `db/changelog/v001/010_tables.sql` (`6b3fec26`). The root files `schema-plan.md`, `migration-plan.md` and `seed-data-plan.md` (`9e23dc76`) only gather those earlier records in one place, at checklist batch 1.
+- Actual order of the records: the P0/P1/P6 stage records (schema, migration and seed plans) came **before** the first migration `db/on-device/v001/010_tables.sql` (`6b3fec26`). The root files `schema-plan.md`, `migration-plan.md` and `seed-data-plan.md` (`9e23dc76`) only gather those earlier records in one place, at checklist batch 1.
 - The inputs baseline v1.0 (`9e23dc76`) was likewise gathered at batch 1 from the L0 entry gate (`d17d469a`) and the developer rulings. The IN-08 correction (GAP-CK1-03: `app_settings.email_address` and `feedback_outbox.message_body` are confidential personal data) was then applied to `governance/classification.csv` and closed in `coverage/gap-log.csv`.
 - The 9 lock records are in `design/db/locks/`, with hashes and a waiver request. The developer signed all 9 and approved the waiver on 2026-12-10; later changes went through change requests CR-001…CR-005, all approved (`design/db/gates.md`).
 

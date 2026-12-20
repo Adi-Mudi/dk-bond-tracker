@@ -9,7 +9,7 @@ Checklist: `tools/checklists/requirements/06_security.json`, groups 5 (pass 1 lo
 
 ## 1. What to audit
 - For each of the 24 rows: is the verdict right and the evidence real? Every n/a needs a true reason.
-- §9: is each quote in its named source and does it answer the checkpoint? Check against the back-end auth design (`design/backend/auth/`) too.
+- §9: is each quote in its named source and does it answer the checkpoint? Check against the back-end auth design (`design/backend/auth-security/`) too.
 - CR-SEC-02: are the new timeout values true (PRD ST-P3, `design/db/schema.sql` ck_app_settings_lock_timeout, `contracts/schemas/prefs.json`)? Wording only? Lock record updated?
 - Pass 1 lock: two ranges, SHA-256 (`check_locks.py`), lock commit before the §9 commit (`git log`)?
 - Is 6.13 (crypto-bound biometric) fairly a partial with an open question?

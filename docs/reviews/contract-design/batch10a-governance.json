@@ -2,7 +2,7 @@
  "id": "contract-checklist-batch10a",
  "kind": "checklist_audit_record",
  "title": "Contract design checklist — batch 10a: Governance & Evolution (S10) groups 1–2",
- "version": "0.1.0+closed-both-pass",
+ "version": "0.1.1-dev.2+files-moved-to-the-new-folder-plan",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -48,7 +48,7 @@
    "title": "SINGLE SOURCE OF TRUTH",
    "verdict": "pass",
    "note": "",
-   "evidence": "all contracts in git under contracts/ (CT-6 and CT-2D in design/ by Stage 0 decision, catalog.contracts); generated parts are regenerated, never edited: layer_contract 2_method_contracts (gen_method_contracts.py --check), design/db/schema.sql (db/tools/build_changelog.py)"
+   "evidence": "all contracts in git under contracts/ (CT-6 and CT-2D in design/ by Stage 0 decision, catalog.contracts); generated parts are regenerated, never edited: layer_contract 2_method_contracts (gen_method_contracts.py --check), design/db/schema.sql (tools/db-changelog/build_changelog.py)"
   },
   {
    "id": "S10-L1-1.5",
@@ -90,7 +90,7 @@
    "title": "NO SHADOW OR ZOMBIE APIS",
    "verdict": "pending",
    "note": "round 1",
-   "evidence": "no running endpoint yet (backend/ has skeleton READMEs only); legacy HTML routes retired (api-outline); the route-vs-spec parity test + Schemathesis job is added with the walking skeleton (design/backend/api/api-detail.json S4-L6-8.6; catalog health_metrics)"
+   "evidence": "no running endpoint yet (apps/backend/ has skeleton READMEs only); legacy HTML routes retired (api-outline); the route-vs-spec parity test + Schemathesis job is added with the walking skeleton (design/backend/api/api-detail.json S4-L6-8.6; catalog health_metrics)"
   },
   {
    "id": "S10-L2-2.1",
@@ -125,7 +125,7 @@
    "title": "REVIEW BY RISK TIER",
    "verdict": "pass",
    "note": "round 1",
-   "evidence": "contracts/catalog.json › governance.review_tiers + contracts[].risk_tier + reviewers; catalog reviewers.security_review aligned to design/security/ + design/backend/auth/"
+   "evidence": "contracts/catalog.json › governance.review_tiers + contracts[].risk_tier + reviewers; catalog reviewers.security_review aligned to design/security/ + design/backend/auth-security/"
   },
   {
    "id": "S10-L2-2.6",
@@ -156,7 +156,7 @@
    "1.3 partial + HO-CT-14",
    "1.8 evidence corrected",
    "2.5 catalog reviewers aligned; 2.6 PROVISIONAL; 1.2 link location stated",
-   "catalog governance.review_sla marked PROVISIONAL; review_tiers names design/security/ + design/backend/auth/; 1.10 cites S4-L6-8.6 only"
+   "catalog governance.review_sla marked PROVISIONAL; review_tiers names design/security/ + design/backend/auth-security/; 1.10 cites S4-L6-8.6 only"
   ],
   "opencode": "TAG: CT-CHECKLIST-B10A-OC FAIL — 16/18 (1.3 partial, 1.10 pending — same as AGY; 1.8 evidence; 2.6 PROVISIONAL not in the catalog; 2.5 two homes)"
  },

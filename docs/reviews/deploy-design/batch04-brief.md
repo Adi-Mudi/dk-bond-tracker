@@ -6,7 +6,7 @@ Repository (absolute): `/mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_exc
 
 ## 0. Background
 The app: Flutter Android shell + embedded Python 3.13 engine on `127.0.0.1:5000`, SQLite `bonds.db`; one owner, one phone. Contract (04), security (07), integration (08) and non-functional (09) checklists are closed. Now the deployment design checklist `tools/checklists/design/10_deployment.json` is audited in 7 batches, one per subtab. Print the checkpoints: `python3 -B docs/reviews/deploy-design/show_batch.py 4` (md5 `7e0440ba4962e123682b237466be003b`). Approvals are PROVISIONAL (Developer's delegation); the Developer signs once at the end; rows that need the final signature stay pending. AGENTS.md "Checklist Audit Loop" applies.
-Deployment home: `design/deployment/deployment-design.json` — new in this batch: `change_control_2026_12` + HO-DEP-05. It extends the contract change control (`contracts/catalog.json` governance.change_control) to every change. Masters: AGENTS.md, `tools/versioning/release.py`, `.github/workflows/release.yml`, `frontend/pubspec.yaml`. Batches 1–3 are closed or closing.
+Deployment home: `design/deployment/deployment-design.json` — new in this batch: `change_control_2026_12` + HO-DEP-05. It extends the contract change control (`contracts/catalog.json` governance.change_control) to every change. Masters: AGENTS.md, `tools/versioning/release.py`, `.github/workflows/release.yml`, `apps/frontend/pubspec.yaml`. Batches 1–3 are closed or closing.
 
 ## 1. What to audit
 All 43 checkpoints S4-L1-1.1 … S4-L2-6.12. Author's verdicts and evidence: `docs/reviews/deploy-design/batch04-change.json`.

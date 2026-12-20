@@ -21,9 +21,9 @@
       "type": "string"
     },
     "manifestVersion": {
-      "description": "SemVer 2.0.0 version of this manifest; projects pin it. A change carries +suffix naming the change (tools/versioning/check_versions.py).",
+      "description": "SemVer 2.0.0 version of this manifest; projects pin it.",
       "type": "string",
-      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(\\+[0-9a-z]+(-[0-9a-z]+)*)?$"
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
     },
     "title": {
       "type": "string",
@@ -50,9 +50,7 @@
         "folderNameCase",
         "duplicateHash",
         "duplicateAllowed",
-        "documentsListed",
-        "caseExceptions",
-        "waiveredFindings"
+        "documentsListed"
       ],
       "properties": {
         "unlistedTopLevel": {
@@ -91,41 +89,6 @@
         "documentsListed": {
           "description": "false = the manifest lists folders and predefined files only; documents are checkpoints on the tab where they are written.",
           "const": false
-        },
-        "caseExceptions": {
-          "description": "Directory paths exempt from the folderNameCase rule (platform-fixed names).",
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "uniqueItems": true
-        },
-        "waiveredFindings": {
-          "description": "Recorded exceptions: findings matching rule+path are reported as warnings, not errors.",
-          "type": "array",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "rule",
-              "path",
-              "reason"
-            ],
-            "properties": {
-              "rule": {
-                "type": "string"
-              },
-              "path": {
-                "type": "string"
-              },
-              "reason": {
-                "type": "string",
-                "minLength": 1
-              }
-            }
-          },
-          "uniqueItems": true
         }
       }
     },
@@ -264,7 +227,8 @@
             "required",
             "optional",
             "conditional"
-          ]
+          ],
+          "description": "required = exists from the first commit; conditional = created when its condition becomes true, never before; optional = the project decides."
         },
         "condition": {
           "description": "When a conditional entry applies, stated as a yes/no fact.",
@@ -276,7 +240,7 @@
           "minLength": 1
         },
         "closed": {
-          "description": "true = a subfolder inside this folder that is not listed is an error; files are not checked by name.",
+          "description": "Every folder: true = a subfolder that is not listed is an error, at every depth; false = needs openReason.",
           "type": "boolean"
         },
         "repeat": {
@@ -301,6 +265,16 @@
         "pathIsPrefix": {
           "description": "true = path names a file prefix; the extension is chosen by the platform.",
           "type": "boolean"
+        },
+        "openReason": {
+          "description": "Who names the subfolders of an open folder.",
+          "type": "string",
+          "minLength": 1
+        },
+        "mirrors": {
+          "description": "This folder may also hold the same subfolders as the named folder.",
+          "type": "string",
+          "pattern": "/$"
         }
       },
       "allOf": [
@@ -369,12 +343,67 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "folder"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "closed"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "openReason"
+                  ]
+                },
+                {
+                  "required": [
+                    "mirrors"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "closed"
+            ],
+            "properties": {
+              "closed": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "openReason"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "openReason"
+              ]
+            }
+          }
         }
       ]
     },
     "stage": {
       "enum": [
         "overview",
+        "agents",
         "requirements",
         "design",
         "implementation",
@@ -392,7 +421,7 @@
       "required": [
         "order",
         "stage",
-        "page",
+        "subtab",
         "title",
         "lead",
         "syntax",
@@ -408,9 +437,10 @@
         "stage": {
           "$ref": "#/$defs/stage"
         },
-        "page": {
+        "subtab": {
+          "description": "Name of one part of this file.",
           "type": "string",
-          "pattern": "^Workshop/folders/[0-9]{2}_[a-z-]+/01_[a-z-]+\\.html$"
+          "pattern": "^[0-9]{2}_[a-z-]+$"
         },
         "title": {
           "type": "string",
@@ -465,6 +495,80 @@
           "items": {
             "type": "string",
             "minLength": 1
+          }
+        },
+        "workOrder": {
+          "description": "Where to start: the work order of a map, phase or tab (ETVX entry -> task -> verification -> exit; ISO/IEC/IEEE 24774 process description).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "scope",
+              "title",
+              "beforeStep1",
+              "steps"
+            ],
+            "properties": {
+              "scope": {
+                "enum": [
+                  "map",
+                  "phase",
+                  "tab"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "beforeStep1": {
+                "type": "string",
+                "minLength": 1
+              },
+              "steps": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "step",
+                    "work",
+                    "exitGate",
+                    "cadence",
+                    "startsWhen",
+                    "doneWhen"
+                  ],
+                  "properties": {
+                    "step": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "work": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "exitGate": {
+                      "description": "Checkpoint ID of the exit gate; empty when the page has no numbered gate yet.",
+                      "type": "string",
+                      "pattern": "^([0-9]+\\.[0-9]+)?$"
+                    },
+                    "cadence": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "startsWhen": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "doneWhen": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

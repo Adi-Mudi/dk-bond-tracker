@@ -18,7 +18,7 @@
 Exports: **none** (no-export ruling). The query shapes and measured plans are in `design/db/physical/P3_indexes.md` (Q1–Q12) and `inputs/inputs_baseline.md` §7.
 
 ## 2. Spec examples loaded (S4-11.2)
-`design/db/physical/tests/test_p8_examples.py` loads the Given/When/Then examples of the DB requirements as sample rows, through the real migration, with 0 key, null or foreign-key conflicts. Examples used:
+`tests/integration/test_p8_examples.py` loads the Given/When/Then examples of the DB requirements as sample rows, through the real migration, with 0 key, null or foreign-key conflicts. Examples used:
 - the 8-card portfolio roster (PF-H7);
 - the TDS example ₹41,175 + ₹4,575;
 - the one-active-ISIN example (DBC-01);

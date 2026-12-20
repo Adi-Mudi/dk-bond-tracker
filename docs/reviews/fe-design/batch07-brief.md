@@ -5,11 +5,11 @@
 Repository (absolute): `/mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_excel_dashboard` · branch `contract-upgrade` · audit the commit named in the dispatch message; read files with `git show <commit>:<path>`.
 
 ## 0. Background
-The app: Flutter Android app + embedded Python engine, one owner, one phone, no server, no export. The front-end design (`frontend/confirmed/`, `design/frontend/`) is LOCKED by the Developer and is good; it was never checked against its checklist. This audit reads it and changes nothing in it. A point that would change a screen goes to the Developer, so be sure before you raise one: quote the file and say what the owner would see. Checklist: `tools/checklists/design/03_front-end.json`, 13 batches; print this one with `python3 -B docs/reviews/fe-design/show_batch.py 7` (md5 `7bca8ed4afbd6d4d7f46f2f476cee701`). Verdict `gap` = missing. Approvals are PROVISIONAL; the Developer signs once at the end.
+The app: Flutter Android app + embedded Python engine, one owner, one phone, no server, no export. The front-end design (`design/frontend/stitch/confirmed/`, `design/frontend/`) is LOCKED by the Developer and is good; it was never checked against its checklist. This audit reads it and changes nothing in it. A point that would change a screen goes to the Developer, so be sure before you raise one: quote the file and say what the owner would see. Checklist: `tools/checklists/design/03_front-end.json`, 13 batches; print this one with `python3 -B docs/reviews/fe-design/show_batch.py 7` (md5 `7bca8ed4afbd6d4d7f46f2f476cee701`). Verdict `gap` = missing. Approvals are PROVISIONAL; the Developer signs once at the end.
 New in this batch, all outside the locked folders: points FE-S-15 and FE-B-07, a corrected suggestion for FE-S-07 in `developer-list.json`, and the part `questions` in `screen-texts.proposed.json`.
 
 ## 1. What to audit
-All 71 checkpoints S7-L1-1.1 … S7-L4-8.2. Author's verdicts and evidence: `docs/reviews/fe-design/batch07-patterns.json` (file names without a folder are in `frontend/confirmed/`, mostly `essentials/`).
+All 71 checkpoints S7-L1-1.1 … S7-L4-8.2. Author's verdicts and evidence: `docs/reviews/fe-design/batch07-patterns.json` (file names without a folder are in `design/frontend/stitch/confirmed/`, mostly `essentials/`).
 Look hardest at: FE-S-15 — is it true in the database (trigger B7), the contract (updatePayment, moveBond, updateBond) and DBC-24 that a saved payment or move can never be corrected, and is the suggestion sound?; is the corrected FE-S-07 possible with updateBond?; is anything called "not written" in FE-B-07 written somewhere after all?; does each cited section really contain the rule of a `pass` row?; the 8 "n/a" verdicts.
 
 ## 2. How to judge

@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-design",
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
- "version": "1.2.7+own-security-check",
+ "version": "1.2.8-dev.2+files-moved-to-the-new-folder-plan",
  "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
  "date": "2026-12-17",
  "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
@@ -12,14 +12,14 @@
  "sources": {
   "baseline": "legacy/pre-professional/docs/planning/dk_bond_tracker_security_plan_v1.json (v1.1.0, approved 2026-12-06 — read-only, left in place)",
   "backend_auth": [
-   "design/backend/auth/auth-outline.json",
-   "design/backend/auth/auth-detail.json"
+   "design/backend/auth-security/auth-outline.json",
+   "design/backend/auth-security/auth-detail.json"
   ],
   "backend_integrations": [
    "design/backend/integrations/integration-detail.json"
   ],
   "backend_runtime": [
-   "design/backend/runtime/runtime-detail.json"
+   "design/backend/runtime-config/runtime-detail.json"
   ],
   "db_governance": [
    "design/db/governance/classification.csv",
@@ -43,11 +43,11 @@
   },
   "A3_trust_boundaries": {
    "adds_to": "baseline 3_assets_and_threat_model.trust_boundaries",
-   "text": "(a) Flutter shell ↔ engine over loopback HTTP: the per-run CSPRNG nonce in X-DKBT-Nonce (≥ 128 bits, never on disk — design/backend/auth/auth-outline.json); (b) engine ↔ Gmail API (OAuth 2.0 installed-app flow, PKCE, scope gmail.send only, no openid / ID token — design/backend/auth/auth-detail.json); (c) engine ↔ GitHub Releases (unauthenticated); (d) engine ↔ market sources (HTTPS scrape behind the outbound allow-list — design/backend/integrations/integration-detail.json S8-L2-3.1); (e) shell ↔ Android Keystore (SecretStore port)."
+   "text": "(a) Flutter shell ↔ engine over loopback HTTP: the per-run CSPRNG nonce in X-DKBT-Nonce (≥ 128 bits, never on disk — design/backend/auth-security/auth-outline.json); (b) engine ↔ Gmail API (OAuth 2.0 installed-app flow, PKCE, scope gmail.send only, no openid / ID token — design/backend/auth-security/auth-detail.json); (c) engine ↔ GitHub Releases (unauthenticated); (d) engine ↔ market sources (HTTPS scrape behind the outbound allow-list — design/backend/integrations/integration-detail.json S8-L2-3.1); (e) shell ↔ Android Keystore (SecretStore port)."
   },
   "A4_threat_model": {
    "adds_to": "baseline 3_assets_and_threat_model.stride_findings_prioritized",
-   "text": "The auth-flow threat model (STRIDE per element, another app on the phone calling the loopback port, nonce theft, OAuth redirect interception) is in design/backend/auth/auth-detail.json (threat model for auth flows) and extends this plan; vendor-side threats (spoofed or oversized responses, redirect off the allow-list, block pages) are in design/backend/integrations/integration-detail.json. Re-run on every new boundary (baseline method)."
+   "text": "The auth-flow threat model (STRIDE per element, another app on the phone calling the loopback port, nonce theft, OAuth redirect interception) is in design/backend/auth-security/auth-detail.json (threat model for auth flows) and extends this plan; vendor-side threats (spoofed or oversized responses, redirect off the allow-list, block pages) are in design/backend/integrations/integration-detail.json. Re-run on every new boundary (baseline method)."
   },
   "A5_auth": {
    "replaces": "baseline SEC-14 / SEC-15 \"Drive OAuth\" wording",
@@ -67,7 +67,7 @@
   },
   "A9_supply_chain": {
    "replaces": "baseline SEC-07 / SEC-P1 / SEC-P10 \"pending\" text and the \"853 python tests\" counts",
-   "text": "Design fixed in design/backend/runtime/runtime-detail.json: requirements.lock with hashes (S10-L2-4.1), pip-audit + osv-scanner weekly (S10-L4-8.1) and a dependency audit on every PR that blocks HIGH / CRITICAL (design/backend/auth/auth-detail.json, CI security checks), CycloneDX SBOM on every CI build (S10-L4-8.2), secret scanning (SEC-P10). Not wired yet (TP3-P10) — wiring is implementation step 1 work. The legacy test suite was deleted 2026-12-15 (be-lock BE-LEGACY-TESTS); the new test plan lives in tests/ and the requirements test plan."
+   "text": "Design fixed in design/backend/runtime-config/runtime-detail.json: requirements.lock with hashes (S10-L2-4.1), pip-audit + osv-scanner weekly (S10-L4-8.1) and a dependency audit on every PR that blocks HIGH / CRITICAL (design/backend/auth-security/auth-detail.json, CI security checks), CycloneDX SBOM on every CI build (S10-L4-8.2), secret scanning (SEC-P10). Not wired yet (TP3-P10) — wiring is implementation step 1 work. The legacy test suite was deleted 2026-12-15 (be-lock BE-LEGACY-TESTS); the new test plan lives in tests/ and the requirements test plan."
   },
   "A10_logging": {
    "replaces": "baseline SEC-09 \"pending code review\"",
@@ -230,7 +230,7 @@
   "sections": {
    "1_scope_and_context": {
     "in_scope": [
-     "Flutter frontend (frontend/app — currently skeleton; all future UI code)",
+     "Flutter frontend (apps/frontend/app — currently skeleton; all future UI code)",
      "Depository fetch pipeline (NSDL/CDSL) and cached bond_master facts",
      "Google Drive backup connect/restore flow",
      "Android app package and its update-check flow (App Release)",
@@ -340,7 +340,7 @@
      },
      {
       "threat": "T — tampered APK / allowBackup restore attack",
-      "mitigation": "allowBackup=false + networkSecurityConfig + release signature check (SEC-13; legacy manifest already had allowBackup=false — must port to frontend/app)",
+      "mitigation": "allowBackup=false + networkSecurityConfig + release signature check (SEC-13; legacy manifest already had allowBackup=false — must port to apps/frontend/app)",
       "status": "pending port to Flutter manifest"
      },
      {
@@ -458,12 +458,12 @@
      },
      {
       "id": "SEC-13",
-      "text": "Flutter AndroidManifest declares android:allowBackup=false and a networkSecurityConfig (as the legacy manifest already did), and in-app update installs verify the APK signature/checksum against scripts/check-release-signature.sh + DKBT_RELEASE_FINGERPRINT before applying.",
+      "text": "Flutter AndroidManifest declares android:allowBackup=false and a networkSecurityConfig (as the legacy manifest already did), and in-app update installs verify the APK signature/checksum against config/scripts/check-release-signature.sh + DKBT_RELEASE_FINGERPRINT before applying.",
       "maps_to": "Android manifest hardening; src/updater.py; android-release.yml"
      },
      {
       "id": "SEC-14",
-      "text": "All backend/depository/Drive traffic uses TLS 1.2+; Drive OAuth uses PKCE; no cleartext traffic permitted (networkSecurityConfig enforce).",
+      "text": "All apps/backend/depository/Drive traffic uses TLS 1.2+; Drive OAuth uses PKCE; no cleartext traffic permitted (networkSecurityConfig enforce).",
       "maps_to": "ASVS V9 communication; GDPR security of processing"
      },
      {
@@ -681,7 +681,7 @@
    },
    {
     "id": "SEC-P8",
-    "item": "Retire legacy export/share modules (src/export_csv.py, src/share.py, legacy android ExportProvider) and port allowBackup=false + networkSecurityConfig to frontend/app manifest",
+    "item": "Retire legacy export/share modules (src/export_csv.py, src/share.py, legacy android ExportProvider) and port allowBackup=false + networkSecurityConfig to apps/frontend/app manifest",
     "owner": "Developer",
     "severity": "MAJOR — closes F-02/F-03 gaps",
     "status": "DECIDED-deferred-to-phase",
@@ -1085,7 +1085,7 @@
     "A05 Injection": "parameterised SQL (SEC-05), plain-text rendering of vendor text",
     "A06 Insecure Design": "this design + threat model before code",
     "A07 Authentication Failures": "app lock (SEC-02), nonce (SEC-15), OAuth PKCE",
-    "A08 Software or Data Integrity Failures": "release APKs built and signed only by this repository's CI (SEC-08); in-app update installs verify the APK signature / checksum with scripts/check-release-signature.sh (SEC-13); the update check itself is a version compare against GitHub Releases over TLS (no signed payload); raw fetch results kept (DBC-13)",
+    "A08 Software or Data Integrity Failures": "release APKs built and signed only by this repository's CI (SEC-08); in-app update installs verify the APK signature / checksum with config/scripts/check-release-signature.sh (SEC-13); the update check itself is a version compare against GitHub Releases over TLS (no signed payload); raw fetch results kept (DBC-13)",
     "A09 Logging & Alerting Failures": "structured logs without personal data (SEC-09, A10_logging)",
     "A10 Mishandling of Exceptional Conditions": "central error handler, safe Problem bodies, fail closed"
    },
@@ -1110,7 +1110,7 @@
    "independent_review": "AGY and OpenCode audit every subtab with the same brief before lock (docs/reviews/security-design/)",
    "raci": {
     "1 Security Design": "R PM · A Developer · C AGY, OpenCode · I back-end lane",
-    "2 Identity & access": "R PM · A Developer · C auditors, back-end auth (design/backend/auth/) · I front-end owner",
+    "2 Identity & access": "R PM · A Developer · C auditors, back-end auth (design/backend/auth-security/) · I front-end owner",
     "3 Data & transport": "R PM · A Developer · C auditors, DB lane (design/db/) · I back-end lane",
     "4 Application & API": "R PM · A Developer · C auditors, contract lane · I back-end lane",
     "5 DevSecOps & threat model": "R PM · A Developer (CI owner) · C auditors · I all lanes",
@@ -1130,7 +1130,7 @@
  "handoffs": [
   {
    "id": "HO-SEC-01",
-   "to": "back-end design (design/backend/auth/auth-detail.json) + contract (contracts/openapi.yaml info.description) via change request",
+   "to": "back-end design (design/backend/auth-security/auth-detail.json) + contract (contracts/openapi.yaml info.description) via change request",
    "item": "DNS-rebinding guard: the engine answers only when the Host header is 127.0.0.1:5000 or localhost:5000 (else 421 / 400 Problem), in addition to the nonce and no-CORS (threat-model.json T-03, asvs-l2.csv V4).",
    "status": "open",
    "raised": "2026-12-17",
@@ -1138,7 +1138,7 @@
   },
   {
    "id": "HO-SEC-02",
-   "to": "back-end design (design/backend/auth/auth-detail.json S7-L2-4.2 GrantLost, data-access R21 disconnect) via change request — part of the CR-API-05 follow-up HO-CT-10",
+   "to": "back-end design (design/backend/auth-security/auth-detail.json S7-L2-4.2 GrantLost, data-access R21 disconnect) via change request — part of the CR-API-05 follow-up HO-CT-10",
    "item": "When the Gmail grant is lost (invalid_grant) or disconnected, clear the Gmail grant only (delete the SecretStore token; Prefs.gmailConnected becomes false). Do not write app_settings.is_drive_connected — since OD-3 it means the Drive backup grant (false until the owner connects Drive).",
    "status": "open",
    "raised": "2026-12-17",
@@ -1154,7 +1154,7 @@
   },
   {
    "id": "HO-SEC-04",
-   "to": "app build (frontend/android scaffold — not the locked front-end design) at implementation start",
+   "to": "app build (apps/frontend/android scaffold — not the locked front-end design) at implementation start",
    "item": "Release manifest: add android.permission.INTERNET to src/main (today only debug / profile have it, so a release build cannot open the loopback socket) and android.permission.USE_BIOMETRIC; decide whether network_security_config keeps localhost or only 127.0.0.1; keep base-config cleartext off and no user CAs in release.",
    "status": "open",
    "raised": "2026-12-17",
@@ -1162,7 +1162,7 @@
   },
   {
    "id": "HO-SEC-05",
-   "to": "app build (frontend/android scaffold) at implementation start",
+   "to": "app build (apps/frontend/android scaffold) at implementation start",
    "item": "Release build hardening: a release signingConfig from the CI keystore (the scaffold signs release with the debug key), isMinifyEnabled + isShrinkResources (R8) with keep rules, confirm only the launcher activity is exported and the OAuth return is the only deep link.",
    "status": "open",
    "raised": "2026-12-17",
@@ -1171,7 +1171,7 @@
   {
    "id": "HO-SEC-06",
    "to": "Developer (CI / repository)",
-   "item": "(1) Pin third-party actions by commit hash and set least-privilege permissions per workflow / job; (2) add SLSA build provenance (GitHub artifact attestation) to release.yml; (3) SECURITY.md: add the patch SLA (critical 7 / high 30 / medium 90 days) and a stated support period per release. (4) Add the Android release job (build the APK once, sign with the release key from Actions secrets, verify with scripts/check-release-signature.sh, attach to the GitHub release) — release.yml today creates the release without an APK.",
+   "item": "(1) Pin third-party actions by commit hash and set least-privilege permissions per workflow / job; (2) add SLSA build provenance (GitHub artifact attestation) to release.yml; (3) SECURITY.md: add the patch SLA (critical 7 / high 30 / medium 90 days) and a stated support period per release. (4) Add the Android release job (build the APK once, sign with the release key from Actions secrets, verify with config/scripts/check-release-signature.sh, attach to the GitHub release) — release.yml today creates the release without an APK.",
    "status": "open",
    "raised": "2026-12-17",
    "source": "security checklist batch 5 (S5-L1-1.5, 1.7; S5-L3-6.1, 6.5)"
@@ -1186,26 +1186,26 @@
   }
  ],
  "identity_access_2026_12": {
-  "note": "Identity & access (checklist 07 subtab 2), 2026-12-17 — PROVISIONAL. The detailed design lives in the locked back-end auth design (design/backend/auth/, ADR-BE-0006); this section states the security decisions and points there.",
-  "principals": "One human (the owner) and three credentials that never mix: (1) the app lock — Android biometric class 3 or device credential (SEC-02); (2) the loopback nonce — per engine run, CSPRNG ≥ 128 bits, memory only, sent in X-DKBT-Nonce (SEC-15); (3) the Google grant — OAuth 2.0 authorization code + PKCE S256, scope gmail.send (drive.appdata only with SEC-P7), refresh token in the Keystore (SEC-11). design/backend/auth/auth-detail.json › checkpoints.S7-L2-4.10.",
-  "login_and_mfa": "No accounts, no passwords, no sign-up, no recovery flow: access = device unlock + app lock. MFA in the account sense does not exist; the device unlock plus the app lock (biometric or device credential, which Android binds to the owner) are the two gates. Every operation is marked open or protected in the contract (48 nonce-protected, 2 public OAuth redirects). design/backend/auth/auth-outline.json › checkpoints.S7-L1-1.2 / 1.3 / 1.4 / 1.10 / 1.11.",
+  "note": "Identity & access (checklist 07 subtab 2), 2026-12-17 — PROVISIONAL. The detailed design lives in the locked back-end auth design (design/backend/auth-security/, ADR-BE-0006); this section states the security decisions and points there.",
+  "principals": "One human (the owner) and three credentials that never mix: (1) the app lock — Android biometric class 3 or device credential (SEC-02); (2) the loopback nonce — per engine run, CSPRNG ≥ 128 bits, memory only, sent in X-DKBT-Nonce (SEC-15); (3) the Google grant — OAuth 2.0 authorization code + PKCE S256, scope gmail.send (drive.appdata only with SEC-P7), refresh token in the Keystore (SEC-11). design/backend/auth-security/auth-detail.json › checkpoints.S7-L2-4.10.",
+  "login_and_mfa": "No accounts, no passwords, no sign-up, no recovery flow: access = device unlock + app lock. MFA in the account sense does not exist; the device unlock plus the app lock (biometric or device credential, which Android binds to the owner) are the two gates. Every operation is marked open or protected in the contract (48 nonce-protected, 2 public OAuth redirects). design/backend/auth-security/auth-outline.json › checkpoints.S7-L1-1.2 / 1.3 / 1.4 / 1.10 / 1.11.",
   "assurance_levels": "Plain equivalent of NIST SP 800-63-4: IAL n/a (no identity proofing — one self-asserted owner); FAL n/a for the engine (no federation into the app). App entry: AAL2-equivalent only with the shipped defaults — biometric app lock ON (class 3) and lockTimeout not \"never\" (possession of the unlocked phone + biometric). Degraded, by the owner's own choice: with biometricLock off or lockTimeout \"never\", entry rests on the phone's own lock alone; with the device-credential fallback (PIN / pattern / password) the app lock is a memorized secret — AAL1-equivalent. Weakening the app lock asks for the biometric / device credential first (SEC-02). Google's own sign-in governs the Gmail grant.",
-  "lockout": "App lock failures use Android's own BiometricPrompt / device-credential lockout as is (SEC-02); the shell does not log those attempts itself — Android keeps the lockout state, and an app-side security-event log of app-lock failures is deferred (no remote log exists to send it to; local-only log would add little). Engine: no login endpoint to brute force; a wrong or missing nonce is 401 on loopback only, the nonce is 128-bit random, so no rate limit is placed on 401s, and every 401 is logged as security event auth_failed (operationId, reason; never the header value) (design/backend/auth/auth-detail.json › checkpoints.S7-L4-6.1, 6.2, S7-L5-7.1).",
+  "lockout": "App lock failures use Android's own BiometricPrompt / device-credential lockout as is (SEC-02); the shell does not log those attempts itself — Android keeps the lockout state, and an app-side security-event log of app-lock failures is deferred (no remote log exists to send it to; local-only log would add little). Engine: no login endpoint to brute force; a wrong or missing nonce is 401 on loopback only, the nonce is 128-bit random, so no rate limit is placed on 401s, and every 401 is logged as security event auth_failed (operationId, reason; never the header value) (design/backend/auth-security/auth-detail.json › checkpoints.S7-L4-6.1, 6.2, S7-L5-7.1).",
   "tokens_and_sessions": {
-   "nonce": "type opaque random value; lifetime one engine run; rotation every run, no overlap; revocation = end the run (close the app); storage: memory in the shell and engine, never on disk or in a URL (design/backend/auth/auth-detail.json › checkpoints.S7-L2-4.1, 4.4, 4.6, 4.12)",
+   "nonce": "type opaque random value; lifetime one engine run; rotation every run, no overlap; revocation = end the run (close the app); storage: memory in the shell and engine, never on disk or in a URL (design/backend/auth-security/auth-detail.json › checkpoints.S7-L2-4.1, 4.4, 4.6, 4.12)",
    "google_access_token": "memory only, sent only to Google, never accepted by the engine",
-   "google_refresh_token": "Android Keystore-backed storage (SEC-11). Rotation is Google's choice — the engine cannot force it: whenever a token response carries a new refresh token, the stored one is replaced in one write. invalid_grant (revoked, expired or reused) = grant lost: the token is deleted from the SecretStore and the owner reconnects. Revoked at Google and deleted locally on disconnectGmail (design/backend/auth/auth-detail.json › checkpoints.S7-L2-4.2, 4.4, 4.18). Alignment override (OD-3, CR-API-05): a lost or revoked Gmail grant clears the Gmail grant (Prefs.gmailConnected, derived from the SecretStore) — it does NOT touch app_settings.is_drive_connected, which now means the Drive backup grant only; the locked auth-detail S7-L2-4.2 / R21 text still writes is_drive_connected — handoff HO-SEC-02.",
-   "session_policy": "idle limit = app lock timeout (app_settings.lock_timeout: immediate / 1 min / 5 min / never, ST-P3 and the schema check ck_app_settings_lock_timeout; 'never' locks the app only at its start) enforced by the shell before any screen; absolute limit = one engine run; one client per run; \"logout all\" after suspected compromise = disconnect Gmail + close the app (new nonce) (design/backend/auth/auth-detail.json › checkpoints.S7-L2-4.11)",
-   "jwt": "no JWT or ID token is issued or verified (no openid scope) — algorithm pinning, aud / iss and JWKS rows are not applicable (design/backend/auth/auth-detail.json › checkpoints.S7-L2-4.9)",
+   "google_refresh_token": "Android Keystore-backed storage (SEC-11). Rotation is Google's choice — the engine cannot force it: whenever a token response carries a new refresh token, the stored one is replaced in one write. invalid_grant (revoked, expired or reused) = grant lost: the token is deleted from the SecretStore and the owner reconnects. Revoked at Google and deleted locally on disconnectGmail (design/backend/auth-security/auth-detail.json › checkpoints.S7-L2-4.2, 4.4, 4.18). Alignment override (OD-3, CR-API-05): a lost or revoked Gmail grant clears the Gmail grant (Prefs.gmailConnected, derived from the SecretStore) — it does NOT touch app_settings.is_drive_connected, which now means the Drive backup grant only; the locked auth-detail S7-L2-4.2 / R21 text still writes is_drive_connected — handoff HO-SEC-02.",
+   "session_policy": "idle limit = app lock timeout (app_settings.lock_timeout: immediate / 1 min / 5 min / never, ST-P3 and the schema check ck_app_settings_lock_timeout; 'never' locks the app only at its start) enforced by the shell before any screen; absolute limit = one engine run; one client per run; \"logout all\" after suspected compromise = disconnect Gmail + close the app (new nonce) (design/backend/auth-security/auth-detail.json › checkpoints.S7-L2-4.11)",
+   "jwt": "no JWT or ID token is issued or verified (no openid scope) — algorithm pinning, aud / iss and JWKS rows are not applicable (design/backend/auth-security/auth-detail.json › checkpoints.S7-L2-4.9)",
    "cookies": "none — the engine sets no cookies; the OAuth state is a single-use CSPRNG value held in engine memory"
   },
-  "oauth": "Authorization code + PKCE S256 in the system browser (Custom Tabs, RFC 8252), never a WebView; exact redirect URI http://127.0.0.1:5000/auth/google/callback; single-use state; no implicit or password grant (design/backend/auth/auth-outline.json › checkpoints.S7-L1-1.8). Client secret question open (TP3-P8, HO-CT-08, risks.json R-03).",
-  "sender_constraint": "Bearer tokens accepted with reason: Google offers no DPoP / mTLS for this client, the tokens never leave the phone, the grant only sends e-mail (no money movement, no data export) (design/backend/auth/auth-detail.json › checkpoints.S7-L2-4.17).",
-  "roles_and_enforcement": "One principal, one role (the shell holding the nonce) — roles.json; no superuser, no admin. Enforcement: one nonce guard middleware before routing (default deny: any route not in the 2-item public allow-list needs the nonce), then business guards in the services on every door — HTTP, jobs and first start (SEC-16; design/backend/auth/auth-outline.json › checkpoints.S7-L1-2.1 / 2.2 / 2.3). Authorization model: none beyond the nonce (single owner); object ownership checks are not needed because every object belongs to the one owner.",
-  "privileged_actions": "Dangerous actions are the ones that weaken protection: turning the app lock off or lengthening lock_timeout asks for the biometric / device credential first (SEC-02, auth-outline handoff); connecting Gmail requires Google's consent screen; deletes of held bonds and goals are refused by the services (SEC-16). No standing admin rights exist to review. (design/backend/auth/auth-detail.json › checkpoints.S7-L3-5.7)",
+  "oauth": "Authorization code + PKCE S256 in the system browser (Custom Tabs, RFC 8252), never a WebView; exact redirect URI http://127.0.0.1:5000/auth/google/callback; single-use state; no implicit or password grant (design/backend/auth-security/auth-outline.json › checkpoints.S7-L1-1.8). Client secret question open (TP3-P8, HO-CT-08, risks.json R-03).",
+  "sender_constraint": "Bearer tokens accepted with reason: Google offers no DPoP / mTLS for this client, the tokens never leave the phone, the grant only sends e-mail (no money movement, no data export) (design/backend/auth-security/auth-detail.json › checkpoints.S7-L2-4.17).",
+  "roles_and_enforcement": "One principal, one role (the shell holding the nonce) — roles.json; no superuser, no admin. Enforcement: one nonce guard middleware before routing (default deny: any route not in the 2-item public allow-list needs the nonce), then business guards in the services on every door — HTTP, jobs and first start (SEC-16; design/backend/auth-security/auth-outline.json › checkpoints.S7-L1-2.1 / 2.2 / 2.3). Authorization model: none beyond the nonce (single owner); object ownership checks are not needed because every object belongs to the one owner.",
+  "privileged_actions": "Dangerous actions are the ones that weaken protection: turning the app lock off or lengthening lock_timeout asks for the biometric / device credential first (SEC-02, auth-outline handoff); connecting Gmail requires Google's consent screen; deletes of held bonds and goals are refused by the services (SEC-16). No standing admin rights exist to review. (design/backend/auth-security/auth-detail.json › checkpoints.S7-L3-5.7)",
   "segregation_of_duties": "not applicable inside the app (one person, no approve step); in the delivery process the author (PM) and the approver (the Developer) are different, and releases are signed only by CI (SEC-08).",
   "machine_identity": "Service accounts / API keys: none in the app. CI uses GitHub Actions secrets for the release keystore (SEC-19), owner the Developer, rotation when a maintainer changes or the key is exposed; GitHub's OIDC workload identity is intended where an action supports it (not yet used: no workflow in .github/workflows/ sets id-token: write). The Google OAuth client id is public (PKCE). No SSO, SCIM, joiner-mover-leaver or break-glass account: one owner on one phone — if the app lock fails, Android's device credential is the fallback; if the phone is lost, the data is lost unless a Drive backup exists (SEC-P7).",
-  "access_review": "Quarterly with the contract audit cadence: the Developer checks the Google grant scopes (exactly gmail.send), GitHub repository collaborators and Actions secrets (design/backend/auth/auth-detail.json › checkpoints.S7-L5-7.4 release checklist)."
+  "access_review": "Quarterly with the contract audit cadence: the Developer checks the Google grant scopes (exactly gmail.send), GitHub repository collaborators and Actions secrets (design/backend/auth-security/auth-detail.json › checkpoints.S7-L5-7.4 release checklist)."
  },
  "data_transport_2026_12": {
   "note": "Data & transport (checklist 07 subtab 3), 2026-12-17 — PROVISIONAL. Authorities: design/db/governance/classification.csv (per column), design/db/governance/retention-and-erasure.md (retention, ROPA, DPIA screening, breach), crypto-policy.json, A2 / A6 / A7 / A8 / A10.",
@@ -1235,7 +1235,7 @@
    "certificates": "none of our own: no server, no TLS certificate to renew; outbound trust uses the platform CA store.",
    "pinning": "not applicable with reason: outbound hosts are public websites and Google APIs that rotate certificates; Google advises against pinning its APIs; platform trust + no user-added CAs in release is the control.",
    "hsts": "not applicable: no web origin is served (the engine is loopback-only and serves no browser pages except the OAuth callback redirect on 127.0.0.1).",
-   "android_network_config": "Existing scaffold (inspected 2026-12-17): frontend/android/app/src/main/AndroidManifest.xml sets allowBackup=\"false\" and networkSecurityConfig; frontend/android/app/src/main/res/xml/network_security_config.xml has base-config cleartextTrafficPermitted=\"false\" and a domain-config allowing cleartext only for 127.0.0.1 and localhost (both are the loopback engine). No user-added CA trust is declared (release default = system CAs only). Release permissions (CR-SEC-04), exactly these, each with its purpose: INTERNET — the loopback engine socket and the outbound HTTPS calls (market sources, Gmail, update check); USE_BIOMETRIC — the app lock. No other permission in version 1 (no notifications — OD-AR-1; no storage, contacts, location, camera or microphone); a new permission needs a change request (devsecops_2026_12.pipeline.dependency_health). Gaps for the build: the main manifest has no INTERNET permission (only debug / profile do — a release build could not open even the loopback socket) and no USE_BIOMETRIC; whether to keep localhost or only 127.0.0.1 — handoff HO-SEC-04."
+   "android_network_config": "Existing scaffold (inspected 2026-12-17): apps/frontend/android/app/src/main/AndroidManifest.xml sets allowBackup=\"false\" and networkSecurityConfig; apps/frontend/android/app/src/main/res/xml/network_security_config.xml has base-config cleartextTrafficPermitted=\"false\" and a domain-config allowing cleartext only for 127.0.0.1 and localhost (both are the loopback engine). No user-added CA trust is declared (release default = system CAs only). Release permissions (CR-SEC-04), exactly these, each with its purpose: INTERNET — the loopback engine socket and the outbound HTTPS calls (market sources, Gmail, update check); USE_BIOMETRIC — the app lock. No other permission in version 1 (no notifications — OD-AR-1; no storage, contacts, location, camera or microphone); a new permission needs a change request (devsecops_2026_12.pipeline.dependency_health). Gaps for the build: the main manifest has no INTERNET permission (only debug / profile do — a release build could not open even the loopback socket) and no USE_BIOMETRIC; whether to keep localhost or only 127.0.0.1 — handoff HO-SEC-04."
   },
   "rest_and_keys": {
    "secrets_in_git": "never: SEC-19 (.env.example names only; Actions secrets for CI); CI secret scan SEC-P10 designed, not wired (TP3-P10).",
@@ -1326,7 +1326,7 @@
    "events": "security events: auth_failed (401), oauth_callback_rejected, oauth_connected / disconnected / grant_lost, schema rejections (validation_rejected, errors-detail S9-L4-6.12), limit hits (409 companyLimitExceeded), and settings_changed (the setting's name only, never its value) when the app lock, the lock timeout, e-mail alerts or the e-mail address change (CR-SEC-04; to be added to the errors-and-logs event_catalog — handoff HO-SEC-07) — each with requestId and ts; the actor is always the one owner, so no actor field (auth-detail S7-L5-7.1).",
    "hygiene": "never logged: amounts, ISINs, nonce, tokens, e-mail addresses, bodies, feedback text, query values, OAuth code / state (errors-and-logs logs.never_logged); retention at most 7 days / 5 MB, rotating files (design/backend/errors-logs/errors-detail.json NFR-OBS-001).",
    "denial_alerting": "not applicable as paging: no operator to page; a burst of auth_failed is counted (auth-detail 7.10) and shown in the local log — a repeated 401 after an engine restart is the expected case.",
-   "authz_tests": "planned: nonce-guard tests on every operation (missing / wrong nonce → 401, public pair excepted) and service-guard tests per DBC rule — design/backend/auth/auth-detail.json S7-L3-5.8; evidence file named in the test plan (pre-implementation Stage 4).",
+   "authz_tests": "planned: nonce-guard tests on every operation (missing / wrong nonce → 401, public pair excepted) and service-guard tests per DBC rule — design/backend/auth-security/auth-detail.json S7-L3-5.8; evidence file named in the test plan (pre-implementation Stage 4).",
    "vocabulary": "one scheme: snake_case event names grouped by area (auth_*, oauth_*, fetch_*, job_*) — errors-and-logs.",
    "tamper": "logs stay on the phone in app-private storage (no off-host sink: no server, no telemetry — by design); Android app sandboxing is the access control; accepted risk: a rooted device can alter local logs."
   },
@@ -1335,13 +1335,13 @@
   }
  },
  "devsecops_2026_12": {
-  "note": "DevSecOps & threat model (checklist 07 subtab 5), 2026-12-17 — PROVISIONAL. Pipeline design: design/backend/runtime/runtime-detail.json (S10-*), A9_supply_chain; threat model: threat-model.json; incident: design/backend/auth/incident-runbook.json + baseline breach_response; disclosure: SECURITY.md.",
+  "note": "DevSecOps & threat model (checklist 07 subtab 5), 2026-12-17 — PROVISIONAL. Pipeline design: design/backend/runtime-config/runtime-detail.json (S10-*), A9_supply_chain; threat model: threat-model.json; incident: design/backend/auth-security/incident-runbook.json + baseline breach_response; disclosure: SECURITY.md.",
   "pipeline": {
    "sast_and_sca": "designed: ruff + a security linter (bandit-class) for the engine, flutter analyze for the app, pip-audit + osv-scanner on every PR blocking HIGH / CRITICAL (A9, runtime-detail S10-L4-8.1). Not wired: ci.yml runs tests and the layer check only (TP3-P10, R-01).",
    "pre_commit": "today: a commit-msg hook (user-level hooksPath); designed: a pre-commit secret scan (gitleaks-class) and ruff before push — not set up yet (SEC-P10).",
-   "build_once": "designed: one APK per release, built and signed in CI with the release key (SEC-08, SEC-19), checked by scripts/check-release-signature.sh and attached to the GitHub release — the same file is what the owner installs, no rebuild. Not wired: release.yml today only bumps versions, tags and creates the GitHub release; no workflow builds or signs an APK yet (HO-SEC-06). No staging environment exists.",
+   "build_once": "designed: one APK per release, built and signed in CI with the release key (SEC-08, SEC-19), checked by config/scripts/check-release-signature.sh and attached to the GitHub release — the same file is what the owner installs, no rebuild. Not wired: release.yml today only bumps versions, tags and creates the GitHub release; no workflow builds or signs an APK yet (HO-SEC-06). No staging environment exists.",
    "provenance": "not yet: SLSA build provenance (GitHub artifact attestation, SLSA Build L2) planned with the release job — HO-SEC-06.",
-   "dependency_health": "active: Dependabot weekly for pip, pub and GitHub Actions (.github/dependabot.yml). Designed, not wired: the SBOM licence allow-list check in CI (design/backend/runtime/runtime-detail.json S10-L4-8.3, TP3-P10). Adoption rule (decided here): a new package is added only by change request that records its maintenance activity (release in the last 12 months), licence (on the allow-list) and OpenSSF Scorecard score (≥ 5 or a written reason); for an Android or Flutter SDK it also records the data the SDK collects and the Android permissions it asks for — an SDK that adds a tracker (SEC-06) or a permission the app does not already declare is refused. The change request also records (added 2026-12-20, LIB-4.3, 5.5, 5.6, 6.4): two or more active maintainers or a verified publisher, or a written reason; the security record (a published security policy, the OpenSSF Best Practices badge when there is one, and the time the last three vulnerabilities took to fix); the unsafe options the package offers and the safe setting we use; and, for a package with native code or install scripts, what those scripts do and the difference in the merged Android manifest before and after.",
+   "dependency_health": "active: Dependabot weekly for pip, pub and GitHub Actions (.github/dependabot.yml). Designed, not wired: the SBOM licence allow-list check in CI (design/backend/runtime-config/runtime-detail.json S10-L4-8.3, TP3-P10). Adoption rule (decided here): a new package is added only by change request that records its maintenance activity (release in the last 12 months), licence (on the allow-list) and OpenSSF Scorecard score (≥ 5 or a written reason); for an Android or Flutter SDK it also records the data the SDK collects and the Android permissions it asks for — an SDK that adds a tracker (SEC-06) or a permission the app does not already declare is refused. The change request also records (added 2026-12-20, LIB-4.3, 5.5, 5.6, 6.4): two or more active maintainers or a verified publisher, or a written reason; the security record (a published security policy, the OpenSSF Best Practices badge when there is one, and the time the last three vulnerabilities took to fix); the unsafe options the package offers and the safe setting we use; and, for a package with native code or install scripts, what those scripts do and the difference in the merged Android manifest before and after.",
    "pipeline_hardening": "partial: release.yml sets permissions; the other workflows use the default token, and actions are pinned by major tag (actions/checkout@v4 …), not by commit hash — HO-SEC-06."
   },
   "dynamic": {
@@ -1363,7 +1363,7 @@
   },
   "incident": {
    "severity": "SEV1 data exposure or signing-key leak; SEV2 token or nonce exposure, exploitable vulnerability in a release; SEV3 vulnerability without known exploit. No paging — one owner / developer; the Developer acts on SEV1 the same day.",
-   "actions": "design/backend/auth/incident-runbook.json cases: token stolen (disconnect + revoke), nonce exposed (restart), release key or CI secret exposed (rotate, re-sign, publish fixed release), lost phone (revoke Google grant remotely).",
+   "actions": "design/backend/auth-security/incident-runbook.json cases: token stolen (disconnect + revoke), nonce exposed (restart), release key or CI secret exposed (rotate, re-sign, publish fixed release), lost phone (revoke Google grant remotely).",
    "post_mortem_rotation": "every security incident gets a blameless note in the Issues & Gate record (SEC-10). Rotation: immediately after any suspected leak; by credential — the nonce every run, Google tokens by Google, the APK signing / upload key and its Actions secrets on exposure or maintainer change (Android ties app identity to the signing key; key rotation / lineage only on exposure — same as identity_access_2026_12.machine_identity and crypto-policy.json); workflows use the short-lived per-run github.token; any future personal access token or operational API key rotates every 90 days.",
    "comms": "the owner is the only user: the Developer informs users through the GitHub release notes and SECURITY.md advisories; no executives or customers.",
    "regulatory_clocks": "GDPR 72 h: not applicable (batch 1 regulation_check); NIS2 24 h: not applicable; EU CRA 24 h early warning for actively exploited vulnerabilities: applies only if the APK is placed on the EU market commercially — re-check trigger in regulation_check; DPDP: personal-use exemption.",
@@ -1378,7 +1378,7 @@
   },
   "build_integrity": {
    "sbom": "CycloneDX SBOM on every CI build, archived with the release (runtime-detail S10-L4-8.2) — designed, not wired (TP3-P10).",
-   "signing": "release APKs signed in CI with the release key (SEC-08 / SEC-19) and checked by scripts/check-release-signature.sh; branch protection and review on feat / main are GitHub settings (not verifiable from the repository).",
+   "signing": "release APKs signed in CI with the release key (SEC-08 / SEC-19) and checked by config/scripts/check-release-signature.sh; branch protection and review on feat / main are GitHub settings (not verifiable from the repository).",
    "scanner_owner": "the Developer owns triage of every scanner finding (Dependabot, pip-audit, osv-scanner); the PM files them as Issues & Gate records.",
    "model_kept_current": "see threat_model.definition_of_done and re_model_triggers."
   }
@@ -1434,7 +1434,7 @@
    },
    {
     "artifact": "incident runbook",
-    "path": "design/backend/auth/incident-runbook.json",
+    "path": "design/backend/auth-security/incident-runbook.json",
     "owner": "Developer"
    },
    {
@@ -1455,7 +1455,7 @@
   "pipeline_plan": {
    "ci_gates": "SAST (ruff + bandit-class, flutter analyze), SCA (pip-audit + osv-scanner) blocking HIGH / CRITICAL — defined (devsecops_2026_12.pipeline), not wired (R-01). No open high-severity design finding: every T-xx has a mitigation or an accepted owner.",
    "secrets": "repository scanned 2026-12-17 (pattern scan for cloud keys, GitHub tokens, private keys and hard-coded secrets, legacy/ excluded): 0 findings; gitleaks-class CI scan designed (SEC-P10). Rotation: devsecops_2026_12.incident.post_mortem_rotation.",
-   "sbom_signing": "CycloneDX SBOM per build (runtime-detail S10-L4-8.2) and CI APK signing + verify (SEC-08, scripts/check-release-signature.sh) — defined for every release; not wired (TP3-P10, HO-SEC-06 (4)).",
+   "sbom_signing": "CycloneDX SBOM per build (runtime-detail S10-L4-8.2) and CI APK signing + verify (SEC-08, config/scripts/check-release-signature.sh) — defined for every release; not wired (TP3-P10, HO-SEC-06 (4)).",
    "dast": "devsecops_2026_12.dynamic.dast (CI loopback Schemathesis + ZAP) and external_check before 1.0.0."
   },
   "approver": "the Developer (product owner) — not the author (the PM, Claude, wrote the design; AGY and OpenCode reviewed it).",

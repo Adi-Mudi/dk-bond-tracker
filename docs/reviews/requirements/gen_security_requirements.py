@@ -20,7 +20,7 @@ OUT = ROOT / "docs/planning/security-requirements.md"
 VERSION = "0.4.0-dev.2+own-security-check"
 DATE = "2026-12-20"
 AREAS = [  # checklist area -> SEC ids whose statement covers it, and the design part that details it
-    ("4.1 Authentication", ["SEC-02", "SEC-11", "SEC-15"], "identity_access_2026_12; design/backend/auth/"),
+    ("4.1 Authentication", ["SEC-02", "SEC-11", "SEC-15"], "identity_access_2026_12; design/backend/auth-security/"),
     ("4.2 Session management", ["SEC-02", "SEC-15"], "identity_access_2026_12 (app lock timeout; loopback nonce per engine start)"),
     ("4.3 Authorization", ["SEC-01", "SEC-16"], "identity_access_2026_12; roles.json"),
     ("4.4 Data protection", ["SEC-01", "SEC-03", "SEC-04", "SEC-06", "SEC-12", "SEC-13", "SEC-14", "SEC-17"], "data_transport_2026_12; crypto-policy.json"),
@@ -121,7 +121,7 @@ MOBILE = [  # checklist groups 14 (logging and detection) and 15 (Android app, M
     ("14.1 Security events logged", [f"{AP}.logging.events", f"{LK}.audit_events", "NOTE:no sign-in, admin action or data export exists; the actor is always the one owner"]),
     ("14.2 No sensitive data in logs", [f"{AP}.logging.hygiene", f"{DT}.leakage.logs"]),
     ("14.3 Log retention and protection", [f"{DO}.incident.forensics", f"{AP}.logging.tamper", f"{LK}.audit_events"]),
-    ("14.4 Alerting on attacks", [f"{AP}.logging.denial_alerting", "NOTE:the written threshold: more than 20 auth_failed in 10 minutes, or 3 rejected OAuth callbacks in 10 minutes, logs auth_anomaly once and flags the daily summary line; no one is paged — there is no operator (design/backend/auth/auth-detail.json › S7-L5-7.10)"]),
+    ("14.4 Alerting on attacks", [f"{AP}.logging.denial_alerting", "NOTE:the written threshold: more than 20 auth_failed in 10 minutes, or 3 rejected OAuth callbacks in 10 minutes, logs auth_anomaly once and flags the daily summary line; no one is paged — there is no operator (design/backend/auth-security/auth-detail.json › S7-L5-7.10)"]),
     ("14.5 Time source", [f"{DO}.incident.forensics", "NOTE:there is no server; the phone's clock is set by Android from the network, and every log line is written in UTC"]),
     ("14.6 Incident readiness", [f"{DO}.incident.severity", f"{DO}.incident.actions", f"{DO}.incident.comms", f"{DO}.vulnerability.intake"]),
     ("15.1 Secure storage", [f"{IA}.tokens_and_sessions.google_refresh_token", f"{DT}.rest_and_keys.key_lifecycle"]),
@@ -146,7 +146,7 @@ VERIFY = {  # checklist 18.1: one method per SEC requirement (automated test, sc
     "SEC-05": ("automated test + scan", "provider contract tests with saved answers; bandit-class scan for string-built SQL", "§9.2, §9.20"),
     "SEC-06": ("scan", "static scan of the release APK (MobSF-class) and the SDK adoption review (CR-SEC-03)", "§9.2"),
     "SEC-07": ("scan", "pip-audit and osv-scanner on every pull request, blocking high and critical", "§9.2"),
-    "SEC-08": ("automated test + code review", "scripts/check-release-signature.sh on every release APK; review of the release workflow", "§9.6, §9.2"),
+    "SEC-08": ("automated test + code review", "config/scripts/check-release-signature.sh on every release APK; review of the release workflow", "§9.6, §9.2"),
     "SEC-09": ("automated test", "error-body tests and generated requests (Schemathesis, ZAP API scan): no stack trace, SQL, path, ISIN or amount", "§8.6, §9.2"),
     "SEC-10": ("code review", "the release gate record lists every security defect with its severity and its fix or waiver", "§12.3"),
     "SEC-11": ("automated test + scan + outside test", "Google connection tests (keys only in the Keystore, never in the log); APK storage hand checks; own ASVS / MASVS check", "§9.2 (TR-14), §9.14"),

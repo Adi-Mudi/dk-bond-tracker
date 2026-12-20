@@ -4,7 +4,7 @@
 - Input baseline: conceptual model v0.2.1 (`design/db/erd/conceptual_erd.json`, tag `v0.2.1-db-claude-draft`)
 - Purpose: close every open conceptual question and fix the cross-cutting conventions **before** L1 (Outline) starts,
   so logical work never builds on an assumption. Method: Connolly & Begg Step 2 entry · DAMA-DMBOK2 ch. 5.
-- Evidence sources: `docs/requirements/watchlist_psrs_20261126.json`, `portfolio_psrs_20261129.json`,
+- Evidence sources: `docs/planning/watchlist_psrs_20261126.json`, `portfolio_psrs_20261129.json`,
   `contracts/shared-conventions.json`, `contracts/schemas/prefs.json` (signed contract v0.2.9).
 
 ## 1. Open conceptual decisions
@@ -99,7 +99,7 @@ Purpose: personal safety guard against putting too much money into one company. 
 
 ## 3f. Raw scraped data (developer ruling 2026-12-09)
 - Each fetch stores the FULL raw result per website (company name, ISIN, coupon rate and every other fetched field) with a FIXED, constant field set — same columns for every source and every run (structured columns, not a free-form blob). Kept one day, cleared at midnight. Applied in L2 to `source_snapshot`.
-- All rulings are tracked as requirements in `docs/requirements/db_claude_core_rules_psrs_20261209.json` (DBC-01..24, DBC-H1..H4).
+- All rulings are tracked as requirements in `docs/planning/db_claude_core_rules_psrs_20261209.json` (DBC-01..24, DBC-H1..H4).
 
 ## 3g. Watchlist deletion (developer ruling 2026-12-09 — supersedes D3 expiry and DBC-22 'close and hide')
 - Watchlist entries are deleted ONLY by the human, via the confirmed guarded Remove (WL-F1..F4: type full ISIN + hold 2 s). Remove really deletes the watching-only entry and its own rows.

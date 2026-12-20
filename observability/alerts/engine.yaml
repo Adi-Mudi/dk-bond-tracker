@@ -22,7 +22,7 @@ groups:
       impact: The app cannot show or save data.
       runbook_url: observability/runbooks/engine-start-failed.md
       dashboard: observability/dashboards/daily-summary.md
-    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
+    test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)
     inhibits:
     - ErrorBudgetBurn
     - ErrorSpike
@@ -42,7 +42,7 @@ groups:
       impact: No data can be read or saved; committed data must not be touched.
       runbook_url: observability/runbooks/db-open-failed.md
       dashboard: observability/dashboards/daily-summary.md
-    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
+    test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)
     inhibits:
     - ErrorBudgetBurn
     - ErrorSpike
@@ -61,7 +61,7 @@ groups:
       impact: Saves or reads fail for the owner more often than allowed.
       runbook_url: observability/runbooks/errors-spiking.md
       dashboard: observability/dashboards/quarterly-review.md
-    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
+    test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)
   - alert: ErrorSpike
     class: ticket
     expr: 'any code: today''s count ≥ 5 and > 3× its 7-day daily average (S9-L6-8.2 kind spike)'
@@ -77,7 +77,7 @@ groups:
       impact: 'A hint: one feature may be failing.'
       runbook_url: observability/runbooks/errors-spiking.md
       dashboard: observability/dashboards/daily-summary.md
-    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
+    test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)
   - alert: NewErrorFingerprint
     class: ticket
     expr: a fingerprint not seen before (new_error_fingerprint, S9-L5-7.4)
@@ -93,7 +93,7 @@ groups:
       impact: A new bug, likely from the last release.
       runbook_url: observability/runbooks/errors-spiking.md
       dashboard: observability/dashboards/daily-summary.md
-    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
+    test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)
   - alert: AuthAnomaly
     class: ticket
     expr: more than 20 auth_failed in 10 minutes, or ≥ 3 oauth_callback_rejected in 10 minutes → auth_anomaly once (auth-detail S7-L5-7.10)
@@ -109,7 +109,7 @@ groups:
       impact: Another app on the phone may be probing the engine.
       runbook_url: observability/runbooks/auth-anomaly.md
       dashboard: observability/dashboards/daily-summary.md
-    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
+    test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)
   - alert: LogDrops
     class: ticket
     expr: log.pipeline drops > 0 or log_write_failed (HO-OBS-02)
@@ -125,7 +125,7 @@ groups:
       impact: Evidence for an incident may be missing.
       runbook_url: observability/runbooks/telemetry-gap.md
       dashboard: observability/dashboards/daily-summary.md
-    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
+    test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)
   - alert: MetricsSummaryMissing
     class: ticket
     expr: 'at the USB pull: a day with a non-debug shell_started line but no metrics_summary line in engine*.jsonl'
@@ -141,4 +141,4 @@ groups:
       impact: Health for that day is unknown — shown as "no data", never healthy.
       runbook_url: observability/runbooks/telemetry-gap.md
       dashboard: observability/dashboards/daily-summary.md
-    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
+    test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)

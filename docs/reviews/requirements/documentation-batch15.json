@@ -1,7 +1,7 @@
 {
  "id": "requirements-documentation-batch15",
  "title": "Requirements audit (step 4.2) — documentation checklist batch 15, Glossary groups 4 to 7",
- "version": "0.1.0+both-auditors-passed",
+ "version": "0.1.1-dev.2+files-moved-to-the-new-folder-plan",
  "date": "2026-12-18",
  "checklist": "tools/checklists/requirements/02_documentation.json",
  "changed_files": [
@@ -13,7 +13,7 @@
   {
    "id": "D15-F-01",
    "severity": "REAL",
-   "what": "the retired names are still used outside the glossary (search of every file except legacy/, review records and the changelog): sources to change by change request — PRD DS-03, DS-04, DS-06 (BondMaster); design/security/security-design.json SEC-05, SEC-16 (5 times); contracts/schemas/bond-master.json and payment.json (schema titles); design/backend/auth/auth-detail.json, design/backend/backend_design_overview.html and backend_design_overview.drawio (BondMaster); generated copies that follow their sources — design/backend/coverage/coverage.csv, design/db/coverage/requirement-extraction.csv, the RTM and docs/planning/traceability-matrix.csv; recorded early input, not changed — design/architecture/dk_bond_tracker_domain_model_v1.json and .puml (BondMaster, PaymentLedgerEntry, AppPrefs, AlertPrefs), which design/architecture/README.md already marks as superseded by the later designs",
+   "what": "the retired names are still used outside the glossary (search of every file except legacy/, review records and the changelog): sources to change by change request — PRD DS-03, DS-04, DS-06 (BondMaster); design/security/security-design.json SEC-05, SEC-16 (5 times); contracts/schemas/bond-master.json and payment.json (schema titles); design/backend/auth-security/auth-detail.json, design/backend/backend_design_overview.html and backend_design_overview.drawio (BondMaster); generated copies that follow their sources — design/backend/inputs/coverage.csv, design/db/coverage/requirement-extraction.csv, the RTM and docs/planning/traceability-matrix.csv; recorded early input, not changed — design/architecture/dk_bond_tracker_domain_model_v1.json and .puml (BondMaster, PaymentLedgerEntry, AppPrefs, AlertPrefs), which design/architecture/README.md already marks as superseded by the later designs",
    "fix": "change requests at each source in the requirements (03 / 04), security (06), interface and back-end follow-ups: PRD wording (with the database coverage CR and back-end relock it triggers), security design CR, contract CR (schema titles), back-end CR (auth detail and design overview); the generated copies then follow",
    "status": "open, scheduled"
   }
@@ -31,7 +31,7 @@
    "id": "4.2",
    "check": "TERMS ARE USED THE SAME WAY EVERYWHERE",
    "verdict": "partial",
-   "where": "docs/requirements/dk_bond_tracker_global_prd_20261130.json DS-03/04/06; design/security/security-design.json SEC-05/16; contracts/schemas/bond-master.json, payment.json",
+   "where": "docs/planning/dk_bond_tracker_global_prd_20261130.json DS-03/04/06; design/security/security-design.json SEC-05/16; contracts/schemas/bond-master.json, payment.json",
    "note": "the planning documents use the glossary words, but D15-F-01 lists every other place that still says BondMaster / PaymentLedgerEntry / AppPrefs / AlertPrefs: PRD, security design, two contract schemas, two back-end design files, their generated copies, and the early domain model kept as recorded input; fixed at the source by change requests in the next checklists"
   },
   {
@@ -162,7 +162,7 @@
  "result": "batch 15 CLOSED 2026-12-18 (both auditors PASS); the Glossary part is complete (29 of 29); D15-F-01 stays open, scheduled; documentation checklist 283 of 368",
  "round_1": {
   "commit": "bf1211ea",
-  "agy": "TAG: RQ-DOC-B15 FAIL — 19/19 verdicts agreed; REAL: D15-F-01 missed design/backend/auth/auth-detail.json, backend_design_overview.html, design/backend/coverage/coverage.csv, design/db/coverage/requirement-extraction.csv and the early domain model",
+  "agy": "TAG: RQ-DOC-B15 FAIL — 19/19 verdicts agreed; REAL: D15-F-01 missed design/backend/auth-security/auth-detail.json, backend_design_overview.html, design/backend/inputs/coverage.csv, design/db/coverage/requirement-extraction.csv and the early domain model",
   "opencode": "TAG: RQ-DOC-B15-OC PASS-WITH-MINORS — 19/19; MINOR: D15-F-01 list incomplete (auth-detail, design overview .html/.drawio, the early domain model) — same as AGY, fixed",
   "dispositions": [
    "D15-F-01 and row 4.2 now list every file found by a search of the whole repository (except legacy/, review records, the changelog), grouped as sources to change, generated copies and recorded early input"

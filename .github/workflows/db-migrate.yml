@@ -1,6 +1,6 @@
 name: db-migrate
 
-# Database design rebuilt 2026-12-10 (db-claude lane): db/changelog v001 is generated from design/db (see db/README.md).
+# Database design rebuilt 2026-12-10 (db-claude lane): db/on-device v001 is generated from design/db (see db/README.md).
 # Forward-only versions (ADR-0005, design/db/migration-plan.md): no rollback step; recovery = verified backup restore.
 on:
   push:
@@ -31,9 +31,9 @@ jobs:
       - name: Database design presence guard
         id: dbguard
         run: |
-          if [ ! -f db/changelog/db.changelog-master.yaml ]; then
+          if [ ! -f db/on-device/db.changelog-master.yaml ]; then
             echo "skip=yes" >> "$GITHUB_OUTPUT"
-            echo "::notice::db/changelog missing - db-migrate skipped"
+            echo "::notice::db/on-device missing - db-migrate skipped"
           else
             echo "skip=no" >> "$GITHUB_OUTPUT"
           fi
@@ -43,12 +43,12 @@ jobs:
           set -euo pipefail
           python3 -c "import sqlite3; v=sqlite3.sqlite_version_info; print('sqlite', sqlite3.sqlite_version); assert v >= (3,37,0)"
           python3 -m pip install --quiet pyyaml
-          python3 -B db/tools/build_changelog.py --check
-          python3 -B design/db/tools/gen_docs.py --check
-          python3 -B design/db/tools/gen_coverage.py --check
-          python3 -B design/db/tools/gen_locks.py --check
-          python3 -B design/db/tools/config_audit.py --check
-          python3 -B -m unittest discover -s design/db/physical/tests -p "test_*.py"
+          python3 -B tools/db-changelog/build_changelog.py --check
+          python3 -B tools/db-design/gen_docs.py --check
+          python3 -B tools/db-design/gen_coverage.py --check
+          python3 -B tools/db-design/gen_locks.py --check
+          python3 -B tools/db-design/config_audit.py --check
+          python3 -B -m unittest discover -s tests/integration -p "test_*.py"
       - name: ERD level checks (tools/drawdb/check_levels.py, every change to design/db/erd/ — checklist Logical 6.19)
         if: steps.dbguard.outputs.skip != 'yes'
         run: |
@@ -67,7 +67,7 @@ jobs:
           mkdir -p /tmp/lblib
           curl -fsSL -o /tmp/lblib/sqlite-jdbc-3.47.1.0.jar https://repo1.maven.org/maven2/org/xerial/sqlite-jdbc/3.47.1.0/sqlite-jdbc-3.47.1.0.jar
           rm -f /tmp/lb_bonds.db
-          ARGS=(--url=jdbc:sqlite:/tmp/lb_bonds.db --changeLogFile=changelog/db.changelog-master.yaml --classpath=/tmp/lblib/sqlite-jdbc-3.47.1.0.jar)
+          ARGS=(--url=jdbc:sqlite:/tmp/lb_bonds.db --changeLogFile=on-device/db.changelog-master.yaml --classpath=/tmp/lblib/sqlite-jdbc-3.47.1.0.jar)
           cd db
           "$LB" "${ARGS[@]}" validate
           "$LB" "${ARGS[@]}" update
@@ -75,7 +75,7 @@ jobs:
           cd ..
           python3 -B - <<'PY'
           import sqlite3, sys
-          sys.path.insert(0, 'db/tools')
+          sys.path.insert(0, 'tools/db-changelog')
           import build_changelog as bc, migrate
           lb = sqlite3.connect('/tmp/lb_bonds.db')
           lb.execute("DROP TABLE IF EXISTS DATABASECHANGELOG"); lb.execute("DROP TABLE IF EXISTS DATABASECHANGELOGLOCK")

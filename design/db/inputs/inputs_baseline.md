@@ -30,23 +30,23 @@
 | Data owner | **Developer** | approves requirements, the inputs baseline, the freeze, the merge, and the retention rules |
 | Data steward | **Developer** | value lists and reference data (the 11 data sources, enums), data-quality targets (§15) |
 | Data modeller | **db-claude lane (Claude)**, under the owner's approval | the model, keys, types and rules; proposes, never self-approves |
-| DBA | **n/a as a person**: on-device SQLite has no server. DBA duties are automated: `db/tools/migrate.py` (versioned, atomic upgrades), startup `quick_check` / `foreign_key_check`, pragmas (P5) | the owner approves every new schema version |
+| DBA | **n/a as a person**: on-device SQLite has no server. DBA duties are automated: `tools/db-changelog/migrate.py` (versioned, atomic upgrades), startup `quick_check` / `foreign_key_check`, pragmas (P5) | the owner approves every new schema version |
 
 ## 3. Input artifact register (S3-2.15, 2.10, 2.1–2.8 · S3-11.9)
 
 | Id | Input | Version · date | Status | Location |
 |---|---|---|---|---|
-| IN-01 | Database requirements (DBC-01..44, H1..H4) | v1.6 · 2026-12-10 | **approved** (§20) | `docs/requirements/db_claude_core_rules_psrs_20261209.json` |
-| IN-02 | Global PRD | v1.1 · 2026-11-30 | draft; page rules superseded where DBC says so (IN-01 `supersedes_items`) | `docs/requirements/dk_bond_tracker_global_prd_20261130.json` |
-| IN-03 | Global RTM | v1.1 · 2026-11-30 | draft | `docs/requirements/dk_bond_tracker_global_rtm_20261130.json` |
-| IN-04 | Page requirements: watchlist, portfolio, dashboard, goals, alerts, settings, about, search, app_frame, essentials, isin_autofetch, isin_lookup_forms | dated in file names (2026-11-12 … 2026-11-30) | baseline for screens | `docs/requirements/*_psrs_*.json` |
+| IN-01 | Database requirements (DBC-01..44, H1..H4) | v1.6 · 2026-12-10 | **approved** (§20) | `docs/planning/db_claude_core_rules_psrs_20261209.json` |
+| IN-02 | Global PRD | v1.1 · 2026-11-30 | draft; page rules superseded where DBC says so (IN-01 `supersedes_items`) | `docs/planning/dk_bond_tracker_global_prd_20261130.json` |
+| IN-03 | Global RTM | v1.1 · 2026-11-30 | draft | `docs/planning/dk_bond_tracker_global_rtm_20261130.json` |
+| IN-04 | Page requirements: watchlist, portfolio, dashboard, goals, alerts, settings, about, search, app_frame, essentials, isin_autofetch, isin_lookup_forms | dated in file names (2026-11-12 … 2026-11-30) | baseline for screens | `docs/planning/*_psrs_*.json` |
 | IN-05 | Contract: OpenAPI + 14 schemas + shared conventions | **v0.2.9** · signed 2026-12-03 | frozen | `contracts/openapi.yaml`, `contracts/schemas/`, `contracts/shared-conventions.json` |
 | IN-06 | API style + stage selection | v1.0.0 · 2026-12-03 | frozen, signed | `contracts/api_style_selection.json`, `contracts/stage_selection.json` |
 | IN-07 | Non-functional requirements (NFR) | v1.0.6 · signed pack NFR-P4 2026-12-05 | approved | `legacy/pre-professional/docs/planning/dk_bond_tracker_nfr_v1.json` (reference only) |
 | IN-08 | Security Plan | v1.1.0 · 2026-12-06 | approved | `legacy/pre-professional/docs/planning/dk_bond_tracker_security_plan_v1.json` (reference only) |
 | IN-09 | Domain Model | v1.1.0 · approved for DB input 2026-12-06 | approved for this use | `design/architecture/dk_bond_tracker_domain_model_v1.json` |
 | IN-10 | Glossary (requirements) / business glossary (DB) | `docs/planning/glossary.csv` and `glossary.json` **v0.2.8** — current versions in git (`git log -1 -- <file>`); v0.2.8 added property terms (checklist batch 5) | DB glossary approved with conceptual freeze `v0.2.3-db-claude-conceptual` | `docs/planning/glossary.csv`, `design/db/conceptual/glossary.json` |
-| IN-11 | Locked front end (18 locked screens, Nordic Mist) | registry as of 2026-12-10 | locked | `frontend/confirmed/`, `frontend/confirmed/STITCH_LOCK_REGISTRY.json` |
+| IN-11 | Locked front end (18 locked screens, Nordic Mist) | registry as of 2026-12-10 | locked | `design/frontend/stitch/confirmed/`, `design/frontend/stitch/confirmed/STITCH_LOCK_REGISTRY.json` |
 | IN-12 | Developer rulings (session 2026-12-09/10) | recorded in IN-01 and L0 (`L0_entry_gate.md` @ commit `8810845d` 2026-12-10) | approved | `design/db/logical/L0_entry_gate.md`, IN-01 changelog |
 | IN-CON-* | One input per contract schema (14) | as IN-05 | | `design/db/coverage/coverage_tracker.csv` |
 
@@ -102,7 +102,7 @@ Domain Model (2.1), feature data needs (2.2), NFR (2.3), security flags (2.4), g
 3. **New baseline:** IN-01 or this file gets a new version, with a changelog row.
 4. **Change:** made in DrawDB MCP, then re-export, regenerate (`build_changelog.py`, `gen_docs.py`), test, and tag.
 - **Decider:** the Developer (data owner), within 2 working days (normally the same session).
-- After a release, a schema change is a new `db/changelog/vNNN/` folder (ADR-0005).
+- After a release, a schema change is a new `db/on-device/vNNN/` folder (ADR-0005).
 
 ## 7. Workload (S3-2.19, 4.3, 6.1–6.5 · S3-11.1)
 - **Workload class: OLTP.** It is a local, single-user transactional store: many small reads and few small writes. There is no analytics or streaming workload. Sources: IN-06 ("ledger + engine + goals + SQLite"), NFR-CAP-002 (single writer + WAL).

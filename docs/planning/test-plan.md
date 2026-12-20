@@ -15,13 +15,13 @@ This is the one test plan of the product. There is no separate company test poli
 
 | Input | Where | State |
 |---|---|---|
-| Requirements and acceptance criteria | `docs/requirements/` PRD 1.2.1 (260 requirements, 281 criteria), core data rules DBC (48 rules, 53 criteria) | draft, audited in step 4.2 |
+| Requirements and acceptance criteria | `docs/planning/` PRD 1.2.1 (260 requirements, 281 criteria), core data rules DBC (48 rules, 53 criteria) | draft, audited in step 4.2 |
 | Traceability | RTM 1.3.1: 308 rows, one test case each. **291 belong to version 1** (287 fully, 4 in part), 10 to a later version, 4 are on hold, 3 are replaced by newer rules | in use |
 | Features | `docs/planning/feature-inventory.html` (226, and 4 proposed) | in use |
 | Quality targets | `design/nfr/nfr-design.json` (34 records with check and level) | locked, provisional |
 | Security requirements | `design/security/security-design.json` (SEC-01 to SEC-20), `threat-model.json`, `risks.json` | locked, provisional |
 | Contract | `contracts/openapi.yaml` 0.4.1 (48 paths, 58 operations) | locked, provisional |
-| Screens | `frontend/confirmed/`; open points in `docs/planning/front-end-gaps-report.html` | locked by the Developer; 25 answers open |
+| Screens | `design/frontend/stitch/confirmed/`; open points in `docs/planning/front-end-gaps-report.html` | locked by the Developer; 25 answers open |
 
 ## 2. Context
 
@@ -29,9 +29,9 @@ This is the one test plan of the product. There is no separate company test poli
 
 | Test item | Baseline | What is tested |
 |---|---|---|
-| Android app (Flutter shell) | screens in `frontend/confirmed/`, map in `app-navigation.yaml` | every page, sheet and dialog of version 1, app lock, hidden amounts, offline use |
+| Android app (Flutter shell) | screens in `design/frontend/stitch/confirmed/`, map in `app-navigation.yaml` | every page, sheet and dialog of version 1, app lock, hidden amounts, offline use |
 | Engine (Python, inside the app) | `design/backend/`, contract 0.4.1 | all 58 operations, business rules, jobs, errors; the two automatic-fetch operations only as "coming soon" (they answer, but nothing is fetched) |
-| Database (SQLite `bonds.db`) | physical model v0.9.0, migrations in `db/changelog/` | rules, triggers, migrations, recovery after a crash |
+| Database (SQLite `bonds.db`) | physical model v0.9.0, migrations in `db/on-device/` | rules, triggers, migrations, recovery after a crash |
 | Outside connections | `design/integration/` (11 bond sources, Gmail, GitHub releases) | reading saved sample pages, timeouts, failures, blocked sources |
 | Release package (APK) | `design/deployment/` | fresh install, update over an older version, signature, permissions |
 
@@ -323,10 +323,10 @@ ID, requirement, preconditions, inputs, steps, expected result, priority (P1 to 
 
 | Data | Where | Use |
 |---|---|---|
-| Reference data (the 11 sources) | `db/changelog`, `design/db/seed-data-plan.md` | every test with a database |
+| Reference data (the 11 sources) | `db/on-device`, `design/db/seed-data-plan.md` | every test with a database |
 | Rows made by each test | the test itself | L1, L3 |
 | Saved pages of the sources | `design/integration/fixtures/` | gateways, lookup, sync |
-| The 10-year heavy set (400 bonds, 30,000 monthly payments) | measured in `design/db/physical/P8_measured_baseline.md`, made by `design/db/physical/tools/p8_measure.py` | database speed |
+| The 10-year heavy set (400 bonds, 30,000 monthly payments) | measured in `design/db/physical/P8_measured_baseline.md`, made by `tools/db-physical/p8_measure.py` | database speed |
 | The full data set of NFR-CAP-001 (500 bonds, 10,000 payments, 1,000 alerts, 5,000 cached facts) | **still to be made**: a generator in the same style is written with the first engine code, before the first speed test | speed and volume (9.1, 9.16) |
 | Boundary values | per field: empty, longest, Indian and other characters, zero, the highest allowed value; negative amounts must be refused (the contract bounds, `minimum: 0` in `contracts/openapi.yaml`); amounts in whole paise with at most 2 decimals (DBC-17) | L1, L3 |
 
@@ -402,7 +402,7 @@ Nothing reaches the owner's phone before all of these are true:
 4. 0 open critical or major faults.
 5. Every quality target met, or its gap accepted by the Developer in writing.
 6. 0 failures of WCAG 2.2 A or AA on the five main journeys.
-7. 0 open critical or high security findings, unless a time-limited waiver with a reason and an end date exists (deployment design, security gates; `design/backend/runtime/runtime-detail.json` S10-L4-8.1). Every security finding has an owner and a fix deadline: critical 7 days, high 30 days, medium 90 days, low by the next release (security design, patch_sla).
+7. 0 open critical or high security findings, unless a time-limited waiver with a reason and an end date exists (deployment design, security gates; `design/backend/runtime-config/runtime-detail.json` S10-L4-8.1). Every security finding has an owner and a fix deadline: critical 7 days, high 30 days, medium 90 days, low by the next release (security design, patch_sla).
 8. Tests that fail now and then: not more than 2 % of all tests.
 9. The way back is tested before the release: the new APK is installed as an update over the previous release on the staging app with data and the migration passes (the roll-forward path; for the first release there is no previous release, so a fresh install with made-up data and the first migration are tested, and an update over an earlier build of the same version on staging), and the local restore drill passes within 5 minutes with no data lost (deployment design, restore_drill; Drive restore waits for SEC-P7). Going back to an older APK is impossible on Android, so a bad release that has shipped is fixed by a new version (ARCH-R-09). Until the first release has run both on staging, this item is an open condition (deployment design, rollback_proven; HO-DEP-01).
 10. The Developer signs the test report with the date. A release without this signature is not a release.

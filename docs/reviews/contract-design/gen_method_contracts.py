@@ -166,7 +166,7 @@ for s in notes['services']:
 for j in plan.get('engine_jobs', []):
     fn = re.sub(r'[^a-z0-9]+', '_', j['job'].lower()).strip('_')
     rows.append({
-        'service': 'MaintenanceService', 'method': fn, 'door': 'job door backend/src/features/maintenance/jobs.py',
+        'service': 'MaintenanceService', 'method': fn, 'door': 'job door apps/backend/src/features/maintenance/jobs.py',
         'inputs': ['run date (injected clock)'], 'output': 'job result recorded: ' + j.get('writes_own', ''),
         'errors_raised': ['none to a client: a failure is logged (errors-and-logs job_logs) and the job retries on its next run'],
         'transaction': 'one unit of work per called service step; outside calls before BEGIN or after COMMIT',

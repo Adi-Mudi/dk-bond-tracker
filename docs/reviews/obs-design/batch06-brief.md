@@ -10,7 +10,7 @@ Observability home: `observability/observability-design.json` — new in this ba
 
 ## 1. What to audit
 All 62 checkpoints S6-L1-1.1 … S6-L4-7.3. Author's verdicts and evidence: `docs/reviews/obs-design/batch06-client.json`.
-Look hardest at: claims about the front-end design (frontend/confirmed — read-only; is the error-page wording right?); targets vs the NFR register (PERF-001 / 004, CAP-001 / 003, REL-003); the shell event list is NEW design (not in the back-end masters) — is it consistent with errors-detail rules (masks, flood guard, fingerprint, retention cap)?; n/a rows vs adapted rows; consent reasoning; "by design" vs present-tense claims.
+Look hardest at: claims about the front-end design (design/frontend/stitch/confirmed — read-only; is the error-page wording right?); targets vs the NFR register (PERF-001 / 004, CAP-001 / 003, REL-003); the shell event list is NEW design (not in the back-end masters) — is it consistent with errors-detail rules (masks, flood guard, fingerprint, retention cap)?; n/a rows vs adapted rows; consent reasoning; "by design" vs present-tense claims.
 
 ## 2. How to judge
 PASS = the verdict is right for this system and the evidence exists and says what the row claims. PARTIAL = something missing or a claim wrong. FAIL = not answered or verdict wrong. REAL = would mislead a builder or breaks a rule; MINOR = wording / count.

@@ -1,20 +1,19 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "1.0.0",
+  "checklistVersion": "2.5.545",
   "phase": "implementation",
   "tab": {
     "order": 6,
     "id": "buildorder",
-    "label": "Build Order",
-    "folder": "Workshop/06_implementation/06_build-order"
+    "label": "Build Order"
   },
-  "source": "Architecture Flow · Workshop/06_implementation/06_build-order · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design",
-  "checkpointCount": 198,
+  "source": "Architecture Map · Implementation › Build Order",
+  "checkpointCount": 199,
   "subtabs": [
     {
       "order": 1,
       "label": "Vertical Slice",
-      "page": "Workshop/06_implementation/06_build-order/01_vertical-slice.html",
+      "subtab": "01_vertical-slice",
       "title": "Build Order: Vertical Slice",
       "lead": "The industry-proven build order for apps built with AI agents. Build one complete vertical slice at a time — all three parts of one feature, before moving to the next feature.",
       "levels": [
@@ -321,6 +320,12 @@
                   "title": "ROLLOUT PLAN PER SLICE",
                   "condition": "Each slice names its rollout: flag percentage steps or staged rollout percentages (Example: 5% → 25% → 100%) and the stop rule",
                   "citation": "Google SRE · DORA"
+                },
+                {
+                  "id": "6.6",
+                  "title": "EXPIRED FLAG FAILS THE PULL REQUEST",
+                  "condition": "On every pull request a script compares the flags in code with <code>design/backend/flags.json</code>; a flag without a record, an owner or a removal date, or a flag past its removal date, fails the pull request",
+                  "citation": "Fowler, feature toggles · NIST SSDF PW.9"
                 }
               ]
             }
@@ -355,8 +360,8 @@
                 },
                 {
                   "id": "7.4",
-                  "title": "SLICE OPEN OVER 5 DAYS",
-                  "condition": "A slice open for more than 5 working days",
+                  "title": "SLICE OPEN OVER 2 DAYS",
+                  "condition": "A slice branch open for more than 2 working days without a merge",
                   "citation": "DORA small batches"
                 },
                 {
@@ -427,14 +432,11 @@
         {
           "scope": "tab",
           "title": "Where to start — Build Order work order",
-          "page": "Workshop/06_implementation/06_build-order/01_vertical-slice.html",
           "beforeStep1": "Implementation Overview exit ticked",
-          "startHere": "Workshop/06_implementation/06_build-order/01_vertical-slice.html",
           "steps": [
             {
               "step": 1,
               "work": "Vertical Slice",
-              "page": "Workshop/06_implementation/06_build-order/01_vertical-slice.html",
               "exitGate": "8.2",
               "cadence": "Once per feature",
               "startsWhen": "Implementation Overview exit ticked",
@@ -443,7 +445,6 @@
             {
               "step": 2,
               "work": "Seven Steps",
-              "page": "Workshop/06_implementation/06_build-order/02_seven-steps.html",
               "exitGate": "9.2",
               "cadence": "Once per feature",
               "startsWhen": "Step 1 exit ticked",
@@ -452,7 +453,6 @@
             {
               "step": 3,
               "work": "Agent Tasks",
-              "page": "Workshop/06_implementation/06_build-order/03_agent-tasks.html",
               "exitGate": "9.2",
               "cadence": "Once per feature",
               "startsWhen": "Step 2 exit ticked",
@@ -461,7 +461,6 @@
             {
               "step": 4,
               "work": "Per-feature Checklist",
-              "page": "Workshop/06_implementation/06_build-order/04_feature-checklist.html",
               "exitGate": "8.3",
               "cadence": "Once per feature",
               "startsWhen": "Step 3 exit ticked",
@@ -474,7 +473,7 @@
     {
       "order": 2,
       "label": "Seven Steps",
-      "page": "Workshop/06_implementation/06_build-order/02_seven-steps.html",
+      "subtab": "02_seven-steps",
       "title": "Build Order — Seven Steps",
       "lead": "The seven steps — repeated per feature. Each step is ticked with its evidence before the next step starts.",
       "levels": [
@@ -563,7 +562,7 @@
                 {
                   "id": "2.7",
                   "title": "TEST MIX SET",
-                  "condition": "The planned test mix per slice is recorded (unit, integration, contract, end-to-end) with unit tests ≥ 60% of the count",
+                  "condition": "The planned test mix per slice is recorded (unit, integration, contract, end-to-end) with unit tests ≥ 70% of the count",
                   "citation": "Test pyramid (Cohn) · ISO/IEC/IEEE 29119-2"
                 },
                 {
@@ -901,7 +900,7 @@
     {
       "order": 3,
       "label": "Agent Tasks",
-      "page": "Workshop/06_implementation/06_build-order/03_agent-tasks.html",
+      "subtab": "03_agent-tasks",
       "title": "Build Order — Agent Tasks",
       "lead": "How to give the AI agent one task at a time: one component or one layer per task, a fresh session each time.",
       "levels": [
@@ -1056,7 +1055,7 @@
                 {
                   "id": "4.1",
                   "title": "CONTEXT PACK PER SLICE",
-                  "condition": "docs/build/slices/ID/context holds the spec link, contract excerpt, schema excerpt, design links and rules; ≤ 300 lines",
+                  "condition": "docs/build/slices/[ID]/context holds the spec link, contract excerpt, schema excerpt, design links and rules; ≤ 300 lines",
                   "citation": "AGENTS.md open format · OpenSSF AI code assistant guide"
                 },
                 {
@@ -1251,7 +1250,7 @@
     {
       "order": 4,
       "label": "Per-feature Checklist",
-      "page": "Workshop/06_implementation/06_build-order/04_feature-checklist.html",
+      "subtab": "04_feature-checklist",
       "title": "Build Order — Per-feature Checklist",
       "lead": "Per-feature checklist — every box ticked before the next feature starts.",
       "levels": [
@@ -1304,7 +1303,7 @@
                 {
                   "id": "2.3",
                   "title": "CONTRACT",
-                  "condition": "Every endpoint has request, success response and every error case written. The spec status is Approved and the contract index lists it",
+                  "condition": "Every endpoint has request, success response and every error case written. The spec status is Approved and contracts/catalog.json lists it",
                   "citation": "OpenAPI 3.1 · RFC 9457"
                 },
                 {

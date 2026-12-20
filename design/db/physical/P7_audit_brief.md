@@ -13,12 +13,12 @@ The database for an Android bond-tracking app. A local Python engine (Python 3.1
 | 2 | Stage records P0–P6 (decisions) | `design/db/physical/P0_entry_gate.md` … `P6_migrations_tests.md` |
 | 3 | Rules (56 triggers B1–B16), views, pragmas | `design/db/physical/P2_triggers.sql`, `P4_views.sql`, `P5_pragmas.sql` |
 | 4 | Full generated schema (readable snapshot) | `design/db/schema.sql` |
-| 5 | Generators | `design/db/physical/tools/gen_ddl.py`, `gen_triggers.py`, `p3_workload.py` |
-| 6 | Delivery: Liquibase changelog v001 + phone migration runner | `db/README.md`, `db/changelog/**`, `db/tools/build_changelog.py`, `db/tools/migrate.py` |
-| 7 | Tests (56) | `design/db/physical/tests/test_p*.py` |
-| 8 | Requirements (DBC-01..44, H1..H4) | `docs/requirements/db_claude_core_rules_psrs_20261209.json` |
+| 5 | Generators | `tools/db-physical/gen_ddl.py`, `gen_triggers.py`, `p3_workload.py` |
+| 6 | Delivery: Liquibase changelog v001 + phone migration runner | `db/README.md`, `db/on-device/**`, `tools/db-changelog/build_changelog.py`, `tools/db-changelog/migrate.py` |
+| 7 | Tests (56) | `tests/integration/test_p*.py` |
+| 8 | Requirements (DBC-01..44, H1..H4) | `docs/planning/db_claude_core_rules_psrs_20261209.json` |
 
-Reference inputs (truth; do not audit them): `design/db/erd/logical_erd.json`, `design/db/logical/L4_integrity_rules.md` (rules B1–B16), `contracts/openapi.yaml`, `contracts/schemas/*.json`, `contracts/shared-conventions.json`, `frontend/confirmed/`.
+Reference inputs (truth; do not audit them): `design/db/erd/logical_erd.json`, `design/db/logical/L4_integrity_rules.md` (rules B1–B16), `contracts/openapi.yaml`, `contracts/schemas/*.json`, `contracts/shared-conventions.json`, `design/frontend/stitch/confirmed/`.
 
 Developer rulings in the DBC requirements override older page requirements; `supersedes_items` and `contract_flags` list known, accepted differences — do not re-report those. Known open items, do not report: (a) a Liquibase CLI run needs the sqlite-jdbc driver, not yet downloaded (the phone path does not use Liquibase); (b) backup-key recovery on a new phone belongs to the backup feature, not the schema; (c) the `app_settings` and `update_check` rows are created by the engine on first start (they need a per-install `install_key`), not seeded.
 
@@ -34,7 +34,7 @@ Developer rulings in the DBC requirements override older page requirements; `sup
 
 Read-only commands you may run from the worktree root (expected results in brackets):
 - `python3 -B -m unittest discover -s design/db/physical/tests -p "test_*.py"` [56 tests OK]
-- `python3 -B db/tools/build_changelog.py --check` [drift: none]
+- `python3 -B tools/db-changelog/build_changelog.py --check` [drift: none]
 - `python3 -B /mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_excel_dashboard/tools/drawdb/check_levels.py physical design/db/erd/physical_erd.json --against design/db/erd/logical_erd.json --technical created_at,updated_at` [errors 0]
 
 ## 3. Reply format (in chat only, no files)

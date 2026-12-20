@@ -12,7 +12,7 @@ Print the checkpoints: `python3 -B docs/reviews/contract-design/show_batch.py 8`
 **29 checkpoints S8-L1-1.1 … S8-L2-4.12.** Author's verdicts: `docs/reviews/contract-design/batch08a-stage-5.json` (pass 26, partial 2, pending 1). Contract under audit: `contracts/third_party_contract.json` 1.0.2-dev.2 (diff against the signed 1.0.x: `git diff <commit>~1 <commit> -- contracts/third_party_contract.json`). The mechanics are designed once in the locked backend Stage 6: `design/backend/integrations/integration-outline.json`, `integration-detail.json` — the contract points at them, it must not contradict them.
 Look hardest at:
 - vendor rows: new `wrapper` paths (match integration-outline S8-L1-1.13 and `design/backend/service-layer-plan.json`?), `operations_used` (complete and true? compare with the legacy wrapper constants under `legacy/src/bond_master/`, `legacy/src/gmail_oauth.py`, read-only reference, and the allow-list integration-detail S8-L2-3.17), `criticality`, `fallback`, `legal_basis`;
-- level-2 4_1 (Google scopes / client type vs `design/backend/auth/auth-detail.json` S7-L2-4.19 and integration-outline D6-3) and 4_9 (client-side keys);
+- level-2 4_1 (Google scopes / client type vs `design/backend/auth-security/auth-detail.json` S7-L2-4.19 and integration-outline D6-3) and 4_9 (client-side keys);
 - new open items TP3-P7, TP3-P8 and catalog handoffs HO-CT-07, HO-CT-08 — real problems, correctly routed?
 - group 3 verdicts (contract-side lock deferred to batch 11, as in batches 4 and 5).
 Out of scope: groups 5–10 (batches 8b, 8c).

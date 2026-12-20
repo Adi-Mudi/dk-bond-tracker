@@ -1,20 +1,19 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "1.0.0",
+  "checklistVersion": "2.5.545",
   "phase": "requirements",
   "tab": {
     "order": 4,
     "id": "intreq",
-    "label": "Interface Requirements",
-    "folder": "Workshop/04_requirements/04_interface"
+    "label": "Interface Requirements"
   },
-  "source": "Architecture Flow · Workshop/04_requirements/04_interface · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design",
-  "checkpointCount": 105,
+  "source": "Architecture Map · Requirements › Interface Requirements",
+  "checkpointCount": 109,
   "subtabs": [
     {
       "order": 1,
       "label": "Interface Requirements",
-      "page": "Workshop/04_requirements/04_interface/01_interface-requirements.html",
+      "subtab": "01_interface-requirements",
       "title": "Interface Requirements",
       "lead": "The rules, classification and inventory for every boundary the app crosses: user UI, internal API, third-party APIs, async events, file imports, device hardware and platform services. Requirements state WHAT crosses each boundary — direction, data, timing, failure expectation, security and proof; Design (Front End, Contract, Integration) later decides HOW — timeouts, retries, fixtures. This tab is a requirement foundation, written before Design. Who the industry follows: ISO/IEC/IEEE 29148 for the interface sections of a requirements specification (user, hardware, software and communications interfaces), interface requirement and interface control documents (IRS / ICD) and N² matrices from systems engineering (ISO/IEC/IEEE 15288, INCOSE), OpenAPI and AsyncAPI for machine-readable interface contracts, and IETF / ISO formats for the data that crosses. Pass 1 (outline: interface types, one home each and the core inventory rows) ends in a signed lock (7.2); pass 2 (detail) starts only after it.",
       "levels": [
@@ -111,6 +110,12 @@
                   "title": "EXTERNAL INTERFACE SECTION",
                   "condition": "Each must-work external interface has its own interface control section (purpose, data, limits, errors, test environment, contacts)",
                   "citation": "INCOSE ICD · ISO/IEC/IEEE 29148 §9.6"
+                },
+                {
+                  "id": "3.6",
+                  "title": "INTERFACE IDS CARRIED INTO DESIGN",
+                  "condition": "Each interface ID is named on 1 or more arrows in design/architecture/arrows.json; interface IDs without an arrow at the System Architecture lock = 0",
+                  "citation": "ISO/IEC/IEEE 29148 traceability"
                 }
               ]
             }
@@ -480,6 +485,12 @@
                   "title": "EXPORT ENCODING",
                   "condition": "Exports state encoding (UTF-8 with or without BOM), delimiter and date format",
                   "citation": "RFC 4180 · RFC 3339"
+                },
+                {
+                  "id": "11.6",
+                  "title": "HIDDEN PHOTO DATA REMOVED",
+                  "condition": "Location, device and owner data inside an uploaded photo or video (EXIF, XMP) is removed before another user can open the file; kept only when the feature needs it and the user is told",
+                  "citation": "GDPR Art. 5(1)(c) · OWASP File Upload CS"
                 }
               ]
             },
@@ -504,6 +515,18 @@
                   "title": "PUSH RULES",
                   "condition": "Push requests the Android 13+ notification permission at a moment of value, uses notification channels and removes expired device tokens",
                   "citation": "Android 13+ notification permission · OWASP MASVS v2.1 PRIVACY"
+                },
+                {
+                  "id": "12.4",
+                  "title": "MESSAGE LIMITS AND QUIET HOURS",
+                  "condition": "For each push, email and SMS type: the maximum per user per day, the quiet hours in the user’s own time zone, and the types that may break them (Example: security alerts) are stated; each non-essential type can be switched off in the app",
+                  "citation": "Android notification docs · ePrivacy Directive Art. 13"
+                },
+                {
+                  "id": "12.5",
+                  "title": "SIGN-IN EMAILS KEPT APART",
+                  "condition": "Sign-in, reset and other account emails go through their own sending stream (Example: a separate subdomain) apart from marketing mail; when their delivery fails for 5 minutes an alert fires and a second sending path is named",
+                  "citation": "RFC 7489 (DMARC) · NIST SP 800-63B-4"
                 }
               ]
             },

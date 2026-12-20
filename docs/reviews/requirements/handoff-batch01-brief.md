@@ -5,7 +5,7 @@
 Repository: `/mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_excel_dashboard` · branch `contract-upgrade` · audit the commit named in the dispatch message.
 
 ## 0. Background
-Checklist: `tools/checklists/requirements/09_handoff-checklist.json` 1.0.0 (groups 1–10). Bigger batches from 2026-12-19: the whole checklist is one batch. The checklist runs per feature; once per project it is adopted (README §12 rule 13) and run on the pilot `docs/specs/FEAT-009.md` — the filled copy is its §13 (spec 0.9.0; §1–§12 unchanged; lock record `docs/specs/locks/FEAT-009-v0.9.0.json` with the same hash as v0.8.1). Record: `docs/reviews/requirements/handoff-batch01.json` (62 pass, 14 partial).
+Checklist: `tools/checklists/requirements/09_handoff-checklist.json` 1.0.0 (groups 1–10). Bigger batches from 2026-12-19: the whole checklist is one batch. The checklist runs per feature; once per project it is adopted (README §12 rule 13) and run on the pilot `docs/specs/FEAT-009.md` — the filled copy is its §13 (spec 0.9.0; §1–§12 unchanged; lock record `docs/planning/locks/FEAT-009-v0.9.0.json` with the same hash as v0.8.1). Record: `docs/reviews/requirements/handoff-batch01.json` (62 pass, 14 partial).
 
 ## 1. What to audit
 - For each of the 76 rows: is the result right and the evidence real? Are the partials honest (OQ-13, OQ-12, FE-S-01, FE-D-01, HO-CT-16, the builder walkthrough, the issue at build time)?

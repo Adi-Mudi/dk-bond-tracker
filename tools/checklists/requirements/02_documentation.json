@@ -1,20 +1,19 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "1.0.0",
+  "checklistVersion": "2.5.545",
   "phase": "requirements",
   "tab": {
     "order": 2,
     "id": "docs",
-    "label": "Documentation",
-    "folder": "Workshop/04_requirements/02_documentation"
+    "label": "Documentation"
   },
-  "source": "Architecture Flow · Workshop/04_requirements/02_documentation · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design",
-  "checkpointCount": 368,
+  "source": "Architecture Map · Requirements › Documentation",
+  "checkpointCount": 374,
   "subtabs": [
     {
       "order": 1,
       "label": "Handoff",
-      "page": "Workshop/04_requirements/02_documentation/01_handoff.html",
+      "subtab": "01_handoff",
       "title": "Documentation — Handoff",
       "lead": "Covers all four layers — Front End · Contract · Back End · Database, stitched per feature. The handoff runs once, after every design lock and the Design Gate: it turns the locked design into the Feature Inventory, Component Inventory, Feature–Component Map and traceability rows, so each feature can then get its Feature Spec, Handoff Checklist and issue. Elicitation sources (ISO/IEC/IEEE 29148 process step 1): feature requests, user research, stakeholder interviews and regulatory duties are captured into the Feature Inventory before any spec is written — nothing is designed that was never elicited or approved.",
       "levels": [
@@ -91,7 +90,7 @@
                 {
                   "id": "2.4",
                   "title": "OUTPUT LOCATIONS FIXED",
-                  "condition": "The three output documents are separate files in `docs/planning/`: `feature-inventory.csv`, `component-inventory.csv`, `feature-component-map.csv`, plus `traceability-matrix.csv`",
+                  "condition": "The three output documents are separate files in `docs/planning/`: `feature-inventory.json`, `component-inventory.json`, `feature-component-map.json`, plus `traceability-matrix.json`",
                   "citation": "ISO/IEC/IEEE 15289 · IEEE 828"
                 },
                 {
@@ -273,7 +272,7 @@
                 {
                   "id": "4.9",
                   "title": "HANDOFF RECORD PRESENT",
-                  "condition": "docs/planning/handoff-record names the inventories version handed to Design and the signers",
+                  "condition": "docs/planning/handoff-record names the design baseline the inventories were built from, the version of the inventories handed to the feature specs, and the signers",
                   "citation": "Stage-Gate · IEEE 828-2012"
                 }
               ]
@@ -376,14 +375,11 @@
         {
           "scope": "tab",
           "title": "Where to start — Documentation work order (work order differs from subtab order)",
-          "page": "Workshop/04_requirements/02_documentation/01_handoff.html",
           "beforeStep1": "Requirements Overview exit ticked",
-          "startHere": "Workshop/04_requirements/02_documentation/01_handoff.html",
           "steps": [
             {
               "step": 1,
               "work": "Glossary",
-              "page": "Workshop/04_requirements/02_documentation/07_glossary.html",
               "exitGate": "7.2",
               "cadence": "Once per project; extended per feature",
               "startsWhen": "Requirements Overview exit ticked",
@@ -392,7 +388,6 @@
             {
               "step": 2,
               "work": "Domain Model",
-              "page": "Workshop/04_requirements/02_documentation/05_domain-model.html",
               "exitGate": "14.3",
               "cadence": "Once per project",
               "startsWhen": "Step 1 exit ticked",
@@ -401,7 +396,6 @@
             {
               "step": 3,
               "work": "Handoff",
-              "page": "Workshop/04_requirements/02_documentation/01_handoff.html",
               "exitGate": "6.2",
               "cadence": "Once per project",
               "startsWhen": "Design Gate exit ticked",
@@ -410,7 +404,6 @@
             {
               "step": 4,
               "work": "Feature Inventory",
-              "page": "Workshop/04_requirements/02_documentation/02_feature-inventory.html",
               "exitGate": "7.2",
               "cadence": "Once per project; one row per new feature",
               "startsWhen": "Step 3 exit ticked",
@@ -419,7 +412,6 @@
             {
               "step": 5,
               "work": "Component Inventory",
-              "page": "Workshop/04_requirements/02_documentation/03_component-inventory.html",
               "exitGate": "6.2",
               "cadence": "Once per project; one row per new component",
               "startsWhen": "Step 4 exit ticked",
@@ -428,7 +420,6 @@
             {
               "step": 6,
               "work": "Feature-Comp Map",
-              "page": "Workshop/04_requirements/02_documentation/04_feature-comp-map.html",
               "exitGate": "8.2",
               "cadence": "Once per project; updated per feature",
               "startsWhen": "Step 5 exit ticked",
@@ -437,7 +428,6 @@
             {
               "step": 7,
               "work": "Traceability",
-              "page": "Workshop/04_requirements/02_documentation/06_traceability.html",
               "exitGate": "7.3",
               "cadence": "One row per requirement before the first build",
               "startsWhen": "Step 6 exit ticked",
@@ -446,7 +436,6 @@
             {
               "step": 8,
               "work": "Issues & Gate",
-              "page": "Workshop/04_requirements/02_documentation/08_issues-and-gate.html",
               "exitGate": "6.2",
               "cadence": "Once per feature",
               "startsWhen": "The feature's Handoff Checklist approved",
@@ -455,7 +444,6 @@
             {
               "step": 9,
               "work": "User Docs",
-              "page": "Workshop/04_requirements/02_documentation/09_user-docs.html",
               "exitGate": "12.2",
               "cadence": "Once per release",
               "startsWhen": "Release scope fixed, before staging",
@@ -468,7 +456,7 @@
     {
       "order": 2,
       "label": "Feature Inventory",
-      "page": "Workshop/04_requirements/02_documentation/02_feature-inventory.html",
+      "subtab": "02_feature-inventory",
       "title": "Documentation — Feature Inventory",
       "lead": "Covers all four layers — the feature registry. One living file, one row per feature, stable FEAT-NNN IDs. The registry that every other artifact references — specs, issues, traceability rows and tests all point back here.",
       "levels": [
@@ -509,8 +497,8 @@
                 {
                   "id": "2.1",
                   "title": "ONE LIVING FILE FOR THE WHOLE APP",
-                  "condition": "The Feature Inventory is one file, `docs/planning/feature-inventory.csv`: one table, one row per feature, updated in place and never split per page or per sprint",
-                  "citation": "IEEE 828 · RFC 4180"
+                  "condition": "The Feature Inventory is one file, `docs/planning/feature-inventory.json`: one record per feature, updated in place and never split per page or per sprint",
+                  "citation": "IEEE 828 · RFC 8259"
                 },
                 {
                   "id": "2.2",
@@ -527,7 +515,7 @@
                 {
                   "id": "2.4",
                   "title": "STATUS VOCABULARY",
-                  "condition": "Status values are fixed: Draft, Approved, Built, Verified, Deferred, Retired",
+                  "condition": "Status values are fixed: Draft, Approved, Implemented, Partial, Verified, Deferred, Retired; the feature inventory and the traceability matrix use the same list",
                   "citation": "ISO/IEC/IEEE 29148 · IEEE 828"
                 },
                 {
@@ -638,6 +626,12 @@
                   "title": "SIZE ESTIMATED",
                   "condition": "Each feature has a size estimate in the chosen unit before it enters a release slice",
                   "citation": "ISO 21502 · Scrum Guide 2020"
+                },
+                {
+                  "id": "3.12",
+                  "title": "NO FEATURE LISTED TWICE",
+                  "condition": "A script compares the name and sentence of every feature: identical entries = 0; pairs at 80 % or more text similarity without a recorded decision (merge or keep, with reason) = 0",
+                  "citation": "ISO/IEC/IEEE 29148 §5.2.6"
                 }
               ]
             },
@@ -674,6 +668,24 @@
                   "title": "GOAL LINKED",
                   "condition": "Each Must feature names the product goal or measure it serves",
                   "citation": "Scrum Guide 2020 Product Goal · BABOK v3"
+                },
+                {
+                  "id": "4.6",
+                  "title": "ONBOARDING RULE SET",
+                  "condition": "When the app shows an introduction: number of screens, skip on every screen yes or no, where an interrupted user continues, and where it can be opened again are stated; N/A when the app has none",
+                  "citation": "ISO/IEC/IEEE 29148 §5.2.6 · Material Design 3"
+                },
+                {
+                  "id": "4.7",
+                  "title": "CONTENT OF LEAVING USERS DECIDED",
+                  "condition": "When users share content or a team account: for a deleted, removed or suspended user it is stated who owns the shared content, whether the name stays visible, and how files are passed on; the last owner cannot leave or be deleted before a new owner is named or the team is closed",
+                  "citation": "ISO/IEC/IEEE 29148 §5.2.6 · GDPR Art. 17"
+                },
+                {
+                  "id": "4.8",
+                  "title": "PAID FEATURE RULES STATED",
+                  "condition": "When the app sells something: trial length and price after it, renewal and how to cancel, days of access after a failed payment, refund rule, restoring purchases on a new device, the same rights on web and Android, and the store billing rule for digital goods are stated; N/A when nothing is sold",
+                  "citation": "Google Play Billing documentation · ISO/IEC/IEEE 29148 §5.2.6"
                 }
               ]
             },
@@ -696,13 +708,13 @@
                 {
                   "id": "5.3",
                   "title": "FILE VALIDATES",
-                  "condition": "A check confirms unique IDs, no blank required cells and only allowed status and priority values; 0 errors",
-                  "citation": "RFC 4180 · ISO/IEC/IEEE 29148"
+                  "condition": "A check confirms unique IDs, no blank required fields and only allowed status and priority values; 0 errors",
+                  "citation": "RFC 8259 · ISO/IEC/IEEE 29148"
                 },
                 {
                   "id": "5.4",
                   "title": "RETIREMENT RECORDED",
-                  "condition": "A retired feature keeps its row with status Retired, date and reason",
+                  "condition": "A retired feature keeps its row with status Retired and reason; its end date is read from docs/planning/end-of-life.json",
                   "citation": "IEEE 828"
                 },
                 {
@@ -784,7 +796,7 @@
         "INVEST (Wake)",
         "User Story Mapping (Patton)",
         "DSDM MoSCoW",
-        "RFC 4180 (CSV)",
+        "RFC 8259 (JSON)",
         "IEEE 828",
         "GDPR Art. 15–20",
         "Google Play account deletion policy",
@@ -800,7 +812,7 @@
     {
       "order": 3,
       "label": "Component Inventory",
-      "page": "Workshop/04_requirements/02_documentation/03_component-inventory.html",
+      "subtab": "03_component-inventory",
       "title": "Documentation — Component Inventory",
       "lead": "Covers Front End — the component registry. Every UI piece listed once: size class, shared vs page-specific, variants not copies. The check that nothing on any page is unaccounted for.",
       "levels": [
@@ -841,8 +853,8 @@
                 {
                   "id": "2.1",
                   "title": "ONE LIVING FILE FOR THE WHOLE APP",
-                  "condition": "The Component Inventory is one file, `docs/planning/component-inventory.csv`: one table, one row per component, updated in place and never split per page or per sprint",
-                  "citation": "IEEE 828 · RFC 4180"
+                  "condition": "The Component Inventory is one file, `docs/planning/component-inventory.json`: one record per component, updated in place and never split per page or per sprint",
+                  "citation": "IEEE 828 · RFC 8259"
                 },
                 {
                   "id": "2.2",
@@ -865,7 +877,7 @@
                 {
                   "id": "2.5",
                   "title": "ASSET INVENTORY",
-                  "condition": "Icons, illustrations, images and fonts are listed with source and licence",
+                  "condition": "Icons are listed by ID from design/frontend/icons.json; illustrations, images and fonts are listed with source and licence",
                   "citation": "ISO/IEC 5230 OpenChain · SPDX"
                 }
               ]
@@ -1082,7 +1094,7 @@
         "Flutter widget catalog",
         "ISO 9241-110",
         "W3C i18n",
-        "RFC 4180",
+        "RFC 8259",
         "IEEE 828",
         "ISO/IEC/IEEE 29148",
         "ISO/IEC 5230 OpenChain",
@@ -1094,7 +1106,7 @@
     {
       "order": 4,
       "label": "Feature-Comp Map",
-      "page": "Workshop/04_requirements/02_documentation/04_feature-comp-map.html",
+      "subtab": "04_feature-comp-map",
       "title": "Documentation — Feature-Comp Map",
       "lead": "Covers Front End ↔ features — the mapping. Every feature connects to at least one component, every component has at least one feature. No orphans in either direction.",
       "levels": [
@@ -1134,15 +1146,15 @@
               "checkpoints": [
                 {
                   "id": "2.1",
-                  "title": "ONE LIVING CSV FOR THE WHOLE APP",
-                  "condition": "The Feature-to-Component Map is one file, `docs/planning/feature-component-map.csv`, updated in place and never split per page or per sprint",
-                  "citation": "IEEE 828 · RFC 4180"
+                  "title": "ONE LIVING FILE FOR THE WHOLE APP",
+                  "condition": "The Feature-to-Component Map is one file, `docs/planning/feature-component-map.json`, updated in place and never split per page or per sprint",
+                  "citation": "IEEE 828 · RFC 8259"
                 },
                 {
                   "id": "2.2",
-                  "title": "COLUMNS FIXED",
-                  "condition": "The first row holds the fixed column names: Feature ID, Feature Name, Page, Components Used, API Endpoint, DB Table(s), Depends On, Why, Build Order, Status; one row per FEAT-NNN",
-                  "citation": "RFC 4180 · ISO/IEC/IEEE 29148 §6.5"
+                  "title": "FIELDS FIXED",
+                  "condition": "The schema fixes the field names: Feature ID, Feature Name, Page, Components Used, API Endpoint, DB Table(s), Depends On, Why, Build Order, Status; one record per FEAT-NNN",
+                  "citation": "RFC 8259 · ISO/IEC/IEEE 29148 §6.5"
                 },
                 {
                   "id": "2.3",
@@ -1191,6 +1203,12 @@
                   "title": "BASELINE NAMED",
                   "condition": "The map header names the design and contract baseline tags it maps",
                   "citation": "IEEE 828"
+                },
+                {
+                  "id": "2.11",
+                  "title": "REPEATED FIELDS FILLED BY SCRIPT",
+                  "condition": "People type only IDs, depends on, why, build order and status; feature, page, component and operation names are filled by a script from their master files; the pull request fails for a filled field that differs, an ID that does not exist or a feature without a record",
+                  "citation": "IEEE 828-2012 configuration audit · ISO/IEC/IEEE 29148 traceability"
                 }
               ]
             }
@@ -1238,8 +1256,8 @@
                 {
                   "id": "3.6",
                   "title": "AUTOMATED CHECK",
-                  "condition": "A script validates the CSV: 0 blank cells, 0 IDs missing from the inventories, 0 operations missing from the frozen contract, 0 tables missing from the schema",
-                  "citation": "RFC 4180 · IEEE 828"
+                  "condition": "A script validates the file against its schema: 0 blank required fields, 0 IDs missing from the inventories, 0 operations missing from the frozen contract, 0 tables missing from the schema",
+                  "citation": "RFC 8259 · IEEE 828"
                 }
               ]
             }
@@ -1325,7 +1343,7 @@
             },
             {
               "group": 6,
-              "title": "Page overview (a filtered view of the CSV, not a separate file)",
+              "title": "Page overview (a filtered view of the map, not a separate file)",
               "checkpoints": [
                 {
                   "id": "6.1",
@@ -1360,7 +1378,7 @@
                 {
                   "id": "6.6",
                   "title": "STATUS PER FEATURE",
-                  "condition": "Draft → Approved → Built, updated as each feature document moves through the stages",
+                  "condition": "Draft → Approved → Implemented → Verified, the same status as in the feature inventory, updated as each feature document moves through the stages",
                   "citation": "IEEE 828"
                 },
                 {
@@ -1434,7 +1452,7 @@
         "ISO/IEC/IEEE 29148:2018 §6.5 (traceability)",
         "IEEE 828 (change impact)",
         "Design Structure Matrix (DSM)",
-        "RFC 4180 (CSV)",
+        "RFC 8259 (JSON)",
         "OpenAPI 3.1 operationId",
         "AsyncAPI 3.0",
         "ISO/IEC 25010:2023 modularity",
@@ -1448,7 +1466,7 @@
     {
       "order": 5,
       "label": "Domain Model",
-      "page": "Workshop/04_requirements/02_documentation/05_domain-model.html",
+      "subtab": "05_domain-model",
       "title": "Documentation — Domain Model",
       "lead": "Covers mainly Database + Back End — the data shape every layer shares. One document that names every entity the app manages, how they relate, and the rules that always hold: one document, `docs/planning/domain-model`, with the entity diagram inside it as a class diagram (Example: Mermaid), and `glossary` beside it fixing one plain meaning for each domain term. It is the single reference that keeps the contract, the database and the back end consistent. It is drafted with the requirement foundations, before Design starts, so the Contract and Database designs build on it; it is updated through change control when a Feature Spec reveals a missing entity. It informs the contract but is never copied into it — internal business logic stays here, the contract exposes only what the client needs. Pass 1 (outline: entity list, relationships with cardinality, ownership) ends in a signed lock (6.2); pass 2 (detail) starts only after it.",
       "levels": [
@@ -1998,9 +2016,9 @@
     {
       "order": 6,
       "label": "Traceability",
-      "page": "Workshop/04_requirements/02_documentation/06_traceability.html",
+      "subtab": "06_traceability",
       "title": "Documentation — Traceability",
-      "lead": "Covers all four layers — requirement → design → code → test → result → defect. The traceability matrix is one CSV file, `docs/planning/traceability-matrix.csv`, that maps every requirement ID to its evidence. It answers \"How do I know this works?\" at a glance.",
+      "lead": "Covers all four layers — requirement → design → code → test → result → defect. The traceability matrix is one JSON file, `docs/planning/traceability-matrix.json`, that maps every requirement ID to its evidence. It answers \"How do I know this works?\" at a glance.",
       "levels": [
         {
           "level": 1,
@@ -2031,9 +2049,9 @@
               "checkpoints": [
                 {
                   "id": "2.1",
-                  "title": "ONE ROW PER FEATURE ID — KEEP IT IN ONE CSV FILE",
-                  "condition": "The matrix is one CSV file, updated in place, covering every requirement, never split per page or per sprint and never a table inside the feature specs, so a tool can check it for gaps",
-                  "citation": "RFC 4180 · IEEE 828"
+                  "title": "ONE RECORD PER REQUIREMENT ID — KEPT IN ONE JSON FILE",
+                  "condition": "The matrix is one JSON file, updated in place, covering every requirement, never split per page or per sprint and never a table inside the feature specs, so a tool can check it for gaps",
+                  "citation": "RFC 8259 · IEEE 828"
                 },
                 {
                   "id": "2.2",
@@ -2050,7 +2068,7 @@
                 {
                   "id": "2.4",
                   "title": "STATUS VOCABULARY",
-                  "condition": "Status values are fixed: Draft, Implemented, Partial, Verified, Deferred, Retired",
+                  "condition": "Status values are fixed: Draft, Approved, Implemented, Partial, Verified, Deferred, Retired; the feature inventory and the traceability matrix use the same list",
                   "citation": "ISO/IEC/IEEE 29119-3 · IEEE 828"
                 },
                 {
@@ -2076,6 +2094,12 @@
                   "title": "VERSION HISTORY",
                   "condition": "Matrix changes are kept in version control so any past state can be shown",
                   "citation": "IEEE 828"
+                },
+                {
+                  "id": "2.9",
+                  "title": "REPEATED FIELDS FILLED BY SCRIPT",
+                  "condition": "People type only IDs, source, verification method and status; requirement texts, versions, test links, test results and dates are filled by a script from the requirement files and the test reports; the pull request fails for a filled field that differs, an ID that does not exist or a requirement without a record",
+                  "citation": "IEEE 828-2012 configuration audit · ISO/IEC/IEEE 29148 traceability"
                 }
               ]
             }
@@ -2135,7 +2159,7 @@
                 {
                   "id": "3.8",
                   "title": "SPEC ID MATCHES THREE PLACES",
-                  "condition": "Every docs/specs/FEAT-NNN has one row in feature-inventory.csv and one in traceability-matrix.csv; orphan count = 0 in both directions",
+                  "condition": "Every docs/specs/FEAT-NNN has one record in feature-inventory.json and one in traceability-matrix.json; orphan count = 0 in both directions",
                   "citation": "ISO/IEC/IEEE 29148 §6.5"
                 }
               ]
@@ -2179,7 +2203,7 @@
                   "id": "4.5",
                   "title": "AUTOMATED GAP CHECK",
                   "condition": "A CI check reports 0 Approved rows without a test, 0 tests without a row and 0 IDs missing from the inventories",
-                  "citation": "ISO/IEC/IEEE 29148 · RFC 4180"
+                  "citation": "ISO/IEC/IEEE 29148 · RFC 8259"
                 }
               ]
             }
@@ -2275,9 +2299,9 @@
                 },
                 {
                   "id": "7.2",
-                  "title": "TRACEABILITY MATRIX IS ONE LIVING CSV FILE FOR THE WHOLE APP (RTM)",
-                  "condition": "It is `traceability-matrix.csv`, updated in place, covers every requirement, and is never split per page or per sprint",
-                  "citation": "IEEE 828 · RFC 4180"
+                  "title": "TRACEABILITY MATRIX IS ONE LIVING FILE FOR THE WHOLE APP (RTM)",
+                  "condition": "It is `traceability-matrix.json`, updated in place, covers every requirement, and is never split per page or per sprint",
+                  "citation": "IEEE 828 · RFC 8259"
                 },
                 {
                   "id": "7.3",
@@ -2308,7 +2332,7 @@
         "IEEE 1012-2024",
         "IEEE 1044-2009",
         "IEEE 828",
-        "RFC 4180",
+        "RFC 8259",
         "ISO/IEC/IEEE 15289",
         "SLSA v1.2",
         "Stage-Gate",
@@ -2320,7 +2344,7 @@
     {
       "order": 7,
       "label": "Glossary",
-      "page": "Workshop/04_requirements/02_documentation/07_glossary.html",
+      "subtab": "07_glossary",
       "title": "Documentation — Glossary",
       "lead": "Covers all four layers — one meaning per term, everywhere. The glossary fixes one plain meaning for each important word in the app. It is started with the requirement foundations, before Design, and extended through the handoff and feature specs, so every design, spec and line of code uses the same word for the same thing. It is one document for the whole app.",
       "levels": [
@@ -2347,9 +2371,9 @@
               "checkpoints": [
                 {
                   "id": "2.1",
-                  "title": "IT IS ONE ALPHABETICAL TABLE IN ONE MARKDOWN FILE",
-                  "condition": "The file is `glossary` in `docs/planning/`, sorted alphabetically by term",
-                  "citation": "ISO 704 · ISO/IEC/IEEE 15289"
+                  "title": "GLOSSARY IS ONE FILE",
+                  "condition": "The glossary is one file, docs/planning/glossary.json, with one record per term; the readable table is built from it, sorted alphabetically by term",
+                  "citation": "ISO 704 · ISO/IEC/IEEE 15289 · RFC 8259"
                 },
                 {
                   "id": "2.2",
@@ -2594,7 +2618,7 @@
     {
       "order": 8,
       "label": "Issues & Gate",
-      "page": "Workshop/04_requirements/02_documentation/08_issues-and-gate.html",
+      "subtab": "08_issues-and-gate",
       "title": "Documentation — Issues & Gate",
       "lead": "Covers all four layers — one ticket and one gate per feature. Each approved feature spec becomes one issue in the selected issue tracker (Example: GitHub Issues). The issue is the work order: it links to the spec, states what done looks like, and tracks progress. One feature, one issue — not one issue for the whole page and not one issue per implementation step.",
       "levels": [
@@ -2743,7 +2767,7 @@
                 {
                   "id": "3.6",
                   "title": "CLOSING",
-                  "condition": "Close only when every acceptance criterion checkbox is ticked and CI tests pass; closing moves the feature to Verified in the matrix with the build ID; merge and verify are two separate steps — never close because code is merged",
+                  "condition": "Close only when every acceptance criterion checkbox is ticked, CI tests pass and the product owner’s acceptance on staging is recorded; closing moves the feature to Verified in the matrix with the build ID; merge and verify are two separate steps — never close because code is merged",
                   "citation": "ISO/IEC/IEEE 29119-3 · IEEE 1012-2024"
                 },
                 {
@@ -2953,7 +2977,7 @@
     {
       "order": 9,
       "label": "User Docs",
-      "page": "Workshop/04_requirements/02_documentation/09_user-docs.html",
+      "subtab": "09_user-docs",
       "title": "Documentation — User Docs",
       "lead": "Covers the whole app — written for users, ignores layers. The subdivision your users actually read: the industry six-item set plus hygiene rules. Status: checklist defined; articles are written per release as features ship.",
       "levels": [

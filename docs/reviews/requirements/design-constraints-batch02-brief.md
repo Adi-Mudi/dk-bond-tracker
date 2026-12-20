@@ -9,7 +9,7 @@ Checklist: `tools/checklists/requirements/05_design-constraints.json`, groups 5�
 
 ## 1. What to audit
 - For each of the 28 rows: is the verdict right and the evidence real? All 28 are marked pass; say where a partial is truer.
-- Are the new rows real constraints (no free choice now, named source) — especially DC-023 (a stack chosen by ADR is now obeyed) and DC-027 — and are their sources, costs and links true (`design/backend/runtime/runtime-detail.json` S10-L4-8.3, `design/security/security-design.json`, `design/security/risks.json` W-01, AGENTS.md, ADR files)?
+- Are the new rows real constraints (no free choice now, named source) — especially DC-023 (a stack chosen by ADR is now obeyed) and DC-027 — and are their sources, costs and links true (`design/backend/runtime-config/runtime-detail.json` S10-L4-8.3, `design/security/security-design.json`, `design/security/risks.json` W-01, AGENTS.md, ADR files)?
 - §6: is the boundary applied right (every decision named is an ADR or decision record, not a constraint)? §7: is the conflict list complete, and are the waiver and renewal rules true?
 - Are the cost and linked-decision values true for DC-001…021?
 - Run: `check_versions.py --base origin/feat` (fetch the real `origin feat` first), `check_locks.py`, `check_design_constraints.py` (also on a broken scratch copy), `gen_traceability.py --check`, `gen_glossary.py --check`, the structure check.

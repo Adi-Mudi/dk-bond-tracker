@@ -23,10 +23,10 @@ No data can be read or saved. Committed data must not be touched.
 Schema newer than the app → install the release that matches it (roll forward). Corruption → restore from the pre-migration copy (HO-DEP-07) or the last backup (Drive backup: install again and restore, once the flag DRIVE_BACKUP is on) and write a postmortem (Sev0 if rows were lost).
 
 ## Escalate / declare
-The Developer is the only responder and decides (errors-detail S9-L6-8.7). Declare an incident when the severity is Sev0–Sev2 (observability-design response_2026_12.decisions.severity); write the incident note (observability/templates/incident-note.md). Data loss is Sev0: same day.
+The Developer is the only responder and decides (errors-detail S9-L6-8.7). Declare an incident when the severity is Sev0–Sev2 (observability-design response_2026_12.decisions.severity); write the incident note (docs/operations/incidents/incident-note.md). Data loss is Sev0: same day.
 
 ## Links
 - Health view: `observability/dashboards/daily-summary.md`
 - Log query: `jq 'select(.event=="db_open_failed" or .event=="startup_failed" or .event=="migration_applied")' engine*.jsonl`
 - Way back from a bad release: roll forward — a fixed release with a higher version (`design/deployment/deployment-design.json`, roll-forward rule; Android blocks a downgrade)
-- NFR-REL-001 / 006; database design (db/changelog)
+- NFR-REL-001 / 006; database design (db/on-device)

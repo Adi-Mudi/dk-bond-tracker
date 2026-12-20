@@ -9,7 +9,7 @@ Checklist: `tools/checklists/requirements/06_security.json`, groups 16 (product 
 
 ## 1. What to audit
 - For each of the 22 rows: is the verdict right and the evidence real? Every n/a needs a true reason; check each partial is not really a pass or a fail.
-- §13: is each quote in its named source and does it answer the checkpoint? Is each "Note — … this document" line true (check `SECURITY.md`, `docs/planning/test-plan.md` §7.3, §7.5, §8.4, §8.6, §9.x, §12.3, `scripts/check-release-signature.sh`, `design/security/asvs-l2.csv`, `docs/planning/open-questions.md` OQ-10)? Is each verification method in the table fit for its SEC requirement and is the test-plan section right? Do the traceability security rows match the table (`gen_traceability.py --check`)? Are the 7 partials honest?
+- §13: is each quote in its named source and does it answer the checkpoint? Is each "Note — … this document" line true (check `SECURITY.md`, `docs/planning/test-plan.md` §7.3, §7.5, §8.4, §8.6, §9.x, §12.3, `config/scripts/check-release-signature.sh`, `design/security/asvs-l2.csv`, `docs/planning/open-questions.md` OQ-10)? Is each verification method in the table fit for its SEC requirement and is the test-plan section right? Do the traceability security rows match the table (`gen_traceability.py --check`)? Are the 7 partials honest?
 - The pass 1 chapters are untouched (`check_locks.py`).
 - Run: `check_versions.py --base origin/feat` (fetch the real `origin feat` first), `check_locks.py`, `gen_security_requirements.py --check`, `gen_traceability.py --check`, `gen_glossary.py --check`, the structure check.
 

@@ -11,7 +11,7 @@ Engine-independent rules (naming, money, time, keys) were locked at the L0 gate 
 | Tenancy | none: single user, single device, single file | ADR-0004 |
 | Delete style | hard delete only, through guarded flows. No soft-delete flags. Permanent tables refuse DELETE by trigger. Retention purges are explicit jobs | ADR-0003 |
 | Denormalisation | none. Derived values are views or engine calculations (DBC-31); the four kept stored values are justified in P4 | P4 §5 |
-| Migrations | Liquibase formatted SQL generated from the design; on the phone, `db/tools/migrate.py` applies the same SQL, versioned by `PRAGMA user_version` | ADR-0005 |
+| Migrations | Liquibase formatted SQL generated from the design; on the phone, `tools/db-changelog/migrate.py` applies the same SQL, versioned by `PRAGMA user_version` | ADR-0005 |
 | Schema version | `PRAGMA user_version` = changelog version (v001 = 1) | P6 |
 | SQLite version window | floor **3.37.0** (STRICT). The engine refuses an older library at start. Supported while the bundled Python `sqlite3` library on the app's Android runtime is ≥ 3.37. **Upgrade owner:** backend lane, checked at every app release; the device runtime version is recorded at the first Android build (inputs §17 O6) | P0 §2 |
 | On-device store | the engine's SQLite file (Python `sqlite3`). The Flutter app never opens it; it talks to the engine over HTTP loopback | AGENTS.md IF-P1 |
@@ -107,9 +107,9 @@ All CHECKs are NULL-safe (`IS`).
   - ≤ 20 tables per diagram;
   - in the generated SVG, lines meet the facing box sides and are drawn **beneath** the boxes, so a line never covers table text.
 - **Contrast:** text ≥ 4.5:1 (body `#0f172a` on white 17.9:1; white header text on the area colours 5.0–7.2:1); lines and markers ≥ 3:1 (`#64748b` 4.8:1, `#334155` 10.4:1 on white). The light area outline `#94a3b8` (2.6:1) is decorative: every area also carries its name. **One light theme only** (Nordic Mist Light, AGENTS.md Q12), so there is no dark variant. **Colour is never the only cue:** every area is named, every key is labelled `PK` / `UQ`, optional columns end in `?`, and cascade lines are dashed *and* named in the legend.
-- **SQL import/export hand-check:** DDL is generated from the JSON by `design/db/physical/tools/gen_ddl.py`, not by DrawDB's SQL export, and DrawDB SQL import is not used. If either is ever used, hand-check the known gaps (enum / CHECK lists, time zones, numeric precision, STRICT, generated columns) against `design/db/schema.sql` before accepting.
+- **SQL import/export hand-check:** DDL is generated from the JSON by `tools/db-physical/gen_ddl.py`, not by DrawDB's SQL export, and DrawDB SQL import is not used. If either is ever used, hand-check the known gaps (enum / CHECK lists, time zones, numeric precision, STRICT, generated columns) against `design/db/schema.sql` before accepting.
 - **Line routing:** in the generated SVG no relationship line crosses a table: `gen_docs.py` draws the straight facing-sides line when it is clear, otherwise an orthogonal path around the boxes (and around the area names). `test_p9_layout.py` proves 0 overlapping tables and 0 line crossings on all three levels.
-- **Diagram sync rule:** a model change is made in the DrawDB MCP **first**, on every level it affects (conceptual → logical → physical), then exported: the JSON snapshot (`export_diagram`), the SVG (`gen_docs.py`), the SQL (`physical/tools/gen_ddl.py` → `schema.sql` → `db/tools/build_changelog.py`). The diagram title version is bumped (semver; legend-only changes do not bump), and all of these are committed together in one commit. `--check` modes fail CI when any export is stale.
+- **Diagram sync rule:** a model change is made in the DrawDB MCP **first**, on every level it affects (conceptual → logical → physical), then exported: the JSON snapshot (`export_diagram`), the SVG (`gen_docs.py`), the SQL (`physical/tools/gen_ddl.py` → `schema.sql` → `tools/db-changelog/build_changelog.py`). The diagram title version is bumped (semver; legend-only changes do not bump), and all of these are committed together in one commit. `--check` modes fail CI when any export is stale.
 - One diagram per level: conceptual, logical, physical.
 - Snapshots live in `design/db/erd/*.json` and are exported only from DrawDB MCP. SVG pictures are generated (ADR-0006).
 - Subject areas: A bond reference · B investor positions · C notifications · D system.
@@ -121,9 +121,9 @@ All CHECKs are NULL-safe (`IS`).
 | Purpose | Tool |
 |---|---|
 | Diagram | DrawDB (MCP) |
-| Migrations | Liquibase (dev/CI) + `db/tools/migrate.py` (phone) |
+| Migrations | Liquibase (dev/CI) + `tools/db-changelog/migrate.py` (phone) |
 | **Browse / inspect** | **DBeaver Community** (SQLite driver), on a **copy** of `bonds.db` pulled from a test device (`adb exec-out run-as <package> cat files/bonds.db`). The live file on the phone is never edited by hand |
-| Tests | Python `unittest` (`design/db/physical/tests/`) |
+| Tests | Python `unittest` (`tests/integration/`) |
 
 ## 8. Change-file naming (developer ruling 2026-12-10)
 **One changeset file per change.**
@@ -136,12 +136,12 @@ All CHECKs are NULL-safe (`IS`).
 | Item | Status |
 |---|---|
 | Every Select line written above, or an explicit default / N/A with a reason | done (2026-12-10, checklist batch 3 fixes) |
-| Naming linter | `design/db/physical/tests/test_p9_lint.py` runs on every test run: names, lengths, abbreviations, no type names, STRICT, no REAL, NULL-safe date checks, booleans |
+| Naming linter | `tests/integration/test_p9_lint.py` runs on every test run: names, lengths, abbreviations, no type names, STRICT, no REAL, NULL-safe date checks, booleans |
 | Review | conventions walked by the db-claude modeller and audited by AGY + OpenCode (checklist batch 3). Record: `docs/reviews/2026-12-10-db-select-conventions-review.md` |
 | Version | conventions v1.0 (2026-12-10) |
 | Data modeller | db-claude lane — signed 2026-12-10 |
 | Hand-over list | §10 (S1–S10) |
-| Findings and dispositions | `design/db/checklist_audit/batch03_dispositions.md` |
+| Findings and dispositions | `docs/reviews/db-design/batch03_dispositions.md` |
 | Product owner / tech lead | Developer — **signed 2026-12-10** (`design/db/gates.md`) |
 
 ## 10. Hand-over list for later subtabs (checklist S5-11.10)
@@ -155,7 +155,7 @@ Decided here in Select; built or proved later. Items dropped without a target: 0
 | S3 | Diagram sync rule (MCP first, export JSON/SVG/SQL, bump, one commit) | every model change; CI | `gen_docs.py --check`, `build_changelog.py --check`, `gen_locks.py --check` in `.github/workflows/db-migrate.yml` | active |
 | S4 | Money in paise, instants in epoch ms UTC, dates ISO, NFC text, BINARY collation | Back End (engine writes / reads) | engine tests: round-trip ms ↔ RFC 3339, NFC on write | open — backend lane |
 | S5 | STRICT tables, no REAL, NULL-safe CHECKs | Physical | `test_p9_lint.py` | active |
-| S6 | Change-file naming by schema version (§8, ADR-0005) | Migrations | `build_changelog.py --check`; folder `db/changelog/vNNN/` | active |
+| S6 | Change-file naming by schema version (§8, ADR-0005) | Migrations | `build_changelog.py --check`; folder `db/on-device/vNNN/` | active |
 | S7 | Migration linter / Liquibase policy checks (D15 "to check") | Migrations + Schema Lock | Liquibase validate in CI; D15 confirmed | open — before Schema Lock (batch 11) |
 | S8 | JSON use rule (only `field_sources`) | Physical | dictionary + linter domain check `json_valid` | active |
 | S9 | ULID keys generated by the engine (ADR-0002) | Back End | engine test: 26-char ULID, monotonic within a ms | open — backend lane |

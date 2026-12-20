@@ -41,7 +41,7 @@ def load():
     import yaml
     src = {"inv": {r["Feature ID"]: r for r in rows("docs/planning/feature-inventory.csv")},
            "map": {r["Feature ID"]: r for r in rows("docs/planning/feature-component-map.csv")},
-           "cov": {r["id"]: r for r in rows("design/backend/coverage/coverage.csv") if r["kind"] == "feature"},
+           "cov": {r["id"]: r for r in rows("design/backend/inputs/coverage.csv") if r["kind"] == "feature"},
            "comp": {r["Component ID"]: r for r in rows("docs/planning/component-inventory.csv")},
            "ent": {r["entity"]: r["glossary_term"] for r in rows("design/db/coverage/entities.csv")},
            "pii": {(r["table"], r["column"]) for r in rows("design/db/governance/classification.csv") if r["personal_data"].startswith("yes")},

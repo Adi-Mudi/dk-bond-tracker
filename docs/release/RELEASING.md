@@ -34,14 +34,14 @@ build or sign a release APK by hand.
 
 ## Cutting a release (every time)
 
-Run through `scripts/release-checklist.sh <X.Y.Z>` first — it must print
+Run through `config/scripts/release-checklist.sh <X.Y.Z>` first — it must print
 `ALL GREEN` (it checks the four-file version sync, the release-note template,
 no tracked signing material, the workflow trigger, and caveat wording).
 
 1. Bump the version in all four places:
 
    - `legacy/android/app/build.gradle` — `versionCode` (increment) + `versionName`
-   - `pyproject.toml` — `version`
+   - `apps/backend/pyproject.toml` — `version`
    - `legacy/src/version.py` — `APP_VERSION`
    - `legacy/android/README.md`
 

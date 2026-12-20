@@ -6,11 +6,11 @@ Repository (absolute): `/mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_exc
 
 ## 0. Background
 Same method as batch 1 (`batch01-brief.md` §0). AGENTS.md "Checklist Audit Loop" applies. Print the checkpoints: `python3 -B docs/reviews/contract-design/show_batch.py 9` (checklist md5 `aaa57c731042dba2999955a41bd68819`) — audit only groups 7–10 (S9-L3-7.1 … S9-L4-10.3); groups 1–6 closed in batches 9a, 9b.
-**Scope rule (Developer 2026-12-16):** the front-end design is locked — `frontend/confirmed/` and `design/frontend/` are never edited by this lane. The component contract `design/frontend/components_contract.json` lives there, so this batch is READ-ONLY on it: gaps are recorded as hand-offs HO-FE-01…07 (`contracts/catalog.json` › handoffs) and the rows stay partial / pending. Judge whether each verdict is honest and whether every gap has a hand-off — not whether the rows are closed.
+**Scope rule (Developer 2026-12-16):** the front-end design is locked — `design/frontend/stitch/confirmed/` and `design/frontend/` are never edited by this lane. The component contract `design/frontend/components_contract.json` lives there, so this batch is READ-ONLY on it: gaps are recorded as hand-offs HO-FE-01…07 (`contracts/catalog.json` › handoffs) and the rows stay partial / pending. Judge whether each verdict is honest and whether every gap has a hand-off — not whether the rows are closed.
 
 ## 1. What to audit
-Author's verdicts: `docs/reviews/contract-design/batch09c-stage-6.json` (see counts). Sources: `design/frontend/components_contract.json`, `docs/planning/component-inventory.html`, `frontend/confirmed/essentials/app_components.html`, `frontend/confirmed/STITCH_LOCK_REGISTRY.json`, `contracts/stage_selection.json`.
-Look hardest at: the n/a rows 7.9 (one theme, Q12) and 8.9 (no catalog tool); 8.5 (the Flutter CI workflow claimed by the contract was retired — verify with git log); the group 9 "prevented by a written rule" passes; 10.1–10.3 freeze gate. Extra sources: frontend/confirmed/essentials/app_essentials.html, .github/workflows/, config/scripts/check_flutter_imports.sh.
+Author's verdicts: `docs/reviews/contract-design/batch09c-stage-6.json` (see counts). Sources: `design/frontend/components_contract.json`, `docs/planning/component-inventory.html`, `design/frontend/stitch/confirmed/essentials/app_components.html`, `design/frontend/stitch/confirmed/STITCH_LOCK_REGISTRY.json`, `contracts/stage_selection.json`.
+Look hardest at: the n/a rows 7.9 (one theme, Q12) and 8.9 (no catalog tool); 8.5 (the Flutter CI workflow claimed by the contract was retired — verify with git log); the group 9 "prevented by a written rule" passes; 10.1–10.3 freeze gate. Extra sources: design/frontend/stitch/confirmed/essentials/app_essentials.html, .github/workflows/, config/scripts/check_flutter_imports.sh.
 
 ## 2. How to judge
 As batch 1 §2.

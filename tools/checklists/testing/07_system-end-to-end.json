@@ -1,20 +1,19 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "1.0.0",
+  "checklistVersion": "2.5.545",
   "phase": "testing",
   "tab": {
     "order": 7,
     "id": "ts-system-end-to-end",
-    "label": "System & End-to-End",
-    "folder": "Workshop/07_testing/07_system-end-to-end"
+    "label": "System & End-to-End"
   },
-  "source": "Architecture Flow · Workshop/07_testing/07_system-end-to-end · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design",
-  "checkpointCount": 358,
+  "source": "Architecture Map · Testing › System & End-to-End",
+  "checkpointCount": 360,
   "subtabs": [
     {
       "order": 1,
       "label": "Journeys & scope",
-      "page": "Workshop/07_testing/07_system-end-to-end/01_journeys-scope.html",
+      "subtab": "01_journeys-scope",
       "title": "System & End-to-End — Journeys & scope",
       "lead": "The critical user journeys and the system test scope for the release.",
       "levels": [
@@ -97,7 +96,7 @@
                 {
                   "id": "2.3",
                   "title": "JOURNEYS IN THE TRACEABILITY MATRIX",
-                  "condition": "Each journey ID appears in the traceability matrix (.csv) against the requirements it covers",
+                  "condition": "Each journey ID appears in docs/planning/traceability-matrix.json against the requirements it covers",
                   "citation": "ISO/IEC/IEEE 29148:2018 · ISO/IEC/IEEE 29119-3:2021"
                 },
                 {
@@ -424,7 +423,7 @@
                 {
                   "id": "8.4",
                   "title": "WAITS BY CONDITION",
-                  "condition": "Tests wait for a named condition with a timeout; fixed sleeps = 0",
+                  "condition": "Tests wait for a named condition with a timeout; fixed sleeps = 0; a lint rule fails the pull request on 1",
                   "citation": "Fowler, Eradicating Non-Determinism in Tests · selected tool's documentation"
                 },
                 {
@@ -448,7 +447,7 @@
                 {
                   "id": "8.8",
                   "title": "EVERY TEST ASSERTS",
-                  "condition": "Each test has ≥ 1 assertion on a business outcome; tests that only check no crash = 0",
+                  "condition": "Each test has ≥ 1 assertion on a business outcome; tests that only check no crash = 0; a lint rule fails the pull request on a test without an assertion",
                   "citation": "ISTQB CTAL-TAE · ISO/IEC/IEEE 29119-4:2021"
                 },
                 {
@@ -732,14 +731,11 @@
         {
           "scope": "tab",
           "title": "Where to start — System & End-to-End work order",
-          "page": "Workshop/07_testing/07_system-end-to-end/01_journeys-scope.html",
           "beforeStep1": "Testing Overview exit ticked",
-          "startHere": "Workshop/07_testing/07_system-end-to-end/01_journeys-scope.html",
           "steps": [
             {
               "step": 1,
               "work": "Journeys & scope",
-              "page": "Workshop/07_testing/07_system-end-to-end/01_journeys-scope.html",
               "exitGate": "13.1",
               "cadence": "Once per release",
               "startsWhen": "Testing Overview exit ticked",
@@ -748,7 +744,6 @@
             {
               "step": 2,
               "work": "Android E2E",
-              "page": "Workshop/07_testing/07_system-end-to-end/02_android-e2e.html",
               "exitGate": "14.1",
               "cadence": "Once per release",
               "startsWhen": "Step 1 exit ticked",
@@ -757,7 +752,6 @@
             {
               "step": 3,
               "work": "Web E2E",
-              "page": "Workshop/07_testing/07_system-end-to-end/03_web-e2e.html",
               "exitGate": "10.1",
               "cadence": "Once per release",
               "startsWhen": "Step 2 exit ticked",
@@ -766,7 +760,6 @@
             {
               "step": 4,
               "work": "Cross-platform, offline & interruptions",
-              "page": "Workshop/07_testing/07_system-end-to-end/04_cross-platform-offline.html",
               "exitGate": "12.1",
               "cadence": "Once per release",
               "startsWhen": "Step 3 exit ticked",
@@ -775,7 +768,6 @@
             {
               "step": 5,
               "work": "System Gate",
-              "page": "Workshop/07_testing/07_system-end-to-end/05_system-gate.html",
               "exitGate": "7.1",
               "cadence": "Once per release",
               "startsWhen": "Step 4 exit ticked",
@@ -788,7 +780,7 @@
     {
       "order": 2,
       "label": "Android E2E",
-      "page": "Workshop/07_testing/07_system-end-to-end/02_android-e2e.html",
+      "subtab": "02_android-e2e",
       "title": "System & End-to-End — Android E2E",
       "lead": "End-to-end tests of the Android app on emulators and real devices.",
       "levels": [
@@ -1254,6 +1246,12 @@
                   "title": "PER-APP LANGUAGE",
                   "condition": "Changing the app language in system Settings on Android 13 and later changes the app text without a restart failure",
                   "citation": "Android per-app language documentation"
+                },
+                {
+                  "id": "9.10",
+                  "title": "LINK OR NOTIFICATION OPENED WHILE SIGNED OUT",
+                  "condition": "Opening an app link or a notification while signed out shows sign-in and then the named screen; when it belongs to another account or the record is deleted, a clear message is shown and 0 data of the other account",
+                  "citation": "OWASP MASVS v2.1 MASVS-PLATFORM · Android app links documentation"
                 }
               ]
             },
@@ -1288,7 +1286,7 @@
                 {
                   "id": "10.5",
                   "title": "STORAGE NEARLY FULL",
-                  "condition": "With ≤ 200 MB free storage, the app shows the defined message and loses 0 saved data",
+                  "condition": "With ≤ 200 MB free storage, also while a file is uploaded or downloaded, the app shows the defined message and loses 0 saved data",
                   "citation": "Android core app quality · ISO/IEC 25010:2023 reliability"
                 }
               ]
@@ -1503,7 +1501,7 @@
     {
       "order": 3,
       "label": "Web E2E",
-      "page": "Workshop/07_testing/07_system-end-to-end/03_web-e2e.html",
+      "subtab": "03_web-e2e",
       "title": "System & End-to-End — Web E2E",
       "lead": "End-to-end tests of the web app in the supported browsers.",
       "levels": [
@@ -1788,6 +1786,12 @@
                   "title": "BROWSER LANGUAGE",
                   "condition": "The browser language selects the matching supported locale and an unsupported one falls back to the default",
                   "citation": "BCP 47 · RFC 9110 Accept-Language"
+                },
+                {
+                  "id": "5.9",
+                  "title": "SAME RECORD EDITED IN 2 TABS",
+                  "condition": "The same record is opened and saved in 2 tabs; the second save shows the defined conflict message and keeps the typed text; changes overwritten without a message = 0",
+                  "citation": "RFC 9110 §13.1.1 · ISO/IEC/IEEE 29119-4"
                 }
               ]
             },
@@ -1986,7 +1990,7 @@
                 {
                   "id": "9.3",
                   "title": "CANVAS POSITION LOCATORS",
-                  "condition": "Locators that click by screen coordinates = 0",
+                  "condition": "Locators that click by screen coordinates = 0; a lint rule fails the pull request on 1",
                   "citation": "Flutter web accessibility documentation"
                 },
                 {
@@ -2094,7 +2098,7 @@
     {
       "order": 4,
       "label": "Cross-platform, offline & interruptions",
-      "page": "Workshop/07_testing/07_system-end-to-end/04_cross-platform-offline.html",
+      "subtab": "04_cross-platform-offline",
       "title": "System & End-to-End — Cross-platform, offline & interruptions",
       "lead": "Behaviour that differs by platform or condition: network loss, background and resume, rotation, deep links, permissions.",
       "levels": [
@@ -2734,7 +2738,7 @@
     {
       "order": 5,
       "label": "System Gate",
-      "page": "Workshop/07_testing/07_system-end-to-end/05_system-gate.html",
+      "subtab": "05_system-gate",
       "title": "System & End-to-End — System Gate",
       "lead": "The gate that closes system and end-to-end testing for the release.",
       "levels": [

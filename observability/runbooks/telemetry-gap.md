@@ -22,7 +22,7 @@ Evidence for an incident may be missing; health for that day is unknown (shown a
 Fix the midnight job or the writer; if drops come from a flood, find the flooding event (the flood guard line shows its count).
 
 ## Escalate / declare
-The Developer is the only responder and decides (errors-detail S9-L6-8.7). Declare an incident when the severity is Sev0–Sev2 (observability-design response_2026_12.decisions.severity); write the incident note (observability/templates/incident-note.md).
+The Developer is the only responder and decides (errors-detail S9-L6-8.7). Declare an incident when the severity is Sev0–Sev2 (observability-design response_2026_12.decisions.severity); write the incident note (docs/operations/incidents/incident-note.md).
 
 ## Links
 - Health view: `observability/dashboards/daily-summary.md`

@@ -2,7 +2,7 @@
   "id": "backend-integration-outline",
   "kind": "pass1_outline",
   "title": "Stage 6 · Integrations — pass 1 outline (subtab 8 group 1)",
-  "version": "1.0.3+backup-operations-in-contract",
+  "version": "1.0.4+files-moved-to-the-new-folder-plan",
   "status": "pass 1 outline — locked by design/backend/locks/s8-integrations-pass1-v0.2.0.json (PROVISIONAL)",
   "stage": 6,
   "pass": 1,
@@ -11,8 +11,8 @@
     "contracts/third_party_contract.json (approved 2026-12-13) 1_level_1.1_2_vendor_table",
     "design/backend/inputs/inputs.json (integrations, DS-01…06)",
     "Security Plan v1.1.0 (BE-IN-08)",
-    "design/backend/auth/auth-detail.json (HO-S5-01…03)",
-    "design/backend/async/async-catalog.json"
+    "design/backend/auth-security/auth-detail.json (HO-S5-01…03)",
+    "design/backend/async-jobs/async-catalog.json"
   ],
   "inventory": [
     {
@@ -221,7 +221,7 @@
     },
     "S8-L1-1.13": {
       "title": "One wrapper per vendor",
-      "outline": "One wrapper per vendor, on the gateway files the service plan already names: backend/src/features/sync/gateways/ (one module per Data Source), features/about/gateway.py (GitHub Releases), and for Google one wrapper module backend/src/shared/integrations/google.py (token exchange, refresh, revoke, Gmail send) used by the two thin feature adapters features/oauth/gateway.py (Google OAuth + Gmail) and features/feedback/gateway.py (Feedback desk — formats the feedback mail, no HTTP code of its own). Every wrapper uses the one shared outbound HTTP client (timeouts, retry, robots.txt, token bucket, breaker — layers-detail cross_cutting). The new folder backend/src/shared/integrations/ is registered in tools/structure/structure.json with the first backend code, as the other shared folders are. Recorded exception kept from the third-party contract: one shared RSS adapter for RBI, SEBI and BSE notices (same protocol family).",
+      "outline": "One wrapper per vendor, on the gateway files the service plan already names: apps/backend/src/features/sync/gateways/ (one module per Data Source), features/about/gateway.py (GitHub Releases), and for Google one wrapper module apps/backend/src/shared/integrations/google.py (token exchange, refresh, revoke, Gmail send) used by the two thin feature adapters features/oauth/gateway.py (Google OAuth + Gmail) and features/feedback/gateway.py (Feedback desk — formats the feedback mail, no HTTP code of its own). Every wrapper uses the one shared outbound HTTP client (timeouts, retry, robots.txt, token bucket, breaker — layers-detail cross_cutting). The new folder apps/backend/src/shared/integrations/ is registered in tools/structure/structure.json with the first backend code, as the other shared folders are. Recorded exception kept from the third-party contract: one shared RSS adapter for RBI, SEBI and BSE notices (same protocol family).",
       "evidence": [
         "design/backend/service-layer-plan.json gateway per service",
         "layers-detail › cross_cutting placement",
@@ -296,12 +296,12 @@
   "corrections": [
     {
       "id": "CX-S6-1",
-      "file": "design/backend/async/async-catalog.json feedbackOutboxRelay and async-detail.json S6-L3-5.2",
+      "file": "design/backend/async-jobs/async-catalog.json feedbackOutboxRelay and async-detail.json S6-L3-5.2",
       "now": "consumer → FeedbackService → Gmail gateway (both routes, D6-1); a row is not attempted while no Gmail grant exists"
     },
     {
       "id": "CX-S6-2",
-      "file": "design/backend/async/async-catalog.json midnightJobRun",
+      "file": "design/backend/async-jobs/async-catalog.json midnightJobRun",
       "now": "consumer adds OauthService.retry_pending_revokes (D6-5)"
     }
   ],

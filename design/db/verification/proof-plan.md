@@ -4,12 +4,12 @@ Every check names its tool, the exact command or test, and the expected result. 
 
 | Group | Check | Tool / command | Expected result | When |
 |---|---|---|---|---|
-| 2 Schema | catalog diff design ↔ built DB | `python3 -B db/tools/build_changelog.py --check` | `drift: none` | now |
-| 2 | constraints refuse bad data; delete rules fire; triggers | `python3 -B -m unittest design/db/physical/tests/test_p2_rules.py` (+ `test_p8_examples.py`) | all pass | now |
+| 2 Schema | catalog diff design ↔ built DB | `python3 -B tools/db-changelog/build_changelog.py --check` | `drift: none` | now |
+| 2 | constraints refuse bad data; delete rules fire; triggers | `python3 -B -m unittest tests/integration/test_p2_rules.py` (+ `test_p8_examples.py`) | all pass | now |
 | 2 | indexes used by Q1–Q12 | `test_p3_indexes.py`; `physical/tools/p8_measure.py` | plans use the named indexes; all ≤ 2 s target (measured ≤ 13 ms) | now / each release |
 | 2 | ERD = test DB; level rules | `tools/drawdb/check_levels.py conceptual … / logical … / physical …` | 0 errors at each level | now |
 | 2 | naming + type lint | `test_p9_lint.py` | 0 violations | now |
-| 2 | diagrams and documents current | `design/db/tools/gen_docs.py --check`, `gen_coverage.py --check`, `gen_locks.py --check` | stale: none · targets met · lock drift: none | now |
+| 2 | diagrams and documents current | `tools/db-design/gen_docs.py --check`, `gen_coverage.py --check`, `gen_locks.py --check` | stale: none · targets met · lock drift: none | now |
 | 3 Apply | v001 applies atomically, `user_version` = 1, refuses foreign/newer | `test_p6_migrations.py`, `test_p7_audit_fixes.py` | all pass; failed version leaves the file unchanged | now |
 | 3 | Liquibase history without failures, same schema as the phone runner | CI `db-migrate.yml` (Liquibase validate / update / update-sql + fingerprint compare) | green | first push (M2) |
 | 3 | seed rows | `test_p6_migrations.py` (11 `data_source` rows) | 11 rows, priorities 1–11 | now |

@@ -1,20 +1,19 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "1.0.0",
+  "checklistVersion": "2.5.545",
   "phase": "testing",
   "tab": {
     "order": 10,
     "id": "ts-regression-automation",
-    "label": "Regression & Automation",
-    "folder": "Workshop/07_testing/10_regression-automation"
+    "label": "Regression & Automation"
   },
-  "source": "Architecture Flow · Workshop/07_testing/10_regression-automation · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design",
-  "checkpointCount": 268,
+  "source": "Architecture Map · Testing › Regression & Automation",
+  "checkpointCount": 270,
   "subtabs": [
     {
       "order": 1,
       "label": "Regression suite",
-      "page": "Workshop/07_testing/10_regression-automation/01_regression-suite.html",
+      "subtab": "01_regression-suite",
       "title": "Regression & Automation — Regression suite",
       "lead": "The automated regression suite and how tests are selected for each change and each release.",
       "levels": [
@@ -121,7 +120,7 @@
                 {
                   "id": "3.2",
                   "title": "TEST PER FIXED DEFECT",
-                  "condition": "Each fixed defect of Medium or higher severity has an automated test that failed before the fix and passes after",
+                  "condition": "Each fixed defect of severity Minor or higher has an automated test that failed before the fix and passes after",
                   "citation": "ISTQB CTFL v4.0.1 confirmation and regression testing · IEEE 1044-2009"
                 },
                 {
@@ -540,7 +539,7 @@
                 {
                   "id": "11.2",
                   "title": "FIX WITHOUT REGRESSION TEST",
-                  "condition": "Fixed Medium or higher defects without an automated regression test = 0",
+                  "condition": "Fixed defects of severity Minor or higher without an automated regression test = 0",
                   "citation": "ISTQB CTFL v4.0.1"
                 },
                 {
@@ -647,14 +646,11 @@
         {
           "scope": "tab",
           "title": "Where to start — Regression & Automation work order",
-          "page": "Workshop/07_testing/10_regression-automation/01_regression-suite.html",
           "beforeStep1": "Testing Overview exit ticked",
-          "startHere": "Workshop/07_testing/10_regression-automation/01_regression-suite.html",
           "steps": [
             {
               "step": 1,
               "work": "Regression suite",
-              "page": "Workshop/07_testing/10_regression-automation/01_regression-suite.html",
               "exitGate": "12.1",
               "cadence": "Once per release",
               "startsWhen": "Testing Overview exit ticked",
@@ -663,7 +659,6 @@
             {
               "step": 2,
               "work": "Pipeline & CI/CD rules",
-              "page": "Workshop/07_testing/10_regression-automation/02_pipeline-cicd-rules.html",
               "exitGate": "11.1",
               "cadence": "Once per release",
               "startsWhen": "Step 1 exit ticked",
@@ -672,7 +667,6 @@
             {
               "step": 3,
               "work": "Flaky tests & test health",
-              "page": "Workshop/07_testing/10_regression-automation/03_flaky-tests-test-health.html",
               "exitGate": "8.1",
               "cadence": "Once per release",
               "startsWhen": "Step 2 exit ticked",
@@ -681,7 +675,6 @@
             {
               "step": 4,
               "work": "Confirmation testing",
-              "page": "Workshop/07_testing/10_regression-automation/04_confirmation-testing.html",
               "exitGate": "8.1",
               "cadence": "Once per release",
               "startsWhen": "Step 3 exit ticked",
@@ -690,7 +683,6 @@
             {
               "step": 5,
               "work": "Regression Gate",
-              "page": "Workshop/07_testing/10_regression-automation/05_regression-gate.html",
               "exitGate": "8.1",
               "cadence": "Once per release",
               "startsWhen": "Step 4 exit ticked",
@@ -703,7 +695,7 @@
     {
       "order": 2,
       "label": "Pipeline & CI/CD rules",
-      "page": "Workshop/07_testing/10_regression-automation/02_pipeline-cicd-rules.html",
+      "subtab": "02_pipeline-cicd-rules",
       "title": "Regression & Automation — Pipeline & CI/CD rules",
       "lead": "How tests run in the pipeline and the CI/CD rules that block a bad build.",
       "levels": [
@@ -755,7 +747,7 @@
               "checkpoints": [
                 {
                   "id": "2.1",
-                  "title": "FULL SUITE ON EVERY PUSH",
+                  "title": "TIER SUITE ON EVERY PUSH",
                   "condition": "Every push triggers the automated test suite for its tier; no manual test run is the merge condition (original CI rule)",
                   "citation": "original Tests run automatically · Fowler, Continuous Integration"
                 },
@@ -945,6 +937,12 @@
                   "title": "QUEUE TIME MEASURED",
                   "condition": "Time waiting for a runner is reported apart from run time; p90 wait ≤ 5 minutes",
                   "citation": "DORA continuous integration capability · Google SRE"
+                },
+                {
+                  "id": "4.8",
+                  "title": "AFFECTED TESTS WHILE WORKING",
+                  "condition": "1 command runs the tests mapped to the changed files; a changed file missing from the map runs the full suite; the full suite still runs before merge",
+                  "citation": "DORA test automation capability"
                 }
               ]
             },
@@ -967,7 +965,7 @@
                 {
                   "id": "5.3",
                   "title": "REVERT WITHIN 60 MINUTES",
-                  "condition": "A breaking change is reverted or fixed within 60 minutes of the failure",
+                  "condition": "A breaking change on main is reverted when it cannot be fixed within 10 minutes, and main passes again within 60 minutes of the failure",
                   "citation": "Fowler, Continuous Integration · Google Testing Blog"
                 },
                 {
@@ -1200,6 +1198,12 @@
                   "title": "FAILURE NOTIFIES AUTHOR",
                   "condition": "A failed pipeline notifies the author and the pipeline owner within 5 minutes",
                   "citation": "Fowler, Continuous Integration"
+                },
+                {
+                  "id": "9.7",
+                  "title": "EVERY FAILURE SHOWN IN ONE RUN",
+                  "condition": "Checks in the same stage all run even when one fails; the report lists each failure by name",
+                  "citation": "Selected pipeline tool’s documentation"
                 }
               ]
             }
@@ -1317,7 +1321,7 @@
     {
       "order": 3,
       "label": "Flaky tests & test health",
-      "page": "Workshop/07_testing/10_regression-automation/03_flaky-tests-test-health.html",
+      "subtab": "03_flaky-tests-test-health",
       "title": "Regression & Automation — Flaky tests & test health",
       "lead": "Flaky test detection, quarantine and repair, and the quality of test code itself.",
       "levels": [
@@ -1431,7 +1435,7 @@
                 {
                   "id": "3.1",
                   "title": "FIXED OR DELETED",
-                  "condition": "A flagged flaky test is fixed or deleted at once; never permanently skipped, suppressed or left known-flaky (original FET.10)",
+                  "condition": "A flagged flaky test is fixed or deleted at once, at the latest after 5 working days in quarantine; never permanently skipped, suppressed or left known-flaky (original FET.10)",
                   "citation": "original FET.10 · Fowler, Eradicating Non-Determinism in Tests"
                 },
                 {
@@ -1754,7 +1758,7 @@
     {
       "order": 4,
       "label": "Confirmation testing",
-      "page": "Workshop/07_testing/10_regression-automation/04_confirmation-testing.html",
+      "subtab": "04_confirmation-testing",
       "title": "Regression & Automation — Confirmation testing",
       "lead": "Re-testing fixed defects and the regression run around each fix.",
       "levels": [
@@ -2119,7 +2123,7 @@
     {
       "order": 5,
       "label": "Regression Gate",
-      "page": "Workshop/07_testing/10_regression-automation/05_regression-gate.html",
+      "subtab": "05_regression-gate",
       "title": "Regression & Automation — Regression Gate",
       "lead": "The gate that closes regression testing for the release.",
       "levels": [
@@ -2214,8 +2218,8 @@
                 },
                 {
                   "id": "3.3",
-                  "title": "NO OPEN CRITICAL OR HIGH REGRESSION",
-                  "condition": "Open Critical or High regression defects = 0",
+                  "title": "NO OPEN CRITICAL OR MAJOR REGRESSION",
+                  "condition": "Open Critical or Major regression defects = 0",
                   "citation": "IEEE 1044-2009 · ISO/IEC/IEEE 29119-2:2021"
                 },
                 {

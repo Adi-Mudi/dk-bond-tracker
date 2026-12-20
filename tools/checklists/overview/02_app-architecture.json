@@ -1,20 +1,19 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "1.0.0",
+  "checklistVersion": "2.5.545",
   "phase": "overview",
   "tab": {
     "order": 2,
     "id": "apparch",
-    "label": "App Architecture",
-    "folder": "Workshop/01_overview/02_app-architecture"
+    "label": "App Architecture"
   },
-  "source": "Architecture Flow · Workshop/01_overview/02_app-architecture · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design",
-  "checkpointCount": 37,
+  "source": "Architecture Map · Overview › App Architecture",
+  "checkpointCount": 38,
   "subtabs": [
     {
       "order": 1,
       "label": "App Architecture",
-      "page": "Workshop/01_overview/02_app-architecture/01_app-architecture.html",
+      "subtab": "01_app-architecture",
       "title": "Every App Has Three Parts",
       "lead": "Every application — web, mobile, or desktop — is built from the same three parts. They are always separate. They talk to each other through a contract. Top: how the parts fit and how one request travels. Bottom: the checkpoints that keep every project in this shape — a project that differs records the difference in an ADR.",
       "levels": [
@@ -30,13 +29,13 @@
                 {
                   "id": "1.1",
                   "title": "THREE SEPARATE PARTS",
-                  "condition": "Front end, back end and database are separate deployable or runnable parts, each shown as its own container in design/architecture/workspace.dsl",
+                  "condition": "Front end, back end and database are separate deployable or runnable parts, each shown as its own container on the container diagram",
                   "citation": "C4 model · ISO/IEC/IEEE 42010:2022"
                 },
                 {
                   "id": "1.2",
                   "title": "CONTRACT BETWEEN FRONT END AND BACK END",
-                  "condition": "Every call from the app to the back end is an operation in contracts/openapi.yaml (or the AsyncAPI document for events); calls outside the contract = 0",
+                  "condition": "Every call from the app to the back end is an operation in contracts/openapi.json (or the AsyncAPI document for events); calls outside the contract = 0",
                   "citation": "OpenAPI 3.1 · consumer-driven contracts"
                 },
                 {
@@ -68,6 +67,12 @@
                   "title": "BACK-END-FOR-FRONTEND DECIDED",
                   "condition": "An ADR records whether a back-end-for-frontend is used, with the reason; default: no",
                   "citation": "MADR 4.0 · Sam Newman BFF pattern"
+                },
+                {
+                  "id": "1.8",
+                  "title": "PARTS CARRY A NODE ID",
+                  "condition": "Front end, back end and database each have 1 record in design/architecture/nodes.json, and the architecture diagram shows that ID; parts without an ID = 0",
+                  "citation": "OMG BPMN 2.0.2 element id"
                 }
               ]
             }

@@ -2,7 +2,7 @@
  "id": "system-architecture-design",
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
- "version": "0.6.2+backup-operations-in-contract",
+ "version": "0.6.3-dev.1+files-moved-to-the-new-folder-plan",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
@@ -110,14 +110,14 @@
   ]
  },
  "inputs": {
-  "requirements": "Global PRD v1.1 (docs/requirements/dk_bond_tracker_global_prd_20261130.json; last changed by CR-010 / CR-011) and Global RTM 1.2.0+all-ops-traced (docs/requirements/dk_bond_tracker_global_rtm_20261130.json) with the page PSRS consolidated into the PRD; feature inventory docs/planning/feature-inventory.html.",
+  "requirements": "Global PRD v1.1 (docs/planning/dk_bond_tracker_global_prd_20261130.json; last changed by CR-010 / CR-011) and Global RTM 1.2.0+all-ops-traced (docs/planning/dk_bond_tracker_global_rtm_20261130.json) with the page PSRS consolidated into the PRD; feature inventory docs/planning/feature-inventory.html.",
   "nfr": "design/nfr/nfr-design.json (lock 1.0.1, LOCKED WITH CONDITIONS — PROVISIONAL): performance (PERF-001 warm ≤ 2.0 s p95, PERF-004 cold ≤ 3.5 s), capacity (CAP-001 ≤ 3.0 s p95 at 500 bonds / 10k ledger rows), reliability (REL-001 0 rows lost, REL-005 restart ≤ 10 s, REL-007 restore ≤ 5 min), offline (PERF-002 100 %), privacy (OBS-003 0 sensitive values in logs); cost 0 (no paid service).",
   "constraints": "legal: India, DPDP Act personal-use exemption (security regulation_check); platform: Android only, Flutter + embedded Python (serious_python, ADR-BE-0008), SQLite on the device; budget: 0 money per month; timeline: back-end working code by 2027-01-31 (D-BE0-3); skills: one developer (Flutter, Python, SQL); mandated: no server, no data export, sideload from GitHub Releases.",
   "security": "design/security/security-design.json 1.2.0 (draft — PROVISIONAL), threat-model.json, risks.json, asvs-l2.csv, masvs-l2.csv; data classes tagged in the contract (0.5.0, data-class tags).",
   "siblings": [
    {
     "design": "Front end",
-    "version": "frontend/confirmed/INDEX.json v2.0 (locked, read-only)"
+    "version": "design/frontend/stitch/confirmed/INDEX.json v2.0 (locked, read-only)"
    },
    {
     "design": "Contract",
@@ -152,7 +152,7 @@
     "version": "observability/lock-record.json 1.0.0+agy-lock-fixes"
    }
   ],
-  "landscape": "greenfield implementation with a legacy prototype kept as reference only (legacy/, never edited or reused as code); reused: the locked front-end designs (frontend/confirmed), the Android scaffold (frontend/android), the DB changelog v001 (db/changelog), the repository tooling (tools/, .github/workflows). Technical debt carried: none in code; open handoffs listed in each sibling lock.",
+  "landscape": "greenfield implementation with a legacy prototype kept as reference only (legacy/, never edited or reused as code); reused: the locked front-end designs (design/frontend/stitch/confirmed), the Android scaffold (apps/frontend/android), the DB changelog v001 (db/on-device), the repository tooling (tools/, .github/workflows). Technical debt carried: none in code; open handoffs listed in each sibling lock.",
   "team": "one person (the Developer) owns every container, plus two AI auditors (AGY, OpenCode) as reviewers; the architecture is shaped for that: one deployable APK, one repository, no services to operate (Conway: one team → one deployable).",
   "load": "now: one owner, < 1 request / min on average, ≈ 10 requests / s for under 1 s when a screen opens (back-end inputs capacity); data bounds 500 bonds, 10,000 ledger rows, 1,000 alerts, 5,000 bond_master cache rows (NFR-CAP-001); 12–36 months: the same single user — growth only in rows (≈ 12 ledger rows per bond per year), inside the CAP-001 bounds for the expected holding size.",
   "budget": "run cost ceiling 0 per month: no servers, no paid APIs, GitHub free tier for CI and Releases (deployment design).",
@@ -160,7 +160,7 @@
    {
     "id": "AR-IN-01",
     "input": "Global PRD + RTM",
-    "source": "docs/requirements/dk_bond_tracker_global_prd_20261130.json, docs/requirements/dk_bond_tracker_global_rtm_20261130.json",
+    "source": "docs/planning/dk_bond_tracker_global_prd_20261130.json, docs/planning/dk_bond_tracker_global_rtm_20261130.json",
     "version": "PRD v1.1 · RTM 1.2.0+all-ops-traced",
     "owner": "Developer",
     "status": "received"
@@ -184,7 +184,7 @@
    {
     "id": "AR-IN-04",
     "input": "Front-end designs",
-    "source": "frontend/confirmed/INDEX.json",
+    "source": "design/frontend/stitch/confirmed/INDEX.json",
     "version": "v2.0",
     "owner": "Developer",
     "status": "received (locked)"
@@ -200,7 +200,7 @@
    {
     "id": "AR-IN-06",
     "input": "Database design",
-    "source": "design/db/, db/changelog",
+    "source": "design/db/, db/on-device",
     "version": "db-baseline-1.1.0",
     "owner": "Developer",
     "status": "received"
@@ -343,7 +343,7 @@
   },
   {
    "part": "the database schema",
-   "how": "forward-only migrations with a pre-migration copy (db/changelog, HO-DEP-07)"
+   "how": "forward-only migrations with a pre-migration copy (db/on-device, HO-DEP-07)"
   },
   {
    "part": "the UI",
@@ -680,7 +680,7 @@
    "id": "CR-ARCH-05",
    "date": "2026-12-20",
    "subtab": "S2 context pass 1, S3 containers pass 1, diagrams",
-   "change": "the Google Drive backup is a connection of its own in the model, the partner list and the edge list; secure storage also holds the backup key; contract 0.5.0; one picture (SVG) per diagram in design/architecture/diagrams/",
+   "change": "the Google Drive backup is a connection of its own in the model, the partner list and the edge list; secure storage also holds the backup key; contract 0.5.0; one picture (SVG) per diagram in design/architecture/",
    "reason": "condition C7; contract CR-API-13",
    "impact_on_pass2": "none: the security, integration and back-end designs already describe the backup",
    "status": "done 2026-12-20 (PROVISIONAL)"
@@ -713,7 +713,7 @@
     },
     {
      "name": "bonds.db",
-     "technology": "SQLite 3 (WAL), Liquibase-style changelog db/changelog",
+     "technology": "SQLite 3 (WAL), Liquibase-style changelog db/on-device",
      "responsibility": "all owner data, bond facts cache, audit tables, job and outbox state",
      "address": "files/bonds.db (+ -wal, -shm) in the app sandbox",
      "deployable": "created and migrated by the engine (forward-only)"
@@ -854,11 +854,11 @@
    ]
   },
   "pass2": {
-   "note": "Containers pass 2 (detail), written after the pass 1 lock (design/architecture/locks/containers-pass1-v0.1.0.json, commit 6b0ef625). Inner design: design/backend (engine), frontend/confirmed + design/frontend (shell, locked).",
+   "note": "Containers pass 2 (detail), written after the pass 1 lock (design/architecture/locks/containers-pass1-v0.1.0.json, commit 6b0ef625). Inner design: design/backend (engine), design/frontend/stitch/confirmed + design/frontend (shell, locked).",
    "containers": {
     "stateless": "adapted: the engine keeps no session state — every request carries the nonce, request id and ETag; state lives in bonds.db; it is one process per app (no scale-out), so \"stateless\" serves restart safety (REL-005 / 006), not load balancing.",
     "config_secrets": "start environment (set by the shell): DKBT_DATA_DIR (required), DKBT_PORT (default 5000), DKBT_BUILD (release | debug), ENGINE_LOG_LEVEL (ignored in release, fixed INFO); config.py flags and constants: DRIVE_BACKUP (false until the proofs of SEC-P7 pass), DEBUG_TOOLS (debug only), BIND_HOST (127.0.0.1, not configurable) — runtime-detail config_keys. Secrets: the per-start nonce (run/nonce file, deleted after the shell reads it) and the Google token in the Keystore through the SecretStore — never in config or the DB (ADR-BE-0006).",
-    "components": "engine: component view = design/backend layers and feature folders (layers-detail, feature-folder-map.json, backend_design_overview.drawio); shell: screens and components = frontend/confirmed and design/frontend/components_contract.json (locked). Linked, not redrawn.",
+    "components": "engine: component view = design/backend layers and feature folders (layers-detail, feature-folder-map.json, backend_design_overview.drawio); shell: screens and components = design/frontend/stitch/confirmed and design/frontend/components_contract.json (locked). Linked, not redrawn.",
     "code_view": "C4 level 4 is not maintained by hand; class / module diagrams are generated from the code on demand (e.g. pyreverse, dart doc) once it exists.",
     "title_legend": "the workspace.dsl Containers view names its system in its title (\"Container View: DK Bond Tracker\"); the styles block is the key: a solid line is a call that waits for its answer, a dashed line is background work through an in-process queue or the outbox. The same rule is in container-edges.json and README.md (CR-ARCH-03)."
    },
@@ -867,7 +867,7 @@
     "caching": "no application cache (ADR-BE-0009); bond facts are stored in bonds.db with cache_hours per source and shown with their age (stale tolerance = cache_hours; refreshed on user action or sync); HTTP caching: ETag on reads for concurrency, not for caching.",
     "tenancy": "single tenant: one owner, one device, one database; no other tenants exist.",
     "recovery": "bonds.db: RPO zero loss of committed writes on crash (REL-001); off-device RPO = the last Drive backup (off until the proofs of SEC-P7 pass, so none today); RTO restart ≤ 10 s (REL-005), full restore ≤ 5 min (REL-007, when backup exists); log folder: no recovery (7-day diagnostic data); Keystore: lost with the app — the owner reconnects Google (design/db/inputs/inputs_baseline.md §14).",
-    "lifecycle": "bonds.db: watchlist entries until the owner removes them (DBC-11 / DBC-22; automatic expiry is off in version 1) — their change_log rows go with them (DB ADR-0003); holdings, payments and their change_log permanent (DBC-23), erased only with the database file (uninstall), except an invalid bond removed through removeInvalidBond; alerts per the owner's notification_retention_days (1–365 days, or never when unset — app_settings, db/changelog/v001/010_tables.sql); source snapshots 1 day; feedback_outbox rows until sent (deleted on success) or failed and retried / removed by the owner; instrument_change permanent (design/db/governance/retention-and-erasure.md). Logs 7 days / 5 MB; Keystore token until disconnect or uninstall."
+    "lifecycle": "bonds.db: watchlist entries until the owner removes them (DBC-11 / DBC-22; automatic expiry is off in version 1) — their change_log rows go with them (DB ADR-0003); holdings, payments and their change_log permanent (DBC-23), erased only with the database file (uninstall), except an invalid bond removed through removeInvalidBond; alerts per the owner's notification_retention_days (1–365 days, or never when unset — app_settings, db/on-device/v001/010_tables.sql); source snapshots 1 day; feedback_outbox rows until sent (deleted on success) or failed and retried / removed by the owner; instrument_change permanent (design/db/governance/retention-and-erasure.md). Logs 7 days / 5 MB; Keystore token until disconnect or uninstall."
    },
    "runtime": {
     "third_party": [
@@ -897,7 +897,7 @@
     "identity": "owner → shell: device lock + app lock (biometric / PIN); shell → engine: per-start nonce header on every call (ADR-BE-0006); engine → Google: OAuth access token for the owner's account (audience Google APIs); engine → sources / GitHub: no identity (public). No mTLS (loopback only).",
     "journeys": "three core journeys drawn across containers: save a payment, open the portfolio, look up a bond — plus start-up (dynamic-views.dsl).",
     "dynamic": "design/architecture/dynamic-views.dsl (extends workspace.dsl): SaveOnePayment, OpenPortfolio, LookUpABond, AppStart — numbered calls in order.",
-    "evidence": "every solid edge has its source: shell → engine = contracts/ (OpenAPI 0.4.0) + api-route-plan.json; engine → bonds.db = db/changelog + data-access design; engine → sources / Google / GitHub = integration catalog IF-EXT-001…004 + gateway wrappers; shell ↔ Keystore = SEC-15; engine → shell SecretStore = ADR-BE-0008. Fan-in: the engine has one caller (the shell) plus its own job door; the shell is called back only by the engine's SecretStore request. Fan-out: engine → bonds.db, log folder, App shell (SecretStore), 11 sources, Google, GitHub; shell → engine, log folder, Keystore, Android OS. Longest sync chain: App shell → Engine → public sources (lookup, 30 s deadline) — two hops."
+    "evidence": "every solid edge has its source: shell → engine = contracts/ (OpenAPI 0.4.0) + api-route-plan.json; engine → bonds.db = db/on-device + data-access design; engine → sources / Google / GitHub = integration catalog IF-EXT-001…004 + gateway wrappers; shell ↔ Keystore = SEC-15; engine → shell SecretStore = ADR-BE-0008. Fan-in: the engine has one caller (the shell) plus its own job door; the shell is called back only by the engine's SecretStore request. Fan-out: engine → bonds.db, log folder, App shell (SecretStore), 11 sources, Google, GitHub; shell → engine, log folder, Keystore, Android OS. Longest sync chain: App shell → Engine → public sources (lookup, 30 s deadline) — two hops."
    },
    "network": {
     "allow_list": "default deny: the engine binds 127.0.0.1:5000 only (BIND_HOST, never 0.0.0.0) and refuses calls without the nonce; outbound only to the allow-listed source, Google and GitHub hosts (integration host allow-list, SSRF guard — malicious_host_refused); the shell calls only the engine and platform APIs; no inbound internet connection exists. Owner: the Developer.",
@@ -1004,7 +1004,7 @@
   {
    "id": "HO-AR-06",
    "to": "Design Gate (checklist 12)",
-   "item": "The front-end designs (frontend/confirmed, design/frontend) and the database design have no checksum record; they are protected by review and by the tag db-baseline-1.1.0 only. Record a checksum for both at the gate, without editing either.",
+   "item": "The front-end designs (design/frontend/stitch/confirmed, design/frontend) and the database design have no checksum record; they are protected by review and by the tag db-baseline-1.1.0 only. Record a checksum for both at the gate, without editing either.",
    "status": "open",
    "raised": "2026-12-17"
   }

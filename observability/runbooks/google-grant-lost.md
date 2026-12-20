@@ -21,10 +21,10 @@ Feedback mail (and backup, when enabled) waits until the owner reconnects.
 Nothing to fix if the owner revoked it; if not, follow `design/backend/integrations/integration-runbook.json` case 3 (Google outage or lost grant), and the incident runbook if theft is suspected.
 
 ## Escalate / declare
-The Developer is the only responder and decides (errors-detail S9-L6-8.7). Declare an incident when the severity is Sev0–Sev2 (observability-design response_2026_12.decisions.severity); write the incident note (observability/templates/incident-note.md).
+The Developer is the only responder and decides (errors-detail S9-L6-8.7). Declare an incident when the severity is Sev0–Sev2 (observability-design response_2026_12.decisions.severity); write the incident note (docs/operations/incidents/incident-note.md).
 
 ## Links
 - Health view: `observability/dashboards/daily-summary.md`
 - Log query: see Confirm 1
 - Way back from a bad release: roll forward — a fixed release with a higher version (`design/deployment/deployment-design.json`, roll-forward rule; Android blocks a downgrade)
-- design/backend/auth/incident-runbook.json; integration-runbook case 3
+- design/backend/auth-security/incident-runbook.json; integration-runbook case 3

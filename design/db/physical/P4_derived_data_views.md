@@ -3,7 +3,7 @@
 - Date: 2026-12-10 · Status: **COMPLETE** · Physical ERD v0.4.0 + `design/db/physical/P4_views.sql`
 - Method: Connolly & Begg Step 3.2 (derived data: store or calculate?), Step 5 (user views), Step 7 (controlled denormalisation).
 - Inputs: DBC-27 (suggested payout is a hint), DBC-29 (holding status calculated), DBC-31 (calculated values never stored), contract `payment.json` / `bond.json` / `goal.json`, P3 measurements.
-- Tests: `python3 -m unittest design/db/physical/tests/test_p2_rules.py design/db/physical/tests/test_p3_indexes.py design/db/physical/tests/test_p4_views.py` → **46 pass**.
+- Tests: `python3 -m unittest tests/integration/test_p2_rules.py tests/integration/test_p3_indexes.py tests/integration/test_p4_views.py` → **46 pass**.
 
 ## 1. Decision rule for every calculated value
 Connolly & Begg 3.2: store a derived value only if it is **expensive** to calculate, **read often**, and its inputs **rarely change**. P3 measured every screen query under 7 ms at heavy volume, so **nothing qualifies: every value is calculated when read.** This matches DBC-31.

@@ -13,5 +13,5 @@
 - **Closure:**
   - all fixed in the batch 3 fix commit;
   - a found naming ambiguity (`is_*_on` booleans vs the `_on` date suffix) is recorded as a precedence rule (conventions §2);
-  - the linter is `design/db/physical/tests/test_p9_lint.py`.
+  - the linter is `tests/integration/test_p9_lint.py`.
 - **Owner confirmation:** pending. The developer signs the Select gate (conventions §9) after the re-audit.

@@ -24,7 +24,7 @@ docs/design/
 ```
 
 **Boundary (ADR-004):** this folder holds design DOCS only.
-- Stitch-locked UI designs → `frontend/confirmed/` (Q13: design edits via Stitch ONLY)
+- Stitch-locked UI designs → `design/frontend/stitch/confirmed/` (Q13: design edits via Stitch ONLY)
 - Architecture diagrams (excalidraw) → `src/design/`, indexed by `../design_catalog.json`
 - Audit reports → `../design_audit/`
 - Design decisions needing a record → ADR series in `../architecture/decisions/`

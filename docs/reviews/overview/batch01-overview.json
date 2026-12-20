@@ -2,7 +2,7 @@
  "id": "overview-batch01",
  "kind": "checklist_audit_record",
  "title": "Overview checklists (step 5.1) — one batch, 112 checks: Adding a Library or Framework (75, LIB) and App Architecture (37, AA)",
- "version": "0.1.1+both-auditors-passed",
+ "version": "0.1.2-dev.2+files-moved-to-the-new-folder-plan",
  "date": "2026-12-19",
  "checklists": [
   "tools/checklists/overview/01_overall-flow.json (only the 'Adding a Library or Framework' subtab has checkpoints)",
@@ -90,7 +90,7 @@
    "id": "LIB-4.2",
    "check": "WORKS WITH THE PINNED VERSIONS",
    "verdict": "pass",
-   "where": "design/backend/runtime/runtime-detail.json S10-L2-4.1",
+   "where": "design/backend/runtime-config/runtime-detail.json S10-L2-4.1",
    "note": "pinned Flutter, Python 3.13, serious_python"
   },
   {
@@ -111,14 +111,14 @@
    "id": "LIB-4.5",
    "check": "NO OPEN CRITICAL OR HIGH ADVISORIES",
    "verdict": "partial",
-   "where": "design/backend/runtime/runtime-detail.json S10-L4-8.1",
+   "where": "design/backend/runtime-config/runtime-detail.json S10-L4-8.1",
    "note": "a HIGH or CRITICAL advisory blocks the merge — designed; the scan is wired at implementation start (TP3-P10)"
   },
   {
    "id": "LIB-4.6",
    "check": "NOT ON A MALICIOUS LIST",
    "verdict": "partial",
-   "where": "design/backend/runtime/runtime-detail.json S10-L4-8.1",
+   "where": "design/backend/runtime-config/runtime-detail.json S10-L4-8.1",
    "note": "osv-scanner covers known-malicious entries (OSV MAL); no separate list named"
   },
   {
@@ -265,29 +265,29 @@
    "id": "LIB-7.3",
    "check": "DEPENDENCY REGISTER UPDATED",
    "verdict": "partial",
-   "where": "design/backend/runtime/runtime-detail.json S10-L4-8.2",
+   "where": "design/backend/runtime-config/runtime-detail.json S10-L4-8.2",
    "note": "the SBOM per build is the register (designed, not wired: TP3-P10)"
   },
   {
    "id": "LIB-8.1",
    "check": "ADDED BY THE PACKAGE MANAGER WITH AN EXACT VERSION",
    "verdict": "partial",
-   "where": "design/backend/runtime/runtime-detail.json S10-L2-4.1",
-   "note": "exact pins are the design (runtime S10-L2-4.1); today requirements-dev.txt leaves pytest-cov unpinned and frontend/pubspec.yaml uses caret ranges — fixed when the code starts (TP3-P10)"
+   "where": "design/backend/runtime-config/runtime-detail.json S10-L2-4.1",
+   "note": "exact pins are the design (runtime S10-L2-4.1); today apps/backend/requirements-dev.txt leaves pytest-cov unpinned and apps/frontend/pubspec.yaml uses caret ranges — fixed when the code starts (TP3-P10)"
   },
   {
    "id": "LIB-8.2",
    "check": "LOCK FILE IN THE SAME PULL REQUEST",
    "verdict": "partial",
-   "where": "design/backend/runtime/runtime-detail.json S10-L2-4.1",
-   "note": "pubspec.lock is committed; backend/requirements.lock does not exist yet (made at implementation start, TP3-P10)"
+   "where": "design/backend/runtime-config/runtime-detail.json S10-L2-4.1",
+   "note": "pubspec.lock is committed; apps/backend/requirements.lock does not exist yet (made at implementation start, TP3-P10)"
   },
   {
    "id": "LIB-8.3",
    "check": "NATIVE ANDROID LIBRARIES VERIFIED",
    "verdict": "partial",
-   "where": "design/backend/runtime/runtime-detail.json",
-   "note": "no Gradle version catalog or verification-metadata.xml in frontend/android/; 64-bit and 16 KB page checks open until the first release build (HO-NFR-08, DC-003)"
+   "where": "design/backend/runtime-config/runtime-detail.json",
+   "note": "no Gradle version catalog or verification-metadata.xml in apps/frontend/android/; 64-bit and 16 KB page checks open until the first release build (HO-NFR-08, DC-003)"
   },
   {
    "id": "LIB-8.4",
@@ -314,14 +314,14 @@
    "id": "LIB-8.7",
    "check": "SETTINGS FROM CONFIGURATION",
    "verdict": "pass",
-   "where": "design/backend/runtime/runtime-detail.json",
+   "where": "design/backend/runtime-config/runtime-detail.json",
    "note": "settings from configuration (.env.example names, release secrets in CI)"
   },
   {
    "id": "LIB-9.1",
    "check": "DEPENDENCY REVIEW ON THE PULL REQUEST",
    "verdict": "partial",
-   "where": ".github/dependabot.yml; design/backend/runtime/runtime-detail.json S10-L4-8.1",
+   "where": ".github/dependabot.yml; design/backend/runtime-config/runtime-detail.json S10-L4-8.1",
    "note": "Dependabot opens weekly pull requests; no dependency-review job in .github/workflows/ yet (TP3-P10)"
   },
   {
@@ -335,7 +335,7 @@
    "id": "LIB-9.3",
    "check": "SCAN AND SBOM IN CI",
    "verdict": "partial",
-   "where": "design/backend/runtime/runtime-detail.json S10-L4-8.1, 8.2",
+   "where": "design/backend/runtime-config/runtime-detail.json S10-L4-8.1, 8.2",
    "note": "scan and SBOM in CI designed, not wired (TP3-P10)"
   },
   {
@@ -349,7 +349,7 @@
    "id": "LIB-9.5",
    "check": "INTEGRITY AND PROVENANCE VERIFIED",
    "verdict": "partial",
-   "where": "design/backend/runtime/runtime-detail.json S10-L2-4.1",
+   "where": "design/backend/runtime-config/runtime-detail.json S10-L2-4.1",
    "note": "hash checking (--require-hashes) is designed; the lock file and its wiring come at implementation start (TP3-P10)"
   },
   {
@@ -384,7 +384,7 @@
    "id": "LIB-11.2",
    "check": "DAILY SCAN AND FIX DEADLINES",
    "verdict": "partial",
-   "where": "design/backend/runtime/runtime-detail.json S10-L4-8.1; security patch SLA",
+   "where": "design/backend/runtime-config/runtime-detail.json S10-L4-8.1; security patch SLA",
    "note": "weekly scan designed (not daily); fix deadlines 7 / 30 / 90 days"
   },
   {
@@ -419,7 +419,7 @@
    "id": "LIB-11.7",
    "check": "COMPONENT INCIDENT PLAN READY",
    "verdict": "pass",
-   "where": "design/backend/auth/incident-runbook.json",
+   "where": "design/backend/auth-security/incident-runbook.json",
    "note": "component incident cases"
   },
   {
@@ -503,7 +503,7 @@
    "id": "LIB-13.4",
    "check": "FLOATING VERSION",
    "verdict": "partial",
-   "where": "design/backend/runtime/runtime-detail.json S10-L2-4.1",
+   "where": "design/backend/runtime-config/runtime-detail.json S10-L2-4.1",
    "note": "not yet avoided in the repository: caret ranges in pubspec.yaml, unpinned pytest-cov, no backend lock file (TP3-P10)"
   },
   {
@@ -608,7 +608,7 @@
    "id": "AA-2.4",
    "check": "OBJECT ACCESS CHECKED IN THE SERVICE",
    "verdict": "pass",
-   "where": "design/backend/auth/auth-detail.json S7-L3-5.1; security-design.json top_risks API1 BOLA",
+   "where": "design/backend/auth-security/auth-detail.json S7-L3-5.1; security-design.json top_risks API1 BOLA",
    "note": "one owner owns every record; access rules in the services"
   },
   {
@@ -650,28 +650,28 @@
    "id": "AA-3.1",
    "check": "WORKER IS A SEPARATE PROCESS",
    "verdict": "partial",
-   "where": "design/backend/async/",
+   "where": "design/backend/async-jobs/",
    "note": "jobs run inside the engine process (adapted: one phone, no separate worker); justified in the async design"
   },
   {
    "id": "AA-3.2",
    "check": "JOBS ARE IDEMPOTENT",
    "verdict": "pass",
-   "where": "design/backend/async/",
+   "where": "design/backend/async-jobs/",
    "note": "idempotent jobs"
   },
   {
    "id": "AA-3.3",
    "check": "WORK QUEUED AFTER COMMIT",
    "verdict": "pass",
-   "where": "design/backend/async/ ADR-BE-0005",
+   "where": "design/backend/async-jobs/ ADR-BE-0005",
    "note": "work recorded after commit (job door)"
   },
   {
    "id": "AA-3.4",
    "check": "SCHEDULES IN UTC WITH NO OVERLAP",
    "verdict": "pass",
-   "where": "design/backend/async/",
+   "where": "design/backend/async-jobs/",
    "note": "UTC, no overlap"
   },
   {

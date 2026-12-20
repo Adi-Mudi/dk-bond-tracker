@@ -1,20 +1,19 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "1.0.0",
+  "checklistVersion": "2.5.545",
   "phase": "testing",
   "tab": {
     "order": 11,
     "id": "ts-acceptance",
-    "label": "Acceptance",
-    "folder": "Workshop/07_testing/11_acceptance"
+    "label": "Acceptance"
   },
-  "source": "Architecture Flow · Workshop/07_testing/11_acceptance · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design",
+  "source": "Architecture Map · Testing › Acceptance",
   "checkpointCount": 302,
   "subtabs": [
     {
       "order": 1,
       "label": "User acceptance (UAT)",
-      "page": "Workshop/07_testing/11_acceptance/01_uat.html",
+      "subtab": "01_uat",
       "title": "Acceptance — User acceptance (UAT)",
       "lead": "Acceptance by the product owner and users on staging against the acceptance criteria.",
       "levels": [
@@ -66,7 +65,7 @@
                 {
                   "id": "1.7",
                   "title": "TRACEABILITY MATRIX CURRENT",
-                  "condition": "The traceability matrix docs/planning/traceability.csv links every release requirement to ≥ 1 UAT scenario before UAT starts",
+                  "condition": "The traceability matrix docs/planning/traceability-matrix.json links every release requirement to ≥ 1 UAT scenario before UAT starts",
                   "citation": "ISO/IEC/IEEE 29148:2018 · ISO/IEC/IEEE 29119-3:2021"
                 },
                 {
@@ -127,7 +126,7 @@
                 {
                   "id": "2.6",
                   "title": "EXIT CRITERIA NUMERIC",
-                  "condition": "Exit criteria state pass rate (100 % of Must scenarios), open Critical / Major = 0 and open Minor ≤ a number set in the plan",
+                  "condition": "Exit criteria state pass rate (100 % of Must scenarios), open Critical = 0, open Major without a signed risk acceptance = 0 and open Minor ≤ a number set in the plan",
                   "citation": "ISO/IEC/IEEE 29119-3:2021 · ISTQB CTFL v4.0.1"
                 },
                 {
@@ -562,14 +561,11 @@
         {
           "scope": "tab",
           "title": "Where to start — Acceptance work order",
-          "page": "Workshop/07_testing/11_acceptance/01_uat.html",
           "beforeStep1": "Testing Overview exit ticked",
-          "startHere": "Workshop/07_testing/11_acceptance/01_uat.html",
           "steps": [
             {
               "step": 1,
               "work": "User acceptance (UAT)",
-              "page": "Workshop/07_testing/11_acceptance/01_uat.html",
               "exitGate": "9.2",
               "cadence": "Once per release",
               "startsWhen": "Testing Overview exit ticked",
@@ -578,7 +574,6 @@
             {
               "step": 2,
               "work": "Beta (Play tracks + web)",
-              "page": "Workshop/07_testing/11_acceptance/02_beta-play-web.html",
               "exitGate": "11.2",
               "cadence": "Once per release",
               "startsWhen": "Step 1 exit ticked",
@@ -587,7 +582,6 @@
             {
               "step": 3,
               "work": "Operational acceptance",
-              "page": "Workshop/07_testing/11_acceptance/03_operational-acceptance.html",
               "exitGate": "10.2",
               "cadence": "Once per release",
               "startsWhen": "Step 2 exit ticked",
@@ -596,7 +590,6 @@
             {
               "step": 4,
               "work": "Compliance acceptance",
-              "page": "Workshop/07_testing/11_acceptance/04_compliance-acceptance.html",
               "exitGate": "11.2",
               "cadence": "Once per release",
               "startsWhen": "Step 3 exit ticked",
@@ -605,7 +598,6 @@
             {
               "step": 5,
               "work": "Acceptance Gate",
-              "page": "Workshop/07_testing/11_acceptance/05_acceptance-gate.html",
               "exitGate": "6.2",
               "cadence": "Once per release",
               "startsWhen": "Step 4 exit ticked",
@@ -618,7 +610,7 @@
     {
       "order": 2,
       "label": "Beta (Play tracks + web)",
-      "page": "Workshop/07_testing/11_acceptance/02_beta-play-web.html",
+      "subtab": "02_beta-play-web",
       "title": "Acceptance — Beta (Play tracks + web)",
       "lead": "Beta releases through Google Play internal, closed and open testing tracks, the pre-launch report, and the web beta.",
       "levels": [
@@ -743,7 +735,7 @@
                 {
                   "id": "2.8",
                   "title": "EXIT CRITERIA SET",
-                  "condition": "Beta exit criteria are set before the beta opens (vitals below threshold, 0 open Critical / Major, goals met)",
+                  "condition": "Beta exit criteria are set before the beta opens (vitals below threshold, 0 open Critical, 0 open Major without a signed risk acceptance, goals met)",
                   "citation": "ISO/IEC/IEEE 29119-3:2021"
                 }
               ]
@@ -1210,7 +1202,7 @@
     {
       "order": 3,
       "label": "Operational acceptance",
-      "page": "Workshop/07_testing/11_acceptance/03_operational-acceptance.html",
+      "subtab": "03_operational-acceptance",
       "title": "Acceptance — Operational acceptance",
       "lead": "Operational readiness: monitoring, alerts, runbooks, backups, restore and rollback proven before go-live.",
       "levels": [
@@ -1789,7 +1781,7 @@
     {
       "order": 4,
       "label": "Compliance acceptance",
-      "page": "Workshop/07_testing/11_acceptance/04_compliance-acceptance.html",
+      "subtab": "04_compliance-acceptance",
       "title": "Acceptance — Compliance acceptance",
       "lead": "Legal, store-policy and contractual acceptance items checked for the release.",
       "levels": [
@@ -2332,7 +2324,7 @@
     {
       "order": 5,
       "label": "Acceptance Gate",
-      "page": "Workshop/07_testing/11_acceptance/05_acceptance-gate.html",
+      "subtab": "05_acceptance-gate",
       "title": "Acceptance — Acceptance Gate",
       "lead": "The gate where acceptance is signed for the release.",
       "levels": [
@@ -2421,7 +2413,7 @@
                 {
                   "id": "2.4",
                   "title": "TRACEABILITY COMPLETE",
-                  "condition": "The traceability matrix docs/planning/traceability.csv shows each release requirement linked to an acceptance result",
+                  "condition": "The traceability matrix docs/planning/traceability-matrix.json shows each release requirement linked to an acceptance result",
                   "citation": "ISO/IEC/IEEE 29148:2018 · ISO/IEC/IEEE 29119-3:2021"
                 }
               ]
@@ -2440,7 +2432,7 @@
                 {
                   "id": "3.1",
                   "title": "BLOCKING DEFECTS ZERO",
-                  "condition": "Open Critical and Major defects across all acceptance = 0",
+                  "condition": "Across all acceptance, open Critical defects = 0 and each open Major one has a signed risk acceptance",
                   "citation": "IEEE 1044-2009"
                 },
                 {

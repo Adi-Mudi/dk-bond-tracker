@@ -15,7 +15,7 @@ The Test Plan names six test levels. The checklist asks for one tool per level, 
 |---|---|---|
 | L1 Unit, Python | pytest with pytest-socket (no network) | already the back-end choice; markers exist |
 | L1 Unit, Dart | flutter_test | comes with Flutter, no extra package |
-| L2 Widget | flutter_test with golden files | same tool; pictures in `frontend/test/goldens/` |
+| L2 Widget | flutter_test with golden files | same tool; pictures in `apps/frontend/test/goldens/` |
 | L3 Integration | pytest with a temporary SQLite file | the database rules are tested on real SQLite |
 | L4 Contract | Schemathesis | generates requests from `contracts/openapi.yaml` |
 | L5 Device | integration_test (Flutter), plus written hand checks | runs on the real phone |

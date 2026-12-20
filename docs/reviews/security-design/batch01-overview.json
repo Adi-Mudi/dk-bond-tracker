@@ -2,7 +2,7 @@
  "id": "security-checklist-batch01",
  "kind": "checklist_audit_record",
  "title": "Security design checklist — batch 1: Security Design overview (S1)",
- "version": "0.1.0+closed-both-auditors",
+ "version": "0.1.1-dev.1+files-moved-to-the-new-folder-plan",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -179,7 +179,7 @@
    "title": "TOP RISKS CHECKED",
    "verdict": "pass",
    "note": "round 1 (AGY)",
-   "evidence": "design/security/security-design.json › overview_2026_12.top_risks — A08 cites SEC-08 (CI-only builds) + SEC-13 (APK signature check with scripts/check-release-signature.sh), update check = version compare over TLS; A03 marks the CVE / SBOM / secret-scan CI wiring as pending (TP3-P10, R-01)"
+   "evidence": "design/security/security-design.json › overview_2026_12.top_risks — A08 cites SEC-08 (CI-only builds) + SEC-13 (APK signature check with config/scripts/check-release-signature.sh), update check = version compare over TLS; A03 marks the CVE / SBOM / secret-scan CI wiring as pending (TP3-P10, R-01)"
   },
   {
    "id": "S1-L2-4.3",
@@ -242,7 +242,7 @@
    "title": "ERROR — UI-ONLY ACCESS CONTROL",
    "verdict": "partial",
    "note": "round 1 (AGY)",
-   "evidence": "designed: every engine call except the two public OAuth redirects (startGmailConnect, oauthCallback — state + PKCE, EX-13) needs the nonce and passes server-side checks (SEC-15, SEC-16 in the service layer). Not yet true in code (backend/src has no code). Accepted without a v1 screen: setListingStatus (deprecated, OD-2 — the service must refuse writes to official facts, DBC-28), moveBond.limitOverride (OD-1 — server checks the limit), PATCH /prefs autoFetch + POST /prefs/auto-fetch/sync (ST-D2 coming soon) — these stay guarded by the same server checks, so a hidden control never means an unguarded call"
+   "evidence": "designed: every engine call except the two public OAuth redirects (startGmailConnect, oauthCallback — state + PKCE, EX-13) needs the nonce and passes server-side checks (SEC-15, SEC-16 in the service layer). Not yet true in code (apps/backend/src has no code). Accepted without a v1 screen: setListingStatus (deprecated, OD-2 — the service must refuse writes to official facts, DBC-28), moveBond.limitOverride (OD-1 — server checks the limit), PATCH /prefs autoFetch + POST /prefs/auto-fetch/sync (ST-D2 coming soon) — these stay guarded by the same server checks, so a hidden control never means an unguarded call"
   },
   {
    "id": "S1-L3-6.3",

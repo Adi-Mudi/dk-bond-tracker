@@ -22,7 +22,7 @@ groups:
       impact: Some bond facts were not refreshed.
       runbook_url: observability/runbooks/source-down.md
       dashboard: observability/dashboards/daily-summary.md
-    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
+    test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)
   - alert: SourceBlocked
     class: page
     expr: a source blocked for 24 h (S8-L6-14.2)
@@ -38,7 +38,7 @@ groups:
       impact: Facts from that source are getting old.
       runbook_url: observability/runbooks/source-down.md
       dashboard: observability/dashboards/daily-summary.md
-    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
+    test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)
     inhibits:
     - SourceDrift
     - SourceStale
@@ -57,7 +57,7 @@ groups:
       impact: New bonds cannot be identified.
       runbook_url: observability/runbooks/source-down.md
       dashboard: observability/dashboards/daily-summary.md
-    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
+    test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)
     inhibits:
     - SourceBlocked
     - SourceStale
@@ -76,7 +76,7 @@ groups:
       impact: Some facts may be missing or wrong.
       runbook_url: observability/runbooks/source-layout-changed.md
       dashboard: observability/dashboards/daily-summary.md
-    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
+    test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)
   - alert: SourceStale
     class: page
     expr: a held bond's facts older than twice their cache_hours
@@ -92,7 +92,7 @@ groups:
       impact: Ratings or payment data shown may be old.
       runbook_url: observability/runbooks/source-down.md
       dashboard: observability/dashboards/daily-summary.md
-    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
+    test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)
   - alert: GoogleGrantLost
     class: state
     expr: invalid_grant → GrantLost; app_settings.is_drive_connected = 0 (auth-detail S7-L2-4.2); oauth_grant_lost logged
@@ -108,4 +108,4 @@ groups:
       impact: Feedback and backup wait until the owner reconnects.
       runbook_url: observability/runbooks/google-grant-lost.md
       dashboard: observability/dashboards/daily-summary.md
-    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
+    test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)

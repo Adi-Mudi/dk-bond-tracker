@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-observability-design",
  "kind": "observability_design",
  "title": "Observability design — DK Bond Tracker",
- "version": "1.0.1+backup-operations-in-contract",
+ "version": "1.0.2-dev.3+files-moved-to-the-new-folder-plan",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "LOCKED WITH CONDITIONS — PROVISIONAL (2026-12-17)",
@@ -177,7 +177,7 @@
   },
   {
    "id": "HO-OBS-06",
-   "to": "implementation (CI + backend/tests)",
+   "to": "implementation (CI + apps/backend/tests)",
    "item": "(a) A CI check that loads observability/semconv.json and fails when an event or field in design/backend/errors-logs/errors-detail.json event_catalog / field_dictionary or observability/telemetry-plan.json is missing from it, or a removed entry was not first marked deprecated. (b) In the per-event logging tests of the engine (errors-detail S9-L6-8.12) and of the Flutter shell (HO-OBS-04), validate every emitted line against semconv.json (live check).",
    "status": "open",
    "raised": "2026-12-17"
@@ -209,7 +209,7 @@
    "tools": "none running: no app code yet; the legacy app had file logs only (legacy/ is reference); CI history (GitHub Actions) is the only live signal today.",
    "inventory": "no logs, metrics, dashboards or alerts exist yet; none feed an SLI today — the first release creates them.",
    "maturity": "reactive / none (score 0 of 3) today; target proactive at the first release (management_2026_12.maturity).",
-   "incidents": "no production incidents (no release yet); the legacy app's known pain — the auto-fetch / refresh bug (docs/requirements/auto_fetch_refresh_bug_psrs_20261116.json) — is covered by sync-failure signals and gap alerts.",
+   "incidents": "no production incidents (no release yet); the legacy app's known pain — the auto-fetch / refresh bug (docs/planning/auto_fetch_refresh_bug_psrs_20261116.json) — is covered by sync-failure signals and gap alerts.",
    "alerts": "no pages ever sent (no paging exists).",
    "blind_spots": "from the legacy app: a silent sync failure (the owner noticed stale data first) — now covered by the sync strip, source_stale / source_blocked gap alerts and the fetch_run record."
   },
@@ -488,7 +488,7 @@
    "log_and_throw": "by design (built in Implementation): logged once at the central handler",
    "tokens": "by design (built in Implementation): tokens and nonce in never_logged",
    "debug_on": "by design (built in Implementation): release builds fixed at INFO",
-   "no_audit": "by design (built in Implementation): the audit tables and their append-only triggers exist in db/changelog (v001); the engine writes that fill change_log on every money write are built in Implementation",
+   "no_audit": "by design (built in Implementation): the audit tables and their append-only triggers exist in db/on-device (v001); the engine writes that fill change_log on every money write are built in Implementation",
    "deletable": "by design (built in Implementation): logs are deletable by the app (rotation) by design, but the audit trail is append-only in the database; tampering on a rooted phone is accepted (AR-04)",
    "no_trace_id": "by design (built in Implementation): requestId on every request line",
    "error_for_expected": "by design (built in Implementation): expected outcomes at INFO",
@@ -733,7 +733,7 @@
    "inhibition": "by design (built in Implementation): EngineStartFailed and DbOpenFailed inhibit the error and summary alerts; SourceBlocked inhibits SourceDrift / SourceStale for the same source; BreakerOpenIdentity inhibits SourceBlocked / SourceStale.",
    "no_data": "by design (built in Implementation): MetricsSummaryMissing: a day on which the app ran but wrote no metrics_summary; the summary shows NO DATA, never OK.",
    "watchdog": "partial: there is no separate alerting path to watch — alerts are written by the engine itself; if the engine cannot run, the start-up error screen is the alert; a silent failure of the midnight job is caught by MetricsSummaryMissing only at the next debug pull.",
-   "tests": "planned: each rule gets a unit test fed with fixture metrics_summary lines or rows (backend/tests/observability), alongside the per-event logging tests (S9-L6-8.12).",
+   "tests": "planned: each rule gets a unit test fed with fixture metrics_summary lines or rows (apps/backend/tests/observability), alongside the per-event logging tests (S9-L6-8.12).",
    "security": "by design (built in Implementation): AuthAnomaly routes to the Developer as security reviewer (ticket), not to the owner's feed; AGY checks the security counts in each release review (S9-L6-8.13).",
    "dependencies": "vendor problems reach the owner only as user symptoms (24 h block, breaker open 24 h on an identity source, stale facts of a held bond, a failed run); vendor blips are table lines (vendor.calls); a lost Google grant shows as \"not connected\" in Settings.",
    "silences": "not applicable: no planned maintenance windows (the app runs on one phone); a release install is the owner's own action."
@@ -784,7 +784,7 @@
   }
  ],
  "response_2026_12": {
-  "note": "Response Readiness (checklist 11 subtab 8), 2026-12-17 — PROVISIONAL. One-person project: the Developer is owner, on-call, incident commander and only responder (errors-detail S9-L6-8.7, accepted limit). Files: observability/runbooks/ (9 runbooks: engine-start-failed, db-open-failed, errors-spiking, auth-anomaly, telemetry-gap, source-down, source-layout-changed, google-grant-lost, release-regression); observability/templates/runbook-template.md, incident-note.md, postmortem.md, problem-record.md. The back-end runbooks stay where they are (design/backend/auth/incident-runbook.json, design/backend/integrations/integration-runbook.json) and are linked. Drills and reviews are planned here and run in Maintenance.",
+  "note": "Response Readiness (checklist 11 subtab 8), 2026-12-17 — PROVISIONAL. One-person project: the Developer is owner, on-call, incident commander and only responder (errors-detail S9-L6-8.7, accepted limit). Files: observability/runbooks/ (9 runbooks: engine-start-failed, db-open-failed, errors-spiking, auth-anomaly, telemetry-gap, source-down, source-layout-changed, google-grant-lost, release-regression); observability/runbooks/runbook-template.md, incident-note.md, postmortem.md, problem-record.md. The back-end runbooks stay where they are (design/backend/auth-security/incident-runbook.json, design/backend/integrations/integration-runbook.json) and are linked. Drills and reviews are planned here and run in Maintenance.",
   "decisions": {
    "definition": "incident = an unplanned break the owner notices or could notice (app cannot open, data at risk, a feature broken, a secret exposed, a source down > 3 days); problem = the cause of one or more incidents (problem-record.md, opened on a repeat); service request = an owner's wish or question (new feature, how-to) — GitHub issue, never an incident.",
    "on_call": "adapted: no rotation, shifts, handover or pay — the Developer is the only responder; pages reach the owner in the app and tickets reach the Developer at the next USB pull or release check; the page cap is the alert noise policy (once a day per rule, errors-detail S9-L6-8.8).",
@@ -804,7 +804,7 @@
   },
   "runbooks": {
    "per_alert": "observability/runbooks/ (9 runbooks: engine-start-failed, db-open-failed, errors-spiking, auth-anomaly, telemetry-gap, source-down, source-layout-changed, google-grant-lost, release-regression) — one per rule in observability/alerts/*.yaml; written before the first release.",
-   "template": "observability/templates/runbook-template.md: meaning, user impact, mitigate first, confirm, fix, escalate / declare, links.",
+   "template": "observability/runbooks/runbook-template.md: meaning, user impact, mitigate first, confirm, fix, escalate / declare, links.",
    "format": "markdown in the repository with fixed headings, owner, version and \"last tested\" (not yet — dry run before the first release).",
    "mitigate_first": "every runbook starts with \"Mitigate first\" (switch off, retry, do not uninstall, do not promote) before the checks.",
    "rollback": "adapted: the way back is roll forward — every runbook links the deployment roll-forward rule; there is no one-command rollback because Android blocks a downgrade (NFR A8).",
@@ -815,7 +815,7 @@
    "vendors": "adapted: the public sources and Google offer no support contract or contract number (integration outline 1.3); source-down.md points to integration-runbook case 1 and to checking the source in a browser.",
    "two_person": "adapted: one person — data-changing steps are made safe instead: never uninstall or clear data, take the pre-migration copy (HO-DEP-07) first, keep evidence before restarting; AGY / OpenCode review the postmortem.",
    "safe_steps": "runbook steps are read-only (USB pull, jq) or owner-safe app actions; the repeated step — the USB pull command and its jq query — is written out in each runbook that needs logs.",
-   "security": "auth-anomaly.md and google-grant-lost.md route into design/backend/auth/incident-runbook.json (NIST SP 800-61, ISO 27001 A.5.26) with evidence preserved first."
+   "security": "auth-anomaly.md and google-grant-lost.md route into design/backend/auth-security/incident-runbook.json (NIST SP 800-61, ISO 27001 A.5.26) with evidence preserved first."
   },
   "communication": {
    "templates": "investigating / identified / monitoring / resolved lines in templates/incident-note.md.",
@@ -835,7 +835,7 @@
    "efficacy_review": "planned for Maintenance: at each quarterly review — did each alert fire, was it acted on, did it catch a real problem (quarterly-review.md).",
    "noise": "a rule that fired twice without action is removed or turned into a table line at that review (slo_alerting alerts.fatigue).",
    "triggers": "postmortem when: Sev0–Sev2, any data loss, any manual data repair, one incident using > 20 % of a 28-day budget, or a detection missed (found by the owner, not an alert) — error-budget-policy.md §3.",
-   "template": "observability/templates/postmortem.md (blameless).",
+   "template": "docs/operations/postmortems/postmortem.md (blameless).",
    "content": "summary, impact, timeline, detection, root causes and contributing factors, what went well / badly, action items.",
    "review": "reviewed by AGY / OpenCode at the next release review and kept with the release record.",
    "actions": "every action has owner (the Developer) and due date; an open item past its date blocks the next feature release.",
@@ -962,7 +962,7 @@
    "alerts_runbooks": "observability/alerts/*.yaml (16 rules) and observability/runbooks/*.md (9) — every rule has exactly one runbook.",
    "dashboards": "observability/dashboards/daily-summary.md (primary + service + dependency views), quarterly-review.md (SLO view) — as code.",
    "pipeline": "observability/collector.yaml (in-process pipeline, redaction order, drop policy; no sampling).",
-   "response": "response_2026_12 (severity matrix, one-person on-call model), observability/templates/ (incident note with status templates, postmortem, problem record, runbook template).",
+   "response": "response_2026_12 (severity matrix, one-person on-call model), the templates (incident note with status templates in docs/operations/incidents/, postmortem in docs/operations/postmortems/, problem record in docs/operations/problems/, runbook template in observability/runbooks/).",
    "platform": "ADR-OBS-0001 (backend, sampling, exit), retention table (logs_events_2026_12.retention), role matrix (platform_governance_2026_12.access.roles).",
    "signed_tag": "partial: file checksums (sha256) are in the lock record; the repository's release tags are made by release.yml and are not GPG-signed — signing tags is not set up (deployment open item HO-DEP-02 tag protection).",
    "tag": "the release tag of the landing that carries this record (release.yml) marks the locked set."

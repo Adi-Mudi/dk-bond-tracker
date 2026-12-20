@@ -12,4 +12,4 @@
 
 **Open:** the note boxes of the two diagrams (`design/db/erd/logical_erd.json`, `physical_erd.json`) still say "one active ISIN per company" and "50 contract operations". Diagrams are changed in DrawDB first, and the DrawDB server could not be reached on 2026-12-20. The notes are text only.
 
-**After release 2.1.0 (2026-12-20):** the release removed `-dev.2` from the version line of `design/db/conceptual/glossary.json`, so its signed fingerprint did not match. `design/db/tools/gen_locks.py` now uses the released form, like `tools/versioning/check_locks.py`, and the fingerprint in `04_conceptual_pass1_lock.md` was written again. No design content changed.
+**After release 2.1.0 (2026-12-20):** the release removed `-dev.2` from the version line of `design/db/conceptual/glossary.json`, so its signed fingerprint did not match. `tools/db-design/gen_locks.py` now uses the released form, like `tools/versioning/check_locks.py`, and the fingerprint in `04_conceptual_pass1_lock.md` was written again. No design content changed.

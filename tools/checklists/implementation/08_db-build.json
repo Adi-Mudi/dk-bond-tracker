@@ -1,20 +1,19 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "1.0.0",
+  "checklistVersion": "2.5.545",
   "phase": "implementation",
   "tab": {
     "order": 8,
     "id": "dbbuild",
-    "label": "DB Build",
-    "folder": "Workshop/06_implementation/08_db-build"
+    "label": "DB Build"
   },
-  "source": "Architecture Flow · Workshop/06_implementation/08_db-build · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design",
+  "source": "Architecture Map · Implementation › DB Build",
   "checkpointCount": 174,
   "subtabs": [
     {
       "order": 1,
       "label": "Migration Path",
-      "page": "Workshop/06_implementation/08_db-build/01_migration-path.html",
+      "subtab": "01_migration-path",
       "title": "DB Build — Migration Path",
       "lead": "How the schema moves from a developer machine to production: one selected database engine at one pinned version in every environment, every change as a Liquibase changeset, applied in the same order everywhere.",
       "levels": [
@@ -181,7 +180,7 @@
                 {
                   "id": "3.15",
                   "title": "DOWNTIME NOTICE WHEN UNAVOIDABLE",
-                  "condition": "A change that needs downtime has a maintenance window and a user notice ≥ 48 hours ahead",
+                  "condition": "A change that needs downtime has a maintenance window and a user notice ≥ 3 working days ahead, or the agreed time in the SLA",
                   "citation": "ITIL 4 change enablement · ISO/IEC 20000-1"
                 },
                 {
@@ -539,23 +538,19 @@
         {
           "scope": "tab",
           "title": "Where to start — DB Build work order",
-          "page": "Workshop/06_implementation/08_db-build/01_migration-path.html",
-          "beforeStep1": "Build Order exit ticked for the feature",
-          "startHere": "Workshop/06_implementation/08_db-build/01_migration-path.html",
+          "beforeStep1": "Build Order › Agent Tasks exit ticked for the feature",
           "steps": [
             {
               "step": 1,
               "work": "Migration Path",
-              "page": "Workshop/06_implementation/08_db-build/01_migration-path.html",
               "exitGate": "10.2",
               "cadence": "Once per feature",
-              "startsWhen": "Build Order exit ticked for the feature",
+              "startsWhen": "Build Order › Agent Tasks exit ticked for the feature",
               "doneWhen": "Exit 10.2 ticked"
             },
             {
               "step": 2,
               "work": "Build Rules",
-              "page": "Workshop/06_implementation/08_db-build/02_build-rules.html",
               "exitGate": "14.3",
               "cadence": "Once per feature",
               "startsWhen": "Step 1 exit ticked",
@@ -568,7 +563,7 @@
     {
       "order": 2,
       "label": "Build Rules",
-      "page": "Workshop/06_implementation/08_db-build/02_build-rules.html",
+      "subtab": "02_build-rules",
       "title": "DB Build — Build Rules",
       "lead": "Rules every database change follows while features are built: changeset first, rollback tested, generated diffs reviewed, code and schema merged together, seeds kept out of production, secrets out of code, pooling and monitoring in place before the first production deploy.",
       "levels": [
@@ -670,13 +665,13 @@
                 {
                   "id": "4.1",
                   "title": "EVERY CHANGESET HAS A ROLLBACK",
-                  "condition": "Each changeset has a rollback block (or an auto-rollback Liquibase supports for that change type); a changeset without one fails review",
+                  "condition": "Each changeset has a rollback block (or an auto-rollback Liquibase supports for that change type) or is marked forward-only with a written reason; a changeset without one fails review",
                   "citation": "Liquibase rollback · IEEE 828"
                 },
                 {
                   "id": "4.2",
                   "title": "ROLLBACK TESTED BEFORE MERGE",
-                  "condition": "CI runs update, then rollback-count 1, then update again on every pull request with a changeset",
+                  "condition": "CI runs update, then rollback-count 1, then update again on every pull request with a changeset that is not marked forward-only",
                   "citation": "Liquibase · NIST SSDF PW.7"
                 },
                 {
@@ -898,7 +893,7 @@
                 {
                   "id": "6.5",
                   "title": "SCHEMA MATCHES THE COVERAGE FILES",
-                  "condition": "A pipeline check compares the built schema with field-mapping.csv and data-requirements-inventory.csv: columns without an element ID, and elements without a column, = 0",
+                  "condition": "A pipeline check compares the built schema with field-mapping.json and data-requirements-inventory.json: columns without an element ID, and elements without a column, = 0",
                   "citation": "ISO/IEC/IEEE 29148 §6.5 · EIA-649C"
                 }
               ]
@@ -1162,8 +1157,8 @@
                 },
                 {
                   "id": "12.3",
-                  "title": "UNUSED INDEXES REVIEWED EVERY 90 DAYS",
-                  "condition": "Unused and duplicate indexes are listed every 90 days; duplicates = 0",
+                  "title": "UNUSED INDEXES REVIEWED EVERY 30 DAYS",
+                  "condition": "Unused and duplicate indexes are listed every 30 days; duplicates = 0",
                   "citation": "selected engine docs · ISO/IEC 25010:2023"
                 },
                 {
@@ -1205,7 +1200,7 @@
                 {
                   "id": "12.10",
                   "title": "ACCESS BASELINE CAPTURED AT GO-LIVE",
-                  "condition": "Production roles and grants are saved as access-baseline.csv dated at go-live; differences from the planned baseline = 0 or each one approved by the data owner",
+                  "condition": "Production roles and grants are saved as access-baseline.json dated at go-live; differences from the planned baseline = 0 or each one approved by the data owner",
                   "citation": "ISO/IEC 27001:2022 A.5.18"
                 },
                 {
