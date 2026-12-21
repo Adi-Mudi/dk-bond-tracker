@@ -21,5 +21,11 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Packages, forgotten keys, workflow files
-        run: bash config/scripts/security.sh
+      - name: Weak or harmful packages, licences
+        run: bash config/scripts/security.sh packages
+      - name: Forgotten keys in the history
+        if: ${{ !cancelled() }}   # every part answers, also when one before it failed
+        run: bash config/scripts/security.sh secrets
+      - name: Workflow files
+        if: ${{ !cancelled() }}
+        run: bash config/scripts/security.sh workflows
