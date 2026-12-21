@@ -1,17 +1,17 @@
 {
  "id": "implementation-step3-checklist-status",
  "title": "Protect the source: answers to the checklist",
- "version": "0.2.0-dev.2+audit-answers-corrected",
+ "version": "0.2.0-dev.3+kimi-points-answered",
  "status": "open",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-21",
  "updatedOn": "2026-12-21",
  "checklist": "tools/checklists/implementation/04_source-branching.json",
  "counts": {
-  "pass": 104,
-  "partial": 45,
-  "pending": 6,
-  "n/a": 55
+  "pass": 89,
+  "partial": 55,
+  "pending": 10,
+  "n/a": 56
  },
  "rule": "pass = answered at the evidence; partial = owned, the note names what closes it and when (step numbers of tools/implementation-flow-checklist.json, M2 = the test on the Developer's phone); pending = waits for the reviewers, the merge or the signature; n/a = does not apply, with the reason",
  "items": [
@@ -33,7 +33,7 @@
    "title": "ONE REPOSITORY STRATEGY RECORDED",
    "status": "pass",
    "evidence": [
-    "docs/adr/0001-folder-structure.md"
+    "docs/adr/0028-git-and-github.json"
    ],
    "note": ""
   },
@@ -77,9 +77,9 @@
    "title": "VERSION CONTROL SYSTEM SELECTED",
    "status": "pass",
    "evidence": [
-    "docs/adr/0005-fixed-tools.json"
+    "docs/adr/0028-git-and-github.json"
    ],
-   "note": "git"
+   "note": "signed commits are possible, not in use; step 6"
   },
   {
    "subtab": "Repository & access",
@@ -88,9 +88,9 @@
    "title": "HOSTING PLATFORM CRITERIA WRITTEN",
    "status": "n/a",
    "evidence": [
-    "docs/adr/0005-fixed-tools.json"
+    "docs/adr/0028-git-and-github.json"
    ],
-   "note": "GitHub is a fixed tool of the Developer"
+   "note": "GitHub was the Developer's choice from the start"
   },
   {
    "subtab": "Repository & access",
@@ -99,9 +99,9 @@
    "title": "HOSTING OPTIONS COMPARED IN AN ADR",
    "status": "n/a",
    "evidence": [
-    "docs/adr/0005-fixed-tools.json"
+    "docs/adr/0028-git-and-github.json"
    ],
-   "note": "GitHub is a fixed tool of the Developer"
+   "note": "GitHub was the Developer's choice from the start"
   },
   {
    "subtab": "Repository & access",
@@ -112,18 +112,18 @@
    "evidence": [
     "docs/source-policy.json"
    ],
-   "note": "rules, push protection and the closed branches were tried in this repository on 2026-12-21"
+   "note": "adapted: tried in this repository; the exported settings are in the policy, not beside the ADR"
   },
   {
    "subtab": "Repository & access",
    "level": "Level 2 — Plan & order",
    "id": "2.5",
    "title": "PLATFORM RECORDED IN THE STACK REGISTER",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    "docs/stack/stack-register.json"
+    "docs/adr/0028-git-and-github.json"
    ],
-   "note": ""
+   "note": "platform and plan are in the ADR; the row in the stack register comes with its next change, step 6"
   },
   {
    "subtab": "Repository & access",
@@ -241,11 +241,12 @@
    "level": "Level 3 — Repository baseline",
    "id": "4.1",
    "title": "README WITH RUN STEPS",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    "README.md"
+    "README.md",
+    "CONTRIBUTING.md"
    ],
-   "note": ""
+   "note": "steps are written; a second person tries them, step 7"
   },
   {
    "subtab": "Repository & access",
@@ -266,10 +267,9 @@
    "title": "SECURITY.MD",
    "status": "pass",
    "evidence": [
-    "SECURITY.md",
-    "docs/source-policy.json"
+    "SECURITY.md"
    ],
-   "note": "first answer within 7 days, PROVISIONAL"
+   "note": "7 days, PROVISIONAL"
   },
   {
    "subtab": "Repository & access",
@@ -738,11 +738,11 @@
    "level": "Level 5 — Common errors & exit",
    "id": "7.2",
    "title": "EXIT TICKS",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
     "docs/build/step3-gate.json"
    ],
-   "note": "PROVISIONAL"
+   "note": "with the signature of the source lock"
   },
   {
    "subtab": "Branching & commits",
@@ -775,7 +775,7 @@
    "evidence": [
     "docs/source-policy.json"
    ],
-   "note": "one maintainer, one supported version, no store review"
+   "note": ""
   },
   {
    "subtab": "Branching & commits",
@@ -837,11 +837,11 @@
    "level": "Level 3 — Branching model",
    "id": "3.1",
    "title": "MAIN ALWAYS RELEASABLE",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/source-policy.json"
    ],
-   "note": "feat takes only green pull requests"
+   "note": "feat takes only green pull requests; the app build and app tests join GitHub in step 6"
   },
   {
    "subtab": "Branching & commits",
@@ -894,9 +894,9 @@
    "title": "REBASE OR MERGE RULE CHOSEN",
    "status": "pass",
    "evidence": [
-    "docs/source-policy.json"
+    "CONTRIBUTING.md"
    ],
-   "note": "feat is merged into the work branch after each release"
+   "note": "merge feat into the branch"
   },
   {
    "subtab": "Branching & commits",
@@ -1057,11 +1057,11 @@
    "level": "Level 4 — Commits",
    "id": "4.10",
    "title": "SUBJECT AND BODY FORMAT",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    "tools/versioning/release.py"
+    "CONTRIBUTING.md"
    ],
-   "note": ""
+   "note": "the rule is written; the check of length joins the commit hook in step 5"
   },
   {
    "subtab": "Branching & commits",
@@ -1079,11 +1079,11 @@
    "level": "Level 4 — Commits",
    "id": "4.12",
    "title": "REVERTS TRACEABLE",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    "tools/versioning/release.py"
+    "docs/source-policy.json"
    ],
-   "note": ""
+   "note": "the rule is written; no revert so far; the check joins in step 5"
   },
   {
    "subtab": "Branching & commits",
@@ -1101,12 +1101,12 @@
    "level": "Level 4 — Commits",
    "id": "4.14",
    "title": "LOCK FILES COMMITTED",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "apps/backend/requirements.lock",
     "apps/frontend/pubspec.lock"
    ],
-   "note": ""
+   "note": "the lock files are committed; compared on this computer, on GitHub in step 6"
   },
   {
    "subtab": "Branching & commits",
@@ -1128,7 +1128,7 @@
    "evidence": [
     "docs/source-policy.json"
    ],
-   "note": ""
+   "note": "the rule is written; never needed so far"
   },
   {
    "subtab": "Branching & commits",
@@ -1139,7 +1139,7 @@
    "evidence": [
     "docs/source-policy.json"
    ],
-   "note": ""
+   "note": "the rule is written; never needed so far"
   },
   {
    "subtab": "Branching & commits",
@@ -1150,7 +1150,7 @@
    "evidence": [
     ".github/workflows/release.yml"
    ],
-   "note": ""
+   "note": "adapted: VERSION+suffix is the Developer's rule; the tag is on the version commit right after the merge"
   },
   {
    "subtab": "Branching & commits",
@@ -1190,11 +1190,11 @@
    "level": "Level 4 — Commits",
    "id": "5.5",
    "title": "ONE VERSION SOURCE",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "apps/frontend/pubspec.yaml"
    ],
-   "note": ""
+   "note": "the app keeps its own number in pubspec.yaml until the first test release; raising it with each build comes in step 6"
   },
   {
    "subtab": "Branching & commits",
@@ -1333,11 +1333,11 @@
    "level": "Level 5 — Common errors & exit",
    "id": "7.2",
    "title": "EXIT TICKS",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
     "docs/build/step3-gate.json"
    ],
-   "note": "PROVISIONAL"
+   "note": "with the signature of the source lock"
   },
   {
    "subtab": "Pull requests & merge",
@@ -1377,11 +1377,11 @@
    "level": "Level 1 — Entry",
    "id": "1.4",
    "title": "REQUIRED CHECK NAMES KNOWN",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/source-policy.json"
    ],
-   "note": "the scans join in step 6"
+   "note": "the 4 demanded names are listed; lint, type check and scans join in step 5 and step 6"
   },
   {
    "subtab": "Pull requests & merge",
@@ -1392,18 +1392,18 @@
    "evidence": [
     "docs/source-policy.json"
    ],
-   "note": "PROVISIONAL"
+   "note": "PROVISIONAL; adapted: two AI audits and the Developer's yes in place of the approval counts"
   },
   {
    "subtab": "Pull requests & merge",
    "level": "Level 2 — Plan & order",
    "id": "2.2",
    "title": "FIRST REVIEW WITHIN 1 WORKING DAY",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/source-policy.json"
    ],
-   "note": ""
+   "note": "the auditors answer on the same day; a change from outside gets an answer within 7 days; looked at again in step 19"
   },
   {
    "subtab": "Pull requests & merge",
@@ -1454,11 +1454,11 @@
    "level": "Level 2 — Plan & order",
    "id": "2.7",
    "title": "PEER REVIEW IS THE CHANGE APPROVAL",
-   "status": "pass",
+   "status": "n/a",
    "evidence": [
     "docs/source-policy.json"
    ],
-   "note": ""
+   "note": "one maintainer: GitHub cannot record an approval; the Developer's yes and the audit results are the approval"
   },
   {
    "subtab": "Pull requests & merge",
@@ -1542,11 +1542,11 @@
    "level": "Level 3 — Pull request",
    "id": "3.7",
    "title": "TITLE IN COMMIT FORMAT",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/source-policy.json"
    ],
-   "note": ""
+   "note": "the rule is written and followed; the check joins in step 6"
   },
   {
    "subtab": "Pull requests & merge",
@@ -1733,7 +1733,7 @@
    "evidence": [
     "docs/source-policy.json"
    ],
-   "note": "only the key of the version job, only for feat"
+   "note": "adapted: only the key of the version job, only for feat; no person"
   },
   {
    "subtab": "Pull requests & merge",
@@ -1788,7 +1788,7 @@
    "evidence": [
     "docs/source-policy.json"
    ],
-   "note": "the brief of each audit lists the points"
+   "note": "the rule is written"
   },
   {
    "subtab": "Pull requests & merge",
@@ -1799,7 +1799,7 @@
    "evidence": [
     "docs/source-policy.json"
    ],
-   "note": "findings are marked by weight"
+   "note": "the rule is written"
   },
   {
    "subtab": "Pull requests & merge",
@@ -1821,7 +1821,7 @@
    "evidence": [
     "docs/source-policy.json"
    ],
-   "note": "the Developer decides"
+   "note": "the rule is written"
   },
   {
    "subtab": "Pull requests & merge",
@@ -1854,7 +1854,7 @@
    "evidence": [
     "docs/source-policy.json"
    ],
-   "note": ""
+   "note": "the rule is written"
   },
   {
    "subtab": "Pull requests & merge",
@@ -1865,7 +1865,7 @@
    "evidence": [
     "docs/source-policy.json"
    ],
-   "note": ""
+   "note": "the rule is written"
   },
   {
    "subtab": "Pull requests & merge",
@@ -1982,11 +1982,11 @@
    "level": "Level 5 — Common errors & exit",
    "id": "8.2",
    "title": "EXIT TICKS",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
     "docs/build/step3-gate.json"
    ],
-   "note": "PROVISIONAL"
+   "note": "with the signature of the source lock"
   },
   {
    "subtab": "Source Lock",
@@ -2191,11 +2191,11 @@
    "level": "Level 2 — Baseline & records",
    "id": "3.1",
    "title": "SOURCE POLICY COMMITTED",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
     "docs/source-policy.json"
    ],
-   "note": "PROVISIONAL"
+   "note": "with the signature of the source lock"
   },
   {
    "subtab": "Source Lock",
