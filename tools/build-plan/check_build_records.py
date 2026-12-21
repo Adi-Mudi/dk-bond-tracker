@@ -6,12 +6,14 @@ does not exist; a checklist point has no row, or a partial / pending / n/a row h
 the gate and the checklist status disagree; a feature is missing from the feature order, or its MVP list differs
 from the plan, or a dependency differs from the inventory; the gate decides while something is open; a signature has
 no date; a new Markdown record appears where JSON is the rule. --root checks another copy (used by the tests)."""
-import csv, datetime, glob, json, os, re, sys
+import csv, datetime, glob, json, os, re, subprocess, sys
 
 ROOT = os.path.abspath(sys.argv[sys.argv.index("--root") + 1] if "--root" in sys.argv else os.path.join(os.path.dirname(__file__), "..", ".."))
 MARKDOWN_ALLOWED = {"docs/build/README.md", "docs/stack/README.md", "docs/build/feature-order.md"}   # the last: a pointer, cited by a locked database document
 LISTS = {"milestones", "risks", "conditions", "raci", "training", "signatures"}   # plan lists that evidence may point to
 P = []
+# files git knows; a file that is only on this computer is no evidence. None when the folder is a plain copy (tests)
+TRACKED = set(subprocess.run(["git", "-C", ROOT, "ls-files", "-z"], capture_output=True, text=True).stdout.split("\0")) if os.path.exists(os.path.join(ROOT, ".git")) else None
 
 
 def load(p):
@@ -35,6 +37,8 @@ def ref_ok(ref, where):
     full = os.path.join(ROOT, path)
     if not path or os.path.isabs(path) or ".." in path.split("/") or not os.path.isfile(full):
         P.append(f"{where}: '{path}' does not exist as a file of this repository"); return
+    if TRACKED is not None and os.path.normpath(path) not in TRACKED:
+        P.append(f"{where}: '{path}' is only on this computer, git does not have it"); return
     if mark:
         if not path.endswith(".json"):
             P.append(f"{where}: {ref} has no section ids, only JSON records do"); return
