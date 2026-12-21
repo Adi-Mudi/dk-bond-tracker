@@ -9,3 +9,10 @@ if grep -Eiq 'codebuff|freebuff' "$msg_file"; then
   echo "Remove those lines (footers, trailers, 'Generated with' lines) and commit again." >&2
   exit 1
 fi
+
+# The subject has the Conventional Commits form and at most 72 characters; a merge keeps git's own text.
+cd "$(git rev-parse --show-toplevel)"
+subject="$(grep -vE '^#' "$msg_file" | grep -m1 . || true)"
+python3 -B tools/versioning/release.py --check-commit "$subject" >&2 || exit 1
+own="$HOME/.git-hooks/commit-msg"
+[ ! -x "$own" ] || exec "$own" "$@"

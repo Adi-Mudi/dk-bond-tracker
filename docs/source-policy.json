@@ -1,7 +1,7 @@
 {
  "id": "source-policy",
  "title": "Source policy: how the source is protected",
- "version": "0.1.1-dev.1+red-pull-request-tried",
+ "version": "0.1.1-dev.2+one-time-exception-written",
  "owner": "the Developer",
  "status": "open: signed at the end of step 3",
  "access": [
@@ -284,5 +284,14 @@
   "people": "one maintainer, AI agents write and review",
   "store_review": "none: no store in version 1"
  },
- "bypass": "only the key of the version job, only on feat: it writes the version commit after a merge. No person can go around the rules; this is an accepted difference from an empty list."
+ "bypass": "only the key of the version job, only on feat: it writes the version commit after a merge. No person can go around the rules; this is an accepted difference from an empty list.",
+ "exceptions": [
+  {
+   "date": "2026-12-21",
+   "rule": "shared history is never rewritten",
+   "what": "the last two commits of contract-upgrade (15c26a50, 2cc7185a) were replaced by one with the same files, because a version was not raised in one of them",
+   "approved": "the Developer, one time",
+   "never_again": "tools/git-hooks/ checks every commit and push on this computer; tests/integration/test_git_hooks.py repeats the mistake"
+  }
+ ]
 }

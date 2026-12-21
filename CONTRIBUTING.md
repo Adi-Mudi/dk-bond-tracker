@@ -27,7 +27,7 @@ Working agreements of the build (implementation step 1; `docs/build/build-plan.j
 
 1. **Issue first:** every feature or fix starts as a GitHub issue that names its feature id (`FEAT-NNN`).
 2. **Branch:** all work of the team is on `contract-upgrade`; a pull request goes into `feat` only. Other branches and `legacy/` are never touched.
-3. **Checks before a pull request:** pytest, flutter analyze/test, contract lint, `tools/versioning/check_versions.py`, `tools/versioning/check_locks.py`, `tools/structure/check_structure.py`. CI repeats them.
+3. **Checks before a pull request:** pytest, flutter analyze/test, contract lint, `tools/versioning/check_versions.py`, `tools/versioning/check_locks.py`, `tools/structure/check_structure.py`. They also run by themselves before every commit and push (`tools/git-hooks/`, switched on by `make setup`); a commit with a mistake is not made. CI repeats them.
 4. **Review:** two independent reviewers (AGY: tester and security; OpenCode: developer) check every batch; the author never approves their own work. AI agents never merge code: from the Foundation on, the Developer merges code pull requests (rule 20.6). Documentation pull requests are merged by Claude after both reviewers pass.
 5. **Size:** one feature at a time; a slice is built, reviewed and merged in at most 5 working days, with at most 1 contract change set, in pull requests of at most 400 changed lines.
 6. **AI use:** AI agents write and review under `AGENTS.md`; they never sign, release, or hold keys or secrets. AI-written code meets the same Definition of Done.
