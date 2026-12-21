@@ -105,6 +105,12 @@ abstract final class AppText {
     fontWeight: FontWeight.w500,
     letterSpacing: 0,
   );
+  static const navCodeStrong = TextStyle(
+    fontFamily: 'JetBrains Mono',
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0,
+  );
   static const navActive = TextStyle(
     fontFamily: 'Inter',
     fontSize: 11,
@@ -116,6 +122,7 @@ abstract final class AppText {
 
 /// Gaps between things.
 abstract final class AppSpace {
+  static const double xxs = 2;
   static const double xs = 4;
   static const double s = 8;
   static const double m = 16;
@@ -130,6 +137,7 @@ abstract final class AppSize {
   static const double startIcon = 96;
   static const double icon = 20;
   static const double iconSmall = 16;
+  static const double iconAdd = 26;
   static const double dot = 6;
   static const double avatar = 28;
   static const double fabBottom = 104;

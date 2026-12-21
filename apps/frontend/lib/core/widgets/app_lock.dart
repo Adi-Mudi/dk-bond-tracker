@@ -124,6 +124,7 @@ class LockPage extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 AppSign(
+                  height: 28 / 22,
                   shadow: BoxShadow(
                     color: AppColor.ink.withValues(alpha: 0.05),
                     offset: const Offset(0, 1),
@@ -177,7 +178,10 @@ class LockPage extends StatelessWidget {
                   constraints: const BoxConstraints(minWidth: 180),
                   child: FilledButton(
                     onPressed: onUnlock,
-                    child: Text(words.unlock, style: AppText.messageStrong),
+                    child: Text(
+                      words.unlock,
+                      style: AppText.messageStrong.copyWith(height: 20 / 15),
+                    ),
                   ),
                 ),
               ],

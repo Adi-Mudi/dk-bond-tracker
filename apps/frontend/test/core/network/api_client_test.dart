@@ -53,8 +53,7 @@ void main() {
   }
 
   test('a repeat uses the same key and waits longer each time', () async {
-    final answer = await api([null, problem(500, 'internalError'), synced])
-        .triggerSync();
+    final answer = await api([null, null, synced]).triggerSync();
     expect(answer.etag, '"7"');
     final keys = seen.map((r) => r.headers['Idempotency-Key']).toSet();
     expect((seen.length, keys.length), (3, 1));
@@ -181,4 +180,12 @@ void main() {
       expect(told, [('getBond', 404, 'notFound')]);
     },
   );
+
+  test('an internal error is not asked again', () async {
+    final failed = await failure(
+      api([problem(500, 'internalError'), synced]).triggerSync(),
+    );
+    expect(failed.problem?.status, 500);
+    expect(seen, hasLength(1));
+  });
 }

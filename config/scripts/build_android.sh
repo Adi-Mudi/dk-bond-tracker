@@ -14,6 +14,8 @@ if [ -z "$ENGINE" ]; then   # the engine as it ships: main.py, the package backe
   cp "$ROOT/apps/backend/__init__.py" "$ENGINE/backend/__init__.py"
   cp "$ROOT/tools/db-changelog/migrate.py" "$ENGINE/migrate.py"
   rsync -a --delete "$ROOT/db/on-device/" "$ENGINE/on-device/"
+  printf '{"appVersion": "%s", "buildCommit": "%s", "buildTime": "%s"}\n' "$(sed -n 's/^version: //p' "$ROOT/apps/frontend/pubspec.yaml")" \
+    "$(git -C "$ROOT" rev-parse --short HEAD)" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$ENGINE/build_info.json"
 fi
 ENGINE="$(cd "$ENGINE" && pwd)"
 [ -f "$ENGINE/main.py" ] || { echo "no main.py in $ENGINE"; exit 1; }

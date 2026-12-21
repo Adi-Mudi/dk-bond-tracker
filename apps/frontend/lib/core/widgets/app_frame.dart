@@ -72,7 +72,7 @@ class AppFrame extends StatelessWidget {
                         onPressed: onAdd,
                         tooltip: AppLocalizations.of(context).addBond,
                         shape: const CircleBorder(),
-                        child: const Icon(Icons.add),
+                        child: const Icon(Icons.add, size: AppSize.iconAdd),
                       ),
                     ),
                 ],
@@ -151,7 +151,7 @@ class _TopBar extends StatelessWidget {
                 radius: AppSize.avatar / 2,
                 backgroundColor: AppColor.accent,
                 foregroundColor: AppColor.onAccent,
-                child: Text('DK', style: AppText.navActive),
+                child: Text(words.ownerInitials, style: AppText.navActive),
               ),
             ),
           ],
@@ -260,10 +260,14 @@ class _SyncPillState extends State<SyncPill>
                 vertical: AppSpace.xs,
               ),
               decoration: ShapeDecoration(
-                color: AppColor.canvas,
+                color: failed
+                    ? AppColor.errorSoft.withValues(alpha: 0.6)
+                    : AppColor.canvas,
                 shape: StadiumBorder(
                   side: BorderSide(
-                    color: failed ? AppColor.error : AppColor.hairline,
+                    color: failed
+                        ? AppColor.error.withValues(alpha: 0.25)
+                        : AppColor.hairline,
                   ),
                 ),
               ),
@@ -285,9 +289,9 @@ class _SyncPillState extends State<SyncPill>
                   const SizedBox(width: AppSpace.xs),
                   Text(
                     label,
-                    style: AppText.navCode.copyWith(
-                      color: failed ? AppColor.error : AppColor.slate,
-                    ),
+                    style: failed
+                        ? AppText.navCodeStrong.copyWith(color: AppColor.error)
+                        : AppText.navCode.copyWith(color: AppColor.slate),
                   ),
                 ],
               ),
@@ -336,6 +340,7 @@ class _BottomMenu extends StatelessWidget {
                         size: AppSize.icon,
                         color: i == selected ? AppColor.accent : AppColor.slate,
                       ),
+                      const SizedBox(height: AppSpace.xxs),
                       Text(
                         label,
                         maxLines: 1,

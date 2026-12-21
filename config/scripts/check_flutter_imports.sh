@@ -27,7 +27,7 @@ for f in files:
     feature, layer = place(parts)
     text = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group().count("\n"), f.read_text(encoding="utf-8"), flags=re.S)
     if parts[:2] != ("core", "theme"):
-        for m in re.finditer(r"\b(?:Color\(|Color\.(?:from\w+|new)\b|Colors\.(?!transparent\b)|fontSize:|fontFamily:)", text):
+        for m in re.finditer(r"\b(?:Color\(|Color\.(?:from\w*|new|lerp)\b|(?:Cupertino)?Colors\.(?!transparent\b)|fontSize:|fontFamily:)", text):
             bad.append(f"{f}:{text.count(chr(10), 0, m.start()) + 1} use the values of core/theme/app_theme.dart: {m.group()}")
     may_store = layer == "data" if feature else parts[0] == "main.dart" or parts[:2] in {("core", "network"), ("core", "storage")}
     if not may_store:
@@ -41,7 +41,9 @@ for f in files:
             if target.startswith("package:app/"):
                 to = tuple(target[len("package:app/"):].split("/"))
                 to_feature, to_layer = place(to)
-                if to[0] == "main.dart":
+                if feature and layer in ("presentation", "domain") and to[:2] in {("core", "network"), ("core", "storage")}:
+                    no("a page or a rule does not call the engine directly, it uses a repository in data/")
+                elif to[0] == "main.dart":
                     no("nothing imports main.dart")
                 elif not feature and layer == "core" and parts[1] in HELPERS and to[:2] in {("core", "network"), ("core", "storage")}:
                     no("a helper has no network, file or storage access")

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import migrate
 
-HEALTH_BUSY_MS = 1000
+HEALTH_BUSY_MS = 1000  # the health answer must not wait 5 s for a busy file
 
 
 class Database:
@@ -19,14 +19,23 @@ class Database:
 
     def prepare(self) -> None:
         """Creates or upgrades the file. Raises migrate.MigrationError and changes nothing when it cannot."""
-        with closing(sqlite3.connect(self.file)) as conn:
-            migrate.migrate(conn, str(self.changelog))
+        migrate.open_db(str(self.file), str(self.changelog)).close()
+
+    def connect(self) -> sqlite3.Connection:
+        """The only way to the file: it must exist, and every connection gets the settings of connection_pragmas.sql."""
+        conn = sqlite3.connect(f"{self.file.absolute().as_uri()}?mode=rw", uri=True, isolation_level=None)
+        try:
+            migrate.connection_pragmas(conn, str(self.changelog))
+        except BaseException:
+            conn.close()
+            raise
+        return conn
 
     def failed_check(self) -> str | None:
         """Name of the first health check that fails, or None when the file is ready for reads and writes."""
         step = "open"
         try:
-            with closing(sqlite3.connect(f"{self.file.absolute().as_uri()}?mode=rw", uri=True, isolation_level=None)) as conn:
+            with closing(self.connect()) as conn:
                 conn.execute(f"PRAGMA busy_timeout = {HEALTH_BUSY_MS}")
                 step = "schema_version"
                 if conn.execute("PRAGMA user_version").fetchone()[0] != self.schema_version:

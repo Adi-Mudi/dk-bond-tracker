@@ -1,6 +1,6 @@
 {
  "id": "stack-register",
- "version": "0.1.1-dev.4+checksum-package-added",
+ "version": "0.1.1-dev.5+phone-permissions-added",
  "date": "2026-12-21",
  "status": "locked, PROVISIONAL (docs/stack/lock-record.json)",
  "checker": "tools/stack/check_stack.py",
@@ -995,5 +995,15 @@
    "reason": "the engine owns the database"
   }
  ],
- "version_rule": "exact versions; a new release is taken only when it is at least 7 days old, except security fixes; versions proved in the engine trial are kept; released = date read from the official registry, null = not read yet"
+ "version_rule": "exact versions; a new release is taken only when it is at least 7 days old, except security fixes; versions proved in the engine trial are kept; released = date read from the official registry, null = not read yet",
+ "app_permissions": [
+  {
+   "name": "android.permission.INTERNET",
+   "reason": "the app talks to its own engine on 127.0.0.1, and the engine reads the public bond sources"
+  },
+  {
+   "name": "android.permission.USE_BIOMETRIC",
+   "reason": "the app lock uses the fingerprint, face or screen lock of the phone (SEC-02)"
+  }
+ ]
 }

@@ -2,7 +2,7 @@
   "id": "backend-runtime-detail",
   "kind": "pass2_detail",
   "title": "Stage 8 · Runtime & config — pass 2 detail (subtab 10 groups 3–10)",
-  "version": "1.3.1+secrets-port-added",
+  "version": "1.3.2+liveness-marker",
   "status": "complete — all 69 checkpoints of subtab 10 audited (OpenCode all rounds; AGY pass 1 only, catch-up pending); gate PROVISIONAL; the points added on 2026-12-21 are in review",
   "stage": 8,
   "pass": 2,
@@ -116,7 +116,7 @@
     "S10-L3-5.1": {
       "title": "Liveness probe",
       "status": "done (adapted)",
-      "design": "Adapted: no orchestrator probes the engine. Liveness = the shell's own check that the Future returned by SeriousPython.run has not completed (the engine thread is alive) — process health only, no dependency call. getHealth is the readiness call (5.2); the contract has one health operation (api-detail 8.7).",
+      "design": "Adapted: no orchestrator probes the engine. serious_python 6.1.4 starts the engine on its own thread and its Future completes at once, so it says nothing about life. Liveness = the marker run/stopped that the engine writes when it ends: while it is missing, the engine is taken as alive; the app looks for it while it waits for a start and before Try again starts a new engine. getHealth is the readiness call (5.2); the contract has one health operation (api-detail 8.7).",
       "evidence": [
         "contracts/openapi.yaml getHealth",
         "api-detail (8.7 one health call)"
@@ -591,6 +591,11 @@
       "date": "2026-12-21",
       "version": "1.3.1+secrets-port-added",
       "note": "config key DKBT_SECRETS_PORT added: the channel of the SecretStore bridge (HO-S6-01, BE-GO-25)"
+    },
+    {
+      "date": "2026-12-21",
+      "version": "1.3.2+liveness-marker",
+      "note": "S10-L3-5.1: liveness is the marker run/stopped, because the Future of SeriousPython.run completes at once (BE-GO-27)"
     }
   ],
   "corrections": [

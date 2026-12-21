@@ -28,14 +28,14 @@ def create_app(nonce: str) -> Flask:
         sent = request.headers.get("X-DKBT-Nonce")
         if matches(sent, nonce):
             return
-        log.event("WARNING", "auth_failed", requestId=g.request_id, operationId=request.endpoint, reason="missing" if sent is None else "wrong")
+        log.event("auth_failed", requestId=g.request_id, operationId=request.endpoint, reason="missing" if sent is None else "wrong")
         raise AuthRequired
 
     @app.after_request
     def finish(response: Response) -> Response:
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
-        log.event("INFO", "request_summary", requestId=g.request_id, operationId=request.endpoint, status=response.status_code, code=g.get("error_code"), durationMs=round((time.monotonic() - g.started) * 1000))
+        log.event("request_summary", requestId=g.request_id, operationId=request.endpoint, status=response.status_code, code=g.get("error_code"), durationMs=round((time.monotonic() - g.started) * 1000))
         return response
 
     add_error_handler(app)

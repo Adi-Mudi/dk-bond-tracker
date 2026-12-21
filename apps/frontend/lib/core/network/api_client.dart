@@ -79,7 +79,8 @@ class ApiClient {
   final http.Client _client;
   final Random _random;
 
-  /// Waits before the repeats of a call that did not reach the engine or met an internal error.
+  /// Waits before the repeats of a call that got no answer at all. An answer, also a 500, is never
+  /// asked again by the app itself (contract, retry guidance).
   static const repeats = [
     Duration(seconds: 1),
     Duration(seconds: 2),
@@ -148,8 +149,7 @@ class ApiClient {
       final failure = response == null
           ? const ApiFailure()
           : _failure(response);
-      final again = response == null || response.statusCode == 500;
-      if (!again || turn == repeats.length) {
+      if (response != null || turn == repeats.length) {
         fail(failure, response?.statusCode);
       }
       await pause(repeats[turn] + Duration(milliseconds: _random.nextInt(250)));

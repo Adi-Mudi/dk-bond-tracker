@@ -1,13 +1,13 @@
 {
  "id": "implementation-step3-checklist-status",
- "version": "0.1.0-dev.2+audit-findings-fixed",
+ "version": "0.1.0-dev.4+kimi-findings-fixed",
  "date": "2026-12-21",
  "checklist": "tools/checklists/implementation/03_foundation.json",
  "counts": {
-  "pass": 177,
-  "partial": 141,
+  "pass": 159,
+  "partial": 155,
   "pending": 11,
-  "n/a": 108
+  "n/a": 112
  },
  "rule": "pass = answered at the evidence; partial = owned, the note names what closes it and when (step numbers of tools/implementation-flow-checklist.json, M2 = the test on the Developer's phone); pending = waits for the reviewers, the merge or the signature; n/a = does not apply, with the reason",
  "items": [
@@ -167,7 +167,7 @@
    "evidence": [
     ".pre-commit-config.yaml"
    ],
-   "note": "the hooks are not installed by setup, because the Developer has own hooks for all projects; step 6"
+   "note": "the file has no format and lint hooks yet, and setup does not install it, because the Developer has own hooks for all projects; step 6"
   },
   {
    "subtab": "Repository & Scaffold",
@@ -189,7 +189,7 @@
    "evidence": [
     "apps/frontend/lib/core/network/generated/engine_api.dart"
    ],
-   "note": ""
+   "note": "the theme is one generated file at the place the folder plan names; make lint fails when it was changed by hand"
   },
   {
    "subtab": "Repository & Scaffold",
@@ -233,7 +233,7 @@
    "evidence": [
     "README.md"
    ],
-   "note": "the steps were run by the build agent and an auditor; no second person yet"
+   "note": "the steps were run by the build agent and an auditor; a second person at the test on the phone, M2"
   },
   {
    "subtab": "Repository & Scaffold",
@@ -245,7 +245,7 @@
     "LICENSE",
     "SECURITY.md"
    ],
-   "note": "both exist; SECURITY.md has no answer time in days, the Developer decides it"
+   "note": "both exist; SECURITY.md has no answer time in days; the Developer decides it in step 6"
   },
   {
    "subtab": "Repository & Scaffold",
@@ -441,11 +441,11 @@
    "level": "Level 1 — Entry",
    "id": "1.1",
    "title": "REPOSITORY & SCAFFOLD EXIT TICKED",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    "docs/build/step3-checklist-status.json"
+    "docs/build/step3-gate.json"
    ],
-   "note": ""
+   "note": "closed provisionally: its points are answered; the last tick waits for the merge of step 3"
   },
   {
    "subtab": "Front-end Foundation",
@@ -521,23 +521,22 @@
    "level": "Level 3 — Visual base",
    "id": "3.1",
    "title": "FRONT END THEME AND TOKENS",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    "apps/frontend/lib/core/theme/app_theme.dart",
-    "config/scripts/check_flutter_imports.sh"
+    "apps/frontend/lib/core/theme/app_theme.dart"
    ],
-   "note": ""
+   "note": "colours and text styles come from the theme and are checked; the start pages set some gaps themselves, as the locked screens do; a rule for gaps comes with the first page, step 7"
   },
   {
    "subtab": "Front-end Foundation",
    "level": "Level 3 — Visual base",
    "id": "3.2",
    "title": "TOKENS GENERATED FROM THE TOKEN FILE",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "config/scripts/gen_theme.py"
    ],
-   "note": ""
+   "note": "written from design/frontend/tokens.json by one command; the file has an own simple form, not the DTCG form; changed only if a second tool needs it, looked at in step 7"
   },
   {
    "subtab": "Front-end Foundation",
@@ -579,7 +578,8 @@
    "title": "LAUNCH SCREEN AND ICONS",
    "status": "pass",
    "evidence": [
-    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+    "apps/frontend/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+    "apps/frontend/android/app/src/main/res/values-v31/styles.xml"
    ],
    "note": ""
   },
@@ -643,22 +643,22 @@
    "level": "Level 3 — Visual base",
    "id": "4.3",
    "title": "ADAPTIVE LAYOUT BREAKPOINTS",
-   "status": "partial",
+   "status": "n/a",
    "evidence": [
-    "apps/frontend/test/core/router/app_router_test.dart"
+    "apps/frontend/lib/core/widgets/app_frame.dart"
    ],
-   "note": "the frame is tested at 320 dp and phone width; the design has phone screens only, wider screens show the phone layout"
+   "note": "the locked design has phone screens only; wider screens show the phone layout; tested from 320 dp"
   },
   {
    "subtab": "Front-end Foundation",
    "level": "Level 3 — Visual base",
    "id": "4.4",
    "title": "ROUTE GUARDS",
-   "status": "pass",
+   "status": "n/a",
    "evidence": [
     "apps/frontend/lib/core/widgets/app_lock.dart"
    ],
-   "note": ""
+   "note": "no sign-in: the app lock covers every page instead"
   },
   {
    "subtab": "Front-end Foundation",
@@ -720,11 +720,11 @@
    "level": "Level 3 — Visual base",
    "id": "4.10",
    "title": "UNKNOWN ROUTE PAGE",
-   "status": "pass",
+   "status": "n/a",
    "evidence": [
     "apps/frontend/lib/core/router/app_router.dart"
    ],
-   "note": ""
+   "note": "the locked design has no such page and nothing outside can open an address; an unknown one opens Dashboard"
   },
   {
    "subtab": "Front-end Foundation",
@@ -846,7 +846,7 @@
    "evidence": [
     "observability/lock-record.json"
    ],
-   "note": "the app has the number and logs it; showing it needs a front-end change request (HO-OBS-04 b)"
+   "note": "the app has the number and logs it; showing it needs a front-end change request (HO-OBS-04 b), before step 19"
   },
   {
    "subtab": "Front-end Foundation",
@@ -864,11 +864,11 @@
    "level": "Level 4 — Data and state base",
    "id": "6.2",
    "title": "UI AND DATA LAYERS SEPARATED",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "config/scripts/check_flutter_imports.sh"
    ],
-   "note": ""
+   "note": "the check refuses a page that calls the engine directly, proved with planted files; the layers themselves come with the first feature, step 7"
   },
   {
    "subtab": "Front-end Foundation",
@@ -933,6 +933,7 @@
    "title": "ON-DEVICE STORE SELECTED",
    "status": "pass",
    "evidence": [
+    "design/db/adr/0001-engine-sqlite.md",
     "docs/adr/0013-secure-storage.json"
    ],
    "note": ""
@@ -1011,6 +1012,7 @@
    "title": "LEAST PERMISSIONS",
    "status": "pass",
    "evidence": [
+    "docs/stack/stack-register.json",
     "apps/frontend/android/app/src/main/AndroidManifest.xml"
    ],
    "note": ""
@@ -1091,7 +1093,7 @@
    "evidence": [
     "apps/frontend/lib/core/widgets/app_lock.dart"
    ],
-   "note": "the app is blank in the recent-apps view on Android 13 and newer; older Android is not proven"
+   "note": "the app is blank in the recent-apps view on Android 13 and newer; older Android is looked at in M2"
   },
   {
    "subtab": "Front-end Foundation",
@@ -1277,9 +1279,9 @@
    "title": "TOUCH TARGETS ≥ 48 DP",
    "status": "partial",
    "evidence": [
-    "apps/frontend/lib/core/widgets/app_frame.dart"
+    "apps/frontend/test/core/widgets/app_frame_test.dart"
    ],
-   "note": "an automatic size check comes with the accessibility tests, step 7"
+   "note": "tested on the frame, start, fault and lock pages; each new page brings its own test, step 7"
   },
   {
    "subtab": "Front-end Foundation",
@@ -1463,11 +1465,11 @@
    "level": "Level 1 — Entry",
    "id": "1.1",
    "title": "FRONT-END FOUNDATION EXIT TICKED",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    "docs/build/step3-checklist-status.json"
+    "docs/build/step3-gate.json"
    ],
-   "note": ""
+   "note": "closed provisionally: its points are answered; the last tick waits for the merge of step 3"
   },
   {
    "subtab": "Back-end Foundation",
@@ -2082,11 +2084,11 @@
    "level": "Level 4 — Security and operations base",
    "id": "6.1",
    "title": "LIVENESS AND READINESS SEPARATED",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "apps/backend/src/shared/health/__init__.py"
    ],
-   "note": ""
+   "note": "getHealth is the readiness check; the marker run/stopped tells that the engine ended, but the app reads it only at a start; a check while the app is open comes with the first page, step 7"
   },
   {
    "subtab": "Back-end Foundation",
@@ -2346,11 +2348,11 @@
    "level": "Level 1 — Entry",
    "id": "1.1",
    "title": "BACK-END FOUNDATION EXIT TICKED",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    "docs/build/step3-checklist-status.json"
+    "docs/build/step3-gate.json"
    ],
-   "note": ""
+   "note": "closed provisionally: its points are answered; the last tick waits for the merge of step 3"
   },
   {
    "subtab": "Database Foundation",
@@ -2380,11 +2382,11 @@
    "level": "Level 2 — Plan & order",
    "id": "2.1",
    "title": "ORDER FIXED",
-   "status": "pass",
+   "status": "n/a",
    "evidence": [
-    "db/on-device/db.changelog-master.yaml"
+    "design/architecture/architecture-design.json"
    ],
-   "note": ""
+   "note": "SQLite is a file: no database server, users or pool to put in order; baseline before data is kept by db/on-device/v001"
   },
   {
    "subtab": "Database Foundation",
@@ -2404,9 +2406,9 @@
    "title": "CHANGESET NAMING RULE",
    "status": "pass",
    "evidence": [
-    "db/README.md"
+    "design/db/adr/0005-changelog-naming-on-device.md"
    ],
-   "note": ""
+   "note": "adapted: one folder vNNN per version with numbered files, because the phone's runner applies them by version number"
   },
   {
    "subtab": "Database Foundation",
@@ -2462,7 +2464,7 @@
    "evidence": [
     ".github/workflows/db-migrate.yml"
    ],
-   "note": ""
+   "note": "adapted: the phone keeps its version in user_version; GitHub compares the Liquibase result with it"
   },
   {
    "subtab": "Database Foundation",
@@ -2572,7 +2574,7 @@
    "evidence": [
     "design/db/governance/classification.csv"
    ],
-   "note": ""
+   "note": "adapted: SQLite has no column comments, so the classes stand in this list"
   },
   {
    "subtab": "Database Foundation",
@@ -2616,7 +2618,7 @@
    "evidence": [
     "design/db/seed-data-plan.md"
    ],
-   "note": ""
+   "note": "adapted: reference rows are in 040_seed_reference.sql; demo data is never in the changelog, so no contexts are needed"
   },
   {
    "subtab": "Database Foundation",
@@ -2671,7 +2673,7 @@
    "evidence": [
     "design/db/seed-data-plan.md"
    ],
-   "note": ""
+   "note": "adapted: no demo data in the changelog, so no contexts are needed"
   },
   {
    "subtab": "Database Foundation",
@@ -2814,7 +2816,7 @@
    "evidence": [
     "design/db/operations/backup-and-restore.md"
    ],
-   "note": "with the backup feature, after its encryption is proved (C6)"
+   "note": "with the backup feature, step 7, after its encryption is proved (C6)"
   },
   {
    "subtab": "Database Foundation",
@@ -2997,11 +2999,11 @@
    "level": "Level 1 — Entry",
    "id": "1.1",
    "title": "DATABASE FOUNDATION EXIT TICKED",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    "docs/build/step3-checklist-status.json"
+    "docs/build/step3-gate.json"
    ],
-   "note": ""
+   "note": "closed provisionally: its points are answered; the last tick waits for the merge of step 3"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3470,11 +3472,11 @@
    "level": "Level 4 — Delivery and environments",
    "id": "4.7",
    "title": "STAGING DATA SYNTHETIC OR MASKED",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "design/deployment/deployment-design.json"
    ],
-   "note": ""
+   "note": "the rule is written; the staging app comes in step 6"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3562,7 +3564,7 @@
    "evidence": [
     "docs/build/build-plan.json#C6"
    ],
-   "note": "a test Google account before the Gmail and backup features"
+   "note": "a test Google account before the Gmail and backup features, step 7"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3606,7 +3608,7 @@
    "evidence": [
     "design/deployment/deployment-design.json"
    ],
-   "note": "a repair is a new version; tried before the first release"
+   "note": "a repair is a new version; tried before the first release, step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3672,7 +3674,7 @@
    "evidence": [
     "design/deployment/deployment-design.json"
    ],
-   "note": "the first numbers come with the first release"
+   "note": "the first numbers come with the first release, step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3800,11 +3802,11 @@
    "level": "Level 1 — Entry",
    "id": "1.1",
    "title": "PIPELINE & ENVIRONMENTS EXIT TICKED",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    "docs/build/step3-checklist-status.json"
+    "docs/build/step3-gate.json"
    ],
-   "note": ""
+   "note": "closed provisionally: its points are answered; the last tick waits for the merge of step 3"
   },
   {
    "subtab": "Quality & Observability Baseline",
@@ -4080,7 +4082,7 @@
    "evidence": [
     "observability/lock-record.json"
    ],
-   "note": "the version is in the app's log; in the engine's summary with HO-OBS-03"
+   "note": "the version is in the start line of both logs; in the daily summary with HO-OBS-03, step 7"
   },
   {
    "subtab": "Quality & Observability Baseline",
@@ -4341,44 +4343,44 @@
    "level": "Level 1 — Plan & order",
    "id": "1.1",
    "title": "SKELETON SCOPE WRITTEN",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/build/foundation.json"
    ],
-   "note": ""
+   "note": "the reading path is there; the first saved row comes with the first feature, step 7"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
    "level": "Level 1 — Plan & order",
    "id": "1.2",
    "title": "ORDER FIXED",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/build/foundation.json"
    ],
-   "note": ""
+   "note": "the order is written; the dates of phone test, review and lock are added at M2 and step 7"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
    "level": "Level 1 — Plan & order",
    "id": "1.3",
    "title": "SKELETON TIMEBOX",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/build/build-plan.json#M2"
    ],
-   "note": ""
+   "note": "begun 2026-12-21; the 10 working days end before M2 (2027-01-08) at the latest, checked there"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
    "level": "Level 2 — Walking skeleton",
    "id": "2.1",
    "title": "ALL FOUNDATION SUBTAB EXITS TICKED",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    "docs/build/step3-checklist-status.json"
+    "docs/build/step3-gate.json"
    ],
-   "note": ""
+   "note": "closed provisionally: its points are answered; the last tick waits for the merge of step 3"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
@@ -4533,7 +4535,7 @@
    "evidence": [
     "design/db/operations/readiness-checklist.md"
    ],
-   "note": "before the first release"
+   "note": "before the first release, step 19"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
@@ -4588,7 +4590,7 @@
    "evidence": [
     "design/deployment/deployment-design.json"
    ],
-   "note": "a repair is a new version; tried before the first release"
+   "note": "a repair is a new version; tried before the first release, step 19"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
@@ -4599,7 +4601,7 @@
    "evidence": [
     "design/db/operations/backup-and-restore.md"
    ],
-   "note": "with the backup feature"
+   "note": "with the backup feature, step 7"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
@@ -4610,7 +4612,7 @@
    "evidence": [
     "design/deployment/deployment-design.json"
    ],
-   "note": "with the first release"
+   "note": "with the first release, step 19"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
@@ -4621,7 +4623,7 @@
    "evidence": [
     "docs/build/step3-gate.json"
    ],
-   "note": "OpenCode has checked pieces 1 to 7; AGY checks from 2026-12-27"
+   "note": "OpenCode has passed pieces 1 to 8; Kimi checks in the place of AGY"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
@@ -4650,11 +4652,11 @@
    "level": "Level 3 — Foundation review",
    "id": "5.4",
    "title": "RUNBOOK FIRST PAGE",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "observability/runbooks/README.md"
    ],
-   "note": ""
+   "note": "a page per alert is there; the first page (map, alerts, repair and restore steps) is written in step 19"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",

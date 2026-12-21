@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'DK Bond Alert';
 
   @override
-  String get starting => 'Starting';
+  String get starting => 'Syncing';
 
   @override
   String get faultMessage => 'We could not open the app right now.';
@@ -24,6 +24,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get faultHelp =>
       'Do not remove the app: this deletes your saved data.';
+
+  @override
+  String get ownerInitials => 'DK';
 
   @override
   String get navDashboard => 'Dashboard';

@@ -115,7 +115,6 @@ Future<String> startEngine() async {
     _log.event('INFO', 'engine_ready', {
       'engineReadyMs': clock.elapsedMilliseconds,
     });
-    debugPrint('engine ready in ${clock.elapsedMilliseconds} ms');
     return version;
   } on EngineNotReady catch (e) {
     _log.event('ERROR', 'engine_start_failed', {

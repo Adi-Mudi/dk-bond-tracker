@@ -103,7 +103,7 @@ abstract class AppLocalizations {
   /// Read aloud while the app starts
   ///
   /// In en, this message translates to:
-  /// **'Starting'**
+  /// **'Syncing'**
   String get starting;
 
   /// Fault page: the one sentence
@@ -123,6 +123,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Do not remove the app: this deletes your saved data.'**
   String get faultHelp;
+
+  /// Round sign at the right of the top bar
+  ///
+  /// In en, this message translates to:
+  /// **'DK'**
+  String get ownerInitials;
 
   /// Bottom menu
   ///

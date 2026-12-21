@@ -2,7 +2,7 @@
   "id": "backend-errors-detail",
   "kind": "pass2_detail",
   "title": "Stage 7 · Errors & logs — pass 2 detail (subtab 9 groups 4–8)",
-  "version": "1.3.6+engine-log-4-files",
+  "version": "1.3.7+password-never-logged",
   "status": "complete — all 92 checkpoints of subtab 9 audited by both auditors; gate PROVISIONAL (pass2-review.json)",
   "stage": 7,
   "pass": 2,
@@ -237,7 +237,7 @@
     "S9-L4-6.5": {
       "title": "Secrets / PII never logged",
       "status": "done",
-      "design": "The never_logged list (registry) plus the 6.2 masks; there are no cookies or passwords in this system. Test: the logging test feeds every forbidden key and a sample of each pattern through the real formatter and asserts none reaches the output (8.12).",
+      "design": "The never_logged list (registry) plus the 6.2 masks; there are no cookies; the password of the backup lock and the Authorization header are never logged either. Test: the logging test feeds every forbidden key and a sample of each pattern through the real formatter and asserts none reaches the output (8.12).",
       "evidence": [
         "errors-and-logs.json logs.never_logged"
       ]
@@ -702,6 +702,11 @@
       "date": "2026-12-21",
       "version": "1.3.6+engine-log-4-files",
       "note": "S9-L5-7.2: engine log 4 × 1 MB, so that engine and shell log stay in 5 MB (HO-OBS-04 c, BE-GO-26)"
+    },
+    {
+      "date": "2026-12-21",
+      "version": "1.3.7+password-never-logged",
+      "note": "S9-L4-6.5: password and authorization join the never-logged names (BE-GO-27)"
     }
   ],
   "field_dictionary": {

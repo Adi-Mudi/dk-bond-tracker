@@ -21,11 +21,13 @@ BAD_REQUEST = ("validationError", 400, "Validation failed", "The request could n
 
 def problem(code: str, status: int, title: str, detail: str, errors: list[dict[str, str]] | None = None) -> Response:
     slug = re.sub("([A-Z])", lambda m: "-" + m[1].lower(), code)
-    body = {"type": TYPE + slug, "code": code, "title": title, "status": status, "detail": detail, "instance": request.path, "correlationId": g.request_id}
+    body = {"type": TYPE + slug, "code": code, "title": title, "status": status, "detail": detail, "correlationId": g.request_id}
+    if request.url_rule:  # the pattern, never the real address: that can hold an ISIN or what the owner typed
+        body["instance"] = re.sub("<(?:[^:>]+:)?([^>]+)>", r"{\1}", request.url_rule.rule)
     g.error_code = code
     if errors:
         body["errors"] = errors
-        log.event("INFO", "validation_rejected", requestId=g.request_id, operationId=request.endpoint, fields=[e["field"] for e in errors])
+        log.event("validation_rejected", requestId=g.request_id, operationId=request.endpoint, fields=[e["field"] for e in errors])
     r = Response(json.dumps(body), status, mimetype="application/problem+json")
     if status == 401:
         r.headers["WWW-Authenticate"] = "DKBT-Nonce"
@@ -43,7 +45,7 @@ def answer(error: Exception) -> Response:
         if isinstance(error, MethodNotAllowed) and error.valid_methods:
             r.headers["Allow"] = ", ".join(sorted(error.valid_methods))
         return r
-    log.event("ERROR", "internal_error", requestId=g.request_id, operationId=request.endpoint, fingerprint=log.fingerprint(error, request.endpoint), **log.error_fields(error))
+    log.event("internal_error", requestId=g.request_id, operationId=request.endpoint, fingerprint=log.fingerprint(error, request.endpoint), **log.error_fields(error))
     return problem(*INTERNAL)
 
 

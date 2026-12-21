@@ -2,6 +2,7 @@
 import json
 import logging
 import os
+import re
 import sqlite3
 import stat
 import sys
@@ -74,7 +75,7 @@ def check_problem(response, path):
     conventions = json.loads((ROOT / "contracts/shared-conventions.json").read_text(encoding="utf-8"))
     jsonschema.validate(response.json, {"$ref": "#/$defs/Problem", "$defs": conventions["$defs"]})
     assert response.mimetype == "application/problem+json"
-    assert response.json["status"] == response.status_code and response.json["instance"] == path
+    assert response.json["status"] == response.status_code and response.json.get("instance") in (None, path)
 
 
 @pytest.mark.parametrize(("error", "status", "code"), [
@@ -128,7 +129,7 @@ def test_health_fails_safely_when_the_database_is_not_ready(engine, damage):
         other.close()
     assert r.status_code == 500 and r.json["code"] == "internalError"
     assert "bonds.db" not in r.text and str(folder) not in r.text
-    assert '"item"' in log_text(folder)
+    assert '"HealthCheckFailed"' in log_text(folder)
     assert damage != "gone" or not file.exists()
 
 
@@ -175,7 +176,7 @@ def test_log_forgets_files_older_than_seven_days(tmp_path):
         (folder / name).write_text("{}\n")
         os.utime(folder / name, (time.time() - days * 86400,) * 2)
     log.start(tmp_path, "INFO")
-    log.event("INFO", "engine_started")
+    log.event("engine_started")
     log.stop()
     assert sorted(f.name for f in folder.iterdir()) == ["engine.jsonl", "engine.jsonl.1"]
     assert json.loads((folder / "engine.jsonl").read_text())["logSchema"] == 1
@@ -183,14 +184,19 @@ def test_log_forgets_files_older_than_seven_days(tmp_path):
 
 def test_log_hides_private_values(tmp_path):
     log.start(tmp_path, "INFO")
-    log.event("INFO", "probe", item="INE002A01018 a.b@mail.com ya29.abc", nonce="secret-1", counts={"isin": "secret-2"})
+    never = {k: "secret-1" for k in log.NEVER}
+    log.event("validation_rejected", operationId="INE002A01018 a.b@mail.com ya29.abc 1//0abc", fields=[never], **never)
+    log.event("engine_started", surprise="secret-2", Authorization="secret-3")
+    log.event("no_such_event", stack="secret-4")
     try:
-        raise ValueError("secret-3")
+        raise ValueError("amount 1,25,000.50 for INE002A01018")
     except ValueError as e:
-        log.event("ERROR", "internal_error", **log.error_fields(e))
+        log.event("internal_error", **log.error_fields(e))
     log.stop()
     text = log_text(tmp_path)
-    assert "secret" not in text and "INE002A01018" not in text and "@mail" not in text and "ya29" not in text
+    assert "secret" not in text and "INE002A01018" not in text and "@mail" not in text and "ya29" not in text and "1//0" not in text
+    assert "25,000" not in text and "amount # for ***" in text and "surprise" not in text
+    assert {"password", "authorization"} <= log.NEVER
     assert "ValueError" in text and logging.getLogger("engine").handlers == []
 
 
@@ -240,3 +246,34 @@ def test_error_codes_are_those_of_the_contract_catalog():
         assert status in catalog[code]["status"], code
         # 405, 406, 413 and 415 share a code; their own titles stand in the examples of the contract
         assert title == catalog[code]["title"] or title in examples[status], (status, title)
+
+
+def test_log_events_are_those_of_the_design():
+    detail = json.loads((ROOT / "design/backend/errors-logs/errors-detail.json").read_text(encoding="utf-8"))
+    for name, (level, fields) in log.EVENTS.items():
+        want_level, text = detail["event_catalog"][name]
+        words = {w.split(" (")[0].strip() for w in re.sub(r"\([^)]*\)", "", text).split(",")}
+        assert (level, fields) == (want_level, words), name
+    used = {m for f in (ROOT / "apps/backend/src").rglob("*.py") for m in re.findall(r'log\.event\("(\w+)"', f.read_text(encoding="utf-8"))}
+    assert used == set(log.EVENTS)
+
+
+def test_an_error_never_shows_the_address_the_owner_asked_for(engine):
+    client, headers, _ = engine
+    client.application.add_url_rule("/facts/<isin>", "facts", lambda isin: 1 / 0)
+    for sent, status in ((headers, 500), ({}, 401)):
+        r = client.get("/facts/INE002A01018", headers=sent)
+        assert (r.status_code, r.json["instance"]) == (status, "/facts/{isin}")
+        assert "INE002A01018" not in r.text
+    assert "INE002A01018" not in client.get("/other/INE002A01018", headers=headers).text
+
+
+def test_every_connection_has_the_settings_of_the_design(tmp_path):
+    from backend.src.shared.db import Database
+
+    database = Database(tmp_path / "bonds.db", CHANGELOG)
+    database.prepare()
+    conn = database.connect()
+    got = [conn.execute(f"PRAGMA {p}").fetchone()[0] for p in ("foreign_keys", "secure_delete", "trusted_schema", "journal_mode", "synchronous", "busy_timeout")]
+    conn.close()
+    assert got == [1, 1, 0, "wal", 1, 5000]

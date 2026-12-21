@@ -215,6 +215,8 @@ def operation(path, shared, method, o):
             else:
                 sys.exit(f"{op}: unknown header {p['name']}")
             continue
+        if p["in"] not in ("path", "query"):
+            sys.exit(f"{op}: a parameter in {p['in']} is not known")
         kind, _, _, write = shape(p["schema"], name + upper(p["name"]), CONTRACT)
         var = word(p["name"])
         args.append(f"required {kind} {var}" if p.get("required") else f"{kind}? {var}")
@@ -251,6 +253,8 @@ def operation(path, shared, method, o):
 api = load(CONTRACT)
 operations = []
 for path, item in api["paths"].items():
+    if new := set(item) & {"head", "options", "trace"}:
+        sys.exit(f"{path}: no call is written for {', '.join(sorted(new))}")
     for method in ("get", "post", "patch", "put", "delete"):
         if method in item:
             operations.append(operation(path, item.get("parameters", []), method, item[method]))

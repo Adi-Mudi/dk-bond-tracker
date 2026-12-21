@@ -99,7 +99,7 @@ def current_records():
         else:
             versions.setdefault(m.group(1), []).append((tuple(map(int, m.groups()[1:])), n))
     chains = [[n for _, n in sorted(v)] for v in versions.values()]
-    return sorted([(n, None) for n in found] + [(c[-1], c[-2] if len(c) > 1 else None) for c in chains])
+    return sorted([(n, []) for n in found] + [(c[-1], c[:-1]) for c in chains])
 
 
 def load(rec):
@@ -120,18 +120,20 @@ def unlisted(rec, record):
 def main():
     bad = total = 0
     records = current_records()
-    for rec, previous in records:
+    for rec, earlier in records:
         record = load(rec)
         have = {(p, s) for p, s, _ in entries(record)}
         notes = [f"NOT LISTED {f}" for f in unlisted(rec, record)]
         if not have:
             notes.append("NO CHECKSUM")
-        if previous:
+        if earlier:
             # a moved file is not dropped when the record names the new path and the locked content is the same
             now = {(p, s): h for p, s, h in entries(record)}
             moved = {m["from"]: m["to"] for m in record.get("moved", [])}
-            notes += [f"DROPPED {p}{' › ' + s if s else ''} (was in {previous})"
-                      for p, s, h in entries(load(previous)) if (p, s) not in have and now.get((moved.get(p), s)) != h]
+            # against all earlier versions, so that a file dropped in between is still found; the newest one tells the checksum
+            before = {(p, s): (h, old) for old in earlier for p, s, h in entries(load(old))}
+            notes += [f"DROPPED {p}{' › ' + s if s else ''} (was in {old})"
+                      for (p, s), (h, old) in before.items() if (p, s) not in have and now.get((moved.get(p), s)) != h]
         for n in notes:
             bad += 1
             print(f"{n}  (record {rec})")

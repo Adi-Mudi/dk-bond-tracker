@@ -1,7 +1,7 @@
 """Start of the engine in the order of design D8-3: settings, log, database, nonce, then the port."""
+import json
 import os
 import sys
-import time
 from pathlib import Path
 
 import migrate
@@ -15,12 +15,17 @@ from backend.src.shared.http import create_app
 from backend.src.shared.http.nonce import write_nonce
 
 
+def build_facts(folder: Path) -> dict[str, str]:
+    """appVersion, buildCommit and buildTime, written next to main.py by config/scripts/build_android.sh."""
+    file = folder / "build_info.json"
+    return json.loads(file.read_text(encoding="utf-8")) if file.is_file() else {}
+
+
 def build(settings: Settings, changelog: Path) -> Flask:
     """The one place where the parts are put together."""
-    started = time.monotonic()
     database = Database(settings.data_dir / "bonds.db", changelog)
     database.prepare()
-    log.event("INFO", "engine_started", buildType=settings.build, schemaVersion=database.schema_version, durationMs=round((time.monotonic() - started) * 1000))
+    log.event("engine_started", buildType=settings.build, schemaVersion=database.schema_version, **build_facts(changelog.parent))
     app = create_app(write_nonce(settings.data_dir))
     add_health(app, database.failed_check)
     return app
@@ -49,7 +54,7 @@ def run(changelog: Path) -> int:
     try:
         app = build(settings, changelog)
     except (migrate.MigrationError, OSError) as e:
-        log.event("CRITICAL", "db_open_failed", **log.error_fields(e))
+        log.event("db_open_failed", excType=type(e).__name__)
         return 3
     serve(app, host=BIND_HOST, port=settings.port, threads=4, ident=None)
     return 0

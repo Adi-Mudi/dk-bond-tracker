@@ -13,9 +13,19 @@ from pathlib import Path
 
 FILE_BYTES, OLD_FILES = 1_000_000, 3  # 4 MB, and 1 MB for the app's own shell.jsonl
 KEEP_DAYS, STACK_CHARS = 7, 8000
-NEVER = {"amount", "isin", "nonce", "token", "email", "body", "query_values", "code_verifier", "state"}
+NEVER = {"amount", "isin", "nonce", "token", "email", "body", "query_values", "code_verifier", "state", "password", "authorization"}
 MASKS = re.compile(r"\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b|[\w.+-]+@[\w-]+\.[\w.]+|ya29\.[\w-]+|1//[\w-]+")
 SEVERITY = {"DEBUG": 5, "INFO": 9, "WARNING": 13, "ERROR": 17, "CRITICAL": 21}
+NUMBERS = re.compile(r"\d[\d,.]*\d")
+# The events in use, with the level and the fields of the design (errors-detail.json event_catalog). A test compares them.
+EVENTS = {
+    "engine_started": ("INFO", {"appVersion", "buildType", "schemaVersion", "buildCommit", "buildTime"}),
+    "db_open_failed": ("CRITICAL", {"excType"}),
+    "request_summary": ("INFO", {"operationId", "status", "code", "durationMs"}),
+    "validation_rejected": ("INFO", {"operationId", "fields"}),
+    "internal_error": ("ERROR", {"operationId", "excType", "stack", "fingerprint"}),
+    "auth_failed": ("WARNING", {"operationId", "reason"}),
+}
 _log = logging.getLogger("engine")
 
 
@@ -58,14 +68,17 @@ def stop() -> None:
         h.close()
 
 
-def event(level: str, name: str, **fields: object) -> None:
-    _log.log(logging.getLevelNamesMapping()[level], name, extra={"fields": fields})
+def event(name: str, **fields: object) -> None:
+    """Writes one event. A field the design does not name is left out; an unknown event keeps only its name."""
+    level, known = EVENTS.get(name, ("WARNING", set()))
+    allowed = {k: v for k, v in fields.items() if k in known or k == "requestId"}
+    _log.log(logging.getLevelNamesMapping()[level], name, extra={"fields": allowed})
 
 
 def error_fields(error: BaseException) -> dict[str, str]:
-    """Class and call places of an error. Its message is left out, because it can hold the owner's data."""
+    """Class, message and call places of an error. The message can repeat what the owner typed, so its numbers are hidden too."""
     places = [f"{f.name} {Path(f.filename).name}:{f.lineno}" for f in traceback.extract_tb(error.__traceback__)]
-    return {"excType": type(error).__name__, "stack": " < ".join(reversed(places))[:STACK_CHARS]}
+    return {"excType": type(error).__name__, "stack": " < ".join([NUMBERS.sub("#", MASKS.sub("***", str(error))), *reversed(places)])[:STACK_CHARS]}
 
 
 def fingerprint(error: BaseException, operation_id: str | None) -> str:

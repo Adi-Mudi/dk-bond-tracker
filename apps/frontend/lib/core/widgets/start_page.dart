@@ -5,9 +5,18 @@ import 'package:app/l10n/app_localizations.dart';
 
 /// App icon and name. All gaps and sizes on these two pages are those of the locked screens.
 class AppSign extends StatelessWidget {
-  const AppSign({required this.shadow, super.key});
+  const AppSign({
+    required this.shadow,
+    this.spacing = -0.22,
+    this.height = 1.3,
+    super.key,
+  });
 
   final BoxShadow shadow;
+
+  /// Letter spacing and line height of the name; the three locked screens differ a little.
+  final double spacing;
+  final double height;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -31,7 +40,7 @@ class AppSign extends StatelessWidget {
       const SizedBox(height: 20),
       Text(
         AppLocalizations.of(context).appName,
-        style: AppText.brand.copyWith(height: 1.3, letterSpacing: -0.3),
+        style: AppText.brand.copyWith(height: height, letterSpacing: spacing),
         textAlign: TextAlign.center,
       ),
     ],
@@ -111,6 +120,7 @@ class _StartPageState extends State<StartPage>
         mainAxisSize: MainAxisSize.min,
         children: [
           AppSign(
+            spacing: -0.33,
             shadow: BoxShadow(
               color: AppColor.accent.withValues(alpha: 0.14),
               offset: const Offset(0, 8),
