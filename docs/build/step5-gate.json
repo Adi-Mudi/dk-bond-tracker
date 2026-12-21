@@ -1,8 +1,8 @@
 {
  "id": "implementation-step5-gate",
  "title": "Gate of step 5, Switch on the code rules",
- "version": "0.1.0+last-round-noted",
- "status": "open",
+ "version": "0.1.1-dev.2+signed-provisionally",
+ "status": "signed (PROVISIONAL)",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-21",
  "updatedOn": "2026-12-21",
@@ -48,36 +48,50 @@
   {
    "id": "5.5",
    "title": "COVERAGE DROP BLOCKED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "config/scripts/check_coverage.py",
-    "tests/integration/test_code_rules.py"
+    "tests/integration/test_code_rules.py",
+    ".github/workflows/code-checks.yml"
    ],
-   "note": "70% is refused, 80% passes; on GitHub in step 6"
+   "note": "pull request 480, commit c595bb36: untested code, the job code failed with 0 of 6 lines tested (run 50862681851), 2026-12-21"
   },
   {
    "id": "5.6",
    "title": "CODE QUALITY LOCK SIGNED",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
     "docs/coding-standards.json"
    ],
-   "note": "PROVISIONAL, after the audit"
+   "note": "PROVISIONAL: signed by the tech lead on 2026-12-21; the Developer signs at the end"
   }
  ],
  "checklist_status": "docs/build/step5-checklist-status.json",
  "counts": {
-  "pass": 132,
-  "partial": 94,
-  "pending": 17,
+  "pass": 157,
+  "partial": 86,
   "n/a": 35
  },
- "decision": "pending: the audit and the signature",
+ "decision": "conditional go, 2026-12-21, PROVISIONAL; the partial points close in the step that each one names; the Developer signs at the end",
  "conditions": [
   "docs/build/build-plan.json#C4"
  ],
  "auditors": {
   "Kimi": "round 1 on 2cc7185a: FAIL (10 real, 6 minor); round 2 on 3ce23faf: FAIL (1 real, 7 minor); all repaired or shown as partial",
   "OpenCode": "round 1 on 2cc7185a: PASS-WITH-MINORS (3 minor); round 2 on 3ce23faf: PASS-WITH-MINORS (1 minor); all repaired"
- }
+ },
+ "signatures": [
+  {
+   "what": "code quality lock",
+   "who": "Claude (tech lead)",
+   "date": "2026-12-21",
+   "status": "signed (PROVISIONAL, delegation of 2026-12-17)"
+  },
+  {
+   "what": "code quality lock",
+   "who": "the Developer",
+   "date": null,
+   "status": "pending: signs once at the end"
+  }
+ ]
 }

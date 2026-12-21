@@ -1,0 +1,86 @@
+# Step 6, part 1 (the Developer's yes, 2026-12-21): the checks of `make lint`, `make coverage` and `make check` and the
+# Android build run on GitHub too. No secret is used; the app is signed with a key made on the machine and thrown away.
+name: code-checks
+
+on:
+  pull_request:
+  push:
+    branches: [feat]   # fills the store of saved packages that pull requests read
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: code-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_COMMIT: c197ca5199e9ee5661e865596c9c07294dfab51c   # version 3.47.9, apps/frontend/.flutter-version
+
+jobs:
+  code:
+    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'chore(release)')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - &flutter-store
+        name: Saved Flutter and app packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/flutter
+            ~/.pub-cache
+          key: flutter-${{ env.FLUTTER_COMMIT }}-${{ hashFiles('apps/frontend/pubspec.lock') }}
+      - &flutter
+        name: Flutter, exactly the pinned commit
+        run: |
+          if [ ! -d ~/flutter/.git ]; then
+            git clone --quiet --depth 1 --branch "$(cat apps/frontend/.flutter-version)" https://github.com/flutter/flutter ~/flutter
+          fi
+          test "$(git -C ~/flutter rev-parse HEAD)" = "$FLUTTER_COMMIT"
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+          ~/flutter/bin/flutter config --no-analytics >/dev/null
+          cd apps/frontend && ~/flutter/bin/flutter pub get --enforce-lockfile
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: apps/backend/requirements-dev.lock
+      - name: Locked Python packages
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --quiet --require-hashes -r apps/backend/requirements-dev.lock
+      - name: Format, code rules, types, keys, layers
+        run: make lint
+      - name: Records, locks, versions, folders
+        run: make check
+      - name: Engine and app tests, 80% of the changed lines tested
+        run: make coverage
+
+  android-build:
+    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'chore(release)')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - *checkout
+      - *flutter-store
+      - *flutter
+      - name: Saved Android packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.flet/cache
+          key: android-${{ hashFiles('apps/frontend/android/**/*.gradle*', 'apps/frontend/android/**/*.lockfile', 'apps/frontend/android/gradle/**', 'apps/backend/requirements-android.lock', 'apps/backend/python-android.sha256') }}
+      - name: Release build with a throwaway key
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          bash config/scripts/build_android.sh release
+          ls -l apps/frontend/build/app/outputs/flutter-apk/*.apk

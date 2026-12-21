@@ -1,11 +1,11 @@
 {
  "id": "implementation-step4-checklist-status",
- "version": "0.1.1+protection-is-done",
+ "version": "0.1.2-dev.3+two-notes-refreshed",
  "date": "2026-12-21",
  "checklist": "tools/checklists/implementation/03_foundation.json",
  "counts": {
-  "pass": 176,
-  "partial": 147,
+  "pass": 179,
+  "partial": 144,
   "pending": 2,
   "n/a": 112
  },
@@ -1898,11 +1898,11 @@
    "level": "Level 3 — Skeleton",
    "id": "4.18",
    "title": "GENERATED CODE MATCHES THE CONTRACT",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "config/scripts/gen_api_client.py"
+    ".github/workflows/code-checks.yml"
    ],
-   "note": "the app side is generated and compared by make lint; the check joins GitHub in step 6"
+   "note": "job code compares the app's client with the contract; adapted: the engine has no generated stubs"
   },
   {
    "subtab": "Back-end Foundation",
@@ -3078,11 +3078,11 @@
    "level": "Level 2 — Plan & order",
    "id": "2.6",
    "title": "CODE CHECK WORKFLOW",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/ci.yml"
+    ".github/workflows/code-checks.yml"
    ],
-   "note": "layer rules run; engine tests, app tests, code style and the Android build join in step 6, after the Developer allows the change"
+   "note": "jobs code and android-build; the tests of the repository run in the job test (ci.yml); Android only, no web build"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3159,7 +3159,7 @@
    "evidence": [
     "config/scripts/build_android.sh"
    ],
-   "note": "the build runs on this computer; on GitHub in step 6"
+   "note": "the release build runs on GitHub (job android-build); the staging app comes later in step 6"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3872,9 +3872,9 @@
    "title": "UNIT HARNESS",
    "status": "partial",
    "evidence": [
-    "Makefile"
+    ".github/workflows/code-checks.yml"
    ],
-   "note": "the tests exist and pass here; on GitHub in step 6"
+   "note": "job code runs all engine and widget tests; a sample per layer and view model comes with the first feature, step 11"
   },
   {
    "subtab": "Quality & Observability Baseline",
@@ -3948,11 +3948,11 @@
    "level": "Level 3 — Test harness",
    "id": "3.8",
    "title": "COVERAGE REPORTED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/build/build-plan.json#C5"
+    ".github/workflows/code-checks.yml"
    ],
-   "note": "step 6"
+   "note": "the result stands on the page of each run; limit: docs/coding-standards.json"
   },
   {
    "subtab": "Quality & Observability Baseline",

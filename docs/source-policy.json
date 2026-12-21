@@ -1,9 +1,9 @@
 {
  "id": "source-policy",
  "title": "Source policy: how the source is protected",
- "version": "0.1.1+two-update-rules-separated",
+ "version": "0.1.2-dev.2+source-lock-signed",
  "owner": "the Developer",
- "status": "open: signed at the end of step 3",
+ "status": "signed (PROVISIONAL); the Developer signs at the end",
  "access": [
   "The repository is public and open source (docs/adr/0027-open-source.json); one administrator, the Developer.",
   "A pull request from a fork runs the checks without any secret; the first one of a new person waits for approval.",
@@ -16,7 +16,7 @@
   "The team's work branch moves to the new feat after each merge by fast-forward only (make sync), before any new work; no merge commit is made for it. New commits wait until then, so the graph stays a clean line."
  ],
  "merge": [
-  "The checks test, layer-guard, structure-check and version-check are green. lint and database run only when their files change, so they are looked at by hand and are not required by GitHub.",
+  "The checks test, layer-guard, structure-check, version-check, code and android-build are green. The checks of the contract and the database run only when their files change, so they are looked at by hand and are not required by GitHub.",
   "Method: merge commit.",
   "No second approval is asked by GitHub, because there is one maintainer and nobody can approve an own pull request; two AI auditors check every batch instead. This is an accepted difference from the checklist.",
   "AI agents merge code only when the Developer says so for that pull request.",
@@ -103,6 +103,14 @@
         },
         {
          "context": "version-check",
+         "integration_id": 15368
+        },
+        {
+         "context": "code",
+         "integration_id": 15368
+        },
+        {
+         "context": "android-build",
          "integration_id": 15368
         }
        ]
@@ -256,6 +264,11 @@
    "date": "2026-12-21",
    "what": "pull request 479 with planted mistakes, commit a3506e93",
    "result": "check test failed, GitHub shows BLOCKED"
+  },
+  {
+   "date": "2026-12-21",
+   "what": "pull request 480 with code that no test runs, commit c595bb36",
+   "result": "job code failed: 0 of 6 changed lines tested (run 50862681851, job log); after the two jobs were demanded, the pull request showed BLOCKED until the code was taken out"
   }
  ],
  "changes_to_rules": "only after the Developer's yes; the change is written here with its date",
