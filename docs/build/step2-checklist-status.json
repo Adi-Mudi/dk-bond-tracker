@@ -1,11 +1,11 @@
 {
  "id": "implementation-step2-checklist-status",
- "version": "0.1.0-dev.2+security-level-corrected",
+ "version": "0.1.0-dev.3+opencode-round-1-fixes",
  "date": "2026-12-21",
  "checklist": "tools/checklists/implementation/02_stack.json",
  "counts": {
-  "pass": 131,
-  "partial": 71,
+  "pass": 129,
+  "partial": 73,
   "n/a": 31,
   "pending": 6
  },
@@ -84,9 +84,10 @@
    "title": "STITCH IS THE DESIGN TOOL",
    "status": "pass",
    "evidence": [
+    "docs/stack/stack-register.json",
     "docs/adr/0005-fixed-tools.json"
    ],
-   "note": ""
+   "note": "the project link is in component ST-03"
   },
   {
    "subtab": "Selection & fit",
@@ -141,7 +142,7 @@
    "evidence": [
     "docs/stack/decision-matrix.json"
    ],
-   "note": "the criteria, options and owner are in the matrix, but no separate plan was approved before scoring; the order cannot be repaired, the reviewers judge the scores"
+   "note": "accepted as it is: the scores were made in one go without an approved plan first, and the order cannot be repaired; the reviewers judged the scores on 2026-12-21 and found no wrong choice. The next stack change writes the plan first (owner: tech lead)"
   },
   {
    "subtab": "Selection & fit",
@@ -152,7 +153,7 @@
    "evidence": [
     "docs/stack/decision-matrix.json"
    ],
-   "note": "the criteria, options and owner are in the matrix, but no separate plan was approved before scoring; the order cannot be repaired, the reviewers judge the scores"
+   "note": "accepted as it is: the scores were made in one go without an approved plan first, and the order cannot be repaired; the reviewers judged the scores on 2026-12-21 and found no wrong choice. The next stack change writes the plan first (owner: tech lead)"
   },
   {
    "subtab": "Selection & fit",
@@ -174,7 +175,7 @@
    "evidence": [
     "docs/stack/decision-matrix.json"
    ],
-   "note": "the criteria, options and owner are in the matrix, but no separate plan was approved before scoring; the order cannot be repaired, the reviewers judge the scores"
+   "note": "accepted as it is: the scores were made in one go without an approved plan first, and the order cannot be repaired; the reviewers judged the scores on 2026-12-21 and found no wrong choice. The next stack change writes the plan first (owner: tech lead)"
   },
   {
    "subtab": "Selection & fit",
@@ -185,7 +186,7 @@
    "evidence": [
     "docs/stack/decision-matrix.json"
    ],
-   "note": "the criteria, options and owner are in the matrix, but no separate plan was approved before scoring; the order cannot be repaired, the reviewers judge the scores"
+   "note": "accepted as it is: the scores were made in one go without an approved plan first, and the order cannot be repaired; the reviewers judged the scores on 2026-12-21 and found no wrong choice. The next stack change writes the plan first (owner: tech lead)"
   },
   {
    "subtab": "Selection & fit",
@@ -311,7 +312,7 @@
    "evidence": [
     "docs/stack/stack-register.json"
    ],
-   "note": "known for Python (2029-10) and Kotlin (2027-12, upgrade planned); most packages publish no end date"
+   "note": "known for Python (2029-10) and Kotlin (2027-12, upgrade planned after the first release); projects without a published date are judged by their last release at the first release review (step 19, owner: tech lead)"
   },
   {
    "subtab": "Selection & fit",
@@ -680,7 +681,7 @@
     "docs/stack/decision-matrix.json",
     "design/db/adr/0001-engine-sqlite.md"
    ],
-   "note": "two or more options in every scored area; test tools are chosen in docs/adr/0003-test-tools.md without scores"
+   "note": "three or more options for the back-end framework and the database; two or more in every scored area; the test tools of docs/adr/0003-test-tools.md get their second option written down in step 6, where the tools join CI"
   },
   {
    "subtab": "Selection & fit",
@@ -1009,12 +1010,12 @@
    "level": "Level 1 — Pinned versions",
    "id": "2.4",
    "title": "DATABASE ENGINE MAJOR VERSION PINNED",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/stack/stack-register.json",
     "tools/stack/check_stack.py"
    ],
-   "note": ""
+   "note": "SQLite 3.53.4 is pinned on the phone through Python 3.13.18; CI uses the SQLite of its driver (3.47.1); closes in step 6, when CI runs the database checks on the phone's version"
   },
   {
    "subtab": "Versions & support",
@@ -1217,7 +1218,7 @@
    "evidence": [
     "docs/stack/stack-register.json"
    ],
-   "note": "written where the project publishes a date (Python, Kotlin, Liquibase 4); the rest have none"
+   "note": "written where the project publishes a date (Python, Kotlin, Liquibase 4); the others publish none, so the first release review (step 19, owner: tech lead) checks that each had a release in the last 12 months"
   },
   {
    "subtab": "Versions & support",
@@ -1228,7 +1229,7 @@
    "evidence": [
     "docs/stack/stack-register.json"
    ],
-   "note": "written where the project publishes a date (Python, Kotlin, Liquibase 4); the rest have none"
+   "note": "written where the project publishes a date (Python, Kotlin, Liquibase 4); the others publish none, so the first release review (step 19, owner: tech lead) checks that each had a release in the last 12 months"
   },
   {
    "subtab": "Versions & support",
@@ -1250,7 +1251,7 @@
    "evidence": [
     "docs/stack/stack-register.json"
    ],
-   "note": "written where the project publishes a date (Python, Kotlin, Liquibase 4); the rest have none"
+   "note": "written where the project publishes a date (Python, Kotlin, Liquibase 4); the others publish none, so the first release review (step 19, owner: tech lead) checks that each had a release in the last 12 months"
   },
   {
    "subtab": "Versions & support",
@@ -1497,7 +1498,7 @@
    "evidence": [
     "docs/stack/licences.json"
    ],
-   "note": ""
+   "note": "use, contribution and duties are written in the licence rules"
   },
   {
    "subtab": "Licences & suppliers",
@@ -1946,9 +1947,9 @@
    "title": "REPLACEMENT NAMED",
    "status": "pass",
    "evidence": [
-    "docs/stack/decision-matrix.json"
+    "docs/adr/0005-fixed-tools.json"
    ],
-   "note": ""
+   "note": "named for the four hosted services; Google Drive has none on purpose, by the Developer's rule"
   },
   {
    "subtab": "Licences & suppliers",
@@ -2043,12 +2044,12 @@
    "level": "Level 1 — Toolchain files",
    "id": "2.1",
    "title": "VERSION FILES COMMITTED",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "apps/frontend/.flutter-version",
     ".python-version"
    ],
-   "note": ""
+   "note": "Flutter and Python have version files; Liquibase has its version in db-migrate.yml and CI repeats the Python version; closes in step 3 with the one-command set-up, which reads version files for all three"
   },
   {
    "subtab": "Toolchain & environment",

@@ -1,7 +1,7 @@
 {
  "id": "ADR-0005",
  "title": "Fixed tools: Flutter, Stitch, DrawDB, Liquibase",
- "version": "0.1.0-dev.2+real-drawdb-build-recorded",
+ "version": "0.1.0-dev.3+service-replacements-named",
  "format": "MADR 4.0 fields in JSON",
  "status": "accepted (PROVISIONAL; the Developer signs at the end)",
  "date": "2026-12-21",
@@ -55,5 +55,23 @@
  },
  "drawdb_licence": "AGPL applies when the tool itself is changed or offered to others; we only use it to draw, and it is never shipped",
  "change_rule": "replacing one of the four needs the Developer's written approval and a new record",
- "revisit_when": "a licence change, or support ends"
+ "revisit_when": "a licence change, or support ends",
+ "hosted_services": [
+  {
+   "service": "Google Stitch",
+   "replacement": "Figma (the exported HTML and pictures stay in the repository)"
+  },
+  {
+   "service": "GitHub",
+   "replacement": "GitLab (the repository and its history move with git)"
+  },
+  {
+   "service": "Gmail (copy of alerts)",
+   "replacement": "none needed: every alert is also shown by the app itself"
+  },
+  {
+   "service": "Google Drive (backup)",
+   "replacement": "none, on purpose: the Developer allows a backup only to Google Drive (rule FE-S-06)"
+  }
+ ]
 }
