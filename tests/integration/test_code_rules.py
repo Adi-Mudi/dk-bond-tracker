@@ -10,9 +10,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = str(ROOT / "apps/backend/pyproject.toml")
 CODE = [str(ROOT / "apps/backend"), str(ROOT / "config/scripts")]
-spec = importlib.util.spec_from_file_location("check_coverage", ROOT / "config/scripts/check_coverage.py")
-cov = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(cov)
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / f"config/scripts/{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+cov, keys = load("check_coverage"), load("check_keys")
 
 
 def run(*args, cwd=ROOT):
@@ -39,7 +46,7 @@ class TheCode(unittest.TestCase):
 
 
     def test_switched_off_rule_has_a_reason(self):
-        for f in sorted((ROOT / "apps/backend").rglob("*.py")):
+        for f in sorted(p for d in CODE for p in Path(d).rglob("*.py")):
             for line in f.read_text(encoding="utf-8").splitlines():
                 if "noqa" in line or "type: ignore" in line:
                     self.assertRegex(line, r"(noqa: [A-Z]+\d+|type: ignore\[[\w-]+\]).* - \w+", f.name)
@@ -86,6 +93,20 @@ class PlantedMistakes(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("S105", out)
 
+    def test_key_in_the_code(self):   # CWE-798, names that Ruff does not know
+        long = "MIIEvQIBADANBg" + "kqhkiG9w0"
+        for line in (f'API_KEY = "{long}"', f"private_key: str = '{long}'", f"const clientSecret = '{long}';", f"storePassword={long!r}",
+                     f'{{"api_key": "{long}"}}', "x = 'sk_" + "live_" + "a1b2c3d4e5'", "-----BEGIN " + "PRIVATE KEY-----"):
+            self.assertTrue(keys.problems("planted.py", line), line)
+
+    def test_words_about_keys_are_no_keys(self):
+        for line in ("API_KEY = os.environ['API_KEY']", "final key = await store.read(name);", "token = secrets.token_urlsafe(32)", "label = 'your key'"):
+            self.assertEqual(keys.problems("planted.py", line), [], line)
+
+    def test_no_key_in_any_file(self):
+        r = subprocess.run([sys.executable, "-B", str(ROOT / "config/scripts/check_keys.py")], cwd=ROOT, capture_output=True, text=True, check=False)
+        self.assertEqual(r.returncode, 0, r.stdout)
+
 
 class Coverage(unittest.TestCase):
     F = "apps/backend/src/a.py"
@@ -99,13 +120,19 @@ class Coverage(unittest.TestCase):
         tested, total, open_lines = self.judge([1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12])
         self.assertEqual((tested, total, open_lines), (7, 10, {self.F: [8, 9, 10]}))
 
+    def test_line_taken_out_of_the_count_is_not_tested(self):
+        report = json.dumps({"files": {self.F: {"executed_lines": [1], "missing_lines": [], "excluded_lines": [2, 3]}}})
+        r = cov.judge(cov.changed_lines(self.DIFF), cov.engine_lines(report), lambda f: "")
+        self.assertEqual(r, (1, 3, {self.F: [2, 3]}))
+
     def test_file_without_any_test(self):
         diff = self.DIFF.replace(self.F, "apps/frontend/lib/a.dart")
         r = cov.judge(cov.changed_lines(diff), {}, lambda f: "import 'x';\n// text\nfinal a = 1;\n}\n")
         self.assertEqual(r, (0, 1, {"apps/frontend/lib/a.dart": [3]}))
 
     def test_tests_and_generated_files_are_left_out(self):
-        for name in ("apps/backend/tests/a.py", "apps/frontend/lib/core/network/generated/a.dart", "docs/a.json"):
+        for name in ("apps/backend/tests/a.py", "apps/frontend/lib/core/network/generated/a.dart", "docs/a.json",
+                     "apps/frontend/lib/core/theme/app_theme.dart", "apps/frontend/lib/a.g.dart"):
             self.assertEqual(cov.changed_lines(self.DIFF.replace(self.F, name)), {})
 
     def test_app_report(self):

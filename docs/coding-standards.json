@@ -1,7 +1,7 @@
 {
  "id": "coding-standards",
  "title": "Coding standards",
- "version": "0.1.0-dev.1+first-three-languages",
+ "version": "0.1.0-dev.2+secure-coding-levels-added",
  "status": "PROVISIONAL; the Developer signs at the end",
  "owner": "Claude (tech lead)",
  "updatedOn": "2026-12-21",
@@ -35,7 +35,7 @@
   {
    "id": "CS-02",
    "rule": "No key or password in the code",
-   "source": "CWE-798; Ruff S105 to S107, GitHub push protection",
+   "source": "CWE-798; config/scripts/check_keys.py, Ruff S105 to S107, GitHub push protection",
    "checked_by": "lint",
    "good": "the secret store of the phone",
    "bad": "a text in the code"
@@ -145,7 +145,7 @@
   }
  ],
  "exceptions": {
-  "rule": "One line, the number of the rule and the reason beside it; without a reason the test fails. A lasting one is written here. Read again every 90 days, next on 2027-03-21.",
+  "rule": "One line, the number of the rule and the reason beside it; without a reason the test fails. A lasting one is written here. Read again every 90 days, next on 2027-03-21. This list takes the place of an issue for each one (one-person project).",
   "list": [
    {
     "where": "apps/backend/src/app.py",
@@ -167,18 +167,38 @@
     "reason": "a test asserts, and sets its path first",
     "owner": "tech lead",
     "ends": "2027-03-21"
+   },
+   {
+    "where": "apps/backend/run_dev.py",
+    "rule": "E402",
+    "reason": "sets the path of the database steps before the imports",
+    "owner": "tech lead",
+    "ends": "2027-03-21"
+   },
+   {
+    "where": "config/scripts/gen_api_client.py",
+    "rule": "E501",
+    "reason": "one long line of a Dart file is written there",
+    "owner": "tech lead",
+    "ends": "2027-03-21"
    }
   ]
  },
  "findings": {
-  "severity": "every finding of a tool blocks the merge",
+  "severity": "every finding of a tool blocks the merge, whatever its weight",
   "fix_times_days": {
    "Critical": 7,
    "High": 30,
    "Medium": 90,
    "Low": 180
   },
-  "false_positive": "only with a written reason"
+  "false_positive": "only with a written reason",
+  "map": {
+   "Critical": "a key in the code; a hole in a package that is used now",
+   "High": "Ruff S, a type or analyzer error, a broken layer rule",
+   "Medium": "other Ruff rules, analyzer warnings",
+   "Low": "form of the code, analyzer notes"
+  }
  },
  "build_variants": [
   {
@@ -194,5 +214,17 @@
    "use": "live view on the Developer's phone; impossible in a release build"
   }
  ],
- "read_again": "every 90 days, and on a new language, a new tool or a major version of one, or two escaped faults of one kind in 90 days"
+ "read_again": "every 90 days, and on a new language, a new tool or a major version of one, or two escaped faults of one CWE in 30 days",
+ "secure_coding": {
+  "asvs": "OWASP ASVS 5.0, level 2 (design/security/asvs-l2.csv)",
+  "masvs": "OWASP MASVS 2.1, L2 without R (design/security/masvs-l2.csv)",
+  "rules": [
+   "CS-01",
+   "CS-02",
+   "CS-03",
+   "CS-05",
+   "CS-08",
+   "CS-09"
+  ]
+ }
 }

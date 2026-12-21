@@ -261,7 +261,7 @@ def operation(path, shared, method, o):
     if "content" not in good:
         return f"{doc}  Future<void> {op}({params}) => _client.send({call}, operation: '{op}', read: (_, _) {{}});\n"
     kind, _, read, _ = shape(good["content"]["application/json"]["schema"], name + "Answer", CONTRACT)
-    return f"{doc}  Future<Answer<{kind}>> {op}({params}) => _client.send({call}, operation: '{op}', read: (json, etag) => Answer({read('json')}, etag: etag));\n"  # noqa: E501
+    return f"{doc}  Future<Answer<{kind}>> {op}({params}) => _client.send({call}, operation: '{op}', read: (json, etag) => Answer({read('json')}, etag: etag));\n"  # noqa: E501 - one line of a Dart file
 
 
 api = load(CONTRACT)

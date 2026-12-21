@@ -13,6 +13,7 @@ run python3 tools/versioning/check_versions.py --staged
 [ -f tools/versioning/check_locks.py ] && run python3 tools/versioning/check_locks.py
 [ -f tools/build-plan/check_build_records.py ] && run python3 tools/build-plan/check_build_records.py
 [ -f tools/stack/check_stack.py ] && run python3 tools/stack/check_stack.py --lock
+[ -f config/scripts/check_keys.py ] && run python3 config/scripts/check_keys.py
 if git diff --cached --name-only --diff-filter=AM | grep -qE '^(apps/backend|config/scripts)/.*\.py$'; then
   if [ -x .venv/bin/ruff ]; then
     run .venv/bin/ruff check --no-cache --config apps/backend/pyproject.toml apps/backend config/scripts

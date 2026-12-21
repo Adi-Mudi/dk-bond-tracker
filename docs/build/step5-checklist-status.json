@@ -1,15 +1,15 @@
 {
  "id": "implementation-step5-checklist-status",
  "title": "Code rules: answers to the checklist",
- "version": "0.1.0-dev.3+open-code-points-answered",
+ "version": "0.1.0-dev.4+kimi-points-answered",
  "status": "open",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-21",
  "updatedOn": "2026-12-21",
  "checklist": "tools/checklists/implementation/05_coding-review.json",
  "counts": {
-  "pass": 146,
-  "partial": 80,
+  "pass": 141,
+  "partial": 85,
   "pending": 17,
   "n/a": 35
  },
@@ -64,11 +64,11 @@
    "level": "Level 2 — Plan & order",
    "id": "2.1",
    "title": "BACK-END TOOLING CRITERIA WRITTEN",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/stack/decision-matrix.json"
    ],
-   "note": ""
+   "note": "scored for fit, security, upkeep, simple, exit; run time, SARIF and editor support are added with the wider scanner, step 6"
   },
   {
    "subtab": "Coding standards",
@@ -146,7 +146,7 @@
    "evidence": [
     "docs/coding-standards.json"
    ],
-   "note": "a reason is demanded by a test; the list of exceptions stands in the file"
+   "note": "adapted: the list in the file takes the place of an issue; a test asks for the reason"
   },
   {
    "subtab": "Coding standards",
@@ -208,11 +208,11 @@
    "level": "Level 3 — Standard written",
    "id": "4.2",
    "title": "DART AND FLUTTER STANDARD",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "apps/frontend/analysis_options.yaml"
    ],
-   "note": "0 findings"
+   "note": "rules on, 0 findings; three small page files hold more than one public widget: split when their pages are built, step 15"
   },
   {
    "subtab": "Coding standards",
@@ -280,7 +280,7 @@
     "apps/frontend/analysis_options.yaml",
     "config/scripts/check_coverage.py"
    ],
-   "note": ""
+   "note": "network client and theme are left out of the coverage; the generated words pass the lint"
   },
   {
    "subtab": "Coding standards",
@@ -302,7 +302,7 @@
    "evidence": [
     "docs/review-checklist.json"
    ],
-   "note": "by review; glossary: docs/planning/glossary.json"
+   "note": "by review; glossary: docs/planning/glossary.csv"
   },
   {
    "subtab": "Coding standards",
@@ -749,7 +749,7 @@
    "evidence": [
     "tests/integration/test_code_rules.py"
    ],
-   "note": "absent"
+   "note": "absent; a test reads every engine and tool file"
   },
   {
    "subtab": "Coding standards",
@@ -866,23 +866,23 @@
    "level": "Level 2 — Plan & order",
    "id": "2.1",
    "title": "SAST SELECTION CRITERIA",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/stack/decision-matrix.json"
    ],
-   "note": ""
+   "note": "the criteria for a security scanner are written with its choice, step 6"
   },
   {
    "subtab": "Static analysis",
    "level": "Level 2 — Plan & order",
    "id": "2.2",
    "title": "ANALYSERS COMPARED IN AN ADR",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/adr/0016-python-lint-format.json",
     "docs/adr/0020-security-scans.json"
    ],
-   "note": "Ruff with its security rules for the engine; a wider scanner is decided in step 6"
+   "note": "lint and package scans are compared; the wider security scanner in step 6"
   },
   {
    "subtab": "Static analysis",
@@ -1153,11 +1153,11 @@
    "level": "Level 3 — Tools",
    "id": "4.18",
    "title": "RESULT AND ASYNC LINTS ON",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "apps/frontend/analysis_options.yaml"
    ],
-   "note": ""
+   "note": "app: dropped async work by lint, marked results by the analyzer itself; engine by review; looked at again in step 6"
   },
   {
    "subtab": "Static analysis",
@@ -1223,7 +1223,7 @@
    "evidence": [
     "docs/coding-standards.json"
    ],
-   "note": "list with reasons; read again every 90 days"
+   "note": "adapted: the list in the file takes the place of an issue; read again every 90 days"
   },
   {
    "subtab": "Static analysis",
@@ -1245,7 +1245,7 @@
    "evidence": [
     "docs/coding-standards.json"
    ],
-   "note": ""
+   "note": "the map and the days stand in the file"
   },
   {
    "subtab": "Static analysis",
@@ -1397,7 +1397,7 @@
    "title": "ASVS LEVEL CHOSEN",
    "status": "pass",
    "evidence": [
-    "design/security/asvs-l2.csv"
+    "docs/coding-standards.json"
    ],
    "note": "level 2"
   },
@@ -1408,7 +1408,7 @@
    "title": "MASVS PROFILE CHOSEN",
    "status": "pass",
    "evidence": [
-    "design/security/masvs-l2.csv"
+    "docs/coding-standards.json"
    ],
    "note": "L2 without R"
   },
@@ -1454,7 +1454,7 @@
    "evidence": [
     "docs/build/build-plan.json"
    ],
-   "note": "the tech lead, checked by the auditor for security"
+   "note": "AGY; Kimi until 2026-12-27, while AGY has no quota"
   },
   {
    "subtab": "Secure coding",
@@ -1859,7 +1859,7 @@
    "title": "NO SECRETS IN CODE",
    "status": "pass",
    "evidence": [
-    "tests/integration/test_code_rules.py"
+    "config/scripts/check_keys.py"
    ],
    "note": ""
   },
@@ -2235,7 +2235,7 @@
    "evidence": [
     "docs/review-checklist.json"
    ],
-   "note": ""
+   "note": "adapted: no meeting; the Developer is shown the change in plain words"
   },
   {
    "subtab": "Code review",
@@ -2543,7 +2543,7 @@
    "evidence": [
     "docs/source-policy.json"
    ],
-   "note": "the auditors answer on the same day; one person, no monthly numbers"
+   "note": "the auditors answer on the same day; for a change from outside 7 days are promised, an accepted difference of a one-person project"
   },
   {
    "subtab": "Code review",

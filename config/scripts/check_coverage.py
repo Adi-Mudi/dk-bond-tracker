@@ -1,6 +1,7 @@
 """At least 80 of 100 changed lines of the engine and the app must be run by a test (step 5 of the build, point 5.5).
 
 Usage: check_coverage.py BASE ENGINE_JSON APP_LCOV. Counts only lines a test can run, of files changed since BASE.
+A line taken out with `pragma: no cover` counts as not tested.
 Not counted: tests, generated files. A changed code file that no test loads counts as not tested."""
 
 import json
@@ -11,7 +12,7 @@ from pathlib import Path
 
 LIMIT = 80
 COUNTED = re.compile(r"^(apps/backend/src/.*\.py|apps/frontend/lib/.*\.dart)$")
-GENERATED = re.compile(r"/generated/|/l10n/app_localizations|core/theme/tokens\.dart$")
+GENERATED = re.compile(r"/generated/|/l10n/app_localizations|core/theme/app_theme\.dart$|\.(g|freezed)\.dart$")
 NO_CODE = re.compile(r"^\s*(//.*|#.*|import .*|export .*|part .*|library.*|[\s{}()\[\],;]*)$")
 
 
@@ -31,7 +32,10 @@ def engine_lines(report):
     """{file: (run, not run)} from the JSON report of coverage.py."""
     files = json.loads(report)["files"].items()
     return {
-        "apps/backend/" + f.split("apps/backend/")[-1]: (set(v["executed_lines"]), set(v["missing_lines"]))
+        "apps/backend/" + f.split("apps/backend/")[-1]: (
+            set(v["executed_lines"]),
+            {*v["missing_lines"], *v.get("excluded_lines", [])},
+        )
         for f, v in files
     }
 
