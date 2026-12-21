@@ -1,6 +1,6 @@
 # Build plan — DK Bond Tracker (implementation step 1, "Plan the build")
 
-Version: 0.1.0-dev.1+first-build-plan · 2026-12-21 · written by the PM / tech lead (Claude) under the Developer's full-access delegation of 2026-12-17 · status PROVISIONAL until the Developer signs.
+Version: 0.1.0-dev.2+audit-round-1-fixes · 2026-12-21 · written by the PM / tech lead (Claude) under the Developer's full-access delegation of 2026-12-17 · status PROVISIONAL until the Developer signs.
 
 Checklist: `tools/checklists/implementation/01_overview.json` (322 points, 5 subtabs). The status of every point, with the section of this file that answers it, is in `docs/build/step1-checklist-status.json`. Flow: `tools/implementation-flow-checklist.json`, step 1, checkpoints 1.1–1.5.
 
@@ -10,7 +10,7 @@ Checklist: `tools/checklists/implementation/01_overview.json` (322 points, 5 sub
 |---|---|---|
 | Design exit gate | `docs/reviews/design-gate/design-gate.json`, `docs/planning/implementation-readiness.html` | passed by both auditors; approved by the Developer 2026-12-20, Conditional Go |
 | Requirements exit gate | `docs/planning/locks/requirements-baseline-v0.1.0.json` | closed |
-| Design baseline tag | release tag `2.1.3+final-document-passed-by-both-auditors` (the design as approved); the folder move is `2.1.4` | named |
+| Design baseline tag | release tag `2.1.3+final-document-passed-by-both-auditors` (the design as approved); the folder move landed in release tag `2.1.4+the-test-job-installs-pyyaml` (PR #472) | named |
 | Front-end lock | `docs/planning/locks/front-end-design-v1.1.0.json`, screens in `design/frontend/stitch/confirmed/` | locked |
 | Contract lock | `contracts/locks/contract-baseline.json` | stages 1, 2, 5 locked; component contract (C6) open |
 | Database lock | `design/db/locks/` | locked |
@@ -33,6 +33,7 @@ All inputs are files in git under version control. They change only by change re
 
 - **Process (ISO/IEC/IEEE 12207 implementation and integration):** steps 1–6 run once (plan, stack, foundation, source protection, code rules, secure pipeline). Steps 7–18 then loop once per feature. Step 19 runs once per release. Group 20 is checked on every pull request.
 - **Strategy:** build only from the locked design. Build one vertical slice at a time: one feature through contract → database → back end → front end → staging → acceptance. The foundation is built once, first. A design gap found during the build goes through change control (a CR against the lock); it is never fixed in code alone.
+- **Hand-offs:** fed by the design, requirements and test-plan locks (section 1); hands off to Testing (the test completion summary and the RTM), to Review (the pull request records and evidence) and to Release (the build baseline tag, the SBOM and the release notes) at step 19.
 - **Build constraints:**
   - Android only. The lowest version is Android 9 (API 28).
   - Flutter shell plus an embedded Python engine on 127.0.0.1. The stack trial passed on the phone (`docs/stack/engine-spike.md`).
@@ -88,29 +89,35 @@ All inputs are files in git under version control. They change only by change re
   - The Google Drive backup proof (C6): before the backup feature.
   - The 16 KB and 64-bit checks: step 3.
 - **Spikes time-boxed:** at most one working day each, with pass marks written before the spike (as in `docs/stack/engine-spike.md`).
-- **Milestones:**
-  - M0, plan signed: step 1.
-  - M1, stack lock: step 2.
-  - M2, foundation with the hello slice on the emulator and the phone: steps 3–6, proposed 2027-01-08.
-  - M3, MVP parts 1–10 accepted.
-  - M4, all pages done.
-  - M5, release candidate.
-  - M6, release on 1 February 2027.
-- **Capacity:**
-  - The builder is Claude with the build agents. The Developer accepts each part (about 30 minutes per part) and holds the signing key.
-  - Sizes are in working days (OQ-12).
-  - 235 features in about six weeks is tight. The release plan is checked against the real speed at the end of every iteration. If it does not fit, the Developer chooses what moves after 1 February; the MVP never moves.
+- **Milestones (target dates, PROVISIONAL):**
+  - M0, plan signed (step 1): 2026-12-24.
+  - M1, stack lock (step 2): 2026-12-31.
+  - M2, walking skeleton: foundation with the hello slice on the emulator and the phone (steps 3–6): 2027-01-08.
+  - M3, first feature accepted (MVP part 1, FEAT-236): 2027-01-12; all MVP parts 1–10 accepted: 2027-01-22.
+  - M4, all pages done: 2027-01-27.
+  - M5, first release candidate: 2027-01-28.
+  - M6, phase exit and release: 2027-02-01.
+- **Capacity (measured, not guessed):**
+  - The builder is Claude with the build agents, every working day; the two reviewers check each batch the same day.
+  - The Developer: about 1 hour per working day for decisions and acceptances (about 30 minutes per MVP part), and holds the signing key.
+  - Sizing: one way only, the count of slices (one slice = one feature, within the size cap of §9); the `Size` column of the inventory is still empty (OQ-12) and is filled with working days when each feature enters step 7.
+  - The math: from M2 (2027-01-08) to M6 (2027-02-01) there are 16 working days. MVP parts 1–10 hold about 45 features; the rest of version 1 is about 190. 235 features in 16 days would be about 15 a day, which **does not fit** any speed measured so far.
+  - So the plan is: the MVP is the release slice that must be ready on 1 February. The other pages follow in the order of §5 as far as the measured speed allows; what is not done by M5 is released after 1 February, in the next release.
+  - Cut rule: at each weekly review the measured features per day decides the cut; if MVP part 10 is not accepted by 2027-01-22, the Developer decides between moving the date or releasing the accepted MVP parts only. The MVP is never cut.
   - This is risk R-BUILD-01 (section 7).
 
 ## 6. Iterations
 
-- **Iteration 0 (steps 2–6):**
+- **Iteration 0 (steps 2–6), 2026-12-22 to 2027-01-08.** Goal: a walking skeleton that installs over the old app on the emulator and the phone. Items:
   - Stack lock, lock files and exact pins.
   - The walking skeleton: one hello slice from screen to engine to database, on the emulator and the phone.
   - CI scans and the SBOM; the 64-bit and 16 KB checks.
   - The requirement checkers and `check_locks` in CI.
   - Branch protection; code rules and the AI rules (rest of C4).
+- **First feature iteration (iteration 1), 2027-01-11 to 2027-01-15.** Goal: MVP part 1 accepted (install the new app over the old one; the saved bonds are inside). Items: FEAT-236 with the legacy import (`design/db/operations/legacy-import.md`), then MVP part 2 (FEAT-009 first, its spec is approved). Agreed by Claude under the delegation; the Developer sees it at the demo.
 - **Rhythm:** iterations of one week (Monday to Sunday). Each iteration ends with a demo of the accepted increment to the Developer, a short retrospective (written in the iteration record), a risk review and a re-check of the release plan.
+- **Events on the calendar** (every week, from 2026-12-28): planning on Monday (the next features, written in the iteration log); refinement on Wednesday (the specs of the next two features); demo and retrospective on Friday (the Developer sees the accepted increment on the phone; the retrospective is written in the iteration log). The first ones: planning 2026-12-28, refinement 2026-12-30, demo 2027-01-01 is a holiday, so the demo of iteration 0 is 2027-01-08.
+- **Work tools:** issues on GitHub Issues; the board is a GitHub Projects board "DK Bond Tracker build", created at step 7.3 with the first feature issue; chat is the Claude Code session with the reviewers' terminals (`hc`); documentation lives in the repository (`docs/`, `design/`).
 - **Iteration records:** `docs/build/iterations/` is not in the folder plan, so each iteration is one section of `docs/build/iteration-log.md`. The section holds the plan, what was done, the demo result, the retrospective, the risks and the measures.
 - **Work in progress:** at most one feature in build at a time (the Developer's rule: one feature at a time) and at most one open pull request per feature.
 - **Progress visible:** GitHub issues, one per feature, with a milestone per MVP part and per page. The iteration log, and the status page `docs/planning/design-status.html`, updated per iteration.
@@ -120,13 +127,16 @@ All inputs are files in git under version control. They change only by change re
 
 ## 7. Risks reviewed each iteration
 
-| Id | Risk | Owner | Action |
-|---|---|---|---|
-| R-BUILD-01 | 235 features do not fit before 1 February 2027 | PM | re-plan each iteration; the MVP never moves |
-| R-BUILD-02 | the update over the old app loses data | PM | MVP part 1 first; the import proof (`design/db/verification/legacy_import_proof.py`) runs on the real old database copy |
-| R-BUILD-03 | the Google Drive backup proof (C6) is late | PM | proof before the backup feature |
-| R-BUILD-04 | the cryptography package for cp313 has known HIGH CVEs | security champion | Android's own AES-256-GCM through the shell; change request against `design/security/backup-encryption.md` before the backup is built |
-| R-BUILD-05 | `/tmp` on the build machine is a 1 GB memory disk | PM | tests and builds use a temp folder outside `/tmp` |
+Scored on the 5 × 5 scale (likelihood × impact). Every risk of 15 or more has a treatment, an owner and a due date.
+
+| Id | Risk | L | I | Score | Owner | Treatment | Due |
+|---|---|---|---|---|---|---|---|
+| R-BUILD-01 | 235 features do not fit before 1 February 2027 | 5 | 4 | 20 | PM | MVP is the release slice; weekly re-plan and cut rule (§5) | every Friday; decision by 2027-01-22 |
+| R-BUILD-02 | the update over the old app loses data | 3 | 5 | 15 | PM | MVP part 1 first; the import proof (`design/db/verification/legacy_import_proof.py`) runs on a copy of the real old database before the phone | 2027-01-12 |
+| R-BUILD-03 | the Google Drive backup proof (C6) is late | 3 | 4 | 12 | PM | proof before the backup feature | before the backup feature |
+| R-BUILD-04 | the cryptography package for cp313 has known HIGH CVEs | 4 | 4 | 16 | security champion (AGY) | Android's own AES-256-GCM through the shell; change request against `design/security/backup-encryption.md` | step 2 (2026-12-31) |
+| R-BUILD-05 | `/tmp` on the build machine is a 1 GB memory disk | 4 | 2 | 8 | PM | tests, builds and review copies use folders outside `/tmp` | done 2026-12-21 |
+| R-BUILD-06 | one person only: the Developer is the single human for every critical area | 3 | 4 | 12 | Developer | tailored: knowledge is in git records, and Claude can change every area under review; the signing key has an offline backup held by the Developer | step 19 |
 
 The design risk registers (`design/architecture/risk-register.json`, `design/security/risks.json`) are reviewed at the same time.
 
@@ -157,7 +167,7 @@ Feature flags: no remote flag service, and the app sends nothing out. Flags are 
 
 A feature may enter the build (step 7) when:
 1. Its issue links the approved spec (`docs/specs/FEAT-NNN.md`).
-2. Each slice is within the size cap: one pull request of at most 400 changed lines (rule 20.2).
+2. Each slice is within the size cap: it can be built, reviewed and merged in at most 5 working days, with at most 1 contract change set, in pull requests of at most 400 changed lines (rule 20.2). Larger work is split.
 3. The story meets INVEST.
 4. Its dependencies are done or mocked.
 5. Its security notes are attached.
@@ -173,7 +183,7 @@ If one item is missing, the PM writes why, and the Developer may let the feature
 
 **Story done.** Every item below is true. Tool-checkable items are checked by CI.
 1. The feature works end-to-end on the emulator and on the phone.
-2. Automated tests exist for each layer; CI is green on the branch; new tests are not flaky.
+2. Automated tests exist for each layer; CI is green on the branch; new tests pass 10 consecutive CI runs (not flaky).
 3. An independent reviewer approved it (not the author); the Developer accepted it.
 4. Static and security checks pass; security requirements are verified; a sensitive change has a security review.
 5. Accessibility is checked (labels, contrast, touch size).
@@ -185,7 +195,7 @@ If one item is missing, the PM writes why, and the Developer may let the feature
 11. Personal data is handled as classified; the threat model is updated when the change touches it.
 12. Outputs are stored in the agreed folders:
     - the code on `feat`;
-    - the migration files in `db/on-device/`;
+    - the migration files in `db/on-device/`: one changeset file per schema change. Tailored: there is no rollback changeset, because Android cannot install an older app over a newer one (DC-004), so a bad change is fixed by a new forward changeset, and data is protected by the backup restore;
     - the contract verification record;
     - the SBOM and provenance;
     - the test data fixtures;
@@ -199,7 +209,7 @@ If one item is missing, the PM writes why, and the Developer may let the feature
 - Every feature is verified.
 - The build baseline is tagged.
 - The handoff package is ready.
-- A rollback has been rehearsed (step 19).
+- A roll-forward fix and a backup restore have been rehearsed (step 19); a downgrade is impossible on Android (DC-004).
 
 **Rules:**
 - Code written by AI meets the same DoD.
@@ -244,19 +254,21 @@ There is one person (the Developer) and three AI agents. The roles below say who
 - Training is recorded in the iteration log: what each agent was briefed on.
 - Knowledge is spread through the records in git; no knowledge lives only in chat.
 - Management commitment to secure development is the Developer's money rules above.
-- Manufacturer duties under the EU Cyber Resilience Act are assessed at the release step (19).
+- Manufacturer duties under the EU Cyber Resilience Act: not applicable (`docs/planning/problem.md`); re-checked only if the APK is ever distributed commercially.
 - Roles are reviewed at each release.
+
+**Knowledge spread (tailored):** every critical area (shell, engine, store, release) can be changed by two parties: the Developer and Claude, with the records in git; the hero-developer risk of a one-person team is R-BUILD-06.
 
 **Team shape:** one stream-aligned flow (one feature at a time). The platform and shared tooling owner is Claude. The enabling specialists are the two auditors. Team boundaries follow the architecture: shell, engine, store.
 
 ## 12. Standards register
 
 Every checkpoint of the checklists in `tools/checklists/` cites its standard with its edition (for example ISO/IEC/IEEE 12207:2026, IEEE 1028, MADR 4.0, OWASP MASVS).
-- **The register** is the set of those citations together with `docs/stack/` (step 2).
+- **The register** is `docs/build/standards-register.json`, generated from every citation of `tools/checklists/implementation/*.json` by `tools/standards-register/gen_register.py` (`--check` fails when it is stale). It names each standard with the edition written in its citations, marks drafts (NIST SSDF v1.2, the IETF Idempotency-Key and RateLimit drafts, the ENISA AI advisory) to be re-checked when final, and lists the checklist files that cite it, so it covers every tab and every entry is cited.
 - **Owner:** Claude, reviewed at each release.
 - **Tailoring:** recorded per checkpoint, as "n/a" with its reason in the status files.
 - **Conflict rule:** a law or the Developer's money rules come first, then the locked design, then the checklist.
-- **Legal obligations:** India IT Act and DPDP Act 2023 for personal data, which stays on the phone; Google Play policy, if the Developer publishes there.
+- **Legal obligations:** none binding, as ruled in `docs/planning/problem.md` (Regulations): the DPDP Act 2023 exempts personal or domestic use (Sec. 3(c)(i)); the EU Cyber Resilience Act and the European Accessibility Act do not apply (not a commercial product on the EU market); GDPR principles and WCAG 2.2 AA are followed by choice. Re-check trigger: the APK is distributed commercially or to the public.
 
 ## 13. Measures
 
@@ -272,6 +284,22 @@ Every checkpoint of the checklists in `tools/checklists/` cites its standard wit
   - test coverage of changed lines.
 - **Developer experience:** the Developer's minutes per acceptance.
 - **AI capability check:** does each agent's output pass the DoD, per iteration.
+
+| Measure | Definition | Source | Owner | Target |
+|---|---|---|---|---|
+| Deployment frequency | merges to `feat` per week | GitHub releases | PM | ≥ 5 |
+| Lead time | first commit to merge on `feat` | GitHub pull requests | PM | ≤ 2 working days |
+| Change failure rate | merges later reverted or hot-fixed ÷ merges | GitHub | PM | ≤ 15 % |
+| Recovery time | a red `feat` back to green | GitHub Actions | PM | ≤ 1 working day |
+| Rework rate | unplanned fix merges ÷ merges | GitHub | PM | ≤ 20 % |
+| Defect density | defects found after acceptance per feature | `docs/testing/defects/` | AGY | ≤ 0.2 |
+| Review turnaround | dispatch to reviewer report | `hc` reply time, iteration log | PM | ≤ 4 hours |
+| Static-analysis trend | open analyzer, lint and Spectral findings per week | CI logs | OpenCode | never rising |
+| DoD first-time pass rate | batches passed in review round 1 | iteration log | PM | ≥ 60 % |
+| Flaky test rate | tests failing then passing on rerun | CI | AGY | 0 |
+| Changed-line coverage | covered changed lines ÷ changed lines | CI coverage | OpenCode | ≥ 80 % |
+| Developer minutes | the Developer's minutes per acceptance | iteration log | PM | ≤ 30 |
+
 - **Rules:**
   - The measures are defined here, before use.
   - The baseline is taken at the end of iteration 0.
@@ -281,17 +309,18 @@ Every checkpoint of the checklists in `tools/checklists/` cites its standard wit
 ## 14. Gate (step 1 exit)
 
 - **Gatekeepers:** the Developer (decides) and the two auditors (check). The criteria are this file and the checklist, written before the gate. The evidence is shared in the audit briefs.
-- **Decision options:** Go, Conditional Go or No-Go.
-- **Phase-exit criteria** (the feature works end-to-end, all features verified, final SBOM, rollback rehearsed, and so on) are checked at step 19. At step 1 they are planned, not met.
+- **Decision options:** go, conditional go, hold or recycle (no-go = recycle: the step is reworked and gated again).
+- **Package sent early:** tailored. The checklist asks for 3 working days before the gate. Here the reviewers are AI agents who read it at once, and the Developer delegated the decision (2026-12-17); so the package goes out on the day it is ready, and the gate is never earlier than both reviewers' PASS. The Developer still reads it at the final sign.
+- **Phase-exit criteria** (the feature works end-to-end, all features verified, final SBOM, roll-forward and backup restore rehearsed, and so on) are checked at step 19. At step 1 they are planned, not met.
 - **Conditions owned:**
   1. C4, rest of the AI set-up: step 5.
   2. C5, iteration 0: steps 2–6.
   3. C6, the component contract and the backup proof: before the first feature that needs them.
   4. C8, walk through the first feature: step 7 for MVP part 1.
   5. 16 new back-end checklist points of kits 2.5.518 / 2.5.545 (for example 10-3.8 "One settings list"): written before the foundation (step 3) uses the settings.
-- **Re-gate triggers:** a change to a design lock, a release date change, or a change of the team.
+- **Re-gate triggers:** a scope change, a design re-baseline (a change to a design lock), a missed condition, a release date change, or a change of the team.
 - **Record:** `docs/build/step1-gate.json`.
 
 ## 15. Signature
 
-Signed PROVISIONAL by Claude (PM, tech lead) under the delegation of 2026-12-17 and reconfirmed on 2026-12-17, after both auditors pass. The Developer signs at the end, as agreed.
+Signed PROVISIONAL by Claude (PM, tech lead) under the delegation the Developer gave on 2026-12-17, after both auditors pass. The Developer signs at the end, as agreed.
