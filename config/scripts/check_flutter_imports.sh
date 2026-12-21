@@ -1,67 +1,56 @@
 #!/usr/bin/env bash
-# Feature-isolation + layer-direction boundary check (Essential 0.5 / 0.6 / 0.12 / 0.17).
-# Enforced in CI (.github/workflows/flutter.yml). Usage: bash scripts/check_flutter_imports.sh
+# Import rules of the app (Essentials 0.5, 0.6, 0.12, 0.17; folders: tools/structure/structure.json).
+# Usage: config/scripts/check_flutter_imports.sh [lib folder]
 set -euo pipefail
-cd "$(dirname "$0")/../.."
-python3 - << 'PY'
-import re, sys, pathlib
+python3 -B - "${1:-$(dirname "$0")/../../apps/frontend/lib}" <<'PY'
+import re
+import sys
+from pathlib import Path
 
-VIOL = []
-def vi(f, rule, line):
-    VIOL.append(f"{f}:{line} [{rule}]")
+LIB = Path(sys.argv[1])
+NETWORK = ("dart:io", "package:http/", "package:flutter_secure_storage/", "package:serious_python/")
+files = sorted(LIB.rglob("*.dart"))
+if not files:
+    sys.exit(f"no Dart files in {LIB}: nothing was checked")
+bad = []
 
-import_re = re.compile(r"""(?:import|export)\s+(['"])([^'"]+)\1""")
 
-for f in sorted(pathlib.Path('lib').rglob('*.dart')):
-    s = str(f)
-    parts = s.split('/')
-    is_feature = parts[1] == 'features' if len(parts) > 2 else False
-    feat = parts[2] if is_feature and len(parts) > 3 else None
-    in_data = is_feature and 'data' in parts
-    in_ui = is_feature and 'ui' in parts
-    is_shared = len(parts) > 2 and parts[1] == 'shared'
-    is_shared_utils = is_shared and len(parts) > 3 and parts[2] == 'utils'
-    for i, raw in enumerate(f.read_text().splitlines(), 1):
-        for m in import_re.finditer(raw):
-            kind = m.group(0).split()[0]
-            target = m.group(2)
-            # relative paths banned (0.12 stable aliases — package:app/ root)
-            if target.startswith('.'):
-                vi(s, '0.12 relative import — use package:app/', i)
-                continue
-            if not target.startswith('package:app/'):
-                # pure helpers must not pull network/storage (0.5)
-                if is_shared_utils and (target.startswith('dart:io') or target in
-                        ('package:http/http.dart', 'package:dio/dio.dart')):
-                    vi(s, '0.5 helper imports network/storage', i)
-                continue
-            # normalize path after package:app/
-            tp = target[len('package:app/'):]
-            tparts = tp.split('/')
-            # cross-feature (0.6): features/<a> touching features/<b≠a>, via import or export
-            if len(tparts) > 2 and tparts[0] == 'features':
-                other = tparts[1]
-                if is_feature and other != feat:
-                    vi(s, f'0.6 {kind} cross-feature -> features/{other}', i)
-                    continue
-                if is_shared:
-                    vi(s, f'0.5 shared {kind} from features/{other}', i)
-                    continue
-            # data -> ui is upward (0.5)
-            if in_data and len(tparts) > 3 and tparts[0] == 'features' and tparts[2] == 'ui' and tparts[3] != '':
-                if tparts[1] == feat and 'ui' in tparts:
-                    vi(s, '0.5 data imports ui (upward)', i)
-            # ui -> other-layer already covered; utils must not import widgets or other features (0.5)
-            if is_shared_utils:
-                if len(tparts) > 2 and tparts[0] == 'features':
-                    vi(s, '0.5 helper imports feature', i)
-                if len(tparts) > 1 and tparts[0] == 'shared' and tparts[1] == 'widgets':
-                    vi(s, '0.5 helper imports widgets layer', i)
+def place(parts):
+    """feature and layer of a path below lib/, for example ('goals', 'data')"""
+    return (parts[1], parts[2] if len(parts) > 3 else "") if parts[0] == "features" and len(parts) > 2 else (None, parts[0])
 
-if VIOL:
-    print("FEATURE/LAYER BOUNDARY VIOLATIONS (Essential 0.5/0.6/0.12):")
-    for v in VIOL:
-        print("  " + v)
+
+for f in files:
+    parts = f.relative_to(LIB).parts
+    feature, layer = place(parts)
+    text = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group().count("\n"), f.read_text(encoding="utf-8"), flags=re.S)
+    for m in re.finditer(r"""^\s*(?:import|export|part)\s+(?!of\b)([^;]+);""", text, re.M):
+        n = text.count("\n", 0, m.start(1)) + 1
+        for target in re.findall(r"""['"]([^'"]+)['"]""", m.group(1)):   # also conditional imports
+            def no(rule):
+                bad.append(f"{f}:{n} {rule}: {target}")
+            if target.startswith("package:app/"):
+                to = tuple(target[len("package:app/"):].split("/"))
+                to_feature, to_layer = place(to)
+                if to[0] == "main.dart":
+                    no("nothing imports main.dart")
+                elif to_feature and layer == "core" and not feature:
+                    no("core/ imports no feature")
+                elif to_feature and feature and to_feature != feature:
+                    no("a feature imports no other feature")
+                elif to_feature and feature and (layer, to_layer) in {("data", "presentation"), ("domain", "presentation"), ("domain", "data")}:
+                    no(f"{layer}/ does not import {to_layer}/")
+                elif to_feature and feature and layer == "presentation" and to[3:4] == ("services",):
+                    no("a page does not call a service directly, it uses a repository")
+            elif ":" not in target:
+                if not m.group().lstrip().startswith("part"):
+                    no("use package:app/, not a relative path")
+            elif feature and layer == "domain" and target.startswith("package:flutter/"):
+                no("domain/ has no Flutter import")
+            elif feature and layer in ("presentation", "domain") and target.startswith(NETWORK):
+                no(f"{layer}/ has no network, file or storage access")
+if bad:
+    print(f"app import rules: {len(bad)} broken", *bad, sep="\n  ")
     sys.exit(1)
-print("flutter import boundaries OK")
+print(f"app import rules: {len(files)} files, 0 broken")
 PY

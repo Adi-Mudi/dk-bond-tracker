@@ -1,8 +1,4 @@
 @echo off
-cd /d "%~dp0\..\.."
-if not exist .venv\Scripts\python.exe (
-  python -m venv .venv
-)
-.venv\Scripts\pip install --quiet -r apps/backend/requirements-dev.txt
-echo setup complete - run: run.bat
-pause
+rem The build and the tests run on Linux. On Windows use WSL: https://learn.microsoft.com/windows/wsl
+echo Open WSL in this folder and run: bash config/scripts/setup.sh
+exit /b 1

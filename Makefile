@@ -1,0 +1,30 @@
+# The one list of commands. Each works from the top folder after `make setup`.
+PY := $(CURDIR)/.venv/bin/python -B
+export PYTHONDONTWRITEBYTECODE := 1
+.PHONY: setup run test lint format check build
+
+setup:   ## check the tools and install the locked packages
+	bash config/scripts/setup.sh
+run:     ## run the engine on this computer
+	bash config/scripts/run.sh
+test:    ## all tests: engine, repository, app
+	$(PY) -m pytest -q tests apps/backend/tests
+	cd apps/frontend && flutter test --no-pub
+lint:    ## code rules, layer rules and import rules
+	.venv/bin/ruff check apps/backend config/scripts
+	$(PY) config/scripts/gen_layer_rules.py --check
+	cd apps && PYTHONPATH=. ../.venv/bin/lint-imports --config backend/.importlinter.ini --no-logo --no-cache
+	bash config/scripts/check_flutter_imports.sh
+	cd apps/frontend && dart format --output none --set-exit-if-changed lib test && flutter analyze --no-pub
+format:  ## write the standard code format
+	.venv/bin/ruff check --fix apps/backend config/scripts
+	cd apps/frontend && dart format lib test
+check:   ## records, locks, versions and folders
+	$(PY) tools/versioning/check_versions.py --base origin/feat
+	$(PY) tools/versioning/check_locks.py
+	$(PY) tools/stack/check_stack.py --lock
+	$(PY) tools/build-plan/check_build_records.py
+	$(PY) tools/be-design/gen_settings.py --check
+	bash config/scripts/check_structure.sh
+build:   ## the Android release build with the engine inside
+	bash config/scripts/build_android.sh release

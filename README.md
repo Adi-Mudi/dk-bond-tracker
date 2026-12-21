@@ -1,35 +1,18 @@
-<p align="center">
-  <img src="legacy/src/static/img/logo/logo-512.png" alt="DK Bond Tracker" width="140">
-</p>
+# DK Bond Alert
 
-<h1 align="center">DK Bond Tracker</h1>
+An Android app that tracks your bonds and their payments, and warns you when a payment is late. Your data stays on your phone.
 
-<p align="center">
-  <b>Offline bond portfolio tracker.</b> Local SQLite + Flask.<br>
-  No cloud, no accounts, no telemetry — your data never leaves your machine.
-</p>
+**State:** in development (implementation step 3, Foundation). The app, its engine and its database start together; the pages come next.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT">
-  <img src="https://img.shields.io/badge/version-1.0.12-informational.svg" alt="Version 1.0.12">
-  <img src="https://img.shields.io/badge/python-3.10%2B-blue.svg" alt="Python 3.10+">
-  <img src="https://img.shields.io/badge/Flask-3.1.3-black.svg" alt="Flask 3.1.3">
-  <img src="https://img.shields.io/badge/platform-Android-informational.svg" alt="Android">
-</p>
+## How it works
 
----
+One Android app with three parts inside it:
 
-## Highlights
+- the app itself, in Flutter (`apps/frontend/`)
+- a Python engine that runs on the phone (`apps/backend/`) and answers only the app
+- one SQLite database file in the app's private folder
 
-- **Fully offline.** One SQLite file, `legacy/data/bonds.db`. No network calls, no accounts, no analytics.
-- **One payment ledger.** Every payment is a row, not a month column — so months are not hardcoded and the history is not capped.
-- **Live dashboard and status.** Status recomputes the moment a payment changes; no open/save step.
-- **Danger means any unpaid past month**, not just the previous one.
-- **Android only.** The web app has been dropped (2026-11-24); the frontend is being rebuilt in Flutter for Android from the confirmed designs in `design/frontend/stitch/confirmed/`. One core of logic behind a JSON API.
-- **Design lock import rule.** Every locked design ships a complete package from Stitch into `design/frontend/stitch/confirmed/<page>/`: section HTMLs + review board + manifest CSV + navigation flow + design notes + research references + Stitch source JSONs + INDEX entry — nothing is ever locked with a missing piece.
-- **One mobile layout standard.** Every page is designed at 412dp with the same locked app frame (`design/frontend/stitch/confirmed/app_frame/`) — one row, one column, consistent chrome, sticky section tabs — so no page ever looks like a different app.
-- **No export.** Nothing can be exported or shared from the app; the only planned backup is the owner's own Google Drive, once its encryption is decided.
-- **Privacy toggle** (the eye) in the top bar hides every amount on screen completely.
+There is no server and no usage reporting. The app reads public bond information from the internet. Nothing can be exported or shared from it; the only backup is encrypted and goes to your own Google Drive.
 
 ## Why this exists
 
@@ -37,126 +20,46 @@ This replaced a macro-enabled Excel workbook. Its VBA rebuilt the dashboard on e
 
 The rebuild keeps what worked — a month grid, a dashboard, a status view — and fixes the rest.
 
-## Quick start
+## Start
 
-Requires **Python 3.10 or newer**.
+You need Linux (or WSL), git, rsync, [uv](https://docs.astral.sh/uv) and Flutter in the version of `apps/frontend/.flutter-version`. The setup installs the rest.
 
 ```bash
-git clone https://github.com/Adi-Mudi/dk-bond-tracker.git
-cd dk-bond-tracker
-bash config/scripts/setup.sh    # creates .venv and installs Flask
-bash config/scripts/run.sh      # starts the app
+make setup     # checks the tools and installs the locked packages
+make run       # runs the engine on this computer
+make test      # runs all tests
 ```
 
-Then open <http://127.0.0.1:5000>.
+`make lint`, `make format` and `make check` run the code rules, the formatter and the record checks. More: [`docs/onboarding/README.md`](docs/onboarding/README.md).
 
-On Windows use `config\scripts\setup.bat` then `config\scripts\run.bat`.
+## Android build
 
-If the setup script is blocked by your shell permissions, run `bash config/scripts/setup.sh`.
+You also need the Android SDK and JDK 21.
 
-**The app starts empty.** There is no sample data and nothing is imported automatically — add your own companies from **Watch List → Add position**.
+```bash
+export ANDROID_HOME=~/android-sdk JAVA_HOME=~/jdk-21     # your own folders
+make build
+```
 
-To stop the app, press `Ctrl+C` in the terminal.
+The files are in `apps/frontend/build/app/outputs/flutter-apk/`, one per phone type. The signing key is not in the repository.
 
-## Android
+## Folders
 
-The Android app is the **official Flutter build** (`apps/frontend/`). From `apps/frontend/`, `flutter pub get` then `flutter build apk --debug` produces the debug APK; the Android project lives in `apps/frontend/android/`. Release signing is configured in `apps/frontend/android/app/build.gradle` — the keystore is deliberately not in the repository.
+The folder plan is [`tools/structure/structure.json`](tools/structure/structure.json); `tools/structure/check_structure.py` checks it.
 
-The retired Chaquopy WebView app (old engine packaged into an APK) lives in `legacy/android/` for reference only — do not build from it; Q8 (2026-12-06) retired that path.
-
-## Your data and privacy
-
-Everything lives in one file: `legacy/data/bonds.db`, next to the app. Delete it and you have a fresh install; copy it and you have a backup.
-
-Nothing is sent anywhere. There is no account, no sync, and no usage reporting. The only outbound network traffic the app can make is email, and only if you configure it — see below.
-
-The header carries a privacy toggle that masks money amounts on screen. It is stored in your browser, not in the database.
-
-## Email alerts (optional)
-
-Email is off until you configure it. There are two ways, and environment variables win over the in-app values.
-
-**Option 1 — in the app.** Settings → email, where you enter the sending address and an app password. These are stored in your local database.
-
-**Option 2 — environment variables**, set before `./run.sh`:
-
-| Variable | Purpose |
+| Folder | Holds |
 | --- | --- |
-| `SMTP_HOST` | SMTP server. Defaults to the Gmail host. |
-| `SMTP_PORT` | SMTP port, if not the default. |
-| `SMTP_USER` | Login / sender address. Required for sending. |
-| `SMTP_APP_PASSWORD` | App password for that account. Required for sending. |
-| `ALERT_TO` | Recipient. Defaults to `SMTP_USER`. |
-| `SMTP_STARTTLS` | Set to `1` to force STARTTLS. |
+| `apps/` | the app and the engine |
+| `contracts/` | the agreement between app and engine (`openapi.yaml`) |
+| `design/` | the locked designs; screens in `design/frontend/stitch/confirmed/` |
+| `db/` | the database changes |
+| `tests/` | tests of the whole repository |
+| `docs/` | plans, decisions, reviews and guides |
+| `config/` | scripts and settings |
+| `tools/` | checklists and checkers |
+| `legacy/` | the old app, for reference only |
 
-```bash
-export SMTP_USER=you@example.com
-export SMTP_APP_PASSWORD=your-app-password
-export ALERT_TO=you@example.com
-./run.sh
-```
-
-Gmail via OAuth 2.0 is also supported (Settings → connect Gmail), which sends through the Gmail API instead of raw SMTP and avoids storing an app password.
-
-If SMTP is unconfigured the app says so on the settings page rather than failing silently.
-
-## Project structure
-
-The folder standard lives in [`tools/structure/structure.json`](tools/structure/structure.json) and is enforced by `tools/structure/check_structure.py`; the tailoring record is [`docs/adr/0001-folder-structure.md`](docs/adr/0001-folder-structure.md).
-
-```
-apps/frontend/        the Flutter Android app (lib/ features-first: core/ + features/<name>)
-apps/backend/         server code (skeleton; the Python engine converts here step by step)
-contracts/       API and layer contracts — machine-read source of truth (openapi.yaml, layers.md)
-design/          the design baseline: architecture/ apps/frontend/ apps/backend/ security/ nfr/ ... with adr/ folders
-db/              Liquibase changelogs, seeds, schema snapshot (empty — database design rebuilds from scratch)
-tests/           cross-stack tests: integration, e2e, contract, performance, accessibility, security
-docs/            people-read records: requirements, adr, reviews, release, testing, operations, evidence
-observability/   telemetry plan, SLOs, alerts, dashboards, runbooks
-config/          env examples (config/env) and local scripts (config/scripts: setup, run)
-tools/structure/ the folder standard + its checker
-legacy/          frozen reference of the pre-professional app — never modified
-.github/         CI workflows (ci, flutter, android-build, contract-lint, db-migrate, structure-check)
-```
-
-## Testing
-
-```bash
-.venv/bin/python -m pytest tests -q -m 'not remote'          # new code tests (legacy/ is reference only, never tested)
-cd frontend && flutter test                                  # Flutter unit + widget tests
-python3 tools/structure/check_structure.py                   # folder standard check
-```
-
-The pytest suite is organised around the acceptance criteria in the requirement stream, so test names trace back to individual requirements. Continuous integration runs the suite, the Flutter tests, the contract lint, the database migration check and the structure check on every push and pull request.
-
-## Releases
-
-| Version | Notes |
-| --- | --- |
-| `v1.0.4` | UI/UX layout redesign, layout permanent fix, Android core product, single version source |
-| `v1.0.3` | Layout fix and de-clutter pass |
-| `v1.0.2` | Android core product |
-| `v1.0.1` | First tagged release |
-
-Full notes and downloads are on the [releases page](https://github.com/Adi-Mudi/dk-bond-tracker/releases).
-
-## Roadmap
-
-Designed but not built yet, tracked in [Discussion #194](https://github.com/Adi-Mudi/dk-bond-tracker/discussions/194):
-
-1. **Liquidity score per bond** — NSE bhavcopy, local lookups, liquid/active/thin/none tiers.
-2. **TDS** — Section 193 / 393 rules, threshold handling, exemption profiles, a financial-year summary. The app records what happened; it is not tax advice.
-3. **Fixed-income analytics** — Macaulay and modified duration, convexity, DV01, rate shock.
-4. **ISIN autofetch** into a local bond master (instrument facts only, never position facts).
-5. **P&L and a Performance tab** — per-bond performance engine, invested vs received, XIRR.
-6. **Credit rating journey** — upgrade/downgrade tracking from issue date.
-
-## Known limitations
-
-- **L1/L2 features are held** and are not in the current build.
-- **No release-signed Android APK.** Only a debug build is producible here; the keystore is not in the repository.
-- **No market pricing.** Market value and unrealised market P&L wait on a settled price source.
-- **The repository is private**, so release download links require GitHub access. Anonymous downloads return 404 by design.
+Overview of the design: [`design/architecture/README.md`](design/architecture/README.md). Decisions: [`docs/adr/README.md`](docs/adr/README.md). Plan: [`docs/build/README.md`](docs/build/README.md).
 
 ## Working format — one track at a time
 
@@ -175,22 +78,8 @@ Only then does the next track begins. "Done" means the audit says PASS — not "
 
 ## Contributing
 
-Issues and pull requests are welcome. Before opening a pull request:
-
-```bash
-.venv/bin/python -m pytest tests -q -m 'not remote'           # must stay green
-python3 tools/versioning/check_versions.py --base origin/feat # document versions (AGENTS.md › Versioning)
-```
-
-Please keep changes scoped to a single issue, and note which files you touched. The project tracks work as issues with a documented plan per change, so opening an issue before a non-trivial pull request saves everyone time.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Security problems: see [SECURITY.md](SECURITY.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Copyright (c) 2026 Adi-Mudi.
-
-## Acknowledgements
-
-- [Flask](https://flask.palletsprojects.com/), the only runtime dependency.
-- [Chaquopy](https://chaquo.com/chaquopy/) for embedding Python in the Android build.
-- [pytest](https://pytest.org/) for the test suite.
-- Upstream research for the roadmap: [`captn3m0/india-isin-data`](https://github.com/captn3m0/india-isin-data) (CC0, NSDL access) and `bond-screener` (liquidity algorithm ideas; no licence, ideas only).
+MIT, see [LICENSE](LICENSE).

@@ -1,0 +1,51 @@
+"""The import rules of the app must catch every kind of forbidden import and must never pass without checking a file."""
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[2] / "config/scripts/check_flutter_imports.sh"
+GOALS = "features/goals/"
+
+
+class AppImportRules(unittest.TestCase):
+    def check(self, files):
+        with tempfile.TemporaryDirectory() as d:
+            for name, text in files.items():
+                p = Path(d) / name
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(text, encoding="utf-8")
+            return subprocess.run(["bash", str(SCRIPT), d], capture_output=True, text=True, check=False)
+
+    def test_allowed(self):
+        r = self.check({
+            "main.dart": "import 'package:app/features/goals/presentation/pages/goals_page.dart';",
+            GOALS + "presentation/pages/goals_page.dart": "import 'package:app/core/network/engine.dart';\nimport 'package:app/features/goals/data/repositories/r.dart';",
+            GOALS + "data/services/s.dart": "import 'package:http/http.dart';\nimport 'package:app/features/goals/domain/entities/goal.dart';",
+            GOALS + "domain/entities/goal.dart": "/* import '../x.dart'; */\npart 'goal.g.dart';"})
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_forbidden(self):
+        app = "import 'package:app/"
+        for name, line in {
+            "core/router/a.dart": app + "features/goals/domain/x.dart';",
+            GOALS + "domain/a.dart": app + "features/goals/data/x.dart';",
+            GOALS + "domain/b.dart": "import 'package:flutter/material.dart';",
+            GOALS + "data/a.dart": app + "features/goals/presentation/x.dart';",
+            GOALS + "data/b.dart": "export 'package:app/features/alerts/data/x.dart';",
+            GOALS + "presentation/a.dart": app + "features/goals/data/services/x.dart';",
+            GOALS + "presentation/b.dart": "import 'package:http/http.dart';",
+            GOALS + "presentation/c.dart": "import '../x.dart';",
+            GOALS + "presentation/d.dart": "import 'package:app/core/a.dart'\n    if (dart.library.io) 'package:app/features/alerts/data/x.dart';",
+            "core/b.dart": app + "main.dart';"}.items():
+            with self.subTest(name):
+                r = self.check({name: line + "\n"})
+                self.assertEqual(r.returncode, 1, r.stdout)
+                self.assertIn(name, r.stdout)
+
+    def test_an_empty_folder_is_not_a_pass(self):
+        self.assertNotEqual(self.check({}).returncode, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,4 +1,7 @@
 # config/scripts
 
+- `setup.sh`, `run.sh`: prepare this computer and run the engine; use `make setup` and `make run`.
 - `build_android.sh [release|debug]`: builds the app with the engine inside.
 - `gen_layer_rules.py [--check]`: writes the layer rules for the features that exist. Run it after adding a feature.
+- `check_flutter_imports.sh`: checks the import rules of the app.
+- `check_structure.sh`: checks the folder plan without local files; part of `make check`.
