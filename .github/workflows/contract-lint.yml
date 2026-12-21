@@ -25,7 +25,7 @@ jobs:
           fetch-depth: 0  # full history for oasdiff vs release tags (AGY CV R2)
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.13'
       - name: Parse + ref-check openapi.yaml
         run: |
           pip install pyyaml jsonschema
@@ -56,7 +56,7 @@ jobs:
           print(f'ref check OK: {len(refs)} refs')
           PY
       - name: Spectral lint (OAS ruleset)
-        run: npx --yes @stoplight/spectral-cli lint contracts/openapi.yaml --ruleset contracts/.spectral.yaml
+        run: npx --yes @stoplight/spectral-cli@6.17.1 lint contracts/openapi.yaml --ruleset contracts/.spectral.yaml
 
       - name: Method contracts are current (layer_contract 2_method_contracts, contract checklist S5-L2-6.8)
         run: python3 -B docs/reviews/contract-design/gen_method_contracts.py --check
@@ -136,7 +136,7 @@ jobs:
         # contracts/oasdiff-levels.txt = a new response enum value is a WARNING (clients must tolerate unknown
         # values, api-detail 5.13) and still needs a changelog line.
         run: |
-          go install github.com/oasdiff/oasdiff@latest
+          go install github.com/oasdiff/oasdiff@v1.45.0
           export PATH="$PATH:$(go env GOPATH)/bin"
           BASE="$(git describe --tags --abbrev=0 2>/dev/null || echo HEAD~1)"
           PREV="$(mktemp -d)"
