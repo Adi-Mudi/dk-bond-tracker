@@ -7,7 +7,7 @@ VENV ?= $(CURDIR)/.venv
 PY := $(VENV)/bin/python -B
 export PYTHONDONTWRITEBYTECODE := 1
 C := --config apps/backend/pyproject.toml
-.PHONY: setup run test coverage lint format check build mock
+.PHONY: setup run test coverage lint format check build sync mock
 
 setup:   ## check the tools and install the locked packages
 	bash config/scripts/setup.sh
@@ -46,5 +46,11 @@ check:   ## records, locks, versions and folders
 	bash config/scripts/check_structure.sh
 build:   ## the Android release build with the engine inside
 	bash config/scripts/build_android.sh release
+sync:    ## after a merge: move the work branch straight to the new feat, without a merge commit
+	test -z "$$(git status --porcelain)" || { echo "commit or keep aside your changes first"; exit 1; }
+	git fetch --quiet --tags origin
+	git merge --ff-only --quiet origin/feat || { echo "no straight line: the branch has commits that feat does not have"; exit 1; }
+	git push --quiet origin HEAD
+	git log -1 --oneline
 mock:    ## a stand-in engine that answers from the contract, on port 4010 (needs Node.js 24)
 	npx --yes @stoplight/prism-cli@5.16.0 mock contracts/openapi.yaml --host 127.0.0.1 --port 4010
