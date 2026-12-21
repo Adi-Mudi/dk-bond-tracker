@@ -166,6 +166,13 @@ for sf in sorted(glob.glob(os.path.join(ROOT, "docs/build/step*-checklist-status
     step = next(s for s in flow_steps(load("tools/implementation-flow-checklist.json")) if s["step"] == int(n))
     if [(g["id"], g["title"]) for g in gate["checkpoints"]] != [(g["id"], g["title"]) for g in step["checkpoints"]]:
         P.append(f"step{n}-gate: checkpoints are not those of tools/implementation-flow-checklist.json step {n}")
+    signed = any(s["status"].startswith("signed") for s in plan["signatures"])
+    waiting = any("pending" in v.lower() for v in gate["auditors"].values())
+    for g in gate["checkpoints"]:
+        if g["status"] != "pass" and not str(g.get("note") or "").strip():
+            P.append(f"step{n}-gate {g['id']}: {g['status']} without a reason")
+        if g["status"] == "pass" and re.search(r"APPROVED|SIGNED", g["title"]) and (waiting or not signed):
+            P.append(f"step{n}-gate {g['id']}: pass before the reviewers and the signature")
     if not gate["conditions"]:
         P.append(f"step{n}-gate: no conditions list")
     for e in gate["conditions"]:
@@ -180,6 +187,10 @@ for sf in sorted(glob.glob(os.path.join(ROOT, "docs/build/step*-checklist-status
     if not gate["decision"].startswith("pending") and any("pending" in v.lower() for v in gate["auditors"].values()):
         P.append(f"step{n}-gate: decided while a reviewer is pending")
     for r in rows:
+        if r["status"] == "pass" and gate["decision"].startswith("pending") and r["title"] in ("DECISION RECORDED", "DECISION SHARED", "SIGN-OFF RECORDED"):
+            P.append(f"{rel} {r['subtab']} {r['id']}: pass while the gate decision is pending")
+        if r["title"] == "DOR AND DOD PUBLISHED" and "DEFINITION OF READY AND DONE PUBLISHED" in state:
+            state[r["title"]] = state["DEFINITION OF READY AND DONE PUBLISHED"]
         if r["title"] in state and r["status"] != state[r["title"]]:
             P.append(f"{rel} {r['subtab']} {r['id']}: {r['status']}, but the gate says {state[r['title']]} for {r['title']}")
 
@@ -194,6 +205,8 @@ for f in order["features"]:
     if f["status"] not in order["status_values"]:
         P.append(f"feature-order {f['feature']}: unknown status {f['status']}")
     x = src.get(f["feature"])
+    if x and (x["Status"] == "Deferred") != (f["status"] == "deferred"):
+        P.append(f"feature-order {f['feature']}: deferred here and in the inventory do not agree")
     for k, col in (("depends_on", "Depends On"), ("name", "Feature Name"), ("page", "Page"), ("release_slice", "Release slice")):
         if x and f[k] != x[col]:
             P.append(f"feature-order {f['feature']}: {k} differs from the inventory")

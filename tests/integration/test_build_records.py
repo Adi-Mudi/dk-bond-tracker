@@ -47,6 +47,11 @@ def early_go(d):
     d["decision"] = "go"
 
 
+def plan_signed_early(d):
+    d["checkpoints"][4]["status"] = "pass"
+    d["auditors"]["AGY"] = "pending"
+
+
 def decided_early(d):
     for c in d["checkpoints"]:
         c["status"] = "pass"
@@ -92,6 +97,10 @@ MISTAKES = [
     ("section of a text file", STATUS, put("items", 0, "evidence", ["AGENTS.md#x"]), "no section ids"),
     ("checkpoint removed", GATE, lambda d: d["checkpoints"].pop(), "checkpoints are not those"),
     ("no gate conditions", GATE, put("conditions", []), "no conditions list"),
+    ("signed checkpoint before the signature", GATE, plan_signed_early, "before the reviewers"),
+    ("checkpoint renamed", GATE, put("checkpoints", 1, "title", "OTHER"), "checkpoints are not those"),
+    ("checkpoint open, list says pass", GATE, lambda d: d["checkpoints"][1].update(status="pending", note="planted"), "but the gate says"),
+    ("deferred feature opened", ORDER, lambda d: next(f for f in d["features"] if f["status"] == "deferred").update(status="not started"), "do not agree"),
     ("decided while a reviewer is pending", GATE, decided_early, "a reviewer is pending"),
     ("unknown risk status", PLAN, put("risks", 0, "status", "banana"), "unknown status"),
     ("date and forecast", PLAN, put("milestones", 0, "date_kind", "forecast"), "not both"),
@@ -140,6 +149,18 @@ class BuildRecords(unittest.TestCase):
         code, out = self.check()
         self.assertEqual(code, 1)
         self.assertIn("not valid JSON", out)
+
+    def test_decision_recorded_while_pending_is_caught(self):
+        def edit(path, change):
+            p = os.path.join(self.root, path)
+            with open(p, encoding="utf-8") as f:
+                d = json.load(f)
+            change(d)
+            with open(p, "w", encoding="utf-8") as f:
+                f.write(json.dumps(d, indent=1, ensure_ascii=False) + "\n")
+        edit(GATE, lambda d: d.update(decision="pending"))
+        edit(STATUS, lambda d: next(r for r in d["items"] if r["title"] == "DECISION RECORDED").update(status="pass"))
+        self.assertIn("decision is pending", self.check()[1])
 
     def test_missing_last_newline_is_caught(self):
         p = os.path.join(self.root, SPIKE)
