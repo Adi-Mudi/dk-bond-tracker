@@ -1,4 +1,5 @@
 """Settings of the engine, read once at start (design S10-L1-1.1, S10-L2-3.1; list: design/backend/settings.json)."""
+
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass

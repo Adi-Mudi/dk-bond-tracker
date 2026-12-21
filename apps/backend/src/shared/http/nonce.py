@@ -1,4 +1,5 @@
 """The per-run nonce and its start channel, DKBT_DATA_DIR/run/nonce (design D8-3, S7-L1-1.1)."""
+
 import hmac
 import os
 import secrets

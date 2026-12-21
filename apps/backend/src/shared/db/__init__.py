@@ -2,6 +2,7 @@
 
 `migrate` is tools/db-changelog/migrate.py, the one runner the locked database design names. The build copies it and
 db/on-device next to main.py; on a computer apps/backend/run_dev.py puts it on the path."""
+
 import sqlite3
 from contextlib import closing
 from pathlib import Path

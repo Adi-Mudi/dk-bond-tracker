@@ -1,4 +1,5 @@
 """Base error types (design/backend/errors-logs/errors-and-logs.json). Services raise them; the HTTP edge answers them."""
+
 from collections.abc import Sequence
 from typing import ClassVar
 
@@ -22,7 +23,12 @@ class ValidationFailed(AppError):
 
 
 class AuthRequired(AppError):
-    code, status, title, text = "authRequired", 401, "Authentication required", "Missing or invalid X-DKBT-Nonce header."
+    code, status, title, text = (
+        "authRequired",
+        401,
+        "Authentication required",
+        "Missing or invalid X-DKBT-Nonce header.",
+    )
 
 
 class NotFound(AppError):
@@ -42,4 +48,9 @@ class RateLimited(AppError):
 
 
 class UpstreamFailed(AppError):
-    code, status, title, text = "fetchFailed", 502, "Upstream fetch failed", "The provider did not answer. Last-known data is kept; try again."
+    code, status, title, text = (
+        "fetchFailed",
+        502,
+        "Upstream fetch failed",
+        "The provider did not answer. Last-known data is kept; try again.",
+    )

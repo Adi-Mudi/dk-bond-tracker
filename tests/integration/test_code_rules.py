@@ -1,0 +1,131 @@
+"""The code rules hold for the engine, and each planted mistake is blocked (step 5 of the build)."""
+import importlib.util
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+CONFIG = str(ROOT / "apps/backend/pyproject.toml")
+CODE = [str(ROOT / "apps/backend"), str(ROOT / "config/scripts")]
+spec = importlib.util.spec_from_file_location("check_coverage", ROOT / "config/scripts/check_coverage.py")
+cov = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(cov)
+
+
+def run(*args, cwd=ROOT):
+    r = subprocess.run([sys.executable, "-B", "-m", *args], cwd=cwd, capture_output=True, text=True, check=False)
+    return r.returncode, r.stdout + r.stderr
+
+
+def mypy(*args, cwd):
+    return run("mypy", "--config-file", CONFIG, "--cache-dir", "/dev/null", *args, cwd=cwd)
+
+
+class TheCode(unittest.TestCase):
+    def test_format(self):
+        code, out = run("ruff", "format", "--no-cache", "--check", "--config", CONFIG, *CODE)
+        self.assertEqual(code, 0, out)
+
+    def test_rules(self):
+        code, out = run("ruff", "check", "--no-cache", "--config", CONFIG, *CODE)
+        self.assertEqual(code, 0, out)
+
+    def test_types(self):
+        code, out = mypy("backend/src", cwd=ROOT / "apps")
+        self.assertEqual(code, 0, out)
+
+
+class PlantedMistakes(unittest.TestCase):
+    def planted(self, text):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        p = Path(d.name) / "planted.py"
+        p.write_text(text, encoding="utf-8")
+        return p
+
+    def rule(self, text):
+        return run("ruff", "check", "--no-cache", "--config", CONFIG, "--output-format", "concise", str(self.planted(text)))
+
+    def test_clean_file_passes(self):
+        self.assertEqual(self.rule("def one() -> int:\n    return 1\n")[0], 0)
+
+    def test_unformatted(self):
+        p = self.planted("x = {  'a':1 }\n")
+        self.assertEqual(run("ruff", "format", "--no-cache", "--check", "--config", CONFIG, str(p))[0], 1)
+
+    def test_wrong_type(self):
+        p = self.planted('def one() -> int:\n    return "1"\n')
+        code, out = mypy(p.name, cwd=p.parent)
+        self.assertEqual(code, 1, out)
+        self.assertIn("Incompatible return value", out)
+
+    def test_query_built_from_text(self):   # CWE-89
+        code, out = self.rule('def q(db, name):\n    return db.execute(f"SELECT * FROM bonds WHERE name = \'{name}\'")\n')
+        self.assertEqual(code, 1)
+        self.assertIn("S608", out)
+
+    def test_password_in_the_code(self):   # CWE-798
+        code, out = self.rule('db_password = "' + "hunter" + '2-not-real"\n')
+        self.assertEqual(code, 1)
+        self.assertIn("S105", out)
+
+
+class Coverage(unittest.TestCase):
+    F = "apps/backend/src/a.py"
+    DIFF = f"--- a/{F}\n+++ b/{F}\n@@ -1,0 +1,10 @@\n+x\n"
+
+    def judge(self, run_lines, missed):
+        report = json.dumps({"files": {"/x/" + self.F: {"executed_lines": run_lines, "missing_lines": missed}}})
+        return cov.judge(cov.changed_lines(self.DIFF), cov.engine_lines(report), lambda f: "")
+
+    def test_counts_only_changed_lines(self):
+        tested, total, open_lines = self.judge([1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12])
+        self.assertEqual((tested, total, open_lines), (7, 10, {self.F: [8, 9, 10]}))
+
+    def test_file_without_any_test(self):
+        diff = self.DIFF.replace(self.F, "apps/frontend/lib/a.dart")
+        r = cov.judge(cov.changed_lines(diff), {}, lambda f: "import 'x';\n// text\nfinal a = 1;\n}\n")
+        self.assertEqual(r, (0, 1, {"apps/frontend/lib/a.dart": [3]}))
+
+    def test_tests_and_generated_files_are_left_out(self):
+        for name in ("apps/backend/tests/a.py", "apps/frontend/lib/core/network/generated/a.dart", "docs/a.json"):
+            self.assertEqual(cov.changed_lines(self.DIFF.replace(self.F, name)), {})
+
+    def test_app_report(self):
+        self.assertEqual(cov.app_lines("SF:lib/a.dart\nDA:1,2\nDA:3,0\n"), {"apps/frontend/lib/a.dart": ({1}, {3})})
+
+    def main(self, missed):
+        """The whole script, in a small repository of its own."""
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / self.F
+            src.parent.mkdir(parents=True)
+
+            def git(*a):
+                subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=/dev/null", *a],
+                               cwd=d, check=True, capture_output=True)
+            git("init", "-q")
+            src.write_text("", encoding="utf-8")
+            git("add", ".")
+            git("commit", "-qm", "start")
+            src.write_text("".join(f"x{i} = {i}\n" for i in range(10)), encoding="utf-8")
+            lines = {"executed_lines": list(range(1, 11 - missed)), "missing_lines": list(range(11 - missed, 11))}
+            (Path(d) / "e.json").write_text(json.dumps({"files": {self.F: lines}}), encoding="utf-8")
+            (Path(d) / "a.info").write_text("", encoding="utf-8")
+            r = subprocess.run([sys.executable, "-B", str(ROOT / "config/scripts/check_coverage.py"), "HEAD", "e.json", "a.info"],
+                               cwd=d, capture_output=True, text=True, check=False)
+            return r.returncode, r.stdout
+
+    def test_eighty_of_hundred_pass(self):
+        self.assertEqual(self.main(2)[0], 0)
+
+    def test_less_is_blocked(self):
+        code, out = self.main(3)
+        self.assertEqual(code, 1)
+        self.assertIn("70%", out)
+
+
+if __name__ == "__main__":
+    unittest.main()

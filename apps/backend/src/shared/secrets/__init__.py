@@ -2,6 +2,7 @@
 
 The engine asks the shell over the in-process byte channel of the embedded Python (ADR-BE-0008); nothing goes over HTTP,
 into a file or into the log."""
+
 import itertools
 import json
 import queue
@@ -63,7 +64,9 @@ class ShellSecretStore:
         number = next(self._numbers)
         box = self._waiting[number] = queue.SimpleQueue()
         try:
-            self._bridge.send_bytes(self._port, json.dumps({"id": number, "do": action, "name": name, "value": value}).encode())
+            self._bridge.send_bytes(
+                self._port, json.dumps({"id": number, "do": action, "name": name, "value": value}).encode()
+            )
             answer = box.get(timeout=self._limit)
         except queue.Empty:
             raise SecretStoreUnavailable from None

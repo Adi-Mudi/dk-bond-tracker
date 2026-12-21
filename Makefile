@@ -1,7 +1,13 @@
 # The one list of commands. Each works from the top folder after `make setup`.
-PY := $(CURDIR)/.venv/bin/python -B
+# another environment: make test VENV=/path/to/it
+# tests copy large files: use the project disk, not /tmp, and stop after 3 minutes instead of waiting forever
+export TMPDIR := $(CURDIR)/apps/frontend/build/tmp
+APP_TEST := mkdir -p $(TMPDIR) && cd apps/frontend && timeout -k 5 180 flutter test --no-pub
+VENV ?= $(CURDIR)/.venv
+PY := $(VENV)/bin/python -B
 export PYTHONDONTWRITEBYTECODE := 1
-.PHONY: setup run test lint format check build mock
+C := --config apps/backend/pyproject.toml
+.PHONY: setup run test coverage lint format check build mock
 
 setup:   ## check the tools and install the locked packages
 	bash config/scripts/setup.sh
@@ -9,17 +15,25 @@ run:     ## run the engine on this computer
 	bash config/scripts/run.sh
 test:    ## all tests: engine, repository, app
 	$(PY) -m pytest -q tests apps/backend/tests
-	cd apps/frontend && flutter test --no-pub
+	$(APP_TEST)
+coverage: ## at least 80% of the lines changed since feat are tested
+	mkdir -p tmp
+	COVERAGE_FILE=tmp/.coverage $(PY) -m pytest -q apps/backend/tests --cov=apps/backend/src --cov-report=json:tmp/engine-coverage.json --cov-report=
+	$(APP_TEST) --coverage --coverage-path=../../tmp/app-coverage.info
+	$(PY) config/scripts/check_coverage.py $$(git merge-base origin/feat HEAD) tmp/engine-coverage.json tmp/app-coverage.info
 lint:    ## code rules, layer rules and import rules
-	.venv/bin/ruff check apps/backend config/scripts
+	$(VENV)/bin/ruff check $(C) apps/backend config/scripts
+	$(VENV)/bin/ruff format $(C) --check apps/backend config/scripts
+	cd apps && $(VENV)/bin/mypy --config-file backend/pyproject.toml --cache-dir ../tmp/mypy backend/src
 	$(PY) config/scripts/gen_layer_rules.py --check
-	cd apps && PYTHONPATH=. ../.venv/bin/lint-imports --config backend/.importlinter.ini --no-logo --no-cache
+	cd apps && PYTHONPATH=. $(VENV)/bin/lint-imports --config backend/.importlinter.ini --no-logo --no-cache
 	bash config/scripts/check_flutter_imports.sh
 	$(PY) config/scripts/gen_theme.py --check
 	$(PY) config/scripts/gen_api_client.py --check
 	cd apps/frontend && dart format --output none --set-exit-if-changed lib test && flutter analyze --no-pub
 format:  ## write the standard code format
-	.venv/bin/ruff check --fix apps/backend config/scripts
+	$(VENV)/bin/ruff check $(C) --fix apps/backend config/scripts
+	$(VENV)/bin/ruff format $(C) apps/backend config/scripts
 	cd apps/frontend && dart format lib test
 	$(PY) config/scripts/gen_theme.py
 	$(PY) config/scripts/gen_api_client.py

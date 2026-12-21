@@ -64,6 +64,7 @@ TEST_EXEMPT["apps/frontend/test/core/storage/shell_log_test.dart"] = "tests the 
 TEST_EXEMPT["apps/frontend/test/core/storage/secret_store_test.dart"] = "tests the app side of the safe storage for secrets, not one feature"
 TEST_EXEMPT["apps/backend/tests/test_engine_start.py"] = "tests the engine start that every feature uses, not one feature"
 TEST_EXEMPT["apps/frontend/test/core/network/engine_test.dart"] = "tests the engine start that every feature uses, not one feature"
+TEST_EXEMPT["tests/integration/test_code_rules.py"] = "tests the code rules of the build, not one feature"
 STATUS = {"Draft", "Implemented", "Partial", "Verified", "Deferred", "Retired"}
 EVIDENCE_STATUS = {"Implemented", "Partial", "Verified"}  # the source documents give Draft / Deferred / Retired
 RTM_STATUS = {"accepted": "Draft", "on_hold": "Deferred", "superseded": "Retired"}

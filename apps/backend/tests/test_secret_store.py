@@ -1,4 +1,5 @@
 """The engine's side of the SecretStore: right answers to the right question, and never a fallback."""
+
 import json
 import sys
 import threading
