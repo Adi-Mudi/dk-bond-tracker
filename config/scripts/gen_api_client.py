@@ -232,8 +232,12 @@ def operation(path, shared, method, o):
     status, good = next((s, r) for s, r in o["responses"].items() if str(s)[0] in "23")
     if str(status)[0] == "3":
         return f"  // {op} is opened in the browser, not called by the app.\n"
-    outside = re.search(r"Outside calls?: (?!none|no )", o.get("description", ""))
-    wait = "Wait.backup" if op in ("createBackup", "restoreBackup") else "Wait.fetch" if outside else "Wait.read" if method == "get" else "Wait.save"
+    about = o.get("description", "")
+    limit = re.search(r"Time limit (\d+ \w+)", about)
+    if limit and limit[1] != "5 minutes":
+        sys.exit(f"{op}: no time class for {limit[1]}")
+    outside = re.search(r"Outside calls?: (?!none|no )", about)
+    wait = "Wait.backup" if limit else "Wait.fetch" if outside else "Wait.read" if method == "get" else "Wait.save"
     call = ", ".join([f"'{method.upper()}'", dart_string(path), wait, *extra])
     params = "{" + ", ".join(sorted(args, key=lambda a: not a.startswith("required"))) + "}" if args else ""
     doc = "  /// " + re.sub(r"\s+", " ", o["summary"]).strip() + "\n"

@@ -164,10 +164,10 @@ class EngineApi {
   Future<Answer<RestoreResult>> restoreBackup({required String backupId, required RestoreBackupRequest body, String? idempotencyKey}) => _client.send('POST', '/backups/${Uri.encodeComponent(backupId)}/restore', Wait.backup, idempotencyKey: idempotencyKey, body: body.toJson(), read: (json, etag) => Answer(RestoreResult.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Turn the extra lock on, or change its password
-  Future<Answer<BackupResult>> setExtraLock({required SetExtraLockRequest body, String? idempotencyKey}) => _client.send('POST', '/backups/extra-lock', Wait.fetch, idempotencyKey: idempotencyKey, body: body.toJson(), read: (json, etag) => Answer(BackupResult.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<BackupResult>> setExtraLock({required SetExtraLockRequest body, String? idempotencyKey}) => _client.send('POST', '/backups/extra-lock', Wait.backup, idempotencyKey: idempotencyKey, body: body.toJson(), read: (json, etag) => Answer(BackupResult.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Turn the extra lock off
-  Future<Answer<BackupResult>> removeExtraLock({String? idempotencyKey}) => _client.send('POST', '/backups/extra-lock/remove', Wait.fetch, idempotencyKey: idempotencyKey, read: (json, etag) => Answer(BackupResult.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<BackupResult>> removeExtraLock({String? idempotencyKey}) => _client.send('POST', '/backups/extra-lock/remove', Wait.backup, idempotencyKey: idempotencyKey, read: (json, etag) => Answer(BackupResult.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Check that the owner still knows the password
   Future<Answer<ExtraLockCheck>> checkExtraLock({required CheckExtraLockRequest body, String? idempotencyKey}) => _client.send('POST', '/backups/extra-lock/check', Wait.save, idempotencyKey: idempotencyKey, body: body.toJson(), read: (json, etag) => Answer(ExtraLockCheck.fromJson(json as Map<String, dynamic>), etag: etag));

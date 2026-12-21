@@ -110,6 +110,12 @@ void main() {
     },
   );
 
+  test('a value of a newer contract does not break the app', () {
+    expect(AlertSeverity.parse('newValue'), AlertSeverity.unrecognized);
+    expect(BondStatus.parse(null), BondStatus.unrecognized);
+    expect(BondStatus.parse('On-going'), BondStatus.onGoing);
+  });
+
   testWidgets('each kind of call has its own time limit', (tester) async {
     for (final (seconds, call) in <(int, Future<Object?> Function(EngineApi))>[
       (5, (e) => e.getSyncState()),
@@ -120,6 +126,18 @@ void main() {
         (e) =>
             e.createBackup(body: const CreateBackupRequest(automatic: false)),
       ),
+      (
+        300,
+        (e) => e.restoreBackup(
+          backupId: 'a',
+          body: const RestoreBackupRequest(password: null),
+        ),
+      ),
+      (
+        300,
+        (e) => e.setExtraLock(body: const SetExtraLockRequest(password: 'x')),
+      ),
+      (300, (e) => e.removeExtraLock()),
     ]) {
       var calls = 0;
       final e = EngineApi(
