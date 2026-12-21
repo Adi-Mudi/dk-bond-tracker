@@ -16,14 +16,18 @@ on:
       - 'design/backend/data-access/service-notes.json'
       - 'docs/reviews/contract-design/gen_method_contracts.py'
       - '.github/workflows/contract-lint.yml'
+permissions:
+  contents: read
+
 jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0  # full history for oasdiff vs release tags (AGY CV R2)
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
       - name: Parse + ref-check openapi.yaml
@@ -126,7 +130,7 @@ jobs:
           PY
 
       - name: Breaking-change diff vs last release (CV.5 / F-CV-02)
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: 'stable'
       - name: Run oasdiff (first-release baseline skips cleanly)

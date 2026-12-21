@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Security checks, the same here and on GitHub: known weak or harmful packages, forgotten keys, safe workflow files.
+# Usage: config/scripts/security.sh [packages|secrets|workflows ...]   no word: all three. A tool that cannot run is a failure.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+BIN="${DKBT_TOOLS:-$HOME/.cache/dkbt-tools}"; mkdir -p "$BIN"
+
+# fetch NAME FILE URL SHA256: downloads one pinned tool once; the checksum is looked at before every run
+fetch() {
+  local dir="$BIN/$1-${4:0:12}"
+  if ! echo "$4  $dir/$2" | sha256sum --quiet -c - >/dev/null 2>&1; then
+    mkdir -p "$dir"; curl -fsSL --retry 3 --max-time 120 -o "$dir/$2" "$3"
+    echo "$4  $dir/$2" | sha256sum --quiet -c - || { echo "$1: not the recorded file, not used"; exit 1; }
+  fi
+  case "$2" in *.tar.gz) tar -xzf "$dir/$2" -C "$dir";; *) install -m 755 "$dir/$2" "$dir/$1";; esac
+  TOOL="$(find "$dir" -type f -name "$1" | head -1)"; [ -n "$TOOL" ] || { echo "$1: program not found"; exit 1; }
+}
+
+packages() {   # OSV data: known weaknesses and the list of harmful packages (MAL-); the lock files name every package, nothing is looked up
+  fetch osv-scanner osv-scanner_linux_amd64 https://github.com/google/osv-scanner/releases/download/v2.7.0/osv-scanner_linux_amd64 \
+    160c6253e2922e9e0a6a9771c5c4c40a4b3c6090b34a3cdd5e80c96cc2e4218b
+  local lists=() f
+  for f in apps/backend/requirements*.lock; do lists+=(-L "requirements.txt:$f"); done
+  "$TOOL" scan source --no-resolve "${lists[@]}" -L apps/frontend/pubspec.lock -L gradle.lockfile:apps/frontend/android/app/gradle.lockfile
+}
+
+secrets() {   # every commit that leads to this one
+  fetch gitleaks gitleaks_8.30.1_linux_x64.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+    551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+  "$TOOL" git --redact --no-banner --verbose --log-opts=HEAD --gitleaks-ignore-path config/settings/security/gitleaks-ignore.txt .
+}
+
+workflows() {
+  fetch actionlint actionlint_1.7.12_linux_amd64.tar.gz https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz \
+    8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+  "$TOOL"
+  fetch zizmor zizmor-x86_64-unknown-linux-gnu.tar.gz https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-x86_64-unknown-linux-gnu.tar.gz \
+    3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43
+  "$TOOL" --offline .github
+}
+
+[ $# -gt 0 ] || set -- packages secrets workflows
+for part in "$@"; do
+  case "$part" in packages|secrets|workflows) echo "== $part"; "$part";; *) echo "unknown part: $part"; exit 1;; esac
+done
+echo "security: no problem found"

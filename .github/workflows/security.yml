@@ -1,0 +1,25 @@
+# Step 6, part 2 (the Developer's yes, 2026-12-21): the same checks as `make security`. No secret is used.
+name: security
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Packages, forgotten keys, workflow files
+        run: bash config/scripts/security.sh
