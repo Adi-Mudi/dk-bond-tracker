@@ -4,6 +4,28 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-21 — 2.2.0+the-app-s-own-error-log
+
+### Added
+
+- app-shell: the app's own error log, strict code rules, mock server, Gradle lock (step 3, eighth piece) (478a1e7a)
+- engine: safe storage for secrets through the app, proved on Android (step 3, seventh piece) (38a09d3c)
+- app-shell: API client generated from the contract; the app stays locked without a phone lock (step 3, sixth piece) (cc601c1d)
+- app-shell: app lock with the locked page, no picture in the recent-apps view, warning dot on a failed sync (step 3, fifth piece) (568e861e)
+- app-shell: top bar, bottom menu, More sheet and routing from the locked design (step 3, fourth piece) (6898c9f1)
+- app-shell: start and fault pages, theme, fonts and words from the locked design (step 3, third piece) (7e389b6c)
+- engine: app, engine and database start together on Android (step 3, first piece) (391d58af)
+
+### Fixed
+
+- foundation: seven small audit points of step 3 closed; both auditors passed (64e4643b)
+- foundation: the 19 audit findings of Kimi on step 3 repaired (0a938018)
+- engine: two error titles are those of the contract; 25 foundation points counted more strictly (2d19693e)
+- app-shell: the 5 minute limit comes from the contract, so the extra-lock calls have it too (5091a11e)
+- app-shell: start and fault pages match the locked screens exactly, two check gaps closed (a6c9350e)
+- checks: helpers have no network or storage access, and empty folders are refused (55a03573)
+- engine: every error answer has the contract's form, also 405, 406, 413 and 415 (200812da)
+
 ## [2.1.7] - 2026-12-21 — 2.1.7+change-request-number-cr-api-16
 
 ### Fixed
