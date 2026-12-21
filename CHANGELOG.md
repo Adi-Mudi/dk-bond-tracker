@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-12-21 — 2.2.1+small-audit-points-of-step-4
+
+### Changed
+
+- build: small audit points of step 4, first part, closed (85cc0a39)
+- build: review rules by risk in the source policy (be0953e0)
+- release: the version job writes with its own key, so that feat can be closed for direct changes (09f584a5)
+- security: tell where to report a weakness privately (7f08c813)
+- tools: remove the unused test tool newman with its weak packages (c1d42c7e)
+- project: the project is open source, for everyone to read, change and send pull requests (252f12e0)
+
 ## [2.2.0] - 2026-12-21 — 2.2.0+the-app-s-own-error-log
 
 ### Added
