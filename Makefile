@@ -15,10 +15,12 @@ lint:    ## code rules, layer rules and import rules
 	$(PY) config/scripts/gen_layer_rules.py --check
 	cd apps && PYTHONPATH=. ../.venv/bin/lint-imports --config backend/.importlinter.ini --no-logo --no-cache
 	bash config/scripts/check_flutter_imports.sh
+	$(PY) config/scripts/gen_theme.py --check
 	cd apps/frontend && dart format --output none --set-exit-if-changed lib test && flutter analyze --no-pub
 format:  ## write the standard code format
 	.venv/bin/ruff check --fix apps/backend config/scripts
 	cd apps/frontend && dart format lib test
+	$(PY) config/scripts/gen_theme.py
 check:   ## records, locks, versions and folders
 	$(PY) tools/versioning/check_versions.py --base origin/feat
 	$(PY) tools/versioning/check_locks.py

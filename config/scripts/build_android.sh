@@ -33,4 +33,12 @@ MARK="$PWD/build/site-packages.done"; SUM="$(cat "$LOCK" pubspec.lock | sha256su
 SKIP=(); if [ "$(cat "$MARK" 2>/dev/null)" = "$SUM" ]; then SKIP=(--skip-site-packages); else rm -f "$MARK"; fi   # same package list: keep the packages of the last build
 dart run serious_python:main package "$ENGINE" -p Android --compile-packages --cleanup-packages "${SKIP[@]}" -r -r -r "$LOCK"
 echo "$SUM" > "$MARK"
-flutter build apk --no-pub "--$MODE" --target-platform android-arm64,android-x64 --split-per-abi
+# Python itself and its bridge come from GitHub without a checksum; ours are in python-android.sha256 (new version: new list)
+SUMS="$ROOT/apps/backend/python-android.sha256"; CACHE="${FLET_CACHE_DIR:-$HOME/.flet/cache}"
+apk() { flutter build apk --no-pub "--$MODE" --target-platform android-arm64,android-x64 --split-per-abi; }
+if (cd "$CACHE" 2>/dev/null && sha256sum --quiet -c "$SUMS" 2>/dev/null); then
+  DKBT_GRADLE_OFFLINE=1 apk || { echo "offline build failed, trying again with internet"; apk; }
+else
+  apk
+fi
+(cd "$CACHE" && sha256sum --quiet -c "$SUMS") || { echo "a Python file for Android is not the recorded one: do not use this build"; rm -rf build/app/outputs/flutter-apk; exit 1; }

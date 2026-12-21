@@ -1,6 +1,6 @@
 # adr
 
-Project-level decisions. `0005` lists the tools the Developer fixed; `0006` to `0023` are written by `tools/stack/gen_decisions.py` from `docs/stack/decision-matrix.json`, so change the matrix and not the record.
+Project-level decisions. `0005` lists the tools the Developer fixed; `0006` to `0024` are written by `tools/stack/gen_decisions.py` from `docs/stack/decision-matrix.json`, so change the matrix and not the record.
 The three-digit files are older folder decisions; their numbers stay because other records cite them.
 
 - [`0001-folder-structure.md`](0001-folder-structure.md): ADR-0001: Folder structure tailoring (structure.json 1.0.0)
@@ -28,6 +28,7 @@ The three-digit files are older folder decisions; their numbers stay because oth
 - [`0021-sbom.json`](0021-sbom.json): Stack: software list (SBOM)
 - [`0022-android-toolchain.json`](0022-android-toolchain.json): Stack: Android build tools
 - [`0023-app-folder-path.json`](0023-app-folder-path.json): Stack: path of the app's private folder
+- [`0024-app-fonts.json`](0024-app-fonts.json): Stack: fonts of the app
 - [`003-planning-stage-tree.json`](003-planning-stage-tree.json): Docs planning-stage tree — README entry point, four living planning docs, per-feature specs, contracts
 - [`004-design-docs-folder.json`](004-design-docs-folder.json): Design documentation folder — community-researched structure for docs/design/
 - [`005-top-level-folders.json`](005-top-level-folders.json): Top-level contracts/, design/, db/ folders — developer target tree

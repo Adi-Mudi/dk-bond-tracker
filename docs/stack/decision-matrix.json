@@ -1,6 +1,6 @@
 {
  "id": "stack-decision-matrix",
- "version": "0.1.1-dev.1+app-folder-path",
+ "version": "0.1.1-dev.2+bundled-fonts-added",
  "date": "2026-12-21",
  "scored_by": "Claude (tech lead); reviewers: AGY (security), OpenCode (developer)",
  "method": "pass / fail first (licence, Android support, not discontinued), then 1 (poor) to 5 (best) per criterion; total = sum of weight x score / 100; sensitivity = each weight moved by 10 points up and down, the others scaled",
@@ -533,6 +533,32 @@
    "why": "the app must tell the engine where its private folder is; the package is from the Flutter team and is already in the build through serious_python, so nothing new ships",
    "risk": "none known beyond a normal package update",
    "revisit": "the next Flutter upgrade"
+  },
+  {
+   "adr": "0024",
+   "slug": "app-fonts",
+   "area": "fonts of the app",
+   "component": "ST-46, ST-47",
+   "chosen": "Inter 4.001 and JetBrains Mono 2.211 as files in the app",
+   "options": {
+    "Inter 4.001 and JetBrains Mono 2.211 as files in the app": [
+     5,
+     5,
+     5,
+     5,
+     4
+    ],
+    "google_fonts package (loads fonts from the internet)": [
+     2,
+     4,
+     3,
+     2,
+     3
+    ]
+   },
+   "why": "the locked design uses these two fonts; as files they work without internet and no outside server sees the phone. Their licence, SIL OFL 1.1, allows this; the app shows it on its licence page",
+   "risk": "about 1 MB more in the app",
+   "revisit": "a change of the fonts in the locked design"
   }
  ],
  "note_on_scores": "fit weighs most and compares with designs that are already locked, so a tool the design names starts ahead; that is intended: replacing it would reopen a lock"

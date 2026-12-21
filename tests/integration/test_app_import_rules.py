@@ -22,6 +22,8 @@ class AppImportRules(unittest.TestCase):
             "main.dart": "import 'package:app/features/goals/presentation/pages/goals_page.dart';",
             GOALS + "presentation/pages/goals_page.dart": "import 'package:app/core/network/engine.dart';\nimport 'package:app/features/goals/data/repositories/r.dart';",
             GOALS + "data/services/s.dart": "import 'package:http/http.dart';\nimport 'package:app/features/goals/domain/entities/goal.dart';",
+            "core/theme/app_theme.dart": "final a = Color(0xFF000000);",
+            "core/widgets/a.dart": "final a = AppColor.ink; final b = Colors.transparent;",
             GOALS + "domain/entities/goal.dart": "/* import '../x.dart'; */\npart 'goal.g.dart';"})
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
@@ -37,6 +39,9 @@ class AppImportRules(unittest.TestCase):
             GOALS + "presentation/b.dart": "import 'package:http/http.dart';",
             GOALS + "presentation/c.dart": "import '../x.dart';",
             GOALS + "presentation/d.dart": "import 'package:app/core/a.dart'\n    if (dart.library.io) 'package:app/features/alerts/data/x.dart';",
+            "core/widgets/c.dart": "final a = Color(0xFF000000);",
+            "core/widgets/d.dart": "final a = Colors.red;",
+            "core/widgets/e.dart": "final a = TextStyle(fontSize: 14);",
             "core/b.dart": app + "main.dart';"}.items():
             with self.subTest(name):
                 r = self.check({name: line + "\n"})

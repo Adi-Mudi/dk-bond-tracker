@@ -103,6 +103,7 @@ def test_a_foreign_file_is_refused_and_left_alone(tmp_path, monkeypatch):
     monkeypatch.setenv("DKBT_DATA_DIR", str(tmp_path))
     assert main(CHANGELOG) == 3
     assert (tmp_path / "bonds.db").read_bytes() == b"not a database" * 100
+    assert (tmp_path / "run/stopped").exists()
     assert not (tmp_path / "run/nonce").exists() and "db_open_failed" in log_text(tmp_path)
     log.stop()
 
@@ -136,3 +137,16 @@ def test_entry_point_runs_as_the_phone_runs_it(tmp_path, monkeypatch):
     monkeypatch.setattr(start, "main", lambda folder: used.append(folder) or 0)
     exec(compile((ROOT / "apps/backend/src/main.py").read_text(encoding="utf-8"), "main.py", "exec"), {"__name__": "__main__"})  # noqa: S102 — our own file
     assert used == [tmp_path / "on-device"]
+
+
+def test_stop_marker_is_written_also_after_an_unexpected_error(tmp_path, monkeypatch):
+    from backend.src import app as start
+
+    def broken(_):
+        raise RuntimeError("unexpected")
+
+    monkeypatch.setenv("DKBT_DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(start, "run", broken)
+    with pytest.raises(RuntimeError):
+        start.main(CHANGELOG)
+    assert (tmp_path / "run/stopped").exists()

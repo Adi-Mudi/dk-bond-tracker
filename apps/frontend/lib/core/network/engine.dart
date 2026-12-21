@@ -28,24 +28,40 @@ class Engine {
   final Duration limit;
   final http.Client _client;
   String? _nonce;
+  bool _running = false;
 
   File get _keyFile => File('${dataDir.path}/run/nonce');
+  File get _stopped => File('${dataDir.path}/run/stopped');
 
   /// Completes with the contract version when the engine is ready.
+  ///
+  /// It can be called again after [EngineNotReady]. A second engine is started
+  /// only when the first one has stopped; a slow one is waited for again.
   Future<String> start({required bool release}) async {
-    if (_keyFile.existsSync()) _keyFile.deleteSync();
+    if (_running && !_stopped.existsSync()) return _wait(() => false);
+    for (final old in [_keyFile, _stopped]) {
+      if (old.existsSync()) old.deleteSync();
+    }
     _nonce = null;
+    _running = true;
     var failed = false;
     unawaited(
       run({
         'DKBT_DATA_DIR': dataDir.path,
         'DKBT_PORT': '$port',
         'DKBT_BUILD': release ? 'release' : 'debug',
-      }).onError((_, _) => failed = true),
+      }).onError((_, _) {
+        failed = true;
+        _running = false;
+      }),
     );
+    return _wait(() => failed);
+  }
+
+  Future<String> _wait(bool Function() failed) async {
     final clock = Stopwatch()..start();
     while (clock.elapsed < limit) {
-      if (failed) break;
+      if (failed() || _stopped.existsSync()) break;
       final version = await _health();
       if (version != null) return version;
       await Future<void>.delayed(poll);

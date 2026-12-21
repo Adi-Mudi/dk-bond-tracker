@@ -78,4 +78,38 @@ void main() {
     );
     await expectLater(e.start(release: false), throwsA(isA<EngineNotReady>()));
   });
+
+  test('a slow engine is waited for again, not started twice', () async {
+    var runs = 0;
+    var ready = false;
+    final e = engine(
+      (_) async => runs++,
+      (_) async => ready
+          ? http.Response('{"status":"ok","version":"1.0.0"}', 200)
+          : http.Response('', 503),
+    );
+    await expectLater(e.start(release: true), throwsA(isA<EngineNotReady>()));
+    await writeKey('late');
+    ready = true;
+    expect(await e.start(release: true), '1.0.0');
+    expect(runs, 1);
+  });
+
+  test('a stopped engine is noticed at once and started again', () async {
+    var runs = 0;
+    final marker = File('${dir.path}/run/stopped');
+    final e = engine((_) async {
+      if (++runs == 1) {
+        marker.createSync(recursive: true);
+      } else {
+        expect(marker.existsSync(), isFalse);
+        await writeKey('new');
+      }
+    }, (_) async => http.Response('{"status":"ok","version":"1.0.0"}', 200));
+    final clock = Stopwatch()..start();
+    await expectLater(e.start(release: true), throwsA(isA<EngineNotReady>()));
+    expect(clock.elapsedMilliseconds, lessThan(150));
+    expect(await e.start(release: true), '1.0.0');
+    expect(runs, 2);
+  });
 }
