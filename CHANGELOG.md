@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.1.7] - 2026-12-21 — 2.1.7+change-request-number-cr-api-16
+
+### Fixed
+
+- backend: change request number CR-API-16, because CR-API-14 was already used (d08d484e)
+- backend: two of the new points are partial until CR-API-14, settings check refuses secret values (82fc36db)
+
 ## [2.1.6] - 2026-12-21 — 2.1.6+stitch-link-hosted-service-replacements-contribution
 
 ### Fixed
