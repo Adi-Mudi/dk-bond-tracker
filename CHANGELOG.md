@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.2.2] - 2026-12-21 — 2.2.2+audit-result-of-step-3-protect
+
+### Changed
+
+- reviews: audit result of step 3, protect the source (746827c5)
+- build: write the missing source rules after the Kimi audit (8ec5ba9c)
+- build: step 3 answers corrected after the OpenCode audit (9b95f976)
+- build: step 3, protect the source, checklist and gate (87491685)
+- tools: checklist kit 2.5.557, records moved to its step numbers (0cf98e62)
+
 ## [2.2.1] - 2026-12-21 — 2.2.1+small-audit-points-of-step-4
 
 ### Changed
