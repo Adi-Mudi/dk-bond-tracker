@@ -13,6 +13,7 @@ from pathlib import Path
 LIMIT = 80
 COUNTED = re.compile(r"^(apps/backend/src/.*\.py|apps/frontend/lib/.*\.dart)$")
 GENERATED = re.compile(r"/generated/|/l10n/app_localizations|core/theme/app_theme\.dart$|\.(g|freezed)\.dart$")
+HIDDEN = re.compile(r"coverage:ignore-(?:line|start|file)|pragma: no cover")
 NO_CODE = re.compile(r"^\s*(//.*|#.*|import .*|export .*|part .*|library.*|[\s{}()\[\],;]*)$")
 
 
@@ -68,13 +69,22 @@ def judge(changed, measured, read):
     return tested, total, open_lines
 
 
+def hidden(changed, read):
+    """Changed files that take lines out of the count: the report of the app does not even name such lines."""
+    return [name for name in sorted(changed) if HIDDEN.search(read(name))]
+
+
 def main(base, engine, app):
     diff = subprocess.run(["git", "diff", "-U0", "--no-color", base], capture_output=True, text=True, check=True)
     measured = engine_lines(Path(engine).read_text(encoding="utf-8")) | app_lines(Path(app).read_text(encoding="utf-8"))
     if not measured:
         print("coverage: the reports are empty")
         return 1
-    tested, total, open_lines = judge(changed_lines(diff.stdout), measured, lambda f: Path(f).read_text("utf-8"))
+    changed = changed_lines(diff.stdout)
+    if names := hidden(changed, lambda f: Path(f).read_text("utf-8")):
+        print("coverage: lines are taken out of the count, write a test instead:", ", ".join(names))
+        return 1
+    tested, total, open_lines = judge(changed, measured, lambda f: Path(f).read_text("utf-8"))
     share = 100 * tested / total if total else 100
     for name, lines in open_lines.items():
         print(f"  not tested: {name}: {', '.join(map(str, lines[:20]))}")

@@ -173,6 +173,13 @@ def form_problem(path, old_text, new_text, exempt):
     return []
 
 
+def check_start(path, start, versions):
+    """The first commit of the branch that changed the file must already raise its version."""
+    if versions and start is not None and versions[0] == start:
+        return [f"{path}: the first change on this branch kept the version '{start}' — raise it in the same commit"]
+    return []
+
+
 def check_history(path, versions):
     """Problems in the branch's own commits for one file: versions = the file's version after each
     commit that changed it, oldest first. Once the -dev.N form appears, the number stays the same
@@ -240,7 +247,8 @@ def staged_problems(base):
         old, new = git("show", f"{base}:{f}"), git("show", f":{f}")
         start = start_text(base, f) if branch_shas(base, f) else git("show", f"{fork}:{f}")
         problems += check_one(f, old, new, start, f in base_lined)
-        problems += check_history(f, [*branch_versions(base, f), read_version(new, f)])
+        versions = [*branch_versions(base, f), read_version(new, f)]
+        problems += check_history(f, versions) + check_start(f, read_version(start, f) if start else None, versions[:-1])
         problems += form_problem(f, old, new, f in base_lined)
     return len(files), problems
 
@@ -332,7 +340,8 @@ def main():
     base_lined = baselined_paths()
     for f in files:
         problems += check_one(f, git("show", f"{a.base}:{f}"), open(f, encoding="utf-8").read(), start_text(a.base, f), f in base_lined)
-        problems += check_history(f, branch_versions(a.base, f))
+        versions, start = branch_versions(a.base, f), start_text(a.base, f)
+        problems += check_history(f, versions) + check_start(f, read_version(start, f) if start else None, versions)
         problems += form_problem(f, git("show", f"{a.base}:{f}"), open(f, encoding="utf-8").read(), f in base_lined)
     for p in problems:
         print("::error::" + p if "GITHUB_ACTIONS" in __import__("os").environ else "ERROR " + p)

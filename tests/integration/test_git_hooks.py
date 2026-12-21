@@ -69,6 +69,21 @@ class Hooks(unittest.TestCase):
         self.assertEqual(self.commit("1.0.1-dev.2+second-change-made", 2, "docs: " + "x" * 70)[0], 1)
         self.assertEqual(self.commit("1.0.1-dev.2+second-change-made", 2, "changed the record a little")[0], 1)
 
+    def test_first_change_must_raise_too(self):
+        self.write("2.0.0+other-record-written", 0)
+        (self.top / "record.json").rename(self.top / "other.json")
+        self.git("checkout", "-q", "record.json")
+        self.git("add", ".")
+        self.git("commit", "-qm", "docs: other record", "--no-verify")
+        self.git("update-ref", "refs/remotes/origin/feat", "HEAD")
+        for version, body in (("2.0.0+other-record-written", 1), ("2.0.1-dev.1+other-record-changed", 2)):
+            (self.top / "other.json").write_text(json.dumps({"version": version, "body": body}), encoding="utf-8")
+            self.git("add", ".")
+            self.git("commit", "-qm", "docs: change it", "--no-verify")
+        code, out = self.git("push", "-q", ".", "HEAD:refs/heads/there", ok=False)
+        self.assertEqual(code, 1)
+        self.assertIn("first change on this branch", out)
+
     def test_push_looks_at_every_commit(self):
         self.git("init", "-q", "--bare", "../remote.git")
         self.git("remote", "add", "there", "../remote.git")

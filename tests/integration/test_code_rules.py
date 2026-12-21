@@ -4,6 +4,7 @@ import json
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -51,6 +52,14 @@ class TheCode(unittest.TestCase):
                 if "noqa" in line or "type: ignore" in line:
                     self.assertRegex(line, r"(noqa: [A-Z]+\d+|type: ignore\[[\w-]+\]).* - \w+", f.name)
 
+    def test_switched_off_rules_are_in_the_list(self):
+        off = tomllib.loads(Path(CONFIG).read_text(encoding="utf-8"))["tool"]["ruff"]["lint"]["per-file-ignores"]
+        rows = json.loads((ROOT / "docs/coding-standards.json").read_text(encoding="utf-8"))["exceptions"]["list"]
+        for where, rules in off.items():
+            place = where.strip("*/").removesuffix("/*.py")
+            named = {r for row in rows if row["where"].endswith(place) for r in row["rule"].split(", ")}
+            self.assertEqual(set(rules) - named, set(), where)
+
     def test_files_stay_small(self):
         files = [*(ROOT / "apps/backend/src").rglob("*.py"), *(ROOT / "apps/frontend/lib").rglob("*.dart")]
         self.assertGreater(len(files), 20)
@@ -95,12 +104,14 @@ class PlantedMistakes(unittest.TestCase):
 
     def test_key_in_the_code(self):   # CWE-798, names that Ruff does not know
         long = "MIIEvQIBADANBg" + "kqhkiG9w0"
-        for line in (f'API_KEY = "{long}"', f"private_key: str = '{long}'", f"const clientSecret = '{long}';", f"storePassword={long!r}",
+        for line in (f'API_KEY = "{long}"', f"private_key: str = '{long}'", f"const clientSecret = '{long}';", f"storePassword={long!r}", f"KEY = '{long}'", f"stripe_key = '{long}'",
                      f'{{"api_key": "{long}"}}', "x = 'sk_" + "live_" + "a1b2c3d4e5'", "-----BEGIN " + "PRIVATE KEY-----"):
             self.assertTrue(keys.problems("planted.py", line), line)
 
     def test_words_about_keys_are_no_keys(self):
-        for line in ("API_KEY = os.environ['API_KEY']", "final key = await store.read(name);", "token = secrets.token_urlsafe(32)", "label = 'your key'"):
+        for line in ("API_KEY = os.environ['API_KEY']", "final key = await store.read(name);", "token = secrets.token_urlsafe(32)", "label = 'your key'",
+                     "token_url = 'https://example.com/token'", "api_key_header = 'X-DKBT-Nonce'", "secret_name = 'bond-tracker-secret'",
+                     "final key = 'watchlist-page'", "'idempotency_key': '3f2b8c1e-9a4d-4e6f-8b2a-1c3d5e7f9a0b'"):
             self.assertEqual(keys.problems("planted.py", line), [], line)
 
     def test_no_key_in_any_file(self):
@@ -124,6 +135,11 @@ class Coverage(unittest.TestCase):
         report = json.dumps({"files": {self.F: {"executed_lines": [1], "missing_lines": [], "excluded_lines": [2, 3]}}})
         r = cov.judge(cov.changed_lines(self.DIFF), cov.engine_lines(report), lambda f: "")
         self.assertEqual(r, (1, 3, {self.F: [2, 3]}))
+
+    def test_hidden_lines_are_refused(self):
+        for text in ("a(); // coverage:ignore-line", "// coverage:ignore-start", "// coverage:ignore-file", "x()  # pragma: no cover"):
+            self.assertEqual(cov.hidden({self.F: {1}}, lambda f, t=text: t), [self.F])
+        self.assertEqual(cov.hidden({self.F: {1}}, lambda f: "a();"), [])
 
     def test_file_without_any_test(self):
         diff = self.DIFF.replace(self.F, "apps/frontend/lib/a.dart")

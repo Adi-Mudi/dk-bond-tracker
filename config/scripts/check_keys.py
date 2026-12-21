@@ -1,7 +1,8 @@
 """Stops a key or password written into the code (CWE-798). Ruff looks only at names like password, secret and token.
 
 Usage: check_keys.py [FILE...]; without files it reads every code file git knows, except legacy/. A made-up value in a
-test carries the words `not a real key` on its line. Push protection of GitHub knows the forms of real keys."""
+test carries the words `not a real key` on its line. Not seen: a key shorter than 8 signs or under a name that says
+nothing. Push protection of GitHub knows the forms of real keys."""
 
 import re
 import subprocess
@@ -13,9 +14,14 @@ NAME = (
     r"(?:api|access|private|secret|signing|encryption|client|auth|store)_?(?:key|secret|token|password)"
     r"|password|passwd|secret|token"
 )
+# the name of a thing about a key, or an address, is no key
+ABOUT = r"(?!\w*_?(?:url|uri|name|header|id|file|path|type|label|env|alias)\b)"
 RULES = {
     "a key or password as a text": re.compile(
-        rf"(?i)[\w.]*(?:{NAME})\w*[\"']?\s*(?::\s*\w+\s*)?(?:=|:|=>)\s*[rbf]?[\"']([^\"'\s$]{{8,}})[\"']"
+        rf"(?i)\b{ABOUT}\w*(?:{NAME})\w*[\"']?\s*(?::\s*\w+\s*)?(?:=|:|=>)\s*[rbf]?[\"'](?!\w+://)([^\"'\s$]{{8,}})[\"']"
+    ),
+    "a long mixed text under the name key": re.compile(
+        r"(?i)\b(?!\w*(?:idempotency|install|primary|foreign|cache|sort)_?key)\w*key[\"']?\s*(?::\s*\w+\s*)?(?:=|:)\s*[\"'](?=[^\"']*\d)(?=[^\"']*[a-z])[\w+/=-]{16,}[\"']"
     ),
     "a private key": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
     "a known form of key": re.compile(r"\b(?:sk_live_|ghp_|github_pat_|AIza|AKIA|xox[abp]-)[\w-]{8,}"),

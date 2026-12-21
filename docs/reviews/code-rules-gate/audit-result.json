@@ -1,0 +1,150 @@
+{
+ "$schema": "tools/master-files/audit-result.schema.json",
+ "id": "AUDIT-code-rules-gate",
+ "title": "Audit result: step 5, Switch on the code rules",
+ "version": "0.1.0-dev.1+both-rounds-written",
+ "status": "failed",
+ "owner": "the Developer",
+ "updatedOn": "2026-12-21",
+ "step": "5 Switch on the code rules",
+ "commit": "3ce23faf",
+ "rounds": [
+  {
+   "round": 1,
+   "date": "2026-12-21",
+   "auditors": [
+    "Kimi",
+    "OpenCode"
+   ],
+   "result": "fail"
+  },
+  {
+   "round": 2,
+   "date": "2026-12-21",
+   "auditors": [
+    "Kimi",
+    "OpenCode"
+   ],
+   "result": "fail"
+  }
+ ],
+ "findings": [
+  {
+   "id": "F-001",
+   "round": 1,
+   "severity": "Major",
+   "where": "tests/integration/test_code_rules.py",
+   "problem": "A key under a name like API_KEY was not refused",
+   "state": "fixed",
+   "answer": "config/scripts/check_keys.py with tests"
+  },
+  {
+   "id": "F-002",
+   "round": 1,
+   "severity": "Major",
+   "where": "config/scripts/check_coverage.py",
+   "problem": "A line marked pragma: no cover fell out of the count",
+   "state": "fixed",
+   "answer": "counts as not tested, with a test"
+  },
+  {
+   "id": "F-003",
+   "round": 1,
+   "severity": "Major",
+   "where": "config/scripts/check_coverage.py, analysis_options.yaml",
+   "problem": "The generated theme and two file kinds were not left out",
+   "state": "fixed",
+   "answer": "pattern corrected, with a test"
+  },
+  {
+   "id": "F-004",
+   "round": 1,
+   "severity": "Major",
+   "where": "config/scripts/gen_api_client.py",
+   "problem": "A rule was switched off without a reason; the test read only the engine",
+   "state": "fixed",
+   "answer": "the test reads the tools too"
+  },
+  {
+   "id": "F-005",
+   "round": 1,
+   "severity": "Major",
+   "where": "docs/coding-standards.json",
+   "problem": "No security levels; the list of exceptions was not complete",
+   "state": "fixed",
+   "answer": "levels and rows added; a test compares the list"
+  },
+  {
+   "id": "F-006",
+   "round": 1,
+   "severity": "Major",
+   "where": "docs/build/step5-checklist-status.json",
+   "problem": "Several answers were called done too early",
+   "state": "fixed",
+   "answer": "partial, each with the step that closes it"
+  },
+  {
+   "id": "F-007",
+   "round": 1,
+   "severity": "Minor",
+   "where": "notes, days, roles and map in the step 5 records",
+   "problem": "Small differences between the records",
+   "state": "fixed",
+   "answer": "corrected"
+  },
+  {
+   "id": "F-008",
+   "round": 2,
+   "severity": "Major",
+   "where": "config/scripts/check_coverage.py",
+   "problem": "A line of the app marked coverage:ignore was not seen",
+   "state": "fixed",
+   "answer": "such a mark is refused in a changed file, with a test"
+  },
+  {
+   "id": "F-009",
+   "round": 2,
+   "severity": "Minor",
+   "where": "config/scripts/check_keys.py",
+   "problem": "Missed general key names; false alarms for addresses and names",
+   "state": "fixed",
+   "answer": "rule corrected, with tests"
+  },
+  {
+   "id": "F-010",
+   "round": 2,
+   "severity": "Minor",
+   "where": "tools/versioning/check_versions.py",
+   "problem": "A first change without a raised version, corrected in a later commit, passed",
+   "state": "fixed",
+   "answer": "refused now, with a test"
+  },
+  {
+   "id": "F-011",
+   "round": 2,
+   "severity": "Minor",
+   "where": "tools/git-hooks/pre-commit",
+   "problem": "Most checks look at the whole folder, not only at the prepared commit",
+   "state": "fixed",
+   "answer": "the message says so"
+  },
+  {
+   "id": "F-012",
+   "round": 2,
+   "severity": "Minor",
+   "where": "step 5 answers guarded only by review",
+   "problem": "Called done although no tool guards them",
+   "state": "fixed",
+   "answer": "partial with the step"
+  },
+  {
+   "id": "F-013",
+   "round": 2,
+   "severity": "Minor",
+   "where": "docs/source-policy.json",
+   "problem": "Two rules for bringing a branch up to date read as one",
+   "state": "fixed",
+   "answer": "each names its scope"
+  }
+ ]
+}
