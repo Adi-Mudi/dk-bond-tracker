@@ -1,0 +1,56 @@
+{
+ "id": "ADR-0007",
+ "title": "Stack: back-end server",
+ "version": "0.1.0+android-tools-and-scans-added",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-21",
+ "decision_makers": "Claude (tech lead), delegated 2026-12-17",
+ "consulted": "AGY (security), OpenCode (developer)",
+ "register_component": "ST-08",
+ "decision_outcome": "Waitress 3.0.2",
+ "reason": "pure Python, threads in one process, works inside an Android app; Gunicorn needs process forking, which an app may not use",
+ "considered_options": [
+  {
+   "option": "Waitress 3.0.2",
+   "scores": {
+    "fit": 5,
+    "security": 4,
+    "upkeep": 2,
+    "simple": 5,
+    "exit": 5
+   },
+   "total": 4.15,
+   "result": "chosen"
+  },
+  {
+   "option": "Gunicorn 27.0.1",
+   "scores": {
+    "fit": 1,
+    "security": 4,
+    "upkeep": 5,
+    "simple": 3,
+    "exit": 5
+   },
+   "total": 3.25,
+   "result": "rejected: lower total"
+  },
+  {
+   "option": "Werkzeug development server",
+   "scores": {
+    "fit": 3,
+    "security": 1,
+    "upkeep": 5,
+    "simple": 5,
+    "exit": 5
+   },
+   "total": 3.4,
+   "result": "rejected: lower total"
+  }
+ ],
+ "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "accepted_risk": "last release 2024-11-16 and a low maintenance score (4 of 10): accepted, because it listens only on 127.0.0.1 and swapping it is one line",
+ "revisit_when": "any unfixed flaw, or no release by 2027-06-30",
+ "matrix": "docs/stack/decision-matrix.json",
+ "generated_by": "tools/stack/gen_decisions.py"
+}

@@ -1,0 +1,2701 @@
+{
+ "id": "implementation-step2-checklist-status",
+ "version": "0.1.0-dev.4+signed-provisional",
+ "date": "2026-12-21",
+ "checklist": "tools/checklists/implementation/02_stack.json",
+ "counts": {
+  "pass": 134,
+  "partial": 74,
+  "n/a": 31
+ },
+ "rule": "pass = answered at the evidence; partial = owned, with what closes it; pending = waits for the reviewers or the signature; n/a = does not apply, with the reason",
+ "items": [
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 1 — Entry & fixed tools",
+   "id": "1.1",
+   "title": "OVERVIEW GATE PASSED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step1-gate.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 1 — Entry & fixed tools",
+   "id": "1.2",
+   "title": "NFR BASELINE IN HAND",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/non-functional-requirements.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 1 — Entry & fixed tools",
+   "id": "1.3",
+   "title": "STACK REGISTER FILE EXISTS",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 1 — Entry & fixed tools",
+   "id": "1.4",
+   "title": "DESIGN LOCKS IN HAND",
+   "status": "pass",
+   "evidence": [
+    "docs/build/build-plan.json#S01"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 1 — Entry & fixed tools",
+   "id": "1.5",
+   "title": "ASVS LEVEL KNOWN",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/security-requirements.md"
+   ],
+   "note": "OWASP ASVS 5.0 Level 2, with MASVS 2.1 Level 2 without RESILIENCE"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 1 — Entry & fixed tools",
+   "id": "2.1",
+   "title": "FLUTTER IS THE FRONT-END FRAMEWORK",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0005-fixed-tools.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 1 — Entry & fixed tools",
+   "id": "2.2",
+   "title": "STITCH IS THE DESIGN TOOL",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json",
+    "docs/adr/0005-fixed-tools.json"
+   ],
+   "note": "the project link is in component ST-03"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 1 — Entry & fixed tools",
+   "id": "2.3",
+   "title": "DRAWDB IS THE ERD TOOL",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0005-fixed-tools.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 1 — Entry & fixed tools",
+   "id": "2.4",
+   "title": "LIQUIBASE IS THE MIGRATION TOOL",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0005-fixed-tools.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 1 — Entry & fixed tools",
+   "id": "2.5",
+   "title": "FIXED TOOLS RECORDED IN ADR-0001",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0005-fixed-tools.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 1 — Entry & fixed tools",
+   "id": "2.6",
+   "title": "FIXED TOOLS VERIFIED AGAINST THE DESIGN",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0005-fixed-tools.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 2 — Plan & order",
+   "id": "3.1",
+   "title": "EVALUATION PLAN WRITTEN",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": "accepted as it is: the scores were made in one go without an approved plan first, and the order cannot be repaired; the reviewers judged the scores on 2026-12-21 and found no wrong choice. The next stack change writes the plan first (owner: tech lead)"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 2 — Plan & order",
+   "id": "3.2",
+   "title": "DECISION OWNER PER AREA",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": "accepted as it is: the scores were made in one go without an approved plan first, and the order cannot be repaired; the reviewers judged the scores on 2026-12-21 and found no wrong choice. The next stack change writes the plan first (owner: tech lead)"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 2 — Plan & order",
+   "id": "3.3",
+   "title": "TIMEBOX PER AREA",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": "decided in one day; spikes limited to one day (build plan S05)"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 2 — Plan & order",
+   "id": "3.4",
+   "title": "PASS / FAIL AND SCORING FIXED BEFORE OPTIONS ARE SEEN",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": "accepted as it is: the scores were made in one go without an approved plan first, and the order cannot be repaired; the reviewers judged the scores on 2026-12-21 and found no wrong choice. The next stack change writes the plan first (owner: tech lead)"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 2 — Plan & order",
+   "id": "3.5",
+   "title": "SEARCH SOURCES NAMED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": "accepted as it is: the scores were made in one go without an approved plan first, and the order cannot be repaired; the reviewers judged the scores on 2026-12-21 and found no wrong choice. The next stack change writes the plan first (owner: tech lead)"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 2 — Plan & order",
+   "id": "4.1",
+   "title": "HOSTING RUNTIME DECIDED FIRST",
+   "status": "pass",
+   "evidence": [
+    "design/architecture/adr/0002-technology-stack.md",
+    "docs/stack/stack-register.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 2 — Plan & order",
+   "id": "4.2",
+   "title": "DATABASE ENGINE BEFORE DATA-ACCESS LIBRARY",
+   "status": "pass",
+   "evidence": [
+    "design/architecture/adr/0002-technology-stack.md",
+    "docs/stack/stack-register.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 2 — Plan & order",
+   "id": "4.3",
+   "title": "LANGUAGE BEFORE FRAMEWORK",
+   "status": "pass",
+   "evidence": [
+    "design/architecture/adr/0002-technology-stack.md",
+    "docs/stack/stack-register.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 2 — Plan & order",
+   "id": "4.4",
+   "title": "SUPPORTING TOOLS LAST",
+   "status": "pass",
+   "evidence": [
+    "design/architecture/adr/0002-technology-stack.md",
+    "docs/stack/stack-register.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "5.1",
+   "title": "ALL OPEN AREAS LISTED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "5.2",
+   "title": "EACH AREA MARKED SELECTED OR NOT NEEDED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "5.3",
+   "title": "DELIVERY AND OPERATIONS AREAS LISTED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "5.4",
+   "title": "VERIFICATION TOOL AREAS LISTED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "5.5",
+   "title": "FLUTTER PACKAGE AREAS LISTED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "6.1",
+   "title": "LICENCE ALLOWED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/licences.json",
+    "docs/stack/stack-register.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "6.2",
+   "title": "SUPPORT WINDOW ≥ 24 MONTHS",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "known for Python (2029-10) and Kotlin (2027-12, upgrade planned after the first release); projects without a published date are judged by their last release at the first release review (step 19, owner: tech lead)"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "6.3",
+   "title": "SECURITY ADVISORIES PUBLISHED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": "advisories read for the Python packages (0 open on 2026-12-21); the full scan starts at step 6"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "6.4",
+   "title": "OPENTELEMETRY SUPPORT EXISTS",
+   "status": "n/a",
+   "evidence": [
+    "observability/adr/0001-local-telemetry-no-otel.json"
+   ],
+   "note": "no OpenTelemetry: decision record"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "6.5",
+   "title": "CONTRACT TOOLING SUPPORTED",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0008-contract-validation.json",
+    "docs/adr/0005-fixed-tools.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "6.6",
+   "title": "RUNS ON THE SELECTED HOSTING RUNTIME",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no server: the app runs only on the phone (design/architecture/adr/0007-hosting-on-the-owners-phone.md)"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "6.7",
+   "title": "WORKS WITH THE FIXED TOOLS",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0008-contract-validation.json",
+    "docs/adr/0005-fixed-tools.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "6.8",
+   "title": "HOSTING REGION AVAILABLE",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no server: the app runs only on the phone (design/architecture/adr/0007-hosting-on-the-owners-phone.md)"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "6.9",
+   "title": "RADAR RING ADOPT OR TRIAL",
+   "status": "pass",
+   "evidence": [
+    "design/architecture/architecture-design.json",
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the radar is kept in the architecture design"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "6.10",
+   "title": "MAINTAINERS ≥ 2",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": "scorecards read where they exist: several projects have none or score below 7, accepted per record; re-read at each release"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "6.11",
+   "title": "SCORECARD THRESHOLD",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": "scorecards read where they exist: several projects have none or score below 7, accepted per record; re-read at each release"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "6.12",
+   "title": "SIGNED UPSTREAM RELEASES",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "lock files carry hashes; upstream signatures are checked at step 6"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "6.13",
+   "title": "PLATFORM SUPPORT",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/compatibility.json"
+   ],
+   "note": "release build of 2026-12-21: 66 native libraries in each of the arm64 and x86_64 files, all aligned to 16 KB; zipalign -P 16 passes"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "6.14",
+   "title": "ACCESSIBILITY AND LOCALISATION SUPPORT",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "checked on the real screens at step 15"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "6.15",
+   "title": "FEATURE-FLAG STANDARD",
+   "status": "n/a",
+   "evidence": [
+    "docs/build/build-plan.json#S08"
+   ],
+   "note": "compile-time flags, no provider"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "6.16",
+   "title": "SBOM SUPPORT",
+   "status": "partial",
+   "evidence": [
+    "docs/adr/0021-sbom.json"
+   ],
+   "note": "closes at step 6"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "6.17",
+   "title": "NOT DISCONTINUED OR ARCHIVED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json",
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "6.18",
+   "title": "ECOSYSTEM COVERAGE FOR A FRAMEWORK",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json",
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "7.1",
+   "title": "WEIGHTS WRITTEN",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "7.2",
+   "title": "PERFORMANCE FIT",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/engine-spike.json"
+   ],
+   "note": "start-up measured on the phone; the read time budget is measured with the first feature"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "7.3",
+   "title": "ECOSYSTEM HEALTH",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": "scorecards read where they exist: several projects have none or score below 7, accepted per record; re-read at each release"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "7.4",
+   "title": "MAINTAINER RESPONSIVENESS",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": "not collected per option: low value for a one-person local app, read only when a choice is reopened"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "7.5",
+   "title": "SECURITY RESPONSE RECORD",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": "not collected per option: low value for a one-person local app, read only when a choice is reopened"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "7.6",
+   "title": "OPENSSF BEST PRACTICES BADGE",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": "not collected per option: low value for a one-person local app, read only when a choice is reopened"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "7.7",
+   "title": "SECURE BY DEFAULT",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "7.8",
+   "title": "GOVERNANCE AND CONTINUITY",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": "single-maintainer risk is written for Riverpod and Waitress; the rest at the first release review"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "7.9",
+   "title": "SUPPORT ROUTE RECORDED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": "single-maintainer risk is written for Riverpod and Waitress; the rest at the first release review"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "7.10",
+   "title": "TEAM SKILLS",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "7.11",
+   "title": "AI CODING TOOL SUPPORT",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "7.12",
+   "title": "OPERATING COST",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "0 per month: no paid service"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "7.13",
+   "title": "RELEASE DISCIPLINE",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "exact versions; major upgrades need a record"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "7.14",
+   "title": "DOCUMENTATION QUALITY",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "7.15",
+   "title": "EXIT COST",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 3 — Selection criteria",
+   "id": "7.16",
+   "title": "ENERGY USE ESTIMATED",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no server: the app runs only on the phone (design/architecture/adr/0007-hosting-on-the-owners-phone.md)"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 4 — Decision & proof",
+   "id": "8.1",
+   "title": "OPTIONS COMPARED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/decision-matrix.json",
+    "design/db/adr/0001-engine-sqlite.md"
+   ],
+   "note": "three or more options for the back-end framework and the database; two or more in every scored area; the test tools of docs/adr/0003-test-tools.md get their second option written down in step 6, where the tools join CI"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 4 — Decision & proof",
+   "id": "8.2",
+   "title": "DECISION MATRIX FILLED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 4 — Decision & proof",
+   "id": "8.3",
+   "title": "FAILED OPTIONS REMOVED FIRST",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 4 — Decision & proof",
+   "id": "8.4",
+   "title": "SENSITIVITY CHECKED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 4 — Decision & proof",
+   "id": "9.1",
+   "title": "ONE ADR PER AREA",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/README.md",
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 4 — Decision & proof",
+   "id": "9.2",
+   "title": "REVISIT TRIGGER WRITTEN",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/README.md",
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 4 — Decision & proof",
+   "id": "9.3",
+   "title": "ADR REVIEWED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": "PROVISIONAL 2026-12-21: AGY passed 7df07182, OpenCode passed 81efff24; signed by the tech lead under the delegation of 2026-12-17; the Developer signs at the end"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 4 — Decision & proof",
+   "id": "9.4",
+   "title": "PROJECT RADAR UPDATED",
+   "status": "pass",
+   "evidence": [
+    "design/architecture/architecture-design.json",
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the radar is kept in the architecture design"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 4 — Decision & proof",
+   "id": "10.1",
+   "title": "SPIKE ON THE RISKIEST NFR",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/engine-spike.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 4 — Decision & proof",
+   "id": "10.2",
+   "title": "EVERY PASS / FAIL CRITERION HAS EVIDENCE",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json",
+    "docs/stack/licences.json"
+   ],
+   "note": "licence and version evidence is there; page links per item are added at the first release review"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 4 — Decision & proof",
+   "id": "10.3",
+   "title": "SPIKE PASS RULE FIXED FIRST",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/engine-spike.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 4 — Decision & proof",
+   "id": "10.4",
+   "title": "SPIKE CODE NOT SHIPPED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/engine-spike.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 5 — Common errors & exit",
+   "id": "11.1",
+   "title": "CHOSEN BY POPULARITY ALONE",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/decision-matrix.json",
+    "docs/stack/engine-spike.json",
+    "docs/adr/0005-fixed-tools.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 5 — Common errors & exit",
+   "id": "11.2",
+   "title": "CRITERIA WITHOUT NUMBERS",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/decision-matrix.json",
+    "docs/stack/engine-spike.json",
+    "docs/adr/0005-fixed-tools.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 5 — Common errors & exit",
+   "id": "11.3",
+   "title": "SINGLE OPTION",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/decision-matrix.json",
+    "docs/stack/engine-spike.json",
+    "docs/adr/0005-fixed-tools.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 5 — Common errors & exit",
+   "id": "11.4",
+   "title": "SPIKE SKIPPED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/decision-matrix.json",
+    "docs/stack/engine-spike.json",
+    "docs/adr/0005-fixed-tools.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 5 — Common errors & exit",
+   "id": "11.5",
+   "title": "FIXED TOOL SWAPPED SILENTLY",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/decision-matrix.json",
+    "docs/stack/engine-spike.json",
+    "docs/adr/0005-fixed-tools.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 5 — Common errors & exit",
+   "id": "11.6",
+   "title": "HYPE-DRIVEN CHOICE",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/decision-matrix.json",
+    "docs/stack/engine-spike.json",
+    "docs/adr/0005-fixed-tools.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 5 — Common errors & exit",
+   "id": "11.7",
+   "title": "SECOND BACK-END LANGUAGE CREEP",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/decision-matrix.json",
+    "docs/stack/engine-spike.json",
+    "docs/adr/0005-fixed-tools.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 5 — Common errors & exit",
+   "id": "11.8",
+   "title": "PROTOTYPE BECOMES THE DECISION",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/decision-matrix.json",
+    "docs/stack/engine-spike.json",
+    "docs/adr/0005-fixed-tools.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 5 — Common errors & exit",
+   "id": "11.9",
+   "title": "ABANDONED PACKAGE",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/decision-matrix.json",
+    "docs/stack/engine-spike.json",
+    "docs/adr/0005-fixed-tools.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 5 — Common errors & exit",
+   "id": "11.10",
+   "title": "WEB OR ANDROID LEFT OUT",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "Android only: no web version (AGENTS.md)"
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 5 — Common errors & exit",
+   "id": "12.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step2-checklist-status.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Selection & fit",
+   "level": "Level 5 — Common errors & exit",
+   "id": "12.2",
+   "title": "EXIT TICKS",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 1 — Pinned versions",
+   "id": "1.1",
+   "title": "SELECTION EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step2-checklist-status.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 1 — Pinned versions",
+   "id": "2.1",
+   "title": "NO VERSION RANGES",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json",
+    "tools/stack/check_stack.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 1 — Pinned versions",
+   "id": "2.2",
+   "title": "FLUTTER AND DART PINNED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json",
+    "tools/stack/check_stack.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 1 — Pinned versions",
+   "id": "2.3",
+   "title": "BACK-END RUNTIME AND FRAMEWORK PINNED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json",
+    "tools/stack/check_stack.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 1 — Pinned versions",
+   "id": "2.4",
+   "title": "DATABASE ENGINE MAJOR VERSION PINNED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json",
+    "tools/stack/check_stack.py"
+   ],
+   "note": "SQLite 3.53.4 is pinned on the phone through Python 3.13.18; CI uses the SQLite of its driver (3.47.1); closes in step 6, when CI runs the database checks on the phone's version"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 1 — Pinned versions",
+   "id": "2.5",
+   "title": "LIQUIBASE AND DRAWDB VERSIONS RECORDED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json",
+    "tools/stack/check_stack.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 1 — Pinned versions",
+   "id": "2.6",
+   "title": "STABLE RELEASES ONLY",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json",
+    "tools/stack/check_stack.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 1 — Pinned versions",
+   "id": "2.7",
+   "title": "LTS RELEASE PREFERRED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "JDK 21 is an LTS; the others publish none"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 1 — Pinned versions",
+   "id": "2.8",
+   "title": "TRANSITIVE VERSIONS LOCKED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/requirements.lock",
+    "apps/frontend/pubspec.lock"
+   ],
+   "note": "CI installs only with hashes"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 1 — Pinned versions",
+   "id": "2.9",
+   "title": "BASE IMAGES PINNED BY DIGEST",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no containers"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 1 — Pinned versions",
+   "id": "2.10",
+   "title": "VERSION DRIFT CHECK IN CI",
+   "status": "partial",
+   "evidence": [
+    "tools/stack/check_stack.py"
+   ],
+   "note": "the script exists and passes; it joins CI at step 6"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 1 — Pinned versions",
+   "id": "2.11",
+   "title": "LOCK FILE PER PACKAGE MANAGER",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/requirements.lock",
+    "apps/frontend/pubspec.lock"
+   ],
+   "note": "the Gradle lock file is added at step 3; the npm lock is tools/package-lock.json"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 1 — Pinned versions",
+   "id": "2.12",
+   "title": "ANDROID BUILD TOOLCHAIN PINNED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/android/gradle/wrapper/gradle-wrapper.properties",
+    "docs/stack/stack-register.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 1 — Pinned versions",
+   "id": "2.13",
+   "title": "COOLDOWN ON NEW RELEASES",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "7 days"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 1 — Pinned versions",
+   "id": "3.1",
+   "title": "ANDROID TARGETSDK MEETS GOOGLE PLAY RULE",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 1 — Pinned versions",
+   "id": "3.2",
+   "title": "ANDROID MINSDK CHOSEN WITH COVERAGE",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "Android 9 decided by the Developer; the coverage number is added at step 3"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 1 — Pinned versions",
+   "id": "3.3",
+   "title": "WEB BROWSER SUPPORT MATRIX",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "Android only: no web version (AGENTS.md)"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 1 — Pinned versions",
+   "id": "3.4",
+   "title": "COMPILESDK EQUALS TARGETSDK",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 1 — Pinned versions",
+   "id": "3.5",
+   "title": "16 KB PAGE SIZE SUPPORTED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/compatibility.json"
+   ],
+   "note": "release build of 2026-12-21: 66 native libraries in each of the arm64 and x86_64 files, all aligned to 16 KB; zipalign -P 16 passes"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 1 — Pinned versions",
+   "id": "3.6",
+   "title": "FLUTTER STABLE LAG ≤ 2 RELEASES",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 1 — Pinned versions",
+   "id": "3.7",
+   "title": "BROWSER LIST FROM BASELINE",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "Android only: no web version (AGENTS.md)"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 1 — Pinned versions",
+   "id": "3.8",
+   "title": "PLATFORMS OUT OF SCOPE RECORDED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 2 — Support dates",
+   "id": "4.1",
+   "title": "END-OF-LIFE DATE PER COMPONENT",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "written where the project publishes a date (Python, Kotlin, Liquibase 4); the others publish none, so the first release review (step 19, owner: tech lead) checks that each had a release in the last 12 months"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 2 — Support dates",
+   "id": "4.2",
+   "title": "EOL ≥ 12 MONTHS AFTER RELEASE",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "written where the project publishes a date (Python, Kotlin, Liquibase 4); the others publish none, so the first release review (step 19, owner: tech lead) checks that each had a release in the last 12 months"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 2 — Support dates",
+   "id": "4.3",
+   "title": "EOL ALERT 180 DAYS AHEAD",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "issues with the dates are opened at step 7"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 2 — Support dates",
+   "id": "4.4",
+   "title": "LIFECYCLE SOURCE RECORDED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "written where the project publishes a date (Python, Kotlin, Liquibase 4); the others publish none, so the first release review (step 19, owner: tech lead) checks that each had a release in the last 12 months"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 2 — Support dates",
+   "id": "4.5",
+   "title": "LIFECYCLE RE-CHECKED EACH RELEASE",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#S13"
+   ],
+   "note": "the rule starts with the first release; the scans start at step 6"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 2 — Support dates",
+   "id": "5.1",
+   "title": "CRITICAL VULNERABILITY FIX ≤ 7 DAYS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#S13"
+   ],
+   "note": "the rule starts with the first release; the scans start at step 6"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 2 — Support dates",
+   "id": "5.2",
+   "title": "HIGH VULNERABILITY FIX ≤ 30 DAYS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#S13"
+   ],
+   "note": "the rule starts with the first release; the scans start at step 6"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 2 — Support dates",
+   "id": "5.3",
+   "title": "PATCH UPDATES ≤ 30 DAYS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#S13"
+   ],
+   "note": "the rule starts with the first release; the scans start at step 6"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 2 — Support dates",
+   "id": "5.4",
+   "title": "MINOR UPDATES ≤ 90 DAYS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#S13"
+   ],
+   "note": "the rule starts with the first release; the scans start at step 6"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 2 — Support dates",
+   "id": "5.5",
+   "title": "MAJOR UPGRADE BY ADR",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0005-fixed-tools.json",
+    "CONTRIBUTING.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 2 — Support dates",
+   "id": "5.6",
+   "title": "KEV-LISTED FIX ≤ 7 DAYS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#S13"
+   ],
+   "note": "the rule starts with the first release; the scans start at step 6"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 2 — Support dates",
+   "id": "5.7",
+   "title": "UPGRADE PASSES FULL VERIFICATION",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0005-fixed-tools.json",
+    "CONTRIBUTING.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 2 — Support dates",
+   "id": "5.8",
+   "title": "DEPRECATION WARNINGS TRACKED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#S13"
+   ],
+   "note": "the rule starts with the first release; the scans start at step 6"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 2 — Support dates",
+   "id": "5.9",
+   "title": "DEPENDENCY AGE BUDGET",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#S13"
+   ],
+   "note": "the rule starts with the first release; the scans start at step 6"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 2 — Support dates",
+   "id": "6.1",
+   "title": "COMPATIBILITY FILE EXISTS",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/compatibility.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 2 — Support dates",
+   "id": "6.2",
+   "title": "MATRIX TESTED IN CI",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/compatibility.json"
+   ],
+   "note": "CI builds the full set from step 3"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 2 — Support dates",
+   "id": "6.3",
+   "title": "MATRIX IN THE BASELINE",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/compatibility.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 3 — Common errors & exit",
+   "id": "7.1",
+   "title": "FLOATING VERSION",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json",
+    "tools/stack/check_stack.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 3 — Common errors & exit",
+   "id": "7.2",
+   "title": "VERSION DRIFT BETWEEN ENVIRONMENTS",
+   "status": "pass",
+   "evidence": [
+    "tools/stack/check_stack.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 3 — Common errors & exit",
+   "id": "7.3",
+   "title": "EOL FOUND IN PRODUCTION",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "nothing is in production"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 3 — Common errors & exit",
+   "id": "7.4",
+   "title": "PRE-RELEASE IN PRODUCTION",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json",
+    "tools/stack/check_stack.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 3 — Common errors & exit",
+   "id": "7.5",
+   "title": "SILENT TRANSITIVE CHANGE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/requirements.lock",
+    "apps/frontend/pubspec.lock"
+   ],
+   "note": "CI installs only with hashes"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 3 — Common errors & exit",
+   "id": "8.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step2-checklist-status.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 3 — Common errors & exit",
+   "id": "8.2",
+   "title": "EXIT TICKS",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step2-checklist-status.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 1 — Licences",
+   "id": "1.1",
+   "title": "VERSIONS EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step2-checklist-status.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 1 — Licences",
+   "id": "2.1",
+   "title": "OPEN SOURCE POLICY WRITTEN",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/licences.json"
+   ],
+   "note": "use, contribution and duties are written in the licence rules"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 1 — Licences",
+   "id": "2.2",
+   "title": "LICENCE COMPLIANCE ROLE NAMED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/licences.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 1 — Licences",
+   "id": "2.3",
+   "title": "SECURITY ASSURANCE PROCESS NAMED",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/security-requirements.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 1 — Licences",
+   "id": "3.1",
+   "title": "ALLOWED-LICENCE LIST WRITTEN",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/licences.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 1 — Licences",
+   "id": "3.2",
+   "title": "COPYLEFT NEEDS AN ADR",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/licences.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 1 — Licences",
+   "id": "3.3",
+   "title": "EVERY COMPONENT HAS AN SPDX ID",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 1 — Licences",
+   "id": "3.4",
+   "title": "LICENCE CHECK IN CI",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/licences.json"
+   ],
+   "note": "closes at step 6"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 1 — Licences",
+   "id": "3.5",
+   "title": "COMMERCIAL LICENCES RECORDED",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "nothing paid"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 1 — Licences",
+   "id": "3.6",
+   "title": "TRANSITIVE LICENCES SCANNED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/licences.json"
+   ],
+   "note": "closes at step 6"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 1 — Licences",
+   "id": "3.7",
+   "title": "OBLIGATIONS FULFILLED IN THE SHIPPED APP",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/licences.json"
+   ],
+   "note": "the About page shows the licences, with its feature"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 1 — Licences",
+   "id": "3.8",
+   "title": "SBOM CARRIES LICENCE DATA",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/licences.json"
+   ],
+   "note": "closes at step 6"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 1 — Licences",
+   "id": "3.9",
+   "title": "DUAL-LICENCE CHOICE RECORDED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/licences.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 1 — Licences",
+   "id": "3.10",
+   "title": "UPSTREAM LICENCE CHANGE WATCHED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/licences.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 1 — Licences",
+   "id": "3.11",
+   "title": "ASSET LICENCES",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/licences.json"
+   ],
+   "note": "fonts and icons are listed when they are added at step 3"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 1 — Licences",
+   "id": "3.12",
+   "title": "AI MODEL AND OUTPUT TERMS",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the app uses no AI model"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 1 — Licences",
+   "id": "3.13",
+   "title": "NOTICE FILE",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/licences.json"
+   ],
+   "note": "closes at step 6"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 1 — Licences",
+   "id": "3.14",
+   "title": "EXPORT CONTROL CHECK",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/licences.json"
+   ],
+   "note": "checked with the backup encryption, before that feature"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 2 — Suppliers & services",
+   "id": "4.1",
+   "title": "TERMS ALLOW THE INTENDED USE",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#conditions"
+   ],
+   "note": "terms, training setting and retention of each AI tool: condition C4, step 5"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 2 — Suppliers & services",
+   "id": "4.2",
+   "title": "NO AUTOMATION THROUGH CONSUMER WEB INTERFACES",
+   "status": "pass",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 2 — Suppliers & services",
+   "id": "4.3",
+   "title": "ACCOUNTS OWNED BY THE ORGANISATION",
+   "status": "n/a",
+   "evidence": [
+    "docs/build/build-plan.json#S11"
+   ],
+   "note": "one-person project: tailored in the build plan S11; the accounts belong to the Developer"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 2 — Suppliers & services",
+   "id": "4.4",
+   "title": "AI TOOLS DO NOT TRAIN ON PROJECT DATA",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#conditions"
+   ],
+   "note": "terms, training setting and retention of each AI tool: condition C4, step 5"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 2 — Suppliers & services",
+   "id": "4.5",
+   "title": "AI TOOL DATA RETENTION KNOWN",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#conditions"
+   ],
+   "note": "terms, training setting and retention of each AI tool: condition C4, step 5"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 2 — Suppliers & services",
+   "id": "5.1",
+   "title": "SUPPLIER CRITICALITY TIER",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no supplier can stop the app: it works from the phone's own data"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 2 — Suppliers & services",
+   "id": "5.2",
+   "title": "SERVICE LEVEL RECORDED",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no supplier can stop the app: it works from the phone's own data"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 2 — Suppliers & services",
+   "id": "5.3",
+   "title": "INCIDENT NOTICE CLAUSE",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no supplier can stop the app: it works from the phone's own data"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 2 — Suppliers & services",
+   "id": "5.4",
+   "title": "SUB-PROCESSORS LISTED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#conditions"
+   ],
+   "note": "terms, training setting and retention of each AI tool: condition C4, step 5"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 2 — Suppliers & services",
+   "id": "5.5",
+   "title": "SUPPLIER REVIEW EVERY 12 MONTHS",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no supplier can stop the app: it works from the phone's own data"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 2 — Suppliers & services",
+   "id": "5.6",
+   "title": "CONCENTRATION RISK",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no supplier can stop the app: it works from the phone's own data"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 2 — Suppliers & services",
+   "id": "5.7",
+   "title": "COMPONENT DUE DILIGENCE",
+   "status": "n/a",
+   "evidence": [
+    "docs/planning/problem.md"
+   ],
+   "note": "EU CRA does not apply"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 2 — Suppliers & services",
+   "id": "5.8",
+   "title": "STATUS FEED SUBSCRIBED",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no supplier can stop the app: it works from the phone's own data"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 2 — Suppliers & services",
+   "id": "6.1",
+   "title": "FREE-TIER AND QUOTA LIMITS RECORDED",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no paid or metered service in the app"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 2 — Suppliers & services",
+   "id": "6.2",
+   "title": "ALERT AT 80% OF A LIMIT",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no paid or metered service in the app"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 2 — Suppliers & services",
+   "id": "6.3",
+   "title": "MONTHLY COST RECORDED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "0 per month"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 2 — Suppliers & services",
+   "id": "6.4",
+   "title": "BUDGET CAP SET",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no paid or metered service in the app"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 2 — Suppliers & services",
+   "id": "7.1",
+   "title": "PROCESSING REGION RECORDED",
+   "status": "n/a",
+   "evidence": [
+    "docs/planning/problem.md"
+   ],
+   "note": "no company processes the data: it stays on the phone; the only copies are the owner's own encrypted Google Drive backup and the owner's own alert e-mails"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 2 — Suppliers & services",
+   "id": "7.2",
+   "title": "DPA SIGNED FOR PERSONAL DATA",
+   "status": "n/a",
+   "evidence": [
+    "docs/planning/problem.md"
+   ],
+   "note": "no company processes the data: it stays on the phone; the only copies are the owner's own encrypted Google Drive backup and the owner's own alert e-mails"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 2 — Suppliers & services",
+   "id": "7.3",
+   "title": "SECURITY ATTESTATION CHECKED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#conditions"
+   ],
+   "note": "terms, training setting and retention of each AI tool: condition C4, step 5"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 3 — Asset inventory",
+   "id": "8.1",
+   "title": "ONE INVENTORY FOR ALL SOFTWARE ASSETS",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 3 — Asset inventory",
+   "id": "8.2",
+   "title": "UNUSED ASSETS REMOVED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 4 — Exit plan",
+   "id": "9.1",
+   "title": "EXPORT FORMAT NAMED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "git and files; the app exports nothing by the Developer's rule"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 4 — Exit plan",
+   "id": "9.2",
+   "title": "EXPORT TESTED ONCE",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/locks/front-end-design-v1.1.0.json"
+   ],
+   "note": "Stitch screens exported in full"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 4 — Exit plan",
+   "id": "9.3",
+   "title": "REPLACEMENT NAMED",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0005-fixed-tools.json"
+   ],
+   "note": "named for the four hosted services; Google Drive has none on purpose, by the Developer's rule"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 5 — Common errors & exit",
+   "id": "10.1",
+   "title": "LICENCE UNKNOWN",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/licences.json"
+   ],
+   "note": "every listed component has one; the full tree at step 6"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 5 — Common errors & exit",
+   "id": "10.2",
+   "title": "TERMS BREACH",
+   "status": "pass",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 5 — Common errors & exit",
+   "id": "10.3",
+   "title": "PERSONAL ACCOUNT LOCK-IN",
+   "status": "n/a",
+   "evidence": [
+    "docs/build/build-plan.json#S11"
+   ],
+   "note": "one-person project: tailored in the build plan S11; the accounts belong to the Developer"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 5 — Common errors & exit",
+   "id": "10.4",
+   "title": "ATTRIBUTION MISSING",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/licences.json"
+   ],
+   "note": "the About page shows the licences, with its feature"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 5 — Common errors & exit",
+   "id": "10.5",
+   "title": "AI TOOL TRAINS ON THE CODE",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#conditions"
+   ],
+   "note": "condition C4, step 5"
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 5 — Common errors & exit",
+   "id": "11.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step2-checklist-status.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Licences & suppliers",
+   "level": "Level 5 — Common errors & exit",
+   "id": "11.2",
+   "title": "EXIT TICKS",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step2-checklist-status.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 1 — Toolchain files",
+   "id": "1.1",
+   "title": "LICENCES EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step2-checklist-status.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 1 — Toolchain files",
+   "id": "2.1",
+   "title": "VERSION FILES COMMITTED",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/.flutter-version",
+    ".python-version"
+   ],
+   "note": "Flutter and Python have version files; Liquibase has its version in db-migrate.yml and CI repeats the Python version; closes in step 3 with the one-command set-up, which reads version files for all three"
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 1 — Toolchain files",
+   "id": "2.2",
+   "title": "DEV CONTAINER DEFINITION COMMITTED",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no dev container: one Linux machine; the version files and lock files do that job"
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 1 — Toolchain files",
+   "id": "2.3",
+   "title": "LOCAL SERVICES FILE COMMITTED",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "SQLite is a file, no service to start"
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 1 — Toolchain files",
+   "id": "2.4",
+   "title": "EDITORCONFIG COMMITTED",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "closes at step 3 (foundation)"
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 1 — Toolchain files",
+   "id": "2.5",
+   "title": "PRE-COMMIT HOOKS COMMITTED",
+   "status": "partial",
+   "evidence": [
+    ".pre-commit-config.yaml"
+   ],
+   "note": "private-key check runs today; format, lint and secret scan join at step 5"
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 1 — Toolchain files",
+   "id": "2.6",
+   "title": "ONE TASK ENTRY POINT",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "closes at step 3 (foundation)"
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 1 — Toolchain files",
+   "id": "2.7",
+   "title": "RECOMMENDED EDITOR EXTENSIONS COMMITTED",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "closes at step 3 (foundation)"
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 1 — Toolchain files",
+   "id": "2.8",
+   "title": "CONTRACT MOCK SERVER COMMAND",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "closes at step 3 (foundation)"
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 1 — Toolchain files",
+   "id": "2.9",
+   "title": "ANDROID TEST TARGET RECORDED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/engine-spike.json"
+   ],
+   "note": "emulators Android 9 and 16, phone Android 10"
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 1 — Toolchain files",
+   "id": "2.10",
+   "title": "SAME COMMANDS LOCALLY AND IN CI",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "closes at step 3 (foundation)"
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 1 — Toolchain files",
+   "id": "2.11",
+   "title": "SECRET SCAN IN PRE-COMMIT",
+   "status": "partial",
+   "evidence": [
+    ".pre-commit-config.yaml"
+   ],
+   "note": "private-key check runs today; format, lint and secret scan join at step 5"
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 1 — Toolchain files",
+   "id": "2.12",
+   "title": "DEV CONTAINER PINNED",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no dev container: one Linux machine; the version files and lock files do that job"
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 1 — Toolchain files",
+   "id": "3.1",
+   "title": "DRAWDB FILES LOCATION",
+   "status": "pass",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 1 — Toolchain files",
+   "id": "3.2",
+   "title": "LIQUIBASE FILES LOCATION",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/db.changelog-master.yaml"
+   ],
+   "note": "tailored: db/on-device/ (CR-020)"
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 1 — Toolchain files",
+   "id": "3.3",
+   "title": "STITCH EXPORT LOCATION",
+   "status": "pass",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 1 — Toolchain files",
+   "id": "3.4",
+   "title": "AI AGENT RULES POINT TO THE COMMANDS",
+   "status": "partial",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the commands are named when the task file exists, step 3"
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 1 — Toolchain files",
+   "id": "3.5",
+   "title": "AGENT RULES FILE",
+   "status": "partial",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the commands are named when the task file exists, step 3"
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 2 — Reproducibility",
+   "id": "4.1",
+   "title": "ONE-COMMAND SETUP",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "closes at step 3 (foundation)"
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 2 — Reproducibility",
+   "id": "4.2",
+   "title": "FRESH-MACHINE TIME ≤ 30 MINUTES",
+   "status": "partial",
+   "evidence": [
+    "docs/onboarding/README.md"
+   ],
+   "note": "measured once at step 3"
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 2 — Reproducibility",
+   "id": "4.3",
+   "title": "SAME IMAGE IN CI",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no dev container: one Linux machine; the version files and lock files do that job"
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 2 — Reproducibility",
+   "id": "4.4",
+   "title": "SEED DATA COMMAND",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "closes at step 3 (foundation)"
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 2 — Reproducibility",
+   "id": "4.5",
+   "title": "SUPPORTED OPERATING SYSTEMS LISTED",
+   "status": "partial",
+   "evidence": [
+    "docs/onboarding/README.md"
+   ],
+   "note": "measured once at step 3"
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 2 — Reproducibility",
+   "id": "4.6",
+   "title": "TEMPLATE REPOSITORY",
+   "status": "n/a",
+   "evidence": [
+    "docs/build/build-plan.json#S11"
+   ],
+   "note": "one-person project: tailored in the build plan S11"
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 2 — Reproducibility",
+   "id": "4.7",
+   "title": "TOOLCHAIN CHANGES GO THROUGH REVIEW",
+   "status": "pass",
+   "evidence": [
+    "CODEOWNERS"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 2 — Reproducibility",
+   "id": "4.8",
+   "title": "ONBOARDING FEEDBACK RECORDED",
+   "status": "partial",
+   "evidence": [
+    "docs/onboarding/README.md"
+   ],
+   "note": "measured once at step 3"
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 3 — Common errors & exit",
+   "id": "5.1",
+   "title": "WORKS ON ONE MACHINE ONLY",
+   "status": "partial",
+   "evidence": [
+    "docs/onboarding/README.md",
+    "config/scripts/build_android.sh"
+   ],
+   "note": "closes at step 3"
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 3 — Common errors & exit",
+   "id": "5.2",
+   "title": "CI IMAGE DIFFERS FROM LOCAL",
+   "status": "pass",
+   "evidence": [
+    "tools/stack/check_stack.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 3 — Common errors & exit",
+   "id": "5.3",
+   "title": "UNDOCUMENTED MANUAL STEP",
+   "status": "partial",
+   "evidence": [
+    "docs/onboarding/README.md",
+    "config/scripts/build_android.sh"
+   ],
+   "note": "closes at step 3"
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 3 — Common errors & exit",
+   "id": "5.4",
+   "title": "SECRETS IN THE DEV CONTAINER",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no dev container: one Linux machine; the version files and lock files do that job"
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 3 — Common errors & exit",
+   "id": "6.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step2-checklist-status.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 3 — Common errors & exit",
+   "id": "6.2",
+   "title": "EXIT TICKS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/step2-checklist-status.json"
+   ],
+   "note": "the one-command setup closes at step 3"
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "1.1",
+   "title": "SELECTION & FIT EXIT",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step2-checklist-status.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "1.2",
+   "title": "VERSIONS & SUPPORT EXIT",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step2-checklist-status.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "1.3",
+   "title": "LICENCES & SUPPLIERS EXIT",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step2-checklist-status.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "1.4",
+   "title": "TOOLCHAIN & ENVIRONMENT EXIT",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step2-checklist-status.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "2.1",
+   "title": "STACK REGISTER COMPLETE",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json",
+    "tools/stack/check_stack.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "2.2",
+   "title": "ALL STACK ADRS ACCEPTED",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0005-fixed-tools.json",
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "2.3",
+   "title": "WALKING SKELETON RUNS ON THE STACK",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/compatibility.json"
+   ],
+   "note": "closes at step 3"
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "2.4",
+   "title": "STACK BASELINE TAGGED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "closes with the release tag that the merge of this step makes; written down in step 3"
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "2.5",
+   "title": "REGISTER MATCHES THE MANIFESTS",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json",
+    "tools/stack/check_stack.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "2.6",
+   "title": "STACK MATCHES THE DESIGN LOCKS",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/lock-record.json"
+   ],
+   "note": "PROVISIONAL 2026-12-21: AGY passed 7df07182, OpenCode passed 81efff24; signed by the tech lead under the delegation of 2026-12-17; the Developer signs at the end"
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "2.7",
+   "title": "STACK SBOM GENERATED",
+   "status": "partial",
+   "evidence": [
+    "docs/adr/0021-sbom.json"
+   ],
+   "note": "closes at step 6"
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "2.8",
+   "title": "PROJECT RADAR PUBLISHED",
+   "status": "pass",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "2.9",
+   "title": "LOCK RECORD FILE",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/lock-record.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "2.10",
+   "title": "SECURITY AND ARCHITECT REVIEW",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/lock-record.json"
+   ],
+   "note": "PROVISIONAL 2026-12-21: AGY passed 7df07182, OpenCode passed 81efff24; signed by the tech lead under the delegation of 2026-12-17; the Developer signs at the end"
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "2.11",
+   "title": "TOOLCHAIN SBOM",
+   "status": "partial",
+   "evidence": [
+    "docs/adr/0021-sbom.json"
+   ],
+   "note": "closes at step 6"
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 2 — Change control",
+   "id": "3.1",
+   "title": "CHANGE NEEDS ADR AND APPROVAL",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/lock-record.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 2 — Change control",
+   "id": "3.2",
+   "title": "FIXED TOOL CHANGE NEEDS USER APPROVAL",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/lock-record.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 2 — Change control",
+   "id": "3.3",
+   "title": "LOCK RE-RUN AFTER CHANGE",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/lock-record.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 2 — Change control",
+   "id": "3.4",
+   "title": "STACK REVIEW EVERY RELEASE",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/lock-record.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 2 — Change control",
+   "id": "3.5",
+   "title": "EMERGENCY STACK CHANGE PATH",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/lock-record.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 2 — Change control",
+   "id": "3.6",
+   "title": "EOL TRIGGER",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/lock-record.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 2 — Change control",
+   "id": "3.7",
+   "title": "MONTHLY DRIFT CHECK",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/lock-record.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 3 — Common errors",
+   "id": "4.1",
+   "title": "LOCK WITH PENDING AREAS",
+   "status": "pass",
+   "evidence": [
+    "tools/stack/check_stack.py",
+    "docs/build/step2-checklist-status.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 3 — Common errors",
+   "id": "4.2",
+   "title": "REGISTER OUT OF DATE",
+   "status": "pass",
+   "evidence": [
+    "tools/stack/check_stack.py",
+    "docs/build/step2-checklist-status.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 3 — Common errors",
+   "id": "4.3",
+   "title": "LOCK NEVER RE-RUN",
+   "status": "pass",
+   "evidence": [
+    "tools/stack/check_stack.py",
+    "docs/build/step2-checklist-status.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 4 — Sign-off",
+   "id": "5.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "tools/stack/check_stack.py",
+    "docs/build/step2-checklist-status.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 4 — Sign-off",
+   "id": "5.2",
+   "title": "SIGN-OFF RECORDED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/lock-record.json"
+   ],
+   "note": "PROVISIONAL 2026-12-21: AGY passed 7df07182, OpenCode passed 81efff24; signed by the tech lead under the delegation of 2026-12-17; the Developer signs at the end"
+  },
+  {
+   "subtab": "Stack Lock",
+   "level": "Level 4 — Sign-off",
+   "id": "5.3",
+   "title": "EXIT TICKS",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/lock-record.json"
+   ],
+   "note": "PROVISIONAL 2026-12-21: AGY passed 7df07182, OpenCode passed 81efff24; signed by the tech lead under the delegation of 2026-12-17; the Developer signs at the end"
+  }
+ ]
+}

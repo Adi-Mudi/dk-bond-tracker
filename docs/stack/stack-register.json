@@ -1,0 +1,915 @@
+{
+ "id": "stack-register",
+ "version": "0.1.0-dev.5+locked-provisional",
+ "date": "2026-12-21",
+ "status": "locked, PROVISIONAL (docs/stack/lock-record.json)",
+ "checker": "tools/stack/check_stack.py",
+ "sources_read": "2026-12-21: pypi.org, pub.dev, registry.npmjs.org, api.github.com, endoflife.date, flutter releases list",
+ "components": [
+  {
+   "id": "ST-01",
+   "area": "front-end framework (fixed tool)",
+   "name": "Flutter SDK",
+   "version": "3.47.9",
+   "licence": "BSD-3-Clause",
+   "scope": "app",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0005-fixed-tools.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/frontend/.flutter-version",
+     "pattern": "^(\\S+)"
+    }
+   ],
+   "note": "tested in the engine trial; newest stable is 3.50.3 (2026-12-10)",
+   "released": null
+  },
+  {
+   "id": "ST-02",
+   "area": "front-end language",
+   "name": "Dart SDK",
+   "version": "3.13.7",
+   "licence": "BSD-3-Clause",
+   "scope": "app",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0005-fixed-tools.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/frontend/pubspec.yaml",
+     "pattern": "(?m)^environment:\\s+sdk: (\\S+)"
+    }
+   ],
+   "note": "",
+   "released": null
+  },
+  {
+   "id": "ST-03",
+   "area": "design tool (fixed tool)",
+   "name": "Stitch",
+   "version": "hosted service",
+   "licence": "service terms",
+   "scope": "design",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0005-fixed-tools.json",
+   "support_end": null,
+   "found_in": [],
+   "note": "project 16804812002355326779, https://stitch.google.com/projects/16804812002355326779 (sign-in needed); every confirmed screen is exported to design/frontend/stitch/confirmed/",
+   "released": null
+  },
+  {
+   "id": "ST-04",
+   "area": "ERD tool (fixed tool)",
+   "name": "DrawDB (drawdb-mcp build)",
+   "version": "v2.0.0-beta.3-3-g674789f",
+   "licence": "AGPL-3.0-only",
+   "scope": "design",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0005-fixed-tools.json",
+   "support_end": null,
+   "found_in": [],
+   "note": "read from the local copy ~/tools/drawdb-mcp on 2026-12-21; a beta is accepted because it only draws; the diagrams are plain JSON checked in CI",
+   "released": "2026-12-09"
+  },
+  {
+   "id": "ST-05",
+   "area": "migration tool (fixed tool)",
+   "name": "Liquibase",
+   "version": "5.0.5",
+   "licence": "FSL-1.1-ALv2",
+   "scope": "ci",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0005-fixed-tools.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": ".github/workflows/db-migrate.yml",
+     "pattern": "download/v([\\d.]+)/"
+    }
+   ],
+   "note": "",
+   "released": "2026-12-09"
+  },
+  {
+   "id": "ST-06",
+   "area": "back-end language",
+   "name": "CPython",
+   "version": "3.13",
+   "licence": "PSF-2.0",
+   "scope": "app",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "design/backend/adr/0008-engine-embedding-serious-python.json",
+   "support_end": {
+    "date": "2029-10-31",
+    "source": "https://endoflife.date/python",
+    "read": "2026-12-21"
+   },
+   "found_in": [
+    {
+     "file": ".python-version",
+     "pattern": "^(\\S+)"
+    },
+    {
+     "file": ".github/workflows/ci.yml",
+     "pattern": "python-version: '([\\d.]+)'"
+    },
+    {
+     "file": ".github/workflows/contract-lint.yml",
+     "pattern": "python-version: '([\\d.]+)'"
+    },
+    {
+     "file": ".github/workflows/db-migrate.yml",
+     "pattern": "python-version: '([\\d.]+)'"
+    },
+    {
+     "file": ".github/workflows/release.yml",
+     "pattern": "python-version: '([\\d.]+)'"
+    },
+    {
+     "file": ".github/workflows/structure-check.yml",
+     "pattern": "python-version: '([\\d.]+)'"
+    },
+    {
+     "file": ".github/workflows/tag-check.yml",
+     "pattern": "python-version: '([\\d.]+)'"
+    },
+    {
+     "file": "apps/backend/pyproject.toml",
+     "pattern": "requires-python = \"==([\\d.]+)\\.\\*\""
+    }
+   ],
+   "note": "3.13.18 inside the app",
+   "released": null
+  },
+  {
+   "id": "ST-07",
+   "area": "back-end framework",
+   "name": "flask",
+   "version": "3.1.3",
+   "licence": "BSD-3-Clause",
+   "scope": "app",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0006-back-end-framework.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/backend/requirements.txt",
+     "pattern": "(?m)^flask==(\\S+)"
+    }
+   ],
+   "note": "",
+   "released": "2026-02-19"
+  },
+  {
+   "id": "ST-08",
+   "area": "back-end server",
+   "name": "waitress",
+   "version": "3.0.2",
+   "licence": "ZPL-2.1",
+   "scope": "app",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0007-back-end-server.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/backend/requirements.txt",
+     "pattern": "(?m)^waitress==(\\S+)"
+    }
+   ],
+   "note": "last release 2024-11-16, older than 6 months: accepted risk to record in its decision",
+   "released": "2024-11-16"
+  },
+  {
+   "id": "ST-09",
+   "area": "contract validation",
+   "name": "openapi-core",
+   "version": "0.23.1",
+   "licence": "BSD-3-Clause",
+   "scope": "app",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0008-contract-validation.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/backend/requirements.txt",
+     "pattern": "(?m)^openapi-core==(\\S+)"
+    }
+   ],
+   "note": "",
+   "released": "2026-04-02"
+  },
+  {
+   "id": "ST-10",
+   "area": "back-end HTTP client",
+   "name": "httpx",
+   "version": "0.29.0",
+   "licence": "BSD-3-Clause",
+   "scope": "app",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0009-back-end-http-client.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/backend/requirements.txt",
+     "pattern": "(?m)^httpx==(\\S+)"
+    }
+   ],
+   "note": "",
+   "released": "2026-11-26"
+  },
+  {
+   "id": "ST-11",
+   "area": "database engine",
+   "name": "SQLite",
+   "version": "3.53.4",
+   "licence": "blessing (public domain)",
+   "scope": "app",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "design/db/adr/0001-engine-sqlite.md",
+   "support_end": null,
+   "found_in": [],
+   "note": "comes with the embedded Python; proved in the engine trial",
+   "released": null
+  },
+  {
+   "id": "ST-12",
+   "area": "engine embedding",
+   "name": "serious_python",
+   "version": "6.1.4",
+   "licence": "Apache-2.0",
+   "scope": "app",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "design/backend/adr/0008-engine-embedding-serious-python.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/frontend/pubspec.yaml",
+     "pattern": "serious_python: (\\S+)"
+    }
+   ],
+   "note": "",
+   "released": "2026-11-29"
+  },
+  {
+   "id": "ST-13",
+   "area": "state management",
+   "name": "flutter_riverpod",
+   "version": "3.5.0",
+   "licence": "MIT",
+   "scope": "app",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0010-state-management.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/frontend/pubspec.yaml",
+     "pattern": "(?m)^  flutter_riverpod: (\\S+)"
+    }
+   ],
+   "note": "named by the locked front-end themes; alternatives: provider, flutter_bloc",
+   "released": "2026-11-06"
+  },
+  {
+   "id": "ST-14",
+   "area": "routing",
+   "name": "go_router",
+   "version": "18.2.1",
+   "licence": "BSD-3-Clause",
+   "scope": "app",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0011-routing.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/frontend/pubspec.yaml",
+     "pattern": "(?m)^  go_router: (\\S+)"
+    }
+   ],
+   "note": "alternative: auto_route",
+   "released": "2026-12-14"
+  },
+  {
+   "id": "ST-15",
+   "area": "app HTTP client",
+   "name": "http",
+   "version": "1.7.0",
+   "licence": "BSD-3-Clause",
+   "scope": "app",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0012-app-http-client.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/frontend/pubspec.yaml",
+     "pattern": "(?m)^  http: (\\S+)"
+    }
+   ],
+   "note": "only to 127.0.0.1; alternative: dio",
+   "released": "2026-12-10"
+  },
+  {
+   "id": "ST-16",
+   "area": "secure storage",
+   "name": "flutter_secure_storage",
+   "version": "11.2.0",
+   "licence": "BSD-3-Clause",
+   "scope": "app",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0013-secure-storage.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/frontend/pubspec.yaml",
+     "pattern": "(?m)^  flutter_secure_storage: (\\S+)"
+    }
+   ],
+   "note": "alternative: own bridge to the Android Keystore (HO-S6-01)",
+   "released": "2026-09-16"
+  },
+  {
+   "id": "ST-17",
+   "area": "localisation",
+   "name": "intl",
+   "version": "0.20.3",
+   "licence": "BSD-3-Clause",
+   "scope": "app",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0014-localisation.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/frontend/pubspec.yaml",
+     "pattern": "(?m)^  intl: (\\S+)"
+    }
+   ],
+   "note": "with flutter_localizations",
+   "released": "2026-06-25"
+  },
+  {
+   "id": "ST-18",
+   "area": "app lock",
+   "name": "local_auth",
+   "version": "3.0.3",
+   "licence": "BSD-3-Clause",
+   "scope": "app",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0015-app-lock.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/frontend/pubspec.yaml",
+     "pattern": "(?m)^  local_auth: (\\S+)"
+    }
+   ],
+   "note": "BiometricPrompt",
+   "released": "2026-12-10"
+  },
+  {
+   "id": "ST-19",
+   "area": "app lint rules",
+   "name": "flutter_lints",
+   "version": "6.0.0",
+   "licence": "BSD-3-Clause",
+   "scope": "dev",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0003-test-tools.md",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/frontend/pubspec.yaml",
+     "pattern": "flutter_lints: (\\S+)"
+    }
+   ],
+   "note": "",
+   "released": "2025-05-27"
+  },
+  {
+   "id": "ST-20",
+   "area": "Android build",
+   "name": "JDK",
+   "version": "21",
+   "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
+   "scope": "build",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0022-android-toolchain.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": ".github/workflows/db-migrate.yml",
+     "pattern": "java-version: '(\\d+)'"
+    }
+   ],
+   "note": "this machine's default java is 25; the build must name 21",
+   "released": null
+  },
+  {
+   "id": "ST-21",
+   "area": "Android build",
+   "name": "Android Gradle Plugin",
+   "version": "9.1.0",
+   "licence": "Apache-2.0",
+   "scope": "build",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0022-android-toolchain.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/frontend/android/settings.gradle.kts",
+     "pattern": "com.android.application\"\\) version \"([\\d.]+)\""
+    }
+   ],
+   "note": "",
+   "released": null
+  },
+  {
+   "id": "ST-22",
+   "area": "Android build",
+   "name": "Kotlin",
+   "version": "2.4.0",
+   "licence": "Apache-2.0",
+   "scope": "build",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0022-android-toolchain.json",
+   "support_end": {
+    "date": "2027-12-03",
+    "source": "https://endoflife.date/kotlin",
+    "read": "2026-12-21"
+   },
+   "found_in": [
+    {
+     "file": "apps/frontend/android/settings.gradle.kts",
+     "pattern": "kotlin.android\"\\) version \"([\\d.]+)\""
+    }
+   ],
+   "note": "ends 10 months after the release: upgrade to 2.5 planned after 1 February",
+   "released": null
+  },
+  {
+   "id": "ST-23",
+   "area": "Android build",
+   "name": "Gradle",
+   "version": "9.3.1",
+   "licence": "Apache-2.0",
+   "scope": "build",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0022-android-toolchain.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/frontend/android/gradle/wrapper/gradle-wrapper.properties",
+     "pattern": "gradle-([\\d.]+)-all"
+    }
+   ],
+   "note": "",
+   "released": null
+  },
+  {
+   "id": "ST-24",
+   "area": "Android build",
+   "name": "minSdk (Android 9)",
+   "version": "28",
+   "licence": "n/a",
+   "scope": "build",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/planning/open-questions.md (OQ-08)",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/frontend/android/app/build.gradle.kts",
+     "pattern": "minSdk = (\\S+)"
+    }
+   ],
+   "note": "the Developer's decision OQ-08 of the open questions",
+   "released": null
+  },
+  {
+   "id": "ST-25",
+   "area": "Android build",
+   "name": "targetSdk and compileSdk (Android 16)",
+   "version": "36",
+   "licence": "n/a",
+   "scope": "build",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0022-android-toolchain.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/frontend/android/app/build.gradle.kts",
+     "pattern": "targetSdk = (\\S+)"
+    },
+    {
+     "file": "apps/frontend/android/app/build.gradle.kts",
+     "pattern": "compileSdk = (\\S+)"
+    }
+   ],
+   "note": "",
+   "released": null
+  },
+  {
+   "id": "ST-26",
+   "area": "Android build",
+   "name": "NDK",
+   "version": "28.2.13676358",
+   "licence": "Android SDK terms",
+   "scope": "build",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0022-android-toolchain.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/frontend/android/app/build.gradle.kts",
+     "pattern": "ndkVersion = \"?([\\w.]+)\"?"
+    }
+   ],
+   "note": "",
+   "released": null
+  },
+  {
+   "id": "ST-27",
+   "area": "back-end tests",
+   "name": "pytest",
+   "version": "9.2.0",
+   "licence": "MIT",
+   "scope": "dev",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0003-test-tools.md",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/backend/requirements-dev.txt",
+     "pattern": "(?m)^pytest==(\\S+)"
+    }
+   ],
+   "note": "",
+   "released": "2026-10-27"
+  },
+  {
+   "id": "ST-28",
+   "area": "test coverage",
+   "name": "pytest-cov",
+   "version": "7.1.0",
+   "licence": "MIT",
+   "scope": "dev",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0003-test-tools.md",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/backend/requirements-dev.txt",
+     "pattern": "(?m)^pytest-cov==(\\S+)"
+    }
+   ],
+   "note": "",
+   "released": "2026-03-21"
+  },
+  {
+   "id": "ST-29",
+   "area": "tests without network",
+   "name": "pytest-socket",
+   "version": "0.8.1",
+   "licence": "MIT",
+   "scope": "dev",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0003-test-tools.md",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/backend/requirements-dev.txt",
+     "pattern": "(?m)^pytest-socket==(\\S+)"
+    }
+   ],
+   "note": "",
+   "released": "2026-08-19"
+  },
+  {
+   "id": "ST-30",
+   "area": "layer check",
+   "name": "import-linter",
+   "version": "2.16",
+   "licence": "BSD-2-Clause",
+   "scope": "dev",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0003-test-tools.md",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/backend/requirements-dev.txt",
+     "pattern": "(?m)^import-linter==(\\S+)"
+    }
+   ],
+   "note": "",
+   "released": "2026-11-06"
+  },
+  {
+   "id": "ST-31",
+   "area": "YAML reader for tests",
+   "name": "pyyaml",
+   "version": "6.0.3",
+   "licence": "MIT",
+   "scope": "dev",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0003-test-tools.md",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/backend/requirements-dev.txt",
+     "pattern": "(?m)^pyyaml==(\\S+)"
+    }
+   ],
+   "note": "",
+   "released": "2025-09-25"
+  },
+  {
+   "id": "ST-32",
+   "area": "Python lint and format",
+   "name": "ruff",
+   "version": "0.17.7",
+   "licence": "MIT",
+   "scope": "ci",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0016-python-lint-format.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/backend/requirements-dev.txt",
+     "pattern": "(?m)^ruff==(\\S+)"
+    }
+   ],
+   "note": "also does the security lint: its S rules are the bandit rules (the locked design asks for a bandit-class check)",
+   "released": "2026-12-10"
+  },
+  {
+   "id": "ST-33",
+   "area": "contract tests",
+   "name": "schemathesis",
+   "version": "4.36.1",
+   "licence": "MIT",
+   "scope": "ci",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0017-contract-tests.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/backend/requirements-dev.txt",
+     "pattern": "(?m)^schemathesis==(\\S+)"
+    }
+   ],
+   "note": "",
+   "released": "2026-12-14"
+  },
+  {
+   "id": "ST-34",
+   "area": "contract lint",
+   "name": "@stoplight/spectral-cli",
+   "version": "6.17.1",
+   "licence": "Apache-2.0",
+   "scope": "ci",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0018-contract-lint-diff-mock.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": ".github/workflows/contract-lint.yml",
+     "pattern": "spectral-cli(?:@(\\S+))? lint"
+    }
+   ],
+   "note": "",
+   "released": "2026-11-06"
+  },
+  {
+   "id": "ST-35",
+   "area": "contract diff",
+   "name": "oasdiff",
+   "version": "1.45.0",
+   "licence": "Apache-2.0",
+   "scope": "ci",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0018-contract-lint-diff-mock.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": ".github/workflows/contract-lint.yml",
+     "pattern": "oasdiff@v?(\\S+)"
+    }
+   ],
+   "note": "",
+   "released": "2026-12-14"
+  },
+  {
+   "id": "ST-36",
+   "area": "mock server",
+   "name": "@stoplight/prism-cli",
+   "version": "5.16.0",
+   "licence": "Apache-2.0",
+   "scope": "ci",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0018-contract-lint-diff-mock.json",
+   "support_end": null,
+   "found_in": [],
+   "note": "joins CI at step 3",
+   "released": "2026-07-17"
+  },
+  {
+   "id": "ST-37",
+   "area": "Python lock files",
+   "name": "uv",
+   "version": "0.11.19",
+   "licence": "MIT OR Apache-2.0",
+   "scope": "ci",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0019-python-lock-files.json",
+   "support_end": null,
+   "found_in": [],
+   "note": "used by hand to make the lock files",
+   "released": "2026-06-03"
+  },
+  {
+   "id": "ST-38",
+   "area": "vulnerability scan",
+   "name": "osv-scanner",
+   "version": "2.7.0",
+   "licence": "Apache-2.0",
+   "scope": "ci",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0020-security-scans.json",
+   "support_end": null,
+   "found_in": [],
+   "note": "joins CI at step 6",
+   "released": "2026-10-12"
+  },
+  {
+   "id": "ST-39",
+   "area": "secret scan",
+   "name": "gitleaks",
+   "version": "8.30.1",
+   "licence": "MIT",
+   "scope": "ci",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0020-security-scans.json",
+   "support_end": null,
+   "found_in": [],
+   "note": "joins CI at step 6",
+   "released": "2026-03-21"
+  },
+  {
+   "id": "ST-40",
+   "area": "SBOM",
+   "name": "syft",
+   "version": "1.57.0",
+   "licence": "Apache-2.0",
+   "scope": "ci",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0021-sbom.json",
+   "support_end": null,
+   "found_in": [],
+   "note": "joins CI at step 6",
+   "released": "2026-11-05"
+  },
+  {
+   "id": "ST-41",
+   "area": "database check in CI",
+   "name": "sqlite-jdbc",
+   "version": "3.47.1.0",
+   "licence": "Apache-2.0",
+   "scope": "ci",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0005-fixed-tools.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": ".github/workflows/db-migrate.yml",
+     "pattern": "sqlite-jdbc/([\\d.]+)/"
+    }
+   ],
+   "note": "the driver Liquibase needs for SQLite; this version passed the database comparison; 3.53.4.0 (same SQLite as the phone) could not be downloaded on 2026-12-21 and is tried again in step 6",
+   "released": null
+  },
+  {
+   "id": "ST-42",
+   "area": "vulnerability scan, Python",
+   "name": "pip-audit",
+   "version": "2.10.1",
+   "licence": "Apache-2.0",
+   "scope": "ci",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0020-security-scans.json",
+   "support_end": null,
+   "found_in": [],
+   "note": "named by the locked security design; joins CI at step 6",
+   "released": "2026-06-10"
+  },
+  {
+   "id": "ST-43",
+   "area": "scan of the running engine",
+   "name": "OWASP ZAP",
+   "version": "2.17.1",
+   "licence": "Apache-2.0",
+   "scope": "ci",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0020-security-scans.json",
+   "support_end": null,
+   "found_in": [],
+   "note": "named by the locked security design; joins CI with the first engine code",
+   "released": "2026-11-29"
+  },
+  {
+   "id": "ST-44",
+   "area": "architecture diagrams",
+   "name": "Structurizr CLI",
+   "version": "v2025.11.09",
+   "licence": "Apache-2.0",
+   "scope": "design",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "design/architecture/adr/0002-technology-stack.md",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "design/architecture/README.md",
+     "pattern": "Structurizr CLI \\((v[\\d.]+) was used\\)"
+    }
+   ],
+   "note": "draws and checks the architecture model; never shipped",
+   "released": null
+  }
+ ],
+ "not_needed": [
+  {
+   "area": "cache",
+   "reason": "design/backend/adr/0009-no-application-cache.json"
+  },
+  {
+   "area": "queue / broker",
+   "reason": "design/backend/adr/0005-job-door-database-durability.json"
+  },
+  {
+   "area": "hosting runtime, containers, container registry",
+   "reason": "design/architecture/adr/0007-hosting-on-the-owners-phone.md"
+  },
+  {
+   "area": "observability back end, crash reporting, analytics",
+   "reason": "observability/adr/0001-local-telemetry-no-otel.json"
+  },
+  {
+   "area": "push service",
+   "reason": "no server; alerts are made on the phone"
+  },
+  {
+   "area": "feature-flag provider",
+   "reason": "docs/build/build-plan.json S08: compile-time flags"
+  },
+  {
+   "area": "web and iOS targets",
+   "reason": "AGENTS.md: Android only"
+  },
+  {
+   "area": "app-side database package",
+   "reason": "the engine owns the database"
+  }
+ ],
+ "version_rule": "exact versions; a new release is taken only when it is at least 7 days old, except security fixes; versions proved in the engine trial are kept; released = date read from the official registry, null = not read yet"
+}
