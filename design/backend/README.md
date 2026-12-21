@@ -74,6 +74,7 @@ design/backend/
 │   ├── s8-integrations-pass1-v0.2.0.json  # CR-BE-I-01 re-lock: backup operations, four states (provisional signature)
 │   ├── s9-errors-pass1-v0.1.0.json  # Stage 7 pass 1 (provisional signature)
 │   ├── s9-errors-pass1-v0.2.0.json  # CR-BE-E-01 re-lock: address pattern, password never logged (provisional signature)
+│   ├── s9-errors-pass1-v0.3.0.json  # CR-BE-E-02 re-lock: address example corrected (provisional signature)
 │   ├── s10-runtime-pass1-v0.1.0.json  # Stage 8 pass 1 (provisional signature)
 │   ├── s10-runtime-pass1-v0.2.0.json  # CR-BE-R-01 re-lock: backup operations, four states (provisional signature)
 │   └── s6-async-pass1-v0.1.0.json and v0.2.0 (CR-BE-A-01)   # Stage 4 pass 1 (provisional signature)
@@ -171,5 +172,5 @@ Checks (all must print fresh / none): `python3 -B tools/be-design/gen_plans.py -
 
 ## Rules
 
-- Local only: never published online. Files are edited in place under the same name; no copies or dated variants.
+- One place only: this folder of the open source repository (docs/adr/0027-open-source.json); no other online copy. Files are edited in place under the same name; no copies or dated variants.
 - Versions: VERSION+suffix (version first, suffix says what changed).

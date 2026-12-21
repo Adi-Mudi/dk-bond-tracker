@@ -1,7 +1,7 @@
 {
  "id": "source-policy",
  "title": "How the source is protected",
- "version": "0.1.0-dev.2+review-rules-by-risk",
+ "version": "0.1.0-dev.3+commit-rules-and-key-owner",
  "date": "2026-12-21",
  "owner": "the Developer",
  "status": "open: signed at the end of step 4",
@@ -27,7 +27,9 @@
   "why": "the version job writes the version commit straight to feat, so it needs to pass the rule",
   "key": "one deploy key of this repository with write access, name version-robot",
   "kept_in": "GitHub environment version-robot, open to the branch feat only, secret VERSION_ROBOT_KEY; no copy anywhere else",
-  "renew": "every 365 days, or at once after a doubt: delete the deploy key, make a new one"
+  "renew": "every 365 days, or at once after a doubt: delete the deploy key, make a new one",
+  "owner": "the Developer",
+  "limit": "GitHub gives a deploy key write access to the whole repository; so main and dev need the pull request rule too, without a bypass for the key"
  },
  "secrets": [
   "GitHub refuses a push with a known key or password (push protection).",
@@ -93,9 +95,19 @@
  },
  "planned": [
   {
-   "what": "ruleset 'feat: only pull requests with green checks', bypass: the deploy key only",
+   "what": "feat: only pull requests with green checks; bypass: the deploy key only",
    "approved": "the Developer, 2026-12-21",
    "when": "after the version job has worked once with its key"
+  },
+  {
+   "what": "main and dev: only pull requests, no bypass",
+   "approved": "open: asked together with the merge",
+   "when": "with the feat rule"
+  },
+  {
+   "what": "only merge commits (squash and rebase off); default branch feat instead of the old dev",
+   "approved": "open: asked together with the merge",
+   "when": "with the feat rule"
   }
  ],
  "review": {
@@ -107,5 +119,12 @@
   "code_owner": "the Developer owns every folder (CODEOWNERS); GitHub does not demand the owner's approval, because the owner cannot approve an own pull request",
   "times": "auditors answer on the same day; a pull request from outside gets a first answer within 7 days (PROVISIONAL, the Developer confirms)"
  },
- "place": "The checklist names docs/source-policy. This project keeps build records as JSON in docs/build/ (the Developer's rule of 2026-12-21), so the file is here; accepted difference."
+ "place": "The checklist names docs/source-policy. This project keeps build records as JSON in docs/build/ (the Developer's rule of 2026-12-21), so the file is here; accepted difference.",
+ "commits": [
+  "Conventional Commits, checked by version-check; they decide the version.",
+  "One topic per commit; a generated file changes only with its source.",
+  "Work of an AI agent carries a Co-Authored-By line.",
+  "Shared history is never rewritten; a wrong commit is undone by a new one.",
+  "Signed commits are not demanded yet: decided in the second part of step 4."
+ ]
 }

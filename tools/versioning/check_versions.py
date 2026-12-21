@@ -18,7 +18,7 @@ ADDS or CHANGES (compared with the base branch):
      characters, and at least 2 words that are not vague (update, fix, changes, misc, wip, ...).
 
 Files the PR does not touch keep their current version until their next change.
-Excluded: legacy/, node_modules/, tools/package.json, tools/package-lock.json (npm owns those).
+Excluded: legacy/, node_modules/.
 
 Usage:  python3 tools/versioning/check_versions.py --base origin/feat      (CI)
         python3 tools/versioning/check_versions.py --self-test
@@ -33,7 +33,7 @@ EXCLUDE_PREFIX = ("legacy/", "legacy2/",
                   # the Developer's tools kit: its files carry the kit version (e.g. 2.5.518), set by the kit, not by this repo
                   "tools/checklists/", "tools/drawdb/", "tools/master-files/", "tools/structure/structure",
                   "tools/implementation-flow-checklist", "tools/work-order")
-EXCLUDE_FILES = {"tools/package.json", "tools/package-lock.json"}
+EXCLUDE_FILES = set()   # files owned by another tool; none at present
 VAGUE = {
     "update", "updates", "updated", "updating", "fix", "fixes", "fixed", "change", "changes", "changed",
     "misc", "wip", "minor", "major", "patch", "tweak", "tweaks", "edit", "edits", "edited", "stuff",

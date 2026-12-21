@@ -2,8 +2,8 @@
   "id": "backend_errors_and_logs",
   "kind": "backend_design_errors_logs",
   "title": "Errors and logs — one error shape, closed code list, log fields",
-  "version": "1.2.3+address-pattern-and-password",
-  "status": "pass 1 registry — locked by design/backend/locks/s9-errors-pass1-v0.2.0.json (PROVISIONAL)",
+  "version": "1.2.4+address-example-corrected",
+  "status": "pass 1 registry — locked by design/backend/locks/s9-errors-pass1-v0.3.0.json (PROVISIONAL)",
   "stage": 7,
   "changelog": [
     {
@@ -25,6 +25,11 @@
       "date": "2026-12-21",
       "version": "1.2.3+address-pattern-and-password",
       "note": "CR-BE-E-01: instance is the pattern of the address, never the real path, because that can hold an ISIN; passwords and the Authorization header are named in never_logged"
+    },
+    {
+      "date": "2026-12-21",
+      "version": "1.2.4+address-example-corrected",
+      "note": "CR-BE-E-02: the example of an address pattern is one that the contract has"
     }
   ],
   "error_shape": {
@@ -54,7 +59,7 @@
       "host names"
     ],
     "rule_id": "SEC-09",
-    "type_rule": "the engine always sends type = https://dk-bond-tracker.local/problems/<slug>, where slug is the code in kebab-case as in the contract's Problem example (validationError → validation-error, authRequired → auth-required, notFound → not-found, conflict → conflict, rateLimited → rate-limited, fetchFailed → fetch-failed, internalError → internal-error), and instance = the pattern of the address as in the contract (for example /bonds/{isin}), never the real path; left out for an unknown address; the contract keeps both optional (omit-when-absent)"
+    "type_rule": "the engine always sends type = https://dk-bond-tracker.local/problems/<slug>, where slug is the code in kebab-case as in the contract's Problem example (validationError → validation-error, authRequired → auth-required, notFound → not-found, conflict → conflict, rateLimited → rate-limited, fetchFailed → fetch-failed, internalError → internal-error), and instance = the pattern of the address as in the contract (for example /facts/{isin}), never the real path; left out for an unknown address; the contract keeps both optional (omit-when-absent)"
   },
   "codes": [
     {
