@@ -4,11 +4,13 @@ Fails (exit 1) when: an id is missing or used twice; a milestone, risk, conditio
 date or status; a risk score is not likelihood x impact; an evidence reference points to a file or section that
 does not exist; a checklist point has no row, or a partial / pending / n/a row has no reason; the counts are wrong;
 the gate and the checklist status disagree; a feature is missing from the feature order, or its MVP list differs
-from the plan; a new Markdown record appears where JSON is the rule."""
-import csv, glob, json, os, re, sys
+from the plan, or a dependency differs from the inventory; the gate decides while something is open; a signature has
+no date; a new Markdown record appears where JSON is the rule. --root checks another copy (used by the tests)."""
+import csv, datetime, glob, json, os, re, sys
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-MARKDOWN_ALLOWED = {"README.md", "feature-order.md"}   # feature-order.md: pointer, cited by a locked database document
+ROOT = os.path.abspath(sys.argv[sys.argv.index("--root") + 1] if "--root" in sys.argv else os.path.join(os.path.dirname(__file__), "..", ".."))
+MARKDOWN_ALLOWED = {"docs/build/README.md", "docs/stack/README.md", "docs/build/feature-order.md"}   # the last: a pointer, cited by a locked database document
+LISTS = {"milestones", "risks", "conditions", "raci", "training", "signatures"}   # plan lists that evidence may point to
 P = []
 
 
@@ -29,12 +31,12 @@ def ids(o, out):
 
 
 def ref_ok(ref, where):
-    path, _, frag = ref.partition("#")
+    path, mark, frag = ref.partition("#")
     if not os.path.exists(os.path.join(ROOT, path)):
         P.append(f"{where}: {path} does not exist"); return
-    if frag:
+    if mark:
         d = load(path)
-        if frag not in d and frag not in ids(d, []):
+        if not frag or (frag not in ids(d, []) and not (frag in LISTS and isinstance(d.get(frag), list))):
             P.append(f"{where}: {path} has no '{frag}'")
 
 
@@ -55,12 +57,39 @@ def checklist_points(path):
     walk(load(path)); return out
 
 
+def is_date(s):
+    try:
+        return isinstance(s, str) and datetime.date.fromisoformat(s).isoformat() == s
+    except ValueError:
+        return False
+
+
+def finish():
+    for p in P:
+        print("ERROR", p)
+    print(f"build records: {len(P)} problem(s)")
+    sys.exit(1 if P else 0)
+
+
+for f in sorted(f for d in ("docs/build", "docs/stack") for f in glob.glob(os.path.join(ROOT, d, "**", "*.json"), recursive=True)):
+    rel = os.path.relpath(f, ROOT)
+    try:
+        d = load(rel)
+    except ValueError as e:
+        P.append(f"{rel}: not valid JSON ({e})"); continue
+    if not open(f, encoding="utf-8").read().endswith("}\n"):
+        P.append(f"{rel}: no newline at the end")
+    found = ids(d, [])
+    if any(not isinstance(i, str) or not i.strip() for i in found):
+        P.append(f"{rel}: an item has an empty id")
+    if "checklist" in d and "items" in d:              # status rows: the id is unique inside its subtab
+        found = [(r["subtab"], r["id"]) for r in d["items"]]
+    for i in sorted({str(i) for i in found if found.count(i) > 1}):
+        P.append(f"{rel}: id {i} used twice")
+if P:
+    finish()
+
 plan, order = load("docs/build/build-plan.json"), load("docs/build/feature-order.json")
-allids = ids(plan, [])
-for i in {i for i in allids if allids.count(i) > 1}:
-    P.append(f"build-plan: id {i} used twice")
-if None in allids or "" in allids:
-    P.append("build-plan: an item has an empty id")
 for name, need in (("milestones", ("owner", "status")), ("risks", ("owner", "treatment", "due", "status")),
                    ("conditions", ("owner", "due", "closes_at", "status")), ("training", ("role", "topics", "when", "status")),
                    ("raci", ("responsible", "accountable", "consulted", "informed")), ("signatures", ("who", "what", "status"))):
@@ -68,12 +97,22 @@ for name, need in (("milestones", ("owner", "status")), ("risks", ("owner", "tre
         P.append(f"build-plan: list {name} is empty")
     for r in plan.get(name, []):
         for k in need:
-            if not r.get(k):
+            v = r.get(k)
+            if not v or (isinstance(v, str) and re.fullmatch(r"\s*(tbd|todo|\?+|-|—|n/?a)?\s*", v, re.I)):
                 P.append(f"build-plan {name} {r.get('id') or r.get('tab')}: no {k}")
+            elif k == "due" and not is_date(v):
+                P.append(f"build-plan {name} {r['id']}: due '{v}' is not a date (YYYY-MM-DD)")
 for m in plan["milestones"]:
-    if not m["due"] and not m["date_kind"].startswith("forecast"):
-        P.append(f"milestone {m['id']}: no date and not a forecast")
+    if not is_date(m["due"]) and not (m["due"] is None and m["date_kind"].startswith("forecast")):
+        P.append(f"milestone {m['id']}: no date (YYYY-MM-DD) and not a forecast")
+for s in plan["signatures"]:
+    if not re.match(r"(pending|signed)\b", s["status"]):
+        P.append(f"signature {s['id']}: status must start with pending or signed")
+    if s["status"].startswith("signed") != is_date(s["date"]):
+        P.append(f"signature {s['id']}: signed needs a date, pending has none")
 for r in plan["risks"]:
+    if any(type(r[k]) is not int or not 1 <= r[k] <= 5 for k in ("likelihood", "impact")):
+        P.append(f"{r['id']}: likelihood and impact must be whole numbers from 1 to 5"); continue
     if r["score"] != r["likelihood"] * r["impact"]:
         P.append(f"{r['id']}: score {r['score']} is not {r['likelihood']} x {r['impact']}")
 tabs = {os.path.relpath(f, ROOT) for f in glob.glob(os.path.join(ROOT, "tools/checklists/implementation/[0-9]*.json"))}
@@ -103,11 +142,23 @@ for sf in sorted(glob.glob(os.path.join(ROOT, "docs/build/step*-checklist-status
         state[g["title"]] = g["status"]
         for e in g["evidence"]:
             ref_ok(e, f"step{n}-gate {g['id']}")
+    for e in gate["conditions"]:
+        ref_ok(e, f"step{n}-gate conditions")
+    for t, s in state.items():
+        if s not in ("pass", "partial", "pending", "n/a"):
+            P.append(f"step{n}-gate: unknown status {s} for {t}")
+    if not re.match(r"(pending|go|conditional go|hold|recycle)\b", gate["decision"]):
+        P.append(f"step{n}-gate: decision must be pending, go, conditional go, hold or recycle")
+    if re.match(r"(go|conditional go)\b", gate["decision"]) and any(s in ("pending", "partial") for s in state.values()):
+        P.append(f"step{n}-gate: decision is '{gate['decision']}' while a checkpoint is open")
+    if not gate["decision"].startswith("pending") and any("pending" in v for v in gate["auditors"].values()):
+        P.append(f"step{n}-gate: decided while a reviewer is pending")
     for r in rows:
-        if r["title"] in state and (r["status"] == "pass") != state[r["title"]].startswith("pass"):
+        if r["title"] in state and r["status"] != state[r["title"]]:
             P.append(f"{rel} {r['subtab']} {r['id']}: {r['status']}, but the gate says {state[r['title']]} for {r['title']}")
 
-inv = [x["Feature ID"] for x in csv.DictReader(open(os.path.join(ROOT, "docs/planning/feature-inventory.csv"), encoding="utf-8"))]
+rows = list(csv.DictReader(open(os.path.join(ROOT, "docs/planning/feature-inventory.csv"), encoding="utf-8")))
+inv, src = [x["Feature ID"] for x in rows], {x["Feature ID"]: x for x in rows}
 got = [f["feature"] for f in order["features"]]
 if sorted(got) != sorted(inv):
     P.append(f"feature-order: differs from the inventory: {sorted(set(got) ^ set(inv))}")
@@ -116,16 +167,30 @@ if [f["seq"] for f in order["features"]] != list(range(1, len(got) + 1)):
 for f in order["features"]:
     if f["status"] not in order["status_values"]:
         P.append(f"feature-order {f['feature']}: unknown status {f['status']}")
+    x = src.get(f["feature"])
+    for k, col in (("depends_on", "Depends On"), ("name", "Feature Name"), ("page", "Page"), ("release_slice", "Release slice")):
+        if x and f[k] != x[col]:
+            P.append(f"feature-order {f['feature']}: {k} differs from the inventory")
+groups = [f["group"] for i, f in enumerate(order["features"]) if not i or f["group"] != order["features"][i - 1]["group"]]
+parts = [p["id"] for p in order["mvp_parts"]]
+if groups[:len(parts)] != parts or len(groups) != len(set(groups)):
+    P.append("feature-order: the MVP parts are not first, in order and unbroken, or a page is split")
+deps = {i: [d for d in re.findall(r"FEAT-\d{3}", x["Depends On"]) if d != i] for i, x in src.items()}
+done, left = set(), set(inv)
+while True:
+    ready = {i for i in left if all(d in done or d not in src for d in deps[i])}
+    if not ready:
+        break
+    done |= ready; left -= ready
+if left:
+    P.append(f"feature inventory: dependency circle in {sorted(left)}")
 mvp = sum(f["group"].startswith("MVP") for f in order["features"])
 if order["counts"] != {"mvp": mvp, "all": len(got)} or f"hold {mvp} features; the rest of version 1 is {len(got) - mvp}" not in json.dumps(plan, ensure_ascii=False):
     P.append(f"feature-order: MVP {mvp} / all {len(got)} differ from the counts or the plan")
 
 for folder in ("docs/build", "docs/stack"):
     for f in glob.glob(os.path.join(ROOT, folder, "**", "*.md"), recursive=True):
-        if os.path.basename(f) not in MARKDOWN_ALLOWED:
+        if os.path.relpath(f, ROOT) not in MARKDOWN_ALLOWED:
             P.append(f"{os.path.relpath(f, ROOT)}: records are JSON, not Markdown")
 
-for p in P:
-    print("ERROR", p)
-print(f"build records: {len(P)} problem(s)")
-sys.exit(1 if P else 0)
+finish()

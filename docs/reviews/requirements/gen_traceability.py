@@ -47,6 +47,7 @@ TEST_EXEMPT = {"apps/frontend/test/widget_test.dart": "the Flutter project templ
 TEST_EXEMPT.update({f"tests/integration/{n}.py": "database design proof test (CR-021); traced in design/db/coverage/" for n in (
     "test_p2_rules", "test_p3_indexes", "test_p4_views", "test_p5_storage", "test_p6_migrations", "test_p8_examples",
     "test_p9_concurrency", "test_p9_layout", "test_p9_lint", "test_p10_restore_volume", "test_p11_cr009")})
+TEST_EXEMPT["tests/integration/test_build_records.py"] = "tests the record checker tools/build-plan/check_build_records.py, not an app feature"
 STATUS = {"Draft", "Implemented", "Partial", "Verified", "Deferred", "Retired"}
 EVIDENCE_STATUS = {"Implemented", "Partial", "Verified"}  # the source documents give Draft / Deferred / Retired
 RTM_STATUS = {"accepted": "Draft", "on_hold": "Deferred", "superseded": "Retired"}
