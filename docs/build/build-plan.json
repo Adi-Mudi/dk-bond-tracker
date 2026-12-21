@@ -1,7 +1,7 @@
 {
  "id": "build-plan",
  "title": "Build plan — DK Bond Tracker (implementation step 1, Plan the build)",
- "version": "0.2.0-dev.2+condition-dates-fixed",
+ "version": "0.2.0-dev.3+signing-key-risk",
  "date": "2026-12-21",
  "author": "Claude (PM, tech lead)",
  "status": "PROVISIONAL until the Developer signs",
@@ -138,8 +138,19 @@
    "impact": 4,
    "score": 12,
    "owner": "Developer",
-   "treatment": "tailored: knowledge is in git records, and Claude can change every area under review; to do: the Developer confirms that an offline copy of the signing key exists",
+   "treatment": "tailored: knowledge is in git records, and Claude can change every area under review",
    "due": "2027-02-01",
+   "status": "open"
+  },
+  {
+   "id": "R-BUILD-07",
+   "title": "the app signing key file is only on this computer (GitHub Actions holds it as secrets that can sign but cannot be read back); if both are lost, no update can be installed over the app",
+   "likelihood": 2,
+   "impact": 5,
+   "score": 10,
+   "owner": "the Developer",
+   "treatment": "the Developer keeps a second copy of the key file outside this computer, and the password somewhere else; Claude checks that the copy is the same file; on 2026-12-21 the Developer confirmed that no second copy exists and that the password is known",
+   "due": "2027-01-05",
    "status": "open"
   }
  ],

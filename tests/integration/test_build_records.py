@@ -1,4 +1,5 @@
 """The build record checker must catch planted mistakes (first set: review round 3 of implementation step 1)."""
+import csv
 import json
 import os
 import shutil
@@ -46,6 +47,12 @@ def early_go(d):
     d["decision"] = "go"
 
 
+def decided_early(d):
+    for c in d["checkpoints"]:
+        c["status"] = "pass"
+    d.update(decision="go", auditors={"AGY": "PASS", "OpenCode": "Pending"})
+
+
 def signed_no_date(d):
     d["signatures"][0].update(status="signed", date=None)
 
@@ -75,6 +82,19 @@ MISTAKES = [
     ("feature lost", ORDER, put("features", 0, "feature", "FEAT-999"), "differs from the inventory"),
     ("MVP after another page", ORDER, swap, "not first"),
     ("dependency changed", ORDER, put("features", 0, "depends_on", "FEAT-001"), "depends_on differs"),
+    ("feature name changed", ORDER, put("features", 0, "name", "x"), "name differs"),
+    ("group is not the page", ORDER, put("features", 234, "group", "Other"), "is not its page"),
+    ("no MVP parts", ORDER, put("mvp_parts", []), "not first"),
+    ("wrong counts", STATUS, put("counts", "pass", 1), "counts are"),
+    ("blank reason", STATUS, lambda d: next(r for r in d["items"] if r["status"] == "n/a").update(note="  "), "without a reason"),
+    ("link outside the repository", STATUS, put("items", 0, "evidence", ["/etc/hosts"]), "does not exist"),
+    ("link to a folder", STATUS, put("items", 0, "evidence", ["docs/build"]), "does not exist"),
+    ("section of a text file", STATUS, put("items", 0, "evidence", ["AGENTS.md#x"]), "no section ids"),
+    ("checkpoint removed", GATE, lambda d: d["checkpoints"].pop(), "checkpoints are not those"),
+    ("no gate conditions", GATE, put("conditions", []), "no conditions list"),
+    ("decided while a reviewer is pending", GATE, decided_early, "a reviewer is pending"),
+    ("unknown risk status", PLAN, put("risks", 0, "status", "banana"), "unknown status"),
+    ("date and forecast", PLAN, put("milestones", 0, "date_kind", "forecast"), "not both"),
     ("unknown feature status", ORDER, put("features", 0, "status", "maybe"), "unknown status"),
 ]
 
@@ -120,6 +140,31 @@ class BuildRecords(unittest.TestCase):
         code, out = self.check()
         self.assertEqual(code, 1)
         self.assertIn("not valid JSON", out)
+
+    def test_missing_last_newline_is_caught(self):
+        p = os.path.join(self.root, SPIKE)
+        with open(p, encoding="utf-8") as f:
+            text = f.read()
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(text.rstrip())
+        self.assertIn("no newline", self.check()[1])
+
+    def test_dependency_circle_is_caught(self):
+        planning = os.path.join(self.root, "docs", "planning")
+        source = os.path.realpath(planning)
+        os.unlink(planning)
+        os.mkdir(planning)
+        for n in os.listdir(source):
+            if n != "feature-inventory.csv":
+                os.symlink(os.path.join(source, n), os.path.join(planning, n))
+        with open(os.path.join(source, "feature-inventory.csv"), encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
+        rows[0]["Depends On"], rows[1]["Depends On"] = rows[1]["Feature ID"], rows[0]["Feature ID"]
+        with open(os.path.join(planning, "feature-inventory.csv"), "w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, rows[0].keys())
+            w.writeheader()
+            w.writerows(rows)
+        self.assertIn("dependency circle", self.check()[1])
 
     def test_new_markdown_record_is_caught(self):
         for p in ("docs/build/notes.md", "docs/stack/feature-order.md"):

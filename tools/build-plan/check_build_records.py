@@ -32,10 +32,16 @@ def ids(o, out):
 
 def ref_ok(ref, where):
     path, mark, frag = ref.partition("#")
-    if not os.path.exists(os.path.join(ROOT, path)):
-        P.append(f"{where}: {path} does not exist"); return
+    full = os.path.join(ROOT, path)
+    if not path or os.path.isabs(path) or ".." in path.split("/") or not os.path.isfile(full):
+        P.append(f"{where}: '{path}' does not exist as a file of this repository"); return
     if mark:
-        d = load(path)
+        if not path.endswith(".json"):
+            P.append(f"{where}: {ref} has no section ids, only JSON records do"); return
+        try:
+            d = load(path)
+        except ValueError:
+            P.append(f"{where}: {path} is not valid JSON"); return
         if not frag or (frag not in ids(d, []) and not (frag in LISTS and isinstance(d.get(frag), list))):
             P.append(f"{where}: {path} has no '{frag}'")
 
@@ -55,6 +61,14 @@ def checklist_points(path):
             for v in x:
                 walk(v, sub)
     walk(load(path)); return out
+
+
+def flow_steps(o):
+    if isinstance(o, dict):
+        if "step" in o and "checkpoints" in o:
+            return [o]
+        o = list(o.values())
+    return [s for v in o for s in flow_steps(v)] if isinstance(o, list) else []
 
 
 def is_date(s):
@@ -102,7 +116,14 @@ for name, need in (("milestones", ("owner", "status")), ("risks", ("owner", "tre
                 P.append(f"build-plan {name} {r.get('id') or r.get('tab')}: no {k}")
             elif k == "due" and not is_date(v):
                 P.append(f"build-plan {name} {r['id']}: due '{v}' is not a date (YYYY-MM-DD)")
+for name, allowed in (("milestones", {"not started", "pending", "in progress", "done", "missed"}), ("risks", {"open", "closed"}),
+                      ("conditions", {"open", "closed"}), ("training", {"open", "done"})):
+    for r in plan[name]:
+        if r["status"] not in allowed:
+            P.append(f"build-plan {name} {r['id']}: unknown status {r['status']}")
 for m in plan["milestones"]:
+    if is_date(m["due"]) and m["date_kind"] != "fixed":
+        P.append(f"milestone {m['id']}: a date is fixed or a forecast, not both")
     if not is_date(m["due"]) and not (m["due"] is None and m["date_kind"].startswith("forecast")):
         P.append(f"milestone {m['id']}: no date (YYYY-MM-DD) and not a forecast")
 for s in plan["signatures"]:
@@ -128,7 +149,7 @@ for sf in sorted(glob.glob(os.path.join(ROOT, "docs/build/step*-checklist-status
         w = f"{rel} {r['subtab']} {r['id']}"; c[r["status"]] = c.get(r["status"], 0) + 1
         if r["status"] not in ("pass", "partial", "pending", "n/a"):
             P.append(f"{w}: unknown status {r['status']}")
-        if r["status"] != "pass" and not r.get("note"):
+        if r["status"] != "pass" and not str(r.get("note") or "").strip():
             P.append(f"{w}: {r['status']} without a reason")
         if not r["evidence"]:
             P.append(f"{w}: no evidence")
@@ -142,6 +163,11 @@ for sf in sorted(glob.glob(os.path.join(ROOT, "docs/build/step*-checklist-status
         state[g["title"]] = g["status"]
         for e in g["evidence"]:
             ref_ok(e, f"step{n}-gate {g['id']}")
+    step = next(s for s in flow_steps(load("tools/implementation-flow-checklist.json")) if s["step"] == int(n))
+    if [(g["id"], g["title"]) for g in gate["checkpoints"]] != [(g["id"], g["title"]) for g in step["checkpoints"]]:
+        P.append(f"step{n}-gate: checkpoints are not those of tools/implementation-flow-checklist.json step {n}")
+    if not gate["conditions"]:
+        P.append(f"step{n}-gate: no conditions list")
     for e in gate["conditions"]:
         ref_ok(e, f"step{n}-gate conditions")
     for t, s in state.items():
@@ -151,7 +177,7 @@ for sf in sorted(glob.glob(os.path.join(ROOT, "docs/build/step*-checklist-status
         P.append(f"step{n}-gate: decision must be pending, go, conditional go, hold or recycle")
     if re.match(r"(go|conditional go)\b", gate["decision"]) and any(s in ("pending", "partial") for s in state.values()):
         P.append(f"step{n}-gate: decision is '{gate['decision']}' while a checkpoint is open")
-    if not gate["decision"].startswith("pending") and any("pending" in v for v in gate["auditors"].values()):
+    if not gate["decision"].startswith("pending") and any("pending" in v.lower() for v in gate["auditors"].values()):
         P.append(f"step{n}-gate: decided while a reviewer is pending")
     for r in rows:
         if r["title"] in state and r["status"] != state[r["title"]]:
@@ -173,9 +199,12 @@ for f in order["features"]:
             P.append(f"feature-order {f['feature']}: {k} differs from the inventory")
 groups = [f["group"] for i, f in enumerate(order["features"]) if not i or f["group"] != order["features"][i - 1]["group"]]
 parts = [p["id"] for p in order["mvp_parts"]]
-if groups[:len(parts)] != parts or len(groups) != len(set(groups)):
+for f in order["features"]:
+    if not f["group"].startswith("MVP") and f["group"] != f["page"]:
+        P.append(f"feature-order {f['feature']}: group {f['group']} is not its page")
+if not parts or groups[:len(parts)] != parts or len(groups) != len(set(groups)):
     P.append("feature-order: the MVP parts are not first, in order and unbroken, or a page is split")
-deps = {i: [d for d in re.findall(r"FEAT-\d{3}", x["Depends On"]) if d != i] for i, x in src.items()}
+deps = {i: [d for d in re.findall(r"FEAT-\d+", x["Depends On"]) if d != i] for i, x in src.items()}
 done, left = set(), set(inv)
 while True:
     ready = {i for i in left if all(d in done or d not in src for d in deps[i])}
