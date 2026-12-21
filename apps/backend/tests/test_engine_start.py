@@ -22,6 +22,7 @@ from backend.src.app import build, main
 from backend.src.shared import logging as log
 from backend.src.shared.config import ConfigError, Settings
 from backend.src.shared.errors import (
+    AppError,
     AuthRequired,
     Conflict,
     NotFound,
@@ -29,6 +30,7 @@ from backend.src.shared.errors import (
     UpstreamFailed,
     ValidationFailed,
 )
+from backend.src.shared.http.errors import BAD_REQUEST, EDGE, INTERNAL
 
 CHANGELOG = ROOT / "db/on-device"
 
@@ -221,3 +223,20 @@ def test_stop_marker_is_written_also_after_an_unexpected_error(tmp_path, monkeyp
     with pytest.raises(RuntimeError):
         start.main(CHANGELOG)
     assert (tmp_path / "run/stopped").exists()
+
+
+def test_error_codes_are_those_of_the_contract_catalog():
+    rows = json.loads((ROOT / "contracts/shared-conventions.json").read_text(encoding="utf-8"))["$defs"]["ErrorCode"]["x-catalog"]
+    catalog = {r["code"]: r for r in rows}
+    ours = [(c.code, c.status, c.title) for c in AppError.__subclasses__() if c.__module__ == "backend.src.shared.errors"]
+    assert len(ours) == 6
+    examples = {}
+    for answer in yaml.safe_load((ROOT / "contracts/openapi.yaml").read_text(encoding="utf-8"))["components"]["responses"].values():
+        for media in answer.get("content", {}).values():
+            for e in [media.get("example"), *(x.get("value") for x in media.get("examples", {}).values())]:
+                if isinstance(e, dict) and "code" in e:
+                    examples.setdefault(e.get("status"), set()).add(e["title"])
+    for code, status, title in [*ours, INTERNAL[:3], BAD_REQUEST[:3], *(e[:3] for e in EDGE.values())]:
+        assert status in catalog[code]["status"], code
+        # 405, 406, 413 and 415 share a code; their own titles stand in the examples of the contract
+        assert title == catalog[code]["title"] or title in examples[status], (status, title)

@@ -42,4 +42,4 @@ class RateLimited(AppError):
 
 
 class UpstreamFailed(AppError):
-    code, status, title, text = "fetchFailed", 502, "Fetch failed", "The provider did not answer. Last-known data is kept; try again."
+    code, status, title, text = "fetchFailed", 502, "Upstream fetch failed", "The provider did not answer. Last-known data is kept; try again."

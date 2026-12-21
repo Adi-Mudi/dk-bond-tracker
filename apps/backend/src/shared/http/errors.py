@@ -9,7 +9,7 @@ from backend.src.shared import logging as log
 from backend.src.shared.errors import AppError, RateLimited
 
 TYPE = "https://dk-bond-tracker.local/problems/"
-INTERNAL = ("internalError", 500, "Something went wrong", "Try again. If it keeps failing, send feedback with the correlation id.")
+INTERNAL = ("internalError", 500, "Internal error", "Try again. If it keeps failing, send feedback with the correlation id.")
 # errors found by Flask itself before a controller runs
 EDGE = {404: ("notFound", 404, "Not found", "This address does not exist."),
         405: ("validationError", 405, "Method not allowed", "This path does not accept the requested HTTP method."),
