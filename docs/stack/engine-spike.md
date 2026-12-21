@@ -51,7 +51,7 @@ OPPO RMX1801, Android 10, arm64-v8a; release build; eight starts, the screen on;
 
 | No. | Result | Verdict |
 |---|---|---|
-| 2 | all import on arm64-v8a; the web request could not be tried because the phone had no internet at that moment | pass for the imports |
+| 2 | all import on arm64-v8a; the secure web request (https, certificate checked) answered 200 in 697 ms in a second run the same day, once the phone had internet (approved by the Developer: "phone has internet now"); the trial app was removed again afterwards | pass |
 | 3 | same 17 tables, 24 indexes, 62 triggers, 2 views; WAL; integrity ok | pass |
 | 4 | engine start to the first health answer: 1.26 to 1.29 s in starts 2 to 8 | pass (≤ 2.0 s) |
 | 5 | tap to the screen with the health answer: 1.61 to 1.65 s in starts 2 to 8 | pass (≤ 3.5 s) |
@@ -62,4 +62,3 @@ First open after the installation: 4.29 s, because Python is unpacked once. Memo
 ## Still to do
 
 - The secret-store bridge (HO-S6-01) is proved with the walking skeleton.
-- A secure web request on a real phone with internet, in the foundation step.
