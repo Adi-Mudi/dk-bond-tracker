@@ -1,8 +1,7 @@
 {
  "id": "source-policy",
- "title": "How the source is protected",
- "version": "0.1.0-dev.4+moved-to-docs",
- "date": "2026-12-21",
+ "title": "Source policy: how the source is protected",
+ "version": "0.1.0-dev.5+live-settings-and-tests",
  "owner": "the Developer",
  "status": "open: signed at the end of step 4",
  "access": [
@@ -11,7 +10,7 @@
   "The pipeline token may only read, unless a job asks for more."
  ],
  "branches": [
-  "Changes enter feat by pull request only. contract-upgrade is the work branch of the team. dev and main follow feat.",
+  "Changes enter feat, main and dev by pull request only. contract-upgrade is the work branch of the team; feat is the integration and default branch.",
   "main, dev and feat are never deleted and their history is never overwritten."
  ],
  "merge": [
@@ -41,7 +40,110 @@
  ],
  "settings_on_github": {
   "read_on": "2026-12-21",
+  "visibility": "public",
+  "default_branch": "feat",
+  "merge_commit": true,
+  "squash": false,
+  "rebase": false,
+  "secret_scanning": "enabled",
+  "push_protection": "enabled",
+  "private_reports": true,
+  "pipeline_token": "read",
   "rulesets": [
+   {
+    "name": "feat: only pull requests with green checks",
+    "target": "branch",
+    "enforcement": "active",
+    "conditions": {
+     "ref_name": {
+      "exclude": [],
+      "include": [
+       "refs/heads/feat"
+      ]
+     }
+    },
+    "rules": [
+     {
+      "type": "pull_request",
+      "parameters": {
+       "required_approving_review_count": 0,
+       "dismiss_stale_reviews_on_push": true,
+       "required_reviewers": [],
+       "require_code_owner_review": false,
+       "require_last_push_approval": false,
+       "required_review_thread_resolution": true,
+       "require_extra_approval_for_unattributed_changes": true,
+       "allowed_merge_methods": [
+        "merge"
+       ]
+      }
+     },
+     {
+      "type": "required_status_checks",
+      "parameters": {
+       "strict_required_status_checks_policy": true,
+       "do_not_enforce_on_create": false,
+       "required_status_checks": [
+        {
+         "context": "test",
+         "integration_id": 15368
+        },
+        {
+         "context": "layer-guard",
+         "integration_id": 15368
+        },
+        {
+         "context": "structure-check",
+         "integration_id": 15368
+        },
+        {
+         "context": "version-check",
+         "integration_id": 15368
+        }
+       ]
+      }
+     }
+    ],
+    "bypass_actors": [
+     {
+      "actor_id": null,
+      "actor_type": "DeployKey",
+      "bypass_mode": "always"
+     }
+    ]
+   },
+   {
+    "name": "main and dev: only pull requests",
+    "target": "branch",
+    "enforcement": "active",
+    "conditions": {
+     "ref_name": {
+      "exclude": [],
+      "include": [
+       "refs/heads/main",
+       "refs/heads/dev"
+      ]
+     }
+    },
+    "rules": [
+     {
+      "type": "pull_request",
+      "parameters": {
+       "required_approving_review_count": 0,
+       "dismiss_stale_reviews_on_push": true,
+       "required_reviewers": [],
+       "require_code_owner_review": false,
+       "require_last_push_approval": false,
+       "required_review_thread_resolution": true,
+       "require_extra_approval_for_unattributed_changes": true,
+       "allowed_merge_methods": [
+        "merge"
+       ]
+      }
+     }
+    ],
+    "bypass_actors": []
+   },
    {
     "name": "main copies: no deletion, no overwritten history",
     "target": "branch",
@@ -93,23 +195,6 @@
    }
   ]
  },
- "planned": [
-  {
-   "what": "feat: only pull requests with green checks; bypass: the deploy key only",
-   "approved": "the Developer, 2026-12-21",
-   "when": "after the version job has worked once with its key"
-  },
-  {
-   "what": "main and dev: only pull requests, no bypass",
-   "approved": "open: asked together with the merge",
-   "when": "with the feat rule"
-  },
-  {
-   "what": "only merge commits (squash and rebase off); default branch feat instead of the old dev",
-   "approved": "open: asked together with the merge",
-   "when": "with the feat rule"
-  }
- ],
  "review": {
   "by_risk": {
    "low (texts, records, tests)": "two AI auditors for the batch",
@@ -125,5 +210,35 @@
   "Work of an AI agent carries a Co-Authored-By line.",
   "Shared history is never rewritten; a wrong commit is undone by a new one.",
   "Signed commits are not demanded yet: decided in the second part of step 4."
+ ],
+ "updatedOn": "2026-12-21",
+ "tests": [
+  {
+   "date": "2026-12-21",
+   "what": "empty commit pushed straight to feat",
+   "result": "refused, GH013: pull request and 4 checks asked"
+  },
+  {
+   "date": "2026-12-21",
+   "what": "empty commit pushed straight to main",
+   "result": "refused, GH013: pull request asked"
+  },
+  {
+   "date": "2026-12-21",
+   "what": "push with a made-up GitHub key",
+   "result": "refused by push protection"
+  },
+  {
+   "date": "2026-12-21",
+   "what": "version job with its own key",
+   "result": "release 2.2.1 made; its own push did not start a second release"
+  }
+ ],
+ "changes_to_rules": "only after the Developer's yes; the change is written here with its date",
+ "opened_again_when": [
+  "another platform or a second repository",
+  "a second maintainer",
+  "a changed rule on GitHub",
+  "an audit finding"
  ]
 }
