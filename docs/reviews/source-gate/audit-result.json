@@ -1,0 +1,159 @@
+{
+ "$schema": "tools/master-files/audit-result.schema.json",
+ "id": "AUDIT-source-gate",
+ "title": "Audit result: step 3, Protect the source",
+ "version": "0.1.0-dev.1+both-rounds-written",
+ "status": "failed",
+ "owner": "the Developer",
+ "updatedOn": "2026-12-21",
+ "step": "3 Protect the source",
+ "commit": "87491685",
+ "rounds": [
+  {
+   "round": 1,
+   "date": "2026-12-21",
+   "auditors": [
+    "Kimi",
+    "OpenCode"
+   ],
+   "result": "pass"
+  },
+  {
+   "round": 2,
+   "date": "2026-12-21",
+   "auditors": [
+    "Kimi",
+    "OpenCode"
+   ],
+   "result": "fail"
+  }
+ ],
+ "findings": [
+  {
+   "id": "F-001",
+   "round": 2,
+   "severity": "Major",
+   "where": "docs/build/step4-gate.json 4.1",
+   "problem": "CLAUDE.md is named as evidence, but git does not have it",
+   "state": "fixed",
+   "answer": "evidence taken out; the record check now refuses files that git does not have"
+  },
+  {
+   "id": "F-002",
+   "round": 2,
+   "severity": "Major",
+   "where": "step 1, 2 and 4 records, build-plan.json",
+   "problem": "Old step numbers after the change to tools kit 2.5.557",
+   "state": "fixed",
+   "answer": "numbers and notes corrected"
+  },
+  {
+   "id": "F-003",
+   "round": 2,
+   "severity": "Major",
+   "where": "docs/build/step3-checklist-status.json Source Lock 1.1-1.3, 3.1, 3.3, exit ticks",
+   "problem": "Points that wait for a signature or a tag were called done",
+   "state": "fixed",
+   "answer": "pending until the source lock is signed"
+  },
+  {
+   "id": "F-004",
+   "round": 2,
+   "severity": "Major",
+   "where": "docs/build/step3-checklist-status.json 1.3; step 1 BUILD PLAN SIGNED",
+   "problem": "Called done while the Developer has not signed",
+   "state": "fixed",
+   "answer": "partial in step 3; step 1 stays provisional under the Developer's delegation of 2026-12-17"
+  },
+  {
+   "id": "F-005",
+   "round": 2,
+   "severity": "Major",
+   "where": "docs/build/step3-checklist-status.json Pull requests 5.x, 6.x, Branching 2.1, 3.6, 4.16, 4.17",
+   "problem": "Rules called done but written nowhere",
+   "state": "fixed",
+   "answer": "written into docs/source-policy.json and CONTRIBUTING.md"
+  },
+  {
+   "id": "F-006",
+   "round": 2,
+   "severity": "Major",
+   "where": "docs/build/step3-checklist-status.json Branching 3.1, 3.9, 4.10, 4.12, 4.14, Pull requests 1.4, 2.2, 3.7",
+   "problem": "Called done although no check guards it yet",
+   "state": "fixed",
+   "answer": "partial, each with the step that closes it"
+  },
+  {
+   "id": "F-007",
+   "round": 2,
+   "severity": "Major",
+   "where": "docs/build/step3-checklist-status.json Repository 1.2, 2.1, 2.5",
+   "problem": "No decision record for Git, GitHub and the single repository",
+   "state": "fixed",
+   "answer": "docs/adr/0028-git-and-github.json; the row in the stack register follows in step 6"
+  },
+  {
+   "id": "F-008",
+   "round": 2,
+   "severity": "Major",
+   "where": "CODEOWNERS, SECURITY.md, CONTRIBUTING.md, README.md",
+   "problem": "Folders without owner, no answer time, no commit rules, run steps not tried by a second person",
+   "state": "fixed",
+   "answer": "files completed; the second person is partial, step 7"
+  },
+  {
+   "id": "F-009",
+   "round": 2,
+   "severity": "Major",
+   "where": "docs/build/step3-checklist-status.json Source Lock 3.2",
+   "problem": "The access list was not complete",
+   "state": "fixed",
+   "answer": "list added; tokens, connected apps and two-step login are partial, step 6"
+  },
+  {
+   "id": "F-010",
+   "round": 2,
+   "severity": "Major",
+   "where": "docs/build/step1-checklist-status.json 7.9",
+   "problem": "The build plan repeats both definitions",
+   "state": "fixed",
+   "answer": "partial; own files before the first feature, step 7"
+  },
+  {
+   "id": "F-011",
+   "round": 2,
+   "severity": "Minor",
+   "where": "approval counts, bypass list, tag names, spike record, pull request approval",
+   "problem": "Differences from the checklist were not explained",
+   "state": "fixed",
+   "answer": "each has its reason now"
+  },
+  {
+   "id": "F-012",
+   "round": 2,
+   "severity": "Minor",
+   "where": "apps/frontend/pubspec.yaml",
+   "problem": "The app number does not follow the releases",
+   "state": "later",
+   "answer": "step 6, with the build on GitHub"
+  },
+  {
+   "id": "F-013",
+   "round": 2,
+   "severity": "Minor",
+   "where": ".github/dependabot.yml",
+   "problem": "The app folder in the file is an old one",
+   "state": "later",
+   "answer": "step 6; workflow files need the Developer's yes"
+  },
+  {
+   "id": "F-014",
+   "round": 2,
+   "severity": "Minor",
+   "where": "design/backend/locks/s9-errors-pass1-v0.3.0.json",
+   "problem": "Names the source policy at its old path",
+   "state": "rejected",
+   "answer": "a lock record says what was true on its day"
+  }
+ ]
+}
