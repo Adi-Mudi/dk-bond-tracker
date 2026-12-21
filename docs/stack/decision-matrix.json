@@ -1,6 +1,6 @@
 {
  "id": "stack-decision-matrix",
- "version": "0.1.0+android-tools-and-scans-added",
+ "version": "0.1.1-dev.1+app-folder-path",
  "date": "2026-12-21",
  "scored_by": "Claude (tech lead); reviewers: AGY (security), OpenCode (developer)",
  "method": "pass / fail first (licence, Android support, not discontinued), then 1 (poor) to 5 (best) per criterion; total = sum of weight x score / 100; sensitivity = each weight moved by 10 points up and down, the others scaled",
@@ -507,6 +507,32 @@
    "why": "the set Flutter 3.47.9 brings and tests; proved by the engine trial on three Android versions and by the release build of the real app on 2026-12-21",
    "risk": "Kotlin 2.4 support ends 2027-12-03: the upgrade to 2.5 is planned after the first release",
    "revisit": "the next Flutter upgrade, or 180 days before a support end"
+  },
+  {
+   "adr": "0023",
+   "slug": "app-folder-path",
+   "area": "path of the app's private folder",
+   "component": "ST-45",
+   "chosen": "path_provider 2.1.7",
+   "options": {
+    "path_provider 2.1.7": [
+     5,
+     4,
+     5,
+     5,
+     4
+    ],
+    "own Kotlin channel that returns filesDir": [
+     4,
+     4,
+     3,
+     2,
+     5
+    ]
+   },
+   "why": "the app must tell the engine where its private folder is; the package is from the Flutter team and is already in the build through serious_python, so nothing new ships",
+   "risk": "none known beyond a normal package update",
+   "revisit": "the next Flutter upgrade"
   }
  ],
  "note_on_scores": "fit weighs most and compares with designs that are already locked, so a tool the design names starts ahead; that is intended: replacing it would reopen a lock"

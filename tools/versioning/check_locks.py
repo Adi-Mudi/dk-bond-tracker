@@ -127,8 +127,11 @@ def main():
         if not have:
             notes.append("NO CHECKSUM")
         if previous:
+            # a moved file is not dropped when the record names the new path and the locked content is the same
+            now = {(p, s): h for p, s, h in entries(record)}
+            moved = {m["from"]: m["to"] for m in record.get("moved", [])}
             notes += [f"DROPPED {p}{' › ' + s if s else ''} (was in {previous})"
-                      for p, s, _ in entries(load(previous)) if (p, s) not in have]
+                      for p, s, h in entries(load(previous)) if (p, s) not in have and now.get((moved.get(p), s)) != h]
         for n in notes:
             bad += 1
             print(f"{n}  (record {rec})")

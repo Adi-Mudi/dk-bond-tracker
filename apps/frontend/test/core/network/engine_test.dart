@@ -1,0 +1,81 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:app/core/network/engine.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+void main() {
+  late Directory dir;
+  setUp(() => dir = Directory.systemTemp.createTempSync('engine'));
+  tearDown(() => dir.deleteSync(recursive: true));
+
+  File key() => File('${dir.path}/run/nonce');
+  Future<void> writeKey(String value) async {
+    key().createSync(recursive: true);
+    key().writeAsStringSync(value);
+  }
+
+  Engine engine(
+    Future<void> Function(Map<String, String>) run,
+    MockClientHandler answer,
+  ) => Engine(
+    dataDir: dir,
+    run: run,
+    client: MockClient(answer),
+    poll: const Duration(milliseconds: 5),
+    limit: const Duration(milliseconds: 200),
+  );
+
+  test(
+    'uses the new key once, deletes the file and waits until ready',
+    () async {
+      await writeKey('old');
+      final keys = <String?>[];
+      Map<String, String>? env;
+      final e = engine(
+        (v) async {
+          env = v;
+          expect(
+            key().existsSync(),
+            isFalse,
+            reason: 'the old key is removed first',
+          );
+          // As on the phone: run returns at once, the engine is ready later.
+          Timer(const Duration(milliseconds: 30), () => writeKey('new'));
+        },
+        (r) async {
+          keys.add(r.headers['X-DKBT-Nonce']);
+          return keys.length < 3
+              ? http.Response('', 500)
+              : http.Response('{"status":"ok","version":"1.2.3"}', 200);
+        },
+      );
+      expect(await e.start(release: true), '1.2.3');
+      expect(keys, ['new', 'new', 'new']);
+      expect(key().existsSync(), isFalse);
+      expect(env, {
+        'DKBT_DATA_DIR': dir.path,
+        'DKBT_PORT': '5000',
+        'DKBT_BUILD': 'release',
+      });
+    },
+  );
+
+  test('stops waiting when the engine cannot be started', () async {
+    final e = engine(
+      (_) async => throw Exception('stopped'),
+      (_) async => http.Response('', 500),
+    );
+    await expectLater(e.start(release: false), throwsA(isA<EngineNotReady>()));
+  });
+
+  test('gives up after the limit', () async {
+    final e = engine(
+      (_) async {},
+      (_) async => throw const SocketException('refused'),
+    );
+    await expectLater(e.start(release: false), throwsA(isA<EngineNotReady>()));
+  });
+}

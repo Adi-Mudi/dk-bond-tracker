@@ -1,0 +1,138 @@
+"""The engine starts in the designed order and getHealth tells the truth."""
+import json
+import logging
+import sqlite3
+import stat
+import sys
+from pathlib import Path
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path[:0] = [str(ROOT / "apps"), str(ROOT / "tools/db-changelog")]
+
+import migrate
+from backend.src.app import build, main
+from backend.src.shared import logging as log
+from backend.src.shared.config import ConfigError, Settings
+
+CHANGELOG = ROOT / "db/on-device"
+
+
+@pytest.fixture
+def engine(tmp_path):
+    log.start(tmp_path, "INFO")
+    app = build(Settings.from_env({"DKBT_DATA_DIR": str(tmp_path)}), CHANGELOG)
+    nonce = (tmp_path / "run/nonce").read_text()
+    yield app.test_client(), {"X-DKBT-Nonce": nonce}, tmp_path
+    log.stop()
+
+
+def log_text(folder):
+    return (folder / "logs/engine.jsonl").read_text(encoding="utf-8")
+
+
+def test_health_answers_as_the_contract_says(engine):
+    client, headers, _ = engine
+    r = client.get("/health", headers=headers)
+    contract = yaml.safe_load((ROOT / "contracts/openapi.yaml").read_text(encoding="utf-8"))
+    assert (r.status_code, r.json) == (200, {"status": "ok", "version": contract["info"]["version"]})
+    assert r.headers["Cache-Control"] == "no-store"
+
+
+@pytest.mark.parametrize("sent", [{}, {"X-DKBT-Nonce": "wrong"}, {"X-DKBT-Nonce": ""}])
+@pytest.mark.parametrize("path", ["/health", "/unknown"])
+def test_no_answer_without_the_nonce(engine, sent, path):
+    r = engine[0].get(path, headers=sent)
+    assert r.status_code == 401 and r.json["code"] == "authRequired"
+    assert r.headers["WWW-Authenticate"] == "DKBT-Nonce" and r.mimetype == "application/problem+json"
+
+
+def test_unknown_address_is_a_problem(engine):
+    client, headers, _ = engine
+    assert client.get("/unknown", headers=headers).json["code"] == "notFound"
+
+
+@pytest.mark.parametrize("damage", ["gone", "other_version", "locked"])
+def test_health_fails_safely_when_the_database_is_not_ready(engine, damage):
+    client, headers, folder = engine
+    file, other = folder / "bonds.db", None
+    if damage == "gone":
+        file.unlink()
+    else:
+        other = sqlite3.connect(file, isolation_level=None)
+        other.execute("PRAGMA user_version = 99" if damage == "other_version" else "BEGIN IMMEDIATE")
+    r = client.get("/health", headers=headers)
+    if other:
+        other.close()
+    assert r.status_code == 500 and r.json["code"] == "internalError"
+    assert "bonds.db" not in r.text and str(folder) not in r.text
+    assert '"item"' in log_text(folder)
+    assert damage != "gone" or not file.exists()
+
+
+def test_nonce_file_is_private_and_new_at_each_start(engine):
+    _, headers, folder = engine
+    file = folder / "run/nonce"
+    assert stat.S_IMODE(file.stat().st_mode) == 0o600
+    build(Settings.from_env({"DKBT_DATA_DIR": str(folder)}), CHANGELOG)
+    assert file.read_text() != headers["X-DKBT-Nonce"]
+    assert headers["X-DKBT-Nonce"] not in log_text(folder)
+
+
+@pytest.mark.parametrize(("key", "value"), [("DKBT_DATA_DIR", "/none"), ("DKBT_DATA_DIR", ""), ("DKBT_PORT", "80"), ("DKBT_PORT", "x"), ("DKBT_BUILD", "test"), ("ENGINE_LOG_LEVEL", "LOUD")])
+def test_wrong_setting_stops_the_start_and_names_only_the_key(tmp_path, monkeypatch, capsys, key, value):
+    env = {"DKBT_DATA_DIR": str(tmp_path), "DKBT_BUILD": "debug", key: value}
+    with pytest.raises(ConfigError) as e:
+        Settings.from_env(env)
+    assert e.value.key == key
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    assert main(CHANGELOG) == 2
+    assert json.loads(capsys.readouterr().err)["key"] == key
+
+
+def test_release_ignores_the_log_level(tmp_path):
+    s = Settings.from_env({"DKBT_DATA_DIR": str(tmp_path), "ENGINE_LOG_LEVEL": "DEBUG"})
+    assert (s.log_level, s.DEBUG_TOOLS) == ("INFO", False)
+
+
+def test_a_foreign_file_is_refused_and_left_alone(tmp_path, monkeypatch):
+    (tmp_path / "bonds.db").write_bytes(b"not a database" * 100)
+    monkeypatch.setenv("DKBT_DATA_DIR", str(tmp_path))
+    assert main(CHANGELOG) == 3
+    assert (tmp_path / "bonds.db").read_bytes() == b"not a database" * 100
+    assert not (tmp_path / "run/nonce").exists() and "db_open_failed" in log_text(tmp_path)
+    log.stop()
+
+
+def test_log_hides_private_values(tmp_path):
+    log.start(tmp_path, "INFO")
+    log.event("INFO", "probe", item="INE002A01018 a.b@mail.com ya29.abc", nonce="secret-1", counts={"isin": "secret-2"})
+    try:
+        raise ValueError("secret-3")
+    except ValueError as e:
+        log.event("ERROR", "internal_error", **log.error_fields(e))
+    log.stop()
+    text = log_text(tmp_path)
+    assert "secret" not in text and "INE002A01018" not in text and "@mail" not in text and "ya29" not in text
+    assert "ValueError" in text and logging.getLogger("engine").handlers == []
+
+
+def test_schema_version_is_the_newest_folder():
+    assert migrate.versions(str(CHANGELOG))[-1] >= 1
+
+
+def test_entry_point_runs_as_the_phone_runs_it(tmp_path, monkeypatch):
+    """The phone executes main.py without __file__, with migrate.py and on-device/ in the same folder."""
+    import shutil
+
+    from backend.src import app as start
+
+    shutil.copy(migrate.__file__, tmp_path / "migrate.py")
+    monkeypatch.setattr(migrate, "__file__", str(tmp_path / "migrate.py"))
+    used = []
+    monkeypatch.setattr(start, "main", lambda folder: used.append(folder) or 0)
+    exec(compile((ROOT / "apps/backend/src/main.py").read_text(encoding="utf-8"), "main.py", "exec"), {"__name__": "__main__"})  # noqa: S102 — our own file
+    assert used == [tmp_path / "on-device"]
