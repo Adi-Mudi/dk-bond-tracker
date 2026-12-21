@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:serious_python/bridge.dart';
 import 'package:serious_python/serious_python.dart';
 
 import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/engine.dart';
 import 'package:app/core/network/generated/engine_api.dart';
+import 'package:app/core/storage/secret_store.dart';
 import 'package:app/core/router/app_router.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/app_lock.dart';
@@ -41,6 +43,12 @@ Stream<LicenseEntry> fontLicences() async* {
 
 Engine? _engine;
 
+/// The way of the engine to the safe storage; it lives as long as the engine.
+final PythonBridge _secrets = PythonBridge()
+  ..messages.listen((question) async {
+    _secrets.send(await const SecretStore().answer(question));
+  });
+
 Future<String> startEngine() async {
   final clock = Stopwatch()..start();
   // One engine for the life of the app: "Try again" must know the first start.
@@ -48,7 +56,10 @@ Future<String> startEngine() async {
     dataDir: await getApplicationSupportDirectory(),
     run: (environment) async {
       final problem = await SeriousPython.run(
-        environmentVariables: environment,
+        environmentVariables: {
+          ...environment,
+          'DKBT_SECRETS_PORT': '${_secrets.port}',
+        },
       );
       if (problem != null) throw StateError(problem);
     },

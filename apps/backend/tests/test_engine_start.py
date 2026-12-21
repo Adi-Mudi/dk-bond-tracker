@@ -137,7 +137,7 @@ def test_nonce_file_is_private_and_new_at_each_start(engine):
     assert headers["X-DKBT-Nonce"] not in log_text(folder)
 
 
-@pytest.mark.parametrize(("key", "value"), [("DKBT_DATA_DIR", "/none"), ("DKBT_DATA_DIR", ""), ("DKBT_PORT", "80"), ("DKBT_PORT", "x"), ("DKBT_BUILD", "test"), ("ENGINE_LOG_LEVEL", "LOUD")])
+@pytest.mark.parametrize(("key", "value"), [("DKBT_DATA_DIR", "/none"), ("DKBT_DATA_DIR", ""), ("DKBT_PORT", "80"), ("DKBT_PORT", "x"), ("DKBT_BUILD", "test"), ("DKBT_SECRETS_PORT", "x"), ("ENGINE_LOG_LEVEL", "LOUD")])
 def test_wrong_setting_stops_the_start_and_names_only_the_key(tmp_path, monkeypatch, capsys, key, value):
     env = {"DKBT_DATA_DIR": str(tmp_path), "DKBT_BUILD": "debug", key: value}
     with pytest.raises(ConfigError) as e:

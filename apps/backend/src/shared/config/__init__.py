@@ -22,6 +22,7 @@ class Settings:
     port: int
     build: str
     log_level: str
+    secrets_port: int = 0
     DRIVE_BACKUP: bool = False
     DEBUG_TOOLS: bool = False
 
@@ -39,4 +40,7 @@ class Settings:
         level = env.get("ENGINE_LOG_LEVEL", "INFO") if build == "debug" else "INFO"
         if level not in LEVELS:
             raise ConfigError("ENGINE_LOG_LEVEL")
-        return cls(Path(folder), int(port), build, level, DEBUG_TOOLS=build == "debug")
+        secrets_port = env.get("DKBT_SECRETS_PORT", "0")
+        if not (secrets_port.isascii() and secrets_port.isdigit()):
+            raise ConfigError("DKBT_SECRETS_PORT")
+        return cls(Path(folder), int(port), build, level, int(secrets_port), DEBUG_TOOLS=build == "debug")

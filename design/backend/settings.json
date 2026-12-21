@@ -1,7 +1,7 @@
 {
  "id": "backend-settings",
  "kind": "settings_list",
- "version": "0.1.0+one-settings-list",
+ "version": "0.1.1+secrets-port-added",
  "date": "2026-12-21",
  "checkpoint": "S10-L2-3.8",
  "rule": "the only list of settings and environment variables; apps/backend/.env.example is written from it by tools/be-design/gen_settings.py; the root .env.example names the release pipeline's secrets",
@@ -51,6 +51,21 @@
    ],
    "source": "start environment",
    "meaning": "release | debug · debug enables DEBUG_TOOLS and ENGINE_LOG_LEVEL"
+  },
+  {
+   "name": "DKBT_SECRETS_PORT",
+   "type": "whole number",
+   "unit": null,
+   "range": "0, or the number of the app's byte channel",
+   "default": 0,
+   "required": false,
+   "secret": false,
+   "owner": "back end",
+   "read_by": [
+    "engine"
+   ],
+   "source": "start environment",
+   "meaning": "channel to the safe storage of the phone (SecretStore, HO-S6-01) · 0 = none, for the engine alone on a computer"
   },
   {
    "name": "ENGINE_LOG_LEVEL",
