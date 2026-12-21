@@ -1,0 +1,56 @@
+{
+ "id": "ADR-0010",
+ "title": "Stack: state management",
+ "version": "0.1.0+areas-scored",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-21",
+ "decision_makers": "Claude (tech lead), delegated 2026-12-17",
+ "consulted": "AGY (security), OpenCode (developer)",
+ "register_component": "ST-13",
+ "decision_outcome": "flutter_riverpod 3.5.0",
+ "reason": "the locked front-end design names Riverpod for the theme state",
+ "considered_options": [
+  {
+   "option": "flutter_riverpod 3.5.0",
+   "scores": {
+    "fit": 5,
+    "security": 3,
+    "upkeep": 4,
+    "simple": 4,
+    "exit": 3
+   },
+   "total": 3.95,
+   "result": "chosen"
+  },
+  {
+   "option": "provider 6.1.6",
+   "scores": {
+    "fit": 3,
+    "security": 3,
+    "upkeep": 3,
+    "simple": 5,
+    "exit": 4
+   },
+   "total": 3.4,
+   "result": "rejected: lower total"
+  },
+  {
+   "option": "flutter_bloc 9.1.4",
+   "scores": {
+    "fit": 3,
+    "security": 3,
+    "upkeep": 5,
+    "simple": 2,
+    "exit": 3
+   },
+   "total": 3.25,
+   "result": "rejected: lower total"
+  }
+ ],
+ "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "accepted_risk": "run mainly by one person",
+ "revisit_when": "no release for 12 months",
+ "matrix": "docs/stack/decision-matrix.json",
+ "generated_by": "tools/stack/gen_decisions.py"
+}

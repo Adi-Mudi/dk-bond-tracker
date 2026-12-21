@@ -1,0 +1,44 @@
+{
+ "id": "ADR-0008",
+ "title": "Stack: contract validation",
+ "version": "0.1.0+areas-scored",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-21",
+ "decision_makers": "Claude (tech lead), delegated 2026-12-17",
+ "consulted": "AGY (security), OpenCode (developer)",
+ "register_component": "ST-09",
+ "decision_outcome": "openapi-core 0.23.1",
+ "reason": "checks requests and answers against the frozen OpenAPI 3.1 contract; proved on the phone",
+ "considered_options": [
+  {
+   "option": "openapi-core 0.23.1",
+   "scores": {
+    "fit": 5,
+    "security": 4,
+    "upkeep": 4,
+    "simple": 4,
+    "exit": 3
+   },
+   "total": 4.2,
+   "result": "chosen"
+  },
+  {
+   "option": "own checks with jsonschema",
+   "scores": {
+    "fit": 3,
+    "security": 4,
+    "upkeep": 5,
+    "simple": 2,
+    "exit": 4
+   },
+   "total": 3.6,
+   "result": "rejected: lower total"
+  }
+ ],
+ "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "accepted_risk": "brings pydantic with native parts: versions are held to those that exist for Android",
+ "revisit_when": "no Android build of a native part for a needed fix",
+ "matrix": "docs/stack/decision-matrix.json",
+ "generated_by": "tools/stack/gen_decisions.py"
+}

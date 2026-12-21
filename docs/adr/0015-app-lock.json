@@ -1,0 +1,44 @@
+{
+ "id": "ADR-0015",
+ "title": "Stack: app lock",
+ "version": "0.1.0+areas-scored",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-21",
+ "decision_makers": "Claude (tech lead), delegated 2026-12-17",
+ "consulted": "AGY (security), OpenCode (developer)",
+ "register_component": "ST-18",
+ "decision_outcome": "local_auth 3.0.3",
+ "reason": "published by the Flutter team; uses Android's own fingerprint and phone PIN screen",
+ "considered_options": [
+  {
+   "option": "local_auth 3.0.3",
+   "scores": {
+    "fit": 5,
+    "security": 5,
+    "upkeep": 5,
+    "simple": 5,
+    "exit": 4
+   },
+   "total": 4.9,
+   "result": "chosen"
+  },
+  {
+   "option": "own BiometricPrompt bridge",
+   "scores": {
+    "fit": 5,
+    "security": 3,
+    "upkeep": 2,
+    "simple": 2,
+    "exit": 3
+   },
+   "total": 3.25,
+   "result": "rejected: lower total"
+  }
+ ],
+ "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "accepted_risk": "none new",
+ "revisit_when": "it stops supporting the phone PIN as a fallback",
+ "matrix": "docs/stack/decision-matrix.json",
+ "generated_by": "tools/stack/gen_decisions.py"
+}

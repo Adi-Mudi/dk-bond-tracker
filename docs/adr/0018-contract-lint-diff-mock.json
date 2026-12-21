@@ -1,0 +1,44 @@
+{
+ "id": "ADR-0018",
+ "title": "Stack: contract lint, diff and mock server",
+ "version": "0.1.0+areas-scored",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-21",
+ "decision_makers": "Claude (tech lead), delegated 2026-12-17",
+ "consulted": "AGY (security), OpenCode (developer)",
+ "register_component": "ST-34, ST-35, ST-36",
+ "decision_outcome": "Spectral 6.17.1, oasdiff 1.45.0, Prism 5.16.0",
+ "reason": "our contract rules are already written for Spectral, oasdiff runs in CI, and Prism is from the same maker (OQ-09)",
+ "considered_options": [
+  {
+   "option": "Spectral 6.17.1, oasdiff 1.45.0, Prism 5.16.0",
+   "scores": {
+    "fit": 5,
+    "security": 3,
+    "upkeep": 4,
+    "simple": 4,
+    "exit": 5
+   },
+   "total": 4.15,
+   "result": "chosen"
+  },
+  {
+   "option": "Redocly CLI for lint and mock, oasdiff for diff",
+   "scores": {
+    "fit": 3,
+    "security": 3,
+    "upkeep": 4,
+    "simple": 4,
+    "exit": 4
+   },
+   "total": 3.45,
+   "result": "rejected: lower total"
+  }
+ ],
+ "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "accepted_risk": "Spectral and Prism have no security policy file: they run on contract files only, never on user data",
+ "revisit_when": "no release for 12 months",
+ "matrix": "docs/stack/decision-matrix.json",
+ "generated_by": "tools/stack/gen_decisions.py"
+}
