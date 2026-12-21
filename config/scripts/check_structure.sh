@@ -5,8 +5,8 @@ cd "$(dirname "$0")/../.."
 # Git does not know empty folders, and the folder plan allows none (DOC.14). Ignored folders and legacy/ are left out.
 EMPTY="$(find . \( -name .git -o -path ./legacy -o -path ./tmp -o -name .venv -o -name node_modules -o -name build -o -name .dart_tool \) -prune -o -type d -empty -printf '%P/\n' | while IFS= read -r d; do git check-ignore -q "$d" || echo "  $d"; done)"
 if [ -n "$EMPTY" ]; then printf 'empty folders:\n%s\n' "$EMPTY"; exit 1; fi
-# A folder of the apps that holds only ignored files is on no list and in no commit: it is a mistake.
-ONLY="$(git ls-files -oi --exclude-standard --directory apps db contracts config tests observability | sed -n 's#/[^/]*$##p; s#/$##p' | grep -v '/src/main/java' | sort -u | while IFS= read -r d; do   # Flutter writes that one itself
+# A folder that holds only ignored files is on no list and in no commit: it is a mistake. Folders ignored as a whole are left out.
+ONLY="$(git ls-files -oi --exclude-standard --directory | grep -vE '^(legacy|tmp)/' | sed -n 's#/[^/]*$##p; s#/$##p' | grep -v '/src/main/java' | sort -u | while IFS= read -r d; do   # Flutter writes that one itself
   git check-ignore -q "$d" || git check-ignore -q "$d/" || [ -n "$(git ls-files -co --exclude-standard "$d" | head -1)" ] || echo "  $d/"; done)"
 if [ -n "$ONLY" ]; then printf 'folders with only ignored files:\n%s\n' "$ONLY"; exit 1; fi
 mkdir -p tmp; COPY="$(mktemp -d -p "$PWD/tmp")"; trap 'rm -rf "$COPY"' EXIT

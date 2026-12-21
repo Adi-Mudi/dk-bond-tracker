@@ -128,12 +128,19 @@ def main():
             notes.append("NO CHECKSUM")
         if earlier:
             # a moved file is not dropped when the record names the new path and the locked content is the same
-            now = {(p, s): h for p, s, h in entries(record)}
-            moved = {m["from"]: m["to"] for m in record.get("moved", [])}
             # against all earlier versions, so that a file dropped in between is still found; the newest one tells the checksum
-            before = {(p, s): (h, old) for old in earlier for p, s, h in entries(load(old))}
+            before = {}
+            for old in earlier + [rec]:
+                step = load(old)
+                listed = {(p, s): h for p, s, h in entries(step)}
+                for m in step.get("moved", []):
+                    for p, s in [k for k in before if k[0] == m["from"] and k not in listed]:
+                        if listed.get((m["to"], s)) == before[p, s][0]:  # moved unchanged: from here on the new path counts
+                            del before[p, s]
+                if old != rec:
+                    before.update({k: (h, old) for k, h in listed.items()})
             notes += [f"DROPPED {p}{' › ' + s if s else ''} (was in {old})"
-                      for (p, s), (h, old) in before.items() if (p, s) not in have and now.get((moved.get(p), s)) != h]
+                      for (p, s), (h, old) in before.items() if (p, s) not in have]
         for n in notes:
             bad += 1
             print(f"{n}  (record {rec})")

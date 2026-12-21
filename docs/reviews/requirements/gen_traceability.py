@@ -51,6 +51,7 @@ TEST_EXEMPT["tests/integration/test_build_records.py"] = "tests the record check
 TEST_EXEMPT["tests/integration/test_stack_checks.py"] = "tests the stack checkers in tools/stack/, not an app feature"
 TEST_EXEMPT["tests/integration/test_layer_rules.py"] = "tests the layer rules and config/scripts/gen_layer_rules.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_app_import_rules.py"] = "tests the import rules of the app, not an app feature"
+TEST_EXEMPT["tests/integration/test_lock_record_chain.py"] = "tests the check of the lock records, not an app feature"
 TEST_EXEMPT["apps/frontend/test/core/widgets/start_page_test.dart"] = "tests the start and fault pages of the app shell, not one feature"
 TEST_EXEMPT["apps/frontend/test/core/theme_fonts_test.dart"] = "tests the fonts of the app theme, not a feature"
 TEST_EXEMPT["apps/frontend/test/core/widgets/app_frame_test.dart"] = "tests the frame around every page (AF-A1 to AF-A11), not one feature"

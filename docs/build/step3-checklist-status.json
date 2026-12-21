@@ -1,6 +1,6 @@
 {
  "id": "implementation-step3-checklist-status",
- "version": "0.1.0-dev.4+kimi-findings-fixed",
+ "version": "0.1.0-dev.5+both-auditors-passed",
  "date": "2026-12-21",
  "checklist": "tools/checklists/implementation/03_foundation.json",
  "counts": {
@@ -189,7 +189,7 @@
    "evidence": [
     "apps/frontend/lib/core/network/generated/engine_api.dart"
    ],
-   "note": "the theme is one generated file at the place the folder plan names; make lint fails when it was changed by hand"
+   "note": "adapted: the API client is in its own folder and left out of lint; the theme is one generated file at the place the folder plan names, follows the same lint rules, and make lint fails when it was changed by hand"
   },
   {
    "subtab": "Repository & Scaffold",
@@ -357,7 +357,7 @@
    "evidence": [
     "docs/onboarding/README.md"
    ],
-   "note": "tried in a clean clone on the same computer, not on a new machine; before the first release"
+   "note": "tried in a clean clone on the same computer, not on a new machine; before the first release, step 19"
   },
   {
    "subtab": "Repository & Scaffold",
@@ -525,7 +525,7 @@
    "evidence": [
     "apps/frontend/lib/core/theme/app_theme.dart"
    ],
-   "note": "colours and text styles come from the theme and are checked; the start pages set some gaps themselves, as the locked screens do; a rule for gaps comes with the first page, step 7"
+   "note": "colours and text styles come from the theme and are checked; the start, fault and lock pages set some gaps and sizes themselves, as the locked screens do; a rule for gaps and sizes comes with the first page, step 7"
   },
   {
    "subtab": "Front-end Foundation",
@@ -934,7 +934,9 @@
    "status": "pass",
    "evidence": [
     "design/db/adr/0001-engine-sqlite.md",
-    "docs/adr/0013-secure-storage.json"
+    "docs/adr/0013-secure-storage.json",
+    "design/security/security-design.json",
+    "design/db/migration-plan.md"
    ],
    "note": ""
   },
@@ -2629,7 +2631,7 @@
    "evidence": [
     "design/db/migration-plan.md"
    ],
-   "note": ""
+   "note": "adapted: views and triggers are written again by the version that changes them, because the phone's runner knows no runOnChange"
   },
   {
    "subtab": "Database Foundation",

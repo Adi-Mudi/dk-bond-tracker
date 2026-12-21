@@ -20,7 +20,7 @@ This folder **creates the real `bonds.db`**. Everything in `db/on-device/` is **
 2. **Before the first release:** run `python3 tools/db-changelog/build_changelog.py`; it regenerates v001.
    **After the first release:** add a new folder `vNNN/` with hand-written incremental SQL (copy the statements the design generates; see `design/db/schema.sql`). End it with `PRAGMA user_version = NNN;`, then run the tool. v001 and older folders are frozen and never touched again. No `*_notx.sql` after v001.
 3. `python3 tools/db-changelog/build_changelog.py --check` must say `drift: none`. It proves that all versions, migrated, equal what the design builds.
-4. Run the tests: `python3 -m unittest discover -s design/db/physical/tests -p "test_*.py"`.
+4. Run the tests: `python3 -m unittest discover -s tests/integration`.
 
 ## Two ways the same SQL is applied
 - **Phone (Android):** `migrate.open_db(path)`. Liquibase is Java and does not run on Android.
