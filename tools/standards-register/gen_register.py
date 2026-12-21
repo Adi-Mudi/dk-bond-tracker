@@ -8,7 +8,7 @@ import glob, json, os, re, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "docs", "build", "standards-register.json")
-VERSION = "0.1.0+first-register"
+VERSION = "0.1.1+case-duplicates-merged"
 DRAFT = re.compile(r"draft|SSDF|ENISA", re.I)          # SSDF v1.2 is a public draft (NIST SP 800-218 Rev. 1)
 EDITION = re.compile(r"(:\d{4}|\b\d{4}\b|\bv?\d+\.\d+(\.\d+)?\b|Rev\.? ?\d+)")
 
@@ -38,6 +38,7 @@ def family(c, prev=None):
 
 def build():
     reg = {}
+    KEYS = {}                                          # case-insensitive key -> first spelling seen
     for f in sorted(glob.glob(os.path.join(ROOT, "tools", "checklists", "implementation", "*.json"))):
         if f.endswith("schema.json"):
             continue
@@ -52,7 +53,8 @@ def build():
                         if not part:
                             continue
                         prev = family(part, prev)
-                        e = reg.setdefault(prev, {"citations": set(), "cited_by": set()})
+                        key = KEYS.setdefault(re.sub(r"\s+(open\s+)?format$", "", prev.lower()), prev)
+                        e = reg.setdefault(key, {"citations": set(), "cited_by": set()})
                         e["citations"].add(part); e["cited_by"].add(rel)
                 for v in x.values():
                     walk(v)

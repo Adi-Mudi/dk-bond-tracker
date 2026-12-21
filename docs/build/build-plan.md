@@ -1,6 +1,6 @@
 # Build plan — DK Bond Tracker (implementation step 1, "Plan the build")
 
-Version: 0.1.0-dev.2+audit-round-1-fixes · 2026-12-21 · written by the PM / tech lead (Claude) under the Developer's full-access delegation of 2026-12-17 · status PROVISIONAL until the Developer signs.
+Version: 0.1.0-dev.3+audit-round-2-minors · 2026-12-21 · written by the PM / tech lead (Claude) under the Developer's full-access delegation of 2026-12-17 · status PROVISIONAL until the Developer signs.
 
 Checklist: `tools/checklists/implementation/01_overview.json` (322 points, 5 subtabs). The status of every point, with the section of this file that answers it, is in `docs/build/step1-checklist-status.json`. Flow: `tools/implementation-flow-checklist.json`, step 1, checkpoints 1.1–1.5.
 
@@ -101,7 +101,7 @@ All inputs are files in git under version control. They change only by change re
   - The builder is Claude with the build agents, every working day; the two reviewers check each batch the same day.
   - The Developer: about 1 hour per working day for decisions and acceptances (about 30 minutes per MVP part), and holds the signing key.
   - Sizing: one way only, the count of slices (one slice = one feature, within the size cap of §9); the `Size` column of the inventory is still empty (OQ-12) and is filled with working days when each feature enters step 7.
-  - The math: from M2 (2027-01-08) to M6 (2027-02-01) there are 16 working days. MVP parts 1–10 hold about 45 features; the rest of version 1 is about 190. 235 features in 16 days would be about 15 a day, which **does not fit** any speed measured so far.
+  - The math: from M2 (2027-01-08) to M6 (2027-02-01) there are 16 working days. MVP parts 1–10 hold 50 features; the rest of version 1 is 185. 235 features in 16 days would be about 15 a day, which **does not fit** any speed measured so far.
   - So the plan is: the MVP is the release slice that must be ready on 1 February. The other pages follow in the order of §5 as far as the measured speed allows; what is not done by M5 is released after 1 February, in the next release.
   - Cut rule: at each weekly review the measured features per day decides the cut; if MVP part 10 is not accepted by 2027-01-22, the Developer decides between moving the date or releasing the accepted MVP parts only. The MVP is never cut.
   - This is risk R-BUILD-01 (section 7).
