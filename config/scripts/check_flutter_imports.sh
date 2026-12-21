@@ -9,7 +9,8 @@ import sys
 from pathlib import Path
 
 LIB = Path(sys.argv[1])
-NETWORK = ("dart:io", "package:http/", "package:flutter_secure_storage/", "package:serious_python/")
+NETWORK = ("dart:io", "package:http/", "package:flutter_secure_storage/", "package:serious_python/", "package:path_provider/")
+HELPERS = {"utils", "constants", "theme"}   # pure code in core/
 files = sorted(f for f in LIB.rglob("*.dart") if not f.relative_to(LIB).as_posix().startswith("l10n/app_localizations"))   # written by flutter gen-l10n
 if not files:
     sys.exit(f"no Dart files in {LIB}: nothing was checked")
@@ -38,6 +39,8 @@ for f in files:
                 to_feature, to_layer = place(to)
                 if to[0] == "main.dart":
                     no("nothing imports main.dart")
+                elif not feature and layer == "core" and parts[1] in HELPERS and to[:2] in {("core", "network"), ("core", "storage")}:
+                    no("a helper has no network, file or storage access")
                 elif to_feature and layer == "core" and not feature:
                     no("core/ imports no feature")
                 elif to_feature and feature and to_feature != feature:
@@ -51,8 +54,8 @@ for f in files:
                     no("use package:app/, not a relative path")
             elif feature and layer == "domain" and target.startswith("package:flutter/"):
                 no("domain/ has no Flutter import")
-            elif feature and layer in ("presentation", "domain") and target.startswith(NETWORK):
-                no(f"{layer}/ has no network, file or storage access")
+            elif target.startswith(NETWORK) and not (layer == "data" if feature else parts[0] == "main.dart" or parts[:2] in {("core", "network"), ("core", "storage")}):
+                no("only data/, core/network/, core/storage/ and main.dart have network, file or storage access")
 if bad:
     print(f"app import rules: {len(bad)} broken", *bad, sep="\n  ")
     sys.exit(1)

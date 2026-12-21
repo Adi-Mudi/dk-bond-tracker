@@ -2,6 +2,9 @@
 # Checks the folder plan on the files that belong to the repository, not on local files such as .venv or build outputs.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+# Git does not know empty folders, and the folder plan allows none (DOC.14). Ignored folders and legacy/ are left out.
+EMPTY="$(find . \( -name .git -o -path ./legacy -o -path ./tmp -o -name .venv -o -name node_modules -o -name build -o -name .dart_tool \) -prune -o -type d -empty -printf '%P/\n' | while IFS= read -r d; do git check-ignore -q "$d" || echo "  $d"; done)"
+if [ -n "$EMPTY" ]; then printf 'empty folders:\n%s\n' "$EMPTY"; exit 1; fi
 mkdir -p tmp; COPY="$(mktemp -d -p "$PWD/tmp")"; trap 'rm -rf "$COPY"' EXIT
 git ls-files -z -co --exclude-standard | while IFS= read -r -d '' f; do if [ -e "$f" ]; then printf '%s\0' "$f"; fi; done | tar --null -T - -cf - | tar -x -C "$COPY"
 git -C "$COPY" init -q; git -C "$COPY" -c core.safecrlf=false add -Af
