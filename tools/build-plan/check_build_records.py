@@ -168,6 +168,8 @@ for sf in sorted(glob.glob(os.path.join(ROOT, "docs/build/step*-checklist-status
         P.append(f"step{n}-gate: checkpoints are not those of tools/implementation-flow-checklist.json step {n}")
     signed = any(s["status"].startswith("signed") for s in plan["signatures"])
     waiting = any("pending" in v.lower() for v in gate["auditors"].values())
+    if n == "1" and waiting and signed:
+        P.append("step1-gate: a signature is there while a reviewer is pending")
     for g in gate["checkpoints"]:
         if g["status"] != "pass" and not str(g.get("note") or "").strip():
             P.append(f"step{n}-gate {g['id']}: {g['status']} without a reason")

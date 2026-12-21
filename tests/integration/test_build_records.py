@@ -101,6 +101,7 @@ MISTAKES = [
     ("checkpoint renamed", GATE, put("checkpoints", 1, "title", "OTHER"), "checkpoints are not those"),
     ("checkpoint open, list says pass", GATE, lambda d: d["checkpoints"][1].update(status="pending", note="planted"), "but the gate says"),
     ("deferred feature opened", ORDER, lambda d: next(f for f in d["features"] if f["status"] == "deferred").update(status="not started"), "do not agree"),
+    ("signed while a reviewer is pending", GATE, lambda d: d["auditors"].update(AGY="pending"), "a signature is there"),
     ("decided while a reviewer is pending", GATE, decided_early, "a reviewer is pending"),
     ("unknown risk status", PLAN, put("risks", 0, "status", "banana"), "unknown status"),
     ("date and forecast", PLAN, put("milestones", 0, "date_kind", "forecast"), "not both"),
