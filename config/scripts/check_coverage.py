@@ -5,6 +5,7 @@ A line taken out with `pragma: no cover` counts as not tested.
 Not counted: tests, generated files. A changed code file that no test loads counts as not tested."""
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -88,7 +89,11 @@ def main(base, engine, app):
     share = 100 * tested / total if total else 100
     for name, lines in open_lines.items():
         print(f"  not tested: {name}: {', '.join(map(str, lines[:20]))}")
-    print(f"coverage: {tested} of {total} changed lines are tested, {share:.0f}%; at least {LIMIT}% is needed")
+    result = f"coverage: {tested} of {total} changed lines are tested, {share:.0f}%; at least {LIMIT}% is needed"
+    print(result)
+    if page := os.environ.get("GITHUB_STEP_SUMMARY"):  # the result page of the run on GitHub
+        with open(page, "a", encoding="utf-8") as f:
+            f.write(result + "\n")
     return 0 if share >= LIMIT else 1
 
 
