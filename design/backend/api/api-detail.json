@@ -842,8 +842,8 @@
     },
     "S4-L4-6.20": {
       "title": "Forbidden status change refused",
-      "status": "done",
-      "design": "A refused change answers 409 code conflict. The detail text names the present state and what is allowed next, in plain words (for example: 'This bond is already bought. It can no longer be moved or removed.'); no new field, so the Problem shape stays as it is. The rules stand in one place per feature: rules.py of portfolio, watchlist and goals; the triggers are the last guard.",
+      "status": "partial — closes with contract change request CR-API-14 in step 7 (contract build of the first feature), before the first 409 is coded",
+      "design": "A change that a rule does not allow answers 409 today (moveBond, removeInvalidBond, deleteWatchBond), and the rules stand in one place per feature: rules.py of portfolio, watchlist and goals; the triggers are the last guard. Open: the 409 examples of contract 0.5.1 are general and do not name the present state or what is allowed next. CR-API-14 writes both into the detail text of these answers; the Problem shape stays as it is.",
       "evidence": [
         "contracts/openapi.yaml 409 of moveBond, removeInvalidBond, deleteWatchBond",
         "layers-detail rules.py list"
@@ -851,8 +851,8 @@
     },
     "S4-L4-6.21": {
       "title": "No new record under a deleted one",
-      "status": "done",
-      "design": "There is no soft delete of bonds or goals: a deleted watchlist bond is gone, so a write that names it answers 404 notFound; a bought bond is never deleted. Payments and holdings need an existing bond (foreign key, checked in the same transaction). New rule made with this point: linking a bond to an achieved or archived goal answers 409 conflict, checked in goals/rules.py in the same transaction (both states are final in the domain model). Bonds linked before stay linked.",
+      "status": "partial — closes with contract change request CR-API-14 in step 7 (contract build of the first feature)",
+      "design": "There is no soft delete of bonds or goals: a deleted watchlist bond is gone, so a write that names it answers 404 notFound; a bought bond is never deleted. Payments and holdings need an existing bond (foreign key, checked in the same transaction). Open, planned rule: linking a bond to an achieved or archived goal answers 409 conflict. updateBond does not say this in contract 0.5.1 yet; CR-API-14 adds it. The check belongs in goals/rules.py, in the same transaction (both states are final in the domain model). Bonds linked before stay linked.",
       "evidence": [
         "design/db foreign keys fk_holding_bond_position, fk_bond_position_goal",
         "SEC-16"
@@ -888,6 +888,13 @@
       "item": "searchEntities query → q rename",
       "where": "next MAJOR contract version",
       "status": "parked (breaking)"
+    },
+    {
+      "id": "CR-API-14",
+      "owner": "Claude (tech lead)",
+      "due": "step 7, contract build of the first feature that answers 409",
+      "item": "409 detail names the present state and what is allowed next; linking a bond to an achieved or archived goal answers 409 (S4-L4-6.20, S4-L4-6.21)",
+      "from": "CKIT-OC finding 1"
     }
   ],
   "changelog": [

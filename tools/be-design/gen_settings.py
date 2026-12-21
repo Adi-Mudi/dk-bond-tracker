@@ -16,7 +16,7 @@ LIST = ROOT / "design/backend/settings.json"
 EXAMPLE = ROOT / "apps/backend/.env.example"
 SRC = ROOT / "apps/backend/src"
 FIELDS = ("name", "type", "unit", "range", "default", "secret", "owner", "read_by", "source", "meaning")
-READS = re.compile(r"""(?:environ(?:\.get)?\s*[\[(]|getenv\s*\()\s*["']([A-Z][A-Z0-9_]+)["']""")
+READS = re.compile(r"""(?:environ(?:\.(?:get|pop|setdefault))?\s*[\[(]|getenv\s*\()\s*["']([A-Z][A-Z0-9_]+)["']""")
 
 
 def example(rows):
@@ -32,6 +32,15 @@ def example(rows):
 def main():
     rows = json.loads(LIST.read_text(encoding="utf-8"))["settings"]
     bad = [f"{r.get('name')}: field {f} is missing" for r in rows for f in FIELDS if f not in r]
+    for r in rows:
+        if r.get("secret") and (r.get("default") is not None or r.get("sample") is not None):
+            bad.append(f"{r['name']}: a secret must have no default and no sample")
+        if "engine" in r.get("read_by", ()) and r.get("source") == "start environment" and r.get("default") is None and not r.get("sample"):
+            bad.append(f"{r['name']}: a sample is needed, because it has no default")
+        bad += [f"{r['name']}: {f} is empty" for f in ("type", "range", "owner", "read_by", "source", "meaning") if not str(r.get(f) or "").strip()]
+    if bad:
+        print(f"settings: {len(bad)} problem(s)", *bad, sep="\n  ")
+        return 1
     names = [r["name"] for r in rows]
     bad += [f"{n} is listed twice" for n in sorted(set(names)) if names.count(n) > 1]
     engine = {r["name"] for r in rows if "engine" in r["read_by"]}
