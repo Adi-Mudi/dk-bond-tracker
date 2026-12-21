@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.1.6] - 2026-12-21 — 2.1.6+stitch-link-hosted-service-replacements-contribution
+
+### Fixed
+
+- stack: Stitch link, hosted service replacements, contribution rule and honest partial points (81efff24)
+- stack: stack checks also refuse overrides, blank owners and hand-added lock entries (7e90bc10)
+- stack: packages checked by fingerprint in the Android build, missing tools added, stricter stack checks (7df07182)
+- stack: the stack lock record carries the checksum of every locked file (4846442f)
+
 ## [2.1.5] - 2026-12-21 — 2.1.5+step-1-audit-round-2-opencode
 
 ### Changed
