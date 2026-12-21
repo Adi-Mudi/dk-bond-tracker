@@ -11,6 +11,8 @@ This project is open source ([MIT licence](LICENSE)). Everyone is welcome to rea
 5. Write commits as Conventional Commits (Example: `fix(app-shell): keep the menu open`): subject at most 72 characters, and say why in the text below it. When `feat` has moved on, merge it into your branch; do not rebase what you pushed.
 6. The checks must be green. The maintainer reviews it and decides; an answer can take some days.
 
+The rules: [source](docs/source-policy.json), [code](docs/coding-standards.json), [review](docs/review-checklist.json).
+
 Your change is under the same MIT licence. Please keep it small, one topic each.
 
 - The screens in `design/frontend/stitch/confirmed/` are locked: propose a change in an issue, do not edit them.

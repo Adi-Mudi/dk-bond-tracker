@@ -38,6 +38,20 @@ class TheCode(unittest.TestCase):
         self.assertEqual(code, 0, out)
 
 
+    def test_switched_off_rule_has_a_reason(self):
+        for f in sorted((ROOT / "apps/backend").rglob("*.py")):
+            for line in f.read_text(encoding="utf-8").splitlines():
+                if "noqa" in line or "type: ignore" in line:
+                    self.assertRegex(line, r"(noqa: [A-Z]+\d+|type: ignore\[[\w-]+\]).* - \w+", f.name)
+
+    def test_files_stay_small(self):
+        files = [*(ROOT / "apps/backend/src").rglob("*.py"), *(ROOT / "apps/frontend/lib").rglob("*.dart")]
+        self.assertGreater(len(files), 20)
+        for f in files:
+            if not cov.GENERATED.search(f.as_posix()):
+                self.assertLessEqual(len(f.read_text(encoding="utf-8").splitlines()), 400, f)
+
+
 class PlantedMistakes(unittest.TestCase):
     def planted(self, text):
         d = tempfile.TemporaryDirectory()

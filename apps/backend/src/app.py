@@ -54,7 +54,8 @@ def run(changelog: Path) -> int:
     try:
         settings = Settings.from_env()
     except ConfigError as e:
-        print(f'{{"level": "CRITICAL", "event": "startup_failed", "key": "{e.key}"}}', file=sys.stderr)
+        line = f'{{"level": "CRITICAL", "event": "startup_failed", "key": "{e.key}"}}'
+        print(line, file=sys.stderr)  # noqa: T201 - the log cannot start yet
         return 2
     log.start(settings.data_dir, settings.log_level)
     try:

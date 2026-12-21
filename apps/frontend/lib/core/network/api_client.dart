@@ -178,6 +178,7 @@ class ApiClient {
       problem = Problem.fromJson(
         jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>,
       );
+      // An answer that cannot be read is no problem report, whatever the reason.
       // ignore: avoid_catches_without_on_clauses
     } catch (_) {
       problem = null;

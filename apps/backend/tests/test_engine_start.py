@@ -248,7 +248,7 @@ def test_entry_point_runs_as_the_phone_runs_it(tmp_path, monkeypatch):
     exec(  # noqa: S102 - our own start file, run the way Android runs it
         compile((ROOT / "apps/backend/src/main.py").read_text(encoding="utf-8"), "main.py", "exec"),
         {"__name__": "__main__"},
-    )  # noqa: S102 — our own file
+    )
     assert used == [tmp_path / "on-device"]
 
 

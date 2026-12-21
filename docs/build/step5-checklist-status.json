@@ -1,0 +1,3089 @@
+{
+ "id": "implementation-step5-checklist-status",
+ "title": "Code rules: answers to the checklist",
+ "version": "0.1.0-dev.1+code-points-answered",
+ "status": "open",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-21",
+ "updatedOn": "2026-12-21",
+ "checklist": "tools/checklists/implementation/05_coding-review.json",
+ "counts": {
+  "pass": 146,
+  "partial": 76,
+  "pending": 21,
+  "n/a": 35
+ },
+ "rule": "pass = answered at the evidence; partial = owned, the note names what closes it and when (step numbers of tools/implementation-flow-checklist.json, M2 = the test on the Developer's phone); pending = waits for the reviewers, the merge or the signature; n/a = does not apply, with the reason",
+ "items": [
+  {
+   "subtab": "Coding standards",
+   "level": "Level 1 — Entry",
+   "id": "1.1",
+   "title": "STACK PINNED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/lock-record.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 1 — Entry",
+   "id": "1.2",
+   "title": "SOURCE RULES IN FORCE",
+   "status": "partial",
+   "evidence": [
+    "docs/build/step3-gate.json"
+   ],
+   "note": "in force since 2026-12-21; the source lock is signed after the red pull request of this step 5"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 1 — Entry",
+   "id": "1.3",
+   "title": "DESIGN LOCKS SIGNED",
+   "status": "partial",
+   "evidence": [
+    "design/backend/be-lock.json"
+   ],
+   "note": "PROVISIONAL locks; the Developer signs at the end, step 19"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 1 — Entry",
+   "id": "1.4",
+   "title": "PIPELINE STUB RUNS",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/ci.yml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 2 — Plan & order",
+   "id": "2.1",
+   "title": "BACK-END TOOLING CRITERIA WRITTEN",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 2 — Plan & order",
+   "id": "2.2",
+   "title": "TOOLING COMPARED IN AN ADR",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0016-python-lint-format.json",
+    "docs/adr/0029-python-type-check.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 2 — Plan & order",
+   "id": "2.3",
+   "title": "TOOLING VERIFIED ON SAMPLE CODE",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "ran on the whole engine: 16 tests in 5 seconds, 0 findings left"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 2 — Plan & order",
+   "id": "2.4",
+   "title": "TOOL VERSIONS IN THE STACK REGISTER",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "Ruff ST-32, mypy ST-49; the Dart tools come with Flutter"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 2 — Plan & order",
+   "id": "3.1",
+   "title": "CODING STANDARD FILE",
+   "status": "pass",
+   "evidence": [
+    "docs/coding-standards.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 2 — Plan & order",
+   "id": "3.2",
+   "title": "RULE SOURCE NAMED",
+   "status": "pass",
+   "evidence": [
+    "docs/coding-standards.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 2 — Plan & order",
+   "id": "3.3",
+   "title": "GOOD AND BAD EXAMPLE PER RULE",
+   "status": "pass",
+   "evidence": [
+    "docs/coding-standards.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 2 — Plan & order",
+   "id": "3.4",
+   "title": "EXCEPTION PROCESS",
+   "status": "pass",
+   "evidence": [
+    "docs/coding-standards.json"
+   ],
+   "note": "a reason is demanded by a test; the list of exceptions stands in the file"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 2 — Plan & order",
+   "id": "3.5",
+   "title": "ROLLOUT ORDER FIXED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/pyproject.toml"
+   ],
+   "note": "all on for the whole engine at once: the code was small and is clean"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 2 — Plan & order",
+   "id": "3.6",
+   "title": "SAME CONFIG IN IDE AND CI",
+   "status": "partial",
+   "evidence": [
+    ".editorconfig"
+   ],
+   "note": "the settings are in the repository and used by every tool; a list of editor extensions in step 6"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 2 — Plan & order",
+   "id": "3.7",
+   "title": "AI-GENERATED CODE MEETS THE SAME STANDARD",
+   "status": "pass",
+   "evidence": [
+    "docs/coding-standards.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 2 — Plan & order",
+   "id": "3.8",
+   "title": "SOURCE AND CODING RULES",
+   "status": "pass",
+   "evidence": [
+    "CONTRIBUTING.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 3 — Standard written",
+   "id": "4.1",
+   "title": "BACK-END LANGUAGE STANDARD",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/pyproject.toml"
+   ],
+   "note": "mypy strict demands types everywhere in src"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 3 — Standard written",
+   "id": "4.2",
+   "title": "DART AND FLUTTER STANDARD",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/analysis_options.yaml"
+   ],
+   "note": "0 findings"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 3 — Standard written",
+   "id": "4.3",
+   "title": "SQL STANDARD",
+   "status": "partial",
+   "evidence": [
+    "design/db/conventions.md"
+   ],
+   "note": "names and changes are checked by our own scripts; no formatter for SQL, because the on-device files are generated; queries of the repositories in step 10"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 3 — Standard written",
+   "id": "4.4",
+   "title": "FORMATTER ENFORCED",
+   "status": "partial",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "engine: on GitHub in the test check; app: on this computer, on GitHub in step 6"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 3 — Standard written",
+   "id": "4.5",
+   "title": "LINTER RULES AS CODE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/pyproject.toml",
+    "apps/frontend/analysis_options.yaml"
+   ],
+   "note": "adapted: each file stands beside its code, as the folder plan asks"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 3 — Standard written",
+   "id": "4.6",
+   "title": "NAMING CONVENTIONS PER LANGUAGE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/analysis_options.yaml"
+   ],
+   "note": "file names by lint, the rest by review"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 3 — Standard written",
+   "id": "4.7",
+   "title": "WARNINGS TREATED AS ERRORS",
+   "status": "partial",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "engine: any finding fails; app: any finding fails make lint, on GitHub in step 6"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 3 — Standard written",
+   "id": "4.8",
+   "title": "GENERATED CODE EXCLUDED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/analysis_options.yaml",
+    "config/scripts/check_coverage.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 3 — Standard written",
+   "id": "4.9",
+   "title": "PRE-COMMIT HOOKS MATCH CI",
+   "status": "partial",
+   "evidence": [
+    "tools/git-hooks/commit-msg"
+   ],
+   "note": "the hook for format and lint comes in step 6"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "5.1",
+   "title": "NAMES SAY INTENT",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "by review; glossary: docs/planning/glossary.json"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "5.2",
+   "title": "FUNCTION LENGTH LIMIT",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/pyproject.toml"
+   ],
+   "note": "engine: at most 50 statements by lint; app: by review, a tool is looked for in step 6"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "5.3",
+   "title": "COMPLEXITY LIMIT",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/pyproject.toml"
+   ],
+   "note": "engine: at most 10 ways by lint; cognitive complexity and the app in step 6"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "5.4",
+   "title": "NO DUPLICATION",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "by review"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "5.5",
+   "title": "COMMENTS EXPLAIN WHY",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "by review"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "5.6",
+   "title": "LAYER RULES KEPT",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_layer_rules.py",
+    "tests/integration/test_app_import_rules.py"
+   ],
+   "note": "layer-guard and test are demanded on GitHub"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "5.7",
+   "title": "FILE SIZE LIMIT",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "at most 400 lines"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "5.8",
+   "title": "PARAMETER AND NESTING LIMITS",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/pyproject.toml"
+   ],
+   "note": "engine: at most 5 inputs by lint; nesting and the app by review, step 6"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "5.9",
+   "title": "PUBLIC API DOCUMENTED",
+   "status": "partial",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "by review; the lint for it is decided in step 6"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "5.10",
+   "title": "TODO LINKED TO AN ISSUE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/pyproject.toml",
+    "apps/frontend/analysis_options.yaml"
+   ],
+   "note": "0 TODOs today"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "5.11",
+   "title": "NO HARD-CODED USER TEXT",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/l10n/app_en.arb"
+   ],
+   "note": "by review; a check with the first page, step 16"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "5.12",
+   "title": "NO HARD-CODED ENVIRONMENT VALUES",
+   "status": "partial",
+   "evidence": [
+    "design/backend/settings.json"
+   ],
+   "note": "engine: every setting is generated from this file; the app and the features by review, step 7"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "5.13",
+   "title": "DEPRECATION MARKED WITH REMOVAL VERSION",
+   "status": "n/a",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "one supported version, nothing deprecated yet"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "5.14",
+   "title": "LICENCE HEADER PER FILE",
+   "status": "partial",
+   "evidence": [
+    "LICENSE"
+   ],
+   "note": "the licence covers all files; a line per file with REUSE in step 6"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "5.15",
+   "title": "TEST CODE FOLLOWS THE STANDARD",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "engine and app tests pass the same format and lint"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "6.1",
+   "title": "ERRORS HANDLED, NOT SWALLOWED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/pyproject.toml",
+    "apps/frontend/analysis_options.yaml"
+   ],
+   "note": "catch-all and empty except are refused by lint; the app's exceptions carry their reason"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "6.2",
+   "title": "TYPES CHECKED",
+   "status": "partial",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "both strict with 0 errors; the app on GitHub in step 6"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "6.3",
+   "title": "NO MAGIC VALUES",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/gen_theme.py",
+    "config/scripts/check_flutter_imports.sh"
+   ],
+   "note": "colours and sizes come from the tokens"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "6.4",
+   "title": "DEAD CODE REMOVED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/pyproject.toml",
+    "apps/frontend/analysis_options.yaml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "6.5",
+   "title": "NULL SAFETY KEPT",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/analysis_options.yaml"
+   ],
+   "note": "null safety is on; the few places with ! get their reason or go, step 15"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "6.6",
+   "title": "IMMUTABLE BY DEFAULT",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/analysis_options.yaml"
+   ],
+   "note": "prefer_final_locals"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "6.7",
+   "title": "NO UNAWAITED ASYNC WORK",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/analysis_options.yaml"
+   ],
+   "note": "unawaited_futures, discarded_futures"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "6.8",
+   "title": "TIMEOUTS ON EVERY I/O CALL",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/network/api_client.dart",
+    "apps/backend/src/shared/db/__init__.py"
+   ],
+   "note": "what exists has a limit; new calls by review"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "6.9",
+   "title": "RESOURCES RELEASED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/analysis_options.yaml"
+   ],
+   "note": "cancel_subscriptions, close_sinks; the rest by review"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "6.10",
+   "title": "SHARED STATE GUARDED",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "by review"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "6.11",
+   "title": "NO LOGGING BY PRINT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/pyproject.toml",
+    "apps/frontend/analysis_options.yaml"
+   ],
+   "note": "T20 and avoid_print"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "6.12",
+   "title": "DATES IN UTC, MONEY EXACT",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/pyproject.toml"
+   ],
+   "note": "times without a zone are refused; money rules with the first feature, step 11"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "6.13",
+   "title": "NO BLOCKING WORK ON THE UI THREAD",
+   "status": "partial",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "by review; lists and queries with the first feature, step 10"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "6.14",
+   "title": "NO MUTABLE GLOBAL STATE",
+   "status": "partial",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "by review; the composition root is app.py; checked with the first feature, step 11"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "6.15",
+   "title": "STRUCTURED LOGS WITH TRACE ID",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/logging/__init__.py"
+   ],
+   "note": "own request id instead of a trace id (ADR-OBS-0001)"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "6.16",
+   "title": "ANDROID BACKGROUND WORK BATCHED",
+   "status": "partial",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "no background work yet; with the feature that needs it, step 7"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "7.1",
+   "title": "EVERY LOOP HAS A STATED UPPER BOUND",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "by review; the loops of today have a limit"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "7.2",
+   "title": "GROWING COLLECTIONS CAPPED",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "by review"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "7.3",
+   "title": "RECURSION ONLY WITH A STATED DEPTH LIMIT",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "by review; no recursion today"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "7.4",
+   "title": "PRE-CONDITIONS CHECKED IN DOMAIN CODE",
+   "status": "partial",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "no domain code yet, step 11"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "7.5",
+   "title": "RELEASE CHECKS NEVER WRITTEN AS ASSERT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/pyproject.toml"
+   ],
+   "note": "assert outside tests is refused by lint (S101)"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "7.6",
+   "title": "RESULTS NEVER SILENTLY DROPPED",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/analysis_options.yaml"
+   ],
+   "note": "futures by lint; other results by review; looked at in step 6"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "7.7",
+   "title": "BUILD VARIANTS LISTED AND ALL BUILT",
+   "status": "partial",
+   "evidence": [
+    "docs/coding-standards.json"
+   ],
+   "note": "debug, test build without lock, release are listed; all built on GitHub in step 6"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "7.8",
+   "title": "NATIVE CODE FOLLOWS ALL 10 RULES",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no own C or C++ code"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 5 — Common errors & exit",
+   "id": "8.1",
+   "title": "STYLE BY OPINION",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "absent"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 5 — Common errors & exit",
+   "id": "8.2",
+   "title": "LINT DISABLED INLINE",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "absent"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 5 — Common errors & exit",
+   "id": "8.3",
+   "title": "ANY-TYPED CODE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/pyproject.toml"
+   ],
+   "note": "absent"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 5 — Common errors & exit",
+   "id": "8.4",
+   "title": "RULES WITHOUT EXAMPLES",
+   "status": "pass",
+   "evidence": [
+    "docs/coding-standards.json"
+   ],
+   "note": "absent"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 5 — Common errors & exit",
+   "id": "8.5",
+   "title": "DIFFERENT CONFIG PER MACHINE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/requirements-dev.lock"
+   ],
+   "note": "same files and versions; absent"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 5 — Common errors & exit",
+   "id": "8.6",
+   "title": "STRICT MODE OFF FOR SPEED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/pyproject.toml"
+   ],
+   "note": "absent"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 5 — Common errors & exit",
+   "id": "8.7",
+   "title": "UNBOUNDED RETRY OR PAGING LOOP",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "absent today"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 5 — Common errors & exit",
+   "id": "8.8",
+   "title": "SAFETY CHECK WRITTEN AS ASSERT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/pyproject.toml"
+   ],
+   "note": "absent"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 5 — Common errors & exit",
+   "id": "9.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step5-checklist-status.json"
+   ],
+   "note": "every point has an answer; the partial ones have their step"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 5 — Common errors & exit",
+   "id": "9.2",
+   "title": "EXIT TICKS",
+   "status": "pending",
+   "evidence": [
+    "docs/build/step5-gate.json"
+   ],
+   "note": "with the signature"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 1 — Entry",
+   "id": "1.1",
+   "title": "CODING STANDARDS EXIT TICKED",
+   "status": "pending",
+   "evidence": [
+    "docs/build/step5-gate.json"
+   ],
+   "note": "with the signature"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 1 — Entry",
+   "id": "1.2",
+   "title": "CODING STANDARD FILE COMMITTED",
+   "status": "pending",
+   "evidence": [
+    "docs/coding-standards.json"
+   ],
+   "note": "on feat after the merge"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 2 — Plan & order",
+   "id": "2.1",
+   "title": "SAST SELECTION CRITERIA",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/decision-matrix.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 2 — Plan & order",
+   "id": "2.2",
+   "title": "ANALYSERS COMPARED IN AN ADR",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0016-python-lint-format.json",
+    "docs/adr/0020-security-scans.json"
+   ],
+   "note": "Ruff with its security rules for the engine; a wider scanner is decided in step 6"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 2 — Plan & order",
+   "id": "2.3",
+   "title": "PILOT MEASURED",
+   "status": "partial",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "two weaknesses are planted (CWE-89, CWE-798); the other eight in step 6"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 2 — Plan & order",
+   "id": "2.4",
+   "title": "CODE UPLOAD APPROVED",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "open source; no analyser sends code away"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 2 — Plan & order",
+   "id": "2.5",
+   "title": "ANALYSER VERSIONS PINNED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/requirements-dev.lock"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 2 — Plan & order",
+   "id": "3.1",
+   "title": "FAST CHECKS FIRST",
+   "status": "partial",
+   "evidence": [
+    "Makefile"
+   ],
+   "note": "format, lint, types, layers are in this order; the scans join in step 6"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 2 — Plan & order",
+   "id": "3.2",
+   "title": "PULL REQUEST ANALYSIS ≤ 10 MINUTES",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/ci.yml"
+   ],
+   "note": "about 1 minute today; measured with the full set in step 6"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 2 — Plan & order",
+   "id": "3.3",
+   "title": "FULL SCAN ON MAIN NIGHTLY",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/ci.yml"
+   ],
+   "note": "step 6"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 2 — Plan & order",
+   "id": "3.4",
+   "title": "BASELINE AT ADOPTION",
+   "status": "n/a",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "0 findings when the tools came in"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 3 — Tools",
+   "id": "4.1",
+   "title": "LINTER AND FORMATTER",
+   "status": "partial",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "engine yes; app on GitHub in step 6"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 3 — Tools",
+   "id": "4.2",
+   "title": "TYPE CHECKER",
+   "status": "partial",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "engine yes; app on GitHub in step 6"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 3 — Tools",
+   "id": "4.3",
+   "title": "SAST",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/pyproject.toml"
+   ],
+   "note": "the security rules of Ruff run; the full CWE Top 25 in step 6"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 3 — Tools",
+   "id": "4.4",
+   "title": "SECRET SCANNER",
+   "status": "partial",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "on every push and over the history by GitHub; Gitleaks in step 6"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 3 — Tools",
+   "id": "4.5",
+   "title": "INFRASTRUCTURE AND CONFIG LINT",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/ci.yml"
+   ],
+   "note": "step 6"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 3 — Tools",
+   "id": "4.6",
+   "title": "MIGRATION LINT",
+   "status": "partial",
+   "evidence": [
+    "tools/db-changelog/build_changelog.py"
+   ],
+   "note": "own checks for the locked changes; a lint for risky steps in step 9"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 3 — Tools",
+   "id": "4.7",
+   "title": "ARCHITECTURE RULE CHECKER",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/ci.yml"
+   ],
+   "note": "layer-guard and test"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 3 — Tools",
+   "id": "4.8",
+   "title": "DEPENDENCY AND LICENCE SCAN",
+   "status": "partial",
+   "evidence": [
+    "docs/adr/0020-security-scans.json"
+   ],
+   "note": "step 6"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 3 — Tools",
+   "id": "4.9",
+   "title": "ANDROID NATIVE LINT WHEN NATIVE CODE EXISTS",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/android/app/src/main/kotlin/com/dkbondtracker/app/MainActivity.kt"
+   ],
+   "note": "1 small Kotlin file; Android Lint in step 6"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 3 — Tools",
+   "id": "4.10",
+   "title": "ACCESSIBILITY LINT ON WIDGETS",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/test/core/widgets/app_frame_test.dart"
+   ],
+   "note": "with every page, step 15"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 3 — Tools",
+   "id": "4.11",
+   "title": "FUZZING FOR PARSERS WHEN PRESENT",
+   "status": "partial",
+   "evidence": [
+    "docs/adr/0020-security-scans.json"
+   ],
+   "note": "with the statement import, the first feature that reads a file, step 11"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 3 — Tools",
+   "id": "4.12",
+   "title": "RESULTS IN SARIF",
+   "status": "partial",
+   "evidence": [
+    "docs/adr/0020-security-scans.json"
+   ],
+   "note": "step 6"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 3 — Tools",
+   "id": "4.13",
+   "title": "PIPELINE SECURITY LINT",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "read by hand; a lint in step 6"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 3 — Tools",
+   "id": "4.14",
+   "title": "CONTRACT LINT AND DIFF ON CONTRACT CHANGES",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/contract-lint.yml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 3 — Tools",
+   "id": "4.15",
+   "title": "UNUSED DEPENDENCIES DETECTED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "step 6"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 3 — Tools",
+   "id": "4.16",
+   "title": "MUTATION TESTING ON CORE LOGIC",
+   "status": "partial",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "no domain code yet; decided with the first feature, step 11"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 3 — Tools",
+   "id": "4.17",
+   "title": "AI REVIEW BOTS ADVISORY ONLY",
+   "status": "n/a",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "the Developer decided: two AI auditors check every batch, the Developer says yes to code"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 3 — Tools",
+   "id": "4.18",
+   "title": "RESULT AND ASYNC LINTS ON",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/analysis_options.yaml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 3 — Tools",
+   "id": "4.19",
+   "title": "NATIVE CODE AT STRICTEST WARNINGS",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no own C or C++ code"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 4 — Quality gate",
+   "id": "5.1",
+   "title": "NEW ISSUES BLOCK MERGE",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "any finding blocks, engine; the app in step 6 (4.1)"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 4 — Quality gate",
+   "id": "5.2",
+   "title": "COVERAGE THRESHOLD ON NEW CODE",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/check_coverage.py"
+   ],
+   "note": "make coverage; on GitHub in step 6"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 4 — Quality gate",
+   "id": "5.3",
+   "title": "DUPLICATION AND COMPLEXITY THRESHOLDS",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/pyproject.toml"
+   ],
+   "note": "complexity yes, duplicated lines in step 6"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 4 — Quality gate",
+   "id": "5.4",
+   "title": "FINDINGS TRIAGED",
+   "status": "pass",
+   "evidence": [
+    "docs/coding-standards.json"
+   ],
+   "note": "0 open"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 4 — Quality gate",
+   "id": "5.5",
+   "title": "SUPPRESSIONS REVIEWED",
+   "status": "pass",
+   "evidence": [
+    "docs/coding-standards.json"
+   ],
+   "note": "list with reasons; read again every 90 days"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 4 — Quality gate",
+   "id": "5.6",
+   "title": "RESULTS KEPT",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/ci.yml"
+   ],
+   "note": "step 6"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 4 — Quality gate",
+   "id": "5.7",
+   "title": "SEVERITY MAP AND FIX TIMES",
+   "status": "pass",
+   "evidence": [
+    "docs/coding-standards.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 4 — Quality gate",
+   "id": "5.8",
+   "title": "GATE FAILS CLOSED",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "a tool that does not run makes the test fail"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 4 — Quality gate",
+   "id": "5.9",
+   "title": "RULE CHANGES BY PULL REQUEST",
+   "status": "pass",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 4 — Quality gate",
+   "id": "5.10",
+   "title": "ANALYSIS METRICS TRACKED",
+   "status": "n/a",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "one person; findings are 0 at every merge"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 4 — Quality gate",
+   "id": "5.11",
+   "title": "IDENTICAL FILES BLOCKED BEFORE COMMIT",
+   "status": "partial",
+   "evidence": [
+    "tools/git-hooks/commit-msg"
+   ],
+   "note": "step 6"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.1",
+   "title": "SCANNER ONLY AT RELEASE",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "absent"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.2",
+   "title": "WARNINGS FLOOD",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "absent"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.3",
+   "title": "SCANNER FAILS OPEN",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "absent"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.4",
+   "title": "TOOL VERSIONS DRIFT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/requirements-dev.lock"
+   ],
+   "note": "absent"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.5",
+   "title": "FINDINGS CLOSED AS FALSE POSITIVE WITHOUT PROOF",
+   "status": "pass",
+   "evidence": [
+    "docs/coding-standards.json"
+   ],
+   "note": "absent"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 5 — Common errors & exit",
+   "id": "7.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step5-checklist-status.json"
+   ],
+   "note": "every point has an answer; the partial ones have their step"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 5 — Common errors & exit",
+   "id": "7.2",
+   "title": "EXIT TICKS",
+   "status": "pending",
+   "evidence": [
+    "docs/build/step5-gate.json"
+   ],
+   "note": "with the signature"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 1 — Entry",
+   "id": "1.1",
+   "title": "STATIC ANALYSIS EXIT TICKED",
+   "status": "pending",
+   "evidence": [
+    "docs/build/step5-gate.json"
+   ],
+   "note": "with the signature"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 1 — Entry",
+   "id": "1.2",
+   "title": "THREAT MODEL ITEMS LISTED",
+   "status": "partial",
+   "evidence": [
+    ".github/pull_request_template.md"
+   ],
+   "note": "with the first feature, step 7"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 2 — Plan & order",
+   "id": "2.1",
+   "title": "ASVS LEVEL CHOSEN",
+   "status": "pass",
+   "evidence": [
+    "design/security/asvs-l2.csv"
+   ],
+   "note": "level 2"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 2 — Plan & order",
+   "id": "2.2",
+   "title": "MASVS PROFILE CHOSEN",
+   "status": "pass",
+   "evidence": [
+    "design/security/masvs-l2.csv"
+   ],
+   "note": "L2 without R"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 2 — Plan & order",
+   "id": "2.3",
+   "title": "RULE-TO-WEAKNESS MAP",
+   "status": "partial",
+   "evidence": [
+    "docs/coding-standards.json"
+   ],
+   "note": "the written rules name their weakness; the wider map with the scanner, step 6"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 2 — Plan & order",
+   "id": "2.4",
+   "title": "BANNED FUNCTIONS LIST",
+   "status": "pass",
+   "evidence": [
+    "docs/coding-standards.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 2 — Plan & order",
+   "id": "2.5",
+   "title": "SECURE CODING TRAINING BEFORE FIRST MERGE",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json"
+   ],
+   "note": "training rows are open; no feature code before, step 7"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 2 — Plan & order",
+   "id": "2.6",
+   "title": "SECURITY CHAMPION NAMED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/build-plan.json"
+   ],
+   "note": "the tech lead, checked by the auditor for security"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 2 — Plan & order",
+   "id": "2.7",
+   "title": "ABUSE-CASE TESTS PER RULE",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": "nonce, wrong host and bad bodies are tried; the features in step 13"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 2 — Plan & order",
+   "id": "2.8",
+   "title": "SECURE DEFAULTS IN SHARED CODE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/__init__.py"
+   ],
+   "note": "refused unless the nonce is right"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 3 — Input and output",
+   "id": "3.1",
+   "title": "OUTPUT ENCODED BY CONTEXT",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "no HTML: a Flutter app and a JSON engine"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 3 — Input and output",
+   "id": "3.2",
+   "title": "PARAMETERISED QUERIES ONLY",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/pyproject.toml"
+   ],
+   "note": "S608"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 3 — Input and output",
+   "id": "3.3",
+   "title": "NO SHELL FROM USER INPUT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/pyproject.toml"
+   ],
+   "note": "S602 to S607; the engine starts no program"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 3 — Input and output",
+   "id": "3.4",
+   "title": "VALIDATED AT THE BOUNDARY",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/http/__init__.py"
+   ],
+   "note": "the check against the contract comes with the first route, step 12"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 3 — Input and output",
+   "id": "3.5",
+   "title": "SAFE FILE PATHS",
+   "status": "partial",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "no path from input today; with backup and import, step 11"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 3 — Input and output",
+   "id": "3.6",
+   "title": "SAFE DESERIALISATION",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/pyproject.toml"
+   ],
+   "note": "S301 to S323; JSON only"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 3 — Input and output",
+   "id": "3.7",
+   "title": "OUTBOUND REQUESTS GUARDED",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/integrations/integration-detail.json"
+   ],
+   "note": "the engine never fetches an address given by a user"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 3 — Input and output",
+   "id": "3.8",
+   "title": "NO DYNAMIC CODE EXECUTION",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/pyproject.toml"
+   ],
+   "note": "S102, S307"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 3 — Input and output",
+   "id": "3.9",
+   "title": "FILE UPLOADS CHECKED",
+   "status": "partial",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "with the statement import, step 11"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 3 — Input and output",
+   "id": "3.10",
+   "title": "INPUT ALLOW-LISTED INTO MODELS",
+   "status": "partial",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "with the first route, step 12"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 3 — Input and output",
+   "id": "3.11",
+   "title": "OUTPUT ALLOW-LISTED FROM MODELS",
+   "status": "partial",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "with the first route, step 12"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 3 — Input and output",
+   "id": "3.12",
+   "title": "RESOURCE LIMITS ON INPUT",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/http/__init__.py"
+   ],
+   "note": "body size today; the rest with the first route, step 12"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 3 — Input and output",
+   "id": "3.13",
+   "title": "REGULAR EXPRESSIONS SAFE",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "by review; no expression on input today"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 3 — Input and output",
+   "id": "3.14",
+   "title": "REDIRECTS ALLOW-LISTED",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no redirects"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 3 — Input and output",
+   "id": "3.15",
+   "title": "XML PARSERS HARDENED WHEN XML IS USED",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no XML"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 3 — Input and output",
+   "id": "3.16",
+   "title": "LOG INJECTION BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/logging/__init__.py"
+   ],
+   "note": "only listed fields, written as JSON"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 3 — Input and output",
+   "id": "3.17",
+   "title": "WEB OUTPUT HARDENED",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "no web version"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 3 — Input and output",
+   "id": "3.18",
+   "title": "NUMERIC OVERFLOW CHECKED",
+   "status": "partial",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "with the money calculations, step 11"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 3 — Input and output",
+   "id": "3.19",
+   "title": "NATIVE CODE RULES WHEN PRESENT",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no own native code"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 3 — Input and output",
+   "id": "3.20",
+   "title": "WEBHOOK SIGNATURES VERIFIED ON RAW BODY",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no webhooks"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "4.1",
+   "title": "AUTHORISATION ON EVERY ENDPOINT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/nonce.py"
+   ],
+   "note": "one user: the key of the start is asked on every call"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "4.2",
+   "title": "OBJECT OWNERSHIP CHECKED",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "one user, one owner of all data"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "4.3",
+   "title": "CSRF PROTECTION",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no cookies"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "4.4",
+   "title": "AUTHENTICATION ON EVERY NON-PUBLIC ROUTE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/nonce.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "4.5",
+   "title": "FUNCTION-LEVEL AUTHORISATION",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "one role"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "4.6",
+   "title": "TOKEN VALIDATION COMPLETE",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "no login tokens of our own; Google's sign-in comes with the backup feature"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "4.7",
+   "title": "SESSION RENEWED ON LOGIN",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no sessions; a new key at every start"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "4.8",
+   "title": "LOGIN AND RESET RATE-LIMITED",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "the phone's own lock counts the tries"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "4.9",
+   "title": "RACE CONDITIONS CLOSED",
+   "status": "partial",
+   "evidence": [
+    "design/backend/data-access/data-access-detail.json"
+   ],
+   "note": "one writer; tried with the first writing feature, step 10"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "4.10",
+   "title": "BUSINESS FLOW LIMITS",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "one user on the own phone"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "4.11",
+   "title": "CORS ALLOW-LIST",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/__init__.py"
+   ],
+   "note": "no other origin is allowed"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "4.12",
+   "title": "COOKIE FLAGS SET",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no cookies"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "4.13",
+   "title": "NO USER ENUMERATION",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "no accounts"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "4.14",
+   "title": "SECURITY EVENTS LOGGED",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/logging/__init__.py"
+   ],
+   "note": "auth_failed today; the others with their feature, step 11"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "5.1",
+   "title": "NO SECRETS IN CODE",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "5.2",
+   "title": "APPROVED CRYPTO ONLY",
+   "status": "pass",
+   "evidence": [
+    "design/security/crypto-policy.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "5.3",
+   "title": "NO SENSITIVE DATA IN LOGS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/logging/__init__.py"
+   ],
+   "note": "only listed fields can be written"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "5.4",
+   "title": "MOBILE STORAGE SAFE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/storage/secret_store.dart"
+   ],
+   "note": "tried on Android in the Foundation"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "5.5",
+   "title": "FAIL SAFELY",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/errors.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "5.6",
+   "title": "PASSWORDS HASHED BY STANDARD",
+   "status": "n/a",
+   "evidence": [
+    "design/security/roles.json"
+   ],
+   "note": "no passwords of our own"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "5.7",
+   "title": "SECURE RANDOMNESS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/nonce.py"
+   ],
+   "note": "Python secrets; S311 refuses weak randomness"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "5.8",
+   "title": "CONSTANT-TIME COMPARISON",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/nonce.py"
+   ],
+   "note": "hmac.compare_digest"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "5.9",
+   "title": "TLS VERIFICATION NEVER DISABLED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/pyproject.toml"
+   ],
+   "note": "S501; the app has no such code"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "5.10",
+   "title": "NO CLEARTEXT ON ANDROID",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/android/app/src/main/res/xml/network_security_config.xml"
+   ],
+   "note": "only 127.0.0.1 inside the phone"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "5.11",
+   "title": "ANDROID COMPONENTS NOT EXPORTED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "only the start page, as Android demands"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "5.12",
+   "title": "DEEP LINKS VALIDATED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "no deep links"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "5.13",
+   "title": "SENSITIVE SCREENS PROTECTED",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/android/app/src/main/kotlin/com/dkbondtracker/app/MainActivity.kt"
+   ],
+   "note": "hidden in the app switcher from Android 13; screenshots and older versions are decided with the first page that shows money, step 15"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "5.14",
+   "title": "NO SECRETS IN CLIENT BUNDLES",
+   "status": "pass",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "none in the app"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "5.15",
+   "title": "PERSONAL DATA MINIMISED IN CODE",
+   "status": "partial",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "with the first feature, step 11"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "5.16",
+   "title": "KEYS FROM THE KEY STORE ONLY",
+   "status": "pass",
+   "evidence": [
+    "design/security/crypto-policy.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "5.17",
+   "title": "WEBVIEW LOCKED DOWN",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/pubspec.yaml"
+   ],
+   "note": "no web pages inside the app"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "5.18",
+   "title": "SENSITIVE INPUT FIELDS PROTECTED",
+   "status": "partial",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "with the first secret field, step 15"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 4 — Access and secrets",
+   "id": "5.19",
+   "title": "RELEASE BUILDS OBFUSCATED WHEN MASVS R APPLIES",
+   "status": "n/a",
+   "evidence": [
+    "design/security/masvs-l2.csv"
+   ],
+   "note": "R does not apply; shrinking is looked at in step 6"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.1",
+   "title": "TRUSTING THE CLIENT",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "absent today"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.2",
+   "title": "DEBUG LEFT ON",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "absent"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.3",
+   "title": "COPIED SNIPPET UNCHECKED",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "absent"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.4",
+   "title": "AUTHORISATION ONLY IN THE UI",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/nonce.py"
+   ],
+   "note": "absent"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.5",
+   "title": "VALIDATION ONLY ON THE CLIENT",
+   "status": "partial",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "with the first form, step 12"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.6",
+   "title": "FULL REQUEST BODIES LOGGED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/logging/__init__.py"
+   ],
+   "note": "absent"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.7",
+   "title": "WEAK TOKEN CHECK",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/nonce.py"
+   ],
+   "note": "absent"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.8",
+   "title": "SNIPPET LICENCE UNKNOWN",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "absent"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 5 — Common errors & exit",
+   "id": "7.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step5-checklist-status.json"
+   ],
+   "note": "every point has an answer; the partial ones have their step"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 5 — Common errors & exit",
+   "id": "7.2",
+   "title": "EXIT TICKS",
+   "status": "pending",
+   "evidence": [
+    "docs/build/step5-gate.json"
+   ],
+   "note": "with the signature"
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 1 — Entry",
+   "id": "1.1",
+   "title": "SECURE CODING EXIT TICKED",
+   "status": "pending",
+   "evidence": [
+    "docs/build/step5-gate.json"
+   ],
+   "note": "with the signature"
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 1 — Entry",
+   "id": "1.2",
+   "title": "CHECKS GREEN BEFORE REVIEW",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 1 — Entry",
+   "id": "1.3",
+   "title": "PULL REQUEST TEMPLATE FILLED",
+   "status": "partial",
+   "evidence": [
+    ".github/pull_request_template.md"
+   ],
+   "note": "risk class and AI help are added in step 7"
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 1 — Entry",
+   "id": "1.4",
+   "title": "AUTHOR SELF-REVIEW TICKED",
+   "status": "partial",
+   "evidence": [
+    ".github/pull_request_template.md"
+   ],
+   "note": "step 7"
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 2 — Plan & order",
+   "id": "2.1",
+   "title": "REVIEW ROLES WRITTEN",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 2 — Plan & order",
+   "id": "2.2",
+   "title": "REVIEW TYPE BY RISK",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 2 — Plan & order",
+   "id": "2.3",
+   "title": "REVIEW CHECKLIST VERSIONED",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 2 — Plan & order",
+   "id": "2.4",
+   "title": "REVIEWER LOAD CAP",
+   "status": "n/a",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "one batch at a time"
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 2 — Plan & order",
+   "id": "2.5",
+   "title": "REVIEWER ROTATION",
+   "status": "n/a",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "one person; two AI auditors know every part"
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 2 — Plan & order",
+   "id": "2.6",
+   "title": "NEW REVIEWERS SHADOWED",
+   "status": "n/a",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "one person"
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 2 — Plan & order",
+   "id": "2.7",
+   "title": "PAIR PROGRAMMING RULE DECIDED",
+   "status": "pass",
+   "evidence": [
+    "CONTRIBUTING.md"
+   ],
+   "note": "no pairing"
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 2 — Plan & order",
+   "id": "2.8",
+   "title": "APPROVAL STANDARD WRITTEN",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 2 — Plan & order",
+   "id": "2.9",
+   "title": "AI REVIEW TOOLS ADVISORY",
+   "status": "n/a",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "the Developer decided: two AI auditors check every batch, the Developer says yes to code"
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 3 — Review criteria",
+   "id": "3.1",
+   "title": "DESIGN AND CONTRACT MATCH",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 3 — Review criteria",
+   "id": "3.2",
+   "title": "CORRECTNESS",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 3 — Review criteria",
+   "id": "3.3",
+   "title": "TESTS PROVE BEHAVIOUR",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 3 — Review criteria",
+   "id": "3.4",
+   "title": "SECURITY REVIEWED",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 3 — Review criteria",
+   "id": "3.5",
+   "title": "READABILITY",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 3 — Review criteria",
+   "id": "3.6",
+   "title": "ACCESSIBILITY ON UI CHANGES",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 3 — Review criteria",
+   "id": "3.7",
+   "title": "TELEMETRY PRESENT",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 3 — Review criteria",
+   "id": "3.8",
+   "title": "STANDARDS AND LIMITS MET",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 3 — Review criteria",
+   "id": "3.9",
+   "title": "ERROR PATHS REVIEWED",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 3 — Review criteria",
+   "id": "3.10",
+   "title": "PERFORMANCE REVIEWED",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 3 — Review criteria",
+   "id": "3.11",
+   "title": "COMPATIBILITY REVIEWED",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 3 — Review criteria",
+   "id": "3.12",
+   "title": "MIGRATION SAFETY REVIEWED",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 3 — Review criteria",
+   "id": "3.13",
+   "title": "PRIVACY REVIEWED",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 3 — Review criteria",
+   "id": "3.14",
+   "title": "NEW DEPENDENCIES JUSTIFIED",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 3 — Review criteria",
+   "id": "3.15",
+   "title": "TEST QUALITY",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 3 — Review criteria",
+   "id": "3.16",
+   "title": "DOCS UPDATED",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 3 — Review criteria",
+   "id": "3.17",
+   "title": "FEATURE FLAG PRESENT WHEN UNFINISHED",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 3 — Review criteria",
+   "id": "3.18",
+   "title": "AI-WRITTEN CODE READ LINE BY LINE",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 3 — Review criteria",
+   "id": "3.19",
+   "title": "ACCEPTANCE CRITERIA MET",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 3 — Review criteria",
+   "id": "3.20",
+   "title": "BOUNDS AND RESULTS REVIEWED",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 4 — Review process",
+   "id": "4.1",
+   "title": "REVIEW TIME TARGET",
+   "status": "n/a",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "the auditors answer on the same day; one person, no monthly numbers"
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 4 — Review process",
+   "id": "4.2",
+   "title": "COMMENTS CLASSIFIED",
+   "status": "pass",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "REAL and MINOR"
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 4 — Review process",
+   "id": "4.3",
+   "title": "DISAGREEMENT RESOLVED",
+   "status": "pass",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 4 — Review process",
+   "id": "4.4",
+   "title": "HIGH-RISK CHANGES GET TWO REVIEWERS",
+   "status": "partial",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "two auditors and a security check; the first such change comes with a feature, step 17"
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 4 — Review process",
+   "id": "4.5",
+   "title": "REVIEW FINDINGS FEED THE CHECKLIST",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "done on 2026-12-21: evidence must be in git is a check now"
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 4 — Review process",
+   "id": "4.6",
+   "title": "REVIEW SIZE AND TIME",
+   "status": "n/a",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "AI auditors, no session of a person"
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 4 — Review process",
+   "id": "4.7",
+   "title": "UI CHANGES SEEN RUNNING",
+   "status": "partial",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "live on the Developer's phone, with the first page, step 16"
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 4 — Review process",
+   "id": "4.8",
+   "title": "EVERY COMMENT ANSWERED",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/source-gate/audit-result.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 4 — Review process",
+   "id": "4.9",
+   "title": "SAME REVIEWER RE-REVIEWS",
+   "status": "partial",
+   "evidence": [
+    "docs/reviews/source-gate/audit-result.json"
+   ],
+   "note": "at most 2 rounds; repairs after round 2 are not read again; looked at again in step 17"
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 4 — Review process",
+   "id": "4.10",
+   "title": "OUT-OF-SCOPE IDEAS BECOME ISSUES",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 4 — Review process",
+   "id": "4.11",
+   "title": "COMMENTS ABOUT CODE, NOT PEOPLE",
+   "status": "pass",
+   "evidence": [
+    "CODE_OF_CONDUCT.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 4 — Review process",
+   "id": "4.12",
+   "title": "REVIEW DATA COLLECTED",
+   "status": "n/a",
+   "evidence": [
+    "docs/reviews/source-gate/audit-result.json"
+   ],
+   "note": "one person; the record of each step holds the numbers"
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 4 — Review process",
+   "id": "4.13",
+   "title": "ESCAPED DEFECTS TRACED TO REVIEW",
+   "status": "partial",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "with the first release, step 19"
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 5 — Common errors & exit",
+   "id": "5.1",
+   "title": "STYLE-ONLY REVIEW",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "absent"
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 5 — Common errors & exit",
+   "id": "5.2",
+   "title": "REVIEW QUEUE STALLS",
+   "status": "pass",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "absent"
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 5 — Common errors & exit",
+   "id": "5.3",
+   "title": "TESTS NOT READ",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "absent"
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 5 — Common errors & exit",
+   "id": "5.4",
+   "title": "LARGE AI CHANGE SKIMMED",
+   "status": "partial",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "the foundation was larger; from the first feature on, step 7"
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 5 — Common errors & exit",
+   "id": "5.5",
+   "title": "SCOPE CREEP IN REVIEW",
+   "status": "pass",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "absent"
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step5-checklist-status.json"
+   ],
+   "note": "every point has an answer; the partial ones have their step"
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.2",
+   "title": "EXIT TICKS",
+   "status": "pending",
+   "evidence": [
+    "docs/build/step5-gate.json"
+   ],
+   "note": "with the signature"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 1 — Lock checks",
+   "id": "1.1",
+   "title": "CODING STANDARDS EXIT",
+   "status": "pending",
+   "evidence": [
+    "docs/build/step5-gate.json"
+   ],
+   "note": "with the signature"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 1 — Lock checks",
+   "id": "1.2",
+   "title": "STATIC ANALYSIS EXIT",
+   "status": "pending",
+   "evidence": [
+    "docs/build/step5-gate.json"
+   ],
+   "note": "with the signature"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 1 — Lock checks",
+   "id": "1.3",
+   "title": "SECURE CODING EXIT",
+   "status": "pending",
+   "evidence": [
+    "docs/build/step5-gate.json"
+   ],
+   "note": "with the signature"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 1 — Lock checks",
+   "id": "1.4",
+   "title": "CODE REVIEW EXIT",
+   "status": "pending",
+   "evidence": [
+    "docs/build/step5-gate.json"
+   ],
+   "note": "with the signature"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 1 — Lock checks",
+   "id": "2.1",
+   "title": "GATE BLOCKS A BAD CHANGE",
+   "status": "pending",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "blocked here; shown on GitHub with the pull request of this step"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 1 — Lock checks",
+   "id": "2.2",
+   "title": "CONFIGS BASELINED",
+   "status": "pending",
+   "evidence": [
+    "apps/backend/pyproject.toml"
+   ],
+   "note": "with the release tag after the merge"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 1 — Lock checks",
+   "id": "2.3",
+   "title": "UNFORMATTED FILE BLOCKED",
+   "status": "pending",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "blocked here; shown on GitHub with the pull request of this step"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 1 — Lock checks",
+   "id": "2.4",
+   "title": "TYPE ERROR BLOCKED",
+   "status": "pending",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "blocked here; shown on GitHub with the pull request of this step"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 1 — Lock checks",
+   "id": "2.5",
+   "title": "LAYER VIOLATION BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_layer_rules.py"
+   ],
+   "note": "planted breaks fail"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 1 — Lock checks",
+   "id": "2.6",
+   "title": "PLANTED WEAKNESS BLOCKED",
+   "status": "pending",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "blocked here; shown on GitHub with the pull request of this step"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 1 — Lock checks",
+   "id": "2.7",
+   "title": "COVERAGE DROP BLOCKED",
+   "status": "partial",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "70% is refused, 80% passes; on GitHub in step 6"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 1 — Lock checks",
+   "id": "2.8",
+   "title": "RISKY MIGRATION BLOCKED",
+   "status": "partial",
+   "evidence": [
+    "tools/db-changelog/build_changelog.py"
+   ],
+   "note": "step 9"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 1 — Lock checks",
+   "id": "2.9",
+   "title": "SCANNER FAILURE BLOCKS",
+   "status": "partial",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "a tool that does not run fails the test; a forced crash is tried in step 6"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 1 — Lock checks",
+   "id": "2.10",
+   "title": "SILENT SUPPRESSION BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "engine by test, app by lint"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 1 — Lock checks",
+   "id": "2.11",
+   "title": "PIPELINE INJECTION BLOCKED",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/version-check.yml"
+   ],
+   "note": "step 6"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 2 — Baseline & records",
+   "id": "3.1",
+   "title": "STANDARDS AND CHECKLIST COMMITTED",
+   "status": "pending",
+   "evidence": [
+    "docs/coding-standards.json",
+    "docs/review-checklist.json"
+   ],
+   "note": "on feat after the merge"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 2 — Baseline & records",
+   "id": "3.2",
+   "title": "RULE SETS AND VERSIONS RECORDED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 2 — Baseline & records",
+   "id": "3.3",
+   "title": "FINDINGS BASELINE OWNED",
+   "status": "n/a",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "0 findings"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 2 — Baseline & records",
+   "id": "3.4",
+   "title": "QUALITY MEASURES BASELINED",
+   "status": "partial",
+   "evidence": [
+    "docs/coding-standards.json"
+   ],
+   "note": "with the wider scanner, step 6"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 2 — Baseline & records",
+   "id": "3.5",
+   "title": "BASELINE TAGGED",
+   "status": "pending",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "by the release tag; own tag names break the Developer's tag rule"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 2 — Baseline & records",
+   "id": "3.6",
+   "title": "RULES RE-CHECKED EVERY 90 DAYS",
+   "status": "pass",
+   "evidence": [
+    "docs/coding-standards.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 2 — Baseline & records",
+   "id": "3.7",
+   "title": "REOPEN TRIGGERS LISTED",
+   "status": "pass",
+   "evidence": [
+    "docs/coding-standards.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 2 — Baseline & records",
+   "id": "3.8",
+   "title": "EXCEPTION REGISTER CURRENT",
+   "status": "pass",
+   "evidence": [
+    "docs/coding-standards.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 2 — Baseline & records",
+   "id": "3.9",
+   "title": "TRAINING RECORDS COMPLETE",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json"
+   ],
+   "note": "before the first feature, step 7"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 2 — Baseline & records",
+   "id": "3.10",
+   "title": "LIMITS REGISTER MATCHES THE CODE",
+   "status": "partial",
+   "evidence": [
+    "design/backend/settings.json"
+   ],
+   "note": "the settings are generated from the design; other limits in step 11"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 2 — Baseline & records",
+   "id": "4.1",
+   "title": "GATE PROVEN ON ANOTHER REPOSITORY",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "absent"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 2 — Baseline & records",
+   "id": "4.2",
+   "title": "THRESHOLDS LOWERED AFTER LOCK",
+   "status": "pass",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "absent"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 3 — Lock",
+   "id": "5.1",
+   "title": "LOCK SIGNED BY OWNERS",
+   "status": "pending",
+   "evidence": [
+    "docs/build/step5-gate.json"
+   ],
+   "note": "PROVISIONAL, after the audit"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 3 — Lock",
+   "id": "5.2",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step5-checklist-status.json"
+   ],
+   "note": "every point has an answer; the partial ones have their step"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 3 — Lock",
+   "id": "5.3",
+   "title": "EXIT TICKS",
+   "status": "pending",
+   "evidence": [
+    "docs/build/step5-gate.json"
+   ],
+   "note": "with the signature"
+  }
+ ]
+}

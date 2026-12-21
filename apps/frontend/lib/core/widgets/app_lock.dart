@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -61,7 +63,7 @@ class _AppLockState extends State<AppLock> with WidgetsBindingObserver {
       if (away >= widget.timeout || away.isNegative) {
         setState(() => _locked = true);
       }
-      if (_locked) _ask();
+      if (_locked) unawaited(_ask());
     }
   }
 
