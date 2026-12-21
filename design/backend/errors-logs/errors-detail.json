@@ -2,7 +2,7 @@
   "id": "backend-errors-detail",
   "kind": "pass2_detail",
   "title": "Stage 7 · Errors & logs — pass 2 detail (subtab 9 groups 4–8)",
-  "version": "1.3.5+files-moved-to-the-new-folder-plan",
+  "version": "1.3.6+engine-log-4-files",
   "status": "complete — all 92 checkpoints of subtab 9 audited by both auditors; gate PROVISIONAL (pass2-review.json)",
   "stage": 7,
   "pass": 2,
@@ -360,7 +360,7 @@
     "S9-L5-7.2": {
       "title": "Retention policy",
       "status": "done",
-      "design": "NFR-OBS-001: at most 7 days and 5 MB. RotatingFileHandler with 5 files × 1 MB (oldest deleted first); at engine start and in the midnight job, files whose newest line is older than 7 days are deleted. Debug artifacts (integration-detail 12.5): files/logs/artifacts/, ≤ 10 files, ≤ 512 KB each, 7 days, same purge. The audit trail is not a log: change_log and instrument_change live in the database under their own rules (layers-detail S3-L3-6.9).",
+      "design": "NFR-OBS-001: at most 7 days and 5 MB. RotatingFileHandler with 4 files × 1 MB (oldest deleted first); the app's own shell.jsonl has the fifth megabyte (HO-OBS-04 c); at engine start and in the midnight job, files whose newest line is older than 7 days are deleted. Debug artifacts (integration-detail 12.5): files/logs/artifacts/, ≤ 10 files, ≤ 512 KB each, 7 days, same purge. The audit trail is not a log: change_log and instrument_change live in the database under their own rules (layers-detail S3-L3-6.9).",
       "evidence": [
         "inputs NFR-OBS-001",
         "integration-detail › S8-L5-12.5",
@@ -697,6 +697,11 @@
       "date": "2026-12-15",
       "version": "1.3.4+cx-s8-3",
       "note": "CX-S8-3 (Stage 8)"
+    },
+    {
+      "date": "2026-12-21",
+      "version": "1.3.6+engine-log-4-files",
+      "note": "S9-L5-7.2: engine log 4 × 1 MB, so that engine and shell log stay in 5 MB (HO-OBS-04 c, BE-GO-26)"
     }
   ],
   "field_dictionary": {

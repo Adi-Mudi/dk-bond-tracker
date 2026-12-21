@@ -6,11 +6,13 @@ import json
 import logging
 import logging.handlers
 import re
+import time
 import traceback
 from datetime import UTC, datetime
 from pathlib import Path
 
-FILE_BYTES, OLD_FILES = 1_000_000, 4  # 5 MB in all
+FILE_BYTES, OLD_FILES = 1_000_000, 3  # 4 MB, and 1 MB for the app's own shell.jsonl
+KEEP_DAYS, STACK_CHARS = 7, 8000
 NEVER = {"amount", "isin", "nonce", "token", "email", "body", "query_values", "code_verifier", "state"}
 MASKS = re.compile(r"\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b|[\w.+-]+@[\w-]+\.[\w.]+|ya29\.[\w-]+|1//[\w-]+")
 SEVERITY = {"DEBUG": 5, "INFO": 9, "WARNING": 13, "ERROR": 17, "CRITICAL": 21}
@@ -30,7 +32,7 @@ def clean(value: object) -> object:
 class JsonLines(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         now = datetime.fromtimestamp(record.created, UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
-        row = {"ts": now, "level": record.levelname, "severityNumber": SEVERITY[record.levelname], "event": record.getMessage(), "service": "engine"}
+        row = {"ts": now, "level": record.levelname, "severityNumber": SEVERITY[record.levelname], "event": record.getMessage(), "service": "engine", "logSchema": 1}
         row.update(getattr(record, "fields", {}))
         return json.dumps(clean(row), ensure_ascii=False)
 
@@ -38,6 +40,10 @@ class JsonLines(logging.Formatter):
 def start(data_dir: Path, level: str) -> None:
     folder = data_dir / "logs"
     folder.mkdir(mode=0o700, exist_ok=True)
+    oldest = time.time() - KEEP_DAYS * 86400
+    for file in folder.glob("engine.jsonl*"):
+        if file.stat().st_mtime < oldest:
+            file.unlink()
     handler = logging.handlers.RotatingFileHandler(folder / "engine.jsonl", maxBytes=FILE_BYTES, backupCount=OLD_FILES, encoding="utf-8")
     handler.setFormatter(JsonLines())
     stop()
@@ -59,7 +65,7 @@ def event(level: str, name: str, **fields: object) -> None:
 def error_fields(error: BaseException) -> dict[str, str]:
     """Class and call places of an error. Its message is left out, because it can hold the owner's data."""
     places = [f"{f.name} {Path(f.filename).name}:{f.lineno}" for f in traceback.extract_tb(error.__traceback__)]
-    return {"excType": type(error).__name__, "stack": " < ".join(reversed(places))}
+    return {"excType": type(error).__name__, "stack": " < ".join(reversed(places))[:STACK_CHARS]}
 
 
 def fingerprint(error: BaseException, operation_id: str | None) -> str:

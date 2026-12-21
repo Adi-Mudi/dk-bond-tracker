@@ -243,9 +243,9 @@ def operation(path, shared, method, o):
     doc = "  /// " + re.sub(r"\s+", " ", o["summary"]).strip() + "\n"
     cases.append(case(path, shared, method, o, status, body_kind, good))
     if "content" not in good:
-        return f"{doc}  Future<void> {op}({params}) => _client.send({call}, read: (_, _) {{}});\n"
+        return f"{doc}  Future<void> {op}({params}) => _client.send({call}, operation: '{op}', read: (_, _) {{}});\n"
     kind, _, read, _ = shape(good["content"]["application/json"]["schema"], name + "Answer", CONTRACT)
-    return f"{doc}  Future<Answer<{kind}>> {op}({params}) => _client.send({call}, read: (json, etag) => Answer({read('json')}, etag: etag));\n"
+    return f"{doc}  Future<Answer<{kind}>> {op}({params}) => _client.send({call}, operation: '{op}', read: (json, etag) => Answer({read('json')}, etag: etag));\n"
 
 
 api = load(CONTRACT)

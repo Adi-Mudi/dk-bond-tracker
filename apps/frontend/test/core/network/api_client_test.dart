@@ -163,4 +163,22 @@ void main() {
     expect(const UpdateBondRequest(qty: Sent(3)).toJson(), {'qty': 3});
     expect(const UpdateBondRequest().toJson(), isEmpty);
   });
+
+  test(
+    'a call that failed for good is told once, without private text',
+    () async {
+      final told = <Object?>[];
+      final failing = EngineApi(
+        ApiClient(
+          nonce: () => 'key',
+          pause: (_) async {},
+          client: MockClient((_) async => problem(404, 'notFound')),
+          onFailure: (operation, status, failure, _) =>
+              told.add((operation, status, failure.problem?.code.wire)),
+        ),
+      );
+      await failure(failing.getBond(bondId: 'secret'));
+      expect(told, [('getBond', 404, 'notFound')]);
+    },
+  );
 }

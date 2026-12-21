@@ -63,6 +63,7 @@ class ApiClient {
     http.Client? client,
     this.port = 5000,
     this.pause = Future<void>.delayed,
+    this.onFailure,
     Random? random,
   }) : _client = client ?? http.Client(),
        _random = random ?? Random.secure();
@@ -71,6 +72,10 @@ class ApiClient {
   final String Function() nonce;
   final int port;
   final Future<void> Function(Duration) pause;
+
+  /// Told about every call that failed for good: operation, status (null without an answer) and time.
+  final void Function(String operation, int? status, ApiFailure, Duration)?
+  onFailure;
   final http.Client _client;
   final Random _random;
 
@@ -85,6 +90,7 @@ class ApiClient {
     String method,
     String path,
     Wait wait, {
+    required String operation,
     required T Function(Object? json, String? etag) read,
     Map<String, Object?> query = const {},
     Map<String, dynamic>? body,
@@ -97,6 +103,12 @@ class ApiClient {
     };
     final address = Uri.parse('http://127.0.0.1:$port$path')
         .replace(queryParameters: given.isEmpty ? null : given);
+    final clock = Stopwatch()..start();
+    Never fail(ApiFailure failure, [int? status]) {
+      onFailure?.call(operation, status, failure, clock.elapsed);
+      throw failure;
+    }
+
     // One key for all repeats: the engine then does the work only once.
     final key = idempotencyKey ?? newKey();
     for (var turn = 0; ; turn++) {
@@ -120,18 +132,26 @@ class ApiClient {
             .timeout(wait.limit);
       } on TimeoutException {
         // The owner decides: the page shows Retry.
-        throw const ApiFailure(timedOut: true);
+        fail(const ApiFailure(timedOut: true));
       } on http.ClientException {
         response = null;
       }
       if (response != null && response.statusCode < 300) {
-        return _read(response, read);
+        final T answer;
+        try {
+          answer = _read(response, read);
+        } on ApiFailure catch (failure) {
+          fail(failure, response.statusCode);
+        }
+        return answer;
       }
       final failure = response == null
           ? const ApiFailure()
           : _failure(response);
-      if (response != null && response.statusCode != 500) throw failure;
-      if (turn == repeats.length) throw failure;
+      final again = response == null || response.statusCode == 500;
+      if (!again || turn == repeats.length) {
+        fail(failure, response?.statusCode);
+      }
       await pause(repeats[turn] + Duration(milliseconds: _random.nextInt(250)));
     }
   }

@@ -1,0 +1,79 @@
+{
+ "id": "implementation-step3-gate",
+ "version": "0.1.0-dev.1+first-count",
+ "date": "2026-12-21",
+ "flow": "tools/implementation-flow-checklist.json step 3",
+ "checkpoints": [
+  {
+   "id": "3.1",
+   "title": "ALL FOUNDATION PARTS DONE",
+   "status": "pending",
+   "evidence": [
+    "docs/build/foundation.json"
+   ],
+   "note": "the parts are built; waits for the reviewers and the merge"
+  },
+  {
+   "id": "3.2",
+   "title": "ONE HELLO SLICE PROVES THE WIRING",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/network/engine.dart",
+    "apps/backend/src/shared/health/__init__.py"
+   ],
+   "note": "the app calls getHealth, and the engine opens the database and tests that it can write"
+  },
+  {
+   "id": "3.3",
+   "title": "SLICE DEPLOYED THROUGH THE PIPELINE",
+   "status": "partial",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "built and tried on this computer; the build on GitHub comes in step 6"
+  },
+  {
+   "id": "3.4",
+   "title": "SLICE ON BOTH PLATFORMS",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "Android only: no web version, no Google Play in version 1"
+  },
+  {
+   "id": "3.5",
+   "title": "CONTRACT TESTS PASS",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py",
+    "apps/frontend/test/core/network/generated/engine_api_test.dart"
+   ],
+   "note": "both sides pass on this computer; on GitHub in step 6, after the Developer allows the change"
+  },
+  {
+   "id": "3.6",
+   "title": "FOUNDATION LOCK SIGNED",
+   "status": "pending",
+   "evidence": [
+    "docs/build/foundation.json"
+   ],
+   "note": "the checklist locks the foundation after the first feature (6.1)"
+  }
+ ],
+ "checklist_status": "docs/build/step3-checklist-status.json",
+ "counts": {
+  "pass": 202,
+  "partial": 130,
+  "pending": 11,
+  "n/a": 94
+ },
+ "decision": "pending: AGY has not checked step 3 yet, and the merge is not done",
+ "conditions": [
+  "docs/build/build-plan.json#conditions"
+ ],
+ "auditors": {
+  "AGY": "pending: no quota until 2026-12-27",
+  "OpenCode": "pending: pieces 1 to 7 passed (2026-12-21); piece 8 and this record are not checked yet"
+ }
+}

@@ -35,6 +35,9 @@ dart run serious_python:main package "$ENGINE" -p Android --compile-packages --c
 echo "$SUM" > "$MARK"
 # Python itself and its bridge come from GitHub without a checksum; ours are in python-android.sha256 (new version: new list)
 SUMS="$ROOT/apps/backend/python-android.sha256"; CACHE="${FLET_CACHE_DIR:-$HOME/.flet/cache}"
+if [ "${WRITE_LOCKS:-}" = 1 ]; then   # after a wanted change of an Android package
+  (cd android && ./gradlew -q :app:dependencies --configuration releaseRuntimeClasspath --write-locks -Ptarget-platform=android-arm64,android-x64 >/dev/null)
+fi
 apk() { flutter build apk --no-pub "--$MODE" --target-platform android-arm64,android-x64 --split-per-abi; }
 if (cd "$CACHE" 2>/dev/null && sha256sum --quiet -c "$SUMS" 2>/dev/null); then
   DKBT_GRADLE_OFFLINE=1 apk || { echo "offline build failed, trying again with internet"; apk; }

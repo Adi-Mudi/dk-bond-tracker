@@ -1,7 +1,7 @@
 # The one list of commands. Each works from the top folder after `make setup`.
 PY := $(CURDIR)/.venv/bin/python -B
 export PYTHONDONTWRITEBYTECODE := 1
-.PHONY: setup run test lint format check build
+.PHONY: setup run test lint format check build mock
 
 setup:   ## check the tools and install the locked packages
 	bash config/scripts/setup.sh
@@ -32,3 +32,5 @@ check:   ## records, locks, versions and folders
 	bash config/scripts/check_structure.sh
 build:   ## the Android release build with the engine inside
 	bash config/scripts/build_android.sh release
+mock:    ## a stand-in engine that answers from the contract, on port 4010 (needs Node.js 24)
+	npx --yes @stoplight/prism-cli@5.16.0 mock contracts/openapi.yaml --host 127.0.0.1 --port 4010

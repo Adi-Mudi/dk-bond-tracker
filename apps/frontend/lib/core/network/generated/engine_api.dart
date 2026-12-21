@@ -11,175 +11,175 @@ class EngineApi {
   final ApiClient _client;
 
   /// Dashboard summary: counts, alerts badge, top holding header, recent alerts
-  Future<Answer<DashboardSummary>> getDashboard({String? fy, String? month}) => _client.send('GET', '/', Wait.read, query: {'fy': fy, 'month': month}, read: (json, etag) => Answer(DashboardSummary.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<DashboardSummary>> getDashboard({String? fy, String? month}) => _client.send('GET', '/', Wait.read, query: {'fy': fy, 'month': month}, operation: 'getDashboard', read: (json, etag) => Answer(DashboardSummary.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// List bonds filtered by view/status/text with privacy-aware fields + chip counts
-  Future<Answer<GetBondsAnswer>> getBonds({WatchState? view, BondStatus? status, GetBondsGroup? group, GetBondsSort? sort, String? q, String? cursor, int? limit}) => _client.send('GET', '/bonds', Wait.read, query: {'view': view?.wire, 'status': status?.wire, 'group': group?.wire, 'sort': sort?.wire, 'q': q, 'cursor': cursor, 'limit': limit}, read: (json, etag) => Answer(GetBondsAnswer.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<GetBondsAnswer>> getBonds({WatchState? view, BondStatus? status, GetBondsGroup? group, GetBondsSort? sort, String? q, String? cursor, int? limit}) => _client.send('GET', '/bonds', Wait.read, query: {'view': view?.wire, 'status': status?.wire, 'group': group?.wire, 'sort': sort?.wire, 'q': q, 'cursor': cursor, 'limit': limit}, operation: 'getBonds', read: (json, etag) => Answer(GetBondsAnswer.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Add a bond to the watchlist (ISIN + identity fields; 409 when the ISIN is already there at the same broker, FEAT-011, or the company has another watched ISIN or a bought bond, DBC-01)
-  Future<Answer<Bond>> createBond({required CreateBondRequest body, String? idempotencyKey}) => _client.send('POST', '/bonds', Wait.save, idempotencyKey: idempotencyKey, body: body.toJson(), read: (json, etag) => Answer(Bond.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<Bond>> createBond({required CreateBondRequest body, String? idempotencyKey}) => _client.send('POST', '/bonds', Wait.save, idempotencyKey: idempotencyKey, body: body.toJson(), operation: 'createBond', read: (json, etag) => Answer(Bond.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Bond detail (facts + audit line)
-  Future<Answer<Bond>> getBond({required String bondId}) => _client.send('GET', '/bonds/${Uri.encodeComponent(bondId)}', Wait.read, read: (json, etag) => Answer(Bond.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<Bond>> getBond({required String bondId}) => _client.send('GET', '/bonds/${Uri.encodeComponent(bondId)}', Wait.read, operation: 'getBond', read: (json, etag) => Answer(Bond.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Edit target parameters on a bond position (WL-F2 Edit target; partial — send only changed fields)
-  Future<Answer<Bond>> updateBond({required String bondId, required UpdateBondRequest body, String? ifMatch, String? idempotencyKey}) => _client.send('PATCH', '/bonds/${Uri.encodeComponent(bondId)}', Wait.save, ifMatch: ifMatch, idempotencyKey: idempotencyKey, body: body.toJson(), read: (json, etag) => Answer(Bond.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<Bond>> updateBond({required String bondId, required UpdateBondRequest body, String? ifMatch, String? idempotencyKey}) => _client.send('PATCH', '/bonds/${Uri.encodeComponent(bondId)}', Wait.save, ifMatch: ifMatch, idempotencyKey: idempotencyKey, body: body.toJson(), operation: 'updateBond', read: (json, etag) => Answer(Bond.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Remove a WATCHING bond via guarded 4-step flow (type-ISIN + hold-2s, FEAT-034..037); held bonds never deleted -> 409 (FEAT-037, SEC-16/Q-DELETE)
-  Future<void> deleteWatchBond({required String bondId}) => _client.send('DELETE', '/bonds/${Uri.encodeComponent(bondId)}', Wait.save, read: (_, _) {});
+  Future<void> deleteWatchBond({required String bondId}) => _client.send('DELETE', '/bonds/${Uri.encodeComponent(bondId)}', Wait.save, operation: 'deleteWatchBond', read: (_, _) {});
 
   /// Holding detail: bond + facts + returns overview + rating audit + payout + receipts + mini-ledger (FEAT-101..105, PF-D2..D5, DB-D2..D4)
-  Future<Answer<BondDetail>> getBondDetail({required String bondId}) => _client.send('GET', '/bonds/${Uri.encodeComponent(bondId)}/detail', Wait.read, read: (json, etag) => Answer(BondDetail.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<BondDetail>> getBondDetail({required String bondId}) => _client.send('GET', '/bonds/${Uri.encodeComponent(bondId)}/detail', Wait.read, operation: 'getBondDetail', read: (json, etag) => Answer(BondDetail.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Change history for a bond position (View history on the locked watchlist/portfolio boards)
-  Future<Answer<BondHistoryPage>> getBondHistory({required String bondId, String? cursor, int? limit}) => _client.send('GET', '/bonds/${Uri.encodeComponent(bondId)}/history', Wait.read, query: {'cursor': cursor, 'limit': limit}, read: (json, etag) => Answer(BondHistoryPage.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<BondHistoryPage>> getBondHistory({required String bondId, String? cursor, int? limit}) => _client.send('GET', '/bonds/${Uri.encodeComponent(bondId)}/history', Wait.read, query: {'cursor': cursor, 'limit': limit}, operation: 'getBondHistory', read: (json, etag) => Answer(BondHistoryPage.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Depository fetch for one ISIN — keep last-known on failure (FEAT-114 / PF-X1)
-  Future<Answer<SyncResult>> refreshBondFacts({required String bondId, String? idempotencyKey}) => _client.send('POST', '/bonds/${Uri.encodeComponent(bondId)}/refresh', Wait.fetch, idempotencyKey: idempotencyKey, read: (json, etag) => Answer(SyncResult.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<SyncResult>> refreshBondFacts({required String bondId, String? idempotencyKey}) => _client.send('POST', '/bonds/${Uri.encodeComponent(bondId)}/refresh', Wait.fetch, idempotencyKey: idempotencyKey, operation: 'refreshBondFacts', read: (json, etag) => Answer(SyncResult.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Update listing status (listed|unlisted|unknown) — deprecated
-  Future<Answer<Bond>> setListingStatus({required String bondId, required SetListingStatusRequest body, String? idempotencyKey}) => _client.send('POST', '/bonds/${Uri.encodeComponent(bondId)}/listing-status', Wait.save, idempotencyKey: idempotencyKey, body: body.toJson(), read: (json, etag) => Answer(Bond.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<Bond>> setListingStatus({required String bondId, required SetListingStatusRequest body, String? idempotencyKey}) => _client.send('POST', '/bonds/${Uri.encodeComponent(bondId)}/listing-status', Wait.save, idempotencyKey: idempotencyKey, body: body.toJson(), operation: 'setListingStatus', read: (json, etag) => Answer(Bond.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Remove an invalid candidate row (portfolio invalid remove)
-  Future<void> removeInvalidBond({required String bondId, String? idempotencyKey}) => _client.send('POST', '/bonds/${Uri.encodeComponent(bondId)}/remove-invalid', Wait.save, idempotencyKey: idempotencyKey, read: (_, _) {});
+  Future<void> removeInvalidBond({required String bondId, String? idempotencyKey}) => _client.send('POST', '/bonds/${Uri.encodeComponent(bondId)}/remove-invalid', Wait.save, idempotencyKey: idempotencyKey, operation: 'removeInvalidBond', read: (_, _) {});
 
   /// Confirm move of a watch candidate to held (verified against depository sync)
-  Future<Answer<Bond>> moveBond({required String bondId, required MoveBondRequest body, String? idempotencyKey}) => _client.send('POST', '/bonds/${Uri.encodeComponent(bondId)}/move', Wait.fetch, idempotencyKey: idempotencyKey, body: body.toJson(), read: (json, etag) => Answer(Bond.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<Bond>> moveBond({required String bondId, required MoveBondRequest body, String? idempotencyKey}) => _client.send('POST', '/bonds/${Uri.encodeComponent(bondId)}/move', Wait.fetch, idempotencyKey: idempotencyKey, body: body.toJson(), operation: 'moveBond', read: (json, etag) => Answer(Bond.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Read-only reference facts for an ISIN (bond_master cache)
-  Future<Answer<BondMaster>> getBondFacts({required String isin}) => _client.send('GET', '/facts/${Uri.encodeComponent(isin)}', Wait.read, read: (json, etag) => Answer(BondMaster.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<BondMaster>> getBondFacts({required String isin}) => _client.send('GET', '/facts/${Uri.encodeComponent(isin)}', Wait.read, operation: 'getBondFacts', read: (json, etag) => Answer(BondMaster.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Paginated browse of the local NSDL depository bond-master facts (FEAT-029 Browse NSDL Depository List)
-  Future<Answer<BrowseFactsAnswer>> browseFacts({String? q, String? cursor, int? limit}) => _client.send('GET', '/facts', Wait.read, query: {'q': q, 'cursor': cursor, 'limit': limit}, read: (json, etag) => Answer(BrowseFactsAnswer.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<BrowseFactsAnswer>> browseFacts({String? q, String? cursor, int? limit}) => _client.send('GET', '/facts', Wait.read, query: {'q': q, 'cursor': cursor, 'limit': limit}, operation: 'browseFacts', read: (json, etag) => Answer(BrowseFactsAnswer.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// 12-character ISIN lookup + fetch with four states (FEAT-009/010/012, WL-C2/C3)
-  Future<Answer<IsinLookup>> lookupIsin({required String isin}) => _client.send('GET', '/watch/lookup', Wait.fetch, query: {'isin': isin}, read: (json, etag) => Answer(IsinLookup.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<IsinLookup>> lookupIsin({required String isin}) => _client.send('GET', '/watch/lookup', Wait.fetch, query: {'isin': isin}, operation: 'lookupIsin', read: (json, etag) => Answer(IsinLookup.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Apply fetched identity onto the form — ISIN becomes locked chip (FEAT-012)
-  Future<Answer<IsinLookup>> applyLookup({required ApplyLookupRequest body, String? idempotencyKey}) => _client.send('POST', '/watch/lookup/applied', Wait.fetch, idempotencyKey: idempotencyKey, body: body.toJson(), read: (json, etag) => Answer(IsinLookup.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<IsinLookup>> applyLookup({required ApplyLookupRequest body, String? idempotencyKey}) => _client.send('POST', '/watch/lookup/applied', Wait.fetch, idempotencyKey: idempotencyKey, body: body.toJson(), operation: 'applyLookup', read: (json, etag) => Answer(IsinLookup.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Payout months calendar strip for the watchlist
-  Future<Answer<GetWatchMonthsAnswer>> getWatchMonths() => _client.send('GET', '/watch/months', Wait.read, read: (json, etag) => Answer(GetWatchMonthsAnswer.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<GetWatchMonthsAnswer>> getWatchMonths() => _client.send('GET', '/watch/months', Wait.read, operation: 'getWatchMonths', read: (json, etag) => Answer(GetWatchMonthsAnswer.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Refresh watch candidates against depository (cooldown honoured)
-  Future<Answer<SyncResult>> refreshWatchlist({String? idempotencyKey}) => _client.send('POST', '/watch/refresh', Wait.fetch, idempotencyKey: idempotencyKey, read: (json, etag) => Answer(SyncResult.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<SyncResult>> refreshWatchlist({String? idempotencyKey}) => _client.send('POST', '/watch/refresh', Wait.fetch, idempotencyKey: idempotencyKey, operation: 'refreshWatchlist', read: (json, etag) => Answer(SyncResult.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Payment ledger rows for a bond
-  Future<Answer<GetPaymentsAnswer>> getPayments({required String bondId, String? cursor, int? limit}) => _client.send('GET', '/bonds/${Uri.encodeComponent(bondId)}/payments', Wait.read, query: {'cursor': cursor, 'limit': limit}, read: (json, etag) => Answer(GetPaymentsAnswer.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<GetPaymentsAnswer>> getPayments({required String bondId, String? cursor, int? limit}) => _client.send('GET', '/bonds/${Uri.encodeComponent(bondId)}/payments', Wait.read, query: {'cursor': cursor, 'limit': limit}, operation: 'getPayments', read: (json, etag) => Answer(GetPaymentsAnswer.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Log a payout — one row per (bond, month); double-tap posts exactly one (FEAT-118)
-  Future<Answer<Payment>> createPayment({required String bondId, required CreatePaymentRequest body, String? idempotencyKey}) => _client.send('POST', '/bonds/${Uri.encodeComponent(bondId)}/payments', Wait.save, idempotencyKey: idempotencyKey, body: body.toJson(), read: (json, etag) => Answer(Payment.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<Payment>> createPayment({required String bondId, required CreatePaymentRequest body, String? idempotencyKey}) => _client.send('POST', '/bonds/${Uri.encodeComponent(bondId)}/payments', Wait.save, idempotencyKey: idempotencyKey, body: body.toJson(), operation: 'createPayment', read: (json, etag) => Answer(Payment.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Edit a ledger row (month unique per bond)
-  Future<Answer<Payment>> updatePayment({required String paymentId, required UpdatePaymentRequest body, String? ifMatch, String? idempotencyKey}) => _client.send('PATCH', '/payments/${Uri.encodeComponent(paymentId)}', Wait.save, ifMatch: ifMatch, idempotencyKey: idempotencyKey, body: body.toJson(), read: (json, etag) => Answer(Payment.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<Payment>> updatePayment({required String paymentId, required UpdatePaymentRequest body, String? ifMatch, String? idempotencyKey}) => _client.send('PATCH', '/payments/${Uri.encodeComponent(paymentId)}', Wait.save, ifMatch: ifMatch, idempotencyKey: idempotencyKey, body: body.toJson(), operation: 'updatePayment', read: (json, etag) => Answer(Payment.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Cashflow Matrix for a calendar year: issuer/ISIN rows × month columns with cell states and TOTAL INFLOW row (PF-P1..P5, FEAT-095/096/098)
-  Future<Answer<PortfolioCashflowMatrix>> getCashflowMatrix({String? cy}) => _client.send('GET', '/portfolio/cashflow', Wait.read, query: {'cy': cy}, read: (json, etag) => Answer(PortfolioCashflowMatrix.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<PortfolioCashflowMatrix>> getCashflowMatrix({String? cy}) => _client.send('GET', '/portfolio/cashflow', Wait.read, query: {'cy': cy}, operation: 'getCashflowMatrix', read: (json, etag) => Answer(PortfolioCashflowMatrix.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Complete payout schedule for the View Complete Schedule link (DB-C5, FEAT-141): every scheduled/paid row across holdings, chronological
-  Future<Answer<PayoutSchedulePage>> getPayoutSchedule({String? cy, String? cursor, int? limit}) => _client.send('GET', '/portfolio/schedule', Wait.read, query: {'cy': cy, 'cursor': cursor, 'limit': limit}, read: (json, etag) => Answer(PayoutSchedulePage.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<PayoutSchedulePage>> getPayoutSchedule({String? cy, String? cursor, int? limit}) => _client.send('GET', '/portfolio/schedule', Wait.read, query: {'cy': cy, 'cursor': cursor, 'limit': limit}, operation: 'getPayoutSchedule', read: (json, etag) => Answer(PayoutSchedulePage.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// List goals (status-priority order by default)
-  Future<Answer<GetGoalsAnswer>> getGoals({GetGoalsSort? sort, String? cursor, int? limit}) => _client.send('GET', '/goals', Wait.read, query: {'sort': sort?.wire, 'cursor': cursor, 'limit': limit}, read: (json, etag) => Answer(GetGoalsAnswer.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<GetGoalsAnswer>> getGoals({GetGoalsSort? sort, String? cursor, int? limit}) => _client.send('GET', '/goals', Wait.read, query: {'sort': sort?.wire, 'cursor': cursor, 'limit': limit}, operation: 'getGoals', read: (json, etag) => Answer(GetGoalsAnswer.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Create goal — client sends dates; server derives totalMonths (GL-14) and targetAmount (GL-15, read-only)
-  Future<Answer<Goal>> createGoal({required CreateGoalRequest body, String? idempotencyKey}) => _client.send('POST', '/goals', Wait.save, idempotencyKey: idempotencyKey, body: body.toJson(), read: (json, etag) => Answer(Goal.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<Goal>> createGoal({required CreateGoalRequest body, String? idempotencyKey}) => _client.send('POST', '/goals', Wait.save, idempotencyKey: idempotencyKey, body: body.toJson(), operation: 'createGoal', read: (json, etag) => Answer(Goal.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Goal detail: month-wise derivation table + totals + linked bonds (GL-06, GL-19..GL-22, FEAT-053)
-  Future<Answer<GoalDetail>> getGoalDetail({required String goalId}) => _client.send('GET', '/goals/${Uri.encodeComponent(goalId)}', Wait.read, read: (json, etag) => Answer(GoalDetail.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<GoalDetail>> getGoalDetail({required String goalId}) => _client.send('GET', '/goals/${Uri.encodeComponent(goalId)}', Wait.read, operation: 'getGoalDetail', read: (json, etag) => Answer(GoalDetail.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Edit goal fields (derived fields ignored server-side)
-  Future<Answer<Goal>> updateGoal({required String goalId, required UpdateGoalRequest body, String? ifMatch, String? idempotencyKey}) => _client.send('PATCH', '/goals/${Uri.encodeComponent(goalId)}', Wait.save, ifMatch: ifMatch, idempotencyKey: idempotencyKey, body: body.toJson(), read: (json, etag) => Answer(Goal.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<Goal>> updateGoal({required String goalId, required UpdateGoalRequest body, String? ifMatch, String? idempotencyKey}) => _client.send('PATCH', '/goals/${Uri.encodeComponent(goalId)}', Wait.save, ifMatch: ifMatch, idempotencyKey: idempotencyKey, body: body.toJson(), operation: 'updateGoal', read: (json, etag) => Answer(Goal.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Archive goal (GL-23: portfolio and linked bonds NEVER affected). Hard-delete endpoint DEFERRED pending Q-DELETE decision.
-  Future<Answer<Goal>> archiveGoal({required String goalId, String? idempotencyKey}) => _client.send('POST', '/goals/${Uri.encodeComponent(goalId)}/archive', Wait.save, idempotencyKey: idempotencyKey, read: (json, etag) => Answer(Goal.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<Goal>> archiveGoal({required String goalId, String? idempotencyKey}) => _client.send('POST', '/goals/${Uri.encodeComponent(goalId)}/archive', Wait.save, idempotencyKey: idempotencyKey, operation: 'archiveGoal', read: (json, etag) => Answer(Goal.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Alerts feed ordered by severity: Danger > Mismatch > Reminder (AL-L2) with filter chips + counts
-  Future<Answer<GetAlertsAnswer>> getAlerts({AlertSeverity? severity, String? cursor, int? limit}) => _client.send('GET', '/alerts', Wait.read, query: {'severity': severity?.wire, 'cursor': cursor, 'limit': limit}, read: (json, etag) => Answer(GetAlertsAnswer.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<GetAlertsAnswer>> getAlerts({AlertSeverity? severity, String? cursor, int? limit}) => _client.send('GET', '/alerts', Wait.read, query: {'severity': severity?.wire, 'cursor': cursor, 'limit': limit}, operation: 'getAlerts', read: (json, etag) => Answer(GetAlertsAnswer.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Advisory detail card (FEAT-181)
-  Future<Answer<Alert>> getAlert({required String alertId}) => _client.send('GET', '/alerts/${Uri.encodeComponent(alertId)}', Wait.read, read: (json, etag) => Answer(Alert.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<Alert>> getAlert({required String alertId}) => _client.send('GET', '/alerts/${Uri.encodeComponent(alertId)}', Wait.read, operation: 'getAlert', read: (json, etag) => Answer(Alert.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Dismiss this alert card (FEAT-178)
-  Future<void> dismissAlert({required String alertId, String? idempotencyKey}) => _client.send('POST', '/alerts/${Uri.encodeComponent(alertId)}', Wait.save, idempotencyKey: idempotencyKey, read: (_, _) {});
+  Future<void> dismissAlert({required String alertId, String? idempotencyKey}) => _client.send('POST', '/alerts/${Uri.encodeComponent(alertId)}', Wait.save, idempotencyKey: idempotencyKey, operation: 'dismissAlert', read: (_, _) {});
 
   /// Mark all alerts read
-  Future<void> markAllAlertsRead({String? idempotencyKey}) => _client.send('POST', '/alerts/read-all', Wait.save, idempotencyKey: idempotencyKey, read: (_, _) {});
+  Future<void> markAllAlertsRead({String? idempotencyKey}) => _client.send('POST', '/alerts/read-all', Wait.save, idempotencyKey: idempotencyKey, operation: 'markAllAlertsRead', read: (_, _) {});
 
   /// Clear feed via watermark — rows kept, cleared-through timestamp advances (legacy semantics)
-  Future<void> clearAlerts({String? idempotencyKey}) => _client.send('POST', '/alerts/clear', Wait.save, idempotencyKey: idempotencyKey, read: (_, _) {});
+  Future<void> clearAlerts({String? idempotencyKey}) => _client.send('POST', '/alerts/clear', Wait.save, idempotencyKey: idempotencyKey, operation: 'clearAlerts', read: (_, _) {});
 
   /// Multi-entity local search; exact 12-character ISIN enables direct fetch (SE-N1/N3)
-  Future<Answer<SearchPage>> searchEntities({required String q, SearchEntitiesScope? scope, String? cursor, int? limit}) => _client.send('GET', '/search', Wait.fetch, query: {'q': q, 'scope': scope?.wire, 'cursor': cursor, 'limit': limit}, read: (json, etag) => Answer(SearchPage.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<SearchPage>> searchEntities({required String q, SearchEntitiesScope? scope, String? cursor, int? limit}) => _client.send('GET', '/search', Wait.fetch, query: {'q': q, 'scope': scope?.wire, 'cursor': cursor, 'limit': limit}, operation: 'searchEntities', read: (json, etag) => Answer(SearchPage.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// App + alert prefs snapshot
-  Future<Answer<Prefs>> getPrefs() => _client.send('GET', '/prefs', Wait.read, read: (json, etag) => Answer(Prefs.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<Prefs>> getPrefs() => _client.send('GET', '/prefs', Wait.read, operation: 'getPrefs', read: (json, etag) => Answer(Prefs.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Update prefs (auto-fetch fields locked while COMING SOON — ST-D2)
-  Future<Answer<Prefs>> updatePrefs({required UpdatePrefsRequest body, String? ifMatch, String? idempotencyKey}) => _client.send('PATCH', '/prefs', Wait.save, ifMatch: ifMatch, idempotencyKey: idempotencyKey, body: body.toJson(), read: (json, etag) => Answer(Prefs.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<Prefs>> updatePrefs({required UpdatePrefsRequest body, String? ifMatch, String? idempotencyKey}) => _client.send('PATCH', '/prefs', Wait.save, ifMatch: ifMatch, idempotencyKey: idempotencyKey, body: body.toJson(), operation: 'updatePrefs', read: (json, etag) => Answer(Prefs.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Auto-fetch consent — COMING SOON, controls disabled (ST-D2, FEAT-164)
-  Future<Answer<Prefs>> autoFetchConsent({required AutoFetchConsentRequest body, String? idempotencyKey}) => _client.send('POST', '/prefs/auto-fetch/consent', Wait.save, idempotencyKey: idempotencyKey, body: body.toJson(), read: (json, etag) => Answer(Prefs.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<Prefs>> autoFetchConsent({required AutoFetchConsentRequest body, String? idempotencyKey}) => _client.send('POST', '/prefs/auto-fetch/consent', Wait.save, idempotencyKey: idempotencyKey, body: body.toJson(), operation: 'autoFetchConsent', read: (json, etag) => Answer(Prefs.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Trigger auto-fetch cycle — COMING SOON (ST-D2)
-  Future<Answer<SyncResult>> autoFetchSync({String? idempotencyKey}) => _client.send('POST', '/prefs/auto-fetch/sync', Wait.fetch, idempotencyKey: idempotencyKey, read: (json, etag) => Answer(SyncResult.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<SyncResult>> autoFetchSync({String? idempotencyKey}) => _client.send('POST', '/prefs/auto-fetch/sync', Wait.fetch, idempotencyKey: idempotencyKey, operation: 'autoFetchSync', read: (json, etag) => Answer(SyncResult.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Send test alert email (only when emailAlert configured)
-  Future<Answer<EMailTestResult>> testEmailAlert({String? idempotencyKey}) => _client.send('POST', '/prefs/email/test', Wait.fetch, idempotencyKey: idempotencyKey, read: (json, etag) => Answer(EMailTestResult.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<EMailTestResult>> testEmailAlert({String? idempotencyKey}) => _client.send('POST', '/prefs/email/test', Wait.fetch, idempotencyKey: idempotencyKey, operation: 'testEmailAlert', read: (json, etag) => Answer(EMailTestResult.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// About payload: version + update modal data (FEAT-205/213)
-  Future<Answer<About>> getAbout() => _client.send('GET', '/about', Wait.read, read: (json, etag) => Answer(About.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<About>> getAbout() => _client.send('GET', '/about', Wait.read, operation: 'getAbout', read: (json, etag) => Answer(About.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Dismiss update modal — Later or Remind me tomorrow (FEAT-213, AB-U3)
-  Future<void> dismissUpdate({String? idempotencyKey, DismissUpdateRequest? body}) => _client.send('POST', '/about/update/dismiss', Wait.save, idempotencyKey: idempotencyKey, body: body?.toJson(), read: (_, _) {});
+  Future<void> dismissUpdate({String? idempotencyKey, DismissUpdateRequest? body}) => _client.send('POST', '/about/update/dismiss', Wait.save, idempotencyKey: idempotencyKey, body: body?.toJson(), operation: 'dismissUpdate', read: (_, _) {});
 
   /// Check GitHub Releases for a newer version (IF-EXT-003; 24h cadence SEC-18)
-  Future<Answer<About>> checkUpdates() => _client.send('GET', '/updates', Wait.fetch, read: (json, etag) => Answer(About.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<About>> checkUpdates() => _client.send('GET', '/updates', Wait.fetch, operation: 'checkUpdates', read: (json, etag) => Answer(About.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Persisted sync state for the top-bar cluster at cold start: last-fetched label + failure red (AF-A3..A5, FEAT-219/220)
-  Future<Answer<SyncResult>> getSyncState() => _client.send('GET', '/sync', Wait.read, read: (json, etag) => Answer(SyncResult.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<SyncResult>> getSyncState() => _client.send('GET', '/sync', Wait.read, operation: 'getSyncState', read: (json, etag) => Answer(SyncResult.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Manual sync — spin until done/error; cooldown wait message; red until next success (FEAT-047/087/123/219/220)
-  Future<Answer<SyncResult>> triggerSync({String? idempotencyKey}) => _client.send('POST', '/sync', Wait.fetch, idempotencyKey: idempotencyKey, read: (json, etag) => Answer(SyncResult.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<SyncResult>> triggerSync({String? idempotencyKey}) => _client.send('POST', '/sync', Wait.fetch, idempotencyKey: idempotencyKey, operation: 'triggerSync', read: (json, etag) => Answer(SyncResult.fromJson(json as Map<String, dynamic>), etag: etag));
 
   // startGmailConnect is opened in the browser, not called by the app.
 
   // oauthCallback is opened in the browser, not called by the app.
 
   /// Disconnect Gmail — revokes token at Google AND clears Keystore copy (SEC-15) (OAuth access token lifetime <=60 min + rotating refresh per SEC-15)
-  Future<void> disconnectGmail({String? idempotencyKey}) => _client.send('POST', '/gmail/disconnect', Wait.fetch, idempotencyKey: idempotencyKey, read: (_, _) {});
+  Future<void> disconnectGmail({String? idempotencyKey}) => _client.send('POST', '/gmail/disconnect', Wait.fetch, idempotencyKey: idempotencyKey, operation: 'disconnectGmail', read: (_, _) {});
 
   // startDriveConnect is opened in the browser, not called by the app.
 
   /// Disconnect Google Drive — revokes token at Google AND clears Keystore copy (SEC-15) (OAuth access token lifetime <=60 min + rotating refresh per SEC-15)
-  Future<void> disconnectDrive({String? idempotencyKey}) => _client.send('POST', '/drive/disconnect', Wait.fetch, idempotencyKey: idempotencyKey, read: (_, _) {});
+  Future<void> disconnectDrive({String? idempotencyKey}) => _client.send('POST', '/drive/disconnect', Wait.fetch, idempotencyKey: idempotencyKey, operation: 'disconnectDrive', read: (_, _) {});
 
   /// List the backups in the owner's Drive
-  Future<Answer<BackupList>> listBackups() => _client.send('GET', '/backups', Wait.fetch, read: (json, etag) => Answer(BackupList.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<BackupList>> listBackups() => _client.send('GET', '/backups', Wait.fetch, operation: 'listBackups', read: (json, etag) => Answer(BackupList.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Back up now, or the daily automatic backup
-  Future<Answer<BackupResult>> createBackup({required CreateBackupRequest body, String? idempotencyKey}) => _client.send('POST', '/backups', Wait.backup, idempotencyKey: idempotencyKey, body: body.toJson(), read: (json, etag) => Answer(BackupResult.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<BackupResult>> createBackup({required CreateBackupRequest body, String? idempotencyKey}) => _client.send('POST', '/backups', Wait.backup, idempotencyKey: idempotencyKey, body: body.toJson(), operation: 'createBackup', read: (json, etag) => Answer(BackupResult.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Restore a backup (only in an empty app, first start after an installation)
-  Future<Answer<RestoreResult>> restoreBackup({required String backupId, required RestoreBackupRequest body, String? idempotencyKey}) => _client.send('POST', '/backups/${Uri.encodeComponent(backupId)}/restore', Wait.backup, idempotencyKey: idempotencyKey, body: body.toJson(), read: (json, etag) => Answer(RestoreResult.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<RestoreResult>> restoreBackup({required String backupId, required RestoreBackupRequest body, String? idempotencyKey}) => _client.send('POST', '/backups/${Uri.encodeComponent(backupId)}/restore', Wait.backup, idempotencyKey: idempotencyKey, body: body.toJson(), operation: 'restoreBackup', read: (json, etag) => Answer(RestoreResult.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Turn the extra lock on, or change its password
-  Future<Answer<BackupResult>> setExtraLock({required SetExtraLockRequest body, String? idempotencyKey}) => _client.send('POST', '/backups/extra-lock', Wait.backup, idempotencyKey: idempotencyKey, body: body.toJson(), read: (json, etag) => Answer(BackupResult.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<BackupResult>> setExtraLock({required SetExtraLockRequest body, String? idempotencyKey}) => _client.send('POST', '/backups/extra-lock', Wait.backup, idempotencyKey: idempotencyKey, body: body.toJson(), operation: 'setExtraLock', read: (json, etag) => Answer(BackupResult.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Turn the extra lock off
-  Future<Answer<BackupResult>> removeExtraLock({String? idempotencyKey}) => _client.send('POST', '/backups/extra-lock/remove', Wait.backup, idempotencyKey: idempotencyKey, read: (json, etag) => Answer(BackupResult.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<BackupResult>> removeExtraLock({String? idempotencyKey}) => _client.send('POST', '/backups/extra-lock/remove', Wait.backup, idempotencyKey: idempotencyKey, operation: 'removeExtraLock', read: (json, etag) => Answer(BackupResult.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Check that the owner still knows the password
-  Future<Answer<ExtraLockCheck>> checkExtraLock({required CheckExtraLockRequest body, String? idempotencyKey}) => _client.send('POST', '/backups/extra-lock/check', Wait.save, idempotencyKey: idempotencyKey, body: body.toJson(), read: (json, etag) => Answer(ExtraLockCheck.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<ExtraLockCheck>> checkExtraLock({required CheckExtraLockRequest body, String? idempotencyKey}) => _client.send('POST', '/backups/extra-lock/check', Wait.save, idempotencyKey: idempotencyKey, body: body.toJson(), operation: 'checkExtraLock', read: (json, etag) => Answer(ExtraLockCheck.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Send feedback (email or github route; outbox holds on failure)
-  Future<void> sendFeedback({required SendFeedbackRequest body, String? idempotencyKey}) => _client.send('POST', '/feedback', Wait.save, idempotencyKey: idempotencyKey, body: body.toJson(), read: (_, _) {});
+  Future<void> sendFeedback({required SendFeedbackRequest body, String? idempotencyKey}) => _client.send('POST', '/feedback', Wait.save, idempotencyKey: idempotencyKey, body: body.toJson(), operation: 'sendFeedback', read: (_, _) {});
 
   /// Retry pending outbox feedback
-  Future<void> retryFeedback({String? idempotencyKey}) => _client.send('POST', '/feedback/retry', Wait.fetch, idempotencyKey: idempotencyKey, read: (_, _) {});
+  Future<void> retryFeedback({String? idempotencyKey}) => _client.send('POST', '/feedback/retry', Wait.fetch, idempotencyKey: idempotencyKey, operation: 'retryFeedback', read: (_, _) {});
 
   /// Liveness probe — process up and serving (infrastructure; no FI feature)
-  Future<Answer<GetHealthAnswer>> getHealth() => _client.send('GET', '/health', Wait.read, read: (json, etag) => Answer(GetHealthAnswer.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<GetHealthAnswer>> getHealth() => _client.send('GET', '/health', Wait.read, operation: 'getHealth', read: (json, etag) => Answer(GetHealthAnswer.fromJson(json as Map<String, dynamic>), etag: etag));
 }
 
 class About {

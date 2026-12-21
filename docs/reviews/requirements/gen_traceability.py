@@ -59,6 +59,7 @@ TEST_EXEMPT["apps/frontend/test/core/widgets/app_lock_test.dart"] = "tests the a
 TEST_EXEMPT["apps/frontend/test/core/network/api_client_test.dart"] = "tests the one client of all features: time limits, repeats, errors"
 TEST_EXEMPT["apps/frontend/test/core/network/generated/engine_api_test.dart"] = "generated: every operation of the contract once, not one feature"
 TEST_EXEMPT["apps/backend/tests/test_secret_store.py"] = "tests the engine side of the safe storage for secrets, not one feature"
+TEST_EXEMPT["apps/frontend/test/core/storage/shell_log_test.dart"] = "tests the log of the app itself (HO-OBS-04), not one feature"
 TEST_EXEMPT["apps/frontend/test/core/storage/secret_store_test.dart"] = "tests the app side of the safe storage for secrets, not one feature"
 TEST_EXEMPT["apps/backend/tests/test_engine_start.py"] = "tests the engine start that every feature uses, not one feature"
 TEST_EXEMPT["apps/frontend/test/core/network/engine_test.dart"] = "tests the engine start that every feature uses, not one feature"

@@ -47,3 +47,9 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+// The packages of the release are locked in gradle.lockfile; the build stops when one has another version.
+// New lock after a wanted change: WRITE_LOCKS=1 config/scripts/build_android.sh release
+configurations.matching { it.name == "releaseRuntimeClasspath" }.configureEach {
+    resolutionStrategy.activateDependencyLocking()
+}

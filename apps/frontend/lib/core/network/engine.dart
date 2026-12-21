@@ -69,7 +69,13 @@ class Engine {
       if (version != null) return version;
       await Future<void>.delayed(poll);
     }
-    throw const EngineNotReady();
+    throw EngineNotReady(
+      failed()
+          ? 'not_started'
+          : _stopped.existsSync()
+          ? 'stopped'
+          : 'no_answer',
+    );
   }
 
   Future<String?> _health() async {
@@ -95,5 +101,8 @@ class Engine {
 }
 
 class EngineNotReady implements Exception {
-  const EngineNotReady();
+  const EngineNotReady(this.reason);
+
+  /// A fixed word for the log: not_started, stopped or no_answer.
+  final String reason;
 }

@@ -11,21 +11,38 @@ import 'package:serious_python/serious_python.dart';
 import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/engine.dart';
 import 'package:app/core/network/generated/engine_api.dart';
-import 'package:app/core/storage/secret_store.dart';
 import 'package:app/core/router/app_router.dart';
+import 'package:app/core/storage/secret_store.dart';
+import 'package:app/core/storage/shell_log.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/app_lock.dart';
 import 'package:app/core/widgets/start_page.dart';
 import 'package:app/l10n/app_localizations.dart';
 
+final ShellLog _log = ShellLog();
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  _log.catchErrors();
+  WidgetsBinding.instance.addPostFrameCallback((_) => logStart(_log));
   LicenseRegistry.addLicense(fontLicences);
   runApp(
     ProviderScope(
       overrides: [
         apiProvider.overrideWithValue(
-          EngineApi(ApiClient(nonce: () => _engine!.nonce)),
+          EngineApi(
+            ApiClient(
+              nonce: () => _engine!.nonce,
+              onFailure: (operation, status, failure, time) =>
+                  _log.event('WARNING', 'api_call_failed', {
+                    'operationId': operation,
+                    'status': status,
+                    'code': failure.problem?.code.wire,
+                    'correlationId': failure.problem?.correlationId,
+                    'durationMs': time.inMilliseconds,
+                  }),
+            ),
+          ),
         ),
       ],
       child: DkBondAlertApp(startEngine: startEngine, unlock: unlock),
@@ -41,7 +58,34 @@ Stream<LicenseEntry> fontLicences() async* {
   }
 }
 
+/// The first lines of a start: how fast, which phone, and how the last run ended.
+Future<void> logStart(ShellLog log) async {
+  Map<String, Object?>? phone;
+  try {
+    phone = await const MethodChannel('dkbt/phone').invokeMapMethod('start');
+  } on Exception {
+    return;
+  }
+  if (phone == null) return;
+  final exit = phone.remove('exit') as Map<Object?, Object?>?;
+  log.event('INFO', 'shell_started', {
+    ...phone,
+    'buildType': kReleaseMode ? 'release' : 'debug',
+  });
+  if (exit == null) return;
+  log.event('WARNING', 'previous_exit', {
+    'exitReason': exit['reason'],
+    'exitTime': DateTime.fromMillisecondsSinceEpoch(
+      exit['time']! as int,
+      isUtc: true,
+    ).toIso8601String(),
+    'description': ShellLog.maskMessage('${exit['description'] ?? ''}'),
+    'trace': ShellLog.maskTrace('${exit['trace'] ?? ''}'),
+  });
+}
+
 Engine? _engine;
+int _attempt = 0;
 
 /// The way of the engine to the safe storage; it lives as long as the engine.
 final PythonBridge _secrets = PythonBridge()
@@ -52,8 +96,10 @@ final PythonBridge _secrets = PythonBridge()
 Future<String> startEngine() async {
   final clock = Stopwatch()..start();
   // One engine for the life of the app: "Try again" must know the first start.
+  final data = await getApplicationSupportDirectory();
+  if (_attempt++ == 0) _log.open(data);
   final engine = _engine ??= Engine(
-    dataDir: await getApplicationSupportDirectory(),
+    dataDir: data,
     run: (environment) async {
       final problem = await SeriousPython.run(
         environmentVariables: {
@@ -64,9 +110,20 @@ Future<String> startEngine() async {
       if (problem != null) throw StateError(problem);
     },
   );
-  final version = await engine.start(release: kReleaseMode);
-  debugPrint('engine ready in ${clock.elapsedMilliseconds} ms');
-  return version;
+  try {
+    final version = await engine.start(release: kReleaseMode);
+    _log.event('INFO', 'engine_ready', {
+      'engineReadyMs': clock.elapsedMilliseconds,
+    });
+    debugPrint('engine ready in ${clock.elapsedMilliseconds} ms');
+    return version;
+  } on EngineNotReady catch (e) {
+    _log.event('ERROR', 'engine_start_failed', {
+      'attempt': _attempt,
+      'reason': e.reason,
+    });
+    rethrow;
+  }
 }
 
 /// Asks for the fingerprint, face or screen lock of the phone (SEC-02).
@@ -109,7 +166,17 @@ class _DkBondAlertAppState extends State<DkBondAlertApp> {
   });
 
   @override
+  void initState() {
+    super.initState();
+    _router.routerDelegate.addListener(_note);
+  }
+
+  void _note() =>
+      _log.route(_router.routerDelegate.currentConfiguration.fullPath);
+
+  @override
   void dispose() {
+    _router.routerDelegate.removeListener(_note);
     _router.dispose();
     super.dispose();
   }

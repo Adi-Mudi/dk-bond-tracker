@@ -1,6 +1,6 @@
 {
  "id": "stack-decision-matrix",
- "version": "0.1.1-dev.3+api-client-generator-added",
+ "version": "0.1.1-dev.4+checksum-package-added",
  "date": "2026-12-21",
  "scored_by": "Claude (tech lead); reviewers: AGY (security), OpenCode (developer)",
  "method": "pass / fail first (licence, Android support, not discontinued), then 1 (poor) to 5 (best) per criterion; total = sum of weight x score / 100; sensitivity = each weight moved by 10 points up and down, the others scaled",
@@ -592,6 +592,39 @@
    "why": "the contract uses few shapes, so one script covers all 58 operations and needs no new package; it stops at a shape it does not know. It also writes a test that makes every call once with the contract's own examples. Answers contract point S4-L4-10.13",
    "risk": "we keep the script ourselves; a new kind of shape in the contract needs a change of the script",
    "revisit": "the contract needs oneOf with several real shapes, or file uploads"
+  },
+  {
+   "adr": "0026",
+   "slug": "app-checksum",
+   "area": "checksum in the app",
+   "component": "ST-48",
+   "chosen": "crypto 3.0.8",
+   "options": {
+    "crypto 3.0.8": [
+     5,
+     5,
+     5,
+     5,
+     4
+    ],
+    "cryptography (dart package)": [
+     4,
+     4,
+     3,
+     3,
+     3
+    ],
+    "Android MessageDigest over a method channel": [
+     3,
+     5,
+     4,
+     2,
+     3
+    ]
+   },
+   "why": "the app's own log marks equal faults with the same short SHA-256 mark (observability client_ux, HO-OBS-04). crypto comes from the Dart team and is already in the app through other packages, so nothing new is shipped",
+   "risk": "none for security: the mark only groups faults, it protects nothing",
+   "revisit": "the app needs encryption, for example for the backup (R-BUILD-04)"
   }
  ],
  "note_on_scores": "fit weighs most and compares with designs that are already locked, so a tool the design names starts ahead; that is intended: replacing it would reopen a lock"

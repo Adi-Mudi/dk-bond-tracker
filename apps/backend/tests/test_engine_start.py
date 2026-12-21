@@ -1,9 +1,11 @@
 """The engine starts in the designed order and getHealth tells the truth."""
 import json
 import logging
+import os
 import sqlite3
 import stat
 import sys
+import time
 from pathlib import Path
 
 import jsonschema
@@ -162,6 +164,19 @@ def test_a_foreign_file_is_refused_and_left_alone(tmp_path, monkeypatch):
     assert (tmp_path / "run/stopped").exists()
     assert not (tmp_path / "run/nonce").exists() and "db_open_failed" in log_text(tmp_path)
     log.stop()
+
+
+def test_log_forgets_files_older_than_seven_days(tmp_path):
+    folder = tmp_path / "logs"
+    folder.mkdir()
+    for name, days in (("engine.jsonl.2", 8), ("engine.jsonl.1", 6)):
+        (folder / name).write_text("{}\n")
+        os.utime(folder / name, (time.time() - days * 86400,) * 2)
+    log.start(tmp_path, "INFO")
+    log.event("INFO", "engine_started")
+    log.stop()
+    assert sorted(f.name for f in folder.iterdir()) == ["engine.jsonl", "engine.jsonl.1"]
+    assert json.loads((folder / "engine.jsonl").read_text())["logSchema"] == 1
 
 
 def test_log_hides_private_values(tmp_path):

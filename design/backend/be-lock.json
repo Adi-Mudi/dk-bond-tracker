@@ -9,7 +9,7 @@
  "baseline": {
   "evidence_manifest": {
    "path": "design/backend/output-gate/evidence-manifest.json",
-   "sha256": "4bac62dcf55f80f979432fbd4ee398323299976d284c7feb8f7f62ebdb41f45e",
+   "sha256": "d45a5929ca1526033ed7d321dd8c2fe0b0ff79da129463ca7f23034b1a854dd3",
    "artifacts": 94
   },
   "pass1_locks": {
@@ -757,6 +757,14 @@
    "outcome": "Conditional Go (unchanged)",
    "rationale": "HO-S6-01, bridge part: the SecretStore port is reached over the in-process byte channel of serious_python; the app shell keeps the secrets with flutter_secure_storage. One new start setting, DKBT_SECRETS_PORT (settings.json, runtime-detail config_keys). Proof: docs/stack/engine-spike.json. The start-up revoke retry (D6-5) stays open until the Gmail feature. No operation, table or job changed.",
    "baseline_sha256": "4bac62dcf55f80f979432fbd4ee398323299976d284c7feb8f7f62ebdb41f45e"
+  },
+  {
+   "id": "BE-GO-26",
+   "date": "2026-12-21",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "HO-OBS-04 c: the engine log has 4 files of 1 MB (S9-L5-7.2), so that it stays in the 5 MB of NFR-OBS-001 together with the app's own log shell.jsonl. No operation, table or job changed.",
+   "baseline_sha256": "d45a5929ca1526033ed7d321dd8c2fe0b0ff79da129463ca7f23034b1a854dd3"
   }
  ]
 }

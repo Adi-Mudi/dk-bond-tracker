@@ -1,0 +1,154 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:app/core/storage/shell_log.dart';
+import 'package:app/main.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  late Directory data;
+  late DateTime now;
+  late ShellLog log;
+  File file() => File('${data.path}/logs/shell.jsonl');
+  List<Map<String, dynamic>> lines() => [
+    for (final line in file().readAsLinesSync())
+      jsonDecode(line) as Map<String, dynamic>,
+  ];
+
+  setUp(() {
+    data = Directory.systemTemp.createTempSync('shell_log');
+    now = DateTime.utc(2026, 12, 21, 10);
+    log = ShellLog(clock: () => now);
+  });
+  tearDown(() => data.deleteSync(recursive: true));
+
+  test('lines from before the opening are kept', () {
+    log.event('INFO', 'shell_started', {'androidSdk': 36});
+    log.open(data);
+    log.event('INFO', 'engine_ready', {'engineReadyMs': 900});
+    expect(lines().map((l) => l['event']), ['shell_started', 'engine_ready']);
+    expect(lines().first, {
+      'ts': '2026-12-21T10:00:00.000Z',
+      'level': 'INFO',
+      'severityNumber': 9,
+      'event': 'shell_started',
+      'service': 'shell',
+      'logSchema': 1,
+      'startedAt': '2026-12-21T10:00:00.000Z',
+      'androidSdk': 36,
+    });
+  });
+
+  test('an error has no private value and carries the last ten pages', () {
+    log.open(data);
+    for (var i = 0; i < 12; i++) {
+      log.route('/page$i');
+    }
+    log.error(
+      'platform_error',
+      const FormatException(
+        'bad INE002A08427 of me@home.in ya29.abc 1,25,000.50',
+      ),
+      StackTrace.fromString(
+        '#0      Goal.save (package:app/features/goals/goal.dart:12:3)\n'
+        '#1      main (package:app/main.dart:4:1)',
+      ),
+    );
+    final line = lines().last;
+    expect(line['message'], 'FormatException: bad *** of *** *** #');
+    expect((line['breadcrumbs'] as List).first, '/page2');
+    expect(line['breadcrumbs'], hasLength(10));
+    expect(line['fingerprint'], matches(RegExp(r'^[0-9a-f]{12}$')));
+  });
+
+  test('the mark of a fault does not depend on the line number', () {
+    String mark(String place) => ShellLog.fingerprint(
+      'StateError',
+      StackTrace.fromString('#0      a (package:app/$place)'),
+    );
+    expect(mark('a.dart:1:2'), mark('a.dart:9:9'));
+    expect(mark('a.dart:1:2'), isNot(mark('b.dart:1:2')));
+  });
+
+  test('more than 100 lines a minute are counted, not written', () {
+    log.open(data);
+    for (var i = 0; i < 130; i++) {
+      log.event('WARNING', 'api_call_failed');
+    }
+    expect(lines(), hasLength(100));
+    now = now.add(const Duration(minutes: 1));
+    log.event('INFO', 'engine_ready');
+    expect(lines(), hasLength(102));
+    expect(lines()[100]['count'], 30);
+  });
+
+  test('lines older than 7 days go, and a damaged line does no harm', () {
+    log
+      ..open(data)
+      ..event('INFO', 'shell_started');
+    now = now.add(const Duration(days: 5));
+    log.event('INFO', 'engine_ready');
+    file().writeAsBytesSync([0xff, 0x7b, 10], mode: FileMode.append);
+    now = now.add(const Duration(days: 3));
+    ShellLog(clock: () => now).open(data);
+    expect(lines().map((l) => l['event']), ['engine_ready']);
+  });
+
+  test('the file stays under 1 MB and keeps the newest lines', () {
+    log.open(data);
+    file().writeAsStringSync('{"old":"${'x' * 990}"}\n' * 998);
+    log.event('INFO', 'engine_ready', {'x': 'y' * 2000});
+    expect(file().lengthSync(), lessThan(ShellLog.maxBytes));
+    expect(file().lengthSync(), greaterThan(400000));
+    expect(lines().last['event'], 'engine_ready');
+  });
+
+  test('a storage that cannot be written does not disturb the app', () {
+    File('${data.path}/logs').writeAsStringSync('');
+    log
+      ..open(data)
+      ..event('INFO', 'engine_ready');
+  });
+
+  test('uncaught errors are written', () {
+    final before = FlutterError.onError;
+    final dispatcher = PlatformDispatcher.instance.onError;
+    log
+      ..open(data)
+      ..catchErrors();
+    final print = FlutterError.presentError;
+    FlutterError.presentError = (_) {};
+    FlutterError.onError!(FlutterErrorDetails(exception: StateError('a')));
+    PlatformDispatcher.instance.onError!(StateError('b'), StackTrace.empty);
+    FlutterError.presentError = print;
+    FlutterError.onError = before;
+    PlatformDispatcher.instance.onError = dispatcher;
+    expect(lines().map((l) => l['event']), ['flutter_error', 'platform_error']);
+  });
+
+  testWidgets('the start tells the phone and how the last run ended', (
+    tester,
+  ) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('dkbt/phone'),
+      (_) async => {
+        'startKind': 'cold',
+        'androidSdk': 36,
+        'exit': {
+          'reason': 'crash',
+          'time': 0,
+          'description': 'amount 1,000',
+          'trace': null,
+        },
+      },
+    );
+    await logStart(log);
+    log.open(data);
+    expect(lines().map((l) => l['event']), ['shell_started', 'previous_exit']);
+    expect(lines().first.containsKey('exit'), isFalse);
+    expect(lines().last['description'], 'amount #');
+    expect(lines().last['exitTime'], '1970-01-01T00:00:00.000Z');
+  });
+}
