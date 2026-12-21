@@ -2,8 +2,8 @@
   "id": "backend-runtime-detail",
   "kind": "pass2_detail",
   "title": "Stage 8 · Runtime & config — pass 2 detail (subtab 10 groups 3–10)",
-  "version": "1.2.4+files-moved-to-the-new-folder-plan",
-  "status": "complete — all 65 checkpoints of subtab 10 audited (OpenCode all rounds; AGY pass 1 only, catch-up pending); gate PROVISIONAL",
+  "version": "1.3.0+new-checklist-points",
+  "status": "complete — all 69 checkpoints of subtab 10 audited (OpenCode all rounds; AGY pass 1 only, catch-up pending); gate PROVISIONAL; the points added on 2026-12-21 are in review",
   "stage": 8,
   "pass": 2,
   "after_lock": "design/backend/locks/s10-runtime-pass1-v0.1.0.json (pass 1 locked 2026-12-15, PROVISIONAL)",
@@ -454,6 +454,40 @@
       "evidence": [
         "runtime-config/pass2-review.json"
       ]
+    },
+    "S10-L2-3.8": {
+      "title": "One settings list",
+      "status": "done",
+      "design": "design/backend/settings.json is the only list: name, type, unit, range, default, secret or not, owner and reader. apps/backend/.env.example is generated from it and holds only what the engine reads. The old name DKBT_DB_PATH leaves the root .env.example, because nothing reads it. A check compares list, example file and code from step 3 on.",
+      "evidence": [
+        "design/backend/settings.json"
+      ]
+    },
+    "S10-L3-6.8": {
+      "title": "Files without a record removed",
+      "status": "done (adapted)",
+      "design": "The engine keeps no user files. Its own leftovers (temp download of a bulk catalog, the temp file a restore writes before its one atomic replace) are deleted at every engine start and by the midnight job once they are older than 24 hours; debug artifacts after 7 days. The number deleted is written to the daily metrics line.",
+      "evidence": [
+        "S10-L3-6.3",
+        "integration-detail S8-L5-12.5"
+      ]
+    },
+    "S10-L3-6.9": {
+      "title": "Limits after unpacking set",
+      "status": "done (adapted)",
+      "design": "No images and no uploads. Unpacked bytes of gzip, br and bz2 downloads are counted while reading and stop at 2 MB (pages, JSON) or 25 MB (bulk catalog). No archive with several files is read.",
+      "evidence": [
+        "integration-detail S8-L2-3.13"
+      ]
+    },
+    "S10-L3-6.10": {
+      "title": "User files never run in the browser",
+      "status": "n/a — no user files",
+      "design": "The API sends JSON only and serves no file.",
+      "evidence": [
+        "S10-L3-6.1",
+        "S10-L3-6.4"
+      ]
     }
   },
   "config_keys": [
@@ -539,6 +573,11 @@
       "date": "2026-12-15",
       "version": "1.2.2+cx-s9-1",
       "note": "CX-S9-1 getHealth version wording; HO-S9-01 stale-nonce hardening (frontend lane)"
+    },
+    {
+      "date": "2026-12-21",
+      "version": "1.3.0+new-checklist-points",
+      "note": "4 new checklist points of tools kit 2.5.545 answered (S10-L2-3.8, S10-L3-6.8, S10-L3-6.9, S10-L3-6.10); condition C-KIT of the build plan"
     }
   ],
   "corrections": [

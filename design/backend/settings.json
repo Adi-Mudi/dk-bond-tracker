@@ -1,0 +1,161 @@
+{
+ "id": "backend-settings",
+ "kind": "settings_list",
+ "version": "0.1.0+one-settings-list",
+ "date": "2026-12-21",
+ "checkpoint": "S10-L2-3.8",
+ "rule": "the only list of settings and environment variables; apps/backend/.env.example is written from it by tools/be-design/gen_settings.py; the root .env.example names the release pipeline's secrets",
+ "settings": [
+  {
+   "name": "DKBT_DATA_DIR",
+   "type": "path",
+   "unit": null,
+   "range": "an existing folder the engine can write to",
+   "default": null,
+   "required": true,
+   "secret": false,
+   "owner": "back end",
+   "read_by": [
+    "engine"
+   ],
+   "source": "start environment",
+   "meaning": "app files directory (bonds.db, logs/, run/) · same in debug and release",
+   "sample": "./data"
+  },
+  {
+   "name": "DKBT_PORT",
+   "type": "whole number",
+   "unit": null,
+   "range": "1024 to 65535",
+   "default": 5000,
+   "required": false,
+   "secret": false,
+   "owner": "back end",
+   "read_by": [
+    "engine"
+   ],
+   "source": "start environment",
+   "meaning": "loopback port (AGENTS.md) · same in debug and release"
+  },
+  {
+   "name": "DKBT_BUILD",
+   "type": "text",
+   "unit": null,
+   "range": "release or debug",
+   "default": "release",
+   "required": false,
+   "secret": false,
+   "owner": "back end",
+   "read_by": [
+    "engine"
+   ],
+   "source": "start environment",
+   "meaning": "release | debug · debug enables DEBUG_TOOLS and ENGINE_LOG_LEVEL"
+  },
+  {
+   "name": "ENGINE_LOG_LEVEL",
+   "type": "text",
+   "unit": null,
+   "range": "DEBUG, INFO, WARNING, ERROR or CRITICAL",
+   "default": "INFO",
+   "required": false,
+   "secret": false,
+   "owner": "back end",
+   "read_by": [
+    "engine"
+   ],
+   "source": "start environment",
+   "meaning": "log level · ignored in release (fixed INFO)"
+  },
+  {
+   "name": "DRIVE_BACKUP",
+   "type": "yes / no",
+   "unit": null,
+   "range": "true or false",
+   "default": false,
+   "required": false,
+   "secret": false,
+   "owner": "back end",
+   "read_by": [
+    "engine"
+   ],
+   "source": "config.py flag",
+   "meaning": "Drive backup feature (off until the proofs of SEC-P7 pass) · same in debug and release"
+  },
+  {
+   "name": "DEBUG_TOOLS",
+   "type": "yes / no",
+   "unit": null,
+   "range": "true or false",
+   "default": false,
+   "required": false,
+   "secret": false,
+   "owner": "back end",
+   "read_by": [
+    "engine"
+   ],
+   "source": "config.py flag",
+   "meaning": "debug-only commands (errors-detail 6.17) · on only in debug"
+  },
+  {
+   "name": "BIND_HOST",
+   "type": "text",
+   "unit": null,
+   "range": "always 127.0.0.1",
+   "default": "127.0.0.1",
+   "required": false,
+   "secret": false,
+   "owner": "back end",
+   "read_by": [
+    "engine"
+   ],
+   "source": "config.py constant",
+   "meaning": "bind address — not configurable · same in debug and release"
+  },
+  {
+   "name": "DKBT_RELEASE_KEYSTORE_BASE64",
+   "type": "text (base64)",
+   "unit": null,
+   "range": "the release key file",
+   "default": null,
+   "required": true,
+   "secret": true,
+   "owner": "release",
+   "read_by": [
+    "release pipeline"
+   ],
+   "source": "GitHub Actions secret",
+   "meaning": "signing key for the release build; step 6 (secure pipeline) reads it"
+  },
+  {
+   "name": "DKBT_RELEASE_PASSWORD",
+   "type": "text",
+   "unit": null,
+   "range": "the password of the key file",
+   "default": null,
+   "required": true,
+   "secret": true,
+   "owner": "release",
+   "read_by": [
+    "release pipeline"
+   ],
+   "source": "GitHub Actions secret",
+   "meaning": "password of the signing key; step 6 (secure pipeline) reads it"
+  },
+  {
+   "name": "DKBT_RELEASE_FINGERPRINT",
+   "type": "text (hex)",
+   "unit": null,
+   "range": "SHA-256 of the signing certificate, 64 characters",
+   "default": null,
+   "required": true,
+   "secret": false,
+   "owner": "release",
+   "read_by": [
+    "release pipeline"
+   ],
+   "source": "GitHub Actions secret",
+   "meaning": "expected signer; config/scripts/check-release-signature.sh compares it"
+  }
+ ]
+}

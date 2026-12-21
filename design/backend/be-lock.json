@@ -5,12 +5,12 @@
  "checkpoint": "S11-L1-1.19, S11-L5-5.5, S11-L5-5.15",
  "title": "Back-end design lock — DK Bond Tracker engine",
  "lock_date": "2026-12-15",
- "scope": "everything in design/backend/ (11 checklist subtabs, 999 checkpoints) and the API contract contracts/openapi.yaml 0.3.2 it designs against",
+ "scope": "everything in design/backend/ (11 checklist subtabs, 999 checkpoints at the lock, 1015 since BE-GO-23) and the API contract contracts/openapi.yaml 0.3.2 it designs against",
  "baseline": {
   "evidence_manifest": {
    "path": "design/backend/output-gate/evidence-manifest.json",
-   "sha256": "843502b9f55ff9e1653912f342ae015ef1e8f7909966086ca7e1c79369a90b73",
-   "artifacts": 86
+   "sha256": "2267e75098d3bc642af02e257a519069497f70aa724cb5db3cf28f8254a384c1",
+   "artifacts": 94
   },
   "pass1_locks": {
    "s3": "design/backend/locks/s3-layers-pass1-v0.9.0.json",
@@ -733,6 +733,14 @@
    "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
    "outcome": "Conditional Go (unchanged)",
    "rationale": "Contract 0.5.0 (CR-API-12, CR-API-13): four bond states with the reason of Danger; new feature backup with eight operations (58 operations, 13 services), ADR-BE-0010 (5 minute limit for backup and restore), third public redirect. Locks: s3 v0.9.0 (CR-BE-L-08); s4, s7, s8, s10 v0.2.0. Database CR-018 is texts only. The flag DRIVE_BACKUP stays off until the proofs pass."
+  },
+  {
+   "id": "BE-GO-23",
+   "date": "2026-12-21",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "The 16 checklist points added by tools kit 2.5.545 are answered, two of them partial (condition C-KIT). No operation, table, job or pass 1 lock changed. New: design/backend/settings.json as the one settings list with apps/backend/.env.example written from it; leftover temp files are deleted at engine start and by the midnight job after 24 hours; two points stay partial until contract change request CR-API-16 in step 7 (409 detail with the present state and what is allowed next; 409 for a link to an achieved or archived goal).",
+   "baseline_sha256": "2267e75098d3bc642af02e257a519069497f70aa724cb5db3cf28f8254a384c1"
   }
  ]
 }
