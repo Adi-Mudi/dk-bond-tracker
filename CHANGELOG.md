@@ -4,6 +4,19 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.2.4] - 2026-12-21 — 2.2.4+refresh-two-notes-of-the-foundation
+
+### Changed
+
+- build: refresh two notes of the foundation checklist (0d387386)
+- build: sign steps 3 and 5 provisionally, repair audit points (ca11384f)
+- ci: plant code without a test, taken back next (c595bb36)
+- checks: code checks and the Android build run on GitHub (7063a8b5)
+
+### Removed
+
+- take the code without a test out again (9d4c21d3)
+
 ## [2.2.3] - 2026-12-21 — 2.2.3+repair-the-findings-of-the-last
 
 ### Removed
