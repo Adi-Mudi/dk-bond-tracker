@@ -41,7 +41,7 @@ COLS = ["ID", "Kind", "Requirement version", "Description", "Source", "Design el
 HAND = ["Test file", "GitHub Issue", "Defect", "Build/Commit", "Test result date", "Verified against version"]
 # App test folders (design-stage tests under design/ trace to the design's own rules, not to matrix rows).
 TEST_DIRS = ["tests", "apps/frontend/test", "apps/frontend/integration_test", "apps/backend/tests"]
-TEST_EXEMPT = {"apps/frontend/test/widget_test.dart": "the Flutter project template; removed when the first real widget test lands"}
+TEST_EXEMPT = {"apps/frontend/test/widget_test.dart": "tests the first thin slice (app, engine and database start together), not a feature; replaced with the app shell in step 3"}
 # database design proof tests, moved on 2026-12-21 from design/db/physical/tests/ (folder plan 2.5.545, CR-021); they prove the
 # locked schema, not a feature, and are traced in design/db/coverage/, so they name no matrix row
 TEST_EXEMPT.update({f"tests/integration/{n}.py": "database design proof test (CR-021); traced in design/db/coverage/" for n in (
@@ -49,6 +49,21 @@ TEST_EXEMPT.update({f"tests/integration/{n}.py": "database design proof test (CR
     "test_p9_concurrency", "test_p9_layout", "test_p9_lint", "test_p10_restore_volume", "test_p11_cr009")})
 TEST_EXEMPT["tests/integration/test_build_records.py"] = "tests the record checker tools/build-plan/check_build_records.py, not an app feature"
 TEST_EXEMPT["tests/integration/test_stack_checks.py"] = "tests the stack checkers in tools/stack/, not an app feature"
+TEST_EXEMPT["tests/integration/test_layer_rules.py"] = "tests the layer rules and config/scripts/gen_layer_rules.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_app_import_rules.py"] = "tests the import rules of the app, not an app feature"
+TEST_EXEMPT["tests/integration/test_lock_record_chain.py"] = "tests the check of the lock records, not an app feature"
+TEST_EXEMPT["apps/frontend/test/core/widgets/start_page_test.dart"] = "tests the start and fault pages of the app shell, not one feature"
+TEST_EXEMPT["apps/frontend/test/core/theme_fonts_test.dart"] = "tests the fonts of the app theme, not a feature"
+TEST_EXEMPT["apps/frontend/test/core/widgets/app_frame_test.dart"] = "tests the frame around every page (AF-A1 to AF-A11), not one feature"
+TEST_EXEMPT["apps/frontend/test/core/router/app_router_test.dart"] = "tests the bottom menu, the More sheet and Back for every page, not one feature"
+TEST_EXEMPT["apps/frontend/test/core/widgets/app_lock_test.dart"] = "tests the app lock around every page (SEC-02), not one feature"
+TEST_EXEMPT["apps/frontend/test/core/network/api_client_test.dart"] = "tests the one client of all features: time limits, repeats, errors"
+TEST_EXEMPT["apps/frontend/test/core/network/generated/engine_api_test.dart"] = "generated: every operation of the contract once, not one feature"
+TEST_EXEMPT["apps/backend/tests/test_secret_store.py"] = "tests the engine side of the safe storage for secrets, not one feature"
+TEST_EXEMPT["apps/frontend/test/core/storage/shell_log_test.dart"] = "tests the log of the app itself (HO-OBS-04), not one feature"
+TEST_EXEMPT["apps/frontend/test/core/storage/secret_store_test.dart"] = "tests the app side of the safe storage for secrets, not one feature"
+TEST_EXEMPT["apps/backend/tests/test_engine_start.py"] = "tests the engine start that every feature uses, not one feature"
+TEST_EXEMPT["apps/frontend/test/core/network/engine_test.dart"] = "tests the engine start that every feature uses, not one feature"
 STATUS = {"Draft", "Implemented", "Partial", "Verified", "Deferred", "Retired"}
 EVIDENCE_STATUS = {"Implemented", "Partial", "Verified"}  # the source documents give Draft / Deferred / Retired
 RTM_STATUS = {"accepted": "Draft", "on_hold": "Deferred", "superseded": "Retired"}

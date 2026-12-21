@@ -9,8 +9,8 @@
  "baseline": {
   "evidence_manifest": {
    "path": "design/backend/output-gate/evidence-manifest.json",
-   "sha256": "2267e75098d3bc642af02e257a519069497f70aa724cb5db3cf28f8254a384c1",
-   "artifacts": 94
+   "sha256": "8b502242878f133a96dc2bb9607386c9506206ea7a4cbe3fc3509c333f5807b2",
+   "artifacts": 95
   },
   "pass1_locks": {
    "s3": "design/backend/locks/s3-layers-pass1-v0.9.0.json",
@@ -19,7 +19,7 @@
    "s6": "design/backend/locks/s6-async-pass1-v0.2.0.json",
    "s7": "design/backend/locks/s7-auth-pass1-v0.2.0.json",
    "s8": "design/backend/locks/s8-integrations-pass1-v0.2.0.json",
-   "s9": "design/backend/locks/s9-errors-pass1-v0.1.0.json",
+   "s9": "design/backend/locks/s9-errors-pass1-v0.2.0.json",
    "s10": "design/backend/locks/s10-runtime-pass1-v0.2.0.json"
   },
   "contract": "contracts/openapi.yaml 0.4.1+isin-character-wording (BE-GO-12; the lock of 2026-12-15 was made at 0.3.2)",
@@ -741,6 +741,38 @@
    "outcome": "Conditional Go (unchanged)",
    "rationale": "The 16 checklist points added by tools kit 2.5.545 are answered, two of them partial (condition C-KIT). No operation, table, job or pass 1 lock changed. New: design/backend/settings.json as the one settings list with apps/backend/.env.example written from it; leftover temp files are deleted at engine start and by the midnight job after 24 hours; two points stay partial until contract change request CR-API-16 in step 7 (409 detail with the present state and what is allowed next; 409 for a link to an achieved or archived goal).",
    "baseline_sha256": "2267e75098d3bc642af02e257a519069497f70aa724cb5db3cf28f8254a384c1"
+  },
+  {
+   "id": "BE-GO-24",
+   "date": "2026-12-21",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "No design changed. The check of the query-to-index map (tools/be-design/gen_query_index_map.py) no longer compares the SQLite version of the computer that runs it; it still compares every query, plan and index (audit finding S3A-OC 2).",
+   "baseline_sha256": "8302c15ea0f7cef8495c1a0105e80d19695254a98397e0a69f9f08bc45d119e4"
+  },
+  {
+   "id": "BE-GO-25",
+   "date": "2026-12-21",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "HO-S6-01, bridge part: the SecretStore port is reached over the in-process byte channel of serious_python; the app shell keeps the secrets with flutter_secure_storage. One new start setting, DKBT_SECRETS_PORT (settings.json, runtime-detail config_keys). Proof: docs/stack/engine-spike.json. The start-up revoke retry (D6-5) stays open until the Gmail feature. No operation, table or job changed.",
+   "baseline_sha256": "4bac62dcf55f80f979432fbd4ee398323299976d284c7feb8f7f62ebdb41f45e"
+  },
+  {
+   "id": "BE-GO-26",
+   "date": "2026-12-21",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "HO-OBS-04 c: the engine log has 4 files of 1 MB (S9-L5-7.2), so that it stays in the 5 MB of NFR-OBS-001 together with the app's own log shell.jsonl. No operation, table or job changed.",
+   "baseline_sha256": "d45a5929ca1526033ed7d321dd8c2fe0b0ff79da129463ca7f23034b1a854dd3"
+  },
+  {
+   "id": "BE-GO-27",
+   "date": "2026-12-21",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "Three corrections found by the audit of the foundation: liveness of the engine is the marker run/stopped, not the Future of SeriousPython.run, which completes at once (S10-L3-5.1); passwords and the Authorization header are named as never logged (S9-L4-6.5). The registry of pass 1 says the same since CR-BE-E-01 (lock s9 v0.2.0), and instance is the pattern of the address, never the real path. No operation, table or job changed.",
+   "baseline_sha256": "8b502242878f133a96dc2bb9607386c9506206ea7a4cbe3fc3509c333f5807b2"
   }
  ]
 }

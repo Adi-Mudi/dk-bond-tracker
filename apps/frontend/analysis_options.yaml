@@ -10,9 +10,15 @@
 include: package:flutter_lints/flutter.yaml
 
 analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
   exclude:
     - build/**
     - android/**
+    - lib/core/network/generated/**
+    - test/core/network/generated/**
 
 linter:
   # The lint rules applied to this project can be customized in the
@@ -27,6 +33,9 @@ linter:
   # producing the lint.
   rules:
     file_names: true
+    avoid_print: true
+    cancel_subscriptions: true
+    close_sinks: true
     avoid_relative_lib_imports: true
     always_use_package_imports: true
     implementation_imports: true

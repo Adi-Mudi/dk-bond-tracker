@@ -1,5 +1,81 @@
 package com.dkbondtracker.app
 
-import io.flutter.embedding.android.FlutterActivity
+import android.app.ActivityManager
+import android.app.ApplicationExitInfo
+import android.app.admin.DevicePolicyManager
+import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import android.os.Process
+import android.os.SystemClock
+import io.flutter.embedding.android.FlutterFragmentActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity()
+/** A fragment activity, because Android's unlock window needs one. */
+class MainActivity : FlutterFragmentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // SEC-12: no picture of the app in the recent-apps view. Android 12 and older have no such
+        // switch; there only the lock page, drawn when the app is left, covers it (not proven on a device).
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(false)
+    }
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dkbt/phone").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "setScreenLock" -> {
+                    startActivity(Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD))
+                    result.success(null)
+                }
+                "start" -> result.success(startFacts())
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    /** Facts for the app's own log (HO-OBS-04). Nothing here leaves the phone. */
+    private fun startFacts(): Map<String, Any?> {
+        val cold = !seen
+        seen = true
+        val app = packageManager.getPackageInfo(packageName, 0)
+        return mapOf(
+            "startKind" to if (cold) "cold" else "warm",
+            // A warm start has no new process, so its time is not known.
+            "timeToFirstScreenMs" to if (cold) SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime() else null,
+            "appVersion" to app.versionName,
+            "buildNumber" to app.longVersionCode,
+            "androidSdk" to Build.VERSION.SDK_INT,
+            "deviceModel" to Build.MODEL,
+            "exit" to if (cold) lastExit() else null,
+        )
+    }
+
+    /** How the last run ended. Android 10 and older cannot tell. */
+    private fun lastExit(): Map<String, Any?>? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        val exit = getSystemService(ActivityManager::class.java)
+            .getHistoricalProcessExitReasons(packageName, 0, 1).firstOrNull() ?: return null
+        // Only the trace of a hanging app is text.
+        val trace = if (exit.reason != ApplicationExitInfo.REASON_ANR) null else runCatching {
+            exit.traceInputStream?.bufferedReader()?.use { r -> CharArray(8000).let { String(it, 0, maxOf(r.read(it), 0)) } }
+        }.getOrNull()
+        val reason = when (exit.reason) {
+            ApplicationExitInfo.REASON_CRASH -> "crash"
+            ApplicationExitInfo.REASON_CRASH_NATIVE -> "crash_native"
+            ApplicationExitInfo.REASON_ANR -> "anr"
+            ApplicationExitInfo.REASON_LOW_MEMORY -> "low_memory"
+            ApplicationExitInfo.REASON_USER_REQUESTED, ApplicationExitInfo.REASON_USER_STOPPED -> "user_stop"
+            ApplicationExitInfo.REASON_EXIT_SELF -> "exit_self"
+            ApplicationExitInfo.REASON_SIGNALED -> "signaled"
+            else -> "other_${exit.reason}"
+        }
+        return mapOf("reason" to reason, "time" to exit.timestamp, "description" to exit.description, "trace" to trace)
+    }
+
+    private companion object {
+        /** True after the first start in this process. */
+        var seen = false
+    }
+}

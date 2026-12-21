@@ -73,6 +73,7 @@ design/backend/
 │   ├── s8-integrations-pass1-v0.1.0.json  # Stage 6 pass 1 (provisional signature)
 │   ├── s8-integrations-pass1-v0.2.0.json  # CR-BE-I-01 re-lock: backup operations, four states (provisional signature)
 │   ├── s9-errors-pass1-v0.1.0.json  # Stage 7 pass 1 (provisional signature)
+│   ├── s9-errors-pass1-v0.2.0.json  # CR-BE-E-01 re-lock: address pattern, password never logged (provisional signature)
 │   ├── s10-runtime-pass1-v0.1.0.json  # Stage 8 pass 1 (provisional signature)
 │   ├── s10-runtime-pass1-v0.2.0.json  # CR-BE-R-01 re-lock: backup operations, four states (provisional signature)
 │   └── s6-async-pass1-v0.1.0.json and v0.2.0 (CR-BE-A-01)   # Stage 4 pass 1 (provisional signature)

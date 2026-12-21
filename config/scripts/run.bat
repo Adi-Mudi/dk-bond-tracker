@@ -1,4 +1,4 @@
 @echo off
-cd /d "%~dp0\..\.."
-.venv\Scripts\python legacy\src\app.py --db legacy\data\bonds.db
-pause
+rem The build and the tests run on Linux. On Windows use WSL: https://learn.microsoft.com/windows/wsl
+echo Open WSL in this folder and run: bash config/scripts/run.sh
+exit /b 1

@@ -2,8 +2,8 @@
   "id": "backend_errors_and_logs",
   "kind": "backend_design_errors_logs",
   "title": "Errors and logs — one error shape, closed code list, log fields",
-  "version": "1.2.2+files-moved-to-the-new-folder-plan",
-  "status": "pass 1 registry — locked by design/backend/locks/s9-errors-pass1-v0.1.0.json (PROVISIONAL)",
+  "version": "1.2.3+address-pattern-and-password",
+  "status": "pass 1 registry — locked by design/backend/locks/s9-errors-pass1-v0.2.0.json (PROVISIONAL)",
   "stage": 7,
   "changelog": [
     {
@@ -20,6 +20,11 @@
       "date": "2026-12-15",
       "version": "1.2.1+pass1-locked",
       "note": "P1-1 fixes: kebab-case type slugs; error_flow names the AppError classes and the central handler (HO-S7-01 completed); enforcement note"
+    },
+    {
+      "date": "2026-12-21",
+      "version": "1.2.3+address-pattern-and-password",
+      "note": "CR-BE-E-01: instance is the pattern of the address, never the real path, because that can hold an ISIN; passwords and the Authorization header are named in never_logged"
     }
   ],
   "error_shape": {
@@ -49,7 +54,7 @@
       "host names"
     ],
     "rule_id": "SEC-09",
-    "type_rule": "the engine always sends type = https://dk-bond-tracker.local/problems/<slug>, where slug is the code in kebab-case as in the contract's Problem example (validationError → validation-error, authRequired → auth-required, notFound → not-found, conflict → conflict, rateLimited → rate-limited, fetchFailed → fetch-failed, internalError → internal-error), and instance = the request path without query; the contract keeps both optional (omit-when-absent)"
+    "type_rule": "the engine always sends type = https://dk-bond-tracker.local/problems/<slug>, where slug is the code in kebab-case as in the contract's Problem example (validationError → validation-error, authRequired → auth-required, notFound → not-found, conflict → conflict, rateLimited → rate-limited, fetchFailed → fetch-failed, internalError → internal-error), and instance = the pattern of the address as in the contract (for example /bonds/{isin}), never the real path; left out for an unknown address; the contract keeps both optional (omit-when-absent)"
   },
   "codes": [
     {
@@ -153,7 +158,9 @@
       "response bodies",
       "feedback message text",
       "query values",
-      "OAuth code and state"
+      "OAuth code and state",
+      "passwords",
+      "the Authorization header"
     ],
     "fetch_logs": "source, result, wait applied (backoff, Retry-After, cooldown)",
     "job_logs": "start, end, counts; the midnight run also writes a job_run row",

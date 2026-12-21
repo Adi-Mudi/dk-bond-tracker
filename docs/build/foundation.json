@@ -1,0 +1,123 @@
+{
+ "id": "foundation-record",
+ "title": "The foundation: its parts and how a feature uses them",
+ "version": "0.1.0-dev.1+first-list",
+ "date": "2026-12-21",
+ "status": "open: locked after the first feature with the tag of that release; signed by the tech lead and the Developer",
+ "scope": {
+  "read_path": "start of the app → getHealth with the one-time key → the engine opens the database and tests it → the app frame",
+  "write_path": "the engine creates and upgrades the tables; the first saved row comes with the first feature (step 7)",
+  "order": "build → test on the emulator → review → merge → test on the Developer's phone (M2) → first feature → lock"
+ },
+ "parts": [
+  {
+   "id": "F01",
+   "part": "theme, colours, fonts",
+   "where": "apps/frontend/lib/core/theme/app_theme.dart",
+   "how_a_feature_uses_it": "take colours, sizes and text styles from the theme",
+   "how_it_changes": "change design/frontend/tokens.json, then make format; never by hand"
+  },
+  {
+   "id": "F02",
+   "part": "frame and routing",
+   "where": "apps/frontend/lib/core/router/app_router.dart",
+   "how_a_feature_uses_it": "give the page to createRouter in main.dart; a sub-page is a route below its menu item",
+   "how_it_changes": "only with a front-end change request"
+  },
+  {
+   "id": "F03",
+   "part": "start, fault and lock pages",
+   "where": "apps/frontend/lib/core/widgets/",
+   "how_a_feature_uses_it": "nothing to do: a page is shown only after start and unlock",
+   "how_it_changes": "only with a front-end change request"
+  },
+  {
+   "id": "F04",
+   "part": "connection to the engine",
+   "where": "apps/frontend/lib/core/network/generated/engine_api.dart",
+   "how_a_feature_uses_it": "read apiProvider in a repository in data/; never in a page",
+   "how_it_changes": "change the contract, then make format"
+  },
+  {
+   "id": "F05",
+   "part": "state",
+   "where": "docs/adr/0010-state-management.json",
+   "how_a_feature_uses_it": "one Notifier per page in presentation/",
+   "how_it_changes": "a new decision record"
+  },
+  {
+   "id": "F06",
+   "part": "safe storage for secrets",
+   "where": "apps/backend/src/shared/secrets/__init__.py",
+   "how_a_feature_uses_it": "get, put and delete by name in the engine",
+   "how_it_changes": "a new decision record"
+  },
+  {
+   "id": "F07",
+   "part": "engine start, settings, database",
+   "where": "apps/backend/src/app.py",
+   "how_a_feature_uses_it": "a feature is added in build() with its own controller, service and repository",
+   "how_it_changes": "settings: design/backend/settings.json first"
+  },
+  {
+   "id": "F08",
+   "part": "error answers",
+   "where": "apps/backend/src/shared/errors/__init__.py",
+   "how_a_feature_uses_it": "raise one of the ready errors; never build an answer by hand",
+   "how_it_changes": "error codes: the contract first"
+  },
+  {
+   "id": "F09",
+   "part": "logs",
+   "where": "apps/backend/src/shared/logging/__init__.py",
+   "how_a_feature_uses_it": "event() with an event name from the design and named fields; the app's own log is lib/core/storage/shell_log.dart",
+   "how_it_changes": "new events: observability/telemetry-plan.json first"
+  },
+  {
+   "id": "F10",
+   "part": "database baseline",
+   "where": "db/on-device/db.changelog-master.yaml",
+   "how_a_feature_uses_it": "a new folder db/on-device/vNNN; a released one is never edited",
+   "how_it_changes": "design/db first, with its own report"
+  },
+  {
+   "id": "F11",
+   "part": "layer and import rules",
+   "where": "config/scripts/gen_layer_rules.py",
+   "how_a_feature_uses_it": "make lint shows a broken rule",
+   "how_it_changes": "design/backend/layers/layers.json first"
+  },
+  {
+   "id": "F12",
+   "part": "pipeline",
+   "where": ".github/workflows",
+   "how_a_feature_uses_it": "nothing to do: it runs at every pull request",
+   "how_it_changes": "only after the Developer allows it"
+  },
+  {
+   "id": "F13",
+   "part": "tests and mock server",
+   "where": "Makefile",
+   "how_a_feature_uses_it": "make test; make mock gives answers from the contract without the engine",
+   "how_it_changes": "a new decision record"
+  },
+  {
+   "id": "F14",
+   "part": "flags",
+   "where": "design/backend/settings.json",
+   "how_a_feature_uses_it": "a feature that is not proved is off behind a flag in Settings",
+   "how_it_changes": "design/backend/settings.json first"
+  }
+ ],
+ "rules": [
+  "A feature never builds its own copy of a part.",
+  "After the lock a part changes only with a decision record in docs/adr/, accepted by the tech lead.",
+  "A change after the lock raises the version by the normal rule (VERSION+suffix) and stands in CHANGELOG.md."
+ ],
+ "opened_again_when": [
+  "a stack decision is replaced",
+  "a start time or another target is missed on the phone",
+  "a serious security fault is found in a part",
+  "the contract or a locked design needs a part that is missing"
+ ]
+}

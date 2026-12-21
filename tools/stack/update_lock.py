@@ -9,12 +9,14 @@ from check_locks import file_hash  # noqa: E402
 
 os.chdir(ROOT)
 FILES = ["docs/stack/stack-register.json", "docs/stack/decision-matrix.json", "docs/stack/licences.json", "docs/stack/compatibility.json",
-         "docs/stack/engine-spike.json"] + sorted(f for n in range(5, 23) for f in glob.glob(f"docs/adr/{n:04d}-*.json")) + [
+         "docs/stack/engine-spike.json"] + sorted(f for f in glob.glob("docs/adr/[0-9][0-9][0-9][0-9]-*.json") if os.path.basename(f) >= "0005") + [
          "apps/backend/requirements.txt", "apps/backend/requirements.lock", "apps/backend/requirements-dev.txt",
          "apps/backend/requirements-dev.lock", "apps/backend/requirements-android.lock",
-         "apps/backend/constraints-android.txt", "apps/backend/pyproject.toml", "apps/frontend/pubspec.yaml", "apps/frontend/pubspec.lock",
+         "apps/backend/constraints-android.txt", "apps/backend/pyproject.toml", "apps/frontend/pubspec.yaml", "apps/frontend/pubspec.lock", "apps/frontend/android/app/gradle.lockfile",
          "apps/frontend/.flutter-version", "apps/frontend/android/app/build.gradle.kts", "apps/frontend/android/settings.gradle.kts",
-         "apps/frontend/android/gradle/wrapper/gradle-wrapper.properties", "config/scripts/build_android.sh"]
+         "apps/frontend/android/gradle/wrapper/gradle-wrapper.properties", "config/scripts/build_android.sh",
+         "apps/backend/python-android.sha256", "db/.liquibase-version",
+         *sorted(glob.glob("apps/frontend/assets/fonts/*"))]
 P = "docs/stack/lock-record.json"
 d = json.load(open(P, encoding="utf-8"))
 reg = json.load(open("docs/stack/stack-register.json", encoding="utf-8"))

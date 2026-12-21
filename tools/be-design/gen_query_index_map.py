@@ -2,7 +2,7 @@
 (tools/db-physical/p3_workload.py, random.seed(1), so the data is the same on every run), runs
 EXPLAIN QUERY PLAN for every designed repository query and writes design/backend/data-access/query-index-map.json.
 Timings are machine-dependent and are kept in the DB lane's P8 record, not here; plans are deterministic for
-one SQLite version, so --check compares the plans.
+one SQLite version; --check compares everything except the SQLite version of this computer.
     python3 -B tools/be-design/gen_query_index_map.py          # write
     python3 -B tools/be-design/gen_query_index_map.py --check  # fresh | stale
 """
@@ -114,7 +114,8 @@ doc = {"id": "backend-query-index-map", "kind": "query_index_map", "checkpoint":
 text = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
 if "--check" in argv:
     old = open(OUT, encoding="utf-8").read() if os.path.exists(OUT) else ""
-    print("fresh" if old == text else "stale", "| unexplained full scans:", len(bad))
-    sys.exit(0 if old == text and not bad else 1)
+    same = bool(old) and json.loads(old) | {"sqlite": ""} == doc | {"sqlite": ""}
+    print("fresh" if same else "stale", "| unexplained full scans:", len(bad))
+    sys.exit(0 if same and not bad else 1)
 open(OUT, "w", encoding="utf-8").write(text)
 print(len(rows), "queries | unexplained full scans:", bad)

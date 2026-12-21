@@ -1,6 +1,6 @@
 {
  "id": "stack-decision-matrix",
- "version": "0.1.0+android-tools-and-scans-added",
+ "version": "0.1.1-dev.4+checksum-package-added",
  "date": "2026-12-21",
  "scored_by": "Claude (tech lead); reviewers: AGY (security), OpenCode (developer)",
  "method": "pass / fail first (licence, Android support, not discontinued), then 1 (poor) to 5 (best) per criterion; total = sum of weight x score / 100; sensitivity = each weight moved by 10 points up and down, the others scaled",
@@ -507,6 +507,124 @@
    "why": "the set Flutter 3.47.9 brings and tests; proved by the engine trial on three Android versions and by the release build of the real app on 2026-12-21",
    "risk": "Kotlin 2.4 support ends 2027-12-03: the upgrade to 2.5 is planned after the first release",
    "revisit": "the next Flutter upgrade, or 180 days before a support end"
+  },
+  {
+   "adr": "0023",
+   "slug": "app-folder-path",
+   "area": "path of the app's private folder",
+   "component": "ST-45",
+   "chosen": "path_provider 2.1.7",
+   "options": {
+    "path_provider 2.1.7": [
+     5,
+     4,
+     5,
+     5,
+     4
+    ],
+    "own Kotlin channel that returns filesDir": [
+     4,
+     4,
+     3,
+     2,
+     5
+    ]
+   },
+   "why": "the app must tell the engine where its private folder is; the package is from the Flutter team and is already in the build through serious_python, so nothing new ships",
+   "risk": "none known beyond a normal package update",
+   "revisit": "the next Flutter upgrade"
+  },
+  {
+   "adr": "0024",
+   "slug": "app-fonts",
+   "area": "fonts of the app",
+   "component": "ST-46, ST-47",
+   "chosen": "Inter 4.001 and JetBrains Mono 2.211 as files in the app",
+   "options": {
+    "Inter 4.001 and JetBrains Mono 2.211 as files in the app": [
+     5,
+     5,
+     5,
+     5,
+     4
+    ],
+    "google_fonts package (loads fonts from the internet)": [
+     2,
+     4,
+     3,
+     2,
+     3
+    ]
+   },
+   "why": "the locked design uses these two fonts; as files they work without internet and no outside server sees the phone. Their licence, SIL OFL 1.1, allows this; the app shows it on its licence page",
+   "risk": "about 1 MB more in the app",
+   "revisit": "a change of the fonts in the locked design"
+  },
+  {
+   "adr": "0025",
+   "slug": "api-client-generator",
+   "area": "generator of the app's API client",
+   "component": "ST-15",
+   "chosen": "own script config/scripts/gen_api_client.py, output apps/frontend/lib/core/network/generated/",
+   "options": {
+    "own script config/scripts/gen_api_client.py, output apps/frontend/lib/core/network/generated/": [
+     5,
+     4,
+     4,
+     4,
+     5
+    ],
+    "openapi-generator (dart)": [
+     3,
+     3,
+     4,
+     2,
+     3
+    ],
+    "swagger_parser (dart package)": [
+     3,
+     3,
+     3,
+     3,
+     3
+    ]
+   },
+   "why": "the contract uses few shapes, so one script covers all 58 operations and needs no new package; it stops at a shape it does not know. It also writes a test that makes every call once with the contract's own examples. Answers contract point S4-L4-10.13",
+   "risk": "we keep the script ourselves; a new kind of shape in the contract needs a change of the script",
+   "revisit": "the contract needs oneOf with several real shapes, or file uploads"
+  },
+  {
+   "adr": "0026",
+   "slug": "app-checksum",
+   "area": "checksum in the app",
+   "component": "ST-48",
+   "chosen": "crypto 3.0.8",
+   "options": {
+    "crypto 3.0.8": [
+     5,
+     5,
+     5,
+     5,
+     4
+    ],
+    "cryptography (dart package)": [
+     4,
+     4,
+     3,
+     3,
+     3
+    ],
+    "Android MessageDigest over a method channel": [
+     3,
+     5,
+     4,
+     2,
+     3
+    ]
+   },
+   "why": "the app's own log marks equal faults with the same short SHA-256 mark (observability client_ux, HO-OBS-04). crypto comes from the Dart team and is already in the app through other packages, so nothing new is shipped",
+   "risk": "none for security: the mark only groups faults, it protects nothing",
+   "revisit": "the app needs encryption, for example for the backup (R-BUILD-04)"
   }
  ],
  "note_on_scores": "fit weighs most and compares with designs that are already locked, so a tool the design names starts ahead; that is intended: replacing it would reopen a lock"

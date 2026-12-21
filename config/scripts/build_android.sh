@@ -5,17 +5,45 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 MODE="${1:?usage: build_android.sh debug|release [engine folder]}"
 [[ "$MODE" == debug || "$MODE" == release ]] || { echo "first word must be debug or release, not $MODE"; exit 1; }
-ENGINE="$(cd "${2:-$ROOT/apps/backend/src}" && pwd)"
-[ -f "$ENGINE/main.py" ] || { echo "no main.py in $ENGINE: the engine starts in step 3 (foundation)"; exit 1; }
+ENGINE="${2:-}"
+if [ -z "$ENGINE" ]; then   # the engine as it ships: main.py, the package backend.src, the database runner and its SQL files
+  ENGINE="$ROOT/apps/frontend/build/engine"
+  mkdir -p "$ENGINE/backend/src" "$ENGINE/on-device"
+  rsync -a --delete --prune-empty-dirs --exclude '__pycache__' --include '*/' --include '*.py' --exclude '*' "$ROOT/apps/backend/src/" "$ENGINE/backend/src/"
+  mv "$ENGINE/backend/src/main.py" "$ENGINE/main.py"
+  cp "$ROOT/apps/backend/__init__.py" "$ENGINE/backend/__init__.py"
+  cp "$ROOT/tools/db-changelog/migrate.py" "$ENGINE/migrate.py"
+  rsync -a --delete "$ROOT/db/on-device/" "$ENGINE/on-device/"
+  printf '{"appVersion": "%s", "buildCommit": "%s", "buildTime": "%s"}\n' "$(sed -n 's/^version: \([^+]*\).*/\1/p' "$ROOT/apps/frontend/pubspec.yaml")" \
+    "$(git -C "$ROOT" rev-parse --short HEAD)" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$ENGINE/build_info.json"
+fi
+ENGINE="$(cd "$ENGINE" && pwd)"
+[ -f "$ENGINE/main.py" ] || { echo "no main.py in $ENGINE"; exit 1; }
 "${JAVA_HOME:?set JAVA_HOME to a JDK 21}/bin/java" -version 2>&1 | grep -q 'version "21' || { echo "JAVA_HOME must be JDK 21"; exit 1; }
 cd "$ROOT/apps/frontend"
+mkdir -p build/tmp   # Gradle and pip write large temporary files; /tmp can be small
+export TMPDIR="$PWD/build/tmp" JAVA_TOOL_OPTIONS="-Djava.io.tmpdir=$PWD/build/tmp"
 WANT="$(cat .flutter-version)"
 flutter --version --machine | grep -q "\"frameworkVersion\": \"$WANT\"" || { echo "Flutter must be $WANT"; exit 1; }
 export SERIOUS_PYTHON_VERSION=3.13
 export SERIOUS_PYTHON_SITE_PACKAGES="$PWD/build/site-packages" SERIOUS_PYTHON_APP="$PWD/build/pyapp"
 LOCK="$ROOT/apps/backend/requirements-android.lock"   # every package with its SHA-256; pip refuses any other file
-flutter pub get --enforce-lockfile
+flutter pub get --offline --enforce-lockfile || flutter pub get --enforce-lockfile   # saved packages first
 # "-r -r -r FILE" is the form of the serious_python manual: its own option -r is given twice, with the values "-r" and FILE
 # (both go to pip, which already runs with --only-binary :all: and the index pypi.flet.dev)
-dart run serious_python:main package "$ENGINE" -p Android --compile-packages --cleanup-packages -r -r -r "$LOCK"
-flutter build apk "--$MODE" --target-platform android-arm64,android-x64 --split-per-abi
+MARK="$PWD/build/site-packages.done"; SUM="$(cat "$LOCK" pubspec.lock | sha256sum | cut -d' ' -f1)"
+SKIP=(); if [ "$(cat "$MARK" 2>/dev/null)" = "$SUM" ]; then SKIP=(--skip-site-packages); else rm -f "$MARK"; fi   # same package list: keep the packages of the last build
+dart run serious_python:main package "$ENGINE" -p Android --compile-packages --cleanup-packages "${SKIP[@]}" -r -r -r "$LOCK"
+echo "$SUM" > "$MARK"
+# Python itself and its bridge come from GitHub without a checksum; ours are in python-android.sha256 (new version: new list)
+SUMS="$ROOT/apps/backend/python-android.sha256"; CACHE="${FLET_CACHE_DIR:-$HOME/.flet/cache}"
+if [ "${WRITE_LOCKS:-}" = 1 ]; then   # after a wanted change of an Android package
+  (cd android && ./gradlew -q :app:dependencies --configuration releaseRuntimeClasspath --write-locks -Ptarget-platform=android-arm64,android-x64 >/dev/null)
+fi
+apk() { flutter build apk --no-pub "--$MODE" --target-platform android-arm64,android-x64 --split-per-abi; }
+if (cd "$CACHE" 2>/dev/null && sha256sum --quiet -c "$SUMS" 2>/dev/null); then
+  DKBT_GRADLE_OFFLINE=1 apk || { echo "offline build failed, trying again with internet"; apk; }
+else
+  apk
+fi
+(cd "$CACHE" && sha256sum --quiet -c "$SUMS") || { echo "a Python file for Android is not the recorded one: do not use this build"; rm -rf build/app/outputs/flutter-apk; exit 1; }

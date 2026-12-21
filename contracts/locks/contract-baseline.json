@@ -2,7 +2,7 @@
  "id": "contract-baseline",
  "kind": "contract_baseline_record",
  "title": "Contract baseline — configuration items, versions, checksums",
- "version": "0.4.3+files-moved-to-the-new-folder-plan",
+ "version": "0.4.4-dev.1+layer-rules-file",
  "date": "2026-12-21",
  "standard": "IEEE 828-2012 · EIA-649C (configuration identification, status accounting)",
  "contract_version": "0.5.0-dev.4+backup-errors-and-page-values",
@@ -317,8 +317,8 @@
   },
   {
    "path": "contracts/catalog.json",
-   "version": "0.1.4-dev.2+files-moved-to-the-new-folder-plan",
-   "sha256": "03041143b5344d7f4f40f4c38870c8fc656a4a03aa3179edea4602bb37035741",
+   "version": "0.1.5-dev.1+layer-rules-file",
+   "sha256": "4071a8ed840a2159cb3f4dc36c54d49d51c7998c0ec617f7ad4f06c82530fe65",
    "pending_changes": [
     "OD-1…OD-4 (open_decisions text on confirmation)",
     "HO-CT-13 (governance.docs_build)",
@@ -412,7 +412,7 @@
    "history": "contracts/CHANGELOG.md + contracts/changelog.json"
   },
   {
-   "path": "apps/backend/.importlinter.ini",
+   "path": "apps/backend/.importlinter.all.ini",
    "version": "versioned in git with the contract",
    "sha256": "58891d26f6e0ac84b178dda57c6a4918d4fd3515e2964699be3ec6b755e26244",
    "pending_changes": [
@@ -630,6 +630,17 @@
     "design/frontend/components_contract.json"
    ],
    "reason": "the Developer, 2026-12-21: files moved to the new folder plan 2.5.518 (docs/restructure/2026-12-21/README.md); only the paths written inside these files changed (for example contracts/spectral/ is now tools/spectral-rules/, .importlinter.ini is now apps/backend/.importlinter.ini); no operation, schema, field or error changed",
+   "status": "PROVISIONAL"
+  },
+  {
+   "id": "CR-API-17",
+   "date": "2026-12-21",
+   "items": [
+    "apps/backend/.importlinter.all.ini",
+    "apps/backend/.importlinter.ini",
+    "contracts/catalog.json"
+   ],
+   "reason": "the first back-end code exists. import-linter stops when a rule names a folder that is not there yet, so the locked rules moved, unchanged, to apps/backend/.importlinter.all.ini and config/scripts/gen_layer_rules.py writes apps/backend/.importlinter.ini from them for the features that exist; tests/integration/test_layer_rules.py proves the rules and that the written file is fresh. No rule, operation or schema changed",
    "status": "PROVISIONAL"
   }
  ]

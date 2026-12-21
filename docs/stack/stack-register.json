@@ -1,6 +1,6 @@
 {
  "id": "stack-register",
- "version": "0.1.0+locked-provisional",
+ "version": "0.1.1-dev.5+phone-permissions-added",
  "date": "2026-12-21",
  "status": "locked, PROVISIONAL (docs/stack/lock-record.json)",
  "checker": "tools/stack/check_stack.py",
@@ -88,6 +88,10 @@
    "decision": "docs/adr/0005-fixed-tools.json",
    "support_end": null,
    "found_in": [
+    {
+     "file": "db/.liquibase-version",
+     "pattern": "^(\\S+)"
+    },
     {
      "file": ".github/workflows/db-migrate.yml",
      "pattern": "download/v([\\d.]+)/"
@@ -875,6 +879,86 @@
    ],
    "note": "draws and checks the architecture model; never shipped",
    "released": null
+  },
+  {
+   "id": "ST-45",
+   "area": "path of the app's private folder",
+   "name": "path_provider",
+   "version": "2.1.7",
+   "licence": "BSD-3-Clause",
+   "scope": "app",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0023-app-folder-path.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/frontend/pubspec.yaml",
+     "pattern": "(?m)^  path_provider: (\\S+)"
+    }
+   ],
+   "note": "was already in the build through serious_python",
+   "released": null
+  },
+  {
+   "id": "ST-46",
+   "area": "fonts of the app",
+   "name": "Inter",
+   "version": "4.001",
+   "licence": "OFL-1.1",
+   "scope": "app",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0024-app-fonts.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/frontend/pubspec.yaml",
+     "pattern": "assets/fonts/Inter\\.ttf\\s+# (\\S+)"
+    }
+   ],
+   "note": "font file from github.com/google/fonts, unchanged; checksum in docs/stack/lock-record.json",
+   "released": null
+  },
+  {
+   "id": "ST-47",
+   "area": "fonts of the app",
+   "name": "JetBrains Mono",
+   "version": "2.211",
+   "licence": "OFL-1.1",
+   "scope": "app",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0024-app-fonts.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/frontend/pubspec.yaml",
+     "pattern": "assets/fonts/JetBrainsMono\\.ttf\\s+# (\\S+)"
+    }
+   ],
+   "note": "font file from github.com/google/fonts, unchanged; checksum in docs/stack/lock-record.json",
+   "released": null
+  },
+  {
+   "id": "ST-48",
+   "area": "checksum in the app",
+   "name": "crypto",
+   "version": "3.0.8",
+   "licence": "BSD-3-Clause",
+   "scope": "app",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0026-app-checksum.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": "apps/frontend/pubspec.yaml",
+     "pattern": "(?m)^  crypto: (\\S+)"
+    }
+   ],
+   "note": "only for the fault mark in shell.jsonl; it was in pubspec.lock before as a package of other packages",
+   "released": null
   }
  ],
  "not_needed": [
@@ -911,5 +995,15 @@
    "reason": "the engine owns the database"
   }
  ],
- "version_rule": "exact versions; a new release is taken only when it is at least 7 days old, except security fixes; versions proved in the engine trial are kept; released = date read from the official registry, null = not read yet"
+ "version_rule": "exact versions; a new release is taken only when it is at least 7 days old, except security fixes; versions proved in the engine trial are kept; released = date read from the official registry, null = not read yet",
+ "app_permissions": [
+  {
+   "name": "android.permission.INTERNET",
+   "reason": "the app talks to its own engine on 127.0.0.1, and the engine reads the public bond sources"
+  },
+  {
+   "name": "android.permission.USE_BIOMETRIC",
+   "reason": "the app lock uses the fingerprint, face or screen lock of the phone (SEC-02)"
+  }
+ ]
 }
