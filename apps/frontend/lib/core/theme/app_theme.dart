@@ -25,66 +25,85 @@ abstract final class AppText {
     fontFamily: 'Inter',
     fontSize: 24,
     fontWeight: FontWeight.w700,
+    letterSpacing: 0,
   );
   static const brand = TextStyle(
     fontFamily: 'Inter',
     fontSize: 22,
     fontWeight: FontWeight.w600,
+    letterSpacing: 0,
   );
   static const heading = TextStyle(
     fontFamily: 'Inter',
     fontSize: 18,
     fontWeight: FontWeight.w600,
+    letterSpacing: 0,
   );
   static const message = TextStyle(
     fontFamily: 'Inter',
     fontSize: 15,
     fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+  static const messageStrong = TextStyle(
+    fontFamily: 'Inter',
+    fontSize: 15,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 0,
   );
   static const body = TextStyle(
     fontFamily: 'Inter',
     fontSize: 14,
     fontWeight: FontWeight.w400,
+    letterSpacing: 0,
   );
   static const button = TextStyle(
     fontFamily: 'Inter',
     fontSize: 14,
     fontWeight: FontWeight.w500,
+    letterSpacing: 0,
   );
   static const help = TextStyle(
     fontFamily: 'Inter',
     fontSize: 13,
     fontWeight: FontWeight.w400,
+    letterSpacing: 0,
   );
   static const caption = TextStyle(
     fontFamily: 'Inter',
     fontSize: 12,
     fontWeight: FontWeight.w400,
+    letterSpacing: 0,
   );
   static const micro = TextStyle(
     fontFamily: 'Inter',
     fontSize: 11,
     fontWeight: FontWeight.w400,
+    letterSpacing: 0,
   );
   static const bar = TextStyle(
     fontFamily: 'Inter',
     fontSize: 16,
     fontWeight: FontWeight.w700,
+    letterSpacing: 0,
   );
   static const nav = TextStyle(
     fontFamily: 'Inter',
     fontSize: 11,
     fontWeight: FontWeight.w500,
+    letterSpacing: 0,
   );
   static const navCode = TextStyle(
     fontFamily: 'JetBrains Mono',
     fontSize: 11,
     fontWeight: FontWeight.w500,
+    letterSpacing: 0,
   );
   static const navActive = TextStyle(
     fontFamily: 'Inter',
     fontSize: 11,
     fontWeight: FontWeight.w700,
+    letterSpacing: 0,
   );
   static const codeFont = 'JetBrains Mono';
 }

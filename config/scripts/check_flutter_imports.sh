@@ -27,8 +27,12 @@ for f in files:
     feature, layer = place(parts)
     text = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group().count("\n"), f.read_text(encoding="utf-8"), flags=re.S)
     if parts[:2] != ("core", "theme"):
-        for m in re.finditer(r"\b(?:Color\(|Color\.from\w+\(|Colors\.(?!transparent\b)|fontSize:|fontFamily:)", text):
+        for m in re.finditer(r"\b(?:Color\(|Color\.(?:from\w+|new)\b|Colors\.(?!transparent\b)|fontSize:|fontFamily:)", text):
             bad.append(f"{f}:{text.count(chr(10), 0, m.start()) + 1} use the values of core/theme/app_theme.dart: {m.group()}")
+    may_store = layer == "data" if feature else parts[0] == "main.dart" or parts[:2] in {("core", "network"), ("core", "storage")}
+    if not may_store:
+        for m in re.finditer(r"\b\w*(?:MethodChannel|EventChannel|MessageChannel)\b", text):
+            bad.append(f"{f}:{text.count(chr(10), 0, m.start()) + 1} only data/, core/network/, core/storage/ and main.dart call the phone directly: {m.group()}")
     for m in re.finditer(r"""^\s*(?:import|export|part)\s+(?!of\b)([^;]+);""", text, re.M):
         n = text.count("\n", 0, m.start(1)) + 1
         for target in re.findall(r"""['"]([^'"]+)['"]""", m.group(1)):   # also conditional imports
@@ -54,8 +58,10 @@ for f in files:
                     no("use package:app/, not a relative path")
             elif feature and layer == "domain" and target.startswith("package:flutter/"):
                 no("domain/ has no Flutter import")
-            elif target.startswith(NETWORK) and not (layer == "data" if feature else parts[0] == "main.dart" or parts[:2] in {("core", "network"), ("core", "storage")}):
+            elif target.startswith(NETWORK) and not may_store:
                 no("only data/, core/network/, core/storage/ and main.dart have network, file or storage access")
+            elif not feature and parts[1:2] and parts[1] in HELPERS and target == "package:flutter/services.dart":
+                no("a helper does not call the phone")
 if bad:
     print(f"app import rules: {len(bad)} broken", *bad, sep="\n  ")
     sys.exit(1)

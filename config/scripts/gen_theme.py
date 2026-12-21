@@ -13,7 +13,7 @@ def group(name, about, rows):
 
 
 color = [f"{k} = Color(0xFF{v[1:].upper()})" for k, v in T["color"].items()]
-text = [f"{k} = TextStyle(\n    fontFamily: '{T['font'][v.get('font', 'text')]}',\n    fontSize: {v['size']},\n    fontWeight: FontWeight.w{v['weight']},\n  )" for k, v in T["text"].items()]
+text = [f"{k} = TextStyle(\n    fontFamily: '{T['font'][v.get('font', 'text')]}',\n    fontSize: {v['size']},\n    fontWeight: FontWeight.w{v['weight']},\n    letterSpacing: 0,\n  )" for k, v in T["text"].items()]
 number = {n: [f"double {k} = {v}" for k, v in T[n].items()] for n in ("space", "size", "radius")}
 BODY = f"""// Written by config/scripts/gen_theme.py from design/frontend/tokens.json: do not edit.
 import 'package:flutter/material.dart';

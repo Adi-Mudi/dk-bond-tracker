@@ -31,12 +31,42 @@ void main() {
   double turn(WidgetTester t) => t
       .widget<RotationTransition>(
         find.ancestor(
-          of: find.byIcon(Icons.sync),
+          of: find.byWidgetPredicate(
+            (w) => w is CustomPaint && w.painter is SyncSign,
+          ),
           matching: find.byType(RotationTransition),
         ),
       )
       .turns
       .value;
+
+  testWidgets('gaps and sizes are those of the locked screens', (tester) async {
+    double gap(Finder above, Finder below) =>
+        tester.getTopLeft(below).dy - tester.getBottomLeft(above).dy;
+    final name = find.text('DK Bond Alert'), icon = find.byType(Image);
+    await open(tester, show(const StartPage(), still: true));
+    final sign = find.ancestor(
+      of: find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter is SyncSign,
+      ),
+      matching: find.byType(Container),
+    );
+    expect(tester.getSize(icon), const Size(96, 96));
+    expect(tester.getSize(sign), const Size(40, 40));
+    expect((gap(icon, name), gap(name, sign)), (20, 24));
+
+    await open(tester, show(FaultPage(onRetry: () {}), still: true));
+    final message = find.text('We could not open the app right now.');
+    final button = find.byType(FilledButton);
+    expect(gap(icon, name), 20);
+    expect(gap(name, message), 14);
+    expect(gap(message, button), 28);
+    expect(gap(button, find.textContaining('Do not remove')), 24);
+    expect(tester.getSize(button).height, 48);
+    // The letters of the tests are wider than the real ones.
+    expect(tester.getSize(button).width, inInclusiveRange(180, 184));
+    expect(find.byType(Icon), findsNothing);
+  });
 
   testWidgets('the sign turns once in 2.4 seconds', (tester) async {
     await open(tester, show(const StartPage()));
