@@ -1,6 +1,6 @@
 {
  "id": "stack-decision-matrix",
- "version": "0.1.1+checksum-package-added",
+ "version": "0.1.2-dev.1+type-checker-added",
  "date": "2026-12-21",
  "scored_by": "Claude (tech lead); reviewers: AGY (security), OpenCode (developer)",
  "method": "pass / fail first (licence, Android support, not discontinued), then 1 (poor) to 5 (best) per criterion; total = sum of weight x score / 100; sensitivity = each weight moved by 10 points up and down, the others scaled",
@@ -625,6 +625,32 @@
    "why": "the app's own log marks equal faults with the same short SHA-256 mark (observability client_ux, HO-OBS-04). crypto comes from the Dart team and is already in the app through other packages, so nothing new is shipped",
    "risk": "none for security: the mark only groups faults, it protects nothing",
    "revisit": "the app needs encryption, for example for the backup (R-BUILD-04)"
+  },
+  {
+   "adr": "0029",
+   "slug": "python-type-check",
+   "area": "Python type check",
+   "component": "ST-49",
+   "chosen": "mypy 2.5.0",
+   "options": {
+    "mypy 2.5.0": [
+     5,
+     4,
+     5,
+     5,
+     5
+    ],
+    "Pyright": [
+     5,
+     4,
+     5,
+     3,
+     5
+    ]
+   },
+   "why": "runs in the same Python environment as our other checks; the engine passes its strict mode",
+   "risk": "none new: build tool only, never in the app",
+   "revisit": "it no longer supports our Python version"
   }
  ],
  "note_on_scores": "fit weighs most and compares with designs that are already locked, so a tool the design names starts ahead; that is intended: replacing it would reopen a lock"

@@ -3,6 +3,7 @@
 apps/backend/.importlinter.all.ini holds the rules for all 13 features (the design). import-linter stops with an error
 when a rule names a folder that is not there yet, so this tool leaves out only names without a folder or file.
 Run it after adding a feature. --check exits 1 when the written file is stale or a feature folder has no rules."""
+
 import configparser
 import sys
 from fnmatch import fnmatchcase
@@ -26,7 +27,9 @@ def build(root):
 
     def there(name):
         name = name.strip().strip("()").strip()
-        return not name.startswith("backend") or any(fnmatchcase(m, name) and m.count(".") == name.count(".") for m in have)
+        return not name.startswith("backend") or any(
+            fnmatchcase(m, name) and m.count(".") == name.count(".") for m in have
+        )
 
     full = configparser.ConfigParser(interpolation=None)
     full.read_string((root / "apps/backend/.importlinter.all.ini").read_text(encoding="utf-8"))
@@ -35,7 +38,11 @@ def build(root):
         row = dict(full[s])
         for key in ("containers", "source_modules", "forbidden_modules", "layers"):
             if key in row and not (key == "layers" and "containers" in row):
-                lines = [" | ".join(n.strip() for n in line.split("|") if there(n)) for line in row[key].split("\n") if line.strip()]
+                lines = [
+                    " | ".join(n.strip() for n in line.split("|") if there(n))
+                    for line in row[key].split("\n")
+                    if line.strip()
+                ]
                 row[key] = "\n" + "\n".join(line for line in lines if line)
         if any(not row[k].strip() for k in ("containers", "source_modules", "forbidden_modules", "layers") if k in row):
             continue

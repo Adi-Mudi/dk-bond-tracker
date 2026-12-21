@@ -1,4 +1,5 @@
 """Start of the engine in the order of design D8-3: settings, log, database, nonce, then the port."""
+
 import json
 import os
 import sys
@@ -25,7 +26,12 @@ def build(settings: Settings, changelog: Path) -> Flask:
     """The one place where the parts are put together."""
     database = Database(settings.data_dir / "bonds.db", changelog)
     database.prepare()
-    log.event("engine_started", buildType=settings.build, schemaVersion=database.schema_version, **build_facts(changelog.parent))
+    log.event(
+        "engine_started",
+        buildType=settings.build,
+        schemaVersion=database.schema_version,
+        **build_facts(changelog.parent),
+    )
     app = create_app(write_nonce(settings.data_dir))
     add_health(app, database.failed_check)
     return app
@@ -48,7 +54,8 @@ def run(changelog: Path) -> int:
     try:
         settings = Settings.from_env()
     except ConfigError as e:
-        print(f'{{"level": "CRITICAL", "event": "startup_failed", "key": "{e.key}"}}', file=sys.stderr)
+        line = f'{{"level": "CRITICAL", "event": "startup_failed", "key": "{e.key}"}}'
+        print(line, file=sys.stderr)  # noqa: T201 - the log cannot start yet
         return 2
     log.start(settings.data_dir, settings.log_level)
     try:

@@ -1,7 +1,7 @@
 {
  "id": "source-policy",
  "title": "Source policy: how the source is protected",
- "version": "0.1.0+written-rules-completed",
+ "version": "0.1.1-dev.4+two-update-rules-separated",
  "owner": "the Developer",
  "status": "open: signed at the end of step 3",
  "access": [
@@ -12,7 +12,8 @@
  "branches": [
   "Changes enter feat, main and dev by pull request only. contract-upgrade is the work branch of the team; feat is the integration and default branch.",
   "main, dev and feat are never deleted and their history is never overwritten.",
-  "One rule to bring a branch up to date: merge feat into it (CONTRIBUTING.md); no rebase of a branch that was pushed."
+  "A pull request from outside: when feat has moved on, merge feat into its branch (CONTRIBUTING.md); no rebase of a branch that was pushed.",
+  "The team's work branch moves to the new feat after each merge by fast-forward only (make sync), before any new work; no merge commit is made for it. New commits wait until then, so the graph stays a clean line."
  ],
  "merge": [
   "The checks test, layer-guard, structure-check and version-check are green. lint and database run only when their files change, so they are looked at by hand and are not required by GitHub.",
@@ -250,6 +251,11 @@
    "date": "2026-12-21",
    "what": "version job with its own key",
    "result": "release 2.2.1 made; its own push did not start a second release"
+  },
+  {
+   "date": "2026-12-21",
+   "what": "pull request 479 with planted mistakes, commit a3506e93",
+   "result": "check test failed, GitHub shows BLOCKED"
   }
  ],
  "changes_to_rules": "only after the Developer's yes; the change is written here with its date",
@@ -279,5 +285,14 @@
   "people": "one maintainer, AI agents write and review",
   "store_review": "none: no store in version 1"
  },
- "bypass": "only the key of the version job, only on feat: it writes the version commit after a merge. No person can go around the rules; this is an accepted difference from an empty list."
+ "bypass": "only the key of the version job, only on feat: it writes the version commit after a merge. No person can go around the rules; this is an accepted difference from an empty list.",
+ "exceptions": [
+  {
+   "date": "2026-12-21",
+   "rule": "shared history is never rewritten",
+   "what": "the last two commits of contract-upgrade (15c26a50, 2cc7185a) were replaced by one with the same files, because a version was not raised in one of them",
+   "approved": "the Developer, one time",
+   "never_again": "tools/git-hooks/ checks every commit and push on this computer; tests/integration/test_git_hooks.py repeats the mistake"
+  }
+ ]
 }

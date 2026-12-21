@@ -3,3 +3,32 @@ name = "dk-bond-tracker"
 version = "1.0.12"
 requires-python = "==3.13.*"
 dependencies = ["flask==3.1.3", "httpx==0.29.0", "openapi-core==0.23.1", "waitress==3.0.2"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+
+[tool.ruff.lint]
+# E F: errors · I: import order · UP: present Python · B: likely mistakes · C90: too many ways through a function · S: security
+# T20: no print · PLR0913 PLR0915: number of inputs, length · BLE: no catch-all · ERA: no dead code
+# DTZ: times with a zone · PGH TD003: a switched-off rule and a TODO name what they are about · RUF100: none left over
+select = [
+    "E", "F", "I", "UP", "B", "C90", "S", "T20", "PLR0913", "PLR0915", "BLE", "ERA", "DTZ", "PGH", "TD003", "RUF100",
+]
+
+[tool.ruff.lint.pycodestyle]
+max-line-length = 140                                            # the format keeps code at 120; a comment or a text may be longer
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "E402"]                                 # a test asserts, and sets its path before the imports
+"run_dev.py" = ["E402"]                                          # sets the path of the database steps first
+"**/config/scripts/*.py" = ["S603", "S607", "C901", "E741", "T201", "PLR"]      # tools of the build, not in the app; they call git and gh
+
+[tool.mypy]
+strict = true
+python_version = "3.13"
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = ["waitress", "migrate"]                                 # waitress has no types; migrate.py is built from the locked database steps
+ignore_missing_imports = true

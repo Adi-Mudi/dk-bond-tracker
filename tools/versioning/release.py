@@ -43,6 +43,7 @@ TYPES = {"feat", "fix", "docs", "style", "refactor", "perf", "test", "build", "c
 SECTION = {"feat": "Added", "fix": "Fixed", "perf": "Changed", "refactor": "Changed", "revert": "Removed"}
 CHANGELOG = "CHANGELOG.md"
 RELEASE_PREFIX = "chore(release):"
+SUBJECT_MAX = 72
 
 
 def git(*a, check=True):
@@ -74,6 +75,8 @@ def check_commit(subject):
     if parse_commit(subject) is None:
         return (f"commit '{subject[:70]}' is not a Conventional Commit — start with a type: "
                 f"feat: / fix: / docs: / chore: / ci: / refactor: / test: (add ! for a breaking change)")
+    if len(subject) > SUBJECT_MAX and not subject.startswith(RELEASE_PREFIX):
+        return f"commit '{subject[:70]}…' has {len(subject)} characters; at most {SUBJECT_MAX} (say the rest in the body)"
     return None
 
 
@@ -238,6 +241,8 @@ def self_test():
     eq(parse_commit("refactor: x", "BREAKING CHANGE: api")[2], True, "footer breaking")
     eq(parse_commit("db-claude: CR-011 fixes"), None, "not conventional")
     eq(check_commit("Merge pull request #1 from x"), None, "merge allowed")
+    eq(check_commit("fix: " + "x" * 67), None, "72 characters allowed")
+    eq(check_commit("fix: " + "x" * 68) is None, False, "73 characters refused")
     c = [("a1", "fix", None, False, "correct seed priority order"), ("b2", "feat", "db", False, "add payment exit rule"),
          ("c3", "docs", None, False, "explain tags")]
     eq(plan(c, (1, 1, 0))[0], "1.2.0+add-payment-exit-rule", "minor bump + suffix from feat")

@@ -1,0 +1,83 @@
+{
+ "id": "implementation-step5-gate",
+ "title": "Gate of step 5, Switch on the code rules",
+ "version": "0.1.0-dev.5+last-round-noted",
+ "status": "open",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-21",
+ "updatedOn": "2026-12-21",
+ "flow": "tools/implementation-flow-checklist.json step 5",
+ "checkpoints": [
+  {
+   "id": "5.1",
+   "title": "UNFORMATTED FILE BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "pull request 479, commit a3506e93: test failed and the merge was BLOCKED, 2026-12-21"
+  },
+  {
+   "id": "5.2",
+   "title": "TYPE ERROR BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "pull request 479, commit a3506e93: test failed and the merge was BLOCKED, 2026-12-21"
+  },
+  {
+   "id": "5.3",
+   "title": "LAYER VIOLATION BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_layer_rules.py"
+   ],
+   "note": "planted breaks fail; layer-guard is demanded on GitHub"
+  },
+  {
+   "id": "5.4",
+   "title": "PLANTED WEAKNESS BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_code_rules.py",
+    "config/scripts/check_keys.py"
+   ],
+   "note": "pull request 479, commit a3506e93: test failed and the merge was BLOCKED, 2026-12-21; key names that Ruff does not know: check_keys.py, planted and refused in the test"
+  },
+  {
+   "id": "5.5",
+   "title": "COVERAGE DROP BLOCKED",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/check_coverage.py",
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "70% is refused, 80% passes; on GitHub in step 6"
+  },
+  {
+   "id": "5.6",
+   "title": "CODE QUALITY LOCK SIGNED",
+   "status": "pending",
+   "evidence": [
+    "docs/coding-standards.json"
+   ],
+   "note": "PROVISIONAL, after the audit"
+  }
+ ],
+ "checklist_status": "docs/build/step5-checklist-status.json",
+ "counts": {
+  "pass": 132,
+  "partial": 94,
+  "pending": 17,
+  "n/a": 35
+ },
+ "decision": "pending: the audit and the signature",
+ "conditions": [
+  "docs/build/build-plan.json#C4"
+ ],
+ "auditors": {
+  "Kimi": "round 1 on 2cc7185a: FAIL (10 real, 6 minor); round 2 on 3ce23faf: FAIL (1 real, 7 minor); all repaired or shown as partial",
+  "OpenCode": "round 1 on 2cc7185a: PASS-WITH-MINORS (3 minor); round 2 on 3ce23faf: PASS-WITH-MINORS (1 minor); all repaired"
+ }
+}

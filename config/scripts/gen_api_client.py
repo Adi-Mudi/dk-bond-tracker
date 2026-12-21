@@ -1,7 +1,9 @@
 """Writes the app's API client from the contract (contracts/openapi.yaml). --check exits 1 when it is stale.
 
-Output: engine_api.dart, and its test, which makes every call once with the contract's own examples. Decision: docs/adr/0025-api-client-generator.json.
+Output: engine_api.dart, and its test, which makes every call once with the contract's own examples.
+Decision: docs/adr/0025-api-client-generator.json.
 A shape the script does not know stops it; nothing is guessed."""
+
 import json
 import re
 import sys
@@ -19,8 +21,8 @@ ENUM_WORDS = KEYWORDS | {"values", "index", "name", "wire", "parse", "unrecogniz
 SIMPLE = {"string": "String", "integer": "int", "boolean": "bool", "number": "double"}
 files: dict[Path, dict] = {}
 cases: list[str] = []
-classes: dict[str, str] = {}   # Dart name -> code
-origin: dict[str, str] = {}    # Dart name -> the schema it came from
+classes: dict[str, str] = {}  # Dart name -> code
+origin: dict[str, str] = {}  # Dart name -> the schema it came from
 
 
 def load(path):
@@ -75,7 +77,12 @@ def shape(s, name, base, want_value=False):
         q = "?" if item_null else ""
         r = f"x == null ? null : {read('x')}" if item_null else read("x")
         w = f"x == null ? null : {write('x')}" if item_null else write("x")
-        return f"List<{kind}{q}>", nullable, lambda x: f"[for (final x in {x} as List<dynamic>) {r}]", lambda x: f"[for (final x in {x}) {w}]"
+        return (
+            f"List<{kind}{q}>",
+            nullable,
+            lambda x: f"[for (final x in {x} as List<dynamic>) {r}]",
+            lambda x: f"[for (final x in {x}) {w}]",
+        )
     if "enum" in s:
         make_enum(name, [v for v in s["enum"] if v is not None], base)
         return name, nullable, lambda x: f"{name}.parse({x})", lambda x: f"{x}.wire"
@@ -109,7 +116,7 @@ def make_enum(name, values, base):
 def make_class(name, s, base):
     if not claim(name, json.dumps(s, sort_keys=True, default=str)):
         return
-    classes[name] = ""   # a shape may name itself
+    classes[name] = ""  # a shape may name itself
     needed = set(s.get("required", []))
     params, fields, reads, writes = [], [], [], []
     for key, p in s["properties"].items():
@@ -119,14 +126,21 @@ def make_class(name, s, base):
             q = "?" if nullable else ""
             params.append(f"required this.{f}")
             reads.append(f"{f}: {j} == null ? null : {read(j)}" if nullable else f"{f}: {read(j)}")
-            writes.append(f"'{key}': {f} == null ? null : {write(f + '!')}" if nullable and write("x") != "x" else f"'{key}': {write(f)}")
+            writes.append(
+                f"'{key}': {f} == null ? null : {write(f + '!')}"
+                if nullable and write("x") != "x"
+                else f"'{key}': {write(f)}"
+            )
         elif nullable:
             # Left out and null mean different things in a partial change.
             kind, q = f"Sent<{kind}>", "?"
             params.append(f"this.{f}")
             reads.append(f"{f}: !json.containsKey('{key}') ? null : Sent({j} == null ? null : {read(j)})")
             inner = f"{f}!.value"
-            writes.append(f"if ({f} != null) '{key}': " + (inner if write("x") == "x" else f"{inner} == null ? null : {write(inner + '!')}"))
+            writes.append(
+                f"if ({f} != null) '{key}': "
+                + (inner if write("x") == "x" else f"{inner} == null ? null : {write(inner + '!')}")
+            )
         else:
             q = "?"
             params.append(f"this.{f}")
@@ -135,13 +149,13 @@ def make_class(name, s, base):
         fields.append(f"  final {kind}{q} {f};\n")
     nl = ",\n        "
     classes[name] = f"""class {name} {{
-  const {name}({{{', '.join(params)}}});
+  const {name}({{{", ".join(params)}}});
 
   factory {name}.fromJson(Map<String, dynamic> json) => {name}(
         {nl.join(reads)},
       );
 
-{''.join(fields)}
+{"".join(fields)}
   Map<String, dynamic> toJson() => {{
         {nl.join(writes)},
       }};
@@ -184,8 +198,8 @@ def case(path, shared, method, o, status, body_kind, good):
     answer = text_of(content["application/json"]["example"]) if content else "null"
     go = f"api.{o['operationId']}({', '.join(call)})"
     value = f"(await {go}).value.toJson()" if content else f"{go}.then((_) => null)"
-    return f"""  testWidgets('{o['operationId']}', (_) => check(
-    '{method.upper()}', {dart_text(path)}, {text_of(query)}, {text_of(body['example']) if body else 'null'}, {status}, {answer},
+    return f"""  testWidgets('{o["operationId"]}', (_) => check(
+    '{method.upper()}', {dart_text(path)}, {text_of(query)}, {text_of(body["example"]) if body else "null"}, {status}, {answer},
     (api) async => {value},
   ));
 """
@@ -247,7 +261,7 @@ def operation(path, shared, method, o):
     if "content" not in good:
         return f"{doc}  Future<void> {op}({params}) => _client.send({call}, operation: '{op}', read: (_, _) {{}});\n"
     kind, _, read, _ = shape(good["content"]["application/json"]["schema"], name + "Answer", CONTRACT)
-    return f"{doc}  Future<Answer<{kind}>> {op}({params}) => _client.send({call}, operation: '{op}', read: (json, etag) => Answer({read('json')}, etag: etag));\n"
+    return f"{doc}  Future<Answer<{kind}>> {op}({params}) => _client.send({call}, operation: '{op}', read: (json, etag) => Answer({read('json')}, etag: etag));\n"  # noqa: E501 - one line of a Dart file
 
 
 api = load(CONTRACT)
@@ -310,8 +324,8 @@ Future<void> check(String method, String path, String query, String? body, int s
 }}
 
 void main() {{
-{''.join(cases)}}}
-"""
+{"".join(cases)}}}
+"""  # noqa: E501 - text of a Dart file
 if __name__ == "__main__":
     if "--check" in sys.argv:
         ok = all(f.exists() and f.read_text(encoding="utf-8") == text for f, text in ((OUT, BODY), (TEST, TEST_BODY)))

@@ -1,4 +1,5 @@
 """The engine starts in the designed order and getHealth tells the truth."""
+
 import json
 import logging
 import os
@@ -78,12 +79,25 @@ def check_problem(response, path):
     assert response.json["status"] == response.status_code and response.json.get("instance") in (None, path)
 
 
-@pytest.mark.parametrize(("error", "status", "code"), [
-    (ValidationFailed("month must match YYYY-MM.", errors=[("/month", "must match YYYY-MM")]), 400, "validationError"),
-    (AuthRequired(), 401, "authRequired"), (NotFound(), 404, "notFound"), (Conflict(), 409, "conflict"),
-    (RateLimited(30), 429, "rateLimited"), (UpstreamFailed(), 502, "fetchFailed"),
-    (BadRequest(), 400, "validationError"), (NotAcceptable(), 406, "validationError"),
-    (UnsupportedMediaType(), 415, "validationError"), (ValueError("INE0007070001"), 500, "internalError")])
+@pytest.mark.parametrize(
+    ("error", "status", "code"),
+    [
+        (
+            ValidationFailed("month must match YYYY-MM.", errors=[("/month", "must match YYYY-MM")]),
+            400,
+            "validationError",
+        ),
+        (AuthRequired(), 401, "authRequired"),
+        (NotFound(), 404, "notFound"),
+        (Conflict(), 409, "conflict"),
+        (RateLimited(30), 429, "rateLimited"),
+        (UpstreamFailed(), 502, "fetchFailed"),
+        (BadRequest(), 400, "validationError"),
+        (NotAcceptable(), 406, "validationError"),
+        (UnsupportedMediaType(), 415, "validationError"),
+        (ValueError("INE0007070001"), 500, "internalError"),
+    ],
+)
 def test_every_error_has_the_contract_form(engine, error, status, code):
     client, headers, folder = engine
 
@@ -142,7 +156,18 @@ def test_nonce_file_is_private_and_new_at_each_start(engine):
     assert headers["X-DKBT-Nonce"] not in log_text(folder)
 
 
-@pytest.mark.parametrize(("key", "value"), [("DKBT_DATA_DIR", "/none"), ("DKBT_DATA_DIR", ""), ("DKBT_PORT", "80"), ("DKBT_PORT", "x"), ("DKBT_BUILD", "test"), ("DKBT_SECRETS_PORT", "x"), ("ENGINE_LOG_LEVEL", "LOUD")])
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("DKBT_DATA_DIR", "/none"),
+        ("DKBT_DATA_DIR", ""),
+        ("DKBT_PORT", "80"),
+        ("DKBT_PORT", "x"),
+        ("DKBT_BUILD", "test"),
+        ("DKBT_SECRETS_PORT", "x"),
+        ("ENGINE_LOG_LEVEL", "LOUD"),
+    ],
+)
 def test_wrong_setting_stops_the_start_and_names_only_the_key(tmp_path, monkeypatch, capsys, key, value):
     env = {"DKBT_DATA_DIR": str(tmp_path), "DKBT_BUILD": "debug", key: value}
     with pytest.raises(ConfigError) as e:
@@ -194,7 +219,13 @@ def test_log_hides_private_values(tmp_path):
         log.event("internal_error", **log.error_fields(e))
     log.stop()
     text = log_text(tmp_path)
-    assert "secret" not in text and "INE002A01018" not in text and "@mail" not in text and "ya29" not in text and "1//0" not in text
+    assert (
+        "secret" not in text
+        and "INE002A01018" not in text
+        and "@mail" not in text
+        and "ya29" not in text
+        and "1//0" not in text
+    )
     assert "25,000" not in text and "amount # for ***" in text and "surprise" not in text
     assert {"password", "authorization"} <= log.NEVER
     assert "ValueError" in text and logging.getLogger("engine").handlers == []
@@ -214,7 +245,10 @@ def test_entry_point_runs_as_the_phone_runs_it(tmp_path, monkeypatch):
     monkeypatch.setattr(migrate, "__file__", str(tmp_path / "migrate.py"))
     used = []
     monkeypatch.setattr(start, "main", lambda folder: used.append(folder) or 0)
-    exec(compile((ROOT / "apps/backend/src/main.py").read_text(encoding="utf-8"), "main.py", "exec"), {"__name__": "__main__"})  # noqa: S102 — our own file
+    exec(  # noqa: S102 - our own start file, run the way Android runs it
+        compile((ROOT / "apps/backend/src/main.py").read_text(encoding="utf-8"), "main.py", "exec"),
+        {"__name__": "__main__"},
+    )
     assert used == [tmp_path / "on-device"]
 
 
@@ -232,12 +266,18 @@ def test_stop_marker_is_written_also_after_an_unexpected_error(tmp_path, monkeyp
 
 
 def test_error_codes_are_those_of_the_contract_catalog():
-    rows = json.loads((ROOT / "contracts/shared-conventions.json").read_text(encoding="utf-8"))["$defs"]["ErrorCode"]["x-catalog"]
+    rows = json.loads((ROOT / "contracts/shared-conventions.json").read_text(encoding="utf-8"))["$defs"]["ErrorCode"][
+        "x-catalog"
+    ]
     catalog = {r["code"]: r for r in rows}
-    ours = [(c.code, c.status, c.title) for c in AppError.__subclasses__() if c.__module__ == "backend.src.shared.errors"]
+    ours = [
+        (c.code, c.status, c.title) for c in AppError.__subclasses__() if c.__module__ == "backend.src.shared.errors"
+    ]
     assert len(ours) == 6
     examples = {}
-    for answer in yaml.safe_load((ROOT / "contracts/openapi.yaml").read_text(encoding="utf-8"))["components"]["responses"].values():
+    for answer in yaml.safe_load((ROOT / "contracts/openapi.yaml").read_text(encoding="utf-8"))["components"][
+        "responses"
+    ].values():
         for media in answer.get("content", {}).values():
             for e in [media.get("example"), *(x.get("value") for x in media.get("examples", {}).values())]:
                 if isinstance(e, dict) and "code" in e:
@@ -254,7 +294,11 @@ def test_log_events_are_those_of_the_design():
         want_level, text = detail["event_catalog"][name]
         words = {w.split(" (")[0].strip() for w in re.sub(r"\([^)]*\)", "", text).split(",")}
         assert (level, fields) == (want_level, words), name
-    used = {m for f in (ROOT / "apps/backend/src").rglob("*.py") for m in re.findall(r'log\.event\("(\w+)"', f.read_text(encoding="utf-8"))}
+    used = {
+        m
+        for f in (ROOT / "apps/backend/src").rglob("*.py")
+        for m in re.findall(r'log\.event\(\s*"(\w+)"', f.read_text(encoding="utf-8"))
+    }
     assert used == set(log.EVENTS)
 
 
@@ -274,6 +318,9 @@ def test_every_connection_has_the_settings_of_the_design(tmp_path):
     database = Database(tmp_path / "bonds.db", CHANGELOG)
     database.prepare()
     conn = database.connect()
-    got = [conn.execute(f"PRAGMA {p}").fetchone()[0] for p in ("foreign_keys", "secure_delete", "trusted_schema", "journal_mode", "synchronous", "busy_timeout")]
+    got = [
+        conn.execute(f"PRAGMA {p}").fetchone()[0]
+        for p in ("foreign_keys", "secure_delete", "trusted_schema", "journal_mode", "synchronous", "busy_timeout")
+    ]
     conn.close()
     assert got == [1, 1, 0, "wal", 1, 5000]

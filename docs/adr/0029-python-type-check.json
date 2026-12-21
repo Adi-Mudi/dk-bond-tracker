@@ -1,0 +1,44 @@
+{
+ "id": "ADR-0029",
+ "title": "Stack: Python type check",
+ "version": "0.1.2+type-checker-added",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-21",
+ "decision_makers": "Claude (tech lead), delegated 2026-12-17",
+ "consulted": "AGY (security), OpenCode (developer)",
+ "register_component": "ST-49",
+ "decision_outcome": "mypy 2.5.0",
+ "reason": "runs in the same Python environment as our other checks; the engine passes its strict mode",
+ "considered_options": [
+  {
+   "option": "mypy 2.5.0",
+   "scores": {
+    "fit": 5,
+    "security": 4,
+    "upkeep": 5,
+    "simple": 5,
+    "exit": 5
+   },
+   "total": 4.75,
+   "result": "chosen"
+  },
+  {
+   "option": "Pyright",
+   "scores": {
+    "fit": 5,
+    "security": 4,
+    "upkeep": 5,
+    "simple": 3,
+    "exit": 5
+   },
+   "total": 4.45,
+   "result": "rejected: lower total"
+  }
+ ],
+ "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "accepted_risk": "none new: build tool only, never in the app",
+ "revisit_when": "it no longer supports our Python version",
+ "matrix": "docs/stack/decision-matrix.json",
+ "generated_by": "tools/stack/gen_decisions.py"
+}

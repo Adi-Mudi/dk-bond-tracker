@@ -1,4 +1,5 @@
 """getHealth: 200 only when the database file is ready for reads and writes (design S10-L3-5.2)."""
+
 from collections.abc import Callable
 
 from flask import Flask, Response, g, jsonify
@@ -15,5 +16,7 @@ def add_health(app: Flask, failed_check: Callable[[], str | None]) -> None:
         failed = failed_check()
         if failed is None:
             return jsonify(status="ok", version=API_VERSION)
-        log.event("internal_error", requestId=g.request_id, operationId="getHealth", excType="HealthCheckFailed", stack=failed)
+        log.event(
+            "internal_error", requestId=g.request_id, operationId="getHealth", excType="HealthCheckFailed", stack=failed
+        )
         return problem(*INTERNAL)

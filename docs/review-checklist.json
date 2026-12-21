@@ -1,0 +1,116 @@
+{
+ "id": "review-checklist",
+ "title": "Review checklist",
+ "version": "0.1.0-dev.2+architecture-change-added",
+ "status": "PROVISIONAL; the Developer signs at the end",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-21",
+ "roles": [
+  {
+   "role": "author",
+   "who": "Claude",
+   "does": "tests, checks and own reading before the review; answers every finding"
+  },
+  {
+   "role": "auditors",
+   "who": "Kimi and OpenCode (AGY from 2026-12-27)",
+   "does": "read the whole change against this list and tools/; one of them looks at security"
+  },
+  {
+   "role": "code owner",
+   "who": "the Developer",
+   "does": "decides; says yes to a merge of code"
+  }
+ ],
+ "type_by_risk": "docs/source-policy.json, review.by_risk",
+ "before": "all checks are green",
+ "approve_when": "the change makes the whole better and no REAL finding is open; MINOR ones do not block",
+ "questions": [
+  {
+   "id": "RQ-01",
+   "ask": "design baseline and contract are followed"
+  },
+  {
+   "id": "RQ-02",
+   "ask": "right result, edges and error paths"
+  },
+  {
+   "id": "RQ-03",
+   "ask": "tests cover the change and its failures"
+  },
+  {
+   "id": "RQ-04",
+   "ask": "input, access, secrets and log against the coding standards"
+  },
+  {
+   "id": "RQ-05",
+   "ask": "readable; a question is answered by better code"
+  },
+  {
+   "id": "RQ-06",
+   "ask": "page: words for the screen reader, contrast 4.5:1, order, targets of 48 dp"
+  },
+  {
+   "id": "RQ-07",
+   "ask": "logs as the design lists them"
+  },
+  {
+   "id": "RQ-08",
+   "ask": "names, size and layer rules hold"
+  },
+  {
+   "id": "RQ-09",
+   "ask": "each new failure gives the contract's error and is logged once"
+  },
+  {
+   "id": "RQ-10",
+   "ask": "no query per row, no list without a limit, no heavy work in the page"
+  },
+  {
+   "id": "RQ-11",
+   "ask": "older saved data still opens"
+  },
+  {
+   "id": "RQ-12",
+   "ask": "database change: way back and no lock"
+  },
+  {
+   "id": "RQ-13",
+   "ask": "new personal data is in the data list"
+  },
+  {
+   "id": "RQ-14",
+   "ask": "a new package has a reason, licence and upkeep check"
+  },
+  {
+   "id": "RQ-15",
+   "ask": "tests check behaviour, no fixed waits, three runs in a row pass"
+  },
+  {
+   "id": "RQ-16",
+   "ask": "documents changed too"
+  },
+  {
+   "id": "RQ-17",
+   "ask": "unfinished work is behind a flag with an end"
+  },
+  {
+   "id": "RQ-18",
+   "ask": "AI code is read line by line and its packages exist"
+  },
+  {
+   "id": "RQ-19",
+   "ask": "the acceptance points of the feature are met"
+  },
+  {
+   "id": "RQ-20",
+   "ask": "every new loop, retry and list has its limit"
+  }
+ ],
+ "afterwards": [
+  "an idea outside the change becomes an issue",
+  "a finding seen three times in 30 days becomes a check"
+ ],
+ "changes": "by pull request",
+ "architecture_change": "a change of the layers, the contract or a locked design is first shown to the Developer in plain words; the decision stands in docs/adr/"
+}

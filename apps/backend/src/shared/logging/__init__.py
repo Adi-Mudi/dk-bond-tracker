@@ -1,6 +1,7 @@
 """One log file of JSON lines, on the phone only (design S9-L4-6.2, field dictionary in errors-detail.json).
 
 A record is an event name plus named fields. Free text is not accepted, and every value is masked before it is written."""
+
 import hashlib
 import json
 import logging
@@ -13,7 +14,19 @@ from pathlib import Path
 
 FILE_BYTES, OLD_FILES = 1_000_000, 3  # 4 MB, and 1 MB for the app's own shell.jsonl
 KEEP_DAYS, STACK_CHARS = 7, 8000
-NEVER = {"amount", "isin", "nonce", "token", "email", "body", "query_values", "code_verifier", "state", "password", "authorization"}
+NEVER = {
+    "amount",
+    "isin",
+    "nonce",
+    "token",
+    "email",
+    "body",
+    "query_values",
+    "code_verifier",
+    "state",
+    "password",
+    "authorization",
+}
 MASKS = re.compile(r"\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b|[\w.+-]+@[\w-]+\.[\w.]+|ya29\.[\w-]+|1//[\w-]+")
 SEVERITY = {"DEBUG": 5, "INFO": 9, "WARNING": 13, "ERROR": 17, "CRITICAL": 21}
 NUMBERS = re.compile(r"\d[\d,.]*\d")
@@ -42,7 +55,14 @@ def clean(value: object) -> object:
 class JsonLines(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         now = datetime.fromtimestamp(record.created, UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
-        row = {"ts": now, "level": record.levelname, "severityNumber": SEVERITY[record.levelname], "event": record.getMessage(), "service": "engine", "logSchema": 1}
+        row = {
+            "ts": now,
+            "level": record.levelname,
+            "severityNumber": SEVERITY[record.levelname],
+            "event": record.getMessage(),
+            "service": "engine",
+            "logSchema": 1,
+        }
         row.update(getattr(record, "fields", {}))
         return json.dumps(clean(row), ensure_ascii=False)
 
@@ -54,7 +74,9 @@ def start(data_dir: Path, level: str) -> None:
     for file in folder.glob("engine.jsonl*"):
         if file.stat().st_mtime < oldest:
             file.unlink()
-    handler = logging.handlers.RotatingFileHandler(folder / "engine.jsonl", maxBytes=FILE_BYTES, backupCount=OLD_FILES, encoding="utf-8")
+    handler = logging.handlers.RotatingFileHandler(
+        folder / "engine.jsonl", maxBytes=FILE_BYTES, backupCount=OLD_FILES, encoding="utf-8"
+    )
     handler.setFormatter(JsonLines())
     stop()
     _log.addHandler(handler)
@@ -78,11 +100,18 @@ def event(name: str, **fields: object) -> None:
 def error_fields(error: BaseException) -> dict[str, str]:
     """Class, message and call places of an error. The message can repeat what the owner typed, so its numbers are hidden too."""
     places = [f"{f.name} {Path(f.filename).name}:{f.lineno}" for f in traceback.extract_tb(error.__traceback__)]
-    return {"excType": type(error).__name__, "stack": " < ".join([NUMBERS.sub("#", MASKS.sub("***", str(error))), *reversed(places)])[:STACK_CHARS]}
+    return {
+        "excType": type(error).__name__,
+        "stack": " < ".join([NUMBERS.sub("#", MASKS.sub("***", str(error))), *reversed(places)])[:STACK_CHARS],
+    }
 
 
 def fingerprint(error: BaseException, operation_id: str | None) -> str:
     """The same fault gets the same short mark, so faults can be counted: class, innermost place in our code, operation."""
-    ours = [f"{f.filename.rsplit('backend/src/', 1)[1]}:{f.name}" for f in traceback.extract_tb(error.__traceback__) if "backend/src/" in f.filename]
+    ours = [
+        f"{f.filename.rsplit('backend/src/', 1)[1]}:{f.name}"
+        for f in traceback.extract_tb(error.__traceback__)
+        if "backend/src/" in f.filename
+    ]
     text = "|".join([type(error).__name__, ours[-1] if ours else "", operation_id or ""])
     return hashlib.sha256(text.encode()).hexdigest()[:12]

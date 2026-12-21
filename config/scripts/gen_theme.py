@@ -1,4 +1,5 @@
 """Writes apps/frontend/lib/core/theme/app_theme.dart from design/frontend/tokens.json. --check exits 1 when it is stale."""
+
 import json
 import sys
 from pathlib import Path
@@ -13,7 +14,11 @@ def group(name, about, rows):
 
 
 color = [f"{k} = Color(0xFF{v[1:].upper()})" for k, v in T["color"].items()]
-text = [f"{k} = TextStyle(\n    fontFamily: '{T['font'][v.get('font', 'text')]}',\n    fontSize: {v['size']},\n    fontWeight: FontWeight.w{v['weight']},\n    letterSpacing: 0,\n  )" for k, v in T["text"].items()]
+text = [
+    f"{k} = TextStyle(\n    fontFamily: '{T['font'][v.get('font', 'text')]}',\n    fontSize: {v['size']},\n"
+    f"    fontWeight: FontWeight.w{v['weight']},\n    letterSpacing: 0,\n  )"
+    for k, v in T["text"].items()
+]
 number = {n: [f"double {k} = {v}" for k, v in T[n].items()] for n in ("space", "size", "radius")}
 BODY = f"""// Written by config/scripts/gen_theme.py from design/frontend/tokens.json: do not edit.
 import 'package:flutter/material.dart';
@@ -25,7 +30,7 @@ import 'package:flutter/material.dart';
 {group("AppRadius", "Round corners.", number["radius"])}
 /// The one theme of the app.
 final ThemeData appTheme = ThemeData(
-  fontFamily: '{T['font']['text']}',
+  fontFamily: '{T["font"]["text"]}',
   scaffoldBackgroundColor: AppColor.canvas,
   colorScheme: const ColorScheme.light(
     primary: AppColor.accent,
@@ -70,7 +75,9 @@ final ThemeData appTheme = ThemeData(
 """
 if "--check" in sys.argv:
     android = (ROOT / "apps/frontend/android/app/src/main/res/values/colors.xml").read_text(encoding="utf-8")
-    ok = OUT.exists() and OUT.read_text(encoding="utf-8") == BODY and f'name="canvas">{T["color"]["canvas"]}<' in android
+    ok = (
+        OUT.exists() and OUT.read_text(encoding="utf-8") == BODY and f'name="canvas">{T["color"]["canvas"]}<' in android
+    )
     print("app theme:", "fresh" if ok else "stale: run config/scripts/gen_theme.py")
     sys.exit(not ok)
 OUT.write_text(BODY, encoding="utf-8")

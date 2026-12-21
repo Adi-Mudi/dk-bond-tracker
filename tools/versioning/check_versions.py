@@ -20,7 +20,8 @@ ADDS or CHANGES (compared with the base branch):
 Files the PR does not touch keep their current version until their next change.
 Excluded: legacy/, node_modules/, tools/templates/ (forms of the checklist kit, not records).
 
-Usage:  python3 tools/versioning/check_versions.py --base origin/feat      (CI)
+Usage:  python3 tools/versioning/check_versions.py --base origin/feat      (CI, and before a push)
+        python3 tools/versioning/check_versions.py --staged                (before a commit: tools/git-hooks/pre-commit)
         python3 tools/versioning/check_versions.py --self-test
 """
 import argparse
@@ -172,6 +173,13 @@ def form_problem(path, old_text, new_text, exempt):
     return []
 
 
+def check_start(path, start, versions):
+    """The first commit of the branch that changed the file must already raise its version."""
+    if versions and start is not None and versions[0] == start:
+        return [f"{path}: the first change on this branch kept the version '{start}' — raise it in the same commit"]
+    return []
+
+
 def check_history(path, versions):
     """Problems in the branch's own commits for one file: versions = the file's version after each
     commit that changed it, oldest first. Once the -dev.N form appears, the number stays the same
@@ -217,8 +225,32 @@ def changed_files(base):
     names = git("diff", "--name-only", "--diff-filter=AM", f"{base}...HEAD")
     if names is None:
         sys.exit(f"cannot diff against '{base}' — fetch it first (actions/checkout with fetch-depth: 0)")
+    return wanted(names)
+
+
+def wanted(names):
     return [n for n in names.split() if n.endswith((".json", ".yaml", ".yml"))
             and not n.startswith(EXCLUDE_PREFIX) and n not in EXCLUDE_FILES and "node_modules/" not in n]
+
+
+def staged_problems(base):
+    """Problems the prepared commit (the git index) would bring: found here, they are still easy to repair.
+    A merge is left out: its files were checked on the way in, and the push checks the result."""
+    if git("rev-parse", "-q", "--verify", "MERGE_HEAD") is not None:
+        return 0, []
+    names = git("diff", "--cached", "--name-only", "--diff-filter=AM", "HEAD")
+    if names is None or git("rev-parse", "-q", "--verify", base) is None:
+        sys.exit(f"cannot compare the prepared commit with '{base}' — run: git fetch origin")
+    files, problems, base_lined = wanted(names), [], baselined_paths()
+    fork = (git("merge-base", base, "HEAD") or base).strip()
+    for f in files:
+        old, new = git("show", f"{base}:{f}"), git("show", f":{f}")
+        start = start_text(base, f) if branch_shas(base, f) else git("show", f"{fork}:{f}")
+        problems += check_one(f, old, new, start, f in base_lined)
+        versions = [*branch_versions(base, f), read_version(new, f)]
+        problems += check_history(f, versions) + check_start(f, read_version(start, f) if start else None, versions[:-1])
+        problems += form_problem(f, old, new, f in base_lined)
+    return len(files), problems
 
 
 def self_test():
@@ -292,16 +324,24 @@ def self_test():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="origin/feat")
+    ap.add_argument("--staged", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
     if a.self_test:
         return self_test()
+    if a.staged:
+        n, problems = staged_problems(a.base)
+        for p in problems:
+            print("ERROR " + p)
+        print(f"version-check: {n} versioned file(s) in the prepared commit · {len(problems)} problem(s)")
+        return 1 if problems else 0
     problems = []
     files = changed_files(a.base)
     base_lined = baselined_paths()
     for f in files:
         problems += check_one(f, git("show", f"{a.base}:{f}"), open(f, encoding="utf-8").read(), start_text(a.base, f), f in base_lined)
-        problems += check_history(f, branch_versions(a.base, f))
+        versions, start = branch_versions(a.base, f), start_text(a.base, f)
+        problems += check_history(f, versions) + check_start(f, read_version(start, f) if start else None, versions)
         problems += form_problem(f, git("show", f"{a.base}:{f}"), open(f, encoding="utf-8").read(), f in base_lined)
     for p in problems:
         print("::error::" + p if "GITHUB_ACTIONS" in __import__("os").environ else "ERROR " + p)
