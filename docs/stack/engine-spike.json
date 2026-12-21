@@ -1,0 +1,227 @@
+{
+ "id": "engine-spike",
+ "title": "Spike — the Python engine inside the Flutter app",
+ "version": "0.1.0-dev.2+bold-marks-removed",
+ "date": "2026-12-21",
+ "summary": "Riskiest point of the stack (ADR-BE-0008, HO-NFR-03). The pass marks below were written on 2026-12-20, before the first build. The spike code is not part of the product and is not merged.",
+ "sections": [
+  {
+   "id": "S01",
+   "title": "Pass marks",
+   "items": [
+    {
+     "id": "S01.01",
+     "no": "1",
+     "what_is_measured": "The release app builds with serious_python 6.1.4, CPython 3.13 and the planned packages, for arm64-v8a and x86_64",
+     "pass_mark": "builds without changes to the plugin"
+    },
+    {
+     "id": "S01.02",
+     "no": "2",
+     "what_is_measured": "Flask, Waitress, openapi-core, httpx and their native parts import on the device",
+     "pass_mark": "all import"
+    },
+    {
+     "id": "S01.03",
+     "no": "3",
+     "what_is_measured": "The real database changelog runs on the phone's SQLite; WAL on; tables, views and triggers complete",
+     "pass_mark": "no error, integrity check ok"
+    },
+    {
+     "id": "S01.04",
+     "no": "4",
+     "what_is_measured": "Engine start to the first health answer, database already there",
+     "pass_mark": "≤ 2.0 s, worst of 3 (NFR-PERF-004 engine share)"
+    },
+    {
+     "id": "S01.05",
+     "no": "5",
+     "what_is_measured": "Cold open: tap to the screen with the health answer",
+     "pass_mark": "≤ 3.5 s, worst of 3 (NFR-PERF-004)"
+    },
+    {
+     "id": "S01.06",
+     "no": "6",
+     "what_is_measured": "Restart after a kill, data still there",
+     "pass_mark": "≤ 10 s, worst of 5 (NFR-REL-005)"
+    },
+    {
+     "id": "S01.07",
+     "no": "7",
+     "what_is_measured": "Runs on Android 9 and Android 16",
+     "pass_mark": "both"
+    },
+    {
+     "id": "S01.08",
+     "no": "8",
+     "what_is_measured": "Native libraries are 64-bit and aligned for 16 KB pages",
+     "pass_mark": "all (HO-NFR-08)"
+    },
+    {
+     "id": "S01.09",
+     "text": "Marks 4 to 6 count on a real phone. The emulator on the PM's computer gives a first indication only."
+    }
+   ]
+  },
+  {
+   "id": "S02",
+   "title": "Results, 2026-12-21 (emulator on the PM's computer, release build)",
+   "items": [
+    {
+     "id": "S02.01",
+     "no": "1",
+     "android_9": "builds, plugin unchanged; APK 47 MB (arm64-v8a), 49 MB (x86_64)",
+     "android_16": "same build",
+     "verdict": "pass"
+    },
+    {
+     "id": "S02.02",
+     "no": "2",
+     "android_9": "all import; a secure web request answers 200",
+     "android_16": "same",
+     "verdict": "pass on x86_64; arm64-v8a is built, not run yet"
+    },
+    {
+     "id": "S02.03",
+     "no": "3",
+     "android_9": "17 tables, 24 indexes, 62 triggers, 2 views as in the changelog; WAL; integrity ok; SQLite 3.53.4",
+     "android_16": "same",
+     "verdict": "pass"
+    },
+    {
+     "id": "S02.04",
+     "no": "4",
+     "android_9": "worst 1.29 s, best 0.76 s",
+     "android_16": "worst 2.63 s, best 1.07 s",
+     "verdict": "open: decided on a real phone; over the mark on Android 16 in two of six starts right after the phone was switched on"
+    },
+    {
+     "id": "S02.05",
+     "no": "5",
+     "android_9": "worst 3.26 s, best 1.76 s",
+     "android_16": "worst 3.94 s, best 1.82 s",
+     "verdict": "open: decided on a real phone; over the mark once on Android 16"
+    },
+    {
+     "id": "S02.06",
+     "no": "6",
+     "android_9": "six starts after a stop, worst 3.26 s, data kept",
+     "android_16": "six, worst 3.94 s, data kept",
+     "verdict": "indication good; decided on a real phone"
+    },
+    {
+     "id": "S02.07",
+     "no": "7",
+     "android_9": "runs",
+     "android_16": "runs",
+     "verdict": "pass"
+    },
+    {
+     "id": "S02.08",
+     "no": "8",
+     "android_9": "66 native files, all 64-bit, all 16 KB",
+     "android_16": "same build",
+     "verdict": "pass"
+    },
+    {
+     "id": "S02.09",
+     "text": "The very first open after the installation unpacks Python and creates the database: 3.6 s (Android 9), 7.2 s (Android 16). The marks do not cover it. Memory of the whole app: 125 to 132 MB. Android 16 ran with software graphics, which slows the screen. One of 14 web requests timed out (run 6, Android 9); the app kept running."
+    }
+   ]
+  },
+  {
+   "id": "S03",
+   "title": "What the build must do",
+   "items": [
+    {
+     "id": "S03.01",
+     "text": "Package with `--compile-packages`: the engine share fell from about 1.85 s to 0.76–1.29 s on Android 9. Do not use `--compile-app`: the plugin cannot run a prepared start file."
+    },
+    {
+     "id": "S03.02",
+     "text": "`main.py` only imports the engine module; `__file__` is not defined in the start file."
+    },
+    {
+     "id": "S03.03",
+     "text": "The release manifest needs `android.permission.INTERNET`, also for 127.0.0.1. The starter project does not have it yet."
+    },
+    {
+     "id": "S03.04",
+     "text": "`openapi.json`, `shared-conventions.json` and `schemas/` are packed together. CI checks the contract itself; the engine skips that check at start (0.8 s saved on the PM's computer)."
+    },
+    {
+     "id": "S03.05",
+     "text": "openapi-core and httpx are imported after the health answer (0.6 to 0.9 s)."
+    },
+    {
+     "id": "S03.06",
+     "text": "Only ready-made wheels: `--only-binary :all:` with the second index pypi.flet.dev, every file fixed by its hash."
+    }
+   ]
+  },
+  {
+   "id": "S04",
+   "title": "Finding for the backup",
+   "items": [
+    {
+     "id": "S04.01",
+     "text": "For CPython 3.13 the Android index has only `cryptography` 43.0.1, which has known high-severity holes (fixed in 46.0.5, 48.0.1 and 49.0.0). It is not used. Proposal: the AES-256-GCM step of the backup runs in Android's own crypto service, called from the shell. It needs a change request against `design/security/backup-encryption.md` before the backup is built (SEC-P7)."
+    }
+   ]
+  },
+  {
+   "id": "S05",
+   "title": "Results on the Developer's phone, 2026-12-21",
+   "items": [
+    {
+     "id": "S05.01",
+     "text": "OPPO RMX1801, Android 10, arm64-v8a; release build; eight starts, the screen on; the trial app was removed afterwards. Approved by the Developer (\"proceed to install\")."
+    },
+    {
+     "id": "S05.02",
+     "no": "2",
+     "result": "all import on arm64-v8a; the secure web request (https, certificate checked) answered 200 in 697 ms in a second run the same day, once the phone had internet (approved by the Developer: \"phone has internet now\"); the trial app was removed again afterwards",
+     "verdict": "pass"
+    },
+    {
+     "id": "S05.03",
+     "no": "3",
+     "result": "same 17 tables, 24 indexes, 62 triggers, 2 views; WAL; integrity ok",
+     "verdict": "pass"
+    },
+    {
+     "id": "S05.04",
+     "no": "4",
+     "result": "engine start to the first health answer: 1.26 to 1.29 s in starts 2 to 8",
+     "verdict": "pass (≤ 2.0 s)"
+    },
+    {
+     "id": "S05.05",
+     "no": "5",
+     "result": "tap to the screen with the health answer: 1.61 to 1.65 s in starts 2 to 8",
+     "verdict": "pass (≤ 3.5 s)"
+    },
+    {
+     "id": "S05.06",
+     "no": "6",
+     "result": "seven restarts after a stop, worst 1.65 s, all data kept",
+     "verdict": "pass (≤ 10 s)"
+    },
+    {
+     "id": "S05.07",
+     "text": "First open after the installation: 4.29 s, because Python is unpacked once. Memory of the whole app: 96 MB. The riskiest point of the stack passes on a real phone."
+    }
+   ]
+  },
+  {
+   "id": "S06",
+   "title": "Still to do",
+   "items": [
+    {
+     "id": "S06.01",
+     "text": "The secret-store bridge (HO-S6-01) is proved with the walking skeleton."
+    }
+   ]
+  }
+ ]
+}
