@@ -201,6 +201,10 @@ class _DkBondAlertAppState extends State<DkBondAlertApp> {
             }),
           );
         }
+        // Only a debug build on the Developer's phone can leave the lock out; a release build never does.
+        const noLock =
+            kDebugMode && bool.fromEnvironment('DKBT_TEST_WITHOUT_LOCK');
+        if (noLock) return pages!;
         return AppLock(unlock: widget.unlock, child: pages!);
       },
     ),

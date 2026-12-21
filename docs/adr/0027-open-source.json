@@ -1,0 +1,35 @@
+{
+ "id": "ADR-0027",
+ "title": "The project is open source",
+ "version": "0.1.1-dev.2+old-wording-explained",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted",
+ "date": "2026-12-21",
+ "decision_makers": "Adi-Mudi (Developer)",
+ "consulted": "Claude (tech lead)",
+ "context": "The repository has been public with the MIT licence, but one record said that the app is not published as open source.",
+ "decision_outcome": "This project is fully open source: anyone can see, download and change the code and open a pull request",
+ "considered_options": [
+  {
+   "option": "public repository, MIT licence, pull requests from anyone",
+   "result": "chosen by the Developer, 2026-12-21"
+  },
+  {
+   "option": "private repository",
+   "result": "rejected by the Developer, 2026-12-21"
+  }
+ ],
+ "rules": [
+  "The licence is MIT (LICENSE). A change sent in is under the same licence.",
+  "Anyone may open an issue or a pull request into feat. The maintainer decides what is merged; checks must be green.",
+  "Open is the code and the design, never the data: no owner's data, key, password or signing file is in the repository, an issue or a log sent with it.",
+  "Only the maintainer signs and releases the app. A copy built by somebody else needs its own signing key and its own app id.",
+  "The rules of the app itself stay: nothing can be exported or shared from it, and the only backup goes to the owner's own Google Drive (FE-S-06)."
+ ],
+ "consequences": [
+  "Security must not depend on hidden code: the one-time key and the secrets live only on the phone.",
+  "A weakness is reported privately first (SECURITY.md)."
+ ],
+ "replaces": "the last half sentence of 'contribution' in docs/stack/licences.json; the words 'private app' in design/architecture/adr/0006-build-vs-buy-per-capability.md mean an app for personal use, not closed code, and so do the words 'a private app for one user' in docs/reviews/fe-design/fe-design-record.json",
+ "revisit_when": "the licence or the owner of the project changes"
+}
