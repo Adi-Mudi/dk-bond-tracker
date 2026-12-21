@@ -34,6 +34,8 @@ The three-digit files are older folder decisions; their numbers stay because oth
 - [`0027-open-source.json`](0027-open-source.json): The project is open source
 - [`0028-git-and-github.json`](0028-git-and-github.json): Git and GitHub hold the source, in one repository
 - [`0029-python-type-check.json`](0029-python-type-check.json): Stack: Python type check
+- [`0030-code-security-scan.json`](0030-code-security-scan.json): Stack: code security scan
+- [`0031-workflow-check.json`](0031-workflow-check.json): Stack: workflow file check
 - [`003-planning-stage-tree.json`](003-planning-stage-tree.json): Docs planning-stage tree — README entry point, four living planning docs, per-feature specs, contracts
 - [`004-design-docs-folder.json`](004-design-docs-folder.json): Design documentation folder — community-researched structure for docs/design/
 - [`005-top-level-folders.json`](005-top-level-folders.json): Top-level contracts/, design/, db/ folders — developer target tree

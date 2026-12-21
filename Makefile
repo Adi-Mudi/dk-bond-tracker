@@ -29,6 +29,7 @@ lint:    ## code rules, layer rules and import rules
 	$(VENV)/bin/ruff format $(C) --check apps/backend config/scripts
 	cd apps && $(VENV)/bin/mypy --config-file backend/pyproject.toml --cache-dir ../tmp/mypy backend/src
 	$(PY) config/scripts/check_keys.py
+	$(PY) config/scripts/check_licences.py
 	$(PY) config/scripts/gen_layer_rules.py --check
 	cd apps && PYTHONPATH=. $(VENV)/bin/lint-imports --config backend/.importlinter.ini --no-logo --no-cache
 	bash config/scripts/check_flutter_imports.sh

@@ -19,9 +19,12 @@ fetch() {
 packages() {   # OSV data: known weaknesses and the list of harmful packages (MAL-); the lock files name every package, nothing is looked up
   fetch osv-scanner osv-scanner_linux_amd64 https://github.com/google/osv-scanner/releases/download/v2.7.0/osv-scanner_linux_amd64 \
     160c6253e2922e9e0a6a9771c5c4c40a4b3c6090b34a3cdd5e80c96cc2e4218b
-  local lists=() f
+  local lists=() f allowed
   for f in apps/backend/requirements*.lock; do lists+=(-L "requirements.txt:$f"); done
-  "$TOOL" scan source --no-resolve "${lists[@]}" -L apps/frontend/pubspec.lock -L gradle.lockfile:apps/frontend/android/app/gradle.lockfile
+  "$TOOL" scan source --no-resolve -L apps/frontend/pubspec.lock   # its licences: config/scripts/check_licences.py
+  allowed="$(python3 -c 'import json; print(",".join(x for x in json.load(open("docs/stack/licences.json"))["allowed_in_the_app"] if " " not in x))')"
+  "$TOOL" scan source --no-resolve --config config/settings/security/osv-scanner.toml --licenses="$allowed" "${lists[@]}" \
+    -L gradle.lockfile:apps/frontend/android/app/gradle.lockfile
 }
 
 secrets() {   # every commit that leads to this one
