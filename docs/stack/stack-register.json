@@ -1,6 +1,6 @@
 {
  "id": "stack-register",
- "version": "0.1.0-dev.2+every-area-decided",
+ "version": "0.1.0-dev.3+missing-tools-added",
  "date": "2026-12-21",
  "status": "draft: step 2 is running",
  "checker": "tools/stack/check_stack.py",
@@ -58,14 +58,14 @@
    "decision": "docs/adr/0005-fixed-tools.json",
    "support_end": null,
    "found_in": [],
-   "note": "",
+   "note": "no file names it: design tool (fixed tool)",
    "released": null
   },
   {
    "id": "ST-04",
    "area": "ERD tool (fixed tool)",
-   "name": "DrawDB",
-   "version": "1.9.0",
+   "name": "DrawDB (drawdb-mcp build)",
+   "version": "v2.0.0-beta.3-3-g674789f",
    "licence": "AGPL-3.0-only",
    "scope": "design",
    "status": "selected",
@@ -73,8 +73,8 @@
    "decision": "docs/adr/0005-fixed-tools.json",
    "support_end": null,
    "found_in": [],
-   "note": "the version used on this machine is still to be read",
-   "released": "2026-11-01"
+   "note": "read from the local copy ~/tools/drawdb-mcp on 2026-12-21; a beta is accepted because it only draws; the diagrams are plain JSON checked in CI",
+   "released": "2026-12-09"
   },
   {
    "id": "ST-05",
@@ -412,7 +412,7 @@
    "scope": "build",
    "status": "selected",
    "owner": "Claude (tech lead)",
-   "decision": "docs/stack/engine-spike.json",
+   "decision": "docs/adr/0022-android-toolchain.json",
    "support_end": null,
    "found_in": [
     {
@@ -432,7 +432,7 @@
    "scope": "build",
    "status": "selected",
    "owner": "Claude (tech lead)",
-   "decision": "docs/stack/engine-spike.json",
+   "decision": "docs/adr/0022-android-toolchain.json",
    "support_end": null,
    "found_in": [
     {
@@ -452,7 +452,7 @@
    "scope": "build",
    "status": "selected",
    "owner": "Claude (tech lead)",
-   "decision": "docs/stack/engine-spike.json",
+   "decision": "docs/adr/0022-android-toolchain.json",
    "support_end": {
     "date": "2027-12-03",
     "source": "https://endoflife.date/kotlin",
@@ -476,7 +476,7 @@
    "scope": "build",
    "status": "selected",
    "owner": "Claude (tech lead)",
-   "decision": "docs/stack/engine-spike.json",
+   "decision": "docs/adr/0022-android-toolchain.json",
    "support_end": null,
    "found_in": [
     {
@@ -516,7 +516,7 @@
    "scope": "build",
    "status": "selected",
    "owner": "Claude (tech lead)",
-   "decision": "docs/stack/engine-spike.json",
+   "decision": "docs/adr/0022-android-toolchain.json",
    "support_end": null,
    "found_in": [
     {
@@ -540,7 +540,7 @@
    "scope": "build",
    "status": "selected",
    "owner": "Claude (tech lead)",
-   "decision": "docs/stack/engine-spike.json",
+   "decision": "docs/adr/0022-android-toolchain.json",
    "support_end": null,
    "found_in": [
     {
@@ -668,7 +668,7 @@
      "pattern": "(?m)^ruff==(\\S+)"
     }
    ],
-   "note": "",
+   "note": "also does the security lint: its S rules are the bandit rules (the locked design asks for a bandit-class check)",
    "released": "2026-12-10"
   },
   {
@@ -743,7 +743,7 @@
    "decision": "docs/adr/0018-contract-lint-diff-mock.json",
    "support_end": null,
    "found_in": [],
-   "note": "",
+   "note": "joins CI at step 3",
    "released": "2026-07-17"
   },
   {
@@ -758,7 +758,7 @@
    "decision": "docs/adr/0019-python-lock-files.json",
    "support_end": null,
    "found_in": [],
-   "note": "",
+   "note": "used by hand to make the lock files",
    "released": "2026-06-03"
   },
   {
@@ -773,7 +773,7 @@
    "decision": "docs/adr/0020-security-scans.json",
    "support_end": null,
    "found_in": [],
-   "note": "",
+   "note": "joins CI at step 6",
    "released": "2026-10-12"
   },
   {
@@ -788,7 +788,7 @@
    "decision": "docs/adr/0020-security-scans.json",
    "support_end": null,
    "found_in": [],
-   "note": "",
+   "note": "joins CI at step 6",
    "released": "2026-03-21"
   },
   {
@@ -803,8 +803,58 @@
    "decision": "docs/adr/0021-sbom.json",
    "support_end": null,
    "found_in": [],
-   "note": "",
+   "note": "joins CI at step 6",
    "released": "2026-11-05"
+  },
+  {
+   "id": "ST-41",
+   "area": "database check in CI",
+   "name": "sqlite-jdbc",
+   "version": "3.47.1.0",
+   "licence": "Apache-2.0",
+   "scope": "ci",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0005-fixed-tools.json",
+   "support_end": null,
+   "found_in": [
+    {
+     "file": ".github/workflows/db-migrate.yml",
+     "pattern": "sqlite-jdbc/([\\d.]+)/"
+    }
+   ],
+   "note": "the driver Liquibase needs for SQLite; this version passed the database comparison; 3.53.4.0 (same SQLite as the phone) could not be downloaded on 2026-12-21 and is tried again in step 6",
+   "released": null
+  },
+  {
+   "id": "ST-42",
+   "area": "vulnerability scan, Python",
+   "name": "pip-audit",
+   "version": "2.10.1",
+   "licence": "Apache-2.0",
+   "scope": "ci",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0020-security-scans.json",
+   "support_end": null,
+   "found_in": [],
+   "note": "named by the locked security design; joins CI at step 6",
+   "released": "2026-06-10"
+  },
+  {
+   "id": "ST-43",
+   "area": "scan of the running engine",
+   "name": "OWASP ZAP",
+   "version": "2.17.1",
+   "licence": "Apache-2.0",
+   "scope": "ci",
+   "status": "selected",
+   "owner": "Claude (tech lead)",
+   "decision": "docs/adr/0020-security-scans.json",
+   "support_end": null,
+   "found_in": [],
+   "note": "named by the locked security design; joins CI with the first engine code",
+   "released": "2026-11-29"
   }
  ],
  "not_needed": [

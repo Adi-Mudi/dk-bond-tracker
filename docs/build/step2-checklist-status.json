@@ -1,12 +1,12 @@
 {
  "id": "implementation-step2-checklist-status",
- "version": "0.1.0-dev.1+stack-points-answered",
+ "version": "0.1.0-dev.2+security-level-corrected",
  "date": "2026-12-21",
  "checklist": "tools/checklists/implementation/02_stack.json",
  "counts": {
-  "pass": 128,
-  "n/a": 32,
-  "partial": 73,
+  "pass": 131,
+  "partial": 71,
+  "n/a": 31,
   "pending": 6
  },
  "rule": "pass = answered at the evidence; partial = owned, with what closes it; pending = waits for the reviewers or the signature; n/a = does not apply, with the reason",
@@ -60,11 +60,11 @@
    "level": "Level 1 — Entry & fixed tools",
    "id": "1.5",
    "title": "ASVS LEVEL KNOWN",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
     "docs/planning/security-requirements.md"
    ],
-   "note": "the mobile standard OWASP MASVS L1 is used instead of ASVS, which is for web servers"
+   "note": "OWASP ASVS 5.0 Level 2, with MASVS 2.1 Level 2 without RESILIENCE"
   },
   {
    "subtab": "Selection & fit",
@@ -431,12 +431,11 @@
    "level": "Level 3 — Selection criteria",
    "id": "6.13",
    "title": "PLATFORM SUPPORT",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/stack/engine-spike.json",
-    "docs/stack/stack-register.json"
+    "docs/stack/compatibility.json"
    ],
-   "note": "Android and Dart 3 pass, web is out of scope; the 16 KB check of the full app closes at step 3"
+   "note": "release build of 2026-12-21: 66 native libraries in each of the arm64 and x86_64 files, all aligned to 16 KB; zipalign -P 16 passes"
   },
   {
    "subtab": "Selection & fit",
@@ -1170,11 +1169,11 @@
    "level": "Level 1 — Pinned versions",
    "id": "3.5",
    "title": "16 KB PAGE SIZE SUPPORTED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/stack/engine-spike.json"
+    "docs/stack/compatibility.json"
    ],
-   "note": "closes at step 3"
+   "note": "release build of 2026-12-21: 66 native libraries in each of the arm64 and x86_64 files, all aligned to 16 KB; zipalign -P 16 passes"
   },
   {
    "subtab": "Versions & support",
@@ -1872,7 +1871,7 @@
    "evidence": [
     "docs/planning/problem.md"
    ],
-   "note": "personal data stays on the phone"
+   "note": "no company processes the data: it stays on the phone; the only copies are the owner's own encrypted Google Drive backup and the owner's own alert e-mails"
   },
   {
    "subtab": "Licences & suppliers",
@@ -1883,7 +1882,7 @@
    "evidence": [
     "docs/planning/problem.md"
    ],
-   "note": "personal data stays on the phone"
+   "note": "no company processes the data: it stays on the phone; the only copies are the owner's own encrypted Google Drive backup and the owner's own alert e-mails"
   },
   {
    "subtab": "Licences & suppliers",

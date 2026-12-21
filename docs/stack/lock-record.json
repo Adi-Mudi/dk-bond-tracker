@@ -1,6 +1,6 @@
 {
  "id": "stack-lock",
- "version": "0.1.0-dev.2+checksums-of-locked-files",
+ "version": "0.1.0-dev.3+all-ten-design-locks-checked",
  "date": "2026-12-21",
  "status": "pending: both reviewers, then signed PROVISIONAL",
  "components": [
@@ -30,8 +30,8 @@
   },
   {
    "id": "ST-04",
-   "name": "DrawDB",
-   "version": "1.9.0",
+   "name": "DrawDB (drawdb-mcp build)",
+   "version": "v2.0.0-beta.3-3-g674789f",
    "licence": "AGPL-3.0-only",
    "decision": "docs/adr/0005-fixed-tools.json",
    "support_end": null
@@ -165,7 +165,7 @@
    "name": "JDK",
    "version": "21",
    "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
-   "decision": "docs/stack/engine-spike.json",
+   "decision": "docs/adr/0022-android-toolchain.json",
    "support_end": null
   },
   {
@@ -173,7 +173,7 @@
    "name": "Android Gradle Plugin",
    "version": "9.1.0",
    "licence": "Apache-2.0",
-   "decision": "docs/stack/engine-spike.json",
+   "decision": "docs/adr/0022-android-toolchain.json",
    "support_end": null
   },
   {
@@ -181,7 +181,7 @@
    "name": "Kotlin",
    "version": "2.4.0",
    "licence": "Apache-2.0",
-   "decision": "docs/stack/engine-spike.json",
+   "decision": "docs/adr/0022-android-toolchain.json",
    "support_end": {
     "date": "2027-12-03",
     "source": "https://endoflife.date/kotlin",
@@ -193,7 +193,7 @@
    "name": "Gradle",
    "version": "9.3.1",
    "licence": "Apache-2.0",
-   "decision": "docs/stack/engine-spike.json",
+   "decision": "docs/adr/0022-android-toolchain.json",
    "support_end": null
   },
   {
@@ -209,7 +209,7 @@
    "name": "targetSdk and compileSdk (Android 16)",
    "version": "36",
    "licence": "n/a",
-   "decision": "docs/stack/engine-spike.json",
+   "decision": "docs/adr/0022-android-toolchain.json",
    "support_end": null
   },
   {
@@ -217,7 +217,7 @@
    "name": "NDK",
    "version": "28.2.13676358",
    "licence": "Android SDK terms",
-   "decision": "docs/stack/engine-spike.json",
+   "decision": "docs/adr/0022-android-toolchain.json",
    "support_end": null
   },
   {
@@ -331,38 +331,92 @@
    "licence": "Apache-2.0",
    "decision": "docs/adr/0021-sbom.json",
    "support_end": null
+  },
+  {
+   "id": "ST-41",
+   "name": "sqlite-jdbc",
+   "version": "3.47.1.0",
+   "licence": "Apache-2.0",
+   "decision": "docs/adr/0005-fixed-tools.json",
+   "support_end": null
+  },
+  {
+   "id": "ST-42",
+   "name": "pip-audit",
+   "version": "2.10.1",
+   "licence": "Apache-2.0",
+   "decision": "docs/adr/0020-security-scans.json",
+   "support_end": null
+  },
+  {
+   "id": "ST-43",
+   "name": "OWASP ZAP",
+   "version": "2.17.1",
+   "licence": "Apache-2.0",
+   "decision": "docs/adr/0020-security-scans.json",
+   "support_end": null
   }
  ],
  "design_lock_check": [
   {
    "lock": "architecture",
-   "record": "design/architecture/adr/0002-technology-stack.md",
+   "record": "design/architecture/lock-record.json",
    "conflicts": 0,
-   "note": "Flutter, Python 3.13, serious_python, SQLite as decided"
+   "note": "Flutter, Python 3.13, serious_python, SQLite as in ADR-AR-0002; Android 9 floor set"
   },
   {
    "lock": "security",
-   "record": "docs/planning/security-requirements.md",
+   "record": "design/security/lock-record.json",
    "conflicts": 0,
-   "note": "open: the backup encryption uses Android's own code instead of the cryptography package (R-BUILD-04), change request before the backup feature"
+   "note": "ASVS 5.0 L2 and MASVS 2.1 L2; OSV-Scanner, pip-audit, ZAP, a secret scan and a bandit-class check are all chosen; open: the backup encryption uses Android's own code (R-BUILD-04), with a change request before that feature"
   },
   {
    "lock": "deployment",
-   "record": "design/deployment/deployment-design.json",
+   "record": "design/deployment/lock-record.json",
    "conflicts": 0,
    "note": "hash-locked Python packages and pubspec.lock as designed"
   },
   {
    "lock": "non-functional",
-   "record": "docs/stack/engine-spike.json",
+   "record": "design/nfr/lock-record.json",
    "conflicts": 0,
-   "note": "start-up targets met on the phone"
+   "note": "start-up targets met on the phone; 64-bit and 16 KB met in the release build"
   },
   {
    "lock": "database",
    "record": "design/db/adr/0001-engine-sqlite.md",
    "conflicts": 0,
-   "note": "the changelog runs on the phone's SQLite"
+   "note": "the changelog runs on the phone's SQLite and in Liquibase with the same result"
+  },
+  {
+   "lock": "back end",
+   "record": "design/backend/be-lock.json",
+   "conflicts": 0,
+   "note": "Flask, Waitress, openapi-core, HTTPX and serious_python as designed; no cache, no broker"
+  },
+  {
+   "lock": "front end",
+   "record": "docs/planning/locks/front-end-design-v1.1.0.json",
+   "conflicts": 0,
+   "note": "Flutter and Riverpod as designed"
+  },
+  {
+   "lock": "contract",
+   "record": "contracts/locks/contract-baseline.json",
+   "conflicts": 0,
+   "note": "OpenAPI 3.1 is supported by openapi-core, Schemathesis, Spectral, oasdiff and Prism"
+  },
+  {
+   "lock": "integration",
+   "record": "design/integration/lock-record.json",
+   "conflicts": 0,
+   "note": "HTTPX inside the gateways as designed"
+  },
+  {
+   "lock": "observability",
+   "record": "observability/lock-record.json",
+   "conflicts": 0,
+   "note": "no OpenTelemetry, crash or analytics package is used"
   }
  ],
  "change_rules": [
@@ -379,19 +433,19 @@
  "records": [
   {
    "path": "docs/stack/stack-register.json",
-   "sha256": "f1f187321447d815254daf3532cd34869e7f98950faf081fa03f18c47d0cf8b0"
+   "sha256": "60b6ad1ef37e9db0d7d7bbe81f556c836442ac56892647e76b0cc63f8b808833"
   },
   {
    "path": "docs/stack/decision-matrix.json",
-   "sha256": "f0f87aadb3c8923960504abdf29b6699091f114305e849dbce05f4f4c3137893"
+   "sha256": "403e41681053a547ddd984050f900773451a2e64e45acddc79ea4d4a63741512"
   },
   {
    "path": "docs/stack/licences.json",
-   "sha256": "0a3f3de3c3f5bc48835da9e2381ec26abbce0c25beb9f1dfdbb15603d5756a4a"
+   "sha256": "d10b118cc30b8336f8197d59a45949ca00cefc0e0054d2a1bbf4b0738a483e6c"
   },
   {
    "path": "docs/stack/compatibility.json",
-   "sha256": "76b1ac5f940ae87ddc7b088e33b1df66908e7a686697ae0de773466f3f91f060"
+   "sha256": "498b299e807f38fec8c10ec99831e71dc62a55788c49864805a8b9816d932ece"
   },
   {
    "path": "docs/stack/engine-spike.json",
@@ -399,71 +453,75 @@
   },
   {
    "path": "docs/adr/0005-fixed-tools.json",
-   "sha256": "6a7ca8ac5a88a208aee7bf07615745c6b9716cb047d9519c5f68609f3c99bb93"
+   "sha256": "fe030e8e6228331cb47d714f4d4ff45680cfcf18a3e444a39c70d6db132beaad"
   },
   {
    "path": "docs/adr/0006-back-end-framework.json",
-   "sha256": "31c8ba899325a4f536bd5cc2bc509ce2af12031fb87ab1b3ca0de794b341586f"
+   "sha256": "1b5f5fbd8b4ed11c8f9d58802442c1e937b6a396531bed9c2469a7886a768b13"
   },
   {
    "path": "docs/adr/0007-back-end-server.json",
-   "sha256": "63e0d8bb79b36250523b1b63074765e29675bdc30c1c0ef34d5c568b03e408c5"
+   "sha256": "90f13cd588c1e11417d2c931e5e429460100244453026a269e6227f1931db541"
   },
   {
    "path": "docs/adr/0008-contract-validation.json",
-   "sha256": "8b3bf75c5bdb2205d21e0309f1ce637fb751ddfe8195d74ad2bd6ecdaaae2a98"
+   "sha256": "d570f8ed5bb0c99f9892c76de101fe41746d78a0dece0dbb8c534e1c86b090e4"
   },
   {
    "path": "docs/adr/0009-back-end-http-client.json",
-   "sha256": "483e5d32d928f2a761c90a41eb3eaf4766c70eddfc719a05504e9d9c6c3cb6ba"
+   "sha256": "fa4cc645671f7e457f75b665b0f97075a23f26054f9642af70302d4fb5a9a914"
   },
   {
    "path": "docs/adr/0010-state-management.json",
-   "sha256": "170dfb9df6e30341749bdb88a5be308c80551b71b0cd43a9cb8d0b0b58d0c1ae"
+   "sha256": "c0920087e8df1651847b7de463f68e5414e156019594f5c78500662f80354047"
   },
   {
    "path": "docs/adr/0011-routing.json",
-   "sha256": "468573ac4c5b4d2646d5e0b5a8fabac583a6ff5a976ed85360b97022e5ce9127"
+   "sha256": "9cbee32a0491fcec21365b820d1676511ab608aa5308e04695adac89a1d0b620"
   },
   {
    "path": "docs/adr/0012-app-http-client.json",
-   "sha256": "b19d0cf4978a686f8862c1eee90f43a5f003b92b54f73347b83fe09d24a0860d"
+   "sha256": "8f108523a0bd07a4171b730201a79459d88e94fbbea91c9b933f2c3076132a96"
   },
   {
    "path": "docs/adr/0013-secure-storage.json",
-   "sha256": "257a01f188fd9806d2aa5e95635dcd85420892d5773ad1edade8898714cc405f"
+   "sha256": "d6d39880dbd5a60bfc29fca9a043f4593557eca4969fb130f090288ba63957c4"
   },
   {
    "path": "docs/adr/0014-localisation.json",
-   "sha256": "387b799e39ab27a8cba9f84fc740d7969f59c187315569df1ebb4e2d26b7aead"
+   "sha256": "c2ca84c0b898c86b7a6bfe6526c72d134652a30f52537f3d54502c229001946d"
   },
   {
    "path": "docs/adr/0015-app-lock.json",
-   "sha256": "ef09a4c907b9f2642778587d25ea14f2231269fa73c82656255f5fd4ebfbfc34"
+   "sha256": "0b9f6a0c20e230d51cfe95ff9665ed8b3912dc91167208d337638df1e3ebd8f6"
   },
   {
    "path": "docs/adr/0016-python-lint-format.json",
-   "sha256": "3a35e85986b7dffbe30bfd65a45bef868e19ac3210f7b6cc0222cb03c22afcbb"
+   "sha256": "8f7ed2ef005951f7284a226a3af03e2afa904ca657752099c40a153fe40454e2"
   },
   {
    "path": "docs/adr/0017-contract-tests.json",
-   "sha256": "60cf780701a240fb8aa23f1c38fe141e8810b6063f5c06baca414d6e0f9724a6"
+   "sha256": "f679e78832429c3940eba1530b577f4636b66b83a8a4e2f2edc0b5ab24cb4728"
   },
   {
    "path": "docs/adr/0018-contract-lint-diff-mock.json",
-   "sha256": "e267f768c87c3e43adc1bcc336c85c370d4c1ce2dd4bdf11b823a7775788952b"
+   "sha256": "c02f84df30663dc7f2d2eb2ad12d33e6be4e936ccfff362cab724215c19539d9"
   },
   {
    "path": "docs/adr/0019-python-lock-files.json",
-   "sha256": "e4e4db26934c65e24b7ed7d83ffc4b3e20eded6e56643ecf1542deac7cad8b33"
+   "sha256": "bb13bf4e476c81bad16db34a5b95d71f31123f13bfa3bf2b061255973e4922f8"
   },
   {
    "path": "docs/adr/0020-security-scans.json",
-   "sha256": "573d00996f4dc65ac66be74672894a9a8029897c74c6657dc6eeb6b66ba526c0"
+   "sha256": "4b13a096adf99099f2f727711660a8ca0a4d8446b560d5470d736983f90d4918"
   },
   {
    "path": "docs/adr/0021-sbom.json",
-   "sha256": "e046e10cf68c5d429ccd787e26fc567676f0458a04b90fc693a7755cdc7e8e39"
+   "sha256": "ea12859d92e2ec4dc94c9a84bfc6cd2c2a6b9a38697ea2c760c9e451060b3b07"
+  },
+  {
+   "path": "docs/adr/0022-android-toolchain.json",
+   "sha256": "15891b9b3850167a2eebee227f3a90513607ea9c77c694850ab62ad8b274e6f5"
   },
   {
    "path": "apps/backend/requirements.txt",
@@ -482,16 +540,44 @@
    "sha256": "0b34b9d62dbef61e75b28f2139a887e713044bb2d3f6879ecf5d47cc22dc07c6"
   },
   {
+   "path": "apps/backend/requirements-android.lock",
+   "sha256": "4b12bf4466dd4f18221ad2c25decaf0c51df54fb34437864d0c01f584034caf0"
+  },
+  {
    "path": "apps/backend/constraints-android.txt",
    "sha256": "956c0347d363d3fa20260d6f19d6cc495f8b18adeb60e2468a8dc9818380a1a5"
   },
   {
+   "path": "apps/backend/pyproject.toml",
+   "sha256": "4e21c4f9d0c6e330cc605e0c4076f4160021475ede608995430ffc828c77193c"
+  },
+  {
+   "path": "apps/frontend/pubspec.yaml",
+   "sha256": "3eb18af42e6d712d342f9115908066bc39baaa9161e945423403c1dfdb7d7e7b"
+  },
+  {
    "path": "apps/frontend/pubspec.lock",
-   "sha256": "e11a489662978d4f20315813e80677dfd12ac4eb6dae10b077c24821f1a2aa8e"
+   "sha256": "2c8f7dfb53be02c1ecacabb3028695d0c3d403e6b180fb9c43d84e801867a86e"
   },
   {
    "path": "apps/frontend/.flutter-version",
    "sha256": "3643b714d5f0c18e13c9066f514e45cdbe7fea071b4d427c3aa6e0fbf3bfcaf0"
+  },
+  {
+   "path": "apps/frontend/android/app/build.gradle.kts",
+   "sha256": "2b0badead32483a345c69eb8c8641bbd4a58125f398d44308489d16fce487457"
+  },
+  {
+   "path": "apps/frontend/android/settings.gradle.kts",
+   "sha256": "016759283e88ade6eba92910583feeef88b962839b957aa414296afd2952d122"
+  },
+  {
+   "path": "apps/frontend/android/gradle/wrapper/gradle-wrapper.properties",
+   "sha256": "67ce033cdd43a5af2686f7ecae3b527d70041824260d6f15a7c2c3a100a8d1c2"
+  },
+  {
+   "path": "config/scripts/build_android.sh",
+   "sha256": "2e1bbe2bf5f8b99f155f2e27e0509a2da8e0586e14296b2676411ccb35bf6109"
   }
  ]
 }

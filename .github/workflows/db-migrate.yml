@@ -42,7 +42,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -c "import sqlite3; v=sqlite3.sqlite_version_info; print('sqlite', sqlite3.sqlite_version); assert v >= (3,37,0)"
-          python3 -m pip install --quiet pyyaml
+          python3 -m pip install --quiet --require-hashes -r apps/backend/requirements-dev.lock
           python3 -B tools/db-changelog/build_changelog.py --check
           python3 -B tools/db-design/gen_docs.py --check
           python3 -B tools/db-design/gen_coverage.py --check
@@ -53,7 +53,6 @@ jobs:
         if: steps.dbguard.outputs.skip != 'yes'
         run: |
           set -euo pipefail
-          python3 -m pip install --quiet jsonschema
           python3 -B tools/drawdb/check_levels.py conceptual design/db/erd/conceptual_erd.json --glossary design/db/conceptual/glossary.json
           python3 -B tools/drawdb/check_levels.py logical design/db/erd/logical_erd.json --against design/db/erd/conceptual_erd.json --glossary design/db/conceptual/glossary.json
           python3 -B tools/drawdb/check_levels.py physical design/db/erd/physical_erd.json --against design/db/erd/logical_erd.json --technical created_at,updated_at

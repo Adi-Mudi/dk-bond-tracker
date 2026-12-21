@@ -1,6 +1,6 @@
 {
  "id": "compatibility",
- "version": "0.1.0-dev.1+tested-set",
+ "version": "0.1.0-dev.2+release-build-proved",
  "date": "2026-12-21",
  "set": {
   "Flutter SDK": "3.47.9",
@@ -29,7 +29,16 @@
   {
    "what": "Liquibase 5.0.5 gives the same 107 objects as the phone runner",
    "date": "2026-12-21"
+  },
+  {
+   "what": "release build of the real app with this set: arm64 47 MB, x86_64 49 MB, 66 native libraries each, all aligned to 16 KB, minSdk 28, targetSdk 36",
+   "date": "2026-12-21"
+  },
+  {
+   "what": "the same release build repeated with config/scripts/build_android.sh and requirements-android.lock, so every Python package is checked by its SHA-256",
+   "date": "2026-12-21"
   }
  ],
- "open": "a build of the real app with this exact set: running on 2026-12-21; in CI from step 3"
+ "open": "CI builds this set from step 3; until then the release build is signed with the debug key and is never installed over the old app",
+ "note": "JDK 21 runs the build; the code is compiled for Java 17, which is Flutter's setting"
 }

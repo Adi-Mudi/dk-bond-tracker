@@ -12,7 +12,30 @@ def total(s, w):
     return round(sum(a * b for a, b in zip(s, w)) / 100, 3)
 
 
-bad = [] if sum(W) == 100 else ["weights do not add up to 100"]
+def input_errors():
+    out = [] if sum(W) == 100 and all(0 < w < 100 for w in W) else ["weights must each lie between 1 and 99 and add up to 100"]
+    ids = [a["adr"] for a in m["areas"]]
+    out += [f"ADR-{i} is used twice" for i in sorted(set(ids)) if ids.count(i) > 1]
+    for a in m["areas"]:
+        out += [f"ADR-{a['adr']}: {k} is empty" for k in ("area", "component", "chosen", "why", "risk", "revisit") if not str(a.get(k) or "").strip()]
+        if len(a["options"]) < 2:
+            out.append(f"ADR-{a['adr']}: at least two options are needed")
+        out += [f"ADR-{a['adr']}: scores of {o} must be {len(C)} whole numbers from 1 to 5" for o, s in a["options"].items()
+                if len(s) != len(C) or any(type(x) is not int or not 1 <= x <= 5 for x in s)]
+        if a["chosen"] not in a["options"]:
+            out.append(f"ADR-{a['adr']}: the chosen option is not in the list")
+    return out
+
+
+bad = input_errors()
+if bad:
+    print("decisions:", len(bad), "problem(s) in the matrix", *bad, sep="\n")
+    sys.exit(1)
+expected = {f"{a['adr']}-{a['slug']}.json" for a in m["areas"]}
+for f in sorted(os.listdir(os.path.join(ROOT, "docs/adr"))):
+    if f.endswith(".json") and f not in expected:
+        if json.load(open(os.path.join(ROOT, "docs/adr", f), encoding="utf-8")).get("generated_by") == "tools/stack/gen_decisions.py":
+            bad.append(f"docs/adr/{f} has no area in the matrix")
 for a in m["areas"]:
     t = {o: total(s, W) for o, s in a["options"].items()}
     best = max(t, key=t.get)

@@ -28,7 +28,7 @@ jobs:
           python-version: '3.13'
       - name: Parse + ref-check openapi.yaml
         run: |
-          pip install pyyaml jsonschema
+          pip install --quiet --require-hashes -r apps/backend/requirements-dev.lock
           python3 - <<'PY'
           import yaml, json, os, sys
           spec = yaml.safe_load(open('contracts/openapi.yaml'))
