@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "conventions.schema.json",
+  "title": "Shared conventions of all contracts",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "owner",
+    "idFormat",
+    "fieldCase",
+    "pathCase",
+    "dateTime",
+    "date",
+    "numbers",
+    "money",
+    "enumCase",
+    "list",
+    "sortParameter",
+    "filterStyle",
+    "headers",
+    "errorFormat",
+    "unknownFields",
+    "country",
+    "language",
+    "commonTypes"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "Path of this schema"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "Role that approves changes"
+    },
+    "idFormat": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "ID format (Example: UUIDv7 as a string)"
+    },
+    "fieldCase": {
+      "enum": [
+        "camelCase",
+        "snake_case"
+      ]
+    },
+    "pathCase": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "Case of the path parts"
+    },
+    "dateTime": {
+      "const": "RFC 3339 UTC",
+      "description": "Date and time format"
+    },
+    "date": {
+      "const": "RFC 3339 full-date",
+      "description": "Date-only format (Example: 2026-01-31)"
+    },
+    "numbers": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "How whole, decimal and very large numbers are sent"
+    },
+    "money": {
+      "enum": [
+        "decimal string + ISO 4217 code",
+        "integer minor units + ISO 4217 code"
+      ],
+      "description": "How an amount and its currency are sent"
+    },
+    "enumCase": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "Case of enum values"
+    },
+    "list": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "itemsField",
+        "cursorParameter",
+        "limitParameter",
+        "nextField",
+        "defaultLimit",
+        "maxLimit"
+      ],
+      "properties": {
+        "itemsField": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Field that holds the items"
+        },
+        "cursorParameter": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Query name of the page position"
+        },
+        "limitParameter": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Query name of the page size"
+        },
+        "nextField": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Field that holds the next position"
+        },
+        "defaultLimit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxLimit": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "sortParameter": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "Query name for sorting"
+    },
+    "filterStyle": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "How filters are written"
+    },
+    "headers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authorization",
+        "idempotencyKey",
+        "trace",
+        "retryAfter"
+      ],
+      "properties": {
+        "authorization": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Header of the access token"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Header of the idempotency key"
+        },
+        "trace": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Header of the trace ID"
+        },
+        "retryAfter": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Header of the wait time"
+        }
+      }
+    },
+    "errorFormat": {
+      "enum": [
+        "RFC 9457 problem details",
+        "gRPC status"
+      ],
+      "description": "Error body"
+    },
+    "unknownFields": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "response"
+      ],
+      "properties": {
+        "request": {
+          "enum": [
+            "reject",
+            "ignore"
+          ]
+        },
+        "response": {
+          "enum": [
+            "ignore"
+          ]
+        }
+      }
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S+$",
+      "description": "Stable ID of this record",
+      "maxLength": 300
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "status": {
+      "type": "string",
+      "minLength": 1,
+      "description": "One value of the status list of this record type (Example: draft, approved, superseded, retired)",
+      "maxLength": 300
+    },
+    "updatedOn": {
+      "type": "string",
+      "pattern": "^\\d{4}-((0[13578]|1[02])-(0[1-9]|[12]\\d|3[01])|(0[469]|11)-(0[1-9]|[12]\\d|30)|02-(0[1-9]|[12]\\d))$",
+      "format": "date"
+    },
+    "country": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "Country format (Example: ISO 3166-1 alpha-2)"
+    },
+    "language": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "Language format (Example: BCP 47)"
+    },
+    "commonTypes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "description": "Names of the shared types (Example: Money, Page, Problem)"
+    }
+  }
+}

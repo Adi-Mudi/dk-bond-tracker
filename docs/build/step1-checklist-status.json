@@ -1,11 +1,11 @@
 {
  "id": "implementation-step1-checklist-status",
- "version": "0.1.0+step-1-signed-provisionally",
+ "version": "0.1.1-dev.2+one-plan-is-partial",
  "date": "2026-12-21",
  "checklist": "tools/checklists/implementation/01_overview.json",
  "counts": {
-  "pass": 287,
-  "partial": 14,
+  "pass": 288,
+  "partial": 18,
   "n/a": 21
  },
  "rule": "pass = answered at the evidence reference (file#section id); partial = owned, with what closes it; pending = waits for the reviewers or a signature; n/a = tailored or not due at step 1, with the reason. Checked by tools/build-plan/check_build_records.py",
@@ -406,6 +406,40 @@
     "docs/build/build-plan.json#milestones"
    ],
    "note": "walking skeleton M2, first feature M3a, release candidate M5, phase exit M6"
+  },
+  {
+   "subtab": "Phase map",
+   "level": "Level 3 — Planning & execution order",
+   "id": "7.8",
+   "title": "IMPLEMENTATION RECORDS ARE JSON FILES",
+   "status": "partial",
+   "evidence": [
+    "docs/build/README.md"
+   ],
+   "note": "new records are JSON with the header of the kit from kit 2.5.557 on; older ones keep their form (VERSION+suffix is the Developer's rule); the schema check joins GitHub in step 6"
+  },
+  {
+   "subtab": "Phase map",
+   "level": "Level 3 — Planning & execution order",
+   "id": "7.9",
+   "title": "BUILD PLAN IS ONE FILE",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json"
+   ],
+   "note": "one plan; both definitions still stand inside it and get their own files before the first feature, step 7"
+  },
+  {
+   "subtab": "Phase map",
+   "level": "Level 3 — Planning & execution order",
+   "id": "7.10",
+   "title": "OVERVIEW WRITES ONLY 4 FILES",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#S09",
+    "docs/build/build-plan.json#S10"
+   ],
+   "note": "both definitions are parts of the build plan; own files definition-of-ready.json and definition-of-done.json before the first feature, step 7"
   },
   {
    "subtab": "Phase map",
@@ -1422,7 +1456,7 @@
    "evidence": [
     "docs/build/build-plan.json#S08"
    ],
-   "note": "Prism chosen (OQ-09); generated from contracts/openapi.yaml in step 3"
+   "note": "Prism chosen (OQ-09); generated from contracts/openapi.yaml in step 4"
   },
   {
    "subtab": "Entry & inputs",
@@ -1859,7 +1893,7 @@
    "subtab": "Roles & standards",
    "level": "Level 1 — Team & roles",
    "id": "4.1",
-   "title": "RACI WRITTEN",
+   "title": "ROLES AND DECISIONS IN THE BUILD PLAN",
    "status": "pass",
    "evidence": [
     "docs/build/build-plan.json#raci"
@@ -2087,13 +2121,13 @@
    "subtab": "Roles & standards",
    "level": "Level 2 — Standards use",
    "id": "5.9",
-   "title": "REGISTER COVERS EVERY TAB",
-   "status": "pass",
+   "title": "NO REGISTER FILE IN THE PROJECT",
+   "status": "partial",
    "evidence": [
     "docs/build/build-plan.json#S12",
     "docs/build/standards-register.json"
    ],
-   "note": "the register is generated from every citation of every implementation tab; --check keeps it current"
+   "note": "older kits asked for the register file, so a generated one exists (docs/build/standards-register.json); it is taken away before the first feature, step 7"
   },
   {
    "subtab": "Roles & standards",
@@ -3338,7 +3372,7 @@
    "subtab": "Overview Gate",
    "level": "Level 2 — Subtab gates",
    "id": "3.4",
-   "title": "REGISTER ACCEPTED",
+   "title": "TAILORING LIST ACCEPTED",
    "status": "pass",
    "evidence": [
     "docs/build/build-plan.json#signatures",
@@ -3580,6 +3614,28 @@
     "docs/build/step1-gate.json"
    ],
    "note": "stored in git with the plan; part of the baseline of the release made by this merge"
+  },
+  {
+   "subtab": "Overview Gate",
+   "level": "Level 4 — Gate decision",
+   "id": "5.6",
+   "title": "BUILD PLAN SIGNED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/build-plan.json#signatures"
+   ],
+   "note": "PROVISIONAL: signed by the tech lead under the Developer's delegation of 2026-12-17; the Developer signs at the end (SIG-2)"
+  },
+  {
+   "subtab": "Overview Gate",
+   "level": "Level 4 — Gate decision",
+   "id": "5.7",
+   "title": "STACK STARTS AFTER 6 POINTS",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step1-gate.json"
+   ],
+   "note": ""
   },
   {
    "subtab": "Overview Gate",

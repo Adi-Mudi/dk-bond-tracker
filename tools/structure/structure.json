@@ -1,7 +1,8 @@
 {
   "$schema": "./structure.schema.json",
-  "manifestVersion": "2.5.545",
-  "tailoredFrom": "2.5.545",
+  "manifestVersion": "2.5.557",
+  "tailoredFrom": "2.5.557",
+  "outputRule": "Every record written for this checklist is a JSON file (UTF-8). A document starts with the header fields of tools/master-files/record.schema.json; a central list holds the fields its own schema in tools/master-files/ asks for. In a path, [name] and {name} mean the same: a part the project fills with the real name. A record named without a file type is a .json file. Markdown is only for platform files: README, CHANGELOG, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, GOVERNANCE, MAINTAINERS, the agent rule files and the pull request template. A diagram keeps the format of its recorded tool, and a file whose tool fixes the format keeps it. People read a page built from the JSON. Write only the records a checkpoint names. Every other checkpoint is answered inside this file with its status and one line of evidence, 300 characters at most; no extra document is written for it. Records with a template in tools/templates/ start as a copy of it. An audit fills 1 audit-result file per step, in at most 2 rounds, and writes no other report.",
   "title": "Repository folder structure — web + Android full-stack application",
   "source": "Architecture Map · Folders",
   "rules": {
@@ -159,7 +160,7 @@
         "example": "design"
       },
       "tool": {
-        "pattern": "^(?!(structure|checklists|drawdb|master-files)$)[a-z0-9]+([_-][a-z0-9]+)*$",
+        "pattern": "^(?!(structure|checklists|drawdb|master-files|templates)$)[a-z0-9]+([_-][a-z0-9]+)*$",
         "example": "report-builder"
       },
       "package": {
@@ -790,7 +791,16 @@
       "stage": "overview",
       "presence": "conditional",
       "condition": "its first file is written",
-      "purpose": "JSON Schemas of the master files",
+      "purpose": "JSON Schemas of the master files and of the short records",
+      "closed": true
+    },
+    {
+      "path": "tools/templates/",
+      "kind": "folder",
+      "stage": "overview",
+      "presence": "conditional",
+      "condition": "its first file is written",
+      "purpose": "Templates to copy and fill: audit result, decision, build plan, feature order, stack register, decision matrix",
       "closed": true
     },
     {
@@ -3415,7 +3425,7 @@
                 {
                   "id": "2.1",
                   "title": "DEPLOYABLE PARTS LISTED",
-                  "condition": "The containers in design/architecture/container-edges (or the requirements baseline before Design) give the list of deployable parts; each gets 1 folder inside apps/",
+                  "condition": "The containers in design/architecture/container-edges.json (or the requirements baseline before Design) give the list of deployable parts; each gets 1 folder inside apps/",
                   "citation": "ISO/IEC/IEEE 42010:2022 · C4 model"
                 },
                 {
@@ -3500,7 +3510,7 @@
                 {
                   "id": "4.4",
                   "title": "TAILORING RECORDED",
-                  "condition": "docs/adr/NNNN-folder-structure lists every role on the stage tabs as kept, renamed (old → new name) or dropped, with a one-line reason per dropped role",
+                  "condition": "docs/adr/NNNN-folder-structure.json lists every role on the stage tabs as kept, renamed (old → new name) or dropped, with a one-line reason per dropped role",
                   "citation": "ISO/IEC/IEEE 12207:2026 Annex A · ISO/IEC/IEEE 15289:2019"
                 },
                 {
@@ -3536,13 +3546,13 @@
                 {
                   "id": "4.10",
                   "title": "PLACEHOLDER NAMES FIXED IN THE PROJECT COPY",
-                  "condition": "Every folder row written with a placeholder name (Example: {generated}/, {editor-folder}/) has its real name in the project copy of <code>tools/structure/structure.json</code> before the first pull request that creates it; placeholders left in a created path = 0",
+                  "condition": "Every folder row written with a placeholder name (Example: {generated}/, {editor-folder}/) has its real name in the project copy of tools/structure/structure.json before the first pull request that creates it; placeholders left in a created path = 0",
                   "citation": "IEEE 828-2012 configuration identification · ISO/IEC/IEEE 12207:2026 Annex A tailoring"
                 },
                 {
                   "id": "4.11",
                   "title": "RENAMES WRITTEN IN THE STRUCTURE FILE",
-                  "condition": "Each role the tailoring record marks renamed has the new path in the project copy of <code>tools/structure/structure.json</code>, and each role marked dropped has no row; records and structure file that disagree = 0",
+                  "condition": "Each role the tailoring record marks renamed has the new path in the project copy of tools/structure/structure.json, and each role marked dropped has no row; records and structure file that disagree = 0",
                   "citation": "IEEE 828-2012 · EIA-649C functional configuration audit"
                 }
               ]
@@ -3864,7 +3874,7 @@
                 {
                   "id": "9.5",
                   "title": "NO SENSITIVE DATA LEFT IN TEMP FILES",
-                  "condition": "Temporary files holding personal data or secrets are deleted after use; the deletion rule and its maximum age in hours are written in design/security/security-design",
+                  "condition": "Temporary files holding personal data or secrets are deleted after use; the deletion rule and its maximum age in hours are written in design/security/security-design.json",
                   "citation": "ISO/IEC 27001:2022 A.8.10 · GDPR Art. 5(1)(e)"
                 },
                 {
@@ -3876,7 +3886,7 @@
                 {
                   "id": "9.7",
                   "title": "CHECK AND AUDIT REPORTS NOT COMMITTED",
-                  "condition": "Reports that tools write on every run (checker, audit, lint, coverage, scan) go to .IDE_Plans/ on a workstation and to pipeline artifacts in CI; records that people sign (Example: test status reports, SLO reports) are not tool reports; tracked report files = 0, except the proof of a feature or release kept in docs/evidence/",
+                  "condition": "Reports that tools write on every run (checker, audit, lint, coverage, scan) go to .IDE_Plans/ on a workstation and to pipeline artifacts in CI; records that people sign (Example: audit results, test status reports, SLO reports) are not tool reports; tracked report files = 0, except the proof of a feature or release kept in docs/evidence/",
                   "citation": "GitHub Actions workflow artifacts documentation · Git documentation (gitignore)"
                 },
                 {
@@ -3900,7 +3910,7 @@
                 {
                   "id": "9.11",
                   "title": "AUDIT REPORTS NEVER UNDER THE DOCS FOLDER",
-                  "condition": "Audit, checker and review reports written by tools or agents under docs/ = 0; a path guard fails the commit at the git hook and again as a required pipeline check",
+                  "condition": "Audit, checker and review reports written by tools or agents under docs/ = 0; the only audit file kept is the short audit result, 1 per step, in docs/reviews/; a path guard fails the commit at the git hook and again as a required pipeline check",
                   "citation": "IEEE 828-2012 · NIST SSDF PO.3"
                 },
                 {
@@ -4002,8 +4012,56 @@
                 {
                   "id": "10.15",
                   "title": "NO SCRIPTS INSIDE RECORD FOLDERS",
-                  "condition": "Executable files (Example: .py, .sh, .dart scripts) inside <code>docs/</code>, <code>design/</code> or <code>contracts/</code> = 0; developer tools live in <code>tools/</code> and run scripts in <code>config/scripts/</code>, checked on every pull request",
+                  "condition": "Executable files (Example: .py, .sh, .dart scripts) inside docs/, design/ or contracts/ = 0; developer tools live in tools/ and run scripts in config/scripts/, checked on every pull request",
                   "citation": "IEEE 828-2012 · architecture fitness functions"
+                },
+                {
+                  "id": "10.16",
+                  "title": "ANOTHER FORMAT FAILS THE PULL REQUEST",
+                  "condition": "A script reads every changed file in docs/, design/, contracts/ and observability/; a record that is not .json fails the pull request, except platform files (Example: README.md), diagrams in their recorded tool and files whose tool fixes the format",
+                  "citation": "NIST SSDF PO.3 · ISO/IEC/IEEE 15289"
+                },
+                {
+                  "id": "10.17",
+                  "title": "SAME HEADER IN EVERY RECORD",
+                  "condition": "Every document record starts with the same fields: id, title, version, status, owner and updatedOn, as set in tools/master-files/record.schema.json; a central list holds the fields its own schema asks for; records with a missing field = 0",
+                  "citation": "JSON Schema 2020-12 · project rule"
+                },
+                {
+                  "id": "10.18",
+                  "title": "LONG CONTENT SPLIT INTO ONE FILE PER ITEM",
+                  "condition": "A document record over 2,000 lines is split into 1 file per item (Example: one per feature spec, decision or test case set) with 1 index file listing every item with its ID and status; master files and generated files are exempt",
+                  "citation": "ISO/IEC/IEEE 15289 · project limit"
+                },
+                {
+                  "id": "10.19",
+                  "title": "ONLY NAMED DOCUMENTS WRITTEN",
+                  "condition": "A record exists only when a checkpoint, a feature spec or the master file index names it; every other checkpoint is answered with its status and 1 line of proof inside the checklist file; documents nobody named = 0",
+                  "citation": "ISO/IEC/IEEE 15289 · ISO/IEC/IEEE 12207:2026 Annex A"
+                },
+                {
+                  "id": "10.20",
+                  "title": "CHECKLIST ANSWERS STAY SHORT",
+                  "condition": "Proof and reason in a checklist are ≤ 300 characters each and name the file, commit or check that proves the point; text copied from that file = 0",
+                  "citation": "ISO/IEC/IEEE 15289 · project limit"
+                },
+                {
+                  "id": "10.21",
+                  "title": "TEMPLATE COPIED, NOT INVENTED",
+                  "condition": "A record type with a file in <code>tools/templates/</code> starts as a copy of that template and passes its schema in <code>tools/master-files/</code>; records of these types with their own layout = 0",
+                  "citation": "ISO/IEC/IEEE 15289 · JSON Schema 2020-12"
+                },
+                {
+                  "id": "10.22",
+                  "title": "AUDIT RESULT IS 1 SHORT FILE PER STEP",
+                  "condition": "Each audited step has 1 file docs/reviews/[gate]/audit-result.json, updated in place in every round, with each problem in ≤ 300 characters; it passes tools/master-files/audit-result.schema.json; other audit files in the repository = 0",
+                  "citation": "ISO/IEC 20246:2017 · IEEE 1028-2008"
+                },
+                {
+                  "id": "10.23",
+                  "title": "DECISION FITS ON 1 PAGE",
+                  "condition": "Each decision record passes tools/master-files/decision.schema.json: reason ≤ 1,000 characters, 2 to 6 options, outcome ≤ 600 and consequences ≤ 600 characters",
+                  "citation": "MADR 4.0 · project limit"
                 }
               ]
             },
@@ -4344,17 +4402,17 @@
         {
           "source": "docs/planning/feature-inventory.html · component-inventory.html",
           "whatItDoes": "docs/planning/feature-inventory.json · component-inventory.jsondocs/features/FEAT-001-[name]",
-          "point": "docs/specs/FEAT-001"
+          "point": "docs/specs/FEAT-001.json"
         },
         {
           "source": "docs/design/frontend/FEAT-001-[name].screens",
-          "whatItDoes": "design/frontend/pages/[page-id] (header lists its FEAT IDs)docs/design/backend/ api-route-plan · service-layer-plan · FEAT-001-[name].be-spec",
+          "whatItDoes": "design/frontend/pages/[page-id].json (header lists its FEAT IDs)docs/design/backend/ api-route-plan · service-layer-plan · FEAT-001-[name].be-spec",
           "point": "design/backend/ api-route-plan · service-layer-plan (one section per feature)"
         },
         {
           "source": "docs/design/database/ schema-plan · migration-plan · seed-data-plan",
           "whatItDoes": "design/db/ same file namesdocs/architecture/plan-status",
-          "point": "design/design-gate (status of all 10 design locks)"
+          "point": "design/design-gate.json (status of all 10 design locks)"
         },
         {
           "source": "docs/architecture/frozen-decisions",
@@ -4364,12 +4422,12 @@
         {
           "source": "docs/architecture/security/ security-plan · access-matrix · data-classification",
           "whatItDoes": "design/security/ security-design (incl. classification table) · rolesdocs/architecture/security/secrets-register",
-          "point": "docs/security/secrets"
+          "point": "docs/security/secrets.json"
         },
         {
           "source": "docs/architecture/environments/environments",
-          "whatItDoes": "design/deployment/environmentsdocs/architecture/test-plan/ test-plan · test-data-plan · release-gate",
-          "point": "docs/planning/test-plan (incl. exit and release gate) · docs/testing/plan/test-data-plan"
+          "whatItDoes": "design/deployment/environments.jsondocs/architecture/test-plan/ test-plan · test-data-plan · release-gate",
+          "point": "docs/planning/test-plan.json (incl. exit and release gate) · docs/testing/plan/test-data-plan.json"
         },
         {
           "source": "docs/architecture/deployment/ deployment-plan · release-checklist · rollback-plan",
@@ -4378,13 +4436,13 @@
         },
         {
           "source": "docs/architecture/monitoring/backup-and-restore",
-          "whatItDoes": "docs/operations/backup-restore[contract]/ level-1…4 files · shared/[common-types] · [error-codes] · [shared-conventions] · [changelog]",
+          "whatItDoes": "docs/operations/backup-restore.json[contract]/ level-1…4 files · shared/[common-types] · [error-codes] · [shared-conventions] · [changelog]",
           "point": "contracts/ paths/ fragments + DTO / repository / changeset files (CON.20) · shared/ · errors · layers + .spectral.yaml · CHANGELOG.md"
         },
         {
           "source": "[frontend]/ · [backend]/ ([middleware], [utilities], [error-handlers], [server-config])",
           "whatItDoes": "apps/frontend/ · apps/backend/ (src/shared/ middleware · error-handlers · config/)[database]/ migrations/ · seeds/ · schema/ ([current-schema-snapshot], [er-diagram], [data-dictionary], [database-config])",
-          "point": "db/changelog/ · db/seeds/ · db/schema/ · design/db/erd/ · design/db/dictionary · db/liquibase.properties"
+          "point": "db/changelog/ · db/seeds/ · db/schema/ · design/db/erd/ · design/db/dictionary.json · db/liquibase.properties"
         },
         {
           "source": "[tests]/ e2e/ · integration/ · [fixtures]/ · [helpers]/ · [test-config]",
@@ -4806,7 +4864,7 @@
                 {
                   "id": "1.2",
                   "title": "FOLDER DECISION ACCEPTED",
-                  "condition": "docs/adr/NNNN-folder-structure status is accepted and names the roles this stage keeps",
+                  "condition": "docs/adr/NNNN-folder-structure.json status is accepted and names the roles this stage keeps",
                   "citation": "MADR 4.0 · ISO/IEC/IEEE 12207:2026 Annex A"
                 },
                 {
@@ -5071,7 +5129,7 @@
         {
           "source": "Spec-driven development practice",
           "whatItDoes": "one specification file per feature, read by people and by AI agents",
-          "point": "docs/specs/FEAT-NNN"
+          "point": "docs/specs/FEAT-NNN.json"
         }
       ],
       "standardsBasis": [
@@ -5157,7 +5215,7 @@
                 {
                   "id": "1.2",
                   "title": "FOLDER DECISION ACCEPTED",
-                  "condition": "docs/adr/NNNN-folder-structure status is accepted and names the roles this stage keeps",
+                  "condition": "docs/adr/NNNN-folder-structure.json status is accepted and names the roles this stage keeps",
                   "citation": "MADR 4.0 · ISO/IEC/IEEE 12207:2026 Annex A"
                 },
                 {
@@ -5188,13 +5246,13 @@
                 {
                   "id": "2.2",
                   "title": "ARCHITECTURE DECISION RECORDS ARE NUMBERED AND NEVER RENUMBERED",
-                  "condition": "Each ADR file is NNNN-[title] inside an adr/ folder — docs/adr/ for project-wide decisions, or the adr/ folder of its design area — and is listed in docs/adr/README.md. The number is permanent — a superseded decision keeps its number and is marked Superseded with a pointer to the new ADR. No ADR is deleted; the full decision history is kept. Numbers start at 0001 and increment by one within each folder",
+                  "condition": "Each ADR file is NNNN-[title].json inside an adr/ folder — docs/adr/ for project-wide decisions, or the adr/ folder of its design area — and is listed in docs/adr/README.md. The number is permanent — a superseded decision keeps its number and is marked Superseded with a pointer to the new ADR. No ADR is deleted; the full decision history is kept. Numbers start at 0001 and increment by one within each folder",
                   "citation": "MADR 4.0 · IEEE 828-2012"
                 },
                 {
                   "id": "2.3",
                   "title": "ONE DECISION FORMAT",
-                  "condition": "Every decision record in every adr/ folder is named NNNN-[topic] and uses the MADR sections",
+                  "condition": "Every decision record in every adr/ folder is named NNNN-[topic].json and uses the MADR sections",
                   "citation": "MADR 4.0"
                 },
                 {
@@ -5237,7 +5295,7 @@
                 {
                   "id": "4.1",
                   "title": "THE DESIGN/FRONTEND/ FOLDER EXISTS BEFORE ANY FLUTTER WIDGET IS CODED",
-                  "condition": "design/frontend/ holds an approved page spec for every page a feature touches before front end build work for that feature starts. No widget for a feature is written until each pages/<page-id> it touches is approved",
+                  "condition": "design/frontend/ holds an approved page spec for every page a feature touches before front end build work for that feature starts. No widget for a feature is written until each pages/<page-id>.json it touches is approved",
                   "citation": "ISO 9241-210 · Stage-Gate"
                 },
                 {
@@ -5309,13 +5367,13 @@
                 {
                   "id": "5.7",
                   "title": "DATABASE RECORDS FILED PER MODEL STEP",
-                  "condition": "The records of the database inputs and of each model level live in <code>design/db/inputs/</code>, <code>design/db/conceptual/</code>, <code>design/db/logical/</code> and <code>design/db/physical/</code>; the DrawDB files stay in <code>design/db/erd/</code>; records of a model step outside its folder = 0",
+                  "condition": "The records of the database inputs and of each model level live in design/db/inputs/, design/db/conceptual/, design/db/logical/ and design/db/physical/; the DrawDB files stay in design/db/erd/; records of a model step outside its folder = 0",
                   "citation": "DAMA-DMBOK2 metadata · IEEE 828-2012 configuration items"
                 },
                 {
                   "id": "5.8",
                   "title": "CONTRACT BODY SCHEMAS FILED",
-                  "condition": "Request, response and message body schemas live in <code>contracts/schemas/</code> as JSON Schema 2020-12 files referenced by <code>$ref</code>; a type used by 2 or more contracts lives in <code>contracts/shared/</code>; body schemas written inline in 2 or more places = 0",
+                  "condition": "Request, response and message body schemas live in contracts/schemas/ as JSON Schema 2020-12 files referenced by $ref; a type used by 2 or more contracts lives in contracts/shared/; body schemas written inline in 2 or more places = 0",
                   "citation": "OpenAPI 3.1 · AsyncAPI 3.0 · JSON Schema 2020-12"
                 }
               ]
@@ -5695,19 +5753,19 @@
                 {
                   "id": "1.1",
                   "title": "DESIGN GATE PASSED",
-                  "condition": "design/design-gate records go or conditional go and the design baseline tag exists",
+                  "condition": "design/design-gate.json records go or conditional go and the design baseline tag exists",
                   "citation": "Stage-Gate · IEEE 828-2012"
                 },
                 {
                   "id": "1.2",
                   "title": "STACK LOCKED",
-                  "condition": "docs/stack/lock-record is signed; the framework names used in this tree come from it",
+                  "condition": "docs/stack/lock-record.json is signed; the framework names used in this tree come from it",
                   "citation": "NIST SSDF PO.3 · IEEE 828-2012"
                 },
                 {
                   "id": "1.3",
                   "title": "FOLDER DECISION ACCEPTED",
-                  "condition": "docs/adr/NNNN-folder-structure status is accepted and names the roles this stage keeps",
+                  "condition": "docs/adr/NNNN-folder-structure.json status is accepted and names the roles this stage keeps",
                   "citation": "MADR 4.0 · ISO/IEC/IEEE 12207:2026 Annex A"
                 }
               ]
@@ -5726,13 +5784,13 @@
                 {
                   "id": "2.1",
                   "title": "STACK RECORDS",
-                  "condition": "docs/stack/ holds stack-register, decision-matrix, evaluation-plan, compatibility, licences and lock-record files",
+                  "condition": "docs/stack/ holds stack-register.json, decision-matrix.json, evaluation-plan.json, compatibility.json, licences.json, tech-radar.json and lock-record.json",
                   "citation": "ISO/IEC/IEEE 12207:2026 · NIST SSDF PO.3"
                 },
                 {
                   "id": "2.2",
                   "title": "AI RECORDS",
-                  "condition": "docs/ai/ holds ai-use-policy, tool-register, skills and task-template files; the AI tool decision is docs/adr/NNNN-ai-coding-tool",
+                  "condition": "docs/ai/ holds ai-use-policy.json, tool-register.json, skills.json and task-template.json; the AI tool decision is docs/adr/NNNN-ai-coding-tool.json",
                   "citation": "OpenSSF AI code assistant guide · ISO/IEC 42001"
                 },
                 {
@@ -6432,13 +6490,13 @@
                 {
                   "id": "1.1",
                   "title": "TEST PLAN APPROVED",
-                  "condition": "The requirements test plan docs/planning/test-plan is approved and names the test levels and types",
+                  "condition": "The requirements test plan docs/planning/test-plan.json is approved and names the test levels and types",
                   "citation": "ISO/IEC/IEEE 29119-3"
                 },
                 {
                   "id": "1.2",
                   "title": "FOLDER DECISION ACCEPTED",
-                  "condition": "docs/adr/NNNN-folder-structure status is accepted and names the roles this stage keeps",
+                  "condition": "docs/adr/NNNN-folder-structure.json status is accepted and names the roles this stage keeps",
                   "citation": "MADR 4.0 · ISO/IEC/IEEE 12207:2026 Annex A"
                 },
                 {
@@ -6737,7 +6795,7 @@
                 {
                   "id": "1.2",
                   "title": "FOLDER DECISION ACCEPTED",
-                  "condition": "docs/adr/NNNN-folder-structure status is accepted and names the roles this stage keeps",
+                  "condition": "docs/adr/NNNN-folder-structure.json status is accepted and names the roles this stage keeps",
                   "citation": "MADR 4.0 · ISO/IEC/IEEE 12207:2026 Annex A"
                 },
                 {
@@ -6910,13 +6968,13 @@
                 {
                   "id": "1.1",
                   "title": "IMPLEMENTATION EXIT SIGNED",
-                  "condition": "docs/implementation/exit-review records go for this release scope",
+                  "condition": "docs/implementation/exit-review.json records go for this release scope",
                   "citation": "Stage-Gate · IEEE 1028-2008"
                 },
                 {
                   "id": "1.2",
                   "title": "FOLDER DECISION ACCEPTED",
-                  "condition": "docs/adr/NNNN-folder-structure status is accepted and names the roles this stage keeps",
+                  "condition": "docs/adr/NNNN-folder-structure.json status is accepted and names the roles this stage keeps",
                   "citation": "MADR 4.0 · ISO/IEC/IEEE 12207:2026 Annex A"
                 },
                 {
@@ -6989,7 +7047,7 @@
                 {
                   "id": "4.2",
                   "title": "ONE OVERLAY PER ENVIRONMENT",
-                  "condition": "deploy/overlays/ has one folder per environment in design/deployment/environments; count matches",
+                  "condition": "deploy/overlays/ has one folder per environment in design/deployment/environments.json; count matches",
                   "citation": "OpenGitOps v1.0"
                 },
                 {
@@ -7118,7 +7176,7 @@
                 {
                   "id": "1.3",
                   "title": "FOLDER DECISION ACCEPTED",
-                  "condition": "docs/adr/NNNN-folder-structure status is accepted and names the roles this stage keeps",
+                  "condition": "docs/adr/NNNN-folder-structure.json status is accepted and names the roles this stage keeps",
                   "citation": "MADR 4.0 · ISO/IEC/IEEE 12207:2026 Annex A"
                 }
               ]
@@ -7277,7 +7335,7 @@
                 {
                   "id": "1.4",
                   "title": "TAILORING RECORD DRAFTED",
-                  "condition": "docs/adr/NNNN-folder-structure exists with status proposed and lists the roles kept, renamed and dropped",
+                  "condition": "docs/adr/NNNN-folder-structure.json exists with status proposed and lists the roles kept, renamed and dropped",
                   "citation": "MADR 4.0 · ISO/IEC/IEEE 12207:2026 Annex A"
                 },
                 {
@@ -7872,7 +7930,7 @@
                 {
                   "id": "1.2",
                   "title": "TAILORING RECORD APPROVED",
-                  "condition": "docs/adr/NNNN-folder-structure status is accepted",
+                  "condition": "docs/adr/NNNN-folder-structure.json status is accepted",
                   "citation": "MADR 4.0 · ISO/IEC/IEEE 12207:2026 Annex A"
                 },
                 {
