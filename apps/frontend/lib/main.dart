@@ -7,7 +7,9 @@ import 'package:local_auth/local_auth.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:serious_python/serious_python.dart';
 
+import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/engine.dart';
+import 'package:app/core/network/generated/engine_api.dart';
 import 'package:app/core/router/app_router.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/app_lock.dart';
@@ -18,7 +20,12 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(fontLicences);
   runApp(
-    const ProviderScope(
+    ProviderScope(
+      overrides: [
+        apiProvider.overrideWithValue(
+          EngineApi(ApiClient(nonce: () => _engine!.nonce)),
+        ),
+      ],
       child: DkBondAlertApp(startEngine: startEngine, unlock: unlock),
     ),
   );
@@ -52,15 +59,18 @@ Future<String> startEngine() async {
 }
 
 /// Asks for the fingerprint, face or screen lock of the phone (SEC-02).
-Future<bool> unlock(String reason) async {
+/// A phone without a screen lock never opens the app: a tap leads to Android's page to set one.
+Future<bool> unlock(String reason, {required bool tapped}) async {
   try {
     return await LocalAuthentication().authenticate(
       localizedReason: reason,
       sensitiveTransaction: false,
     );
   } on LocalAuthException catch (e) {
-    // A phone without any screen lock has nothing to ask for.
-    return e.code == LocalAuthExceptionCode.noCredentialsSet;
+    if (tapped && e.code == LocalAuthExceptionCode.noCredentialsSet) {
+      await const MethodChannel('dkbt/phone').invokeMethod('setScreenLock');
+    }
+    return false;
   }
 }
 
@@ -72,7 +82,7 @@ class DkBondAlertApp extends StatefulWidget {
   });
 
   final Future<String> Function() startEngine;
-  final Future<bool> Function(String reason) unlock;
+  final Unlock unlock;
 
   @override
   State<DkBondAlertApp> createState() => _DkBondAlertAppState();

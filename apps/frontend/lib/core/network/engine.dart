@@ -30,6 +30,9 @@ class Engine {
   String? _nonce;
   bool _running = false;
 
+  /// The one-time key of the running engine; only the API client asks for it.
+  String get nonce => _nonce!;
+
   File get _keyFile => File('${dataDir.path}/run/nonce');
   File get _stopped => File('${dataDir.path}/run/stopped');
 

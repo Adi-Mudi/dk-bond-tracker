@@ -1,6 +1,6 @@
 {
  "id": "stack-decision-matrix",
- "version": "0.1.1-dev.2+bundled-fonts-added",
+ "version": "0.1.1-dev.3+api-client-generator-added",
  "date": "2026-12-21",
  "scored_by": "Claude (tech lead); reviewers: AGY (security), OpenCode (developer)",
  "method": "pass / fail first (licence, Android support, not discontinued), then 1 (poor) to 5 (best) per criterion; total = sum of weight x score / 100; sensitivity = each weight moved by 10 points up and down, the others scaled",
@@ -559,6 +559,39 @@
    "why": "the locked design uses these two fonts; as files they work without internet and no outside server sees the phone. Their licence, SIL OFL 1.1, allows this; the app shows it on its licence page",
    "risk": "about 1 MB more in the app",
    "revisit": "a change of the fonts in the locked design"
+  },
+  {
+   "adr": "0025",
+   "slug": "api-client-generator",
+   "area": "generator of the app's API client",
+   "component": "ST-15",
+   "chosen": "own script config/scripts/gen_api_client.py, output apps/frontend/lib/core/network/generated/",
+   "options": {
+    "own script config/scripts/gen_api_client.py, output apps/frontend/lib/core/network/generated/": [
+     5,
+     4,
+     4,
+     4,
+     5
+    ],
+    "openapi-generator (dart)": [
+     3,
+     3,
+     4,
+     2,
+     3
+    ],
+    "swagger_parser (dart package)": [
+     3,
+     3,
+     3,
+     3,
+     3
+    ]
+   },
+   "why": "the contract uses few shapes, so one script covers all 58 operations and needs no new package; it stops at a shape it does not know. It also writes a test that makes every call once with the contract's own examples. Answers contract point S4-L4-10.13",
+   "risk": "we keep the script ourselves; a new kind of shape in the contract needs a change of the script",
+   "revisit": "the contract needs oneOf with several real shapes, or file uploads"
   }
  ],
  "note_on_scores": "fit weighs most and compares with designs that are already locked, so a tool the design names starts ahead; that is intended: replacing it would reopen a lock"

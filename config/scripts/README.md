@@ -6,3 +6,4 @@
 - `check_flutter_imports.sh`: checks the import rules of the app.
 - `check_structure.sh`: checks the folder plan without local files; part of `make check`.
 - `gen_theme.py [--check]`: writes the app theme from `design/frontend/tokens.json`.
+- `gen_api_client.py [--check]`: writes the app's API client and its test from `contracts/openapi.yaml`.

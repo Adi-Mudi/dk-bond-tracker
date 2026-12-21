@@ -5,6 +5,9 @@ import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/start_page.dart';
 import 'package:app/l10n/app_localizations.dart';
 
+/// Asks the phone; true when the owner proved who they are. [tapped] is false when the app asks by itself.
+typedef Unlock = Future<bool> Function(String reason, {required bool tapped});
+
 /// Hides every page behind the lock page: at the start and after the app was left for [timeout] (SEC-02).
 class AppLock extends StatefulWidget {
   const AppLock({
@@ -15,8 +18,7 @@ class AppLock extends StatefulWidget {
     super.key,
   });
 
-  /// Asks the phone; true when the owner proved who they are.
-  final Future<bool> Function(String reason) unlock;
+  final Unlock unlock;
 
   /// Zero locks at once. The saved setting comes with the Settings feature.
   final Duration timeout;
@@ -70,12 +72,15 @@ class _AppLockState extends State<AppLock> with WidgetsBindingObserver {
     return true;
   }
 
-  Future<void> _ask() async {
+  Future<void> _ask({bool tapped = false}) async {
     if (_asking || !_locked || !mounted) return;
     _asking = true;
     var open = false;
     try {
-      open = await widget.unlock(AppLocalizations.of(context).lockMessage);
+      open = await widget.unlock(
+        AppLocalizations.of(context).lockMessage,
+        tapped: tapped,
+      );
     } on Exception {
       open = false; // The lock page stays, "Unlock" asks again.
     } finally {
@@ -96,7 +101,7 @@ class _AppLockState extends State<AppLock> with WidgetsBindingObserver {
           child: TickerMode(enabled: !_locked, child: widget.child),
         ),
       ),
-      if (_locked) LockPage(onUnlock: _ask),
+      if (_locked) LockPage(onUnlock: () => _ask(tapped: true)),
     ],
   );
 }

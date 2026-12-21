@@ -8,10 +8,12 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   late List<bool> answers;
   late int asked;
+  late List<bool> taps;
   late DateTime clock;
 
-  Future<bool> unlock(String reason) async {
+  Future<bool> unlock(String reason, {required bool tapped}) async {
     asked++;
+    taps.add(tapped);
     if (answers.isEmpty) throw PlatformException(code: 'broken');
     return answers.removeAt(0);
   }
@@ -22,6 +24,7 @@ void main() {
     double text = 1,
   }) async {
     asked = 0;
+    taps = [];
     clock = DateTime(2026, 12, 21, 10);
     await tester.pumpWidget(
       MaterialApp(
@@ -73,6 +76,7 @@ void main() {
     await tester.tap(find.text('Unlock'));
     await tester.pumpAndSettle();
     expect((asked, lock.evaluate().length), (2, 0));
+    expect(taps, [false, true]);
     expect(page, findsOneWidget);
   });
 

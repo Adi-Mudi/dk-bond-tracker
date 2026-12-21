@@ -3,8 +3,11 @@ import 'dart:async';
 import 'package:app/core/widgets/app_frame.dart';
 import 'package:app/core/widgets/start_page.dart';
 import 'package:app/main.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+// ignore: depend_on_referenced_packages, the plugin's own part for tests
+import 'package:local_auth_platform_interface/local_auth_platform_interface.dart';
 
 void main() {
   testWidgets('shows starting, then the app frame', (tester) async {
@@ -13,7 +16,7 @@ void main() {
       ProviderScope(
         child: DkBondAlertApp(
           startEngine: () => engine.future,
-          unlock: (_) async => true,
+          unlock: (_, {required tapped}) async => true,
         ),
       ),
     );
@@ -32,7 +35,7 @@ void main() {
         child: DkBondAlertApp(
           startEngine: () async =>
               ++calls == 1 ? throw Exception('no') : '1.0.0',
-          unlock: (_) async => true,
+          unlock: (_, {required tapped}) async => true,
         ),
       ),
     );
@@ -42,4 +45,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AppFrame), findsOneWidget);
   });
+
+  testWidgets('a phone without a screen lock never opens the app', (
+    tester,
+  ) async {
+    final calls = <String>[];
+    LocalAuthPlatform.instance = _NoScreenLock();
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('dkbt/phone'),
+      (call) async {
+        calls.add(call.method);
+        return null;
+      },
+    );
+    expect(await unlock('why', tapped: false), isFalse);
+    expect(calls, isEmpty);
+    expect(await unlock('why', tapped: true), isFalse);
+    expect(calls, ['setScreenLock']);
+  });
+}
+
+class _NoScreenLock extends LocalAuthPlatform {
+  @override
+  Future<bool> authenticate({
+    required String localizedReason,
+    required Iterable<AuthMessages> authMessages,
+    AuthenticationOptions options = const AuthenticationOptions(),
+  }) => throw const LocalAuthException(
+    code: LocalAuthExceptionCode.noCredentialsSet,
+  );
 }
