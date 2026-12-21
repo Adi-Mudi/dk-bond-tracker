@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.1.5] - 2026-12-21 — 2.1.5+step-1-audit-round-2-opencode
+
+### Changed
+
+- build: build records in JSON with a checker; step 1 audit round 1 (OpenCode) fixed (a6df87a4)
+
+### Fixed
+
+- build: step 1 audit round 2 (OpenCode): nothing passes before the decision and the signature (307dc7c4)
+- build: step 1 audit round 4 minors (AGY): checker hardened, 38 planted mistakes, signing key risk R-BUILD-07 (f9a9424b)
+- build: step 1 audit round 3 (AGY): C4 date, strict record checker, 25 planted mistakes as tests (c5a09262)
+- build: step 1 audit round 2 minors (AGY): MVP count 50/185, gate 4.6 evidence §7, register merges case duplicates (6ae93a8f)
+- build: step 1 audit round 1 (AGY): evidence per point, dates, capacity math, scored risks, measures, register (27227bfa)
+
 ## [2.1.4] - 2026-12-20 — 2.1.4+the-test-job-installs-pyyaml
 
 ### Changed
