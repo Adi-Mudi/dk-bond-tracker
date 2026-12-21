@@ -31,6 +31,7 @@ The three-digit files are older folder decisions; their numbers stay because oth
 - [`0024-app-fonts.json`](0024-app-fonts.json): Stack: fonts of the app
 - [`0025-api-client-generator.json`](0025-api-client-generator.json): Stack: generator of the app's API client
 - [`0026-app-checksum.json`](0026-app-checksum.json): Stack: checksum in the app
+- [`0027-open-source.json`](0027-open-source.json): The project is open source
 - [`003-planning-stage-tree.json`](003-planning-stage-tree.json): Docs planning-stage tree — README entry point, four living planning docs, per-feature specs, contracts
 - [`004-design-docs-folder.json`](004-design-docs-folder.json): Design documentation folder — community-researched structure for docs/design/
 - [`005-top-level-folders.json`](005-top-level-folders.json): Top-level contracts/, design/, db/ folders — developer target tree

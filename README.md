@@ -2,7 +2,9 @@
 
 An Android app that tracks your bonds and their payments, and warns you when a payment is late. Your data stays on your phone.
 
-**State:** in development (implementation step 3, Foundation). The app, its engine and its database start together; the pages come next.
+**Open source:** anyone can read, download, use and change this code ([MIT licence](LICENSE)) and send a pull request ([how](CONTRIBUTING.md)). The code is open; your data never is: it stays on your phone.
+
+**State:** in development. The foundation is ready: the app, its engine and its database start together. The pages come next.
 
 ## How it works
 
