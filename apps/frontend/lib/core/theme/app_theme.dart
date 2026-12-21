@@ -63,6 +63,12 @@ abstract final class AppText {
     fontWeight: FontWeight.w500,
     letterSpacing: 0,
   );
+  static const pill = TextStyle(
+    fontFamily: 'Inter',
+    fontSize: 13,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 0,
+  );
   static const help = TextStyle(
     fontFamily: 'Inter',
     fontSize: 13,
@@ -124,6 +130,7 @@ abstract final class AppSize {
   static const double startIcon = 96;
   static const double icon = 20;
   static const double iconSmall = 16;
+  static const double dot = 6;
   static const double avatar = 28;
   static const double fabBottom = 104;
 }

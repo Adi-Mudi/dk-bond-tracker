@@ -55,6 +55,7 @@ TEST_EXEMPT["apps/frontend/test/core/widgets/start_page_test.dart"] = "tests the
 TEST_EXEMPT["apps/frontend/test/core/theme_fonts_test.dart"] = "tests the fonts of the app theme, not a feature"
 TEST_EXEMPT["apps/frontend/test/core/widgets/app_frame_test.dart"] = "tests the frame around every page (AF-A1 to AF-A11), not one feature"
 TEST_EXEMPT["apps/frontend/test/core/router/app_router_test.dart"] = "tests the bottom menu, the More sheet and Back for every page, not one feature"
+TEST_EXEMPT["apps/frontend/test/core/widgets/app_lock_test.dart"] = "tests the app lock around every page (SEC-02), not one feature"
 TEST_EXEMPT["apps/backend/tests/test_engine_start.py"] = "tests the engine start that every feature uses, not one feature"
 TEST_EXEMPT["apps/frontend/test/core/network/engine_test.dart"] = "tests the engine start that every feature uses, not one feature"
 STATUS = {"Draft", "Implemented", "Partial", "Verified", "Deferred", "Retired"}

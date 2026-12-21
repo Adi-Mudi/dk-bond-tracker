@@ -272,10 +272,14 @@ class _SyncPillState extends State<SyncPill>
                 children: [
                   RotationTransition(
                     turns: _turn,
-                    child: Icon(
-                      failed ? Icons.sync_problem : Icons.sync,
-                      size: AppSize.iconSmall,
-                      color: color,
+                    child: Badge(
+                      isLabelVisible: failed,
+                      smallSize: AppSize.dot,
+                      child: Icon(
+                        Icons.sync,
+                        size: AppSize.iconSmall,
+                        color: color,
+                      ),
                     ),
                   ),
                   const SizedBox(width: AppSpace.xs),

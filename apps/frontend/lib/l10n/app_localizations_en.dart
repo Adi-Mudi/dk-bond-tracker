@@ -84,4 +84,13 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get appLocked => 'App locked';
+
+  @override
+  String get lockMessage => 'Unlock to view your bonds';
+
+  @override
+  String get unlock => 'Unlock';
 }

@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 LIB = Path(sys.argv[1])
-NETWORK = ("dart:io", "package:http/", "package:flutter_secure_storage/", "package:serious_python/", "package:path_provider/")
+NETWORK = ("dart:io", "package:http/", "package:flutter_secure_storage/", "package:serious_python/", "package:path_provider/", "package:local_auth/")
 HELPERS = {"utils", "constants", "theme"}   # pure code in core/
 files = sorted(f for f in LIB.rglob("*.dart") if not f.relative_to(LIB).as_posix().startswith("l10n/app_localizations"))   # written by flutter gen-l10n
 if not files:

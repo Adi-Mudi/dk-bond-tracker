@@ -225,6 +225,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{Alerts} =1{Alerts, 1 new} other{Alerts, {count} new}}'**
   String unreadAlerts(int count);
+
+  /// Lock page: the pill
+  ///
+  /// In en, this message translates to:
+  /// **'App locked'**
+  String get appLocked;
+
+  /// Lock page: the one sentence, also shown in Android's unlock window
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock to view your bonds'**
+  String get lockMessage;
+
+  /// Lock page: button
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get unlock;
 }
 
 class _AppLocalizationsDelegate

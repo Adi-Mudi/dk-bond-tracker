@@ -122,6 +122,11 @@ void main() {
       ),
     );
     expect(icon().color, AppColor.error);
+    final dot = find.descendant(
+      of: find.byType(SyncPill),
+      matching: find.byType(Badge),
+    );
+    expect(tester.widget<Badge>(dot).isLabelVisible, isTrue);
     expect(find.text('yesterday'), findsOneWidget);
     expect(find.bySemanticsLabel('Sync failed, yesterday'), findsOneWidget);
   });

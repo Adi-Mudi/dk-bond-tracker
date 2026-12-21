@@ -10,7 +10,12 @@ void main() {
   testWidgets('shows starting, then the app frame', (tester) async {
     final engine = Completer<String>();
     await tester.pumpWidget(
-      ProviderScope(child: DkBondAlertApp(startEngine: () => engine.future)),
+      ProviderScope(
+        child: DkBondAlertApp(
+          startEngine: () => engine.future,
+          unlock: (_) async => true,
+        ),
+      ),
     );
     await tester.pump();
     expect(find.byType(StartPage), findsOneWidget);
@@ -27,6 +32,7 @@ void main() {
         child: DkBondAlertApp(
           startEngine: () async =>
               ++calls == 1 ? throw Exception('no') : '1.0.0',
+          unlock: (_) async => true,
         ),
       ),
     );

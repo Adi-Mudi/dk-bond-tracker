@@ -3,19 +3,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:local_auth/local_auth.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:serious_python/serious_python.dart';
 
 import 'package:app/core/network/engine.dart';
 import 'package:app/core/router/app_router.dart';
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/widgets/app_lock.dart';
 import 'package:app/core/widgets/start_page.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(fontLicences);
-  runApp(const ProviderScope(child: DkBondAlertApp(startEngine: startEngine)));
+  runApp(
+    const ProviderScope(
+      child: DkBondAlertApp(startEngine: startEngine, unlock: unlock),
+    ),
+  );
 }
 
 /// The fonts are files, not packages, so their licences are added by hand.
@@ -45,10 +51,28 @@ Future<String> startEngine() async {
   return version;
 }
 
+/// Asks for the fingerprint, face or screen lock of the phone (SEC-02).
+Future<bool> unlock(String reason) async {
+  try {
+    return await LocalAuthentication().authenticate(
+      localizedReason: reason,
+      sensitiveTransaction: false,
+    );
+  } on LocalAuthException catch (e) {
+    // A phone without any screen lock has nothing to ask for.
+    return e.code == LocalAuthExceptionCode.noCredentialsSet;
+  }
+}
+
 class DkBondAlertApp extends StatefulWidget {
-  const DkBondAlertApp({required this.startEngine, super.key});
+  const DkBondAlertApp({
+    required this.startEngine,
+    required this.unlock,
+    super.key,
+  });
 
   final Future<String> Function() startEngine;
+  final Future<bool> Function(String reason) unlock;
 
   @override
   State<DkBondAlertApp> createState() => _DkBondAlertAppState();
@@ -90,7 +114,7 @@ class _DkBondAlertAppState extends State<DkBondAlertApp> {
             }),
           );
         }
-        return pages!;
+        return AppLock(unlock: widget.unlock, child: pages!);
       },
     ),
   );
