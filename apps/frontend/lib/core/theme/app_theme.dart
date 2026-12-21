@@ -66,6 +66,26 @@ abstract final class AppText {
     fontSize: 11,
     fontWeight: FontWeight.w400,
   );
+  static const bar = TextStyle(
+    fontFamily: 'Inter',
+    fontSize: 16,
+    fontWeight: FontWeight.w700,
+  );
+  static const nav = TextStyle(
+    fontFamily: 'Inter',
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+  );
+  static const navCode = TextStyle(
+    fontFamily: 'JetBrains Mono',
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+  );
+  static const navActive = TextStyle(
+    fontFamily: 'Inter',
+    fontSize: 11,
+    fontWeight: FontWeight.w700,
+  );
   static const codeFont = 'JetBrains Mono';
 }
 
@@ -83,6 +103,10 @@ abstract final class AppSize {
   static const double touch = 48;
   static const double bar = 56;
   static const double startIcon = 96;
+  static const double icon = 20;
+  static const double iconSmall = 16;
+  static const double avatar = 28;
+  static const double fabBottom = 104;
 }
 
 /// Round corners.
@@ -90,6 +114,7 @@ abstract final class AppRadius {
   static const double button = 10;
   static const double card = 12;
   static const double startIcon = 16;
+  static const double sheet = 16;
 }
 
 /// The one theme of the app.
@@ -121,6 +146,11 @@ final ThemeData appTheme = ThemeData(
     labelLarge: AppText.button,
     labelSmall: AppText.micro,
   ).apply(bodyColor: AppColor.ink, displayColor: AppColor.ink),
+  floatingActionButtonTheme: const FloatingActionButtonThemeData(
+    backgroundColor: AppColor.accent,
+    foregroundColor: AppColor.onAccent,
+  ),
+  dividerColor: AppColor.hairline,
   filledButtonTheme: FilledButtonThemeData(
     style: FilledButton.styleFrom(
       minimumSize: const Size(AppSize.touch, AppSize.touch),

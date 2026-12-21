@@ -24,4 +24,64 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get faultHelp =>
       'Do not remove the app: this deletes your saved data.';
+
+  @override
+  String get navDashboard => 'Dashboard';
+
+  @override
+  String get navPortfolio => 'Portfolio';
+
+  @override
+  String get navWatchlist => 'Watchlist';
+
+  @override
+  String get navGoals => 'Goals';
+
+  @override
+  String get navMore => 'More';
+
+  @override
+  String get pageAlerts => 'Alerts';
+
+  @override
+  String get pageSearch => 'Search';
+
+  @override
+  String get pageSettings => 'Settings';
+
+  @override
+  String get pageAbout => 'About';
+
+  @override
+  String get syncNever => 'Never synced';
+
+  @override
+  String get syncRunning => 'Syncing…';
+
+  @override
+  String get syncNow => 'Sync now';
+
+  @override
+  String get syncFailed => 'Sync failed';
+
+  @override
+  String get showAmounts => 'Show amounts';
+
+  @override
+  String get hideAmounts => 'Hide amounts';
+
+  @override
+  String get addBond => 'Add bond';
+
+  @override
+  String unreadAlerts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Alerts, $count new',
+      one: 'Alerts, 1 new',
+      zero: 'Alerts',
+    );
+    return '$_temp0';
+  }
 }

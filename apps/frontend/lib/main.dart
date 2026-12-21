@@ -1,10 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:serious_python/serious_python.dart';
 
 import 'package:app/core/network/engine.dart';
+import 'package:app/core/router/app_router.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/start_page.dart';
 import 'package:app/l10n/app_localizations.dart';
@@ -12,7 +15,7 @@ import 'package:app/l10n/app_localizations.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(fontLicences);
-  runApp(DkBondAlertApp(startEngine: startEngine));
+  runApp(const ProviderScope(child: DkBondAlertApp(startEngine: startEngine)));
 }
 
 /// The fonts are files, not packages, so their licences are added by hand.
@@ -54,14 +57,27 @@ class DkBondAlertApp extends StatefulWidget {
 class _DkBondAlertAppState extends State<DkBondAlertApp> {
   late Future<String> _start = widget.startEngine();
 
+  late final GoRouter _router = createRouter({
+    // Empty until each feature brings its page (steps 7 to 18).
+    for (final path in [...AppRoute.menu, ...AppRoute.more])
+      path: (context) => const SizedBox.expand(),
+  });
+
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp.router(
     onGenerateTitle: (context) => AppLocalizations.of(context).appName,
     debugShowCheckedModeBanner: false,
     theme: appTheme,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: FutureBuilder<String>(
+    routerConfig: _router,
+    builder: (context, pages) => FutureBuilder<String>(
       future: _start,
       builder: (context, state) {
         if (state.connectionState != ConnectionState.done) {
@@ -74,10 +90,7 @@ class _DkBondAlertAppState extends State<DkBondAlertApp> {
             }),
           );
         }
-        // Temporary: the app frame with its five pages replaces this line.
-        return Scaffold(
-          body: Center(child: Text('Ready · ${state.data!.split('+').first}')),
-        );
+        return pages!;
       },
     ),
   );

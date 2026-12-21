@@ -123,6 +123,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Do not remove the app: this deletes your saved data.'**
   String get faultHelp;
+
+  /// Bottom menu
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get navDashboard;
+
+  /// Bottom menu
+  ///
+  /// In en, this message translates to:
+  /// **'Portfolio'**
+  String get navPortfolio;
+
+  /// Bottom menu
+  ///
+  /// In en, this message translates to:
+  /// **'Watchlist'**
+  String get navWatchlist;
+
+  /// Bottom menu
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get navGoals;
+
+  /// Bottom menu: opens a sheet with four rows
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get navMore;
+
+  /// Row of the More sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts'**
+  String get pageAlerts;
+
+  /// Row of the More sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get pageSearch;
+
+  /// Row of the More sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get pageSettings;
+
+  /// Row of the More sheet
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get pageAbout;
+
+  /// Sync pill before the first fetch
+  ///
+  /// In en, this message translates to:
+  /// **'Never synced'**
+  String get syncNever;
+
+  /// Sync pill while fetching
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get syncRunning;
+
+  /// Read aloud: the sync button
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNow;
+
+  /// Read aloud: the red sync button
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed'**
+  String get syncFailed;
+
+  /// Read aloud: the eye button while amounts are hidden
+  ///
+  /// In en, this message translates to:
+  /// **'Show amounts'**
+  String get showAmounts;
+
+  /// Read aloud: the eye button while amounts are shown
+  ///
+  /// In en, this message translates to:
+  /// **'Hide amounts'**
+  String get hideAmounts;
+
+  /// Read aloud: the round plus button
+  ///
+  /// In en, this message translates to:
+  /// **'Add bond'**
+  String get addBond;
+
+  /// Read aloud: the bell with its number
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Alerts} =1{Alerts, 1 new} other{Alerts, {count} new}}'**
+  String unreadAlerts(int count);
 }
 
 class _AppLocalizationsDelegate
