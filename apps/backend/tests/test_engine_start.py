@@ -6,8 +6,11 @@ import stat
 import sys
 from pathlib import Path
 
+import jsonschema
 import pytest
 import yaml
+from flask import request
+from werkzeug.exceptions import BadRequest, NotAcceptable, UnsupportedMediaType
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "apps"), str(ROOT / "tools/db-changelog")]
@@ -16,6 +19,14 @@ import migrate
 from backend.src.app import build, main
 from backend.src.shared import logging as log
 from backend.src.shared.config import ConfigError, Settings
+from backend.src.shared.errors import (
+    AuthRequired,
+    Conflict,
+    NotFound,
+    RateLimited,
+    UpstreamFailed,
+    ValidationFailed,
+)
 
 CHANGELOG = ROOT / "db/on-device"
 
@@ -52,6 +63,51 @@ def test_no_answer_without_the_nonce(engine, sent, path):
 def test_unknown_address_is_a_problem(engine):
     client, headers, _ = engine
     assert client.get("/unknown", headers=headers).json["code"] == "notFound"
+
+
+def check_problem(response, path):
+    """The answer has the contract's error form, and its status belongs to its code."""
+    conventions = json.loads((ROOT / "contracts/shared-conventions.json").read_text(encoding="utf-8"))
+    jsonschema.validate(response.json, {"$ref": "#/$defs/Problem", "$defs": conventions["$defs"]})
+    assert response.mimetype == "application/problem+json"
+    assert response.json["status"] == response.status_code and response.json["instance"] == path
+
+
+@pytest.mark.parametrize(("error", "status", "code"), [
+    (ValidationFailed("month must match YYYY-MM.", errors=[("/month", "must match YYYY-MM")]), 400, "validationError"),
+    (AuthRequired(), 401, "authRequired"), (NotFound(), 404, "notFound"), (Conflict(), 409, "conflict"),
+    (RateLimited(30), 429, "rateLimited"), (UpstreamFailed(), 502, "fetchFailed"),
+    (BadRequest(), 400, "validationError"), (NotAcceptable(), 406, "validationError"),
+    (UnsupportedMediaType(), 415, "validationError"), (ValueError("INE0007070001"), 500, "internalError")])
+def test_every_error_has_the_contract_form(engine, error, status, code):
+    client, headers, folder = engine
+
+    def fail():
+        raise error
+
+    client.application.add_url_rule("/fail", "fail", fail)
+    r = client.get("/fail?isin=INE0007070001", headers=headers)
+    assert (r.status_code, r.json["code"]) == (status, code)
+    check_problem(r, "/fail")
+    assert "INE0007070001" not in r.text + log_text(folder)
+    assert r.headers.get("Retry-After") == ("30" if status == 429 else None)
+    assert ("errors" in r.json) == bool(getattr(error, "errors", None))
+    lines = {row["event"]: row for row in map(json.loads, log_text(folder).splitlines())}
+    assert lines["request_summary"]["code"] == code
+    assert ("validation_rejected" in lines) == ("errors" in r.json)
+    assert ("internal_error" in lines) == (status == 500)
+    assert status != 500 or len(lines["internal_error"]["fingerprint"]) == 12
+
+
+def test_wrong_method_and_too_large_body_have_the_contract_form(engine):
+    client, headers, _ = engine
+    client.application.add_url_rule("/body", "body", lambda: request.get_data(), methods=["POST"])
+    r = client.post("/health", headers=headers)
+    assert r.status_code == 405 and r.json["code"] == "validationError" and "GET" in r.headers["Allow"]
+    check_problem(r, "/health")
+    r = client.post("/body", headers=headers, data=b"x" * (64 * 1024 + 1))
+    assert r.status_code == 413 and r.json["code"] == "validationError"
+    check_problem(r, "/body")
 
 
 @pytest.mark.parametrize("damage", ["gone", "other_version", "locked"])

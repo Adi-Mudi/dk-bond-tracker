@@ -3,10 +3,10 @@ import secrets
 import time
 
 from flask import Flask, Response, g, request
-from werkzeug.exceptions import HTTPException, NotFound
 
 from backend.src.shared import logging as log
-from backend.src.shared.errors import problem
+from backend.src.shared.errors import AuthRequired
+from backend.src.shared.http.errors import add_error_handler
 from backend.src.shared.http.nonce import matches
 
 ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
@@ -23,28 +23,20 @@ def create_app(nonce: str) -> Flask:
     app.config["MAX_CONTENT_LENGTH"] = MAX_BODY
 
     @app.before_request
-    def check_caller() -> Response | None:
+    def check_caller() -> None:
         g.request_id, g.started = new_ulid(), time.monotonic()
         sent = request.headers.get("X-DKBT-Nonce")
         if matches(sent, nonce):
-            return None
+            return
         log.event("WARNING", "auth_failed", requestId=g.request_id, operationId=request.endpoint, reason="missing" if sent is None else "wrong")
-        return problem("authRequired", g.request_id)
+        raise AuthRequired
 
     @app.after_request
     def finish(response: Response) -> Response:
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
-        log.event("INFO", "request_summary", requestId=g.request_id, operationId=request.endpoint, status=response.status_code, durationMs=round((time.monotonic() - g.started) * 1000))
+        log.event("INFO", "request_summary", requestId=g.request_id, operationId=request.endpoint, status=response.status_code, code=g.get("error_code"), durationMs=round((time.monotonic() - g.started) * 1000))
         return response
 
-    @app.errorhandler(Exception)
-    def failed(error: Exception) -> Response:
-        if isinstance(error, NotFound):
-            return problem("notFound", g.request_id)
-        if isinstance(error, HTTPException) and error.code and error.code < 500:
-            return Response(status=error.code)
-        log.event("ERROR", "internal_error", requestId=g.request_id, operationId=request.endpoint, **log.error_fields(error))
-        return problem("internalError", g.request_id)
-
+    add_error_handler(app)
     return app

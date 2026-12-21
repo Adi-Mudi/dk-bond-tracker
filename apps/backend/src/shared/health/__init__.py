@@ -4,7 +4,7 @@ from collections.abc import Callable
 from flask import Flask, Response, g, jsonify
 
 from backend.src.shared import logging as log
-from backend.src.shared.errors import problem
+from backend.src.shared.http.errors import INTERNAL, problem
 
 API_VERSION = "0.5.1+files-moved-to-the-new-folder-plan"  # info.version of contracts/openapi.yaml, compared by a test
 
@@ -16,4 +16,4 @@ def add_health(app: Flask, failed_check: Callable[[], str | None]) -> None:
         if failed is None:
             return jsonify(status="ok", version=API_VERSION)
         log.event("ERROR", "internal_error", requestId=g.request_id, operationId="getHealth", item=failed)
-        return problem("internalError", g.request_id)
+        return problem(*INTERNAL)

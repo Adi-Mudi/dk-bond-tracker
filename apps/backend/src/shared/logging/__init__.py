@@ -1,6 +1,7 @@
 """One log file of JSON lines, on the phone only (design S9-L4-6.2, field dictionary in errors-detail.json).
 
 A record is an event name plus named fields. Free text is not accepted, and every value is masked before it is written."""
+import hashlib
 import json
 import logging
 import logging.handlers
@@ -59,3 +60,10 @@ def error_fields(error: BaseException) -> dict[str, str]:
     """Class and call places of an error. Its message is left out, because it can hold the owner's data."""
     places = [f"{f.name} {Path(f.filename).name}:{f.lineno}" for f in traceback.extract_tb(error.__traceback__)]
     return {"excType": type(error).__name__, "stack": " < ".join(reversed(places))}
+
+
+def fingerprint(error: BaseException, operation_id: str | None) -> str:
+    """The same fault gets the same short mark, so faults can be counted: class, innermost place in our code, operation."""
+    ours = [f"{f.filename.rsplit('backend/src/', 1)[1]}:{f.name}" for f in traceback.extract_tb(error.__traceback__) if "backend/src/" in f.filename]
+    text = "|".join([type(error).__name__, ours[-1] if ours else "", operation_id or ""])
+    return hashlib.sha256(text.encode()).hexdigest()[:12]

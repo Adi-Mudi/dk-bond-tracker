@@ -9,7 +9,7 @@
  "baseline": {
   "evidence_manifest": {
    "path": "design/backend/output-gate/evidence-manifest.json",
-   "sha256": "2267e75098d3bc642af02e257a519069497f70aa724cb5db3cf28f8254a384c1",
+   "sha256": "8302c15ea0f7cef8495c1a0105e80d19695254a98397e0a69f9f08bc45d119e4",
    "artifacts": 94
   },
   "pass1_locks": {
@@ -741,6 +741,14 @@
    "outcome": "Conditional Go (unchanged)",
    "rationale": "The 16 checklist points added by tools kit 2.5.545 are answered, two of them partial (condition C-KIT). No operation, table, job or pass 1 lock changed. New: design/backend/settings.json as the one settings list with apps/backend/.env.example written from it; leftover temp files are deleted at engine start and by the midnight job after 24 hours; two points stay partial until contract change request CR-API-16 in step 7 (409 detail with the present state and what is allowed next; 409 for a link to an achieved or archived goal).",
    "baseline_sha256": "2267e75098d3bc642af02e257a519069497f70aa724cb5db3cf28f8254a384c1"
+  },
+  {
+   "id": "BE-GO-24",
+   "date": "2026-12-21",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "No design changed. The check of the query-to-index map (tools/be-design/gen_query_index_map.py) no longer compares the SQLite version of the computer that runs it; it still compares every query, plan and index (audit finding S3A-OC 2).",
+   "baseline_sha256": "8302c15ea0f7cef8495c1a0105e80d19695254a98397e0a69f9f08bc45d119e4"
   }
  ]
 }
