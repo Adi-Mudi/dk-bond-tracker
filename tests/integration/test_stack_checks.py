@@ -9,6 +9,18 @@ import tempfile
 import unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+
+
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def write(path, text):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
 REG, MATRIX, B = "docs/stack/stack-register.json", "docs/stack/decision-matrix.json", "apps/backend/"
 
 
@@ -16,7 +28,7 @@ class StackChecks(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
         self.addCleanup(self.dir.cleanup)
-        reg = json.load(open(os.path.join(ROOT, REG), encoding="utf-8"))
+        reg = json.loads(read(os.path.join(ROOT, REG)))
         files = {w["file"] for c in reg["components"] for w in c["found_in"]} | {c["decision"].split(" (")[0] for c in reg["components"]}
         files |= {"docs/stack/" + f for f in os.listdir(os.path.join(ROOT, "docs/stack"))} | {"docs/adr/" + f for f in os.listdir(os.path.join(ROOT, "docs/adr"))}
         files |= {B + f for f in ("requirements.txt", "requirements-dev.txt", "requirements.lock", "requirements-dev.lock", "requirements-android.lock", "constraints-android.txt")}
@@ -34,13 +46,12 @@ class StackChecks(unittest.TestCase):
     def caught(self, tool, arg, path, change, words):
         """Applies change(text) to one file, expects a failure that names the mistake, then restores the file."""
         p = os.path.join(self.dir.name, path)
-        old = open(p, encoding="utf-8").read() if os.path.exists(p) else None
+        old = read(p) if os.path.exists(p) else None
         new = change(old)
         self.assertNotEqual(new, old, "the planted change did nothing")
-        with open(p, "w", encoding="utf-8") as f:
-            f.write(new)
+        write(p, new)
         code, out = self.run_check(tool, arg)
-        os.remove(p) if old is None else open(p, "w", encoding="utf-8").write(old)
+        os.remove(p) if old is None else write(p, old)
         self.assertEqual(code, 1, out)
         self.assertIn(words, out)
 
@@ -74,6 +85,10 @@ class StackChecks(unittest.TestCase):
             (REG, c("ST-05", scope="app"), "not allowed"),
             (REG, c("ST-07", found_in=[], note=""), "no file names it"),
             (REG, c("ST-07", name="other"), "package flask"),
+            (REG, c("ST-07", owner=" "), "no owner"),
+            ("apps/frontend/pubspec.yaml", lambda t: t + "\ndependency_overrides:\n  http: 1.6.0\n", "dependency_overrides"),
+            (B + "requirements-android.lock", lambda t: t.replace("flet-libyaml==0.2.5", "flet-libyaml==0.2.6"), "flet-libyaml"),
+            (B + "requirements-dev.lock", lambda t: t + "leftpad==1.0 \\\n    --hash=sha256:" + "0" * 64 + "\n", "leftpad==1.0 was not written by uv"),
             (REG, c("ST-07", status="pending"), "1 pending"),
             (B + "requirements.txt", lambda t: t + "leftpad==1.0\n", "package leftpad"),
             (B + "requirements.txt", lambda t: t + "leftpad>=1.0\n", "not an exact pin"),
@@ -93,7 +108,7 @@ class StackChecks(unittest.TestCase):
             for i, k in enumerate(d["criteria"]):
                 k["weight"] = 0 if i else 100
             return json.dumps(d)
-        first = json.load(open(os.path.join(ROOT, MATRIX), encoding="utf-8"))["areas"][0]
+        first = json.loads(read(os.path.join(ROOT, MATRIX)))["areas"][0]
         chosen = first["chosen"]
         cases = [
             (MATRIX, self.area(why=""), "why is empty"),
