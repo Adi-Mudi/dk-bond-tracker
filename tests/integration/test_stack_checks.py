@@ -80,6 +80,7 @@ class StackChecks(unittest.TestCase):
         c = self.component
         cases = [
             (REG, c("ST-07", decision="docs/adr/none.json"), "does not exist"),
+            (REG, c("ST-07", decision="docs/adr/0005-fixed-tools.json"), "does not name this component"),
             (REG, c("ST-07", version="latest"), "not an exact version"),
             (REG, c("ST-07", licence="GPL-3.0-only"), "not allowed"),
             (REG, c("ST-05", scope="app"), "not allowed"),
