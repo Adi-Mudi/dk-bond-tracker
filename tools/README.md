@@ -3,7 +3,7 @@
 **New project:** copy this one `tools/` folder into the project's root. Nothing to rename.
 **Project that already has `tools/`:** delete the old folder and copy this one in. Filled results and any files of your own inside the old folder go with it, so move out what you want to keep first.
 
-Everything here comes from the Architecture Map: the checklists, structure and work order are generated from its pages. Never edit this folder inside a project.
+Everything here comes from the Architecture Map: the checklists, structure and work order are generated from its pages. Inside a project, change only two things: `structure/structure.json` (the real folder names) and the answers in the checklists (status, evidence, reason).
 
 ```
 tools/
@@ -12,7 +12,11 @@ tools/
 ├── structure/                folder standard: structure.json + structure.schema.json
 ├── drawdb/                   DrawDB level schemas: conceptual · logical · physical .schema.json, engine-types.json
 │                             (types per domain for every DrawDB engine), check_levels.py, examples/ (good + bad)
-├── master-files/             schemas for the project's own master files: master-index · nodes · arrows · diagrams · icons .schema.json
+├── master-files/             schemas for the project's own files: record (header of every document) · build-plan · feature-order ·
+│                             stack-register (also the lock record) · decision-matrix · audit-result · decision · sdk-inventory · caches · settings · access · live-parts · conventions · master-index · nodes · arrows · diagrams · icons ·
+│                             contracts · end-of-life · formats · retention-and-erasure .schema.json
+├── templates/                copy and fill: audit-result · decision · build-plan · feature-order · stack-register · decision-matrix
+│                             .template.json, each with its schema and size limits in master-files/
 └── checklists/               one folder per phase, each with its own checklist.schema.json
     ├── overview/             2 tab files (overall flow incl. adding a library, app architecture)
     ├── agents/               9 tab files
@@ -25,7 +29,7 @@ tools/
     └── maintenance/          11 tab files
 ```
 
-This folder is complete on its own: the checklists hold checkpoints only, no links. Only `work-order.json` names files, all inside this folder.
+This folder is complete on its own: the checklists hold complete checkpoints, no web links. They name the records and folders of your project and the schemas, templates and scripts of this folder. A template passes the schema of the same name in `master-files/`.
 
 Start at `work-order.json` → `startHere`; each step names its cadence, entry and exit gate.
 
@@ -38,12 +42,18 @@ While building, follow `implementation-flow-checklist.json`: implement one step 
 - Keep one filled copy for the project and one per feature (set `feature` to its ID) in that feature's evidence folder.
 - Every checkpoint is complete in this file: ID, title, pass condition, standard.
 
+**Output format:** every record a project writes is a `.json` file. The rule stands in every checklist (`outputRule`) and the schemas hold it as a fixed text. A record named without a file type means `.json`. Evidence that names a Markdown record is refused; Markdown is only for platform files (README, CHANGELOG, agent rule files and the like).
+
+**No extra documents:** write only the records a checkpoint names. Every other checkpoint is answered in the checklist itself: status plus one line of evidence, 300 characters at most (the schemas refuse longer text).
+
+**Audits:** copy `templates/audit-result.template.json` to `docs/reviews/[gate]/audit-result.json`. One file per step, at most 2 rounds, no other report. After round 2 only Critical and Major findings are fixed; Minor findings become issues.
+
 In the project:
 
 1. Copy the folder in, then pin the map version: set `tailoredFrom` to the copied `checklistVersion`.
    `checklistVersion` is the Architecture Map version (Example: 2.5.485); kits copied before 2.5.485 all say 1.0.0, so compare their checkpoints instead.
 2. Fill `status` (open · pass · fail · n/a), `evidence`, `reason`, `checkedOn` and `checkedBy` per checkpoint.
-3. Validate every file against the schema in its folder on every pull request; a phase gate passes with 0 `open` and 0 `fail`.
+3. Validate every file on every pull request: a checklist against the schema in its folder, a record against the schema of its name in `master-files/`, or against `master-files/record.schema.json` when it has no schema of its own; a phase gate passes with 0 `open` and 0 `fail`.
 
 4. Write the project's master files to match the schemas in `master-files/`: `docs/planning/master-index.json`, `design/architecture/nodes.json`, `design/architecture/arrows.json`, `design/architecture/diagrams.json`, `design/frontend/icons.json`. A schema checks one file at a time; unique IDs and links between files are checked by the project's own pipeline script (Implementation › Foundation › Pipeline & Environments 3.16).
 

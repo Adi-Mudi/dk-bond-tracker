@@ -8,7 +8,7 @@ import glob, json, os, re, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "docs", "build", "standards-register.json")
-VERSION = "0.1.1+case-duplicates-merged"
+VERSION = "0.1.2+kit-2-5-557-read"
 DRAFT = re.compile(r"draft|SSDF|ENISA", re.I)          # SSDF v1.2 is a public draft (NIST SP 800-218 Rev. 1)
 EDITION = re.compile(r"(:\d{4}|\b\d{4}\b|\bv?\d+\.\d+(\.\d+)?\b|Rev\.? ?\d+)")
 

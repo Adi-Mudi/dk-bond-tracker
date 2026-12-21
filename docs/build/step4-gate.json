@@ -1,20 +1,31 @@
 {
- "id": "implementation-step3-gate",
- "version": "0.1.0+both-auditors-passed",
+ "id": "implementation-step4-gate",
+ "version": "0.1.1-dev.1+kit-2-5-557-numbers",
  "date": "2026-12-21",
- "flow": "tools/implementation-flow-checklist.json step 3",
+ "flow": "tools/implementation-flow-checklist.json step 4",
  "checkpoints": [
   {
-   "id": "3.1",
+   "id": "4.1",
+   "title": "AI BUILD GATE SIGNED",
+   "status": "partial",
+   "evidence": [
+    "AGENTS.md",
+    "CLAUDE.md",
+    "docs/build/build-plan.json#C4"
+   ],
+   "note": "the rules for agents are written and in use; the signed set (policy, tools, permissions, guards) is condition C4, due 2027-01-05, before the first feature, step 7"
+  },
+  {
+   "id": "4.2",
    "title": "ALL FOUNDATION PARTS DONE",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
     "docs/build/foundation.json"
    ],
-   "note": "the parts are built and both reviewers passed them; waits for the merge"
+   "note": "built, checked by both auditors and merged with pull request 476, release 2.2.0"
   },
   {
-   "id": "3.2",
+   "id": "4.3",
    "title": "ONE HELLO SLICE PROVES THE WIRING",
    "status": "pass",
    "evidence": [
@@ -24,7 +35,7 @@
    "note": "the app calls getHealth, and the engine opens the database and tests that it can write"
   },
   {
-   "id": "3.3",
+   "id": "4.4",
    "title": "SLICE DEPLOYED THROUGH THE PIPELINE",
    "status": "partial",
    "evidence": [
@@ -33,7 +44,7 @@
    "note": "built and tried on this computer; the build on GitHub comes in step 6"
   },
   {
-   "id": "3.4",
+   "id": "4.5",
    "title": "SLICE ON BOTH PLATFORMS",
    "status": "n/a",
    "evidence": [
@@ -42,7 +53,7 @@
    "note": "Android only: no web version, no Google Play in version 1"
   },
   {
-   "id": "3.5",
+   "id": "4.6",
    "title": "CONTRACT TESTS PASS",
    "status": "partial",
    "evidence": [
@@ -52,7 +63,7 @@
    "note": "both sides pass on this computer; on GitHub in step 6, after the Developer allows the change"
   },
   {
-   "id": "3.6",
+   "id": "4.7",
    "title": "FOUNDATION LOCK SIGNED",
    "status": "pending",
    "evidence": [
@@ -61,14 +72,14 @@
    "note": "the checklist locks the foundation after the first feature (6.1)"
   }
  ],
- "checklist_status": "docs/build/step3-checklist-status.json",
+ "checklist_status": "docs/build/step4-checklist-status.json",
  "counts": {
-  "pass": 159,
-  "partial": 155,
-  "pending": 11,
+  "pass": 174,
+  "partial": 149,
+  "pending": 2,
   "n/a": 112
  },
- "decision": "pending: both auditors passed step 3; the merge by the Developer is not done",
+ "decision": "pending: both auditors passed; merged on 2026-12-21; open are 4.1, 4.4, 4.6 and the lock after the first feature",
  "conditions": [
   "docs/build/build-plan.json#conditions"
  ],
