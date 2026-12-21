@@ -1,7 +1,7 @@
 {
  "id": "source-policy",
  "title": "How the source is protected",
- "version": "0.1.0-dev.1+first-source-rules",
+ "version": "0.1.0-dev.2+review-rules-by-risk",
  "date": "2026-12-21",
  "owner": "the Developer",
  "status": "open: signed at the end of step 4",
@@ -97,5 +97,15 @@
    "approved": "the Developer, 2026-12-21",
    "when": "after the version job has worked once with its key"
   }
- ]
+ ],
+ "review": {
+  "by_risk": {
+   "low (texts, records, tests)": "two AI auditors for the batch",
+   "normal (a feature, a setting)": "two AI auditors and the Developer's yes to merge",
+   "high (lock, secrets, backup, database change, signing, these rules)": "two AI auditors, a security check of the change, and the Developer's yes to merge"
+  },
+  "code_owner": "the Developer owns every folder (CODEOWNERS); GitHub does not demand the owner's approval, because the owner cannot approve an own pull request",
+  "times": "auditors answer on the same day; a pull request from outside gets a first answer within 7 days (PROVISIONAL, the Developer confirms)"
+ },
+ "place": "The checklist names docs/source-policy. This project keeps build records as JSON in docs/build/ (the Developer's rule of 2026-12-21), so the file is here; accepted difference."
 }
