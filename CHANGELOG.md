@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.2.3] - 2026-12-21 — 2.2.3+repair-the-findings-of-the-last
+
+### Removed
+
+- take the planted mistakes out again (a98179c6)
+
+### Fixed
+
+- rules: repair the findings of the last audit round (77c09aff)
+- rules: close the holes that the Kimi audit found (3ce23faf)
+
 ## [2.2.2] - 2026-12-21 — 2.2.2+audit-result-of-step-3-protect
 
 ### Changed
