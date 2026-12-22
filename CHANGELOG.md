@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.3.1] - 2026-12-22 — 2.3.1+repair-round-2-of-the-feat
+
+### Fixed
+
+- build: repair round 2 of the FEAT-236 steps 8 and 9 audit (3b846b06)
+- build: repair the audit of FEAT-236 steps 8 and 9 (round 1) (3ee92bc0)
+
 ## [2.3.0] - 2026-12-22 — 2.3.0+ai-use-disclosure-guard-and-proposed
 
 ### Added
