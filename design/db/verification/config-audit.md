@@ -18,7 +18,7 @@
 | `db/on-device/v001/030_triggers.sql` | `9a5ab7ab791e2ea7060c1b6ab2214814244172717ad3820ae2c1d7986ca57600` |
 | `db/on-device/v001/040_seed_reference.sql` | `466f2f95995f043ce35e1908da4c4fb9fd4d155773f35dcd98fefeefe7ad5fbb` |
 | `db/on-device/v001/090_version.sql` | `3a330198d1eed9e597de667e63769f502426fd69ab3de56a8ca2cf888199257c` |
-| `design/db/dictionary.md` | `97088d498f3250f28e006f935eac45aa0f553ec6d1cb145744f18b4c500b1a43` |
+| `design/db/dictionary.md` | `c723b820ccbb81c26fa32ca51e6691612b83b3a902391bdc5c93fbbeea824f0b` |
 | `design/db/erd/conceptual_erd.json` | `7778102ff01afa35a1f2e83481aee927160018abc2ce151829bd05739f7fc575` |
 | `design/db/erd/conceptual_erd.svg` | `db7a8ed3116b60fce72201cfe204d718d3198d927c34cb124a235ea99c73ac87` |
 | `design/db/erd/logical_erd.json` | `d3f1acc400413bbd656c154a5e30d4995a64e0dca6994f5b9c1e56b51743859c` |

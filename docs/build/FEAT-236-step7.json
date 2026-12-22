@@ -1,0 +1,214 @@
+{
+  "id": "FEAT-236-step7",
+  "title": "FEAT-236 First start — step 7, Make the feature ready",
+  "version": "0.1.0-dev.5+spec-approved",
+  "status": "7.1 to 7.6 pass; 7.7 waits for the AI Build Gate (C4) before step 8",
+  "owner": "Claude (tech lead); signed by the Developer",
+  "date": "2026-12-22",
+  "updatedOn": "2026-12-22",
+  "flow": "tools/implementation-flow-checklist.json step 7 (part B, one copy per feature)",
+  "feature": "FEAT-236",
+  "spec": "docs/specs/FEAT-236.md",
+  "rtm_row": "FEAT-236",
+  "slices": [
+    {
+      "id": "S1",
+      "title": "the starting rows",
+      "issue": "https://github.com/Adi-Mudi/dk-bond-tracker/issues/494",
+      "criteria": [
+        "AC-1",
+        "AC-2"
+      ],
+      "tests": "TC-1 … TC-4",
+      "tasks": [
+        [
+          "contract check",
+          "n/a — no operation calls the job"
+        ],
+        [
+          "migration",
+          "n/a — no schema change"
+        ],
+        [
+          "repository",
+          "App Settings and Update Check: insert the single row when it is missing"
+        ],
+        [
+          "service",
+          "MaintenanceService.first_start: starting rows, one transaction, log event job_finished (jobType firstStart, counts with notBroughtOver)"
+        ],
+        [
+          "controller",
+          "n/a — no HTTP route; app.py calls the service before the port opens"
+        ],
+        [
+          "API tests",
+          "TC-1 … TC-4 pass with the xfail mark removed"
+        ],
+        [
+          "front-end data layer",
+          "n/a — no screen"
+        ],
+        [
+          "components",
+          "n/a — no screen"
+        ],
+        [
+          "page",
+          "n/a — no screen"
+        ],
+        [
+          "end-to-end test",
+          "fresh install starts on the phone (step 13)"
+        ]
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "the import of the old app's data",
+      "issue": "https://github.com/Adi-Mudi/dk-bond-tracker/issues/495",
+      "criteria": [
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "XC-1",
+        "XC-2",
+        "XC-3",
+        "XC-4",
+        "XC-5",
+        "XC-6"
+      ],
+      "tests": "TC-5 … TC-28",
+      "tasks": [
+        [
+          "contract check",
+          "n/a — no operation calls the job"
+        ],
+        [
+          "migration",
+          "n/a — no schema change; the import writes the existing tables"
+        ],
+        [
+          "repository",
+          "the import's writes per table inside one transaction"
+        ],
+        [
+          "service",
+          "features/maintenance/legacy_import.py: copy_rows, count and paise check, renames, token removal, after_step hook; called before the migrations"
+        ],
+        [
+          "controller",
+          "n/a — no HTTP route"
+        ],
+        [
+          "API tests",
+          "TC-5 … TC-28 pass with the xfail mark removed (TC-17 and TC-18 hold already: the database-name rule is in check_flutter_imports.sh)"
+        ],
+        [
+          "front-end data layer",
+          "n/a — no screen"
+        ],
+        [
+          "components",
+          "n/a — no screen"
+        ],
+        [
+          "page",
+          "n/a — no screen (the fault screen is the shell's)"
+        ],
+        [
+          "end-to-end test",
+          "update over the old app 1.0.8, 1.0.9 and 1.0.12 on a phone or emulator (TC-27, by hand)"
+        ]
+      ]
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "7.1",
+      "title": "FEATURE IS NEXT IN ORDER",
+      "status": "pass",
+      "evidence": [
+        "docs/build/feature-order.json"
+      ],
+      "note": "seq 1, depends on no feature"
+    },
+    {
+      "id": "7.2",
+      "title": "SPEC APPROVED",
+      "status": "pass",
+      "evidence": [
+        "docs/specs/FEAT-236.md"
+      ],
+      "note": "spec 0.9.0 Approved with conditions on 2026-12-22 (PROVISIONAL), lock record docs/planning/locks/FEAT-236-v0.9.0.json; the handoff checklist passes except 4.9, 4.11, 6.1, 6.7, which close in the build and at the release (spec §13 readiness line)"
+    },
+    {
+      "id": "7.3",
+      "title": "ISSUE CREATED",
+      "status": "pass",
+      "evidence": [
+        "docs/specs/FEAT-236.md",
+        "docs/planning/traceability-matrix.csv"
+      ],
+      "note": "two slices, two issues: 494 (starting rows) and 495 (import of the old app's data), each linked to the spec and the RTM row FEAT-236"
+    },
+    {
+      "id": "7.4",
+      "title": "ACCEPTANCE TESTS FIRST",
+      "status": "pass",
+      "evidence": [
+        "apps/backend/tests/test_feat236_first_start.py"
+      ],
+      "note": "30 tests for TC-1 … TC-28 (TC-14, TC-22 and TC-27 are manual); 26 fail now under xfail(strict=True) for the right reason (no App Settings row, the old file refused, no import module); 4 already hold and the feature must keep them: TC-2 (a folder the engine cannot write: exit 2, startup_failed), TC-12 (a foreign file: exit 3, db_open_failed, no byte changed), TC-17 and TC-18 (the app check now refuses a database file name in Flutter code)"
+    },
+    {
+      "id": "7.5",
+      "title": "TASK LIST PER SLICE",
+      "status": "pass",
+      "evidence": [
+        "docs/build/FEAT-236-step7.json"
+      ],
+      "note": "slices S1 and S2 above, tasks in the kit order; layers without work are n/a with the reason"
+    },
+    {
+      "id": "7.6",
+      "title": "FEATURE EVIDENCE LINKED",
+      "status": "pass",
+      "evidence": [
+        "docs/specs/FEAT-236.md"
+      ],
+      "note": "issues 494 and 495 hold the spec link, the criteria in Given / When / Then and the RTM row FEAT-236"
+    },
+    {
+      "id": "7.7",
+      "title": "BUILD RULES LOCKED",
+      "status": "partial",
+      "evidence": [
+        "docs/build/step1-gate.json",
+        "docs/build/step3-gate.json",
+        "docs/build/step4-gate.json",
+        "docs/build/step5-gate.json",
+        "docs/build/step6-gate.json",
+        "docs/build/build-plan.json",
+        "docs/reviews/agents/batch04-guards-lock.json"
+      ],
+      "note": "Overview Gate (step 1), Source Lock (step 3), Code Quality Gate (step 5) and Supply Chain Lock (step 6) are dated and signed PROVISIONAL; open: (1) the AI Build Gate — condition C4 of docs/build/build-plan.json (agent policy, tool register, agent identity and own login, sandbox, guards, mistake register; agents batch D has 173 of 185 points partial), closed in the next batch before step 8 starts; (2) the Foundation Lock — docs/build/step4-gate.json 4.7 signs it after the first feature, so for FEAT-236 it is signed when FEAT-236 passes step 18, and 4.4 and 4.6 are re-checked against the GitHub runs of step 6 in the same batch"
+    }
+  ],
+  "changes_with_this_step": [
+    "CR-022: design/db/coverage SYS-LEGACY-IMPORT row (docs/reviews/db-changes/2026-12-22-cr-022-old-app-import-in-coverage.md)",
+    "docs/planning/locks/requirements-baseline-v0.2.0.json: the feature inventory and the RTM changed for FEAT-236",
+    "docs/reviews/requirements/gen_traceability.py and gen_feature_spec.py: engine features read their tables from the CRUD rows",
+    "CR-023: the import design and its proof repaired after audit round 1 (docs/reviews/db-changes/2026-12-22-cr-023-import-audit-repairs.md)"
+  ],
+  "auditors": {
+    "AGY": "round 1 on 9b24a325: FAIL (3 real, 6 minor); all repaired in a438cc4c (CR-023, spec 0.6.0); round 2 on 14358334: PASS-WITH-MINORS (0 real, 2 minor: stale version and range text in the spec), both repaired",
+    "Kimi": "round 1 on 9b24a325: FAIL (11 real, 3 minor); repaired in spec 0.7.0 and its tests (4 already repaired after AGY); round 2 on 14358334: FAIL (3 real, 8 minor): XC-5 weaker than NFR-REL-005, amount 0 and below 0, health wording (also OpenCode), and minors; all repaired in spec 0.8.0, the proof and the tests",
+    "OpenCode": "round 1 on 9b24a325: FAIL (7 real, 4 minor); repaired in spec 0.7.0 (5 already repaired after AGY); finding 5 (fault help line) is not a defect: the locked design notes give the DRIVE_BACKUP-off line the app shows, now named in the spec; round 2 on 14358334: FAIL (3 real, 2 minor): stale health wording, stale task lines, stale version text (also AGY's), XC-5 numbers, an invalid example ISIN in FEAT-009 and the locked boards; the first four repaired; the last one waits for the Developer (locked front-end design). OpenCode is not dispatched after this round (the Developer, 2026-12-22)"
+  },
+  "decision": "approved with conditions on 2026-12-22 (spec §10); the build starts after checkpoint 7.7",
+  "round_2_close": "Round 2 was the last round (at most 2). Its findings were repaired and checked by Claude, not audited again: spec 0.8.0 lint 0 errors, legacy import proof OK (seven runs), make check, lint, test and security.sh all passing."
+}

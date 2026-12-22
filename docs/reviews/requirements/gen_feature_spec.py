@@ -54,8 +54,32 @@ def load():
                 ops[op["operationId"]] = (m.upper(), path, sorted(k for k in op.get("responses", {}) if k != "default"),
                                           op.get("x-feature-ids", []), request_shape(spec, methods.get("parameters", []) + op.get("parameters", []), op.get("requestBody")))
     src["ops"] = ops
+    src["cov"].update(engine_coverage(src["inv"], src["cov"]))
     src["schema"] = set(re.findall(r"CREATE TABLE (?:IF NOT EXISTS )?(\w+)", P("design/db/schema.sql").read_text(encoding="utf-8")))
     return src
+
+
+def NO_OP(c):  # noqa: N802 — the text of the header field and the §11 line when a feature calls no operation
+    if c and c.get("engine_job"):
+        return "none — an engine job; no operation of the contract calls it"
+    return "none — the feature calls no operation (presentation only)"
+
+
+def engine_coverage(inv, cov):
+    """Engine features have no row in the back-end coverage list: their tables come from the database CRUD rows
+    named in the traceability generator (ENGINE_JOB) and their service from the job's consumer in the async catalog."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import gen_traceability as T
+    jobs = {j["job"]: j for j in json.loads(P("design/backend/async-jobs/async-catalog.json").read_text(encoding="utf-8")).get("jobs", [])}
+    out = {}
+    for fid, (job, crud) in T.ENGINE_JOB.items():
+        if fid in cov or fid not in inv or not crud or not crud.startswith("SYS-"):
+            continue
+        tabs = T.crud_tables(crud) or ""
+        consumer = jobs.get(job, {}).get("consumer", "")
+        out[fid] = {"needs_tables": " ".join(t.replace(" ", "") for t in tabs.split(", ")) if tabs else "", "operations": "",
+                    "services": consumer.split(" ")[0] if consumer else "", "gateways": "", "engine_job": job, "crud": crud}
+    return out
 
 
 def comps_of(m):
@@ -151,7 +175,7 @@ def derived(fid, src):
     board = f["Source"].split(" · ")[0].replace("locked board ", "")
     page = f"{f['Page']} · `{board}`" + (" · " + ", ".join(f"{x} {src['comp'][x]['Component']}" for x in comps) if comps else "")
     ops = c["operations"].split() if c and c["operations"] else []
-    contract = ", ".join(f"`{o}` {src['ops'][o][0]} {src['ops'][o][1]}" for o in ops) + " — `contracts/openapi.yaml`" if ops else "none — the feature calls no operation (presentation only)"
+    contract = ", ".join(f"`{o}` {src['ops'][o][0]} {src['ops'][o][1]}" for o in ops) + " — `contracts/openapi.yaml`" if ops else NO_OP(c)
     tb = ", ".join(f"`{t}` {x}" for t, x in tables(c)) + " — `design/db/schema.sql`" if tables(c) else "none — the feature reads and writes no table"
     plan = " · ".join(f[k] for k in ("Priority", "Size", "Risk class", "Release slice"))
     return {"Page and design": page, "Contract": contract, "Tables": tb, "Priority · Size · Risk class · Release slice": plan,
@@ -176,12 +200,14 @@ def outline(fid, src):
     if ops:
         L.append("- **Contract:** " + "; ".join(f"`{o}` {src['ops'][o][0]} {src['ops'][o][1]}, request: {src['ops'][o][4]} → {', '.join(src['ops'][o][2])}" for o in ops) + " (* = required) — linked, never copied: `contracts/openapi.yaml`.")
     else:
-        L.append("- **Contract:** none — the feature calls no operation (presentation only).")
+        L.append(f"- **Contract:** {NO_OP(c)}.")
     if tbs:
         L.append("- **Database:** " + ", ".join(f"`{t}` {x}" for t, x in tbs) + "; all existing tables of the locked schema (`design/db/schema.sql`); migration: no.")
     else:
         L.append("- **Database:** none — the feature reads and writes no table.")
-    if c and c["services"]:
+    if c and c.get("engine_job"):
+        L.append(f"- **Back end:** engine job `{c['engine_job']}` (`design/backend/async-jobs/async-catalog.json`) → service `{c['services']}` → repositories; no controller and no HTTP route; each write is one transaction (NFR-CAP-002); database CRUD rows {c['crud']}.")
+    elif c and c["services"]:
         L.append(f"- **Back end:** controller → service `{c['services']}` → repository" + ("; each write is one transaction (NFR-CAP-002)" if writes(c) else "; reads only") + "; authorization: the nonce guard (SEC-15) before routing, then the service rules." + (f" Outside call: {c['gateways']}." if c["gateways"] else ""))
     else:
         L.append("- **Back end:** none — the feature has no engine work of its own.")
@@ -193,6 +219,8 @@ def outline(fid, src):
     ents = [src["ent"].get(t, t) for t, _ in tbs]
     L.append(f"- **Domain entities:** {', '.join(ents)}." if ents else "- **Domain entities:** none.")
     obs = ["`request_summary` per operation"] if ops else []
+    if c and c.get("engine_job"):
+        obs.append("the job and start-up events of the engine log (`design/backend/errors-logs/errors-detail.json` event catalog)")
     if c and c["gateways"]:
         obs.append("the outbound-call events of the gateway (`design/backend/errors-logs/errors-detail.json` event catalog)")
     L.append(f"- **Observability:** {'; '.join(obs)}; no metrics leave the phone (ADR-OBS-0001)." if obs else "- **Observability:** none — no engine work; no metrics leave the phone (ADR-OBS-0001).")

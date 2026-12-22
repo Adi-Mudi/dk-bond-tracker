@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Import rules of the app (Essentials 0.5, 0.6, 0.12, 0.17; folders: tools/structure/structure.json),
-# and no raw colour or text size outside core/theme/ (Essential 3).
+# no raw colour or text size outside core/theme/ (Essential 3), and no database file name in the app (SEC-01, FEAT-236 XC-1).
 # Usage: config/scripts/check_flutter_imports.sh [lib folder]
 set -euo pipefail
 python3 -B - "${1:-$(dirname "$0")/../../apps/frontend/lib}" <<'PY'
@@ -29,6 +29,8 @@ for f in files:
     if parts[:2] != ("core", "theme"):
         for m in re.finditer(r"\b(?:(?:Material(?:Accent)?)?Color\(|ColorSwatch\b|Color\.(?:from\w*|new|lerp)\b|(?:Cupertino)?Colors\.(?!transparent\b(?!\.with))|fontSize:|fontFamily:)", text):
             bad.append(f"{f}:{text.count(chr(10), 0, m.start()) + 1} use the values of core/theme/app_theme.dart: {m.group()}")
+    for m in re.finditer(r"\b(?:legacy-)?bonds(?:\.new)?\.db\b", text):   # SEC-01: only the engine opens the database files
+        bad.append(f"{f}:{text.count(chr(10), 0, m.start()) + 1} only the engine opens a database file (SEC-01): {m.group()}")
     may_store = layer == "data" if feature else parts[0] == "main.dart" or parts[:2] in {("core", "network"), ("core", "storage")}
     if not may_store:
         for m in re.finditer(r"\b\w*(?:MethodChannel|EventChannel|MessageChannel)\b", text):

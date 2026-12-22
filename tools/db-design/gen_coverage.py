@@ -375,13 +375,16 @@ def entity_rows(crud):
                      "children_on_delete": "; ".join(children) or "—"})
     return rows
 
+INSTALL = ("SYS-INSTALL", "SYS-LEGACY-IMPORT")  # the first start: seed rows, then the old app's data (CR-022)
+
+
 def role_rows(crud):
     """Who does what, built FROM the CRUD matrix so the two can never disagree (S4-4.7).
-    owner = every feature row and the owner-started contract calls (CON-*); engine = the SYS-* jobs; install = SYS-INSTALL.
+    owner = every feature row and the owner-started contract calls (CON-*); engine = the SYS-* jobs; install = SYS-INSTALL and SYS-LEGACY-IMPORT.
     The owner also reads (R) every entity a feature shows, already in the feature rows."""
     who = {"owner (device user, via the app)": lambda k: k.startswith(("FEAT", "CON-")),
-           "engine jobs (midnight, fetch merge, alert rules)": lambda k: k.startswith("SYS-") and k != "SYS-INSTALL",
-           "install (first start)": lambda k: k == "SYS-INSTALL"}
+           "engine jobs (midnight, fetch merge, alert rules)": lambda k: k.startswith("SYS-") and k not in INSTALL,
+           "install (first start)": lambda k: k in INSTALL}
     out = []
     for role, pick in who.items():
         row = {"role": role}

@@ -113,6 +113,8 @@ FEAT = {
 # System and contract paths that are not page features (so every entity has a creator, S4-5.2).
 SYSTEM = {
  "SYS-INSTALL": ("first install / first start (seed + settings rows, P6)", "DS:C AS:C UC:C"),
+ "SYS-LEGACY-IMPORT": ("first start after the update: import of the old app's data (DC-018, NFR-CMP-002, operations/legacy-import.md, CR-022)",
+                       "AS:C IC:C BI:C GO:C BP:C WE:C HO:C MP:C AL:C"),
  "SYS-MIDNIGHT": ("midnight job: raw data clear + alert retention (DBC-14, DBC-36)", "JR:CRU SS:D AL:D FR:R"),
  "SYS-ALERT-RULES": ("engine alert rules: payout due/delayed, rating change, maturity, fetch failed", "AL:C HO:R MP:R BI:R FR:R"),
  "SYS-FETCH-MERGE": ("fetch merge: winner per field, history, dissenting rating (B10, DBC-41)", "SS:R BI:U IC:U ICH:C DS:R FR:U"),

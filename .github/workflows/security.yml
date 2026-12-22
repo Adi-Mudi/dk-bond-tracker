@@ -41,7 +41,8 @@ jobs:
         with:
           fail-on-severity: low
           # licences: GitHub's tool cannot read the licence names of pub.dev (lower case, "could not be
-          # determined"), so the licence scan of security.sh (every pull request, licences.json) enforces them
+          # determined"); they are enforced against licences.json by check_licences.py in `make lint` (job
+          # code-checks, every pull request), and the Python and Gradle ones by the licence scan of security.sh
           license-check: false
           show-openssf-scorecard: true
           comment-summary-in-pr: never

@@ -124,16 +124,20 @@ def read_version(text, path):
                 if isinstance(d.get(k), str):
                     return d[k]
         return None
-    inside = False  # line by line, the version: key of the top-level info: block (no backtracking pattern)
+    inside, child = False, None  # line by line, the version: key directly under the top-level info: (no backtracking pattern)
     for line in text.splitlines():
         if not inside:
-            inside = line.rstrip() == "info:"
+            inside = line.split(" #")[0].rstrip() == "info:"
             continue
-        if line.strip() and not line[0].isspace():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if not line[0].isspace():
             return None
+        indent = len(line) - len(line.lstrip())
+        child = indent if child is None else child
         key, _, value = line.strip().partition(":")
-        if key == "version" and line[0] in " \t":
-            value = value.strip().strip("\"'").strip()
+        if key == "version" and indent == child:  # a version: deeper down (contact:, x-…:) is not the API version
+            value = value.split(" #")[0].strip().strip("\"'").strip()
             return value or None
     return None
 
@@ -423,7 +427,16 @@ def self_test():
         if got != ok:
             bad += 1
             print(f"self-test form {i}: expected {'pass' if ok else 'fail'}: {form_problem('x.json', o, n, ex)}")
-    cases_n = len(cases) + len(landed) + len(forms)
+    reads = [  # the OpenAPI reader: only the direct child of info:, inline comments dropped
+        ("openapi: 3.1.0\ninfo:\n  x-note:\n    version: 9.9.9\n  version: 1.2.3+a-b-c # api\n", "1.2.3+a-b-c"),
+        ("openapi: 3.1.0\ninfo: # the API\n\n  # a comment\n  title: T\n  version: '2.0.0+d-e-f'\npaths: {}\n", "2.0.0+d-e-f"),
+        ("openapi: 3.1.0\ninfo:\n  contact:\n    version: 9.9.9\npaths: {}\n", None),
+    ]
+    for i, (text, want) in enumerate(reads, 1):
+        if read_version(text, "x.yaml") != want:
+            bad += 1
+            print(f"self-test read {i}: expected {want}, got {read_version(text, 'x.yaml')}")
+    cases_n = len(cases) + len(landed) + len(forms) + len(reads)
     for i, (o, n, ok) in enumerate(cases, 1):
         path = "x.yaml" if n.startswith("openapi") else "x.json"
         got = not check_one(path, o, n)

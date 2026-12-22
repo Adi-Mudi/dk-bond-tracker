@@ -2,8 +2,8 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.15+files-moved-to-the-new-folder-plan",
- "date": "2026-12-20",
+ "version": "0.2.16-dev.1+valid-example-isin",
+ "date": "2026-12-22",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
   {
@@ -501,6 +501,19 @@
    "status": "decided",
    "decision": "Corrected: the old folder links in design/frontend now point to the present folders.",
    "decision_by": "Developer, 2026-12-20"
+  },
+  {
+   "id": "FE-D-14",
+   "type": "screen",
+   "title": "The example ISIN in the help text has a wrong check digit",
+   "point": "The help text under the ISIN field says \"Enter the 12-character ISIN, for example INE601U07238.\" The last character of an ISIN is a check digit (ISO 6166, DC-019); for INE601U0723 it is 6, so INE601U07238 is not a valid ISIN and the app's own check (FEAT-009 FR-005) would refuse it.",
+   "why": "An owner who types the example would be told it is not valid.",
+   "page": "Watchlist and Search (add form)",
+   "file": "design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
+   "suggestion": "keep the locked boards as they are; the app shows the valid example INE601U07236",
+   "status": "decided",
+   "decision": "The app shows INE601U07236. The locked boards are not edited. FEAT-009 0.9.3 uses INE601U07236 and, for its Not Found example, INE000A00006 (INE000A00001 also failed the check digit). Example ISINs in older requirement texts (PRD, core rules PSRS, conceptual design) are only examples: each later feature spec uses an ISIN with a valid check digit.",
+   "decision_by": "Developer, 2026-12-22"
   },
   {
    "id": "FE-B-01",

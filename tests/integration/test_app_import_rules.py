@@ -66,7 +66,10 @@ class AppImportRules(unittest.TestCase):
             "core/widgets/g.dart": "final mk = Color.fromARGB;",
             "core/widgets/d.dart": "final a = Colors.red;",
             "core/widgets/e.dart": "final a = TextStyle(fontSize: 14);",
-            "core/b.dart": app + "main.dart';"}.items():
+            "core/b.dart": app + "main.dart';",
+            GOALS + "data/services/db.dart": "final f = 'bonds.db';",
+            "core/storage/old.dart": "final f = 'legacy-bonds.db';",
+            "main.dart": "final f = 'files/bonds.new.db';"}.items():
             with self.subTest(name):
                 r = self.check({name: line + "\n"})
                 self.assertEqual(r.returncode, 1, r.stdout)
