@@ -1,6 +1,6 @@
 {
  "id": "stack-decision-matrix",
- "version": "0.1.4+apksigner-named",
+ "version": "0.1.5-dev.1+app-signing-decided",
  "date": "2026-12-21",
  "scored_by": "Claude (tech lead); reviewers: AGY (security), OpenCode (developer)",
  "method": "pass / fail first (licence, Android support, not discontinued), then 1 (poor) to 5 (best) per criterion; total = sum of weight x score / 100; sensitivity = each weight moved by 10 points up and down, the others scaled",
@@ -710,6 +710,39 @@
    "why": "zizmor finds unsafe workflow files (actions without exact commit, too many rights, names run as commands), actionlint finds mistakes in their form, ShellCheck reads the scripts inside",
    "risk": "none new: build tools only, never in the app",
    "revisit": "one tool covers all three"
+  },
+  {
+   "adr": "0032",
+   "slug": "app-signing",
+   "area": "App signing",
+   "component": "ST-54",
+   "chosen": "apksigner 36.0.0 on GitHub with the old app's key in the protected environment android-release",
+   "options": {
+    "apksigner 36.0.0 on GitHub with the old app's key in the protected environment android-release": [
+     5,
+     5,
+     4,
+     4,
+     4
+    ],
+    "Stamp on the Developer's laptop": [
+     4,
+     2,
+     3,
+     5,
+     5
+    ],
+    "Google Play App Signing": [
+     1,
+     5,
+     4,
+     3,
+     2
+    ]
+   },
+   "why": "the new app must keep the old app's key to install as an update; GitHub stamps it only after the Developer's approval, checks the fingerprint, proves the origin and checks every file again before it is published (config/scripts/verify_release.sh); schemes v2 and v3",
+   "risk": "one person holds the key; three copies (GitHub environment, laptop, encrypted Google Drive); no KMS",
+   "revisit": "the app goes to Google Play, or a second maintainer joins"
   }
  ],
  "note_on_scores": "fit weighs most and compares with designs that are already locked, so a tool the design names starts ahead; that is intended: replacing it would reopen a lock"

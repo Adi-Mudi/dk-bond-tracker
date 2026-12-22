@@ -109,6 +109,9 @@ jobs:
       id-token: write        # signs the proof of origin
       attestations: write    # stores the proof of origin
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: unsigned-build
@@ -147,6 +150,10 @@ jobs:
         with:
           subject-path: out/*.apk
           sbom-path: out/dk-bond-tracker-${{ needs.build.outputs.name }}.sbom.cdx.json
+      - name: Check each app as an installer would, before anything is published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash config/scripts/verify_release.sh out/*.apk
       - name: Add the app to its release
         env:
           GH_TOKEN: ${{ github.token }}

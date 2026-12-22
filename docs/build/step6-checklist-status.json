@@ -1,16 +1,16 @@
 {
  "id": "implementation-step6-checklist-status",
  "title": "Secure the pipeline: answers to the checklist",
- "version": "0.1.1-dev.1+first-app-release",
+ "version": "0.1.1-dev.2+verify-before-publish",
  "status": "in progress",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-22",
  "updatedOn": "2026-12-22",
  "checklist": "tools/checklists/implementation/11_secure-build.json",
  "counts": {
-  "pass": 71,
-  "partial": 105,
-  "n/a": 32
+  "pass": 68,
+  "partial": 109,
+  "n/a": 31
  },
  "rule": "pass = answered at the evidence; partial = owned, the note names what closes it and when (step numbers of tools/implementation-flow-checklist.json); pending = waits for the reviewers, the merge or the signature; n/a = does not apply, with the reason",
  "items": [
@@ -901,11 +901,11 @@
    "level": "Level 2 — Plan & order",
    "id": "2.4",
    "title": "KEY MANAGEMENT SERVICE",
-   "status": "n/a",
+   "status": "partial",
    "evidence": [
     "docs/security/secrets.json"
    ],
-   "note": "no cloud KMS for a one-person project: the key stays in GitHub's protected environment, never in plain text in the repository"
+   "note": "accepted difference for one person: no KMS or HSM; the key is in GitHub's protected environment and in two copies with the Developer; looked at again at step 19"
   },
   {
    "subtab": "Secrets",
@@ -1100,11 +1100,11 @@
    "level": "Level 3 — Storage",
    "id": "3.13",
    "title": "PRODUCTION SECRETS FOR PRODUCTION ONLY",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/security/secrets.json"
    ],
-   "note": "the app key is in the environment android-release: only an approved job can read it"
+   "note": "only an approved job reads the key on GitHub; a written rule for a person's own access (break-glass) comes with the runbooks, step 19"
   },
   {
    "subtab": "Secrets",
@@ -1378,10 +1378,10 @@
    "title": "SIGNING TOOL CHOSEN",
    "status": "pass",
    "evidence": [
-    ".github/workflows/app-release.yml",
-    "docs/adr/0022-android-toolchain.json"
+    "docs/adr/0032-app-signing.json",
+    ".github/workflows/app-release.yml"
    ],
-   "note": "apksigner (ST-54) with the old app's key in the protected environment android-release"
+   "note": "ADR-0032: apksigner on GitHub with the old app's key in the protected environment"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1401,22 +1401,21 @@
    "title": "DEPLOY VERIFICATION POINT CHOSEN",
    "status": "pass",
    "evidence": [
+    "config/scripts/verify_release.sh",
     ".github/workflows/app-release.yml"
    ],
-   "note": "the job sign refuses any other fingerprint; anyone checks the origin with gh attestation verify --signer-workflow"
+   "note": "verify_release.sh: before the release is published (job sign) and before an install by hand; checks proof of origin (repository and workflow) and the stamp's fingerprint"
   },
   {
    "subtab": "Build integrity & SBOM",
    "level": "Level 2 — Plan & order",
    "id": "2.5",
    "title": "PIPELINE STAGE ORDER",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    ".github/workflows/app-release.yml",
-    ".github/workflows/code-checks.yml",
-    ".github/workflows/security.yml"
+    ".github/workflows/app-release.yml"
    ],
-   "note": "pinned checkout, packages by hash, build, then parts list, stamp and publish; tests and scans run on the pull request before the merge"
+   "note": "adapted: pinned checkout, packages by hash, build, parts list, stamp, check, publish; tests and scans run on the pull request before the merge; no registry proxy (Dependencies 2.3); the full order is written in the lock, later in step 6"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1707,12 +1706,12 @@
    "level": "Level 4 — Evidence",
    "id": "4.5",
    "title": "ANDROID APP SIGNING",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     ".github/workflows/app-release.yml",
     "docs/security/secrets.json"
    ],
-   "note": "key only in the environment android-release after the Developer's approval, three copies (GitHub, laptop, encrypted Google Drive); no Google Play, so no Play App Signing"
+   "note": "adapted: the key only in the environment android-release after the Developer's approval, three copies (GitHub, laptop, encrypted Google Drive); Play App Signing does not exist without Google Play, looked at again if the app goes there, step 19"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1754,9 +1753,10 @@
    "title": "PROVENANCE VERIFIED AGAINST EXPECTATIONS",
    "status": "pass",
    "evidence": [
+    "config/scripts/verify_release.sh",
     "docs/source-policy.json"
    ],
-   "note": "gh attestation verify with the expected repository and workflow passed; for another repository it was refused (rc 1), 2026-12-22"
+   "note": "verify_release.sh names the repository and the workflow; release 2.2.7 passes, an app from elsewhere is refused"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1776,9 +1776,10 @@
    "title": "UNSIGNED ARTIFACTS REFUSED",
    "status": "pass",
    "evidence": [
+    "config/scripts/verify_release.sh",
     ".github/workflows/app-release.yml"
    ],
-   "note": "a wrong fingerprint or more than one stamp stops the job before anything is published"
+   "note": "verify_release.sh refuses an app without valid proof or with another stamp (tried 2026-12-22 with a throwaway stamp: refused); the job sign runs it before publishing"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1833,7 +1834,7 @@
    "evidence": [
     ".github/workflows/app-release.yml"
    ],
-   "note": "stamped with scheme v2 and v3; a rotation lineage is not set up, decided at the release, step 19"
+   "note": "release 2.2.7 carries v2, v3 and v4 (its .idsig files); later releases v2 and v3; a rotation lineage is decided at the release, step 19"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -2051,9 +2052,10 @@
    "title": "WRONG PROVENANCE REFUSED",
    "status": "pass",
    "evidence": [
+    "config/scripts/verify_release.sh",
     "docs/source-policy.json"
    ],
-   "note": "a release checked against another repository is refused (gh attestation verify rc 1), 2026-12-22"
+   "note": "verify_release.sh refused an app stamped with another key and without proof (2026-12-22); gh attestation verify refused release 2.2.7 for another repository"
   },
   {
    "subtab": "Supply Chain Lock",

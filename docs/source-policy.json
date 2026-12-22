@@ -1,7 +1,7 @@
 {
  "id": "source-policy",
  "title": "Source policy: how the source is protected",
- "version": "0.1.6-dev.1+agents-keep-developer-login",
+ "version": "0.1.6-dev.3+verify-before-publish",
  "owner": "the Developer",
  "status": "signed (PROVISIONAL); the Developer signs at the end",
  "access": [
@@ -339,8 +339,18 @@
   },
   {
    "date": "2026-12-22",
-   "what": "release 2.2.7: gh attestation verify of the arm64 APK, first with --repo Adi-Mudi/dk-bond-tracker --signer-workflow app-release.yml, then with another repository",
+   "what": "release 2.2.7: gh attestation verify dk-bond-tracker-2.2.7-arm64-v8a.apk --repo Adi-Mudi/dk-bond-tracker --signer-workflow Adi-Mudi/dk-bond-tracker/.github/workflows/app-release.yml, then the same with another repository",
    "result": "rc 0, then rc 1 (refused)"
+  },
+  {
+   "date": "2026-12-22",
+   "what": "release 2.2.7, the first app release (run 51022519103)",
+   "result": "its two .idsig files (APK signature scheme v4) are published but not listed in SHA256SUMS; published files are never changed, so this stays; releases from commit 80b74452 on make no .idsig files (audit S6E-OC)"
+  },
+  {
+   "date": "2026-12-22",
+   "what": "config/scripts/verify_release.sh on release 2.2.7 and on an app stamped with a throwaway key",
+   "result": "rc 0, then rc 1 (no valid proof)"
   }
  ],
  "changes_to_rules": "only after the Developer's yes; the change is written here with its date",

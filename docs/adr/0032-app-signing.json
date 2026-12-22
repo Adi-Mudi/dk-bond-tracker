@@ -1,0 +1,56 @@
+{
+ "id": "ADR-0032",
+ "title": "Stack: App signing",
+ "version": "0.1.5+app-signing-decided",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-21",
+ "decision_makers": "Claude (tech lead), delegated 2026-12-17",
+ "consulted": "AGY (security), OpenCode (developer)",
+ "register_component": "ST-54",
+ "decision_outcome": "apksigner 36.0.0 on GitHub with the old app's key in the protected environment android-release",
+ "reason": "the new app must keep the old app's key to install as an update; GitHub stamps it only after the Developer's approval, checks the fingerprint, proves the origin and checks every file again before it is published (config/scripts/verify_release.sh); schemes v2 and v3",
+ "considered_options": [
+  {
+   "option": "apksigner 36.0.0 on GitHub with the old app's key in the protected environment android-release",
+   "scores": {
+    "fit": 5,
+    "security": 5,
+    "upkeep": 4,
+    "simple": 4,
+    "exit": 4
+   },
+   "total": 4.55,
+   "result": "chosen"
+  },
+  {
+   "option": "Stamp on the Developer's laptop",
+   "scores": {
+    "fit": 4,
+    "security": 2,
+    "upkeep": 3,
+    "simple": 5,
+    "exit": 5
+   },
+   "total": 3.55,
+   "result": "rejected: lower total"
+  },
+  {
+   "option": "Google Play App Signing",
+   "scores": {
+    "fit": 1,
+    "security": 5,
+    "upkeep": 4,
+    "simple": 3,
+    "exit": 2
+   },
+   "total": 3.0,
+   "result": "rejected: lower total"
+  }
+ ],
+ "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "accepted_risk": "one person holds the key; three copies (GitHub environment, laptop, encrypted Google Drive); no KMS",
+ "revisit_when": "the app goes to Google Play, or a second maintainer joins",
+ "matrix": "docs/stack/decision-matrix.json",
+ "generated_by": "tools/stack/gen_decisions.py"
+}
