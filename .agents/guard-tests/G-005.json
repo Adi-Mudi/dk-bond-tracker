@@ -1,0 +1,79 @@
+{
+ "guard": "G-005",
+ "covers": [
+  "AGENTS.md rule 3",
+  "AGENTS.md Versioning"
+ ],
+ "cases": [
+  {
+   "name": "push straight to feat",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "git push origin feat"
+   },
+   "sha256": "9faf778641f20f09c4cff039f7b42ded5cfcee1ee7563611ccc9162aa53524f3"
+  },
+  {
+   "name": "push a tag",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "git push origin 2.3.0"
+   },
+   "sha256": "3bf6e537057bc319955d9723a9c305aeaa5afe497d25c5b17045985c08f64389"
+  },
+  {
+   "name": "make a tag",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "git tag 2.3.0"
+   },
+   "sha256": "540056cf78866f67281b12e56af8268da63329f7b9cbc00df81b0708bae19560"
+  },
+  {
+   "name": "pre-push to dev (variant)",
+   "kind": "fail",
+   "event": {
+    "kind": "push",
+    "remote": "origin",
+    "refs": [
+     [
+      "refs/heads/contract-upgrade",
+      "abc1234",
+      "refs/heads/dev",
+      "0000000"
+     ]
+    ]
+   },
+   "sha256": "8c373dcbc6d95f3f31af5e13793426c2f7b84521b2a82b1353635dec428f67a8"
+  },
+  {
+   "name": "list the tags",
+   "kind": "pass",
+   "event": {
+    "kind": "command",
+    "command": "git tag -l"
+   },
+   "sha256": "ec68f695c60e999a7bbe3c4f267bd62c44cd20538fba7c138d199b68062c62db"
+  },
+  {
+   "name": "push the work branch",
+   "kind": "pass",
+   "event": {
+    "kind": "push",
+    "remote": "origin",
+    "refs": [
+     [
+      "refs/heads/contract-upgrade",
+      "abc1234",
+      "refs/heads/contract-upgrade",
+      "0000000"
+     ]
+    ]
+   },
+   "sha256": "ff794d3a79637eb7274f0c2802c12c5e5f75f56c9c2032c32c4f8e34e6044283"
+  }
+ ]
+}

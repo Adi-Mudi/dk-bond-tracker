@@ -1,0 +1,35 @@
+{
+ "guard": "G-007",
+ "covers": [
+  "AM-001"
+ ],
+ "cases": [
+  {
+   "name": "command output into /tmp",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "gh pr checks 496 > /tmp/checks.txt"
+   },
+   "sha256": "a2505f404ff27b4a33ce37781d1fa1904441198e5dcae53b2d6c80d9ca347425"
+  },
+  {
+   "name": "clone into /tmp (variant)",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "cp -r . /tmp/clone"
+   },
+   "sha256": "70bc1930d461c403cbbbe2ba2eb3841388ba6d1767c1bb98844e525a70805909"
+  },
+  {
+   "name": "output into the job folder",
+   "kind": "pass",
+   "event": {
+    "kind": "command",
+    "command": "gh pr checks 496 > \"$TMPDIR/checks.txt\""
+   },
+   "sha256": "a68eeca733d291063b9e80800d37e351828a79cf702df89eb7d84af249a4bd15"
+  }
+ ]
+}

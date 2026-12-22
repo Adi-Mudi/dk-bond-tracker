@@ -1,0 +1,15 @@
+{
+ "id": "agent-permissions",
+ "kind": "agent_permission_source",
+ "title": "Tool-neutral permissions of every AI agent (agents checklist 04 and 07, 2.1)",
+ "version": "1.0.0-dev.1+first-agent-permissions",
+ "date": "2026-12-22",
+ "owner": "the Developer (AI owner)",
+ "rule": "Written once here; each tool's own settings are made from it (.claude/settings.json by .agents/settings/gen_tool_settings.py). The guards in .agents/guards/ enforce the deny list on every tool through the git hooks and the pipeline.",
+ "write_scope": ["the repository folder, except legacy/ and design/frontend/stitch/confirmed/", "$CLAUDE_JOB_DIR (work files)", "the auditors' work folders under $CLAUDE_JOB_DIR/tmp/audits/"],
+ "read_deny": ["**/*.jks", "**/*.keystore", "**/*.p12", "**/key.properties", "**/keystore.properties", "**/.env", "**/.env.*", "~/.ssh/**", "~/.kimi-code/config.toml", "~/.config/gh/**", "**/App_development_Key/**"],
+ "command_deny": ["git push --force", "git push -f", "git push --force-with-lease", "git reset --hard", "git clean -f", "git tag", "git commit --no-verify", "git push --no-verify", "gh release create", "gh release delete", "gh repo delete", "adb uninstall", "adb shell pm uninstall", "adb shell pm clear", "gio trash --empty", "rm -rf /", "rm -rf ~"],
+ "command_ask": ["gh pr merge", "gh workflow run", "gh api -X PUT", "gh api -X PATCH", "gh api -X DELETE", "gh secret set"],
+ "network_allow": ["github.com", "api.github.com", "pypi.org", "files.pythonhosted.org", "pub.dev", "storage.googleapis.com", "repo.maven.apache.org", "dl.google.com", "services.gradle.org"],
+ "guards": ".agents/guards/run.py — every layer calls it: .claude/hooks/adapter.py, tools/git-hooks/, .github/workflows/agent-guards.yml"
+}

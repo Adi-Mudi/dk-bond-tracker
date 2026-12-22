@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""The guard-test suite (agents checklist 07, Guard tests). One file G-NNN.json per guard holds its cases.
+
+Each case replays an event through the one runner (.agents/guards/run.py) and checks:
+  fail case: exit 1 and the guard's ID in the reason; run again without that guard (--skip), the guard's ID is
+             gone (2.5: the case detects the gap the guard closes — this is also the mutation check, 4.6);
+  pass case: the guard's ID is not in the output (2.3: the nearest allowed action is not blocked).
+Every case is pinned by the SHA-256 of its own JSON (3.1); a changed case fails until the AI owner re-pins it
+with --pin. The register must validate against its schema and every entry must have its guard and cases.
+
+  run_tests.py           run the suite (exit 0 = all pass)
+  run_tests.py --pin     write the hashes after an approved change of a case
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+RUNNER = ROOT / ".agents" / "guards" / "run.py"
+
+
+def case_hash(case: dict) -> str:
+    body = {k: v for k, v in case.items() if k != "sha256"}
+    return hashlib.sha256(json.dumps(body, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def replay(case: dict, skip: str | None) -> tuple[int, str]:
+    event = dict(case["event"])
+    if "content_lines" in case:
+        event["content"] = "\n".join(f"line {i}" for i in range(case["content_lines"]))
+    with tempfile.TemporaryDirectory(prefix="guard-case-", dir=case.get("_tmp")) as tmp:
+        root = ROOT
+        if "files" in case:
+            root = Path(tmp)
+            for name, text in case["files"].items():
+                f = root / name
+                f.parent.mkdir(parents=True, exist_ok=True)
+                if isinstance(text, dict):
+                    text = "\n".join(text["line"] for _ in range(text["times"])) + "\n"
+                f.write_text(text, encoding="utf-8")
+                if name.endswith(".sh"):
+                    f.chmod(0o755)
+            for k in ("path",):
+                if k in event and not event[k].startswith(("/", "~", "$")):
+                    event[k] = str(root / event[k])
+        args = [sys.executable, "-B", str(RUNNER), "--root", str(root)] + (["--skip", skip] if skip else []) + ["event", "-"]
+        r = subprocess.run(args, input=json.dumps(event), capture_output=True, text=True, timeout=60, check=False)
+        return r.returncode, r.stderr
+
+
+def register_problems() -> list[str]:
+    reg = json.loads((ROOT / ".agents/mistake-register.json").read_text(encoding="utf-8"))
+    schema = json.loads((ROOT / ".agents/mistake-register.schema.json").read_text(encoding="utf-8"))
+    out = []
+    try:
+        import jsonschema
+        out += [f"register: {e.message}" for e in jsonschema.Draft202012Validator(schema).iter_errors(reg)]
+    except ImportError:
+        out.append("register: the jsonschema package is missing (make setup installs it)")
+    ids = [e["id"] for e in reg["entries"]]
+    if len(ids) != len(set(ids)):
+        out.append("register: an ID is used twice")
+    guards = {p.name[2:5]: p for p in (ROOT / ".agents/guards").glob("g_[0-9][0-9][0-9]_*.py")}
+    for e in reg["entries"]:
+        if e["guard"][2:] not in guards:
+            out.append(f"{e['id']}: its guard {e['guard']} does not exist")
+        if not (ROOT / e["guard_test"]).exists():
+            out.append(f"{e['id']}: its guard test {e['guard_test']} does not exist")
+        elif e["id"] not in json.loads((ROOT / e["guard_test"]).read_text(encoding="utf-8")).get("covers", []):
+            out.append(f"{e['id']}: {e['guard_test']} does not name it")
+    for rec, keys in (("docs/ai/ai-use-policy.json", ("owner", "never", "data_classes", "risk_assessment")), ("docs/ai/tool-register.json", ("tools", "tool_servers", "review")),
+                      ("docs/ai/skills.json", ("skills", "training")), ("docs/ai/task-template.json", ("fields", "self_check", "limits"))):
+        f = ROOT / rec
+        if not f.exists():
+            out.append(f"{rec}: missing")
+        else:
+            out += [f"{rec}: no '{k}'" for k in keys if k not in json.loads(f.read_text(encoding="utf-8"))]
+    for n in guards:
+        if not (HERE / f"G-{n}.json").exists():
+            out.append(f"G-{n}: a guard without guard tests")
+    return out
+
+
+def main() -> int:
+    pin, failures, count, start = "--pin" in sys.argv, register_problems(), 0, time.monotonic()
+    for f in sorted(HERE.glob("G-[0-9][0-9][0-9].json")):
+        doc = json.loads(f.read_text(encoding="utf-8"))
+        gid, kinds = doc["guard"], {c["kind"] for c in doc["cases"]}
+        if not {"fail", "pass"} <= kinds:
+            failures.append(f"{f.name}: needs at least one fail case and one pass case")
+        for case in doc["cases"]:
+            count += 1
+            name = f"{f.name} · {case['name']}"
+            if pin:
+                case["sha256"] = case_hash(case)
+                continue
+            if case.get("sha256") != case_hash(case):
+                failures.append(f"{name}: the case changed without the AI owner's re-pin")
+                continue
+            rc, err = replay(case, None)
+            if case["kind"] == "fail":
+                if rc != 1 or gid not in err:
+                    failures.append(f"{name}: expected a block by {gid}, got exit {rc}: {err.strip()[:200]}")
+                elif case.get("expect_text") and case["expect_text"] not in err:
+                    failures.append(f"{name}: the reason lacks '{case['expect_text']}'")
+                rc2, err2 = replay(case, gid)
+                if gid in err2:
+                    failures.append(f"{name}: still blocked by {gid} with {gid} removed")
+            elif gid in err:
+                failures.append(f"{name}: an allowed action was blocked: {err.strip()[:200]}")
+        if pin:
+            f.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    took = time.monotonic() - start
+    for x in failures:
+        print("FAIL", x)
+    print(f"guard tests: {count} case(s) · {len(failures)} failure(s) · {took:.1f} s" + (" · pinned" if pin else ""))
+    if took > 60 and not pin:
+        print("FAIL the suite took more than 60 s (4.4)")
+        return 1
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

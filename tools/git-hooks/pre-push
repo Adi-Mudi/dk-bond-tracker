@@ -3,6 +3,10 @@
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)" || exit 1
 export PYTHONDONTWRITEBYTECODE=1
+refs="$(cat)"
+# the AI git-flow guard: no push to main, dev or feat, no tags, no deletions (G-005)
+[ ! -f .agents/guards/run.py ] || printf '%s\n' "$refs" | python3 -B .agents/guards/run.py push "${1:-}" >&2 || {
+  echo "pre-push: nothing was pushed." >&2; exit 1; }
 python3 tools/versioning/check_versions.py --base origin/feat >&2 || {
   echo "pre-push: nothing was pushed. A mistake in a commit that is not on GitHub yet can still be repaired there." >&2; exit 1; }
-own="$HOME/.git-hooks/pre-push"; [ ! -x "$own" ] || exec "$own" "$@"
+own="$HOME/.git-hooks/pre-push"; [ ! -x "$own" ] || { printf '%s\n' "$refs" | exec "$own" "$@"; }

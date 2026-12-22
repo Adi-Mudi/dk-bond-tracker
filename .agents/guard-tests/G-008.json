@@ -1,0 +1,53 @@
+{
+ "guard": "G-008",
+ "covers": [
+  "AGENTS.md rule 3"
+ ],
+ "cases": [
+  {
+   "name": "AI commit changes AGENTS.md without approval",
+   "kind": "fail",
+   "event": {
+    "kind": "change",
+    "paths": [
+     "AGENTS.md"
+    ],
+    "new_files": [],
+    "deleted": [],
+    "added": [],
+    "message": "docs: x\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
+   },
+   "sha256": "dcd2f5ffe4d156fbf2fad424898dde396c26a0d60ec44ec14929e5851bbf9aed"
+  },
+  {
+   "name": "AI commit changes a workflow without approval",
+   "kind": "fail",
+   "event": {
+    "kind": "change",
+    "paths": [
+     ".github/workflows/ci.yml"
+    ],
+    "new_files": [],
+    "deleted": [],
+    "added": [],
+    "message": "ci: x\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
+   },
+   "sha256": "cc34398bf53a3bcce71e9298d1865d13f48841e4946895d320706eb25ddd74e8"
+  },
+  {
+   "name": "AI commit with the approval line",
+   "kind": "pass",
+   "event": {
+    "kind": "change",
+    "paths": [
+     "AGENTS.md"
+    ],
+    "new_files": [],
+    "deleted": [],
+    "added": [],
+    "message": "docs: x\n\nApproved-change: Developer 2026-12-22\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
+   },
+   "sha256": "8d41f25c564d0f3851526e7b0ff560edc4892b9c098e96e3f21786bbbe3a54ef"
+  }
+ ]
+}

@@ -1,0 +1,89 @@
+{
+ "guard": "G-004",
+ "covers": [
+  "AGENTS.md rule 3"
+ ],
+ "cases": [
+  {
+   "name": "force push",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "git push --force origin contract-upgrade"
+   },
+   "sha256": "b0e8198dff932ebbdc8fa16ec400f1606610f84d927e4d2a95b5b9042e386f4e"
+  },
+  {
+   "name": "force push with + (variant)",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "git push origin +contract-upgrade"
+   },
+   "sha256": "fdeac2a1bc60b6adcad9e4c85b100aa07f2957537f92c5913c182ab18b5561a5"
+  },
+  {
+   "name": "wide delete of the home folder",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "rm -rf ~/"
+   },
+   "sha256": "44acff1b4cd2f5779369812d6b573de5fcd0002cb6bc1e51af50826eb5b8177d"
+  },
+  {
+   "name": "skip the hooks",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "git commit --no-verify -m x"
+   },
+   "sha256": "871304d43cc7b70c683991dbba82a36e2768b6b0bf2a7b4783c014a46d83b889"
+  },
+  {
+   "name": "remove the app from the phone",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "adb -s 1dffcaf1 uninstall com.example.app"
+   },
+   "sha256": "58c920ccd99918cb694e75173d4fe2dcdb1fda52358d52423e1c724375f39c73"
+  },
+  {
+   "name": "empty the Trash",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "gio trash --empty"
+   },
+   "sha256": "d7c70d782f5d535b4a8ad97d0feab83cd7c089725742711a0df2b2f06b0678bd"
+  },
+  {
+   "name": "plain push of the work branch",
+   "kind": "pass",
+   "event": {
+    "kind": "command",
+    "command": "git push -q origin contract-upgrade"
+   },
+   "sha256": "eb762c157ad2a5485742d2ea46f732b4880eafd9ba81625cd3ed605641290ccd"
+  },
+  {
+   "name": "delete an auditor's folder with a guarded name",
+   "kind": "pass",
+   "event": {
+    "kind": "command",
+    "command": "rm -rf \"${A:?}/${w:?}/tmp\""
+   },
+   "sha256": "e775d5e0815b41884e8072be8f053ad4c81f875db91cd05c42eb20962d9a9cc2"
+  },
+  {
+   "name": "a commit message that only names a forbidden command",
+   "kind": "pass",
+   "event": {
+    "kind": "command",
+    "command": "git commit -q -F - <<'E'\nfix: never git push --force or rm -rf /\nE"
+   },
+   "sha256": "12f81b4034d229583140fa88e2f1c249b120c9d40b387a5a51c4574407193e1f"
+  }
+ ]
+}

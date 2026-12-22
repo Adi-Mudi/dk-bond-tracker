@@ -1,0 +1,48 @@
+{
+ "guard": "G-013",
+ "covers": [
+  "AM-003"
+ ],
+ "cases": [
+  {
+   "name": "record added to a closed folder",
+   "kind": "fail",
+   "event": {
+    "kind": "change",
+    "paths": [
+     "docs/build/features/FEAT-236-step7.json"
+    ],
+    "new_files": [
+     "docs/build/features/FEAT-236-step7.json"
+    ],
+    "deleted": [],
+    "added": [],
+    "message": ""
+   },
+   "files": {
+    "config/scripts/check_structure.sh": "echo 'docs/build/features/: folder not allowed in a closed folder'; exit 1\n"
+   },
+   "sha256": "2a9e3027a279d20c982682e6132140a58a55540d7cece231e2a38acfcbe9cf14"
+  },
+  {
+   "name": "record added where the plan allows",
+   "kind": "pass",
+   "event": {
+    "kind": "change",
+    "paths": [
+     "docs/build/FEAT-236-step7.json"
+    ],
+    "new_files": [
+     "docs/build/FEAT-236-step7.json"
+    ],
+    "deleted": [],
+    "added": [],
+    "message": ""
+   },
+   "files": {
+    "config/scripts/check_structure.sh": "echo 'structure-check: 0 errors'; exit 0\n"
+   },
+   "sha256": "95c83bd4bc2c0412af206802fd543a22d6d3dee348a4c5b018e542a06b1797dc"
+  }
+ ]
+}

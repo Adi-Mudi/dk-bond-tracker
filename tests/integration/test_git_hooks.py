@@ -16,7 +16,7 @@ class Hooks(unittest.TestCase):
         d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
         self.top = Path(d.name) / "repo"
-        for part in ("tools/versioning", "tools/git-hooks"):
+        for part in ("tools/versioning", "tools/git-hooks", ".agents/guards"):
             shutil.copytree(ROOT / part, self.top / part, ignore=shutil.ignore_patterns("__pycache__", "check_locks.py"))
         # nothing of this computer's own git settings, and nothing a running hook hands over
         self.env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
@@ -55,6 +55,24 @@ class Hooks(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("counter did not go up", out)
         self.assertEqual(self.commits(), before)
+
+    def test_ai_guard_stops_a_change_of_the_old_app(self):
+        """agents checklist 09, Agents Lock 2.3: a planted guard breach is blocked at commit (guard G-001)"""
+        (self.top / "legacy").mkdir()
+        (self.top / "legacy" / "db.py").write_text("x = 1\n", encoding="utf-8")
+        before = self.commits()
+        code, out = self.commit("1.0.1-dev.2+second-change-made", 2)
+        self.assertEqual(code, 1)
+        self.assertIn("G-001", out)
+        self.assertEqual(self.commits(), before)
+
+    def test_ai_guard_stops_a_push_to_feat(self):
+        """agents checklist 07, 3.3: the git-flow guard refuses a push straight to feat at pre-push (guard G-005)"""
+        hook = self.top / "tools" / "git-hooks" / "pre-push"
+        r = subprocess.run(["bash", str(hook), "origin"], cwd=self.top, env=self.env, capture_output=True, text=True, check=False,
+                           input="refs/heads/work abc1234 refs/heads/feat 0000000\n")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("G-005", r.stderr)
 
     def test_version_raised_passes(self):
         self.assertEqual(self.commit("1.0.1-dev.2+second-change-made", 2)[0], 0)

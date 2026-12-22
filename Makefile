@@ -7,7 +7,7 @@ VENV ?= $(CURDIR)/.venv
 PY := $(VENV)/bin/python -B
 export PYTHONDONTWRITEBYTECODE := 1
 C := --config apps/backend/pyproject.toml
-.PHONY: setup run test coverage security lint format check build sync mock
+.PHONY: setup run test coverage security lint format check guards build sync mock
 
 setup:   ## check the tools and install the locked packages
 	bash config/scripts/setup.sh
@@ -50,6 +50,10 @@ check:   ## records, locks, versions and folders
 	$(PY) tools/build-plan/check_build_records.py
 	$(PY) tools/be-design/gen_settings.py --check
 	bash config/scripts/check_structure.sh
+	$(PY) .agents/settings/gen_tool_settings.py --check
+guards:  ## the AI guards: the guard-test suite (.agents/guard-tests/) and the guards over the commits since feat
+	$(PY) .agents/guard-tests/run_tests.py
+	$(PY) .agents/guards/run.py diff origin/feat
 build:   ## the Android release build with the engine inside
 	bash config/scripts/build_android.sh release
 sync:    ## after a merge: move the work branch straight to the new feat, without a merge commit

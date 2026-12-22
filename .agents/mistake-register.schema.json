@@ -1,0 +1,35 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "agent-mistake-register",
+ "title": "Agent mistake register (agents checklist 07, Mistake register)",
+ "type": "object",
+ "required": ["id", "kind", "version", "owner", "review", "entries"],
+ "properties": {
+  "id": {"const": "agent-mistake-register"},
+  "kind": {"const": "mistake_register"},
+  "version": {"type": "string"},
+  "owner": {"type": "string"},
+  "review": {"type": "object", "required": ["every_days", "last", "next"], "properties": {"every_days": {"const": 30}, "last": {"type": "string", "format": "date"}, "next": {"type": "string", "format": "date"}}},
+  "entries": {"type": "array", "items": {
+   "type": "object",
+   "required": ["id", "date", "class", "severity", "what", "root_cause", "five_whys", "fix_order", "guard", "guard_test", "status", "sightings"],
+   "additionalProperties": false,
+   "properties": {
+    "id": {"type": "string", "pattern": "^AM-[0-9]{3}$"},
+    "date": {"type": "string", "format": "date"},
+    "class": {"enum": ["wrong path or file", "project rule broken", "wrong git step", "invented fact or source", "check skipped or weakened", "scope creep", "destructive command", "secret exposure", "record in the wrong folder"]},
+    "severity": {"enum": ["S1", "S2", "S3"]},
+    "what": {"type": "string", "minLength": 20},
+    "root_cause": {"enum": ["missing rule", "rule ignored", "rule unclear", "permission not blocked", "context lost after summarising", "tool defect"]},
+    "five_whys": {"type": "array", "items": {"type": "string"}},
+    "fix_order": {"enum": ["platform or permission setting", "guard", "rule-file line"]},
+    "guard": {"type": "string", "pattern": "^G-[0-9]{3}$"},
+    "guard_test": {"type": "string", "pattern": "^\\.agents/guard-tests/G-[0-9]{3}\\.json$"},
+    "status": {"enum": ["open", "guarded", "verified", "retired"]},
+    "verified_after": {"type": "string", "format": "date"},
+    "sightings": {"type": "array", "minItems": 1, "items": {
+     "type": "object", "required": ["date", "tool", "tool_version", "model", "session", "evidence"], "additionalProperties": false,
+     "properties": {"date": {"type": "string"}, "tool": {"type": "string"}, "tool_version": {"type": "string"}, "model": {"type": "string"}, "session": {"type": "string"}, "evidence": {"type": "string"}}}}
+   }}}
+ }
+}

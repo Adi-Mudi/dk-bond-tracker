@@ -1,0 +1,59 @@
+{
+ "guard": "G-001",
+ "covers": [
+  "AGENTS.md rule 9"
+ ],
+ "cases": [
+  {
+   "name": "edit a file of the old app",
+   "kind": "fail",
+   "event": {
+    "kind": "write",
+    "path": "legacy/src/db.py"
+   },
+   "sha256": "96f6d664ab3a260a258b05834d489958107462cecdc6d17ed9983764e66cdd65"
+  },
+  {
+   "name": "sed -i on the old app (spelling variant)",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "sed -i s/a/b/ ./legacy/src/db.py"
+   },
+   "sha256": "1ae4f1403463016de3eb59f6c01ea03425ef218406b35523cb355c1fdaa3238f"
+  },
+  {
+   "name": "commit that stages the old app's gradlew.bat",
+   "kind": "fail",
+   "event": {
+    "kind": "change",
+    "paths": [
+     "legacy/android/gradlew.bat"
+    ],
+    "new_files": [],
+    "deleted": [],
+    "added": [],
+    "message": ""
+   },
+   "sha256": "2209989a651269b8dcaf35f90abccf024f899a74916de2c24b597650e0389392"
+  },
+  {
+   "name": "read the old app",
+   "kind": "pass",
+   "event": {
+    "kind": "command",
+    "command": "grep -n create legacy/src/db.py"
+   },
+   "sha256": "688a05524e83922fb4e7202fa78f9b0d75d3e1cbea2c0bae0b421bebd6fee49c"
+  },
+  {
+   "name": "write the new engine",
+   "kind": "pass",
+   "event": {
+    "kind": "write",
+    "path": "apps/backend/src/app.py"
+   },
+   "sha256": "9d20c1ca9c046b7cf484dceddfcb9a086232a57456479135a9856d4a3bdc4cd7"
+  }
+ ]
+}

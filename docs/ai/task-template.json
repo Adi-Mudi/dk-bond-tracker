@@ -1,0 +1,29 @@
+{
+ "id": "ai-task-template",
+ "kind": "ai_task_template",
+ "title": "Build task template for an agent",
+ "version": "1.0.0-dev.1+first-ai-records",
+ "date": "2026-12-22",
+ "fields": {
+  "feature": "FEAT-NNN and its spec version",
+  "slice": "S1, S2, ...",
+  "risk_class": "low | medium | high (high: money, data import, security)",
+  "size_cap": "one layer or one component; a pull request under 400 changed lines of code",
+  "model": "the model of the tool register",
+  "contract": "operationIds and schema files the task may touch",
+  "scope": "the files the task may change",
+  "tests_first": "the acceptance tests that must turn green"
+ },
+ "self_check": [
+  "the tests were written first and failed first",
+  "no check, lint rule or test was weakened",
+  "make check, lint, test and guards pass",
+  "no file outside the scope changed",
+  "every fact names its source"
+ ],
+ "limits": {
+  "session": "one task per fresh session where possible",
+  "loop": "after 2 failed reviews of the same task: stop and ask the Developer",
+  "parallel": "two agents never change the same file at the same time"
+ }
+}
