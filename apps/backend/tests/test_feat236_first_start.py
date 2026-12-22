@@ -22,7 +22,6 @@ import pytest
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "apps"), str(ROOT / "tools/db-changelog")]
 
-import migrate
 from backend.src.app import build, main
 from backend.src.shared import logging as log
 from backend.src.shared.config import Settings
@@ -62,7 +61,7 @@ OWNER_TABLES = (
     "monthly_payment",
     "alert",
 )
-STEPS = ("new file made", "in the import", "import done", "between the renames", "renamed")
+STEPS = ("new file made", "in the import", "import done", "between the renames", "renamed", "keys removed")
 
 
 def paise(value):
@@ -155,7 +154,7 @@ class Old:
 
 
 def ac3_old_file(folder):
-    """AC-3: 5 bought bonds, 2 watched bonds, 7 paid payments, 2 goals, all of them fit; the 4 Google tokens."""
+    """AC-3: 5 bought bonds, 2 watched bonds, 7 paid payments, 2 goals, all of them fit; the 6 old Google keys."""
     old = Old(folder)
     bonds = [old.bought(f"Company {c} Ltd", f"INE{c}{c}{c}A0701", 10000 * (n + 1)) for n, c in enumerate("12345")]
     old.watched("Company 6 Ltd", "INE666F0701")
@@ -233,14 +232,16 @@ def test_FEAT236_AC1_TC1_fresh_install(tmp_path):
     assert app.test_client().get("/health", headers={"X-DKBT-Nonce": nonce}).status_code == 200
 
 
-def test_FEAT236_AC1_TC2_folder_cannot_be_written(tmp_path):
+def test_FEAT236_AC1_TC2_folder_cannot_be_written(tmp_path, monkeypatch):
+    """The settings check refuses the folder before the log or the database opens (startup_failed, exit 2)."""
     folder = tmp_path / "files"
     folder.mkdir(mode=0o500)
+    monkeypatch.setenv("DKBT_DATA_DIR", str(folder))
     try:
-        with pytest.raises((migrate.MigrationError, OSError)):
-            start(folder)
-        assert not (folder / "bonds.db").exists()
+        assert main(CHANGELOG) == 2  # the way the app starts the engine
+        assert list(folder.iterdir()) == []
     finally:
+        log.stop()
         folder.chmod(0o700)
 
 
@@ -249,9 +250,12 @@ def test_FEAT236_AC1_TC2_folder_cannot_be_written(tmp_path):
 
 @WAITS
 def test_FEAT236_AC2_TC3_second_start_writes_nothing_twice(tmp_path):
+    ac3_old_file(tmp_path)
     start(tmp_path)
     key = rows(tmp_path, "SELECT install_key FROM app_settings")[0][0]
+    owned = [rows(tmp_path, f"SELECT * FROM {t} ORDER BY 1") for t in ("holding", "monthly_payment")]  # noqa: S608 - names from this file
     start(tmp_path)
+    assert [rows(tmp_path, f"SELECT * FROM {t} ORDER BY 1") for t in ("holding", "monthly_payment")] == owned  # noqa: S608 - names from this file
     assert (count(tmp_path, "data_source"), count(tmp_path, "app_settings"), count(tmp_path, "update_check")) == (
         11,
         1,
@@ -265,11 +269,13 @@ def test_FEAT236_AC2_TC4_missing_starting_rows_are_written_again(tmp_path):
     start(tmp_path)
     db = sqlite3.connect(tmp_path / "bonds.db")
     db.execute("DROP TRIGGER IF EXISTS tr_data_source_bd_never")  # the test only: reference rows are never deleted
+    kept = rows(tmp_path, "SELECT * FROM data_source WHERE priority_rank < 10 ORDER BY priority_rank")
     db.execute("DELETE FROM data_source WHERE priority_rank IN (10, 11)")
     db.commit()
     db.close()
     start(tmp_path)
     assert (count(tmp_path, "data_source"), count(tmp_path, "app_settings")) == (11, 1)
+    assert rows(tmp_path, "SELECT * FROM data_source WHERE priority_rank < 10 ORDER BY priority_rank") == kept
 
 
 # AC-3 Update over the old app
@@ -294,12 +300,13 @@ def test_FEAT236_AC3_TC5_update_over_the_old_app(tmp_path):
 @WAITS
 def test_FEAT236_AC3_TC6_money_turns_into_whole_paise(tmp_path):
     old = Old(tmp_path)
-    big = old.bought("Big Ltd", "INE999Z0701", 10_000_000.005)
+    big = old.bought("Big Ltd", "INE999Z0701", 10_000_000.005, coupon_pct=8.125)
     old.paid(big, "2026-02", 0.01)
     old.close()
     start(tmp_path)
     assert rows(tmp_path, "SELECT invested_minor FROM holding")[0][0] == 1_000_000_001
     assert rows(tmp_path, "SELECT received_minor FROM monthly_payment")[0][0] == 1
+    assert rows(tmp_path, "SELECT coupon_percent FROM bond_instrument")[0][0] == 81_250
 
 
 @WAITS
@@ -332,6 +339,8 @@ def test_FEAT236_AC4_TC8_rows_that_do_not_fit_are_named(tmp_path):
         ("Not brought over from the old app", "Old goal House: the monthly amount is missing. Please add it by hand."),
     ]
     assert count(tmp_path, "bonds", "isin = 'INE000A0000X'", file="legacy-bonds.db") == 1
+    assert count(tmp_path, "financial_goals", "name = 'House'", file="legacy-bonds.db") == 1
+    assert count(tmp_path, "goal") == 0
 
 
 @WAITS
@@ -360,6 +369,8 @@ def test_FEAT236_AC5_TC10_missing_purchase_date_goes_to_the_watchlist(tmp_path):
             "Move it to the Portfolio; its 3 recorded payments come with it.",
         )
     ]
+    assert count(tmp_path, "monthly_payment") == 0  # they come in with the owner's Move
+    assert count(tmp_path, "payment_ledger", f"bond_id = {b} AND paid = 1", file="legacy-bonds.db") == 3
 
 
 @WAITS
@@ -369,7 +380,13 @@ def test_FEAT236_AC5_TC11_part_of_a_unit_goes_to_the_watchlist(tmp_path):
     old.close()
     start(tmp_path)
     assert (count(tmp_path, "watchlist_entry", "moved_at IS NULL"), count(tmp_path, "holding")) == (1, 0)
-    assert "quantity" in rows(tmp_path, "SELECT message FROM alert")[0][0]
+    assert rows(tmp_path, "SELECT title, message FROM alert") == [
+        (
+            "Please complete this bond",
+            f"{isin('INE602U0723')} came in as a Watchlist entry: the quantity was not a whole number in the old app. "
+            "Move it to the Portfolio; its 0 recorded payments come with it.",
+        )
+    ]
 
 
 # AC-6 File the engine cannot use
@@ -409,8 +426,12 @@ def test_FEAT236_AC6_TC13_failed_count_check_rolls_back(tmp_path, monkeypatch):
         return copy(old, new)[1:]
 
     monkeypatch.setattr(legacy_import, "copy_rows", forgets_one)
-    with pytest.raises((migrate.MigrationError, OSError)):
-        start(tmp_path)
+    monkeypatch.setenv("DKBT_DATA_DIR", str(tmp_path))
+    try:
+        assert main(CHANGELOG) == 3  # the app shows the fault screen
+    finally:
+        log.stop()
+    assert [e["event"] for e in events(tmp_path, "db_open_failed")] == ["db_open_failed"]
     assert digest(tmp_path / "bonds.db") == before
     assert not (tmp_path / "legacy-bonds.db").exists() and not (tmp_path / "bonds.new.db").exists()
 
@@ -439,6 +460,8 @@ def test_FEAT236_AC7_TC15_stop_at_every_step(tmp_path, monkeypatch, step):
     start(tmp_path)
     start(tmp_path)
     assert (count(tmp_path, "holding"), count(tmp_path, "bond_position"), count(tmp_path, "goal")) == (5, 7, 2)
+    assert (count(tmp_path, "monthly_payment"), count(tmp_path, "alert")) == (7, 0)  # no row twice
+    assert rows(tmp_path, "SELECT sum(invested_minor) FROM holding")[0][0] == totals["invested"]
     assert rows(tmp_path, "SELECT sum(received_minor) FROM monthly_payment")[0][0] == totals["received"]
     assert count(tmp_path, "alert_prefs", NO_GOOGLE_KEY, file="legacy-bonds.db") == 0
 
@@ -487,7 +510,7 @@ def test_FEAT236_XC1_TC18_flutter_code_never_names_a_database_file(tmp_path):
         text=True,
         check=False,
     )
-    assert r.returncode != 0 and "planted.dart" in r.stdout + r.stderr
+    assert r.returncode != 0 and (r.stdout + r.stderr).count("planted.dart") == 1  # exactly one violation
 
 
 # XC-2 Every old value is checked at the boundary
@@ -499,10 +522,20 @@ def test_FEAT236_XC2_TC19_bad_old_values_are_named_not_changed(tmp_path):
     old.bought("Date Ltd", "INE701D0701", 10000, purchase_date="31-02-2026")
     old.bought("Text Ltd", "INE702D0701", "abc")
     old.close()
+    before = rows(tmp_path, "SELECT * FROM bonds ORDER BY id")
     start(tmp_path)
     assert (count(tmp_path, "bond_position"), count(tmp_path, "watchlist_entry")) == (0, 0)  # unreadable is not missing
-    assert [t for (t,) in rows(tmp_path, "SELECT title FROM alert")] == ["Not brought over from the old app"] * 2
-    assert count(tmp_path, "bonds", file="legacy-bonds.db") == 2
+    assert sorted(rows(tmp_path, "SELECT title, message FROM alert")) == [
+        (
+            "Not brought over from the old app",
+            f'Old bond {isin("INE701D0701")}: the purchase date "31-02-2026" is not a date. Please add it by hand.',
+        ),
+        (
+            "Not brought over from the old app",
+            f'Old bond {isin("INE702D0701")}: the amount "abc" is not a number. Please add it by hand.',
+        ),
+    ]
+    assert rows(tmp_path, "SELECT * FROM bonds ORDER BY id", file="legacy-bonds.db") == before  # no value changed
 
 
 # XC-3 No Google token stays
@@ -530,7 +563,7 @@ def test_FEAT236_XC4_TC21_first_start_event_without_values(tmp_path):
     old.close()
     start(tmp_path)
     done = [e for e in events(tmp_path, "job_finished") if e.get("jobType") == "firstStart"]
-    assert len(done) == 1 and "counts" in done[0]
+    assert len(done) == 1 and done[0]["counts"]["notBroughtOver"] == 2 and done[0]["counts"]["holding"] == 1
     text = (tmp_path / "logs/engine.jsonl").read_text(encoding="utf-8")
     for value in (isin("INE321C0701"), "INE000A0000X", "Fit Ltd", "Bad Ltd", "House", "12345", "1234567"):
         assert value not in text, value
@@ -572,5 +605,85 @@ def test_FEAT236_XC6_TC23_kill_at_a_random_moment(tmp_path):
         engine.kill()
         engine.wait()
         start(folder)
-        assert count(folder, "holding") == 5, run
+        assert (count(folder, "holding"), count(folder, "bond_position"), count(folder, "goal")) == (5, 7, 2), run
+        assert rows(folder, "SELECT sum(invested_minor) FROM holding")[0][0] == totals["invested"], run
         assert rows(folder, "SELECT sum(received_minor) FROM monthly_payment")[0][0] == totals["received"], run
+        assert count(folder, "alert_prefs", NO_GOOGLE_KEY, file="legacy-bonds.db") == 0, run
+
+
+# AC-8 Old rows that meet the new rules
+
+OF_ISIN = (
+    "FROM bond_position p JOIN bond_instrument i ON i.id = p.bond_instrument_id "
+    "LEFT JOIN monthly_payment m ON m.holding_id = p.id WHERE i.isin = "
+)
+
+
+@WAITS
+def test_FEAT236_AC8_TC24_finished_bond_limit_and_company_rule(tmp_path):
+    old = Old(tmp_path)
+    d = old.bought(
+        "Delta Ltd",
+        "INE444D0701",
+        30000,
+        qty=3,
+        purchase_date="2024-01-10",
+        start_date="2024-02-01",
+        end_date="2026-02-01",
+    )
+    old.paid(d, "2025-12", 230.4)
+    old.paid(d, "2026-01", 30230.4)
+    old.bought("Beta Ltd", "INE222B0701", 250000.75, qty=2)
+    old.bought("Alpha Ltd", "INE111A0701", 50000)
+    old.bought("Alpha Ltd", "INE111A0702", 10000, qty=1, purchase_date="2026-05-10")
+    old.watched("Alpha Ltd", "INE111A0703")
+    old.close()
+    start(tmp_path)
+    last = rows(
+        tmp_path,
+        "SELECT m.payment_type, m.principal_minor, m.note, m.received_minor "
+        + OF_ISIN
+        + "'INE444D07013' ORDER BY m.payout_month DESC LIMIT 1",
+    )
+    assert last == [("maturityRedemption", 0, "From the old app; the principal was not recorded there", 3_023_040)]
+    assert rows(tmp_path, "SELECT DISTINCT p.limit_override_minor " + OF_ISIN + "'INE222B07017'") == [(25_000_075,)]
+    stays = "its company already has a bought bond that is not finished. Please add it by hand."
+    assert sorted(rows(tmp_path, "SELECT title, message FROM alert")) == [
+        ("Not brought over from the old app", f"Old bond INE111A07022: {stays}"),
+        ("Not brought over from the old app", f"Old bond INE111A07030: {stays}"),
+    ]
+
+
+@WAITS
+def test_FEAT236_AC8_TC25_finished_bond_without_payment_stays_unfinished(tmp_path):
+    old = Old(tmp_path)
+    old.bought(
+        "Delta Ltd",
+        "INE444D0701",
+        30000,
+        qty=3,
+        purchase_date="2024-01-10",
+        start_date="2024-02-01",
+        end_date="2026-02-01",
+    )
+    old.close()
+    start(tmp_path)
+    assert count(tmp_path, "holding") == 1
+    assert count(tmp_path, "monthly_payment", "payment_type = 'maturityRedemption'") == 0
+
+
+@WAITS
+def test_FEAT236_AC8_TC26_company_limit_boundary(tmp_path):
+    old = Old(tmp_path)
+    old.bought("At Ltd", "INE501K0701", 105_000.00, qty=105)  # 10,000,000 + 500,000 paise: the limit and its buffer
+    old.bought("Over Ltd", "INE502K0701", 105_000.01, qty=105)
+    old.close()
+    start(tmp_path)
+    got = dict(
+        rows(
+            tmp_path,
+            "SELECT i.isin, p.limit_override_minor FROM bond_position p "
+            "JOIN bond_instrument i ON i.id = p.bond_instrument_id",
+        )
+    )
+    assert got == {isin("INE501K0701"): None, isin("INE502K0701"): 10_500_001}
