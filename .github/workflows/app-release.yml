@@ -36,6 +36,8 @@ jobs:
           persist-credentials: false
       - name: Version from the release tag of this commit
         id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           TAG="$(git tag --points-at HEAD | grep -E '^[0-9]+\.[0-9]+\.[0-9]+\+' | head -1 || true)"
           if [ -z "$TAG" ]; then
@@ -49,6 +51,9 @@ jobs:
           CODE=$((MA * 1000000 + MI * 10000 + PA * 10))   # Flutter 3.47.9 adds 2000 (arm64) or 4000 (x86_64); the old app was 11
           { echo "tag=$TAG"; echo "name=$NAME"; echo "code=$CODE"; } >> "$GITHUB_OUTPUT"
           echo "app version $NAME, number $CODE, from $TAG"
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && gh release view "$TAG" --json assets --jq '.assets[].name' | grep -q '\.apk$'; then
+            echo "the release $TAG already holds the app; published files are never replaced. Start it again on the next release."; exit 1
+          fi
       - name: Saved Flutter and app packages
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -104,6 +109,9 @@ jobs:
       id-token: write        # signs the proof of origin
       attestations: write    # stores the proof of origin
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: unsigned-build
@@ -126,7 +134,7 @@ jobs:
             kind="$(basename "$apk" | sed 's/^app-\(.*\)-release\.apk$/\1/')"
             final="out/dk-bond-tracker-$NAME-$kind.apk"
             "$BT/apksigner" sign --ks "$KS" --ks-key-alias "$ALIAS" --ks-pass env:PW --key-pass env:PW \
-              --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --out "$final" "$apk"
+              --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out "$final" "$apk"
             rm "$apk"
             info="$("$BT/apksigner" verify --print-certs -v "$final" 2>/dev/null)"
             grep -q '^Number of signers: 1$' <<< "$info" || { echo "$final: not exactly one stamp"; exit 1; }
@@ -142,6 +150,10 @@ jobs:
         with:
           subject-path: out/*.apk
           sbom-path: out/dk-bond-tracker-${{ needs.build.outputs.name }}.sbom.cdx.json
+      - name: Check each app as an installer would, before anything is published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash config/scripts/verify_release.sh out/*.apk
       - name: Add the app to its release
         env:
           GH_TOKEN: ${{ github.token }}

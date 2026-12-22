@@ -1,15 +1,15 @@
 {
  "id": "implementation-step6-checklist-status",
  "title": "Secure the pipeline: answers to the checklist",
- "version": "0.1.0+parts-1-to-3-built",
+ "version": "0.1.1-dev.2+verify-before-publish",
  "status": "in progress",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-22",
  "updatedOn": "2026-12-22",
  "checklist": "tools/checklists/implementation/11_secure-build.json",
  "counts": {
-  "pass": 54,
-  "partial": 123,
+  "pass": 68,
+  "partial": 109,
   "n/a": 31
  },
  "rule": "pass = answered at the evidence; partial = owned, the note names what closes it and when (step numbers of tools/implementation-flow-checklist.json); pending = waits for the reviewers, the merge or the signature; n/a = does not apply, with the reason",
@@ -903,9 +903,9 @@
    "title": "KEY MANAGEMENT SERVICE",
    "status": "partial",
    "evidence": [
-    ".github/workflows/release.yml"
+    "docs/security/secrets.json"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "accepted difference for one person: no KMS or HSM; the key is in GitHub's protected environment and in two copies with the Developer; looked at again at step 19"
   },
   {
    "subtab": "Secrets",
@@ -1015,7 +1015,7 @@
    "evidence": [
     "docs/security/secrets.json"
    ],
-   "note": "the jobs use GitHub's short login; the version robot uses a deploy key and the settings check a 90-day login, both listed with dates; a short-lived login for the robot is looked at with the signing decision, later in step 6"
+   "note": "the jobs use GitHub's short login; the version robot uses a deploy key and the settings check a 90-day login, both listed with dates; the agents use the Developer's login on this laptop (decision 2026-12-22); looked at again at step 19"
   },
   {
    "subtab": "Secrets",
@@ -1102,9 +1102,9 @@
    "title": "PRODUCTION SECRETS FOR PRODUCTION ONLY",
    "status": "partial",
    "evidence": [
-    ".github/workflows/release.yml"
+    "docs/security/secrets.json"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "only an approved job reads the key on GitHub; a written rule for a person's own access (break-glass) comes with the runbooks, step 19"
   },
   {
    "subtab": "Secrets",
@@ -1376,11 +1376,12 @@
    "level": "Level 2 — Plan & order",
    "id": "2.2",
    "title": "SIGNING TOOL CHOSEN",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/release.yml"
+    "docs/adr/0032-app-signing.json",
+    ".github/workflows/app-release.yml"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "ADR-0032: apksigner on GitHub with the old app's key in the protected environment"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1398,11 +1399,12 @@
    "level": "Level 2 — Plan & order",
    "id": "2.4",
    "title": "DEPLOY VERIFICATION POINT CHOSEN",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/release.yml"
+    "config/scripts/verify_release.sh",
+    ".github/workflows/app-release.yml"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "verify_release.sh: before the release is published (job sign) and before an install by hand; checks proof of origin (repository and workflow) and the stamp's fingerprint"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1411,9 +1413,9 @@
    "title": "PIPELINE STAGE ORDER",
    "status": "partial",
    "evidence": [
-    ".github/workflows/release.yml"
+    ".github/workflows/app-release.yml"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "adapted: pinned checkout, packages by hash, build, parts list, stamp, check, publish; tests and scans run on the pull request before the merge; no registry proxy (Dependencies 2.3); the full order is written in the lock, later in step 6"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1442,11 +1444,11 @@
    "level": "Level 3 — Build",
    "id": "3.1",
    "title": "BUILDS RUN IN CI ONLY",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/code-checks.yml"
+    ".github/workflows/app-release.yml"
    ],
-   "note": "only test builds exist; releases come from GitHub with the release build, later in step 6"
+   "note": "release 2.2.7, run 51022519103, 2026-12-22"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1660,11 +1662,11 @@
    "level": "Level 4 — Evidence",
    "id": "4.1",
    "title": "SBOM PER BUILD",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/release.yml"
+    ".github/workflows/app-release.yml"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "CycloneDX from Syft for each release; release 2.2.7, run 51022519103, 2026-12-22"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1682,22 +1684,22 @@
    "level": "Level 4 — Evidence",
    "id": "4.3",
    "title": "PROVENANCE GENERATED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/release.yml"
+    ".github/workflows/app-release.yml"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "GitHub build provenance; release 2.2.7, run 51022519103, 2026-12-22"
   },
   {
    "subtab": "Build integrity & SBOM",
    "level": "Level 4 — Evidence",
    "id": "4.4",
    "title": "ARTIFACTS SIGNED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/release.yml"
+    ".github/workflows/app-release.yml"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "each APK stamped; the phone checks the stamp at install; the origin is checked with gh attestation verify"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1706,9 +1708,10 @@
    "title": "ANDROID APP SIGNING",
    "status": "partial",
    "evidence": [
-    ".github/workflows/code-checks.yml"
+    ".github/workflows/app-release.yml",
+    "docs/security/secrets.json"
    ],
-   "note": "the release key is protected with the signing decision later in step 6; no Google Play, so no Play App Signing"
+   "note": "adapted: the key only in the environment android-release after the Developer's approval, three copies (GitHub, laptop, encrypted Google Drive); Play App Signing does not exist without Google Play, looked at again if the app goes there, step 19"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1726,33 +1729,34 @@
    "level": "Level 4 — Evidence",
    "id": "4.7",
    "title": "SBOM PER ARTIFACT TYPE",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/release.yml"
+    ".github/workflows/app-release.yml"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "the app is the only artifact: one parts list per release covers the APKs, including native and transitive parts"
   },
   {
    "subtab": "Build integrity & SBOM",
    "level": "Level 4 — Evidence",
    "id": "4.8",
    "title": "SBOM ATTESTED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/release.yml"
+    ".github/workflows/app-release.yml"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "attest-sbom; release 2.2.7, run 51022519103, 2026-12-22"
   },
   {
    "subtab": "Build integrity & SBOM",
    "level": "Level 4 — Evidence",
    "id": "4.9",
    "title": "PROVENANCE VERIFIED AGAINST EXPECTATIONS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/release.yml"
+    "config/scripts/verify_release.sh",
+    "docs/source-policy.json"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "verify_release.sh names the repository and the workflow; release 2.2.7 passes, an app from elsewhere is refused"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1770,11 +1774,12 @@
    "level": "Level 4 — Evidence",
    "id": "4.11",
    "title": "UNSIGNED ARTIFACTS REFUSED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/release.yml"
+    "config/scripts/verify_release.sh",
+    ".github/workflows/app-release.yml"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "verify_release.sh refuses an app without valid proof or with another stamp (tried 2026-12-22 with a throwaway stamp: refused); the job sign runs it before publishing"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1814,11 +1819,11 @@
    "level": "Level 4 — Evidence",
    "id": "4.15",
    "title": "SIGNATURES LOGGED IN A TRANSPARENCY LOG",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/release.yml"
+    ".github/workflows/app-release.yml"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "the attestations of a public project are written to the public Sigstore log"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1827,9 +1832,9 @@
    "title": "ANDROID SIGNING SCHEME CURRENT",
    "status": "partial",
    "evidence": [
-    ".github/workflows/release.yml"
+    ".github/workflows/app-release.yml"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "release 2.2.7 carries v2, v3 and v4 (its .idsig files); later releases v2 and v3; a rotation lineage is decided at the release, step 19"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1869,11 +1874,11 @@
    "level": "Level 5 — Common errors & exit",
    "id": "5.1",
    "title": "LAPTOP RELEASE",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/code-checks.yml"
+    ".github/workflows/app-release.yml"
    ],
-   "note": "no release yet; releases come from GitHub with the release build, later in step 6"
+   "note": "absent: release 2.2.7, run 51022519103, 2026-12-22"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1902,11 +1907,11 @@
    "level": "Level 5 — Common errors & exit",
    "id": "5.4",
    "title": "PROVENANCE TRUSTED BY PRESENCE",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/release.yml"
+    ".github/workflows/app-release.yml"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "absent: the check names repository and workflow"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -2045,11 +2050,12 @@
    "level": "Level 1 — Lock checks",
    "id": "2.7",
    "title": "WRONG PROVENANCE REFUSED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/release.yml"
+    "config/scripts/verify_release.sh",
+    "docs/source-policy.json"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "verify_release.sh refused an app stamped with another key and without proof (2026-12-22); gh attestation verify refused release 2.2.7 for another repository"
   },
   {
    "subtab": "Supply Chain Lock",

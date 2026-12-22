@@ -50,7 +50,7 @@ for a in m["areas"]:
             if win != a["chosen"]:
                 flips.append(f"{c['id']} {d:+d}: {win}")
     rec = {"id": f"ADR-{a['adr']}", "title": f"Stack: {a['area']}", "version": re.sub(r"-dev\.\d+", "", m["version"]), "format": "MADR 4.0 fields in JSON",
-           "status": "accepted (PROVISIONAL; the Developer signs at the end)", "date": m["date"], "decision_makers": "Claude (tech lead), delegated 2026-12-17",
+           "status": "accepted (PROVISIONAL; the Developer signs at the end)", "date": a.get("date", m["date"]), "decision_makers": "Claude (tech lead), delegated 2026-12-17",
            "consulted": "AGY (security), OpenCode (developer)", "register_component": a["component"], "decision_outcome": a["chosen"], "reason": a["why"],
            "considered_options": [{"option": o, "scores": dict(zip([c["id"] for c in C], s)), "total": t[o], "result": "chosen" if o == a["chosen"] else "rejected: lower total"} for o, s in a["options"].items()],
            "sensitivity": flips or "the choice stays the same when any weight moves by 10 points", "accepted_risk": a["risk"], "revisit_when": a["revisit"],

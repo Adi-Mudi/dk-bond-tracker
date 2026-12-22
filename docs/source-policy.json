@@ -1,7 +1,7 @@
 {
  "id": "source-policy",
  "title": "Source policy: how the source is protected",
- "version": "0.1.5+release-environment-for-feat",
+ "version": "0.1.6-dev.3+verify-before-publish",
  "owner": "the Developer",
  "status": "signed (PROVISIONAL); the Developer signs at the end",
  "access": [
@@ -336,6 +336,21 @@
    "date": "2026-12-21",
    "what": "pull request 481, commit a1ecffcf: a weak package, an action without exact commit, user input that chooses a file",
    "result": "job security failed at packages and at workflow files (run 50869442992), CodeQL failed with py/path-injection; the harmful package MAL-2025-2929 and a made-up key were refused by the same script in a throwaway copy on this computer, so neither stands in the public history"
+  },
+  {
+   "date": "2026-12-22",
+   "what": "release 2.2.7: gh attestation verify dk-bond-tracker-2.2.7-arm64-v8a.apk --repo Adi-Mudi/dk-bond-tracker --signer-workflow Adi-Mudi/dk-bond-tracker/.github/workflows/app-release.yml, then the same with another repository",
+   "result": "rc 0, then rc 1 (refused)"
+  },
+  {
+   "date": "2026-12-22",
+   "what": "release 2.2.7, the first app release (run 51022519103)",
+   "result": "its two .idsig files (APK signature scheme v4) are published but not listed in SHA256SUMS; published files are never changed, so this stays; releases from commit 80b74452 on make no .idsig files (audit S6E-OC)"
+  },
+  {
+   "date": "2026-12-22",
+   "what": "config/scripts/verify_release.sh on release 2.2.7 and on an app stamped with a throwaway key",
+   "result": "rc 0, then rc 1 (no valid proof)"
   }
  ],
  "changes_to_rules": "only after the Developer's yes; the change is written here with its date",
@@ -389,8 +404,8 @@
   },
   {
    "date": "2026-12-22",
-   "what": "the agents get an own limited GitHub login instead of the Developer's (C4)",
-   "why": "an agent cannot then act with the Developer's full rights"
+   "what": "the agents keep the Developer's own GitHub login on this laptop; no separate login (decided 2026-12-22, replaces the earlier yes of the same day)",
+   "why": "the Developer's own laptop; settings, keys and merges still need the Developer's yes per action"
   },
   {
    "date": "2026-12-22",

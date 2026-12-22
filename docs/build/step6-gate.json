@@ -1,7 +1,7 @@
 {
  "id": "implementation-step6-gate",
  "title": "Gate of step 6, Secure the pipeline",
- "version": "0.1.0+parts-1-to-3-built",
+ "version": "0.1.1-dev.2+verify-before-publish",
  "status": "in progress",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-22",
@@ -21,9 +21,12 @@
   {
    "id": "6.2",
    "title": "WRONG PROVENANCE REFUSED",
-   "status": "partial",
-   "evidence": [],
-   "note": "no release build with provenance yet; built and tried later in step 6 after the Developer's signing decision"
+   "status": "pass",
+   "evidence": [
+    "config/scripts/verify_release.sh",
+    "docs/source-policy.json"
+   ],
+   "note": "config/scripts/verify_release.sh, run by the job sign before publishing: an app stamped with another key and without proof was refused, release 2.2.7 passes (2026-12-22); gh attestation verify refused 2.2.7 for another repository"
   },
   {
    "id": "6.3",
@@ -52,8 +55,8 @@
  ],
  "checklist_status": "docs/build/step6-checklist-status.json",
  "counts": {
-  "pass": 54,
-  "partial": 123,
+  "pass": 68,
+  "partial": 109,
   "n/a": 31
  },
  "decision": "pending",
