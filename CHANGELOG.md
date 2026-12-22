@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.2.14] - 2026-12-22 — 2.2.14+refresh-the-config-audit-after
+
+### Fixed
+
+- db: refresh the config audit after the dictionary update (CR-022) (50927651)
+- spec: FEAT-009 example ISINs with a valid check digit (7b8dbdf4)
+- spec: repair FEAT-236 audit round 2 (AGY, Kimi, OpenCode) (bdf5ba1e)
+- spec: repair FEAT-236 audit round 1 (Kimi, OpenCode) (14358334)
+- spec: repair FEAT-236 audit round 1 (AGY) (a438cc4c)
+
 ## [2.2.13] - 2026-12-22 — 2.2.13+repair-the-two-codeql-alerts-that
 
 ### Fixed
