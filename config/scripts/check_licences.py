@@ -13,13 +13,24 @@ from urllib.parse import unquote, urlparse
 
 ROOT = Path(__file__).resolve().parents[2]
 OWN = {"app"}  # this project itself
-TEXTS = {
+TEXTS = {  # the first five are never on our list, so they are refused also when an allowed text stands beside them
     "GPL family": r"GNU (?:LESSER |AFFERO |LIBRARY )?GENERAL PUBLIC LICENSE",
-    "Apache-2.0": r"Apache License\s+Version 2\.0",
+    "SSPL": r"Server Side Public License",
+    "EUPL": r"European Union Public Licen[cs]e",
+    "source-available": r"Business Source License|Functional Source License|Elastic License|Commons Clause|PolyForm",
+    "limited use": r"non-?commercial|proprietary and confidential|evaluation (?:purposes|use) only",
+    "Apache-2.0": r"Apache License,?\s+Version 2\.0",
     "MPL-2.0": r"Mozilla Public License,? (?:Version|v\.?) ?2\.0",
     "MIT": r"Permission is hereby granted, free of charge",
     "BSD-3-Clause": r"Redistribution and use[\s\S]*(?:Neither the names? of|used to endorse)",
     "BSD-2-Clause": r"Redistribution and use",
+    "ISC": r"Permission to use, copy, modify, and(?:/or)? distribute this software for any\s+purpose with or without fee",
+    "Zlib": r"Altered source versions must be plainly marked as such",
+    "PSF-2.0": r"PYTHON SOFTWARE FOUNDATION LICENSE",
+    "ZPL-2.1": r"Zope Public License \(ZPL\) Version 2\.1",
+    "Unicode-3.0": r"UNICODE LICENSE V3",
+    "OFL-1.1": r"SIL OPEN FONT LICENSE",
+    "blessing (public domain)": r"May you do good and not evil",
 }
 
 
@@ -29,14 +40,14 @@ def licences(text: str) -> set[str]:
     return found - {"BSD-2-Clause"} if "BSD-3-Clause" in found else found
 
 
-def licence_file(folder: Path) -> Path | None:
-    """The licence file of a package; a package of the Flutter SDK uses the one of the SDK."""
+def licence_files(folder: Path) -> list[Path]:
+    """All licence files of a package; a package of the Flutter SDK without its own uses those of the SDK."""
     places = [folder, folder.parents[1]] if folder.parent.name == "packages" else [folder]
     for place in places:
-        for file in sorted(place.iterdir()):
-            if re.match(r"(?i)(licen[cs]e|copying)", file.name) and file.is_file():
-                return file
-    return None
+        files = [f for f in sorted(place.iterdir()) if re.match(r"(?i)(licen[cs]e|copying)", f.name) and f.is_file()]
+        if files:
+            return files
+    return []
 
 
 def problems(config: Path, allowed: set[str]) -> tuple[int, list[str]]:
@@ -48,8 +59,9 @@ def problems(config: Path, allowed: set[str]) -> tuple[int, list[str]]:
         if name in OWN:
             continue
         folder = (config.parent / unquote(urlparse(package["rootUri"]).path)).resolve()
-        file = licence_file(folder)
-        found = licences(file.read_text(encoding="utf-8", errors="ignore")) if file else set()
+        found: set[str] = set()
+        for file in licence_files(folder):  # every file counts: one forbidden licence beside an allowed one is refused
+            found |= licences(file.read_text(encoding="utf-8", errors="ignore"))
         if not found:
             bad.append(f"{name}: no known licence")
         elif found - allowed:

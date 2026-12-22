@@ -28,4 +28,6 @@ jobs:
         run: bash config/scripts/security.sh secrets
       - name: Workflow files
         if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}   # read only (permissions above); lets zizmor ask GitHub about each pinned commit
         run: bash config/scripts/security.sh workflows
