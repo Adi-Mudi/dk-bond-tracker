@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.2.6] - 2026-12-22 — 2.2.6+compare-more-settings-and-name
+
+### Fixed
+
+- settings: compare more settings and name the weekly job apart (e06ba80e)
+- settings: read the merge ways in a way a read-only login may (2c9a386d)
+
 ## [2.2.5] - 2026-12-22 — 2.2.5+read-licence-files-with-other-names
 
 ### Removed
