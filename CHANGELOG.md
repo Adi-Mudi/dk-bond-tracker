@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.2.12] - 2026-12-22 — 2.2.12+let-feat-go-into-dev
+
+### Changed
+
+- promotion: let feat go into dev with the right checks (688e973c)
+
 ## [2.2.11] - 2026-12-22 — 2.2.11+sign-the-supply-chain-lock-step
 
 ### Changed
