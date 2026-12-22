@@ -1,7 +1,7 @@
 {
  "id": "source-policy",
  "title": "Source policy: how the source is protected",
- "version": "0.1.3+security-checks-required",
+ "version": "0.1.4-dev.1+more-settings-compared",
  "owner": "the Developer",
  "status": "signed (PROVISIONAL); the Developer signs at the end",
  "access": [
@@ -44,7 +44,7 @@
   "Weak packages: Dependabot alerts."
  ],
  "settings_on_github": {
-  "read_on": "2026-12-21",
+  "read_on": "2026-12-22",
   "visibility": "public",
   "default_branch": "feat",
   "merge_commit": true,
@@ -230,6 +230,43 @@
     ],
     "bypass_actors": []
    }
+  ],
+  "auto_merge": false,
+  "delete_branch_on_merge": false,
+  "web_commit_signoff": false,
+  "bots_approve_reviews": false,
+  "actions": {
+   "enabled": true,
+   "allowed_actions": "all",
+   "sha_pinning_required": false
+  },
+  "environments": [
+   {
+    "name": "android-release",
+    "rules": [
+     "branch_policy",
+     "required_reviewers"
+    ],
+    "branches": [
+     "v*"
+    ],
+    "note": "made for the old app: version tags only, with a reviewer; no workflow of the new pipeline uses it"
+   },
+   {
+    "name": "version-robot",
+    "rules": [
+     "branch_policy"
+    ],
+    "branches": [
+     "feat"
+    ]
+   }
+  ],
+  "deploy_keys": [
+   {
+    "title": "version-robot",
+    "read_only": false
+   }
   ]
  },
  "review": {
@@ -336,5 +373,6 @@
    "approved": "the Developer, one time",
    "never_again": "tools/git-hooks/ checks every commit and push on this computer; tests/integration/test_git_hooks.py repeats the mistake"
   }
- ]
+ ],
+ "settings_scope": "the weekly check compares every key of settings_on_github with GitHub (config/scripts/check_settings.py); sha_pinning_required is off on GitHub because zizmor refuses an action without exact commit on every pull request"
 }

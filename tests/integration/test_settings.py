@@ -25,3 +25,13 @@ def test_removed_rule_and_extra_ruleset_are_found():
     found = {"squash": False, "rulesets": [{"name": "feat", "rules": [{"type": "a"}]}, {"name": "new", "note": "x"}]}
     assert len(check.differences(WRITTEN, found)) == 1
     assert check.differences(WRITTEN, found)[0].startswith("rulesets:")
+
+
+def test_setting_that_cannot_be_read_fails(monkeypatch, capsys):
+    def refuse(path):
+        raise LookupError(f"{path}: HTTP 403")
+
+    monkeypatch.setattr(check, "api", refuse)
+    monkeypatch.setattr(check.sys, "argv", ["check_settings.py", "--repo", "owner/name"])
+    assert check.main() == 1
+    assert "cannot be read, so not checked" in capsys.readouterr().out

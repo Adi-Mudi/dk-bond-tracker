@@ -10,12 +10,14 @@ on:
       - .github/workflows/weekly.yml
       - config/scripts/check_settings.py
       - config/scripts/security.sh
+      - docs/source-policy.json
+      - tests/integration/test_settings.py
 
 permissions:
   contents: read
 
 jobs:
-  security:   # new weaknesses appear also when nothing in the project changed
+  weekly-security:   # new weaknesses appear also when nothing in the project changed
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -29,6 +31,8 @@ jobs:
         run: bash config/scripts/security.sh
 
   settings:   # the settings on GitHub are the written ones (docs/source-policy.json)
+    # a pull request from a fork never gets the read login, so it skips this job instead of failing it
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

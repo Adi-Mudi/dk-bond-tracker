@@ -22,16 +22,20 @@ def api(path: str) -> object:
     return json.loads(result.stdout)
 
 
-def merge_ways(repo: str, r: dict) -> dict:
-    """The allowed ways to merge; a read-only login gets them only through GraphQL."""
-    if "allow_merge_commit" in r:
-        return {
-            "merge_commit": r["allow_merge_commit"],
-            "squash": r["allow_squash_merge"],
-            "rebase": r["allow_rebase_merge"],
-        }
+FIELDS = {  # written name: field of GraphQL, which gives them also to a read-only login
+    "merge_commit": "mergeCommitAllowed",
+    "squash": "squashMergeAllowed",
+    "rebase": "rebaseMergeAllowed",
+    "auto_merge": "autoMergeAllowed",
+    "delete_branch_on_merge": "deleteBranchOnMerge",
+    "web_commit_signoff": "webCommitSignoffRequired",
+}
+
+
+def merge_ways(repo: str) -> dict:
+    """The merge settings of the repository."""
     owner, name = repo.split("/")
-    query = "query($o:String!,$n:String!){repository(owner:$o,name:$n){mergeCommitAllowed squashMergeAllowed rebaseMergeAllowed}}"
+    query = "query($o:String!,$n:String!){repository(owner:$o,name:$n){" + " ".join(FIELDS.values()) + "}}"
     result = subprocess.run(
         ["gh", "api", "graphql", "-f", f"query={query}", "-f", f"o={owner}", "-f", f"n={name}"],
         capture_output=True,
@@ -41,11 +45,17 @@ def merge_ways(repo: str, r: dict) -> dict:
     if result.returncode:
         raise LookupError(f"merge ways: {result.stderr.strip()}")
     g = json.loads(result.stdout)["data"]["repository"]
-    return {
-        "merge_commit": g["mergeCommitAllowed"],
-        "squash": g["squashMergeAllowed"],
-        "rebase": g["rebaseMergeAllowed"],
-    }
+    return {key: g[field] for key, field in FIELDS.items()}
+
+
+def environments(repo: str) -> list[dict]:
+    """Each environment with its protection and the branches that may use it."""
+    found = []
+    for e in api(f"repos/{repo}/environments")["environments"]:
+        branches = api(f"repos/{repo}/environments/{e['name']}/deployment-branch-policies")["branch_policies"]
+        rules = sorted(x["type"] for x in e["protection_rules"])
+        found.append({"name": e["name"], "rules": rules, "branches": sorted(x["name"] for x in branches)})
+    return found
 
 
 def live(repo: str, rulesets: list[dict]) -> dict:
@@ -55,12 +65,17 @@ def live(repo: str, rulesets: list[dict]) -> dict:
     found = {
         "visibility": r["visibility"],
         "default_branch": r["default_branch"],
-        **merge_ways(repo, r),
+        **merge_ways(repo),
         "secret_scanning": (security.get("secret_scanning") or {}).get("status"),
         "push_protection": (security.get("secret_scanning_push_protection") or {}).get("status"),
         "private_reports": api(f"repos/{repo}/private-vulnerability-reporting")["enabled"],
-        "pipeline_token": api(f"repos/{repo}/actions/permissions/workflow")["default_workflow_permissions"],
     }
+    workflow = api(f"repos/{repo}/actions/permissions/workflow")
+    found["pipeline_token"] = workflow["default_workflow_permissions"]
+    found["bots_approve_reviews"] = workflow["can_approve_pull_request_reviews"]
+    found["actions"] = api(f"repos/{repo}/actions/permissions")
+    found["environments"] = environments(repo)
+    found["deploy_keys"] = [{"title": k["title"], "read_only": k["read_only"]} for k in api(f"repos/{repo}/keys")]
     names = {x["name"]: x["id"] for x in api(f"repos/{repo}/rulesets")}
     found["rulesets"] = []
     for written in rulesets:
@@ -82,6 +97,9 @@ def norm(value: object) -> object:
 
 def differences(written: dict, found: dict) -> list[str]:
     """Each written setting that GitHub does not have."""
+    written = json.loads(json.dumps(written))
+    for e in written.get("environments", []):
+        e.pop("note", None)  # explanation for people, not a setting
     keys = [k for k in written if k != "read_on"]
     return [
         f"{k}: written {norm(written[k])!r}, on GitHub {norm(found.get(k))!r}"
