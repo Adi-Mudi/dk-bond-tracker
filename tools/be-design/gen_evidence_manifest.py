@@ -8,6 +8,7 @@ every commit). Run with --check to fail when the manifest is stale.
 Usage: python3 -B tools/be-design/gen_evidence_manifest.py [--check]
 """
 import json
+import re
 import pathlib
 import sys
 
@@ -23,7 +24,9 @@ SKIP = {OUT, BASE / "backend_design_overview.html", BASE / "stages.json", BASE /
 def pinned_by():
     """Map each file to the newest lock version that hashes it."""
     pins = {}
-    for lock in sorted((BASE / "locks").glob("*.json")):
+    def order(lock):   # v0.10.0 comes after v0.9.0: compare the version numbers, not the text
+        return [int(n) if n.isdigit() else n for n in re.split(r"(\d+)", lock.name)]
+    for lock in sorted((BASE / "locks").glob("*.json"), key=order):
         data = json.loads(lock.read_text())
         for rec in data.get("records", []):
             pins[str(pathlib.Path(rec["path"]))] = f"locks/{lock.name}"
@@ -40,6 +43,7 @@ def row(path, pins):
             data = {}
         if isinstance(data, dict):
             version = data.get("version")
+            version = re.sub(r"-dev\.\d+", "", version) if isinstance(version, str) else version   # the released form, as the hash
             log = data.get("changelog")
             if isinstance(log, list) and log and isinstance(log[-1], dict):
                 date = log[-1].get("date")

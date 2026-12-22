@@ -1,8 +1,8 @@
 {
   "id": "FEAT-236-step9",
   "title": "FEAT-236 First start — step 9, Build the database change",
-  "version": "0.1.0-dev.1+no-schema-change",
-  "status": "9.1 to 9.5 n/a: no changeset; audit by Kimi and AGY pending",
+  "version": "0.1.0-dev.2+query-plans-at-step-ten",
+  "status": "9.1, 9.2, 9.3, 9.5 n/a: no changeset; 9.4 moved to step 10",
   "owner": "Claude (tech lead); signed by the Developer",
   "date": "2026-12-23",
   "updatedOn": "2026-12-23",
@@ -38,11 +38,11 @@
     {
       "id": "9.4",
       "title": "QUERY PLANS FOR NEW QUERIES",
-      "status": "n/a",
+      "status": "partial",
       "evidence": [
         "docs/specs/FEAT-236.md XC-5"
       ],
-      "note": "the new queries are written at step 10: the starting rows are INSERT … WHERE NOT EXISTS on one-row tables and the 11 Data Sources by key; the import reads every old row once on purpose (at most 500 bonds and 10,000 payments, NFR-CAP-001); the time is proven by XC-5 (20 starts, within 10 s), not by a plan"
+      "note": "moved to step 10, where the queries are written: the starting rows are keyed inserts on one-row tables and the 11 Data Sources; the import reads every old row once on purpose, at most 500 bonds and 10,000 payments (NFR-CAP-001: at the 10,000-row threshold, not over it); plans are recorded at step 10 and the time is proven by XC-5 (20 starts within 10 s)"
     },
     {
       "id": "9.5",
@@ -53,7 +53,7 @@
     }
   ],
   "auditors": {
-    "AGY": "pending",
-    "Kimi": "pending"
+    "AGY": "round 1: 9.4 is deferred, not n/a — repaired",
+    "Kimi": "round 1: all true"
   }
 }

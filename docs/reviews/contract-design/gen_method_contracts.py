@@ -168,10 +168,10 @@ for j in plan.get('engine_jobs', []):
     rows.append({
         # a job with its own door (First start runs at start-up, not from the scheduler) states it in the plan
         'service': 'MaintenanceService', 'method': fn, 'door': j.get('contract_door', 'job door apps/backend/src/features/maintenance/jobs.py'),
-        'inputs': ['run date (injected clock)'], 'output': 'job result recorded: ' + j.get('writes_own', ''),
+        'inputs': j.get('inputs', ['run date (injected clock)']), 'output': j.get('output', 'job result recorded: ' + j.get('writes_own', '')),
         'errors_raised': j.get('errors', ['none to a client: a failure is logged (errors-and-logs job_logs) and the job retries on its next run']),
         'transaction': j.get('transaction', 'one unit of work per called service step; outside calls before BEGIN or after COMMIT'),
-        'side_effects': ['calls ' + ', '.join(j.get('calls', [])), j.get('does', '')],
+        'side_effects': j.get('side_effects', ['calls ' + ', '.join(j.get('calls', [])), j.get('does', '')]),
         'auth': 'internal job door — no HTTP caller; runs inside the engine process'})
 
 # consistency: a method that writes must have a write transaction, and one that writes nothing must not open one

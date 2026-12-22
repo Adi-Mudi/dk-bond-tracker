@@ -905,11 +905,12 @@
    },
    {
     "job": "First start",
-    "trigger": "once, at first start",
-    "input": "none",
-    "retry": "next start if not complete",
+    "trigger": "once, at start-up before the port opens (app.py start-up door, not the scheduler)",
+    "input": "the engine settings; the old app's files/bonds.db when it is there (read-only), a left-over bonds.new.db, legacy-bonds.db",
+    "retry": "next start if not complete: a half-done rename or old Google keys (gmail_*) still in legacy-bonds.db are finished by the next start; a failed import changes nothing and the fault screen offers Try again",
     "idempotency": "data_source seed ON CONFLICT (source_code) DO NOTHING; app_settings and update_check by INSERT … WHERE NOT EXISTS inside BEGIN IMMEDIATE (Stage 3 data-access-detail 4.4; corrected CX-S4-3)",
-    "timeout": "1 min"
+    "timeout": "1 min",
+    "steps": "the old-app import (one transaction, count and paise check, two renames, gmail_* removed with secure_delete and VACUUM), then the migrations, then the starting rows, then one job_finished log event (FEAT-236 spec §5)"
    }
   ]
  },
