@@ -60,7 +60,8 @@ jobs:
           CODE=$((MA * 1000000 + MI * 10000 + PA * 10))   # Flutter 3.47.9 adds 2000 (arm64) or 4000 (x86_64); the old app was 11
           { echo "tag=$TAG"; echo "name=$NAME"; echo "code=$CODE"; } >> "$GITHUB_OUTPUT"
           echo "app version $NAME, number $CODE, from $TAG"
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && gh release view "$TAG" --json assets --jq '.assets[].name' | grep -q '\.apk$'; then
+          ASSETS="$(gh release view "$TAG" --json assets --jq '.assets[].name' 2>/dev/null || true)"   # read whole: grep -q on a pipe can break it
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && grep -q '\.apk$' <<< "$ASSETS"; then
             echo "the release $TAG already holds the app; published files are never replaced. Start it again on the next release."; exit 1
           fi
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0

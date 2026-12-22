@@ -159,6 +159,7 @@ def test_install_without_wheels_only_is_found(tmp_path, monkeypatch):
         "run: pip install --only-binary=:none: --require-hashes -r x.lock",
         "run: pip install --requirement x.lock --only-binary=:all:",
         "run: python3 -m pip install somepackage",
+        "run: pip install --only-binary=:all: --no-binary=:all: --require-hashes -r x.lock",
         "run: pip install \\\n          --require-hashes -r x.lock",
     ],
 )
@@ -197,3 +198,10 @@ def test_install_with_another_index_is_found(tmp_path, monkeypatch):
     )
     monkeypatch.setattr(check, "workflows", lambda: [wf])
     assert any("another package source" in p for p in check.check_installs(REC))
+
+
+def test_secrets_inherit_is_found(tmp_path, monkeypatch):
+    wf = tmp_path / "x.yml"
+    wf.write_text("jobs:\n  call:\n    uses: ./.github/workflows/y.yml\n    secrets: inherit\n")
+    monkeypatch.setattr(check, "workflows", lambda: [wf])
+    assert any("secrets: inherit" in p for p in check.check_secrets(REC))

@@ -87,6 +87,11 @@ def check_secrets(_rec):
         f"secrets.json: '{s['name']}' has no {k}" for s in inv["secrets"] for k in ("owner", "rotation") if not s.get(k)
     ]
     used = {}
+    out += [
+        f".github/workflows/{f.name}: 'secrets: inherit' hands every secret on; name each one"
+        for f in workflows()
+        if re.search(r"(?m)^\s*secrets:\s*inherit\b", f.read_text(encoding="utf-8"))
+    ]
     for f in workflows():
         for n in re.findall(r"secrets(?:\.|\[\s*['\"])([A-Za-z0-9_]+)", f.read_text(encoding="utf-8")):
             used.setdefault(n, f".github/workflows/{f.name}")
@@ -245,6 +250,8 @@ def check_installs(_rec):
                 r"(\s-i\s|--index-url|--extra-index-url|--find-links|\s-f\s|--trusted-host|git\+|https?://)", line
             ):
                 out.append(f"{f.name}: '{line.strip()}' names another package source than PyPI")
+            if "--no-binary" in line:
+                out.append(f"{f.name}: '{line.strip()}' must not use --no-binary (source builds run code)")
     return out
 
 
