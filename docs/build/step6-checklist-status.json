@@ -1,16 +1,16 @@
 {
  "id": "implementation-step6-checklist-status",
  "title": "Secure the pipeline: answers to the checklist",
- "version": "0.1.3+immutable-releases",
+ "version": "0.1.4-dev.1+supply-chain-lock-signed",
  "status": "in progress",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-22",
  "updatedOn": "2026-12-22",
  "checklist": "tools/checklists/implementation/11_secure-build.json",
  "counts": {
-  "pass": 111,
-  "partial": 66,
-  "n/a": 31
+  "pass": 116,
+  "partial": 62,
+  "n/a": 30
  },
  "rule": "pass = answered at the evidence; partial = owned, the note names what closes it and when (step numbers of tools/implementation-flow-checklist.json); pending = waits for the reviewers, the merge or the signature; n/a = does not apply, with the reason",
  "items": [
@@ -658,13 +658,13 @@
    "level": "Level 4 — Pinning and scanning",
    "id": "5.11",
    "title": "LICENCE SCAN IN CI",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     ".github/workflows/app-release.yml",
     "config/scripts/make_notice.py",
     ".github/workflows/security.yml"
    ],
-   "note": "licence scan on every pull request (0 banned); NOTICE.txt is made from the app file (tested on 2.2.7: Flutter notice, CPython licence, 38 Python packages) and published with each app release; closes with the first app release made by this workflow, right after this merge (step 6 lock)"
+   "note": "licence scan on every pull request (0 banned); NOTICE.txt made from the app file (Flutter notice, CPython licence, 38 Python packages, both app kinds equal) is published with each app release: release 2.2.10 (run 51082225011, 2026-12-22), 1.4 MB"
   },
   {
    "subtab": "Dependencies",
@@ -1813,23 +1813,23 @@
    "level": "Level 4 — Evidence",
    "id": "4.12",
    "title": "RELEASED SBOMS MONITORED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     ".github/workflows/release-watch.yml",
     "config/scripts/security.sh"
    ],
-   "note": "release-watch.yml checks the parts lists of the last three published apps every day once merged (its pull request run passed on 2.2.7's list); closes with its first daily run after this merge (step 6 lock)"
+   "note": "release-watch.yml checks the parts lists of the last three published apps every day; first run on feat 51084475200 (2026-12-22): 2.2.10 205 packages, 2.2.7 201 packages, no issues"
   },
   {
    "subtab": "Build integrity & SBOM",
    "level": "Level 4 — Evidence",
    "id": "4.13",
    "title": "BUILD LOGS KEPT",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     ".github/workflows/app-release.yml"
    ],
-   "note": "the release job publishes the build job's log with each app release and the attestations stay in Sigstore; closes with the first app release made by this workflow, right after this merge (step 6 lock)"
+   "note": "the build job's log is published with each app release (release 2.2.10 (run 51082225011, 2026-12-22): dk-bond-tracker-2.2.10-build-log.txt, in SHA256SUMS); the attestations stay in Sigstore"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1869,11 +1869,11 @@
    "level": "Level 4 — Evidence",
    "id": "4.17",
    "title": "SCAN RESULTS ATTESTED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     ".github/workflows/app-release.yml"
    ],
-   "note": "actions/attest attaches the key scan and the weakness scan to each app release (predicate release-checks/v1); closes with the first app release made by this workflow, right after this merge (step 6 lock)"
+   "note": "actions/attest attaches the key scan and the weakness scan to each app release: release 2.2.10 (run 51082225011, 2026-12-22), gh attestation verify --predicate-type …/release-checks/v1 passes on the arm64 app"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -2114,11 +2114,12 @@
    "level": "Level 1 — Lock checks",
    "id": "2.10",
    "title": "SECRET IN IMAGE DETECTED",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/source-policy.json"
+    "config/scripts/security.sh",
+    "config/settings/security/gitleaks-apk.toml"
    ],
-   "note": "no images"
+   "note": "adapted: no container image; the app file is the shipped image. security.sh apk scans every app (5 archive levels, program text); a key planted two archives deep was refused (2026-12-22); release 2.2.10 scan passed and is attested"
   },
   {
    "subtab": "Supply Chain Lock",
