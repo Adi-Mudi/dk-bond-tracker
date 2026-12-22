@@ -44,7 +44,11 @@ def licence_files(folder: Path) -> list[Path]:
     """All licence files of a package; a package of the Flutter SDK without its own uses those of the SDK."""
     places = [folder, folder.parents[1]] if folder.parent.name == "packages" else [folder]
     for place in places:
-        files = [f for f in sorted(place.iterdir()) if re.match(r"(?i)(licen[cs]e|copying)", f.name) and f.is_file()]
+        files = [
+            f
+            for f in sorted(place.iterdir())
+            if re.search(r"(?i)licen[cs]e|copying|copyright|notice|third.?party|gpl", f.name) and f.is_file()
+        ]
         if files:
             return files
     return []

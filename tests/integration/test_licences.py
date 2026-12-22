@@ -55,7 +55,10 @@ def test_other_licence_is_refused(tmp_path, text, answer):
 @pytest.mark.parametrize(
     ("text", "name"),
     [
-        ("Permission to use, copy, modify, and/or distribute this software for any\npurpose with or without fee", "ISC"),
+        (
+            "Permission to use, copy, modify, and/or distribute this software for any\npurpose with or without fee",
+            "ISC",
+        ),
         ("2. Altered source versions must be plainly marked as such", "Zlib"),
         ("PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2", "PSF-2.0"),
         ("Zope Public License (ZPL) Version 2.1", "ZPL-2.1"),
@@ -71,4 +74,10 @@ def test_every_allowed_licence_is_known(text, name):
 
 def test_second_licence_file_is_read(tmp_path):
     config = package_list(tmp_path, MIT, **{"LICENSE-GPL": "GNU GENERAL PUBLIC LICENSE Version 3"})
+    assert check.problems(config, ALLOWED) == (1, ["thing: GPL family is not allowed"])
+
+
+@pytest.mark.parametrize("file", ["GPL.txt", "THIRD_PARTY_LICENSES", "NOTICE", "COPYRIGHT.md"])
+def test_licence_file_with_another_name_is_read(tmp_path, file):
+    config = package_list(tmp_path, MIT, **{file: "GNU GENERAL PUBLIC LICENSE Version 3"})
     assert check.problems(config, ALLOWED) == (1, ["thing: GPL family is not allowed"])
