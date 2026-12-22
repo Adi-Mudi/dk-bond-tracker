@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.2.15] - 2026-12-22 — 2.2.15+feature-sequence-with-two-stops
+
+### Changed
+
+- agents: feature sequence with two stops for the Developer (73c95f62)
+
 ## [2.2.14] - 2026-12-22 — 2.2.14+refresh-the-config-audit-after
 
 ### Fixed
