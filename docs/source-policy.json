@@ -1,7 +1,7 @@
 {
  "id": "source-policy",
  "title": "Source policy: how the source is protected",
- "version": "0.1.4-dev.1+more-settings-compared",
+ "version": "0.1.4-dev.2+developer-decisions-recorded",
  "owner": "the Developer",
  "status": "signed (PROVISIONAL); the Developer signs at the end",
  "access": [
@@ -374,5 +374,27 @@
    "never_again": "tools/git-hooks/ checks every commit and push on this computer; tests/integration/test_git_hooks.py repeats the mistake"
   }
  ],
- "settings_scope": "the weekly check compares every key of settings_on_github with GitHub (config/scripts/check_settings.py); sha_pinning_required is off on GitHub because zizmor refuses an action without exact commit on every pull request"
+ "settings_scope": "the weekly check compares every key of settings_on_github with GitHub (config/scripts/check_settings.py); sha_pinning_required is off on GitHub because zizmor refuses an action without exact commit on every pull request",
+ "decisions_of_the_developer": [
+  {
+   "date": "2026-12-22",
+   "what": "the signing key of the new app is kept in two places: GitHub's secret store for the release build, and an encrypted copy outside the laptop (Google Drive)",
+   "why": "a lost app key means no update can reach the phones"
+  },
+  {
+   "date": "2026-12-22",
+   "what": "commits are signed with an own SSH key used only for signing; if the laptop is lost the key is removed on GitHub and a new one made",
+   "why": "GitHub then shows which commits are really ours"
+  },
+  {
+   "date": "2026-12-22",
+   "what": "the agents get an own limited GitHub login instead of the Developer's (C4)",
+   "why": "an agent cannot then act with the Developer's full rights"
+  },
+  {
+   "date": "2026-12-22",
+   "what": "old branches removed: front-design-upgrade, db-design-scratch, db-claude, backend-design and six old update branches; kept: main, dev, feat, contract-upgrade and the live update requests",
+   "why": "unused branches; all of them are kept in the local backup file branch-backup-2026-12-22.bundle (81 MB) outside the repository"
+  }
+ ]
 }
