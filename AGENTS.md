@@ -118,6 +118,17 @@ Version 1 is released first. `docs/reviews/post-v1/checkpoints.yaml` (generated 
 
 Review of these rules: every 90 days, next 2027-03-20.
 
+## Feature sequence (developer ruling 2026-12-22 — STRICT)
+
+One feature at a time, in the order of `docs/build/feature-order.json`. Each feature runs these 5 steps (kit steps 7–18 of `tools/implementation-flow-checklist.json`):
+1. **Plan** (kit 7–9): spec, issue, tests first, contract, database change; checked by Kimi and AGY; documents only, the AI merges into `feat`. No stop.
+2. **Engine** (kit 10–13): all engine code until every engine test is green. No stop.
+3. **Front end** (kit 14–16): built live on the Developer's phone. **Stop 1:** the Developer approves the screens; changes are fixed and shown again. A feature with no screen skips this step.
+4. **Full testing** (kit 17): all tests, the kit checklists, the audits, the whole feature against its plan. No stop.
+5. **Feature complete** (kit 18): **Stop 2:** the Developer verifies the feature on the phone; the yes merges the code; then the next feature starts at step 1.
+
+Only these 2 stops per feature; questions wait for the next stop. While the Developer checks a stop, the AI plans the next feature. Anything that needs sudo is given to the Developer as a command.
+
 ## Workflow Rules (Q1–Q5, user-defined 2026-11-06)
 
 Q1. One branch at a time, the current one (corrected by the Developer 2026-12-20; before that: a new worktree for each issue).
