@@ -124,8 +124,18 @@ def read_version(text, path):
                 if isinstance(d.get(k), str):
                     return d[k]
         return None
-    m = re.search(r"^info:\s*\n(?:[ \t]+.*\n)*?[ \t]+version:[ \t]*[\"']?([^\"'\n]+?)[\"']?[ \t]*$", text, re.M)
-    return m.group(1).strip() if m else None
+    inside = False  # line by line, the version: key of the top-level info: block (no backtracking pattern)
+    for line in text.splitlines():
+        if not inside:
+            inside = line.rstrip() == "info:"
+            continue
+        if line.strip() and not line[0].isspace():
+            return None
+        key, _, value = line.strip().partition(":")
+        if key == "version" and line[0] in " \t":
+            value = value.strip().strip("\"'").strip()
+            return value or None
+    return None
 
 
 def number(v):
