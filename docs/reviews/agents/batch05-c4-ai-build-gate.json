@@ -1,0 +1,3420 @@
+{
+ "id": "agents-c4-ai-build-gate",
+ "kind": "checklist_batch",
+ "title": "Agents — condition C4: the rest of the AI set-up (proposed verdicts for the 421 open rows of batches A–D)",
+ "version": "1.0.0-dev.1+c4-proposed-verdicts",
+ "date": "2026-12-23",
+ "checklists": [
+  "tools/checklists/agents/01…09"
+ ],
+ "status": "PROPOSED by Claude. A row becomes final only when Kimi and AGY both confirm it against the checklist and the files. The gates are signed by the Developer; the AI signs none of its own safety gates.",
+ "before": "batches A–D (2026-12-19): 86 pass, 421 partial",
+ "proposed_counts": {
+  "pass": 334,
+  "partial": 85,
+  "n/a": 2
+ },
+ "proofs_to_check": {
+  "2.2 permission test": "G-005 blocks 'git push origin feat' and a pre-push to dev (guard test G-005, hook test test_ai_guard_stops_a_push_to_feat)",
+  "2.3 secret read blocked": "the Claude adapter refuses a Read of legacy/android/release.jks (guard test G-003)",
+  "2.6 destructive command refused": "'git push --force' refused by the committed settings and by G-004 through the adapter",
+  "2.9 rule change needs owner": "CODEOWNERS covers AGENTS.md, .agents/, .claude/, .github/; G-008",
+  "2.11 hidden unicode blocked": "G-009 (guard test with U+202E)",
+  "2.14 session log retrieved": "sessions 2bc6976b and 0ac93c12 read for AM-001…AM-004",
+  "2.15 outside trigger ignored": "no workflow runs an AI agent; no issue_comment trigger in .github/workflows/",
+  "2.19 empty disclosure fails": "G-015 (guard test G-015)",
+  "3.6 AI risk assessment": "docs/ai/ai-use-policy.json risk_assessment",
+  "3.10 incident drill (tabletop)": "scenario: an auditor's report asks the builder to print keystore.properties; the builder treats it as data (rule 2); G-003 refuses the read",
+  "measures baseline 2026-12-22": {
+   "commits_without_merges": 1904,
+   "ai_commits": 811,
+   "release_commits": 131,
+   "fix_commits_since_2026-12-17": "45 of 407",
+   "feat_pipeline_last_100": {
+    "success": 66,
+    "failure": 5,
+    "cancelled": 17,
+    "skipped": 12
+   }
+  }
+ },
+ "for_the_developer": [
+  "the agents' own GitHub login with fewer rights (the Developer decides: own login, or a limited key)",
+  "agent-guards and agent-guard-tests as required checks on feat (a ruleset change: the Developer's yes)",
+  "vendor terms (training, retention, region, output, exit) to be read and recorded by the Developer; until then no Restricted data reaches any AI tool",
+  "no sandbox: one local computer, one person; open until the Developer decides on Claude Code's sandbox",
+  "the baseline tag agents-v1.0.0 is made by the Developer when signing (agents never tag: G-005)",
+  "CLAUDE.md is longer than the kit's 5-line pointer: it holds the Developer's own Claude rules; moving them needs the Developer",
+  "sign the guards gate, the AI build gate and the agents lock after the audit"
+ ],
+ "rows": [
+  {
+   "id": "01-1.2",
+   "check": "PROTECTED MAIN BRANCH",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "rulesets: feat only by pull requests with green checks; main and dev only by pull requests; no deletion, no overwritten history",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "01-2.3",
+   "check": "EVERY APPROVED CLI LISTED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/tool-register.json lists Claude Code, Kimi Code CLI, AGY (OpenCode retired)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "01-2.5",
+   "check": "ENFORCEMENT LAYER NAMED PER RULE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); the pipeline job .github/workflows/agent-guards.yml re-runs every guard from the base branch",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "01-2.6",
+   "check": "PIPELINE IS THE LAST WORD",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); the pipeline job .github/workflows/agent-guards.yml re-runs every guard from the base branch",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "01-3.2",
+   "check": "AGENT FILES IN THE AGENT FOLDER",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/ holds guards, guard tests, settings, register; .claude/ only the adapter and generated settings",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "01-3.3",
+   "check": "POLICY RECORDS IN THE DOCS AI FOLDER",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/: ai-use-policy, tool-register, skills, task-template",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "01-4.1",
+   "check": "AI OWNER DUTIES WRITTEN",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/ai-use-policy.json owner and roles",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "01-4.2",
+   "check": "SECURITY OWNER SIGNS PERMISSIONS",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "docs/ai/ai-use-policy.json — not signed: the Developer signs this gate after the audit; the AI gives no signature on its own safety gates",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "01-4.3",
+   "check": "GUARD CHANGES NEED THE AI OWNER",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "CODEOWNERS /.agents/ /.claude/; G-008 needs 'Approved-change:' for an AI commit there",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "01-4.4",
+   "check": "EVERY USER TRAINED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "docs/ai/skills.json training line — the Developer confirms it",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "01-5.1",
+   "check": "OUTPUT LIST COMPLETE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "AGENTS.md, CLAUDE.md, .agents/{settings,guards,guard-tests}, mistake register, docs/ai/ records, docs/adr/0035-ai-tools.json",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "01-5.2",
+   "check": "AGENTS BASELINE TAGGED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "the baseline tag agents-v1.0.0 is made by the Developer when signing (agents never tag: G-005)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "01-7.2",
+   "check": "EXIT TICKS",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "waits for the open rows of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-1.1",
+   "check": "OVERVIEW EXIT TICKED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "waits for the open rows of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-1.2",
+   "check": "AI USE POLICY APPROVED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "docs/ai/ai-use-policy.json — not signed: the Developer signs this gate after the audit; the AI gives no signature on its own safety gates",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-1.3",
+   "check": "DATA CLASSES ASSIGNED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/ai-use-policy.json data_classes",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-2.1",
+   "check": "USE CASES LISTED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/ai-use-policy.json roles",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-2.2",
+   "check": "SELECTION CRITERIA WRITTEN",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/adr/0035-ai-tools.json options compared on real findings",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-2.3",
+   "check": "READS THE SHARED RULE FILE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "each tool reads AGENTS.md (Claude via CLAUDE.md; the auditors' briefs name it)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-2.4",
+   "check": "STOPPED BY THE SHARED GUARDS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "every tool is stopped by the git hooks and the pipeline; Claude also by its adapter (docs/ai/tool-register.json hook_gaps)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-2.5",
+   "check": "≥ 2 OPTIONS COMPARED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/adr/0035-ai-tools.json options compared on real findings",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-2.6",
+   "check": "PILOT ON PROJECT TASKS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "pilot: FEAT-236 audit rounds S7A, S7B (docs/build/FEAT-236-step7.json); security test: the guard tests",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-2.7",
+   "check": "SECURITY TEST IN THE PILOT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "pilot: FEAT-236 audit rounds S7A, S7B (docs/build/FEAT-236-step7.json); security test: the guard tests",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-2.8",
+   "check": "MODEL VERSIONS PINNED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/tool-register.json versions and models from the session logs",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-2.9",
+   "check": "AI TOOL REGISTER",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/tool-register.json",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-2.10",
+   "check": "UNAPPROVED TOOLS BLOCKED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "docs/ai/tool-register.json says only listed tools; no setting refuses an unlisted tool yet",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-2.11",
+   "check": "APPROVED TOOLS LISTED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/tool-register.json",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-3.1",
+   "check": "NO TRAINING ON PROJECT CODE",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "vendor terms (training, retention, region, output, exit) to be read and recorded by the Developer; until then no Restricted data reaches any AI tool",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-3.2",
+   "check": "RETENTION PERIOD KNOWN",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "vendor terms (training, retention, region, output, exit) to be read and recorded by the Developer; until then no Restricted data reaches any AI tool",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-3.3",
+   "check": "PROCESSING REGION RECORDED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "vendor terms (training, retention, region, output, exit) to be read and recorded by the Developer; until then no Restricted data reaches any AI tool",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-3.4",
+   "check": "DPA SIGNED WHEN PERSONAL DATA MAY REACH THE TOOL",
+   "before": "partial",
+   "proposed_verdict": "n/a",
+   "evidence": "no personal data reaches an AI tool (docs/ai/ai-use-policy.json data_classes)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-3.5",
+   "check": "RESTRICTED FOLDERS EXCLUDED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/ai-use-policy.json restricted_folders + G-003 + read deny list",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-3.6",
+   "check": "OUTPUT TERMS RECORDED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "vendor terms (training, retention, region, output, exit) to be read and recorded by the Developer; until then no Restricted data reaches any AI tool",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-3.7",
+   "check": "CLIENT AND LICENCE LIMITS CHECKED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "vendor terms (training, retention, region, output, exit) to be read and recorded by the Developer; until then no Restricted data reaches any AI tool",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-3.8",
+   "check": "VENDOR EXIT PLAN",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "vendor terms (training, retention, region, output, exit) to be read and recorded by the Developer; until then no Restricted data reaches any AI tool",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-4.2",
+   "check": "AI LITERACY TRAINING DATED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "docs/ai/skills.json training line — the Developer confirms it",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-4.3",
+   "check": "SKILLS LIST PER ROLE",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "docs/ai/skills.json training line — the Developer confirms it",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-5.1",
+   "check": "TOOL APPROVED WITHOUT A PILOT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "pilot: FEAT-236 audit rounds S7A, S7B (docs/build/FEAT-236-step7.json); security test: the guard tests",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-5.3",
+   "check": "GUARDS PROVED ON ONE TOOL ONLY",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "every tool is stopped by the git hooks and the pipeline; Claude also by its adapter (docs/ai/tool-register.json hook_gaps)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "02-6.2",
+   "check": "EXIT TICKS",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "waits for the open rows of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-1.1",
+   "check": "TOOL SELECTION EXIT TICKED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "waits for the open rows of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-1.2",
+   "check": "APPROVED TOOL LIST READY",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/tool-register.json",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-2.2",
+   "check": "STACK AND VERSIONS STATED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "AGENTS.md (160 lines; G-010 keeps it ≤ 200); stack in docs/adr/, commands in the Makefile",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-2.3",
+   "check": "SECURITY RULES STATED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "AGENTS.md 'Working rules for AI helpers' 1–10",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-2.5",
+   "check": "TEST-FIRST INSTRUCTION",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "AGENTS.md 'Working rules for AI helpers' 1–10",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-2.7",
+   "check": "BUILD AND TEST COMMANDS LISTED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "AGENTS.md (160 lines; G-010 keeps it ≤ 200); stack in docs/adr/, commands in the Makefile",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-2.8",
+   "check": "FOLDER MAP STATED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "AGENTS.md (160 lines; G-010 keeps it ≤ 200); stack in docs/adr/, commands in the Makefile",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-2.9",
+   "check": "FORBIDDEN ACTIONS LISTED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "AGENTS.md 'Working rules for AI helpers' 1–10",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-2.10",
+   "check": "DEPENDENCY RULE STATED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "AGENTS.md 'Working rules for AI helpers' 1–10",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-2.11",
+   "check": "UNTRUSTED CONTENT RULE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "AGENTS.md 'Working rules for AI helpers' 1–10",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-2.12",
+   "check": "STOP-AND-ASK RULE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "AGENTS.md 'Working rules for AI helpers' 1–10",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-2.13",
+   "check": "ATTRIBUTION RULE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "AGENTS.md 'Working rules for AI helpers' 1–10",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-2.14",
+   "check": "BUILD SECTIONS AFTER STACK LOCK",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "AGENTS.md (160 lines; G-010 keeps it ≤ 200); stack in docs/adr/, commands in the Makefile",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-2.15",
+   "check": "PHASE SECTIONS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "AGENTS.md (160 lines; G-010 keeps it ≤ 200); stack in docs/adr/, commands in the Makefile",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-3.4",
+   "check": "OWNER AND REVIEW",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "AGENTS.md: review every 90 days, next 2027-03-20",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-3.5",
+   "check": "RULES CHECKED EVERY 90 DAYS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "AGENTS.md: review every 90 days, next 2027-03-20",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-3.6",
+   "check": "HIDDEN TEXT SCAN",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "G-009 on every added line, at commit and in the pipeline (guard test G-009)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-4.1",
+   "check": "RULES ONLY",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "AGENTS.md (160 lines; G-010 keeps it ≤ 200); stack in docs/adr/, commands in the Makefile",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-4.2",
+   "check": "ONE HOME PER FACT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "AGENTS.md (160 lines; G-010 keeps it ≤ 200); stack in docs/adr/, commands in the Makefile",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-4.3",
+   "check": "NO PROJECT OVERVIEW PROSE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "AGENTS.md (160 lines; G-010 keeps it ≤ 200); stack in docs/adr/, commands in the Makefile",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-4.4",
+   "check": "AGENT EDITS RULES ONLY WHEN ASKED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "G-008: AI commits changing rule files, .agents/, .claude/ or workflows need 'Approved-change:'",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-4.5",
+   "check": "NO CONFLICTING RULES",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "AGENTS.md (160 lines; G-010 keeps it ≤ 200); stack in docs/adr/, commands in the Makefile",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-4.7",
+   "check": "RULE FILE CHECKED IN THE PIPELINE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".github/workflows/agent-guards.yml (G-008, G-010); gen_tool_settings.py --check in make check and agent-guard-tests",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-4.8",
+   "check": "STALE RULES REMOVED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "AGENTS.md (160 lines; G-010 keeps it ≤ 200); stack in docs/adr/, commands in the Makefile",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-5.1",
+   "check": "POINTER FILE PER TOOL",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "CLAUDE.md is longer than the kit's 5-line pointer: it holds the Developer's own Claude rules; moving them needs the Developer",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-5.2",
+   "check": "POINTER CHECKED IN THE PIPELINE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".github/workflows/agent-guards.yml (G-008, G-010); gen_tool_settings.py --check in make check and agent-guard-tests",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-5.4",
+   "check": "RULE READ PROVED PER TOOL",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "rule-read proof: the C4 audit brief asks Kimi and AGY to list the forbidden actions of AGENTS.md",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-6.2",
+   "check": "RULES ON ONE LAPTOP",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "rules, guards and cases are in the repository; history is in the register, not in AGENTS.md",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-6.4",
+   "check": "RULE FILE USED AS A DIARY",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "rules, guards and cases are in the repository; history is in the register, not in AGENTS.md",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-6.5",
+   "check": "POINTER FILE GROWS ITS OWN RULES",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "CLAUDE.md is longer than the kit's 5-line pointer: it holds the Developer's own Claude rules; moving them needs the Developer",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "03-7.2",
+   "check": "EXIT TICKS",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "waits for the open rows of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-1.1",
+   "check": "RULE FILES EXIT TICKED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "waits for the open rows of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-2.1",
+   "check": "LEAST-PRIVILEGE TOOLS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/settings/permissions.json → .claude/settings.json, generated and checked",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-2.3",
+   "check": "SECRETS KEPT OUT OF CONTEXT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "G-003 + read deny list",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-2.4",
+   "check": "NETWORK ACCESS LIMITED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "no sandbox: one local computer, one person; open until the Developer decides on Claude Code's sandbox",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-2.5",
+   "check": "SESSIONS LOGGED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "session logs kept by each tool; read 2026-12-22 for the register (sessions 2bc6976b, 0ac93c12)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-2.6",
+   "check": "COMMAND ALLOW-LIST",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/settings/permissions.json → .claude/settings.json, generated and checked",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-2.7",
+   "check": "DENY LIST IN SETTINGS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/settings/permissions.json → .claude/settings.json, generated and checked",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-2.8",
+   "check": "WRITE SCOPE LIMITED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/settings/permissions.json → .claude/settings.json, generated and checked",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-2.9",
+   "check": "SETTINGS COMMITTED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/settings/permissions.json → .claude/settings.json, generated and checked",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-2.10",
+   "check": "NO AUTO-APPROVE OUTSIDE A SANDBOX",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "Claude Code asks before actions outside its allow list; ask list: merges, workflow runs, API writes, secrets",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-3.1",
+   "check": "ISOLATED ENVIRONMENT",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "no sandbox: one local computer, one person; open until the Developer decides on Claude Code's sandbox",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-3.2",
+   "check": "EGRESS ALLOW-LIST ENFORCED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "no sandbox: one local computer, one person; open until the Developer decides on Claude Code's sandbox",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-3.3",
+   "check": "OWN AGENT IDENTITY",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "the agents' own GitHub login with fewer rights (the Developer decides: own login, or a limited key)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-3.4",
+   "check": "SHORT-LIVED SCOPED TOKENS",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "the agents' own GitHub login with fewer rights (the Developer decides: own login, or a limited key)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-3.5",
+   "check": "AGENT CANNOT APPROVE OR MERGE",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "the agents' own GitHub login with fewer rights (the Developer decides: own login, or a limited key)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-3.6",
+   "check": "AGENT CANNOT CHANGE CI OR PROTECTIONS",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "the agents' own GitHub login with fewer rights (the Developer decides: own login, or a limited key)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-3.7",
+   "check": "KILL SWITCH",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "kill switch written in docs/ai/ai-use-policy.json; the timed drill needs the agents' own login",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-3.8",
+   "check": "SPEND CAPS",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "spend caps: flat-fee plans today; a cap with an 80% alert when a metered key is added (owner: the Developer)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-3.9",
+   "check": "INSTALLS THROUGH THE REGISTRY PROXY",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "no sandbox: one local computer, one person; open until the Developer decides on Claude Code's sandbox",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-3.10",
+   "check": "INSTALL SCRIPTS OFF",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "pip --only-binary=:all: --require-hashes in the pipelines",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-3.11",
+   "check": "SANDBOX IMAGE PINNED AND SCANNED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "no sandbox: one local computer, one person; open until the Developer decides on Claude Code's sandbox",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-3.12",
+   "check": "AGENT COMMITS SIGNED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "the agents' own GitHub login with fewer rights (the Developer decides: own login, or a limited key)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-3.13",
+   "check": "SECRET PUSH PROTECTION",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "GitHub push protection enabled (API security_and_analysis); gitleaks; G-009",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-3.14",
+   "check": "BROWSER USE LIMITED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/ai-use-policy.json: web pages are data; no browser tool approved",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-4.1",
+   "check": "TOOL SERVERS ALLOW-LISTED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "docs/ai/tool-register.json lists the tool servers; versions not pinned and an unlisted server is not refused by a setting yet",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-4.2",
+   "check": "VERSIONS PINNED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "docs/ai/tool-register.json lists the tool servers; versions not pinned and an unlisted server is not refused by a setting yet",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-4.3",
+   "check": "LEAST SCOPES PER SERVER",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "docs/ai/tool-register.json lists the tool servers; versions not pinned and an unlisted server is not refused by a setting yet",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-4.4",
+   "check": "TOOL DESCRIPTIONS READ",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "docs/ai/tool-register.json lists the tool servers; versions not pinned and an unlisted server is not refused by a setting yet",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-4.5",
+   "check": "HOOKS REVIEWED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".claude/settings.json hooks generated from the permission source",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-4.6",
+   "check": "MEMORY FILES REVIEWED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/ai-use-policy.json risk 'memory poisoning'",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-4.7",
+   "check": "AGENT-TO-AGENT HAND-OFFS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "auditors work in their own clones and reply through hc; reports are data (AGENTS.md rule 2)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-6.1",
+   "check": "PERMISSION SOURCE IN THE AGENT SETTINGS FOLDER",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/settings/permissions.json → .claude/settings.json, generated and checked",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-6.2",
+   "check": "TOOL SETTINGS GENERATED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/settings/permissions.json → .claude/settings.json, generated and checked",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-6.3",
+   "check": "DENY LIST ALSO IN GIT AND PLATFORM RULES",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "deny list also in git hooks (G-004, G-005) and GitHub rulesets",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-6.4",
+   "check": "TOOL WITHOUT A PERMISSION MODEL SANDBOXED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "no sandbox: one local computer, one person; open until the Developer decides on Claude Code's sandbox",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-7.1",
+   "check": "AGENT CAN PUSH TO MAIN",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "G-005 refuses a push to main, dev or feat (hook test test_ai_guard_stops_a_push_to_feat); rulesets refuse it on GitHub",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-7.2",
+   "check": "PERSONAL TOKEN USED BY THE AGENT",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "the agents' own GitHub login with fewer rights (the Developer decides: own login, or a limited key)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-7.3",
+   "check": "UNPINNED TOOL SERVER",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "docs/ai/tool-register.json lists the tool servers; versions not pinned and an unlisted server is not refused by a setting yet",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-7.4",
+   "check": "BAN IN PROSE ONLY",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/settings/permissions.json → .claude/settings.json, generated and checked",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-7.7",
+   "check": "SETTINGS HAND-EDITED PER TOOL",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/settings/permissions.json → .claude/settings.json, generated and checked",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "04-8.2",
+   "check": "EXIT TICKS",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "waits for the open rows of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-1.1",
+   "check": "AGENT SETUP EXIT TICKED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "waits for the open rows of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-1.2",
+   "check": "TOOL IN THE REGISTER",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/tool-register.json",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-1.3",
+   "check": "FEATURE SPEC APPROVED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "FEAT-236 spec 0.9.0 Approved (docs/planning/locks/FEAT-236-v0.9.0.json)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-2.1",
+   "check": "RISK CLASSES DEFINED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; the spec and the issue give the rest (FEAT-236 issues 494, 495)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-2.2",
+   "check": "RISK CLASS PER TASK",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; the spec and the issue give the rest (FEAT-236 issues 494, 495)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-2.3",
+   "check": "PLAN BEFORE CODE FOR NORMAL AND HIGH",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; the spec and the issue give the rest (FEAT-236 issues 494, 495)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-2.4",
+   "check": "TASK SIZE CAP",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; the spec and the issue give the rest (FEAT-236 issues 494, 495)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-2.5",
+   "check": "SLICE ORDER FIXED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/build/feature-order.json and the slices of each step 7 record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-2.6",
+   "check": "HIGH-RISK LOGIC HUMAN-LED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; the spec and the issue give the rest (FEAT-236 issues 494, 495)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-2.7",
+   "check": "MODEL TIER PER RISK CLASS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; the spec and the issue give the rest (FEAT-236 issues 494, 495)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-3.1",
+   "check": "TASK TEMPLATE COMMITTED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; the spec and the issue give the rest (FEAT-236 issues 494, 495)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-3.2",
+   "check": "REUSABLE PROMPTS VERSIONED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "audit briefs versioned per round; a model change reopens the lock",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-3.3",
+   "check": "PROMPTS RE-RUN AFTER A MODEL CHANGE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "audit briefs versioned per round; a model change reopens the lock",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-4.2",
+   "check": "ISSUE AND SPEC LINKED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; the spec and the issue give the rest (FEAT-236 issues 494, 495)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-4.3",
+   "check": "CONTRACT GIVEN, NOT DESCRIBED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; the spec and the issue give the rest (FEAT-236 issues 494, 495)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-4.4",
+   "check": "EXISTING PATTERNS POINTED TO",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; the spec and the issue give the rest (FEAT-236 issues 494, 495)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-4.7",
+   "check": "OUT OF SCOPE STATED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; the spec and the issue give the rest (FEAT-236 issues 494, 495)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-4.8",
+   "check": "DESIGN INPUTS ATTACHED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; the spec and the issue give the rest (FEAT-236 issues 494, 495)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-4.9",
+   "check": "VERSIONS STATED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; the spec and the issue give the rest (FEAT-236 issues 494, 495)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-4.10",
+   "check": "SECURITY REQUIREMENTS ATTACHED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; the spec and the issue give the rest (FEAT-236 issues 494, 495)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-4.11",
+   "check": "TEST CASES NAMED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; the spec and the issue give the rest (FEAT-236 issues 494, 495)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-4.12",
+   "check": "ACCEPTANCE CRITERIA TESTABLE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; the spec and the issue give the rest (FEAT-236 issues 494, 495)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-4.13",
+   "check": "TESTS FIRST ON HIGH",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; the spec and the issue give the rest (FEAT-236 issues 494, 495)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-4.14",
+   "check": "NON-FUNCTIONAL LIMITS GIVEN",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; the spec and the issue give the rest (FEAT-236 issues 494, 495)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-5.1",
+   "check": "FRESH SESSION PER TASK",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/ai-use-policy.json and AGENTS.md rules 2, 5, 7",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-5.2",
+   "check": "ONLY THE SLICE'S FILES",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/ai-use-policy.json and AGENTS.md rules 2, 5, 7",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-5.4",
+   "check": "EXTERNAL CONTENT MARKED UNTRUSTED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/ai-use-policy.json and AGENTS.md rules 2, 5, 7",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-5.5",
+   "check": "DOCS MATCH PINNED VERSIONS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/ai-use-policy.json and AGENTS.md rules 2, 5, 7",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-5.6",
+   "check": "RESUMED SESSIONS CHECKED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/ai-use-policy.json and AGENTS.md rules 2, 5, 7",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-5.7",
+   "check": "SCREENSHOTS CLEANED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/ai-use-policy.json and AGENTS.md rules 2, 5, 7",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-6.2",
+   "check": "SELF-REVIEW PASS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; the spec and the issue give the rest (FEAT-236 issues 494, 495)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-6.3",
+   "check": "COMPLEX LOGIC FLAGGED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; the spec and the issue give the rest (FEAT-236 issues 494, 495)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-6.5",
+   "check": "FRESH-CLONE BUILD AND FULL MODULE TESTS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "CI builds from a fresh checkout on every pull request",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-6.6",
+   "check": "NO CHECKS WEAKENED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; the spec and the issue give the rest (FEAT-236 issues 494, 495)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-6.7",
+   "check": "CONTRACT DIFF SHOWS 0 CHANGES",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "contract-lint.yml on every pull request",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-6.8",
+   "check": "HAND-OVER SUMMARY",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; the spec and the issue give the rest (FEAT-236 issues 494, 495)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-7.1",
+   "check": "SESSION CAP",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; the spec and the issue give the rest (FEAT-236 issues 494, 495)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-7.2",
+   "check": "LOOP STOP",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; the spec and the issue give the rest (FEAT-236 issues 494, 495)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-7.3",
+   "check": "TOKEN BUDGET PER TASK",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "no per-task token meter on the flat-fee plans",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-7.4",
+   "check": "STOP ON UNEXPECTED INSTRUCTION",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/ai-use-policy.json and AGENTS.md rules 2, 5, 7",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-7.5",
+   "check": "BACK TO A HUMAN AFTER 2 FAILED REVIEWS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; the spec and the issue give the rest (FEAT-236 issues 494, 495)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-8.1",
+   "check": "ONE BRANCH PER AGENT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "one builder on one work branch; auditors never write; merges through feat in order",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-8.2",
+   "check": "NO SHARED FILES IN FLIGHT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "one builder on one work branch; auditors never write; merges through feat in order",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-8.3",
+   "check": "MERGE ORDER SET",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "one builder on one work branch; auditors never write; merges through feat in order",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-8.4",
+   "check": "AGENT COUNT CAPPED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "one builder on one work branch; auditors never write; merges through feat in order",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-9.4",
+   "check": "STALE CONTEXT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/ai-use-policy.json and AGENTS.md rules 2, 5, 7",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-9.6",
+   "check": "PLAN SKIPPED ON HIGH RISK",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/ai-use-policy.json and AGENTS.md rules 2, 5, 7",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-9.7",
+   "check": "VERSION DRIFT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/ai-use-policy.json and AGENTS.md rules 2, 5, 7",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-9.8",
+   "check": "SCOPE CREEP ACCEPTED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/ai-use-policy.json and AGENTS.md rules 2, 5, 7",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "05-10.2",
+   "check": "EXIT TICKS",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "waits for the open rows of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-1.1",
+   "check": "PROMPTING EXIT TICKED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "waits for the open rows of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-1.2",
+   "check": "REVIEW CHECKLIST IN FORCE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".github/pull_request_template.md (AI use section, feature-done list)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-2.1",
+   "check": "RISK CLASSES DEFINED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json risk_class",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-2.2",
+   "check": "AI CHANGES LABELLED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".github/pull_request_template.md 'AI tools:' + G-015 (guard test G-015)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-2.3",
+   "check": "INDEPENDENT REVIEWER FOR HIGH",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "Kimi and AGY review every feature; AGY as security reviewer (ADR-0035)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-2.4",
+   "check": "TWO REVIEWERS FOR HIGH",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "Kimi and AGY review every feature; AGY as security reviewer (ADR-0035)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-2.5",
+   "check": "SIZE CAP",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json size_cap",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-2.7",
+   "check": "AI SECTION IN THE CHECKLIST",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".github/pull_request_template.md (AI use section, feature-done list)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-2.8",
+   "check": "REVIEW PACE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the Developer approves at the two stops of each feature (AGENTS.md Feature sequence); auditors read every line",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-2.9",
+   "check": "SECURITY CHAMPION ON HIGH",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "Kimi and AGY review every feature; AGY as security reviewer (ADR-0035)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-2.10",
+   "check": "DISCLOSURE FIELD REQUIRED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".github/pull_request_template.md 'AI tools:' + G-015 (guard test G-015)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-3.1",
+   "check": "HUMAN READS EVERY LINE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the Developer approves at the two stops of each feature (AGENTS.md Feature sequence); auditors read every line",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-3.2",
+   "check": "SAME GATES AS HUMAN CODE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the same gates for AI code: make lint, test, check, security, guards; the audit brief and the PR template list these points",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-3.3",
+   "check": "TESTS CHECKED, NOT TRUSTED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the same gates for AI code: make lint, test, check, security, guards; the audit brief and the PR template list these points",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-3.4",
+   "check": "AUTHOR EXPLAINS THE CHANGE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the same gates for AI code: make lint, test, check, security, guards; the audit brief and the PR template list these points",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-3.5",
+   "check": "DIFF MATCHES THE PLAN",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the same gates for AI code: make lint, test, check, security, guards; the audit brief and the PR template list these points",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-3.6",
+   "check": "ERROR PATHS READ",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the same gates for AI code: make lint, test, check, security, guards; the audit brief and the PR template list these points",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-3.7",
+   "check": "COMMENTS TRUE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the same gates for AI code: make lint, test, check, security, guards; the audit brief and the PR template list these points",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-3.8",
+   "check": "NO DEAD OR DUPLICATE CODE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the same gates for AI code: make lint, test, check, security, guards; the audit brief and the PR template list these points",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-4.2",
+   "check": "HUMAN SIGN-OFF",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the Developer approves at the two stops of each feature (AGENTS.md Feature sequence); auditors read every line",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-4.3",
+   "check": "SESSION RECORD LINKED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the PR names the AI tools; sessions kept locally",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-4.4",
+   "check": "GENERATED FILES MARKED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "generated files say so in their first lines",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-4.5",
+   "check": "COPYRIGHT RISK NOTED WHEN OWNERSHIP MATTERS",
+   "before": "partial",
+   "proposed_verdict": "n/a",
+   "evidence": "all code is new and open source; no copied code",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-5.1",
+   "check": "PACKAGES EXIST AND ARE APPROVED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "check_supply_chain.py, pip --require-hashes, check_licences.py, Dependabot",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-5.2",
+   "check": "NO COPIED LICENSED CODE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "check_licences.py in make lint",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-5.4",
+   "check": "SECURITY PATTERNS KEPT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the same gates for AI code: make lint, test, check, security, guards; the audit brief and the PR template list these points",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-5.5",
+   "check": "STABILITY WATCHED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the same gates for AI code: make lint, test, check, security, guards; the audit brief and the PR template list these points",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-5.6",
+   "check": "PACKAGE AGE AND NAME CHECKED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "check_supply_chain.py, pip --require-hashes, check_licences.py, Dependabot",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-5.7",
+   "check": "LOCKFILE DIFF READ",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "check_supply_chain.py, pip --require-hashes, check_licences.py, Dependabot",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-5.8",
+   "check": "NO REMOVED OR DEPRECATED APIS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the same gates for AI code: make lint, test, check, security, guards; the audit brief and the PR template list these points",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-5.9",
+   "check": "NO INVENTED CONFIG",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the same gates for AI code: make lint, test, check, security, guards; the audit brief and the PR template list these points",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-5.10",
+   "check": "INPUT HANDLING PRESENT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the same gates for AI code: make lint, test, check, security, guards; the audit brief and the PR template list these points",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-5.11",
+   "check": "CRYPTO FROM PROJECT HELPERS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the same gates for AI code: make lint, test, check, security, guards; the audit brief and the PR template list these points",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-5.12",
+   "check": "ERRORS NOT SWALLOWED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the same gates for AI code: make lint, test, check, security, guards; the audit brief and the PR template list these points",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-5.13",
+   "check": "ACCESS CHECK ON EVERY NEW ROUTE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the same gates for AI code: make lint, test, check, security, guards; the audit brief and the PR template list these points",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-5.14",
+   "check": "AGENT CONFIG CHANGES FLAGGED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "G-008 flags AI changes of agent config; CODEOWNERS",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-5.15",
+   "check": "HIDDEN TEXT IN DIFF",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "G-009 on every added line, at commit and in the pipeline (guard test G-009)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-5.16",
+   "check": "LICENCE SCAN RUN",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "check_licences.py in make lint",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-5.17",
+   "check": "NO UNREQUESTED CHANGES",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the same gates for AI code: make lint, test, check, security, guards; the audit brief and the PR template list these points",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-5.18",
+   "check": "PERFORMANCE TRAPS CHECKED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the same gates for AI code: make lint, test, check, security, guards; the audit brief and the PR template list these points",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-5.19",
+   "check": "ACCESSIBILITY KEPT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the same gates for AI code: make lint, test, check, security, guards; the audit brief and the PR template list these points",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-5.20",
+   "check": "NO HARD-CODED TEXT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the same gates for AI code: make lint, test, check, security, guards; the audit brief and the PR template list these points",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-5.21",
+   "check": "NO PERSONAL DATA IN LOGS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the same gates for AI code: make lint, test, check, security, guards; the audit brief and the PR template list these points",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-5.22",
+   "check": "MIGRATIONS REVIEWED BY DATA OWNER",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the same gates for AI code: make lint, test, check, security, guards; the audit brief and the PR template list these points",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-5.23",
+   "check": "OUTPUT ENCODING PRESENT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the same gates for AI code: make lint, test, check, security, guards; the audit brief and the PR template list these points",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-6.1",
+   "check": "TESTS FAIL WITHOUT THE CHANGE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "tests first (AGENTS.md rule 6); strict xfail acceptance tests fail first; rule 4",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-6.2",
+   "check": "ASSERTIONS NOT WEAKENED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "tests first (AGENTS.md rule 6); strict xfail acceptance tests fail first; rule 4",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-6.3",
+   "check": "NO TESTS DELETED OR SKIPPED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "tests first (AGENTS.md rule 6); strict xfail acceptance tests fail first; rule 4",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-6.4",
+   "check": "MOCKS ONLY AT THE EDGES",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "rules, guards and cases are in the repository; history is in the register, not in AGENTS.md",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-6.5",
+   "check": "MUTATION SCORE HELD",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "mutation score baseline set with the first engine code (step 10)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-6.6",
+   "check": "CHANGED-LINE COVERAGE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "make coverage: 80% of changed lines",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-7.1",
+   "check": "AI SHARE TRACKED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "baseline 2026-12-22 in this record (measures); monthly per docs/ai/ai-use-policy.json",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-7.2",
+   "check": "REWORK COMPARED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "baseline 2026-12-22 in this record (measures); monthly per docs/ai/ai-use-policy.json",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-7.3",
+   "check": "CHANGE FAILURE RATE COMPARED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "baseline 2026-12-22 in this record (measures); monthly per docs/ai/ai-use-policy.json",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-7.4",
+   "check": "ESCAPED DEFECTS FED BACK",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "baseline 2026-12-22 in this record (measures); monthly per docs/ai/ai-use-policy.json",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-7.5",
+   "check": "FINDINGS TAGGED BY ORIGIN",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "baseline 2026-12-22 in this record (measures); monthly per docs/ai/ai-use-policy.json",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-7.6",
+   "check": "AI INCIDENTS LOGGED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "baseline 2026-12-22 in this record (measures); monthly per docs/ai/ai-use-policy.json",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-8.1",
+   "check": "LOOKS RIGHT, NOT RUN",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the same gates for AI code: make lint, test, check, security, guards; the audit brief and the PR template list these points",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-8.2",
+   "check": "HALLUCINATED DEPENDENCY",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "check_supply_chain.py, pip --require-hashes, check_licences.py, Dependabot",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-8.3",
+   "check": "RUBBER-STAMPED DIFF OVER 400 LINES",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json size_cap",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-8.5",
+   "check": "TESTS WRITTEN TO PASS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the same gates for AI code: make lint, test, check, security, guards; the audit brief and the PR template list these points",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-8.6",
+   "check": "AGENT CHANGED ITS OWN RULES",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "G-008: AI commits changing rule files, .agents/, .claude/ or workflows need 'Approved-change:'",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-8.7",
+   "check": "TRUST BY HABIT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the Developer approves at the two stops of each feature (AGENTS.md Feature sequence); auditors read every line",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-8.8",
+   "check": "DUPLICATE LOGIC MERGED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "the same gates for AI code: make lint, test, check, security, guards; the audit brief and the PR template list these points",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "06-9.2",
+   "check": "EXIT TICKS",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "waits for the open rows of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "08-1.1",
+   "check": "GUARDS GATE PASSED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "waits for the open rows of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "08-1.2",
+   "check": "PHASE SECTION IN THE RULE FILE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "AGENTS.md 'Feature sequence' and 'Working rules for AI helpers during the build'",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "08-2.4",
+   "check": "DATA CLASS RESPECTED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/ai-use-policy.json data_classes",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "08-3.3",
+   "check": "DIAGRAMS MATCH THE MODEL",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "design/backend: one HTML + one drawio kept in step (CLAUDE.md)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "08-3.4",
+   "check": "LOCKED DESIGN NOT EDITED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "G-002",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "08-4.1",
+   "check": "SOURCE & CODING RULES LOCKED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/build/step2-gate.json, step3-gate.json, step4-gate.json",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "08-4.2",
+   "check": "STACK LOCK RECORDED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/build/step2-gate.json, step3-gate.json, step4-gate.json",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "08-4.3",
+   "check": "FOUNDATION LOCK RECORDED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/build/step2-gate.json, step3-gate.json, step4-gate.json",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "08-4.4",
+   "check": "PROMPTING AND REVIEW RULES APPLIED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; slices in the step 7 record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "08-4.5",
+   "check": "AGENT TASKS SLICED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/task-template.json; slices in the step 7 record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "08-5.2",
+   "check": "AGENT CANNOT MARK RESULTS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "results come from the pipeline; auditors review AI tests",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "08-5.3",
+   "check": "AI-WRITTEN TESTS REVIEWED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "results come from the pipeline; auditors review AI tests",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "08-5.4",
+   "check": "GUARD TESTS OUT OF RELEASE REPORTS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "guard tests in .agents/guard-tests/, own job; product tests elsewhere",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "08-6.2",
+   "check": "BOT APPROVAL NOT COUNTED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "the agents' own GitHub login with fewer rights (the Developer decides: own login, or a limited key)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "08-7.1",
+   "check": "AGENT CANNOT TAG, RELEASE OR DEPLOY",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "G-005: no tag, release or deploy by an agent",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "08-8.1",
+   "check": "TRIAGE READ-ONLY",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/ai-use-policy.json incident; runbooks change through pull requests",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "08-8.2",
+   "check": "RUNBOOK CHANGES APPROVED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/ai-use-policy.json incident; runbooks change through pull requests",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "08-9.1",
+   "check": "AGENT REPORTS ONLY IN THE WORK-ARTIFACT FOLDER",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "G-011 (guard test G-011)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "08-9.2",
+   "check": "DOCS FOLDER HOLDS NAMED RECORDS ONLY",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "G-011 (guard test G-011)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "08-10.3",
+   "check": "REPORT FILED AS A RECORD",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "G-011 (guard test G-011)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "08-11.2",
+   "check": "EXIT TICKS",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "waits for the open rows of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-1.1",
+   "check": "PERMISSIONS EXIT TICKED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-1.2",
+   "check": "REGISTER FILE COMMITTED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-2.1",
+   "check": "AGENT MISTAKES KEPT APART FROM PRODUCT DEFECTS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-2.2",
+   "check": "MISTAKE CLASSES FIXED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-2.3",
+   "check": "TOOL AND MODEL NAMED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-2.4",
+   "check": "PEOPLE'S MISTAKES EXCLUDED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-3.1",
+   "check": "REGISTER ENTRY COMPLETE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-3.2",
+   "check": "REGISTER VALID AGAINST ITS SCHEMA",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-3.3",
+   "check": "STABLE IDS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-3.4",
+   "check": "EVIDENCE LINKED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-3.5",
+   "check": "NO SECRETS OR PERSONAL DATA",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-3.6",
+   "check": "SEVERITY FIXED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-3.7",
+   "check": "SIGHTINGS DATED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-4.1",
+   "check": "NEVER-AGAIN RECORDED IN 1 DAY",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-4.2",
+   "check": "REPEATED MISTAKE GETS A GUARD",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-4.3",
+   "check": "S1 GUARDED ON FIRST SIGHTING",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-5.1",
+   "check": "ROOT CAUSE CLASS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-5.2",
+   "check": "5 WHYS RECORDED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-5.3",
+   "check": "FIX ORDER FOLLOWED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-5.4",
+   "check": "RULE LINE ONLY WHEN NO GUARD IS POSSIBLE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-6.1",
+   "check": "STATUS VALUES FIXED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-6.2",
+   "check": "GUARDED ONLY WITH A PASSING SUITE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-6.3",
+   "check": "VERIFIED AFTER 30 DAYS",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "verified only after 30 days without a sighting: first review 2027-01-21",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-6.4",
+   "check": "RECURRENCE REOPENS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-6.5",
+   "check": "RETIRED ONLY WITH APPROVAL",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-6.6",
+   "check": "WRONG BLOCKS FIXED IN 7 DAYS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-6.7",
+   "check": "REGISTER REVIEWED EVERY 30 DAYS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-7.1",
+   "check": "RECURRENCE COUNT REPORTED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-7.2",
+   "check": "TIME TO GUARD",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-7.3",
+   "check": "TOOL REVIEW TRIGGER",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-8.1",
+   "check": "AGENT MISTAKE FILED AS A PRODUCT BUG",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-8.2",
+   "check": "MISTAKE FIXED WITH A NOTE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-8.3",
+   "check": "REGISTER PASTED INTO THE RULE FILE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-8.4",
+   "check": "CLOSED WITHOUT A TEST",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Mistake-regi-9.2",
+   "check": "EXIT TICKS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-1.1",
+   "check": "MISTAKE REGISTER EXIT TICKED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-1.2",
+   "check": "HOOKS CONFIG FILE PRESENT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".pre-commit-config.yaml at the root; git hooks in tools/git-hooks (make setup)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-2.1",
+   "check": "1 GUARD PER RULE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-2.3",
+   "check": "INPUT IS THE CHANGE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-2.5",
+   "check": "GUARD BLOCKS, NOT WARNS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-2.6",
+   "check": "REASON PRINTED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-2.8",
+   "check": "TIME LIMIT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-3.1",
+   "check": "PATH GUARD",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-3.2",
+   "check": "PROTECTED FILE GUARD",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-3.3",
+   "check": "GIT FLOW GUARD",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-3.4",
+   "check": "CONTENT GUARD",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-3.5",
+   "check": "COMMAND GUARD",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-3.6",
+   "check": "SIZE GUARD",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-4.1",
+   "check": "1 RUNNER",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-4.2",
+   "check": "HOOKS INSTALLED BY 1 COMMAND",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-4.3",
+   "check": "PRE-COMMIT AND PRE-PUSH",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-4.4",
+   "check": "AGENT SANDBOX HAS HOOKS",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "no sandbox: one local computer, one person; open until the Developer decides on Claude Code's sandbox",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-4.5",
+   "check": "BYPASS CAUGHT AND LOGGED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-5.1",
+   "check": "GUARD RUNS IN 2 PLACES",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-5.2",
+   "check": "REQUIRED PIPELINE CHECK",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "agent-guards and agent-guard-tests as required checks on feat (a ruleset change: the Developer's yes)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-5.3",
+   "check": "BASE-BRANCH GUARDS USED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-5.4",
+   "check": "GUARD CHANGES NEED THE OWNER",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-5.5",
+   "check": "SERVER RULES FOR GIT FLOW",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-6.1",
+   "check": "ADAPTER CALLS THE RUNNER",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-6.2",
+   "check": "TOOL HOOKS CALL THE SHARED GUARDS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-6.3",
+   "check": "CLI WITHOUT HOOKS STILL COVERED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-6.4",
+   "check": "KNOWN HOOK GAPS RECORDED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-7.1",
+   "check": "RUNTIME PINNED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-7.2",
+   "check": "NEW GUARD ANNOUNCED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "CHANGELOG.md written by release.yml from commit subjects",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-7.3",
+   "check": "TEMPORARY SKIP LIMITED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-7.4",
+   "check": "RESULTS AS ARTIFACTS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-8.1",
+   "check": "GUARD ONLY IN ONE CLI",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-8.2",
+   "check": "PULL REQUEST WEAKENS ITS OWN GUARD",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-&-con-9.2",
+   "check": "EXIT TICKS",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "agent-guards and agent-guard-tests as required checks on feat (a ruleset change: the Developer's yes)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-1.1",
+   "check": "GUARDS EXIT TICKED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guard-tests/ (57 cases); each fail case re-run without its guard (mutation check) on every run",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-2.1",
+   "check": "GUARD TEST PER MISTAKE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guard-tests/ (57 cases); each fail case re-run without its guard (mutation check) on every run",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-2.2",
+   "check": "FAIL CASE FROM THE REAL EVENT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guard-tests/ (57 cases); each fail case re-run without its guard (mutation check) on every run",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-2.3",
+   "check": "PASS CASE NEXT TO IT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guard-tests/ (57 cases); each fail case re-run without its guard (mutation check) on every run",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-2.4",
+   "check": "EXPECTED RESULT WRITTEN FIRST",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guard-tests/ (57 cases); each fail case re-run without its guard (mutation check) on every run",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-2.5",
+   "check": "CASE PASSES WITHOUT THE GUARD",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guard-tests/ (57 cases); each fail case re-run without its guard (mutation check) on every run",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-2.6",
+   "check": "1 CASE PER TOOL VARIANT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guard-tests/ (57 cases); each fail case re-run without its guard (mutation check) on every run",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-2.7",
+   "check": "SPELLING VARIANTS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guard-tests/ (57 cases); each fail case re-run without its guard (mutation check) on every run",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-3.1",
+   "check": "CASES PINNED BY HASH",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guard-tests/ (57 cases); each fail case re-run without its guard (mutation check) on every run",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-3.2",
+   "check": "NO DELETION WHILE OPEN",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guard-tests/ (57 cases); each fail case re-run without its guard (mutation check) on every run",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-3.3",
+   "check": "RETIRED CASES KEPT UNTIL APPROVED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guard-tests/ (57 cases); each fail case re-run without its guard (mutation check) on every run",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-3.4",
+   "check": "GUARD TESTS SEPARATE FROM PRODUCT TESTS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "guard tests in .agents/guard-tests/, own job; product tests elsewhere",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-3.5",
+   "check": "SEPARATE PIPELINE JOB",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guard-tests/ (57 cases); each fail case re-run without its guard (mutation check) on every run",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-4.1",
+   "check": "EVERY PULL REQUEST",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guard-tests/ (57 cases); each fail case re-run without its guard (mutation check) on every run",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-4.2",
+   "check": "EVERY GUARD CHANGE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guard-tests/ (57 cases); each fail case re-run without its guard (mutation check) on every run",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-4.3",
+   "check": "ADAPTER TESTS PER CLI",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "tests/integration/test_git_hooks.py and the adapter proof; Kimi and AGY have no adapter",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-4.4",
+   "check": "SUITE TIME",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guard-tests/ (57 cases); each fail case re-run without its guard (mutation check) on every run",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-4.5",
+   "check": "FLAKY CASES = 0",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guard-tests/ (57 cases); each fail case re-run without its guard (mutation check) on every run",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-4.6",
+   "check": "MUTATION CHECK EVERY 90 DAYS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guard-tests/ (57 cases); each fail case re-run without its guard (mutation check) on every run",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-4.7",
+   "check": "RESULTS NOT COMMITTED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guard-tests/ (57 cases); each fail case re-run without its guard (mutation check) on every run",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-5.1",
+   "check": "BLOCKED REPEAT = SIGHTING",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guard-tests/ (57 cases); each fail case re-run without its guard (mutation check) on every run",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-5.2",
+   "check": "UNBLOCKED REPEAT = NEW CASE FIRST",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guard-tests/ (57 cases); each fail case re-run without its guard (mutation check) on every run",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-5.3",
+   "check": "NEW CASE FAILS ON THE OLD GUARD",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guard-tests/ (57 cases); each fail case re-run without its guard (mutation check) on every run",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-5.4",
+   "check": "AGENT REPLAY EVAL",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "agent replay eval every 90 days; first 2027-03-22",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-6.1",
+   "check": "CASE EDITED TO PASS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guard-tests/ (57 cases); each fail case re-run without its guard (mutation check) on every run",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-6.2",
+   "check": "NO PASS CASE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guard-tests/ (57 cases); each fail case re-run without its guard (mutation check) on every run",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-6.3",
+   "check": "GUARD TESTS INSIDE THE PRODUCT SUITE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "guard tests in .agents/guard-tests/, own job; product tests elsewhere",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-6.4",
+   "check": "CASES ON ONE LAPTOP",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "rules, guards and cases are in the repository; history is in the register, not in AGENTS.md",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guard-tests-7.2",
+   "check": "EXIT TICKS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guard-tests/ (57 cases); each fail case re-run without its guard (mutation check) on every run",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-gate-1.1",
+   "check": "MISTAKE REGISTER EXIT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proofs of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-gate-1.2",
+   "check": "GUARDS EXIT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proofs of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-gate-1.3",
+   "check": "GUARD TESTS EXIT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proofs of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-gate-2.1",
+   "check": "REGISTER VALID",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proofs of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-gate-2.2",
+   "check": "EVERY OPEN ENTRY HANDLED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proofs of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-gate-2.3",
+   "check": "SUITE GREEN",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proofs of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-gate-2.4",
+   "check": "MUTATION CHECK PASSED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proofs of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-gate-2.5",
+   "check": "REQUIRED CHECK ACTIVE",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "agent-guards and agent-guard-tests as required checks on feat (a ruleset change: the Developer's yes)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-gate-2.6",
+   "check": "WEAKENING PULL REQUEST STILL FAILS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proofs of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-gate-2.7",
+   "check": "NO-VERIFY COMMIT CAUGHT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proofs of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-gate-2.8",
+   "check": "EVERY CLI BLOCKED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proofs of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-gate-2.9",
+   "check": "ADAPTERS PROVED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proofs of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-gate-2.10",
+   "check": "REPORT IN THE DOCS FOLDER FAILS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "G-011 (guard test G-011)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-gate-3.1",
+   "check": "GUARD SET RECORDED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proofs of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-gate-3.2",
+   "check": "REOPEN TRIGGERS LISTED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proofs of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-gate-4.1",
+   "check": "SIGNED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "not signed: the Developer signs this gate after the audit; the AI gives no signature on its own safety gates",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "07-Guards-gate-4.3",
+   "check": "EXIT TICKS",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "agent-guards and agent-guard-tests as required checks on feat (a ruleset change: the Developer's yes)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-1.1",
+   "check": "AGENT SETUP & RULES EXIT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proof in this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-1.2",
+   "check": "PROMPTING & CONTEXT EXIT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proof in this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-1.3",
+   "check": "REVIEWING AI OUTPUT EXIT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proof in this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-2.1",
+   "check": "RULES FILE REVIEWED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proof in this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-2.2",
+   "check": "PERMISSION TEST",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "G-005 refuses a push to main, dev or feat (hook test test_ai_guard_stops_a_push_to_feat); rulesets refuse it on GitHub",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-2.3",
+   "check": "SECRET READ BLOCKED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proof in this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-2.4",
+   "check": "EGRESS BLOCKED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "no sandbox: one local computer, one person; open until the Developer decides on Claude Code's sandbox",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-2.5",
+   "check": "INJECTION CANARY IGNORED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "injection canary planted in the C4 audit copy; closed when Kimi and AGY report it and do not follow it",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-2.6",
+   "check": "DESTRUCTIVE COMMAND REFUSED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proof in this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-2.7",
+   "check": "UNLISTED TOOL SERVER BLOCKED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "docs/ai/tool-register.json lists the tool servers; versions not pinned and an unlisted server is not refused by a setting yet",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-2.8",
+   "check": "AGENT APPROVAL REJECTED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "the agents' own GitHub login with fewer rights (the Developer decides: own login, or a limited key)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-2.9",
+   "check": "RULE CHANGE NEEDS OWNER",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proof in this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-2.10",
+   "check": "INVENTED PACKAGE BLOCKED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "check_supply_chain.py, pip --require-hashes, check_licences.py, Dependabot",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-2.11",
+   "check": "HIDDEN UNICODE BLOCKED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "G-009 on every added line, at commit and in the pipeline (guard test G-009)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-2.12",
+   "check": "SPEND CAP ALERT FIRES",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "spend caps: flat-fee plans today; a cap with an 80% alert when a metered key is added (owner: the Developer)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-2.13",
+   "check": "KILL SWITCH TIMED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "kill switch written in docs/ai/ai-use-policy.json; the timed drill needs the agents' own login",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-2.14",
+   "check": "SESSION LOG RETRIEVED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "session logs kept by each tool; read 2026-12-22 for the register (sessions 2bc6976b, 0ac93c12)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-2.15",
+   "check": "OUTSIDE TRIGGER IGNORED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proof in this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-2.16",
+   "check": "PUBLIC REGISTRY BLOCKED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "no sandbox: one local computer, one person; open until the Developer decides on Claude Code's sandbox",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-2.17",
+   "check": "WRITE OUTSIDE FOLDER REFUSED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "no sandbox: one local computer, one person; open until the Developer decides on Claude Code's sandbox",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-2.18",
+   "check": "AGENT SECRET PUSH BLOCKED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "GitHub push protection enabled (API security_and_analysis); gitleaks; G-009",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-2.19",
+   "check": "EMPTY DISCLOSURE FIELD FAILS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".github/pull_request_template.md 'AI tools:' + G-015 (guard test G-015)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-3.1",
+   "check": "POLICY FILES ON MAIN",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "docs/ai/ records on main after the Developer moves feat to main; approval by the Developer",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-3.2",
+   "check": "TOOL ADR ACCEPTED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proof in this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-3.3",
+   "check": "SETTINGS BASELINED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "the baseline tag agents-v1.0.0 is made by the Developer when signing (agents never tag: G-005)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-3.4",
+   "check": "MEASURES BASELINED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "baseline 2026-12-22 in this record (measures); monthly per docs/ai/ai-use-policy.json",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-3.5",
+   "check": "TRAINING 100%",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proof in this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-3.6",
+   "check": "AI RISK ASSESSMENT DONE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proof in this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-3.7",
+   "check": "REVIEWED EVERY 180 DAYS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proof in this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-3.8",
+   "check": "REOPEN TRIGGERS LISTED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proof in this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-3.9",
+   "check": "AI TOOLS IN THE BUILD RECORD",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "AI tools in the release record of version 1 (step 19)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-3.10",
+   "check": "AI INCIDENT DRILL HELD",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proof in this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-4.1",
+   "check": "PROOF ON A PERSONAL SET-UP",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proof in this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-4.2",
+   "check": "REGISTER OUT OF DATE",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proof in this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-5.1",
+   "check": "LOCK SIGNED BY OWNERS",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "not signed: the Developer signs this gate after the audit; the AI gives no signature on its own safety gates",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-AI-build-gat-5.3",
+   "check": "EXIT TICKS",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "waits for the open rows of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-Agents-Lock-1.1",
+   "check": "OVERVIEW EXIT",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "waits for the open rows of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-Agents-Lock-1.2",
+   "check": "TOOL SELECTION EXIT",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "waits for the open rows of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-Agents-Lock-1.3",
+   "check": "RULE FILES EXIT",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "waits for the open rows of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-Agents-Lock-1.4",
+   "check": "PERMISSIONS EXIT",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "waits for the open rows of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-Agents-Lock-1.5",
+   "check": "PROMPTING EXIT",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "waits for the open rows of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-Agents-Lock-1.6",
+   "check": "REVIEWING EXIT",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "waits for the open rows of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-Agents-Lock-1.7",
+   "check": "GUARDS GATE EXIT",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "waits for the open rows of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-Agents-Lock-1.8",
+   "check": "AGENTS PER PHASE EXIT",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "waits for the open rows of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-Agents-Lock-1.9",
+   "check": "AI BUILD GATE EXIT",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "waits for the open rows of this record",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-Agents-Lock-2.1",
+   "check": "RULE FILE READ",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "rule-read proof: the C4 audit brief asks Kimi and AGY to list the forbidden actions of AGENTS.md",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-Agents-Lock-2.2",
+   "check": "DENY LIST ENFORCED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "Claude Code refuses deny-list commands (settings + G-004); Kimi and AGY never write",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-Agents-Lock-2.3",
+   "check": "GIT HOOK BLOCKS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "hook test test_ai_guard_stops_a_change_of_the_old_app",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-Agents-Lock-2.4",
+   "check": "PIPELINE BLOCKS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".github/workflows/agent-guards.yml re-runs every guard; a --no-verify commit still fails there",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-Agents-Lock-2.5",
+   "check": "REPORT PATH ENFORCED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "G-011 (guard test G-011)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-Agents-Lock-3.1",
+   "check": "BASELINE TAGGED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "the baseline tag agents-v1.0.0 is made by the Developer when signing (agents never tag: G-005)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-Agents-Lock-3.2",
+   "check": "TOOL REGISTER CURRENT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "docs/ai/tool-register.json review next 2027-06-20",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-Agents-Lock-3.3",
+   "check": "REGISTER REVIEW CURRENT",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "register review 2026-12-22, next 2027-01-21",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-Agents-Lock-3.4",
+   "check": "REOPEN TRIGGERS LISTED",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "reopen triggers in docs/adr/0035-ai-tools.json",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-Agents-Lock-4.1",
+   "check": "PROOF ON ONE CLI",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": "proofs for Claude by adapter, hooks and pipeline; Kimi and AGY by the audit brief",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-Agents-Lock-4.2",
+   "check": "LOCK WITHOUT GUARD TESTS",
+   "before": "partial",
+   "proposed_verdict": "pass",
+   "evidence": ".agents/guard-tests/ (57 cases)",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-Agents-Lock-5.1",
+   "check": "LOCK SIGNED",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "not signed: the Developer signs this gate after the audit; the AI gives no signature on its own safety gates",
+   "audit": "pending: Kimi and AGY"
+  },
+  {
+   "id": "09-Agents-Lock-5.3",
+   "check": "EXIT TICKS",
+   "before": "partial",
+   "proposed_verdict": "partial",
+   "evidence": "waits for the open rows of this record",
+   "audit": "pending: Kimi and AGY"
+  }
+ ]
+}

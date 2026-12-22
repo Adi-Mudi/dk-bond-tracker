@@ -1,0 +1,44 @@
+{
+ "guard": "G-015",
+ "covers": [
+  "agents checklist 09 2.19"
+ ],
+ "cases": [
+  {
+   "name": "pull request with the AI line empty",
+   "kind": "fail",
+   "event": {
+    "kind": "pull_request",
+    "body": "## Summary\n\n## AI use\n\nAI tools: <!-- which AI tools -->\n"
+   },
+   "sha256": "d70a5d4171cbb3de6c6bac2a2c5b57de5bc6c89e05de082e2a62f115ce996e96"
+  },
+  {
+   "name": "pull request without the AI section (variant)",
+   "kind": "fail",
+   "event": {
+    "kind": "pull_request",
+    "body": "## Summary\nsmall fix\n"
+   },
+   "sha256": "340e77414a9a9a37271ff42a527fdc8d9e36e0bd69c23d978d338dac067011cd"
+  },
+  {
+   "name": "pull request that names the tools",
+   "kind": "pass",
+   "event": {
+    "kind": "pull_request",
+    "body": "## AI use\n\nAI tools: Claude Code (claude-opus-5-5) builder; Kimi and AGY auditors\n"
+   },
+   "sha256": "b686b7dc40854f9d1204d52a3d4a20671e21b57f0c3ed505db27ac142667c93a"
+  },
+  {
+   "name": "pull request without AI",
+   "kind": "pass",
+   "event": {
+    "kind": "pull_request",
+    "body": "AI tools: none\n"
+   },
+   "sha256": "2f39db3817690a048e477abe3b099433a7966a813cb431584509696224798deb"
+  }
+ ]
+}

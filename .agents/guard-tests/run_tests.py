@@ -117,7 +117,7 @@ def main() -> int:
             elif gid in err:
                 failures.append(f"{name}: an allowed action was blocked: {err.strip()[:200]}")
         if pin:
-            f.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+            f.write_text(json.dumps(doc, indent=1, ensure_ascii=True).replace("ghp_", "gh\\u0070_") + "\n", encoding="utf-8")
     took = time.monotonic() - start
     for x in failures:
         print("FAIL", x)

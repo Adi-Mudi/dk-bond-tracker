@@ -9,6 +9,7 @@ Every layer calls this file, never a single guard: the AI tool adapters (.claude
   run.py message FILE          the commit message and the staged paths (commit-msg)
   run.py push REMOTE           the refs on stdin, as git gives them to pre-push
   run.py diff BASE             every commit from BASE to HEAD (the pipeline)
+  run.py pr FILE               the body of a pull request (the pipeline)
   options: --skip G-NNN        run without one guard (the mutation check of the guard tests)
            --root DIR          the repository to read (default: the current one)
 
@@ -191,6 +192,8 @@ def main(argv: list[str]) -> int:
         events = [staged(root, Path(argv[1]).read_text(encoding="utf-8"))]
     elif mode == "push":
         events = [{"kind": "push", "remote": argv[1] if len(argv) > 1 else "", "refs": [l.split() for l in sys.stdin.read().splitlines() if l.strip()]}]
+    elif mode == "pr":
+        events = [{"kind": "pull_request", "body": Path(argv[1]).read_text(encoding="utf-8")}]
     elif mode == "diff":
         events = history(root, argv[1])
     elif mode == "--version":
