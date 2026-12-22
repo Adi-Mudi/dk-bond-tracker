@@ -76,3 +76,42 @@ def test_agency_names_and_payment_words():
     assert rules.payments_text(1) == "its 1 recorded payment comes with it"
     assert rules.payments_text(3) == "its 3 recorded payments come with it"
     assert rules.month_no("2026-02") == 2026 * 12 + 2
+
+
+def test_not_a_number_and_infinity_are_unreadable():
+    assert rules.unreadable({**BOND, "amount": "NaN"}) == 'the amount "NaN" is not a number'
+    assert rules.unreadable({**BOND, "amount": "inf"}) == 'the amount "inf" is not a number'
+    assert rules.unreadable({**BOND, "expected_yield_pct": "abc"}) == 'the expected yield "abc" is not a number'
+    assert rules.unreadable({**BOND, "face_value": -5}) == 'the face value "-5" is below 0'
+
+
+def test_a_date_must_end_where_the_date_or_its_time_ends():
+    assert rules.day("2026-01-01XYZ") is None
+    assert rules.day("2026-01-01T10:00:00") == "2026-01-01"
+
+
+def test_paid_rows_of_the_old_ledger():
+    assert rules.payment_state(100, "2026-02") == "paid"
+    assert rules.payment_state(0, "2026-02") is None and rules.payment_state(None, "2026-02") is None
+    assert rules.payment_state("abc", "2026-02") == "unreadable"
+    assert rules.payment_state("NaN", "2026-02") == "unreadable"
+    assert rules.payment_state(100, "2026-13") == "unreadable"
+
+
+def test_goal_problems():
+    g = {"monthly_amount": 5000, "start_date": "2026-01-01", "target_end_date": "2030-01-01"}
+    assert rules.goal_problem(g, "Home", "2026-01-01", "2030-01-01") is None
+    assert rules.goal_problem(g, "", "2026-01-01", "2030-01-01") == "the name is missing"
+    assert (
+        rules.goal_problem({**g, "start_date": "soon"}, "Home", None, "2030-01-01")
+        == 'the start date "soon" is not a date'
+    )
+    assert rules.goal_problem({**g, "start_date": None}, "Home", None, "2030-01-01") == "the dates are missing"
+
+
+def test_each_b1_refusal_keeps_its_own_reason():
+    company = "B1: DBC-01 this company already has a bought bond, another watched ISIN, or this ISIN at the same broker"
+    broker = "B1: DBC-01 this ISIN is already on the Watchlist at the same broker"
+    assert rules.refused(Exception(company)) == "its company already has a bought bond that is not finished"
+    assert rules.refused(Exception(broker)) == "the new app's rule B1 refuses it"
+    assert rules.refused(Exception("B10: ISIN and issuer link never change")) == "the new app's rule B10 refuses it"

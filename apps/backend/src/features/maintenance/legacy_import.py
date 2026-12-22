@@ -15,16 +15,15 @@ from contextlib import closing
 from pathlib import Path
 
 from backend.src.features.maintenance import repository, rules
+from backend.src.features.maintenance.legacy_check import HELD, CheckFailed, Left, check
 
 STAY = "Not brought over from the old app"
 COMPLETE = "Please complete this bond"
 SIDE_FILES = ("", "-wal", "-shm", "-journal")
 NO_PRINCIPAL = "From the old app; the principal was not recorded there"
-Left = tuple[str, object, str]  # (bond | goal | payment | incomplete, what names it, why)
 
 
-class CheckFailed(Exception):
-    """The count or paise check of legacy import §2 step 4 found a difference: nothing was changed."""
+CLOCK: dict[str, tuple[dt.date, int]] = {}  # the start's injected clock: run() sets it, copy_rows() reads it
 
 
 def after_step(name: str) -> None:
@@ -40,8 +39,13 @@ class Copy:
         self.goals: dict[object, str] = {}
         self.facts = {r["isin"]: dict(r) for r in old.execute("SELECT * FROM bond_master")}
         self.paid: dict[object, list[dict[str, object]]] = {}
-        for p in old.execute("SELECT * FROM payment_ledger WHERE paid = 1 AND amount > 0 ORDER BY bond_id, month"):
-            self.paid.setdefault(p["bond_id"], []).append(dict(p))
+        self.bad: dict[object, str] = {}  # a bond with a paid row that cannot be read stays, with the reason
+        for row in old.execute("SELECT * FROM payment_ledger WHERE paid = 1 ORDER BY bond_id, month"):
+            p, state = dict(row), rules.payment_state(row["amount"], row["month"])
+            if state == "unreadable":
+                self.bad.setdefault(p["bond_id"], f'a paid payment of the month "{p["month"]}" cannot be read')
+            if state:
+                self.paid.setdefault(p["bond_id"], []).append(p)
 
     def id(self) -> str:
         return rules.new_id(self.now)
@@ -54,8 +58,8 @@ class Copy:
     def goal(self, g: dict[str, object]) -> None:
         start, end = rules.day(g["start_date"]), rules.day(g["target_end_date"])
         name = str(g["name"] or "").strip()
-        if not (name and g["monthly_amount"] is not None and start and end and end > start):
-            why = "the monthly amount is missing" if g["monthly_amount"] is None else "the dates are missing"
+        why = rules.goal_problem(g, name, start, end)
+        if why:
             self.left.append(("goal", g["name"] or g["id"], why))
             return
         gid = self.id()
@@ -74,7 +78,7 @@ class Copy:
                 ),
             )
         except sqlite3.IntegrityError as e:
-            self.left.append(("goal", g["name"] or g["id"], refused(e)))
+            self.left.append(("goal", g["name"] or g["id"], rules.refused(e)))
             return
         self.goals[g["id"]] = gid
 
@@ -98,6 +102,10 @@ class Copy:
         if found:
             return str(found[0])
         iid, face = self.id(), self.pick(isin, bond, "face_value", "face_value")
+        for value, name in ((face, "face value"), (self.pick(isin, bond, "coupon", "coupon_pct"), "coupon")):
+            problem = rules.number_problem(value, name)
+            if problem:
+                raise ValueError(problem)
         self.new.execute(
             "INSERT INTO bond_instrument (id, isin, issuer_company_id, bond_name, issuer_type, is_secured, face_value_minor,"
             " coupon_percent, payout_cycle, credit_rating, rating_agency, maturity_on, listing_status, field_sources,"
@@ -158,6 +166,7 @@ class Copy:
         return pid
 
     def holding(self, pid: str, isin: str, bond: dict[str, object], paid: list[dict[str, object]]) -> None:
+        HELD.add(bond["id"])
         self.new.execute(
             "INSERT INTO holding (bond_position_id, purchase_on, quantity, invested_minor, credit_day, broker_ref)"
             " VALUES (?, ?, ?, ?, ?, ?)",
@@ -178,7 +187,7 @@ class Copy:
             net = rules.paise(p["amount"])
             tds = rules.tds_of(net) if p["tds_applied"] else 0
             last = ends and n == len(paid) - 1
-            kind = "maturityRedemption" if last else "interestAfterTds" if tds else "grossInterest"
+            kind = "maturityRedemption" if last else "interestAfterTds" if p["tds_applied"] else "grossInterest"
             self.new.execute(
                 "INSERT INTO monthly_payment (id, holding_id, payout_month, cycle_number, payment_type, principal_minor,"
                 " tds_minor, received_minor, remarks_chip, note, recorded_at) VALUES (?, ?, ?, ?, ?, 0, ?, ?, 'other', ?, ?)",
@@ -203,7 +212,7 @@ class Copy:
         try:
             if not rules.isin_ok(isin):
                 raise ValueError("the ISIN is not valid")
-            bad = rules.unreadable(bond)
+            bad = rules.unreadable(bond) or self.bad.get(bond["id"])
             if bad:
                 raise ValueError(bad)
             iid = self.instrument(isin, bond)
@@ -228,8 +237,9 @@ class Copy:
         except (ValueError, sqlite3.IntegrityError) as e:
             self.new.execute("ROLLBACK TO one")
             self.new.execute("RELEASE one")
+            HELD.discard(bond["id"])
             self.left = [x for x in self.left if not (x[0] == "payment" and x[1] in {p["id"] for p in paid})]
-            why = str(e) if isinstance(e, ValueError) else refused(e)
+            why = str(e) if isinstance(e, ValueError) else rules.refused(e)
             self.left.append(("bond", isin or bond["id"], why))
             self.left += [("payment", p["id"], "its bond was not imported") for p in paid]
 
@@ -251,44 +261,10 @@ class Copy:
         return self.left
 
 
-def refused(e: sqlite3.IntegrityError) -> str:
-    text = str(e)
-    if text.startswith("B1"):
-        return "its company already has a bought bond that is not finished"
-    return f"the new app's rule {text.split(': ', 1)[-1].split()[0]} refuses it"
-
-
-CLOCK: dict[str, tuple[dt.date, int]] = {}  # the start's injected clock: run() sets it, copy_rows() reads it
-
-
 def copy_rows(old: sqlite3.Connection, new: sqlite3.Connection) -> list[Left]:
     """Copies every old row that fits; returns the rows that stay only in legacy-bonds.db, each with its reason."""
     today, now_ms = CLOCK["start"]
     return Copy(old, new, today, now_ms).all()
-
-
-def check(old: sqlite3.Connection, new: sqlite3.Connection, left: list[Left]) -> None:
-    """legacy import §2 step 4: every old row is in the new file or on the list, and the paise totals agree."""
-
-    def n(sql: str, c: sqlite3.Connection = old) -> int:
-        return int(c.execute(sql).fetchone()[0] or 0)
-
-    def gone(kind: str) -> int:
-        return sum(1 for x in left if x[0] == kind)
-
-    paid = "FROM payment_ledger WHERE paid = 1 AND amount > 0"
-    if n("SELECT count(*) FROM bonds") != n("SELECT count(*) FROM bond_position", new) + gone("bond"):
-        raise CheckFailed("bond count")
-    if n(f"SELECT count(*) {paid}") != n(
-        "SELECT count(*) FROM monthly_payment WHERE recorded_at IS NOT NULL", new
-    ) + gone("payment"):
-        raise CheckFailed("payment count")
-    if n("SELECT count(*) FROM financial_goals") != n("SELECT count(*) FROM goal", new) + gone("goal"):
-        raise CheckFailed("goal count")
-    stays = {x[1] for x in left if x[0] == "payment"}
-    money = sum(rules.paise(r[1]) for r in old.execute(f"SELECT id, amount {paid}") if r[0] not in stays)
-    if money != n("SELECT sum(received_minor) FROM monthly_payment", new):
-        raise CheckFailed("payment total")
 
 
 def is_old(path: Path) -> bool:
@@ -338,6 +314,7 @@ def import_file(
             repository.add_app_settings(
                 new, rules.new_id(now_ms), rules.new_id(now_ms)
             )  # its company limit is read below
+            HELD.clear()
             left = copy_rows(old, new)
             after_step("in the import")
             check(old, new, left)
@@ -346,7 +323,7 @@ def import_file(
                 raise CheckFailed("foreign keys")
             new.execute("COMMIT")
             new.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-        except CheckFailed:
+        except BaseException:  # any failure (a check, a full disk, a stop): no half-made bonds.new.db stays
             new.close()
             remove(fresh)
             raise
@@ -380,6 +357,8 @@ def run(folder: Path, make: Callable[[Path], sqlite3.Connection], today: dt.date
     CLOCK["start"] = (today, now_ms)
     if is_old(live):
         left = import_file(live, fresh, make, today, now_ms)
+        if kept.exists():  # an earlier import's safety copy is kept under its own name, never overwritten
+            os.replace(kept, folder / f"legacy-bonds-{now_ms}.db")
         os.replace(live, kept)
         after_step("between the renames")
     if not live.exists() and kept.exists() and fresh.exists():

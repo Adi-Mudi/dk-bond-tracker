@@ -19,7 +19,18 @@ AGENCIES = {
 }
 CYCLE_MONTHS = {"quarterly": 3, "annual": 12}
 DATE_FIELDS = ("purchase_date", "start_date", "end_date", "maturity_date")
-NUMBER_FIELDS = (("amount", "amount"), ("qty", "quantity"), ("watch_investment", "watch investment"))
+NUMBER_FIELDS = (
+    ("amount", "amount"),
+    ("qty", "quantity"),
+    ("watch_investment", "watch investment"),
+    ("face_value", "face value"),
+    ("coupon_pct", "coupon"),
+    ("expected_yield_pct", "expected yield"),
+)
+DATE = re.compile(
+    r"\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2}(:\d{2}(\.\d+)?)?)?"
+)  # a date, or a date and a time of the old app
+MONTH = re.compile(r"\d{4}-(0[1-9]|1[0-2])")
 
 
 def new_id(now_ms: int) -> str:
@@ -53,8 +64,8 @@ def percent(value: object) -> int | None:
 
 
 def day(value: object) -> str | None:
-    """A real date as YYYY-MM-DD, or None."""
-    if not value:
+    """A real date as YYYY-MM-DD, or None. Anything after the date other than a time makes it unreadable."""
+    if not value or not DATE.fullmatch(str(value)):
         return None
     try:
         return dt.date.fromisoformat(str(value)[:10]).isoformat()
@@ -84,7 +95,33 @@ def whole(value: object) -> int | None:
         n = number(value)
     except InvalidOperation:
         return None
-    return int(n) if n == int(n) and n >= 1 else None
+    return int(n) if n.is_finite() and n == int(n) and n >= 1 else None
+
+
+def number_problem(value: object, name: str) -> str | None:
+    """Why a given value is not a number of 0 or more (NaN and infinity are not numbers here), or None."""
+    if not given(value):
+        return None
+    try:
+        n = number(value)
+    except InvalidOperation:
+        return f'the {name} "{value}" is not a number'
+    if not n.is_finite():
+        return f'the {name} "{value}" is not a number'
+    return f'the {name} "{value}" is below 0' if n < 0 else None
+
+
+def payment_state(amount: object, month: object) -> str | None:
+    """A paid row of the old ledger: 'paid' (it comes over), 'unreadable' (its bond stays), or None (no payment)."""
+    try:
+        n = number(amount)
+    except InvalidOperation:
+        return "unreadable" if given(amount) else None
+    if not n.is_finite():
+        return "unreadable"
+    if n <= 0:
+        return None
+    return "paid" if MONTH.fullmatch(str(month or "")) else "unreadable"
 
 
 def unreadable(bond: dict[str, object]) -> str | None:
@@ -93,13 +130,9 @@ def unreadable(bond: dict[str, object]) -> str | None:
         if given(bond[key]) and not day(bond[key]):
             return f'the {key.replace("_", " ")} "{bond[key]}" is not a date'
     for key, name in NUMBER_FIELDS:
-        if given(bond[key]):
-            try:
-                n = number(bond[key])
-            except InvalidOperation:
-                return f'the {name} "{bond[key]}" is not a number'
-            if n < 0:
-                return f'the {name} "{bond[key]}" is below 0'
+        problem = number_problem(bond.get(key), name)
+        if problem:
+            return problem
     return None
 
 
@@ -130,3 +163,29 @@ def tds_of(net_paise: int) -> int:
 
 def payments_text(n: int) -> str:
     return f"its {n} recorded payment{'' if n == 1 else 's'} come{'s' if n == 1 else ''} with it"
+
+
+def goal_problem(g: dict[str, object], name: str, start: str | None, end: str | None) -> str | None:
+    """Why an old goal stays in legacy-bonds.db, or None (FR-006, XC-2)."""
+    if not name:
+        return "the name is missing"
+    if not given(g["monthly_amount"]):
+        return "the monthly amount is missing"
+    problem = number_problem(g["monthly_amount"], "monthly amount")
+    if problem:
+        return problem
+    for key, label, value in (("start_date", "start date", start), ("target_end_date", "end date", end)):
+        if given(g[key]) and not value:
+            return f'the {label} "{g[key]}" is not a date'
+    if not (start and end):
+        return "the dates are missing"
+    return None if end > start else "the end date is not after the start date"
+
+
+def refused(e: Exception) -> str:
+    """The words for a row the new app's own rules refuse (spec Alert copy): the company rule has its own words; every
+    other refusal names its rule, so the B1 reasons of the same ISIN at a broker or another company's name stay apart."""
+    text = str(e)
+    if text.startswith("B1:") and "already has a bought bond" in text:
+        return "its company already has a bought bond that is not finished"
+    return f"the new app's rule {text.split(':', 1)[0]} refuses it"

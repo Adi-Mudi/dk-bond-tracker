@@ -1,8 +1,8 @@
 """FEAT-236 First start: acceptance tests written before the code (implementation step 7, checkpoint 7.4).
 
 Spec: docs/specs/FEAT-236.md (criteria AC-1 … AC-8, XC-1 … XC-6, cases TC-1 … TC-28).
-Each test that waits for the feature is marked xfail(strict=True): it must fail now, and the run fails as soon as
-it passes, so the builder removes the mark in the same change that makes it pass (step 10).
+They were written first and marked xfail(strict=True), so each failed until the code was built; the marks went in
+the change that made them pass (step 10, commit 26f7317e).
 
 The old app's file is built here with the old schema of legacy/src/db.py, read only, in the same way as the design
 proof design/db/verification/legacy_import_proof.py. Test data is synthetic; no real bonds.db is used.
@@ -573,18 +573,29 @@ def test_FEAT236_XC6_TC23_kill_at_a_random_moment(tmp_path):
     import random
     import time
 
-    for run in range(20):
-        folder = tmp_path / str(run)
-        folder.mkdir()
-        totals = ac3_old_file(folder)
+    def engine_for(folder):
         code = ONE_START.format(
             apps=str(ROOT / "apps"),
             tools=str(ROOT / "tools/db-changelog"),
             folder=str(folder),
             changelog=str(CHANGELOG),
         )
-        engine = subprocess.Popen([sys.executable, "-c", code])  # noqa: S603 - this test's own start code
-        time.sleep(random.uniform(0, 1.5))  # noqa: S311 - a test moment, not a secret
+        return subprocess.Popen([sys.executable, "-c", code])  # noqa: S603 - this test's own start code
+
+    calibrate = (
+        tmp_path / "whole start"
+    )  # how long one start takes here, so every kill falls inside a start (AGY S1013)
+    calibrate.mkdir()
+    ac3_old_file(calibrate)
+    began = time.monotonic()
+    engine_for(calibrate).wait()
+    whole = time.monotonic() - began
+    for run in range(20):
+        folder = tmp_path / str(run)
+        folder.mkdir()
+        totals = ac3_old_file(folder)
+        engine = engine_for(folder)
+        time.sleep(random.uniform(0, whole))  # noqa: S311 - a test moment, not a secret
         engine.kill()
         engine.wait()
         start(folder)

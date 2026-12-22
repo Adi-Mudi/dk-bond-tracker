@@ -1,7 +1,7 @@
 {
   "id": "FEAT-236-step11",
   "title": "FEAT-236 First start — step 11, Build the service layer",
-  "version": "0.1.0-dev.1+first-start-service",
+  "version": "0.1.0-dev.2+audit-round-1-repairs",
   "status": "11.1 to 11.5 pass or n/a; audit pending",
   "owner": "Claude (tech lead); signed by the Developer",
   "date": "2026-12-23",
@@ -10,8 +10,8 @@
   "spec": "docs/specs/FEAT-236.md",
   "rtm_row": "FEAT-236",
   "auditors": {
-    "AGY": "pending",
-    "Kimi": "pending"
+    "AGY": "round 1 FAIL (4 real, 5 minor) — repaired; round 2 pending",
+    "Kimi": "round 1 FAIL (2 real, 6 minor) — repaired; round 2 pending"
   },
   "flow": "tools/implementation-flow-checklist.json step 11 (one copy per feature)",
   "commit": "26f7317e",
@@ -24,7 +24,7 @@
         "apps/backend/src/features/maintenance/legacy_import.py",
         "apps/backend/src/features/maintenance/service.py"
       ],
-      "note": "CheckFailed (the count or paise check), and the database's own errors; no HTTP code anywhere in features/maintenance (import-linter: no flask or werkzeug below the controller, KEPT)"
+      "note": "CheckFailed (the count, paise and invested checks, legacy_check.py), and the database's own errors; no HTTP code anywhere in features/maintenance (import-linter: no flask or werkzeug below the controller, KEPT). An unreadable old value is not an error: its row stays with an Alert"
     },
     {
       "id": "11.2",
@@ -51,16 +51,17 @@
         "apps/backend/tests/test_maintenance_rules.py",
         "apps/backend/tests/test_feat236_first_start.py"
       ],
-      "note": "each rule of rules.py has its own test (9 tests), and each acceptance criterion AC-1 … AC-8 and XC-1 … XC-6 its test case"
+      "note": "each rule of rules.py has its own test (14 tests in test_maintenance_rules.py), each criterion AC-1 … AC-8 and XC-1 … XC-6 its case, and each bad old value of the audit its test (test_feat236_bad_old_values.py)"
     },
     {
       "id": "11.5",
       "title": "ERROR PATHS TESTED",
       "status": "pass",
       "evidence": [
-        "apps/backend/tests/test_feat236_first_start.py"
+        "apps/backend/tests/test_feat236_first_start.py",
+        "apps/backend/tests/test_feat236_bad_old_values.py"
       ],
-      "note": "spec §5 error steps: 1 (TC-2), 2 (TC-12), 4 (TC-13), 5 (TC-16), 6 and every stop (TC-15, TC-23); step 3 (disk error) and 7 (migration) share the db_open_failed path of TC-12; step 8 (port taken) is the existing engine-start test"
+      "note": "spec §5 error steps, each with its own test: 1 (TC-2), 2 (TC-12), 3 a database or disk error (test_a_database_error_in_the_import_changes_nothing), 4 the count check (TC-13), the paise and invested checks (test_a_wrong_paise_total_fails_the_check, test_invested_total_is_checked_before_the_commit), 5 (TC-16), 6 and every stop (TC-15, TC-23), 7 a migration error (the db_open_failed path of TC-12), 8 the port taken (test_a_taken_port_stops_the_engine_after_a_safe_start)"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "id": "FEAT-236-step13",
   "title": "FEAT-236 First start — step 13, Test the API as one piece",
-  "version": "0.1.0-dev.1+engine-tests-green",
+  "version": "0.1.0-dev.2+audit-round-1-repairs",
   "status": "13.1, 13.2 n/a; 13.3 to 13.5 pass; audit pending",
   "owner": "Claude (tech lead); signed by the Developer",
   "date": "2026-12-23",
@@ -10,8 +10,8 @@
   "spec": "docs/specs/FEAT-236.md",
   "rtm_row": "FEAT-236",
   "auditors": {
-    "AGY": "pending",
-    "Kimi": "pending"
+    "AGY": "round 1 FAIL (4 real, 5 minor) — repaired; round 2 pending",
+    "Kimi": "round 1 FAIL (2 real, 6 minor) — repaired; round 2 pending"
   },
   "flow": "tools/implementation-flow-checklist.json step 13 (one copy per feature)",
   "commit": "26f7317e",
@@ -37,7 +37,7 @@
       "evidence": [
         "config/scripts/check_coverage.py"
       ],
-      "note": "make coverage: 336 of 356 changed lines tested (94%) before the rule tests were added; at least 80% is needed"
+      "note": "make coverage: 373 of 385 changed lines tested (97%); at least 80% is needed"
     },
     {
       "id": "13.4",
@@ -46,19 +46,20 @@
       "evidence": [
         "apps/backend/.importlinter.ini"
       ],
-      "note": "lint-imports: 5 contracts kept, 0 broken (maintenance now in the active rules)"
+      "note": "lint-imports: 5 contracts kept, 0 broken (maintenance in the active rules); files under the 400-line limit (test_code_rules)"
     },
     {
       "id": "13.5",
       "title": "ALL BACK-END TESTS PASS",
       "status": "pass",
       "evidence": [],
-      "note": "make test: 326 passed, 0 expected failures left (before: 300 passed, 26 waiting); Flutter 108 passed; make check, make lint and the security scan pass"
+      "note": "make test: 351 passed, 0 expected failures; Flutter 108 passed; make check, make lint, the security scan and the lock check pass"
     }
   ],
   "open_for_step_17": [
     "TC-14 (fault screen on the phone with a foreign file)",
     "TC-22 (500 bonds and 10,000 payments, 20 starts on the reference phone within 10 s; 1.4 s on the build computer)",
     "TC-27 (install over the old app 1.0.8, 1.0.9 and 1.0.12 on an emulator)"
-  ]
+  ],
+  "runbook": "observability/runbooks/db-open-failed.md — the failed first start (CR-OBS-03 in observability/lock-record.json); closes the spec condition and handoff line 6.7"
 }
