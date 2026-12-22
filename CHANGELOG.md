@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-22 — 2.3.0+ai-use-disclosure-guard-and-proposed
+
+### Added
+
+- agents: AI-use disclosure guard and proposed C4 verdicts (4ea20f55)
+- agents: AI guards, mistake register and AI records (C4) (b0802ae2)
+
+### Fixed
+
+- agents: the folder check passes on a fresh copy (f1465a5e)
+- agents: repair round 2 of the AI guards audit (S8C4) (da19c371)
+- agents: repair the Kimi audit of the AI guards (S8C4 round 1) (db3a9edc)
+- agents: repair the AGY audit of the AI guards (S8C4 round 1) (9d108779)
+
 ## [2.2.15] - 2026-12-22 — 2.2.15+feature-sequence-with-two-stops
 
 ### Changed
