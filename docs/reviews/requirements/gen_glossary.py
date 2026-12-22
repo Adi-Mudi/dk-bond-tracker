@@ -12,8 +12,9 @@ docs/planning/glossary.csv is the source (edited by hand, one row per term). On 
     python3 -B docs/reviews/requirements/gen_glossary.py          # write
     python3 -B docs/reviews/requirements/gen_glossary.py --check  # fail when stale or invalid
 """
-import csv, html, io, json, re, sys
+import csv, io, json, re, sys
 from pathlib import Path
+from html.parser import HTMLParser
 
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
@@ -28,12 +29,38 @@ ABBR = {"DB": "database", "DKBT": "DK Bond Tracker", "FAB": "floating action but
         "SLI": "service level indicator", "SLO": "service level objective"}
 
 
+class _Text(HTMLParser):
+    """The visible text of a page: script and style content left out, in any letter case."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts, self.skip = [], 0
+
+    def handle_starttag(self, tag, attrs):
+        self.skip += tag in ("script", "style")
+        self.parts.append(" ")
+
+    def handle_endtag(self, tag):
+        self.skip -= tag in ("script", "style") and self.skip > 0
+        self.parts.append(" ")
+
+    def handle_data(self, data):
+        if not self.skip:
+            self.parts.append(data)
+
+
+def visible_text(page):
+    p = _Text()
+    p.feed(page)
+    p.close()
+    return "".join(p.parts)
+
+
 def board_text():
     out = []
     for f in sorted(P("design/frontend/stitch/confirmed").rglob("*.html")):
         s = f.read_text(encoding="utf-8", errors="ignore")
-        s = re.sub(r"<script.*?</script>|<style.*?</style>", " ", s, flags=re.S)
-        out.append(html.unescape(re.sub(r"<[^>]+>", " ", s)))
+        out.append(visible_text(s))
     return re.sub(r"\s+", " ", " ".join(out)).lower()
 
 
