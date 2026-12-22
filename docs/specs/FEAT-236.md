@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Feature | FEAT-236 First start |
-| Spec version | 0.8.0 |
-| Status | In review |
+| Spec version | 0.9.0 |
+| Status | Approved |
 | Template | 1.0.0 |
 | User story | As the engine, when the app starts and finds no database of its own (trigger: the first start after an install or after the update over the old app), I want to create the starting rows and bring over every row of the old app, so that the owner opens the new app with the bonds, payments and goals the old app held. |
 | Page and design | Engine (no screen) · `locked back-end design design/backend/async-jobs/async-catalog.json` |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; OpenCode, Kimi and AGY review |
 | Outline approval | PROVISIONAL — Claude for the Developer (delegation of 2026-12-17), 2026-12-22; the Developer signs at the end |
 | Reviewer | pending — OpenCode, Kimi and AGY (independent auditors, not the author), step 7 audit |
-| Content hash | 34a817f7fac6f82cb3e17bbcf6a50eceed8ffc279c3c74f010532b43876d71b0 |
+| Content hash | b8219b8dbba9ace5ef408e301d5d214e06f1aa980108bc7697a6d72b68e4f7d8 |
 
 ## 1. Goal and non-goals
 
@@ -426,30 +426,30 @@ None open: this spec holds no clarification marker, and no unknown can change th
 
 | Field | Value |
 |---|---|
-| Spec version reviewed | 0.5.0 (round 1), 0.7.0 (round 2), 0.8.0 (round 2 repairs, checked by Claude) |
+| Spec version reviewed | 0.5.0 (round 1), 0.7.0 (round 2), 0.8.0 (round 2 repairs, checked by Claude); approved as 0.9.0 (lock record `docs/planning/locks/FEAT-236-v0.9.0.json`) |
 | Review checklist | `docs/specs/README.md` §12, template 1.0.0 |
 | Reviewers by role | OpenCode — developer reviewer; Kimi — tester; AGY — security reviewer; the Developer — product owner (PROVISIONAL, signs at the end). No designer: the feature has no screen. |
 | Where | the step 7 audit of the implementation flow and its pull request into `feat` |
-| In review → verdict | 2026-12-22 → round 1 on 0.5.0: FAIL from all three (AGY 3 real, Kimi 11 real, OpenCode 7 real, 4 of them found by all three); repaired in 0.6.0 and 0.7.0; round 2 pending |
-| Outcome | pending |
-| Rationale | pending — written with the verdict |
+| In review → verdict | 2026-12-22 → 2026-12-22 (within the 2 working days). Round 1 on 0.5.0: FAIL from all three (AGY 3 real, Kimi 11 real, OpenCode 7 real, 4 of them found by all three), repaired in 0.6.0 and 0.7.0. Round 2 on 0.7.0: AGY PASS-WITH-MINORS (0 real, 2 minor); Kimi FAIL (3 real, 8 minor); OpenCode FAIL (3 real, 2 minor); all repaired in 0.8.0. Round 2 was the last round (at most 2): the repairs were checked by Claude with the spec lint, the legacy import proof, the tests and the project checks, not audited again. |
+| Outcome | approved with conditions |
+| Rationale | Every real finding of both rounds is repaired and checked; the legacy import proof runs the import with a stop at each of the six stop points and keeps every old row; 30 acceptance tests are written first (26 fail for the right reason, 4 already hold). |
 | Open risks | an old app version older than 1.0.8 cannot be updated in place — accepted risk, owner the Developer (§3 row 13) |
-| Conditions and deadlines | pending — written with the verdict |
-| Follow-ups | none yet |
+| Conditions and deadlines | (1) the AI Build Gate (condition C4 of `docs/build/build-plan.json`) is closed before step 8 — checkpoint 7.7; (2) the manual cases TC-14, TC-22 and TC-27 are run at step 15 before the release; (3) the runbook entry for a failed first start is written in the build (step 10), handoff line 6.7 |
+| Follow-ups | the size (OQ-12, handoff 6.1); the success-measure date and the review date when the version 1 release date is fixed (handoff 4.9, 4.11) |
 
 ### Review items
 
 | Item | Status | Note |
 |---|---|---|
-| Clarity | pending | terms defined once; exact copy |
-| Completeness | pending | every step has its error path (§5) |
-| Consistency | pending | the legacy import design and the seed plan agree with §2 |
-| Correctness | pending | every number has its source (10 s start budget, 11 seed rows, paise rule) |
-| Testability | pending | 28 cases, each for one criterion (§8) |
-| Scope | pending | one problem; seven named non-goals |
-| Contracts and data | pending | no contract or schema change (§12) |
-| Release safety | pending | roll forward; `legacy-bonds.db` kept (§12) |
-| Dependencies | pending | none before it; every later feature reads its rows (§4) |
+| Clarity | pass | terms defined once; the exact Alert copy of the import is in the terms |
+| Completeness | pass | every step has its error path (§5); six stop points |
+| Consistency | pass | the legacy import design, its proof and the seed plan agree with §2 |
+| Correctness | pass | every number has its source (10 s start budget, 11 seed rows, paise rule, company maximum) |
+| Testability | pass | 28 cases, each for one criterion (§8) |
+| Scope | pass | one problem; seven named non-goals |
+| Contracts and data | pass | no contract or schema change (§12); the import design changed under CR-023 |
+| Release safety | pass | roll forward; `legacy-bonds.db` kept (§12) |
+| Dependencies | pass | none before it; every later feature reads its rows (§4) |
 
 ## 11. Four-layer outline
 
@@ -536,7 +536,8 @@ All three hold, so no deprecation window is needed.
 ## 13. Approval and version history
 
 - **Outline approval (pass 1):** header, §1 and §11 approved PROVISIONAL on 2026-12-22 for the Developer (product owner and tech lead), recorded by Claude under the Developer's delegation of 2026-12-17; the Developer signs at the end.
-- **Approval of the whole spec:** pending — the step 7 audit by OpenCode, Kimi and AGY.
+- **Approval of the whole spec:** version 0.9.0 approved with conditions on 2026-12-22 (§10), PROVISIONAL — recorded by Claude under the Developer's delegation of 2026-12-17; the Developer signs at the end. `docs/planning/locks/FEAT-236-v0.9.0.json` holds the SHA-256 of §1–§12 (checked by `tools/versioning/check_locks.py`). Any later edit is a new version with its reason and a new review.
+- **Readiness:** conditionally ready — the build (step 10) starts after the AI Build Gate (C4) is closed at checkpoint 7.7; the open handoff lines are 4.9, 4.11 (dates set with the version 1 release date), 6.1 (size, OQ-12) and 6.7 (runbook entry, written in the build).
 - **Version history:**
   1. 0.1.0 · 2026-12-22 · scaffold from the locked sources (gen_feature_spec.py, engine features read from the database CRUD rows SYS-INSTALL and SYS-LEGACY-IMPORT).
   2. 0.2.0 · 2026-12-22 · pass 1 written (user story, §1) and the outline approved PROVISIONAL.
@@ -544,20 +545,21 @@ All three hold, so no deprecation window is needed.
   4. 0.6.0 · 2026-12-22 · audit round 1 (AGY, Kimi, OpenCode): every old Google key removed, the client secret included; unreadable values are not missing ones; ISIN INE601U07236 with a valid check digit; the log event is `job_finished` of the catalog; the failed check leaves no `bonds.new.db` (CR-023).
   5. 0.7.0 · 2026-12-22 · audit round 1 (Kimi): start budget 10 s (NFR-REL-005) instead of the job timeout; connection refused while starting; AC-8 and FR-011, FR-012 for finished bonds, the company limit and the company rule; part of a unit in FR-007 and AC-5; TC-24 … TC-27; element IDs in the Data lines; stricter tests; handoff lines 1.3, 4.11, 6.7, 8.4, 8.6 partial.
   6. 0.8.0 · 2026-12-22 · audit round 2 (AGY, Kimi, OpenCode): XC-5 in the worst case of NFR-REL-005; an amount of 0 is a value, below 0 stays (XC-2, TC-28); the full Alert copy of the import; six stop points; company maximum in FR-012; health wording; the database-name rule in the app check (TC-17, TC-18 hold now).
+  7. 0.9.0 · 2026-12-22 · approved with conditions (§10), PROVISIONAL; handoff lines closed with the verdict; readiness line; lock record v0.9.0.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 
-Run 2026-12-22 on spec version 0.5.0 and re-run on 0.8.0 for the lines its changes touch, before the review verdict; the lines that wait for the verdict are partial and close with it (§10).
+Run 2026-12-22 on spec version 0.5.0 and re-run on 0.8.0 for the lines its changes touch; the lines that waited for the verdict were closed with it on 0.9.0 (§10).
 
 | Line | Check | Result | Evidence |
 |---|---|---|---|
 | 1.1 | Spec in review | pass | docs/specs/FEAT-236.md header Status In review, §13 — version and content hash recorded |
 | 1.2 | Spec lint passes | pass | check_feature_specs.py — 0 errors |
-| 1.3 | Feature spec subtab exits ticked | partial | docs/specs/README.md template 1.0.0 — every section of the template is present; the exits of FEAT-236 are recorded with the verdict of the step 7 audit (docs/build/FEAT-236-step7.json) |
+| 1.3 | Feature spec subtab exits ticked | pass | docs/build/FEAT-236-step7.json — the exits of FEAT-236 recorded with the verdict of the step 7 audit (§10) |
 | 2.1 | One checklist for every feature | pass | docs/specs/README.md §12 rule 13; docs/specs/FEAT-236.md §13 — checklist 1.0.0 (tools/checklists/requirements/09_handoff-checklist.json); the filled copy is §13 |
 | 2.2 | Not applicable needs a reason | pass | docs/specs/FEAT-236.md §2, §3, §12, §13 — every not-applicable line has its reason |
 | 2.3 | Order fixed | pass | docs/specs/FEAT-236.md §13 — order: four-layer outline → completeness → design readiness → engineering readiness → sign-offs → approval |
-| 2.4 | Gate rule | partial | docs/specs/README.md §12 rule 13 — the build (step 10) waits for the Approved status; the verdict of the step 7 audit sets it |
+| 2.4 | Gate rule | pass | docs/specs/README.md §12 rule 13 — the build (step 10) waits for the Approved status; Approved 2026-12-22 (§10) |
 | 2.5 | Self-contained lines | pass | tools/checklists/requirements/09_handoff-checklist.json — each line carries its own pass condition |
 | 2.6 | Evidence link per tick | pass | docs/specs/FEAT-236.md §13 — every line names its evidence |
 | 2.7 | Re-run on a new version | pass | docs/specs/README.md §12 rule 9 — a new spec version re-runs the lines its change touches |
@@ -584,7 +586,7 @@ Run 2026-12-22 on spec version 0.5.0 and re-run on 0.8.0 for the lines its chang
 | 4.15 | Glossary terms used | pass | docs/specs/FEAT-236.md header Glossary terms; lint — terms checked against the glossary |
 | 4.16 | Risk class set | pass | docs/specs/FEAT-236.md header — risk class Normal; review depth: full (three auditors) |
 | 4.17 | Ai-drafted content checked | pass | docs/specs/FEAT-236.md header Drafted by — AI drafting marked; checked by the three auditors |
-| 4.18 | Readiness rating | partial | docs/specs/FEAT-236.md §13 — the readiness line is written with the verdict |
+| 4.18 | Readiness rating | pass | docs/specs/FEAT-236.md §13 — readiness line: conditionally ready |
 | 5.1 | Screens at the baseline | pass | docs/planning/locks/front-end-design-v1.1.0.json — the fault board is locked; the feature has no screen of its own |
 | 5.2 | All states designed | pass | docs/specs/FEAT-236.md §5 Screen states — start and fault screens are on the locked boards; no other state is the feature's |
 | 5.3 | Annotations present | pass | docs/specs/FEAT-236.md §2 XC-7 — not applicable — no screen of its own |
@@ -606,24 +608,24 @@ Run 2026-12-22 on spec version 0.5.0 and re-run on 0.8.0 for the lines its chang
 | 6.12 | Constraints checked | pass | docs/specs/FEAT-236.md header Constraints — DC IDs checked; none broken |
 | 6.13 | Old app versions covered | pass | docs/specs/FEAT-236.md §3 rows 13 and 27, §12 — 1.0.8 to 1.0.12 in place; 1.0.7 an accepted risk |
 | 6.14 | Feature order respected | pass | docs/build/feature-order.json — seq 1, no dependency |
-| 7.1 | Security sign-off for high-risk features | partial | docs/specs/FEAT-236.md §10 — AGY reviews as security reviewer in the step 7 audit |
-| 7.2 | Privacy sign-off when personal data changes | partial | docs/specs/FEAT-236.md §2 XC-3, §11 Privacy — every old Google key is removed; signed with the verdict |
-| 7.3 | Three amigos agreement | partial | docs/specs/FEAT-236.md §10 — the Developer (product), OpenCode (development) and Kimi (test) read and agree in the step 7 audit |
-| 7.4 | Handoff walkthrough recorded | partial | docs/specs/FEAT-236.md §10 — the builder is Claude; the walkthrough is the step 7 audit's reading, recorded with the verdict |
+| 7.1 | Security sign-off for high-risk features | pass | docs/specs/FEAT-236.md §10 — AGY, the security reviewer, PASS-WITH-MINORS in round 2; its round 1 findings repaired |
+| 7.2 | Privacy sign-off when personal data changes | pass | docs/specs/FEAT-236.md §2 XC-3, §11 Privacy — every old Google key is removed; checked in both audit rounds and signed with the verdict (§10) |
+| 7.3 | Three amigos agreement | pass | docs/specs/FEAT-236.md §10 — the Developer (product, PROVISIONAL), OpenCode (development) and Kimi (test) read it in both audit rounds; every finding repaired |
+| 7.4 | Handoff walkthrough recorded | pass | docs/specs/FEAT-236.md §10 — the builder is Claude; the walkthrough is the reading of both audit rounds, recorded with the verdict |
 | 7.5 | Store and legal updates planned | pass | docs/specs/FEAT-236.md §12 — not applicable — no Play form (ADR-0007); no new data or permission |
 | 7.6 | Support and docs planned | pass | docs/specs/FEAT-236.md §12 — the release-note line, owner the Developer, with the feature's pull request |
 | 7.7 | Cost approved | pass | docs/specs/FEAT-236.md §12 — not applicable — 0 money (DC-016) |
-| 8.1 | Reviewer and date recorded | partial | docs/specs/FEAT-236.md header Reviewer, §10 — OpenCode, Kimi and AGY, not the author; date with the verdict |
-| 8.2 | Version and hash recorded | pass | docs/specs/FEAT-236.md header Content hash, §13 — version 0.8.0 |
-| 8.3 | Status flipped | partial | docs/specs/FEAT-236.md header Status — In review; Approved with the verdict and the lock record |
-| 8.4 | Issue and traceability rows created | partial | docs/planning/traceability-matrix.csv row FEAT-236 — TC-1 … TC-27; the FRs trace to their criteria and cases in the spec §2 and §8; issues 494 and 495 (docs/build/FEAT-236-step7.json); complete when the spec is Approved |
+| 8.1 | Reviewer and date recorded | pass | docs/specs/FEAT-236.md header Reviewer, §10 — OpenCode, Kimi and AGY, not the author; verdict 2026-12-22 |
+| 8.2 | Version and hash recorded | pass | docs/specs/FEAT-236.md header Content hash, §13 — version 0.9.0 |
+| 8.3 | Status flipped | pass | docs/specs/FEAT-236.md header Status — Approved; lock record docs/planning/locks/FEAT-236-v0.9.0.json |
+| 8.4 | Issue and traceability rows created | pass | docs/planning/traceability-matrix.csv row FEAT-236 — TC-1 … TC-28; the FRs trace to their criteria and cases in the spec §2 and §8; issues 494 and 495 (docs/build/FEAT-236-step7.json) |
 | 8.5 | Checklist version recorded | pass | docs/specs/FEAT-236.md §13 — checklist 1.0.0 |
-| 8.6 | Readiness measured | partial | docs/specs/README.md §12 rule 14 — time in review from the §10 dates; the end date is the verdict |
+| 8.6 | Readiness measured | pass | docs/specs/README.md §12 rule 14 — in review 2026-12-22, verdict 2026-12-22: 0 working days |
 | 9.1 | Ticks without evidence | pass | docs/specs/FEAT-236.md §13 — avoided — every line has evidence |
-| 9.2 | File drop handoff | partial | docs/specs/FEAT-236.md §10 — the reading of the audit (7.4) is still to come |
+| 9.2 | File drop handoff | pass | docs/specs/FEAT-236.md §10 — the reading of both audit rounds is the handoff (7.4); the spec, the tests and the step 7 record are in the repository |
 | 9.3 | Design still moving | pass | docs/planning/locks/front-end-design-v1.1.0.json — avoided — the boards are locked |
 | 9.4 | Silent not-applicable | pass | docs/specs/FEAT-236.md §13 — avoided — every not-applicable has a reason |
 | 9.5 | Contract assumed | pass | not applicable — no contract operation |
 | 9.6 | Checklist frozen in time | pass | docs/specs/README.md §12 rule 14 — avoided — escapes add lines |
 | 10.1 | All groups ticked | pass | this record — groups 1–9 each answered |
-| 10.2 | Exit ticks | partial | docs/specs/FEAT-236.md §10 — waits for the verdict of the step 7 audit |
+| 10.2 | Exit ticks | pass | docs/specs/FEAT-236.md §10 — the verdict of the step 7 audit is recorded; the exits are ticked |
