@@ -1,0 +1,66 @@
+# Step 6, part 3 (the Developer's yes, 2026-12-21): the weekly check of feat. It also runs in a pull request that changes it.
+name: weekly
+
+on:
+  schedule:
+    - cron: '17 3 * * 1'   # Monday 03:17 UTC
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/weekly.yml
+      - config/scripts/check_settings.py
+      - config/scripts/security.sh
+
+permissions:
+  contents: read
+
+jobs:
+  security:   # new weaknesses appear also when nothing in the project changed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Weak or harmful packages, licences, forgotten keys, workflow files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash config/scripts/security.sh
+
+  settings:   # the settings on GitHub are the written ones (docs/source-policy.json)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare the settings
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 config/scripts/check_settings.py --repo "$GITHUB_REPOSITORY"
+
+  scorecard:   # OpenSSF Scorecard; the result stands on the Security page, nothing is published
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: scorecard.sarif
+          results_format: sarif
+          publish_results: false
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scorecard
+          path: scorecard.sarif
+          retention-days: 90
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: scorecard.sarif
+          category: scorecard

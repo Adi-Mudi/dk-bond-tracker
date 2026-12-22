@@ -67,6 +67,7 @@ TEST_EXEMPT["apps/frontend/test/core/network/engine_test.dart"] = "tests the eng
 TEST_EXEMPT["tests/integration/test_git_hooks.py"] = "tests the checks before a commit, not one feature"
 TEST_EXEMPT["tests/integration/test_code_rules.py"] = "tests the code rules of the build, not one feature"
 TEST_EXEMPT["tests/integration/test_licences.py"] = "tests the licence check of the build, not one feature"
+TEST_EXEMPT["tests/integration/test_settings.py"] = "tests the settings check of the repository, not one feature"
 STATUS = {"Draft", "Implemented", "Partial", "Verified", "Deferred", "Retired"}
 EVIDENCE_STATUS = {"Implemented", "Partial", "Verified"}  # the source documents give Draft / Deferred / Retired
 RTM_STATUS = {"accepted": "Draft", "on_hold": "Deferred", "superseded": "Retired"}
