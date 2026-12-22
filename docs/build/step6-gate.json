@@ -1,0 +1,68 @@
+{
+ "id": "implementation-step6-gate",
+ "title": "Gate of step 6, Secure the pipeline",
+ "version": "0.1.0-dev.1+parts-1-to-3-built",
+ "status": "in progress",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-22",
+ "updatedOn": "2026-12-22",
+ "flow": "tools/implementation-flow-checklist.json step 6",
+ "checkpoints": [
+  {
+   "id": "6.1",
+   "title": "UNPINNED ACTION BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "docs/source-policy.json",
+    "config/scripts/security.sh"
+   ],
+   "note": "pull request 481, commit a1ecffcf: an action by tag failed the job security (zizmor unpinned-uses), run 50869442992, 2026-12-21"
+  },
+  {
+   "id": "6.2",
+   "title": "WRONG PROVENANCE REFUSED",
+   "status": "partial",
+   "evidence": [],
+   "note": "no release build with provenance yet; built and tried later in step 6 after the Developer's signing decision"
+  },
+  {
+   "id": "6.3",
+   "title": "MALICIOUS PACKAGE BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "docs/source-policy.json",
+    "config/scripts/security.sh"
+   ],
+   "note": "MAL-2025-2929 (acloud-client 1.0.0) failed config/scripts/security.sh in a throwaway copy on 2026-12-21; not pushed, so the harmful name never stands in the public history"
+  },
+  {
+   "id": "6.4",
+   "title": "SECRET IN IMAGE DETECTED",
+   "status": "n/a",
+   "evidence": [],
+   "note": "the project builds no container image; the secret scan of the APK comes with the release build"
+  },
+  {
+   "id": "6.5",
+   "title": "SUPPLY CHAIN LOCK SIGNED",
+   "status": "pending",
+   "evidence": [],
+   "note": "signed when the partial points of this step are closed"
+  }
+ ],
+ "checklist_status": "docs/build/step6-checklist-status.json",
+ "counts": {
+  "pass": 54,
+  "partial": 123,
+  "n/a": 31
+ },
+ "decision": "pending",
+ "conditions": [
+  "docs/build/build-plan.json#C5"
+ ],
+ "auditors": {
+  "Kimi": "part 1 on 9d4c21d3: PASS-WITH-MINORS; part 2 on 59a3db15: FAIL (1 real, 4 minor), round 2 on 615168cb: PASS-WITH-MINORS; all repaired; part 3: pending",
+  "OpenCode": "part 1 on 9d4c21d3: PASS-WITH-MINORS; part 2 on 59a3db15: PASS-WITH-MINORS; all repaired; part 3: pending"
+ },
+ "signatures": []
+}
