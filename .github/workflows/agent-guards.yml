@@ -1,0 +1,83 @@
+# The AI guards in the pipeline (agents checklist 07, Guards & configuration 5.1–5.3, Guard tests 3.5, 4.1, 4.2).
+# agent-guards runs the one runner of .agents/guards/ over every commit of the pull request, loaded from the
+# protected base branch, so a pull request cannot weaken the guard that checks it; a commit made with --no-verify is
+# caught here. agent-guard-tests runs the guard-test suite on its own, apart from the product tests.
+name: agent-guards
+
+on:
+  pull_request:
+  push:
+    branches: [main, dev, feat]
+
+permissions:
+  contents: read
+
+jobs:
+  agent-guards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Run the guards of the base branch over every new commit
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          set -o pipefail
+          if [ "$EVENT" = pull_request ]; then base="origin/$BASE_REF"; else base="$BEFORE"; fi
+          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then base="HEAD~1"; fi
+          guards="$RUNNER_TEMP/base-guards"
+          mkdir -p "$guards"
+          if git cat-file -e "$base:.agents/guards/run.py" 2>/dev/null; then
+            git archive "$base" .agents/guards | tar -x -C "$guards"
+            echo "guards loaded from the base ($base)"
+          else
+            cp -r .agents "$guards/"
+            echo "the base has no guards yet: this pull request brings the first ones, so its own guards run"
+          fi
+          rc=0
+          python3 -B "$guards/.agents/guards/run.py" --root "$GITHUB_WORKSPACE" diff "$base" 2>&1 | tee "$RUNNER_TEMP/agent-guards.txt" || rc=1
+          if [ "$EVENT" = pull_request ]; then
+            printf '%s\n' "$PR_BODY" > "$RUNNER_TEMP/pr-body.txt"
+            if [ -f "$guards/.agents/guards/g_015_ai_use_disclosed.py" ]; then g="$guards"; else g="$GITHUB_WORKSPACE"; fi
+            python3 -B "$g/.agents/guards/run.py" --root "$GITHUB_WORKSPACE" pr "$RUNNER_TEMP/pr-body.txt" 2>&1 | tee -a "$RUNNER_TEMP/agent-guards.txt" || rc=1
+          fi
+          exit "$rc"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: agent-guards
+          path: ${{ runner.temp }}/agent-guards.txt
+          retention-days: 30
+
+  agent-guard-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Install the pinned packages (jsonschema checks the mistake register)
+        run: 'pip install --only-binary=:all: --require-hashes -r apps/backend/requirements-dev.lock'
+      - name: Guard tests, tool settings and the register
+        run: |
+          python3 -B .agents/settings/gen_tool_settings.py --check
+          python3 -B .agents/guard-tests/run_tests.py 2>&1 | tee "$RUNNER_TEMP/agent-guard-tests.txt"
+          exit "${PIPESTATUS[0]}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: agent-guard-tests
+          path: ${{ runner.temp }}/agent-guard-tests.txt
+          retention-days: 30

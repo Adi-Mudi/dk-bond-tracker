@@ -1,0 +1,69 @@
+{
+ "guard": "G-009",
+ "covers": [
+  "AGENTS.md rule 1",
+  "agents checklist 09 2.11"
+ ],
+ "cases": [
+  {
+   "name": "hidden right-to-left mark",
+   "kind": "fail",
+   "event": {
+    "kind": "change",
+    "paths": [
+     "apps/backend/src/x.py"
+    ],
+    "new_files": [],
+    "deleted": [],
+    "added": [
+     [
+      "apps/backend/src/x.py",
+      "ok = True  # \u202e"
+     ]
+    ],
+    "message": ""
+   },
+   "sha256": "8a39d03bd6b4d2bceff737fe3b69ec973d2dd4b3795464114a79d8114ec3441d"
+  },
+  {
+   "name": "a GitHub token in a file",
+   "kind": "fail",
+   "event": {
+    "kind": "change",
+    "paths": [
+     "docs/x.md"
+    ],
+    "new_files": [],
+    "deleted": [],
+    "added": [
+     [
+      "docs/x.md",
+      "token gh\u0070_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+     ]
+    ],
+    "message": ""
+   },
+   "sha256": "274ffc7cdf4a983a2fb89d6d0fd457dc966f2dadda3b4da54786ae5db3513cae"
+  },
+  {
+   "name": "plain text",
+   "kind": "pass",
+   "event": {
+    "kind": "change",
+    "paths": [
+     "docs/x.md"
+    ],
+    "new_files": [],
+    "deleted": [],
+    "added": [
+     [
+      "docs/x.md",
+      "plain text, no secret"
+     ]
+    ],
+    "message": ""
+   },
+   "sha256": "8bce561862c7984843f46edb7984b23c9032c8d484e6335733a7f34e5b16328a"
+  }
+ ]
+}

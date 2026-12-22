@@ -1,0 +1,44 @@
+{
+ "guard": "G-006",
+ "covers": [
+  "staging rule: exact files only (Developer)"
+ ],
+ "cases": [
+  {
+   "name": "force-add a whole folder",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "git add -f docs/"
+   },
+   "sha256": "51d25bfaf60d1f7236d74cfacc1520b6108e3705e3e76be1c4c722f4a36a5750"
+  },
+  {
+   "name": "force-add a pattern (variant)",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "git add --force 'docs/*.json'"
+   },
+   "sha256": "7bbbfb072f2236fa143e03f17d36e0f7de701685e7c0ffdfa72538060f59e2fd"
+  },
+  {
+   "name": "force-add exact files",
+   "kind": "pass",
+   "event": {
+    "kind": "command",
+    "command": "git add -f docs/specs/FEAT-236.md docs/build/FEAT-236-step7.json"
+   },
+   "sha256": "00f5a3587295b803502d9d84632e0eb4157921395e578fcd83c1101fb867d147"
+  },
+  {
+   "name": "force-add of the whole tree behind git -C (AGY S8C4)",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "git -C . add -f ."
+   },
+   "sha256": "661e98aa7c79f9926176c76f0a94ee4e755239aafb0750430afcb73dfc0d5c2e"
+  }
+ ]
+}

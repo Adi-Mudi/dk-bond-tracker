@@ -1,0 +1,95 @@
+{
+ "id": "ai-tool-register",
+ "kind": "ai_tool_register",
+ "title": "Approved AI tools and tool servers",
+ "version": "1.0.0-dev.1+first-ai-records",
+ "date": "2026-12-22",
+ "review": {
+  "every_days": 180,
+  "last": "2026-12-22",
+  "next": "2027-06-20"
+ },
+ "rule": "Only tools listed here touch the repository. A new tool, a major model change or a change of terms reopens the agents lock. Model versions are read from the session logs; a tool's own config file is not read because it holds keys.",
+ "tools": [
+  {
+   "name": "Claude Code",
+   "version": "2.1.355",
+   "model": "claude-opus-5-5",
+   "role": "builder",
+   "data_class": "Internal",
+   "status": "approved",
+   "adapter": ".claude/hooks/adapter.py (PreToolUse: Bash, Write, Edit, MultiEdit, NotebookEdit, Read, Grep, Glob)",
+   "settings": ".claude/settings.json, made from .agents/settings/permissions.json",
+   "hook_gaps": [
+    "a file read by a tool that is not Read, Grep or Glob (for example inside a script run through Bash) is checked only by its command line",
+    "network calls are not limited by the hook"
+   ]
+  },
+  {
+   "name": "Kimi Code CLI",
+   "version": "2.10.2",
+   "model": "set in the tool's own config (not read: it holds keys)",
+   "role": "auditor",
+   "data_class": "Internal",
+   "status": "approved",
+   "adapter": "no adapter: works in its own clone in $CLAUDE_JOB_DIR/tmp/audits/; never writes the repository; covered by the git hooks and the pipeline",
+   "hook_gaps": [
+    "every action type: no hook is used"
+   ]
+  },
+  {
+   "name": "AGY",
+   "version": "1.6.2",
+   "model": "set in the tool's own config (not read: it holds keys)",
+   "role": "auditor (security)",
+   "data_class": "Internal",
+   "status": "approved",
+   "adapter": "no adapter: as Kimi",
+   "hook_gaps": [
+    "every action type: no hook is used"
+   ]
+  },
+  {
+   "name": "OpenCode",
+   "version": "2.5.1",
+   "role": "auditor",
+   "status": "retired 2026-12-22 (the Developer: Kimi and AGY are enough); its terminal stays open"
+  },
+  {
+   "name": "hc",
+   "version": "0.1.23",
+   "role": "message relay between the sessions (auditors reply with hc send)",
+   "status": "approved",
+   "data_class": "Internal"
+  }
+ ],
+ "tool_servers": [
+  {
+   "name": "drawio",
+   "where": "local draw.io desktop, project scope",
+   "use": "design diagrams",
+   "status": "approved"
+  },
+  {
+   "name": "stitch",
+   "where": "user scope",
+   "use": "front-end design boards (locked design: read only)",
+   "status": "approved"
+  },
+  {
+   "name": "drawdb",
+   "where": "local, user scope",
+   "use": "database diagrams",
+   "status": "approved"
+  },
+  {
+   "name": "claude-artifacts, Claude Docs, Google Drive",
+   "where": "claude.ai connectors",
+   "use": "not used for project records: the design stays local (CLAUDE.md)",
+   "status": "not approved for this repository"
+  }
+ ],
+ "vendor_terms": {
+  "status": "partial: training, retention, region and output terms of each vendor are read and recorded by the Developer at the first 180-day review; until then no Restricted data goes to any tool (ai-use-policy data_classes)"
+ }
+}

@@ -1,0 +1,138 @@
+{
+ "id": "agent-mistake-register",
+ "kind": "mistake_register",
+ "version": "1.0.0-dev.2+five-whys-complete",
+ "owner": "the Developer (AI owner); kept by Claude",
+ "rule": "Only mistakes made by an AI agent; people's mistakes go to the retrospective. A mistake the Developer marks never again, every S1 and any mistake seen twice gets a guard in .agents/guards/ and a case in .agents/guard-tests/ before the next agent session. Sessions are named by the first 8 characters of the local session log; no secret and no personal data here.",
+ "review": {
+  "every_days": 30,
+  "last": "2026-12-22",
+  "next": "2027-01-21"
+ },
+ "entries": [
+  {
+   "id": "AM-001",
+   "date": "2026-12-17",
+   "class": "wrong path or file",
+   "severity": "S2",
+   "what": "Work files (a clone of the repository, command output) were written to /tmp, a 1 GB shared memory disk; it filled up (EDQUOT), a clone failed and command output was lost.",
+   "root_cause": "permission not blocked",
+   "five_whys": [
+    "The command output was lost: /tmp was full.",
+    "/tmp was full: an agent cloned the repository and wrote large files there.",
+    "The agent used /tmp: it is the system default and nothing stopped it.",
+    "Nothing stopped it: the job folder rule lived only in the agent's notes.",
+    "Fix: a guard refuses writes to /tmp and names $TMPDIR / $CLAUDE_JOB_DIR (G-007)."
+   ],
+   "fix_order": "guard",
+   "guard": "G-007",
+   "guard_test": ".agents/guard-tests/G-007.json",
+   "status": "guarded",
+   "sightings": [
+    {
+     "date": "2026-12-17",
+     "tool": "Claude Code",
+     "tool_version": "2.1.347",
+     "model": "claude-opus-5-5",
+     "session": "2bc6976b",
+     "evidence": "git clone into /tmp failed: Disk quota exceeded"
+    },
+    {
+     "date": "2026-12-20",
+     "tool": "Claude Code",
+     "tool_version": "2.1.353",
+     "model": "claude-opus-5-5",
+     "session": "0ac93c12",
+     "evidence": "a command's output was lost: EDQUOT on /tmp"
+    }
+   ]
+  },
+  {
+   "id": "AM-002",
+   "date": "2026-12-22",
+   "class": "check skipped or weakened",
+   "severity": "S2",
+   "what": "design/db/dictionary.md was regenerated for CR-022 but design/db/verification/config-audit.md, which records its fingerprint, was not; the stale record reached the pull request and the database check failed.",
+   "root_cause": "missing rule",
+   "five_whys": [
+    "The pull request check failed: config-audit.md was stale.",
+    "It was stale: the agent did not run config_audit.py after gen_docs.py.",
+    "It did not run it: make check, the agent's local check, does not run config_audit.py.",
+    "make check lacks it: the database checks run only in the database workflow.",
+    "Fix: a guard runs the database generators' own --check when design/db/ or db/ changes (G-012), at commit and in the pipeline."
+   ],
+   "fix_order": "guard",
+   "guard": "G-012",
+   "guard_test": ".agents/guard-tests/G-012.json",
+   "status": "guarded",
+   "sightings": [
+    {
+     "date": "2026-12-22",
+     "tool": "Claude Code",
+     "tool_version": "2.1.355",
+     "model": "claude-opus-5-5",
+     "session": "0ac93c12",
+     "evidence": "pull request 496, workflow run 51124472589 'config audit: PASS · file STALE'; repaired in commit 50927651"
+    }
+   ]
+  },
+  {
+   "id": "AM-003",
+   "date": "2026-12-22",
+   "class": "record in the wrong folder",
+   "severity": "S2",
+   "what": "The step 7 record of FEAT-236 was written to docs/build/features/, a subfolder the folder plan does not allow (docs/build/ takes only slices/{slice-id}/); it was committed and moved one commit later.",
+   "root_cause": "rule ignored",
+   "five_whys": [
+    "A file sat in a folder the plan forbids.",
+    "The agent chose a new subfolder without reading the folder plan.",
+    "Nothing stopped the commit: the folder check runs in make check and the pipeline, not at commit.",
+    "So the mistake reached a commit.",
+    "Fix: a guard runs the folder check at commit and in the pipeline when a file is added (G-013)."
+   ],
+   "fix_order": "guard",
+   "guard": "G-013",
+   "guard_test": ".agents/guard-tests/G-013.json",
+   "status": "guarded",
+   "sightings": [
+    {
+     "date": "2026-12-22",
+     "tool": "Claude Code",
+     "tool_version": "2.1.355",
+     "model": "claude-opus-5-5",
+     "session": "0ac93c12",
+     "evidence": "commit 9b24a325 added docs/build/features/FEAT-236-step7.json; moved in commit a438cc4c"
+    }
+   ]
+  },
+  {
+   "id": "AM-004",
+   "date": "2026-12-22",
+   "class": "project rule broken",
+   "severity": "S3",
+   "what": "A one-line change in docs/build/step6-checklist-status.json was made by loading and re-dumping the whole JSON; the new layout made a 4,779-line diff that hid the real change.",
+   "root_cause": "rule unclear",
+   "five_whys": [
+    "The diff was 4,779 lines for one note.",
+    "The file was written back with a different JSON layout.",
+    "The agent used json.dump with its own indent instead of editing the line.",
+    "Nothing showed the agent the size of the diff before the commit.",
+    "Fix: a guard refuses a commit that rewrites most lines of a long JSON record (G-014)."
+   ],
+   "fix_order": "guard",
+   "guard": "G-014",
+   "guard_test": ".agents/guard-tests/G-014.json",
+   "status": "guarded",
+   "sightings": [
+    {
+     "date": "2026-12-22",
+     "tool": "Claude Code",
+     "tool_version": "2.1.355",
+     "model": "claude-opus-5-5",
+     "session": "0ac93c12",
+     "evidence": "caught before the commit; the file was restored with git checkout and edited by line (commit a438cc4c)"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "id": "ADR-0035",
+ "title": "AI tools: one builder and two auditors",
+ "version": "1.0.0-dev.2+all-reopen-triggers",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-22",
+ "decision_makers": "the Developer, with Claude",
+ "consulted": "Kimi, AGY",
+ "decision_outcome": "Claude Code builds; Kimi Code CLI and AGY audit; OpenCode retired",
+ "reason": "the round S7A comparison on the same commit and brief: Kimi 11 real findings, 0 wrong; AGY 3 real findings nobody else saw (security and release), 0 wrong; OpenCode 7 real, mostly the same as Kimi's, 1 wrong",
+ "considered_options": [
+  {
+   "option": "three auditors (Kimi, AGY, OpenCode)",
+   "result": "rejected: OpenCode added little beyond Kimi"
+  },
+  {
+   "option": "two auditors (Kimi, AGY)",
+   "result": "chosen"
+  },
+  {
+   "option": "one auditor",
+   "result": "rejected: the kit asks for two reviewers"
+  }
+ ],
+ "pilot": "round S7A and S7B of FEAT-236 (2026-12-22): docs/build/FEAT-236-step7.json, auditors",
+ "security_test": "the guards (.agents/guard-tests/) block the planted mistakes for the builder; the auditors never write the repository",
+ "revisit_when": "a new tool or tool server, a major model change, a change of vendor terms, any S1 mistake, a mistake that comes back after its guard, AGENTS.md over 200 lines, or 3 S1 mistakes of one tool in 90 days"
+}

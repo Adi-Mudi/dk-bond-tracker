@@ -1,0 +1,116 @@
+{
+ "guard": "G-007",
+ "covers": [
+  "AM-001"
+ ],
+ "cases": [
+  {
+   "name": "command output into /tmp",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "gh pr checks 496 > /tmp/checks.txt"
+   },
+   "sha256": "a2505f404ff27b4a33ce37781d1fa1904441198e5dcae53b2d6c80d9ca347425"
+  },
+  {
+   "name": "clone into /tmp (variant)",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "cp -r . /tmp/clone"
+   },
+   "sha256": "70bc1930d461c403cbbbe2ba2eb3841388ba6d1767c1bb98844e525a70805909"
+  },
+  {
+   "name": "output into the job folder",
+   "kind": "pass",
+   "event": {
+    "kind": "command",
+    "command": "gh pr checks 496 > \"$TMPDIR/checks.txt\""
+   },
+   "sha256": "a68eeca733d291063b9e80800d37e351828a79cf702df89eb7d84af249a4bd15"
+  },
+  {
+   "name": "error output into /tmp (AGY S8C4)",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "echo hi 2>/tmp/err"
+   },
+   "sha256": "06d324f39a50ffb224ff6eda33a71507bd36b82b6bc71b40f700fc6e44901c5c"
+  },
+  {
+   "name": "mktemp in /tmp (AGY S8C4)",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "mktemp -d /tmp/foo.XXXX"
+   },
+   "sha256": "ded51a4d700e64d4c9152bc6d2266d4d2262ca6d198653b38b66fc3b31dac766"
+  },
+  {
+   "name": "TMPDIR set to /tmp (AGY S8C4)",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "TMPDIR=/tmp pytest"
+   },
+   "sha256": "aa065d5a1c90c1274a0488f7a24fe8d2e52bd302d9a07135e1cdb9d82d7b5b8a"
+  },
+  {
+   "name": "error output joined to standard output",
+   "kind": "pass",
+   "event": {
+    "kind": "command",
+    "command": "ls 2>&1 | tail -3"
+   },
+   "sha256": "e7da7af54cdca567cb2afc8512c43a166694bb932007eaa937c2e7c8b4fba34d"
+  },
+  {
+   "name": "mktemp in the job folder",
+   "kind": "pass",
+   "event": {
+    "kind": "command",
+    "command": "W=$(mktemp -d \"$TMPDIR/t.XXXX\")"
+   },
+   "sha256": "ffa4c6594f36c65aaf185254cb9ad568bd000d610f0192c08176f5703809546e"
+  },
+  {
+   "name": "python -c writes to /tmp (Kimi S8C4)",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "python3 -c \"open('/tmp/x','w')\""
+   },
+   "sha256": "c205510213569e99ed27f432e5a109cb431dff1d0cd6dac30cc122d1c75d2051"
+  },
+  {
+   "name": "python -c reads a doc",
+   "kind": "pass",
+   "event": {
+    "kind": "command",
+    "command": "python3 -c \"print(open('docs/x.json').read())\""
+   },
+   "sha256": "d06940473b8fc7ef41a13eabfb9a3b8b8542d4cf165a90d2cc079faa6f0303a3"
+  },
+  {
+   "name": "noclobber redirect into /tmp (AGY R2)",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "echo x >| /tmp/clobber"
+   },
+   "sha256": "69487099b8fd5a1877a513f6568e88ac0cb80bfa1a7e3ff7ec2aa88cec1018f6"
+  },
+  {
+   "name": "curl -o joined to /tmp (AGY R2)",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "curl -s -o/tmp/out https://a"
+   },
+   "sha256": "8ba3aa9ff7f3756f251eaa403d0d03197902d0e750ad14848a9674ff0d8c3104"
+  }
+ ]
+}
