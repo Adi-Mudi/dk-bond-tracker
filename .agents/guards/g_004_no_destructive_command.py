@@ -11,6 +11,8 @@ WIDE = {"/", "/*", "~", "~/", "~/*", "$HOME", "${HOME}", "$HOME/", "*", ".", "./
 
 
 def safe_target(t: str, home: str) -> bool:
+    if ".." in t.replace("\\", "/").split("/"):
+        return False
     if ":?" in t:   # "${A:?}/x" stops when A is empty
         return True
     if t in WIDE or ".local/share/Trash" in t:
@@ -54,8 +56,9 @@ def check(ev: dict, root: Path) -> list[str]:
                 out.append("history rewrite")
         elif name == "adb":
             words = " ".join(rest)
-            if "uninstall" in words or "pm clear" in words:
-                out.append("removing the app or its data from the phone")
+            serial = rest[rest.index("-s") + 1] if "-s" in rest and rest.index("-s") + 1 < len(rest) else ""
+            if "uninstall" in words or ("pm clear" in words and not serial.startswith("emulator-")):
+                out.append("removing the app or its data from the phone (pm clear is allowed on an emulator, AGENTS.md Q8)")
             elif any(x in rest for x in ("install", "shell", "push", "pull")) and "-s" not in rest:
                 out.append("adb without -s <serial> may reach the wrong phone")
         elif name in ("gio", "trash-empty") and ("--empty" in rest or name == "trash-empty"):

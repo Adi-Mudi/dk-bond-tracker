@@ -30,6 +30,51 @@
     "command": "gh pr checks 496 > \"$TMPDIR/checks.txt\""
    },
    "sha256": "a68eeca733d291063b9e80800d37e351828a79cf702df89eb7d84af249a4bd15"
+  },
+  {
+   "name": "error output into /tmp (AGY S8C4)",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "echo hi 2>/tmp/err"
+   },
+   "sha256": "06d324f39a50ffb224ff6eda33a71507bd36b82b6bc71b40f700fc6e44901c5c"
+  },
+  {
+   "name": "mktemp in /tmp (AGY S8C4)",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "mktemp -d /tmp/foo.XXXX"
+   },
+   "sha256": "ded51a4d700e64d4c9152bc6d2266d4d2262ca6d198653b38b66fc3b31dac766"
+  },
+  {
+   "name": "TMPDIR set to /tmp (AGY S8C4)",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "TMPDIR=/tmp pytest"
+   },
+   "sha256": "aa065d5a1c90c1274a0488f7a24fe8d2e52bd302d9a07135e1cdb9d82d7b5b8a"
+  },
+  {
+   "name": "error output joined to standard output",
+   "kind": "pass",
+   "event": {
+    "kind": "command",
+    "command": "ls 2>&1 | tail -3"
+   },
+   "sha256": "e7da7af54cdca567cb2afc8512c43a166694bb932007eaa937c2e7c8b4fba34d"
+  },
+  {
+   "name": "mktemp in the job folder",
+   "kind": "pass",
+   "event": {
+    "kind": "command",
+    "command": "W=$(mktemp -d \"$TMPDIR/t.XXXX\")"
+   },
+   "sha256": "ffa4c6594f36c65aaf185254cb9ad568bd000d610f0192c08176f5703809546e"
   }
  ]
 }

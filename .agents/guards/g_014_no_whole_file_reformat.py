@@ -1,6 +1,7 @@
 """G-014: a small edit of a long JSON record does not rewrite the whole file: AM-004, a status record was written
 back with json.dump and its diff grew to 4,779 lines, hiding the real change."""
 
+import re
 from pathlib import Path
 
 GUARD = "G-014"
@@ -10,7 +11,7 @@ MIN_LINES, SHARE = 300, 0.8
 
 
 def check(ev: dict, root: Path) -> list[str]:
-    if ev["kind"] != "change" or "Approved-change:" in ev.get("message", ""):
+    if ev["kind"] != "change" or re.search(r"^Approved-change: \S", ev.get("message", ""), re.M):
         return []
     out = []
     for p in {p for p in ev["paths"] if p.endswith(".json")}:

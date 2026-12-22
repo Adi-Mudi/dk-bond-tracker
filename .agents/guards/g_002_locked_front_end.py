@@ -1,4 +1,6 @@
-"""G-002: the locked front-end design (design/frontend/stitch/confirmed/) is never changed by an agent."""
+"""G-002: the locked front-end design (design/frontend/stitch/confirmed/) is never changed by an agent.
+Limit: the trailer 'Approved-change:' is written by the committer; the real stop is CODEOWNERS and the Developer's
+yes on the pull request."""
 
 import re
 from pathlib import Path

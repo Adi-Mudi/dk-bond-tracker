@@ -73,18 +73,47 @@ def commands(text: str) -> list[list[str]]:
             argv = argv[1:]
         if argv and argv[0] == "timeout":
             argv = [a for a in argv[1:] if not a.startswith("-")][1:]
-        if len(argv) >= 3 and argv[0] in ("bash", "sh", "zsh") and argv[1] == "-c":
-            clean += commands(argv[2])
+        if argv and os.path.basename(argv[0]) in SHELLS:
+            script = shell_script(argv)
+            if script is not None:
+                clean += commands(script)
+                continue
+        if argv and argv[0] == "eval":
+            clean += commands(" ".join(argv[1:]))
             continue
+        if argv and os.path.basename(argv[0]) == "git":
+            argv = git_argv(argv)
         if argv:
             clean.append(argv)
     return clean
 
 
+SHELLS = {"bash", "sh", "zsh", "dash", "ksh"}
+GIT_OPTS_WITH_VALUE = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--config-env", "--super-prefix"}
+
+
+def shell_script(argv: list[str]) -> str | None:
+    """The script of 'sh -c X', 'bash -lc X', 'bash -e -c X'; None when the shell runs no inline script."""
+    for i, a in enumerate(argv[1:], 1):
+        if not a.startswith("-") or a == "--":
+            return None
+        if not a.startswith("--") and "c" in a[1:]:
+            return argv[i + 1] if i + 1 < len(argv) else ""
+    return None
+
+
+def git_argv(argv: list[str]) -> list[str]:
+    """'git -C dir -c k=v --no-pager push …' → 'git push …': global options never hide the subcommand."""
+    i = 1
+    while i < len(argv) and argv[i].startswith("-"):
+        i += 2 if argv[i] in GIT_OPTS_WITH_VALUE else 1
+    return [argv[0], *argv[i:]]
+
+
 def write_targets(text: str) -> list[str]:
     """Files a shell line writes to: redirections and the usual writing commands."""
     text = strip_heredocs(text)
-    found = re.findall(r"(?<![<0-9&])>>?\s*([^\s;&|)]+)", text)
+    found = re.findall(r"(?<![<>])(?:\d+|&)?>>?(?![&>])\s*([^\s;&|()<>]+)", text)
     for argv in commands(text):
         name = os.path.basename(argv[0])
         if name == "tee":
@@ -142,6 +171,7 @@ def history(root: Path, base: str) -> list[dict]:
         ev = change_event(root, status, git(root, "show", "--no-color", "--no-ext-diff", "-U0", "--format=", sha),
                           git(root, "show", "-s", "--format=%B", sha))
         ev["commit"] = sha[:10]
+        ev["author"] = git(root, "show", "-s", "--format=%an", sha).strip()
         events.append(ev)
     return events
 
@@ -162,6 +192,8 @@ def enrich(ev: dict) -> dict:
         ev.setdefault("argvs", commands(ev["command"]))
         ev.setdefault("writes", write_targets(ev["command"]))
         ev.setdefault("reads", read_targets(ev["command"]))
+    if ev.get("kind") == "command":
+        ev.setdefault("text", strip_heredocs(ev["command"]))
     ev.setdefault("home", os.path.expanduser("~"))
     return ev
 

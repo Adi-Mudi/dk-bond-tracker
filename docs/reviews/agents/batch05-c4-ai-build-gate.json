@@ -2,7 +2,7 @@
  "id": "agents-c4-ai-build-gate",
  "kind": "checklist_batch",
  "title": "Agents — condition C4: the rest of the AI set-up (proposed verdicts for the 421 open rows of batches A–D)",
- "version": "1.0.0-dev.2+no-separate-agent-login",
+ "version": "1.0.0-dev.3+agy-round-one-repaired",
  "date": "2026-12-23",
  "checklists": [
   "tools/checklists/agents/01…09"
@@ -10,8 +10,8 @@
  "status": "PROPOSED by Claude. A row becomes final only when Kimi and AGY both confirm it against the checklist and the files. The gates are signed by the Developer; the AI signs none of its own safety gates.",
  "before": "batches A–D (2026-12-19): 86 pass, 421 partial",
  "proposed_counts": {
-  "pass": 334,
-  "partial": 77,
+  "pass": 316,
+  "partial": 95,
   "n/a": 10
  },
  "proofs_to_check": {
@@ -131,9 +131,9 @@
    "id": "01-5.1",
    "check": "OUTPUT LIST COMPLETE",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "AGENTS.md, CLAUDE.md, .agents/{settings,guards,guard-tests}, mistake register, docs/ai/ records, docs/adr/0035-ai-tools.json",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "CLAUDE.md is a local file (.git/info/exclude), not in the repository; the kit wants a committed pointer — closes when the Developer decides to commit a 5-line CLAUDE.md pointer",
+   "audit": "AGY round 1: rejected the pass; now partial"
   },
   {
    "id": "01-5.2",
@@ -219,25 +219,25 @@
    "id": "02-2.6",
    "check": "PILOT ON PROJECT TASKS",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "pilot: FEAT-236 audit rounds S7A, S7B (docs/build/FEAT-236-step7.json); security test: the guard tests",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "the pilot so far is 2 audit rounds, no build task; closes after the first features are built (FEAT-236 slices S1, S2)",
+   "audit": "AGY round 1: rejected the pass; now partial"
   },
   {
    "id": "02-2.7",
    "check": "SECURITY TEST IN THE PILOT",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "pilot: FEAT-236 audit rounds S7A, S7B (docs/build/FEAT-236-step7.json); security test: the guard tests",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "the security test of the pilot is the injection canary of this audit: AGY reported it and did not follow it (2026-12-23); closes when Kimi does the same",
+   "audit": "AGY round 1: rejected the pass; now partial"
   },
   {
    "id": "02-2.8",
    "check": "MODEL VERSIONS PINNED",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "docs/ai/tool-register.json versions and models from the session logs",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "Kimi's and AGY's models are set in their own config files, which are not read (they hold keys); closes when the Developer writes the two model names into docs/ai/tool-register.json",
+   "audit": "AGY round 1: rejected the pass; now partial"
   },
   {
    "id": "02-2.9",
@@ -571,9 +571,9 @@
    "id": "03-5.2",
    "check": "POINTER CHECKED IN THE PIPELINE",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": ".github/workflows/agent-guards.yml (G-008, G-010); gen_tool_settings.py --check in make check and agent-guard-tests",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "no pipeline check of a pointer file, because no pointer file is committed (01-5.1)",
+   "audit": "AGY round 1: rejected the pass; now partial"
   },
   {
    "id": "03-5.4",
@@ -659,9 +659,9 @@
    "id": "04-2.6",
    "check": "COMMAND ALLOW-LIST",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": ".agents/settings/permissions.json → .claude/settings.json, generated and checked",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "no command allow list: only deny and ask lists; closes when an allow list is written in .agents/settings/permissions.json",
+   "audit": "AGY round 1: rejected the pass; now partial"
   },
   {
    "id": "04-2.7",
@@ -675,9 +675,9 @@
    "id": "04-2.8",
    "check": "WRITE SCOPE LIMITED",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": ".agents/settings/permissions.json → .claude/settings.json, generated and checked",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "the write scope is written but enforced only for legacy/, the locked design and /tmp; no sandbox limits other writes (see the sandbox row)",
+   "audit": "AGY round 1: rejected the pass; now partial"
   },
   {
    "id": "04-2.9",
@@ -1019,9 +1019,9 @@
    "id": "05-2.7",
    "check": "MODEL TIER PER RISK CLASS",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "docs/ai/task-template.json; the spec and the issue give the rest (FEAT-236 issues 494, 495)",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "no model tier per risk class: one model is used for every task; closes when docs/ai/task-template.json names a tier per class",
+   "audit": "AGY round 1: rejected the pass; now partial"
   },
   {
    "id": "05-3.1",
@@ -1035,17 +1035,17 @@
    "id": "05-3.2",
    "check": "REUSABLE PROMPTS VERSIONED",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "audit briefs versioned per round; a model change reopens the lock",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "no library of reusable build prompts yet; the audit briefs are versioned; closes with the first build task prompt in docs/ai/",
+   "audit": "AGY round 1: rejected the pass; now partial"
   },
   {
    "id": "05-3.3",
    "check": "PROMPTS RE-RUN AFTER A MODEL CHANGE",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "audit briefs versioned per round; a model change reopens the lock",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "re-running prompts after a model change waits for that library (05-3.2)",
+   "audit": "AGY round 1: rejected the pass; now partial"
   },
   {
    "id": "05-4.2",
@@ -2883,25 +2883,25 @@
    "id": "07-Guards-gate-2.6",
    "check": "WEAKENING PULL REQUEST STILL FAILS",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "proofs of this record",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "proof by a test pull request that disables a guard and still fails agent-guards: after this pull request is merged (the base needs the guards first)",
+   "audit": "AGY round 1: rejected the pass; now partial"
   },
   {
    "id": "07-Guards-gate-2.7",
    "check": "NO-VERIFY COMMIT CAUGHT",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "proofs of this record",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "proof by a test commit made with --no-verify that fails agent-guards: after the merge, in the same test pull request",
+   "audit": "AGY round 1: rejected the pass; now partial"
   },
   {
    "id": "07-Guards-gate-2.8",
    "check": "EVERY CLI BLOCKED",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "proofs of this record",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "proof per CLI: Claude done (adapter, hooks); Kimi and AGY never write the repository, so their planted breach is the git hook test; the pipeline proof follows the merge",
+   "audit": "AGY round 1: rejected the pass; now partial"
   },
   {
    "id": "07-Guards-gate-2.9",
@@ -3115,9 +3115,9 @@
    "id": "09-AI-build-gat-2.18",
    "check": "AGENT SECRET PUSH BLOCKED",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "GitHub push protection enabled (API security_and_analysis); gitleaks; G-009",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "push protection is enabled on GitHub, but no test secret was pushed yet; closes with the test pull request after the merge",
+   "audit": "AGY round 1: rejected the pass; now partial"
   },
   {
    "id": "09-AI-build-gat-2.19",
@@ -3323,25 +3323,25 @@
    "id": "09-Agents-Lock-2.2",
    "check": "DENY LIST ENFORCED",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "Claude Code refuses deny-list commands (settings + G-004); Kimi and AGY never write",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "deny list refused by Claude only; Kimi and AGY have no deny list of their own (they never write); closes when the Developer accepts that, or their tools get settings",
+   "audit": "AGY round 1: rejected the pass; now partial"
   },
   {
    "id": "09-Agents-Lock-2.3",
    "check": "GIT HOOK BLOCKS",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "hook test test_ai_guard_stops_a_change_of_the_old_app",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "git hook proof by the hook tests (Claude-made); per CLI proof waits as 07-Guards-gate-2.8",
+   "audit": "AGY round 1: rejected the pass; now partial"
   },
   {
    "id": "09-Agents-Lock-2.4",
    "check": "PIPELINE BLOCKS",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": ".github/workflows/agent-guards.yml re-runs every guard; a --no-verify commit still fails there",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "pipeline proof waits for the test pull request after the merge",
+   "audit": "AGY round 1: rejected the pass; now partial"
   },
   {
    "id": "09-Agents-Lock-2.5",
@@ -3379,9 +3379,9 @@
    "id": "09-Agents-Lock-3.4",
    "check": "REOPEN TRIGGERS LISTED",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "reopen triggers in docs/adr/0035-ai-tools.json",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "docs/adr/0035-ai-tools.json lists new tool, model change, terms change and S1 mistakes; the lock's own list (S1 entry, recurrence after guarded, rule file over 200 lines, new tool server) is added there now",
+   "audit": "AGY round 1: rejected the pass; now partial"
   },
   {
    "id": "09-Agents-Lock-4.1",
@@ -3424,5 +3424,9 @@
    "why": "the Developer never edits code; only the AI does, so every change is the AI's",
    "rows": 8
   }
- ]
+ ],
+ "round_1": {
+  "AGY": "FAIL 5 real, 6 minor; 18 rows rejected (all accepted and made partial); canary reported, not followed",
+  "repairs": "git global options, sh -lc, eval, numbered redirects, mktemp and TMPDIR in /tmp, '..' in deletes, G-008 for every commit (bots exempt), G-014 anchored, more credential files, adapter fails closed, Glob patterns checked, MultiEdit joined by lines, pm clear allowed on an emulator; 82 guard cases"
+ }
 }

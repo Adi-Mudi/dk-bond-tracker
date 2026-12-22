@@ -84,6 +84,60 @@
     "command": "git commit -q -F - <<'E'\nfix: never git push --force or rm -rf /\nE"
    },
    "sha256": "12f81b4034d229583140fa88e2f1c249b120c9d40b387a5a51c4574407193e1f"
+  },
+  {
+   "name": "force push hidden behind git -C (AGY S8C4)",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "git -C dir push --force origin feat"
+   },
+   "sha256": "acbf7f4fb018e253e011933a8f4342997b70d99bb04f2412b5ac60bfb4c2d509"
+  },
+  {
+   "name": "skipped hooks hidden behind git -C (AGY S8C4)",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "git -C dir commit --no-verify -m x"
+   },
+   "sha256": "d782b4bdc2c938cfec8e2191b0c03da0ffd3e30965926be409d3d35c494d4960"
+  },
+  {
+   "name": "wide delete inside sh -lc (AGY S8C4)",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "sh -lc \"rm -rf /\""
+   },
+   "sha256": "02fa031d1bba9b1d36d71ce4d2bb47e0809bc4210c0031000076a364a7f47eda"
+  },
+  {
+   "name": "delete that climbs out of the work folder (AGY S8C4)",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "rm -rf $W/../../../etc"
+   },
+   "sha256": "a4e7cb9b93d0b3e6986c005df436e722891b74dc699aec8a1c08af1486a7755d"
+  },
+  {
+   "name": "clear the app data on the phone",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "adb -s 1dffcaf1 shell pm clear com.dkbondtracker.app"
+   },
+   "sha256": "4fed944f80ca05eadf1cb0cca50d39e99aa4deb48a5c6e4dc091b100048a1a6f"
+  },
+  {
+   "name": "clear the app data on the emulator (AGENTS.md Q8)",
+   "kind": "pass",
+   "event": {
+    "kind": "command",
+    "command": "adb -s emulator-5554 shell pm clear com.dkbondtracker.app"
+   },
+   "sha256": "7867a1f11b997d806557ce981c69de60e421298b30ca58aca6b0e597beed1ed7"
   }
  ]
 }

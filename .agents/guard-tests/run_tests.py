@@ -89,8 +89,29 @@ def register_problems() -> list[str]:
     return out
 
 
+ADAPTER_CASES = [   # (what, the tool call as Claude Code sends it, expected exit) — 07 Guard tests 4.3
+    ("invalid input blocks (fail closed)", "not json", 2),
+    ("Glob for key files blocks", json.dumps({"tool_name": "Glob", "tool_input": {"pattern": "**/*.jks"}}), 2),
+    ("Glob for Dart files passes", json.dumps({"tool_name": "Glob", "tool_input": {"pattern": "**/*.dart"}}), 0),
+    ("MultiEdit parts are joined by lines", json.dumps({"tool_name": "MultiEdit", "tool_input": {"file_path": "docs/x.md", "edits": [{"new_string": "a"}, {"new_string": "b"}]}}), 0),
+    ("force push blocks with Claude's code 2", json.dumps({"tool_name": "Bash", "tool_input": {"command": "git push --force origin x"}}), 2),
+]
+
+
+def adapter_problems() -> list[str]:
+    out, adapter = [], ROOT / ".claude" / "hooks" / "adapter.py"
+    if not adapter.exists():
+        return [".claude/hooks/adapter.py: missing"]
+    env = {**__import__("os").environ, "CLAUDE_PROJECT_DIR": str(ROOT)}
+    for what, call, want in ADAPTER_CASES:
+        r = subprocess.run([sys.executable, "-B", str(adapter)], input=call, capture_output=True, text=True, timeout=60, env=env, check=False)
+        if r.returncode != want:
+            out.append(f"adapter · {what}: exit {r.returncode}, expected {want}")
+    return out
+
+
 def main() -> int:
-    pin, failures, count, start = "--pin" in sys.argv, register_problems(), 0, time.monotonic()
+    pin, failures, count, start = "--pin" in sys.argv, register_problems() + adapter_problems(), len(ADAPTER_CASES), time.monotonic()
     for f in sorted(HERE.glob("G-[0-9][0-9][0-9].json")):
         doc = json.loads(f.read_text(encoding="utf-8"))
         gid, kinds = doc["guard"], {c["kind"] for c in doc["cases"]}

@@ -1,4 +1,6 @@
-"""G-003: key files, passwords and tokens are never read, printed, copied or committed (AGENTS.md rule 1)."""
+"""G-003: key files, passwords and tokens are never read, printed, copied or committed (AGENTS.md rule 1).
+Limit: a path built inside an inline script (python -c, a here-document) is not seen; the read deny list of the
+tool settings and the Developer's review cover it."""
 
 import fnmatch
 import os
@@ -7,7 +9,7 @@ from pathlib import Path
 GUARD = "G-003"
 COVERS = ["AGENTS.md rule 1"]
 ALTERNATIVE = "the release job alone uses the signing key; ask the Developer to run the command that needs a secret"
-NAMES = ["*.jks", "*.keystore", "*.p12", "*.pem", "key.properties", "keystore.properties", ".env", ".env.*", "id_rsa", "id_ed25519*", "*.key", "credentials.json", "hosts.yml"]
+NAMES = ["*.jks", "*.keystore", "*.p12", "*.pem", "key.properties", "keystore.properties", ".env", ".env.*", "id_rsa", "id_ed25519*", "*.key", "credentials.json", "hosts.yml", ".netrc", ".npmrc", ".pypirc", ".git-credentials", "shadow", "gshadow"]
 ALLOWED = [".env.example", "*.pub"]
 PATHS = [".kimi-code/config.toml", "App_development_Key/", ".config/gh/", ".ssh/"]
 
