@@ -1,0 +1,211 @@
+{
+  "id": "FEAT-236-step7",
+  "title": "FEAT-236 First start — step 7, Make the feature ready",
+  "version": "0.1.0-dev.1+first-start-made-ready",
+  "status": "in review",
+  "owner": "Claude (tech lead); signed by the Developer",
+  "date": "2026-12-22",
+  "updatedOn": "2026-12-22",
+  "flow": "tools/implementation-flow-checklist.json step 7 (part B, one copy per feature)",
+  "feature": "FEAT-236",
+  "spec": "docs/specs/FEAT-236.md",
+  "rtm_row": "FEAT-236",
+  "slices": [
+    {
+      "id": "S1",
+      "title": "the starting rows",
+      "issue": "https://github.com/Adi-Mudi/dk-bond-tracker/issues/494",
+      "criteria": [
+        "AC-1",
+        "AC-2"
+      ],
+      "tests": "TC-1 … TC-4",
+      "tasks": [
+        [
+          "contract check",
+          "n/a — no operation calls the job"
+        ],
+        [
+          "migration",
+          "n/a — no schema change"
+        ],
+        [
+          "repository",
+          "App Settings and Update Check: insert the single row when it is missing"
+        ],
+        [
+          "service",
+          "MaintenanceService.first_start: starting rows, one transaction, log event first_start"
+        ],
+        [
+          "controller",
+          "n/a — no HTTP route; app.py calls the service before the port opens"
+        ],
+        [
+          "API tests",
+          "TC-1 … TC-4 pass with the xfail mark removed"
+        ],
+        [
+          "front-end data layer",
+          "n/a — no screen"
+        ],
+        [
+          "components",
+          "n/a — no screen"
+        ],
+        [
+          "page",
+          "n/a — no screen"
+        ],
+        [
+          "end-to-end test",
+          "fresh install starts on the phone (step 13)"
+        ]
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "the import of the old app's data",
+      "issue": "https://github.com/Adi-Mudi/dk-bond-tracker/issues/495",
+      "criteria": [
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "XC-1",
+        "XC-2",
+        "XC-3",
+        "XC-4",
+        "XC-5",
+        "XC-6"
+      ],
+      "tests": "TC-5 … TC-23",
+      "tasks": [
+        [
+          "contract check",
+          "n/a — no operation calls the job"
+        ],
+        [
+          "migration",
+          "n/a — no schema change; the import writes the existing tables"
+        ],
+        [
+          "repository",
+          "the import's writes per table inside one transaction"
+        ],
+        [
+          "service",
+          "features/maintenance/legacy_import.py: copy_rows, count and paise check, renames, token removal, after_step hook; called before the migrations"
+        ],
+        [
+          "controller",
+          "n/a — no HTTP route"
+        ],
+        [
+          "API tests",
+          "TC-5 … TC-23 pass with the xfail mark removed; check_flutter_imports.sh refuses a database file name in Flutter code (TC-18)"
+        ],
+        [
+          "front-end data layer",
+          "n/a — no screen"
+        ],
+        [
+          "components",
+          "n/a — no screen"
+        ],
+        [
+          "page",
+          "n/a — no screen (the fault screen is the shell's)"
+        ],
+        [
+          "end-to-end test",
+          "update over the old app on the Developer's phone (TC-14)"
+        ]
+      ]
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "7.1",
+      "title": "FEATURE IS NEXT IN ORDER",
+      "status": "pass",
+      "evidence": [
+        "docs/build/feature-order.json"
+      ],
+      "note": "seq 1, depends on no feature"
+    },
+    {
+      "id": "7.2",
+      "title": "SPEC APPROVED",
+      "status": "pending",
+      "evidence": [
+        "docs/specs/FEAT-236.md"
+      ],
+      "note": "spec 0.5.0 In review, lint 0 errors, handoff checklist run (§13); Approved after the verdict of the three auditors, then the lock record docs/planning/locks/FEAT-236-v<version>.json"
+    },
+    {
+      "id": "7.3",
+      "title": "ISSUE CREATED",
+      "status": "pass",
+      "evidence": [
+        "docs/specs/FEAT-236.md",
+        "docs/planning/traceability-matrix.csv"
+      ],
+      "note": "two slices, two issues: 494 (starting rows) and 495 (import of the old app's data), each linked to the spec and the RTM row FEAT-236"
+    },
+    {
+      "id": "7.4",
+      "title": "ACCEPTANCE TESTS FIRST",
+      "status": "pass",
+      "evidence": [
+        "apps/backend/tests/test_feat236_first_start.py"
+      ],
+      "note": "24 tests for TC-1 … TC-23 (TC-14, TC-17, TC-22 are manual or the existing import check); 22 fail now under xfail(strict=True) for the right reason (no App Settings row, the old file refused, no import module); TC-2 and TC-12 already pass: the engine refuses a folder it cannot write and a foreign file before this feature, and the feature must keep that"
+    },
+    {
+      "id": "7.5",
+      "title": "TASK LIST PER SLICE",
+      "status": "pass",
+      "evidence": [
+        "docs/build/features/FEAT-236-step7.json"
+      ],
+      "note": "slices S1 and S2 above, tasks in the kit order; layers without work are n/a with the reason"
+    },
+    {
+      "id": "7.6",
+      "title": "FEATURE EVIDENCE LINKED",
+      "status": "pass",
+      "evidence": [
+        "docs/specs/FEAT-236.md"
+      ],
+      "note": "issues 494 and 495 hold the spec link, the criteria in Given / When / Then and the RTM row FEAT-236"
+    },
+    {
+      "id": "7.7",
+      "title": "BUILD RULES LOCKED",
+      "status": "partial",
+      "evidence": [
+        "docs/build/step1-gate.json",
+        "docs/build/step3-gate.json",
+        "docs/build/step4-gate.json",
+        "docs/build/step5-gate.json",
+        "docs/build/step6-gate.json",
+        "docs/build/build-plan.json",
+        "docs/reviews/agents/batch04-guards-lock.json"
+      ],
+      "note": "Overview Gate (step 1), Source Lock (step 3), Code Quality Gate (step 5) and Supply Chain Lock (step 6) are dated and signed PROVISIONAL; open: (1) the AI Build Gate — condition C4 of docs/build/build-plan.json (agent policy, tool register, agent identity and own login, sandbox, guards, mistake register; agents batch D has 173 of 185 points partial), closed in the next batch before step 8 starts; (2) the Foundation Lock — docs/build/step4-gate.json 4.7 signs it after the first feature, so for FEAT-236 it is signed when FEAT-236 passes step 18, and 4.4 and 4.6 are re-checked against the GitHub runs of step 6 in the same batch"
+    }
+  ],
+  "changes_with_this_step": [
+    "CR-022: design/db/coverage SYS-LEGACY-IMPORT row (docs/reviews/db-changes/2026-12-22-cr-022-old-app-import-in-coverage.md)",
+    "docs/planning/locks/requirements-baseline-v0.2.0.json: the feature inventory and the RTM changed for FEAT-236",
+    "docs/reviews/requirements/gen_traceability.py and gen_feature_spec.py: engine features read their tables from the CRUD rows"
+  ],
+  "auditors": {
+    "OpenCode": "pending",
+    "Kimi": "pending",
+    "AGY": "pending"
+  },
+  "decision": "pending — the verdict of the three auditors and condition C4; then the spec is Approved and step 8 starts"
+}

@@ -77,16 +77,20 @@ RTM_STATUS = {"accepted": "Draft", "on_hold": "Deferred", "superseded": "Retired
 # Engine features: their job (design/backend/async-jobs/async-catalog.json) and the database CRUD row that realises it.
 ENGINE_JOB = {"FEAT-231": ("midnightJobRun", "SYS-MIDNIGHT"), "FEAT-232": ("alertRules", "SYS-ALERT-RULES"),
               "FEAT-233": ("alertEmailCopy", None), "FEAT-234": ("updateCheck", "CON-checkUpdates"),
-              "FEAT-235": ("feedbackOutboxRelay", "CON-sendFeedback"), "FEAT-236": ("firstStart", "SYS-INSTALL"),
+              "FEAT-235": ("feedbackOutboxRelay", "CON-sendFeedback"), "FEAT-236": ("firstStart", "SYS-INSTALL SYS-LEGACY-IMPORT"),
               "FEAT-237": ("triggerSync (SyncService.trigger_sync)", "SYS-FETCH-MERGE"), "FEAT-238": ("autoFetchSync", None),
               "FEAT-239": ("watchlistExpiry", None)}
 
 
-def crud_tables(row_id):
+def crud_tables(row_ids):
+    """The tables of one or more database CRUD rows (space-separated ids), letters joined in CRUD order."""
+    found, ids = {}, row_ids.split()
     for r in csv.DictReader(P("design/db/coverage/crud-matrix.csv").open(encoding="utf-8")):
-        if r["feature_id"] == row_id:
-            return ", ".join(f"{k}:{v}" for k, v in r.items() if k not in ("feature_id", "feature", "build_order", "page", "note") and v)
-    return None
+        if r["feature_id"] in ids:
+            for k, v in r.items():
+                if k not in ("feature_id", "feature", "build_order", "page", "note") and v:
+                    found[k] = "".join(sorted(set(found.get(k, "")) | set(v), key="CRUD".index))
+    return ", ".join(f"{k}:{v}" for k, v in found.items()) or None
 
 
 def fp(*parts):
