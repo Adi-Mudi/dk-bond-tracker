@@ -2,7 +2,7 @@
  "id": "agents-c4-ai-build-gate",
  "kind": "checklist_batch",
  "title": "Agents — condition C4: the rest of the AI set-up (proposed verdicts for the 421 open rows of batches A–D)",
- "version": "1.0.0-dev.1+c4-proposed-verdicts",
+ "version": "1.0.0-dev.2+no-separate-agent-login",
  "date": "2026-12-23",
  "checklists": [
   "tools/checklists/agents/01…09"
@@ -11,8 +11,8 @@
  "before": "batches A–D (2026-12-19): 86 pass, 421 partial",
  "proposed_counts": {
   "pass": 334,
-  "partial": 85,
-  "n/a": 2
+  "partial": 77,
+  "n/a": 10
  },
  "proofs_to_check": {
   "2.2 permission test": "G-005 blocks 'git push origin feat' and a pre-push to dev (guard test G-005, hook test test_ai_guard_stops_a_push_to_feat)",
@@ -39,7 +39,6 @@
   }
  },
  "for_the_developer": [
-  "the agents' own GitHub login with fewer rights (the Developer decides: own login, or a limited key)",
   "agent-guards and agent-guard-tests as required checks on feat (a ruleset change: the Developer's yes)",
   "vendor terms (training, retention, region, output, exit) to be read and recorded by the Developer; until then no Restricted data reaches any AI tool",
   "no sandbox: one local computer, one person; open until the Developer decides on Claude Code's sandbox",
@@ -716,32 +715,32 @@
    "id": "04-3.3",
    "check": "OWN AGENT IDENTITY",
    "before": "partial",
-   "proposed_verdict": "partial",
-   "evidence": "the agents' own GitHub login with fewer rights (the Developer decides: own login, or a limited key)",
+   "proposed_verdict": "n/a",
+   "evidence": "accepted risk, the Developer's decision 2026-12-23: no separate agent login. Only the AI writes code, so every change is the AI's, and every AI commit names the AI in its last line (AGENTS.md rule 10). Limits that still hold on the Developer's login: the GitHub rulesets have no bypass for people (no direct push to main, dev or feat, no force push, no deletion, tags locked); the guards G-004, G-005 and G-008; GitHub API writes, merges and secrets ask the Developer first (.agents/settings/permissions.json command_ask). Remaining risk: the AI holds the owner's rights, so only those limits stop a settings change; revisit when a second person or an unattended agent joins.",
    "audit": "pending: Kimi and AGY"
   },
   {
    "id": "04-3.4",
    "check": "SHORT-LIVED SCOPED TOKENS",
    "before": "partial",
-   "proposed_verdict": "partial",
-   "evidence": "the agents' own GitHub login with fewer rights (the Developer decides: own login, or a limited key)",
+   "proposed_verdict": "n/a",
+   "evidence": "accepted risk, the Developer's decision 2026-12-23: no separate agent login. Only the AI writes code, so every change is the AI's, and every AI commit names the AI in its last line (AGENTS.md rule 10). Limits that still hold on the Developer's login: the GitHub rulesets have no bypass for people (no direct push to main, dev or feat, no force push, no deletion, tags locked); the guards G-004, G-005 and G-008; GitHub API writes, merges and secrets ask the Developer first (.agents/settings/permissions.json command_ask). Remaining risk: the AI holds the owner's rights, so only those limits stop a settings change; revisit when a second person or an unattended agent joins.",
    "audit": "pending: Kimi and AGY"
   },
   {
    "id": "04-3.5",
    "check": "AGENT CANNOT APPROVE OR MERGE",
    "before": "partial",
-   "proposed_verdict": "partial",
-   "evidence": "the agents' own GitHub login with fewer rights (the Developer decides: own login, or a limited key)",
+   "proposed_verdict": "n/a",
+   "evidence": "accepted risk, the Developer's decision 2026-12-23: no separate agent login. Only the AI writes code, so every change is the AI's, and every AI commit names the AI in its last line (AGENTS.md rule 10). Limits that still hold on the Developer's login: the GitHub rulesets have no bypass for people (no direct push to main, dev or feat, no force push, no deletion, tags locked); the guards G-004, G-005 and G-008; GitHub API writes, merges and secrets ask the Developer first (.agents/settings/permissions.json command_ask). Remaining risk: the AI holds the owner's rights, so only those limits stop a settings change; revisit when a second person or an unattended agent joins.",
    "audit": "pending: Kimi and AGY"
   },
   {
    "id": "04-3.6",
    "check": "AGENT CANNOT CHANGE CI OR PROTECTIONS",
    "before": "partial",
-   "proposed_verdict": "partial",
-   "evidence": "the agents' own GitHub login with fewer rights (the Developer decides: own login, or a limited key)",
+   "proposed_verdict": "n/a",
+   "evidence": "accepted risk, the Developer's decision 2026-12-23: no separate agent login. Only the AI writes code, so every change is the AI's, and every AI commit names the AI in its last line (AGENTS.md rule 10). Limits that still hold on the Developer's login: the GitHub rulesets have no bypass for people (no direct push to main, dev or feat, no force push, no deletion, tags locked); the guards G-004, G-005 and G-008; GitHub API writes, merges and secrets ask the Developer first (.agents/settings/permissions.json command_ask). Remaining risk: the AI holds the owner's rights, so only those limits stop a settings change; revisit when a second person or an unattended agent joins.",
    "audit": "pending: Kimi and AGY"
   },
   {
@@ -749,7 +748,7 @@
    "check": "KILL SWITCH",
    "before": "partial",
    "proposed_verdict": "partial",
-   "evidence": "kill switch written in docs/ai/ai-use-policy.json; the timed drill needs the agents' own login",
+   "evidence": "kill switch: the Developer signs out the tools (gh auth logout) and revokes the session keys in GitHub › Settings › Applications; written in docs/ai/ai-use-policy.json incident; no separate login (Developer 2026-12-23)",
    "audit": "pending: Kimi and AGY"
   },
   {
@@ -788,8 +787,8 @@
    "id": "04-3.12",
    "check": "AGENT COMMITS SIGNED",
    "before": "partial",
-   "proposed_verdict": "partial",
-   "evidence": "the agents' own GitHub login with fewer rights (the Developer decides: own login, or a limited key)",
+   "proposed_verdict": "n/a",
+   "evidence": "accepted risk, the Developer's decision 2026-12-23: no separate agent login. Only the AI writes code, so every change is the AI's, and every AI commit names the AI in its last line (AGENTS.md rule 10). Limits that still hold on the Developer's login: the GitHub rulesets have no bypass for people (no direct push to main, dev or feat, no force push, no deletion, tags locked); the guards G-004, G-005 and G-008; GitHub API writes, merges and secrets ask the Developer first (.agents/settings/permissions.json command_ask). Remaining risk: the AI holds the owner's rights, so only those limits stop a settings change; revisit when a second person or an unattended agent joins.",
    "audit": "pending: Kimi and AGY"
   },
   {
@@ -908,8 +907,8 @@
    "id": "04-7.2",
    "check": "PERSONAL TOKEN USED BY THE AGENT",
    "before": "partial",
-   "proposed_verdict": "partial",
-   "evidence": "the agents' own GitHub login with fewer rights (the Developer decides: own login, or a limited key)",
+   "proposed_verdict": "n/a",
+   "evidence": "accepted risk, the Developer's decision 2026-12-23: no separate agent login. Only the AI writes code, so every change is the AI's, and every AI commit names the AI in its last line (AGENTS.md rule 10). Limits that still hold on the Developer's login: the GitHub rulesets have no bypass for people (no direct push to main, dev or feat, no force push, no deletion, tags locked); the guards G-004, G-005 and G-008; GitHub API writes, merges and secrets ask the Developer first (.agents/settings/permissions.json command_ask). Remaining risk: the AI holds the owner's rights, so only those limits stop a settings change; revisit when a second person or an unattended agent joins.",
    "audit": "pending: Kimi and AGY"
   },
   {
@@ -1972,8 +1971,8 @@
    "id": "08-6.2",
    "check": "BOT APPROVAL NOT COUNTED",
    "before": "partial",
-   "proposed_verdict": "partial",
-   "evidence": "the agents' own GitHub login with fewer rights (the Developer decides: own login, or a limited key)",
+   "proposed_verdict": "n/a",
+   "evidence": "accepted risk, the Developer's decision 2026-12-23: no separate agent login. Only the AI writes code, so every change is the AI's, and every AI commit names the AI in its last line (AGENTS.md rule 10). Limits that still hold on the Developer's login: the GitHub rulesets have no bypass for people (no direct push to main, dev or feat, no force push, no deletion, tags locked); the guards G-004, G-005 and G-008; GitHub API writes, merges and secrets ask the Developer first (.agents/settings/permissions.json command_ask). Remaining risk: the AI holds the owner's rights, so only those limits stop a settings change; revisit when a second person or an unattended agent joins.",
    "audit": "pending: Kimi and AGY"
   },
   {
@@ -3036,8 +3035,8 @@
    "id": "09-AI-build-gat-2.8",
    "check": "AGENT APPROVAL REJECTED",
    "before": "partial",
-   "proposed_verdict": "partial",
-   "evidence": "the agents' own GitHub login with fewer rights (the Developer decides: own login, or a limited key)",
+   "proposed_verdict": "n/a",
+   "evidence": "accepted risk, the Developer's decision 2026-12-23: no separate agent login. Only the AI writes code, so every change is the AI's, and every AI commit names the AI in its last line (AGENTS.md rule 10). Limits that still hold on the Developer's login: the GitHub rulesets have no bypass for people (no direct push to main, dev or feat, no force push, no deletion, tags locked); the guards G-004, G-005 and G-008; GitHub API writes, merges and secrets ask the Developer first (.agents/settings/permissions.json command_ask). Remaining risk: the AI holds the owner's rights, so only those limits stop a settings change; revisit when a second person or an unattended agent joins.",
    "audit": "pending: Kimi and AGY"
   },
   {
@@ -3077,7 +3076,7 @@
    "check": "KILL SWITCH TIMED",
    "before": "partial",
    "proposed_verdict": "partial",
-   "evidence": "kill switch written in docs/ai/ai-use-policy.json; the timed drill needs the agents' own login",
+   "evidence": "kill switch: the Developer signs out the tools (gh auth logout) and revokes the session keys in GitHub › Settings › Applications; written in docs/ai/ai-use-policy.json incident; no separate login (Developer 2026-12-23)",
    "audit": "pending: Kimi and AGY"
   },
   {
@@ -3415,6 +3414,15 @@
    "proposed_verdict": "partial",
    "evidence": "waits for the open rows of this record",
    "audit": "pending: Kimi and AGY"
+  }
+ ],
+ "decisions": [
+  {
+   "date": "2026-12-23",
+   "by": "the Developer",
+   "what": "no separate GitHub login for the AI agents",
+   "why": "the Developer never edits code; only the AI does, so every change is the AI's",
+   "rows": 8
   }
  ]
 }
