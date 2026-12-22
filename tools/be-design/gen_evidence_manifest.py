@@ -7,12 +7,14 @@ every commit). Run with --check to fail when the manifest is stale.
 
 Usage: python3 -B tools/be-design/gen_evidence_manifest.py [--check]
 """
-import hashlib
 import json
+import re
 import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/versioning"))
+from check_locks import file_hash  # noqa: E402  the released form (no -dev.N), the same hash the lock check takes
 BASE = ROOT / "design/backend"
 OUT = BASE / "output-gate/evidence-manifest.json"
 # checklist-audit/ is left out: audit briefs are instructions, not design artifacts
@@ -22,7 +24,9 @@ SKIP = {OUT, BASE / "backend_design_overview.html", BASE / "stages.json", BASE /
 def pinned_by():
     """Map each file to the newest lock version that hashes it."""
     pins = {}
-    for lock in sorted((BASE / "locks").glob("*.json")):
+    def order(lock):   # v0.10.0 comes after v0.9.0: compare the version numbers, not the text
+        return [int(n) if n.isdigit() else n for n in re.split(r"(\d+)", lock.name)]
+    for lock in sorted((BASE / "locks").glob("*.json"), key=order):
         data = json.loads(lock.read_text())
         for rec in data.get("records", []):
             pins[str(pathlib.Path(rec["path"]))] = f"locks/{lock.name}"
@@ -39,6 +43,7 @@ def row(path, pins):
             data = {}
         if isinstance(data, dict):
             version = data.get("version")
+            version = re.sub(r"-dev\.\d+", "", version) if isinstance(version, str) else version   # the released form, as the hash
             log = data.get("changelog")
             if isinstance(log, list) and log and isinstance(log[-1], dict):
                 date = log[-1].get("date")
@@ -49,7 +54,7 @@ def row(path, pins):
         "pinned_by_lock": pins.get(rel),
         "last_change": date,
         "owner": "Developer (Adi-Mudi); written by the backend-design lane",
-        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "sha256": file_hash(rel),
     }
 
 

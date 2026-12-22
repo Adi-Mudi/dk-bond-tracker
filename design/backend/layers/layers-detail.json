@@ -2,7 +2,7 @@
  "id": "backend_layers_detail",
  "kind": "backend_design_layers_detail",
  "title": "Backend Stage 1 — Layers: pass 2 detail record",
- "version": "1.3.19+files-moved-to-the-new-folder-plan",
+ "version": "1.3.21+first-start-full-contract",
  "status": "pass 2 complete — all 172 checkpoints audited clean by AGY and OpenCode (rounds 1–4); Stage 1 gate PROVISIONAL pending the Developer's final sign-off",
  "stage": 1,
  "pass": 2,
@@ -135,6 +135,16 @@
      "pass2_impact": "import rules (apps/backend/.importlinter.ini) name the new feature; the request-reply list and the deadline rule name the backup calls (ADR-BE-0010); no new table and no new job",
      "new_lock": "design/backend/locks/s3-layers-pass1-v0.9.0.json",
      "found_by": "the Developer's backup decisions of 2026-12-20 (FE-S-19), contract CR-API-13",
+     "status": "PROVISIONAL"
+    },
+    {
+     "id": "CR-BE-L-09",
+     "date": "2026-12-23",
+     "pass1_file": "design/backend/service-layer-plan.json (written by tools/be-design/gen_plans.py)",
+     "change": "the First start job gets its own contract door (app.py start-up, not the scheduler), calls the old-app import before the migrations, and names its stop errors and its one-transaction import (FEAT-236 spec 0.9.0)",
+     "pass2_impact": "contracts/layer_contract.json method first_start regenerated (CR-API-18); async catalog and layers detail name the import; no new table, operation, door or service",
+     "new_lock": "design/backend/locks/s3-layers-pass1-v0.10.0.json",
+     "found_by": "FEAT-236 step 8 (contract against the approved spec)",
      "status": "PROVISIONAL"
     }
    ],
@@ -895,11 +905,12 @@
    },
    {
     "job": "First start",
-    "trigger": "once, at first start",
-    "input": "none",
-    "retry": "next start if not complete",
+    "trigger": "once, at start-up before the port opens (app.py start-up door, not the scheduler)",
+    "input": "the engine settings; the old app's files/bonds.db when it is there (read-only), a left-over bonds.new.db, legacy-bonds.db",
+    "retry": "next start if not complete: a half-done rename or old Google keys (gmail_*) still in legacy-bonds.db are finished by the next start; a failed import changes nothing and the fault screen offers Try again",
     "idempotency": "data_source seed ON CONFLICT (source_code) DO NOTHING; app_settings and update_check by INSERT … WHERE NOT EXISTS inside BEGIN IMMEDIATE (Stage 3 data-access-detail 4.4; corrected CX-S4-3)",
-    "timeout": "1 min"
+    "timeout": "1 min",
+    "steps": "the old-app import (one transaction, count and paise check, two renames, gmail_* removed with secure_delete and VACUUM), then the migrations, then the starting rows, then one job_finished log event (FEAT-236 spec §5)"
    }
   ]
  },
@@ -1076,7 +1087,7 @@
    {
     "door": "First start (one-shot job)",
     "where": "apps/backend/src/app.py start-up → MaintenanceService.first_start",
-    "reaches": "SyncService, SettingsService, AboutService"
+    "reaches": "the legacy import (features/maintenance/legacy_import.py), SyncService, SettingsService, AboutService"
    },
    {
     "door": "Health (ops)",

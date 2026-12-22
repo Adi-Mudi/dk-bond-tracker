@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Backend design overview</title>
 <meta name="claude:search" content="The backend design of a bond tracker app as three live animated charts. The first shows the whole system with the engine outlined as three layers: communication, service and repository. The second opens every part of the engine; the third shows the lifecycles as state diagrams. Coloured dots run continuously along routed arrows for every data flow, like a live system map.">
-<meta name="design-version" content="1.12.2+errors-lock-third-record">
+<meta name="design-version" content="1.12.4+start-up-door-box">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#23282c);--ink:light-dark(#0b0c0d,#f2f4f5);--mut:light-dark(#4a5258,#a9b2b8);--line:light-dark(#8e989f,#5a646b);--card:light-dark(#ffffff,#1c2024);--l1:light-dark(#eef1f3,#1f2427);--l2:light-dark(#e4e8eb,#252a2e);--l3:light-dark(#d9dee2,#2b3135);
@@ -165,7 +165,8 @@ guard:[440,85,150,85,"Nonce guard",["127.0.0.1 only","LoopbackNonce check"]],
 routes:[612,85,190,85,"Feature routes",["12 controllers + health","58 API calls"]],
 schema:[824,85,160,85,"Schema check",["contract models","bad body → 400"]],
 mapper:[440,185,150,62,"Responses & errors",["JSON answers","one central error map"]],
-sched:[824,185,370,62,"Job scheduler",["Sync · Alert rules · midnight Job Run","Update Check · Feedback Outbox retry · first start"]],
+sched:[824,185,370,62,"Job scheduler",["Sync · Alert rules · midnight Job Run","Update Check · Feedback Outbox retry"]],
+start:[612,185,190,62,"Start-up door",["app.py · first start, once","old-app import, then the port"]],
 bond:[268,345,145,96,"Bond services",["Watchlist · Portfolio","Payments · Goals","Search · Dashboard"]],
 rules:[425,345,145,96,"Domain rules",["TDS math · goal totals","DS-03 merge","cooldowns"]],
 sync:[582,345,145,96,"Sync service",["Fetch Run","DS-03 merge","Source Snapshot"]],

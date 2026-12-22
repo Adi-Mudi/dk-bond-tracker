@@ -2,7 +2,7 @@
  "id": "contract-baseline",
  "kind": "contract_baseline_record",
  "title": "Contract baseline — configuration items, versions, checksums",
- "version": "0.4.4+layer-rules-file",
+ "version": "0.4.5-dev.3+first-start-errors-split",
  "date": "2026-12-21",
  "standard": "IEEE 828-2012 · EIA-649C (configuration identification, status accounting)",
  "contract_version": "0.5.0-dev.4+backup-errors-and-page-values",
@@ -278,8 +278,8 @@
   },
   {
    "path": "contracts/layer_contract.json",
-   "version": "1.2.3-dev.1+files-moved-to-the-new-folder-plan",
-   "sha256": "2bf48f6639e353527cc5351f8215ffd31f942eb35fbbb6663548d8a5cf6873c2",
+   "version": "1.2.4-dev.3+first-start-errors-split",
+   "sha256": "728ccfa63e1bba476ace452e2f26640858e437b64a0ba3bd6686edd5d9dea3a3",
    "pending_changes": [
     "HO-CT-05 (layer_contract 5.7 names the static type checker once chosen)"
    ],
@@ -641,6 +641,16 @@
     "contracts/catalog.json"
    ],
    "reason": "the first back-end code exists. import-linter stops when a rule names a folder that is not there yet, so the locked rules moved, unchanged, to apps/backend/.importlinter.all.ini and config/scripts/gen_layer_rules.py writes apps/backend/.importlinter.ini from them for the features that exist; tests/integration/test_layer_rules.py proves the rules and that the written file is fresh. No rule, operation or schema changed",
+   "status": "PROVISIONAL"
+  },
+  {
+   "id": "CR-API-18",
+   "date": "2026-12-23",
+   "items": [
+    "contracts/layer_contract.json",
+    "docs/reviews/contract-design/gen_method_contracts.py"
+   ],
+   "reason": "FEAT-236 step 8 (kit 8.6): MaintenanceService.first_start follows the approved spec 0.9.0 — the start-up door in app.py (not the scheduler), the old-app import before the migrations, its inputs, output (the job_finished log event), every stop error of spec §5 (fault screen), its transactions and its file side effects; the generator takes a job's own door, errors and transaction from the service-layer plan (CR-BE-L-09). No route, operation, schema or rule changed",
    "status": "PROVISIONAL"
   }
  ]
