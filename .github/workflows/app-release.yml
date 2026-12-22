@@ -182,7 +182,7 @@ jobs:
           NAME: ${{ needs.build.outputs.name }}
         run: |
           JOB="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '.jobs[] | select(.name == "build") | .id')"
-          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$JOB/logs" > "out/dk-bond-tracker-$NAME-build-log.txt"
+          gh api --allow-escape-sequences "repos/$GITHUB_REPOSITORY/actions/jobs/$JOB/logs" > "out/dk-bond-tracker-$NAME-build-log.txt"
           (cd out && sha256sum ./*.apk ./*.json ./*.txt > SHA256SUMS)
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
@@ -204,4 +204,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION_TAG: ${{ needs.build.outputs.tag }}
-        run: gh release upload "$VERSION_TAG" out/* --repo "$GITHUB_REPOSITORY"
+        run: |
+          gh release upload "$VERSION_TAG" out/* --repo "$GITHUB_REPOSITORY"
+          # publish the draft with all its files at once; from here GitHub keeps it unchangeable (immutable releases)
+          gh release edit "$VERSION_TAG" --draft=false --latest --repo "$GITHUB_REPOSITORY"

@@ -69,6 +69,7 @@ def live(repo: str, rulesets: list[dict]) -> dict:
         "secret_scanning": (security.get("secret_scanning") or {}).get("status"),
         "push_protection": (security.get("secret_scanning_push_protection") or {}).get("status"),
         "private_reports": api(f"repos/{repo}/private-vulnerability-reporting")["enabled"],
+        "immutable_releases": api(f"repos/{repo}/immutable-releases")["enabled"],
     }
     workflow = api(f"repos/{repo}/actions/permissions/workflow")
     found["pipeline_token"] = workflow["default_workflow_permissions"]
