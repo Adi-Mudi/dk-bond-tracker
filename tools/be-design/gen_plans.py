@@ -8,7 +8,7 @@ import csv, json, re, sys, collections, html as H
 from pathlib import Path
 import yaml
 ROOT = Path(__file__).resolve().parents[2]; D = ROOT / 'design/backend'
-VER = '2.2.1+files-moved-to-the-new-folder-plan'
+VER = '2.2.2+first-start-door-and-import'
 o = yaml.safe_load(open(ROOT / 'contracts/openapi.yaml'))
 L = json.loads((D / 'layers/layers.json').read_text())
 FEATURES = {f['feature']: f for f in L['features']}
@@ -147,7 +147,7 @@ JOBS = [
  {"job": "Sync on the auto-fetch setting", "door": "maintenance/jobs.py", "calls": ["SyncService"], "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)", "does": "never on app start (DS-05)"},
  {"job": "Update Check", "door": "maintenance/jobs.py", "calls": ["AboutService"], "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)", "does": "once a day"},
  {"job": "Feedback Outbox retry", "door": "maintenance/jobs.py", "calls": ["FeedbackService"], "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)", "does": "retry with backoff"},
- {"job": "First start", "door": "app.py start-up (composition root) → MaintenanceService", "calls": ["SyncService (seed the 11 Data Sources)", "SettingsService (default settings)", "AboutService (update_check row)"], "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)", "does": "one-shot at first start"}]
+ {"job": "First start", "door": "app.py start-up (composition root) → MaintenanceService", "calls": ["legacy import (features/maintenance/legacy_import.py: the old app's file, one transaction, before the migrations; FEAT-236 FR-003…FR-012)", "SyncService (seed the 11 Data Sources)", "SettingsService (default settings)", "AboutService (update_check row)"], "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)", "does": "one-shot at first start, before the engine opens its port (FEAT-236)", "errors": ["server error (the engine stops; no client is connected yet): a foreign old file, a failed count or paise check, or a disk / SQLite error: nothing is changed, the old file is kept, startup_failed or db_open_failed is logged and the engine stops; the app shows the fault screen (FEAT-236 FR-009, §5)", "no error category: a row that does not fit is not an error — it stays in legacy-bonds.db and one Alert names it (FR-006, FR-007)"], "transaction": "the import: one write transaction with the count and paise check before COMMIT; each starting row: INSERT … WHERE NOT EXISTS in its own unit of work; no outside call", "contract_door": "start-up door apps/backend/src/app.py (composition root) → MaintenanceService.first_start; not a scheduled job"}]  # FEAT-236 step 8: its own door, errors and transaction
 
 svc = hdr('backend_service_layer_plan','backend_design_service_plan','Service layer plan — functions, own tables, projections, called services and gateways per service', 1)
 svc['rules'] = [

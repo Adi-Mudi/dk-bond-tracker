@@ -9,11 +9,11 @@
  "baseline": {
   "evidence_manifest": {
    "path": "design/backend/output-gate/evidence-manifest.json",
-   "sha256": "0f59bc484a40c93fa9ebb17f9e6931e6b5f874b4011a6be59278a593f056f2a5",
-   "artifacts": 96
+   "sha256": "a57054652410f09b74cd80ae77fac68d3ba0686c97c8d593b4dca4b5ac2919f2",
+   "artifacts": 97
   },
   "pass1_locks": {
-   "s3": "design/backend/locks/s3-layers-pass1-v0.9.0.json",
+   "s3": "design/backend/locks/s3-layers-pass1-v0.10.0.json",
    "s4": "design/backend/locks/s4-api-pass1-v0.2.0.json",
    "s5": "design/backend/locks/s5-data-access-pass1-v0.2.0.json",
    "s6": "design/backend/locks/s6-async-pass1-v0.2.0.json",
@@ -781,6 +781,14 @@
    "outcome": "Conditional Go (unchanged)",
    "rationale": "CR-BE-E-02: one example in the error registry corrected (lock s9 v0.3.0); the README says that the design is public with the open source repository. No operation, table or job changed.",
    "baseline_sha256": "0f59bc484a40c93fa9ebb17f9e6931e6b5f874b4011a6be59278a593f056f2a5"
+  },
+  {
+   "id": "BE-GO-29",
+   "date": "2026-12-23",
+   "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+   "outcome": "Conditional Go (unchanged)",
+   "rationale": "CR-BE-L-09 with contract CR-API-18 (FEAT-236 step 8): the First start job gets its own door, the old-app import, its stop errors and its transaction (lock s3 v0.10.0). No operation, table, service or job added. The manifest now takes the released-form hash, the same as tools/versioning/check_locks.py.",
+   "baseline_sha256": "a57054652410f09b74cd80ae77fac68d3ba0686c97c8d593b4dca4b5ac2919f2"
   }
  ]
 }

@@ -166,10 +166,11 @@ for s in notes['services']:
 for j in plan.get('engine_jobs', []):
     fn = re.sub(r'[^a-z0-9]+', '_', j['job'].lower()).strip('_')
     rows.append({
-        'service': 'MaintenanceService', 'method': fn, 'door': 'job door apps/backend/src/features/maintenance/jobs.py',
+        # a job with its own door (First start runs at start-up, not from the scheduler) states it in the plan
+        'service': 'MaintenanceService', 'method': fn, 'door': j.get('contract_door', 'job door apps/backend/src/features/maintenance/jobs.py'),
         'inputs': ['run date (injected clock)'], 'output': 'job result recorded: ' + j.get('writes_own', ''),
-        'errors_raised': ['none to a client: a failure is logged (errors-and-logs job_logs) and the job retries on its next run'],
-        'transaction': 'one unit of work per called service step; outside calls before BEGIN or after COMMIT',
+        'errors_raised': j.get('errors', ['none to a client: a failure is logged (errors-and-logs job_logs) and the job retries on its next run']),
+        'transaction': j.get('transaction', 'one unit of work per called service step; outside calls before BEGIN or after COMMIT'),
         'side_effects': ['calls ' + ', '.join(j.get('calls', [])), j.get('does', '')],
         'auth': 'internal job door — no HTTP caller; runs inside the engine process'})
 

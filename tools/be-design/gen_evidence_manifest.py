@@ -7,12 +7,13 @@ every commit). Run with --check to fail when the manifest is stale.
 
 Usage: python3 -B tools/be-design/gen_evidence_manifest.py [--check]
 """
-import hashlib
 import json
 import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/versioning"))
+from check_locks import file_hash  # noqa: E402  the released form (no -dev.N), the same hash the lock check takes
 BASE = ROOT / "design/backend"
 OUT = BASE / "output-gate/evidence-manifest.json"
 # checklist-audit/ is left out: audit briefs are instructions, not design artifacts
@@ -49,7 +50,7 @@ def row(path, pins):
         "pinned_by_lock": pins.get(rel),
         "last_change": date,
         "owner": "Developer (Adi-Mudi); written by the backend-design lane",
-        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "sha256": file_hash(rel),
     }
 
 

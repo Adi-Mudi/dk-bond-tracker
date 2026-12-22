@@ -1,0 +1,59 @@
+{
+  "id": "FEAT-236-step9",
+  "title": "FEAT-236 First start — step 9, Build the database change",
+  "version": "0.1.0-dev.1+no-schema-change",
+  "status": "9.1 to 9.5 n/a: no changeset; audit by Kimi and AGY pending",
+  "owner": "Claude (tech lead); signed by the Developer",
+  "date": "2026-12-23",
+  "updatedOn": "2026-12-23",
+  "flow": "tools/implementation-flow-checklist.json step 9 (one copy per feature)",
+  "feature": "FEAT-236",
+  "spec": "docs/specs/FEAT-236.md",
+  "rtm_row": "FEAT-236",
+  "scope": "no table, column, index or migration changes (spec §12, design/db CR-023 changed rules only). The import writes the existing tables of the new file; it is a data move tested by TC-5 … TC-28, not a changeset.",
+  "checkpoints": [
+    {
+      "id": "9.1",
+      "title": "EVERY CHANGESET HAS A ROLLBACK",
+      "status": "n/a",
+      "evidence": [
+        "docs/specs/FEAT-236.md §12"
+      ],
+      "note": "no changeset; the import's own way back: it writes bonds.new.db and swaps only after the count and paise check, the old file is kept as legacy-bonds.db (legacy-import.md §2)"
+    },
+    {
+      "id": "9.2",
+      "title": "ROLLBACK TESTED BEFORE MERGE",
+      "status": "n/a",
+      "evidence": [],
+      "note": "no changeset; the failed-import path (nothing changes, the old file is kept) is TC-12 … TC-14 (AC-6) at step 10"
+    },
+    {
+      "id": "9.3",
+      "title": "MIGRATION LINT IN CI",
+      "status": "n/a",
+      "evidence": [],
+      "note": "no migration file is added"
+    },
+    {
+      "id": "9.4",
+      "title": "QUERY PLANS FOR NEW QUERIES",
+      "status": "n/a",
+      "evidence": [
+        "docs/specs/FEAT-236.md XC-5"
+      ],
+      "note": "the new queries are written at step 10: the starting rows are INSERT … WHERE NOT EXISTS on one-row tables and the 11 Data Sources by key; the import reads every old row once on purpose (at most 500 bonds and 10,000 payments, NFR-CAP-001); the time is proven by XC-5 (20 starts, within 10 s), not by a plan"
+    },
+    {
+      "id": "9.5",
+      "title": "APPLIED ON AN EMPTY AND A COPIED DATABASE",
+      "status": "n/a",
+      "evidence": [],
+      "note": "no changeset; the start on an empty files folder (AC-1) and on a copy of the old app's file (AC-3 … AC-8) are acceptance tests at step 10"
+    }
+  ],
+  "auditors": {
+    "AGY": "pending",
+    "Kimi": "pending"
+  }
+}

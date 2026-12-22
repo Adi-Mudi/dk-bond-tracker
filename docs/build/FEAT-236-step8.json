@@ -1,0 +1,87 @@
+{
+  "id": "FEAT-236-step8",
+  "title": "FEAT-236 First start — step 8, Build the contract",
+  "version": "0.1.0-dev.1+first-start-contract",
+  "status": "8.1 to 8.6 pass or n/a; audit by Kimi and AGY pending",
+  "owner": "Claude (tech lead); signed by the Developer",
+  "date": "2026-12-23",
+  "updatedOn": "2026-12-23",
+  "flow": "tools/implementation-flow-checklist.json step 8 (one copy per feature)",
+  "feature": "FEAT-236",
+  "spec": "docs/specs/FEAT-236.md",
+  "rtm_row": "FEAT-236",
+  "scope": "FEAT-236 has no HTTP route, no operation, no schema and no event of its own (spec §11, §12: 'Alters status codes, error shapes or event behaviour: no'). Its only contract is the start-up door to MaintenanceService.first_start and the repositories below it.",
+  "checkpoints": [
+    {
+      "id": "8.1",
+      "title": "SPEC FILE PASSES THE LINTER WITH ZERO ERRORS",
+      "status": "n/a",
+      "evidence": [
+        "contracts/openapi.yaml"
+      ],
+      "note": "no operation is added or changed: contracts/openapi.yaml is unchanged; the contract-lint workflow still lints it on the pull request"
+    },
+    {
+      "id": "8.2",
+      "title": "EVERY ERROR CASE NAMES ITS CATEGORY AND WHEN IT OCCURS",
+      "status": "pass",
+      "evidence": [
+        "contracts/layer_contract.json › 2_service_rules › 2_method_contracts › first_start",
+        "docs/specs/FEAT-236.md §5"
+      ],
+      "note": "first_start names one category, server error, and when it occurs (a foreign old file, a failed count or paise check, a disk or SQLite error: nothing changes, the engine stops, the fault screen shows); a row that does not fit is stated as no error (an Alert)"
+    },
+    {
+      "id": "8.3",
+      "title": "DIFF AGAINST THE LAST RELEASE",
+      "status": "pass",
+      "evidence": [
+        ".github/workflows/contract-lint.yml",
+        "contracts/oasdiff-levels.txt"
+      ],
+      "note": "openapi.yaml is unchanged, so the oasdiff run in CI finds 0 breaking changes; the layer contract change adds a door and errors to one internal method, which no client calls"
+    },
+    {
+      "id": "8.4",
+      "title": "THE MOCK SERVER IS GENERATED FROM THE SPEC FILE — NEVER HAND-WRITTEN",
+      "status": "n/a",
+      "evidence": [],
+      "note": "no screen and no operation: the front end calls nothing of this feature"
+    },
+    {
+      "id": "8.5",
+      "title": "CONTRACT VERSION RECORDED",
+      "status": "pass",
+      "evidence": [
+        "contracts/layer_contract.json",
+        "contracts/locks/contract-baseline.json"
+      ],
+      "note": "layer contract 1.2.4-dev.1+first-start-door-and-import (CR-API-18, PROVISIONAL); openapi.yaml unchanged; contract lint errors 0; breaking changes 0"
+    },
+    {
+      "id": "8.6",
+      "title": "FOUR CONTRACT LEVELS LOCKED",
+      "status": "pass",
+      "evidence": [
+        "contracts/layer_contract.json",
+        "contracts/locks/contract-baseline.json",
+        "design/backend/locks/s3-layers-pass1-v0.10.0.json",
+        "design/backend/be-lock.json",
+        "design/db/operations/legacy-import.md"
+      ],
+      "note": "front end–controller: n/a (no route); controller–service: n/a (no controller; the start-up door in app.py, CR-BE-L-09); service–repository: method first_start in the layer contract, re-locked by CR-API-18 and lock s3 v0.10.0 (BE-GO-29); repository–database: the existing tables, unchanged, and the import rules of design/db/operations/legacy-import.md (CR-023). Signatures PROVISIONAL under the Developer's delegation; final signature at the end"
+    }
+  ],
+  "changes_with_this_step": [
+    "design/backend/service-layer-plan.json via tools/be-design/gen_plans.py: the First start job names its door, errors and transaction",
+    "contracts/layer_contract.json via gen_method_contracts.py (CR-API-18)",
+    "design/backend/async-jobs/async-catalog.json and layers/layers-detail.json name the import",
+    "lock s3 v0.10.0 (CR-BE-L-09), be-lock BE-GO-29, evidence manifest",
+    "tools/be-design/gen_evidence_manifest.py takes the released-form hash, the same as check_locks.py",
+    "backend_design_overview.html and .drawio: first start runs at start-up"
+  ],
+  "auditors": {
+    "AGY": "pending",
+    "Kimi": "pending"
+  }
+}
