@@ -9,6 +9,7 @@ proof design/db/verification/legacy_import_proof.py. Test data is synthetic; no 
 """
 
 import hashlib
+import json
 import re
 import sqlite3
 import subprocess
@@ -22,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "apps"), str(ROOT / "tools/db-changelog")]
 
 import migrate
-from backend.src.app import build
+from backend.src.app import build, main
 from backend.src.shared import logging as log
 from backend.src.shared.config import Settings
 
@@ -42,7 +43,15 @@ init_db = _old_schema()
 
 CHANGELOG = ROOT / "db/on-device"
 WAITS = pytest.mark.xfail(strict=True, reason="FEAT-236 is built in implementation step 10")
-TOKENS = ("gmail_access_token", "gmail_refresh_token", "gmail_token_expiry", "gmail_user")
+TOKENS = (
+    "gmail_access_token",
+    "gmail_refresh_token",
+    "gmail_token_expiry",
+    "gmail_user",
+    "gmail_client_id",
+    "gmail_client_secret",
+)
+NO_GOOGLE_KEY = "key GLOB 'gmail_*'"
 OWNER_TABLES = (
     "issuer_company",
     "bond_instrument",
@@ -137,8 +146,8 @@ class Old:
         )
 
     def tokens(self):
-        for k in TOKENS:
-            self.add("alert_prefs", key=k, value="SECRET-" + k)
+        for k in TOKENS:  # every key the old app writes; one of them without a value
+            self.add("alert_prefs", key=k, value="" if k == "gmail_user" else "SECRET-" + k)
 
     def close(self):
         self.db.commit()
@@ -193,6 +202,12 @@ def rows(folder, sql, file="bonds.db"):
 
 def count(folder, table, where="1", file="bonds.db"):
     return rows(folder, f"SELECT count(*) FROM {table} WHERE {where}", file)[0][0]  # noqa: S608 - names from this file
+
+
+def events(folder, name):
+    """The engine log's lines of one event, as dictionaries."""
+    lines = (folder / "logs/engine.jsonl").read_text(encoding="utf-8").splitlines()
+    return [e for e in map(json.loads, lines) if e.get("event") == name]
 
 
 def digest(path):
@@ -272,7 +287,7 @@ def test_FEAT236_AC3_TC5_update_over_the_old_app(tmp_path):
     assert rows(tmp_path, "SELECT sum(received_minor) FROM monthly_payment")[0][0] == totals["received"]
     assert count(tmp_path, "alert") == 0
     assert (tmp_path / "legacy-bonds.db").is_file()
-    assert count(tmp_path, "alert_prefs", "key LIKE 'gmail_%'", file="legacy-bonds.db") == 0
+    assert count(tmp_path, "alert_prefs", NO_GOOGLE_KEY, file="legacy-bonds.db") == 0
     assert sorted(p.name for p in tmp_path.glob("*.db")) == ["bonds.db", "legacy-bonds.db"]
 
 
@@ -332,7 +347,7 @@ def test_FEAT236_AC4_TC9_no_alert_when_every_row_fits(tmp_path):
 @WAITS
 def test_FEAT236_AC5_TC10_missing_purchase_date_goes_to_the_watchlist(tmp_path):
     old = Old(tmp_path)
-    b = old.bought("Detail Ltd", "INE601U07238", 30000, purchase_date=None)
+    b = old.bought("Detail Ltd", "INE601U07236", 30000, purchase_date=None)
     for m in ("2026-02", "2026-03", "2026-04"):
         old.paid(b, m, 230.4)
     old.close()
@@ -341,7 +356,7 @@ def test_FEAT236_AC5_TC10_missing_purchase_date_goes_to_the_watchlist(tmp_path):
     assert rows(tmp_path, "SELECT title, message FROM alert") == [
         (
             "Please complete this bond",
-            "INE601U07238 came in as a Watchlist entry: the purchase date was missing in the old app. "
+            "INE601U07236 came in as a Watchlist entry: the purchase date was missing in the old app. "
             "Move it to the Portfolio; its 3 recorded payments come with it.",
         )
     ]
@@ -360,37 +375,44 @@ def test_FEAT236_AC5_TC11_part_of_a_unit_goes_to_the_watchlist(tmp_path):
 # AC-6 File the engine cannot use
 
 
-def test_FEAT236_AC6_TC12_foreign_file_is_left_as_it_is(tmp_path):
+def test_FEAT236_AC6_TC12_foreign_file_is_left_as_it_is(tmp_path, monkeypatch):
     db = sqlite3.connect(tmp_path / "bonds.db")
     db.execute("PRAGMA application_id = 12345")
     db.execute("CREATE TABLE other (x)")
     db.commit()
     db.close()
     before = digest(tmp_path / "bonds.db")
-    with pytest.raises((migrate.MigrationError, OSError)):
-        start(tmp_path)
+    monkeypatch.setenv("DKBT_DATA_DIR", str(tmp_path))
+    try:
+        assert main(CHANGELOG) == 3  # the way the app starts the engine; 3 = the app shows the fault screen
+    finally:
+        log.stop()
     assert digest(tmp_path / "bonds.db") == before
     assert not (tmp_path / "legacy-bonds.db").exists() and not (tmp_path / "bonds.new.db").exists()
+    assert [e["excType"] for e in events(tmp_path, "db_open_failed")] == ["MigrationError"]
 
 
 @WAITS
 def test_FEAT236_AC6_TC13_failed_count_check_rolls_back(tmp_path, monkeypatch):
     from backend.src.features.maintenance import legacy_import
 
-    ac3_old_file(tmp_path)
+    old = Old(tmp_path)
+    old.bought("Fit Ltd", "INE321C0701", 10000)
+    old.bought("Bad Ltd", "INE000A0000X", 10000)
+    old.close()
     before = digest(tmp_path / "bonds.db")
     copy = legacy_import.copy_rows
 
-    def loses_one(old, new):
-        left = copy(old, new)
-        new.execute("DELETE FROM monthly_payment WHERE rowid = (SELECT min(rowid) FROM monthly_payment)")
-        return left
+    def forgets_one(old, new):
+        """A defect: a row that does not fit is left off the list, so the count check finds a difference.
+        (Deleting a copied payment is not possible: the schema's triggers refuse it.)"""
+        return copy(old, new)[1:]
 
-    monkeypatch.setattr(legacy_import, "copy_rows", loses_one)
+    monkeypatch.setattr(legacy_import, "copy_rows", forgets_one)
     with pytest.raises((migrate.MigrationError, OSError)):
         start(tmp_path)
     assert digest(tmp_path / "bonds.db") == before
-    assert not (tmp_path / "legacy-bonds.db").exists()
+    assert not (tmp_path / "legacy-bonds.db").exists() and not (tmp_path / "bonds.new.db").exists()
 
 
 # AC-7 Stop during the import
@@ -418,7 +440,7 @@ def test_FEAT236_AC7_TC15_stop_at_every_step(tmp_path, monkeypatch, step):
     start(tmp_path)
     assert (count(tmp_path, "holding"), count(tmp_path, "bond_position"), count(tmp_path, "goal")) == (5, 7, 2)
     assert rows(tmp_path, "SELECT sum(received_minor) FROM monthly_payment")[0][0] == totals["received"]
-    assert count(tmp_path, "alert_prefs", "key LIKE 'gmail_%'", file="legacy-bonds.db") == 0
+    assert count(tmp_path, "alert_prefs", NO_GOOGLE_KEY, file="legacy-bonds.db") == 0
 
 
 @WAITS
@@ -442,6 +464,16 @@ def test_FEAT236_AC7_TC16_second_rename_is_finished(tmp_path, monkeypatch):
 
 
 # XC-1 Only the engine opens the database files
+
+
+def test_FEAT236_XC1_TC17_the_app_code_passes_the_check():
+    r = subprocess.run(  # noqa: S603 - our own check script on the app's code
+        ["/bin/bash", str(ROOT / "config/scripts/check_flutter_imports.sh"), str(ROOT / "apps/frontend/lib")],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert r.returncode == 0, r.stdout + r.stderr
 
 
 @WAITS
@@ -468,8 +500,9 @@ def test_FEAT236_XC2_TC19_bad_old_values_are_named_not_changed(tmp_path):
     old.bought("Text Ltd", "INE702D0701", "abc")
     old.close()
     start(tmp_path)
-    assert count(tmp_path, "holding") == 0
-    assert count(tmp_path, "alert") == 2
+    assert (count(tmp_path, "bond_position"), count(tmp_path, "watchlist_entry")) == (0, 0)  # unreadable is not missing
+    assert [t for (t,) in rows(tmp_path, "SELECT title FROM alert")] == ["Not brought over from the old app"] * 2
+    assert count(tmp_path, "bonds", file="legacy-bonds.db") == 2
 
 
 # XC-3 No Google token stays
@@ -481,6 +514,7 @@ def test_FEAT236_XC3_TC20_no_token_byte_stays(tmp_path):
     start(tmp_path)
     data = (tmp_path / "legacy-bonds.db").read_bytes()
     assert all(("SECRET-" + k).encode() not in data for k in TOKENS)
+    assert count(tmp_path, "alert_prefs", NO_GOOGLE_KEY, file="legacy-bonds.db") == 0  # the empty one too
     assert rows(tmp_path, "SELECT email_address FROM app_settings")[0][0] in (None, "")
 
 
@@ -490,14 +524,16 @@ def test_FEAT236_XC3_TC20_no_token_byte_stays(tmp_path):
 @WAITS
 def test_FEAT236_XC4_TC21_first_start_event_without_values(tmp_path):
     old = Old(tmp_path)
-    old.bought("Fit Ltd", "INE321C0701", 10000)
+    old.bought("Fit Ltd", "INE321C0701", 12345.67)
     old.bought("Bad Ltd", "INE000A0000X", 10000)
     old.goal("House", monthly=None)
     old.close()
     start(tmp_path)
+    done = [e for e in events(tmp_path, "job_finished") if e.get("jobType") == "firstStart"]
+    assert len(done) == 1 and "counts" in done[0]
     text = (tmp_path / "logs/engine.jsonl").read_text(encoding="utf-8")
-    assert text.count('"event": "first_start"') == 1
-    assert "INE000A0000X" not in text and "House" not in text
+    for value in (isin("INE321C0701"), "INE000A0000X", "Fit Ltd", "Bad Ltd", "House", "12345", "1234567"):
+        assert value not in text, value
 
 
 # XC-6 A kill at any moment

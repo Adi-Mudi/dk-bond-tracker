@@ -1,6 +1,6 @@
 # Import of the old app's data (first start after the update)
 
-**Version 0.3.3 · 2026-12-20 · draft, not audited yet.** Requirement: NFR-CMP-002 and DC-018 (the new app updates the old one in place and keeps 100 % of the rows). Developer order of 2026-12-20: the new app installs as an update, never as a second app.
+**Version 0.3.4 · 2026-12-22 · draft, audited with FEAT-236 (CR-023).** Requirement: NFR-CMP-002 and DC-018 (the new app updates the old one in place and keeps 100 % of the rows). Developer order of 2026-12-20: the new app installs as an update, never as a second app.
 
 ## 1. Facts checked
 
@@ -17,10 +17,10 @@
 
 1. `files/bonds.db` is ours (`application_id`): start normally. No database file at all: create a new one, nothing to import.
 2. `files/bonds.db` is the old app's (`application_id` 0 and the tables `bonds` and `payment_ledger` exist): import, steps 3 to 6. Any other file: stop with the fault screen; nothing is changed.
-3. Delete a left-over `files/bonds.new.db`, create it again with v001, and import in one transaction. The old file is opened read-only.
-4. Count check before COMMIT: every old bond, payment and goal is either imported or in the list of rows not imported; the paise totals agree. A difference rolls back and shows the fault screen. The old file stays as it was.
-5. Checkpoint and close both files, so that no `-wal` or `-shm` file is left. Rename `bonds.db` to `legacy-bonds.db`, then `bonds.new.db` to `bonds.db`.
-6. Open `legacy-bonds.db` read-write once and remove the old Google tokens: `secure_delete` on, delete the four `gmail_*` keys, `VACUUM`, checkpoint, close. No token byte stays in free pages.
+3. Delete a left-over `files/bonds.new.db`, create it again with v001, and import in one transaction. The old file is opened read-only and is not written before the import commits (no checkpoint before step 5).
+4. Count check before COMMIT: every old bond, payment and goal is either imported or in the list of rows not imported; the paise totals agree. A difference rolls back, deletes `bonds.new.db` and shows the fault screen. The old file keeps its exact bytes.
+5. After the commit: checkpoint and close both files, so that no `-wal` or `-shm` file is left. Rename `bonds.db` to `legacy-bonds.db`, then `bonds.new.db` to `bonds.db`.
+6. Open `legacy-bonds.db` read-write once and remove the old Google keys: `secure_delete` on, delete every `alert_prefs` row whose key starts with `gmail_` (the old app writes six: `gmail_access_token`, `gmail_refresh_token`, `gmail_token_expiry`, `gmail_user`, `gmail_client_id`, `gmail_client_secret`), with or without a value, `VACUUM`, checkpoint, close. No byte of them stays in free pages.
 
 **A stop at any moment is safe, and no marker is needed, because the file names tell the state:**
 
@@ -28,7 +28,7 @@
 |---|---|---|
 | old `bonds.db`, with or without `bonds.new.db` | the import did not finish | step 3 again |
 | no `bonds.db`, but `legacy-bonds.db` and `bonds.new.db` | stopped between the two renames | do the second rename |
-| our `bonds.db` and `legacy-bonds.db` | the import is finished | start; do step 6 if tokens are still there |
+| our `bonds.db` and `legacy-bonds.db` | the import is finished | start; do step 6 if a `gmail_` key is still there |
 
 `legacy-bonds.db` is kept as a safety copy; the app never deletes it and it is not part of the Drive backup. `migrate.py` refuses a foreign `application_id`, so without these steps the new app would stop at its first start on every phone that has the old app.
 
@@ -73,7 +73,7 @@ Required new values without an old one: ids are new ULIDs; one `app_settings` ro
 
 **`financial_goals`:** `name` → `goal_name`, `monthly_amount` → `monthly_amount_minor` (paise), `start_date` → `start_on`, `target_end_date` → `end_on`, `note` → `note`; `status` `archived` stays archived, every other value becomes `active`. `target_amount`, `saved_amount` and `checkins` are not copied, because the new app calculates them from the amount, the dates and the payments. A goal without a monthly amount or a date goes to the list.
 
-**Not copied:** `notifications` (old messages), `alert_prefs` (switches of the old app), `bond_master` as a table. The four Google tokens are not copied and are removed (§2, step 6); the owner connects Google again.
+**Not copied:** `notifications` (old messages), `alert_prefs` (switches of the old app), `bond_master` as a table. The Google keys (every `gmail_` key, the client secret included) are not copied and are removed (§2, step 6); the owner connects Google again.
 
 ## 4. Rows that do not fit
 
@@ -82,9 +82,10 @@ No value is invented and no row is dropped silently. Order of the import: bought
 - **(Approved by the Developer 2026-12-20.) Bought bond without purchase date, quantity or amount, or with a part of a unit:** it is imported as a Watchlist entry. The owner moves it to the Portfolio with the right values. The same transaction then fills in its old payments from `legacy-bonds.db`, from the purchase month on; B4 is met because the Move has just been made, B17 because the holding has no final exit yet.
 - **Finished bond** (the end date has passed; the old app calls it Matured): its last payment becomes the final exit (`maturityRedemption`) with the amount as recorded, principal 0 and the note "From the old app; the principal was not recorded there". Without it the bond would count as unfinished and block the company for ever (DBC-01). A finished bond without any payment stays unfinished; the owner records its exit.
 - **Amount above the company limit (DBC-06):** `limit_override_minor` = the old amount and `limit_override_acknowledged_at` = import time, because the purchase already happened.
-- **Stays in `legacy-bonds.db`:** a bond without a valid ISIN, a second unfinished bond of one company (§6), a watched bond of a company with a bought one, a goal without its dates or amount.
+- **Missing versus unreadable:** a detail is missing when the old cell is empty (NULL or blank); only then does the Watchlist rule above apply. A value that is there but cannot be read (a date not in the form YYYY-MM-DD or not a real date, an amount or quantity that is not a number) is never treated as missing: the bond stays in `legacy-bonds.db`.
+- **Stays in `legacy-bonds.db`:** a bond with an unreadable date, amount or quantity, a bond without a valid ISIN, a second unfinished bond of one company (§6), a watched bond of a company with a bought one, a goal without its dates or amount.
 
-Each row that stays is named in one alert, so the owner can add it by hand. Each bought bond that went to the Watchlist because a detail is missing gets one alert too: which bond, and how many recorded payments come in when the owner moves it to the Portfolio. No alert type fits exactly; `fetchFailed` with its own title and message is used, so no table changes (PROVISIONAL); `severity` = `Reminder`, `raised_at` = import time, no link to a bond or holding. Payments have no alert of their own: their number is in the alert of their bond.
+Each row that stays is named in one alert, so the owner can add it by hand. Each bought bond that went to the Watchlist because a detail is missing gets one alert too: which bond, and how many recorded payments come in when the owner moves it to the Portfolio. No alert type fits exactly; `fetchFailed` with its own title and message is used (the exact texts are those of `docs/specs/FEAT-236.md` AC-4 and AC-5: title "Not brought over from the old app" or "Please complete this bond", the message names the ISIN or the goal name, never a row number), so no table changes (PROVISIONAL); `severity` = `Reminder`, `raised_at` = import time, no link to a bond or holding. Payments have no alert of their own: their number is in the alert of their bond.
 
 ## 5. Proof and tests
 

@@ -1,7 +1,7 @@
 {
   "id": "FEAT-236-step7",
   "title": "FEAT-236 First start — step 7, Make the feature ready",
-  "version": "0.1.0-dev.1+first-start-made-ready",
+  "version": "0.1.0-dev.2+first-start-audit-round-one-repaired",
   "status": "in review",
   "owner": "Claude (tech lead); signed by the Developer",
   "date": "2026-12-22",
@@ -142,7 +142,7 @@
       "evidence": [
         "docs/specs/FEAT-236.md"
       ],
-      "note": "spec 0.5.0 In review, lint 0 errors, handoff checklist run (§13); Approved after the verdict of the three auditors, then the lock record docs/planning/locks/FEAT-236-v<version>.json"
+      "note": "spec 0.6.0 In review, lint 0 errors, handoff checklist run (§13); Approved after the verdict of the three auditors, then the lock record docs/planning/locks/FEAT-236-v<version>.json"
     },
     {
       "id": "7.3",
@@ -161,14 +161,14 @@
       "evidence": [
         "apps/backend/tests/test_feat236_first_start.py"
       ],
-      "note": "24 tests for TC-1 … TC-23 (TC-14, TC-17, TC-22 are manual or the existing import check); 22 fail now under xfail(strict=True) for the right reason (no App Settings row, the old file refused, no import module); TC-2 and TC-12 already pass: the engine refuses a folder it cannot write and a foreign file before this feature, and the feature must keep that"
+      "note": "25 tests for TC-1 … TC-23 (TC-14 and TC-22 are manual); 22 fail now under xfail(strict=True) for the right reason (no App Settings row, the old file refused, no import module, the planted file not found); TC-2, TC-12 and TC-17 already hold: the engine refuses a folder it cannot write and a foreign file, and the app code passes the import check, before this feature, and the feature must keep that"
     },
     {
       "id": "7.5",
       "title": "TASK LIST PER SLICE",
       "status": "pass",
       "evidence": [
-        "docs/build/features/FEAT-236-step7.json"
+        "docs/build/FEAT-236-step7.json"
       ],
       "note": "slices S1 and S2 above, tasks in the kit order; layers without work are n/a with the reason"
     },
@@ -200,12 +200,13 @@
   "changes_with_this_step": [
     "CR-022: design/db/coverage SYS-LEGACY-IMPORT row (docs/reviews/db-changes/2026-12-22-cr-022-old-app-import-in-coverage.md)",
     "docs/planning/locks/requirements-baseline-v0.2.0.json: the feature inventory and the RTM changed for FEAT-236",
-    "docs/reviews/requirements/gen_traceability.py and gen_feature_spec.py: engine features read their tables from the CRUD rows"
+    "docs/reviews/requirements/gen_traceability.py and gen_feature_spec.py: engine features read their tables from the CRUD rows",
+    "CR-023: the import design and its proof repaired after audit round 1 (docs/reviews/db-changes/2026-12-22-cr-023-import-audit-repairs.md)"
   ],
   "auditors": {
     "OpenCode": "pending",
     "Kimi": "pending",
-    "AGY": "pending"
+    "AGY": "round 1 on 9b24a325: FAIL (3 real, 6 minor); all repaired in round 1 repairs (CR-023, spec 0.6.0)"
   },
   "decision": "pending — the verdict of the three auditors and condition C4; then the spec is Approved and step 8 starts"
 }
