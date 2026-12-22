@@ -1,0 +1,2351 @@
+{
+ "id": "implementation-step6-checklist-status",
+ "title": "Secure the pipeline: answers to the checklist",
+ "version": "0.1.0-dev.1+parts-1-to-3-built",
+ "status": "in progress",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-22",
+ "updatedOn": "2026-12-22",
+ "checklist": "tools/checklists/implementation/11_secure-build.json",
+ "counts": {
+  "pass": 54,
+  "partial": 123,
+  "n/a": 31
+ },
+ "rule": "pass = answered at the evidence; partial = owned, the note names what closes it and when (step numbers of tools/implementation-flow-checklist.json); pending = waits for the reviewers, the merge or the signature; n/a = does not apply, with the reason",
+ "items": [
+  {
+   "subtab": "Dependencies",
+   "level": "Level 1 — Entry",
+   "id": "1.1",
+   "title": "STACK PINNED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/lock-record.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 1 — Entry",
+   "id": "1.2",
+   "title": "ALLOW-LIST EXISTS",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json",
+    "docs/stack/licences.json"
+   ],
+   "note": "registries: PyPI, pypi.flet.dev (Android wheels), pub.dev, Maven Central and Google"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 1 — Entry",
+   "id": "1.3",
+   "title": "CODE QUALITY GATE RECORDED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step5-gate.json"
+   ],
+   "note": "signed PROVISIONAL 2026-12-21"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 1 — Entry",
+   "id": "1.4",
+   "title": "SUPPLY CHAIN OWNER NAMED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step6-checklist-status.json"
+   ],
+   "note": "Claude (tech lead), PROVISIONAL; the Developer signs at the end"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 1 — Entry",
+   "id": "1.5",
+   "title": "SOURCE LOCK RECORDED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step3-gate.json"
+   ],
+   "note": "signed PROVISIONAL 2026-12-21; signed commits wait for the Developer's decision later in step 6"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 2 — Plan & order",
+   "id": "2.1",
+   "title": "SCANNER CHOSEN",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0020-security-scans.json",
+    "config/scripts/security.sh"
+   ],
+   "note": "OSV-Scanner reads the Python, Flutter and Gradle lock files; 2 options compared"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 2 — Plan & order",
+   "id": "2.2",
+   "title": "UPDATE BOT CHOSEN",
+   "status": "partial",
+   "evidence": [
+    ".github/dependabot.yml"
+   ],
+   "note": "Dependabot is set with groups, weekly and 7 days of waiting; its own decision record later in step 6"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 2 — Plan & order",
+   "id": "2.3",
+   "title": "REGISTRY PROXY CHOSEN",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no proxy: one developer, no private packages; every lock file carries the hash of each package (A4.2) and the scan runs on every pull request"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 2 — Plan & order",
+   "id": "2.4",
+   "title": "APPROVAL RULE WRITTEN",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the written rule for adding, upgrading and removing a package comes with the definition of ready and done before the first feature, step 7"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 2 — Plan & order",
+   "id": "2.5",
+   "title": "LICENCE POLICY WRITTEN",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/licences.json",
+    "config/scripts/check_licences.py"
+   ],
+   "note": "allowed by SPDX id; exceptions for build tools; forbidden kinds are refused by the check"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 2 — Plan & order",
+   "id": "2.6",
+   "title": "PACKAGE MANAGER CONFIG COMMITTED",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/build_android.sh",
+    "config/scripts/setup.sh",
+    "apps/frontend/android/settings.gradle.kts"
+   ],
+   "note": "no token in any of them"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 2 — Plan & order",
+   "id": "2.7",
+   "title": "TOOLCHAIN COUNTED AS DEPENDENCIES",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "Flutter, Gradle and the build tools are in the stack register; the GitHub actions are pinned and updated by Dependabot but not listed there yet; later in step 6"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 2 — Plan & order",
+   "id": "2.8",
+   "title": "WAIVER REGISTER",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "0 open findings today; the waiver file is made with the first finding that waits, later in step 6"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 2 — Plan & order",
+   "id": "2.9",
+   "title": "APPROVED LIST REVIEWED EVERY 180 DAYS",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the written rule for adding, upgrading and removing a package comes with the definition of ready and done before the first feature, step 7"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 2 — Plan & order",
+   "id": "2.10",
+   "title": "DEPENDENCY REGISTER",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the stack register names purpose, owner and decision; the registry of origin is added later in step 6"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 2 — Plan & order",
+   "id": "2.11",
+   "title": "COMPONENT INCIDENT PLAN",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "runbooks for a leaked key, a harmful package and a critical weakness are written before the first release, step 19"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 3 — Choosing",
+   "id": "3.1",
+   "title": "REALLY NEEDED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the written rule for adding, upgrading and removing a package comes with the definition of ready and done before the first feature, step 7"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 3 — Choosing",
+   "id": "3.2",
+   "title": "HEALTHY PROJECT",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the written rule for adding, upgrading and removing a package comes with the definition of ready and done before the first feature, step 7"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 3 — Choosing",
+   "id": "3.3",
+   "title": "LICENCE COMPATIBLE",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_licences.py",
+    "config/scripts/security.sh"
+   ],
+   "note": "on every pull request"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 3 — Choosing",
+   "id": "3.4",
+   "title": "NAME VERIFIED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the written rule for adding, upgrading and removing a package comes with the definition of ready and done before the first feature, step 7"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 3 — Choosing",
+   "id": "3.5",
+   "title": "TRANSITIVE COST KNOWN",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the written rule for adding, upgrading and removing a package comes with the definition of ready and done before the first feature, step 7"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 3 — Choosing",
+   "id": "3.6",
+   "title": "MAINTAINERS AND PUBLISHING CHECKED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the written rule for adding, upgrading and removing a package comes with the definition of ready and done before the first feature, step 7"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 3 — Choosing",
+   "id": "3.7",
+   "title": "NOT ON A MALICIOUS LIST",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/security.sh"
+   ],
+   "note": "OSV MAL data on every pull request; MAL-2025-2929 refused in a throwaway copy, 2026-12-21"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 3 — Choosing",
+   "id": "3.8",
+   "title": "LOOKED UP IN A VULNERABILITY DATABASE",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/security.sh"
+   ],
+   "note": "on every pull request; 0 open findings"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 3 — Choosing",
+   "id": "3.9",
+   "title": "SOURCE READ FOR PACKAGES UNDER 1,000 LINES",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the written rule for adding, upgrading and removing a package comes with the definition of ready and done before the first feature, step 7"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 3 — Choosing",
+   "id": "3.10",
+   "title": "NOT DISCONTINUED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the weekly check does not yet flag a discontinued or archived package; later in step 6"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 3 — Choosing",
+   "id": "3.11",
+   "title": "DEPENDENCY REVIEW ON PULL REQUESTS",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the scan shows new weaknesses and licences in each pull request; the GitHub dependency review with Scorecard data comes later in step 6"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 3 — Choosing",
+   "id": "3.12",
+   "title": "AI-SUGGESTED PACKAGES VERIFIED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the written rule for adding, upgrading and removing a package comes with the definition of ready and done before the first feature, step 7"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "4.1",
+   "title": "LOCK FILES COMMITTED",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/requirements-dev.lock",
+    "apps/frontend/pubspec.lock"
+   ],
+   "note": "all lock files are committed; the app build refuses a pubspec change without its lock (--enforce-lockfile); for Python a changed requirements file without a new lock is not refused yet, later in step 6"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "4.2",
+   "title": "HASHES VERIFIED",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/requirements-android.lock",
+    "apps/frontend/pubspec.lock"
+   ],
+   "note": "Python: --require-hashes; Flutter: sha256 in pubspec.lock; Gradle: versions only, its checksums with A4.7 later in step 6"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "4.3",
+   "title": "PRIVATE REGISTRY OR PROXY",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "only the official registries, each package by hash"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "4.4",
+   "title": "MINIMUM RELEASE AGE",
+   "status": "pass",
+   "evidence": [
+    ".github/dependabot.yml"
+   ],
+   "note": "7 days of waiting; security fixes come at once"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "4.5",
+   "title": "INSTALL SCRIPTS OFF BY DEFAULT",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the Android packages are wheels only; on the build computer pip may still build a package from source; --only-binary for all later in step 6"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "4.6",
+   "title": "DEPENDENCY CONFUSION BLOCKED",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no own packages, so no private names exist"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "4.7",
+   "title": "GRADLE DEPENDENCY VERIFICATION",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no gradle/verification-metadata.xml yet; later in step 6"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "4.8",
+   "title": "NATIVE AND BINARY PARTS LISTED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/python-android.sha256",
+    "apps/frontend/android/app/gradle.lockfile"
+   ],
+   "note": "Python for Android and its bridge with checksums; Android libraries with versions"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "4.9",
+   "title": "FORKS AND PATCHES TRACKED",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no forked or patched package"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "4.10",
+   "title": "UNDECLARED DEPENDENCIES BLOCKED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the import rules check our own layers; a package used but not declared is not refused yet, later in step 6"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "4.11",
+   "title": "DEV DEPENDENCIES KEPT OUT OF PRODUCTION",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/requirements-android.lock"
+   ],
+   "note": "the app gets only its own lock file; build tools stay in requirements-dev.lock"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "4.12",
+   "title": "OS PACKAGES PINNED",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no container images"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "4.13",
+   "title": "DUPLICATE VERSIONS LIMITED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "not listed yet; later in step 6"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "4.14",
+   "title": "DENY LIST AT THE PROXY",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no proxy (A2.3); harmful versions are refused by the scan on every pull request"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "4.15",
+   "title": "CONSUMPTION THROUGH THE PROXY CHECKED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the lock files name the registry; a check that each resolved package came from it comes later in step 6"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "4.16",
+   "title": "REGISTRIES OVER HTTPS ONLY",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "pip, pub and Gradle use HTTPS registries only"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "4.17",
+   "title": "PROVENANCE CHECKED WHERE PUBLISHED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "PyPI attestations are not checked yet; later in step 6"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "4.18",
+   "title": "SOURCE OF CORE DEPENDENCIES KEPT",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the source of the core libraries is not kept in a copy yet; decided with the release, step 19"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "5.1",
+   "title": "VULNERABILITY SCAN PER BUILD",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/security.yml",
+    "config/scripts/security.sh"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "5.2",
+   "title": "RISK RANKED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the scan shows the severity; EPSS and KEV ranking with the first finding, later in step 6"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "5.3",
+   "title": "FIX TIMES SET",
+   "status": "partial",
+   "evidence": [
+    "SECURITY.md"
+   ],
+   "note": "written in SECURITY.md and docs/stack; met from the first release, step 19"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "5.4",
+   "title": "AUTOMATED UPDATE PULL REQUESTS",
+   "status": "pass",
+   "evidence": [
+    ".github/dependabot.yml"
+   ],
+   "note": "weekly, grouped"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "5.5",
+   "title": "UNUSED DEPENDENCIES REMOVED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "an unused-package check comes later in step 6"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "5.6",
+   "title": "REACHABILITY OR EXPLOITABILITY USED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "with the first finding; later in step 6"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "5.7",
+   "title": "NOT-AFFECTED FINDINGS DOCUMENTED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no finding judged not affected yet; the VEX form with the first one, later in step 6"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "5.8",
+   "title": "UPDATE POLICY BY TYPE",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the written rule for adding, upgrading and removing a package comes with the definition of ready and done before the first feature, step 7"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "5.9",
+   "title": "END-OF-LIFE TRACKED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the stack register has an end-of-support field; its check comes later in step 6"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "5.10",
+   "title": "BASE IMAGES UPDATED",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no container images"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "5.11",
+   "title": "LICENCE SCAN IN CI",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/security.sh",
+    "config/scripts/check_licences.py"
+   ],
+   "note": "the licence scan runs on every pull request; the NOTICE file comes with the release build, later in step 6"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "5.12",
+   "title": "MALICIOUS PACKAGE ALERT",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "runbooks for a leaked key, a harmful package and a critical weakness are written before the first release, step 19"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "5.13",
+   "title": "DEADLINE SUCCESS MEASURED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "monthly report from the first release, step 19"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "5.14",
+   "title": "UPSTREAM TOLD",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "runbooks for a leaked key, a harmful package and a critical weakness are written before the first release, step 19"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "5.15",
+   "title": "OPEN-SOURCE LICENCES SHOWN IN THE APP",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/main.dart"
+   ],
+   "note": "the app registers the font licences; the full list with the Python packages comes with the About page feature, step 11"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "5.16",
+   "title": "DISCONTINUED AND ARCHIVED ALERTS",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "later in step 6, with A3.10"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "5.17",
+   "title": "REMOVAL IS COMPLETE",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the written rule for adding, upgrading and removing a package comes with the definition of ready and done before the first feature, step 7"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "5.18",
+   "title": "DEPENDENCY FREEZE AT RELEASE CANDIDATE",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "rule for the release candidate, step 19"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "5.19",
+   "title": "UPGRADE DIFF REVIEWED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the written rule for adding, upgrading and removing a package comes with the definition of ready and done before the first feature, step 7"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "6.1",
+   "title": "PUBLISHING ACCOUNTS PROTECTED",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the project publishes no package"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "6.2",
+   "title": "TRUSTED PUBLISHING",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the project publishes no package"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "6.3",
+   "title": "NAMES RESERVED",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "the project publishes no package"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 5 — Common errors & exit",
+   "id": "7.1",
+   "title": "FLOATING VERSIONS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/requirements-android.lock",
+    "apps/frontend/pubspec.lock"
+   ],
+   "note": "absent: every version is fixed"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 5 — Common errors & exit",
+   "id": "7.2",
+   "title": "ALERT FATIGUE",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/security.sh"
+   ],
+   "note": "absent: 0 open alerts"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 5 — Common errors & exit",
+   "id": "7.3",
+   "title": "SAME-DAY UPGRADE OF A NEW RELEASE",
+   "status": "pass",
+   "evidence": [
+    ".github/dependabot.yml"
+   ],
+   "note": "absent: 7 days of waiting"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 5 — Common errors & exit",
+   "id": "7.4",
+   "title": "INSTALL SCRIPTS RUN IN CI",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "as A4.5, later in step 6"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 5 — Common errors & exit",
+   "id": "7.5",
+   "title": "PRIVATE NAME FREE ON PUBLIC REGISTRY",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no own package names"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 5 — Common errors & exit",
+   "id": "8.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/step6-gate.json"
+   ],
+   "note": "closes when the subtab is ticked at the step 6 lock"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 5 — Common errors & exit",
+   "id": "8.2",
+   "title": "EXIT TICKS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/step6-gate.json"
+   ],
+   "note": "closes when the subtab is ticked at the step 6 lock"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 1 — Entry",
+   "id": "1.1",
+   "title": "DEPENDENCIES EXIT TICKED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/step6-gate.json"
+   ],
+   "note": "closes when the subtab is ticked at the step 6 lock"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 2 — Plan & order",
+   "id": "2.1",
+   "title": "SECRET STORE CHOSEN",
+   "status": "partial",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "GitHub secrets and environments hold the robot keys; its decision record with 2 options comes with the signing decision, later in step 6"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 2 — Plan & order",
+   "id": "2.2",
+   "title": "SCANNER CHOSEN",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/security.sh",
+    "config/scripts/check_keys.py"
+   ],
+   "note": "Gitleaks runs on every pull request and over the whole history (ADR-0020); before a commit our own check_keys.py runs, Gitleaks joins the hook later in step 6"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 2 — Plan & order",
+   "id": "2.3",
+   "title": "SECRET INVENTORY",
+   "status": "pass",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "names only, no value"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 2 — Plan & order",
+   "id": "2.4",
+   "title": "KEY MANAGEMENT SERVICE",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 2 — Plan & order",
+   "id": "2.5",
+   "title": "MAXIMUM LIFETIMES",
+   "status": "pass",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "maximum lifetimes per kind"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 2 — Plan & order",
+   "id": "2.6",
+   "title": "STORE RESILIENT",
+   "status": "n/a",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "GitHub keeps the secret store; one maintainer, so no split of recovery keys; the signing key gets two places with the signing decision"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 2 — Plan & order",
+   "id": "2.7",
+   "title": "MOBILE SECRETS VIA BACK END",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_keys.py"
+   ],
+   "note": "the app has no secret; checked before every commit"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 2 — Plan & order",
+   "id": "2.8",
+   "title": "SECRET INVENTORY",
+   "status": "pass",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 2 — Plan & order",
+   "id": "2.9",
+   "title": "UNLISTED SECRET FAILS THE PULL REQUEST",
+   "status": "partial",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "the comparison script of secret names comes later in step 6"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 3 — Storage",
+   "id": "3.1",
+   "title": "CONFIG FROM ENVIRONMENT",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_keys.py"
+   ],
+   "note": "no secret in code; the robot keys come from GitHub's store"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 3 — Storage",
+   "id": "3.2",
+   "title": ".ENV.EXAMPLE WITHOUT REAL VALUES",
+   "status": "n/a",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "no setting needs a secret: config/env holds only its README"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 3 — Storage",
+   "id": "3.3",
+   "title": "SECRET STORE FOR SHARED ENVIRONMENTS",
+   "status": "partial",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "the staging app and its key come with HO-DEP-01, later in step 6"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 3 — Storage",
+   "id": "3.4",
+   "title": "SEPARATE SECRETS PER ENVIRONMENT",
+   "status": "partial",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "the staging app and its own key come with HO-DEP-01, later in step 6"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 3 — Storage",
+   "id": "3.5",
+   "title": "CI USES SHORT-LIVED CREDENTIALS",
+   "status": "partial",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "the jobs use GitHub's short login; the version robot uses a deploy key and the settings check a 90-day login, both listed with dates; a short-lived login for the robot is looked at with the signing decision, later in step 6"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 3 — Storage",
+   "id": "3.6",
+   "title": "LEAST PRIVILEGE PER SECRET",
+   "status": "pass",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "one deploy key for one repository; the settings login reads only"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 3 — Storage",
+   "id": "3.7",
+   "title": "IDENTITY INSTEAD OF STATIC KEYS",
+   "status": "n/a",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "no cloud provider"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 3 — Storage",
+   "id": "3.8",
+   "title": "INJECTED AT RUNTIME",
+   "status": "n/a",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "no containers"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 3 — Storage",
+   "id": "3.9",
+   "title": "MASKED IN CI LOGS",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/release.yml",
+    ".github/workflows/weekly.yml"
+   ],
+   "note": "GitHub hides secret values in logs; no workflow prints its environment"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 3 — Storage",
+   "id": "3.10",
+   "title": "NO PRODUCTION SECRETS ON LAPTOPS",
+   "status": "partial",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "the old app's signing key is on this computer (never committed); its place is decided with the signing decision, later in step 6"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 3 — Storage",
+   "id": "3.11",
+   "title": "CLIENT KEYS RESTRICTED",
+   "status": "n/a",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "the app ships no key"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 3 — Storage",
+   "id": "3.12",
+   "title": "SIGNING KEYS PROTECTED",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 3 — Storage",
+   "id": "3.13",
+   "title": "PRODUCTION SECRETS FOR PRODUCTION ONLY",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 3 — Storage",
+   "id": "3.14",
+   "title": "ENV FILES IGNORED",
+   "status": "pass",
+   "evidence": [
+    ".gitignore"
+   ],
+   "note": ".env, *.jks, *.keystore, keystore.properties"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 3 — Storage",
+   "id": "3.15",
+   "title": "CI INTEGRATIONS REVIEWED",
+   "status": "partial",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "connected apps are listed with the Developer later in step 6 (step 3 point 5.11)"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 4 — Detection and rotation",
+   "id": "4.1",
+   "title": "PRE-COMMIT SECRET SCAN",
+   "status": "partial",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "Gitleaks runs on every pull request; before a commit our own check_keys.py runs, Gitleaks joins the hook later in step 6"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 4 — Detection and rotation",
+   "id": "4.2",
+   "title": "PUSH PROTECTION ON",
+   "status": "pass",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "push protection on"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 4 — Detection and rotation",
+   "id": "4.3",
+   "title": "LEAKED SECRET ROTATED",
+   "status": "partial",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "runbooks for a leaked key, a harmful package and a critical weakness are written before the first release, step 19"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 4 — Detection and rotation",
+   "id": "4.4",
+   "title": "ROTATION SCHEDULE",
+   "status": "pass",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 4 — Detection and rotation",
+   "id": "4.5",
+   "title": "FULL HISTORY SCANNED",
+   "status": "pass",
+   "evidence": [
+    "config/settings/security/gitleaks-ignore.txt",
+    "config/scripts/security.sh"
+   ],
+   "note": "all commits scanned 2026-12-21; the 46 marked places were read: no key"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 4 — Detection and rotation",
+   "id": "4.6",
+   "title": "ARTIFACTS SCANNED FOR SECRETS",
+   "status": "partial",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "the APK is not scanned for secrets yet; with the release build, later in step 6"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 4 — Detection and rotation",
+   "id": "4.7",
+   "title": "REVOKE WITHIN 1 HOUR",
+   "status": "partial",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "runbooks for a leaked key, a harmful package and a critical weakness are written before the first release, step 19"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 4 — Detection and rotation",
+   "id": "4.8",
+   "title": "ROTATION WITHOUT DOWNTIME",
+   "status": "n/a",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "no service that uses a secret at run time"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 4 — Detection and rotation",
+   "id": "4.9",
+   "title": "STORE ACCESS AUDITED",
+   "status": "n/a",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "GitHub gives no read log for repository secrets; only named workflows read them"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 4 — Detection and rotation",
+   "id": "4.10",
+   "title": "BREAK-GLASS SEALED",
+   "status": "n/a",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "no break-glass login"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 4 — Detection and rotation",
+   "id": "4.11",
+   "title": "TICKETS, CHAT AND WIKIS SCANNED",
+   "status": "pass",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "GitHub secret scanning reads issues and discussions of public projects"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 4 — Detection and rotation",
+   "id": "4.12",
+   "title": "CANARY TOKENS",
+   "status": "n/a",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "no server or cloud account to watch"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 4 — Detection and rotation",
+   "id": "4.13",
+   "title": "LEAVER ROTATION",
+   "status": "n/a",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "one person holds the secrets"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 4 — Detection and rotation",
+   "id": "4.14",
+   "title": "SECRET LEAK RUNBOOK",
+   "status": "partial",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "runbooks for a leaked key, a harmful package and a critical weakness are written before the first release, step 19"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 5 — Common errors & exit",
+   "id": "5.1",
+   "title": "SECRET IN MOBILE APP",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_keys.py"
+   ],
+   "note": "absent"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 5 — Common errors & exit",
+   "id": "5.2",
+   "title": "HISTORY CLEANED, KEY KEPT",
+   "status": "pass",
+   "evidence": [
+    "config/settings/security/gitleaks-ignore.txt"
+   ],
+   "note": "absent: no key was ever found"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 5 — Common errors & exit",
+   "id": "5.3",
+   "title": "SECRET IN A CONTAINER LAYER",
+   "status": "n/a",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "no containers"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 5 — Common errors & exit",
+   "id": "5.4",
+   "title": "UNRESTRICTED CLIENT KEY",
+   "status": "n/a",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "no client key"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/step6-gate.json"
+   ],
+   "note": "closes when the subtab is ticked at the step 6 lock"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.2",
+   "title": "EXIT TICKS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/step6-gate.json"
+   ],
+   "note": "closes when the subtab is ticked at the step 6 lock"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 1 — Entry",
+   "id": "1.1",
+   "title": "SECRETS EXIT TICKED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/step6-gate.json"
+   ],
+   "note": "closes when the subtab is ticked at the step 6 lock"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 2 — Plan & order",
+   "id": "2.1",
+   "title": "SLSA TARGET SET",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "SLSA target written with the Scorecard result, later in step 6"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 2 — Plan & order",
+   "id": "2.2",
+   "title": "SIGNING TOOL CHOSEN",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 2 — Plan & order",
+   "id": "2.3",
+   "title": "SBOM TOOL AND FORMAT CHOSEN",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0021-sbom.json"
+   ],
+   "note": "Syft, CycloneDX; Android only (no image, no web build)"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 2 — Plan & order",
+   "id": "2.4",
+   "title": "DEPLOY VERIFICATION POINT CHOSEN",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 2 — Plan & order",
+   "id": "2.5",
+   "title": "PIPELINE STAGE ORDER",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 2 — Plan & order",
+   "id": "2.6",
+   "title": "BUILD ONCE, PROMOTE",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "with the staging app, HO-DEP-01, later in step 6"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 2 — Plan & order",
+   "id": "2.7",
+   "title": "AI-BOM IF MODELS SHIP",
+   "status": "n/a",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "the app ships and calls no AI model"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 3 — Build",
+   "id": "3.1",
+   "title": "BUILDS RUN IN CI ONLY",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "only test builds exist; releases come from GitHub with the release build, later in step 6"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 3 — Build",
+   "id": "3.2",
+   "title": "PINNED BUILD TOOLS",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "Flutter by commit, actions by commit, Python and packages by hash; the JDK patch version comes from the runner and is pinned with the release build, later in step 6"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 3 — Build",
+   "id": "3.3",
+   "title": "EPHEMERAL BUILD RUNNER",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "GitHub's own machines, new for each run"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 3 — Build",
+   "id": "3.4",
+   "title": "REPRODUCIBLE BUILD CHECKED",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 3 — Build",
+   "id": "3.5",
+   "title": "COMPILER AND BUILD HARDENING",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "obfuscation and kept symbols, HO-DEP-04, later in step 6"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 3 — Build",
+   "id": "3.6",
+   "title": "PIPELINE DEFINITIONS PROTECTED",
+   "status": "partial",
+   "evidence": [
+    "CODEOWNERS"
+   ],
+   "note": "adapted: CODEOWNERS names the Developer for the workflow files; one maintainer cannot give two approvals, so the Developer's yes per pull request stands for them; looked at again when a second maintainer joins, step 19"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 3 — Build",
+   "id": "3.7",
+   "title": "LEAST-PRIVILEGE PIPELINE TOKENS",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/ci.yml",
+    ".github/workflows/code-checks.yml",
+    ".github/workflows/codeql.yml",
+    ".github/workflows/contract-lint.yml",
+    ".github/workflows/db-migrate.yml",
+    ".github/workflows/release.yml",
+    ".github/workflows/security.yml",
+    ".github/workflows/structure-check.yml",
+    ".github/workflows/tag-check.yml",
+    ".github/workflows/version-check.yml",
+    ".github/workflows/weekly.yml"
+   ],
+   "note": "every workflow reads only; write only for the release job and the CodeQL upload"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 3 — Build",
+   "id": "3.8",
+   "title": "FORK PULL REQUESTS GET NO SECRETS",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/ci.yml",
+    ".github/workflows/code-checks.yml",
+    ".github/workflows/codeql.yml",
+    ".github/workflows/contract-lint.yml",
+    ".github/workflows/db-migrate.yml",
+    ".github/workflows/release.yml",
+    ".github/workflows/security.yml",
+    ".github/workflows/structure-check.yml",
+    ".github/workflows/tag-check.yml",
+    ".github/workflows/version-check.yml",
+    ".github/workflows/weekly.yml"
+   ],
+   "note": "pull_request only, never pull_request_target; forks get no secret"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 3 — Build",
+   "id": "3.9",
+   "title": "UNTRUSTED INPUT NOT RUN AS CODE",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/security.sh"
+   ],
+   "note": "zizmor finds no name run as a command"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 3 — Build",
+   "id": "3.10",
+   "title": "CACHES SPLIT BY TRUST",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "keys from the lock files; GitHub does not let a pull request write the caches of feat"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 3 — Build",
+   "id": "3.11",
+   "title": "SELF-HOSTED RUNNERS ISOLATED",
+   "status": "n/a",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "no own runners"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 3 — Build",
+   "id": "3.12",
+   "title": "NETWORK LIMITED DURING BUILD",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 3 — Build",
+   "id": "3.13",
+   "title": "BUILD AND PUBLISH JOBS SPLIT",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "only the release job gets the key; jobs that run tests get none"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 3 — Build",
+   "id": "3.14",
+   "title": "CI EXTENSIONS ALLOW-LISTED",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/security.sh"
+   ],
+   "note": "every action by commit, refused otherwise (pull request 481)"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 3 — Build",
+   "id": "3.15",
+   "title": "BUILD PARAMETERS LIMITED",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "runs on a push to feat; no input"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 3 — Build",
+   "id": "3.16",
+   "title": "TIMESTAMPS FIXED",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 3 — Build",
+   "id": "3.17",
+   "title": "INFRASTRUCTURE DEFINITIONS SCANNED",
+   "status": "n/a",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "no container, cluster or infrastructure files; the workflow files are checked by zizmor"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 3 — Build",
+   "id": "3.18",
+   "title": "SECURITY GATES BLOCK",
+   "status": "pass",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "security, codeql and code are required checks of feat"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 4 — Evidence",
+   "id": "4.1",
+   "title": "SBOM PER BUILD",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 4 — Evidence",
+   "id": "4.2",
+   "title": "SBOM MINIMUM ELEMENTS",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 4 — Evidence",
+   "id": "4.3",
+   "title": "PROVENANCE GENERATED",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 4 — Evidence",
+   "id": "4.4",
+   "title": "ARTIFACTS SIGNED",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 4 — Evidence",
+   "id": "4.5",
+   "title": "ANDROID APP SIGNING",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "the release key is protected with the signing decision later in step 6; no Google Play, so no Play App Signing"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 4 — Evidence",
+   "id": "4.6",
+   "title": "ARTIFACTS STORED IMMUTABLY",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 4 — Evidence",
+   "id": "4.7",
+   "title": "SBOM PER ARTIFACT TYPE",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 4 — Evidence",
+   "id": "4.8",
+   "title": "SBOM ATTESTED",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 4 — Evidence",
+   "id": "4.9",
+   "title": "PROVENANCE VERIFIED AGAINST EXPECTATIONS",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 4 — Evidence",
+   "id": "4.10",
+   "title": "DEPLOY BY DIGEST",
+   "status": "n/a",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "no deploy manifests; the APK is installed by hand"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 4 — Evidence",
+   "id": "4.11",
+   "title": "UNSIGNED ARTIFACTS REFUSED",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 4 — Evidence",
+   "id": "4.12",
+   "title": "RELEASED SBOMS MONITORED",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 4 — Evidence",
+   "id": "4.13",
+   "title": "BUILD LOGS KEPT",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "GitHub keeps logs 90 days; a longer keep is decided with the release build, later in step 6"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 4 — Evidence",
+   "id": "4.14",
+   "title": "ARTIFACT REPOSITORY LOCKED",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 4 — Evidence",
+   "id": "4.15",
+   "title": "SIGNATURES LOGGED IN A TRANSPARENCY LOG",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 4 — Evidence",
+   "id": "4.16",
+   "title": "ANDROID SIGNING SCHEME CURRENT",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 4 — Evidence",
+   "id": "4.17",
+   "title": "SCAN RESULTS ATTESTED",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 4 — Evidence",
+   "id": "4.18",
+   "title": "SIGNING KEY COMPROMISE PLAN",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 4 — Evidence",
+   "id": "4.19",
+   "title": "COMPONENTS IDENTIFIED BY PACKAGE URL",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 5 — Common errors & exit",
+   "id": "5.1",
+   "title": "LAPTOP RELEASE",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "no release yet; releases come from GitHub with the release build, later in step 6"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 5 — Common errors & exit",
+   "id": "5.2",
+   "title": "UNPINNED CI ACTION",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/security.sh"
+   ],
+   "note": "absent"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 5 — Common errors & exit",
+   "id": "5.3",
+   "title": "SBOM NEVER READ",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 5 — Common errors & exit",
+   "id": "5.4",
+   "title": "PROVENANCE TRUSTED BY PRESENCE",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 5 — Common errors & exit",
+   "id": "5.5",
+   "title": "SHARED CACHE ACROSS TRUST LEVELS",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "absent"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/step6-gate.json"
+   ],
+   "note": "closes when the subtab is ticked at the step 6 lock"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.2",
+   "title": "EXIT TICKS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/step6-gate.json"
+   ],
+   "note": "closes when the subtab is ticked at the step 6 lock"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "1.1",
+   "title": "DEPENDENCIES EXIT",
+   "status": "partial",
+   "evidence": [
+    "docs/build/step6-gate.json"
+   ],
+   "note": "closes when the subtab is ticked at the step 6 lock"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "1.2",
+   "title": "SECRETS EXIT",
+   "status": "partial",
+   "evidence": [
+    "docs/build/step6-gate.json"
+   ],
+   "note": "closes when the subtab is ticked at the step 6 lock"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "1.3",
+   "title": "BUILD INTEGRITY & SBOM EXIT",
+   "status": "partial",
+   "evidence": [
+    "docs/build/step6-gate.json"
+   ],
+   "note": "closes when the subtab is ticked at the step 6 lock"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "2.1",
+   "title": "SLSA LEVEL STATED",
+   "status": "partial",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "SLSA levels written with the Scorecard record, later in step 6"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "2.2",
+   "title": "SCORECARD RESULT RECORDED",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/weekly.yml"
+   ],
+   "note": "Scorecard runs weekly and its result is on the Security page; its record with owners comes later in step 6"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "2.3",
+   "title": "PLANTED PROBLEM BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "pull request 481: a weak package failed security; a made-up key failed in a throwaway copy, 2026-12-21"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "2.4",
+   "title": "CRA OBLIGATIONS MAPPED",
+   "status": "n/a",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "the CRA does not apply: free open source, not sold"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "2.5",
+   "title": "UNPINNED ACTION BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "pull request 481, commit a1ecffcf: unpinned-uses failed security"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "2.6",
+   "title": "UNSIGNED IMAGE REFUSED",
+   "status": "n/a",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "no images"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "2.7",
+   "title": "WRONG PROVENANCE REFUSED",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "2.8",
+   "title": "MALICIOUS PACKAGE BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "MAL-2025-2929 refused by config/scripts/security.sh in a throwaway copy, 2026-12-21"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "2.9",
+   "title": "FORK PULL REQUEST HAS NO SECRETS",
+   "status": "partial",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "a test pull request from a fork comes later in step 6"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "2.10",
+   "title": "SECRET IN IMAGE DETECTED",
+   "status": "n/a",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "no images"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "2.11",
+   "title": "NO PUBLISH RIGHTS IN TEST JOBS",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/ci.yml",
+    ".github/workflows/code-checks.yml",
+    ".github/workflows/codeql.yml",
+    ".github/workflows/contract-lint.yml",
+    ".github/workflows/db-migrate.yml",
+    ".github/workflows/release.yml",
+    ".github/workflows/security.yml",
+    ".github/workflows/structure-check.yml",
+    ".github/workflows/tag-check.yml",
+    ".github/workflows/version-check.yml",
+    ".github/workflows/weekly.yml"
+   ],
+   "note": "only release.yml and weekly.yml name a secret, and not in a test job"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "2.12",
+   "title": "REBUILD MATCHES",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 1 — Lock checks",
+   "id": "2.13",
+   "title": "EXPIRED WAIVER BLOCKS",
+   "status": "partial",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "with the waiver file, later in step 6"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 2 — Baseline & records",
+   "id": "3.1",
+   "title": "SCORECARD TARGET MET",
+   "status": "partial",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "Scorecard gaps get an owner and a date later in step 6"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 2 — Baseline & records",
+   "id": "3.2",
+   "title": "VULNERABILITY DISCLOSURE POLICY",
+   "status": "pass",
+   "evidence": [
+    "SECURITY.md"
+   ],
+   "note": "private report on GitHub, first answer 7 days, fix times; no website, so no security.txt"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 2 — Baseline & records",
+   "id": "3.3",
+   "title": "VULNERABILITY HANDLING PROCESS",
+   "status": "partial",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "runbooks for a leaked key, a harmful package and a critical weakness are written before the first release, step 19"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 2 — Baseline & records",
+   "id": "3.4",
+   "title": "CRA REPORTING READY",
+   "status": "n/a",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "the CRA does not apply: free open source, not sold"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 2 — Baseline & records",
+   "id": "3.5",
+   "title": "SUPPORT PERIOD STATED",
+   "status": "pass",
+   "evidence": [
+    "SECURITY.md"
+   ],
+   "note": "the latest release is supported"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 2 — Baseline & records",
+   "id": "3.6",
+   "title": "SUPPLIER LIST",
+   "status": "partial",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "later in step 6"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 2 — Baseline & records",
+   "id": "3.7",
+   "title": "BASELINE TAGGED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/step6-gate.json"
+   ],
+   "note": "closes when the subtab is ticked at the step 6 lock"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 2 — Baseline & records",
+   "id": "3.8",
+   "title": "REVIEWED EVERY 90 DAYS",
+   "status": "partial",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "first review 90 days after the lock, step 19"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 2 — Baseline & records",
+   "id": "3.9",
+   "title": "REOPEN TRIGGERS LISTED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/step6-gate.json"
+   ],
+   "note": "closes when the subtab is ticked at the step 6 lock"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 2 — Baseline & records",
+   "id": "3.10",
+   "title": "SUPPLY CHAIN METRICS",
+   "status": "partial",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "monthly from the first release, step 19"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 2 — Baseline & records",
+   "id": "3.11",
+   "title": "COMPROMISE DRILL HELD",
+   "status": "partial",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "first drill within 12 months of the first release, step 19"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 2 — Baseline & records",
+   "id": "3.12",
+   "title": "SBOM AND VEX ON REQUEST",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 2 — Baseline & records",
+   "id": "3.13",
+   "title": "TECHNICAL FILE KEPT",
+   "status": "n/a",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "the CRA does not apply"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 2 — Baseline & records",
+   "id": "3.14",
+   "title": "OSPS BASELINE LEVEL RECORDED",
+   "status": "partial",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "recorded with the Scorecard record later in step 6"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 2 — Baseline & records",
+   "id": "3.15",
+   "title": "REGISTRY SECURITY CONTACTS",
+   "status": "partial",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "later in step 6"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 2 — Baseline & records",
+   "id": "4.1",
+   "title": "PROOF ON A TEST REPOSITORY",
+   "status": "pass",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "absent: the proofs ran on the project itself (pull requests 480 and 481)"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 2 — Baseline & records",
+   "id": "4.2",
+   "title": "SCORE WITHOUT FIXES",
+   "status": "partial",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "Scorecard gaps get an owner and a date later in step 6"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 3 — Lock",
+   "id": "5.1",
+   "title": "LOCK SIGNED BY OWNERS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/step6-gate.json"
+   ],
+   "note": "closes when the subtab is ticked at the step 6 lock"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 3 — Lock",
+   "id": "5.2",
+   "title": "ALL GROUPS TICKED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/step6-gate.json"
+   ],
+   "note": "closes when the subtab is ticked at the step 6 lock"
+  },
+  {
+   "subtab": "Supply Chain Lock",
+   "level": "Level 3 — Lock",
+   "id": "5.3",
+   "title": "EXIT TICKS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/step6-gate.json"
+   ],
+   "note": "closes when the subtab is ticked at the step 6 lock"
+  }
+ ]
+}
