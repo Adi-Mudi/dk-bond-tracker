@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.2.11] - 2026-12-22 — 2.2.11+sign-the-supply-chain-lock-step
+
+### Changed
+
+- build: sign the supply chain lock (step 6), PROVISIONAL (02676f6f)
+
 ## [2.2.10] - 2026-12-22 — 2.2.10+drafts-first-so-immutable-releases-keep
 
 ### Fixed
