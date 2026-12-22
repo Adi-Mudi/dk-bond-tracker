@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Implementation readiness</title>
+<style>
+:root{--bg:#ffffff;--card:#f6f8fa;--line:#d0d7de;--text:#1f2328;--muted:#57606a;--ok:#1a7f37;--warn:#9a6700;--bad:#cf222e;--accent:#0969da}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1419;--card:#18202a;--line:#2a3542;--text:#e6edf3;--muted:#9aa7b4;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--accent:#58a6ff}}
+body{background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:980px;margin:0 auto} h1{font-size:26px;margin:0 0 6px} h2{font-size:19px;margin:28px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.lead{color:var(--muted)} .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0}
+.verdict{font-size:20px;font-weight:600;color:var(--warn)} table{border-collapse:collapse;width:100%;font-size:14px} td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--card)} .ok{color:var(--ok);font-weight:600} .bad{color:var(--bad);font-weight:600} code{font-size:13px}
+.wrap{overflow-x:auto}
+</style></head><body><main>
+<h1>Implementation readiness — DK Bond Tracker</h1>
+<p class="lead">2026-12-20 · branch contract-upgrade → feat · prepared by the PM (Claude) under the Developer's full-access delegation of 2026-12-17 · approved by the Developer on 2026-12-20 (section 5); the earlier PROVISIONAL sign-offs are covered by it</p>
+
+<div class="card"><div class="verdict">Decision: Conditional Go (approved 2026-12-20)</div>
+<p>Every pre-implementation audit step is complete and passed by both independent auditors (AGY and OpenCode); the locks were PROVISIONAL until the approval in section 5, and several carry conditions or open items (the stage 6 component contract is blocked). The design set is fit to start the build <b>after your signature (C1, C2, C3 and C7 are closed; C5 and C4 are the first work of the build, before any feature; C6 and C8 are closed before the features that need them)</b>. A missed date is a hold: the build does not start on the affected area until the condition is closed or you move the date.</p></div>
+
+<h2>In simple words</h2>
+<div class="card"><ul>
+<li><b>The plan is finished.</b> Screens, rules, database, security and tests are designed, and two independent checkers looked at every part.</li>
+<li><b>No feature of the new app is built yet.</b> There is only an empty starter project. The build starts after your signature.</li>
+<li><b>"Conditional Go" means:</b> the build may start, but four things are still to do. First, before any feature: the project set-up (C5) and the safety settings for the AI helpers (C4). Later: a few technical details before the features that need them, for example the detailed contract of the screen parts and the proof that the Google Drive backup is safe (C6), and one walk through the first feature (C8).</li>
+<li><b>"Partial" in the table below means:</b> the check was not fully finished on the day it was audited. Some of these points were closed later by your answers and the finished records (C1, C2, C3, C7). The others still wait: for code or the AI set-up (C4, C5), for the technical details of C6, for the first feature (C8), or for your signature. A few stay partial for good: we did a step in another way than the checklist says, and wrote down why. The numbers in the table are those of the audit day.</li>
+<li><b>Your signature means:</b> you accept the design, the temporary approvals Claude gave for you, the PROVISIONAL defaults in section 3, and the new automatic checks on GitHub listed in C5. You can still change things later; a change is then written down and checked again.</li>
+<li><b>How we build:</b> one part at a time. You check it and say okay, then the next one starts. The ten parts are in section 4.</li>
+</ul></div>
+
+<h2>1. What is done</h2>
+<div class="wrap"><table><tr><th>Step</th><th>Checks</th><th>Result</th></tr>
+<tr><td>Stage 1 · contract design</td><td>981</td><td class="ok">locked (stage 6 component contract blocked — C6)</td></tr>
+<tr><td>Stage 2 · documents back in step</td><td>—</td><td class="ok">done</td></tr>
+<tr><td>Before stage 1 · database design</td><td>1,222</td><td class="ok">locked (db-baseline-1.1.0)</td></tr>
+<tr><td>Before stage 1 · back-end design</td><td>999 (1015 since 2026-12-21)</td><td class="ok">locked (PROVISIONAL)</td></tr>
+<tr><td>3.1 Front-end audit and lock</td><td>557</td><td class="ok">locked, 197 files, 7 waivers</td></tr>
+<tr><td>3.2 Design overview</td><td>30</td><td class="ok">19 pass, 11 partial</td></tr>
+<tr><td>3.2 System architecture; 3.3–3.7 security, integration, non-functional, deployment, observability</td><td>2,035</td><td class="ok">locked with conditions (PROVISIONAL; open items in each lock record)</td></tr>
+<tr><td>4.1 Test Plan</td><td>127</td><td class="ok">locked with open items (105 pass, 17 partial, 5 n/a)</td></tr>
+<tr><td>4.2 Requirements audit (7 checklists)</td><td>1,307</td><td class="ok">complete</td></tr>
+<tr><td>4.3 Requirements handoff</td><td>76</td><td class="ok">adopted; run on the pilot FEAT-009</td></tr>
+<tr><td>5.1 Overview (libraries, app architecture)</td><td>112</td><td class="ok">68 pass, 44 partial</td></tr>
+<tr><td>5.2 Folder lock</td><td>18</td><td class="ok">8 pass, 10 partial</td></tr>
+<tr><td>5.3 Agents lock</td><td>507</td><td class="ok">86 pass, 421 partial — most of the AI set-up is still to build (C4)</td></tr>
+<tr><td>6.1 Design Gate</td><td>70</td><td class="ok">46 pass, 24 partial — Conditional Go</td></tr></table></div>
+<p>All records: <code>docs/reviews/</code>. All locks: <code>docs/planning/locks/</code>, <code>design/*/lock-record.json</code>, <code>contracts/locks/</code>, <code>docs/planning/locks/</code> — <code>tools/versioning/check_locks.py</code> reports 40 records, 0 problems.</p>
+
+<h2>2. Conditions before the build (C1–C8)</h2>
+<div class="wrap"><table><tr><th>ID</th><th>What</th><th>Owner</th><th>Due (proposed)</th><th>Status</th></tr><tr><td>C1</td><td>FE-D-08 app icon and name; FE-S-08 start, lock and fault screens; FE-S-09 complete payout schedule</td><td>the Developer</td><td>before implementation — proposed 2026-12-31</td><td><b>Closed</b> 2026-12-20</td></tr><tr><td>C2</td><td>the 17 open front-end answers; FE-D-01 tokens; FE-D-06 seal; FE-S-07 and FE-B-01 (on hold); builder notes FE-B-03 … FE-B-11</td><td>the Developer</td><td>before step 6.2 — proposed 2026-12-31</td><td><b>Closed</b> 2026-12-20; the seal is your signature</td></tr><tr><td>C3</td><td>OQ-01 release date, OQ-02 priority, OQ-10 outside security check, OQ-12 size, OQ-13 success measure; the Android floor (HO-NFR-01); the phone model; APK and memory budgets (HO-NFR-05)</td><td>the Developer</td><td>before step 6.2 — proposed 2026-12-31</td><td><b>Closed</b> 2026-12-20</td></tr><tr><td>C4</td><td>agents set-up — every item of the for_the_developer lists of docs/reviews/agents/batch01…batch04: docs/ai/ policy, tool register, vendor terms, skills and training; agent identity with short-lived scoped tokens, kill switch, spend caps; the MCP tool-server allow-list register; committed agent settings and sandbox; provenance rules (Signed-off-by, session links, generated-file markers); folder data classes and the AI-exclusion rule; mistake register, guards, guard tests, hidden-text scan, AI build-gate and cross-CLI proofs; pre-push hooks and server rules for the git flow, HO-DEP-02 branch and tag protection; monthly AI measures; AGENTS.md additions and fixes (incl. Q9); the one-maintainer approval adaptation</td><td>the Developer (approves); the PM drafts</td><td>before the first build task — proposed 2027-01-05</td><td>Open; first part (AGENTS.md) closed 2026-12-20</td></tr><tr><td>C5</td><td>iteration 0: lock files and exact pins, CI scans and SBOM (TP3-P10), check_locks, the Flutter import check and the requirement checkers in CI, design stage in structure-check.yml, HO-NFR-08 64-bit and 16 KB checks, walking skeleton</td><td>the Developer with the build agents</td><td>first implementation step — proposed 2027-01-08</td><td>Open: start of the build</td></tr><tr><td>C6</td><td>stage 6 component contract (HO-FE-01 … 03, 05); alignment handoffs HO-CT-01, 06, 09, 10, 14, HO-OBS-01, 03, 05, OR-02; SEC-18/20 timeout values (TP3-P2); HO-AR-03, 04; HO-NFR-09; SEC-P7 proofs of the Drive backup (the encryption is designed); HO-CT-16 the set-up of the mock server Prism (OQ-09)</td><td>the Developer (approves change requests); the PM drafts</td><td>before the features that use them — proposed 2027-01-15</td><td>Open: during the build</td></tr><tr><td>C7</td><td>records to finish: design-gate file linking all ten areas, requirements-baseline record, design-status page refresh, docs/README.md map sync, docs/restructure/ run record and exit, ADR-0001 manifest version and checker rule key, adoption-rule additions (LIB-4.3, 5.5, 5.6, 6.4), SVGs for the DSL, PlantUML and draw.io diagrams, reopen triggers in the security and integration lock records, owner and due date per finding</td><td>the PM (Claude)</td><td>before step 6.2 — proposed 2026-12-31</td><td><b>Closed</b> 2026-12-20</td></tr><tr><td>C8</td><td>FEAT-009: the builder walkthrough and the feature issue</td><td>the Developer</td><td>when FEAT-009 enters the build</td><td>Open: during the build</td></tr></table></div>
+
+<h2>2b. The conditions in three groups — when each must be closed</h2>
+<div class="card"><p><b>Group 1 — before implementation can start</b> (nothing is built until these are done)</p>
+<ul><li><b>C1</b> your decisions that block the build: FE-D-08 app icon and name, FE-S-08 start, lock and fault screens, FE-S-09 complete payout schedule — owner: you — <b>done 2026-12-20: decided, audited by both auditors, merged (release 2.1.0)</b></li>
+<li><b>C2</b> the open front-end answers and notes — owner: you — <b>done 2026-12-20</b>: every point is decided, the builder notes are approved; the seal (FE-D-06) is your signature in section 5</li>
+<li><b>C3</b> the open questions — owner: you — <b>done 2026-12-20</b>: decided by you, or a PROVISIONAL default that your signature confirms (section 3)</li>
+<li><b>C7</b> the records still to finish (design-gate file, requirements-baseline record, diagram SVGs, docs map, restructure record, reopen triggers, finding owners and dates) — owner: the PM (Claude) — <b>done 2026-12-20, passed by both auditors</b>: <code>docs/reviews/design-gate/design-gate.json</code>, <code>docs/planning/locks/requirements-baseline-v0.1.0.json</code></li>
+<li><b>C4, first part</b> your approval of the AGENTS.md additions — owner: you — <b>done 2026-12-20</b>: ten working rules and five corrections are in <code>AGENTS.md</code></li>
+<li><b>Your signature</b> in section 5</li></ul></div>
+<div class="card"><p><b>Group 2 — at the start of implementation</b> (the first build work, before the first feature)</p>
+<ul><li><b>C5</b> build step zero: lock files and exact pins, CI scans and SBOM, the lock check and the Flutter import check in CI, the design stage in the structure check, the requirement checkers in CI, a first working walking skeleton — owner: you with the build agents</li>
+<li><b>C4, the rest</b> the AI set-up: policy, tool register, vendor terms, agent identity and settings, sandbox, guards and guard tests, mistake register, build-gate proofs, branch and tag protection — owner: you approve, the PM drafts</li></ul></div>
+<div class="card"><p><b>Group 3 — during implementation</b> (each closed before the features that need it)</p>
+<ul><li><b>C6</b> the stage 6 component contract, the open alignment handoffs, the timeout values (TP3-P2), the set-up of the mock server Prism (HO-CT-16, OQ-09), the proofs of the backup encryption (SEC-P7) — owner: you approve change requests, the PM drafts</li>
+<li><b>C8</b> the FEAT-009 builder walkthrough and its feature issue — owner: you, when FEAT-009 enters the build</li></ul></div>
+
+<h2>3. Decide before implementation (reminder)</h2>
+<div class="card"><ul>
+<li><b>FE-D-08</b> app name — <b>decided 2026-12-20: "DK Bond Alert"</b>, everywhere in the app (the requirements get the new name together with your other answers). App icon — <b>decided 2026-12-20</b>: <code>design/frontend/stitch/confirmed/app-icon/dk_bond_alert_icon.svg</code></li>
+<li><b>FE-S-08</b> start, lock and fault screens — <b>decided 2026-12-20</b>: <code>design/frontend/stitch/confirmed/app-start/</code></li>
+<li><b>FE-S-09</b> the complete payout schedule — <b>decided 2026-12-20</b>: <code>design/frontend/stitch/confirmed/payout-schedule/</code></li>
+<li><b>FE-D-06</b> a seal on the locked files: the checksums are in the front-end lock; your signature in section 5 is the seal</li>
+<li>The questions of <code>docs/planning/open-questions.md</code>. <b>Decided by you:</b> release on 1 February 2027; everything in version 1 is a Must; Android 9 is the lowest version; tests on the official emulator and on your phone; no paid outside security check. <b>PROVISIONAL defaults, confirmed by your signature:</b> quality is measured on an internal test build (OQ-06); Prism as the mock server (OQ-09); assumptions A3 and A5 (OQ-11); sizes in working days (OQ-12); a feature counts as working when you accept it (OQ-13)</li>
+<li>Front-end: every point is decided (<code>docs/planning/front-end-gaps-report.html</code>)</li>
+<li><b>PROVISIONAL defaults, confirmed by your signature:</b> the app size and whole-app memory limits are measured at the first release build and then proposed to you (HO-NFR-05); the contract decisions OD-1 … OD-4 stay as written (<code>contracts/catalog.json</code>)</li>
+<li><b>PROVISIONAL defaults, confirmed by your signature:</b> the app lock uses the yes or no answer of Android for the fingerprint or the phone PIN, and the secret keys stay in the Android Keystore (6.13); the app shows that an update is ready but never forces it (16.3); the requirement checkers, which run on the PM's computer today, also run on GitHub from build step zero; your signature approves all new GitHub workflow steps listed in C5</li>
+<li>Approval of the AGENTS.md additions: the exact text is in <code>docs/reviews/agents/agents-md-additions.md</code> — <b>approved and added 2026-12-20</b></li></ul></div>
+
+<h2>4. How implementation starts</h2>
+<ol><li><b>Iteration 0</b> (C5): lock files and exact pins, CI scans and SBOM, the lock check and the Flutter import check in CI, the design stage in the structure check, the requirement checkers in CI, a walking skeleton.</li>
+<li>Agents set-up (C4) before the first build task.</li>
+<li>Then the feature loop: each feature gets its spec from the template (<code>docs/specs/README.md</code>, scaffold <code>gen_feature_spec.py</code>, lint <code>check_feature_specs.py</code>), the handoff checklist, approval, then build — in the build order of the feature–component map. The pilot spec FEAT-009 shows a finished spec.</li></ol>
+
+<h3>MVP: the ten parts the Developer checks first, one by one</h3>
+<p>The Developer checks and accepts each part before the next one is built. After the ten parts, the rest of version 1 is checked page by page: Watchlist, Portfolio, Dashboard, Goals, Alerts, Search, Settings, About. The first app release is 2.2.0 or the next free number. Screens are tested on the official emulator (Android 9 and 16) and on the Developer's phone (Android 10, OQ-05).</p>
+<div class="wrap"><table><tr><th>No.</th><th>What is checked</th><th>Features</th></tr><tr><td>1</td><td>Install the new app over the old one; the bonds saved on the phone are inside</td><td>FEAT-236, design/db/operations/legacy-import.md</td></tr><tr><td>2</td><td>Add a bond: type the ISIN and the app fills in the details</td><td>FEAT-009, 010, 012–015, 237</td></tr><tr><td>3</td><td>A bond that breaks the rules is refused: same bond twice, or a second bond of a company</td><td>FEAT-011, DBC-01</td></tr><tr><td>4</td><td>Save it and see it in the Watchlist</td><td>FEAT-021, 022, 024, 026</td></tr><tr><td>5</td><td>Remove a bond from the Watchlist</td><td>FEAT-034, 036, 037</td></tr><tr><td>6</td><td>Move a bond to the Portfolio after buying it</td><td>FEAT-030, 033</td></tr><tr><td>7</td><td>See all bought bonds and open one for its details</td><td>FEAT-088–093, 100–104</td></tr><tr><td>8</td><td>See the payout table, month by month</td><td>FEAT-095–099</td></tr><tr><td>9</td><td>Mark a payout as received</td><td>FEAT-105–113</td></tr><tr><td>10</td><td>Dashboard: correct totals, next payout and bond state</td><td>FEAT-124–130</td></tr></table></div>
+
+<h2>5. Signature (step 6.2)</h2>
+<div class="card"><p><b>Decision: Conditional Go — approved by the Developer on 2026-12-20</b> (Adi-Mudi: product owner, architect, security lead), in the chat with Claude, who wrote it down here.</p>
+<p>The Developer's words: "I did not understand anything. I will approve. Let's see one by one. So what is next?"</p>
+<p>So the approval was given without following the technical details. Claude explains each step in simple words when it comes, and the Developer can still change any point; a change is written down and checked again. Dates: as proposed in section 2.</p></div>
+</main></body></html>

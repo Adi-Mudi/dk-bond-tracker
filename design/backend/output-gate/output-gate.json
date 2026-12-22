@@ -1,0 +1,1453 @@
+{
+  "id": "backend-output-gate",
+  "kind": "gate_record",
+  "title": "Stage 9 · Output & gate — checklist subtab 11",
+  "version": "1.5.6+checkpoint-total-1015",
+  "status": "Stage 9 complete — audited by both auditors; open findings 0; gate Conditional Go PROVISIONAL (be-lock)",
+  "stage": 9,
+  "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 11 (81 checkpoints); no pass 1 lock for this subtab (stages.json: pass1_lock n/a)",
+  "checkpoints": {
+    "S11-L1-1.1": {
+      "title": "Architecture diagrams",
+      "status": "done",
+      "design": "backend_design_overview.html (card 1: C4 level 2 container diagram with the phone boundary and every outside system, which is also the context view; card 2: C4 level 3 components of the engine) and the same two pages as editable diagrams in backend_design_overview.drawio. Sequences are the always-running animated flows of card 2: success (red: request → service → database and back), async (blue: sync job; amber: alert rules and Gmail; teal: settings, update check, feedback) and error (violet: typed error → central handler → problem+json, logged once; database refusal translated at the repository). Labels updated to Stages 5–8 on 2026-12-15 (design-version 1.9.0+stage5-8-labels).",
+      "evidence": [
+        "backend_design_overview.html",
+        "backend_design_overview.drawio"
+      ]
+    },
+    "S11-L1-1.2": {
+      "title": "ADRs for material decisions",
+      "status": "done",
+      "design": "Nine ADRs, one decision per file, MADR 4.0 JSON with context, options, outcome and consequences (adr_index below). ADR 0001–0007 still carry their proposal-time status text. 0001–0003 and 0005–0007 were hashed into their subtab's pass 1 lock while proposed, so the lock is the acceptance; 0004 is in no lock and was accepted by the Stage 1 gate (layers pass2-review). The index records each as Accepted with the lock or gate that accepted it; the locked files themselves are not edited. All acceptances are PROVISIONAL under the Developer's delegation.",
+      "evidence": [
+        "output-gate adr_index",
+        "locks/"
+      ]
+    },
+    "S11-L1-1.3": {
+      "title": "OpenAPI in git",
+      "status": "done",
+      "design": "contracts/openapi.yaml 0.3.2 with contracts/shared-conventions.json and contracts/schemas/ are committed; the version is in info.version and changes only by contract change request (CR-API-01 carried CR-BE-02 into 0.3.0; 0.3.1, 0.3.2 since), in the same pull request as the design change that needs it.",
+      "evidence": [
+        "contracts/openapi.yaml",
+        "api/api-outline.json (contract revisions)"
+      ]
+    },
+    "S11-L1-1.4": {
+      "title": "Layer decision recorded",
+      "status": "done",
+      "design": "Three layers, written once: ADR-BE-0001 and layers/layers.json (locked, s3 v0.3.0).",
+      "evidence": [
+        "adr/0001-three-layers.json",
+        "layers/layers.json"
+      ]
+    },
+    "S11-L1-1.5": {
+      "title": "Error + auth catalogs",
+      "status": "done",
+      "design": "Errors: errors-logs/errors-and-logs.json (7 codes with status, cause, retryable, next action; locked s9) and errors-logs/errors-detail.json (event catalog). Auth: auth-security/auth-outline.json (locked s7) and auth-security/auth-detail.json — loopback nonce, OAuth PKCE for Gmail, no accounts.",
+      "evidence": [
+        "errors-logs/errors-and-logs.json",
+        "auth-security/auth-outline.json"
+      ]
+    },
+    "S11-L1-1.6": {
+      "title": "Data + integration maps",
+      "status": "done",
+      "design": "Data: design/db/ (the DB lane's locked design, baseline db-baseline-1.1.0) as used by data-access/ (outline, detail, query-index-map, service-notes). Integrations: integrations/integration-outline.json inventory (14 vendors, 13 called) and integration-detail.json.",
+      "evidence": [
+        "data-access/data-access-outline.json",
+        "integrations/integration-outline.json"
+      ]
+    },
+    "S11-L1-1.7": {
+      "title": "Version pins",
+      "status": "done",
+      "design": "Every design record carries a VERSION+suffix and dated changelog, except the records a lock pins by SHA-256 (ADRs, walkthroughs), which is a stronger pin, and generated files, which carry their generator's check. No record points at a 'latest' anything: contract 0.3.2, DB baseline db-baseline-1.1.0, CPython 3.13, checklist v1.0.0 md5 8b8b46ee.",
+      "evidence": [
+        "locks/",
+        "design/backend/tools (--check)"
+      ]
+    },
+    "S11-L1-1.8": {
+      "title": "Quality scenarios",
+      "status": "done",
+      "design": "inputs/inputs.json quality_goals, ranked 1–5 with numbers: reliability (0 rows lost in kill-during-write, 100 % clean start), security / privacy (ASVS L2, 0 log lines with amounts, ISINs or tokens), performance (warm screen ≤ 2.0 s p95, ≤ 3.0 s at max volume, cold ≤ 3.5 s), offline use (100 % of read / entry flows in airplane mode), recoverability (restart ≤ 10 s).",
+      "evidence": [
+        "inputs/inputs.json quality_goals"
+      ]
+    },
+    "S11-L1-1.9": {
+      "title": "Deployment view",
+      "status": "done (adapted)",
+      "design": "Adapted: one node — the owner's phone. Card 1 draws the boundary (Android phone · local-first) with the Flutter app, the engine (Python 3.13 in the app process, ADR-BE-0008), SQLite and the Keystore inside it and the outside systems beyond it; the network boundary is the loopback (127.0.0.1:5000) inside and HTTPS to the 16 allow-listed hosts outside. Scaling: none (one user); environments: debug and release builds of one APK (runtime-outline 1.1).",
+      "evidence": [
+        "backend_design_overview.html card 1",
+        "adr/0008-engine-embedding-serious-python.json",
+        "runtime-config/runtime-outline.json"
+      ]
+    },
+    "S11-L1-1.10": {
+      "title": "Owner on every diagram element",
+      "status": "done (adapted)",
+      "design": "Owner of every box: the Developer (one-person project). Each engine box maps to one place in the code tree — a feature folder (feature-folder-map.json) or a shared module (layers-detail shared_terms) — so an update has one obvious home; outside systems are owned by their vendors (integration inventory names each).",
+      "evidence": [
+        "feature-folder-map.json",
+        "integrations/integration-outline.json inventory"
+      ]
+    },
+    "S11-L1-1.11": {
+      "title": "Stakeholders + concerns",
+      "status": "done",
+      "design": "inputs/inputs.json stakeholders: the Developer (product owner, only user, signer), the Flutter app lane, security (Developer approver, AGY reviewer), operations (Developer on device), the DB lane — each with its top concerns.",
+      "evidence": [
+        "inputs/inputs.json stakeholders"
+      ]
+    },
+    "S11-L1-1.12": {
+      "title": "Failure flows",
+      "status": "done",
+      "design": "Timeouts and retries: integration-detail 3.1–3.4, 3.11 (timeouts, attempts, backoff, 429, breaker); partial failure: last-known data kept and 502 (integration-detail 7.x), fetch_run partial; jobs: retry, lease takeover, outbox (async-detail); errors: central handler and catalog (errors-detail); process death: crash-safe writes and orderly stop (runtime-detail 5.4). Recovery owner everywhere: the Developer; the violet error flow shows the error path on the overview.",
+      "evidence": [
+        "integrations/integration-detail.json",
+        "async-jobs/async-detail.json",
+        "runtime-config/runtime-detail.json"
+      ]
+    },
+    "S11-L1-1.13": {
+      "title": "ADR index",
+      "status": "done",
+      "design": "adr_index below: ADR-BE-0001 … 0009 in order with title, date, status, the lock or gate that accepted it, and superseded_by (none superseded). The README folder map lists the same files.",
+      "evidence": [
+        "output-gate adr_index",
+        "README.md"
+      ]
+    },
+    "S11-L1-1.14": {
+      "title": "Docs update with code",
+      "status": "done",
+      "design": "Rule for the build phase: a change to an endpoint, an error code, a log event, a config key or a layer rule lands in the same pull request as its design record and contract change. Enforced by CI: contract tests against contracts/openapi.yaml (layers-detail 3.18), the generator checks (gen_plans, gen_coverage … --check fail on a stale plan), the registry and catalog tests (errors-detail 1.8, 6.15), the config-key test (runtime-detail 3.4).",
+      "evidence": [
+        "layers-detail › S3-L2-3.18",
+        "errors-outline 1.8",
+        "runtime-detail › S10-L2-3.4"
+      ]
+    },
+    "S11-L1-1.15": {
+      "title": "All subtab outputs linked",
+      "status": "done",
+      "design": "README.md (folder map and 'How each file is kept' table) links every subtab output: layer map (layers/), OpenAPI (contracts/openapi.yaml, linked in the README folder map and file table), data-access note (data-access/service-notes.json), async catalog (async-jobs/async-catalog.json), auth model (auth-security/), integration inventory (integrations/), error registry and event catalog (errors-logs/), runtime note (runtime-config/), ADRs, locks, coverage and this gate record.",
+      "evidence": [
+        "README.md"
+      ]
+    },
+    "S11-L1-1.16": {
+      "title": "Threat model attached",
+      "status": "done",
+      "design": "The Security Plan threat model (STRIDE per element) is extended for the auth flows in auth-detail (assets, entry points including the start channel, abuse cases); the trust boundaries are drawn on card 1 (phone boundary, loopback, outside systems) and listed in inputs/inputs.json trust_boundaries.",
+      "evidence": [
+        "auth-security/auth-detail.json (STRIDE per element)",
+        "inputs/inputs.json trust_boundaries"
+      ]
+    },
+    "S11-L1-1.17": {
+      "title": "Feature folder map filed",
+      "status": "done",
+      "design": "feature-folder-map.json (generated by gen_plans.py from the contract and the DB CRUD matrix; --check: stale none) maps every feature ID to one back-end feature folder.",
+      "evidence": [
+        "feature-folder-map.json"
+      ]
+    },
+    "S11-L1-1.18": {
+      "title": "Planning documents before the first route",
+      "status": "done",
+      "design": "api-route-plan.json and service-layer-plan.json were filed 2026-12-13 (commit c38d4b72); apps/backend/ holds only README files today — no route is coded yet (checked 2026-12-15).",
+      "evidence": [
+        "api-route-plan.json",
+        "service-layer-plan.json",
+        "apps/backend/ (README files only)"
+      ]
+    },
+    "S11-L1-1.20": {
+      "title": "All pass 1 locks signed",
+      "status": "done (provisional)",
+      "design": "Eight subtab locks in locks/; the current version of each: s3 Layers v0.4.0 (after CR-BE-L-03, Stage 9 batch B), s4 API v0.1.0, s5 Data access v0.2.0 (after CR-S3-01), s6 Async, s7 Auth, s8 Integrations, s9 Errors & logs, s10 Runtime (v0.1.0 each). Each names its files with SHA-256 and the approver. The first Layers lock s3 v0.1.0 (now superseded) was signed by the Developer on 2026-12-14; every current lock's signature is PROVISIONAL under the Developer's delegation of 2026-12-14 — the Developer's single final signature turns them into signed locks (be-lock, 1.19). tools/be-design/check_locks.py verifies all eight (hashes match HEAD; pass 2 after the first lock; every later lock names its change request).",
+      "evidence": [
+        "locks/",
+        "tools/be-design/check_locks.py"
+      ]
+    },
+    "S11-L2-2.1": {
+      "title": "Back-end tab gates green",
+      "status": "done (provisional)",
+      "design": "sign_off_record: Inputs gate signed by the Developer; Layers … Runtime gates met and PROVISIONAL (each pass2-review.json 'gate'); Runtime's gate carries the AGY catch-up condition. Subtab 1 (Three-layer rules, not in this list) was written and audited in Stage 9 batch D (PASS 49/49).",
+      "evidence": [
+        "sign_off_record",
+        "*/pass2-review.json gate"
+      ]
+    },
+    "S11-L2-2.2": {
+      "title": "Traceability",
+      "status": "done",
+      "design": "inputs/coverage.csv (gen_coverage.py): 256 requirements — 73 linked, 96 inferred, 86 no back-end need, 1 deferred (contract hold), 0 gaps; output-gate/verification-trace.csv (gen_verification_trace.py) lists for each requirement its operations, services and gateways.",
+      "evidence": [
+        "inputs/coverage-report.md",
+        "output-gate/verification-trace.csv"
+      ]
+    },
+    "S11-L2-2.3": {
+      "title": "Review findings resolved",
+      "status": "done",
+      "design": "Every REAL and MINOR finding of every round is fixed and re-checked in its stage's pass2-review.json (open findings 0 at each gate); this stage's batch A minors are fixed here (changelog 1.1.0). What is not fixed is deferred with owner and due date in open_items (OI-API-01/02).",
+      "evidence": [
+        "*/pass2-review.json",
+        "open_items"
+      ]
+    },
+    "S11-L2-2.4": {
+      "title": "Baseline frozen",
+      "status": "done (be-lock in batch E)",
+      "design": "One approved version per record (VERSION+suffix, changelog); pass 1 by SHA-256 lock; later changes only as new versions — CR + new lock for locked files, CX correction recorded in both files otherwise. The whole design set is frozen by be-lock.json (1.19, batch E — after subtab 1, so it freezes everything) with the hash of every artifact (evidence manifest).",
+      "evidence": [
+        "locks/",
+        "output-gate/evidence-manifest.json"
+      ]
+    },
+    "S11-L2-2.5": {
+      "title": "Checklist counts match",
+      "status": "done",
+      "design": "tools/be-design/check_counts.py: per subtab the checklist count = stages.json = the gate's stated count (999 checkpoints over 11 subtabs at the lock of 2026-12-15; 1015 since tools kit 2.5.545, 2026-12-21); it also lists ids answered without their own key (Layers pass 1 by topic; the lock-discipline ids checked by check_locks.py) and the checkpoints not yet written when batch B was cut: 49 (subtab 1) + 32 (subtab 11 groups 4–5 and 1.19).",
+      "evidence": [
+        "tools/be-design/check_counts.py"
+      ]
+    },
+    "S11-L2-2.6": {
+      "title": "Open items visible",
+      "status": "done",
+      "design": "open_items: every row with owner, due and kind (condition / open / deferred / handoff) — collected from every stage record, not from memory; internal handoffs (HO-S4-*, HO-S5-*, HO-S6-01/02) are closed by the later stages that took them. Status now: 23 rows — 16 PENDING, 7 CLOSED (AGY catch-up; Subtab 1 Three-layer rules; OI-S5-01; OI-S6-01; OI-S7-01; OI-S8-01; AGY re-check).",
+      "evidence": [
+        "open_items"
+      ]
+    },
+    "S11-L2-2.7": {
+      "title": "Evidence manifest",
+      "status": "done",
+      "design": "output-gate/evidence-manifest.json, GENERATED by tools/be-design/gen_evidence_manifest.py: every artifact with path (location), version, the lock that pins it, last change date, owner and SHA-256; git log per path is the timestamp trail.",
+      "evidence": [
+        "output-gate/evidence-manifest.json",
+        "tools/be-design/gen_evidence_manifest.py"
+      ]
+    },
+    "S11-L2-2.8": {
+      "title": "Sign-off record",
+      "status": "done (provisional)",
+      "design": "sign_off_record: each review with reviewers (role), result and approver (name, role, status, date in the gate record). Only Inputs and the first Layers lock carry the Developer's own signature; the rest are PROVISIONAL until the single final signature.",
+      "evidence": [
+        "sign_off_record"
+      ]
+    },
+    "S11-L2-2.9": {
+      "title": "Trace to planned tests",
+      "status": "done",
+      "design": "verification-trace.csv names for each requirement how it is verified (contract test of its operations, unit + SQLite integration tests of its services, device functional run — the test stages of api-detail S4-L5-7.10); no-backend requirements go to front-end tests, the deferred one is verified when its hold lifts. nfr_verification names the test for each NFR the design uses. Feature test files themselves come with the code (open item).",
+      "evidence": [
+        "output-gate/verification-trace.csv",
+        "nfr_verification"
+      ]
+    },
+    "S11-L2-2.10": {
+      "title": "Reverse trace",
+      "status": "done",
+      "design": "verification-trace.csv reverse rows: 58 contract operations, 49 used by a requirement or feature; getHealth has none and is marked intentional (start-up readiness poll); orphan operations 0. Jobs, log events and config keys trace to NFRs and checklist items in their stage records (async-catalog, event_catalog, config_keys), not to PRD requirements — intentional operational design.",
+      "evidence": [
+        "output-gate/verification-trace.csv"
+      ]
+    },
+    "S11-L2-2.11": {
+      "title": "Evidence integrity",
+      "status": "done",
+      "design": "Every artifact is in git (history = timestamps); the evidence manifest holds each SHA-256; the gate snapshot is exported with `git archive --format=zip -o be-gate.zip <commit> design/backend contracts` at the be-lock commit and checked with `python3 -B tools/be-design/gen_evidence_manifest.py --check`.",
+      "evidence": [
+        "output-gate/evidence-manifest.json"
+      ]
+    },
+    "S11-L2-2.12": {
+      "title": "Risk ↔ evidence link",
+      "status": "done",
+      "design": "risk_register: 7 open risks, each with probability, impact, evidence or a written gap, owner and next step.",
+      "evidence": [
+        "risk_register"
+      ]
+    },
+    "S11-L2-2.13": {
+      "title": "Checklist from past incidents",
+      "status": "done",
+      "design": "past_incidents: five design-phase incidents (LI-1…LI-5), each with what was learned and the check it added. docs/operations/postmortems/ has no postmortem yet (no build); each future postmortem adds a row here and, where a tool can check it, a check.",
+      "evidence": [
+        "past_incidents",
+        "docs/operations/postmortems/README.md"
+      ]
+    },
+    "S11-L2-2.14": {
+      "title": "Tool-checkable evidence automated",
+      "status": "done",
+      "design": "Recurring checks are tools, not screenshots: gen_plans, gen_coverage, screen_requirements, gen_query_index_map, gen_data_access_notes (--check: stale plans), check_locks.py (lock hashes, order, CRs), check_counts.py (checklist totals), gen_evidence_manifest.py --check, gen_verification_trace.py --check (orphans 0). Build phase adds layer-guard, Spectral / oasdiff, Schemathesis, the config-key and never-logged tests (api-detail S4-L5-7.10).",
+      "evidence": [
+        "tools/be-design/"
+      ]
+    },
+    "S11-L3-3.1": {
+      "title": "Architecture review",
+      "status": "done (provisional)",
+      "design": "Diagrams and ADRs reviewed by AGY and OpenCode in every stage round and in Stage 9 batch A (B12A-OC PASS-WITH-MINORS, 2026-12-15); approver Adi-Mudi, Developer (PROVISIONAL).",
+      "evidence": [
+        "sign_off_record",
+        "docs/reviews/be-design/batch12_brief.md"
+      ]
+    },
+    "S11-L3-3.2": {
+      "title": "Security review",
+      "status": "done (provisional)",
+      "design": "Auth & security subtab 7: pass 1 lock s7 (incl. 3.2), pass 2 audited clean by both auditors, AGY as the Security Plan's security reviewer; open critical / high findings 0. Gate PROVISIONAL.",
+      "evidence": [
+        "auth-security/pass2-review.json",
+        "locks/s7-auth-pass1-v0.1.0.json"
+      ]
+    },
+    "S11-L3-3.3": {
+      "title": "Consistency pass",
+      "status": "done",
+      "design": "consistency_scan: contract version, database file, Python version, port, error-code count, layer count and the job door term scanned across every record on 2026-12-15 — no conflicting current statement; old values only in dated history.",
+      "evidence": [
+        "consistency_scan"
+      ]
+    },
+    "S11-L3-3.4": {
+      "title": "Open risks + tech debt",
+      "status": "done",
+      "design": "risk_register (probability, impact, owner) and tech_debt (owner, when); RK-2 accepted by the Developer's decision on OI-S8-01 (2026-12-15, TD-4) and RK-6 closed by the AGY catch-up — nothing accepted by implication.",
+      "evidence": [
+        "risk_register",
+        "tech_debt"
+      ]
+    },
+    "S11-L3-3.5": {
+      "title": "Feasibility check",
+      "status": "done",
+      "design": "One developer with Claude; Python / Flask on the engine side (the retired app's engine was Python too) and Flutter in the frontend lane. Three spikes flagged: SP-1 engine embedding (the one real unknown), SP-2 import-linter on feature folders, SP-3 OAuth Desktop client loopback from the phone.",
+      "evidence": [
+        "spikes",
+        "adr/0008-engine-embedding-serious-python.json"
+      ]
+    },
+    "S11-L3-3.6": {
+      "title": "Three outcomes",
+      "status": "done (outcome in batch E)",
+      "design": "The final gate (batch E) chooses approved · approved with conditions · not approved. Proposed: approved with conditions — the conditions are the 'condition' rows of open_items, each with owner and due date.",
+      "evidence": [
+        "open_items"
+      ]
+    },
+    "S11-L3-3.7": {
+      "title": "Cross-functional reviewers",
+      "status": "done (adapted)",
+      "design": "Architecture: AGY and OpenCode. Security: AGY (Security Plan reviewer role), Developer approver. Ops: the Developer (on-device operator) through Stage 8 and the runbooks. Privacy (PII = the owner's e-mail address in feedback mail and Gmail link): the Developer decided OI-S6-01 on 2026-12-15; the ROPA line is handoff DB-HO-03.",
+      "evidence": [
+        "sign_off_record",
+        "open_items OI-S6-01"
+      ]
+    },
+    "S11-L3-3.8": {
+      "title": "Reviewer independence",
+      "status": "done",
+      "design": "Author: Claude (backend-design lane). Reviewers AGY and OpenCode are separate agents that did not write the design and audit read-only; the approver is the Developer.",
+      "evidence": [
+        "docs/reviews/be-design/*_brief.md (READ-ONLY rule)"
+      ]
+    },
+    "S11-L3-3.9": {
+      "title": "Risk-based depth",
+      "status": "done",
+      "design": "review_policy.tier = deep for this whole design (new system).",
+      "evidence": [
+        "review_policy"
+      ]
+    },
+    "S11-L3-3.10": {
+      "title": "Findings classed",
+      "status": "done",
+      "design": "REAL = blocks; MINOR = recommended; accepted = open item with owner and due date (review_policy.finding_classes); every pass2-review round table uses these classes.",
+      "evidence": [
+        "review_policy",
+        "*/pass2-review.json"
+      ]
+    },
+    "S11-L3-3.11": {
+      "title": "Threat model before security sign-off",
+      "status": "done",
+      "design": "STRIDE per element for the auth flows in auth-detail (assets, entry points incl. the start channel, abuse cases), written before the Stage 5 gate.",
+      "evidence": [
+        "auth-security/auth-detail.json"
+      ]
+    },
+    "S11-L3-3.12": {
+      "title": "Decision criteria up front",
+      "status": "done",
+      "design": "Each round's pass rules are the brief's 'How to judge' section, committed before the round is sent (briefs batch02…batch12).",
+      "evidence": [
+        "docs/reviews/be-design/"
+      ]
+    },
+    "S11-L3-3.13": {
+      "title": "Review SLA + tiers",
+      "status": "done",
+      "design": "review_policy.sla: light changes — one auditor within 1 working day; heavy — both auditors within 2 working days; a missed SLA goes to the Developer and is noted in pass2-review (used now: AGY's quota gap is recorded as a condition).",
+      "evidence": [
+        "review_policy"
+      ]
+    },
+    "S11-L3-3.14": {
+      "title": "Decider + escalation path",
+      "status": "done",
+      "design": "raci: the Developer decides; Claude does; AGY / OpenCode and the other lanes are consulted; escalation paths written.",
+      "evidence": [
+        "raci"
+      ]
+    },
+    "S11-L3-3.15": {
+      "title": "Findings triaged",
+      "status": "done",
+      "design": "Every finding is fixed (pass2-review rounds) or is an open item / handoff with owner that must close before launch (open_items).",
+      "evidence": [
+        "open_items",
+        "*/pass2-review.json"
+      ]
+    },
+    "S11-L3-3.16": {
+      "title": "Terms match the glossary",
+      "status": "done (provisional)",
+      "design": "Names checked against docs/planning/glossary.csv: the 8 terms approved at Stage 0 plus 15 added now (Start channel, SecretStore, Keystore, Problem, Error code, Event catalog, Unit of work, Circuit breaker, Outbox relay, Request ID, Metrics summary, OAuth, PKCE, DB, DKBT) with status active (PROVISIONAL, Developer's delegation); 'job door' is recorded as the alias of Job scheduler. The abbreviations used in names (db_, oauth_, DKBT_) are defined; synonyms outside the alias column: 0.",
+      "evidence": [
+        "docs/planning/glossary.csv"
+      ]
+    },
+    "S11-L4-4.1": {
+      "title": "Runbooks named",
+      "status": "done",
+      "design": "Outage: errors-detail runbook 'errors spiking' and integration-runbook (source down / blocked, layout change, Google outage or lost grant, GitHub check failing, vendor deprecation). Deploy: api-detail S4-L6-8.21 staged rollout and 8.11 smoke + 7-day window. Rollback: api-detail S4-L6-8.8 (previous APK; data by the pre-upgrade backup). Key leak: auth-security/incident-runbook (Google token, nonce, release-signing key / CI secret, vulnerable library). All exist; first drills at the first debug build.",
+      "evidence": [
+        "errors-logs/errors-detail.json runbook",
+        "integrations/integration-runbook.json",
+        "auth-security/incident-runbook.json",
+        "api/api-detail.json S4-L6-8.8, 8.11, 8.21"
+      ]
+    },
+    "S11-L4-4.2": {
+      "title": "Dashboards + alerts ready",
+      "status": "done (adapted)",
+      "design": "Adapted (no server, no dashboard service): the daily metrics_summary line carries error rate by code / operation / dependency, latency p95 per operation and saturation (queue depth, memory_high, pool_waiting); error_spike and new_error_fingerprint are the alerts; jq one-liners in the runbook build the table from a pulled log (errors-detail S9-L6-8.1, 8.2; runtime-detail S10-L4-7.2, 7.7). Ready before go-live = the logging tests pass in CI.",
+      "evidence": [
+        "errors-logs/errors-detail.json S9-L6-8.1, 8.2",
+        "runtime-config/runtime-detail.json S10-L4-7.2, 7.7"
+      ]
+    },
+    "S11-L4-4.3": {
+      "title": "Owners named",
+      "status": "done",
+      "design": "One human owner for every area — API, auth, data access, integrations, errors & logs, runtime: the Developer (Adi-Mudi), recorded in api-detail S4-L6-8.9, the runbooks' owner fields and the service catalogue; the database schema itself is owned by the DB lane under the same Developer.",
+      "evidence": [
+        "service_catalogue",
+        "api/api-detail.json S4-L6-8.9"
+      ]
+    },
+    "S11-L4-4.4": {
+      "title": "Rollback + feature flags",
+      "status": "done",
+      "design": "Rollback written and testable: install the previous APK; data forward-only with the pre-upgrade backup; rehearsal N-1 → N → restore → N-1 before each schema-changing release (api-detail S4-L6-8.8). Flags: DRIVE_BACKUP (removed after the proofs of SEC-P7 pass) and DEBUG_TOOLS (debug builds only), per source data_source.is_enabled (runtime-detail S10-L2-3.6; integration-detail S8-L4-5.7).",
+      "evidence": [
+        "api/api-detail.json S4-L6-8.8",
+        "runtime-config/runtime-detail.json S10-L2-3.6"
+      ]
+    },
+    "S11-L4-4.5": {
+      "title": "Env + secrets plan",
+      "status": "done",
+      "design": "Environments: debug build (developer phone / emulator, DEBUG_TOOLS) and release build (reference phone, then the owner's phone) — one APK per build type, config as code (runtime-outline 1.1–1.4). Secrets: none ship — public PKCE client, Google tokens in the Keystore via SecretStore, nonce per run in memory, release-signing secrets only in GitHub Actions; secret scanning on every PR (auth-detail S7-L4-6.4, S7-L5-7.19).",
+      "evidence": [
+        "runtime-config/runtime-outline.json",
+        "auth-security/auth-detail.json S7-L4-6.4, S7-L5-7.19"
+      ]
+    },
+    "S11-L4-4.6": {
+      "title": "Test strategy linked",
+      "status": "done",
+      "design": "Where tests run (api-detail S4-L5-7.10): every PR — OpenAPI validate + Spectral, oasdiff, unit tests, layer-guard; merge to feat — SQLite integration (real file, data-access S5-L5-9.3) and Schemathesis contract tests; before release — reference phone functional run, max-volume load run (S4-L5-7.11), start / stop and kill tests (runtime-detail S10-L5-10.2), security checks of the Security Plan. Per requirement: output-gate/verification-trace.csv.",
+      "evidence": [
+        "api/api-detail.json S4-L5-7.10",
+        "output-gate/verification-trace.csv"
+      ]
+    },
+    "S11-L4-4.7": {
+      "title": "On-call can answer",
+      "status": "done (adapted)",
+      "design": "Adapted: no rotation and no pager (one owner, one phone). The 'page' is the error_spike / new_error_fingerprint log line and the in-app fetchFailed alert; the one human is the Developer, who owns the runbooks (errors-detail S9-L6-8.3).",
+      "evidence": [
+        "errors-logs/errors-detail.json S9-L6-8.3",
+        "service_catalogue"
+      ]
+    },
+    "S11-L4-4.8": {
+      "title": "Health probes",
+      "status": "done",
+      "design": "Liveness = the shell checks the engine thread is alive (no dependency call); readiness = getHealth: 200 only when bonds.db opens, the schema version matches and a write transaction can begin; outside providers never checked; port bound only after migrations (runtime-detail S10-L3-5.1, 5.2; checked absent 9.1).",
+      "evidence": [
+        "runtime-config/runtime-detail.json S10-L3-5.1, 5.2, S10-L5-9.1"
+      ]
+    },
+    "S11-L4-4.9": {
+      "title": "Capacity + load",
+      "status": "done (evidence at the first release run)",
+      "design": "Expected peak: one user — a screen open (≤ 3 calls) while one job runs; ceiling NFR-CAP-001 (500 bonds, 10k ledger rows). Headroom: load run at 3× peak on the max data set against the per-call budget. Scaling: fixed — 4 request threads, 1 job thread, one writer (data-access S5-L3-6.1); no autoscaling. Load-test evidence comes from the release run (api-detail S4-L5-7.11; data-access S5-L5-9.4).",
+      "evidence": [
+        "api/api-detail.json S4-L5-7.11",
+        "data-access/data-access-detail.json S5-L3-6.1, S5-L5-9.4"
+      ]
+    },
+    "S11-L4-4.10": {
+      "title": "Alert ↔ runbook links",
+      "status": "done",
+      "design": "Every alerting event names its runbook: error_spike / new_error_fingerprint → errors-detail runbook 'errors spiking'; source_blocked / source_drift / vendor_deprecation / oauth_grant_lost → integration-runbook cases; auth_anomaly → auth-security/incident-runbook; fetchFailed in-app alert → integration-runbook 'source down'. No orphan alert: every alerting event above names a runbook. The other WARNING / ERROR events of the catalog (slow_query, job_failed, outbox_stale, memory_high, …) are diagnostic lines read from the log when a runbook or the metrics_summary line points to them; they page no one and need no runbook of their own.",
+      "evidence": [
+        "errors-logs/errors-detail.json event_catalog, runbook",
+        "integrations/integration-runbook.json",
+        "auth-security/incident-runbook.json"
+      ]
+    },
+    "S11-L4-4.11": {
+      "title": "Service catalogue entry",
+      "status": "done",
+      "design": "service_catalogue: name, tier, repo, owner, on-call, runbooks.",
+      "evidence": [
+        "service_catalogue"
+      ]
+    },
+    "S11-L4-4.12": {
+      "title": "Support handover",
+      "status": "done (adapted)",
+      "design": "Adapted: the Developer is builder, operator and only user — no support desk. Boundaries: in-app feedback mail (Feedback desk via the Gmail API) is the user channel; escalation = the Developer; hypercare = the 7-day observation window on the Developer's phone after every release (api-detail S4-L6-8.11).",
+      "evidence": [
+        "api/api-detail.json S4-L6-8.11"
+      ]
+    },
+    "S11-L4-4.13": {
+      "title": "Stateful recovery",
+      "status": "done",
+      "design": "Code rollback ≠ data rollback: the schema is forward-only; an older APK refuses a newer schema (getHealth 500); data returns through the automatic pre-upgrade backup, restore rehearsed before each schema-changing release (api-detail S4-L6-8.8; DB lane migration-plan.md). Crash safety: WAL, kill -9 tests (runtime-detail S10-L5-10.2).",
+      "evidence": [
+        "api/api-detail.json S4-L6-8.8",
+        "design/db/migration-plan.md",
+        "runtime-config/runtime-detail.json S10-L5-10.2"
+      ]
+    },
+    "S11-L4-4.14": {
+      "title": "Load test before launch + quarterly",
+      "status": "done",
+      "design": "Before launch: the release run at 3× peak (≥ 2× NFR peak). Every 90 days after launch: the same run repeated on the reference phone, and always with a release that changes a hot path; result in the release record. Owner: the Developer.",
+      "evidence": [
+        "api/api-detail.json S4-L5-7.11"
+      ]
+    },
+    "S11-L4-4.15": {
+      "title": "Dependency dashboard",
+      "status": "done (adapted)",
+      "design": "metrics_summary carries per dependency (each Data Source, Google, GitHub): call count, error count, p95 latency, breaker state; fetch_summary per run; source_stale when a source is overdue (errors-detail event catalog; integration-detail). Read the same way as 4.2.",
+      "evidence": [
+        "errors-logs/errors-detail.json event_catalog (metrics_summary, fetch_summary, outbound_call)"
+      ]
+    },
+    "S11-L4-4.16": {
+      "title": "Readiness review repeated",
+      "status": "done",
+      "design": "readiness_review: yearly (December, with the runbook drills) and after every major change listed there.",
+      "evidence": [
+        "readiness_review"
+      ]
+    },
+    "S11-L5-5.1": {
+      "title": "Exit criteria measurable",
+      "status": "done",
+      "design": "exit_criteria EC-1…EC-8, each a tool result or a named record.",
+      "evidence": [
+        "exit_criteria"
+      ]
+    },
+    "S11-L5-5.2": {
+      "title": "Named go decision-maker",
+      "status": "done",
+      "design": "The Developer (Adi-Mudi) decides; the evidence pack is this record + evidence-manifest.json + verification-trace.csv + the pass2-review gates.",
+      "evidence": [
+        "raci",
+        "output-gate/evidence-manifest.json"
+      ]
+    },
+    "S11-L5-5.3": {
+      "title": "Waivers owned",
+      "status": "done",
+      "design": "Every skipped or adapted item has an owner and a date: open_items (owner, due), the 'n/a' and 'adapted' checkpoints carry their reason in their stage record; no item is skipped without one.",
+      "evidence": [
+        "open_items"
+      ]
+    },
+    "S11-L5-5.4": {
+      "title": "Formal outcomes",
+      "status": "done",
+      "design": "exit_criteria.outcomes defines Go · Conditional Go · Hold · Stop with what each needs; the decision in be-lock.json (batch E) records one with its rationale.",
+      "evidence": [
+        "exit_criteria"
+      ]
+    },
+    "S11-L5-5.5": {
+      "title": "Signed decision record",
+      "status": "done (record in batch E)",
+      "design": "design/backend/be-lock.json (batch E): append-only list of decisions, each with date, decider, outcome, conditions and next milestone; a later decision is a new entry, never an edit (its hash is checked like a lock).",
+      "evidence": [
+        "be-lock.json (batch E)"
+      ]
+    },
+    "S11-L5-5.6": {
+      "title": "Criteria fixed before review",
+      "status": "done",
+      "design": "exit_criteria written and committed in batch C, before batch E (the decision) is audited.",
+      "evidence": [
+        "exit_criteria.written"
+      ]
+    },
+    "S11-L5-5.7": {
+      "title": "Decision communicated",
+      "status": "done",
+      "design": "Stakeholders: the Developer (decider), the DB lane and the frontend lane (handoffs). Within 48 hours of the decision: the decision line in be-lock.json, the README status line, and one handoff note per lane naming the open handoffs.",
+      "evidence": [
+        "be-lock.json (batch E)",
+        "README.md"
+      ]
+    },
+    "S11-L5-5.8": {
+      "title": "Next increment authorized",
+      "status": "done",
+      "design": "With Go / Conditional Go: next = the back-end build phase — scope: spike SP-1 then the first feature folder by the route plan; date: build milestone 2027-01-31 (inputs P5); owner: the Developer. Recorded in be-lock.json.",
+      "evidence": [
+        "spikes",
+        "inputs/inputs.json milestones"
+      ]
+    },
+    "S11-L5-5.9": {
+      "title": "Hold / stop forcing function",
+      "status": "done",
+      "design": "exit_criteria.outcomes: Hold has a deadline (≤ 14 days) and a re-review date; Stop records what is abandoned and why.",
+      "evidence": [
+        "exit_criteria"
+      ]
+    },
+    "S11-L5-5.10": {
+      "title": "Conformance during build",
+      "status": "done",
+      "design": "After approval the code is checked against the design: layer-guard (import-linter contracts), Schemathesis contract tests against contracts/openapi.yaml, generator checks, check_locks.py, the registry / catalog / config-key tests, and review sampling of each pull request against its design record; a deviation needs an ADR (and a CR if it touches a lock).",
+      "evidence": [
+        "layers/layers.json enforcement",
+        "api/api-detail.json S4-L5-7.10"
+      ]
+    },
+    "S11-L5-5.11": {
+      "title": "No rubber-stamp gate",
+      "status": "checked absent",
+      "design": "Checked absent: criteria are written (exit_criteria, each brief's 'How to judge'), the evidence is attached (manifest, trace, gates) and dissent is recorded — every auditor finding and its resolution is in the pass2-review rounds and this record's changelog.",
+      "evidence": [
+        "exit_criteria",
+        "*/pass2-review.json"
+      ]
+    },
+    "S11-L5-5.12": {
+      "title": "No oversight ending at approval",
+      "status": "checked absent",
+      "design": "Checked absent: conformance continues through the build (5.10) and the readiness review repeats (4.16).",
+      "evidence": [
+        "S11-L5-5.10",
+        "readiness_review"
+      ]
+    },
+    "S11-L5-5.13": {
+      "title": "No waiver without expiry",
+      "status": "checked absent",
+      "design": "Checked absent: every open item, deferral and flag has an owner and an end date or end condition (open_items; DRIVE_BACKUP expires with SEC-P7; OI-API-01/02 with the next MAJOR contract).",
+      "evidence": [
+        "open_items"
+      ]
+    },
+    "S11-L5-5.14": {
+      "title": "No silent scope cuts",
+      "status": "checked absent",
+      "design": "Checked absent: every requirement in scope is served; the Drive backup (ST-D1) has its operations since contract 0.5.0 (CR-API-13) and waits behind the flag DRIVE_BACKUP for its proofs; 0 gaps; scope changes go through inputs change_control.",
+      "evidence": [
+        "inputs/coverage-report.md",
+        "inputs/inputs.json change_control"
+      ]
+    },
+    "S11-L1-1.19": {
+      "title": "Back end lock record filed",
+      "status": "done (provisional)",
+      "design": "design/backend/be-lock.json: lock date 2026-12-15, the baseline (SHA-256 of output-gate/evidence-manifest.json, which holds the SHA-256 of every design artifact, plus the current pass 1 lock of each subtab), the baseline tag (VERSION+be-baseline, created by the auto-release workflow when this work reaches feat — never by hand) and the signers: Adi-Mudi, Developer, PROVISIONAL until the single final signature; an append-only decisions list. tools/be-design/check_locks.py checks the manifest hash.",
+      "evidence": [
+        "be-lock.json",
+        "tools/be-design/check_locks.py"
+      ]
+    },
+    "S11-L5-5.15": {
+      "title": "Gate",
+      "status": "done (provisional — Conditional Go)",
+      "design": "Groups 1–5 of subtab 11 ticked (81, audited in batches A–E) and subtab 1 ticked (49, batch D); exit criteria EC-1…EC-7 met (check_counts, check_locks, generators, trace, open items, security findings 0); EC-8 (the Developer's signature) open. Outcome recorded in be-lock.json: Conditional Go (PROVISIONAL) → Backend Design complete with conditions → the next step is the back-end build (spike SP-1 first), not a new Design tab.",
+      "evidence": [
+        "be-lock.json decisions",
+        "exit_criteria"
+      ]
+    }
+  },
+  "adr_index": [
+    {
+      "id": "ADR-BE-0001",
+      "file": "adr/0001-three-layers.json",
+      "title": "Three layers: Communication → Service → Data access",
+      "date": "2026-12-14",
+      "status": "Accepted (PROVISIONAL — Developer sign-off at the end)",
+      "accepted_by": "s3-layers-pass1 v0.1.0",
+      "superseded_by": null
+    },
+    {
+      "id": "ADR-BE-0002",
+      "file": "adr/0002-feature-folders-and-table-owners.json",
+      "title": "Layers inside feature folders; one owner per table; feature calls only service to service",
+      "date": "2026-12-14",
+      "status": "Accepted (PROVISIONAL — Developer sign-off at the end)",
+      "accepted_by": "s3-layers-pass1 v0.1.0",
+      "superseded_by": null
+    },
+    {
+      "id": "ADR-BE-0003",
+      "file": "adr/0003-closed-layers-no-open-read-path.json",
+      "title": "All layers closed; no open read path",
+      "date": "2026-12-14",
+      "status": "Accepted (PROVISIONAL — Developer sign-off at the end)",
+      "accepted_by": "s3-layers-pass1 v0.1.0",
+      "superseded_by": null
+    },
+    {
+      "id": "ADR-BE-0004",
+      "file": "adr/0004-user-fetch-is-request-reply.json",
+      "title": "User-started fetches are synchronous request-reply with a deadline; all other long work runs on the job door",
+      "date": "2026-12-14",
+      "status": "Accepted (PROVISIONAL — Developer sign-off at the end)",
+      "accepted_by": "Stage 1 gate (layers pass2-review)",
+      "superseded_by": null
+    },
+    {
+      "id": "ADR-BE-0005",
+      "file": "adr/0005-job-door-database-durability.json",
+      "title": "Background jobs run on the engine's own job door; their durability comes from the SQLite database, not from a queue",
+      "date": "2026-12-15",
+      "status": "Accepted (PROVISIONAL — Developer sign-off at the end)",
+      "accepted_by": "s6-async-pass1 v0.1.0",
+      "superseded_by": null
+    },
+    {
+      "id": "ADR-BE-0006",
+      "file": "adr/0006-loopback-nonce-and-google-pkce.json",
+      "title": "The app shell authenticates to the engine with a per-run loopback nonce; the engine reaches Gmail as an OAuth 2.1 native client with PKCE; tokens live only in the Keystore",
+      "date": "2026-12-15",
+      "status": "Accepted (PROVISIONAL — Developer sign-off at the end)",
+      "accepted_by": "s7-auth-pass1 v0.1.0",
+      "superseded_by": null
+    },
+    {
+      "id": "ADR-BE-0007",
+      "file": "adr/0007-integrations-wrappers-pull-gmail-api.json",
+      "title": "Integrations: one wrapper per vendor over one shared outbound client, pull only, Gmail API for all mail, no vendor secrets in the app",
+      "date": "2026-12-15",
+      "status": "Accepted (PROVISIONAL — Developer sign-off at the end)",
+      "accepted_by": "s8-integrations-pass1 v0.1.0",
+      "superseded_by": null
+    },
+    {
+      "id": "ADR-BE-0008",
+      "file": "adr/0008-engine-embedding-serious-python.json",
+      "title": "Engine embedded in the Flutter app with serious_python; one process, app-open lifetime",
+      "date": "2026-12-15",
+      "status": "Accepted (PROVISIONAL — Developer sign-off at the end)",
+      "accepted_by": "s10-runtime-pass1 v0.1.0",
+      "superseded_by": null
+    },
+    {
+      "id": "ADR-BE-0009",
+      "file": "adr/0009-no-application-cache.json",
+      "title": "No application cache; a cache only on measured evidence, then cache-aside invalidated after commit",
+      "date": "2026-12-15",
+      "status": "Accepted (PROVISIONAL — Developer sign-off at the end)",
+      "accepted_by": "written from the locked Stage 3 decision (s5 data-access-outline S5-L1-1.7, 1.8); audited in Stage 9 batch D",
+      "superseded_by": null
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-15",
+      "version": "1.0.0+batch-a",
+      "note": "group 1 (19; 1.19 with the be-lock in batch C); diagrams relabelled for Stages 5–8 and error flow added"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.1.0+batch-b",
+      "note": "B12A-OC minors fixed (1.2 ADR-0004 by the Stage 1 gate; 1.15 OpenAPI link in README; 1.20 s3 v0.1.0 signed by the Developer, current locks PROVISIONAL, s3 now v0.4.0); batch B groups 2–3 (30): sign-off record, open items, risks, tech debt, spikes, past incidents, RACI, review policy, consistency scan, NFR verification; tools check_locks, check_counts, gen_evidence_manifest, gen_verification_trace; CR-BE-L-03"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.1.1+batch-b-fixes",
+      "note": "B12B-OC minors: 2.5 remaining counts (49 + 32); glossary Problem row lists all 8 members; layers-detail S3-L1-2.4 evidence names CR-BE-L-01…03. Order agreed with the auditor: batch C = groups 4–5 without 1.19 / 5.15; batch D = subtab 1; batch E = be-lock (1.19) + final gate (5.15), so the be-lock freezes everything"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.2.0+batch-c",
+      "note": "batch C: operate readiness 4.1–4.16, gate rules 5.1–5.14; exit_criteria, readiness_review, service_catalogue"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.0+batch-d",
+      "note": "B12C-OC minor 4.10 reworded (alerting events have runbooks; diagnostic lines need none); ADR-BE-0009 in adr_index; risk_register priority order; open items for subtab 1 and DV-1/DV-2"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.4.0+batch-e",
+      "note": "batch E: 1.19 be-lock.json, 5.15 gate (Conditional Go, PROVISIONAL); B12D-OC PASS 49/49"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.4.1+stage9-final",
+      "note": "E-1 minors fixed (README line, three-layer-rules status, 2.1 tense); audit_rounds A-1…E-1"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.4.2+agy-catchup-fixes",
+      "note": "AGY catch-up fixes: ADR counts (9), open-item count; manifest leaves out docs/reviews/be-design/ (audit instructions, not design) and check_locks now re-builds the manifest so a stale one fails; drawio page 2 violet flow; CX-S9-1; HO-S9-01"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.4.3+audits-closed",
+      "note": "AGY re-check PASS; 2.6 count computed from the list (20/17/3); AGY re-check condition closed"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.5.0+developer-decisions",
+      "note": "Developer decisions on OI-S5-01, OI-S6-01, OI-S7-01, OI-S8-01 (developer_decisions); new DB-HO-03, HO-S9-02, CR-API-04; TD-4, TD-5; RK-2 accepted, RK-6 closed; 2.6 count 23/16/7"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.5.1+td5-wording",
+      "note": "AGY BE-CHECKLIST-DECISIONS MINOR: TD-5 names only the pass 1 records as locked"
+    }
+  ],
+  "sign_off_record": [
+    {
+      "review": "Inputs (subtab 2)",
+      "record": "inputs/inputs.json gate",
+      "result_and_approval": "approved by the Developer 2026-12-13 (signed); final audit PASS 60/60 by AGY and OpenCode 2026-12-14",
+      "reviewers": "AGY (Gemini, read-only reviewer; security reviewer per Security Plan roles) and OpenCode (read-only reviewer); author: Claude (backend-design lane)",
+      "approver": "Adi-Mudi, Developer / product owner"
+    },
+    {
+      "review": "Layers (3)",
+      "record": "layers/pass2-review.json",
+      "result_and_approval": "172/172; AGY + OpenCode rounds 1–5; gate PROVISIONAL; pass 1 lock s3 v0.1.0 signed by the Developer, later locks PROVISIONAL",
+      "reviewers": "AGY (Gemini, read-only reviewer; security reviewer per Security Plan roles) and OpenCode (read-only reviewer); author: Claude (backend-design lane)",
+      "approver": "Adi-Mudi, Developer / product owner"
+    },
+    {
+      "review": "API (4)",
+      "record": "api/pass2-review.json",
+      "result_and_approval": "102/102; both auditors rounds 1–5; PROVISIONAL",
+      "reviewers": "AGY (Gemini, read-only reviewer; security reviewer per Security Plan roles) and OpenCode (read-only reviewer); author: Claude (backend-design lane)",
+      "approver": "Adi-Mudi, Developer / product owner"
+    },
+    {
+      "review": "Data access (5)",
+      "record": "data-access/pass2-review.json",
+      "result_and_approval": "80/80; both auditors; PROVISIONAL",
+      "reviewers": "AGY (Gemini, read-only reviewer; security reviewer per Security Plan roles) and OpenCode (read-only reviewer); author: Claude (backend-design lane)",
+      "approver": "Adi-Mudi, Developer / product owner"
+    },
+    {
+      "review": "Async (6)",
+      "record": "async-jobs/pass2-review.json",
+      "result_and_approval": "65/65; both auditors; PROVISIONAL",
+      "reviewers": "AGY (Gemini, read-only reviewer; security reviewer per Security Plan roles) and OpenCode (read-only reviewer); author: Claude (backend-design lane)",
+      "approver": "Adi-Mudi, Developer / product owner"
+    },
+    {
+      "review": "Auth (7)",
+      "record": "auth-security/pass2-review.json",
+      "result_and_approval": "92/92; both auditors (AGY = security reviewer); PROVISIONAL",
+      "reviewers": "AGY (Gemini, read-only reviewer; security reviewer per Security Plan roles) and OpenCode (read-only reviewer); author: Claude (backend-design lane)",
+      "approver": "Adi-Mudi, Developer / product owner"
+    },
+    {
+      "review": "Integrations (8)",
+      "record": "integrations/pass2-review.json",
+      "result_and_approval": "141/141; both auditors; PROVISIONAL",
+      "reviewers": "AGY (Gemini, read-only reviewer; security reviewer per Security Plan roles) and OpenCode (read-only reviewer); author: Claude (backend-design lane)",
+      "approver": "Adi-Mudi, Developer / product owner"
+    },
+    {
+      "review": "Errors & logs (9)",
+      "record": "errors-logs/pass2-review.json",
+      "result_and_approval": "92/92; both auditors; PROVISIONAL",
+      "reviewers": "AGY (Gemini, read-only reviewer; security reviewer per Security Plan roles) and OpenCode (read-only reviewer); author: Claude (backend-design lane)",
+      "approver": "Adi-Mudi, Developer / product owner"
+    },
+    {
+      "review": "Runtime (10)",
+      "record": "runtime-config/pass2-review.json",
+      "result_and_approval": "65/65; pass 1 both auditors, pass 2 OpenCode only (AGY quota) — AGY catch-up is a condition; PROVISIONAL",
+      "reviewers": "AGY (Gemini, read-only reviewer; security reviewer per Security Plan roles) and OpenCode (read-only reviewer); author: Claude (backend-design lane)",
+      "approver": "Adi-Mudi, Developer / product owner"
+    }
+  ],
+  "open_items": [
+    {
+      "id": "AGY catch-up",
+      "item": "AGY audit of Stage 8 rounds A-1…C-1 and of Stage 9 (single-auditor rounds)",
+      "owner": "Claude sends one brief; AGY audits",
+      "due": "AGY quota resets ~2026-12-18; before the final sign-off",
+      "kind": "closed",
+      "status": "CLOSED 2026-12-15 — AGY catch-up run (BE-CHECKLIST-AGY-CATCHUP: 7 findings, all fixed; re-check sent)"
+    },
+    {
+      "id": "Developer final signature",
+      "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
+      "owner": "Developer",
+      "due": "end of Stage 9",
+      "kind": "condition",
+      "status": "PENDING"
+    },
+    {
+      "id": "Subtab 1 Three-layer rules",
+      "item": "49 checkpoints written in layers/three-layer-rules.json (Stage 9 batch D, deviations DV-1, DV-2); in audit",
+      "owner": "Claude (backend-design lane)",
+      "due": "before be-lock",
+      "kind": "closed",
+      "status": "CLOSED 2026-12-15 — audited PASS 49/49 (BE-CHECKLIST-B12D-OC)"
+    },
+    {
+      "id": "P4",
+      "item": "copy the approved NFR, Security Plan and Test plan to their professional homes",
+      "owner": "Developer",
+      "due": "2026-12-20",
+      "kind": "open",
+      "status": "PENDING"
+    },
+    {
+      "id": "OI-S5-01",
+      "item": "disconnectGmail 502 contract wording (revoke-only copy, CR-S3-01 (e))",
+      "owner": "Developer",
+      "due": "final sign-off",
+      "kind": "closed",
+      "status": "CLOSED 2026-12-15 — Developer decision: contract wording kept (from the app's side the device copy is cleared and the engine retries the revoke; the revoke-only copy is engine-internal). App copy: \"Access removed on this device\" plus a pointer to the Google account permissions page → HO-S9-02 (frontend lane). Basis: RFC 7009 token revocation."
+    },
+    {
+      "id": "OI-S6-01",
+      "item": "Security Plan ROPA / processors note vs the owner's e-mail in feedback mail",
+      "owner": "Developer",
+      "due": "final sign-off",
+      "kind": "closed",
+      "status": "CLOSED 2026-12-15 — Developer decision: name the owner's Gmail (sent through the Gmail link) as the feedback channel and the owner's e-mail address as data sent, in the ROPA processors and data rows (GDPR Art. 30; DPDP practice). The ROPA lives in design/db/governance/retention-and-erasure.md (DB lane) → DB-HO-03."
+    },
+    {
+      "id": "OI-S7-01",
+      "item": "in-app diagnostics view (contract addition) or log-only",
+      "owner": "Developer",
+      "due": "final sign-off",
+      "kind": "closed",
+      "status": "CLOSED 2026-12-15 — Developer decision: no in-app diagnostics view; add an owner-started \"Share logs\" action (redacted log export through the Android share sheet). Needs a requirement row and a screen place first (HO-S9-02), then the contract addition CR-API-04 (MINOR) audited by both auditors."
+    },
+    {
+      "id": "OI-S8-01",
+      "item": "accept that alert e-mails and the midnight job run only on days the app is opened",
+      "owner": "Developer",
+      "due": "final sign-off",
+      "kind": "closed",
+      "status": "CLOSED 2026-12-15 — Developer decision: accepted for version 1 as a known limitation (RK-2 accepted); moving scheduled work to Android WorkManager with a headless engine is TD-4."
+    },
+    {
+      "id": "OI-API-01",
+      "item": "request-side schema bounds (maximum / maxLength) in the next MAJOR contract; contract text + service check now",
+      "owner": "Developer (contract owner)",
+      "due": "next MAJOR contract",
+      "kind": "deferred",
+      "status": "PENDING"
+    },
+    {
+      "id": "OI-API-02",
+      "item": "searchEntities query → q rename (breaking)",
+      "owner": "Developer (contract owner)",
+      "due": "next MAJOR contract",
+      "kind": "deferred",
+      "status": "PENDING"
+    },
+    {
+      "id": "HO-S6-03",
+      "item": "data_source seed: per-kind cache_hours (regulatory 1–6 h, ratings 24 h–7 d) instead of 168 for all",
+      "owner": "DB lane (db-claude)",
+      "due": "before the first fetch run is built",
+      "kind": "handoff",
+      "status": "PENDING"
+    },
+    {
+      "id": "DB-HO-01",
+      "item": "access-pattern rows: alert rules read of open payments, watchlist expiry scan, due-sources scan",
+      "owner": "DB lane (db-claude)",
+      "due": "next DB baseline",
+      "kind": "handoff",
+      "status": "PENDING"
+    },
+    {
+      "id": "DB-HO-02",
+      "item": "alert.emailed_at column so unsent alert e-mail copies can be retried (until then at-most-once)",
+      "owner": "DB lane (db-claude)",
+      "due": "next DB baseline",
+      "kind": "handoff",
+      "status": "PENDING"
+    },
+    {
+      "id": "HO-S7-02",
+      "item": "app picks its words by error code, never shows title / detail as the main message",
+      "owner": "frontend lane",
+      "due": "frontend build",
+      "kind": "handoff",
+      "status": "PENDING"
+    },
+    {
+      "id": "HO-S8-01",
+      "item": "start the engine, read the start channel, poll getHealth, start-up error, app-lock rule",
+      "owner": "frontend lane (Flutter shell)",
+      "due": "frontend build",
+      "kind": "handoff",
+      "status": "PENDING"
+    },
+    {
+      "id": "Glossary approval",
+      "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
+      "owner": "Developer",
+      "due": "final sign-off",
+      "kind": "condition",
+      "status": "PENDING"
+    },
+    {
+      "id": "Feature test files",
+      "item": "traceability-matrix 'Test file' is '—' for all 226 features (no code yet)",
+      "owner": "Developer / build phase",
+      "due": "with each feature's first pull request",
+      "kind": "open",
+      "status": "PENDING"
+    },
+    {
+      "id": "DV-1 / DV-2",
+      "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+      "owner": "Developer",
+      "due": "final sign-off",
+      "kind": "condition",
+      "status": "PENDING"
+    },
+    {
+      "id": "HO-S9-01",
+      "item": "shell deletes a leftover run/nonce before SeriousPython.run (hardening, AGY security note)",
+      "owner": "frontend lane (Flutter shell)",
+      "due": "frontend build",
+      "kind": "handoff",
+      "status": "PENDING"
+    },
+    {
+      "id": "AGY re-check",
+      "item": "AGY re-checks the 7 catch-up findings",
+      "owner": "AGY / Claude",
+      "due": "before the final sign-off",
+      "kind": "closed",
+      "status": "CLOSED 2026-12-15 — BE-CHECKLIST-AGY-RECHECK PASS (7/7 closed)"
+    },
+    {
+      "id": "DB-HO-03",
+      "item": "ROPA (retention-and-erasure.md): feedback row adds the owner's e-mail address as data sent and the owner's Gmail as channel; processors list reviewed again when Share logs (owner-started export) is added",
+      "owner": "DB lane (db-claude)",
+      "due": "next DB baseline",
+      "kind": "handoff",
+      "status": "PENDING"
+    },
+    {
+      "id": "HO-S9-02",
+      "item": "(1) disconnect-Gmail 502 copy: \"Access removed on this device\" + pointer to the Google account permissions page; (2) a requirement row and a screen place (Settings) for an owner-started \"Share logs\" action",
+      "owner": "frontend lane / requirements owner",
+      "due": "before CR-API-04",
+      "kind": "handoff",
+      "status": "PENDING"
+    },
+    {
+      "id": "CR-API-04",
+      "item": "contract addition (MINOR): an operation that returns a redacted log export for \"Share logs\" (no tokens, no nonce, e-mail masked, per the errors-logs redaction rules); then plans, coverage and trace regenerated and both auditors re-run",
+      "owner": "Claude (backend-design lane)",
+      "due": "after HO-S9-02",
+      "kind": "open",
+      "status": "PENDING"
+    }
+  ],
+  "risk_register": [
+    {
+      "id": "RK-1",
+      "risk": "Engine embedding unproven on the reference phone: serious_python with CPython 3.13 + Flask binding 127.0.0.1, cold start ≤ 3.5 s",
+      "probability": "medium",
+      "impact": "high",
+      "evidence_or_gap": "ADR-BE-0008; spike SP-1 (3.5)",
+      "owner": "Developer",
+      "next": "spike before the first route",
+      "status": "open",
+      "priority": 1
+    },
+    {
+      "id": "RK-6",
+      "risk": "Stage 8 pass 2 and Stage 9 reviewed by one auditor only",
+      "probability": "certain",
+      "impact": "medium",
+      "evidence_or_gap": "runtime-config/pass2-review.json; this record",
+      "owner": "Claude / AGY",
+      "next": "closed 2026-12-15: AGY catch-up and re-check PASS",
+      "status": "closed",
+      "priority": 2
+    },
+    {
+      "id": "RK-2",
+      "risk": "Alert e-mails and the midnight job run only on days the app is opened (no background service)",
+      "probability": "certain",
+      "impact": "medium",
+      "evidence_or_gap": "runtime-outline D8-2; OI-S8-01",
+      "owner": "Developer",
+      "next": "TD-4 in a later release",
+      "status": "accepted (Developer 2026-12-15, version 1)",
+      "priority": 3
+    },
+    {
+      "id": "RK-3",
+      "risk": "Scraped data sources change their pages and break parsing",
+      "probability": "high",
+      "impact": "medium",
+      "evidence_or_gap": "integration-detail drift detection (source_drift, fetch_summary), integration-runbook",
+      "owner": "Developer",
+      "next": "watched by the daily log line; fixed per source",
+      "status": "open",
+      "priority": 4
+    },
+    {
+      "id": "RK-5",
+      "risk": "Regulatory notices up to 7 days stale with the 168 h seed",
+      "probability": "medium",
+      "impact": "medium",
+      "evidence_or_gap": "HO-S6-03",
+      "owner": "DB lane",
+      "next": "before the first fetch run",
+      "status": "open",
+      "priority": 5
+    },
+    {
+      "id": "RK-7",
+      "risk": "Generated plans drift from their locks after a contract revision (happened once: CR-BE-L-03)",
+      "probability": "medium",
+      "impact": "low",
+      "evidence_or_gap": "tools/be-design/check_locks.py",
+      "owner": "Claude",
+      "next": "check on every commit of this lane",
+      "status": "open",
+      "priority": 6
+    },
+    {
+      "id": "RK-4",
+      "risk": "Alert e-mail copy lost on a failed send (at-most-once) until DB-HO-02",
+      "probability": "low",
+      "impact": "low",
+      "evidence_or_gap": "data-access-outline DB-HO-02",
+      "owner": "DB lane",
+      "next": "next DB baseline",
+      "status": "open",
+      "priority": 7
+    }
+  ],
+  "tech_debt": [
+    {
+      "id": "TD-1",
+      "item": "ADR 0001–0007 files keep their proposal-time status text (locked); the adr_index is the status of record",
+      "owner": "Developer",
+      "when": "next ADR edit by CR"
+    },
+    {
+      "id": "TD-2",
+      "item": "request-side schema bounds and the q rename wait for the next MAJOR contract (OI-API-01, OI-API-02)",
+      "owner": "Developer",
+      "when": "next MAJOR"
+    },
+    {
+      "id": "TD-3",
+      "item": "layers.json status line still reads 'waiting for the Developer's pass 1 lock signature' (locked file, superseded by the lock record)",
+      "owner": "Developer",
+      "when": "next Layers CR"
+    },
+    {
+      "id": "TD-4",
+      "item": "scheduled work (alert e-mails, midnight job) runs only on days the app is opened (OI-S8-01 accepted for version 1); move it to Android WorkManager with a headless engine",
+      "owner": "Developer",
+      "when": "a later release"
+    },
+    {
+      "id": "TD-5",
+      "item": "stage records keep their original open-item text: auth-outline OI-S5-01, integration-outline OI-S6-01 and runtime-outline OI-S8-01 are locked pass 1 records; errors-detail OI-S7-01 is a pass 2 record left as dated history; output-gate open_items is the status of record",
+      "owner": "Developer",
+      "when": "next CR on each file"
+    }
+  ],
+  "spikes": [
+    {
+      "id": "SP-1",
+      "question": "serious_python (CPython 3.13, SERIOUS_PYTHON_VERSION=3.13) runs Flask on 127.0.0.1:5000 inside the Flutter app on the reference phone; cold start and engine start measured",
+      "owner": "Developer (build phase)",
+      "due": "before the first route is coded"
+    },
+    {
+      "id": "SP-2",
+      "question": "import-linter (grimp) contracts per feature folder run in CI and fail on a wrong-direction import",
+      "owner": "Developer (build phase)",
+      "due": "with the first feature folder"
+    },
+    {
+      "id": "SP-3",
+      "question": "Google OAuth 'Desktop app' client with the loopback redirect works from the engine on the phone (D6-3)",
+      "owner": "Developer (build phase)",
+      "due": "before the Gmail link screen is built"
+    }
+  ],
+  "past_incidents": [
+    {
+      "id": "LI-1",
+      "what": "a correction (CX-S8-1) was marked 'applied' and would have changed a locked record",
+      "learned": "a correction is 'applied' only when the commit holds the change in every file it names; a locked record changes only by CR",
+      "check": "auditors verify each CX status against git (briefs, section 'How to judge')"
+    },
+    {
+      "id": "LI-2",
+      "what": "a wrong database file name (dkbt.sqlite3) reached a pass 1 record",
+      "learned": "names that another lane owns are copied from that lane's file, not from memory",
+      "check": "consistency scan 3.3 greps the file name, port, Python version and contract version"
+    },
+    {
+      "id": "LI-3",
+      "what": "a screen that does not exist ('System information') was cited in six records (CX-S7-1)",
+      "learned": "every screen or field named is checked against the contract and the frontend confirmed folder first",
+      "check": "3.3 consistency scan; open item OI-S7-01"
+    },
+    {
+      "id": "LI-4",
+      "what": "two locked generated plans changed without a re-lock (CR-BE-L-03)",
+      "learned": "a contract revision that changes a generated plan needs a CR and a re-lock in the same commit",
+      "check": "tools/be-design/check_locks.py (2.14)"
+    },
+    {
+      "id": "LI-5",
+      "what": "one auditor ran out of quota mid-stage",
+      "learned": "single-auditor rounds are marked and a catch-up is a gate condition",
+      "check": "open item 'AGY catch-up'"
+    }
+  ],
+  "raci": {
+    "decides (A)": "Developer (Adi-Mudi) — every gate, lock, ADR and open item",
+    "does (R)": "Claude, backend-design lane — writes records, fixes findings, keeps tools and checks",
+    "consulted (C)": "AGY (security and architecture review), OpenCode (architecture review); DB lane and frontend lane through handoffs",
+    "informed (I)": "DB lane, frontend lane (handoff records), README",
+    "escalation": "auditor findings disagree → both recorded in pass2-review, Claude proposes, the Developer decides; cross-lane disagreement → handoff record to the owning lane, the Developer arbitrates; a missed review SLA → the Developer (3.13)"
+  },
+  "review_policy": {
+    "tier": "deep (new system, every subtab): two independent auditors, batch by batch, re-run until clean, Developer sign-off",
+    "criteria_up_front": "each brief's 'How to judge' section (PASS / PARTIAL / FAIL, REAL / MINOR, N/A only with a reason) is committed before the round starts — docs/reviews/be-design/batch02…12_brief.md",
+    "sla": "light change (wording, count, a CX correction): one auditor in the next round, within 1 working day; heavy change (new lock, CR, ADR, contract revision): both auditors, a full round within 2 working days; a missed SLA is escalated to the Developer and noted in pass2-review",
+    "finding_classes": "REAL = blocks the gate until fixed and re-checked; MINOR = recommended, fixed in the next round; accepted = an open item with owner and due date (open_items)"
+  },
+  "consistency_scan": [
+    {
+      "item": "contract version",
+      "result": "0.3.2 current; 0.2.9 / 0.3.0 / 0.3.1 only in dated history (inputs baseline, CR records, changelogs)"
+    },
+    {
+      "item": "database file",
+      "result": "bonds.db (10 places); dkbt.sqlite3 only in the walkthrough finding that fixed it"
+    },
+    {
+      "item": "Python",
+      "result": "3.13 everywhere; ADR-0008 lists 3.12–3.14 as the package's options"
+    },
+    {
+      "item": "port",
+      "result": "127.0.0.1:5000 (13 places)"
+    },
+    {
+      "item": "error codes",
+      "result": "7 in registry, outline and detail"
+    },
+    {
+      "item": "layers",
+      "result": "3 everywhere; fourth layer 'not needed'"
+    },
+    {
+      "item": "job door",
+      "result": "51 uses; glossary term 'Job scheduler' now carries 'job door' as alias (3.16)"
+    }
+  ],
+  "nfr_verification": [
+    {
+      "nfr": "NFR-REL-001 / NFR-REL-006",
+      "verified_by": "kill -9 during writes, repeated, then start: clean start, no lost committed row",
+      "where": "runtime-detail S10-L5-10.2 (3)"
+    },
+    {
+      "nfr": "NFR-REL-005",
+      "verified_by": "restart ≤ 10 s timed on the reference phone",
+      "where": "runtime-detail S10-L5-10.2, L3 cold-launch pass"
+    },
+    {
+      "nfr": "NFR-PERF-001…004",
+      "verified_by": "per-call budget and screen open over 20 runs at the maximum data set; cold open ≤ 3.5 s",
+      "where": "api-detail S4-L5-7.9, 7.11; data-access S5-L5-9.4"
+    },
+    {
+      "nfr": "NFR-CAP-001 / 002",
+      "verified_by": "load run at 500 bonds / 10k ledger rows",
+      "where": "api-detail S4-L5-7.11"
+    },
+    {
+      "nfr": "NFR-OBS-001…003",
+      "verified_by": "log retention 7 days / 5 MB and never-logged fields: log tests in CI",
+      "where": "errors-detail S9-L5-7.2 and the registry / catalog tests"
+    }
+  ],
+  "exit_criteria": {
+    "written": "2026-12-15, before batch E is audited (this record, batch C)",
+    "criteria": [
+      "EC-1 all 11 back-end subtabs written: tools/be-design/check_counts.py shows every checkpoint id answered (999 at the lock; 1015 since 2026-12-21)",
+      "EC-2 every subtab audited with open findings 0 (pass2-review gates; Stage 9 batches A–E)",
+      "EC-3 lock discipline clean: tools/be-design/check_locks.py exit 0",
+      "EC-4 generators fresh: gen_plans, gen_coverage, screen_requirements, gen_query_index_map, gen_data_access_notes, gen_evidence_manifest, gen_verification_trace --check",
+      "EC-5 traceability: 0 gaps (coverage) and 0 orphan operations (verification trace)",
+      "EC-6 every open item has owner and due date; every 'condition' row named in the decision",
+      "EC-7 open critical / high security findings: 0",
+      "EC-8 the Developer signs be-lock.json"
+    ],
+    "outcomes": {
+      "Go": "EC-1…EC-8 met and no condition open",
+      "Conditional Go": "EC-1…EC-7 met; conditions open, each with owner and due date",
+      "Hold": "an EC fails with a fix in reach — deadline written (at most 14 days), re-review on that date",
+      "Stop": "design abandoned — the record names what is abandoned and why"
+    }
+  },
+  "readiness_review": {
+    "repeat": "yearly (every December, with the runbook drills) and after any major change: a new data store, a new outside system, a new background mechanism (e.g. WorkManager for OI-S8-01), a security incident, or a MAJOR contract version",
+    "owner": "Developer"
+  },
+  "service_catalogue": {
+    "name": "DK Bond Tracker engine (backend)",
+    "tier": "single-user, on-device, local-first; critical data = the owner's ledger",
+    "repo": "this repository: apps/backend/ (code), design/backend/ (design), contracts/ (API)",
+    "owner": "Developer (Adi-Mudi)",
+    "on_call": "Developer (single-person project; no pager)",
+    "runbooks": [
+      "errors-logs/errors-detail.json runbook",
+      "integrations/integration-runbook.json",
+      "auth-security/incident-runbook.json"
+    ]
+  },
+  "risk_note": "priority = probability × impact (certain > high > medium > low), ties by impact",
+  "audit_rounds": [
+    {
+      "round": "A-1",
+      "tag": "BE-CHECKLIST-B12A-OC",
+      "auditor": "OpenCode (AGY on quota — catch-up is a condition)",
+      "result": "PASS-WITH-MINORS: 16/19 PASS, 3 MINOR (1.2, 1.15, 1.20)",
+      "fixed_in": "1.1.0"
+    },
+    {
+      "round": "B-1",
+      "tag": "BE-CHECKLIST-B12B-OC",
+      "auditor": "OpenCode (AGY on quota — catch-up is a condition)",
+      "result": "PASS-WITH-MINORS: 28/30 PASS, 3 MINOR (2.5, 3.16 glossary Problem row, CR-BE-L-03 evidence text); A-1 minors closed",
+      "fixed_in": "1.1.1"
+    },
+    {
+      "round": "C-1",
+      "tag": "BE-CHECKLIST-B12C-OC",
+      "auditor": "OpenCode (AGY on quota — catch-up is a condition)",
+      "result": "PASS-WITH-MINORS: 29/30 PASS, 1 MINOR (4.10); B-1 minors closed",
+      "fixed_in": "1.3.0"
+    },
+    {
+      "round": "D-1",
+      "tag": "BE-CHECKLIST-B12D-OC",
+      "auditor": "OpenCode (AGY on quota — catch-up is a condition)",
+      "result": "PASS: 49/49 (subtab 1, card 3, ADR-BE-0009); C-1 minor closed",
+      "fixed_in": "—"
+    },
+    {
+      "round": "E-1",
+      "tag": "BE-CHECKLIST-B12E-OC",
+      "auditor": "OpenCode (AGY on quota — catch-up is a condition)",
+      "result": "PASS-WITH-MINORS: 2/2 PASS (1.19, 5.15), 2 MINOR status lines (README 'still to come', three-layer-rules status)",
+      "fixed_in": "1.4.1 + be-lock BE-GO-3"
+    },
+    {
+      "round": "AGY catch-up",
+      "tag": "BE-CHECKLIST-AGY-CATCHUP",
+      "auditor": "AGY",
+      "result": "FAIL: 183 ids — 170 PASS, 6 N/A, 7 PARTIAL (2 REAL: EC-4 manifest stale after the brief commit; 5 MINOR: getHealth version wording, drawio page 2 violet flow, ADR counts ×2, open-item count)",
+      "fixed_in": "1.4.2 + CX-S9-1 + be-lock BE-GO-4"
+    },
+    {
+      "round": "AGY re-check",
+      "tag": "BE-CHECKLIST-AGY-RECHECK",
+      "auditor": "AGY",
+      "result": "PASS: 7/7 catch-up findings closed; 1 new MINOR (2.6 row count), fixed here",
+      "fixed_in": "1.4.3"
+    }
+  ],
+  "audit_rounds_note": "open findings 0 after the AGY re-check fix; every subtab now audited by both auditors (OpenCode batches A-1…E-1, AGY catch-up + re-check)",
+  "developer_decisions": [
+    {
+      "id": "OI-S5-01",
+      "date": "2026-12-15",
+      "decided_by": "Developer (in session, 2026-12-15)",
+      "decision": "contract wording kept (from the app's side the device copy is cleared and the engine retries the revoke; the revoke-only copy is engine-internal). App copy: \"Access removed on this device\" plus a pointer to the Google account permissions page → HO-S9-02 (frontend lane). Basis: RFC 7009 token revocation."
+    },
+    {
+      "id": "OI-S6-01",
+      "date": "2026-12-15",
+      "decided_by": "Developer (in session, 2026-12-15)",
+      "decision": "name the owner's Gmail (sent through the Gmail link) as the feedback channel and the owner's e-mail address as data sent, in the ROPA processors and data rows (GDPR Art. 30; DPDP practice). The ROPA lives in design/db/governance/retention-and-erasure.md (DB lane) → DB-HO-03."
+    },
+    {
+      "id": "OI-S7-01",
+      "date": "2026-12-15",
+      "decided_by": "Developer (in session, 2026-12-15)",
+      "decision": "no in-app diagnostics view; add an owner-started \"Share logs\" action (redacted log export through the Android share sheet). Needs a requirement row and a screen place first (HO-S9-02), then the contract addition CR-API-04 (MINOR) audited by both auditors."
+    },
+    {
+      "id": "OI-S8-01",
+      "date": "2026-12-15",
+      "decided_by": "Developer (in session, 2026-12-15)",
+      "decision": "accepted for version 1 as a known limitation (RK-2 accepted); moving scheduled work to Android WorkManager with a headless engine is TD-4."
+    }
+  ]
+}

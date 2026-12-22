@@ -1,0 +1,4851 @@
+{
+ "id": "implementation-step4-checklist-status",
+ "version": "0.1.2+two-notes-refreshed",
+ "date": "2026-12-21",
+ "checklist": "tools/checklists/implementation/03_foundation.json",
+ "counts": {
+  "pass": 179,
+  "partial": 144,
+  "pending": 2,
+  "n/a": 112
+ },
+ "rule": "pass = answered at the evidence; partial = owned, the note names what closes it and when (step numbers of tools/implementation-flow-checklist.json, M2 = the test on the Developer's phone); pending = waits for the reviewers, the merge or the signature; n/a = does not apply, with the reason",
+ "items": [
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 1 — Entry",
+   "id": "1.1",
+   "title": "STACK LOCK SIGNED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/lock-record.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 1 — Entry",
+   "id": "1.2",
+   "title": "SOURCE & BRANCHING RULES IN FORCE",
+   "status": "pass",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "in force since 2026-12-21, step 3"
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 1 — Entry",
+   "id": "1.3",
+   "title": "FOLDER LAYOUT APPROVED",
+   "status": "pass",
+   "evidence": [
+    "tools/structure/structure.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 2 — Plan & order",
+   "id": "2.1",
+   "title": "SCAFFOLD FROM THE TEMPLATE REPOSITORY",
+   "status": "n/a",
+   "evidence": [
+    "docs/build/build-plan.json#S11"
+   ],
+   "note": "one-person project, no template repository"
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 2 — Plan & order",
+   "id": "2.2",
+   "title": "SCAFFOLD ORDER FIXED",
+   "status": "pass",
+   "evidence": [
+    "README.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 2 — Plan & order",
+   "id": "2.3",
+   "title": "BRANCH PROTECTION BEFORE FIRST PUSH",
+   "status": "partial",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "protected since 2026-12-21, step 3; the scaffold was pushed before that"
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 2 — Plan & order",
+   "id": "2.4",
+   "title": "REPOSITORY SETTINGS EXPORTED",
+   "status": "pass",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 3 — Scaffold",
+   "id": "3.1",
+   "title": "REPO SCAFFOLD COMES FIRST",
+   "status": "pass",
+   "evidence": [
+    "tools/structure/structure.json",
+    "README.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 3 — Scaffold",
+   "id": "3.2",
+   "title": "START FOLDERS CREATED, OTHERS AT THEIR TRIGGER",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_structure.sh"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 3 — Scaffold",
+   "id": "3.3",
+   "title": "IGNORE RULES COVER SECRETS AND OUTPUTS",
+   "status": "pass",
+   "evidence": [
+    ".gitignore"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 3 — Scaffold",
+   "id": "3.4",
+   "title": ".ENV.EXAMPLE LISTS EVERY VARIABLE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/.env.example",
+    "design/backend/settings.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 3 — Scaffold",
+   "id": "3.5",
+   "title": "TOOLCHAIN VERSION FILES COMMITTED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/.flutter-version",
+    ".python-version",
+    "db/.liquibase-version"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 3 — Scaffold",
+   "id": "3.6",
+   "title": "EDITORCONFIG COMMITTED",
+   "status": "pass",
+   "evidence": [
+    ".editorconfig"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 3 — Scaffold",
+   "id": "3.7",
+   "title": "PRE-COMMIT HOOKS INSTALLED BY SETUP",
+   "status": "partial",
+   "evidence": [
+    ".pre-commit-config.yaml"
+   ],
+   "note": "the file has no format and lint hooks yet, and setup does not install it, because the Developer has own hooks for all projects; step 6"
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 3 — Scaffold",
+   "id": "3.8",
+   "title": "GIT ATTRIBUTES COMMITTED",
+   "status": "partial",
+   "evidence": [
+    ".gitattributes"
+   ],
+   "note": "line endings are fixed; no file is over 5 MB; generated files are not marked yet; step 6"
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 3 — Scaffold",
+   "id": "3.9",
+   "title": "GENERATED CODE FOLDER",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/network/generated/engine_api.dart"
+   ],
+   "note": "adapted: the API client is in its own folder and left out of lint; the theme is one generated file at the place the folder plan names, follows the same lint rules, and make lint fails when it was changed by hand"
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 3 — Scaffold",
+   "id": "3.10",
+   "title": "COMMIT MESSAGE LINT",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/version-check.yml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 3 — Scaffold",
+   "id": "3.11",
+   "title": "DEPENDENCY UPDATE CONFIG COMMITTED",
+   "status": "partial",
+   "evidence": [
+    ".github/dependabot.yml"
+   ],
+   "note": "the file exists, but its folders are the old ones; step 6"
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 3 — Scaffold",
+   "id": "3.12",
+   "title": "CONTAINER IGNORE FILE",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "no containers"
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 3 — Scaffold",
+   "id": "4.1",
+   "title": "README RUN STEPS VERIFIED",
+   "status": "partial",
+   "evidence": [
+    "README.md"
+   ],
+   "note": "the steps were run by the build agent and an auditor; a second person at the test on the phone, M2"
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 3 — Scaffold",
+   "id": "4.2",
+   "title": "LICENCE AND SECURITY.MD PRESENT",
+   "status": "partial",
+   "evidence": [
+    "LICENSE",
+    "SECURITY.md"
+   ],
+   "note": "both exist; SECURITY.md has no answer time in days; the Developer decides it in step 6"
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 3 — Scaffold",
+   "id": "4.3",
+   "title": "CODEOWNERS COVERS EVERY FOLDER",
+   "status": "pass",
+   "evidence": [
+    "CODEOWNERS"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 3 — Scaffold",
+   "id": "4.4",
+   "title": "PULL REQUEST TEMPLATE COMMITTED",
+   "status": "partial",
+   "evidence": [
+    ".github/pull_request_template.md"
+   ],
+   "note": "no fields for risk class and AI help yet; step 6"
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 3 — Scaffold",
+   "id": "4.5",
+   "title": "TASK ENTRY POINT COMMITTED",
+   "status": "pass",
+   "evidence": [
+    "Makefile"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 3 — Scaffold",
+   "id": "4.6",
+   "title": "CONTRIBUTING.MD COMMITTED",
+   "status": "pass",
+   "evidence": [
+    "CONTRIBUTING.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 3 — Scaffold",
+   "id": "4.7",
+   "title": "CHANGELOG.MD STARTED",
+   "status": "pass",
+   "evidence": [
+    "CHANGELOG.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 3 — Scaffold",
+   "id": "4.8",
+   "title": "ADR FOLDER WITH ADR-0001",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/README.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 3 — Scaffold",
+   "id": "4.9",
+   "title": "ARCHITECTURE DOCS LINKED",
+   "status": "pass",
+   "evidence": [
+    "docs/README.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 3 — Scaffold",
+   "id": "4.10",
+   "title": "ISSUE TEMPLATES COMMITTED",
+   "status": "pass",
+   "evidence": [
+    ".github/ISSUE_TEMPLATE/security.md",
+    ".github/ISSUE_TEMPLATE/bug_report.md",
+    ".github/ISSUE_TEMPLATE/feature_request.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 3 — Scaffold",
+   "id": "4.11",
+   "title": "REUSE LINT PASSES",
+   "status": "partial",
+   "evidence": [
+    "LICENSE"
+   ],
+   "note": "no REUSE check; decided in step 6 with the licence scan"
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 3 — Scaffold",
+   "id": "4.12",
+   "title": "SETUP GUIDE CURRENT",
+   "status": "partial",
+   "evidence": [
+    "docs/onboarding/README.md"
+   ],
+   "note": "tried in a clean clone on the same computer, not on a new machine; before the first release, step 19"
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 4 — Common errors & exit",
+   "id": "5.1",
+   "title": "FEATURE CODE BEFORE SCAFFOLD",
+   "status": "pass",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 4 — Common errors & exit",
+   "id": "5.2",
+   "title": "REAL SECRET IN .ENV.EXAMPLE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/.env.example"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 4 — Common errors & exit",
+   "id": "5.3",
+   "title": "FOLDERS INVENTED PER FEATURE",
+   "status": "pass",
+   "evidence": [
+    "tools/structure/structure.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 4 — Common errors & exit",
+   "id": "5.4",
+   "title": "BINARIES IN GIT HISTORY",
+   "status": "pass",
+   "evidence": [
+    ".gitattributes"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 4 — Common errors & exit",
+   "id": "5.5",
+   "title": "STALE README",
+   "status": "pass",
+   "evidence": [
+    "README.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 4 — Common errors & exit",
+   "id": "6.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step4-checklist-status.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Repository & Scaffold",
+   "level": "Level 4 — Common errors & exit",
+   "id": "6.2",
+   "title": "EXIT TICKS",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step4-gate.json"
+   ],
+   "note": "PROVISIONAL: answered and merged with pull request 476, release 2.2.0; the Developer signs at the end"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 1 — Entry",
+   "id": "1.1",
+   "title": "REPOSITORY & SCAFFOLD EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step4-gate.json"
+   ],
+   "note": "PROVISIONAL: answered and merged with pull request 476, release 2.2.0; the Developer signs at the end"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 1 — Entry",
+   "id": "1.2",
+   "title": "FRONT END LOCK SIGNED",
+   "status": "pass",
+   "evidence": [
+    "design/frontend/tokens.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 1 — Entry",
+   "id": "1.3",
+   "title": "CONTRACT LOCK SIGNED",
+   "status": "pass",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 2 — Plan & order",
+   "id": "2.1",
+   "title": "ORDER FIXED",
+   "status": "n/a",
+   "evidence": [
+    "docs/build/step4-gate.json"
+   ],
+   "note": "the order was followed in 8 pieces; by the Developer's rule one merge per batch, not one per part"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 2 — Plan & order",
+   "id": "2.2",
+   "title": "PACKAGE DECISIONS RECORDED",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0010-state-management.json",
+    "docs/adr/0011-routing.json",
+    "docs/adr/0012-app-http-client.json",
+    "docs/adr/0013-secure-storage.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 2 — Plan & order",
+   "id": "2.3",
+   "title": "ONE DEPENDENCY INJECTION APPROACH",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0010-state-management.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 2 — Plan & order",
+   "id": "2.4",
+   "title": "STRICT ANALYSIS OPTIONS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/analysis_options.yaml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 3 — Visual base",
+   "id": "3.1",
+   "title": "FRONT END THEME AND TOKENS",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/core/theme/app_theme.dart"
+   ],
+   "note": "colours and text styles come from the theme and are checked; the start, fault and lock pages set some gaps and sizes themselves, as the locked screens do; a rule for gaps and sizes comes with the first page, step 7"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 3 — Visual base",
+   "id": "3.2",
+   "title": "TOKENS GENERATED FROM THE TOKEN FILE",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/gen_theme.py"
+   ],
+   "note": "written from design/frontend/tokens.json by one command; the file has an own simple form, not the DTCG form; changed only if a second tool needs it, looked at in step 7"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 3 — Visual base",
+   "id": "3.3",
+   "title": "LIGHT AND DARK THEMES",
+   "status": "n/a",
+   "evidence": [
+    "design/frontend/tokens.json"
+   ],
+   "note": "the locked design has one theme"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 3 — Visual base",
+   "id": "3.4",
+   "title": "THEME FOLLOWS THE SYSTEM SETTING",
+   "status": "n/a",
+   "evidence": [
+    "design/frontend/tokens.json"
+   ],
+   "note": "the locked design has one theme"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 3 — Visual base",
+   "id": "3.5",
+   "title": "FONTS BUNDLED WITH THE APP",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0024-app-fonts.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 3 — Visual base",
+   "id": "3.6",
+   "title": "LAUNCH SCREEN AND ICONS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+    "apps/frontend/android/app/src/main/res/values-v31/styles.xml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 3 — Visual base",
+   "id": "3.7",
+   "title": "RAW-VALUE LINT",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/check_flutter_imports.sh"
+   ],
+   "note": "refuses raw colours, text sizes and fonts; raw spacing is not refused yet; with the first page, step 7"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 3 — Visual base",
+   "id": "3.8",
+   "title": "ASSET DENSITY VARIANTS",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/core/widgets/start_page.dart"
+   ],
+   "note": "one picture of 512 px, larger than it is ever shown; all icons are fonts or drawn"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 3 — Visual base",
+   "id": "3.9",
+   "title": "UNUSED ICONS TREE-SHAKEN",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "Flutter leaves out unused icons by itself; the build does not check it yet; step 6"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 3 — Visual base",
+   "id": "4.1",
+   "title": "FRONT END NAVIGATION SHELL",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/core/router/app_router.dart"
+   ],
+   "note": "the 8 main pages have their address; the pages below them come with their features, step 7"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 3 — Visual base",
+   "id": "4.2",
+   "title": "DEEP LINKS VERIFIED",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "the locked design has no links from outside into the app"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 3 — Visual base",
+   "id": "4.3",
+   "title": "ADAPTIVE LAYOUT BREAKPOINTS",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/core/widgets/app_frame.dart"
+   ],
+   "note": "the locked design has phone screens only; wider screens show the phone layout; tested from 320 dp"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 3 — Visual base",
+   "id": "4.4",
+   "title": "ROUTE GUARDS",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/core/widgets/app_lock.dart"
+   ],
+   "note": "no sign-in: the app lock covers every page instead"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 3 — Visual base",
+   "id": "4.5",
+   "title": "EDGE-TO-EDGE AND PREDICTIVE BACK",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/core/router/app_router.dart"
+   ],
+   "note": "Back is tested; the edge-to-edge look and the predictive back movement are checked on the phone, M2"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 3 — Visual base",
+   "id": "4.6",
+   "title": "STATE RESTORATION",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/core/router/app_router.dart"
+   ],
+   "note": "the app starts at Dashboard after Android ended it; decided with the first form, step 7"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 3 — Visual base",
+   "id": "4.7",
+   "title": "PAGE TITLES PER ROUTE ON WEB",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "Android only: no web version"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 3 — Visual base",
+   "id": "4.8",
+   "title": "KEYBOARD FOCUS ORDER ON WEB",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "Android only: no web version"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 3 — Visual base",
+   "id": "4.9",
+   "title": "RTL LAYOUT CHECKED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/l10n.yaml"
+   ],
+   "note": "English only"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 3 — Visual base",
+   "id": "4.10",
+   "title": "UNKNOWN ROUTE PAGE",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/lib/core/router/app_router.dart"
+   ],
+   "note": "the locked design has no such page and nothing outside can open an address; an unknown one opens Dashboard"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 3 — Visual base",
+   "id": "4.11",
+   "title": "STABLE TEST KEYS",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/core/widgets/app_frame.dart"
+   ],
+   "note": "the parts have spoken names; fixed test keys come with the first end-to-end test, step 7"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 4 — Data and state base",
+   "id": "5.1",
+   "title": "FRONT END API CLIENT, SET UP ONCE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/network/api_client.dart"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 4 — Data and state base",
+   "id": "5.2",
+   "title": "CLIENT GENERATED FROM THE CONTRACT",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/gen_api_client.py",
+    "docs/adr/0025-api-client-generator.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 4 — Data and state base",
+   "id": "5.3",
+   "title": "TIMEOUTS AND RETRIES FIXED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/network/api_client.dart"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 4 — Data and state base",
+   "id": "5.4",
+   "title": "ERROR FORMAT MAPPED ONCE",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/core/network/api_client.dart"
+   ],
+   "note": "one error type is there; the words per error code come with the first page, step 7"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 4 — Data and state base",
+   "id": "5.5",
+   "title": "SINGLE TOKEN REFRESH",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/auth-security/auth-outline.json"
+   ],
+   "note": "no sign-in: the app has a one-time key per start, and Android's screen lock"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 4 — Data and state base",
+   "id": "5.6",
+   "title": "SIGN-OUT CLEARS LOCAL DATA",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/auth-security/auth-outline.json"
+   ],
+   "note": "no sign-out: one owner, data stays on the phone"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 4 — Data and state base",
+   "id": "5.7",
+   "title": "MINIMUM APP VERSION CHECK",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "app and engine are one package, so they always fit"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 4 — Data and state base",
+   "id": "5.8",
+   "title": "RESPONSE CACHE RULES",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/auth-security/auth-outline.json"
+   ],
+   "note": "the engine sends no-store; the app keeps no answers"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 4 — Data and state base",
+   "id": "5.9",
+   "title": "REFRESH ON RESUME",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/core/widgets/app_lock.dart"
+   ],
+   "note": "the lock is asked again after leaving; fresh data on return comes with the first page, step 7"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 4 — Data and state base",
+   "id": "5.10",
+   "title": "ERROR REFERENCE SHOWN",
+   "status": "partial",
+   "evidence": [
+    "observability/lock-record.json"
+   ],
+   "note": "the app has the number and logs it; showing it needs a front-end change request (HO-OBS-04 b), before step 19"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 4 — Data and state base",
+   "id": "6.1",
+   "title": "FORM AND STATE BASICS",
+   "status": "partial",
+   "evidence": [
+    "docs/adr/0010-state-management.json"
+   ],
+   "note": "state management is chosen and used; the shared loading, empty and error parts come with the first page, step 7"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 4 — Data and state base",
+   "id": "6.2",
+   "title": "UI AND DATA LAYERS SEPARATED",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/check_flutter_imports.sh"
+   ],
+   "note": "the check refuses a page that calls the engine directly, proved with planted files; the layers themselves come with the first feature, step 7"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 4 — Data and state base",
+   "id": "6.3",
+   "title": "VALIDATION MESSAGES FROM THE CONTRACT",
+   "status": "partial",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "with the first form, step 7"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 4 — Data and state base",
+   "id": "6.4",
+   "title": "NETWORK STATUS HANDLED",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "the app talks only to its own engine; missing internet is an answer of the engine and is shown by the sync button"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 4 — Data and state base",
+   "id": "6.5",
+   "title": "SHARED WIDGET CATALOGUE",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/component-inventory.csv"
+   ],
+   "note": "the list exists; a page that shows every shared part comes with the shared parts, step 7"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 4 — Data and state base",
+   "id": "6.6",
+   "title": "APP LOGGER, NO PRINT",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/storage/shell_log.dart",
+    "apps/frontend/analysis_options.yaml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 4 — Data and state base",
+   "id": "6.7",
+   "title": "LOCALE FORMATTING FOR DATES AND NUMBERS",
+   "status": "partial",
+   "evidence": [
+    "docs/adr/0014-localisation.json"
+   ],
+   "note": "intl is chosen; the shared formats for rupees and dates come with the first page, step 7"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 4 — Data and state base",
+   "id": "6.8",
+   "title": "ON-DEVICE STORE SELECTED",
+   "status": "pass",
+   "evidence": [
+    "design/db/adr/0001-engine-sqlite.md",
+    "docs/adr/0013-secure-storage.json",
+    "design/security/security-design.json",
+    "design/db/migration-plan.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 4 — Data and state base",
+   "id": "6.9",
+   "title": "STREAMS AND CONTROLLERS DISPOSED",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/analysis_options.yaml"
+   ],
+   "note": "the code rules for open streams are on; the leak test comes with the first page that has a controller, step 7"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "7.1",
+   "title": "THREE BUILD FLAVOURS",
+   "status": "partial",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "debug and release exist; the separate staging app comes with the signing in step 6, HO-DEP-01"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "7.2",
+   "title": "NO SECRETS IN THE APP BUNDLE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/pubspec.yaml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "7.3",
+   "title": "RELEASE SIGNING CONFIGURED",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "the release is signed with a test key for now; signing comes in step 6. No Google Play in version 1"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "7.4",
+   "title": "VERSION FROM THE PIPELINE",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "the version tag is made by the pipeline; the app does not take its number from it yet; step 6"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "7.5",
+   "title": "SDK LEVELS FROM THE REGISTER",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json",
+    "apps/frontend/android/app/build.gradle.kts"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "7.6",
+   "title": "LEAST PERMISSIONS",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json",
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "7.7",
+   "title": "CLEARTEXT TRAFFIC DISABLED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/android/app/src/main/res/xml/network_security_config.xml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "7.8",
+   "title": "BACKUP RULES EXCLUDE SENSITIVE DATA",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/android/app/src/main/res/xml/data_extraction_rules.xml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "7.9",
+   "title": "TOKENS IN SECURE STORAGE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/storage/secret_store.dart",
+    "docs/stack/engine-spike.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "7.10",
+   "title": "RELEASE BUILDS OBFUSCATED",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "not obfuscated; decided in step 6 with the kept symbol files, HO-DEP-04"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "7.11",
+   "title": "WEB RENDERER AND BASE PATH RECORDED",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "Android only: no web version"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "7.12",
+   "title": "APP SIZE MEASURED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/engine-spike.json"
+   ],
+   "note": "about 47 MB for the phone, measured in the first trial; measured again in step 6"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "7.13",
+   "title": "SENSITIVE SCREENS PROTECTED",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/core/widgets/app_lock.dart"
+   ],
+   "note": "the app is blank in the recent-apps view on Android 13 and newer; older Android is looked at in M2"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "7.14",
+   "title": "INTEGRITY AND PINNING DECISIONS RECORDED",
+   "status": "partial",
+   "evidence": [
+    "docs/adr/README.md"
+   ],
+   "note": "not decided in a record yet; step 6. No server and no Google Play, so both are expected to be off"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "7.15",
+   "title": "NOTIFICATION PERMISSION ONLY WHEN USED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "7.16",
+   "title": "WEB SECURITY HEADERS SET BY HOSTING",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "Android only: no web version"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "7.17",
+   "title": "FRAME RENDERING MEASURED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#M2"
+   ],
+   "note": "measured on the phone, M2"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "7.18",
+   "title": "IMPELLER ON ANDROID",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#M2"
+   ],
+   "note": "Flutter's standard on Android; the smoothness is measured on the phone, M2"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "7.19",
+   "title": "WEB DEFERRED LOADING",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "Android only: no web version"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "7.20",
+   "title": "UNSUPPORTED BROWSER MESSAGE",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "Android only: no web version"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "7.21",
+   "title": "IN-APP UPDATE DECISION",
+   "status": "n/a",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "no Google Play in version 1; an update is a new file"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "7.22",
+   "title": "SDK DATA INVENTORY",
+   "status": "n/a",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "no Google Play in version 1, and no package sends data"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "7.23",
+   "title": "PLAY CONSOLE APP CREATED",
+   "status": "n/a",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "no Google Play in version 1"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "7.24",
+   "title": "PRIVACY POLICY URL PUBLISHED",
+   "status": "n/a",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "no Google Play in version 1; no data leaves the phone"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "7.25",
+   "title": "WEB CACHE HEADERS",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "Android only: no web version"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "7.26",
+   "title": "PUSH CHANNEL WHEN NOTIFICATIONS ARE IN SCOPE",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/auth-security/auth-outline.json"
+   ],
+   "note": "no push service: alerts are inside the app and by e-mail"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "8.1",
+   "title": "LOCALISATION WIRED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/l10n.yaml",
+    "apps/frontend/lib/l10n/app_en.arb"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "8.2",
+   "title": "TEXT SCALING VERIFIED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/core/widgets/app_frame_test.dart"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "8.3",
+   "title": "SEMANTICS ON SHELL WIDGETS",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/core/widgets/app_frame.dart"
+   ],
+   "note": "the parts have spoken names; the check with TalkBack is done on the phone, M2"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "8.4",
+   "title": "TOUCH TARGETS ≥ 48 DP",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/test/core/widgets/app_frame_test.dart"
+   ],
+   "note": "tested on the frame, start, fault and lock pages; each new page brings its own test, step 7"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "8.5",
+   "title": "REDUCED MOTION HONOURED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/core/widgets/start_page_test.dart"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "8.6",
+   "title": "PLURALS AND GENDER IN ICU FORM",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/l10n/app_en.arb"
+   ],
+   "note": "no word with a number yet; with the first one, step 7"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "9.1",
+   "title": "GLOBAL ERROR HANDLERS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/storage/shell_log.dart",
+    "apps/frontend/test/core/storage/shell_log_test.dart"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "9.2",
+   "title": "CRASH REPORTING WIRED",
+   "status": "n/a",
+   "evidence": [
+    "observability/adr/0001-local-telemetry-no-otel.json"
+   ],
+   "note": "no crash service: the app writes its own log on the phone"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 5 — App configuration",
+   "id": "9.3",
+   "title": "ANALYTICS CONSENT GATE",
+   "status": "n/a",
+   "evidence": [
+    "observability/adr/0001-local-telemetry-no-otel.json"
+   ],
+   "note": "nothing leaves the phone"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 6 — Common errors & exit",
+   "id": "10.1",
+   "title": "HAND-WRITTEN API CLIENT",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/gen_api_client.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 6 — Common errors & exit",
+   "id": "10.2",
+   "title": "HARD-CODED STRINGS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/l10n/app_en.arb"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 6 — Common errors & exit",
+   "id": "10.3",
+   "title": "ONE FLAVOUR ONLY",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/network/engine.dart"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 6 — Common errors & exit",
+   "id": "10.4",
+   "title": "TOKENS IN PLAIN PREFERENCES",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/storage/secret_store.dart"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 6 — Common errors & exit",
+   "id": "10.5",
+   "title": "WIDGET CALLS THE API DIRECTLY",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_flutter_imports.sh"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 6 — Common errors & exit",
+   "id": "10.6",
+   "title": "RUNTIME FONT DOWNLOAD",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0024-app-fonts.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 6 — Common errors & exit",
+   "id": "10.7",
+   "title": "NO MINIMUM-VERSION GATE",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "app and engine are one package, so they always fit"
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 6 — Common errors & exit",
+   "id": "10.8",
+   "title": "LEAKED SUBSCRIPTIONS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/analysis_options.yaml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 6 — Common errors & exit",
+   "id": "10.9",
+   "title": "RAW ERROR TEXT SHOWN",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/widgets/start_page.dart"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 6 — Common errors & exit",
+   "id": "11.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step4-checklist-status.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Front-end Foundation",
+   "level": "Level 6 — Common errors & exit",
+   "id": "11.2",
+   "title": "EXIT TICKS",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step4-gate.json"
+   ],
+   "note": "PROVISIONAL: answered and merged with pull request 476, release 2.2.0; the Developer signs at the end"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 1 — Entry",
+   "id": "1.1",
+   "title": "FRONT-END FOUNDATION EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step4-gate.json"
+   ],
+   "note": "PROVISIONAL: answered and merged with pull request 476, release 2.2.0; the Developer signs at the end"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 1 — Entry",
+   "id": "1.2",
+   "title": "BACK END DESIGN AND CONTRACT LOCKS SIGNED",
+   "status": "pass",
+   "evidence": [
+    "design/backend/be-lock.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 1 — Entry",
+   "id": "1.3",
+   "title": "FRAMEWORK SELECTED AND PINNED",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0006-back-end-framework.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 2 — Plan & order",
+   "id": "2.1",
+   "title": "ORDER FIXED",
+   "status": "n/a",
+   "evidence": [
+    "docs/build/step4-gate.json"
+   ],
+   "note": "the order was followed; by the Developer's rule one merge per batch, not one per part"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 2 — Plan & order",
+   "id": "2.2",
+   "title": "MIDDLEWARE ORDER FIXED",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/http/__init__.py"
+   ],
+   "note": "the order is in one file; the test of the order comes with request checking, step 7"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 2 — Plan & order",
+   "id": "2.3",
+   "title": "COMPOSITION ROOT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/app.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "3.1",
+   "title": "BACK END SKELETON AND SHARED PARTS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/app.py",
+    "apps/backend/src/shared/http/errors.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "3.2",
+   "title": "CONFIG FAILS FAST",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/config/__init__.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "3.3",
+   "title": "LAYER FOLDERS PER FEATURE",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/gen_layer_rules.py"
+   ],
+   "note": "the layers and their rules are fixed; the first feature brings the folders, step 7"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "3.4",
+   "title": "ARCHITECTURE RULE CHECK IN CI",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/ci.yml",
+    "apps/backend/.importlinter.ini"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "3.5",
+   "title": "GRACEFUL SHUTDOWN",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/app.py"
+   ],
+   "note": "Android ends the app without a signal, and the database survives it; an orderly stop comes with the first job, step 7"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "3.6",
+   "title": "WORKER COUNT FROM CONFIG",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0007-back-end-server.json"
+   ],
+   "note": "one process on the phone with 4 fixed threads"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "3.7",
+   "title": "UTC EVERYWHERE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/logging/__init__.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "3.8",
+   "title": "SERIALISATION RULES SHARED",
+   "status": "partial",
+   "evidence": [
+    "contracts/shared-conventions.json"
+   ],
+   "note": "the shared output rules come with the first feature, step 7"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "3.9",
+   "title": "ID GENERATION HELPER",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/__init__.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "3.10",
+   "title": "CLOCK ABSTRACTION",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": "the shared clock comes with the first rule that uses a date, step 7"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "3.11",
+   "title": "MIGRATIONS ARE NOT RUN BY THE APP",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/runtime-config/runtime-outline.json"
+   ],
+   "note": "on a phone there is no other place: the engine applies the database steps before the port opens (D8-3)"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "3.12",
+   "title": "STATELESS PROCESSES",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "one engine on one phone"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "3.13",
+   "title": "PORT BINDING",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/config/__init__.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "3.14",
+   "title": "BACKING SERVICES SWAPPED BY CONFIG",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "the database is one file on the phone"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "3.15",
+   "title": "ADMIN TASKS AS ONE-OFF COMMANDS",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "no server and no operators"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "3.16",
+   "title": "LOOSELY COUPLED MODULES",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/.importlinter.ini"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "4.1",
+   "title": "CONTRACT SERVED OR VALIDATED",
+   "status": "partial",
+   "evidence": [
+    "docs/adr/0008-contract-validation.json"
+   ],
+   "note": "answers are checked against the contract in the tests; requests are checked at the edge from the first feature on, step 7"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "4.2",
+   "title": "ONE ERROR HANDLER, RFC 9457 SHAPE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/errors.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "4.3",
+   "title": "REQUEST SIZE LIMIT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/__init__.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "4.4",
+   "title": "API VERSION PREFIX SET ONCE",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "the contract has no version in the address: app and engine are one package"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "4.5",
+   "title": "OPENAPI DOCUMENT EXPOSED OUTSIDE PRODUCTION ONLY",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "the engine never gives out the contract document"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "4.6",
+   "title": "IDEMPOTENCY HOOK FOR UNSAFE WRITES",
+   "status": "partial",
+   "evidence": [
+    "design/backend/api/api-detail.json"
+   ],
+   "note": "with the first save, step 7"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "4.7",
+   "title": "SHARED PAGINATION HELPER",
+   "status": "partial",
+   "evidence": [
+    "design/backend/api/api-detail.json"
+   ],
+   "note": "with the first list, step 7"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "4.8",
+   "title": "UNKNOWN FIELDS REJECTED",
+   "status": "partial",
+   "evidence": [
+    "docs/adr/0008-contract-validation.json"
+   ],
+   "note": "with the first save, step 7"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "4.9",
+   "title": "RESPONSE DTOS ONLY",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/gen_layer_rules.py"
+   ],
+   "note": "with the first feature, step 7"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "4.10",
+   "title": "ERROR CODES FROM THE CATALOG FILE",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": "codes and titles stand in one file of the engine, because the contract is not on the phone; a test compares them with the contract's catalog; the check joins GitHub in step 6"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "4.11",
+   "title": "DEFAULT CACHE HEADERS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/__init__.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "4.12",
+   "title": "UNKNOWN ROUTE RETURNS 404 PROBLEM",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "4.13",
+   "title": "WRONG METHOD RETURNS 405 WITH ALLOW",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "4.14",
+   "title": "WRONG MEDIA TYPE RETURNS 415",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/http/errors.py"
+   ],
+   "note": "415 is there; the check of Accept comes with the first feature, step 7"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "4.15",
+   "title": "CONDITIONAL REQUEST HELPER",
+   "status": "partial",
+   "evidence": [
+    "design/backend/api/api-detail.json"
+   ],
+   "note": "with the first change of an item, step 7"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "4.16",
+   "title": "INPUT NORMALISED AT THE EDGE",
+   "status": "partial",
+   "evidence": [
+    "design/backend/api/api-detail.json"
+   ],
+   "note": "with the first text field, step 7"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "4.17",
+   "title": "ERROR MESSAGE KEYS LOCALISABLE",
+   "status": "pass",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 3 — Skeleton",
+   "id": "4.18",
+   "title": "GENERATED CODE MATCHES THE CONTRACT",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "job code compares the app's client with the contract; adapted: the engine has no generated stubs"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "5.1",
+   "title": "AUTHENTICATION SKELETON",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/nonce.py",
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "5.2",
+   "title": "DENY BY DEFAULT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/__init__.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "5.3",
+   "title": "SECURITY HEADERS",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no browser reads the engine; X-Content-Type-Options and no-store are sent"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "5.4",
+   "title": "CORS ALLOW-LIST",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no browser reads the engine, so no other origin is ever allowed"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "5.5",
+   "title": "RATE-LIMIT HOOK IN PLACE",
+   "status": "partial",
+   "evidence": [
+    "design/backend/api/api-detail.json"
+   ],
+   "note": "the error is ready (429 with Retry-After); the limit itself comes with the first call to an outside source, step 7"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "5.6",
+   "title": "SECRETS NEVER LOGGED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "5.7",
+   "title": "AUTHORISATION HOOK",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/auth-security/auth-outline.json"
+   ],
+   "note": "one owner, no roles"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "5.8",
+   "title": "SECURITY EVENT LOGGING HOOK",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/auth-security/auth-outline.json"
+   ],
+   "note": "no sign-in and no roles; the one such event, a call without the key, is logged as auth_failed"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "5.9",
+   "title": "SERVER-SIDE TIMEOUTS",
+   "status": "partial",
+   "evidence": [
+    "db/on-device/connection_pragmas.sql"
+   ],
+   "note": "the wait for the database is limited; the time limit per call comes with the first feature, step 7"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "5.10",
+   "title": "OUTBOUND ALLOW-LIST",
+   "status": "partial",
+   "evidence": [
+    "docs/adr/0009-back-end-http-client.json"
+   ],
+   "note": "with the first outside source, step 7"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "5.11",
+   "title": "UPLOAD BASE WHEN THE CONTRACT HAS FILES",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no file uploads"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "5.12",
+   "title": "ADMIN ROUTES SEPARATED",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no operator pages"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "5.13",
+   "title": "METRICS ENDPOINT NOT PUBLIC",
+   "status": "n/a",
+   "evidence": [
+    "observability/adr/0001-local-telemetry-no-otel.json"
+   ],
+   "note": "no address for measurements"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "5.14",
+   "title": "COMPRESSION SAFE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/__init__.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "5.15",
+   "title": "CSRF PROTECTION FOR COOKIE SESSIONS",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/auth-security/auth-outline.json"
+   ],
+   "note": "no cookies"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "5.16",
+   "title": "FOUNDATION THREAT MODEL UPDATED",
+   "status": "partial",
+   "evidence": [
+    "design/security/threat-model.json"
+   ],
+   "note": "the byte channel to the safe storage and the copy to a new phone are added in step 6"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "6.1",
+   "title": "LIVENESS AND READINESS SEPARATED",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/health/__init__.py"
+   ],
+   "note": "getHealth is the readiness check; the marker run/stopped tells that the engine ended, but the app reads it only at a start; a check while the app is open comes with the first page, step 7"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "6.2",
+   "title": "REQUEST ID AND TRACE CONTEXT",
+   "status": "n/a",
+   "evidence": [
+    "observability/adr/0001-local-telemetry-no-otel.json"
+   ],
+   "note": "the engine's own number per request instead of traceparent; it stands in every log line"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "6.3",
+   "title": "STRUCTURED LOGS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/logging/__init__.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "6.4",
+   "title": "SHARED OUTBOUND HTTP CLIENT",
+   "status": "partial",
+   "evidence": [
+    "docs/adr/0009-back-end-http-client.json"
+   ],
+   "note": "with the first outside source, step 7"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "6.5",
+   "title": "TRANSACTION HELPER",
+   "status": "partial",
+   "evidence": [
+    "design/backend/layers/layers-detail.json"
+   ],
+   "note": "with the first save, step 7"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "6.6",
+   "title": "STARTUP PROBE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/network/engine.dart"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "6.7",
+   "title": "USER ID PSEUDONYMISED IN LOGS",
+   "status": "n/a",
+   "evidence": [
+    "observability/adr/0001-local-telemetry-no-otel.json"
+   ],
+   "note": "one owner; the log has no user at all"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "6.8",
+   "title": "READINESS CHECKS TIME OUT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/__init__.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "6.9",
+   "title": "IN-MEMORY FAKES FOR PORTS",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_secret_store.py"
+   ],
+   "note": "there for the safe storage; the others come with their features, step 7"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "6.10",
+   "title": "JOB RUNNER SKELETON WHEN ASYNC IS DESIGNED",
+   "status": "partial",
+   "evidence": [
+    "design/backend/async-jobs/async-outline.json"
+   ],
+   "note": "with the first job, step 7"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "7.1",
+   "title": "MULTI-STAGE IMAGE",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "no containers"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "7.2",
+   "title": "NON-ROOT, READ-ONLY FILESYSTEM",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "no containers"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 4 — Security and operations base",
+   "id": "7.3",
+   "title": "BASE IMAGE PINNED BY DIGEST",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "no containers"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 5 — Common errors & exit",
+   "id": "8.1",
+   "title": "FRAMEWORK DEFAULT ERROR PAGE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/errors.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 5 — Common errors & exit",
+   "id": "8.2",
+   "title": "HEALTH CHECK CALLS DEPENDENCIES IN LIVENESS",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/runtime-config/runtime-detail.json"
+   ],
+   "note": "one health answer that nothing uses to restart the engine"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 5 — Common errors & exit",
+   "id": "8.3",
+   "title": "CONFIG READ AT REQUEST TIME",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/config/__init__.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 5 — Common errors & exit",
+   "id": "8.4",
+   "title": "BLOCKING CALL IN ASYNC HANDLER",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0006-back-end-framework.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 5 — Common errors & exit",
+   "id": "8.5",
+   "title": "BUSINESS LOGIC IN MIDDLEWARE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/__init__.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 5 — Common errors & exit",
+   "id": "8.6",
+   "title": "MIGRATIONS AT APP STARTUP",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/runtime-config/runtime-outline.json"
+   ],
+   "note": "wanted here: on a phone the engine applies the database steps (D8-3)"
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 5 — Common errors & exit",
+   "id": "8.7",
+   "title": "ENTITY RETURNED AS RESPONSE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/.importlinter.ini"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 5 — Common errors & exit",
+   "id": "8.8",
+   "title": "EXCEPTION SWALLOWED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/errors.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 5 — Common errors & exit",
+   "id": "8.9",
+   "title": "PERSONAL DATA IN LOGS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 5 — Common errors & exit",
+   "id": "9.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step4-checklist-status.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Back-end Foundation",
+   "level": "Level 5 — Common errors & exit",
+   "id": "9.2",
+   "title": "EXIT TICKS",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step4-gate.json"
+   ],
+   "note": "PROVISIONAL: answered and merged with pull request 476, release 2.2.0; the Developer signs at the end"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 1 — Entry",
+   "id": "1.1",
+   "title": "BACK-END FOUNDATION EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step4-gate.json"
+   ],
+   "note": "PROVISIONAL: answered and merged with pull request 476, release 2.2.0; the Developer signs at the end"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 1 — Entry",
+   "id": "1.2",
+   "title": "SCHEMA LOCK SIGNED",
+   "status": "pass",
+   "evidence": [
+    "design/db/schema-lock.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 1 — Entry",
+   "id": "1.3",
+   "title": "ENGINE AND LIQUIBASE VERSIONS PINNED",
+   "status": "pass",
+   "evidence": [
+    "docs/stack/stack-register.json",
+    "db/.liquibase-version"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 2 — Plan & order",
+   "id": "2.1",
+   "title": "ORDER FIXED",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "SQLite is a file: no database server, users or pool to put in order; baseline before data is kept by db/on-device/v001"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 2 — Plan & order",
+   "id": "2.2",
+   "title": "ENGINE CONTAINER HAS A HEALTH CHECK",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "SQLite is a file, there is no database server"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 2 — Plan & order",
+   "id": "2.3",
+   "title": "CHANGESET NAMING RULE",
+   "status": "pass",
+   "evidence": [
+    "design/db/adr/0005-changelog-naming-on-device.md"
+   ],
+   "note": "adapted: one folder vNNN per version with numbered files, because the phone's runner applies them by version number"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 2 — Plan & order",
+   "id": "2.4",
+   "title": "LIQUIBASE PROPERTIES PER ENVIRONMENT",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/db-migrate.yml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 3 — Baseline",
+   "id": "3.1",
+   "title": "DATABASE CONNECTION AND BASELINE MIGRATION",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/db-migrate.yml",
+    "apps/backend/src/shared/db/__init__.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 3 — Baseline",
+   "id": "3.2",
+   "title": "MASTER CHANGELOG IN PLACE",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/db.changelog-master.yaml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 3 — Baseline",
+   "id": "3.3",
+   "title": "BASELINE HAS A ROLLBACK",
+   "status": "n/a",
+   "evidence": [
+    "design/db/migration-plan.md"
+   ],
+   "note": "released versions are never taken back on the phone: a fault is mended with a new version"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 3 — Baseline",
+   "id": "3.4",
+   "title": "DATABASECHANGELOG WITHOUT FAILURES",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/db-migrate.yml"
+   ],
+   "note": "adapted: the phone keeps its version in user_version; GitHub compares the Liquibase result with it"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 3 — Baseline",
+   "id": "3.5",
+   "title": "DATABASE URL FROM THE ENVIRONMENT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/config/__init__.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 3 — Baseline",
+   "id": "3.6",
+   "title": "BASELINE MATCHES THE DRAWDB PHYSICAL MODEL",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/db-migrate.yml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 3 — Baseline",
+   "id": "3.7",
+   "title": "ENCODING, COLLATION AND TIME ZONE FIXED",
+   "status": "pass",
+   "evidence": [
+    "design/db/conventions.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 3 — Baseline",
+   "id": "3.8",
+   "title": "EXTENSIONS AND SCHEMAS IN THE CHANGELOG",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "SQLite has no extensions or schemas here"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 3 — Baseline",
+   "id": "3.9",
+   "title": "VALIDATE AND CHECKSUM IN CI",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/db-migrate.yml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 3 — Baseline",
+   "id": "3.10",
+   "title": "MIGRATION LOCK TIMEOUT SET",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/connection_pragmas.sql"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 3 — Baseline",
+   "id": "3.11",
+   "title": "BASELINE TAGGED IN THE DATABASE",
+   "status": "n/a",
+   "evidence": [
+    "design/db/migration-plan.md"
+   ],
+   "note": "the phone keeps its version number in the file (user_version)"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 3 — Baseline",
+   "id": "3.12",
+   "title": "NAMING LINT IN CI",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/db-migrate.yml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 3 — Baseline",
+   "id": "3.13",
+   "title": "AUDIT COLUMNS IN THE BASELINE",
+   "status": "pass",
+   "evidence": [
+    "design/db/conventions.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 3 — Baseline",
+   "id": "3.14",
+   "title": "PERSONAL-DATA COLUMNS MARKED",
+   "status": "pass",
+   "evidence": [
+    "design/db/governance/classification.csv"
+   ],
+   "note": "adapted: SQLite has no column comments, so the classes stand in this list"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 3 — Baseline",
+   "id": "3.15",
+   "title": "DATA DICTIONARY GENERATED",
+   "status": "pass",
+   "evidence": [
+    "design/db/dictionary.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 3 — Baseline",
+   "id": "3.16",
+   "title": "FK COLUMNS INDEXED IN THE BASELINE",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/db-migrate.yml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 3 — Baseline",
+   "id": "3.17",
+   "title": "CONSTRAINT NAMES EXPLICIT",
+   "status": "pass",
+   "evidence": [
+    "design/db/conventions.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 3 — Baseline",
+   "id": "3.18",
+   "title": "REFERENCE DATA SEPARATE FROM SEEDS",
+   "status": "pass",
+   "evidence": [
+    "design/db/seed-data-plan.md"
+   ],
+   "note": "adapted: reference rows are in 040_seed_reference.sql; demo data is never in the changelog, so no contexts are needed"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 3 — Baseline",
+   "id": "3.19",
+   "title": "VIEWS AND FUNCTIONS REPEATABLE",
+   "status": "pass",
+   "evidence": [
+    "design/db/migration-plan.md"
+   ],
+   "note": "adapted: views and triggers are written again by the version that changes them, because the phone's runner knows no runOnChange"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 3 — Baseline",
+   "id": "3.20",
+   "title": "PRECONDITIONS ON RISKY CHANGESETS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/__init__.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 3 — Baseline",
+   "id": "3.21",
+   "title": "SQL PREVIEW REVIEWED BEFORE PRODUCTION",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/db-migrate.yml"
+   ],
+   "note": "the preview is made at every database change; attaching it to the release and the review come in step 6"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 3 — Baseline",
+   "id": "3.22",
+   "title": "RELEASE TAG FOR ROLLBACK",
+   "status": "n/a",
+   "evidence": [
+    "design/db/migration-plan.md"
+   ],
+   "note": "the phone keeps its version number in the file (user_version)"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 3 — Baseline",
+   "id": "4.1",
+   "title": "SEED CHANGESETS CARRY CONTEXTS",
+   "status": "pass",
+   "evidence": [
+    "design/db/seed-data-plan.md"
+   ],
+   "note": "adapted: no demo data in the changelog, so no contexts are needed"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 3 — Baseline",
+   "id": "4.2",
+   "title": "SYNTHETIC SEED DATA ONLY",
+   "status": "pass",
+   "evidence": [
+    "design/db/seed-data-plan.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 3 — Baseline",
+   "id": "4.3",
+   "title": "FRESH DATABASE PER CI RUN",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/db-migrate.yml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 3 — Baseline",
+   "id": "4.4",
+   "title": "TEST DATA FACTORIES",
+   "status": "partial",
+   "evidence": [
+    "tests/README.md"
+   ],
+   "note": "shared makers of test rows come with the first feature, step 7"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 4 — Runtime settings",
+   "id": "5.1",
+   "title": "POOL SIZE CALCULATED",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "SQLite is a file, there is no database server"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 4 — Runtime settings",
+   "id": "5.2",
+   "title": "LEAST-PRIVILEGE DATABASE USERS",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "SQLite has no users; Android keeps other apps away from the file"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 4 — Runtime settings",
+   "id": "5.3",
+   "title": "ENCRYPTED CONNECTION IN SHARED ENVIRONMENTS",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "SQLite is a file, there is no connection over a network"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 4 — Runtime settings",
+   "id": "5.4",
+   "title": "READ-ONLY REPORTING ROLE",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "SQLite has no users"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 4 — Runtime settings",
+   "id": "5.5",
+   "title": "STATEMENT AND IDLE TIMEOUTS FOR THE APP USER",
+   "status": "partial",
+   "evidence": [
+    "db/on-device/connection_pragmas.sql"
+   ],
+   "note": "the wait for the file is limited to 5 seconds; the limit per query comes with the first feature, step 7"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 4 — Runtime settings",
+   "id": "5.6",
+   "title": "POOLER MODE MATCHES THE DRIVER",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "no pooling program"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 4 — Runtime settings",
+   "id": "5.7",
+   "title": "TENANT ISOLATION WHEN MULTI-TENANT",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "one owner"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 4 — Runtime settings",
+   "id": "5.8",
+   "title": "ENGINE SETTINGS AS CODE",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/connection_pragmas.sql"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 4 — Runtime settings",
+   "id": "6.1",
+   "title": "SLOW-QUERY LOGGING ON",
+   "status": "partial",
+   "evidence": [
+    "observability/telemetry-plan.json"
+   ],
+   "note": "with the first query of a feature, step 7"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 4 — Runtime settings",
+   "id": "6.2",
+   "title": "BACKUPS ON STAGING FROM DAY 1",
+   "status": "partial",
+   "evidence": [
+    "design/db/operations/backup-and-restore.md"
+   ],
+   "note": "with the backup feature, step 7, after its encryption is proved (C6)"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 4 — Runtime settings",
+   "id": "6.3",
+   "title": "CONNECTION AND DISK ALERTS",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "no database server; a full storage is an error of the app"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 4 — Runtime settings",
+   "id": "6.4",
+   "title": "ENCRYPTION AT REST ON",
+   "status": "pass",
+   "evidence": [
+    "design/db/operations/backup-and-restore.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 4 — Runtime settings",
+   "id": "6.5",
+   "title": "POINT-IN-TIME RECOVERY PLANNED",
+   "status": "n/a",
+   "evidence": [
+    "design/db/operations/backup-and-restore.md"
+   ],
+   "note": "whole-file backups only"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 4 — Runtime settings",
+   "id": "6.6",
+   "title": "BACKUP RETENTION RECORDED",
+   "status": "pass",
+   "evidence": [
+    "design/db/operations/backup-and-restore.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 4 — Runtime settings",
+   "id": "6.7",
+   "title": "DATABASE METRICS EXPORTED",
+   "status": "n/a",
+   "evidence": [
+    "observability/adr/0001-local-telemetry-no-otel.json"
+   ],
+   "note": "nothing leaves the phone"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 4 — Runtime settings",
+   "id": "6.8",
+   "title": "BACKFILL PATTERN READY",
+   "status": "n/a",
+   "evidence": [
+    "design/db/migration-plan.md"
+   ],
+   "note": "no table comes near one million rows"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 5 — Common errors & exit",
+   "id": "7.1",
+   "title": "SCHEMA CREATED BY THE FRAMEWORK",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/__init__.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 5 — Common errors & exit",
+   "id": "7.2",
+   "title": "APPLICATION USER OWNS THE SCHEMA",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "SQLite has no users"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 5 — Common errors & exit",
+   "id": "7.3",
+   "title": "LOCK TABLE LEFT HELD",
+   "status": "n/a",
+   "evidence": [
+    "design/db/migration-plan.md"
+   ],
+   "note": "the phone's own runner works in one transaction and keeps no lock table"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 5 — Common errors & exit",
+   "id": "7.4",
+   "title": "COLLATION DIFFERS PER ENVIRONMENT",
+   "status": "pass",
+   "evidence": [
+    "design/db/conventions.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 5 — Common errors & exit",
+   "id": "7.5",
+   "title": "NO STATEMENT TIMEOUT",
+   "status": "partial",
+   "evidence": [
+    "db/on-device/connection_pragmas.sql"
+   ],
+   "note": "the wait is limited; the limit per query comes with the first feature, step 7"
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 5 — Common errors & exit",
+   "id": "7.6",
+   "title": "UNTAGGED PERSONAL DATA",
+   "status": "pass",
+   "evidence": [
+    "design/db/governance/classification.csv"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 5 — Common errors & exit",
+   "id": "7.7",
+   "title": "UNNAMED CONSTRAINTS",
+   "status": "pass",
+   "evidence": [
+    "design/db/conventions.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 5 — Common errors & exit",
+   "id": "7.8",
+   "title": "PRODUCTION RUN WITHOUT PREVIEW",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/db-migrate.yml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 5 — Common errors & exit",
+   "id": "8.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step4-checklist-status.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Database Foundation",
+   "level": "Level 5 — Common errors & exit",
+   "id": "8.2",
+   "title": "EXIT TICKS",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step4-gate.json"
+   ],
+   "note": "PROVISIONAL: answered and merged with pull request 476, release 2.2.0; the Developer signs at the end"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 1 — Entry",
+   "id": "1.1",
+   "title": "DATABASE FOUNDATION EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step4-gate.json"
+   ],
+   "note": "PROVISIONAL: answered and merged with pull request 476, release 2.2.0; the Developer signs at the end"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 1 — Entry",
+   "id": "1.2",
+   "title": "DEPLOYMENT DESIGN LOCK SIGNED",
+   "status": "pass",
+   "evidence": [
+    "design/deployment/lock-record.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 2 — Plan & order",
+   "id": "2.1",
+   "title": "PIPELINE AS CODE",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/ci.yml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 2 — Plan & order",
+   "id": "2.2",
+   "title": "DELIVERY PATH ORDER FIXED",
+   "status": "partial",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "written; the release build on GitHub is made in step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 2 — Plan & order",
+   "id": "2.3",
+   "title": "TRIGGERS WRITTEN",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/ci.yml"
+   ],
+   "note": "each file says when it runs; the list in one place comes in step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 2 — Plan & order",
+   "id": "2.4",
+   "title": "PIPELINE OWNER NAMED",
+   "status": "pass",
+   "evidence": [
+    "CODEOWNERS"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 2 — Plan & order",
+   "id": "2.5",
+   "title": "FIVE WORKFLOWS CREATED BY STAGE",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/structure-check.yml"
+   ],
+   "note": "record checks and code checks exist; security and weekly checks come in step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 2 — Plan & order",
+   "id": "2.6",
+   "title": "CODE CHECK WORKFLOW",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "jobs code and android-build; the tests of the repository run in the job test (ci.yml); Android only, no web build"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 2 — Plan & order",
+   "id": "2.7",
+   "title": "SECURITY CHECK WORKFLOW",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/db-migrate.yml"
+   ],
+   "note": "only a small secret search so far; step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 2 — Plan & order",
+   "id": "2.8",
+   "title": "WEEKLY CHECK WORKFLOW",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#C5"
+   ],
+   "note": "step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.1",
+   "title": "CI RUNS ON THE FIRST COMMIT",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/ci.yml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.2",
+   "title": "STAGE ORDER FIXED",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/ci.yml"
+   ],
+   "note": "step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.3",
+   "title": "PRE-MERGE PIPELINE ≤ 10 MINUTES",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/ci.yml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.4",
+   "title": "SECURITY SCANS IN CI",
+   "status": "partial",
+   "evidence": [
+    "docs/adr/0020-security-scans.json"
+   ],
+   "note": "tools are chosen; step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.5",
+   "title": "FLUTTER BUILDS PER FLAVOUR",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/build_android.sh"
+   ],
+   "note": "the release build runs on GitHub (job android-build); the staging app comes later in step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.6",
+   "title": "ARTIFACTS BUILT ONCE",
+   "status": "partial",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "with the release build, step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.7",
+   "title": "THIRD-PARTY ACTIONS PINNED BY SHA",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#C5"
+   ],
+   "note": "the actions are named by version, not by their exact number; step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.8",
+   "title": "LEAST-PRIVILEGE JOB TOKENS",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "set for the release only; the others in step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.9",
+   "title": "EPHEMERAL RUNNERS",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/ci.yml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.10",
+   "title": "CACHE KEYED ON LOCK FILES",
+   "status": "n/a",
+   "evidence": [
+    ".github/workflows/ci.yml"
+   ],
+   "note": "nothing is kept between runs yet"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.11",
+   "title": "TEST REPORTS KEPT",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#C5"
+   ],
+   "note": "step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.12",
+   "title": "PROVENANCE, SBOM AND SIGNATURE",
+   "status": "partial",
+   "evidence": [
+    "docs/adr/0021-sbom.json"
+   ],
+   "note": "the tool is chosen; step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.13",
+   "title": "IMAGE SCAN BEFORE PUSH",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "no containers"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.14",
+   "title": "MASTER FILES VALIDATED ON EVERY PULL REQUEST",
+   "status": "partial",
+   "evidence": [
+    "tools/build-plan/check_build_records.py"
+   ],
+   "note": "the checks exist; most run on this computer only; step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.15",
+   "title": "REPEATED NAMES REJECTED",
+   "status": "partial",
+   "evidence": [
+    "tools/build-plan/check_build_records.py"
+   ],
+   "note": "step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.16",
+   "title": "RECORD IDS UNIQUE AND LINKS RESOLVED",
+   "status": "partial",
+   "evidence": [
+    "tools/build-plan/check_build_records.py"
+   ],
+   "note": "done for the build records; the others in step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.17",
+   "title": "BUILT FILES MATCH THEIR MASTER",
+   "status": "partial",
+   "evidence": [
+    "tools/stack/update_lock.py"
+   ],
+   "note": "each built file has a --check; on GitHub for the contract and the database only; the others in step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.18",
+   "title": "EACH MASTER CHECK PROVEN",
+   "status": "partial",
+   "evidence": [
+    "tests/README.md"
+   ],
+   "note": "done for the build records, versions and import rules; the others in step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.19",
+   "title": "ONE DUPLICATE REPORT ON EVERY PULL REQUEST",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#C5"
+   ],
+   "note": "step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.20",
+   "title": "ARROW CHECK FAILS THE PULL REQUEST",
+   "status": "partial",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.21",
+   "title": "CONTRACT CHECK FAILS THE PULL REQUEST",
+   "status": "partial",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.22",
+   "title": "HAND-KEPT COPY FAILS THE PULL REQUEST",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#C5"
+   ],
+   "note": "step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.23",
+   "title": "CENTRAL FILE MISSING FAILS THE PULL REQUEST",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#C5"
+   ],
+   "note": "step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.24",
+   "title": "ALL FINDINGS SHOWN IN ONE RUN",
+   "status": "pass",
+   "evidence": [
+    "tools/build-plan/check_build_records.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.25",
+   "title": "KNOWN GAP HAS AN END DATE",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#conditions"
+   ],
+   "note": "conditions have an owner and a date; the check that fails after the date comes in step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.26",
+   "title": "END-OF-LIFE CHECK FAILS THE PULL REQUEST",
+   "status": "partial",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "one old call is marked as ending; its list and check come in step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 3 — Continuous integration",
+   "id": "3.27",
+   "title": "RETENTION CHECK FAILS THE PULL REQUEST",
+   "status": "partial",
+   "evidence": [
+    "design/db/governance/retention-and-erasure.md"
+   ],
+   "note": "the list exists; the check comes in step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "4.1",
+   "title": "ENVIRONMENTS DEFINED AS CODE",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "no servers: an environment is an app on a phone"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "4.2",
+   "title": "STAGING MATCHES PRODUCTION IN KIND",
+   "status": "partial",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "with the staging app, step 6, HO-DEP-01"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "4.3",
+   "title": "SECRETS IN A SECRETS STORE",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#C5"
+   ],
+   "note": "no secret is needed on GitHub yet; the signing key gets its place in step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "4.4",
+   "title": "ENVIRONMENTS SEPARATED",
+   "status": "partial",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "with the staging app, step 6, HO-DEP-01"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "4.5",
+   "title": "IMMUTABLE ARTIFACT REGISTRY",
+   "status": "partial",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "GitHub Releases; with the first release build, step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "4.6",
+   "title": "PREVIEW ENVIRONMENT DECISION",
+   "status": "pass",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "4.7",
+   "title": "STAGING DATA SYNTHETIC OR MASKED",
+   "status": "partial",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "the rule is written; the staging app comes in step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "4.8",
+   "title": "TLS CERTIFICATES AUTOMATED",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "no servers"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "4.9",
+   "title": "PRODUCTION ACCESS LEAST PRIVILEGE",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "no servers"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "4.10",
+   "title": "COST TAGS PER ENVIRONMENT",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "no servers, no cost"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "4.11",
+   "title": "CLOCK SYNCHRONISATION",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "no servers"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "4.12",
+   "title": "DOMAINS AND DNS AS CODE",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "no web address"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "4.13",
+   "title": "EMAIL AUTHENTICATION",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "mail goes out through the owner's own Gmail"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "4.14",
+   "title": "STAGING NOT INDEXED",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "no web pages"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "4.15",
+   "title": "VENDOR SANDBOX ACCOUNTS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#C6"
+   ],
+   "note": "a test Google account before the Gmail and backup features, step 7"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "4.16",
+   "title": "SECRET ROTATION TESTED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#C5"
+   ],
+   "note": "when the first key is stored on GitHub, step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "5.1",
+   "title": "EVERY MERGE DEPLOYS TO STAGING",
+   "status": "n/a",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "no automatic installation on a phone; the staging app is installed by hand"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "5.2",
+   "title": "PRODUCTION GATE",
+   "status": "partial",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "the rule is written; it works with the staging app and the release build, step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "5.3",
+   "title": "ROLLBACK TESTED ONCE",
+   "status": "partial",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "a repair is a new version; tried before the first release, step 19"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "5.4",
+   "title": "ANDROID INTERNAL TRACK",
+   "status": "n/a",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "no Google Play in version 1"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "5.5",
+   "title": "MIGRATION STEP BEFORE APP DEPLOY",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/runtime-config/runtime-outline.json"
+   ],
+   "note": "the engine applies the database steps on the phone (D8-3)"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "5.6",
+   "title": "ROLLOUT STRATEGY IMPLEMENTED",
+   "status": "partial",
+   "evidence": [
+    "design/deployment/adr/0001-rollout-staging-then-install.json"
+   ],
+   "note": "staging first, then the owner's phone; with the staging app, step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "5.7",
+   "title": "SMOKE TEST WITH AUTOMATIC ROLLBACK",
+   "status": "n/a",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "no server that could go back by itself"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "5.8",
+   "title": "DEPLOY MARKERS SENT",
+   "status": "n/a",
+   "evidence": [
+    "observability/adr/0001-local-telemetry-no-otel.json"
+   ],
+   "note": "nothing leaves the phone; the version is in the app's log"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "5.9",
+   "title": "DORA METRICS COLLECTED FROM THE PIPELINE",
+   "status": "partial",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "the first numbers come with the first release, step 19"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "5.10",
+   "title": "RELEASE NOTES GENERATED",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "5.11",
+   "title": "ANDROID TRACK PROMOTION PATH",
+   "status": "n/a",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "no Google Play in version 1"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 4 — Delivery and environments",
+   "id": "5.12",
+   "title": "FREEZE RULES WRITTEN",
+   "status": "pass",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.1",
+   "title": "MANUAL DEPLOY",
+   "status": "partial",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "only trial builds on the emulator so far; releases come from GitHub, step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.2",
+   "title": "REBUILT FOR PRODUCTION",
+   "status": "partial",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "with the release build, step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.3",
+   "title": "LONG-LIVED CI SECRETS",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.4",
+   "title": "UNPINNED ACTION",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#C5"
+   ],
+   "note": "the actions are named by version; step 6"
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.5",
+   "title": "TESTS SKIPPED TO GO GREEN",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/README.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.6",
+   "title": "SECRET PRINTED IN LOGS",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 5 — Common errors & exit",
+   "id": "7.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step4-checklist-status.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Pipeline & Environments",
+   "level": "Level 5 — Common errors & exit",
+   "id": "7.2",
+   "title": "EXIT TICKS",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step4-gate.json"
+   ],
+   "note": "PROVISIONAL: answered and merged with pull request 476, release 2.2.0; the Developer signs at the end"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 1 — Entry",
+   "id": "1.1",
+   "title": "PIPELINE & ENVIRONMENTS EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step4-gate.json"
+   ],
+   "note": "PROVISIONAL: answered and merged with pull request 476, release 2.2.0; the Developer signs at the end"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 1 — Entry",
+   "id": "1.2",
+   "title": "OBSERVABILITY DESIGN LOCK SIGNED",
+   "status": "pass",
+   "evidence": [
+    "observability/lock-record.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 2 — Plan & order",
+   "id": "2.1",
+   "title": "HARNESS ORDER FIXED",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/test-plan.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 2 — Plan & order",
+   "id": "2.2",
+   "title": "TEST DATA STRATEGY WRITTEN",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/test-plan.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 2 — Plan & order",
+   "id": "2.3",
+   "title": "TEST NAMING RULE",
+   "status": "partial",
+   "evidence": [
+    "CONTRIBUTING.md"
+   ],
+   "note": "the rule is used, but not written there yet; step 5"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 2 — Plan & order",
+   "id": "2.4",
+   "title": "FLAKY TEST POLICY",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/test-plan.md"
+   ],
+   "note": "step 5"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 3 — Test harness",
+   "id": "3.1",
+   "title": "UNIT HARNESS",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "job code runs all engine and widget tests; a sample per layer and view model comes with the first feature, step 11"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 3 — Test harness",
+   "id": "3.2",
+   "title": "INTEGRATION HARNESS WITH A REAL DATABASE",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": "the tests use a real database file for each run; on GitHub in step 6"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 3 — Test harness",
+   "id": "3.3",
+   "title": "CONTRACT TEST HARNESS",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py",
+    "apps/frontend/test/core/network/generated/engine_api_test.dart"
+   ],
+   "note": "both exist and pass here; on GitHub in step 6"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 3 — Test harness",
+   "id": "3.4",
+   "title": "CONTRACT MOCK SERVER",
+   "status": "pass",
+   "evidence": [
+    "Makefile"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 3 — Test harness",
+   "id": "3.5",
+   "title": "END-TO-END HARNESS",
+   "status": "partial",
+   "evidence": [
+    "docs/adr/0003-test-tools.md"
+   ],
+   "note": "done by scripts on the emulator so far; the kept test comes with the first feature, step 7"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 3 — Test harness",
+   "id": "3.6",
+   "title": "WIDGET GOLDEN TESTS",
+   "status": "partial",
+   "evidence": [
+    "docs/adr/0003-test-tools.md"
+   ],
+   "note": "with the first shared page parts, step 7"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 3 — Test harness",
+   "id": "3.7",
+   "title": "ACCESSIBILITY CHECK IN CI",
+   "status": "partial",
+   "evidence": [
+    "tests/README.md"
+   ],
+   "note": "with the first page, step 7"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 3 — Test harness",
+   "id": "3.8",
+   "title": "COVERAGE REPORTED",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "the result stands on the page of each run; limit: docs/coding-standards.json"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 3 — Test harness",
+   "id": "3.9",
+   "title": "UNIT TESTS DETERMINISTIC",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_secret_store.py"
+   ],
+   "note": "no test needs a network; the shared test clock comes with the first rule that uses a date, step 7"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 3 — Test harness",
+   "id": "3.10",
+   "title": "ANDROID INTEGRATION TEST IN CI",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#C5"
+   ],
+   "note": "step 6"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 3 — Test harness",
+   "id": "3.11",
+   "title": "WEB END-TO-END IN TWO BROWSERS",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "Android only: no web version"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 3 — Test harness",
+   "id": "3.12",
+   "title": "CONTRACT CAN-I-DEPLOY CHECK",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "app and engine are one package, so they always fit"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 3 — Test harness",
+   "id": "3.13",
+   "title": "PERFORMANCE SMOKE TEST",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "one user; speed is measured on the phone, M2"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 3 — Test harness",
+   "id": "3.14",
+   "title": "SECURITY BASELINE SCAN",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "no web address to scan"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 4 — Telemetry",
+   "id": "4.1",
+   "title": "OPENTELEMETRY SDK IN THE BACK END",
+   "status": "n/a",
+   "evidence": [
+    "observability/adr/0001-local-telemetry-no-otel.json"
+   ],
+   "note": "own log on the phone instead"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 4 — Telemetry",
+   "id": "4.2",
+   "title": "TRACE CONTINUES FROM THE APP",
+   "status": "n/a",
+   "evidence": [
+    "observability/adr/0001-local-telemetry-no-otel.json"
+   ],
+   "note": "the engine's own number joins both logs"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 4 — Telemetry",
+   "id": "4.3",
+   "title": "RED METRICS PER ENDPOINT",
+   "status": "partial",
+   "evidence": [
+    "observability/telemetry-plan.json"
+   ],
+   "note": "each call is logged with its time; the daily summary comes with the first job, step 7, HO-OBS-05"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 4 — Telemetry",
+   "id": "4.4",
+   "title": "FIRST SLO DASHBOARD",
+   "status": "n/a",
+   "evidence": [
+    "observability/adr/0001-local-telemetry-no-otel.json"
+   ],
+   "note": "no dashboard program; a daily summary in the log"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 4 — Telemetry",
+   "id": "4.5",
+   "title": "ALERT ROUTE TESTED",
+   "status": "n/a",
+   "evidence": [
+    "observability/adr/0001-local-telemetry-no-otel.json"
+   ],
+   "note": "nobody is on call"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 4 — Telemetry",
+   "id": "4.6",
+   "title": "RESOURCE ATTRIBUTES SET",
+   "status": "partial",
+   "evidence": [
+    "observability/lock-record.json"
+   ],
+   "note": "the version is in the start line of both logs; in the daily summary with HO-OBS-03, step 7"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 4 — Telemetry",
+   "id": "4.7",
+   "title": "COLLECTOR IN THE PATH",
+   "status": "n/a",
+   "evidence": [
+    "observability/adr/0001-local-telemetry-no-otel.json"
+   ],
+   "note": "nothing leaves the phone"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 4 — Telemetry",
+   "id": "4.8",
+   "title": "SAMPLING CONFIGURED",
+   "status": "n/a",
+   "evidence": [
+    "observability/adr/0001-local-telemetry-no-otel.json"
+   ],
+   "note": "every line is written"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 4 — Telemetry",
+   "id": "4.9",
+   "title": "LOGS CARRY TRACE ID",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/__init__.py",
+    "apps/frontend/lib/core/storage/shell_log.dart"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 4 — Telemetry",
+   "id": "4.10",
+   "title": "CLIENT TELEMETRY WIRED",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/core/storage/shell_log.dart"
+   ],
+   "note": "start times, errors and the last end of the app are written; slow frames come with the first page that scrolls, step 7"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 4 — Telemetry",
+   "id": "4.11",
+   "title": "PERSONAL DATA SCRUBBED IN THE PIPELINE",
+   "status": "n/a",
+   "evidence": [
+    "observability/adr/0001-local-telemetry-no-otel.json"
+   ],
+   "note": "nothing leaves the phone; private values are masked before a line is written"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 4 — Telemetry",
+   "id": "4.12",
+   "title": "DASHBOARDS AND ALERTS AS CODE",
+   "status": "partial",
+   "evidence": [
+    "observability/alerts/engine.yaml"
+   ],
+   "note": "the rules are files in the project; they start to work with the daily summary, step 7, HO-OBS-05"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 4 — Telemetry",
+   "id": "4.13",
+   "title": "ALERT LINKS TO A RUNBOOK",
+   "status": "pass",
+   "evidence": [
+    "observability/alerts/engine.yaml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 4 — Telemetry",
+   "id": "4.14",
+   "title": "SLO WITH ERROR BUDGET",
+   "status": "pass",
+   "evidence": [
+    "observability/error-budget-policy.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 4 — Telemetry",
+   "id": "4.15",
+   "title": "SYNTHETIC PROBE ON STAGING",
+   "status": "n/a",
+   "evidence": [
+    "observability/adr/0001-local-telemetry-no-otel.json"
+   ],
+   "note": "no server to ask"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 4 — Telemetry",
+   "id": "4.16",
+   "title": "TELEMETRY VOLUME BASELINE",
+   "status": "pass",
+   "evidence": [
+    "observability/telemetry-plan.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 4 — Telemetry",
+   "id": "4.17",
+   "title": "CAPACITY BASELINE",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "one phone, one user"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 4 — Telemetry",
+   "id": "5.1",
+   "title": "FEATURE-FLAG FRAMEWORK WIRED",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/settings.json"
+   ],
+   "note": "flags are fixed in the build, no flag program"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 4 — Telemetry",
+   "id": "5.2",
+   "title": "FLAG OWNER AND EXPIRY FIELDS",
+   "status": "partial",
+   "evidence": [
+    "design/backend/settings.json"
+   ],
+   "note": "owner is there; the removal date comes with the first flag that is switched on, step 7"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 4 — Telemetry",
+   "id": "5.3",
+   "title": "KILL SWITCH FLAG",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "no server that could switch a phone"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 4 — Telemetry",
+   "id": "5.4",
+   "title": "FLAG VALUES PER ENVIRONMENT",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "flags are fixed in the build"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 4 — Telemetry",
+   "id": "5.5",
+   "title": "STALE FLAG REPORT",
+   "status": "partial",
+   "evidence": [
+    "design/backend/settings.json"
+   ],
+   "note": "two flags; the report comes with the weekly check, step 6"
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.1",
+   "title": "TELEMETRY ADDED LATER",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/logging/__init__.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.2",
+   "title": "TESTS ONLY ON THE HAPPY PATH",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.3",
+   "title": "DASHBOARDS BUILT BY HAND",
+   "status": "pass",
+   "evidence": [
+    "observability/alerts/engine.yaml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.4",
+   "title": "ALERT WITHOUT A RUNBOOK",
+   "status": "pass",
+   "evidence": [
+    "observability/alerts/engine.yaml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 5 — Common errors & exit",
+   "id": "6.5",
+   "title": "FLAKY TESTS IGNORED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/README.md"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 5 — Common errors & exit",
+   "id": "7.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step4-checklist-status.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Quality & Observability Baseline",
+   "level": "Level 5 — Common errors & exit",
+   "id": "7.2",
+   "title": "EXIT TICKS",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step4-gate.json"
+   ],
+   "note": "PROVISIONAL: answered and merged with pull request 476, release 2.2.0; the Developer signs at the end"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 1 — Plan & order",
+   "id": "1.1",
+   "title": "SKELETON SCOPE WRITTEN",
+   "status": "partial",
+   "evidence": [
+    "docs/build/foundation.json"
+   ],
+   "note": "the reading path is there; the first saved row comes with the first feature, step 7"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 1 — Plan & order",
+   "id": "1.2",
+   "title": "ORDER FIXED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/foundation.json"
+   ],
+   "note": "the order is written; the dates of phone test, review and lock are added at M2 and step 7"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 1 — Plan & order",
+   "id": "1.3",
+   "title": "SKELETON TIMEBOX",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#M2"
+   ],
+   "note": "begun 2026-12-21; the 10 working days end before M2 (2027-01-08) at the latest, checked there"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 2 — Walking skeleton",
+   "id": "2.1",
+   "title": "ALL FOUNDATION SUBTAB EXITS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step4-gate.json"
+   ],
+   "note": "PROVISIONAL: answered and merged with pull request 476, release 2.2.0; the Developer signs at the end"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 2 — Walking skeleton",
+   "id": "3.1",
+   "title": "ONE HELLO SLICE PROVES THE WIRING",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/network/engine.dart",
+    "apps/backend/src/shared/health/__init__.py"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 2 — Walking skeleton",
+   "id": "3.2",
+   "title": "SLICE DEPLOYED THROUGH THE PIPELINE",
+   "status": "partial",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "built and tried on this computer; through GitHub in step 6"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 2 — Walking skeleton",
+   "id": "3.3",
+   "title": "SLICE ON BOTH PLATFORMS",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "Android only: no web version"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 2 — Walking skeleton",
+   "id": "3.4",
+   "title": "ONE TRACE END TO END",
+   "status": "partial",
+   "evidence": [
+    "observability/adr/0001-local-telemetry-no-otel.json"
+   ],
+   "note": "own numbers instead of traces; a call that failed is in both logs, proved with the first page, step 7"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 2 — Walking skeleton",
+   "id": "3.5",
+   "title": "ERRORS FLOW END TO END",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/core/storage/shell_log.dart"
+   ],
+   "note": "the error answer and both logs are tested; the message on a page comes with the first page, step 7"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 2 — Walking skeleton",
+   "id": "3.6",
+   "title": "WRITE PATH INCLUDED",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/db/__init__.py"
+   ],
+   "note": "the engine creates the tables and tests that it can write; the first saved row comes with the first feature, step 7"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 2 — Walking skeleton",
+   "id": "3.7",
+   "title": "AUTHENTICATED CALL",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/auth-security/auth-outline.json"
+   ],
+   "note": "no sign-in: one owner, a one-time key per start; a call without it gets 401 (tested)"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 2 — Walking skeleton",
+   "id": "3.8",
+   "title": "OFFLINE AND ERROR STATES SHOWN",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/core/widgets/start_page.dart"
+   ],
+   "note": "the fault page is there; missing internet is shown by the sync button with the first page, step 7"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 2 — Walking skeleton",
+   "id": "3.9",
+   "title": "MIGRATION APPLIED BY THE PIPELINE",
+   "status": "n/a",
+   "evidence": [
+    "design/backend/runtime-config/runtime-outline.json"
+   ],
+   "note": "the engine applies the database steps on the phone (D8-3)"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 2 — Walking skeleton",
+   "id": "3.10",
+   "title": "FLAG TOGGLES THE SKELETON",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "flags are fixed in the build"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 2 — Walking skeleton",
+   "id": "3.11",
+   "title": "CONTRACT TESTS PASS",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": "pass here; on GitHub in step 6"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 2 — Walking skeleton",
+   "id": "4.1",
+   "title": "LATENCY MEASURED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/engine-spike.json"
+   ],
+   "note": "measured on the emulator; on the phone, M2"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 2 — Walking skeleton",
+   "id": "4.2",
+   "title": "COLD START MEASURED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/engine-spike.json"
+   ],
+   "note": "measured on the emulator; on the phone, M2"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 2 — Walking skeleton",
+   "id": "4.3",
+   "title": "READINESS CHECKLIST RUN",
+   "status": "partial",
+   "evidence": [
+    "design/db/operations/readiness-checklist.md"
+   ],
+   "note": "before the first release, step 19"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 2 — Walking skeleton",
+   "id": "4.4",
+   "title": "LOAD SMOKE AT NFR PEAK",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "one user; speed is measured on the phone, M2"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 2 — Walking skeleton",
+   "id": "4.5",
+   "title": "SECURITY SCAN CLEAR",
+   "status": "n/a",
+   "evidence": [
+    "design/architecture/architecture-design.json"
+   ],
+   "note": "no web address to scan"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 2 — Walking skeleton",
+   "id": "4.6",
+   "title": "ACCESSIBILITY CHECK CLEAR",
+   "status": "partial",
+   "evidence": [
+    "tests/README.md"
+   ],
+   "note": "with the first page, step 7"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 2 — Walking skeleton",
+   "id": "4.7",
+   "title": "RUNS ON THE MID-RANGE DEVICE",
+   "status": "partial",
+   "evidence": [
+    "docs/build/build-plan.json#M2"
+   ],
+   "note": "runs on the Android 16 emulator; the phone, M2"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 2 — Walking skeleton",
+   "id": "4.8",
+   "title": "ROLLBACK EXERCISED",
+   "status": "partial",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "a repair is a new version; tried before the first release, step 19"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 2 — Walking skeleton",
+   "id": "4.9",
+   "title": "RESTORE EXERCISED",
+   "status": "partial",
+   "evidence": [
+    "design/db/operations/backup-and-restore.md"
+   ],
+   "note": "with the backup feature, step 7"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 2 — Walking skeleton",
+   "id": "4.10",
+   "title": "DORA BASELINE RECORDED",
+   "status": "partial",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "with the first release, step 19"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 3 — Foundation review",
+   "id": "5.1",
+   "title": "FOUNDATION REVIEW HELD",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step4-gate.json"
+   ],
+   "note": "PROVISIONAL: Kimi and OpenCode reviewed it, all findings closed in pull requests 476 and 477; one-person project, the Developer signs at the end"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 3 — Foundation review",
+   "id": "5.2",
+   "title": "DEMO TO THE PRODUCT OWNER",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step4-gate.json"
+   ],
+   "note": "the Developer saw it on their own phone (Android 10) on 2026-12-21: start, unlock with fingerprint, frame and menu"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 3 — Foundation review",
+   "id": "5.3",
+   "title": "ON-CALL CONTACT NAMED",
+   "status": "n/a",
+   "evidence": [
+    "observability/adr/0001-local-telemetry-no-otel.json"
+   ],
+   "note": "nobody is on call; the Developer reads the log"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 3 — Foundation review",
+   "id": "5.4",
+   "title": "RUNBOOK FIRST PAGE",
+   "status": "partial",
+   "evidence": [
+    "observability/runbooks/README.md"
+   ],
+   "note": "a page per alert is there; the first page (map, alerts, repair and restore steps) is written in step 19"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 4 — Foundation lock",
+   "id": "6.1",
+   "title": "THE FOUNDATION LOCKS AFTER THE FIRST FEATURE",
+   "status": "pass",
+   "evidence": [
+    "docs/build/foundation.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 4 — Foundation lock",
+   "id": "6.2",
+   "title": "FOUNDATION BASELINE TAGGED",
+   "status": "pending",
+   "evidence": [
+    "docs/build/foundation.json"
+   ],
+   "note": "tagged after the first feature"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 4 — Foundation lock",
+   "id": "6.3",
+   "title": "FOUNDATION PARTS LISTED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/foundation.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 4 — Foundation lock",
+   "id": "6.4",
+   "title": "CHANGE BY ADR ONLY",
+   "status": "pass",
+   "evidence": [
+    "docs/build/foundation.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 4 — Foundation lock",
+   "id": "6.5",
+   "title": "TEMPLATE REPOSITORY UPDATED",
+   "status": "n/a",
+   "evidence": [
+    "docs/build/build-plan.json#S11"
+   ],
+   "note": "one-person project, no template repository"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 4 — Foundation lock",
+   "id": "6.6",
+   "title": "EXTENSION GUIDE WRITTEN",
+   "status": "pass",
+   "evidence": [
+    "docs/build/foundation.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 4 — Foundation lock",
+   "id": "6.7",
+   "title": "FOUNDATION VERSIONED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/foundation.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 4 — Foundation lock",
+   "id": "6.8",
+   "title": "REOPEN TRIGGERS WRITTEN",
+   "status": "pass",
+   "evidence": [
+    "docs/build/foundation.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 4 — Foundation lock",
+   "id": "6.9",
+   "title": "FEATURE 1 READY",
+   "status": "partial",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "FEAT-236 is checked for readiness at the start of step 7"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 4 — Foundation lock",
+   "id": "6.10",
+   "title": "FOUNDATION GUIDE",
+   "status": "pass",
+   "evidence": [
+    "docs/build/foundation.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 4 — Foundation lock",
+   "id": "7.1",
+   "title": "SKELETON SKIPPED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 4 — Foundation lock",
+   "id": "7.2",
+   "title": "FOUNDATION REBUILT PER FEATURE",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_flutter_imports.sh"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 4 — Foundation lock",
+   "id": "7.3",
+   "title": "READ-ONLY SKELETON",
+   "status": "partial",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "the first saved row comes with the first feature, step 7"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 4 — Foundation lock",
+   "id": "7.4",
+   "title": "SKELETON NEVER MEASURED",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/engine-spike.json"
+   ],
+   "note": "start times are measured on the emulator; the phone, M2, before the lock"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 4 — Foundation lock",
+   "id": "8.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step4-checklist-status.json"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 4 — Foundation lock",
+   "id": "8.2",
+   "title": "SIGN-OFF RECORDED",
+   "status": "pending",
+   "evidence": [
+    "docs/build/foundation.json"
+   ],
+   "note": "signed after the first feature"
+  },
+  {
+   "subtab": "Walking Skeleton & Foundation Lock",
+   "level": "Level 4 — Foundation lock",
+   "id": "8.3",
+   "title": "EXIT TICKS",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step4-gate.json"
+   ],
+   "note": "PROVISIONAL: answered and merged with pull request 476, release 2.2.0; the Developer signs at the end"
+  }
+ ]
+}

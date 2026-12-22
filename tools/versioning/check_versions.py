@@ -1,0 +1,504 @@
+#!/usr/bin/env python3
+"""Version check for versioned documents (developer rules 2026-12-13, 2026-12-15).
+
+A versioned document is a tracked JSON file with a top-level "version" or "manifestVersion"
+string, or a YAML file with an OpenAPI "info.version". For every such file that a pull request
+ADDS or CHANGES (compared with the base branch):
+
+  1. the version must change when the content changes;
+  2. the new version must be one of (SemVer 2.0.0):
+       MAJOR.MINOR.PATCH-dev.N+suffix   on a working branch   e.g. 1.5.0-dev.2+gate-decisions-recorded
+       MAJOR.MINOR.PATCH+suffix         a released version   e.g. 1.5.0+gate-decisions-recorded
+     The branch writes the -dev.N form; the release workflow on feat removes "-dev.N" when the
+     pull request lands and moves to the next free number if another branch took it first.
+  3. the number must be higher than the base version (old "v1.1" / "1.6" read as 1.1.0 / 1.6.0);
+     it is raised ONCE per branch: every later commit on the same branch that changes the file
+     keeps the number and raises only the counter N (1, 2, 3, ...);
+  4. the suffix names the change: lower-case words joined by "-", 2 to 8 words, at most 60
+     characters, and at least 2 words that are not vague (update, fix, changes, misc, wip, ...).
+
+Files the PR does not touch keep their current version until their next change.
+Excluded: legacy/, node_modules/, tools/templates/ (forms of the checklist kit, not records).
+
+Usage:  python3 tools/versioning/check_versions.py --base origin/feat      (CI, and before a push)
+        python3 tools/versioning/check_versions.py --staged                (before a commit: tools/git-hooks/pre-commit)
+        python3 tools/versioning/check_versions.py --self-test
+"""
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+
+EXCLUDE_PREFIX = (
+    "legacy/",
+    "legacy2/",
+    # the Developer's tools kit: its files carry the kit version (e.g. 2.5.518), set by the kit, not by this repo
+    "tools/checklists/",
+    "tools/drawdb/",
+    "tools/master-files/",
+    "tools/structure/structure",
+    "tools/implementation-flow-checklist",
+    "tools/work-order",
+    "tools/templates/",
+)
+EXCLUDE_FILES = set()  # files owned by another tool; none at present
+VAGUE = {
+    "update",
+    "updates",
+    "updated",
+    "updating",
+    "fix",
+    "fixes",
+    "fixed",
+    "change",
+    "changes",
+    "changed",
+    "misc",
+    "wip",
+    "minor",
+    "major",
+    "patch",
+    "tweak",
+    "tweaks",
+    "edit",
+    "edits",
+    "edited",
+    "stuff",
+    "temp",
+    "tmp",
+    "test",
+    "testing",
+    "new",
+    "latest",
+    "final",
+    "version",
+    "bump",
+    "various",
+    "small",
+    "some",
+    "more",
+    "other",
+    "cleanup",
+    "clean",
+    "improve",
+    "improved",
+    "improvements",
+    "work",
+    "draft",
+    "sync",
+    "refresh",
+    "again",
+    "v",
+    "file",
+    "files",
+    "doc",
+    "docs",
+    "and",
+    "the",
+    "of",
+    "to",
+}
+NEW = re.compile(r"^(\d+)\.(\d+)\.(\d+)\+([a-z0-9]+(?:-[a-z0-9]+)*)$")
+DEV = re.compile(r"^(\d+)\.(\d+)\.(\d+)-dev\.([1-9]\d*)\+([a-z0-9]+(?:-[a-z0-9]+)*)$")
+OLD = re.compile(r"^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:[+-].*)?$")
+
+
+def git(*args):
+    r = subprocess.run(["git", *args], capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else None
+
+
+def read_version(text, path):
+    """The version string of a document, or None when the file carries none."""
+    if text is None:
+        return None
+    if path.endswith(".json"):
+        try:
+            d = json.loads(text)
+        except ValueError:
+            return None
+        if isinstance(d, dict):
+            for k in ("version", "manifestVersion"):
+                if isinstance(d.get(k), str):
+                    return d[k]
+        return None
+    inside = False  # line by line, the version: key of the top-level info: block (no backtracking pattern)
+    for line in text.splitlines():
+        if not inside:
+            inside = line.rstrip() == "info:"
+            continue
+        if line.strip() and not line[0].isspace():
+            return None
+        key, _, value = line.strip().partition(":")
+        if key == "version" and line[0] in " \t":
+            value = value.strip().strip("\"'").strip()
+            return value or None
+    return None
+
+
+def number(v):
+    m = NEW.match(v) or DEV.match(v) or OLD.match(v)
+    if not m:
+        return None
+    return tuple(int(x or 0) for x in m.groups()[:3])
+
+
+def suffix_problem(s):
+    words = s.split("-")
+    if not 2 <= len(words) <= 8:
+        return f"suffix '{s}' has {len(words)} word(s); use 2 to 8 words that name the change"
+    if len(s) > 60:
+        return f"suffix '{s}' is longer than 60 characters"
+    specific = [w for w in words if w not in VAGUE and not w.isdigit()]
+    if len(specific) < 2:
+        return (
+            f"suffix '{s}' is vague; name WHAT changed with at least 2 specific words "
+            f"(e.g. glossary-terms-added, payment-exit-rule) — vague words: {', '.join(w for w in words if w in VAGUE) or 'numbers only'}"
+        )
+    return None
+
+
+def counter(v):
+    """The -dev.N counter of a version, or None for any other form."""
+    m = DEV.match(v or "")
+    return int(m.group(4)) if m else None
+
+
+def check_one(path, old_text, new_text, start_text=None, exempt=False):
+    """Problems for one file against the base branch (empty list = fine). start_text = the file
+    where this branch started changing it; a -dev.N version is compared with that start, because
+    feat may have moved on (another branch landed the same number) and the release then picks
+    the next free number."""
+    new_v = read_version(new_text, path)
+    if new_v is None:
+        return []  # not a versioned document
+    old_v = read_version(old_text, path)
+    if old_text is not None and old_text == new_text:
+        return []
+    if old_v is not None and new_v == old_v:
+        form = (
+            "MAJOR.MINOR.PATCH+suffix (generated or baselined document)"
+            if exempt or is_generated(new_text, path)
+            else "MAJOR.MINOR.PATCH-dev.1+suffix"
+        )
+        return [f"{path}: content changed but the version is still '{old_v}' — raise it to {form}"]
+    m = NEW.match(new_v) or DEV.match(new_v)
+    if not m:
+        return [
+            f"{path}: version '{new_v}' must look like MAJOR.MINOR.PATCH-dev.N+suffix on a branch "
+            f"(e.g. 1.2.0-dev.1+payment-exit-rule-added) or MAJOR.MINOR.PATCH+suffix"
+        ]
+    out = []
+    p = suffix_problem(m.groups()[-1])
+    if p:
+        out.append(f"{path}: {p}")
+    ref_v = old_v
+    if counter(new_v) is not None and start_text is not None:
+        ref_v = read_version(start_text, path)
+    if ref_v is not None:
+        o, n = number(ref_v), number(new_v)
+        same_line = o == n and counter(ref_v) is not None and (counter(new_v) or 0) > counter(ref_v)
+        if o is not None and n <= o and not same_line:
+            where = "the version where this branch started" if ref_v is not old_v else "the base version"
+            out.append(f"{path}: version {'.'.join(map(str, n))} is not higher than {where} '{ref_v}'")
+    return out
+
+
+MANIFESTS = (
+    "design/backend/output-gate/evidence-manifest.json",
+)  # baselines: files hashed here keep the released form
+
+
+def baselined_paths():
+    """Paths whose hash a baseline records (rule 5b)."""
+    out = set()
+    for m in MANIFESTS:
+        try:
+            d = json.load(open(m, encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for a in d.get("artifacts", []):
+            if isinstance(a, dict) and a.get("path"):
+                out.add(a["path"])
+    return out
+
+
+def is_generated(text, path):
+    """A generated document names its generator in a top-level "generated_by" field (rule 5a)."""
+    if not path.endswith(".json"):
+        return False
+    try:
+        d = json.loads(text)
+    except ValueError:
+        return False
+    return isinstance(d, dict) and bool(d.get("generated_by"))
+
+
+def form_problem(path, old_text, new_text, exempt):
+    """Rule 2: an ordinary document changed on a branch carries -dev.N; generated and baselined
+    documents (rule 5) carry the released form."""
+    new_v = read_version(new_text, path)
+    if new_v is None or (old_text is not None and old_text == new_text) or new_v == read_version(old_text, path):
+        return []
+    if exempt or is_generated(new_text, path):
+        if counter(new_v) is not None:
+            return [
+                f"{path}: generated or baselined document — write the released form MAJOR.MINOR.PATCH+suffix, not '{new_v}'"
+            ]
+        return []
+    if NEW.match(new_v):
+        return [
+            f"{path}: '{new_v}' is the released form — on a branch write MAJOR.MINOR.PATCH-dev.N+suffix; the release on feat removes -dev.N"
+        ]
+    return []
+
+
+def promotion_problem(path, old_text, new_text):
+    """feat into dev or main: the document carries a released version (no -dev.N) that is not lower than the base."""
+    new_v, old_v = read_version(new_text, path), read_version(old_text, path)
+    if new_v is None:
+        return []
+    if DEV.match(new_v):
+        return [f"{path}: '{new_v}' is not released yet — release it on feat before it goes further"]
+    if old_v and number(old_v) and number(new_v) and number(new_v) < number(old_v):
+        return [f"{path}: version went down from '{old_v}' to '{new_v}'"]
+    return []
+
+
+def check_start(path, start, versions):
+    """The first commit of the branch that changed the file must already raise its version."""
+    if versions and start is not None and versions[0] == start:
+        return [f"{path}: the first change on this branch kept the version '{start}' — raise it in the same commit"]
+    return []
+
+
+def check_history(path, versions):
+    """Problems in the branch's own commits for one file: versions = the file's version after each
+    commit that changed it, oldest first. Once the -dev.N form appears, the number stays the same
+    and every later change raises the counter by at least 1; the branch never writes the released
+    form after it (the release workflow does that)."""
+    out, first, last = [], None, None
+    for v in versions:
+        if v is None:
+            continue
+        if counter(v) is None:
+            if first is not None:
+                out.append(
+                    f"{path}: '{v}' written after '{last}' on this branch — keep the -dev.N form; "
+                    f"the release workflow on feat removes it"
+                )
+            continue
+        if first is None:
+            first, last = v, v
+            continue
+        if number(v) != number(first):
+            out.append(
+                f"{path}: number changed from '{last}' to '{v}' on the same branch — raise it once, then only the counter"
+            )
+        elif counter(v) <= counter(last):
+            out.append(
+                f"{path}: counter did not go up from '{last}' to '{v}' — every commit that changes the file raises -dev.N"
+            )
+        last = v
+    return out
+
+
+def branch_shas(base, path):
+    """The branch's own commits (not in base) that changed the file, oldest first."""
+    return (git("log", "--reverse", "--no-merges", "--format=%H", f"{base}..HEAD", "--", path) or "").split()
+
+
+def branch_versions(base, path):
+    """The file's version after each of the branch's own commits that changed it, oldest first."""
+    return [read_version(git("show", f"{sha}:{path}"), path) for sha in branch_shas(base, path)]
+
+
+def start_text(base, path):
+    """The file just before the branch's first own commit that changed it (None for a new file)."""
+    shas = branch_shas(base, path)
+    return git("show", f"{shas[0]}^1:{path}") if shas else None
+
+
+def changed_files(base):
+    names = git("diff", "--name-only", "--diff-filter=AM", f"{base}...HEAD")
+    if names is None:
+        sys.exit(f"cannot diff against '{base}' — fetch it first (actions/checkout with fetch-depth: 0)")
+    return wanted(names)
+
+
+def wanted(names):
+    return [
+        n
+        for n in names.split()
+        if n.endswith((".json", ".yaml", ".yml"))
+        and not n.startswith(EXCLUDE_PREFIX)
+        and n not in EXCLUDE_FILES
+        and "node_modules/" not in n
+    ]
+
+
+def staged_problems(base):
+    """Problems the prepared commit (the git index) would bring: found here, they are still easy to repair.
+    A merge is left out: its files were checked on the way in, and the push checks the result."""
+    if git("rev-parse", "-q", "--verify", "MERGE_HEAD") is not None:
+        return 0, []
+    names = git("diff", "--cached", "--name-only", "--diff-filter=AM", "HEAD")
+    if names is None or git("rev-parse", "-q", "--verify", base) is None:
+        sys.exit(f"cannot compare the prepared commit with '{base}' — run: git fetch origin")
+    files, problems, base_lined = wanted(names), [], baselined_paths()
+    fork = (git("merge-base", base, "HEAD") or base).strip()
+    for f in files:
+        old, new = git("show", f"{base}:{f}"), git("show", f":{f}")
+        start = start_text(base, f) if branch_shas(base, f) else git("show", f"{fork}:{f}")
+        problems += check_one(f, old, new, start, f in base_lined)
+        versions = [*branch_versions(base, f), read_version(new, f)]
+        problems += check_history(f, versions) + check_start(
+            f, read_version(start, f) if start else None, versions[:-1]
+        )
+        problems += form_problem(f, old, new, f in base_lined)
+    return len(files), problems
+
+
+def self_test():
+    j = lambda v, body="a": json.dumps({"version": v, "body": body})
+    cases = [
+        (j("v1.1"), j("1.2.0+glossary-terms-added", "b"), True),
+        (j("v1.1"), j("v1.1", "b"), False),  # content changed, version same
+        (j("v1.1"), j("1.2.0", "b"), False),  # no suffix
+        (j("v1.1"), j("1.2.0+update", "b"), False),  # vague
+        (j("v1.1"), j("1.2.0+fix-changes", "b"), False),  # vague words only
+        (j("v1.1"), j("1.2.0+fix-glossary-typo", "b"), True),
+        (j("1.6"), j("1.5.0+rule-wording-aligned", "b"), False),  # lower
+        (j("0.9.0"), j("0.10.0+payment-exit-rule-added", "b"), True),
+        (None, j("1.0.0+first-data-source-register"), True),  # new file
+        (None, j("1.0.0+x"), False),  # one word
+        (j("1.0.0"), j("1.0.0"), True),  # unchanged
+        ('{"no": "version"}', '{"no": "versions"}', True),  # not versioned
+        (
+            "openapi: 3.1.0\ninfo:\n  title: t\n  version: 0.2.9\n",
+            "openapi: 3.1.0\ninfo:\n  title: t\n  version: 0.3.0+feedback-retry-operation\n",
+            True,
+        ),
+        (
+            "openapi: 3.1.0\ninfo:\n  title: t\n  version: 0.2.9\n",
+            "openapi: 3.1.0\ninfo:\n  title: u\n  version: 0.2.9\n",
+            False,
+        ),
+        (j("1.4.3+audits-closed"), j("1.5.0-dev.1+gate-decisions-recorded", "b"), True),  # branch form
+        (j("1.4.3+audits-closed"), j("1.5.0-dev.0+gate-decisions-recorded", "b"), False),  # counter starts at 1
+        (j("1.4.3+audits-closed"), j("1.4.3-dev.1+gate-decisions-recorded", "b"), False),  # number not raised
+        (j("1.4.3+audits-closed"), j("1.5.0-dev.2+update", "b"), False),  # vague suffix
+        (j("1.5.0-dev.1+gate-decisions-recorded"), j("1.5.0-dev.2+td5-wording-fixed", "b"), True),  # base on dev form
+        (j("1.4.3+audits-closed"), j("1.5.0-beta.1+gate-decisions-recorded", "b"), False),  # only -dev.N
+    ]
+    bad = 0
+    # another branch landed 1.5.0 first; this branch merged feat and keeps 1.5.0-dev.2 (release picks 1.6.0)
+    start = j("1.4.3+audits-closed")
+    landed = [
+        (j("1.5.0+risk-register-sorted"), j("1.5.0-dev.2+td5-wording-fixed", "b"), start, True),
+        (
+            j("1.5.0+risk-register-sorted"),
+            j("1.5.0+td5-wording-fixed", "b"),
+            start,
+            False,
+        ),  # released form must beat feat
+        (j("1.5.0+risk-register-sorted"), j("1.4.3-dev.2+td5-wording-fixed", "b"), start, False),
+    ]  # never raised
+    for i, (o, n, st, ok) in enumerate(landed, 1):
+        got = not check_one("x.json", o, n, st)
+        if got != ok:
+            bad += 1
+            print(f"self-test landed {i}: expected {'pass' if ok else 'fail'}: {check_one('x.json', o, n, st)}")
+    forms = [
+        (j("1.4.3+a-b-c"), j("1.5.0+gate-decisions-recorded", "b"), False, False),  # ordinary: needs -dev.N
+        (j("1.4.3+a-b-c"), j("1.5.0-dev.1+gate-decisions-recorded", "b"), False, True),
+        (j("1.4.3+a-b-c"), j("1.5.0+gate-decisions-recorded", "b"), True, True),  # baselined: released form
+        (j("1.4.3+a-b-c"), j("1.5.0-dev.1+gate-decisions-recorded", "b"), True, False),
+        (None, json.dumps({"version": "1.0.0+service-notes-generated", "generated_by": "g.py"}), False, True),
+    ]
+    for i, (o, n, ex, ok) in enumerate(forms, 1):
+        got = not form_problem("x.json", o, n, ex)
+        if got != ok:
+            bad += 1
+            print(f"self-test form {i}: expected {'pass' if ok else 'fail'}: {form_problem('x.json', o, n, ex)}")
+    cases_n = len(cases) + len(landed) + len(forms)
+    for i, (o, n, ok) in enumerate(cases, 1):
+        path = "x.yaml" if n.startswith("openapi") else "x.json"
+        got = not check_one(path, o, n)
+        if got != ok:
+            bad += 1
+            print(
+                f"self-test case {i}: expected {'pass' if ok else 'fail'}, got {'pass' if got else 'fail'}: {check_one(path, o, n)}"
+            )
+    hist = [
+        (["1.5.0-dev.1+a-b-c", "1.5.0-dev.2+c-d-e", "1.5.0-dev.3+e-f-g"], True),
+        (["1.5.0-dev.1+a-b-c", "1.6.0-dev.2+c-d-e"], False),  # number raised twice
+        (["1.5.0-dev.2+a-b-c", "1.5.0-dev.2+c-d-e"], False),  # counter not raised
+        (["1.4.4+old-style-bump", "1.5.0-dev.1+a-b-c"], True),  # older commits before the rule
+        (["1.5.0-dev.1+a-b-c", "1.5.0+a-b-c"], False),  # hand-released on the branch
+    ]
+    for i, (vs, ok) in enumerate(hist, 1):
+        got = not check_history("x.json", vs)
+        if got != ok:
+            bad += 1
+            print(f"self-test history {i}: expected {'pass' if ok else 'fail'}: {check_history('x.json', vs)}")
+    j = lambda v: json.dumps({"version": v})
+    promo = [  # feat into dev or main
+        (j("1.0.0+a-b"), j("1.2.0+c-d"), True),
+        (j("1.0.0+a-b"), j("1.2.0-dev.1+c-d"), False),  # not released on feat yet
+        (j("1.2.0+a-b"), j("1.1.0+c-d"), False),  # went down
+        (None, j("0.1.0+new-file"), True),
+    ]
+    for i, (old, new, ok) in enumerate(promo, 1):
+        if (not promotion_problem("x.json", old, new)) != ok:
+            bad += 1
+            print(f"self-test promotion {i}: expected {'pass' if ok else 'fail'}")
+    print(f"self-test · {cases_n + len(hist) + len(promo)} cases · failures {bad}")
+    return 1 if bad else 0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", default="origin/feat")
+    ap.add_argument("--staged", action="store_true")
+    ap.add_argument("--self-test", action="store_true")
+    # feat into dev or main: every version on feat was checked when it entered feat and released there,
+    # so only the end state counts (release form, not lower than the base), not the history of feat
+    ap.add_argument("--promotion", action="store_true")
+    a = ap.parse_args()
+    if a.self_test:
+        return self_test()
+    if a.staged:
+        n, problems = staged_problems(a.base)
+        for p in problems:
+            print("ERROR " + p)
+        print(f"version-check: {n} versioned file(s) in the prepared commit · {len(problems)} problem(s)")
+        return 1 if problems else 0
+    problems = []
+    files = changed_files(a.base)
+    base_lined = baselined_paths()
+    for f in files:
+        if not a.promotion:
+            problems += check_one(
+                f,
+                git("show", f"{a.base}:{f}"),
+                open(f, encoding="utf-8").read(),
+                start_text(a.base, f),
+                f in base_lined,
+            )
+        if a.promotion:
+            problems += promotion_problem(f, git("show", f"{a.base}:{f}"), open(f, encoding="utf-8").read())
+            continue
+        versions, start = branch_versions(a.base, f), start_text(a.base, f)
+        problems += check_history(f, versions) + check_start(f, read_version(start, f) if start else None, versions)
+        problems += form_problem(f, git("show", f"{a.base}:{f}"), open(f, encoding="utf-8").read(), f in base_lined)
+    for p in problems:
+        print("::error::" + p if "GITHUB_ACTIONS" in __import__("os").environ else "ERROR " + p)
+    print(f"version-check: {len(files)} versioned-file candidate(s) changed vs {a.base} · {len(problems)} problem(s)")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

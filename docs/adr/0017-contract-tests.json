@@ -1,0 +1,44 @@
+{
+ "id": "ADR-0017",
+ "title": "Stack: contract tests",
+ "version": "0.1.6+audit-log-wording",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-21",
+ "decision_makers": "Claude (tech lead), delegated 2026-12-17",
+ "consulted": "AGY (security), OpenCode (developer)",
+ "register_component": "ST-33, ST-58",
+ "decision_outcome": "Schemathesis 4.36.1",
+ "reason": "makes test requests from the contract itself; named by the locked API design",
+ "considered_options": [
+  {
+   "option": "Schemathesis 4.36.1",
+   "scores": {
+    "fit": 5,
+    "security": 4,
+    "upkeep": 5,
+    "simple": 4,
+    "exit": 4
+   },
+   "total": 4.5,
+   "result": "chosen"
+  },
+  {
+   "option": "hand-written contract tests",
+   "scores": {
+    "fit": 3,
+    "security": 4,
+    "upkeep": 3,
+    "simple": 2,
+    "exit": 5
+   },
+   "total": 3.3,
+   "result": "rejected: lower total"
+  }
+ ],
+ "sensitivity": "the choice stays the same when any weight moves by 10 points",
+ "accepted_risk": "none new",
+ "revisit_when": "it stops supporting OpenAPI 3.1",
+ "matrix": "docs/stack/decision-matrix.json",
+ "generated_by": "tools/stack/gen_decisions.py"
+}

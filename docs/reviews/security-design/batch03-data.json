@@ -1,0 +1,431 @@
+{
+ "id": "security-checklist-batch03",
+ "kind": "checklist_audit_record",
+ "title": "Security design checklist — batch 3: Data & transport (S3)",
+ "version": "0.1.0+closed-both-auditors",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/07_security.json",
+  "md5": "7fa3fc0cc7e1e93b855c6f62549286d6",
+  "rows": "S3 (56 of 242)"
+ },
+ "counts": {
+  "pending": 3,
+  "pass": 40,
+  "partial": 9,
+  "n/a": 4
+ },
+ "fixed_in_this_batch": [
+  "security-design.json data_transport_2026_12 (classification, crypto, transit, rest and keys, inflow, retention, leakage) + HO-SEC-03 — 1.2.0-dev.7"
+ ],
+ "rows": [
+  {
+   "id": "S3-L1-1.1",
+   "title": "ENTRY TICKS",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "Identity & access batch 2 closed by both auditors; its exit tick 5.4 waits on the Developer signature; inputs present: design/db/governance/ (classification.csv, retention-and-erasure.md), crypto-policy.json"
+  },
+  {
+   "id": "S3-L1-1.2",
+   "title": "DATA CLASSIFICATION — WHAT IS SENSITIVE, AT REST ENCRYPTION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.classification.scheme + crypto.map_by_class (sensitive data encrypted at rest; restricted in Keystore)"
+  },
+  {
+   "id": "S3-L1-1.3",
+   "title": "DATA INVENTORY / WHERE-PII-LIVES MAP",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.classification.inventory → design/db/governance/classification.csv (personal data: email_address, feedback_outbox, Keystore)"
+  },
+  {
+   "id": "S3-L1-1.4",
+   "title": "CLASS OWNER NAMED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.classification.owner: the Developer"
+  },
+  {
+   "id": "S3-L1-1.5",
+   "title": "LABELING RULE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.classification.labeling: x-data-class in the contract + class column in classification.csv; no exports; tickets carry no ledger data"
+  },
+  {
+   "id": "S3-L1-1.6",
+   "title": "RE-CLASSIFICATION ON CHANGE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.classification.reclassification: tied to the contract change_control impact analysis"
+  },
+  {
+   "id": "S3-L1-1.7",
+   "title": "SPECIAL CATEGORY DATA",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.classification.special_category: none stored; biometrics stay in Android hardware"
+  },
+  {
+   "id": "S3-L1-1.8",
+   "title": "DPIA DECISION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.classification.dpia: screening signed — not required (retention-and-erasure.md DPIA trigger decision)"
+  },
+  {
+   "id": "S3-L1-2.1",
+   "title": "CRYPTO POLICY WRITTEN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/crypto-policy.json + design/security/security-design.json › data_transport_2026_12.crypto.policy (algorithms, TLS 1.2 floor, owner the Developer)"
+  },
+  {
+   "id": "S3-L1-2.2",
+   "title": "ENCRYPTION MAP BY CLASS",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.crypto.map_by_class: FBE and Keystore fixed; Drive backup cipher to be fixed by SEC-P7 (R-02)"
+  },
+  {
+   "id": "S3-L1-2.3",
+   "title": "POLICY-AS-CODE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.crypto.policy_as_code: CI cleartext / CA check planned — HO-SEC-03 open"
+  },
+  {
+   "id": "S3-L1-2.4",
+   "title": "ANNUAL ALGORITHM / CIPHER REVIEW",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.crypto.annual_review: yearly, the Developer, against NIST SP 800-131A"
+  },
+  {
+   "id": "S3-L1-2.5",
+   "title": "CRYPTO EXCEPTIONS DOCUMENTED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.crypto.exceptions: the loopback hop without TLS, with compensating controls and re-open trigger (EX-14)"
+  },
+  {
+   "id": "S3-L1-2.6",
+   "title": "IN-USE DATA SCOPE STATED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.crypto.in_use_scope: stated out of scope with reason"
+  },
+  {
+   "id": "S3-L1-2.7",
+   "title": "APPROVED LIBRARIES ONLY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.crypto.libraries: platform / vetted libraries; choices centralised in crypto-policy.json + SecretStore port"
+  },
+  {
+   "id": "S3-L1-2.8",
+   "title": "POST-QUANTUM READINESS",
+   "verdict": "pass",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/crypto-policy.json asymmetric_inventory (TLS / OAuth + APK signing key) with NIST IR 8547 migration notes; design/security/security-design.json › data_transport_2026_12.crypto.post_quantum"
+  },
+  {
+   "id": "S3-L2-3.1",
+   "title": "TRANSPORT — HTTPS EVERYWHERE EXCEPT LOCAL DEV",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.transit.https: every outbound call HTTPS; the loopback hop is the one documented exception; no deployed server"
+  },
+  {
+   "id": "S3-L2-3.2",
+   "title": "TLS DETAIL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.transit.tls: TLS 1.2 minimum, 1.3 preferred, platform ciphers, validation on"
+  },
+  {
+   "id": "S3-L2-3.3",
+   "title": "SERVICE-TO-SERVICE PROTECTION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.transit.east_west: the one internal hop uses the nonce on loopback (adapted; no mTLS for one process pair)"
+  },
+  {
+   "id": "S3-L2-3.4",
+   "title": "CERTIFICATE LIFECYCLE",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.transit.certificates: no certificate of our own"
+  },
+  {
+   "id": "S3-L2-3.5",
+   "title": "CLIENT CERTIFICATE PINNING OR N/A",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.transit.pinning: explicitly not applicable with reason (checklist allows \"pin or mark n/a\")"
+  },
+  {
+   "id": "S3-L2-3.6",
+   "title": "HSTS",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.transit.hsts: no web origin served"
+  },
+  {
+   "id": "S3-L2-3.7",
+   "title": "ANDROID NETWORK SECURITY CONFIG",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.transit.android_network_config: the scaffold config already has cleartext off by default with a 127.0.0.1 / localhost exception and allowBackup=false; A14 aligns SEC-14; gaps — no INTERNET / USE_BIOMETRIC in the main manifest, localhost decision — HO-SEC-04"
+  },
+  {
+   "id": "S3-L2-4.1",
+   "title": "SECRETS — NEVER IN CODE OR GIT",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.rest_and_keys.secrets_in_git: SEC-19 designed; CI secret scan SEC-P10 not wired (TP3-P10)"
+  },
+  {
+   "id": "S3-L2-4.2",
+   "title": "KEY LIFECYCLE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.rest_and_keys.key_lifecycle: generate, store, use, rotate, revoke, destroy per key; keys never with the data"
+  },
+  {
+   "id": "S3-L2-4.3",
+   "title": "ROTATION SCHEDULE + EMERGENCY TRIGGERS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.rest_and_keys.rotation: cadence per secret + emergency triggers"
+  },
+  {
+   "id": "S3-L2-4.4",
+   "title": "KEY SEPARATION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.rest_and_keys.separation: one key per purpose"
+  },
+  {
+   "id": "S3-L2-4.5",
+   "title": "ENVELOPE ENCRYPTION + KMS/HSM",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.rest_and_keys.envelope: platform envelope (FBE keys wrapped by device-credential keys; Keystore in TEE / StrongBox) — adapted, no cloud KMS"
+  },
+  {
+   "id": "S3-L2-4.6",
+   "title": "ZEROIZATION ON DESTROY",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.rest_and_keys.zeroization: Keystore deletes and process-end for memory; Python strings cannot be wiped reliably — accepted limitation"
+  },
+  {
+   "id": "S3-L2-4.7",
+   "title": "BACKUP ENCRYPTION + RESTORE TEST",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.rest_and_keys.backup: encryption spec SEC-P7 and restore drill SEC-P2 before any backup operation ships (A7)"
+  },
+  {
+   "id": "S3-L2-4.8",
+   "title": "FIELD / COLUMN ENCRYPTION FOR HOTTEST PII",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.rest_and_keys.field_encryption: not required by class (no regulated fields; restricted outside the database)"
+  },
+  {
+   "id": "S3-L2-4.9",
+   "title": "SECRETS SCAN = MERGE GATE POINTER",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "secret scan as merge gate: SEC-P10 designed, not wired in ci.yml (TP3-P10)"
+  },
+  {
+   "id": "S3-L2-4.10",
+   "title": "KEY ACCESS SEPARATED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.rest_and_keys.key_access: one owner, platform-managed keys; CI-only release key; key use logged: OAuth grant issue / revoke events oauth_* (auth-detail S7-L5-7.1), release-key use in GitHub Actions run logs; phone keys platform-managed"
+  },
+  {
+   "id": "S3-L3-5.1",
+   "title": "UNTRUSTED INPUT — VALIDATE EVERYTHING, PARAMETERIZE EVERYTHING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.inflow.validation: contract schema check before use; parameterised SQL (SEC-05)"
+  },
+  {
+   "id": "S3-L3-5.2",
+   "title": "THIRD-PARTY & COLLECTED DATA — TREAT AS HOSTILE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.inflow.third_party: timeouts, retries, fallback, provider schema validation, plain-text rendering, source terms"
+  },
+  {
+   "id": "S3-L3-5.3",
+   "title": "DEPENDENCIES — PINNED AND SCANNED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.inflow.dependencies: pubspec.lock committed; Python hashed lock + HIGH / CRITICAL merge block designed, not wired (TP3-P10)"
+  },
+  {
+   "id": "S3-L3-5.4",
+   "title": "SSRF CONTROLS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.inflow.ssrf: host allow-list, no user-given URLs, no metadata endpoint on a phone"
+  },
+  {
+   "id": "S3-L3-5.5",
+   "title": "INGEST CAPS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.inflow.ingest_caps: 64 KiB body, page maxima, rate groups; no uploads"
+  },
+  {
+   "id": "S3-L3-6.1",
+   "title": "PII MINIMIZATION + PURPOSE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.retention.minimisation (ROPA purposes)"
+  },
+  {
+   "id": "S3-L3-6.2",
+   "title": "RETENTION PERIODS + AUTOMATED DELETE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.retention.periods_and_jobs: per class with midnight purge jobs; backups in scope (owner-deleted)"
+  },
+  {
+   "id": "S3-L3-6.3",
+   "title": "RIGHT-TO-ERASURE WORKFLOW",
+   "verdict": "pass",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.retention.erasure: local erase paths + copies outside bonds.db (Drive backups, sent feedback P-02)"
+  },
+  {
+   "id": "S3-L3-6.4",
+   "title": "SECURE DISPOSAL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.retention.disposal: cryptographic erase (FBE, backup key) + secure_delete"
+  },
+  {
+   "id": "S3-L3-6.5",
+   "title": "LEGAL HOLD",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.retention.legal_hold: no controller holds the owner's data"
+  },
+  {
+   "id": "S3-L3-6.6",
+   "title": "ERASE / RETENTION JOB TEST PLANNED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.retention.job_test: purge-job tests \"planned in the test plan\" — the test plan is not written yet (pre-implementation Stage 4)"
+  },
+  {
+   "id": "S3-L3-6.7",
+   "title": "PSEUDONYMIZATION ≠ ANONYMIZATION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.retention.pseudonymisation: not used; never treated as anonymous"
+  },
+  {
+   "id": "S3-L3-6.8",
+   "title": "DATA SUBJECT REQUESTS",
+   "verdict": "pass",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.retention.subject_requests: direct access; 1-month clock n/a with reason; rectification exception DBC-23 / 24 and portability not offered, with reasons"
+  },
+  {
+   "id": "S3-L3-7.1",
+   "title": "NO SENSITIVE DATA IN LOGS / EXPORTS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.leakage.logs (A10, SEC-09)"
+  },
+  {
+   "id": "S3-L3-7.2",
+   "title": "DLP LAYERS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.leakage.dlp_layers: endpoint (FLAG_SECURE, no export, allowBackup false), network (allow-list), e-mail (alert text only); cloud n/a"
+  },
+  {
+   "id": "S3-L3-7.3",
+   "title": "EGRESS ALERTING",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.leakage.egress_alerting: no bulk export or download path"
+  },
+  {
+   "id": "S3-L3-7.4",
+   "title": "NON-PROD MASKING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.leakage.non_prod: synthetic fixtures; real bonds.db never copied to dev / CI"
+  },
+  {
+   "id": "S3-L3-7.5",
+   "title": "CLIENT-SIDE LEAKAGE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.leakage.client_side: FLAG_SECURE, no sensitive logs, allowBackup false, no clipboard money values"
+  },
+  {
+   "id": "S3-L3-7.6",
+   "title": "BREACH NOTIFICATION PATH",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.leakage.breach: owner decides; 72-hour notice n/a with reason; backup exposure handled"
+  },
+  {
+   "id": "S3-L3-8.1",
+   "title": "ERROR — ENCRYPTION KEY NEXT TO DATA",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/security/security-design.json › data_transport_2026_12.rest_and_keys.key_lifecycle (keys never with the data)"
+  },
+  {
+   "id": "S3-L3-8.2",
+   "title": "ERROR — PRODUCTION DATA IN TEST",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/security/security-design.json › data_transport_2026_12.leakage.non_prod"
+  },
+  {
+   "id": "S3-L3-8.3",
+   "title": "ERROR — RETENTION NOT ENFORCED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "designed: midnight purge jobs (DBC-14, DBC-36); not yet in code and the job test is only planned (6.6)"
+  },
+  {
+   "id": "S3-L3-8.4",
+   "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING DATA & TRANSPORT",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "exit tick when this batch closes with both auditors and the Developer signs"
+  }
+ ],
+ "round_1": {
+  "commit": "00263bad",
+  "agy": "TAG: SEC-CHECKLIST-B3 FAIL — 1 REAL (3.7 existing manifests, localhost, INTERNET / USE_BIOMETRIC, SEC-14), 4 MINOR (2.2, 2.8, 6.3, 6.8)",
+  "opencode": "TAG: SEC-CHECKLIST-B3-OC PASS at 8be72ba6 — 56/56, 0 findings (note on 4.10 applied)",
+  "dispositions": [
+   "security-design 1.2.0-dev.8: android_network_config from the real scaffold files, A14 loopback exception, HO-SEC-04, map_by_class backup cipher open, post_quantum, erasure copies, subject requests",
+   "crypto-policy 1.0.0-dev.2: asymmetric_inventory + annual review",
+   "record: 3.7 and 2.2 partial"
+  ]
+ },
+ "round_2": {
+  "commit": "8be72ba6",
+  "agy": "TAG: SEC-CHECKLIST-B3R2 PASS — 5/5"
+ },
+ "result": "batch 3 CLOSED 2026-12-17 (both auditors PASS)"
+}

@@ -1,0 +1,39 @@
+# alerts/release-checks.yaml — DK Bond Tracker alert rules (as code, reviewed by PR like code). Rule format: alert, class, expr, source, for (minimum duration), dedupe, labels (severity, owner, service), annotations (summary, impact, runbook_url, dashboard), test.
+# Runbook files are written in batch 8 (observability/runbooks/).
+version: 0.1.0-dev.1+release-check-rules
+note: 'Release checks in the go / no-go pack (integration-detail S8-L6-14.9; errors-detail S9-L6-8.9). Not alerts: each blocks promotion of a staging build (deployment ADR-0001) until fixed.'
+groups:
+- name: release
+  rules:
+  - alert: BudgetSpentFreeze
+    class: ticket
+    expr: 28-day critical-path internalError rate ≥ 0.1 % or a Sev0 / Sev1 open
+    source: release
+    for: at the go / no-go check
+    dedupe: per release
+    labels:
+      severity: Sev2
+      owner: Developer
+      service: release
+    annotations:
+      summary: Error budget spent — only fixes ship.
+      impact: Feature releases wait until the budget recovers.
+      runbook_url: observability/runbooks/release-regression.md
+      dashboard: observability/dashboards/quarterly-review.md
+    test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)
+  - alert: DevicePassBreach
+    class: ticket
+    expr: any NFR device-pass target missed (PERF-001 / 004, CAP-001 / 003, REL-003) or a previous_exit crash / ANR in the pass
+    source: release
+    for: at the device pass
+    dedupe: per release
+    labels:
+      severity: Sev2
+      owner: Developer
+      service: release
+    annotations:
+      summary: The staging build missed a device target.
+      impact: The release would be slower or less stable than approved.
+      runbook_url: observability/runbooks/release-regression.md
+      dashboard: observability/dashboards/quarterly-review.md
+    test: unit test with fixture metrics_summary / rows (apps/backend/tests/observability)

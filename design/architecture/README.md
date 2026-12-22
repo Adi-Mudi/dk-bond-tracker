@@ -1,3 +1,34 @@
-# architecture
+# DK Bond Tracker — system architecture
 
-System Architecture
+The zoomed-out map of the app: one Android app on the owner's phone, made of a Flutter app shell, an embedded Python engine, a SQLite database, a log folder and secure storage. There is no server.
+
+## Where to read
+
+| File | What it holds |
+|---|---|
+| `architecture-design.json` | the architecture description: overview, context, containers, decisions, quality and risks |
+| `workspace.dsl` | the one C4 model: context, container and deployment views |
+| `dynamic-views.dsl` | four step-by-step flows on the same model |
+| `context-partners.json`, `container-edges.json` | outside systems; every connection with its protocol |
+| `adr/` | eight system-level decisions (MADR 4.0) |
+| `quality-scenarios.json`, `risk-register.json` | measurable quality goals; risks, non-risks and technical debt |
+| `diagrams/` | one picture (SVG) per diagram, drawn from the sources above |
+| `lock-record.json` | the architecture lock: file checksums, exceptions, open items |
+| `locks/` | signed outline (pass 1) lock records |
+| `system-architecture-overview.html` | animated companion picture |
+
+`dk_bond_tracker_domain_model_v1.json` and the two `.puml` files are the early domain model (2026-12-02), kept as the recorded input of the database design. Where they differ from the database design or the contract, the later designs win (for example: alert retention is an owner setting, not a fixed 90 days).
+
+## How to read the diagrams
+
+A solid line is a call that waits for its answer. A dashed line is work done in the background, through an in-process queue or the outbox table. On the animated page `system-architecture-overview.html` every line is dashed because it moves; there the colour tells the kind of connection.
+
+## How to check the model
+
+Run the Structurizr CLI (v2025.11.09 was used) on `workspace.dsl` and `dynamic-views.dsl` with `validate`, then `inspect -severity error,warning`. Both must finish with exit code 0 and no output.
+
+The pictures in `diagrams/` are drawn on this computer after every change of a source: `structurizr-cli export -format plantuml/c4plantuml`, then PlantUML (`-tsvg`, layout `smetana`). They are never edited by hand.
+
+## Changing anything here
+
+Locked 2026-12-17 (PROVISIONAL until the Developer signs). A change needs a change request in `architecture-design.json` › `change_requests`, an impact check, approval, a new version and new checksums. `python3 -B tools/versioning/check_locks.py` reports any locked file that changed.

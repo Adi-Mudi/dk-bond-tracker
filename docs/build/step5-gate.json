@@ -1,0 +1,97 @@
+{
+ "id": "implementation-step5-gate",
+ "title": "Gate of step 5, Switch on the code rules",
+ "version": "0.1.1+signed-provisionally",
+ "status": "signed (PROVISIONAL)",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-21",
+ "updatedOn": "2026-12-21",
+ "flow": "tools/implementation-flow-checklist.json step 5",
+ "checkpoints": [
+  {
+   "id": "5.1",
+   "title": "UNFORMATTED FILE BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "pull request 479, commit a3506e93: test failed and the merge was BLOCKED, 2026-12-21"
+  },
+  {
+   "id": "5.2",
+   "title": "TYPE ERROR BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_code_rules.py"
+   ],
+   "note": "pull request 479, commit a3506e93: test failed and the merge was BLOCKED, 2026-12-21"
+  },
+  {
+   "id": "5.3",
+   "title": "LAYER VIOLATION BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_layer_rules.py"
+   ],
+   "note": "planted breaks fail; layer-guard is demanded on GitHub"
+  },
+  {
+   "id": "5.4",
+   "title": "PLANTED WEAKNESS BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_code_rules.py",
+    "config/scripts/check_keys.py"
+   ],
+   "note": "pull request 479, commit a3506e93: test failed and the merge was BLOCKED, 2026-12-21; key names that Ruff does not know: check_keys.py, planted and refused in the test"
+  },
+  {
+   "id": "5.5",
+   "title": "COVERAGE DROP BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_coverage.py",
+    "tests/integration/test_code_rules.py",
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "pull request 480, commit c595bb36: untested code, the job code failed with 0 of 6 lines tested (run 50862681851), 2026-12-21"
+  },
+  {
+   "id": "5.6",
+   "title": "CODE QUALITY LOCK SIGNED",
+   "status": "pass",
+   "evidence": [
+    "docs/coding-standards.json"
+   ],
+   "note": "PROVISIONAL: signed by the tech lead on 2026-12-21; the Developer signs at the end"
+  }
+ ],
+ "checklist_status": "docs/build/step5-checklist-status.json",
+ "counts": {
+  "pass": 157,
+  "partial": 86,
+  "n/a": 35
+ },
+ "decision": "conditional go, 2026-12-21, PROVISIONAL; the partial points close in the step that each one names; the Developer signs at the end",
+ "conditions": [
+  "docs/build/build-plan.json#C4"
+ ],
+ "auditors": {
+  "Kimi": "round 1 on 2cc7185a: FAIL (10 real, 6 minor); round 2 on 3ce23faf: FAIL (1 real, 7 minor); all repaired or shown as partial",
+  "OpenCode": "round 1 on 2cc7185a: PASS-WITH-MINORS (3 minor); round 2 on 3ce23faf: PASS-WITH-MINORS (1 minor); all repaired"
+ },
+ "signatures": [
+  {
+   "what": "code quality lock",
+   "who": "Claude (tech lead)",
+   "date": "2026-12-21",
+   "status": "signed (PROVISIONAL, delegation of 2026-12-17)"
+  },
+  {
+   "what": "code quality lock",
+   "who": "the Developer",
+   "date": null,
+   "status": "pending: signs once at the end"
+  }
+ ]
+}

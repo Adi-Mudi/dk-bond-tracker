@@ -1,0 +1,160 @@
+{
+  "id": "backend-runtime-outline",
+  "kind": "pass1_outline",
+  "title": "Stage 8 · Runtime & config — pass 1 outline (subtab 10 group 1)",
+  "version": "1.0.4+files-moved-to-the-new-folder-plan",
+  "status": "pass 1 outline — locked by design/backend/locks/s10-runtime-pass1-v0.2.0.json (PROVISIONAL)",
+  "stage": 8,
+  "pass": 1,
+  "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 10 (65 checkpoints)",
+  "decisions": [
+    {
+      "id": "D8-1",
+      "decision": "engine embedded with serious_python, CPython 3.13 pinned (ADR-BE-0008)"
+    },
+    {
+      "id": "D8-2",
+      "decision": "engine lifetime = the app process; no WorkManager / foreground service in v1; jobs catch up at the next start (resolves HO-S4-01)"
+    },
+    {
+      "id": "D8-3",
+      "decision": "start sequence: the shell starts the engine with the start environment → the engine reads config, imports the old app's data if its file is found (first start after the update, design/db/operations/legacy-import.md), opens bonds.db, runs migrations, calls OauthService.retry_pending_revokes once (HO-S6-01, D6-5), makes the per-run nonce and writes it to the start channel, starts the threads, then binds 127.0.0.1:5000; the shell reads the start channel and polls getHealth. Start channel = DKBT_DATA_DIR/run/nonce: removed at every engine start before a new one is written; written to a temp name with mode 0600 and renamed into place; the shell reads it once, keeps the value in memory and deletes the file; app-private storage (no other app can read it) and outside every backup (allowBackup = false, SEC-13). After an engine restart a 401 tells the shell to read the new file (errors-and-logs authRequired next_action)."
+    },
+    {
+      "id": "D8-4",
+      "decision": "SecretStore bridge = first-build spike (ADR-BE-0008): acceptance — tokens only in the Keystore, never over HTTP, never in SQLite or logs; until it passes, Gmail features stay unavailable (connect answers fetchFailed)"
+    }
+  ],
+  "checkpoints": {
+    "S10-L1-1.1": {
+      "title": "Config in the environment",
+      "status": "done (adapted)",
+      "outline": "Adapted: one APK for every device; nothing differs per deployment except buildType (release / debug). Config has three sources, read once at start into a frozen Settings object (apps/backend/src/shared/config.py): (1) the start environment the Flutter shell passes to SeriousPython.run — DKBT_DATA_DIR (app files dir), DKBT_PORT (5000), DKBT_BUILD (release | debug), and ENGINE_LOG_LEVEL (read only when DKBT_BUILD = debug, errors-detail S9-L4-6.17; ignored in release); (2) constants in config.py (timeouts, limits, allow-list — reviewed code, 1.4); (3) the owner's settings in app_settings (prefs, via the API). No .env file ships. The nonce is not config: the engine makes it (1.2).",
+      "evidence": [
+        "AGENTS.md (port 5000, loopback)",
+        "ADR-BE-0008"
+      ]
+    },
+    "S10-L1-1.2": {
+      "title": "Secrets from a secret manager",
+      "status": "done",
+      "outline": "The secret manager is the Android Keystore behind the SecretStore port (D6-4): Google refresh / access tokens only. The nonce follows the locked auth outline (S7-L1-1.1): the engine makes it with a CSPRNG (secrets.token_urlsafe(32), 256 bits) when it starts and hands it to the shell through the start channel (D8-3) — never over HTTP, never in SQLite or logs. No secret in git, the APK, SQLite or logs; the OAuth client is a public 'Desktop app' client with PKCE (D6-3), so no client secret exists. Rotation without code change: the access token refreshes; the refresh token is replaced when Google returns one; the nonce changes every run.",
+      "evidence": [
+        "auth-outline › S7-L1-1.1 (locked)",
+        "integration-outline D6-3, D6-4"
+      ]
+    },
+    "S10-L1-1.3": {
+      "title": "Feature flags",
+      "status": "done",
+      "outline": "Build-time flags in config.py, each with owner (Developer), default off and a removal date or condition: DRIVE_BACKUP (off until the proofs of SEC-P7 pass; removed when SEC-P7 is cleared or dropped), DEBUG_TOOLS (on only when DKBT_BUILD = debug; permanent, never in release). Owner choices such as auto-fetch are product settings in app_settings, not flags. No runtime flag service (nothing to call; no server).",
+      "evidence": [
+        "integration-outline (Drive, SEC-P7)"
+      ]
+    },
+    "S10-L1-1.4": {
+      "title": "Config as code",
+      "status": "done",
+      "outline": "All engine config is code in the repository (config.py, the seed migration for data_source rows) and changes only by reviewed pull request and a new APK; there is no server to hand-edit. The owner's settings change only through the API with validation.",
+      "evidence": [
+        "design/db (seed migrations)"
+      ]
+    },
+    "S10-L1-1.5": {
+      "title": "Stateless processes",
+      "status": "done (adapted)",
+      "outline": "Adapted: one engine process per phone, so 'between requests' state is allowed only where losing it is safe, and each case is listed: idempotency-key store (backstop: duplicate check + database, api-detail), in-memory Google / GitHub breaker (re-learns), rate-group counters, the nonce, metrics counters (written daily). Everything that must survive is in SQLite or the Keystore.",
+      "evidence": [
+        "api-detail (idempotency store)",
+        "integration-detail (breaker)"
+      ]
+    },
+    "S10-L1-1.6": {
+      "title": "Backing services attached",
+      "status": "done",
+      "outline": "The database is a file path from config (DKBT_DATA_DIR/bonds.db (the DB lane's file name, design/db/adr/0001-engine-sqlite.md)); outside providers are base URLs from the 16-host allow-list in config.py; the token store is the SecretStore port. Swapping any of them is a config or adapter change, not a code change in features.",
+      "evidence": [
+        "integration-detail (allow-list)",
+        "data-access-outline",
+        "design/db/adr/0001-engine-sqlite.md (bonds.db)"
+      ]
+    },
+    "S10-L1-1.7": {
+      "title": "One process type per role",
+      "status": "done (adapted)",
+      "outline": "Adapted: a phone runs one app process, so roles are threads in the engine, each started and stopped by the runtime module: the HTTP server (werkzeug threaded, bound to 127.0.0.1 only), one scheduler thread, one job worker, one log listener. They cannot scale out and do not need to (one user).",
+      "evidence": [
+        "async-outline (job door)",
+        "errors-detail › S9-L4-6.9"
+      ]
+    },
+    "S10-L1-1.8": {
+      "title": "Runtime version pinned",
+      "status": "done",
+      "outline": "CPython 3.13 via serious_python (SERIOUS_PYTHON_VERSION=3.13), inside upstream security support to October 2029; the serious_python plugin version is pinned in pubspec.lock and the Python dependencies in a hash-locked requirements file (pass 2, 4.1). Moving to 3.14 is a planned upgrade (8.4 cadence), not a drift.",
+      "evidence": [
+        "ADR-BE-0008"
+      ]
+    },
+    "S10-L1-2.1": {
+      "title": "Pass 1 walkthrough held",
+      "outline": "Recorded in design/backend/runtime-config/pass1-walkthrough.json: back-end lead (author), operations owner (Developer, PROVISIONAL), reviewers AGY and OpenCode; findings W1–W4 closed; open findings 0.",
+      "evidence": [
+        "design/backend/runtime-config/pass1-walkthrough.json"
+      ]
+    },
+    "S10-L1-2.2": {
+      "title": "Pass 1 locked",
+      "outline": "design/backend/locks/s10-runtime-pass1-v0.1.0.json hashes runtime-outline.json, adr/0008-engine-embedding-serious-python.json and pass1-walkthrough.json; approver PROVISIONAL.",
+      "evidence": [
+        "design/backend/locks/s10-runtime-pass1-v0.1.0.json"
+      ]
+    }
+  },
+  "corrections": [
+    {
+      "id": "CX-S8-1",
+      "status": "withdrawn in round 1 (AGY finding): it would have changed the locked auth outline S7-L1-1.1 and the locked registry; the locked rule (engine makes the nonce, hands it over at start) is kept and D8-3 defines the start channel instead"
+    }
+  ],
+  "handoffs_taken": [
+    {
+      "id": "HO-S4-01",
+      "status": "resolved by D8-2"
+    },
+    {
+      "id": "HO-S6-01",
+      "status": "start-up revoke retry in D8-3; bridge in D8-4"
+    },
+    {
+      "id": "HO-S5-04",
+      "status": "re-routed: app-lock behaviour is the Flutter lane's (HO-S8-01)"
+    }
+  ],
+  "handoffs": [
+    {
+      "id": "HO-S8-01",
+      "to": "frontend lane (Flutter shell)",
+      "item": "start the engine with SeriousPython.run and the start environment (D8-3); read the nonce from the start channel file once, keep it in memory, delete the file, and on a 401 read the new file after an engine restart; poll getHealth and show the start-up error; app lock: turning it off or lengthening lock_timeout asks for biometric / device credential first (HO-S5-04, SEC-02)"
+    }
+  ],
+  "open_items": [
+    {
+      "id": "OI-S8-01",
+      "owner": "Developer",
+      "item": "accept that alert e-mails (payment due, rating change) and the midnight job run only on days the app is opened (D8-2), or ask for a background design (WorkManager with a headless engine) in a later release"
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-15",
+      "version": "1.0.0+pass1",
+      "note": "Stage 8 pass 1: 1.1–1.8, D8-1…4, ADR-BE-0008"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.0.1+pass1-locked",
+      "note": "P1-1 fixes W1–W4 (+ OpenCode findings); CX-S8-1 withdrawn; 2.1, 2.2"
+    }
+  ]
+}

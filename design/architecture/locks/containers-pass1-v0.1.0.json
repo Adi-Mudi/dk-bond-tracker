@@ -1,0 +1,47 @@
+{
+ "id": "arch-containers-pass1-lock",
+ "kind": "pass1_lock_record",
+ "subtab": "S3 Containers",
+ "pass": 1,
+ "version": "0.1.0+containers-pass1-locked",
+ "lock_version": "v0.1.0",
+ "date": "2026-12-17",
+ "records": [
+  {
+   "record": "design/architecture/architecture-design.json › containers.pass1",
+   "sha256_of_canonical_json": "872b8c3bb9f9239a33c03e8f5050af5a77660e39f59749954e2029aed9c09c90",
+   "commit": "54ccf363"
+  },
+  {
+   "record": "design/architecture/container-edges.json",
+   "sha256": "5bf0c42d42ba8a3a25f3599f4a1ff3b25044a5dead2f718db7f7ffd767f1448b"
+  },
+  {
+   "record": "design/architecture/workspace.dsl (container elements)",
+   "sha256": "ae30c05ef685400520ee9efbea1625bb52a714b55cea277c6d6ee4195392969f"
+  }
+ ],
+ "walkthrough": {
+  "held": "2026-12-17",
+  "by": "architecture owner and lead engineers of each container — all the Developer (PROVISIONAL, walked by PM (Claude))",
+  "findings": [
+   {
+    "id": "CON-P1-F1",
+    "finding": "shell and engine are not independently deployable (one APK) — kept as two containers for their runtime and network edge; recorded in deploy_unit",
+    "status": "closed (accepted deviation)"
+   },
+   {
+    "id": "CON-P1-F2",
+    "finding": "the job door is not a separate container — recorded in worker",
+    "status": "closed (accepted deviation)"
+   }
+  ]
+ },
+ "approver": {
+  "name": "Adi-Mudi (Developer)",
+  "role": "architecture owner",
+  "signed": "PROVISIONAL by PM (Claude) under the Developer's delegation; final at the end",
+  "date": "2026-12-17"
+ },
+ "rule": "after this lock, a change to containers.pass1, container-edges.json or the container elements of workspace.dsl needs a change request with its impact on pass 2 and a new lock record v0.2.0."
+}

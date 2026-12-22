@@ -1,0 +1,364 @@
+{
+ "id": "security-checklist-batch04",
+ "kind": "checklist_audit_record",
+ "title": "Security design checklist — batch 4: Application & API (S4)",
+ "version": "0.1.0+closed-both-auditors",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/07_security.json",
+  "md5": "7fa3fc0cc7e1e93b855c6f62549286d6",
+  "rows": "S4 (46 of 242)"
+ },
+ "counts": {
+  "pending": 2,
+  "pass": 30,
+  "partial": 5,
+  "n/a": 9
+ },
+ "fixed_in_this_batch": [
+  "security-design.json application_api_2026_12 + HO-SEC-05 — 1.2.0-dev.9"
+ ],
+ "rows": [
+  {
+   "id": "S4-L1-1.1",
+   "title": "ENTRY TICKS",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "Data & transport batch 3 closed by both auditors; its exit tick 8.4 waits on the Developer signature; inputs: contracts/openapi.yaml 0.4.0, design/backend/api/, auth/, errors-logs/"
+  },
+  {
+   "id": "S4-L1-1.2",
+   "title": "ENDPOINT CLASSIFICATION — PUBLIC OR PROTECTED, WHICH ROLE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.surface.classification (48 nonce / 2 public, one role; contract first)"
+  },
+  {
+   "id": "S4-L1-1.3",
+   "title": "ENDPOINT INVENTORY COMPLETE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.surface.inventory (contract + catalog are the source of truth; parity test against shadow routes starts with the first backend code — row 1.6)"
+  },
+  {
+   "id": "S4-L1-1.4",
+   "title": "CONTENT-TYPE + SCHEMA STRICTNESS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.surface.strictness (415, additionalProperties false, 406)"
+  },
+  {
+   "id": "S4-L1-1.5",
+   "title": "API VERSION POLICY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.surface.versions (one version in traffic; deprecated inventoried)"
+  },
+  {
+   "id": "S4-L1-1.6",
+   "title": "SHADOW ENDPOINT DISCOVERY",
+   "verdict": "partial",
+   "note": "round 1 (OpenCode)",
+   "evidence": "design/security/security-design.json › application_api_2026_12.surface.inventory: parity test designed (api-detail S4-L6-8.6), not wired — runs with the first backend code; quarterly catalog-vs-route audit in Maintenance"
+  },
+  {
+   "id": "S4-L1-2.1",
+   "title": "VALIDATION RULES — FIELD BY FIELD",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.input_output.validation"
+  },
+  {
+   "id": "S4-L1-2.2",
+   "title": "INJECTION FLOOR",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.input_output.injection (parameterised SQL, no HTML rendering)"
+  },
+  {
+   "id": "S4-L1-2.3",
+   "title": "FILE UPLOAD RULES OR N/A",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.input_output.uploads"
+  },
+  {
+   "id": "S4-L1-2.4",
+   "title": "OUTPUT ENCODING BY CONTEXT",
+   "verdict": "pass",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › application_api_2026_12.input_output.output_encoding: JSON only; no HTML served — oauthCallback is a 302 (openapi, auth-detail S7-L4-6.9)"
+  },
+  {
+   "id": "S4-L1-2.5",
+   "title": "DOM XSS CONTROL",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.input_output.dom_xss"
+  },
+  {
+   "id": "S4-L1-2.6",
+   "title": "FILE DOWNLOAD + PATH TRAVERSAL",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.input_output.downloads (no download operation; fixed paths)"
+  },
+  {
+   "id": "S4-L1-2.7",
+   "title": "SAFE DESERIALIZATION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.input_output.deserialization"
+  },
+  {
+   "id": "S4-L1-2.8",
+   "title": "TRUSTED TYPES",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.input_output.trusted_types"
+  },
+  {
+   "id": "S4-L2-3.1",
+   "title": "BOLA / IDOR — OBJECT AUTHZ",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.authorization.object (single owner; ULIDs; existence / state checks)"
+  },
+  {
+   "id": "S4-L2-3.2",
+   "title": "BFLA — FUNCTION AUTHZ",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.authorization.function: service guards designed (SEC-16), not yet in code"
+  },
+  {
+   "id": "S4-L2-3.3",
+   "title": "MASS-ASSIGNMENT BLOCKED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.authorization.mass_assignment (CR-API-05 official facts = 400)"
+  },
+  {
+   "id": "S4-L2-3.4",
+   "title": "TENANT ISOLATION",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.authorization.tenant"
+  },
+  {
+   "id": "S4-L2-3.5",
+   "title": "FAIL-CLOSED AUTHZ",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.authorization.fail_closed"
+  },
+  {
+   "id": "S4-L2-3.6",
+   "title": "FIELD-LEVEL AUTHORIZATION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.authorization.field_level"
+  },
+  {
+   "id": "S4-L2-4.1",
+   "title": "RATE LIMITS — PER OPERATION GROUP",
+   "verdict": "pass",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › application_api_2026_12.abuse.rate_limits: 20 / 50 operations with 429; justified exemptions for local writes and OAuth (api-detail S4-L4-6.6, auth-outline S7-L1-1.13)"
+  },
+  {
+   "id": "S4-L2-4.2",
+   "title": "BODY / PAGE / UPLOAD CAPS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.abuse.caps"
+  },
+  {
+   "id": "S4-L2-4.3",
+   "title": "BUSINESS-LOGIC LIMITS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.abuse.business_limits"
+  },
+  {
+   "id": "S4-L2-4.4",
+   "title": "SSRF + INGEST CAPS APPLIED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.abuse.ssrf_ingest"
+  },
+  {
+   "id": "S4-L2-4.5",
+   "title": "CSRF PROTECTION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.abuse.csrf (header nonce, no CORS; OAuth state + PKCE)"
+  },
+  {
+   "id": "S4-L2-4.6",
+   "title": "ABUSE CASES + STEP-ORDER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.abuse.abuse_cases"
+  },
+  {
+   "id": "S4-L2-4.7",
+   "title": "REPLAY PROTECTION ON SENSITIVE OPS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.abuse.replay (Idempotency-Key; per-run nonce)"
+  },
+  {
+   "id": "S4-L2-4.8",
+   "title": "BOT AND AUTOMATION DEFENCE",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.abuse.bots"
+  },
+  {
+   "id": "S4-L2-5.1",
+   "title": "CORS ALLOW-LIST — ONLY NAMED ORIGINS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.headers_errors.cors (no CORS headers at all)"
+  },
+  {
+   "id": "S4-L2-5.2",
+   "title": "SECURITY HEADERS — CSP, HSTS, FRAME AND CONTENT-TYPE PROTECTIONS",
+   "verdict": "pass",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › application_api_2026_12.headers_errors.security_headers (CSP / HSTS n/a: no TLS origin, no HTML — oauthCallback 302)"
+  },
+  {
+   "id": "S4-L2-5.3",
+   "title": "ERROR HYGIENE — RESPONSES NEVER LEAK INTERNALS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.headers_errors.error_hygiene"
+  },
+  {
+   "id": "S4-L2-5.4",
+   "title": "CSP STRICT POLICY",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.headers_errors.csp (no HTML served)"
+  },
+  {
+   "id": "S4-L2-5.5",
+   "title": "MOBILE APP HARDENING",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.headers_errors.mobile_hardening: scaffold signs release with the debug key, no R8 — HO-SEC-05"
+  },
+  {
+   "id": "S4-L3-6.1",
+   "title": "WEBHOOK SIGNATURES OR N/A",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.integrity.webhooks"
+  },
+  {
+   "id": "S4-L3-6.2",
+   "title": "IDEMPOTENCY ON WRITES OR N/A",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.integrity.idempotency"
+  },
+  {
+   "id": "S4-L3-6.3",
+   "title": "PAGINATION MAX + STABLE IDS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.integrity.pagination (maxima; ULIDs)"
+  },
+  {
+   "id": "S4-L3-7.1",
+   "title": "SECURITY EVENTS LOGGED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.logging.events"
+  },
+  {
+   "id": "S4-L3-7.2",
+   "title": "LOG HYGIENE — NO SECRETS, NO PII DUMPS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.logging.hygiene (never_logged; 7 days / 5 MB)"
+  },
+  {
+   "id": "S4-L3-7.3",
+   "title": "AUTHZ-DENIAL ALERTING",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.logging.denial_alerting (no operator to page; counted locally)"
+  },
+  {
+   "id": "S4-L3-7.4",
+   "title": "PER-ENDPOINT AUTHZ TEST PLANNED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.logging.authz_tests: planned (auth-detail S7-L3-5.8), test plan not written yet (pre-implementation Stage 4)"
+  },
+  {
+   "id": "S4-L3-7.5",
+   "title": "SECURITY EVENT VOCABULARY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.logging.vocabulary"
+  },
+  {
+   "id": "S4-L3-7.6",
+   "title": "LOG TAMPER PROTECTION",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.logging.tamper: on-device only by design, sandbox access control; not off-host / append-only — accepted risk recorded here, to be added to risks.json in the lock batch"
+  },
+  {
+   "id": "S4-L3-8.1",
+   "title": "PRODUCTION CONFIG FLOOR",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › application_api_2026_12.config.floor"
+  },
+  {
+   "id": "S4-L3-8.2",
+   "title": "ERROR — VERBOSE ERRORS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/security/security-design.json › application_api_2026_12.headers_errors.error_hygiene"
+  },
+  {
+   "id": "S4-L3-8.3",
+   "title": "ERROR — WILDCARD CORS WITH CREDENTIALS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: no CORS headers at all"
+  },
+  {
+   "id": "S4-L3-8.4",
+   "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING APPLICATION & API",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "exit tick when this batch closes with both auditors and the Developer signs"
+  }
+ ],
+ "round_1": {
+  "commit": "3331b586",
+  "agy": "TAG: SEC-CHECKLIST-B4 FAIL — 1 REAL (2.4 static OAuth page claim; callback is a 302), 2 MINOR (5.2 / 5.4 same claim, 4.1 rate coverage) + 7.4 pointer, validation_rejected",
+  "opencode": "TAG: SEC-CHECKLIST-B4-OC FAIL at 6fc1f38a — 45/46; 1 REAL (1.6 parity test claimed as running; it starts with the first backend code) — applied: 1.6 partial; note: 7.6 tamper risk must be in risks.json before the lock",
+  "dispositions": [
+   "security-design 1.2.0-dev.10: no-HTML / 302 wording, rate_limits coverage + exemptions, authz_tests pointer, validation_rejected — rows stay pass with corrected evidence"
+  ]
+ },
+ "round_2": {
+  "commit": "6fc1f38a",
+  "agy": "TAG: SEC-CHECKLIST-B4R2 PASS — 4/4",
+  "opencode": "TAG: SEC-CHECKLIST-B4R2-OC PASS — 2/2 at e8797fc3"
+ },
+ "round_3": {
+  "commit": "e8797fc3",
+  "agy": "TAG: SEC-CHECKLIST-B4R3 PASS — 1.6 partial agreed"
+ },
+ "result": "batch 4 CLOSED 2026-12-17 (both auditors PASS)"
+}

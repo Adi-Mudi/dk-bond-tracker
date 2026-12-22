@@ -1,0 +1,313 @@
+{
+ "id": "security-checklist-batch01",
+ "kind": "checklist_audit_record",
+ "title": "Security design checklist — batch 1: Security Design overview (S1)",
+ "version": "0.1.1+files-moved-to-the-new-folder-plan",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/07_security.json",
+  "md5": "7fa3fc0cc7e1e93b855c6f62549286d6",
+  "rows": "S1 (39 of 242)"
+ },
+ "counts": {
+  "pass": 31,
+  "partial": 6,
+  "pending": 2
+ },
+ "fixed_in_this_batch": [
+  "security-design.json overview_2026_12 (purpose, scope-out reasons, mobile scope, asset owners, stakeholders, CIA, SoA pointer, compliance map, principles, regulation check, requirements baseline, OWASP Top 10 2025 + API Top 10 2023 map, secure defaults, champion, privacy owner, RACI, read order) — 1.2.0-dev.3",
+  "docs/reviews/security-design/show_batch.py"
+ ],
+ "rows": [
+  {
+   "id": "S1-L1-1.1",
+   "title": "PURPOSE + SYSTEM SUMMARY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › overview_2026_12.purpose + system_summary"
+  },
+  {
+   "id": "S1-L1-1.2",
+   "title": "SCOPE IN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › current_alignment_2026_12.A1_scope (Flutter shell, engine on loopback, bonds.db, outbound sources, Gmail, GitHub Releases, Drive held)"
+  },
+  {
+   "id": "S1-L1-1.3",
+   "title": "SCOPE OUT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › baseline 1_scope_and_context.out_of_scope + design/security/security-design.json › overview_2026_12.scope_out_reasons (each with a reason)"
+  },
+  {
+   "id": "S1-L1-1.4",
+   "title": "ASVS LEVEL DECLARED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › baseline asvs_baseline: ASVS 5.0 L2, justified by on-device financial data; A12 numbering"
+  },
+  {
+   "id": "S1-L1-1.5",
+   "title": "ASSET LIST",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › baseline 3_assets_and_threat_model.assets + threat-model.json + design/security/security-design.json › overview_2026_12.asset_owners (owner named for each)"
+  },
+  {
+   "id": "S1-L1-1.6",
+   "title": "TRUST BOUNDARIES DRAWN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/threat-model.json dfd_mermaid + trust_boundaries TB1…TB8 (loopback, db, sources, Gmail, Keystore, GitHub Releases, Drive, OAuth callback); A3_trust_boundaries"
+  },
+  {
+   "id": "S1-L1-1.7",
+   "title": "MOBILE SCOPE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › overview_2026_12.mobile_scope: MASVS v2.1 L2, R waived (W-01, risks.json)"
+  },
+  {
+   "id": "S1-L1-2.1",
+   "title": "SECURITY STAKEHOLDERS + OWNERS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › overview_2026_12.stakeholders (engineering, security, operations, privacy, management)"
+  },
+  {
+   "id": "S1-L1-2.2",
+   "title": "SECURITY OWNER + INDEPENDENT APPROVER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › overview_2026_12.owner_and_approver: owner PM, approver the Developer (not the author)"
+  },
+  {
+   "id": "S1-L1-2.3",
+   "title": "POLICY POINTER + CIA OBJECTIVES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › overview_2026_12.policy_and_cia (policy pointer + C / I / A one line each)"
+  },
+  {
+   "id": "S1-L1-2.4",
+   "title": "RISK TREATMENT + SOA POINTER",
+   "verdict": "pass",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › overview_2026_12.soa_pointer (not-applicable scope limited to people / physical / multi-tenant controls) + compliance_map Annex A ids each with its reason (A.5.12, 5.15, 5.24, 5.34, 5.35, 8.5, 8.8, 8.11, 8.12, 8.13, 8.15, 8.20, 8.24, 8.25–8.29)"
+  },
+  {
+   "id": "S1-L1-2.5",
+   "title": "COMPLIANCE MAP",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › overview_2026_12.compliance_map (ASVS, MASVS, ISO Annex A ids, DPDP, GDPR)"
+  },
+  {
+   "id": "S1-L1-2.6",
+   "title": "3–5 SECURITY PRINCIPLES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › overview_2026_12.principles: least privilege, defense in depth, default-deny, fail closed, no homegrown crypto — each with what it means here"
+  },
+  {
+   "id": "S1-L1-2.7",
+   "title": "REGULATION CHECK",
+   "verdict": "pass",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › overview_2026_12.regulation_check: DPDP Sec. 3(c)(i) personal / domestic exemption (feedback e-mail P-02), GDPR, PCI, NIS2, CRA (re-check trigger), SEBI / RBI"
+  },
+  {
+   "id": "S1-L1-2.8",
+   "title": "SECURITY REQUIREMENTS BASELINE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/security/security-design.json › overview_2026_12.requirements_baseline: SEC-01…20 with maps_to, plan version v1.1.0; formal SEC rows are not yet in the RTM (SEC-P6, at implementation start)"
+  },
+  {
+   "id": "S1-L2-3.1",
+   "title": "SECURITY DESIGN FILE",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json is the one home; overview_2026_12.sections_per_subtab maps each subtab to its section — subtab 1 has its own section, subtabs 2–6 get theirs in batches 2–6; baseline SEC-03 / SEC-17 wording aligned in A13_baseline_wording"
+  },
+  {
+   "id": "S1-L2-3.2",
+   "title": "THREAT MODEL FILE",
+   "verdict": "pass",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/threat-model.json 1.0.0-dev.2: DFD + STRIDE + LINDDUN + AR; T-03 Host check now an open handoff (HO-SEC-01) instead of a claimed control; P-02 path qualified"
+  },
+  {
+   "id": "S1-L2-3.3",
+   "title": "ASVS CHECKLIST FILE",
+   "verdict": "pass",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/asvs-l2.csv V1…V17; V4 evidence matches openapi info.description (Host check pending HO-SEC-01); V14 path qualified"
+  },
+  {
+   "id": "S1-L2-3.4",
+   "title": "PERMISSION MATRIX FILE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/roles.json: role × permission matrix (owner, app_shell, engine, ci, developer)"
+  },
+  {
+   "id": "S1-L2-3.5",
+   "title": "CRYPTO AND KEY POLICY FILE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/crypto-policy.json: algorithms, key types, rotation, owners"
+  },
+  {
+   "id": "S1-L2-3.6",
+   "title": "RISK REGISTER AND LOCK RECORD",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/security/risks.json: risks R-*, waivers W-01, lock_record — status \"not locked\" until the Security Lock subtab and the Developer signature"
+  },
+  {
+   "id": "S1-L2-4.1",
+   "title": "VERIFICATION STANDARD CHOSEN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › overview_2026_12.compliance_map + asvs-l2.csv (ASVS 5.0 chapters) + masvs-l2.csv (MASVS v2.1)"
+  },
+  {
+   "id": "S1-L2-4.2",
+   "title": "TOP RISKS CHECKED",
+   "verdict": "pass",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › overview_2026_12.top_risks — A08 cites SEC-08 (CI-only builds) + SEC-13 (APK signature check with config/scripts/check-release-signature.sh), update check = version compare over TLS; A03 marks the CVE / SBOM / secret-scan CI wiring as pending (TP3-P10, R-01)"
+  },
+  {
+   "id": "S1-L2-4.3",
+   "title": "THREAT METHOD CHOSEN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "threat-model.json method: STRIDE + LINDDUN on the same DFD"
+  },
+  {
+   "id": "S1-L2-4.4",
+   "title": "CONTROL FRAMEWORK MAP",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › overview_2026_12.control_framework_map → ISO/IEC 27001:2022 Annex A ids in compliance_map"
+  },
+  {
+   "id": "S1-L2-4.5",
+   "title": "SECURE BY DEFAULT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › overview_2026_12.secure_by_default (app lock ON, e-mail OFF, auto-fetch OFF, debug OFF, least scope; MFA n/a with reason) — ST-X4 defaults"
+  },
+  {
+   "id": "S1-L3-5.1",
+   "title": "SECURITY CHAMPION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › overview_2026_12.roles_and_review.security_champion: the PM"
+  },
+  {
+   "id": "S1-L3-5.2",
+   "title": "PRIVACY OWNER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › overview_2026_12.roles_and_review.privacy_owner: the Developer; DPIA not required, with reason; LINDDUN pass as the privacy review"
+  },
+  {
+   "id": "S1-L3-5.3",
+   "title": "INDEPENDENT REVIEW",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "independent review = this audit by AGY and OpenCode (docs/reviews/security-design/); done when all 6 batches pass"
+  },
+  {
+   "id": "S1-L3-5.4",
+   "title": "RACI",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › overview_2026_12.roles_and_review.raci per subtab 1…6"
+  },
+  {
+   "id": "S1-L3-6.1",
+   "title": "ERROR — SECURITY AS A FINAL TEST",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: security designed before code — baseline 5_secure_sdlc_gates (SSDF per gate), this checklist before implementation"
+  },
+  {
+   "id": "S1-L3-6.2",
+   "title": "ERROR — UI-ONLY ACCESS CONTROL",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "designed: every engine call except the two public OAuth redirects (startGmailConnect, oauthCallback — state + PKCE, EX-13) needs the nonce and passes server-side checks (SEC-15, SEC-16 in the service layer). Not yet true in code (apps/backend/src has no code). Accepted without a v1 screen: setListingStatus (deprecated, OD-2 — the service must refuse writes to official facts, DBC-28), moveBond.limitOverride (OD-1 — server checks the limit), PATCH /prefs autoFetch + POST /prefs/auto-fetch/sync (ST-D2 coming soon) — these stay guarded by the same server checks, so a hidden control never means an unguarded call"
+  },
+  {
+   "id": "S1-L3-6.3",
+   "title": "ERROR — HOMEGROWN CRYPTO OR AUTH",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/security/security-design.json › overview_2026_12.principles.no homegrown crypto; crypto-policy.json"
+  },
+  {
+   "id": "S1-L3-6.4",
+   "title": "ERROR — SECRETS IN THE REPO",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "designed: SEC-19 (no secrets in code; .env.example names only; Actions secrets), SEC-11 (tokens in Keystore); secret scanning is SEC-P10 — not yet wired in ci.yml (db-migrate.yml scans only db paths; TP3-P10); risks.json R-03 (OAuth client secret, TP3-P8) open; no secrets in contracts or design files"
+  },
+  {
+   "id": "S1-L3-6.5",
+   "title": "ERROR — NO THREAT MODEL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: threat-model.json lists threats and trust boundaries before mitigations"
+  },
+  {
+   "id": "S1-L3-6.6",
+   "title": "ERROR — FAIL OPEN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/security/security-design.json › overview_2026_12.principles.fail closed (401 on missing nonce, whole request rejected, unready on failed health check)"
+  },
+  {
+   "id": "S1-L3-7.1",
+   "title": "READ ORDER + EVIDENCE RULE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › overview_2026_12.read_order_and_evidence"
+  },
+  {
+   "id": "S1-L3-7.2",
+   "title": "ENTRY TICKS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "Requirements inputs present and versioned (RTM 1.2.0-dev.4, SEC-01…20); the System Architecture gate is not yet audited (design checklist 02 — pre-implementation Stage 3)"
+  },
+  {
+   "id": "S1-L3-7.3",
+   "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING OVERVIEW",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "exit tick when this batch closes with both auditors and the Developer signs"
+  }
+ ],
+ "round_1": {
+  "commit": "abd2cce0",
+  "agy": "TAG: SEC-CHECKLIST-B1 FAIL — 2 REAL (4.2 A08 / A03 claims; 6.2 UI-only claim), 6 MINOR (2.4, 2.7, 3.1, 3.2, 3.3, 6.4)",
+  "opencode": "TAG: SEC-CHECKLIST-B1-OC PASS-WITH-MINORS at 5dd85f92 — 39/39, 1 MINOR (6.2 / A01 \"every engine call\" needs the OAuth exception) — applied",
+  "dispositions": [
+   "security-design 1.2.0-dev.4: top_risks A03 / A08 corrected, SoA scoped + per-control reasons, DPDP Sec. 3(c)(i), sections_per_subtab, A13 baseline wording (SEC-03, SEC-17), HO-SEC-01 Host check handoff",
+   "threat-model 1.0.0-dev.2: T-03, P-02 path",
+   "asvs-l2.csv V4, V14",
+   "record: 6.2 and 6.4 partial, 3.1 partial"
+  ]
+ },
+ "round_2": {
+  "commit": "5dd85f92",
+  "agy": "TAG: SEC-CHECKLIST-B1R2 PASS — 8/8"
+ },
+ "result": "batch 1 CLOSED 2026-12-17 (AGY PASS, OpenCode PASS-WITH-MINORS; minor applied, re-checked in batch 2)"
+}

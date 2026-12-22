@@ -1,0 +1,43 @@
+{
+ "id": "arch-context-pass1-lock",
+ "kind": "pass1_lock_record",
+ "subtab": "S2 System context",
+ "pass": 1,
+ "version": "0.1.0+context-pass1-locked",
+ "lock_version": "v0.1.0",
+ "date": "2026-12-17",
+ "records": [
+  {
+   "record": "design/architecture/architecture-design.json › context.pass1 (system, actors, externals, landscape, boundary)",
+   "sha256_of_canonical_json": "3682e36e1c365cd5f27ce5dd8c0c143225d4de8090a73dfc0b4c21cd7cfee322",
+   "commit": "9103313d"
+  },
+  {
+   "record": "design/architecture/workspace.dsl (Context view source)",
+   "sha256": "f83bd5591b9ade1e92e8df63da3cb8f71149ebb10b1b82c20c8068ac76f86233"
+  }
+ ],
+ "walkthrough": {
+  "held": "2026-12-17",
+  "by": "architecture owner and product owner (the Developer, PROVISIONAL under delegation — walked by PM (Claude))",
+  "findings": [
+   {
+    "id": "CTX-P1-F1",
+    "finding": "the context view is drawn by systemContext with include *, so container-level edges (developer → log folder) appear as developer → system — acceptable at level 1",
+    "status": "closed (no change)"
+   },
+   {
+    "id": "CTX-P1-F2",
+    "finding": "Drive (IF-EXT-002) is in the integration catalog but held (SEC-P7) — listed under Google as held, not as a live external",
+    "status": "closed (recorded in externals)"
+   }
+  ]
+ },
+ "approver": {
+  "name": "Adi-Mudi (Developer)",
+  "role": "architecture owner and product owner",
+  "signed": "PROVISIONAL by PM (Claude) under the Developer's delegation; final at the end",
+  "date": "2026-12-17"
+ },
+ "rule": "after this lock, a change to context.pass1 needs a change request with its impact on pass 2 and a new lock record v0.2.0."
+}

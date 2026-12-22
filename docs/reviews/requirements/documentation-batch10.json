@@ -1,0 +1,187 @@
+{
+ "id": "requirements-documentation-batch10",
+ "title": "Requirements audit (step 4.2) — documentation checklist batch 10, Domain Model groups 6 to 8 (pass 1 lock; pass 2 entities and attributes)",
+ "version": "0.1.0+both-auditors-passed",
+ "date": "2026-12-18",
+ "checklist": "tools/checklists/requirements/02_documentation.json",
+ "changed_files": [
+  "docs/planning/domain-model.md 0.2.0: new §7 entity details and §8 attributes (pass 2); §1–§6 unchanged (pass 1 lock still matches)",
+  "docs/reviews/requirements/gen_domain_model.py: pass 2 sections"
+ ],
+ "findings": [],
+ "not_changed": "the front-end design; every design file and lock",
+ "rows": [
+  {
+   "id": "6.1",
+   "check": "PASS 1 WALKTHROUGH HELD",
+   "verdict": "pass",
+   "where": "docs/planning/locks/domain-model-pass1-v0.1.0.json walkthrough; documentation-batch09.json",
+   "note": "the pass 1 records (entities, identifiers, definitions, relationships with cardinality and ownership) were walked by the Developer's delegate (Claude) with AGY and OpenCode in two rounds; 0 open findings; the Developer holds the three roles (one person)"
+  },
+  {
+   "id": "6.2",
+   "check": "PASS 1 LOCKED",
+   "verdict": "pass",
+   "where": "docs/planning/locks/domain-model-pass1-v0.1.0.json",
+   "note": "the record names the sub-tab, pass 1, version v0.1.0, the SHA-256 of §1–§6 of domain-model.md and the approver (Adi-Mudi, Developer, 2026-12-18, PROVISIONAL under the delegation; final signature at step 6.2); tools/versioning/check_locks.py verifies it (30 records, 0 problems)"
+  },
+  {
+   "id": "6.3",
+   "check": "PASS 2 STARTS ONLY AFTER THE LOCK",
+   "verdict": "pass",
+   "where": "git log (lock commit at batch 9 close, 2026-12-18) vs this batch's commit",
+   "note": "the first pass 2 content (§7, §8) is in this batch's commit, after the lock commit; 0 pass 2 items before the lock"
+  },
+  {
+   "id": "6.4",
+   "check": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
+   "verdict": "pass",
+   "where": "docs/planning/locks/domain-model-pass1-v0.1.0.json rules; tools/versioning/check_locks.py",
+   "note": "§1–§6 are unchanged since the lock (checksum matches); the lock's rules require a change request and v0.2.0 for any change"
+  },
+  {
+   "id": "7.1",
+   "check": "EVERY ENTITY HAS ITS LIFECYCLE STATES WRITTEN DOWN",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §7; design/db/coverage/state-models.md",
+   "note": "every entity lists its states (from conceptual §12.2 and state-models.md, which also gives the allowed transitions); entities without a lifecycle say so (permanent, append-only, one row, kept 1 day)"
+  },
+  {
+   "id": "7.2",
+   "check": "EVERY ENTITY REFERENCED IN A FEATURE SPEC EXISTS IN THE DOMAIN MODEL FIRST",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §7",
+   "note": "the rule is written: a spec that needs an entity not in the model stops until the model and the database design are changed by change request; no feature spec exists yet"
+  },
+  {
+   "id": "7.3",
+   "check": "IDENTIFIERS NOT GUESSABLE WHEN EXPOSED",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §7; design/db/adr/0002-ulid-keys.md; design/security/security-design.json",
+   "note": "every exposed id is a ULID with 80 random bits, not sequential"
+  },
+  {
+   "id": "7.4",
+   "check": "VOLUME ESTIMATE",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §7; design/db/coverage/entities.csv",
+   "note": "every entity has rows at launch, rows after 12 months and the growth driver"
+  },
+  {
+   "id": "7.5",
+   "check": "CONCURRENCY ATTRIBUTE",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §7; design/db/adr/0008-row-version-concurrency.md",
+   "note": "14 entities that are edited carry row_version; the 3 without it are append-only or written once (Change Log, Instrument Change, Source Snapshot); one owner, but the version stops a lost update between a screen and a background job"
+  },
+  {
+   "id": "7.6",
+   "check": "HISTORY KEPT WHERE REQUIRED",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §7",
+   "note": "every entity states its history rule (full row history through instrument_change or change_log, event log, audit columns, or none for 1-day raw data)"
+  },
+  {
+   "id": "7.7",
+   "check": "REFERENCE DATA OWNER",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §7; design/db/coverage/code-lists.csv",
+   "note": "the reference list Data Source is owned by the Developer, seeded at install and changed only by a database change request; the code lists follow the signed contract (§8)"
+  },
+  {
+   "id": "8.1",
+   "check": "EVERY ATTRIBUTE HAS A NAME, A TYPE, AND A REQUIRED OR OPTIONAL DECISION",
+   "verdict": "pass",
+   "where": "design/db/dictionary.md; docs/planning/domain-model.md §8",
+   "note": "all 232 attributes have name, domain, SQLite type and required or optional (136 / 96), with what NULL means"
+  },
+  {
+   "id": "8.2",
+   "check": "ALL TYPES COME FROM ONE SHARED TYPE LIST",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §8; design/db/conventions.md",
+   "note": "one type list: ULID ids, amounts in whole paise of one currency INR (ISO 4217), instants in epoch ms UTC (RFC 3339 on the wire), local dates YYYY-MM-DD, percent × 10,000, codes from the contract enums"
+  },
+  {
+   "id": "8.3",
+   "check": "SIZE LIMITS ARE STATED FOR TEXT AND LIST ATTRIBUTES",
+   "verdict": "partial",
+   "where": "docs/planning/domain-model.md §8; design/db/dictionary.md",
+   "note": "31 of 32 text attributes have a maximum length; issuer_company.normalised_name has no CHECK of its own (it is derived from the company name, which has one); lists are not stored, and each contract list has a maximum page size"
+  },
+  {
+   "id": "8.4",
+   "check": "PERSONAL DATA MARKED",
+   "verdict": "pass",
+   "where": "design/db/dictionary.md Privacy; design/db/governance/classification.csv",
+   "note": "every attribute has a privacy class; personal data is only the e-mail address and the feedback message"
+  },
+  {
+   "id": "8.5",
+   "check": "ENUMERATIONS LISTED",
+   "verdict": "pass",
+   "where": "design/db/coverage/code-lists.csv; docs/planning/domain-model.md §8",
+   "note": "every allowed value with its meaning (123 values); a new value needs a contract and a database change request"
+  },
+  {
+   "id": "8.6",
+   "check": "DERIVED ATTRIBUTES MARKED",
+   "verdict": "pass",
+   "where": "design/db/coverage/data-requirements-inventory.csv (category derived); docs/planning/domain-model.md §8",
+   "note": "82 derived values, never stored, each with its formula (DBC-31)"
+  },
+  {
+   "id": "8.7",
+   "check": "AUDIT ATTRIBUTES",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §8; design/db/adr/0007-audit-columns-single-user.md",
+   "note": "created_at and updated_at on every changed table; no created-by / updated-by because the only writer is the owner (deviation recorded in ADR-0007)"
+  },
+  {
+   "id": "8.8",
+   "check": "TIME MEANING PER DATE",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §8; design/db/conventions.md",
+   "note": "_at = instant in UTC ms; _on = local date; month = local month; the domain of every date column says which"
+  },
+  {
+   "id": "8.9",
+   "check": "ROUNDING RULES",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §8; DBC-17",
+   "note": "amounts: whole paise, calculated amounts rounded once half-up; percents stored exactly with four decimals"
+  },
+  {
+   "id": "8.10",
+   "check": "MULTI-LANGUAGE FIELDS",
+   "verdict": "n/a",
+   "where": "docs/planning/domain-model.md §8; HO-FE-04",
+   "note": "English only; no translatable attribute"
+  },
+  {
+   "id": "8.11",
+   "check": "VALIDITY RULES",
+   "verdict": "pass",
+   "where": "design/db/dictionary.md Rule (CHECK)",
+   "note": "every attribute has its format, range or allowed values"
+  },
+  {
+   "id": "8.12",
+   "check": "DATA MINIMISATION CHECK",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §8; classification.csv",
+   "note": "the two personal attributes name the features that need them (e-mail address: FEAT-160, FEAT-233; feedback message: FEAT-210, FEAT-235); no other personal attribute"
+  }
+ ],
+ "counts": {
+  "pass": 21,
+  "partial": 1,
+  "n/a": 1
+ },
+ "result": "batch 10 CLOSED 2026-12-18 (both auditors PASS in round 1); documentation checklist 193 of 368",
+ "round_1": {
+  "commit": "c85d6570",
+  "agy": "TAG: RQ-DOC-B10 PASS — 23/23, no findings",
+  "opencode": "TAG: RQ-DOC-B10-OC PASS — 23/23, no findings"
+ }
+}

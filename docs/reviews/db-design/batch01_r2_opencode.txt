@@ -1,0 +1,44 @@
+1. Audited commit: 71c56fa8e625e413ae89dee21e019365d93144ce (HEAD of db-claude; fix commit 9e23dc76 is its parent). Read-only: no files written, no git writes, no DrawDB MCP. python3 -B
+design/db/tools/gen_docs.py --check → stale: none (exit 0). Checklist batch printed via design/db/checklist_audit/show_batch.py 1. Independent verdict.
+2. Verdict lines (120 ids, each exactly once)
+- PASS (110): S1-1.1, S1-1.2, S1-1.3, S1-1.4, S1-1.5, S1-1.6, S1-1.8, S1-2.1, S1-2.2, S1-2.3, S1-2.4, S1-2.5, S1-2.6, S1-2.7, S1-2.9, S1-2.10, S1-2.11, S1-2.12, S1-2.13, S1-3.1, S1-3.2, S1-3.3, S1-3.4, S3-
+  1.1, S3-1.2, S3-1.3, S3-1.4, S3-2.1 … S3-2.24 (all 24), S3-3.1, S3-3.2, S3-3.3, S3-3.4, S3-3.5, S3-4.1, S3-4.2, S3-4.3, S3-4.4, S3-4.5, S3-4.6, S3-5.1 … S3-5.5, S3-6.1 … S3-6.6, S3-7.1, S3-7.2, S3-7.4,
+  S3-8.1 … S3-8.4, S3-9.1, S3-9.2, S3-9.3, S3-10.1 … S3-10.6, S3-11.1 … S3-11.12, S3-11.14, S3-11.15, S3-12.1, S3-12.2, S3-12.3, S3-12.4, S3-12.5, S3-12.7, S3-12.8
+- N/A (1): S3-7.3 (single SQLite file ≤ 12.2 MB, no tenants, no time window — partitioning cannot apply; recorded as n/a in inputs/inputs_baseline.md §16)
+3. Findings (9 PARTIAL, 0 FAIL — most important first)
+#  id        V        what is missing / wrong                                                                        evidence looked at                         suggested fix
+1  S3-11.13  PARTIAL  Coverage % is computed and documented (94.3 % inputs, 100.0 % fields) but no stage-gate        coverage/README.md, inputs/                add one coverage line to the next gate record
+                      record reports it yet; coverage/README.md claims "the gate records cite this file" — no gate   inputs_baseline.md §12, greps of all gate  (this re-audit / Schema Lock) and to
+                      record (L0, L6, P7, DESIGN_JOURNEY) cites it                                                   records = 0 hits                           DESIGN_JOURNEY.md PART 4
+2  S1-4.2    PARTIAL  Exit gate not fully ticked: group 1 (S1-1.7) and group 4 (S1-4.1) remain open, yet Inputs      checklist S1 groups 1–4; logical/          close #3/#4 at batch 11 and build step 8; note
+                      opened (L0 closed 2026-12-09)                                                                  L0_entry_gate.md; inputs/inputs_baseline.  the ordering in the Schema Lock record
+                                                                                                                     md §17
+3  S1-1.7    PARTIAL  On-device "GO" run of the built schema not yet done. Correctly recorded as open with owner     inputs §17 O6; physical/P7_review_freeze.  none before build; then append GO evidence to
+                      and due point: inputs/inputs_baseline.md §17 O6 — owner backend lane + Developer, due build    md (73 tests, restore test pass)           verification/evidence-pack.md
+                      step 8
+4  S1-4.1    PARTIAL  Schema Lock record (entry criteria, schema baseline, review, decision, change control) not     standards_register.md last line;           write the Schema Lock record at batch 11
+                      written. Correctly recorded as open with due point: batch 11; standards_register.md "D15 …     checklist subtab 13 = last, order 13
+                      before Schema Lock"
+5  S1-3.5    PARTIAL  Register applied: standards_register.md maps all D1–D34 to where used or a reasoned n/a, and   standards_register.md (34 rows);           add "not in D1–D34 (checklist gap)" rows for
+                      the only "To check" entry (D15 migration linter) is correctly recorded with owner + due point  05_database.json references D1–D34         those 6, or leave as noted here
+                      (batch 11; inputs §17 O1). Residual: 6 checklist citations (ISO/IEC 25010, MoSCoW, W3C PROV-
+                      O, MADR 4.0, ISO/IEEE 15289, Barker/crow's foot) have no D1–D34 entry in the checklist's own
+                      register, so they cannot be cited — a checklist-side gap, not a design gap
+6  S1-2.8    PARTIAL  All three plan docs exist with real content and predate the P6 changesets; schema-plan.md      schema-plan.md, migration-plan.md, seed-   add one approval line to seed-data-plan.md
+                      records developer approval ("P1 also completed") and migration-plan.md records approval        data-plan.md, physical/
+                      before P6, but seed-data-plan.md carries no approval line (only "Planned at P0/P6")            P6_migrations_tests.md
+7  S3-12.6   PARTIAL  Shared-inputs groups 4–11 ticked except 11.13 (finding #1)                                     this report §2                             close #1
+8  S3-12.9   PARTIAL  Path gate groups 1–11 ticked except 11.13                                                      this report §2                             close #1
+9  S3-12.10  PARTIAL  Requirements Coverage did open (psrs v1.6 approved exists), but groups 1–12 not fully ticked   this report §2                             close #1
+                      (11.13)
+Closed since round 1 (spot-verified): all 15 round-1 FAILs now have evidence — sign-off (inputs §20), output line (inputs header), Path B choice (§1), stakeholder map (§2), data roles (§2), workload OLTP (
+§7), coverage tracker + field register (coverage/), data risks (§13), DPIA (§9), browse tool DBeaver (conventions.md §7), folder layout (design/db/ now has conventions, dictionary, coverage/, governance/,
+operations/, verification/, adr/), ADR-0001…0006 with options, SVGs per level, dictionary 17 tables / 205 columns / 0 without description, RPO-RTO-SLO in inputs §14 + P5_storage_security.md §6, psrs
+approval_record v1.6.
+4. Counts (total 120)
+- PASS: 110
+- PARTIAL: 9
+- FAIL: 0
+- N/A: 1
+- Total: 110 + 9 + 0 + 1 = 120 ✓
+TAG: DB-CHECKLIST-B1-R2-OC PASS-WITH-MINORS

@@ -1,0 +1,42 @@
+{
+ "id": "ADR-0028",
+ "title": "Git and GitHub hold the source, in one repository",
+ "version": "0.1.0+source-platform-written",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "owner": "the Developer",
+ "updatedOn": "2026-12-21",
+ "context": "The project has always used Git, one repository and GitHub, but no record said so.",
+ "drivers": [
+  "full history on every copy",
+  "AI agents and all our tools can use it",
+  "free checks, private weakness reports and push protection for a public project",
+  "one person maintains it"
+ ],
+ "options": [
+  {
+   "name": "Git on GitHub, public, personal account",
+   "for": "in use with all history, checks, tags and releases",
+   "against": "one supplier; no teams and no second approval"
+  },
+  {
+   "name": "another host",
+   "for": "less dependence on one supplier",
+   "against": "a move without any gain today; every copy of Git can move later"
+  }
+ ],
+ "outcome": "Git on GitHub: the Developer's choice, in use since the start. One repository holds the app, the engine, the contract, the database, the design and the records.",
+ "consequences": "The app, engine, contract and design of one change travel in one pull request. The region of the hosting is chosen by GitHub; no owner's data is in the repository.",
+ "access_per_folder": "One maintainer owns every folder (CODEOWNERS). Locked: design/frontend/stitch/confirmed/, contracts/, design/db/ change only by a change request; legacy/ is never changed; tools/ comes from the Developer's kit.",
+ "reversibility": "two-way",
+ "links": [
+  "docs/source-policy.json",
+  "ADR-0027",
+  "docs/adr/0001-folder-structure.md"
+ ],
+ "confirmation": "the rules on GitHub are exported to docs/source-policy.json and were tried on 2026-12-21",
+ "reopenWhen": "a second maintainer, a second repository, or a changed offer of GitHub",
+ "deciders": [
+  "the Developer",
+  "Claude (tech lead)"
+ ]
+}

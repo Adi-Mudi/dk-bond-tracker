@@ -1,0 +1,48 @@
+{
+  "id": "ADR-BE-0006",
+  "title": "The app shell authenticates to the engine with a per-run loopback nonce; the engine reaches Gmail as an OAuth 2.1 native client with PKCE; tokens live only in the Keystore",
+  "format": "MADR 4.0 fields in JSON (Born-JSON)",
+  "status": "proposed — accepted PROVISIONAL with the Stage 5 pass 1 lock (Developer's delegation of 2026-12-14)",
+  "date": "2026-12-15",
+  "deciders": "Developer (approver); backend-design lane (proposer)",
+  "stage": 5,
+  "context": "One owner, one phone, no accounts. The engine is a loopback HTTP server; other apps on the same phone and web pages in a browser can also reach 127.0.0.1. Gmail is an optional, consented connection. Security Plan SEC-02, SEC-11, SEC-14, SEC-15, SEC-18.",
+  "goal": "only this app's shell can call the engine; Gmail is used only with the owner's consent and its tokens cannot leak",
+  "data_sensitivity": "Confidential: holdings and amounts, the e-mail address, feedback text, Google tokens (inputs S2-L3-4.2)",
+  "failure_avoided": "another app or a browser page calling the engine (reading holdings or triggering sends); theft of Google tokens from the database file, a backup or a log",
+  "considered_options": [
+    {
+      "option": "Per-run CSPRNG nonce header + loopback bind; Google auth code + PKCE in the system browser; tokens in Keystore via a SecretStore port",
+      "verdict": "chosen"
+    },
+    {
+      "option": "No authentication on loopback",
+      "verdict": "rejected — any app on the phone can reach 127.0.0.1"
+    },
+    {
+      "option": "User accounts with passwords / passkeys",
+      "verdict": "rejected — one owner; the device and app lock already authenticate"
+    },
+    {
+      "option": "Tokens in SQLite (encrypted column)",
+      "verdict": "rejected — SEC-11; the database file is copied into backups"
+    }
+  ],
+  "decision_outcome": "auth-outline.json 1.1–2.4",
+  "consequences": {
+    "good": [
+      "no accounts to attack or recover",
+      "tokens never in the database or backups"
+    ],
+    "bad": [
+      "the SecretStore bridge to the shell is an extra integration (HO-S5-01)",
+      "a nonce leak inside the app process would grant full access until the next start"
+    ]
+  },
+  "confirmation": "Stage 5 pass 2 tests: no-nonce and wrong-nonce calls → 401 on all 48 protected operations; the two public ones reject a bad state / PKCE; no token in the database, logs or responses",
+  "links": [
+    "design/backend/auth-security/auth-outline.json",
+    "contracts/openapi.yaml",
+    "legacy/pre-professional/docs/planning/dk_bond_tracker_security_plan_v1.json (Security Plan v1.1.0 approved, BE-IN-08; read-only reference)"
+  ]
+}

@@ -1,0 +1,670 @@
+{
+ "id": "obs-checklist-batch01",
+ "kind": "checklist_audit_record",
+ "title": "Observability design checklist — batch 1: Observability Design overview (S1)",
+ "version": "0.1.0+closed-both-auditors",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/11_observability.json",
+  "md5": "0e2ad91a76a1f58605ca47216fe1e80a",
+  "rows": "S1 (90 of 698)"
+ },
+ "counts": {
+  "pass": 65,
+  "partial": 21,
+  "n/a": 2,
+  "pending": 2
+ },
+ "fixed_in_this_batch": [
+  "observability/observability-design.json 0.1.0-dev.1 (new)",
+  "observability/adr/0001-local-telemetry-no-otel.json (new)"
+ ],
+ "rows": [
+  {
+   "id": "S1-L1-1.1",
+   "title": "WHAT OBSERVABILITY MEANS",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — wording fixed",
+   "evidence": "observability/observability-design.json › overview_2026_12.meaning"
+  },
+  {
+   "id": "S1-L1-1.2",
+   "title": "OBSERVABILITY VS MONITORING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › overview_2026_12.vs_monitoring"
+  },
+  {
+   "id": "S1-L1-1.3",
+   "title": "QUESTIONS IT MUST ANSWER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › overview_2026_12.questions"
+  },
+  {
+   "id": "S1-L1-1.4",
+   "title": "LOGS — WHAT HAPPENED, IN WORDS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › overview_2026_12.logs"
+  },
+  {
+   "id": "S1-L1-1.5",
+   "title": "METRICS — HOW MUCH, HOW FAST, HOW OFTEN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › overview_2026_12.metrics"
+  },
+  {
+   "id": "S1-L1-1.6",
+   "title": "TRACES — ONE REQUEST’S PATH THROUGH THE SYSTEM",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › overview_2026_12.traces (adapted: requestId as trace id)"
+  },
+  {
+   "id": "S1-L1-1.7",
+   "title": "PROFILES OPTIONAL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › overview_2026_12.profiles"
+  },
+  {
+   "id": "S1-L1-1.8",
+   "title": "SIGNALS CORRELATED",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/observability-design.json › overview_2026_12.correlated (requestId joins reports, lines, jobs; metrics by operation / code / version; code not built)"
+  },
+  {
+   "id": "S1-L1-1.9",
+   "title": "TELEMETRY CONSUMERS",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — wording fixed",
+   "evidence": "observability/observability-design.json › overview_2026_12.consumers"
+  },
+  {
+   "id": "S1-L1-1.10",
+   "title": "SCOPE LISTED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › overview_2026_12.scope"
+  },
+  {
+   "id": "S1-L1-1.11",
+   "title": "DESIGN-ONLY BOUNDARY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › overview_2026_12.design_only"
+  },
+  {
+   "id": "S1-L1-1.12",
+   "title": "SUBTAB ORDER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › overview_2026_12.order"
+  },
+  {
+   "id": "S1-L1-2.1",
+   "title": "USER-CENTRIC FIRST",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › principles_2026_12.user_centric"
+  },
+  {
+   "id": "S1-L1-2.2",
+   "title": "SIGNAL FITS THE QUESTION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › principles_2026_12.fit"
+  },
+  {
+   "id": "S1-L1-2.3",
+   "title": "OPEN STANDARDS IN CODE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › principles_2026_12.open_standards: OTel not used in code (ADR-OBS-0001) — deliberate deviation"
+  },
+  {
+   "id": "S1-L1-2.4",
+   "title": "CONTEXT EVERYWHERE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › principles_2026_12.context"
+  },
+  {
+   "id": "S1-L1-2.5",
+   "title": "INSTRUMENTATION IN DEFINITION OF DONE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › principles_2026_12.dod"
+  },
+  {
+   "id": "S1-L1-2.6",
+   "title": "TELEMETRY IS A CONTRACT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › principles_2026_12.contract"
+  },
+  {
+   "id": "S1-L1-2.7",
+   "title": "SAMPLE, DON’T GO BLIND",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › principles_2026_12.sample"
+  },
+  {
+   "id": "S1-L1-2.8",
+   "title": "SECURE AND PRIVATE BY DEFAULT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › principles_2026_12.private"
+  },
+  {
+   "id": "S1-L1-2.9",
+   "title": "COST-AWARE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › principles_2026_12.cost"
+  },
+  {
+   "id": "S1-L2-3.1",
+   "title": "FORMAT",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › output_files_2026_12.format: planned in later batches"
+  },
+  {
+   "id": "S1-L2-3.2",
+   "title": "COUNT & NAMING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › output_files_2026_12.naming"
+  },
+  {
+   "id": "S1-L2-3.3",
+   "title": "LOCATION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › output_files_2026_12.location"
+  },
+  {
+   "id": "S1-L2-3.4",
+   "title": "VERSIONED",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — wording fixed",
+   "evidence": "observability/observability-design.json › output_files_2026_12.versioned"
+  },
+  {
+   "id": "S1-L2-3.5",
+   "title": "AS CODE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › output_files_2026_12.as_code"
+  },
+  {
+   "id": "S1-L2-3.6",
+   "title": "TELEMETRY REGISTRY",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › output_files_2026_12.registry: planned in later batches"
+  },
+  {
+   "id": "S1-L2-3.7",
+   "title": "INPUTS REGISTER",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › output_files_2026_12.inputs: planned in later batches"
+  },
+  {
+   "id": "S1-L2-3.8",
+   "title": "ERROR BUDGET POLICY FILE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › output_files_2026_12.budget_policy: planned in later batches"
+  },
+  {
+   "id": "S1-L2-3.9",
+   "title": "ADR FOLDER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › output_files_2026_12.adr"
+  },
+  {
+   "id": "S1-L2-3.10",
+   "title": "TEMPLATES FIXED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › output_files_2026_12.templates: planned in later batches"
+  },
+  {
+   "id": "S1-L2-3.11",
+   "title": "OBSERVABILITY FILES AT THE ROOT",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › output_files_2026_12.root: planned in later batches"
+  },
+  {
+   "id": "S1-L2-4.1",
+   "title": "OPENTELEMETRY BASELINE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_2026_12.otel: not adopted (ADR-OBS-0001)"
+  },
+  {
+   "id": "S1-L2-4.2",
+   "title": "W3C TRACE CONTEXT",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_2026_12.w3c"
+  },
+  {
+   "id": "S1-L2-4.3",
+   "title": "SEMANTIC CONVENTIONS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_2026_12.semconv"
+  },
+  {
+   "id": "S1-L2-4.4",
+   "title": "GOLDEN SIGNALS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_2026_12.golden"
+  },
+  {
+   "id": "S1-L2-4.5",
+   "title": "RED AND USE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_2026_12.red_use"
+  },
+  {
+   "id": "S1-L2-4.6",
+   "title": "SLO-BASED ALERTING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_2026_12.slo_alerting"
+  },
+  {
+   "id": "S1-L2-4.7",
+   "title": "SECURITY LOGGING BASELINE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_2026_12.security_logging"
+  },
+  {
+   "id": "S1-L2-4.8",
+   "title": "PRIVACY BY DEFAULT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_2026_12.privacy"
+  },
+  {
+   "id": "S1-L2-4.9",
+   "title": "WIRE FORMAT",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_2026_12.wire"
+  },
+  {
+   "id": "S1-L2-4.10",
+   "title": "LOG RECORD SHAPE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_2026_12.log_shape"
+  },
+  {
+   "id": "S1-L2-4.11",
+   "title": "METRIC FORMAT",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — wording fixed",
+   "evidence": "observability/observability-design.json › standards_2026_12.metric_format"
+  },
+  {
+   "id": "S1-L2-4.12",
+   "title": "SLO FORMAT",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_2026_12.slo_format: OpenSLO files in batch 7"
+  },
+  {
+   "id": "S1-L2-4.13",
+   "title": "TIME & SEVERITY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_2026_12.time_severity"
+  },
+  {
+   "id": "S1-L2-4.14",
+   "title": "STABILITY LEVELS RESPECTED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_2026_12.stability"
+  },
+  {
+   "id": "S1-L3-5.1",
+   "title": "ONE ERROR DEFINITION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › errors_2026_12.definition"
+  },
+  {
+   "id": "S1-L3-5.2",
+   "title": "SPAN STATUS RULE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › errors_2026_12.span_status"
+  },
+  {
+   "id": "S1-L3-5.3",
+   "title": "ERROR.TYPE ATTRIBUTE",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/observability-design.json › errors_2026_12.error_type (8 codes; catalog sync HO-OBS-01)"
+  },
+  {
+   "id": "S1-L3-5.4",
+   "title": "EXCEPTION RECORDED ONCE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › errors_2026_12.once"
+  },
+  {
+   "id": "S1-L3-5.5",
+   "title": "CALLER VS SERVER ERRORS",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/observability-design.json › errors_2026_12.caller_vs_server (companyLimitExceeded classified)"
+  },
+  {
+   "id": "S1-L3-5.6",
+   "title": "CONTRACT ERROR CODES REUSED",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/observability-design.json › errors_2026_12.contract_codes (8 codes; catalog sync HO-OBS-01)"
+  },
+  {
+   "id": "S1-L3-5.7",
+   "title": "ERROR REFERENCE FOR USERS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › errors_2026_12.user_reference"
+  },
+  {
+   "id": "S1-L3-5.8",
+   "title": "SILENT FAILURES COUNTED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › errors_2026_12.silent"
+  },
+  {
+   "id": "S1-L3-5.9",
+   "title": "CLIENT ERRORS CAPTURED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › errors_2026_12.client: client capture designed in batch 6"
+  },
+  {
+   "id": "S1-L3-6.1",
+   "title": "OBSERVABILITY OWNER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › roles_2026_12.owner"
+  },
+  {
+   "id": "S1-L3-6.2",
+   "title": "SERVICE OWNERS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › roles_2026_12.service_owners"
+  },
+  {
+   "id": "S1-L3-6.3",
+   "title": "PLATFORM TEAM",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › roles_2026_12.platform"
+  },
+  {
+   "id": "S1-L3-6.4",
+   "title": "PRODUCT OWNS TARGETS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › roles_2026_12.targets"
+  },
+  {
+   "id": "S1-L3-6.5",
+   "title": "REVIEWERS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › roles_2026_12.reviewers"
+  },
+  {
+   "id": "S1-L3-6.6",
+   "title": "PRIVACY SIGN-OFF",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › roles_2026_12.privacy"
+  },
+  {
+   "id": "S1-L3-6.7",
+   "title": "RACI RECORDED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › roles_2026_12.raci"
+  },
+  {
+   "id": "S1-L3-6.8",
+   "title": "DECISIONS AS ADRS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › roles_2026_12.adrs"
+  },
+  {
+   "id": "S1-L3-7.1",
+   "title": "MATURITY BASELINE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › management_2026_12.maturity"
+  },
+  {
+   "id": "S1-L3-7.2",
+   "title": "MONITORING & EVENT PRACTICE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › management_2026_12.event_types"
+  },
+  {
+   "id": "S1-L3-7.3",
+   "title": "SECURITY MONITORING SPLIT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › management_2026_12.security_split"
+  },
+  {
+   "id": "S1-L3-7.4",
+   "title": "REVIEW CADENCE PLANNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › management_2026_12.review_cadence"
+  },
+  {
+   "id": "S1-L3-7.5",
+   "title": "CHANGE CONTROL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › management_2026_12.change_control"
+  },
+  {
+   "id": "S1-L3-7.6",
+   "title": "SUCCESS MEASURES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › management_2026_12.success"
+  },
+  {
+   "id": "S1-L4-8.1",
+   "title": "LOGS ONLY",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "by design, not built: observability/observability-design.json › errors_avoided.logs_only"
+  },
+  {
+   "id": "S1-L4-8.2",
+   "title": "NO CORRELATION",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "by design, not built: observability/observability-design.json › errors_avoided.no_correlation"
+  },
+  {
+   "id": "S1-L4-8.3",
+   "title": "VENDOR LOCK-IN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: observability/observability-design.json › errors_avoided.lock_in"
+  },
+  {
+   "id": "S1-L4-8.4",
+   "title": "ALERT ON EVERYTHING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: observability/observability-design.json › errors_avoided.alert_everything"
+  },
+  {
+   "id": "S1-L4-8.5",
+   "title": "NO SLO",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: observability/observability-design.json › errors_avoided.no_slo"
+  },
+  {
+   "id": "S1-L4-8.6",
+   "title": "PII IN TELEMETRY",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "by design, not built: observability/observability-design.json › errors_avoided.pii"
+  },
+  {
+   "id": "S1-L4-8.7",
+   "title": "UNBOUNDED CARDINALITY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: observability/observability-design.json › errors_avoided.cardinality"
+  },
+  {
+   "id": "S1-L4-8.8",
+   "title": "ADDED AFTER THE FIRST OUTAGE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: observability/observability-design.json › errors_avoided.after_outage"
+  },
+  {
+   "id": "S1-L4-8.9",
+   "title": "DASHBOARD SPRAWL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: observability/observability-design.json › errors_avoided.dashboard_sprawl"
+  },
+  {
+   "id": "S1-L4-8.10",
+   "title": "NO OWNER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: observability/observability-design.json › errors_avoided.no_owner"
+  },
+  {
+   "id": "S1-L4-8.11",
+   "title": "TOOL BEFORE QUESTIONS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: observability/observability-design.json › errors_avoided.tool_first"
+  },
+  {
+   "id": "S1-L4-8.12",
+   "title": "200 MEANS SUCCESS",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "by design, not built: observability/observability-design.json › errors_avoided.status_200"
+  },
+  {
+   "id": "S1-L4-8.13",
+   "title": "EVERY 4XX AN ERROR",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: observability/observability-design.json › errors_avoided.every_4xx"
+  },
+  {
+   "id": "S1-L4-8.14",
+   "title": "SAME EXCEPTION LOGGED EVERYWHERE",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "by design, not built: observability/observability-design.json › errors_avoided.logged_everywhere"
+  },
+  {
+   "id": "S1-L4-8.15",
+   "title": "HIGH-CARDINALITY ERROR.TYPE",
+   "verdict": "pass",
+   "note": "round 1 (AGY)",
+   "evidence": "avoided by rule: observability/observability-design.json › errors_avoided.high_card_error_type (8 contract codes)"
+  },
+  {
+   "id": "S1-L4-8.16",
+   "title": "SWALLOWED ERRORS",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "by design, not built: observability/observability-design.json › errors_avoided.swallowed"
+  },
+  {
+   "id": "S1-L4-8.17",
+   "title": "DEPENDENCY FAILURES EXCLUDED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: observability/observability-design.json › errors_avoided.dependency_excluded"
+  },
+  {
+   "id": "S1-L4-8.18",
+   "title": "BACKGROUND WORK INVISIBLE",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "by design, not built: observability/observability-design.json › errors_avoided.background_invisible"
+  },
+  {
+   "id": "S1-L4-9.1",
+   "title": "REGISTER APPLIED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › gate_2026_12.register"
+  },
+  {
+   "id": "S1-L4-9.2",
+   "title": "SHARED RULES SIGNED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "observability/observability-design.json › gate_2026_12.signed (PROVISIONAL)"
+  },
+  {
+   "id": "S1-L4-9.3",
+   "title": "GATE",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "gate: overview complete when this batch closes and the Developer signs"
+  }
+ ],
+ "round_1": {
+  "commit": "b5215519",
+  "agy": "TAG: OBS-CHECKLIST-B1 FAIL — 12 disagreements: 7 vs 8 error codes (companyLimitExceeded), metrics_summary claimed to carry requestId, avoided-error rows stated as built + 4 MINOR",
+  "opencode": "TAG: OBS-CHECKLIST-B1-OC PASS at 73b7ce9e — 90/90, 0 findings",
+  "dispositions": [
+   "8 contract codes everywhere; HO-OBS-01 to sync the back-end catalog (locked → change request)",
+   "correlation reworded; avoided rows marked \"by design (built in Implementation)\" and partial; 8.15 kept pass (a rule, not code)",
+   "wording: request id on request / error lines, auditors consumer, ADR versioning, rssMb"
+  ]
+ },
+ "round_2": {
+  "commit": "73b7ce9e",
+  "agy": "TAG: OBS-CHECKLIST-B1R2 PASS — all items"
+ },
+ "result": "batch 1 CLOSED 2026-12-17 (both auditors PASS)"
+}

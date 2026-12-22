@@ -1,0 +1,150 @@
+{
+ "id": "test-plan-batch02",
+ "title": "Test Plan checklist batch 2 — groups 7, 8, 9",
+ "version": "0.1.0+both-auditors-passed",
+ "date": "2026-12-18",
+ "checklist": "tools/checklists/requirements/07_test-plan.json",
+ "audited_file": "docs/planning/test-plan.md (chapters 7–15) and docs/adr/0003-test-tools.md",
+ "rows": [
+  {
+   "id": "7.1",
+   "check": "QA lead and product owner walk the pass 1 records (scope, test items, objectives, risk register, test levels and the run schedule); every finding is recorded and open findings = 0",
+   "verdict": "pass",
+   "where": "docs/reviews/test-plan/batch01-outline.json round_1, round_2",
+   "note": "walked by the PM with AGY and OpenCode in two rounds; the Developer (QA lead and product owner) confirms PROVISIONALLY, final at 6.2"
+  },
+  {
+   "id": "7.2",
+   "check": "A lock record in docs/planning/locks/ names this subtab, pass 1, version v0.N.0, the SHA-256 of every pass 1 record and the approver's name, role and date; a pass without a signed lock record is not locked",
+   "verdict": "pass",
+   "where": "docs/planning/locks/test-plan-pass1-v0.1.0.json",
+   "note": "subtab, pass 1, v0.1.0, SHA-256 of chapters 1–6, PROVISIONAL approver, date"
+  },
+  {
+   "id": "7.3",
+   "check": "The first pass 2 commit on this subtab is dated after the pass 1 lock date; pass 2 items started before the lock = 0",
+   "verdict": "pass",
+   "where": "git: lock edc8b139 2026-12-18 01:38; first pass-2 commit is this batch",
+   "note": "0 pass 2 items before the lock"
+  },
+  {
+   "id": "7.4",
+   "check": "After the lock, a change to pass 1 content has a change request with its impact on pass 2 and a new lock record v0.N+1.0; pass 1 edits without one = 0",
+   "verdict": "pass",
+   "where": "lock record › rules; check_locks.py",
+   "note": "no change to chapters 1–6 since the lock (check: 0 problems); the rule and the expected change requests are written"
+  },
+  {
+   "id": "8.1",
+   "check": "One tool per level, selected and recorded in an ADR (Example: the selected back-end test framework, and Flutter's own test packages for the front end)",
+   "verdict": "pass",
+   "where": "docs/adr/0003-test-tools.md; §7.1",
+   "note": "one tool per level, one per language at L1"
+  },
+  {
+   "id": "8.2",
+   "check": "The planned share of tests per level is written (Example: ≥ 70% unit, ≤ 10% end-to-end)",
+   "verdict": "pass",
+   "where": "§7.2",
+   "note": "≥ 70 % unit, about 20 %, ≤ 10 % (api-detail S4-L5-7.3)"
+  },
+  {
+   "id": "8.3",
+   "check": "Code review and static analysis are named as test activities with their own pass rules",
+   "verdict": "pass",
+   "where": "§7.3",
+   "note": "code review, ruff, flutter analyze, import-linter, contract lint, each with a pass rule"
+  },
+  {
+   "id": "8.4",
+   "check": "Each selected test tool fails one run on a planted defect before its results are trusted",
+   "verdict": "pass",
+   "where": "§7.4",
+   "note": "planted fault per tool, recorded in the test report"
+  },
+  {
+   "id": "8.5",
+   "check": "High-risk areas are tested or reviewed by someone other than the author",
+   "verdict": "pass",
+   "where": "§7.5",
+   "note": "AGY or OpenCode review high-risk tests; the writer never closes its own review"
+  },
+  {
+   "id": "9.1",
+   "check": "A target for each layer; the service layer has the highest target because it holds the business rules",
+   "verdict": "pass",
+   "where": "§8.1",
+   "note": "services and rules.py highest (90 % branches)"
+  },
+  {
+   "id": "9.2",
+   "check": "One global number hides weak spots; a target is stated for each layer (Example: service ≥ 90% branch, controller ≥ 80%, widgets ≥ 70%)",
+   "verdict": "pass",
+   "where": "§8.1",
+   "note": "per-layer targets, no global number"
+  },
+  {
+   "id": "9.3",
+   "check": "Each criterion in a feature spec maps to at least one test, and the traceability matrix row shows which",
+   "verdict": "pass",
+   "where": "§8.2",
+   "note": "every version-1 criterion → a named test; the traceability list shows test, run, build"
+  },
+  {
+   "id": "9.4",
+   "check": "Techniques per risk level are named: equivalence partitions, boundary values, decision tables, state transitions, pairwise, error guessing, exploratory sessions",
+   "verdict": "pass",
+   "where": "§8.3",
+   "note": "techniques per risk level, with three verified examples (DBC-05, PF-E3, DBC-29)"
+  },
+  {
+   "id": "9.5",
+   "check": "The back end is tested against the contract; the front end is tested against the mock generated from it",
+   "verdict": "partial",
+   "where": "§8.4",
+   "note": "engine against the contract (L4); app against a Dart fake from the contract examples; the separate mock server is open in HO-CT-16 (Developer); Pact not used (S4-L5-7.12)"
+  },
+  {
+   "id": "9.6",
+   "check": "Every bug fix adds a test that fails without the fix",
+   "verdict": "pass",
+   "where": "§8.7",
+   "note": "fix complete only with a failing-then-passing test"
+  },
+  {
+   "id": "9.7",
+   "check": "Mutation or planted-defect results for the service layer meet a written threshold (Example: ≥ 70% mutants killed)",
+   "verdict": "pass",
+   "where": "§8.5",
+   "note": "mutmut ≥ 70 % killed on the services before each release"
+  },
+  {
+   "id": "9.8",
+   "check": "API operations are tested with generated inputs from the contract, with the number of cases per operation written",
+   "verdict": "pass",
+   "where": "§8.6",
+   "note": "100 generated requests per operation per merge, 1,000 weekly"
+  }
+ ],
+ "counts": {
+  "pass": 16,
+  "partial": 1
+ },
+ "result": "batch 2 CLOSED 2026-12-18 (both auditors PASS)",
+ "round_1": {
+  "commit": "7e10f1ca",
+  "agy": "TAG: TP-CHECKLIST-B2 FAIL — 16 of 17; 9.5 mock server not chosen (HO-CT-16); ADR lists; planted faults per tool; code fences",
+  "dispositions": [
+   "9.5 partial; §8.4 and ADR-0003 name HO-CT-16 as open",
+   "ADR-0003 lists contract lint, security scans and the app-side fake",
+   "§7.4 one planted fault per tool",
+   "§9.2 scans aligned with the security design (every PR, blocking high, and weekly)",
+   "code-fence guard not added: the plan has no code fences; recorded as known limit"
+  ]
+ },
+ "round_2": {
+  "commit": "da46d641 (rebuilt as 215a54d4 with the same 4 files; 15 unrelated untracked files had been added by mistake and were removed)",
+  "agy": "TAG: TP-CHECKLIST-B2R2 PASS — 17/17",
+  "opencode": "TAG: TP-CHECKLIST-B2R2-OC PASS — 17/17"
+ }
+}

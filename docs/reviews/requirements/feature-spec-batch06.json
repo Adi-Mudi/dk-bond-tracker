@@ -1,0 +1,537 @@
+{
+ "id": "requirements-feature-spec-batch06",
+ "title": "Requirements audit (step 4.2) — feature-spec checklist batch 6 (step 4.2 batch 43), Impact & Launch subtab (70 checks)",
+ "version": "0.1.0+both-auditors-passed",
+ "date": "2026-12-19",
+ "checklist": "tools/checklists/requirements/08_feature-spec.json (subtab 4 Impact & Launch; once per project)",
+ "approach": "Rules into the template (README §11: §4 dependencies, §12 six parts), the scaffold derives the §4 dependency lines (operation → features, table → other operations, two-level feature grid from the map), the lint 1.5.0 checks §4 lines against the sources and the §12 parts; the pilot FEAT-009 0.7.0 shows them. Migration, parallel-window and rollout-stage checks do not apply to this feature (no schema or contract change, sideloaded APK); the template states each rule for a feature where they apply.",
+ "changed_files": [
+  "docs/specs/README.md §11",
+  "docs/reviews/requirements/gen_feature_spec.py (dependencies)",
+  "docs/reviews/requirements/check_feature_specs.py 1.5.0",
+  "docs/specs/FEAT-009.md 0.7.1 (§4 dependencies, §12)"
+ ],
+ "findings": [
+  {
+   "id": "D43-F-01",
+   "kind": "MINOR (AGY round 1)",
+   "what": "§4 result line called FEAT-198 downstream of FEAT-200; DS-05 row missed FR-010; the how-to title was not the user docs plan's",
+   "fix": "FEAT-198 named as FEAT-200's other prerequisite; DS-05 names FR-006 and FR-010; 'How to Fetch the facts of one ISIN'"
+  }
+ ],
+ "for_the_developer": [
+  "OQ-13 (with OQ-02): the success measure and its review date for each feature (8.2, 8.4, 9.3)"
+ ],
+ "not_changed": "the front-end design, the contract; no workflow, GitHub issue or label changed",
+ "rows": [
+  {
+   "id": "1.1",
+   "check": "FUNCTIONAL SECTIONS COMPLETE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2–§8",
+   "note": "§2, §3, §4, §5, §6, §7, §8 written; the Functional exit passed in batches 2–4"
+  },
+  {
+   "id": "1.2",
+   "check": "MAP AND CONTRACT CURRENT",
+   "verdict": "partial",
+   "where": "docs/specs/FEAT-009.md §2–§8",
+   "note": "the map is current (scaffold --check); the contract is at its PROVISIONAL baseline 0.4.3, its baseline tag is written at landing"
+  },
+  {
+   "id": "2.1",
+   "check": "OPERATION → TABLES",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §4 Dependencies",
+   "note": "scaffold-derived operation → features, table → other operations, two-level feature grid; clients listed (the app only, A5, EX-8); what crosses each link written; no unknown client"
+  },
+  {
+   "id": "2.2",
+   "check": "TABLE → OTHER OPERATIONS",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §4 Dependencies",
+   "note": "each table with every other operation that reads or writes it"
+  },
+  {
+   "id": "2.3",
+   "check": "NAME EXACTLY WHAT CHANGES",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §4 Dependencies",
+   "note": "scaffold-derived operation → features, table → other operations, two-level feature grid; clients listed (the app only, A5, EX-8); what crosses each link written; no unknown client"
+  },
+  {
+   "id": "2.4",
+   "check": "FOLLOW DEPENDENTS OF DEPENDENTS",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §4 Dependencies",
+   "note": "two levels: FEAT-200 → FEAT-009, and FEAT-198 through FEAT-200"
+  },
+  {
+   "id": "2.5",
+   "check": "EVERY CLIENT OF THE CONTRACT LISTED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §4 Dependencies",
+   "note": "scaffold-derived operation → features, table → other operations, two-level feature grid; clients listed (the app only, A5, EX-8); what crosses each link written; no unknown client"
+  },
+  {
+   "id": "2.6",
+   "check": "UNKNOWN CLIENTS ARE A FINDING",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §4 Dependencies",
+   "note": "scaffold-derived operation → features, table → other operations, two-level feature grid; clients listed (the app only, A5, EX-8); what crosses each link written; no unknown client"
+  },
+  {
+   "id": "2.7",
+   "check": "DEPENDENCY GRID BUILT",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §4 Dependencies",
+   "note": "the feature grid (rows depend on columns)"
+  },
+  {
+   "id": "2.8",
+   "check": "A LINK IS A REASON TO LOOK, NOT PROOF OF BREAKAGE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §4 Dependencies",
+   "note": "what crosses each link and whether this change crosses it"
+  },
+  {
+   "id": "3.1",
+   "check": "BREAKING-CHANGE TEST — TICK EACH CONDITION THAT APPLIES",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Breaking-change test",
+   "note": "each of the five conditions answered 'no'; not breaking — no contract change"
+  },
+  {
+   "id": "3.2",
+   "check": "REMOVES OR RENAMES A FIELD, ENDPOINT, OR PARAMETER",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Breaking-change test",
+   "note": "each of the five conditions answered 'no'; not breaking — no contract change"
+  },
+  {
+   "id": "3.3",
+   "check": "ADDS A REQUIRED INPUT",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Breaking-change test",
+   "note": "each of the five conditions answered 'no'; not breaking — no contract change"
+  },
+  {
+   "id": "3.4",
+   "check": "TIGHTENS VALIDATION",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Breaking-change test",
+   "note": "each of the five conditions answered 'no'; not breaking — no contract change"
+  },
+  {
+   "id": "3.5",
+   "check": "CHANGES A FIELD'S TYPE OR MEANING",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Breaking-change test",
+   "note": "each of the five conditions answered 'no'; not breaking — no contract change"
+  },
+  {
+   "id": "3.6",
+   "check": "ALTERS STATUS CODES, ERROR SHAPES, OR EVENT BEHAVIOUR",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Breaking-change test",
+   "note": "each of the five conditions answered 'no'; not breaking — no contract change"
+  },
+  {
+   "id": "4.1",
+   "check": "RELEASE A NEW MAJOR VERSION OF THE CONTRACT",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Parallel window",
+   "note": "not applicable — no breaking change; one client ships with the engine (EX-8); docs/specs/README.md §11 states the rule for a breaking change"
+  },
+  {
+   "id": "4.2",
+   "check": "RUN BOTH VERSIONS IN PARALLEL — WINDOW LENGTH RECORDED BEFORE SHIPPING",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Parallel window",
+   "note": "not applicable — no breaking change; one client ships with the engine (EX-8); docs/specs/README.md §11 states the rule for a breaking change"
+  },
+  {
+   "id": "4.3",
+   "check": "PUBLISH MIGRATION GUIDANCE FOR EVERY CLIENT",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Parallel window",
+   "note": "not applicable — no breaking change; one client ships with the engine (EX-8); docs/specs/README.md §11 states the rule for a breaking change"
+  },
+  {
+   "id": "5.1",
+   "check": "DATA MIGRATION — WORK THROUGH EVERY CHECK BELOW",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Data migration; docs/specs/README.md §11 part 3",
+   "note": "not applicable for this feature — no schema change; the template lists all 14 migration rules for a feature that changes the schema"
+  },
+  {
+   "id": "5.2",
+   "check": "WRITE WHAT THE MIGRATION DOES",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Data migration; docs/specs/README.md §11 part 3",
+   "note": "not applicable for this feature — no schema change; the template lists all 14 migration rules for a feature that changes the schema"
+  },
+  {
+   "id": "5.3",
+   "check": "STATE WHETHER THE MIGRATION IS REVERSIBLE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Data migration; docs/specs/README.md §11 part 3",
+   "note": "not applicable for this feature — no schema change; the template lists all 14 migration rules for a feature that changes the schema"
+  },
+  {
+   "id": "5.4",
+   "check": "STATE WHAT HAPPENS TO EXISTING ROWS",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Data migration; docs/specs/README.md §11 part 3",
+   "note": "not applicable for this feature — no schema change; the template lists all 14 migration rules for a feature that changes the schema"
+  },
+  {
+   "id": "5.5",
+   "check": "TEST ON STAGING WITH A PRODUCTION-SIZE DATASET",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Data migration; docs/specs/README.md §11 part 3",
+   "note": "not applicable for this feature — no schema change; the template lists all 14 migration rules for a feature that changes the schema"
+  },
+  {
+   "id": "5.6",
+   "check": "TAKE AND VERIFY A BACKUP IMMEDIATELY BEFORE THE MIGRATION",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Data migration; docs/specs/README.md §11 part 3",
+   "note": "not applicable for this feature — no schema change; the template lists all 14 migration rules for a feature that changes the schema"
+  },
+  {
+   "id": "5.7",
+   "check": "ROLLBACK SCRIPT WRITTEN AND EXERCISED ON REAL DATA",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Data migration; docs/specs/README.md §11 part 3",
+   "note": "not applicable for this feature — no schema change; the template lists all 14 migration rules for a feature that changes the schema"
+  },
+  {
+   "id": "5.8",
+   "check": "ASSESS LOCKING AND SET A LOCK TIMEOUT",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Data migration; docs/specs/README.md §11 part 3",
+   "note": "not applicable for this feature — no schema change; the template lists all 14 migration rules for a feature that changes the schema"
+  },
+  {
+   "id": "5.9",
+   "check": "BACKFILL TABLES ABOVE 100,000 ROWS IN BATCHED, RESTARTABLE JOBS",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Data migration; docs/specs/README.md §11 part 3",
+   "note": "not applicable for this feature — no schema change; the template lists all 14 migration rules for a feature that changes the schema"
+  },
+  {
+   "id": "5.10",
+   "check": "USE EXPAND-AND-CONTRACT FOR RENAMES AND REMOVALS",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Data migration; docs/specs/README.md §11 part 3",
+   "note": "not applicable for this feature — no schema change; the template lists all 14 migration rules for a feature that changes the schema"
+  },
+  {
+   "id": "5.11",
+   "check": "DELAY DESTRUCTIVE STEPS — NEVER DROP IN THE SAME RELEASE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Data migration; docs/specs/README.md §11 part 3",
+   "note": "not applicable for this feature — no schema change; the template lists all 14 migration rules for a feature that changes the schema"
+  },
+  {
+   "id": "5.12",
+   "check": "ONE SCHEMA CHANGE PER MIGRATION FILE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Data migration; docs/specs/README.md §11 part 3",
+   "note": "not applicable for this feature — no schema change; the template lists all 14 migration rules for a feature that changes the schema"
+  },
+  {
+   "id": "5.13",
+   "check": "VERIFY BACKFILLED DATA BEFORE SWITCHING READS TO IT",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Data migration; docs/specs/README.md §11 part 3",
+   "note": "not applicable for this feature — no schema change; the template lists all 14 migration rules for a feature that changes the schema"
+  },
+  {
+   "id": "5.14",
+   "check": "MONITOR DURING THE MIGRATION AND SET AN ERROR-RATE THRESHOLD",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Data migration; docs/specs/README.md §11 part 3",
+   "note": "not applicable for this feature — no schema change; the template lists all 14 migration rules for a feature that changes the schema"
+  },
+  {
+   "id": "6.1",
+   "check": "LIST TESTS THAT NEED TO CHANGE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Downstream impact",
+   "note": "answered with a decision, who and when"
+  },
+  {
+   "id": "6.2",
+   "check": "LIST ACCEPTANCE CRITERIA THAT NEED REWRITING",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Downstream impact",
+   "note": "answered with a decision, who and when"
+  },
+  {
+   "id": "6.3",
+   "check": "DECISION RECORDED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Downstream impact",
+   "note": "answered with a decision, who and when"
+  },
+  {
+   "id": "6.4",
+   "check": "ESTIMATE STORED-DATA VOLUME FOR EVERY NEW TABLE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Downstream impact",
+   "note": "no new table; growth of the save path inside the capacity design (≤ 500 bonds, NFR-CAP-001)"
+  },
+  {
+   "id": "6.5",
+   "check": "SECURITY IMPACT",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Downstream impact",
+   "note": "no new entry point; boundary TB3 already in the threat model"
+  },
+  {
+   "id": "6.6",
+   "check": "PRIVACY IMPACT",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Downstream impact",
+   "note": "answered with a decision, who and when"
+  },
+  {
+   "id": "6.7",
+   "check": "STORE AND LEGAL IMPACT",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Downstream impact",
+   "note": "answered with a decision, who and when"
+  },
+  {
+   "id": "6.8",
+   "check": "COST IMPACT",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Downstream impact",
+   "note": "answered with a decision, who and when"
+  },
+  {
+   "id": "6.9",
+   "check": "SUPPORT AND DOCS IMPACT",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Downstream impact",
+   "note": "answered with a decision, who and when"
+  },
+  {
+   "id": "6.10",
+   "check": "OLD APP VERSIONS",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Downstream impact",
+   "note": "no old app version in use; a minimum-version rule is open (security 16.3)"
+  },
+  {
+   "id": "7.1",
+   "check": "ADDITIVE CHANGES ARE SAFE — CONFIRM ALL THREE BEFORE SKIPPING DEPRECATION",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Additive changes",
+   "note": "the three confirmations given"
+  },
+  {
+   "id": "7.2",
+   "check": "NO EXISTING FIELD REMOVED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Additive changes",
+   "note": "the three confirmations given"
+  },
+  {
+   "id": "7.3",
+   "check": "NO EXISTING PARAMETER MADE REQUIRED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Additive changes",
+   "note": "the three confirmations given"
+  },
+  {
+   "id": "7.4",
+   "check": "NO EXISTING BEHAVIOUR ALTERED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Additive changes",
+   "note": "the three confirmations given"
+  },
+  {
+   "id": "8.1",
+   "check": "ANALYTICS EVENTS LISTED WITH STABLE CODES",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Launch records",
+   "note": "none — no analytics (ADR-OBS-0001); evidence from the local log"
+  },
+  {
+   "id": "8.2",
+   "check": "SUCCESS METRIC WITH A NUMBER AND A DATE",
+   "verdict": "partial",
+   "where": "docs/specs/FEAT-009.md §12 Launch records",
+   "note": "open — the success measure of every feature is the Developer's question OQ-13 (with OQ-02)"
+  },
+  {
+   "id": "8.3",
+   "check": "ROLLOUT LINE RECORDED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Launch records",
+   "note": "answered or 'not applicable' with the reason"
+  },
+  {
+   "id": "8.4",
+   "check": "POST-LAUNCH REVIEW DATE SET",
+   "verdict": "partial",
+   "where": "docs/specs/FEAT-009.md §12 Launch records",
+   "note": "set with the success measure (OQ-13)"
+  },
+  {
+   "id": "8.5",
+   "check": "GUARDRAIL METRICS",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Launch records",
+   "note": "0 crashes in the soak (NFR-REL-003); every answer within 30 s (XC-14)"
+  },
+  {
+   "id": "8.6",
+   "check": "EXPERIMENT DESIGN",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Launch records",
+   "note": "answered or 'not applicable' with the reason"
+  },
+  {
+   "id": "8.7",
+   "check": "HEALTH SIGNALS AND ALERTS",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Launch records",
+   "note": "answered or 'not applicable' with the reason"
+  },
+  {
+   "id": "8.8",
+   "check": "ROLLBACK PATH",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Launch records",
+   "note": "roll forward (DC-004); the lookup stores nothing"
+  },
+  {
+   "id": "8.9",
+   "check": "FLAG REMOVAL DATE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Launch records",
+   "note": "answered or 'not applicable' with the reason"
+  },
+  {
+   "id": "8.10",
+   "check": "ROLLOUT STAGES",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Launch records",
+   "note": "not applicable — sideloaded APK, all at once (ADR-0007); no web app"
+  },
+  {
+   "id": "8.11",
+   "check": "KILL SWITCH TESTED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Launch records",
+   "note": "answered or 'not applicable' with the reason"
+  },
+  {
+   "id": "8.12",
+   "check": "STORE REVIEW LEAD TIME",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Launch records",
+   "note": "not applicable — GitHub Releases, no store review"
+  },
+  {
+   "id": "8.13",
+   "check": "USER COMMUNICATION",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Launch records",
+   "note": "answered or 'not applicable' with the reason"
+  },
+  {
+   "id": "8.14",
+   "check": "SUPPORT BRIEFED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Launch records",
+   "note": "answered or 'not applicable' with the reason"
+  },
+  {
+   "id": "8.15",
+   "check": "LOCALISED BEFORE LAUNCH",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Launch records",
+   "note": "English only"
+  },
+  {
+   "id": "8.16",
+   "check": "SUNSET PLAN FOR REMOVALS",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Launch records",
+   "note": "answered or 'not applicable' with the reason"
+  },
+  {
+   "id": "9.1",
+   "check": "UNKNOWN CLIENTS IGNORED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §4, §12",
+   "note": "avoided"
+  },
+  {
+   "id": "9.2",
+   "check": "MIGRATION IN ONE RELEASE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §4, §12",
+   "note": "avoided"
+  },
+  {
+   "id": "9.3",
+   "check": "NO SUCCESS METRIC",
+   "verdict": "partial",
+   "where": "docs/specs/FEAT-009.md §4, §12",
+   "note": "not yet avoided — the success measure is open (OQ-13)"
+  },
+  {
+   "id": "9.4",
+   "check": "NO GUARDRAIL",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §4, §12",
+   "note": "avoided"
+  },
+  {
+   "id": "9.5",
+   "check": "OLD APP BROKEN",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §4, §12",
+   "note": "avoided — app and engine ship together (EX-8)"
+  },
+  {
+   "id": "10.1",
+   "check": "ALL GROUPS TICKED",
+   "verdict": "pass",
+   "where": "this record",
+   "note": "groups 1–9 each have a verdict"
+  },
+  {
+   "id": "10.2",
+   "check": "EXIT TICKS",
+   "verdict": "partial",
+   "where": "this record",
+   "note": "impact assessed with recorded decisions; the launch records are complete except the success measure (OQ-13)"
+  }
+ ],
+ "counts": {
+  "pass": 65,
+  "partial": 5
+ },
+ "result": "feature-spec batch 6 CLOSED 2026-12-19 (both auditors PASS); Impact & Launch subtab complete; feature-spec checklist 318 of 389",
+ "round_1": {
+  "commit": "71b416a9",
+  "agy": "TAG: RQ-FS-B6 PASS-WITH-MINORS — 70/70; MINOR 1 FEAT-198 direction, FR-010 in DS-05 row, how-to title",
+  "opencode": "TAG: RQ-FS-B6-OC PASS-WITH-MINORS — 70/70; MINOR 1 the how-to article name was not the user docs plan's (same as AGY's third point)",
+  "dispositions": [
+   "AGY 1 fixed as D43-F-01; FEAT-009 0.7.1",
+   "OpenCode 1: same fix as D43-F-01 (3d542a39)"
+  ]
+ },
+ "round_2": {
+  "commit": "a5bf988b",
+  "agy": "TAG: RQ-FS-B6R2 PASS — 70/70, three minors verified",
+  "opencode": "TAG: RQ-FS-B6R2-OC PASS — three fixes correct, diff scope exact"
+ }
+}

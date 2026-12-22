@@ -1,0 +1,304 @@
+{
+ "id": "fe-checklist-batch01",
+ "kind": "checklist_audit_record",
+ "title": "Front-end design checklist — batch 1: Overview (S1)",
+ "version": "0.1.1+files-moved-to-the-new-folder-plan",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/03_front-end.json",
+  "md5": "7bca8ed4afbd6d4d7f46f2f476cee701",
+  "rows": "S1 (38 of 557)"
+ },
+ "verdicts": "pass · partial · gap (missing) · n/a · pending (final signature)",
+ "locked_files": "design/frontend/stitch/confirmed and design/frontend are read, never edited",
+ "counts": {
+  "pass": 17,
+  "partial": 18,
+  "gap": 2,
+  "pending": 1
+ },
+ "rows": [
+  {
+   "id": "S1-L1-1.1",
+   "title": "PURPOSE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "docs/reviews/fe-design/fe-design-record.json › overview.purpose (written in this batch)"
+  },
+  {
+   "id": "S1-L1-1.2",
+   "title": "SCOPE AND PLATFORMS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/stitch/confirmed/dashboard/DESIGN.md header; docs/reviews/fe-design/fe-design-record.json › overview.platforms"
+  },
+  {
+   "id": "S1-L1-1.3",
+   "title": "SUBTAB READ ORDER",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "docs/reviews/fe-design/fe-design-record.json › overview.order: the subtabs were not worked in this order; locked files change only when the Developer opens an item (STITCH_LOCK_REGISTRY rules)"
+  },
+  {
+   "id": "S1-L1-1.4",
+   "title": "THREE SCALES KEPT",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "scales exist (docs/reviews/fe-design/fe-design-record.json › overview.scales), but themes are decided in two places with different answers — FE-D-03"
+  },
+  {
+   "id": "S1-L1-1.5",
+   "title": "APP-WIDE BEFORE PAGES",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "docs/reviews/fe-design/fe-design-record.json › overview.order: pages came before the shared rules, then were relocked on them"
+  },
+  {
+   "id": "S1-L1-1.6",
+   "title": "DESIGN-ONLY BOUNDARY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/stitch/confirmed/ and design/frontend hold design only; build files are in apps/frontend/lib"
+  },
+  {
+   "id": "S1-L1-1.7",
+   "title": "HANDOFF NAMED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "docs/planning/feature-inventory.html, component-inventory.html, traceability-matrix.csv"
+  },
+  {
+   "id": "S1-L1-1.8",
+   "title": "FOLDER LAYOUT FOLLOWED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/frontend/stitch/confirmed/essentials/app_structure.html disagrees with tools/structure/structure.json — FE-D-02"
+  },
+  {
+   "id": "S1-L1-2.1",
+   "title": "DESIGN FILE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/frontend/stitch/confirmed/STITCH_LOCK_REGISTRY.json (18 locked screens); not one versioned app-design file"
+  },
+  {
+   "id": "S1-L1-2.2",
+   "title": "TOKEN FILE",
+   "verdict": "gap",
+   "note": "",
+   "evidence": "no tokens.json — FE-D-01"
+  },
+  {
+   "id": "S1-L1-2.3",
+   "title": "WRITTEN SPECS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "specs exist under other names (app_essentials, navigation_flow, *_design_notes, components_contract); design/frontend/pages is empty"
+  },
+  {
+   "id": "S1-L1-2.4",
+   "title": "FLOWS AS CODE",
+   "verdict": "gap",
+   "note": "",
+   "evidence": "no flows as code — FE-D-05"
+  },
+  {
+   "id": "S1-L1-2.5",
+   "title": "LOCATION",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "files are in the repository, split over design/frontend/stitch/confirmed and design/frontend; no tag — FE-D-06"
+  },
+  {
+   "id": "S1-L2-3.1",
+   "title": "HUMAN-CENTRED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "docs/reviews/fe-design/fe-design-record.json › overview.users; *_design_notes.md rulings"
+  },
+  {
+   "id": "S1-L2-3.2",
+   "title": "CONSISTENCY",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "shared bar and colours on most pages; differences: Goals without the eye icon (FE-S-03), Search shows hidden amounts (FE-S-02), older texts contradict the screens (FE-D-04)"
+  },
+  {
+   "id": "S1-L2-3.3",
+   "title": "PLATFORM CONVENTIONS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/stitch/confirmed/essentials/app_essentials.html Mandatory Bar (Material 3; HIG reference only)"
+  },
+  {
+   "id": "S1-L2-3.4",
+   "title": "ACCESSIBLE BY DEFAULT",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "WCAG 2.2 AA is the written target (app_essentials §7); measured at 412 px: 16 of about 1,500 texts below AA (1,515 or 1,542 counted, depending on how far static_layout.html has loaded), judged in batch 10; names, 200 % text and reduced motion are left to the build (FE-B-01, FE-B-02)"
+  },
+  {
+   "id": "S1-L2-3.5",
+   "title": "ADAPTIVE FIRST",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "docs/reviews/fe-design/fe-design-record.json › overview.platforms: compact only, wider sizes deferred by decision"
+  },
+  {
+   "id": "S1-L2-3.6",
+   "title": "PERFORMANCE AS DESIGN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/stitch/confirmed/essentials/app_essentials.html §8, §15, §16; NFR-PERF-001, NFR-CAP-003"
+  },
+  {
+   "id": "S1-L2-3.7",
+   "title": "PRIVACY BY DESIGN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "hide-amounts, no export, no analytics (settings_design_notes.md; registry rule)"
+  },
+  {
+   "id": "S1-L2-3.8",
+   "title": "CONTENT FIRST",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "scan: 0 placeholder texts; real issuers and ISINs on the boards"
+  },
+  {
+   "id": "S1-L2-3.9",
+   "title": "NO DECEPTIVE PATTERNS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "no purchase or consent trick; auto-fetch and e-mail alert are off by default (settings_design_notes.md)"
+  },
+  {
+   "id": "S1-L2-4.1",
+   "title": "OWNERS NAMED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "docs/reviews/fe-design/fe-design-record.json › overview.roles (one person)"
+  },
+  {
+   "id": "S1-L2-4.2",
+   "title": "RACI",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "docs/reviews/fe-design/fe-design-record.json › overview.raci (written in this batch)"
+  },
+  {
+   "id": "S1-L2-4.3",
+   "title": "REVIEW CADENCE",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/frontend/stitch/confirmed/INDEX.json changelog: 32 dated entries, 14 with a result; reviews cover page and frame locks, not inputs or information architecture"
+  },
+  {
+   "id": "S1-L2-4.4",
+   "title": "USERS INVOLVED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "docs/reviews/fe-design/fe-design-record.json › overview.users: the only user chose every design; no prototype test"
+  },
+  {
+   "id": "S1-L3-5.1",
+   "title": "REGISTER USED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "tools/checklists/design/03_front-end.json citations"
+  },
+  {
+   "id": "S1-L3-5.2",
+   "title": "VERSIONS PINNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "docs/reviews/fe-design/fe-design-record.json › overview.standards (written in this batch)"
+  },
+  {
+   "id": "S1-L3-5.3",
+   "title": "LEGAL VERSUS GUIDANCE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "docs/reviews/fe-design/fe-design-record.json › overview.legal_or_guidance (written in this batch)"
+  },
+  {
+   "id": "S1-L4-6.1",
+   "title": "PAGES BEFORE FOUNDATIONS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "partly: docs/reviews/fe-design/fe-design-record.json › overview.order"
+  },
+  {
+   "id": "S1-L4-6.2",
+   "title": "HAPPY PATH ONLY",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "empty, offline and not-found states on some pages only — FE-S-01"
+  },
+  {
+   "id": "S1-L4-6.3",
+   "title": "PHONE ONLY",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "accepted: compact only for version 1"
+  },
+  {
+   "id": "S1-L4-6.4",
+   "title": "ACCESSIBILITY AT THE END",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: accessibility rules date from 2026-11-27, before any code"
+  },
+  {
+   "id": "S1-L4-6.5",
+   "title": "LOREM IPSUM",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: 0 placeholder texts"
+  },
+  {
+   "id": "S1-L4-6.6",
+   "title": "DESIGN FILE IS THE ONLY SPEC",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: app_essentials, design notes and PSRS hold the hidden rules"
+  },
+  {
+   "id": "S1-L4-6.7",
+   "title": "NO USER EVALUATION",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "partly: judged by the only user, not tested with a prototype"
+  },
+  {
+   "id": "S1-L4-7.1",
+   "title": "ENTRY TICKS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "requirements v1.1 exist but are not audited yet (step 4.2); contract and architecture are locked provisionally"
+  },
+  {
+   "id": "S1-L4-7.2",
+   "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING OVERVIEW",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "final signature pending; gaps 2.2 and 2.4 open"
+  }
+ ],
+ "round_1": {
+  "commit": "db0b149a",
+  "agy": "TAG: FE-CHECKLIST-B1 FAIL — 3 disagreements (3.2 consistency, 3.4 accessibility, 4.3 review results) + notes",
+  "opencode": "TAG: FE-CHECKLIST-B1-OC PASS-WITH-MINORS at 2c916c59 — 38/38, 1 MINOR (text count varies between runs) — wording fixed",
+  "dispositions": [
+   "3 rows partial; each reported screen point checked on the rendered screen: 2 real (FE-S-02, FE-S-03), 2 not screen problems (noted in the list)",
+   "FE-D-04 widened; FE-D-07, FE-B-02 added; scan runs at a true 412 px and no longer counts dashboard windows twice",
+   "tools/structure/structure.json apps/frontend/web and the 5 old docs/design references: kept for step 5.2 (folder lock)"
+  ]
+ },
+ "round_2": {
+  "commit": "2c916c59",
+  "agy": "TAG: FE-CHECKLIST-B1R2 PASS — 38/38"
+ },
+ "result": "batch 1 CLOSED 2026-12-17 (both auditors PASS)"
+}

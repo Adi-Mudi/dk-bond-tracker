@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nodes.schema.json",
+  "title": "Nodes of every design diagram",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "nodes"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Path of this schema",
+      "maxLength": 300
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "parent",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Same ID on every diagram",
+            "pattern": "^\\S+$",
+            "maxLength": 300
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Name shown on diagrams",
+            "maxLength": 300
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Kind of part (Example: person, container, page, external system)",
+            "maxLength": 300
+          },
+          "parent": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "description": "Parent node ID, or null for a top node",
+            "pattern": "^\\S+$",
+            "maxLength": 300
+          },
+          "unconnectedReason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Only for a node that has no arrow",
+            "maxLength": 300
+          },
+          "status": {
+            "enum": [
+              "active",
+              "retired"
+            ]
+          },
+          "retiredOn": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Date retired",
+            "pattern": "^\\d{4}-((0[13578]|1[02])-(0[1-9]|[12]\\d|3[01])|(0[469]|11)-(0[1-9]|[12]\\d|30)|02-(0[1-9]|[12]\\d))$",
+            "format": "date"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Reason, needed when retired",
+            "maxLength": 300
+          }
+        },
+        "if": {
+          "properties": {
+            "status": {
+              "const": "retired"
+            }
+          },
+          "required": [
+            "status"
+          ]
+        },
+        "then": {
+          "required": [
+            "retiredOn",
+            "reason"
+          ]
+        }
+      }
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S+$",
+      "description": "Stable ID of this record",
+      "maxLength": 300
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "status": {
+      "type": "string",
+      "minLength": 1,
+      "description": "One value of the status list of this record type (Example: draft, approved, superseded, retired)",
+      "maxLength": 300
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Role that approves changes",
+      "maxLength": 300
+    },
+    "updatedOn": {
+      "type": "string",
+      "pattern": "^\\d{4}-((0[13578]|1[02])-(0[1-9]|[12]\\d|3[01])|(0[469]|11)-(0[1-9]|[12]\\d|30)|02-(0[1-9]|[12]\\d))$",
+      "format": "date"
+    }
+  }
+}

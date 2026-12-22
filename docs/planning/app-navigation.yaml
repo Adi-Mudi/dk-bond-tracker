@@ -1,0 +1,122 @@
+# Screen map of the DK Bond Tracker app. ONE source: edit this file only, then run
+#   python3 -B docs/reviews/fe-design/make_navigation.py
+# which checks it against the requirements and writes docs/planning/app-navigation.html.
+# The locked screens in design/frontend/stitch/confirmed/ are the truth; this file only describes how they connect.
+id: app-navigation
+version: 1.5.1-dev.1+company-rule-message
+date: 2026-12-17
+rules:
+  - {text: "The same frame on every page: app name, sync, eye, bell, avatar on top; five items below.", req: AF-A2}
+  - {text: "Back returns to the screen before it, with filter, tab and scroll position kept.", req: PF-H6}
+  - {text: "The + button opens Add Bond, and on Goals the Goal form. It is hidden in forms and inner screens.", req: WL-A5}
+  - {text: "A refresh or a save failure never opens another screen: a message with Retry appears in place.", src: navigation_flow.md section 4 g}
+  - {text: "Every bottom-bar item remembers its own screens. Back on its first screen goes to Dashboard; Back on Dashboard closes the app.", src: app_essentials.html section 2}
+  - {text: "Typed text is kept when you leave a form with Back or Cancel.", req: WL-H6}
+# kind: page = full screen · tab = part of the page · sheet = slides up · dialog = small window
+# state: shown when a screen is not fully drawn on the locked boards
+lanes:
+  - id: dashboard
+    name: Dashboard
+    screens:
+      - {id: dash, name: Dashboard, kind: page, req: DB-A2, opens: [{to: returns, by: Returns History tab}, {to: holding, by: tap a holding card}, {to: addbond, by: + button, req: WL-A5}]}
+      - {id: holding, name: Holding Detail, kind: page, req: DB-O7, opens: [{to: returns, by: View Returns History}, {to: dash, by: Back to Dashboard}]}
+      - {id: returns, name: Returns History · Ledger, kind: tab, req: DB-R1, opens: [{to: cashflow, by: Cashflow tab}, {to: filter, by: Filter}]}
+      - {id: cashflow, name: Returns History · Cashflow, kind: tab, req: DB-C2, opens: [{to: schedule, by: View Complete Schedule}]}
+      - {id: schedule, name: Complete payout schedule, kind: page, req: DB-C5, state: not drawn yet (FE-S-09)}
+      - {id: filter, name: Filter, kind: sheet, req: DB-R3, state: not drawn yet (FE-S-19)}
+  - id: portfolio
+    name: Portfolio
+    screens:
+      - {id: port, name: Portfolio · Holdings, kind: page, req: PF-A2, opens: [{to: payout, by: Payout Details tab}, {to: bond, by: tap a holding}, {to: addbond, by: + button, req: WL-A5}, {to: search, by: search button}, {to: hfilter, by: filter or sort}]}
+      - {id: hfilter, name: Filter and sort, kind: sheet, req: PF-H1, state: not drawn yet (FE-S-19)}
+      - {id: bond, name: Bond Detail, kind: page, req: PF-D1}
+      - {id: payout, name: Payout Details, kind: tab, req: PF-A2, opens: [{to: payedit, by: tap a cell}]}
+      - {id: payedit, name: Payment Edit, kind: sheet, req: PF-E1, opens: [{to: payout, by: Save or Cancel}]}
+  - id: watchlist
+    name: Watchlist
+    screens:
+      - {id: watch, name: Watchlist · Ledger, kind: page, req: WL-G1, opens: [{to: addbond, by: + button or ADD FORM tab}, {to: move, by: Move to Portfolio}, {to: wdetail, by: Details, req: WL-D5}, {to: advisory, by: Read Advisory, req: WL-B2}, {to: nsdl, by: Browse NSDL Depository List}]}
+      - {id: addbond, name: Add Bond, kind: sheet, req: WL-C1, opens: [{to: watch, by: Save}]}
+      - {id: move, name: Move to Portfolio, kind: page, req: WL-E1, opens: [{to: goals, by: Update goals (and back), req: WL-E3}, {to: port, by: Confirm Move, req: WL-E4}]}
+      - {id: wdetail, name: Watched bond, kind: page, req: WL-D5, state: only its header is drawn (FE-S-07), opens: [{to: wmenu, by: ⋮ menu}]}
+      - {id: wmenu, name: Bond menu, kind: sheet, req: WL-F2, opens: [{to: history, by: View history}, {to: edittarget, by: Edit target}, {outside: the browser, by: prospectus (FE-S-06)}, {to: remove, by: Remove}]}
+      - {id: history, name: Change history, kind: page, req: WL-F2, state: not drawn yet (FE-S-07)}
+      - {id: edittarget, name: Edit target, kind: page, req: WL-F2, state: not drawn yet (FE-S-07)}
+      - {id: remove, name: Remove, kind: dialog, req: WL-F3, opens: [{to: watch, by: type the ISIN and hold 2 seconds}]}
+      - {id: nsdl, name: NSDL depository list, kind: page, req: WL-D8, state: "later version, not drawn (FE-S-10)"}
+  - id: goals
+    name: Goals
+    screens:
+      - {id: goals, name: Goals · list, kind: page, req: GL-01, opens: [{to: goalform, by: + button or FORM tab}, {to: goal, by: Details}]}
+      - {id: goalform, name: Goal form, kind: tab, req: GL-03, opens: [{to: goals, by: Save goal}]}
+      - {id: goal, name: Goal detail, kind: page, req: GL-06, opens: [{to: goalmenu, by: ⋮ menu}, {to: bond, by: tap a linked bond, req: GL-22}]}
+      - {id: goalmenu, name: Goal menu, kind: sheet, req: GL-17, opens: [{to: goalform, by: Edit goal}, {to: goals, by: Archive goal}]}
+  - id: more
+    name: More
+    screens:
+      - {id: moremenu, name: More menu, kind: sheet, req: AF-A6, state: not drawn yet (FE-S-05), opens: [{to: alerts, by: Alerts}, {to: search, by: Search}, {to: settings, by: Settings}, {to: about, by: About}]}
+      - {id: alerts, name: Alerts, kind: page, req: AL-A2, also_from: bell in the top bar, opens: [{to: advisory, by: tap an alert}]}
+      - {id: advisory, name: Advisory detail, kind: page, req: AL-D1, opens: [{to: bond, by: Open bond, req: AL-D3}, {to: alerts, by: Back or Dismiss}]}
+      - {id: search, name: Search, kind: page, req: SE-A2, opens: [{to: bond, by: tap a holding, req: SE-R3}, {to: wdetail, by: View Covenants, req: SE-R4}, {to: goal, by: tap a goal, req: SE-R5}, {to: watch, by: Fetch and Add, req: SE-N3}, {to: addbond, by: Register New ISIN, req: SE-N4}]}
+      - {id: settings, name: Settings, kind: page, req: ST-O1, opens: [{to: privacy, by: Privacy row}, {to: notif, by: Notifications row}, {to: backup, by: Backup row}, {to: privtext, by: Privacy statement row}]}
+      - {id: privacy, name: Privacy and General, kind: page, req: ST-P1}
+      - {id: notif, name: Notifications, kind: page, req: ST-N1, opens: [{to: email, by: Email alert switched on}]}
+      - {id: email, name: Email alert set-up, kind: page, req: ST-N1, state: not drawn yet (FE-S-19), opens: [{outside: Google sign-in, by: connect}]}
+      - {id: privtext, name: Privacy statement, kind: page, req: ST-O3, state: not drawn yet (FE-S-19)}
+      - {id: backup, name: Data and Backup, kind: page, req: ST-D1, opens: [{to: drive, by: Connect Google Drive}]}
+      - {id: drive, name: Google Drive backup, kind: page, req: ST-D1, state: "not drawn yet (FE-S-19, SEC-P7)", opens: [{outside: Google sign-in, by: connect}]}
+      - {id: about, name: About, kind: page, req: AB-A2, opens: [{to: update, by: only when a newer version exists, req: AB-U1}, {to: aboutpages, by: Release notes or License}, {to: feedback, by: Feedback row}, {outside: GitHub, by: Source code}]}
+      - {id: aboutpages, name: Release notes and License, kind: page, req: AB-P2, state: not drawn yet (FE-S-19)}
+      - {id: feedback, name: Feedback, kind: page, req: AB-P2, state: not drawn yet (FE-S-19)}
+      - {id: update, name: Update available, kind: dialog, req: AB-U1}
+# The main tasks (fe-design-record.json, inputs.top_tasks). path = screen ids; every step must be a way that exists above.
+flows:
+  - task: See what is due or overdue
+    path: [dash, holding]
+    end: Holding Detail shows the next payout
+    fail: Dashboard keeps the last data and shows Retry in place
+    slow: "no answer counts as a failure: a message with Retry, never an endless wait"
+    cancel: Back to Dashboard
+    offline: works, everything is on the phone
+  - task: Record a monthly payment
+    path: [port, payout, payedit]
+    end: the cell shows the saved amount
+    fail: the sheet stays open with your values and Retry; a second tap never saves twice (PF-E8)
+    slow: "no answer counts as a failure: Retry is safe, nothing is saved twice"
+    cancel: Cancel closes the sheet, nothing is written (PF-E8)
+    offline: works
+  - task: Look up and add a bond
+    path: [watch, addbond, watch]
+    end: the bond is in the Watchlist
+    fail: "Not Found, or the company rule refuses it (same broker again, another ISIN, or a bond of the company is in the Portfolio): nothing is saved (DBC-01)"
+    slow: "Checking always ends, after 30 seconds at the latest, with Offline or Not Found and Retry"
+    cancel: Back keeps the typed values (WL-H6)
+    offline: the lookup shows Offline; saving needs the official facts first
+  - task: Move a watched bond to the portfolio
+    path: [watch, move, port]
+    end: the bond is a holding
+    fail: above the company limit the move is blocked with a reason (DBC-06)
+    slow: "no answer counts as a failure: Retry is safe, nothing is saved twice"
+    cancel: Back keeps the typed values (WL-H6)
+    offline: works
+  - task: See the month-by-month cashflow
+    path: [dash, returns, cashflow, schedule]
+    end: the complete payout schedule
+    fail: Retry in place
+    slow: "no answer counts as a failure: a message with Retry, never an endless wait"
+    cancel: Back, one screen at a time
+    offline: works
+  - task: Check a rating change
+    path: [alerts, advisory, bond]
+    end: Bond Detail with the rating line
+    fail: if the sources fail, the last known rating stays and sync turns red (AF-A5)
+    slow: "the sync ends as failed and turns red; the last known rating stays (AF-A5)"
+    cancel: Back to Alerts
+    offline: works with the last known rating
+  - task: See goal progress
+    path: [goals, goal]
+    end: the month table of the goal
+    fail: the last data stays, with Retry in place (GL-31)
+    slow: "no answer counts as a failure: a message with Retry, never an endless wait"
+    cancel: Back to the list, same position (GL-06)
+    offline: works

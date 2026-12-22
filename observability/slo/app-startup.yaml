@@ -1,0 +1,91 @@
+# App start-up SLOs — DK Bond Tracker. OpenSLO v1 (openslo/v1; v2 is alpha and not used).
+# By design (built in Implementation): the queries read the local telemetry with jq — metrics_summary lines (engine) and shell lines (HO-OBS-04).
+# Key paths follow observability/telemetry-plan.json; the exact JSON layout of metrics_summary is fixed with shared/logging (HO-OBS-05). buildType is on shell_started (HO-OBS-04 catalog); lines of one app start share startedAt.
+# Owner: the Developer. Approved PROVISIONAL (owner = product, Developer = engineering and SRE). Review: quarterly (next 2027-03-31).
+# version: see the first document
+apiVersion: openslo/v1
+kind: Service
+metadata:
+  name: app-shell
+  displayName: Flutter Android shell — app start-up
+  labels:
+    version: 0.1.0-dev.1+openslo-first-slos
+spec:
+  description: Flutter Android shell — app start-up
+---
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: cold-start
+  displayName: Cold starts within 3.5 s
+  annotations:
+    dkbt/rationale: 'adapted field target: NFR-PERF-004 (cold ≤ 3.5 s max) is the release gate in the device pass; in the field a first start after an update (migration) may be slower, so 95 % of cold starts
+      within 3.5 s.'
+    dkbt/exclusions: development builds (buildType debug); the first start after install or upgrade (migration run) counts.
+    dkbt/owner: Developer
+    dkbt/review: quarterly — next 2027-03-31
+spec:
+  description: Share of cold starts whose first screen appeared within 3.5 s.
+  service: app-shell
+  indicator:
+    metadata:
+      name: cold-start-sli
+    spec:
+      ratioMetric:
+        counter: true
+        good:
+          metricSource:
+            type: shell-log
+            spec:
+              query: jq -s '[.[] | select(.event=="shell_started" and .startKind=="cold" and .buildType != "debug" and .ts >= $from and .timeToFirstScreenMs <= 3500)] | length'
+        total:
+          metricSource:
+            type: shell-log
+            spec:
+              query: jq -s '[.[] | select(.event=="shell_started" and .startKind=="cold" and .buildType != "debug" and .ts >= $from)] | length'
+  timeWindow:
+  - duration: 28d
+    isRolling: true
+  budgetingMethod: Occurrences
+  objectives:
+  - displayName: Cold starts within 3.5 s
+    target: 0.95
+---
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: engine-start
+  displayName: Engine ready on start
+  annotations:
+    dkbt/rationale: 'adapted field target (not an NFR number): runtime-detail S10-L3-5.10 allows one automatic restart and then shows the start-up error; NFR-REL-006 requires a clean start after abnormal
+      exit (tested 100 % in the pass). In the field an SLO is never 100 %, so 99 % (≈ 1 failed start in 28 days).'
+    dkbt/exclusions: development builds (buildType debug).
+    dkbt/owner: Developer
+    dkbt/review: quarterly — next 2027-03-31
+spec:
+  description: Share of app starts where the engine answered getHealth without engine_start_failed.
+  service: app-shell
+  indicator:
+    metadata:
+      name: engine-start-sli
+    spec:
+      ratioMetric:
+        counter: true
+        good:
+          metricSource:
+            type: shell-log
+            spec:
+              query: jq -s '[.[] | select(.ts >= $from)] | group_by(.startedAt) | map(select(any(.event=="shell_started" and .buildType != "debug") and any(.event=="engine_ready") and (any(.event=="engine_start_failed")
+                | not))) | length'
+        total:
+          metricSource:
+            type: shell-log
+            spec:
+              query: jq -s '[.[] | select(.event=="shell_started" and .ts >= $from and .buildType != "debug")] | length'
+  timeWindow:
+  - duration: 28d
+    isRolling: true
+  budgetingMethod: Occurrences
+  objectives:
+  - displayName: Engine ready on start
+    target: 0.99

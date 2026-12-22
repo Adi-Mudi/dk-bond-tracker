@@ -1,0 +1,1714 @@
+{
+ "id": "dk-bond-tracker-nfr-design",
+ "kind": "nfr_design",
+ "title": "Non-functional design — DK Bond Tracker",
+ "version": "0.8.7+files-moved-to-the-new-folder-plan",
+ "date": "2026-12-17",
+ "author": "PM (Claude)",
+ "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
+ "rule": "One home for quality targets. baseline_nfr_register is the Developer-approved Non-functional Requirements v1.0.6 (NFR-P4 pack signed 2026-12-05), carried here verbatim from legacy/pre-professional/docs/planning/dk_bond_tracker_nfr_v1.json (legacy/ stays reference-only; this copy is the live one). current_alignment_2026_12 records where today's design differs and wins; the 2026-12 sections answer checklist 09.",
+ "baseline_nfr_register": {
+  "id": "dk-bond-tracker-nfr-v1",
+  "kind": "nfr",
+  "title": "DK Bond Tracker — Non-functional Requirements",
+  "version": "1.0.6",
+  "status": "approved-NFR-P4",
+  "project": "DK Bond Tracker",
+  "date": "2026-12-02",
+  "author": "PM",
+  "reviewer": "AGY CLI — five cycles all COVERS: audit R2, registry R3, recheck 9/9, NR2 R2, NR3 R2 (v1.0.5)",
+  "approver": "Developer (user rulings 2026-12-05)",
+  "standard_basis": [
+   "ISO/IEC 25010:2023 — nine product-quality characteristics (the category sweep; 2023 model, not superseded 2011)",
+   "ISO/IEC/IEEE 29148:2018 — how to write a verifiable requirement (replaces IEEE 830)",
+   "FURPS+ — lighter category alias (Usability/Reliability/Performance/Supportability + constraints)",
+   "Bass/Clements/Kazman quality-attribute scenario: source, stimulus, environment, artifact, response, response measure",
+   "SMART writing rule; project standards: Security Plan v1.0.3 (SEC-01..20), Test Plan v1.0.2 (TP.1..16, RISK-1..5), AGENTS Platform Scope (Android-only 412dp), local-first posture"
+  ],
+  "covers": "ONE home for every non-functional requirement of the whole app. Nine ISO 25010 categories are each answered with either a measurable NFR record or an explicit not-a-concern decision. Where an NFR is already governed by an existing checkpoint doc, this record REFERENCES it (one-source rule) instead of duplicating it.",
+  "sections": {
+   "1_scope": {
+    "in_scope": [
+     "All shipped app behaviour: Flutter UI (future code), Python backend (src/), local SQLite, Android package + updates, depository/Drive external calls",
+     "Quality of the planning/test process where it becomes a product quality (test gate, doc gates)"
+    ],
+    "out_of_scope": [
+     "Functional behaviour itself — governed by the 248-requirement global PRD (this doc is the 'how well' half)",
+     "Web platform — dropped per Platform Scope; no web NFRs",
+     "Developer documentation store (store/ projection) — planning artefact, not shipped"
+    ]
+   },
+   "2_method": {
+    "sweep_rule": "Work through all nine ISO 25010:2023 characteristics. Each gets exactly one verdict: REQUIREMENT (with NFR-* ID) or NA_DECISION (explicit 'not a concern here, because…'). Nothing is silently skipped.",
+    "record_template": "NFR-ID | category | statement ('shall', one obligation) | metric (SLI) | threshold (number+unit+percentile) | conditions (load/device/state) | verification (test/inspection/analysis/demonstration) | owner (category owner applies) | priority | status | coverage (existing doc ref or 'new') | rationale",
+    "writing_rules": [
+     "SMART — no adjectives: 'fast'/'secure'/'usable' are not requirements",
+     "Performance always states workload or device conditions and a percentile, never an average alone",
+     "Verification method is written at the same time as the statement (29148: a requirement with no method is not verifiable)",
+     "One obligation per record — split anything with two owners or two tests",
+     "Security/privacy NFRs are never re-worded here — they live in the Security Plan (one source)"
+    ]
+   },
+   "3_existing_coverage": {
+    "note": "Much NFR content already exists. This map is AREA-level (quality area -> home document) and prevents duplication; the full record inventory is section 4 (34 NFR-* + 8 NA_DECISION). The reference doc is the source of truth for that line.",
+    "map": [
+     {
+      "nfr_area": "Security (auth, session, secrets, TLS, Android hardening, abuse cases)",
+      "home": "docs/dk_bond_tracker_security_plan_v1.json — SEC-01..SEC-20, ASVS 5.0 Level 2, session_policy_once, operations matrix",
+      "status": "COVERED (AGY COVERS v1.0.3)"
+     },
+     {
+      "nfr_area": "Accessibility + layout quality (48px targets, WCAG contrast, 200% font, Semantics, 412dp overflow, single nav)",
+      "home": "docs/dk_bond_tracker_test_plan_v1.json TP.10 + design rules in AGENTS.md / design/frontend/stitch/confirmed",
+      "status": "COVERED as TEST rule — numeric thresholds formalized as NFR-UX-* below"
+     },
+     {
+      "nfr_area": "External-call timeouts/payload bounds/retry caps",
+      "home": "Security Plan SEC-20 + Test Plan RISK-3",
+      "status": "COVERED"
+     },
+     {
+      "nfr_area": "Test/reliability of builds (853-suite gate, migration-on-staging, signed exit)",
+      "home": "docs/dk_bond_tracker_test_plan_v1.json (TP.13, TP.16, coverage_targets)",
+      "status": "COVERED"
+     },
+     {
+      "nfr_area": "Local-first privacy (no telemetry, data stays on device, no PII)",
+      "home": "Security Plan section 1 data_classification + regulatory_posture; global PRD",
+      "status": "COVERED"
+     },
+     {
+      "nfr_area": "Performance (screen-open time, scroll smoothness, offline reads)",
+      "home": "NOT centralized — targets drafted as NFR-PERF-* below",
+      "status": "GAP -> filled here (thresholds draft pending Developer)"
+     }
+    ]
+   },
+   "4_categories": [
+    {
+     "iso": "ISO 25010-1 functional suitability",
+     "verdict": "REQUIREMENT",
+     "requirements": [
+      {
+       "id": "NFR-FS-001",
+       "statement": "Every shipped feature must be traceable: its RTM row exists and is Verified with a named build before release.",
+       "metric": "count of shipping rows not Verified",
+       "threshold": "0",
+       "conditions": "pre-release RTM review",
+       "verification": "inspection of docs/planning/traceability-matrix.csv + Test Plan TP.9/TP.16 gate",
+       "priority": "Must",
+       "status": "draft",
+       "coverage": "existing — Test Plan TP.9, Issues & Gate closing rule",
+       "rationale": "A feature that cannot be proven works must not ship."
+      }
+     ],
+     "na": [],
+     "owner": "PM"
+    },
+    {
+     "iso": "ISO 25010-2 performance efficiency",
+     "verdict": "REQUIREMENT",
+     "requirements": [
+      {
+       "id": "NFR-PERF-001",
+       "statement": "Primary screens (Dashboard, Watchlist, Portfolio, Goals, Alerts) must open warm within the threshold on the reference device.",
+       "metric": "warm screen-open time, p95 of 5 consecutive opens",
+       "threshold": "<= 2.0 s warm p95",
+       "conditions": "local data present, no network needed, app unlocked; Flutter Android staging, reference device",
+       "verification": "manual timed pass on Flutter Android staging + later Flutter instrumentation",
+       "priority": "Must",
+       "status": "signed-via-NFR-P4-pack",
+       "coverage": "new",
+       "rationale": "Local-first must FEEL instant; this is the headline quality number of the redesign.",
+       "note": "Covered by NFR-P4 signed pack 2026-12-05"
+      },
+      {
+       "id": "NFR-PERF-002",
+       "statement": "The app must be fully usable for read/entry flows with no network after first data load.",
+       "metric": "airplane-mode pass rate over the smoke sheet",
+       "threshold": "100%",
+       "conditions": "airplane mode ON, existing local data",
+       "verification": "device smoke run (Test Plan L3)",
+       "priority": "Must",
+       "status": "draft",
+       "coverage": "new — local-first posture made testable",
+       "rationale": "Local-first is the product promise; offline is the normal state, not an edge case."
+      },
+      {
+       "id": "NFR-PERF-003",
+       "statement": "Every external call site must satisfy the SEC-20 outbound-call contract as one gate (the contract itself defines timeout, payload bound, capped backoff, and response validation).",
+       "metric": "presence of timeout/bound/retry/validation on each call site",
+       "threshold": "100% of call sites",
+       "conditions": "depository fetch, Drive, update check",
+       "verification": "code inspection + tests under Test Plan RISK-3",
+       "priority": "Must",
+       "status": "draft",
+       "coverage": "existing — Security Plan SEC-20 (referenced, not duplicated)",
+       "rationale": "Unbounded external calls freeze a local-first UI."
+      },
+      {
+       "id": "NFR-PERF-004",
+       "statement": "First cold open after app launch must complete within the threshold on the reference device.",
+       "metric": "cold first-open time, worst case (max) of 3 launches",
+       "threshold": "<= 3.5 s cold max",
+       "conditions": "Flutter Android staging, reference device, app not in memory, local data present",
+       "verification": "L3 device timing (3 cold launches, worst case recorded)",
+       "priority": "Should",
+       "status": "signed-via-NFR-P4-pack",
+       "coverage": "new — split from NFR-PERF-001 per NR2.3 (one claim per row)",
+       "rationale": "Warm and cold opens fail independently; separate rows let each pass or fail alone.",
+       "note": "Covered by NFR-P4 signed pack 2026-12-05"
+      }
+     ],
+     "na": [],
+     "owner": "W"
+    },
+    {
+     "iso": "ISO 25010-3 compatibility",
+     "verdict": "REQUIREMENT",
+     "requirements": [
+      {
+       "id": "NFR-CMP-001",
+       "statement": "The app must run on Android 9 (API 28) and newer.",
+       "metric": "minSdk",
+       "threshold": "28 (Developer 2026-12-20, OQ-08; before that 24, the legacy build)",
+       "conditions": "supported-device matrix = Android 9 (API 28)+ images; Flutter Android staging image verified first, then physical devices as available",
+       "verification": "install + smoke on oldest supported image",
+       "priority": "Must",
+       "status": "signed-via-NFR-P4-pack",
+       "coverage": "new (the old app had minSdk 24)",
+       "rationale": "States the support floor so QA and users share one expectation.",
+       "note": "Covered by NFR-P4 signed pack 2026-12-05"
+      },
+      {
+       "id": "NFR-CMP-002",
+       "statement": "The app must coexist with the legacy package only as an in-place update that preserves user data.",
+       "metric": "data rows preserved across update",
+       "threshold": "100% rows preserved",
+       "conditions": "adb install -r style update; pm clear only between TEST runs (Q8), never for delivery",
+       "verification": "update-path test + signature check (SEC-13, config/scripts/check-release-signature.sh)",
+       "priority": "Must",
+       "status": "draft",
+       "coverage": "existing — Q8 + SEC-13 (referenced)",
+       "rationale": "In-place update without data loss is a hard user promise."
+      }
+     ],
+     "na": [
+      {
+       "id": "NFR-CMP-NA1",
+       "decision": "Web browsers / desktop breakpoints — NOT A CONCERN, because Platform Scope (developer 2026-11-24/25) drops the web application entirely."
+      },
+      {
+       "id": "NFR-CMP-NA2",
+       "decision": "iOS — NOT A CONCERN, because the product ships Android only."
+      }
+     ],
+     "owner": "W"
+    },
+    {
+     "iso": "ISO 25010-4 interaction capability (usability + accessibility)",
+     "verdict": "REQUIREMENT",
+     "requirements": [
+      {
+       "id": "NFR-UX-001",
+       "statement": "Every interactive control must be at least 48x48 px.",
+       "metric": "controls below 48px on any locked screen",
+       "threshold": "0",
+       "conditions": "412dp reference viewport; 48 px interpreted at the 412dp density bucket (matches Test Plan TP.10)",
+       "verification": "design review + widget test once code exists (Test Plan TP.10)",
+       "priority": "Must",
+       "status": "draft",
+       "coverage": "existing rule (TP.10) — number formalized here",
+       "rationale": "Touch-first interface: undersized targets are the top usability defect class in the redesign brief."
+      },
+      {
+       "id": "NFR-UX-002",
+       "statement": "Text on the Nordic Mist palette must meet WCAG 2.2 Level AA contrast in all states (normal/hint/error/disabled).",
+       "metric": "contrast ratio of every text/background pair",
+       "threshold": ">= 4.5:1 normal text, >= 3:1 large text (AA) — level SIGNED, Developer confirms AA vs AAA",
+       "conditions": "light theme (single focused theme, Q12)",
+       "verification": "contrast audit of locked designs + per-screen check in release review",
+       "priority": "Must",
+       "status": "signed-via-NFR-P4-pack",
+       "coverage": "existing test rule (TP.10 cites WCAG) — level made numeric here",
+       "rationale": "Nordic Mist palette must stay readable in every state; WCAG AA is the industry floor.",
+       "note": "Covered by NFR-P4 signed pack 2026-12-05"
+      },
+      {
+       "id": "NFR-UX-003",
+       "statement": "The UI must remain readable and non-overlapping at 200% font scale.",
+       "metric": "screens with clipped/overlapping text at 200%",
+       "threshold": "0",
+       "conditions": "Android font-size setting at 200%",
+       "verification": "device pass (Test Plan L3)",
+       "priority": "Should",
+       "status": "draft",
+       "coverage": "existing test rule (TP.10)",
+       "rationale": "Large-font users are a real Android population; clipped text is a hard accessibility failure."
+      },
+      {
+       "id": "NFR-UX-004",
+       "statement": "No screen may show horizontal overflow at the 412dp reference width.",
+       "metric": "overflow indicators per screen",
+       "threshold": "0 across all locked screens",
+       "conditions": "412dp, empty-state and populated states",
+       "verification": "design review + widget tests",
+       "priority": "Must",
+       "status": "draft",
+       "coverage": "existing (design program + TP.10)",
+       "rationale": "Horizontal overflow was one of the original defects that triggered this redesign program."
+      },
+      {
+       "id": "NFR-UX-005",
+       "statement": "All pages must share ONE navigation pattern (5-item bottom nav + app-bar chrome per app_frame).",
+       "metric": "pages deviating from app_frame chrome",
+       "threshold": "0",
+       "conditions": "all 9 pages",
+       "verification": "design review against design/frontend/stitch/confirmed/app_frame/",
+       "priority": "Must",
+       "status": "draft",
+       "coverage": "existing (AGENTS app_frame acceptance bar)",
+       "rationale": "Mixed navigation patterns were a named design inconsistency; app_frame is the single chrome."
+      },
+      {
+       "id": "NFR-UX-006",
+       "statement": "Interactive elements must expose Android Semantics/TalkBack labels.",
+       "metric": "unlabelled interactive elements",
+       "threshold": "0",
+       "conditions": "TalkBack ON",
+       "verification": "screen-reader pass on device (activates with real Flutter code)",
+       "priority": "Should",
+       "status": "draft-activates-with-code",
+       "coverage": "existing test rule (TP.10) ; per-feature accessibility ACs attach at GitHub-issue stage per Issues & Gate (docs/features/ reserved)",
+       "rationale": "TalkBack is the Android screen reader; unlabelled controls are invisible to it."
+      },
+      {
+       "id": "NFR-UX-007",
+       "statement": "In L4 UAT the operator must complete the five core journeys unaided on first pass: add position, ISIN lookup, set alert, log payout, read dashboard.",
+       "metric": "core journeys completed unaided / 5",
+       "threshold": "5/5 on first pass, no assistance",
+       "conditions": "staging build, seeded data, operator = Developer or PM (no external user panels exist in this project)",
+       "verification": "L4 UAT pass recorded in Test Summary Report",
+       "priority": "Should",
+       "status": "draft",
+       "coverage": "new — NR1.6 'decide once' usability proxy (operator-based; external 90%-first-time-user panel metric is NA, see usability NA)",
+       "rationale": "Adjectives are not requirements; an unaided core-journey pass is the measurable usability proxy available without user panels."
+      }
+     ],
+     "na": [
+      {
+       "id": "NFR-UX-NA1",
+       "decision": "External first-time-user task-completion panel metric (e.g. 90% of users) — NOT A CONCERN right now, because the project has no usability-panel research programme; usability is covered by design review, TP.10 geometry, and the operator UAT proxy NFR-UX-007. Revisit if user research starts."
+      }
+     ],
+     "owner": "PM"
+    },
+    {
+     "iso": "ISO 25010-5 reliability",
+     "verdict": "REQUIREMENT",
+     "requirements": [
+      {
+       "id": "NFR-REL-001",
+       "statement": "A crash or force-stop mid-write must not corrupt or lose committed financial data.",
+       "metric": "rows lost in kill-during-write test",
+       "threshold": "0",
+       "conditions": "SQLite transactional writes; kill -9 during save",
+       "verification": "integration test (Test Plan L2, RISK-1)",
+       "priority": "Must",
+       "status": "draft",
+       "coverage": "new — made testable",
+       "rationale": "Financial rows are the asset; a crash must never eat them."
+      },
+      {
+       "id": "NFR-REL-002",
+       "statement": "A Drive backup restore must recover the full dataset or fail with a clear message and no partial overwrite.",
+       "metric": "restore outcomes",
+       "threshold": "100% full-restore OR clean refusal — never partial",
+       "conditions": "valid, tampered, and truncated backup files",
+       "verification": "restore validation tests (Security Plan SEC-P2, Test Plan RISK-3)",
+       "priority": "Must",
+       "status": "draft",
+       "coverage": "existing — SEC-P2 (referenced)",
+       "rationale": "Backup is the only off-device copy; partial restore would silently corrupt the ledger."
+      },
+      {
+       "id": "NFR-REL-003",
+       "statement": "A normal-use staging soak must complete with zero crashes.",
+       "metric": "crashes in 30-min official Flutter Android soak across main flows",
+       "threshold": "0",
+       "conditions": "staging build, seeded data",
+       "verification": "L3 staging run recorded in Test Summary Report",
+       "priority": "Must",
+       "status": "signed-via-NFR-P4-pack",
+       "coverage": "new — fleet telemetry is N/A (no analytics by local-first posture), so soak is the reliability measure",
+       "rationale": "No telemetry by design, so a recorded soak is the measurable reliability proxy.",
+       "note": "Covered by NFR-P4 signed pack 2026-12-05"
+      },
+      {
+       "id": "NFR-REL-004",
+       "statement": "Recovery point for off-device copies: the last successful Drive backup is the restore point, and its currency is visible to the user.",
+       "metric": "age of last successful Drive backup shown in Settings at restore time",
+       "threshold": "backup age displayed always; user controls refresh cadence — zero committed-row loss is governed by NFR-REL-001 (not restated here)",
+       "conditions": "kill -9 mid-session; restore from latest backup",
+       "verification": "L2 restore tests (RISK-3) + Settings display check",
+       "priority": "Must",
+       "status": "draft",
+       "coverage": "NR1.2 RPO — split from NFR-REL-004 bundle per NR2.3 (write-loss half delegated to NFR-REL-001)",
+       "rationale": "Local-first still needs a stated recovery point: zero write loss locally, backup as the off-device copy."
+      },
+      {
+       "id": "NFR-REL-005",
+       "statement": "Recovery time (restart): the app must be usable again within the threshold after abnormal exit.",
+       "metric": "restart-to-usable time, worst case (max) of 5 kill-then-relaunch cycles (Flutter Android staging)",
+       "threshold": "<= 10 s warm restart max",
+       "conditions": "Flutter Android staging, reference device, app killed mid-session",
+       "verification": "L3 device timing (5 cycles, worst case)",
+       "priority": "Should",
+       "status": "signed-via-NFR-P4-pack",
+       "coverage": "NR1.2 RTO (restart half) — split per NR2.3",
+       "rationale": "RTO without a number is a wish; these bounds are testable on staging.",
+       "note": "Covered by NFR-P4 signed pack 2026-12-05"
+      },
+      {
+       "id": "NFR-REL-006",
+       "statement": "Local database must start cleanly after abnormal exit (WAL recovery, no corruption prompt).",
+       "metric": "successful startups after kill-during-write",
+       "threshold": "100%",
+       "conditions": "repeated kill -9 during writes, then relaunch",
+       "verification": "L2 test (extends NFR-REL-001)",
+       "priority": "Must",
+       "status": "draft",
+       "coverage": "new — NR1.2 local DB availability framing",
+       "rationale": "Availability for a local-first app is startup/recovery reliability, not cloud uptime."
+      },
+      {
+       "id": "NFR-OBS-002",
+       "statement": "In-app alerts (sync failure, rating change, payout due) must surface within the threshold of the triggering refresh/event.",
+       "metric": "time from event/refresh completion to alert visible, worst case (max) while foregrounded",
+       "threshold": "visible on next app open after the triggering refresh; never later than 5 min while app is foregrounded",
+       "conditions": "local-first: alerts computed locally at refresh time (FEAT-220 class), Flutter Android staging foreground",
+       "verification": "L3 device pass with seeded events",
+       "priority": "Should",
+       "status": "signed-via-NFR-P4-pack",
+       "coverage": "new — NR1.9 alert latency (in-app surface, not pager)",
+       "rationale": "Without a number, 'alerts appear promptly' is untestable at the UAT gate.",
+       "note": "Covered by NFR-P4 signed pack 2026-12-05"
+      },
+      {
+       "id": "NFR-REL-007",
+       "statement": "Recovery time (restore): a full Drive restore must complete within the threshold for a typical dataset.",
+       "metric": "full restore duration, worst case (max) of 3 runs",
+       "threshold": "<= 5 min for <= 10k ledger rows max",
+       "conditions": "seeded typical dataset on reference device, Flutter Android staging",
+       "verification": "L2/L3 restore timing (3 runs, worst case)",
+       "priority": "Should",
+       "status": "signed-via-NFR-P4-pack",
+       "coverage": "new — split from NFR-REL-005 per NR2.3 (restart vs restore are different tests)",
+       "rationale": "Restart and restore have different failure modes and different tests; one row cannot carry both.",
+       "note": "Covered by NFR-P4 signed pack 2026-12-05"
+      }
+     ],
+     "na": [
+      {
+       "id": "NFR-REL-NA1",
+       "decision": "Cloud availability / uptime % (99.9-style) — NOT A CONCERN, because there is no server of our own: local-first, upstreams are external with their own SLAs (SEC-20 bounds protect us)."
+      }
+     ],
+     "owner": "W"
+    },
+    {
+     "iso": "ISO 25010-6 security",
+     "verdict": "REQUIREMENT (by reference — one source)",
+     "requirements": [
+      {
+       "id": "NFR-SEC-001",
+       "statement": "All security quality requirements are governed by the Security Plan; this document does not restate them.",
+       "metric": "Security Plan status",
+       "threshold": "Security Plan APPROVED with SEC-01..20 active (ASVS 5.0 Level 2)",
+       "conditions": "before first feature (readiness gate)",
+       "verification": "inspection of docs/dk_bond_tracker_security_plan_v1.json approval_record",
+       "priority": "Must",
+       "status": "draft-pending-approval",
+       "coverage": "existing — Security Plan v1.0.3 (THE source)",
+       "rationale": "One-source rule: duplicating security text here would create drift."
+      }
+     ],
+     "na": [],
+     "owner": "Developer"
+    },
+    {
+     "iso": "ISO 25010-7 maintainability",
+     "verdict": "REQUIREMENT",
+     "requirements": [
+      {
+       "id": "NFR-MNT-001",
+       "statement": "The regression suite must stay green on every change.",
+       "metric": "failed tests on commit",
+       "threshold": "0 (baseline: 853 passed / 432 recorded skips)",
+       "conditions": "pre-commit + CI",
+       "verification": "pytest run recorded per commit",
+       "priority": "Must",
+       "status": "draft",
+       "coverage": "existing — Test Plan TP.13",
+       "rationale": "A green suite is the merge gate that keeps quality from eroding change by change."
+      },
+      {
+       "id": "NFR-MNT-002",
+       "statement": "Shipped code carries zero comments (project rule); explanations live in plan documents.",
+       "metric": "comments in delivered source",
+       "threshold": "0",
+       "conditions": "review of any PR",
+       "verification": "reviewer inspection (R) at merge gate",
+       "priority": "Must",
+       "status": "draft",
+       "coverage": "existing — AGENTS Rule 8",
+       "rationale": "Comment-free shipping rule: explanation lives in plan docs, not in code (AGENTS Rule 8)."
+      },
+      {
+       "id": "NFR-MNT-003",
+       "statement": "Every planning artefact keeps ONE living home and passes its AGY checkpoint gate before use.",
+       "metric": "checkpoint docs without AGY verdict",
+       "threshold": "0",
+       "conditions": "FI/CI/FCM/RTM/GL/DM/Security/TestPlan/NFR family",
+       "verification": "INDEX.json entries + recorded verdicts",
+       "priority": "Should",
+       "status": "draft",
+       "coverage": "existing — checkpoint process",
+       "rationale": "Checkpoint family is only trustworthy if every doc carries a recorded AGY verdict."
+      },
+      {
+       "id": "NFR-OBS-001",
+       "statement": "Local diagnostic logs must be capped by retention/rotation limits.",
+       "metric": "log file age and size on disk",
+       "threshold": "retention <= 7 days and <= 5 MB per file",
+       "conditions": "normal use + error paths on device",
+       "verification": "L3 log inspection",
+       "priority": "Should",
+       "status": "signed-via-NFR-P4-pack",
+       "coverage": "NR1.9 log retention — split per NR2.3 (scrubbing half moved to NFR-OBS-003)",
+       "rationale": "No remote observability exists, so local scrubbed logs are the only diagnostic surface — they still need caps.",
+       "note": "Covered by NFR-P4 signed pack 2026-12-05"
+      },
+      {
+       "id": "NFR-MNT-004",
+       "statement": "The PR CI pipeline must finish within the stated time budget so slow builds never become the merge bottleneck.",
+       "metric": "wall-clock CI duration per PR, max of the last 10 PR runs",
+       "threshold": "<= 15 min total (pytest < 5, flutter analyze+test < 5, android debug build < 10; overlap allowed); workflows currently set no timeout-minutes",
+       "conditions": "GitHub Actions standard runners",
+       "verification": "CI run history inspection at release review",
+       "priority": "Should",
+       "status": "signed-via-NFR-P4-pack",
+       "coverage": "new — NR1.7 build-time budget (coverage floor already covered by Test Plan coverage_targets)",
+       "rationale": "Test Plan states the fast tier is ~21s locally; CI budget makes the pipeline-side number explicit.",
+       "note": "Covered by NFR-P4 signed pack 2026-12-05"
+      },
+      {
+       "id": "NFR-OBS-003",
+       "statement": "Log lines must contain no sensitive values (amounts, ISINs, tokens) — scrubbing is one gate with its own check.",
+       "metric": "log entries containing amounts/ISINs/tokens",
+       "threshold": "0 sensitive values in any log line",
+       "conditions": "normal use + error paths",
+       "verification": "code inspection (SEC-P3) + L3 log inspection",
+       "priority": "Must",
+       "status": "draft",
+       "coverage": "new — split from NFR-OBS-001 per NR2.3; scrubbing rules themselves live one-source in Security Plan SEC-09/SEC-P3 (referenced, not restated)",
+       "rationale": "Retention (time/size) and scrubbing (content) fail independently and are verified by different methods."
+      }
+     ],
+     "na": [
+      {
+       "id": "NFR-OBS-NA1",
+       "decision": "Remote APM / telemetry / pager alerts — NOT A CONCERN, because local-first collects nothing and ships nothing off-device (Security Plan posture; SEC-06). In-app alerts are product features (FEAT alerts), covered by NFR-OBS-002, not observability infrastructure."
+      }
+     ],
+     "owner": "PM"
+    },
+    {
+     "iso": "ISO 25010-8 flexibility (adaptability/scalability/installability)",
+     "verdict": "REQUIREMENT",
+     "requirements": [
+      {
+       "id": "NFR-FLX-001",
+       "statement": "Schema changes must ship as tested in-place migrations that preserve data.",
+       "metric": "migration paths tested on staging",
+       "threshold": "100% before release",
+       "conditions": "any data/bonds.db schema change",
+       "verification": "release gate (Test Plan TP.16, TPL.7)",
+       "priority": "Must",
+       "status": "draft",
+       "coverage": "existing — Test Plan release exit",
+       "rationale": "Schema drift without tested migrations is how local data gets lost on update."
+      },
+      {
+       "id": "NFR-FLX-002",
+       "statement": "APK updates must be signature-checked and applied in place without data loss.",
+       "metric": "updates applied / rejected correctly",
+       "threshold": "100% (valid sig applies, invalid refused)",
+       "conditions": "in-app update flow + android-release.yml",
+       "verification": "config/scripts/check-release-signature.sh + updater tests (SEC-13)",
+       "priority": "Must",
+       "status": "draft",
+       "coverage": "existing — SEC-13 (referenced)",
+       "rationale": "In-place APK update is the delivery model; a bad signature must never apply."
+      },
+      {
+       "id": "NFR-CAP-001",
+       "statement": "The app must stay responsive at realistic portfolio sizes up to the stated volume bounds (screen-open).",
+       "metric": "screen-open p95 at max volume",
+       "threshold": "<= 3.0 s p95 screen-open at 500 bonds / 10,000 ledger rows / 1,000 alerts / 5,000 bond_master cache rows",
+       "conditions": "seeded max-volume dataset, 412dp, offline",
+       "verification": "L3 seeded-volume pass recorded in Test Summary Report",
+       "priority": "Should",
+       "status": "signed-via-NFR-P4-pack",
+       "coverage": "new (volume bound) — scroll half split to NFR-CAP-003 per NR2.3",
+       "rationale": "Without volume bounds 'local data present' in NFR-PERF-001 has no upper limit.",
+       "note": "Covered by NFR-P4 signed pack 2026-12-05"
+      },
+      {
+       "id": "NFR-CAP-002",
+       "statement": "Simultaneous UI reads and background depository/Drive sync must not corrupt data or deadlock: SQLite access is serialized (single-writer) with WAL for readers.",
+       "metric": "corruption/deadlock incidents during concurrent sync + UI use",
+       "threshold": "0 in a scripted sync-while-scrolling soak",
+       "conditions": "background sync running while user navigates/edits",
+       "verification": "L2 concurrency test + L3 soak (RISK-1/RISK-3)",
+       "priority": "Must",
+       "status": "draft",
+       "coverage": "new — NR1.3 local concurrency target",
+       "rationale": "The only real concurrency in this product is UI vs background sync on one SQLite file."
+      },
+      {
+       "id": "NFR-CAP-003",
+       "statement": "List scrolling must stay smooth at the max volume bounds.",
+       "metric": "frame stalls during list scroll at max volume, p99",
+       "threshold": "p99 frame stall <= 100 ms (no visible jank freeze) at the NFR-CAP-001 volume bounds",
+       "conditions": "seeded max-volume dataset, 412dp, Flutter Android staging",
+       "verification": "L3 seeded-volume scroll pass (frame statistics)",
+       "priority": "Should",
+       "status": "signed-via-NFR-P4-pack",
+       "coverage": "new — split from NFR-CAP-001 per NR2.3",
+       "rationale": "Open-time and scroll-smoothness are separate measurements with separate thresholds.",
+       "note": "Covered by NFR-P4 signed pack 2026-12-05"
+      }
+     ],
+     "na": [
+      {
+       "id": "NFR-FLX-NA1",
+       "decision": "Multi-user / cloud horizontal scaling — NOT A CONCERN, because the product is single-user, single-device, local-first (no accounts beyond optional Drive sign-in)."
+      },
+      {
+       "id": "NFR-FLX-NA2",
+       "decision": "Container/cloud deployment targets — NOT A CONCERN, because there is no server component to deploy."
+      }
+     ],
+     "owner": "W"
+    },
+    {
+     "iso": "ISO 25010-9 safety",
+     "verdict": "NA_DECISION",
+     "requirements": [],
+     "na": [
+      {
+       "id": "NFR-SAFE-NA1",
+       "decision": "Safety (harm prevention) — NOT A CONCERN, because the app performs no physical-world action, no payments, and no automated trading; alerts are advisory copy, not instructions. Revisit if advisory content ever gains action-taking behaviour."
+      }
+     ],
+     "owner": "PM"
+    }
+   ],
+   "5_verification_matrix": {
+    "rule": "Every NFR-* ID maps to a verification already named in its record and, where applicable, to a Test Plan level (L1-L4) or a checkpoint-doc inspection. An NFR with no reachable verification is rewritten before approval (29148 verifiable).",
+    "routing": [
+     {
+      "nfr_prefix": "NFR-FS-*",
+      "verify_via": "inspection — traceability-matrix.csv pre-release review (TP.9)"
+     },
+     {
+      "nfr_prefix": "NFR-PERF-*",
+      "verify_via": "L3 device timing/smoke + L2 offline integration; NFR-PERF-003 additionally via RISK-3 code inspection"
+     },
+     {
+      "nfr_prefix": "NFR-CMP-*",
+      "verify_via": "L3 install/update smoke + signature check"
+     },
+     {
+      "nfr_prefix": "NFR-UX-*",
+      "verify_via": "design review + L3 device pass + widget tests (with code)"
+     },
+     {
+      "nfr_prefix": "NFR-REL-*",
+      "verify_via": "L2 kill/restore tests + L3 soak"
+     },
+     {
+      "nfr_prefix": "NFR-SEC-*",
+      "verify_via": "Security Plan verification plan (its own gates)"
+     },
+     {
+      "nfr_prefix": "NFR-MNT-*",
+      "verify_via": "L1 suite on every commit + merge-gate review; NFR-MNT-003 additionally via INDEX.json checkpoint inspection"
+     },
+     {
+      "nfr_prefix": "NFR-FLX-*",
+      "verify_via": "release gate migration + update tests"
+     },
+     {
+      "nfr_prefix": "NFR-CAP-*",
+      "verify_via": "L3 seeded-volume pass + L2 concurrency/soak tests (RISK-1/RISK-3); volume numbers pending NFR-P4"
+     },
+     {
+      "nfr_prefix": "NFR-OBS-*",
+      "verify_via": "L3 log inspection + alert-timing pass; SEC-P3 code inspection for scrubbing; retention numbers pending NFR-P4"
+     }
+    ]
+   },
+   "6_open_targets": [
+    {
+     "id": "NFR-P1",
+     "item": "Developer signs the DRAFT numeric thresholds: screen-open <= 2.0 s, WCAG level AA, soak 30 min / 0 crashes (the Android level is decided: API 28, 2026-12-20)",
+     "severity": "MAJOR",
+     "owner": "Developer",
+     "note": "separate from NFR-P4; not signed in 2026-12-05 NFR-P4 pack"
+    },
+    {
+     "id": "NFR-P2",
+     "item": "Pin minSdk 28 (decided 2026-12-20) in apps/frontend/android at the first build; the scaffold uses the Flutter default",
+     "severity": "MAJOR",
+     "owner": "W + Developer"
+    },
+    {
+     "id": "NFR-P3",
+     "item": "Pick the screen-open measurement tool for L3 (manual stopwatch vs Flutter timeline) and record it in the Test Plan",
+     "severity": "MINOR",
+     "owner": "PM + W"
+    },
+    {
+     "id": "NFR-P4",
+     "item": "Developer signs draft thresholds: restart RTO <=10s / restore RTO <=5min, capacity bounds (500 bonds/10k ledger/1k alerts/5k cache + scroll p99 <=100ms), log retention 7d/5MB, alert latency next-open/5min, CI budget <=15min, cold first-open <=3.5s (NFR-PERF-004), WCAG AA level, soak 30min/0 crashes — includes all items added through v1.0.5",
+     "severity": "MAJOR",
+     "owner": "Developer",
+     "status": "SIGNED",
+     "signed_by": "Developer (user rulings 2026-12-05)",
+     "signed_at": "2026-12-05T14:25:23Z",
+     "decision": "APPROVED AS DRAFTED 2026-12-05",
+     "note": "Capacity 500/10k/1k/5k; RTO 10s/5min; logs 7d/5MB; CI 15min; WCAG AA; soak 30min/0 crash; cold open 3.5s worst-of-3; scroll p99 100ms; warm p95 2.0s; alert next-open/5min"
+    }
+   ],
+   "7_quarterly_review": {
+    "rule": "One review, one record (NR3.4 / NFR.10). Owner: PM; approver: Developer.",
+    "last_review": "2026-12-02 (baseline established with v1.0.5)",
+    "next_due": "2027-02-28",
+    "checklist": [
+     "still ambitious? (target not quietly weakened)",
+     "still achievable? (target not impossibly hard)",
+     "reality check vs current device/build numbers",
+     "changes -> version bump + re-run proving tests (NFR.9) + Developer re-approve"
+    ],
+    "record_home": "append a dated entry here; supersede old numbers explicitly, never overwrite silently"
+   }
+  },
+  "rules": [
+   {
+    "id": "NFR.1",
+    "rule": "Nine-category sweep: every ISO 25010:2023 characteristic gets a REQUIREMENT or an explicit NA_DECISION with a reason — never a silent skip."
+   },
+   {
+    "id": "NFR.2",
+    "rule": "Every NFR is measurable: ID, metric, numeric threshold with unit/percentile, conditions. Adjectives without numbers are rewritten before approval."
+   },
+   {
+    "id": "NFR.3",
+    "rule": "Performance and reliability statements always name the device/load/state the number holds under."
+   },
+   {
+    "id": "NFR.4",
+    "rule": "Each record carries its verification method written at the same time as the statement; no verification, no approval."
+   },
+   {
+    "id": "NFR.5",
+    "rule": "One-source rule: security NFRs live ONLY in the Security Plan; this doc references. Test gates live ONLY in the Test Plan; this doc references."
+   },
+   {
+    "id": "NFR.6",
+    "rule": "Thresholds are marked draft-threshold-pending until the Developer signs them (open targets NFR-P1, NFR-P4); a draft number never gates a release silently."
+   },
+   {
+    "id": "NFR.7",
+    "rule": "Every NFR traces to a checkable verification (Test Plan level or checkpoint inspection) — recorded in section 5."
+   },
+   {
+    "id": "NFR.8",
+    "rule": "A new feature or platform change re-runs the nine-category sweep first: does it touch an NA_DECISION or need a new NFR? (same pattern as DM.19 boundary review)."
+   },
+   {
+    "id": "NFR.9",
+    "rule": "This document has an approval record: approver, approval date, version-at-approval (null until signed). Changes bump the version and re-approve. Changing any numeric target additionally RE-OPENS its proving test: re-run the test, record the new baseline against the build, then approve — silent target edits are drift."
+   },
+   {
+    "id": "NFR.10",
+    "rule": "Quarterly target review (cadence aligned with Glossary GL.10): every number re-checked — still ambitious? still achievable? — with ONE recorded review entry per quarter (last 2026-12-02, next due 2027-02-28). Also re-review immediately when data sensitivity, platform scope, or the Security Plan baseline changes."
+   },
+   {
+    "id": "NFR.11",
+    "rule": "Every ISO 25010 category names ONE owner — the person who answers when that category's numbers drift. Unowned targets are wishes (category owner in section 4; open-target sign-offs are separate and temporary)."
+   },
+   {
+    "id": "NFR.12",
+    "rule": "Priority semantics: Must = blocks the release exit gate; Should = tracked and degrades gracefully. Priority is locked with the target at write time — never re-argued during an incident. Every record carries Must or Should."
+   },
+   {
+    "id": "NFR.13",
+    "rule": "Feature specs (GitHub issue bodies per Issues & Gate) record which NFR categories/NFR-* IDs apply to the feature plus any special per-feature target — they NEVER restate the base numbers. One home for every number: this document."
+   },
+   {
+    "id": "NFR.14",
+    "rule": "Every NFR measurement result carries the build/commit it was measured on — a passing number with no build reference is a note, not evidence (extends Test Plan TP.7 / RTM.7 to NFR results). The release Test Summary Report includes NFR baselines with build tags."
+   }
+  ],
+  "approval_record": {
+   "standard": "ISO 27001 A.8.26-style document approval (same convention as Security Plan SEC.13 / Test Plan TP.14)",
+   "approver": "Developer (user rulings 2026-12-05)",
+   "approval_date": "2026-12-05",
+   "version_at_approval": "1.0.5",
+   "scope": "NFR-P4 threshold pack signed 2026-12-05; NFR-P1 (perf tooling / WCAG detail / minSdk confirm) remains separate open target if listed",
+   "rule": "Approved before implementation. Fields set on sign; any version bump re-approves.",
+   "signed_items": [
+    "NFR-P4"
+   ]
+  },
+  "status_of_enforcement": {
+   "human_loop": "active (nine-category sweep at feature review, pre-release verification matrix)",
+   "ci_enforcement": "none yet — NFR checks are review-time inspections, not CI rules",
+   "first_review": "AGY: NFR audit R2 COVERS; NR registry R3-COVERS; recheck 9/9; NR2 R2 COVERS; NR3 R2 COVERS at ab4cc345 (NR3.1-3.5 all PASS)",
+   "NFR-P4": "SIGNED 2026-12-05 — thresholds baselined for Test Plan L3 + DB capacity"
+  },
+  "approval_date": "2026-12-05",
+  "changelog": [
+   {
+    "date": "2026-12-05",
+    "note": "NFR-P4 SIGNED by developer 2026-12-05 (capacity/RTO/retention/CI/WCAG/soak/cold-open pack as drafted). NFR-P1 separate."
+   },
+   {
+    "date": "2026-12-05",
+    "version": "1.0.6",
+    "note": "NFR-P4 SIGNED by developer as drafted (capacity/RTO/retention/CI/WCAG/soak/cold-open). Industry brief: docs/database_design/nfr_p4_industry_standards.json"
+   }
+  ]
+ },
+ "current_alignment_2026_12": {
+  "A1_security_by_reference": {
+   "baseline": "NFR-SEC-001: Security Plan APPROVED with SEC-01..20 active (status draft-pending-approval)",
+   "now": "security design locked PROVISIONAL 2026-12-17: design/security/ (security checklist 07 closed by both auditors; risks.json lock_record). NFR-SEC-001 now points there."
+  },
+  "A2_drive_backup_flag": {
+   "baseline": "NFR-REL-004 shows the age of the last Drive backup; NFR-REL-002 / REL-007 restore targets",
+   "now": "Drive backup is off until the proofs of SEC-P7 pass (contract 0.5.0 has the operations, the flag DRIVE_BACKUP is off). REL-004 and the Drive half of REL-002 / REL-007 activate when the flag is switched on; local-file restore targets stay as written."
+  },
+  "A3_test_baseline": {
+   "baseline": "NFR-MNT-001 threshold \"0 failed (baseline: 853 passed / 432 recorded skips)\"",
+   "now": "those counts were the legacy suite; legacy/ is never tested (ci.yml) and tests/ holds no tests yet. The threshold (0 failed tests per commit) stands; the baseline count restarts with the first new code."
+  },
+  "A4_minsdk": {
+   "baseline": "NFR-CMP-001 minSdk 24 (legacy build.gradle); NFR-P2 confirm Flutter minSdk",
+   "now": "the scaffold apps/frontend/android/app/build.gradle.kts uses flutter.minSdkVersion / targetSdkVersion (not pinned). NFR-P2: the Developer decided API 28 (Android 9) on 2026-12-20; it is pinned at the first build — handoff HO-NFR-01."
+  },
+  "A5_signed_status": {
+   "baseline": "NFR-P1 says screen-open 2.0 s, WCAG AA, soak 30 min and minSdk 24 are NOT in the NFR-P4 pack, while those records carry status signed-via-NFR-P4-pack",
+   "now": "read as: the numbers were signed in the NFR-P4 pack (approval_record signed_items NFR-P4, 2026-12-05); NFR-P1 is left only for the measuring tool and minSdk confirmation (NFR-P2, NFR-P3). Final confirmation with the Developer signature."
+  },
+  "A6_backend_numbers": {
+   "now": "the back-end design uses the same numbers: inputs.json quality_goals (PERF-001 2.0 s, CAP-001 3.0 s, PERF-004 3.5 s, REL-005 10 s, REL-007 5 min), errors-detail NFR-OBS-001 (7 days / 5 MB), DB inputs_baseline §7 latency targets. One source: this register."
+  },
+  "A7_requirement_quality": {
+   "check": "ISO/IEC/IEEE 29148 quality check of the 34 records (2026-12-17): all have one metric, one threshold, conditions and a verification (verifiable, unambiguous). Not singular: NFR-FLX-002 (signature check + in-place update without data loss — two requirements) and NFR-CAP-002 (behaviour + the SQLite design that meets it). NFR-CMP-001 was inconsistent with the Android PSRS until 2026-12-20; both say API 28 now (HO-NFR-01). Inactive until the flag DRIVE_BACKUP is switched on: NFR-REL-004 and the Drive half of REL-002 / REL-007 (A2). Also: NFR-MNT-003 is compound (one living home + an AGY gate) and names AGY only, while the audit rule now uses two auditors (AGY + OpenCode); NFR-UX-002 keeps an open choice inside its threshold (\"Developer confirms AA vs AAA\") — the target in use is AA.",
+   "resolution": "the approved register is not edited here; HO-NFR-09 proposes to the Developer at final sign-off: split FLX-002, CAP-002 and MNT-003 into singular records, update MNT-003 to the two-auditor rule, and close the AA / AAA choice in UX-002 (AA)."
+  },
+  "A8_rollback_correction": {
+   "date": "2026-12-17",
+   "change": "after lock, by change control (minor wording; no target changed): \"previous APK reinstalled / kept for rollback\" corrected to roll-forward in verification_2026_12.release.rollout and compatibility_maintainability_2026_12.upkeep.delivery — Android blocks APK downgrade without uninstall. Found while drafting the deployment design.",
+   "approval": "PROVISIONAL under the Developer's delegation; recorded in design/nfr/lock-record.json changes"
+  }
+ },
+ "overview_2026_12": {
+  "purpose_scope": "Sets measurable targets for the Android app (Flutter shell), the embedded Python engine (127.0.0.1:5000), the local SQLite file bonds.db, and the APK update path. Web is out (platform scope). Security targets are designed in design/security/ and observability in checklist 11; this design references them, not copies.",
+  "quality_model": "ISO/IEC 25010:2023, all nine characteristics, each mapped to where it is designed: functional suitability (NFR-FS → subtab 6 Verification & Enforcement); performance efficiency (NFR-PERF, NFR-CAP → subtab 2 Performance & Capacity); compatibility (NFR-CMP → subtab 5 Compatibility, Flexibility & Maintainability); interaction capability (NFR-UX → subtab 4 Usability & Accessibility); reliability (NFR-REL → subtab 3 Reliability & Availability); security (NFR-SEC → design/security/, checklist 07, by reference); maintainability (NFR-MNT, NFR-OBS → subtab 5; logs also checklist 11); flexibility (NFR-FLX → subtab 5); safety (NA_DECISION NFR-SAFE-NA1 with reason).",
+  "stakeholders_owners": "the owner (one user, the Developer) needs every characteristic; owner per characteristic as in the register (PM: functional suitability, interaction capability, maintainability, safety; W = the back-end / app implementer lane: performance, compatibility, reliability, flexibility; Developer: security). The Developer approves all targets.",
+  "context_of_use": "one owner tracking their own bonds on one Android phone (Android 9+ per the Android PSRS, minSdk per A4); tasks: add / watch bonds, record payments, read the dashboard and payouts, get alerts; networks: mobile data or Wi-Fi in India, often weak or offline (NFR-PERF-002 offline); setting: personal use, short sessions, one hand on a phone screen; data volume up to 500 bonds / 10,000 ledger rows (NFR-CAP-001).",
+  "quality_in_use": "ISO/IEC 25019: effectiveness — core journeys completed unaided 5/5 (NFR-UX-007); efficiency — warm screen open ≤ 2.0 s p95 (NFR-PERF-001); satisfaction — no numeric target: the owner's yes / no after the NFR-UX-007 walkthrough is recorded, a rating scale is not used for one user; freedom from risk — 0 rows lost (NFR-REL-001), 0 sensitive log values (NFR-OBS-003), security by reference; context coverage — offline flows 100 % (NFR-PERF-002), max volume (NFR-CAP-001).",
+  "ai_components": "not applicable: the product has no AI or machine-learning component.",
+  "legal_obligations": "Distribution is the signed APK on GitHub Releases, sideloaded (ADR-0007; Google Play rejected for version 1), so no Play policy binds the release and no data safety form is needed; Play's target-API and permission rules are followed as good practice (target API level current, permissions declared — HO-SEC-04), India DPDP Act 2023 (personal-use exemption, security regulation_check), app signing (APK signature, NFR-FLX-002). No customer SLA (no customers). Accessibility law: the European Accessibility Act does not apply (not placed on the EU market); India RPwD Act 2016 binds government services — WCAG 2.2 AA is adopted voluntarily (NFR-UX-002).",
+  "inputs": [
+   "baseline_nfr_register (this file)",
+   "docs/planning/dk_bond_tracker_global_prd_20261130.json (functional scope)",
+   "design/security/ (security targets)",
+   "design/db/inputs/inputs_baseline.md §7 (workload, latency, volume)",
+   "design/backend/inputs/inputs.json quality_goals (ranked)",
+   "docs/planning/dk_bond_tracker_android_psrs_20261109.json (Android levels)",
+   "budget: zero (no paid service)",
+   "user research: one owner — the Developer's rulings"
+  ],
+  "current_state": "no new app exists yet (apps/backend/src and frontend hold scaffolds only). Measured so far: DB query times ≤ 0.03 ms once indexed (design/db P3). The legacy app was not measured on a device for the targets; the first device baseline is taken at the first build (NFR-P3 picks the tool) — targets were set from the Developer's rulings and references, not from a measured baseline.",
+  "business_outcomes": "per record rationale in the register (e.g. PERF-001: the owner opens screens many times a day; REL-001: a lost payment row is a wrong tax record; OBS-003: amounts and ISINs are private financial data); the ranked quality_goals in design/backend/inputs/inputs.json (1 data integrity, 2 privacy, 3 performance, 4 offline use, 5 recoverability).",
+  "requirement_form": "every record carries id, statement, metric, threshold, conditions, verification, priority, status, rationale (checked 2026-12-17: 34 of 34 complete); owner per category; source = the ISO 25010 category and the coverage field.",
+  "scenarios": [
+   {
+    "id": "QS-1",
+    "source": "the owner",
+    "stimulus": "opens the Dashboard (warm app)",
+    "environment": "normal use, up to 500 bonds / 10,000 ledger rows",
+    "response": "screen shows data",
+    "measure": "≤ 2.0 s p95 of 5 opens (NFR-PERF-001); ≤ 3.0 s p95 at max volume (NFR-CAP-001)"
+   },
+   {
+    "id": "QS-2",
+    "source": "Android",
+    "stimulus": "kills the app during a payment save",
+    "environment": "any",
+    "response": "restart opens a consistent ledger",
+    "measure": "0 rows lost, 100 % clean starts (NFR-REL-001, REL-006); usable ≤ 10 s (NFR-REL-005)"
+   },
+   {
+    "id": "QS-3",
+    "source": "the owner",
+    "stimulus": "uses the app in airplane mode",
+    "environment": "after first load",
+    "response": "reading and entry work; fetch says offline",
+    "measure": "100 % of the smoke sheet passes (NFR-PERF-002)"
+   },
+   {
+    "id": "QS-4",
+    "source": "a market source",
+    "stimulus": "is slow or down during a lookup",
+    "environment": "user fetch",
+    "response": "last-known data + clear 502 within the deadline",
+    "measure": "100 % of call sites bounded (NFR-PERF-003); 30 s deadline (ADR-BE-0004)"
+   },
+   {
+    "id": "QS-5",
+    "source": "the engine",
+    "stimulus": "writes a log line",
+    "environment": "any",
+    "response": "no private value written",
+    "measure": "0 amounts / ISINs / tokens in logs (NFR-OBS-003); ≤ 7 days, ≤ 5 MB (NFR-OBS-001)"
+   },
+   {
+    "id": "QS-6",
+    "source": "a new release",
+    "stimulus": "is installed over the old one",
+    "environment": "existing data",
+    "response": "data kept, migrations applied",
+    "measure": "100 % rows preserved (NFR-CMP-002); 100 % migration paths tested (NFR-FLX-001)"
+   }
+  ],
+  "priority_tradeoffs": {
+   "ranking": "1 data integrity (REL), 2 privacy (SEC, OBS-003), 3 performance (PERF, CAP), 4 offline use (PERF-002), 5 recoverability (REL-005/007), then usability, compatibility, maintainability (design/backend/inputs/inputs.json quality_goals).",
+   "decided_conflicts": [
+    "privacy over observability: no remote telemetry or crash reporting; logs local, 7 days (security, NFR-OBS-001)",
+    "integrity over speed: one SQLite transaction per action, WAL, single writer (NFR-CAP-002)",
+    "freshness over battery / data: timed fetch only when the owner turns autoFetch on; last-known data otherwise",
+    "consistency over availability for writes: a failed save is refused, never half-written"
+   ]
+  },
+  "traceability": "need → NFR: each record's rationale and category; NFR → design: back-end inputs quality_goals, DB inputs §7, security design; NFR → test: verification field + 5_verification_matrix (Test Plan levels). Gap: the RTM (docs/planning/…_rtm_20261130.json) has no NFR rows yet and the Test Plan is not written — HO-NFR-02.",
+  "constraints": "kept apart from quality targets, listed here: Android only (no web); Flutter shell + embedded Python 3.13 engine on loopback; SQLite file on the phone; no server, no paid service (budget zero); one user; minimum Android level. Overlap stated: the register records the minimum Android level as NFR-CMP-001 (minSdk 28) under compatibility — it is a platform constraint written in requirement form, kept there because it carries its own verification. The separate design-constraints record is written at pre-implementation stage 4 (requirements checklist 05_design-constraints.json); no file exists yet.",
+  "metric_definitions": "each metric is defined once in its record (what is counted, unit, percentile, window, measuring point — e.g. PERF-001 \"warm screen-open time, p95 of 5 consecutive opens\", REL-005 \"worst case (max) of 5 kill-restart runs\"). The measuring tool for screen-open is open (NFR-P3).",
+  "levels": "each threshold (all 34 records, signed or draft) is the minimum acceptable value and also the target; no stretch values are set (optional). Failing the threshold fails the requirement (register NFR.12: Must = exit gate, Should = tracked).",
+  "horizon": "all targets hold at the first release and stay through the growth plan; load assumed = 500 bonds / 10,000 ledger rows / one user (NFR-CAP-001).",
+  "utility_tree": [
+   {
+    "quality": "reliability",
+    "scenario": "QS-2",
+    "importance": "H",
+    "difficulty": "M"
+   },
+   {
+    "quality": "security / privacy",
+    "scenario": "QS-5",
+    "importance": "H",
+    "difficulty": "L"
+   },
+   {
+    "quality": "performance",
+    "scenario": "QS-1",
+    "importance": "H",
+    "difficulty": "M"
+   },
+   {
+    "quality": "performance (offline)",
+    "scenario": "QS-3",
+    "importance": "H",
+    "difficulty": "M"
+   },
+   {
+    "quality": "reliability (outside)",
+    "scenario": "QS-4",
+    "importance": "M",
+    "difficulty": "M"
+   },
+   {
+    "quality": "flexibility",
+    "scenario": "QS-6",
+    "importance": "H",
+    "difficulty": "M"
+   }
+  ],
+  "one_format": "this file: the register (ISO 29148 records) + scenarios + utility tree, one document.",
+  "quality_risks": [
+   "1 a ledger row lost or half-written (REL-001/006) — tested first",
+   "2 private values leaking to logs (OBS-003)",
+   "3 slow cold start of the embedded Python engine (PERF-004 3.5 s) — not yet proven",
+   "4 a release update losing data (CMP-002, FLX-001)",
+   "5 offline flows broken (PERF-002)",
+   "6 accessibility misses (UX-001…006)"
+  ],
+  "feasibility": "shown: DB query ≤ 0.03 ms (design/db P3), WAL single writer (NFR-CAP-002 design); not yet shown: cold open ≤ 3.5 s with the embedded Python engine and Flutter on a real phone — no spike or benchmark exists (ADR-BE-0008 records the embedding choice, not a start-up time). A start-up spike at Iteration 0 is needed — HO-NFR-03.",
+  "change_control": "register rule: any version bump re-approves (approval_record); NFR.10 quarterly review (next 2027-02-28); a changed target goes through an Issues & Gate record with a dated reason.",
+  "validation": "the Developer approved the register and signed the NFR-P4 threshold pack on 2026-12-05; open: NFR-P2 (minSdk), NFR-P3 (measuring tool); many records still carry status draft — they are confirmed with the final signature.",
+  "consistency": "current_alignment_2026_12.A6: the same numbers in back-end inputs, DB inputs §7 and errors-detail; one source — this register.",
+  "standards_register": {
+   "adopted": [
+    "ISO/IEC 25010:2023",
+    "ISO/IEC 25019:2023",
+    "ISO/IEC 25030",
+    "ISO/IEC 25021",
+    "ISO/IEC 25040",
+    "ISO/IEC/IEEE 29148:2018",
+    "ISO/IEC/IEEE 42010:2022",
+    "ISO 9241-11:2018",
+    "SEI quality attribute scenarios / ATAM utility tree",
+    "arc42 §10",
+    "WCAG 2.2 AA",
+    "IEEE 1028-2008",
+    "IEEE 828-2012",
+    "ISO/IEC/IEEE 29119-2"
+   ],
+   "checklist_register": "tools/checklists/design/09_non-functional.json subtabs[0].references holds the register Q1–Q54 (54 entries) and it applies to every row; each audit record row repeats its own citation. The 27 Q-entries that carry a \"To check\" clause are verified one by one before the NFR Lock (batch 7) and listed in its record."
+  },
+  "read_order": "Overview → Performance → Reliability → Usability → Compatibility → Verification → Lock; every tick names its evidence (register record, scenario, test plan level or CI job).",
+  "errors_avoided": {
+   "adjectives": "every record has metric + threshold + unit (34 of 34)",
+   "no_business_reason": "every record has a rationale",
+   "left_to_testing": "the register (2026-12-02, approved 2026-12-05) came before the back-end design (2026-12-13), which designs against it"
+  }
+ },
+ "handoffs": [
+  {
+   "id": "HO-NFR-01",
+   "to": "app implementation (first build)",
+   "item": "Reconcile the minimum Android level: NFR-CMP-001 says minSdk 24 (Android 7.0), the Android PSRS says Android 9+ (API 28) — decided 2026-12-20: API 28; now pin minSdk to it (or the Flutter default if higher) and targetSdk to Play's current requirement in apps/frontend/android/app/build.gradle.kts; close NFR-P2.",
+   "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-NFR-02",
+   "to": "PM (requirements + test plan, pre-implementation stage 4)",
+   "item": "Add the 34 NFR records to the RTM and map each to a Test Plan level (traceability need → NFR → design → test).",
+   "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-NFR-03",
+   "to": "implementation Iteration 0",
+   "item": "Start-up spike: measure cold open (Flutter + embedded Python engine + bonds.db) on a mid-range phone against NFR-PERF-004 (≤ 3.5 s) and record the tool (NFR-P3).",
+   "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-NFR-04",
+   "to": "PM + Developer (before the first L3 pass)",
+   "item": "Name the reference device (a mid-range Android phone: RAM, Android version, 412 dp width) and a throttled 4G network profile for fetch timings; record them in the Test Plan.",
+   "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-NFR-05",
+   "to": "app implementation",
+   "item": "Android start-up tactics and budgets: Baseline Profiles for the release build, lazy start-up work in the shell, an APK download-size budget and a whole-app memory budget.",
+   "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-NFR-06",
+   "to": "app implementation",
+   "item": "Flutter state restoration: unsaved form input and screen position survive Android killing the app in the background (RestorationMixin / restorationScopeId on the entry forms).",
+   "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-NFR-07",
+   "to": "app implementation (Flutter component and page layer) — the locked front-end design is not changed",
+   "item": "Accessibility rules the locked boards do not yet state: (1) a short accessibility note in About (target WCAG 2.2 AA, known gaps, contact = the feedback route); (2) reduced motion — animations follow MediaQuery.disableAnimations; (3) Semantics(header: true) on page titles and section headings, and a page-level focus / reading order note per page; (4) status changes announced — SemanticsService.announce / live regions on the sync strip, toasts and form errors; (5) a 320 dp-width reflow check in the device pass.",
+   "status": "open",
+   "raised": "2026-12-17",
+   "source": "NFR checklist batch 4 (S4-L2-2.4, 3.4, 4.1, 4.3, 5.2, S4-L4-10.1)"
+  },
+  {
+   "id": "HO-NFR-08",
+   "to": "app implementation + Developer (first release build)",
+   "item": "Store and runtime upkeep: confirm 64-bit and 16 KB page-size support of the native libraries (serious_python CPython, sqlite); add an Android behaviour-changes review step before each targetSdk raise; keep a dated end-of-support list (Python, Flutter / Dart, SQLite, Android levels) reviewed each quarter.",
+   "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-NFR-09",
+   "to": "Developer (final sign-off)",
+   "item": "At final sign-off, approve a register cleanup: split NFR-FLX-002, NFR-CAP-002 and NFR-MNT-003 into singular records; reword NFR-MNT-003 to the two-auditor gate (AGY + OpenCode); close NFR-UX-002's \"AA vs AAA\" choice as AA; rewrite solution-free the records whose statement names the solution or a design element — NFR-CAP-002 (keep no corruption and no deadlock; the SQLite single writer with WAL belongs to the design), NFR-REL-006 (drop 'WAL recovery'), NFR-MNT-002 (a coding rule, kept as an engineering practice rather than a quality target), NFR-UX-005 (one navigation pattern on every page; the 5-item bar is the design), NFR-UX-006 (an accessible name on every interactive element), NFR-FLX-001 (data preserved across schema changes); and update the condition of NFR-FLX-002, which still names android-release.yml (retired 2026-12-13), to the release workflow that builds the APK once it is wired.",
+   "status": "open",
+   "raised": "2026-12-17"
+  }
+ ],
+ "performance_capacity_2026_12": {
+  "note": "Performance & Capacity (checklist 09 subtab 2), 2026-12-17 — PROVISIONAL. Targets come from baseline_nfr_register (NFR-PERF, NFR-CAP); per-call budgets were approved in the back-end design (design/backend/inputs/inputs.json latency_budget, D-BE0-1, D-BE0-6). Web-only rows are not applicable (Android app, no web pages).",
+  "inputs": {
+   "users_traffic": "one user (the owner) — DAU = MAU = 1; peak ≈ 10 requests / s for under 1 s when a screen opens (dashboard + sync state + alerts + list), average < 1 request / min, no sustained load; payloads 2–20 KB typical, ≈ 150 KB largest (500-bond list or 12-month matrix), writes < 2 KB (design/backend/inputs/inputs.json capacity; design/db/inputs/inputs_baseline.md §7 access-pattern matrix). Source: estimate from the access patterns, measured at build.",
+   "device_network": "\"the reference device\" is named in the register (NFR-PERF-001, PERF-004) and the back-end budgets but no model or class is fixed, and no network profile is set (most screens are offline reads; fetch is network-bound) — HO-NFR-04: fix a mid-range Android phone (RAM, Android version, 412 dp width as in NFR-CAP-001) and a throttled 4G profile for fetch timings.",
+   "geography": "one user in India; all reads are local (no network); outbound sources are Indian sites + Google + GitHub; no CDN or edge (no server).",
+   "third_party": "design/integration/integration-design.json foundations_2026_12 + per_integration_2026_12.contract.limits: source token bucket 30 / min, Gmail per-user quota, GitHub 60 / hour; fetch p95 ≤ 15 s sits inside them."
+  },
+  "response_time": {
+   "api": "per call on loopback (design/backend/inputs/inputs.json latency_budget, approved): reads p95 ≤ 200 ms, p99 ≤ 500 ms; writes p95 ≤ 300 ms, p99 ≤ 800 ms; fetch p95 ≤ 15 s, p99 ≤ 30 s; measured over 20 runs at the NFR-CAP-001 volume.",
+   "screen": "NFR-PERF-001 warm screen open ≤ 2.0 s p95 (5 opens, reference device, offline); NFR-CAP-001 ≤ 3.0 s p95 at 500 bonds / 10,000 ledger rows.",
+   "cold_start": "NFR-PERF-004 cold open ≤ 3.5 s worst of 3; engine share ≤ 2.0 s to the first getHealth 200 without a migration (design/backend/runtime-config/runtime-detail.json S10-L3-5.3); restart after a kill ≤ 10 s (NFR-REL-005).",
+   "db_query": "every hot query is measured on the 10-year heavy load: Q1–Q12 ≤ 12.7 ms (Q4 returns ledger 12.626 ms is a full scan by design; Q12 scans watchlist_entry; Q11 shows a scan only on the goal-less fixture — the planner uses ix_bond_position_goal_id once goals exist) (design/db/physical/P8_measured_baseline.md); database share of a screen ≤ 13 ms (design/db/operations/topology.md); per-endpoint query-count and time budgets in design/backend/data-access/data-access-detail.json S5-L3-5.6 (getDashboard ≤ 8 queries / ≤ 40 ms …); a hot query over 50 ms is logged as slow.",
+   "throughput": "no throughput target beyond the peak (≈ 10 requests / s for under 1 s, one user); the latency budgets govern (design/db/inputs/inputs_baseline.md §7 \"Throughput\").",
+   "tail": "p99 set for every call type (500 ms / 800 ms / 30 s) and hard maxima: app timeouts read 5 s, save 10 s, fetch 30 s; cold open as the worst of 3.",
+   "end_to_end": "screen open 2.0 s = app render + loopback call(s) p95 ≤ 200 ms each + database share ≤ 13 ms; fetch 30 s = loopback + engine + up to 11 sources (each connect 5 s / read 10 s, 2 at a time) inside the 30 s request deadline (ADR-BE-0004, integration S8-L2-3.10).",
+   "async": "design/backend/async-jobs/async-detail.json S6-L2-3.5 job deadlines: midnight job 5 min, watchlist expiry 1 min (the job is OFF in version 1: DBC-11, CR-BE-A-01), alert rules 1 min, alert e-mail copy 30 s, auto-fetch 30 s per source / 5 min per run, update check 30 s, feedback send 30 s per message, first start 1 min; queue wait: one job thread, jobs due at app open run within the run."
+  },
+  "client_vitals": {
+   "web": "not applicable: no web pages (Core Web Vitals, TTFB and Lighthouse lab metrics are web metrics).",
+   "android": "Android vitals lines: cold 5 s, warm 2 s, hot 1.5 s are \"excessive\"; our targets sit below: cold ≤ 3.5 s (PERF-004), warm screen ≤ 2.0 s (PERF-001); hot start not set separately (warm covers it); frames: scroll p99 stall ≤ 100 ms at max volume (NFR-CAP-003); slow / frozen frames are measured on the reference device (Android vitals only if the app is ever published on Play, not in version 1, ADR-0007).",
+   "tactics": "designed: engine start-up kept short (no migration on a normal start, S10-L3-5.3), the shell polls getHealth and shows the first screen from local data, no network on the main thread (all calls async to the loopback engine). Not designed yet: Baseline Profiles for the Flutter / Android build and lazy start-up work in the shell — HO-NFR-05."
+  },
+  "tactics": {
+   "caching": "no application or HTTP cache by design: every GET answers Cache-Control: no-store (private data, fresh SQLite reads measured far inside 200 ms) (design/backend/data-access/data-access-detail.json S5-L4-7.6, 7.7); last-known source facts are kept in bonds.db (not a cache — the record of what the source said).",
+   "pagination": "8 collection GETs are cursor-paged (limit 1–1000, default 100; getAlerts ≤ 200; searchEntities ≤ 100) (design/backend/api/api-detail.json S4-L3-5.2); unpaged nested lists are bounded by maxItems and the NFR-CAP-001 volume; request bodies ≤ 64 KiB.",
+   "pools_n_plus_1": "design/backend/data-access/data-access-detail.json S5-L3-6.1 (4 request threads, small read pool + one writer), S5-L3-6.7 pool size by Little's Law, S5-L3-5.2 / S5-L5-8.7 no N+1 (fixed query count per list, query-counter test); HTTP pool one per host (integration S8-L2-3.9)."
+  },
+  "resources": {
+   "cpu_memory": "engine peak RSS ≤ 150 MB at the NFR-CAP-001 volume, memory_high warning above 300 MB in a day (design/backend/runtime-config/runtime-detail.json S10-L2-4.4); no CPU % target on a phone — the frame stall target (NFR-CAP-003) and screen times stand for it.",
+   "payload_network": "responses ≈ 150 KB largest, requests per screen ≤ 3 at once (api-detail chattiness), JSON only on loopback (no compression needed); outbound pages capped at 2 MB / 25 MB with gzip / br decoded (integration S8-L2-3.13).",
+   "mobile": "background work: no WorkManager job and no foreground service in v1 — jobs run while the app process is alive (ADR-BE-0008), so no wake locks; battery: no background polling. Not set yet: an APK download-size budget and a whole-app memory budget (engine 150 MB is set) — HO-NFR-05.",
+   "energy": "not applicable as a measured target: one user, short sessions, no server; battery behaviour covered by \"no background work\" above.",
+   "cost": "not applicable: no infrastructure cost (no server, no paid service; budget zero)."
+  },
+  "capacity": {
+   "concurrency": "one client and one engine writer; peak ≤ 3 concurrent loopback calls on a screen open + 1 job (NFR-CAP-002 single writer + WAL; design/backend/data-access/data-access-detail.json S5-L3-6.7).",
+   "data_growth": "max volume 500 bonds / 10,000 ledger rows / 1,000 alerts / 5,000 cache rows (NFR-CAP-001); 10-year heavy load measured: ≈ 11.6 MB file (design/db/operations/topology.md); no partitioning needed; alerts purged by retention (DBC-14 / notification_retention_days).",
+   "growth_trigger": "signal: a screen over 2.0 s p95 in the L3 pass, a hot query over 50 ms, or the file over 50 MB; response order: add an index → narrow the query → page smaller → (only with evidence) a cache — no replicas or splitting on one phone (design/db/operations/topology.md review every release).",
+   "peak": "peak factor: a screen open is a burst of ≤ 3 calls; no seasonal peak except month-end payment entry (still one user, a few writes).",
+   "plan": "design/db/operations/topology.md (current ≈ 0.6 MB data, forecast ≈ 11.6 MB at 10 years, review every release with p8_measure.py).",
+   "workload_model": "design/db/inputs/inputs_baseline.md §7 access-pattern matrix (Q1–Q12, W1–W3 with frequency, rows and latency) — the same model the L3 volume pass and P8 use.",
+   "storage_logs": "database ≈ 11.6 MB at 10 years; logs ≤ 5 MB × 5 files, 7 days (NFR-OBS-001); debug failure pages ≤ 10 files, 7 days; SQLITE_FULL runbook (design/db/operations/runbooks.md).",
+   "littles_law": "peak: ≈ 10 requests / s × p95 0.2 s ≈ 2 concurrent requests ≤ 4 request threads and the 3-call screen burst — the three numbers agree (design/backend/data-access/data-access-detail.json S5-L3-6.7).",
+   "limits_register": [
+    {
+     "limit": "request body",
+     "value": "64 KiB",
+     "where": "engine, every write",
+     "source": "contract / security"
+    },
+    {
+     "limit": "list page size",
+     "value": "8 collection GETs: limit 1–1000, default 100; getAlerts ≤ 200; searchEntities ≤ 100",
+     "where": "list operations",
+     "source": "contract; design/backend/api/api-detail.json S4-L3-5.2"
+    },
+    {
+     "limit": "outbound response",
+     "value": "2 MB pages / 25 MB bulk catalogs",
+     "where": "gateway client",
+     "source": "integration S8-L2-3.13"
+    },
+    {
+     "limit": "outbound pages per query",
+     "value": "5",
+     "where": "paged sources",
+     "source": "S8-L2-3.14"
+    },
+    {
+     "limit": "source request rate",
+     "value": "30 / min / source, 1 in flight per host",
+     "where": "gateway client",
+     "source": "DS-05, S8-L2-3.4"
+    },
+    {
+     "limit": "retries",
+     "value": "≤ 3 attempts per call",
+     "where": "gateway client",
+     "source": "S8-L2-3.2"
+    },
+    {
+     "limit": "app timeouts",
+     "value": "read 5 s / save 10 s / fetch 30 s",
+     "where": "shell → engine",
+     "source": "D-BE0-1"
+    },
+    {
+     "limit": "request deadline",
+     "value": "30 s user fetch",
+     "where": "engine",
+     "source": "ADR-BE-0004"
+    },
+    {
+     "limit": "job deadlines",
+     "value": "midnight run 5 min; watchlist expiry 1 min (the job is OFF in version 1: DBC-11, CR-BE-A-01); alert rules 1 min; alert e-mail copy 30 s; auto-fetch 30 s per source / 5 min per run; update check 30 s; feedback send 30 s per message; first start 1 min",
+     "where": "job runner",
+     "source": "design/backend/async-jobs/async-detail.json S6-L2-3.5"
+    },
+    {
+     "limit": "DB acquire timeout",
+     "value": "min(deadline, 2 s)",
+     "where": "repository pool",
+     "source": "design/backend/data-access/data-access-detail.json S5-L3-6.2"
+    },
+    {
+     "limit": "request threads",
+     "value": "4 (+1 job thread)",
+     "where": "engine",
+     "source": "design/backend/data-access/data-access-detail.json S5-L3-6.1"
+    },
+    {
+     "limit": "max data volume",
+     "value": "500 bonds / 10,000 ledger rows / 1,000 alerts / 5,000 cache rows",
+     "where": "tests and capacity",
+     "source": "NFR-CAP-001"
+    },
+    {
+     "limit": "engine memory",
+     "value": "≤ 150 MB peak (warn 300 MB)",
+     "where": "engine",
+     "source": "design/backend/runtime-config/runtime-detail.json S10-L2-4.4"
+    },
+    {
+     "limit": "logs",
+     "value": "7 days, 5 MB per file",
+     "where": "engine",
+     "source": "NFR-OBS-001"
+    },
+    {
+     "limit": "idempotency replay",
+     "value": "24 h",
+     "where": "engine",
+     "source": "api / data-access 7.5"
+    },
+    {
+     "limit": "log queue",
+     "value": "10,000 records (bounded; when full, DEBUG / INFO dropped and counted)",
+     "where": "engine logging",
+     "source": "design/backend/errors-logs/errors-detail.json S9-L4-6.9"
+    },
+    {
+     "limit": "outbound redirects",
+     "value": "3 hops, each re-checked against the allow-list",
+     "where": "gateway client",
+     "source": "design/backend/integrations/integration-detail.json S8-L2-3.12"
+    },
+    {
+     "limit": "hosts in flight for a user lookup",
+     "value": "2 at once, 1 call per host",
+     "where": "gateway client",
+     "source": "design/backend/integrations/integration-detail.json S8-L2-3.4"
+    },
+    {
+     "limit": "feedback send attempts",
+     "value": "5 per row (15 min × 2^(n−1) ± 20 %)",
+     "where": "outbox job",
+     "source": "design/backend/async-jobs/async-detail.json S6-L3-6.2"
+    },
+    {
+     "limit": "debug failure pages",
+     "value": "10 files, ≤ 512 KB each, 7 days",
+     "where": "engine debug folder",
+     "source": "design/backend/integrations/integration-detail.json S8-L5-12.5"
+    },
+    {
+     "limit": "DB connections",
+     "value": "1 writer + 3 readers (4); migration runner own connection at start",
+     "where": "repository pool",
+     "source": "design/backend/data-access/data-access-detail.json S5-L3-6.1"
+    },
+    {
+     "limit": "SQLite busy_timeout",
+     "value": "min(remaining deadline, 5 s)",
+     "where": "every connection",
+     "source": "design/backend/data-access/data-access-detail.json"
+    },
+    {
+     "limit": "statement interrupt",
+     "value": "progress handler every 1,000 VM steps stops a statement past its deadline",
+     "where": "every connection",
+     "source": "design/backend/data-access/data-access-detail.json S5-L3-6.2"
+    },
+    {
+     "limit": "queries per hot endpoint",
+     "value": "getDashboard ≤ 8 / ≤ 40 ms; getBonds ≤ 3 / ≤ 10 ms; getCashflowMatrix ≤ 2 / ≤ 15 ms; getPayoutSchedule ≤ 2 / ≤ 5 ms; getAlerts ≤ 3 / ≤ 5 ms; getSyncState 1 / ≤ 1 ms; a write ≤ 12 statements / ≤ 30 ms",
+     "where": "repositories (query-counter test)",
+     "source": "design/backend/data-access/data-access-detail.json S5-L3-5.6"
+    },
+    {
+     "limit": "shell start-up poll",
+     "value": "getHealth every 200 ms for up to 15 s, then the start-up error with Retry",
+     "where": "Flutter shell",
+     "source": "design/backend/runtime-config/runtime-detail.json S10-L3-5.3"
+    },
+    {
+     "limit": "recursion depth",
+     "value": "none — no recursive code paths are designed (parsers and paging are iterative; paging capped at 5 pages)",
+     "where": "engine",
+     "source": "design/backend/integrations/integration-detail.json S8-L2-3.14"
+    }
+   ],
+   "limits_register_rule": "one row per limit the code enforces, each with value + unit, where it applies and its source (checklist S2-L4-6.9); 26 rows."
+  },
+  "scale": {
+   "target": "scalability target: the NFR-CAP-001 volume (500 bonds / 10,000 ledger rows) with the same screen targets (≤ 3.0 s p95); users stay 1 — no horizontal scaling exists; cost stays zero.",
+   "rate_limits": "loopback rate groups answer 429 with Retry-After on 20 operations (security application_api_2026_12.abuse.rate_limits).",
+   "overload": "above capacity the engine refuses work cleanly: 429 for rate groups, DatabaseBusy after the 2 s acquire timeout (500 → app Retry), jobs past their deadline stop and roll back; the app stays usable on local data.",
+   "autoscaling": "not applicable: one process on one phone, no instances to scale."
+  },
+  "errors_avoided": {
+   "averages_only": "every target is a percentile (p95 / p99) or a worst case (max of n runs), never a mean",
+   "lab_only": "targets are checked on the reference device (L3 passes), not only on a desktop: P8 desktop timings are the database share only; field data would come from Android vitals only if the app is ever published on Play — version 1 is not (ADR-0007), so the device passes are the evidence."
+  }
+ },
+ "reliability_2026_12": {
+  "note": "Reliability & Availability (checklist 09 subtab 3), 2026-12-17 — PROVISIONAL. Local-first app: no server, so availability means \"the app starts cleanly and the data is intact\". Targets: baseline_nfr_register NFR-REL-*, NFR-CAP-002; recovery: design/db/operations/topology.md, design/db/operations/backup-and-restore.md, design/db/inputs/inputs_baseline.md §14.",
+  "inputs": {
+   "bia": "impact of an outage over time for one owner: minutes — none (bond facts are not trading data; payments are recorded after they happen); days without the app — the owner cannot check payouts or record payments, but nothing is lost and no money moves; lost data — wrong tax and income records (the real harm). Derived: RPO = zero committed writes lost on a crash (NFR-REL-001); restart ≤ 10 s (REL-005); full restore ≤ 5 min (REL-007); maximum tolerable downtime below.",
+   "tiers": "tier 1: local ledger reads and entry (dashboard, holdings, payments, goals) — must work offline; tier 2: bond fact fetch, alerts — degrade to last-known data; tier 3: Gmail alert copy, feedback, update check, Drive backup (off until its proofs pass) — may be off.",
+   "service_hours": "whenever the owner opens the app; no maintenance windows (updates are installed by the owner; migrations run at start, ≤ 10 s, NFR-REL-005).",
+   "dependencies": "runtime: Android OS, Keystore, the bonds.db file (app-private storage), the embedded Python engine; optional: 11 public sources (no SLA), Gmail API (no SLA for consumer use), GitHub Releases, Google Drive (off until its proofs pass). Owners and SLAs: design/integration/catalog.json + vendor rows (sla_support).",
+   "history": "no current system and no incident history: the legacy app was not measured for MTBF / MTTR; targets come from the Developer's rulings (NFR v1.0.6) — the first measurements are the L3 soak and kill tests.",
+   "fmea": [
+    {
+     "component": "bonds.db write",
+     "failure": "app killed mid-write",
+     "effect": "half-written payment",
+     "detection": "SQLite atomic commit; startup integrity check",
+     "mitigation": "one transaction per action, WAL, synchronous NORMAL (NFR-REL-001/006)",
+     "severity": "H",
+     "likelihood": "M"
+    },
+    {
+     "component": "bonds.db file",
+     "failure": "file corrupt or foreign file",
+     "effect": "app cannot open data",
+     "detection": "quick_check + application_id at start",
+     "mitigation": "start stops with the restore offer (topology fail fast); restore refuses foreign / newer files",
+     "severity": "H",
+     "likelihood": "L"
+    },
+    {
+     "component": "phone",
+     "failure": "phone lost or reset",
+     "effect": "all local data gone",
+     "detection": "—",
+     "mitigation": "Drive backup — designed, off until the flag DRIVE_BACKUP is switched on; today no off-device copy exists (accepted risk until then)",
+     "severity": "H",
+     "likelihood": "L"
+    },
+    {
+     "component": "engine start",
+     "failure": "engine fails to start or migration fails",
+     "effect": "no screens",
+     "detection": "shell getHealth poll (15 s), liveness check",
+     "mitigation": "one automatic restart, then start-up error with Retry; migration runs in one transaction and rolls back",
+     "severity": "H",
+     "likelihood": "L"
+    },
+    {
+     "component": "market sources",
+     "failure": "slow, blocked or layout changed",
+     "effect": "facts not refreshed",
+     "detection": "breaker, drift / block alerts",
+     "mitigation": "last-known data, 11-source merge, 502 with Retry",
+     "severity": "M",
+     "likelihood": "H"
+    },
+    {
+     "component": "Gmail",
+     "failure": "grant lost or API down",
+     "effect": "alert copy / feedback not sent",
+     "detection": "oauth events, outbox failed rows",
+     "mitigation": "alerts stay in the app; outbox retries 5×; owner reconnects",
+     "severity": "L",
+     "likelihood": "M"
+    },
+    {
+     "component": "storage",
+     "failure": "phone storage full",
+     "effect": "writes refused",
+     "detection": "SQLITE_FULL",
+     "mitigation": "clear error, the transaction rolls back whole; SQLITE_FULL runbook (design/db/operations/runbooks.md \"Disk full\")",
+     "severity": "M",
+     "likelihood": "L"
+    },
+    {
+     "component": "app process",
+     "failure": "Android kills the app in the background",
+     "effect": "unsaved form input lost",
+     "detection": "—",
+     "mitigation": "saved data is safe (committed); form state restoration not designed yet — HO-NFR-06",
+     "severity": "L",
+     "likelihood": "H"
+    }
+   ]
+  },
+  "availability": {
+   "target": "no server uptime %: availability = 100 % clean local start after an abnormal exit (NFR-REL-006) and 100 % of tier-1 flows working offline (NFR-PERF-002) (design/db/operations/topology.md service levels). Not 100 % uptime of anything remote.",
+   "mtd": "maximum tolerable downtime of the app: 1 day (the owner records payments monthly and checks payouts a few times a week); of an outside source: indefinite (last-known data, 11 sources).",
+   "rpo_rto": "RPO: zero committed writes lost on a crash (NFR-REL-001); on phone loss — the last Drive backup (NFR-REL-004), but the flag DRIVE_BACKUP is off, so today the off-device RPO is unbounded. RTO: restart ≤ 10 s (NFR-REL-005), full restore ≤ 5 min for ≤ 10k ledger rows (NFR-REL-007).",
+   "available_defined": "\"available\" = the app starts and getHealth answers 200 (bonds.db opens, schema version matches, a write lock can be taken — design/backend/runtime-config/runtime-detail.json S10-L3-5.2) and tier-1 screens open within NFR-PERF-001; measured on the device in the L3 passes; there is no planned maintenance.",
+   "mtbf_mttr": "MTBF: 0 crashes in a 30-minute soak (NFR-REL-003) and Android vitals crash rate below 1.09 % / ANR below 0.47 %; MTTR: restart ≤ 10 s (REL-005), restore ≤ 5 min (REL-007).",
+   "chain": "hard dependencies of tier 1 are all on the phone (OS, file, engine) — no remote dependency in the chain, so the local target is not capped by any vendor; tier 2 / 3 depend on vendors without SLA and are allowed to degrade."
+  },
+  "faultlessness": {
+   "crash": "NFR-REL-003: 0 crashes in a 30-minute Flutter Android soak; field: crash rate < 1.09 % and ANR < 0.47 % of daily sessions (Android vitals bad-behaviour lines) apply only if the app is ever published on Play — version 1 is sideloaded from GitHub Releases (ADR-0007), so the soak and the release device passes are the version-1 measure.",
+   "integrity": "no lost or duplicated writes: one transaction per action (WAL, single writer, NFR-CAP-002), Idempotency-Key on every POST / PATCH (24 h replay), DB constraints and triggers (append-only history, B11) — NFR-REL-001 / REL-006; consistency rules in design/db/governance/quality-rules.md.",
+   "release": "register NFR.12: a Must NFR that fails blocks the release exit gate; open critical defects block the release (Issues & Gate); the failure count in the L3 / L4 passes must not rise between release candidates."
+  },
+  "recovery": {
+   "backup": "what: the whole bonds.db as a consistent SQLite online-backup snapshot, encrypted on the phone, SHA-256 stored (design/db/operations/backup-and-restore.md); where: the owner's Google Drive appDataFolder (off-device); how often: at most once a day when something changed, after the app is opened, and on Back up now; kept: the last three, and the newest of an earlier installation (design/security/backup-encryption.md). Status: contract 0.5.0 has the operations (CR-API-13); the flag DRIVE_BACKUP stays off until the proofs in design/security/backup-encryption.md section 8 pass.",
+   "restore_test": "now: test_p5_storage.py restores a snapshot and verifies it on every CI run, and the local-file restore drill on the device runs with each release and at least every 90 days while releasing (readiness.drills); Drive restore joins the drill when Drive backup is enabled (SEC-P7). Stays partial until the Test Plan schedules it and the first device drill has run.",
+   "pitr": "not provided by design: recovery is to the last full backup; no WAL replay or delayed copy (the WAL is checkpointed after Remove and the midnight purge, DBC-43, so removed data cannot come back) — design/db/operations/backup-and-restore.md recovery window.",
+   "dr": "strategy: backup and restore (the only one that fits one phone) — new phone → install → restore from Drive; possible once the flag DRIVE_BACKUP is on.",
+   "durability": "on the phone: one copy in app-private storage on flash with file-based encryption (no replication); off-device: one encrypted Drive copy (off until its proofs pass). Durability target: no committed write lost while the phone works (NFR-REL-001); phone loss is covered only once Drive backup exists."
+  },
+  "degraded": {
+   "offline": "all tier-1 reads and entry work offline after first load (NFR-PERF-002); fetch answers 502 fetchFailed with last-known data and the app shows offline / Retry; no writes are queued for a server (there is none — writes go straight to the local file).",
+   "timeouts": "design/integration/integration-design.json foundations_2026_12.calls (timeouts, ≤ 3 attempts with full jitter, Retry-After, per-host breaker, deadline); app → engine timeouts read 5 s / save 10 s / fetch 30 s.",
+   "idempotent": "Idempotency-Key on every POST / PATCH write (same key + same body = first answer, 24 h); DELETE is idempotent by its meaning; outbound Gmail send uses the outbox (security application_api_2026_12.abuse.replay).",
+   "isolation": "design/backend/integrations/integration-detail.json S8-L2-3.3 per-host breakers, S8-L2-3.9 one pool per host, job thread separate from request threads.",
+   "degradation_order": "switch off first: Drive backup (off until its proofs pass), Gmail alert copy and feedback (outbox waits), update check, auto-fetch; then manual fetch (last-known data); last: tier-1 local reads and entry — always kept.",
+   "spof": "accepted single points: the phone, the bonds.db file and the engine process — redundancy would need a second device or a server, which the product does not have; mitigated by fail-fast start, atomic writes and (when enabled) the Drive backup.",
+   "fail_safe": "critical flows stop in a safe state: a failed save writes nothing (one transaction); Move verifies the holding and commits all schedule rows or none; a failed restore leaves the current file untouched (refusal, never partial — NFR-REL-002); unknown errors deny (500, no partial write). Safety as an ISO 25010 characteristic is NA (NFR-SAFE-NA1: no physical harm)."
+  },
+  "self_healing": {
+   "health": "design/backend/runtime-config/runtime-detail.json S10-L3-5.1 liveness (engine thread alive), S10-L3-5.2 readiness (getHealth: file opens, schema version, write lock), S10-L3-5.10 at most one automatic restart, then the owner retries.",
+   "load_shedding": "429 with Retry-After on the 20 rate-grouped operations; DatabaseBusy after the 2 s acquire wait → 500 and app Retry (performance_capacity_2026_12.scale.overload).",
+   "shutdown": "design/backend/runtime-config/runtime-detail.json S10-L3-5.4 / 5.8: Android may kill without warning, so correctness never depends on a clean stop (atomic writes, job leases taken over at next start, outbox resends); an orderly stop finishes the open transaction within the grace period.",
+   "dead_letter": "feedback_outbox rows that fail 5 times stay failed, are shown to the owner and can be resent (retryFeedback); consumers are idempotent by row id (design/backend/async-jobs/async-detail.json S6-L3-6.2).",
+   "kill_switches": "runtime switches the owner controls without an update: autoFetch, emailAlert, disconnectGmail, disconnectDrive; build flags DRIVE_BACKUP (off until its proofs pass) and DEBUG_TOOLS (design/backend/runtime-config/runtime-detail.json S10-L2-3.6); a source is switched off by is_enabled in a release."
+  },
+  "client": {
+   "process_death": "saved data survives (every save is committed); unsaved form input and screen position after Android kills the app in the background are not designed yet (Flutter state restoration) — HO-NFR-06.",
+   "offline_sync": "not applicable as sync: there is no server copy — every write goes to the one local file, so there are no offline queues or edit conflicts; entered data is never overwritten (fill-once, DBC-24 / B7), and fetched official facts merge by the DS-03 order with provenance under DBC-28 / B10."
+  },
+  "slo": {
+   "objective": "SLOs on what the owner feels, measured on the device per release (no rolling server window): 100 % clean starts after abnormal exit (REL-006); warm screen open ≤ 2.0 s p95 (PERF-001); user lookup returns facts or a clear 502 within 30 s in 99 % of attempts (integration S8-L6-14.5).",
+   "error_budget": "adapted: no running service to burn against; the policy is fail fast — a failed start stops with the restore offer and a failed release test blocks the release (design/db/operations/topology.md \"Error budget\").",
+   "burn_actions": "not applicable as burn-rate paging (no on-call, no live traffic); agreed action: any Must NFR failing in a release pass blocks that release and reliability is fixed first (NFR.12).",
+   "user_sli": "success and latency of the owner's real actions: screen open time, save success, lookup success within 30 s — measured in the L3 / L4 passes and the local daily metrics (integration S8-L6-14.1).",
+   "per_journey": "journeys: open dashboard (PERF-001), record a payment (REL-001, write p95 ≤ 300 ms), add / look up a bond (lookup SLO 99 % within 30 s), restore (REL-007); no login journey (no accounts).",
+   "sla": "not applicable: no external SLA is promised to anyone.",
+   "burn_alerting": "not applicable: no pager; gap alerts reach the owner in the app (integration S8-L6-14.2)."
+  },
+  "readiness": {
+   "drills": "every release: kill-during-write and restart tests (REL-001/005/006), restore test (REL-002/007, local file now; Drive when enabled), source loss via the stub server and runbook cases 1–3 on a debug build (integration S8-L6-14.7) — at least once per release and no less than every 90 days while releasing.",
+   "severity": "reliability incidents (defined here): SEV1 — data lost or corrupted, or the app cannot start: acknowledge the same day, restore within 1 day (MTD); SEV2 — a tier-1 flow broken or wrong totals: acknowledge within 2 days, fix in the next release; SEV3 — a tier-2 / 3 feature degraded (fetch, alerts e-mail, update check): tracked, fixed in a planned release. Security incidents use design/security/security-design.json devsecops_2026_12.incident.severity (SEV1 data exposure or signing-key leak — same day). On-call: the Developer (one person).",
+   "runbooks": "top failure modes from the FMEA: corrupt file / failed start → topology fail-fast + restore; storage full → SQLITE_FULL runbook (design/db/operations/runbooks.md); sources → integration-runbook cases 1–2; Gmail → case 3; GitHub → case 4; phone loss → Drive restore (off until its proofs pass).",
+   "postmortems": "every SEV1 / SEV2 gets a blameless note in the Issues & Gate record with root cause and tracked actions (security devsecops_2026_12.incident.post_mortem_rotation).",
+   "outage_comms": "the app itself shows what is down (sync failure strip, backup error, update modal, start-up error); release notes and SECURITY.md advisories for anything wider; sender: the Developer.",
+   "review_cadence": "targets reviewed quarterly with the register (NFR.10, next 2027-02-28) and at every release against the measured L3 values; changes by change control.",
+   "chaos": "adapted: fault injection in CI (stub server: timeouts, 429, block pages, oversize bodies — integration S8-L2-3.15) and kill-during-write tests; hypothesis = the FMEA mitigation holds; abort rule = stop on any data loss and keep the fixture."
+  },
+  "errors_avoided": {
+   "hundred_percent": "no 100 % uptime target for anything remote; the only 100 % targets are deterministic local properties (clean start, offline tier-1 flows), measured as pass / fail per release",
+   "slo_vs_dependencies": "tier-1 SLOs depend only on the phone; vendor-backed features are tier 2 / 3 and may degrade"
+  }
+ },
+ "usability_accessibility_2026_12": {
+  "note": "Usability & Accessibility (checklist 09 subtab 4), 2026-12-17 — PROVISIONAL. Targets: baseline_nfr_register NFR-UX-001…007 (+ NFR-UX-NA1). The locked front-end design is the source of the visual and interaction rules and is not edited here: design/frontend/stitch/confirmed/dashboard/DESIGN.md §5, design/frontend/stitch/confirmed/app_frame/app_frame_notes.md, design/frontend/stitch/confirmed/essentials/component_audit.html, design/frontend/stitch/confirmed/essentials/app_essentials.html; gaps go to the front-end handoffs HO-FE-04 / HO-FE-07 (contracts/catalog.json). Web-only items are not applicable (Android app, no web pages).",
+  "inputs": {
+   "context": "overview_2026_12.context_of_use: one owner, one Android phone, short sessions, often one hand, weak or no network; English UI; 412 dp reference width (NFR-UX-004), 360 dp smallest checked (DESIGN.md §5 \"no horizontal scroll at 360\").",
+   "user_groups": "one user group: the owner (adult, financially literate, uses an Android phone daily, English; no stated disability). From the Developer's own rulings, not from wider research — a panel is NOT A CONCERN now (NFR-UX-NA1). Inclusive rules are still applied (large text, TalkBack, contrast) because the owner's needs can change.",
+   "tasks": "the five core journeys of NFR-UX-007: add position, ISIN lookup, set alert, log payout, read dashboard.",
+   "devices": "Android phones are the target device (portrait and landscape, touch); the locked layout is fluid to tablet / desktop widths (DESIGN.md §5) but tablets, foldables and desktop are not in the v1 test matrix; inputs: touch, plus TalkBack and Android font scaling; no analytics exist — the mix is the product scope.",
+   "baseline": "no current app: the old app was removed; the evidence is the locked design research (design/frontend/stitch/confirmed/dashboard/research_references.md, feedback_fix_log.md) and the component audit — no tickets, store ratings or prior accessibility audit exist."
+  },
+  "conformance": {
+   "wcag": "WCAG 2.2 Level AA (NFR-UX-002 contrast ≥ 4.5:1 normal / ≥ 3:1 large text, 7:1 targeted for body text — DESIGN.md §5; focus visible; screen-reader labels NFR-UX-006).",
+   "wcag22_additions": "target size: 48 dp hit area on every control (NFR-UX-001; 2.5.8 needs 24 px); focus not obscured: focus ring on all interactives (DESIGN.md §5), bottom bar / FAB must not cover the focused item — checked in the TalkBack pass; dragging: no drag-only action (swipe destroy is never one swipe — component_audit \"long-press destructive → confirm first\"); consistent help: About and Feedback sit in the same place on every page — the \"More\" sheet on compact widths and the sidebar Secondary group on regular widths (DESIGN.md §5 navigation); redundant entry: fill-once data is never asked twice (DBC-24); accessible authentication: no login (device unlock only).",
+   "legal": "no accessibility law binds this app: EAA / EN 301 549 apply to the EU market (not placed there), India RPwD Act 2016 binds government services; WCAG 2.2 AA is adopted voluntarily (overview_2026_12.legal_obligations).",
+   "statement": "not required by law; a short accessibility note in About (level WCAG 2.2 AA target, known gaps, contact = the feedback route) is planned with the About page content — HO-NFR-07 (1).",
+   "acr": "not applicable: no business or public-sector buyers.",
+   "en301549": "not applicable: no EU market; tracked only if the app is ever placed on the EU market (reopen trigger)."
+  },
+  "platform": {
+   "android": "TalkBack labels on every interactive element (NFR-UX-006, component_audit \"Semantics announces action\"), 48 dp targets (NFR-UX-001), contrast (NFR-UX-002), text at 200 % font scale without clipping (NFR-UX-003).",
+   "keyboard": "not a primary input on a phone; Flutter focus traversal gives a logical order for TalkBack and a hardware keyboard; focus ring visible on all interactives (DESIGN.md §5).",
+   "at_matrix": "TalkBack on the reference Android device (HO-NFR-04) with Android font scale 100 % and 200 %; no browsers (no web).",
+   "motion_time": "no time limits on any task; no flashing content; reduced motion: animations follow the Android \"remove animations\" setting (Flutter MediaQuery.disableAnimations) — HO-NFR-07 (2)."
+  },
+  "content": {
+   "semantics": "Flutter Semantics instead of ARIA: headings marked (Semantics header: true) on page titles and section headings, lists as lists, the app title and language (en) set; native Material widgets first. Not yet written as a component rule — HO-NFR-07 (3).",
+   "text_alternatives": "meaningful icons have Semantics labels, decorative ones are excluded; no video or audio in the app (captions not applicable).",
+   "reflow": "fluid layouts at 360 / 768 / 1280 / 1920 breakpoints with no horizontal scroll at 360 (DESIGN.md §5) and at the 412 dp reference width (NFR-UX-004); the locked design does not restrict orientation (no screenOrientation in the manifest), so landscape uses the same fluid breakpoints. Not yet checked: 320 dp width — added to the device pass by HO-NFR-07 (5). Text spacing (WCAG 1.4.12): Android has no user text-spacing setting; text follows the system font scale (200 %, NFR-UX-003) and the design sets line height ≥ 1.45 (DESIGN.md typography), so the 1.4.12 overrides are covered by the font-scale pass.",
+   "resize": "text in sp (Flutter logical font sizes follow the system scale); 200 % without loss (NFR-UX-003); fixed-height text boxes avoided (golden tests at 200 % — HO-FE-04).",
+   "non_text": "status never shown by colour alone (DESIGN.md §5, app_frame notes); icons, borders and focus rings at 3:1 against their background — checked in the contrast audit with NFR-UX-002."
+  },
+  "interaction": {
+   "forms": "every field has a visible label; input types set (number keypad for amounts, ISIN uppercase); validation errors named in text under the field with a fix hint (component_audit ⑤ rules; contract Problem messages are safe text).",
+   "status": "results, errors and loading changes are announced: Flutter SemanticsService.announce / live regions on the sync strip, toast and form errors — component rule — HO-NFR-07 (4).",
+   "cognitive": "one main action per screen (FAB lower third), plain words, no memory tests (values shown, not recalled), predictable navigation — one pattern on every page (NFR-UX-005, app_frame).",
+   "component_library": "shared components carry their accessibility by default: 48 dp hit area and Semantics in the component spec (component_audit rows), focus ring, contrast tokens; automated per-component checks (meetsGuideline tap target, label, contrast) — HO-FE-07."
+  },
+  "targets": {
+   "success": "NFR-UX-007: the five core journeys completed unaided on the first pass, 5 / 5.",
+   "time": "not set per task: one user, and screen times are already bounded (NFR-PERF-001 ≤ 2.0 s); a time-on-task target would measure the owner, not the app — stated as not set.",
+   "satisfaction": "no questionnaire (SUS needs a group): the owner's yes / no after the NFR-UX-007 walkthrough is recorded (overview_2026_12.quality_in_use).",
+   "per_group": "one user group (the owner); targets above are set for that group.",
+   "in_product": "no analytics or telemetry by design (privacy); in-product signals are local: sync failures, error counts in the daily summary log — not UX funnels."
+  },
+  "principles": {
+   "recognisability": "first screen = Dashboard with the totals and next payouts (app_frame); a first-run guide and \"why bonds\" overlay (DESIGN.md global overlays); store listing text written at release.",
+   "learnability": "NFR-UX-007: the core journeys need no training or documentation.",
+   "error_protection": "inputs validated with clear messages; destructive actions confirmed — remove needs the ISIN typed (app_essentials \"type-ISIN guard\"), long-press destructive → confirm first (component_audit); entered data is fill-once and history is append-only, so mistakes are visible, not silent.",
+   "assistance": "labels, hints, empty states and loading / error states on every component (component_audit ③ states: idle / loading / empty / error) and the guide overlay.",
+   "consistency": "Material on Android; one chrome for every page (NFR-UX-005); the same action looks the same everywhere (component catalogue, one dialog pattern).",
+   "inclusivity": "plain language, offline / low-bandwidth use (NFR-PERF-002), large text and TalkBack — covered by the owner persona and the device passes; low-end device performance by the reference device (HO-NFR-04).",
+   "suitability": "each core journey has only the needed steps (component_audit; locked page boards); no extra fields — official bond facts come from fetch, not typing (DBC-28).",
+   "control": "back, cancel and scrim always close without change — \"never trapped (M8)\" (app_essentials); no time limits; the owner sets the pace.",
+   "engagement": "no dark patterns: no ads, no upsell, no nagging; consent is an action and is reversible (email alerts, Gmail connect); no streaks or pressure."
+  },
+  "presentation": {
+   "information": "ledger-dense tables only where needed, cards on phones (summary first), one theme (Nordic Mist) with semantic tokens; the same value is shown the same way everywhere (money format, dates) — DESIGN.md.",
+   "feedback": "every action gets feedback (component_audit ④ \"toast / undo / confirm / haptic — never wonder if it worked\"); reads are < 1 s from local data; saves show a pressed / working state; fetch (up to 30 s) shows the sync strip with progress and Retry; a fetch cannot be cancelled mid-call but never blocks the screen.",
+   "layout": "the locked design is fluid from 360 to 1920 (DESIGN.md §5 breakpoints; compact < 768 px bottom tab bar, regular ≥ 768 px sidebar rail; stat grid 1 / 2 / 3 columns; two-column detail at ≥ 1024); NFR-UX-004 checks 412 dp. The device passes cover the phone widths; tablets and foldables are not in the v1 test matrix and no Android large-screen quality tier is chosen (stated)."
+  },
+  "evaluation": {
+   "testing": "one representative user exists — the owner; the NFR-UX-007 walkthrough is the usability round, repeated each release; findings fixed or logged as Issues & Gate records. Five-user rounds do not apply (NFR-UX-NA1).",
+   "audit": "release accessibility check = automated checks (HO-FE-07) + manual contrast audit (NFR-UX-002) + TalkBack pass on the device (NFR-UX-006) + 200 % font pass (NFR-UX-003).",
+   "heuristic": "the locked designs were reviewed by the design reviewers against the essentials and component checklist (component_audit, feedback_fix_log); the build is reviewed against the same list before the owner walkthrough.",
+   "disabled_users": "not possible with one user who has no stated disability; mitigated by the TalkBack and 200 % passes done by the Developer — recorded as a gap."
+  },
+  "automation": {
+   "annotations": "the locked component specs carry accessibility notes (Semantics, 48 dp, focus) — component_audit; page-level focus order and heading notes are not in the boards yet — HO-NFR-07 (3).",
+   "ci": "planned: Flutter accessibility guideline tests per component (androidTapTargetGuideline, labeledTapTargetGuideline, textContrastGuideline) in the restored Flutter workflow — HO-FE-07; no Flutter CI job runs today.",
+   "defects": "accessibility issues are logged as Issues & Gate records with severity; a blocker (a core journey cannot be completed with TalkBack or at 200 %) blocks the release (NFR.12 Must rows UX-001 / 002 / 004 / 005).",
+   "report": "usability results recorded in the Test Summary Report in the ISO/IEC 25066 common-format headings: user, tasks, measures (5 / 5, yes / no), findings, actions."
+  },
+  "errors_avoided": {
+   "automated_only": "automated checks are only one of four parts of the release check (audit above); TalkBack and 200 % passes are manual",
+   "overlay": "no accessibility overlay widget is used; accessibility is built into the components"
+  }
+ },
+ "compatibility_maintainability_2026_12": {
+  "note": "Compatibility, Flexibility & Maintainability (checklist 09 subtab 5), 2026-12-17 — PROVISIONAL. Targets: baseline_nfr_register NFR-CMP-*, NFR-FLX-*, NFR-MNT-*; structure and tooling from the back-end design (layer contract, runtime) and AGENTS.md. Web-only rows are not applicable.",
+  "inputs": {
+   "usage_data": "no analytics (privacy) and one user: the support matrix is set from the product scope and the Android PSRS (Android 9+), not from usage data.",
+   "store_policy": "No store binds the release: the APK is published on GitHub Releases and sideloaded (ADR-0007). The platform rules are still kept: target API level current (Play's yearly rule as good practice), 64-bit native code (arm64-v8a) and 16 KB memory-page support for native libraries (needed on Android 15+ devices with 16 KB pages). The engine ships native code (CPython via serious_python, SQLite) — 64-bit and 16 KB support must be confirmed at the first release build — HO-NFR-08.",
+   "integrations_formats": "design/integration/catalog.json (14 seams with versions: GitHub API 2022-11-28, Gmail API v1, OAuth 2.0, unversioned sources pinned by fixtures) + local formats: JSON over loopback (contracts/openapi.yaml OAS 3.1.1), SQLite 3 file format, encrypted backup file (off until its proofs pass). Owner: the Developer.",
+   "change_scenarios": [
+    "a new data source: one gateway module + fixtures + vendor row (≈ 1–2 days; integration S8-L1-1.13)",
+    "a source retired: is_enabled off + gateway removed (≈ ½ day; outline S8-L1-1.11)",
+    "Drive backup enabled after the proofs of SEC-P7: flag DRIVE_BACKUP switched on (≈ 1 week)",
+    "10× data (5,000 bonds): index and paging review against P8 (≈ 2 days; capacity growth_trigger)",
+    "a second platform (iOS): Flutter shell reuse, engine embedding re-done (weeks; not planned)",
+    "new contract MAJOR (OD-1 bundle): version 1.0.0 with deprecation window (contract governance)"
+   ],
+   "lifetime": "the product is maintained while the owner uses it; only the latest release is supported (SECURITY.md) — a stated per-version period is HO-SEC-06.",
+   "ownership": "the Developer maintains everything (app, engine, database) with the PM (Claude) drafting changes and AGY / OpenCode reviewing; skills match the stack (Flutter / Dart, Python, SQLite); upkeep budget: zero money, time only."
+  },
+  "support_matrix": {
+   "devices": "Android phones, Android 9+ (minSdk 28, NFR-CMP-001, decided 2026-12-20): the build pins it (HO-NFR-01); floor device = the mid-range reference phone (HO-NFR-04); low-end floor (RAM) not set yet.",
+   "browsers": "not applicable: no web build.",
+   "api_levels": "minSdk 28 (NFR-CMP-001) and targetSdk kept at the current Android level (Play's yearly rule followed as good practice; the app is not on Play, ADR-0007) — not pinned in the scaffold yet (flutter.minSdkVersion / targetSdkVersion) — HO-NFR-01.",
+   "screens": "phones portrait and landscape; the locked layout is fluid to tablet widths (DESIGN.md §5 breakpoints) — tablets and foldables are not in the v1 test matrix (usability_accessibility_2026_12.presentation.layout).",
+   "review": "the matrix is reviewed every 6 months and at each targetSdk raise (with the quarterly NFR review, NFR.10); an Android version is dropped only with a release note.",
+   "web_baseline": "not applicable: no web build.",
+   "behaviour_changes": "each Android release's behaviour changes (permissions, background limits, edge-to-edge, foreground services) are read before targetSdk is raised — a step in the release checklist (HO-NFR-08).",
+   "page_size": "not confirmed: the native libraries (CPython from serious_python, sqlite) must be built with 16 KB page alignment for Android 15+ devices with 16 KB pages (also a Play rule, if Play is ever used) — HO-NFR-08.",
+   "resizability": "Android 16 ignores orientation and resizability locks on large screens; the app sets no lock and the layout is fluid (DESIGN.md §5), so it resizes."
+  },
+  "interop": {
+   "standards": "UTF-8, JSON (RFC 8259) with OpenAPI 3.1.1, RFC 3339 / ISO 8601 UTC timestamps, ISO 4217 money in minor units, RFC 9457 problem details, OAuth 2.0 authorization code + PKCE (Google) — contracts/shared-conventions.json.",
+   "backward": "API: SemVer with breaking changes only in a MAJOR and a 12-month deprecation window (contracts/changelog.json rules; pre-1.0 exception for 0.y.z, HO-CT-12); stored data: forward-only Liquibase-style migrations, every row preserved across updates (NFR-CMP-002, NFR-FLX-001), a newer backup is refused by an older app.",
+   "coexistence": "one app sandbox: no background services or wake locks in v1, app-private storage only, no global settings changed, the engine binds 127.0.0.1 only; uninstall removes everything (backup in Drive stays — owner's choice).",
+   "old_versions": "the engine ships inside the same APK as the shell, so app and engine are always the same version — no old client talks to a newer server; the update check tells the owner about a new release (About / update modal); no forced update.",
+   "contract_tests": "shell ↔ engine: the OpenAPI contract with Spectral, oasdiff and Schemathesis against the engine in CI (contract-lint; api-detail S4-L6-8.6 with the first engine code); engine ↔ vendors: fixture parser tests (integration S8-L4-5.2).",
+   "export": "no export by owner ruling (ST-D1, retention-and-erasure.md): the Drive backup is the only copy-out and it is off until the flag DRIVE_BACKUP is switched on; the owner is the only data subject and holds the file on the phone. This is final: nothing is ever exported or shared from the app (Developer ruling FE-S-06, 2026-12-18; PRD AF-A11, WL-F2)."
+  },
+  "flexibility": {
+   "adaptability": "behaviour that differs per build is configuration, not code: config_keys table and flags in design/backend/runtime-config/runtime-detail.json (outline config sources); one market (India, INR) — no per-market switches needed.",
+   "i18n": "Unicode throughout (UTF-8, NFC), dates and money formatted by one shared formatter (INR, Indian grouping, en-IN); all UI text through Flutter l10n resources (HO-FE-04 localisation rule); English only, RTL not applicable for an English-only app (HO-FE-04 says so).",
+   "installability": "install, update over the old version (data kept, NFR-CMP-002) and uninstall pass on the reference device in the release pass; update path: a signed APK from GitHub Releases (NFR-FLX-002); install size budget HO-NFR-05.",
+   "replaceability": "vendors sit behind one gateway module each (integration S8-L1-1.13), the engine behind the HTTP contract, the database behind the repository layer; hardest to replace: serious_python (the embedding, ADR-BE-0008) and SQLite.",
+   "localisation": "not applicable now: English only; the l10n resource rule keeps a new language a resource change (no translation workflow until a second language is wanted).",
+   "portability": "the app runs the same in debug and release builds; no cloud host to move; provider-specific services: Google (Gmail, Drive backup) and GitHub Releases, each with an exit plan (integration lock_2026_12.decision.exit).",
+   "flags": "design/backend/runtime-config/runtime-detail.json S10-L2-3.6: DRIVE_BACKUP (owner: Developer, purpose: keep Drive off until the proofs of SEC-P7 pass, removed in the release after that), DEBUG_TOOLS (debug builds only, permanent by design)."
+  },
+  "code_quality": {
+   "modularity": "three layers with closed boundaries and feature folders (design/backend/layers, ADR-BE-0001…0003); 19 import-linter contracts in apps/backend/.importlinter.ini forbid upward and cross-feature imports and cycles.",
+   "measures": "static analysis planned: ruff (with the bandit-class security rules) for Python and flutter analyze for Dart, zero errors to merge; ISO/IEC 5055 categories are covered by those rule sets — designed, not wired (R-01, TP3-P10).",
+   "testability": "layers are testable in isolation (services take repositories and gateways by interface; stub HTTP server; heavy fixture database); coverage targets per layer are set in the Test Plan (not written yet — pre-implementation stage 4).",
+   "analysability": "structured JSON logs with requestId (errors-logs), ADRs, the design files in the repository; target: a new reader finds the failing layer from one log line plus the error code within 30 minutes.",
+   "standard": "Python: PEP 8 via ruff format + ruff check; Dart: the Flutter lints package + dart format; \"no comments in delivered source\" (NFR-MNT-002); checked in CI once code exists (R-01).",
+   "fitness": "the layer guard job (ci.yml layer-guard: import-linter on 19 contracts) — blocking from the first apps/backend/src code; the method-contract generator check (gen_method_contracts.py --check) in contract-lint.",
+   "docs_as_code": "README per folder, runbooks, ADRs and design files live in the repository and change in the same pull request (AGENTS.md rules; structure-check)."
+  },
+  "upkeep": {
+   "modifiability": "a change touching ≤ 3 files: PR, CI ≤ 15 minutes (NFR-MNT-004), auditor review, merge — target ≤ 1 day from start to merged.",
+   "reuse": "shared Flutter components from the locked component catalogue (design/frontend/components_contract.json); shared engine modules (shared/http, shared/ids, shared/paging).",
+   "freshness": "Dependabot weekly for pip, pub and GitHub Actions (.github/dependabot.yml). Targets: regular updates merged at least every 30 days and no dependency more than 2 minor versions behind; security fixes by severity — critical ≤ 7 days, high ≤ 30 days, medium ≤ 90 days (design/security/security-design.json devsecops_2026_12.vulnerability.patch_sla, HO-SEC-06 (3)). The security SLA is not yet published in SECURITY.md (HO-SEC-06 open) and no dependency updates have run yet (no code).",
+   "debt": "technical debt register: the open handoffs and risks (HO-*, R-*, IR-*) plus back-end TD items (design/backend/output-gate TD-n), reviewed with each release plan.",
+   "maintenance_types": "each release reserves time for corrective (Issues & Gate defects), adaptive (Android platform changes, HO-NFR-08), perfective (owner requests) and preventive (dependency and runtime upgrades) work; the quarterly NFR review checks the balance.",
+   "eol": "end-of-support dates are not tracked yet: Python 3.13 (security fixes to 2029-10), Flutter / Dart stable channel, SQLite, Android minSdk / targetSdk — HO-NFR-08 adds a dated runtime list reviewed each quarter.",
+   "review": "adapted for one developer: every change is reviewed before merge by someone other than its author — AGY and OpenCode audit every design change against the checklists, and every code PR gets the review verdict against the coding standard (code_quality.standard: ruff / dart format / Flutter lints, no comments in delivered source NFR-MNT-002) before the Developer approves the merge into dev (AGENTS.md Q9) and the landing on feat.",
+   "knowledge": "single-person areas: everything (one developer) — mitigated by the design files, ADRs and runbooks in the repository and by the AI reviewers who read them; listed as accepted.",
+   "delivery": "targets: deployment frequency — a release when a change is ready (no fixed cadence); change lead time ≤ 1 day for small changes; change failure rate: any release that loses data or fails a Must NFR = failure, target 0; failed-release recovery: a fix (roll-forward) release within 1 day — the previous APK cannot be reinstalled over a newer one without deleting the app data. Measured from the GitHub release history."
+  },
+  "errors_avoided": {
+   "unbounded_matrix": "the matrix has a floor (minSdk 28, Android 9+), no web, phones only in the test matrix, and a 6-month review",
+   "unmeasured": "maintainability numbers: CI ≤ 15 min (MNT-004), 0 failed tests (MNT-001), static analysis 0 errors, change lead time ≤ 1 day"
+  }
+ },
+ "verification_2026_12": {
+  "note": "Verification & Enforcement (checklist 09 subtab 6), 2026-12-17 — PROVISIONAL. Routing per NFR in baseline_nfr_register 5_verification_matrix (Test Plan levels L1 unit / L2 integration / L3 device / L4 owner UAT); the Test Plan itself is written at pre-implementation stage 4 (HO-NFR-02).",
+  "plan": {
+   "evaluation": "per characteristic (what, how, when, who, tool): performance — screen / start-up timings on the reference device, L3 per release candidate, the Developer, Flutter timeline / adb (tool open, NFR-P3); reliability — kill-during-write, restore, soak, L2 every build + L3 per release, CI + Developer; usability / accessibility — owner walkthrough + TalkBack + 200 % + contrast audit, L3 / L4 per release, the Developer; compatibility — install / update smoke on the matrix, L3 per release; maintainability — L1 suite and layer guard on every commit in CI (layer guard wired; ruff / flutter analyze lint planned, R-01); security — design/security verification (its own gates); functional suitability — RTM review before release (TP.9).",
+   "matrix": "baseline_nfr_register 5_verification_matrix maps every NFR prefix to its check and level; the per-record evidence (test report, CI job, inspection record) is listed per NFR when the RTM rows are added (HO-NFR-02).",
+   "pass_fail": "every threshold is written in the register before any test: 12 records signed in the NFR-P4 pack (2026-12-05), the other 22 carry draft-family status and are confirmed at the final sign-off; the minSdk floor is reconciled through HO-NFR-01; NFR.12 Must = exit gate."
+  },
+  "rigour": {
+   "method": "verification method per NFR = the register's verification field (inspection, analysis, demonstration or test), chosen before the build.",
+   "risk": "order follows overview_2026_12.quality_risks: data integrity (REL-001/006) first, then privacy (OBS-003), cold start (PERF-004), update safety (CMP-002, FLX-001), offline (PERF-002), accessibility.",
+   "integrity_levels": "integrity levels by consequence: level 3 — ledger writes, migrations, restore, signature check (data loss or a wrong tax record): automated tests at L1 + L2 and an L3 device pass, reviewed by both auditors; level 2 — screens, fetch, alerts: L1 / L2 + release pass; level 1 — cosmetic: design review.",
+   "environment_data": "test environment = debug / staging builds on the reference device and CI runners; data = the seeded synthetic max-volume set (NFR-CAP-001) and recorded public fixtures — never the owner's real ledger.",
+   "independence": "the builder (back-end / app implementation) does not sign its own critical checks: level-3 results are reviewed by AGY and OpenCode, and the Developer accepts the release."
+  },
+  "measurement": {
+   "tools": "performance — Flutter DevTools timeline / Android Macrobenchmark for start-up and frames (tool choice NFR-P3), engine request timings in the local metrics; reliability — pytest kill / restore tests; accessibility — Flutter accessibility guideline tests + manual TalkBack + a contrast checker; maintainability — pytest, ruff, flutter analyze, import-linter; no APM or uptime pings (no server).",
+   "percentiles": "p95 and p99 recorded per operation (latency budget), p95 for screens (PERF-001), worst-of-n for cold start and restart — never a mean.",
+   "environment": "every result names the build, device, Android version, data set and network (reference device and profile from HO-NFR-04).",
+   "field": "not applicable as real-user monitoring: no telemetry by design (privacy); no Play console in version 1 (GitHub Releases, ADR-0007), so there is no field crash / ANR / start-up data; lab passes on the reference device and the local logs are the release evidence (Play vitals only if the app is ever published there).",
+   "repeatable": "warm-up 1 run discarded, then 5 opens (PERF-001), 3 cold starts (PERF-004), 5 kill restarts (REL-005), 20 runs per API operation (latency budget); allowed variance between releases ±10 % before a result is called a regression.",
+   "as_defined": "each result is computed exactly as its register metric says (unit, percentile, window, measuring point) — the evaluation report quotes the metric text next to the number."
+  },
+  "load": {
+   "scenario": "design/backend/api/api-detail.json S4-L5-7.11: the release run drives 3× the one-user peak — 9 reads / s for 60 s plus a write every 2 s — on the reference phone with the NFR-CAP-001 data set, recording p95 / p99 per operation; there is no login journey.",
+   "pass_line": "error rate 0 % for local operations, p95 / p99 within the approved budgets (reads 200 / 500 ms, writes 300 / 800 ms), no DatabaseBusy, engine RSS ≤ 150 MB — written here before any run.",
+   "schedule": "the full run before each release and after any architecture change; a phone smoke run is not possible on CI runners — instead the query-counter and query-time budget tests on the heavy fixture (data-access-detail S5-L3-5.6) run on every PR and push in CI once the engine code lands (row 6.1).",
+   "types": "load (3× peak), soak (NFR-REL-003 30 min; NFR-CAP-002 sync-while-scrolling), volume / scalability (NFR-CAP-001 500 bonds / 10k rows); stress and spike tests are not chosen: one user cannot create a spike beyond a screen burst.",
+   "data": "the NFR-CAP-001 maximum data set and the 10-year heavy fixture (design/db/physical/P8_measured_baseline.md) — never an empty database.",
+   "bottlenecks": "each report names the limiting resource (database time, render, engine CPU) and the fix or the accepted limit.",
+   "model": "closed model: one user; request mix and think time from the access-pattern matrix (design/db/inputs/inputs_baseline.md §7) and inputs.json capacity.",
+   "baseline": "each run is compared with the last accepted run on the same device and data set (P8 baseline for database timings); a change beyond ±10 % is explained in the report."
+  },
+  "other": {
+   "reliability": "kill-during-write, restart, restore and source-loss results recorded against RTO (≤ 10 s, ≤ 5 min) and the SLOs (reliability_2026_12.readiness.drills).",
+   "a11y_usability": "the release accessibility check and the NFR-UX-007 walkthrough are stored in the Test Summary Report and linked to their NFR ids (usability_accessibility_2026_12.automation.report).",
+   "compatibility": "install / update / uninstall smoke on the reference device and one older Android version from the matrix; the Play pre-launch report only if the app is ever published on Play (not in version 1, ADR-0007).",
+   "maintainability": "L1 results and layer-guard results on every build (wired); lint results once ruff / flutter analyze are wired (R-01); coverage reported per layer once the Test Plan sets targets.",
+   "android_perf": "start-up and frame jank measured on the real reference device (Macrobenchmark or the Flutter timeline — NFR-P3); the Baseline Profile benefit is checked with HO-NFR-05.",
+   "l10n": "not applicable: English only (en-IN formats are covered by the formatter tests)."
+  },
+  "ci": {
+   "perf_budget": "designed: the query-counter and query-time budget tests (data-access S5-L3-5.6) fail the build; no bundle or route budget yet (APK size budget HO-NFR-05).",
+   "a11y_gate": "planned: Flutter accessibility guideline tests per component in the restored Flutter workflow — HO-FE-07; no Flutter CI job today.",
+   "asset_budget": "not applicable as JavaScript / route budgets (no web); the APK size budget is HO-NFR-05.",
+   "quality_gate": "designed: ruff / flutter analyze 0 errors and coverage not dropping block the merge — not wired yet (R-01).",
+   "exceptions": "a budget may be exceeded only through a waiver in design/security/risks.json waiver_path style: named approver (the Developer) and an expiry date, listed in the release record.",
+   "no_bypass": "today the CI checks run on every PR but feat is not a protected branch, so the checks are not required checks — a merge with a failing check is possible; the rule is enforced by process (the PM merges only green PRs). Making them required checks is a repository setting.",
+   "flaky": "a flaky check is quarantined with an owner and a fix date in an Issues & Gate record, never ignored.",
+   "dod": "a feature is not done until its NFR checks pass (performance, accessibility, compatibility rows that apply) — added to the definition of done with the threat note (security devsecops_2026_12.threat_model.definition_of_done)."
+  },
+  "release": {
+   "evidence": "before each release the verification matrix is reviewed: every Must NFR has current evidence or an approved waiver (NFR.12).",
+   "report": "Test Summary Report per release: results, deviations, decisions and residual risks (ISO/IEC/IEEE 29119-3).",
+   "rollout": "adapted: the app is installed by its one owner (APK from GitHub Releases), so there is no staged rollout; the 7-day observation window after install (integration S8-L6-14.8) is the watch. Way back = roll forward: Android refuses to install a lower versionCode over a newer one without uninstalling (which deletes the app data), and an older engine refuses a newer database, so a bad release is fixed by a new patch release (design/deployment/deployment-design.json). If the app goes to Play, a staged rollout (≤ 10 %) with halt is used."
+  },
+  "production": {
+   "quarterly": "register NFR.10: quarterly review (next 2027-02-28) — still achievable, still ambitious, reality check against the measured values; changes with a dated note.",
+   "drift": "one table per quarter: target vs the last measured value for each NFR (the review record).",
+   "service_report": "adapted: the stakeholder is the owner; the quarterly review record and the release Test Summary Report are the service level report.",
+   "regression": "each release run is compared with the previous accepted run (±10 %); a worse value is flagged in the report — not automated across releases yet.",
+   "breaches": "every missed target becomes an Issues & Gate record with owner and priority.",
+   "continuous": "adapted: no live telemetry; the owner sees in-app signals (sync failures, backup age, update) and the local daily metrics; Android vitals only if the app is ever published on Play (not in version 1, ADR-0007).",
+   "retention": "evidence kept in the repository with the release (test reports, review records, CI logs linked) for the life of the product.",
+   "audit": "every 12 months an independent review of NFRs, evidence and gates by the AI reviewers (AGY, OpenCode) — not the builder."
+  },
+  "errors_avoided": {
+   "no_pass_lines": "every load, soak and usability run has its pass line written here or in the register before it runs",
+   "warn_only": "budgets that exist fail the build (query budgets, tests); gates not yet wired are listed as partial, not as warnings"
+  }
+ },
+ "lock_2026_12": {
+  "note": "NFR Lock (checklist 09 subtab 7), 2026-12-17 — locked PROVISIONAL under the Developer's delegation; the Developer signs once at the end. Lock record: design/nfr/lock-record.json.",
+  "package": "this file (register + alignment A1–A7 + seven sections), the standards register (overview_2026_12.standards_register), the evidence index and open items (lock-record.json), trade-offs (overview_2026_12.priority_tradeoffs) and risks (lock-record.json risks) — sent to AGY and OpenCode as checklist batch 7.",
+  "roles": "decision maker: the Developer (authority to lock; PROVISIONAL signature by the PM under delegation); review leader and recorder: the PM (Claude); reviewers: AGY and OpenCode.",
+  "upstream": "the NFR register v1.0.6 approved 2026-12-05 (NFR-P4 signed); the legal list (overview_2026_12.legal_obligations); business goals = the ranked quality_goals in design/backend/inputs/inputs.json (approved with the back-end inputs).",
+  "downstream": "System Architecture (checklist 02), Database (design/db — inputs §7, §14, topology), Back end (design/backend — inputs quality_goals, latency_budget, runtime, async), Security (design/security), Integration (design/integration), Deployment (checklist 10), Observability (checklist 11), Test Plan (pre-implementation stage 4), the RTM.",
+  "targets": {
+   "numbers": "performance (PERF-001…004, latency budgets), reliability (REL-001…007), capacity (CAP-001…003) each carry a written number — performance_capacity_2026_12, reliability_2026_12.",
+   "tools": "per target: verification_2026_12.measurement.tools + percentiles + environment; open: the start-up / frame tool (NFR-P3) and the reference device (HO-NFR-04).",
+   "nine": "all nine ISO/IEC 25010 characteristics dispositioned (overview_2026_12.quality_model; safety NA with reason).",
+   "traced": "need → NFR → design traced (record rationale, back-end inputs, DB inputs); NFR → test by prefix routing (5_verification_matrix); the RTM has no NFR rows yet — HO-NFR-02.",
+   "feasible": "proven: DB query times (P8), WAL single writer; not proven: cold start ≤ 3.5 s with the embedded engine — HO-NFR-03.",
+   "quality": "current_alignment_2026_12.A7_requirement_quality (2 not singular, 1 inconsistency, 1 inactive — HO-NFR-09, HO-NFR-01).",
+   "priority_owner": "every record has Must / Should (NFR.12) and an owner per category (NFR.11): PM, W (implementer lane) or Developer.",
+   "conflicts": "overview_2026_12.priority_tradeoffs (privacy over telemetry, integrity over speed, freshness over battery, consistency over availability for writes)."
+  },
+  "evidence": {
+   "load_test": "verification_2026_12.load (api-detail S4-L5-7.11, pass line written; results stored in the release record).",
+   "ci_budgets": "defined: query-count / query-time budgets fail the build (S5-L3-5.6); the accessibility gate (HO-FE-07) and code-quality gate (R-01) are designed, not wired.",
+   "a11y_audit": "first audit = the release accessibility check (usability_accessibility_2026_12.evaluation.audit) at WCAG 2.2 AA on the first release candidate; gaps logged as Issues & Gate records.",
+   "reliability_drill": "kill-during-write, restart and local restore drill at the first release candidate against RTO 10 s / 5 min and RPO 0 committed writes (reliability_2026_12.readiness.drills); Drive restore when the flag DRIVE_BACKUP is switched on.",
+   "matrix_smoke": "the five core journeys on the lowest supported Android level (API 28, Android 9) on the reference device; no browser (no web).",
+   "evidence_index": "design/nfr/lock-record.json evidence_index (target → evidence).",
+   "monitoring": "production signals per target are designed in the back-end (local daily metrics, gap alerts) but Observability Design (checklist 11) is not done yet — each target's signal is confirmed there.",
+   "usability_test": "the NFR-UX-007 walkthrough by the owner on the first release candidate, recorded against 5 / 5 and the owner's yes / no.",
+   "code_quality": "static analysis and coverage run once on the walking skeleton (the first goals slice) and the values recorded as the baseline — planned (R-01, Test Plan)."
+  },
+  "baseline": {
+   "id": "NFR baseline = this file at its lock version + design/nfr/lock-record.json; read-only after the Developer's signature; tag = the release tag of the landing that carries the lock.",
+   "review": "independent review: AGY and OpenCode, batches 1–7 (2026-12-17), all findings closed per batch.",
+   "to_check": "the 27 \"To check\" register entries (Q1, Q2, Q3, Q4, Q5, Q6, Q9, Q10, Q14, Q15, Q16, Q17, Q19, Q20, Q25, Q27, Q31, Q32, Q33, Q36, Q40, Q42, Q43, Q45, Q49, Q50, Q51) are ISO / IEC / IEEE standards and ITIL 4 (Q10) whose primary texts are paid documents not available to the reviewers; each is flagged as secondary-sourced (checked against public summaries and the standards' own abstracts) — the row's permitted outcome; a buyer of the standard can confirm later.",
+   "open_items": "lock-record.json open_items: one list with owner, plan and due point.",
+   "config_audit": "the 34 approved records are in baseline_nfr_register (deep-equal to the approved v1.0.6); nothing unapproved is in the register — 2026-12 additions live in the alignment and sections, not in the register.",
+   "cross_tab": "numbers compared with Database (inputs §7, §14, topology), Back end (inputs, runtime, data-access, async), Security and Integration — all match (A6; batches 2–3 audits). Not yet comparable: System Architecture, Deployment, Observability (checklists 02, 10, 11 not done).",
+   "legal": "each duty maps to an NFR: Android platform rules (target API current, 64-bit, 16 KB pages; Play is not used in version 1, ADR-0007) → NFR-CMP-001 + HO-NFR-08; data protection (DPDP personal use) → NFR-SEC-001 (security design) + NFR-OBS-003; accessibility (voluntary WCAG 2.2 AA) → NFR-UX-001…006; APK signing → NFR-FLX-002.",
+   "cost": "implied cost: no infrastructure (no server, no paid service), tools free (pytest, ruff, Flutter tooling, GitHub Actions free tier), one reference phone (owned), test time ≈ 1 day per release for the device passes; budget owner: the Developer — approval PROVISIONAL with the signature.",
+   "glossary": "product terms used in the targets are glossary terms in docs/planning/glossary.csv, all active: Data Source, Source Snapshot, Feedback Outbox, Outbox relay, Gateway, Sync (Sync approved PROVISIONAL at this lock). Standard quality terms are expanded once here (abbreviations)."
+  },
+  "risk": {
+   "register": "lock-record.json risks NR-01…NR-06 with likelihood, impact and treatment.",
+   "waivers": "no target is waived at lock: unproven or unwired items are open items with due points, not waivers; any future waiver uses design/security/risks.json waiver_path with an expiry."
+  },
+  "decision": {
+   "subtab_gates": "batches 1–6 closed by both auditors; their exit ticks wait on the Developer.",
+   "accepted": "traded-off or unmet targets accepted by the Developer (PROVISIONAL): no off-device backup while the flag DRIVE_BACKUP is off (REL-004), no satisfaction scale for one user, no field telemetry, no staged rollout for a direct APK.",
+   "signoff": "product owner, engineering and operations are all the Developer — one signature (PROVISIONAL now, final at the end).",
+   "communicated": "the baseline id and change rules are in this file and the lock record in the repository (the place every builder reads) and in the PR that lands the lock.",
+   "recorded": "lock-record.json decision: LOCKED WITH CONDITIONS — PROVISIONAL, 2026-12-17; conditions = open_items with owners and due points."
+  },
+  "handoff": {
+   "backlog": "each NFR becomes acceptance criteria on its features or a definition-of-done item when the Test Plan and backlog are written (pre-implementation stage 4) — HO-NFR-02.",
+   "rtm": "the RTM gets the 34 NFR rows linked to features, design tabs and tests — HO-NFR-02.",
+   "test_plan": "the master Test Plan (stage 4) includes every NFR test with level, environment and schedule (verification_2026_12) — HO-NFR-02."
+  },
+  "after": {
+   "changes": "a target change after lock = Issues & Gate record with impact analysis → Developer approval → new register version and a lock-record entry.",
+   "review_dates": "quarterly target review next 2027-02-28 (NFR.10); SLO report = per release record (no live service); accessibility re-audit yearly at the first release of the year.",
+   "relock": "a new platform (iOS, web), a new market or law (EU placement → EAA / CRA), a major architecture change (server, sync) or repeated misses of a Must NFR reopen the lock.",
+   "ccb": "change approver: the Developer; the PM drafts the impact analysis (cost, schedule, other targets); AGY and OpenCode review.",
+   "retrospective": "what helped: one register carried verbatim, alignment notes instead of edits, two auditors per batch; what slowed: the register lived only in legacy/, signature-gated rows needed a shared convention, claims about other files needed verification before dispatch — fed into the next lock (deployment, observability)."
+  },
+  "errors_avoided": {
+   "unowned": "every target has an owner per category and a verification; signals for the ones without a live signal are open items (observability)",
+   "waivers_forever": "no waiver is granted at lock; the waiver path requires an expiry"
+  },
+  "abbreviations": {
+   "p50 / p95 / p99": "the value below which 50 / 95 / 99 % of measurements fall",
+   "RPO": "recovery point objective — the most data that may be lost",
+   "RTO": "recovery time objective — the longest time to restore service",
+   "MTD": "maximum tolerable downtime",
+   "MTBF / MTTR": "mean time between failures / mean time to restore",
+   "SLO / SLI / SLA": "service level objective / indicator / agreement",
+   "WCAG": "Web Content Accessibility Guidelines (W3C), used here at 2.2 level AA",
+   "ANR": "Application Not Responding (Android)",
+   "FMEA": "failure mode and effects analysis",
+   "SUS": "System Usability Scale",
+   "DORA": "DevOps Research and Assessment delivery metrics"
+  }
+ }
+}

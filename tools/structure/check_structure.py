@@ -109,7 +109,9 @@ class Checker:
                 if (self.root / child / ".git").is_file():
                     dirnames.remove(d)
                     continue
-                if any(m(child, True) for m in self.nc):
+                # a folder the plan itself lists (and does not mark committed=false) is a real project folder, e.g.
+                # design/db/coverage/ or docs/build/, even when its name equals a never-committed name such as coverage/
+                if any(m(child, True) for m in self.nc) and not self.listed_committed_folder(child):
                     self.nc_hits.append(child)
                     dirnames.remove(d)
                 else:
@@ -132,7 +134,8 @@ class Checker:
 
     def check_never_committed(self):
         for p in self.nc_hits:
-            if self.tracked is None or p in self.tracked:
+            # a folder hit counts when git tracks any file inside it
+            if self.tracked is None or p in self.tracked or any(f.startswith(p + "/") for f in self.tracked):
                 self.add("neverCommittedPresent", p, "tracked file matches a neverCommitted pattern")
 
     def entry_first_segments(self):
@@ -169,6 +172,36 @@ class Checker:
                     return True
         return False
 
+    def listed_committed_folder(self, d):
+        for e in self.entries:
+            if e["kind"] != "folder" or e.get("committed") is False:
+                continue
+            if (e["rx"] is None and e["rpath"].rstrip("/") == d) or (e["rx"] is not None and e["rx"].match(d)):
+                return True
+        return False
+
+    def listed_folder(self, d):
+        for e in self.entries:
+            if e["kind"] != "folder":
+                continue
+            if e["rx"] is None and e["rpath"].rstrip("/") == d:
+                return True
+            if e["rx"] is not None and e["rx"].match(d):
+                return True
+        return False
+
+    def inside_open_folder(self, d):
+        parts = d.split("/")
+        for i in range(len(parts) - 1, 0, -1):
+            parent = "/".join(parts[:i])
+            for e in self.entries:
+                if e["kind"] != "folder":
+                    continue
+                hit = (e["rx"] is None and e["rpath"].rstrip("/") == parent) or (e["rx"] is not None and e["rx"].match(parent))
+                if hit:
+                    return e.get("closed") is False
+        return False
+
     def check_closed_folders(self):
         for e in self.entries:
             if not e.get("closed") or e["kind"] != "folder":
@@ -178,10 +211,14 @@ class Checker:
             if not fpath.is_dir():
                 continue
             for dirpath, dirnames, filenames in os.walk(fpath):
-                for name in dirnames + filenames:
+                # documentsListed false: the manifest lists folders and predefined files only, so only folders are checked
+                names = dirnames + (filenames if self.rules.get("documentsListed", True) else [])
+                for name in names:
                     child = Path(dirpath).relative_to(self.root).as_posix() + "/" + name
+                    if child.split("/")[0] in self.excludes or self.inside_open_folder(child):
+                        continue
                     if not self.path_allowed_under(folder, child):
-                        self.add("unlistedInClosedFolder", child, f"not listed inside closed folder {folder}/")
+                        self.add("unlistedFolderInClosedFolder", child, f"not listed inside closed folder {folder}/")
 
     def placeholder_instances(self, rx):
         hits = 0
@@ -217,6 +254,9 @@ class Checker:
         for rel in self.files:
             if rel.split("/")[-1] in allowed:
                 continue
+            # files inside an open folder are named and written by a framework (e.g. Flutter's per-build-type Android manifests)
+            if self.inside_open_folder(rel):
+                continue
             if any(fnmatch.fnmatch(rel, pat) or fnmatch.fnmatch(rel.split("/")[-1], pat.replace("**/", "")) for pat in patterns):
                 continue
             digest = hashlib.sha256((self.root / rel).read_bytes()).hexdigest()
@@ -231,7 +271,8 @@ class Checker:
             return
         exceptions = set(self.rules.get("caseExceptions", []))
         for d in self.dirs:
-            if d in exceptions:
+            # a name the manifest itself lists, or one inside an open folder (named by a framework or tool), is not checked
+            if d in exceptions or self.listed_folder(d) or self.inside_open_folder(d):
                 continue
             name = d.split("/")[-1]
             if name.startswith("."):

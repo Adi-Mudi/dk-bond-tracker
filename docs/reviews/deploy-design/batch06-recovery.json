@@ -1,0 +1,388 @@
+{
+ "id": "deploy-checklist-batch06",
+ "kind": "checklist_audit_record",
+ "title": "Deployment design checklist — batch 6: Rollback, Recovery & Verification (S6)",
+ "version": "0.1.0+closed-both-auditors",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/10_deployment.json",
+  "md5": "7e0440ba4962e123682b237466be003b",
+  "rows": "S6 (50 of 299)"
+ },
+ "counts": {
+  "pending": 2,
+  "pass": 33,
+  "partial": 14,
+  "n/a": 1
+ },
+ "fixed_in_this_batch": [
+  "deployment-design.json recovery_2026_12 — 0.6.0-dev.1"
+ ],
+ "rows": [
+  {
+   "id": "S6-L1-1.1",
+   "title": "ENTRY TICKS",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "Rollout batch 5 closed by both auditors (batch05-rollout.json); exit tick waits on the Developer"
+  },
+  {
+   "id": "S6-L1-1.2",
+   "title": "ROLLBACK METHOD DEFINED PER STRATEGY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.rollback.method (roll forward; downgrade impossible)"
+  },
+  {
+   "id": "S6-L1-1.3",
+   "title": "ROLLBACK SCRIPT EXISTS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.rollback.script: forward-only; restore point HO-DEP-07 not built"
+  },
+  {
+   "id": "S6-L1-1.4",
+   "title": "ROLLBACK TRIGGER ARMED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.rollback.trigger"
+  },
+  {
+   "id": "S6-L1-1.5",
+   "title": "ROLLBACK REHEARSED PER RELEASE TYPE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.rollback.rehearsed: first timed run at the first app release"
+  },
+  {
+   "id": "S6-L1-1.6",
+   "title": "FIX-FORWARD RULE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.rollback.fix_forward"
+  },
+  {
+   "id": "S6-L1-1.7",
+   "title": "PREVIOUS RELEASE KEPT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.rollback.previous_kept (rebuild, not reinstall)"
+  },
+  {
+   "id": "S6-L1-1.8",
+   "title": "ROLLBACK DATA-SAFE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.rollback.data_safe"
+  },
+  {
+   "id": "S6-L1-1.9",
+   "title": "CONFIG + INFRASTRUCTURE ROLLBACK",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — wording fixed",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.rollback.config_infra"
+  },
+  {
+   "id": "S6-L1-2.1",
+   "title": "ROLLBACK FIRST, DEBUG LATER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.decision.first"
+  },
+  {
+   "id": "S6-L1-2.2",
+   "title": "AUTOMATIC ROLLBACK ON GATE FAILURE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.decision.automatic (adapted)"
+  },
+  {
+   "id": "S6-L1-2.3",
+   "title": "FLAG OFF AS FIRST LEVER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.decision.flag_first"
+  },
+  {
+   "id": "S6-L1-2.4",
+   "title": "ROLLBACK RECORDED AS A CHANGE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.decision.recorded"
+  },
+  {
+   "id": "S6-L2-3.1",
+   "title": "BUSINESS IMPACT ANALYSIS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.business.bia"
+  },
+  {
+   "id": "S6-L2-3.2",
+   "title": "RTO + RPO SET",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.business.rto_rpo: off-device RPO unbounded while Drive is held"
+  },
+  {
+   "id": "S6-L2-3.3",
+   "title": "CONTINGENCY PLAN WRITTEN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.business.plan"
+  },
+  {
+   "id": "S6-L2-3.4",
+   "title": "DISRUPTION SCENARIOS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.business.scenarios (7 rated)"
+  },
+  {
+   "id": "S6-L2-3.5",
+   "title": "RECOVERY STRATEGY PER SERVICE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.business.strategy"
+  },
+  {
+   "id": "S6-L2-3.6",
+   "title": "PLAN ACTIVATION + COMMUNICATION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.business.activation"
+  },
+  {
+   "id": "S6-L2-3.7",
+   "title": "MAJOR INCIDENT PROCEDURE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.business.major_incident"
+  },
+  {
+   "id": "S6-L2-4.1",
+   "title": "BACKUPS MEET THE RPO",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.backup_dr.rpo: Drive backup HELD (SEC-P7)"
+  },
+  {
+   "id": "S6-L2-4.2",
+   "title": "RESTORE TESTED",
+   "verdict": "partial",
+   "note": "round 1 (AGY) — wording fixed",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.backup_dr.restore_test: CI restore today; device drill from the first release"
+  },
+  {
+   "id": "S6-L2-4.3",
+   "title": "REDUNDANCY",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.backup_dr.redundancy"
+  },
+  {
+   "id": "S6-L2-4.4",
+   "title": "RECOVER TO A KNOWN SECURE STATE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.backup_dr.secure_state"
+  },
+  {
+   "id": "S6-L2-4.5",
+   "title": "EXERCISE SCHEDULE + PLAN MAINTENANCE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.backup_dr.exercises"
+  },
+  {
+   "id": "S6-L2-4.6",
+   "title": "BACKUP COVERAGE + RETENTION",
+   "verdict": "partial",
+   "note": "round 1 (AGY) — wording fixed",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.backup_dr.coverage: user-data backup held; keystore backups with HO-DEP-03"
+  },
+  {
+   "id": "S6-L2-4.7",
+   "title": "BACKUPS IMMUTABLE + SEPARATE ACCESS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.backup_dr.immutable_access: not met — accepted"
+  },
+  {
+   "id": "S6-L2-4.8",
+   "title": "BACKUP INTEGRITY CHECKED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.backup_dr.integrity: SHA-256 on restore; no 7-day check"
+  },
+  {
+   "id": "S6-L2-4.9",
+   "title": "ALTERNATE STORAGE + PROCESSING SITE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.backup_dr.alternate_site: Drive held"
+  },
+  {
+   "id": "S6-L2-4.10",
+   "title": "DEPENDENCY RECOVERY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.backup_dr.dependency_recovery"
+  },
+  {
+   "id": "S6-L2-4.11",
+   "title": "IMMUTABLE BACKUP COPY",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.backup_dr.immutable_copy: not met — accepted"
+  },
+  {
+   "id": "S6-L2-4.12",
+   "title": "RECOVERY ORDER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.backup_dr.order"
+  },
+  {
+   "id": "S6-L2-5.1",
+   "title": "CONTINGENCY TRAINING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.people.training"
+  },
+  {
+   "id": "S6-L2-5.2",
+   "title": "SECURITY KEPT DURING DISRUPTION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.people.security"
+  },
+  {
+   "id": "S6-L3-6.1",
+   "title": "SMOKE LIST DEFINED",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — wording fixed",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.verification.smoke"
+  },
+  {
+   "id": "S6-L3-6.2",
+   "title": "WATCH WINDOW PLANNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.verification.watch (adapted: 7-day window)"
+  },
+  {
+   "id": "S6-L3-6.3",
+   "title": "SMOKE RUN ON PRODUCTION PLANNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.verification.prod_smoke"
+  },
+  {
+   "id": "S6-L3-6.4",
+   "title": "SUCCESS CHECKED AGAINST ACCEPTANCE CRITERIA",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.verification.acceptance"
+  },
+  {
+   "id": "S6-L3-6.5",
+   "title": "TRANSITION RESULTS RECORD DEFINED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.verification.results_record — HO-DEP-06"
+  },
+  {
+   "id": "S6-L3-6.6",
+   "title": "AUTOMATED POST-DEPLOY CHECKS",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.verification.automated: in-app checks designed, not built; device suite planned"
+  },
+  {
+   "id": "S6-L3-6.7",
+   "title": "DEPLOYED VERSION CHECK DEFINED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.verification.version_check"
+  },
+  {
+   "id": "S6-L3-6.8",
+   "title": "SLO CHECK AFTER RELEASE DEFINED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.verification.slo_check"
+  },
+  {
+   "id": "S6-L3-7.1",
+   "title": "HANDOVER TO OPERATIONS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.handover.operations"
+  },
+  {
+   "id": "S6-L3-7.2",
+   "title": "EARLY-LIFE SUPPORT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.handover.early_life (7 days; 14 for migrating releases)"
+  },
+  {
+   "id": "S6-L3-7.3",
+   "title": "DORA METRICS DEFINED",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — rework rate defined, stays pass",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.handover.dora + overview_2026_12.delivery_measures (five DORA measures incl. rework rate; improve, not rank)"
+  },
+  {
+   "id": "S6-L3-7.4",
+   "title": "RELEASE CLOSED BY OWNER",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.handover.closed — record via HO-DEP-06"
+  },
+  {
+   "id": "S6-L3-7.5",
+   "title": "BLAMELESS POST-INCIDENT REVIEW",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.handover.review"
+  },
+  {
+   "id": "S6-L3-7.6",
+   "title": "ERROR — UNTESTED BACKUPS",
+   "verdict": "partial",
+   "note": "round 1 (AGY) — wording fixed",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.errors_avoided.untested_backups: real off-device backup held"
+  },
+  {
+   "id": "S6-L3-7.7",
+   "title": "ERROR — ROLLBACK THAT BREAKS DATA",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/deployment/deployment-design.json › recovery_2026_12.errors_avoided.rollback_breaks_data"
+  },
+  {
+   "id": "S6-L3-7.8",
+   "title": "EXIT GATE — EVERY ITEM ABOVE PRESENT BEFORE LEAVING THIS SUBTAB",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "exit tick when this batch closes and the Developer signs"
+  }
+ ],
+ "round_1": {
+  "commit": "d1f77df4",
+  "agy": "TAG: DEP-CHECKLIST-B6 FAIL — 3 disagreements (7.3 rework rate missing, 6.6 in-app checks claimed active, 7.4 closure record unbuilt) + 4 MINOR",
+  "opencode": "TAG: DEP-CHECKLIST-B6-OC PASS at bceff8bc — 50/50, 0 findings",
+  "dispositions": [
+   "rework rate defined (7.3 stays pass); 6.6 / 7.4 partial",
+   "restore test runs on db-migrate CI only; backup retention per item; smoke list vs NFR-UX-007; settings revert in GitHub Settings"
+  ]
+ },
+ "round_2": {
+  "commit": "bceff8bc",
+  "agy": "TAG: DEP-CHECKLIST-B6R2 PASS — 7/7"
+ },
+ "result": "batch 6 CLOSED 2026-12-17 (both auditors PASS)"
+}

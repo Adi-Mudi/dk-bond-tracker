@@ -1,0 +1,278 @@
+{
+ "id": "dk-bond-tracker-integration-catalog",
+ "kind": "integration_catalog",
+ "title": "Integration catalog — one row per seam",
+ "version": "0.1.3+files-moved-to-the-new-folder-plan",
+ "date": "2026-12-17",
+ "author": "PM (Claude)",
+ "status": "draft — PROVISIONAL",
+ "source": "generated from contracts/third_party_contract.json vendor table + design/backend/integrations/integration-outline.json inventory; the vendor table stays the master — this file is the index",
+ "seams": [
+  {
+   "interface_id": "IF-EXT-001",
+   "provider": "NSDL",
+   "purpose": "ISIN participant/bond-master search (12-character lookup)",
+   "tier": "2",
+   "owner": "Developer (business: PM role held by the Developer; technical: back-end implementation)",
+   "data_class": "public (ISIN out, public bond facts in)",
+   "style": "remote procedure call (HTTPS request-reply, engine pulls)",
+   "wrapper": "apps/backend/src/features/sync/gateways/nsdl.py",
+   "contract": "contracts/third_party_contract.json 1_level_1.1_2_vendor_table[NSDL]",
+   "fixtures": "design/integration/fixtures/nsdl/",
+   "status": "designed (engine operation in contract 0.4.0)",
+   "raci": {
+    "R": "back-end implementation",
+    "A": "Developer",
+    "C": "AGY / OpenCode (review), security reviewer for tier 1",
+    "I": "owner (app user) through About / Settings copy"
+   }
+  },
+  {
+   "interface_id": "IF-EXT-001",
+   "provider": "CDSL",
+   "purpose": "Corporate bond database / popup ISIN lookup",
+   "tier": "2",
+   "owner": "Developer (business: PM role held by the Developer; technical: back-end implementation)",
+   "data_class": "public (ISIN out, public bond facts in)",
+   "style": "remote procedure call (HTTPS request-reply, engine pulls)",
+   "wrapper": "apps/backend/src/features/sync/gateways/cdsl.py",
+   "contract": "contracts/third_party_contract.json 1_level_1.1_2_vendor_table[CDSL]",
+   "fixtures": "design/integration/fixtures/cdsl/",
+   "status": "designed (engine operation in contract 0.4.0)",
+   "raci": {
+    "R": "back-end implementation",
+    "A": "Developer",
+    "C": "AGY / OpenCode (review), security reviewer for tier 1",
+    "I": "owner (app user) through About / Settings copy"
+   }
+  },
+  {
+   "interface_id": "IF-EXT-001",
+   "provider": "BSE",
+   "purpose": "Debt bulk catalog (ListofScripData) + notices RSS",
+   "tier": "3",
+   "owner": "Developer (business: PM role held by the Developer; technical: back-end implementation)",
+   "data_class": "public (ISIN out, public bond facts in)",
+   "style": "remote procedure call (HTTPS request-reply, engine pulls)",
+   "wrapper": "apps/backend/src/features/sync/gateways/bse.py + apps/backend/src/features/sync/gateways/rss.py (shared RSS adapter)",
+   "contract": "contracts/third_party_contract.json 1_level_1.1_2_vendor_table[BSE]",
+   "fixtures": "design/integration/fixtures/bse/",
+   "status": "designed (engine operation in contract 0.4.0)",
+   "raci": {
+    "R": "back-end implementation",
+    "A": "Developer",
+    "C": "AGY / OpenCode (review), security reviewer for tier 1",
+    "I": "owner (app user) through About / Settings copy"
+   }
+  },
+  {
+   "interface_id": "IF-EXT-001",
+   "provider": "NSE",
+   "purpose": "WDM securities master (daily report CSV)",
+   "tier": "3",
+   "owner": "Developer (business: PM role held by the Developer; technical: back-end implementation)",
+   "data_class": "public (ISIN out, public bond facts in)",
+   "style": "remote procedure call (HTTPS request-reply, engine pulls)",
+   "wrapper": "apps/backend/src/features/sync/gateways/nse.py",
+   "contract": "contracts/third_party_contract.json 1_level_1.1_2_vendor_table[NSE]",
+   "fixtures": "design/integration/fixtures/nse/",
+   "status": "designed (engine operation in contract 0.4.0)",
+   "raci": {
+    "R": "back-end implementation",
+    "A": "Developer",
+    "C": "AGY / OpenCode (review), security reviewer for tier 1",
+    "I": "owner (app user) through About / Settings copy"
+   }
+  },
+  {
+   "interface_id": "IF-EXT-001",
+   "provider": "CRISIL",
+   "purpose": "Rating rationales + DR lists",
+   "tier": "3",
+   "owner": "Developer (business: PM role held by the Developer; technical: back-end implementation)",
+   "data_class": "public (ISIN out, public bond facts in)",
+   "style": "remote procedure call (HTTPS request-reply, engine pulls)",
+   "wrapper": "apps/backend/src/features/sync/gateways/crisil.py",
+   "contract": "contracts/third_party_contract.json 1_level_1.1_2_vendor_table[CRISIL]",
+   "fixtures": "design/integration/fixtures/crisil/",
+   "status": "designed (engine operation in contract 0.4.0)",
+   "raci": {
+    "R": "back-end implementation",
+    "A": "Developer",
+    "C": "AGY / OpenCode (review), security reviewer for tier 1",
+    "I": "owner (app user) through About / Settings copy"
+   }
+  },
+  {
+   "interface_id": "IF-EXT-001",
+   "provider": "ICRA",
+   "purpose": "Rating rationales (AllRatingRationales p1 + details)",
+   "tier": "3",
+   "owner": "Developer (business: PM role held by the Developer; technical: back-end implementation)",
+   "data_class": "public (ISIN out, public bond facts in)",
+   "style": "remote procedure call (HTTPS request-reply, engine pulls)",
+   "wrapper": "apps/backend/src/features/sync/gateways/icra.py",
+   "contract": "contracts/third_party_contract.json 1_level_1.1_2_vendor_table[ICRA]",
+   "fixtures": "design/integration/fixtures/icra/",
+   "status": "designed (engine operation in contract 0.4.0)",
+   "raci": {
+    "R": "back-end implementation",
+    "A": "Developer",
+    "C": "AGY / OpenCode (review), security reviewer for tier 1",
+    "I": "owner (app user) through About / Settings copy"
+   }
+  },
+  {
+   "interface_id": "IF-EXT-001",
+   "provider": "CARE",
+   "purpose": "Rating search + PR print data",
+   "tier": "3",
+   "owner": "Developer (business: PM role held by the Developer; technical: back-end implementation)",
+   "data_class": "public (ISIN out, public bond facts in)",
+   "style": "remote procedure call (HTTPS request-reply, engine pulls)",
+   "wrapper": "apps/backend/src/features/sync/gateways/care.py",
+   "contract": "contracts/third_party_contract.json 1_level_1.1_2_vendor_table[CARE]",
+   "fixtures": "design/integration/fixtures/care/",
+   "status": "designed (engine operation in contract 0.4.0)",
+   "raci": {
+    "R": "back-end implementation",
+    "A": "Developer",
+    "C": "AGY / OpenCode (review), security reviewer for tier 1",
+    "I": "owner (app user) through About / Settings copy"
+   }
+  },
+  {
+   "interface_id": "IF-EXT-001",
+   "provider": "Acuite",
+   "purpose": "Liveratings table + company details",
+   "tier": "3",
+   "owner": "Developer (business: PM role held by the Developer; technical: back-end implementation)",
+   "data_class": "public (ISIN out, public bond facts in)",
+   "style": "remote procedure call (HTTPS request-reply, engine pulls)",
+   "wrapper": "apps/backend/src/features/sync/gateways/acuite.py",
+   "contract": "contracts/third_party_contract.json 1_level_1.1_2_vendor_table[Acuite]",
+   "fixtures": "design/integration/fixtures/acuite/",
+   "status": "designed (engine operation in contract 0.4.0)",
+   "raci": {
+    "R": "back-end implementation",
+    "A": "Developer",
+    "C": "AGY / OpenCode (review), security reviewer for tier 1",
+    "I": "owner (app user) through About / Settings copy"
+   }
+  },
+  {
+   "interface_id": "IF-EXT-001",
+   "provider": "India Ratings",
+   "purpose": "Issuer PR / rating search",
+   "tier": "3",
+   "owner": "Developer (business: PM role held by the Developer; technical: back-end implementation)",
+   "data_class": "public (ISIN out, public bond facts in)",
+   "style": "remote procedure call (HTTPS request-reply, engine pulls)",
+   "wrapper": "apps/backend/src/features/sync/gateways/india_ratings.py",
+   "contract": "contracts/third_party_contract.json 1_level_1.1_2_vendor_table[India Ratings]",
+   "fixtures": "design/integration/fixtures/india-ratings/",
+   "status": "designed (engine operation in contract 0.4.0)",
+   "raci": {
+    "R": "back-end implementation",
+    "A": "Developer",
+    "C": "AGY / OpenCode (review), security reviewer for tier 1",
+    "I": "owner (app user) through About / Settings copy"
+   }
+  },
+  {
+   "interface_id": "IF-EXT-001",
+   "provider": "RBI",
+   "purpose": "Press-release + notifications RSS (macro/debt)",
+   "tier": "3",
+   "owner": "Developer (business: PM role held by the Developer; technical: back-end implementation)",
+   "data_class": "public (ISIN out, public bond facts in)",
+   "style": "remote procedure call (HTTPS request-reply, engine pulls)",
+   "wrapper": "apps/backend/src/features/sync/gateways/rss.py (shared RSS adapter)",
+   "contract": "contracts/third_party_contract.json 1_level_1.1_2_vendor_table[RBI]",
+   "fixtures": "design/integration/fixtures/rbi/",
+   "status": "designed (engine operation in contract 0.4.0)",
+   "raci": {
+    "R": "back-end implementation",
+    "A": "Developer",
+    "C": "AGY / OpenCode (review), security reviewer for tier 1",
+    "I": "owner (app user) through About / Settings copy"
+   }
+  },
+  {
+   "interface_id": "IF-EXT-001",
+   "provider": "SEBI",
+   "purpose": "Regulatory updates RSS",
+   "tier": "3",
+   "owner": "Developer (business: PM role held by the Developer; technical: back-end implementation)",
+   "data_class": "public (ISIN out, public bond facts in)",
+   "style": "remote procedure call (HTTPS request-reply, engine pulls)",
+   "wrapper": "apps/backend/src/features/sync/gateways/rss.py (shared RSS adapter)",
+   "contract": "contracts/third_party_contract.json 1_level_1.1_2_vendor_table[SEBI]",
+   "fixtures": "design/integration/fixtures/sebi/",
+   "status": "designed (engine operation in contract 0.4.0)",
+   "raci": {
+    "R": "back-end implementation",
+    "A": "Developer",
+    "C": "AGY / OpenCode (review), security reviewer for tier 1",
+    "I": "owner (app user) through About / Settings copy"
+   }
+  },
+  {
+   "interface_id": "IF-EXT-002",
+   "provider": "Google Drive (appDataFolder)",
+   "purpose": "Backup/restore of app data to user's own Drive (IF-EXT-002, behind the proofs of SEC-P7)",
+   "tier": "1",
+   "owner": "Developer (business: PM role held by the Developer; technical: back-end implementation)",
+   "data_class": "internal (encrypted bonds.db ledger) + confidential (encrypted email_address, feedback_outbox rows inside the backup) + restricted (drive.appdata grant) — privacy review",
+   "style": "file transfer (backup file over HTTPS)",
+   "wrapper": "apps/backend/src/shared/integrations/google.py (Drive part off until the proofs of SEC-P7 pass — added with the backup feature)",
+   "contract": "contracts/third_party_contract.json 1_level_1.1_2_vendor_table[Google Drive (appDataFolder)]",
+   "fixtures": "none recorded — vendor-published spec (see vendor_references)",
+   "status": "in version 1; operations in contract 0.5.0, flag DRIVE_BACKUP off until the proofs of SEC-P7 pass",
+   "raci": {
+    "R": "back-end implementation",
+    "A": "Developer",
+    "C": "AGY / OpenCode (review), security reviewer for tier 1",
+    "I": "owner (app user) through About / Settings copy"
+   }
+  },
+  {
+   "interface_id": "IF-EXT-003",
+   "provider": "GitHub Releases",
+   "purpose": "Update-check JSON + APK asset URLs (IF-EXT-003)",
+   "tier": "2",
+   "owner": "Developer (business: PM role held by the Developer; technical: back-end implementation)",
+   "data_class": "public (version strings)",
+   "style": "remote procedure call (HTTPS request-reply, engine pulls)",
+   "wrapper": "apps/backend/src/features/about/gateway.py",
+   "contract": "contracts/third_party_contract.json 1_level_1.1_2_vendor_table[GitHub Releases]",
+   "fixtures": "none recorded — vendor-published spec (see vendor_references)",
+   "status": "designed (engine operation in contract 0.4.0)",
+   "raci": {
+    "R": "back-end implementation",
+    "A": "Developer",
+    "C": "AGY / OpenCode (review), security reviewer for tier 1",
+    "I": "owner (app user) through About / Settings copy"
+   }
+  },
+  {
+   "interface_id": "IF-EXT-004",
+   "provider": "Google Sign-In / Gmail API",
+   "purpose": "OAuth connect for Drive/mail + alert/feedback email (IF-EXT-004)",
+   "tier": "1",
+   "owner": "Developer (business: PM role held by the Developer; technical: back-end implementation)",
+   "data_class": "confidential (e-mail address, feedback / alert text) + restricted (OAuth tokens) — privacy review",
+   "style": "remote procedure call (HTTPS request-reply, engine pulls)",
+   "wrapper": "apps/backend/src/shared/integrations/google.py, used by features/oauth/gateway.py and features/feedback/gateway.py",
+   "contract": "contracts/third_party_contract.json 1_level_1.1_2_vendor_table[Google Sign-In / Gmail API]",
+   "fixtures": "none recorded — vendor-published spec (see vendor_references)",
+   "status": "designed (engine operation in contract 0.4.0)",
+   "raci": {
+    "R": "back-end implementation",
+    "A": "Developer",
+    "C": "AGY / OpenCode (review), security reviewer for tier 1",
+    "I": "owner (app user) through About / Settings copy"
+   }
+  }
+ ]
+}

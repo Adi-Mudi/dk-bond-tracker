@@ -1,0 +1,437 @@
+{
+ "id": "source-policy",
+ "title": "Source policy: how the source is protected",
+ "version": "0.1.8+immutable-releases",
+ "owner": "the Developer",
+ "status": "signed (PROVISIONAL); the Developer signs at the end",
+ "access": [
+  "The repository is public and open source (docs/adr/0027-open-source.json); one administrator, the Developer.",
+  "A pull request from a fork runs the checks without any secret; the first one of a new person waits for approval.",
+  "The pipeline token may only read, unless a job asks for more."
+ ],
+ "branches": [
+  "Changes enter feat, main and dev by pull request only. contract-upgrade is the work branch of the team; feat is the integration and default branch.",
+  "main, dev and feat are never deleted and their history is never overwritten.",
+  "A pull request from outside: when feat has moved on, merge feat into its branch (CONTRIBUTING.md); no rebase of a branch that was pushed.",
+  "The team's work branch moves to the new feat after each merge by fast-forward only (make sync), before any new work; no merge commit is made for it. New commits wait until then, so the graph stays a clean line."
+ ],
+ "merge": [
+  "The checks test, layer-guard, structure-check, version-check, code, android-build, security, codeql (python) and codeql (actions) are green, and CodeQL has no open finding of medium weight or higher. The checks of the contract and the database run only when their files change, so they are looked at by hand and are not required by GitHub.",
+  "Method: merge commit.",
+  "No second approval is asked by GitHub, because there is one maintainer and nobody can approve an own pull request; two AI auditors check every batch instead. This is an accepted difference from the checklist.",
+  "AI agents merge code only when the Developer says so for that pull request.",
+  "The title of a pull request has the Conventional Commits form.",
+  "When feat is red after a merge: repaired within 1 hour or taken back by a revert pull request; nothing else is merged until it is green."
+ ],
+ "tags": [
+  "VERSION+suffix, written only by .github/workflows/release.yml on feat; never moved or deleted."
+ ],
+ "version_robot": {
+  "why": "the version job writes the version commit straight to feat, so it needs to pass the rule",
+  "key": "one deploy key of this repository with write access, name version-robot",
+  "kept_in": "GitHub environment version-robot, open to the branch feat only, secret VERSION_ROBOT_KEY; no copy anywhere else",
+  "renew": "every 365 days, or at once after a doubt: delete the deploy key, make a new one",
+  "owner": "the Developer",
+  "limit": "GitHub gives a deploy key write access to the whole repository; so main and dev need the pull request rule too, without a bypass for the key"
+ },
+ "secrets": [
+  "GitHub refuses a push with a known key or password (push protection).",
+  "A leaked secret is made invalid and replaced within 1 hour after it is found, before anything is removed from the history.",
+  "History is changed only for a leaked secret or forbidden content, only with the Developer's yes, after the secret is invalid. It is written into docs/ with the date and announced in the repository, so that everyone with a copy knows."
+ ],
+ "reports": [
+  "Weaknesses: private vulnerability reporting (SECURITY.md).",
+  "Weak packages: Dependabot alerts."
+ ],
+ "settings_on_github": {
+  "read_on": "2026-12-22",
+  "visibility": "public",
+  "default_branch": "feat",
+  "merge_commit": true,
+  "squash": false,
+  "rebase": false,
+  "secret_scanning": "enabled",
+  "push_protection": "enabled",
+  "private_reports": true,
+  "immutable_releases": true,
+  "pipeline_token": "read",
+  "rulesets": [
+   {
+    "name": "feat: only pull requests with green checks",
+    "target": "branch",
+    "enforcement": "active",
+    "conditions": {
+     "ref_name": {
+      "exclude": [],
+      "include": [
+       "refs/heads/feat"
+      ]
+     }
+    },
+    "rules": [
+     {
+      "type": "pull_request",
+      "parameters": {
+       "required_approving_review_count": 0,
+       "dismiss_stale_reviews_on_push": true,
+       "required_reviewers": [],
+       "require_code_owner_review": false,
+       "require_last_push_approval": false,
+       "required_review_thread_resolution": true,
+       "require_extra_approval_for_unattributed_changes": true,
+       "allowed_merge_methods": [
+        "merge"
+       ]
+      }
+     },
+     {
+      "type": "required_status_checks",
+      "parameters": {
+       "strict_required_status_checks_policy": true,
+       "do_not_enforce_on_create": false,
+       "required_status_checks": [
+        {
+         "context": "test",
+         "integration_id": 15368
+        },
+        {
+         "context": "layer-guard",
+         "integration_id": 15368
+        },
+        {
+         "context": "structure-check",
+         "integration_id": 15368
+        },
+        {
+         "context": "version-check",
+         "integration_id": 15368
+        },
+        {
+         "context": "code",
+         "integration_id": 15368
+        },
+        {
+         "context": "android-build",
+         "integration_id": 15368
+        },
+        {
+         "context": "security",
+         "integration_id": 15368
+        },
+        {
+         "context": "codeql (python)",
+         "integration_id": 15368
+        },
+        {
+         "context": "codeql (actions)",
+         "integration_id": 15368
+        }
+       ]
+      }
+     },
+     {
+      "type": "code_scanning",
+      "parameters": {
+       "code_scanning_tools": [
+        {
+         "tool": "CodeQL",
+         "security_alerts_threshold": "medium_or_higher",
+         "alerts_threshold": "errors"
+        }
+       ]
+      }
+     }
+    ],
+    "bypass_actors": [
+     {
+      "actor_id": null,
+      "actor_type": "DeployKey",
+      "bypass_mode": "always"
+     }
+    ]
+   },
+   {
+    "name": "main and dev: only pull requests",
+    "target": "branch",
+    "enforcement": "active",
+    "conditions": {
+     "ref_name": {
+      "exclude": [],
+      "include": [
+       "refs/heads/main",
+       "refs/heads/dev"
+      ]
+     }
+    },
+    "rules": [
+     {
+      "type": "pull_request",
+      "parameters": {
+       "required_approving_review_count": 0,
+       "dismiss_stale_reviews_on_push": true,
+       "required_reviewers": [],
+       "require_code_owner_review": false,
+       "require_last_push_approval": false,
+       "required_review_thread_resolution": true,
+       "require_extra_approval_for_unattributed_changes": true,
+       "allowed_merge_methods": [
+        "merge"
+       ]
+      }
+     }
+    ],
+    "bypass_actors": []
+   },
+   {
+    "name": "main copies: no deletion, no overwritten history",
+    "target": "branch",
+    "enforcement": "active",
+    "conditions": {
+     "ref_name": {
+      "exclude": [],
+      "include": [
+       "refs/heads/main",
+       "refs/heads/dev",
+       "refs/heads/feat"
+      ]
+     }
+    },
+    "rules": [
+     {
+      "type": "deletion"
+     },
+     {
+      "type": "non_fast_forward"
+     }
+    ],
+    "bypass_actors": []
+   },
+   {
+    "name": "version tags: never moved or deleted",
+    "target": "tag",
+    "enforcement": "active",
+    "conditions": {
+     "ref_name": {
+      "exclude": [],
+      "include": [
+       "~ALL"
+      ]
+     }
+    },
+    "rules": [
+     {
+      "type": "deletion"
+     },
+     {
+      "type": "update"
+     },
+     {
+      "type": "non_fast_forward"
+     }
+    ],
+    "bypass_actors": []
+   }
+  ],
+  "auto_merge": false,
+  "delete_branch_on_merge": false,
+  "web_commit_signoff": false,
+  "bots_approve_reviews": false,
+  "actions": {
+   "enabled": true,
+   "allowed_actions": "all",
+   "sha_pinning_required": false
+  },
+  "environments": [
+   {
+    "name": "android-release",
+    "rules": [
+     "branch_policy",
+     "required_reviewers"
+    ],
+    "branches": [
+     "feat",
+     "v*"
+    ],
+    "note": "the stamp of the app: the job sign of app-release.yml, started by hand on feat, after the Developer's approval; v* is left from the old app"
+   },
+   {
+    "name": "version-robot",
+    "rules": [
+     "branch_policy"
+    ],
+    "branches": [
+     "feat"
+    ]
+   }
+  ],
+  "deploy_keys": [
+   {
+    "title": "version-robot",
+    "read_only": false
+   }
+  ]
+ },
+ "review": {
+  "by_risk": {
+   "low (texts, records, tests)": "two AI auditors for the batch",
+   "normal (a feature, a setting)": "two AI auditors and the Developer's yes to merge",
+   "high (lock, secrets, backup, database change, signing, these rules)": "two AI auditors, a security check of the change, and the Developer's yes to merge"
+  },
+  "code_owner": "the Developer owns every folder (CODEOWNERS); GitHub does not demand the owner's approval, because the owner cannot approve an own pull request",
+  "times": "auditors answer on the same day; a pull request from outside gets a first answer within 7 days (PROVISIONAL, the Developer confirms)",
+  "checklist": [
+   "works as asked",
+   "tests",
+   "security and secrets",
+   "agrees with the contract",
+   "names and layers",
+   "documents changed too",
+   "checked against tools/"
+  ],
+  "labels": "REAL blocks the merge; MINOR does not",
+  "disagreement": "after 2 rounds the tech lead decides within 1 working day and writes it down; the Developer has the last word",
+  "difference": "the checklist asks for 1 approval (low, normal) or 2 (high) on GitHub; with one maintainer the audit messages and the Developer's yes take their place"
+ },
+ "commits": [
+  "Conventional Commits, checked by version-check; they decide the version.",
+  "One topic per commit; a generated file changes only with its source.",
+  "Work of an AI agent carries a Co-Authored-By line.",
+  "Shared history is never rewritten; a wrong commit is undone by a new one.",
+  "Signed commits are not demanded yet: decided in step 6.",
+  "Subject at most 72 characters, as an order (Example: add, repair); the body says why, unless it is only a new name or a typing mistake.",
+  "A commit that takes another one back has the type revert and names the commit id."
+ ],
+ "updatedOn": "2026-12-21",
+ "tests": [
+  {
+   "date": "2026-12-21",
+   "what": "empty commit pushed straight to feat",
+   "result": "refused, GH013: pull request and 4 checks asked"
+  },
+  {
+   "date": "2026-12-21",
+   "what": "empty commit pushed straight to main",
+   "result": "refused, GH013: pull request asked"
+  },
+  {
+   "date": "2026-12-21",
+   "what": "push with a made-up GitHub key",
+   "result": "refused by push protection"
+  },
+  {
+   "date": "2026-12-21",
+   "what": "version job with its own key",
+   "result": "release 2.2.1 made; its own push did not start a second release"
+  },
+  {
+   "date": "2026-12-21",
+   "what": "pull request 479 with planted mistakes, commit a3506e93",
+   "result": "check test failed, GitHub shows BLOCKED"
+  },
+  {
+   "date": "2026-12-21",
+   "what": "pull request 480 with code that no test runs, commit c595bb36",
+   "result": "job code failed: 0 of 6 changed lines tested (run 50862681851, job log); after the two jobs were demanded, the pull request showed BLOCKED until the code was taken out"
+  },
+  {
+   "date": "2026-12-21",
+   "what": "pull request 481, commit a1ecffcf: a weak package, an action without exact commit, user input that chooses a file",
+   "result": "job security failed at packages and at workflow files (run 50869442992), CodeQL failed with py/path-injection; the harmful package MAL-2025-2929 and a made-up key were refused by the same script in a throwaway copy on this computer, so neither stands in the public history"
+  },
+  {
+   "date": "2026-12-22",
+   "what": "release 2.2.7: gh attestation verify dk-bond-tracker-2.2.7-arm64-v8a.apk --repo Adi-Mudi/dk-bond-tracker --signer-workflow Adi-Mudi/dk-bond-tracker/.github/workflows/app-release.yml, then the same with another repository",
+   "result": "rc 0, then rc 1 (refused)"
+  },
+  {
+   "date": "2026-12-22",
+   "what": "release 2.2.7, the first app release (run 51022519103)",
+   "result": "its two .idsig files (APK signature scheme v4) are published but not listed in SHA256SUMS; published files are never changed, so this stays; releases from commit 80b74452 on make no .idsig files (audit S6E-OC)"
+  },
+  {
+   "date": "2026-12-22",
+   "what": "config/scripts/verify_release.sh on release 2.2.7 and on an app stamped with a throwaway key",
+   "result": "rc 0, then rc 1 (no valid proof)"
+  },
+  {
+   "date": "2026-12-22",
+   "what": "Gradle dependency verification: the sha256 of annotation-jvm 1.9.1 changed in verification-metadata.xml, then :app:checkReleaseDuplicateClasses",
+   "result": "Dependency verification failed (rc 1); the file restored; the normal release build passes"
+  },
+  {
+   "date": "2026-12-22",
+   "what": "security.sh apk on release 2.2.7, then on a copy with a planted GitHub token",
+   "result": "clean (23.5 MB read), then refused (github-pat)"
+  },
+  {
+   "date": "2026-12-22",
+   "what": "security.sh apk on a copy of release 2.2.7 with a GitHub token hidden two archives deep (sitepackages.zip > inner.zip)",
+   "result": "refused (github-pat); release 2.2.7 itself clean"
+  },
+  {
+   "date": "2026-12-22",
+   "what": "immutable releases turned on by the Developer (Settings, Releases); GitHub answers enabled true",
+   "result": "on; release.yml makes a draft, app-release.yml publishes it with its files"
+  }
+ ],
+ "changes_to_rules": "only after the Developer's yes; the change is written here with its date",
+ "opened_again_when": [
+  "another platform or a second repository",
+  "a second maintainer",
+  "a changed rule on GitHub",
+  "an audit finding"
+ ],
+ "access_baseline": {
+  "read_on": "2026-12-21",
+  "members": [
+   "the Developer (owner, administrator)"
+  ],
+  "teams": "none: personal account",
+  "outside_collaborators": 0,
+  "open_invitations": 0,
+  "webhooks": 0,
+  "deploy_keys": [
+   "version-robot (write; used by the version job only)"
+  ],
+  "not_readable_with_our_login": "login tokens, connected apps and two-step login: looked through with the Developer in step 6"
+ },
+ "strategy_inputs": {
+  "releases": "a version for every merged batch; an app release to the phone at the milestones of docs/build/build-plan.json",
+  "supported_versions": 1,
+  "people": "one maintainer, AI agents write and review",
+  "store_review": "none: no store in version 1"
+ },
+ "bypass": "only the key of the version job, only on feat: it writes the version commit after a merge. No person can go around the rules; this is an accepted difference from an empty list.",
+ "exceptions": [
+  {
+   "date": "2026-12-21",
+   "rule": "shared history is never rewritten",
+   "what": "the last two commits of contract-upgrade (15c26a50, 2cc7185a) were replaced by one with the same files, because a version was not raised in one of them",
+   "approved": "the Developer, one time",
+   "never_again": "tools/git-hooks/ checks every commit and push on this computer; tests/integration/test_git_hooks.py repeats the mistake"
+  }
+ ],
+ "settings_scope": "the weekly check compares every key of settings_on_github with GitHub (config/scripts/check_settings.py); sha_pinning_required is off on GitHub because zizmor refuses an action without exact commit on every pull request",
+ "decisions_of_the_developer": [
+  {
+   "date": "2026-12-22",
+   "what": "the app keeps the old app's signing key (decided 2026-12-20: take id, key, version and data), so the new app installs as an update; it is kept on GitHub's secret store for the release build and as an encrypted copy outside the laptop (Google Drive)",
+   "why": "a lost app key means no update can reach the phones"
+  },
+  {
+   "date": "2026-12-22",
+   "what": "commits are signed with an own SSH key used only for signing; if the laptop is lost the key is removed on GitHub and a new one made",
+   "why": "GitHub then shows which commits are really ours"
+  },
+  {
+   "date": "2026-12-22",
+   "what": "the agents keep the Developer's own GitHub login on this laptop; no separate login (decided 2026-12-22, replaces the earlier yes of the same day)",
+   "why": "the Developer's own laptop; settings, keys and merges still need the Developer's yes per action"
+  },
+  {
+   "date": "2026-12-22",
+   "what": "old branches removed: front-design-upgrade, db-design-scratch, db-claude, backend-design and six old update branches; kept: main, dev, feat, contract-upgrade and the live update requests",
+   "why": "unused branches; all of them are kept in the local backup file branch-backup-2026-12-22.bundle (81 MB) outside the repository"
+  }
+ ]
+}

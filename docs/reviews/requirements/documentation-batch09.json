@@ -1,0 +1,129 @@
+{
+ "id": "requirements-documentation-batch09",
+ "title": "Requirements audit (step 4.2) — documentation checklist batch 9, Domain Model groups 1 to 5 (pass 1 outline)",
+ "version": "0.1.0+both-auditors-passed",
+ "date": "2026-12-18",
+ "checklist": "tools/checklists/requirements/02_documentation.json",
+ "new_files": [
+  "docs/planning/domain-model.md 0.1.0 (pass 1: sources, contexts, entities, names across layers, relationships, ownership, class diagram) — generated",
+  "docs/reviews/requirements/gen_domain_model.py"
+ ],
+ "plan": "group 6 (pass 1 walkthrough and lock) is done when this batch closes: the lock record docs/planning/locks/domain-model-pass1-v0.1.0.json is written after both auditors pass, and audited in the next batch with pass 2 (groups 7–9)",
+ "observations": [
+  "design/architecture/dk_bond_tracker_domain_model_v1.json is the early model with the retired app's names; it is locked as the recorded input of the database design and is not changed (design/architecture/README.md already says later designs win)"
+ ],
+ "findings": [],
+ "not_changed": "the front-end design; every design file and lock (the model is generated from the locked database design)",
+ "rows": [
+  {
+   "id": "1.1",
+   "check": "INITIAL REQUIREMENTS BASELINED",
+   "verdict": "pass",
+   "where": "docs/planning/problem.md; stakeholders.md; feature-inventory.csv",
+   "note": "the problem statement, the stakeholder register and the feature list exist (the formal requirements baseline tag comes at step 4.3)"
+  },
+  {
+   "id": "1.2",
+   "check": "GLOSSARY STARTED",
+   "verdict": "partial",
+   "where": "docs/planning/glossary.csv; design/db/conceptual/glossary.json",
+   "note": "the glossary exists (198 terms, plus the database glossary with 144 definitions), but docs/planning/glossary.csv does not name its owner; the Glossary part of this checklist fixes it"
+  },
+  {
+   "id": "2.1",
+   "check": "DISCOVERY WORKSHOP HELD",
+   "verdict": "n/a",
+   "where": "docs/planning/requirements-plan.md §3; design/db/conceptual/conceptual_design.md §1",
+   "note": "no workshop is possible with one person; the entities were found by document analysis of the owner's spreadsheet and the retired app, the locked boards and the owner's written rulings"
+  },
+  {
+   "id": "2.2",
+   "check": "BOUNDED CONTEXTS NAMED",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §2",
+   "note": "four contexts (the subject areas A–D of the locked database design) with their entities, who writes them, and a context map"
+  },
+  {
+   "id": "2.3",
+   "check": "DIAGRAM SYNTAX CHECKED",
+   "verdict": "partial",
+   "where": "docs/reviews/requirements/gen_domain_model.py check_diagram()",
+   "note": "the generator checks the diagram's structure (braces, every table declared, every relationship between declared classes) and runs in the local CI equivalent, but no Mermaid renderer runs in CI (none is installed in tools/)"
+  },
+  {
+   "id": "2.4",
+   "check": "REVIEWERS NAMED",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md header",
+   "note": "the Developer as product owner, database designer and back-end lead (one person), with AGY and OpenCode"
+  },
+  {
+   "id": "3.1",
+   "check": "EVERY ENTITY HAS A UNIQUE, STABLE IDENTIFIER",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §3; design/db/dictionary.md candidate keys",
+   "note": "the strategy is written: a ULID id for every entity, the subtypes take their Bond Position's id, Source Snapshot is identified by its three parents; natural keys (ISIN, issuer code) are unique keys; never changed"
+  },
+  {
+   "id": "3.2",
+   "check": "EVERY ENTITY HAS A ONE-LINE REAL-WORLD DEFINITION",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §3; design/db/conceptual/glossary.json",
+   "note": "each of the 17 entities has the one-line definition of the locked database glossary"
+  },
+  {
+   "id": "3.3",
+   "check": "NO ENTITY NAME DUPLICATES OR CONFLICTS",
+   "verdict": "partial",
+   "where": "docs/planning/domain-model.md §3 names across the layers; docs/planning/glossary.csv",
+   "note": "no two entities share a name, and the mapping across layers is written, but the contract groups entities under other names (bond, bond-master, prefs, about, sync-result), and docs/planning/glossary.csv still defines Holding with the retired app's meaning (\"a Bond with watch_state='holding'\") — to be fixed in the Glossary part"
+  },
+  {
+   "id": "4.1",
+   "check": "EVERY RELATIONSHIP NAMES BOTH ENTITIES AND THE DIRECTION OF OWNERSHIP",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §4",
+   "note": "each of the 14 links names child and parent; the Ownership column says whether both are in one aggregate (the root owns the member, from conceptual §12.6) or the link is a reference between two aggregates (naming the member and its aggregate where one end is a member), with the delete blocked"
+  },
+  {
+   "id": "4.2",
+   "check": "EVERY RELATIONSHIP STATES ITS CARDINALITY",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §4, §6",
+   "note": "child end : parent end on every row (from conceptual §12.3); the many-to-many names its join entity Source Snapshot"
+  },
+  {
+   "id": "5.1",
+   "check": "EVERY ENTITY IS MARKED AS OWNED, EXTERNAL, OR OUT OF SCOPE",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §5",
+   "note": "all 17 are owned (the app is their system of record); four hold facts from outside; the outside things are listed, and the Drive backup file is out of scope for version 1"
+  },
+  {
+   "id": "5.2",
+   "check": "EVERY EXTERNAL ENTITY NAMES THE SERVICE THAT OWNS IT",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §5",
+   "note": "each outside thing names its owner (the 11 data websites: NSDL, CDSL, RBI, SEBI, NSE, BSE and the rating agencies; GitHub Releases; Google) and how the app gets it (explicit fetch, API call, OAuth and Gmail API; Drive held)"
+  }
+ ],
+ "counts": {
+  "pass": 9,
+  "partial": 3,
+  "n/a": 1
+ },
+ "result": "batch 9 CLOSED 2026-12-18 (both auditors PASS); pass 1 locked in docs/planning/locks/domain-model-pass1-v0.1.0.json (PROVISIONAL); documentation checklist 170 of 368",
+ "round_1": {
+  "commit": "d852409f",
+  "agy": "TAG: RQ-DOC-B9 PASS-WITH-MINORS — 13/13; MINOR 4.1: R10 called Holding a root, and member-to-other-aggregate references were not named as such; MINOR 5.2: SEBI missing from the data-source list",
+  "opencode": "TAG: RQ-DOC-B9-OC PASS — 13/13, no findings",
+  "dispositions": [
+   "both fixed in gen_domain_model.py 0.1.1: the Ownership column now says 'X owns it' inside one aggregate, or 'a reference from A (member of the X aggregate) to B …' between aggregates; SEBI added"
+  ]
+ },
+ "round_2": {
+  "commit": "248b6586",
+  "agy": "TAG: RQ-DOC-B9R2 PASS — 13/13, no findings",
+  "opencode": "TAG: RQ-DOC-B9R2-OC PASS — 13/13, no findings"
+ }
+}

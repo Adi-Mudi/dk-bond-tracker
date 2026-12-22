@@ -1,0 +1,564 @@
+{
+ "id": "obs-checklist-batch07",
+ "kind": "checklist_audit_record",
+ "title": "Observability design checklist — batch 7: SLOs, Dashboards & Alerting (S7)",
+ "version": "0.1.0+closed-both-auditors",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/11_observability.json",
+  "md5": "0e2ad91a76a1f58605ca47216fe1e80a",
+  "rows": "S7 (75 of 698)"
+ },
+ "counts": {
+  "pass": 46,
+  "partial": 26,
+  "n/a": 2,
+  "pending": 1
+ },
+ "fixed_in_this_batch": [
+  "observability-design.json slo_alerting_2026_12 + HO-OBS-05 — 0.7.0-dev.1",
+  "new: observability/slo/engine.yaml, app-startup.yaml, sources.yaml; observability/alerts/engine.yaml, sources.yaml, release-checks.yaml; observability/error-budget-policy.md; observability/dashboards/daily-summary.md, quarterly-review.md"
+ ],
+ "rows": [
+  {
+   "id": "S7-L1-1.1",
+   "title": "SLI PER JOURNEY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.decisions.sli_per_journey"
+  },
+  {
+   "id": "S7-L1-1.2",
+   "title": "SLI TYPE BY SERVICE KIND",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.decisions.sli_type"
+  },
+  {
+   "id": "S7-L1-1.3",
+   "title": "MEASUREMENT POINT",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — content fixed",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.decisions.measurement"
+  },
+  {
+   "id": "S7-L1-1.4",
+   "title": "LATENCY AS A THRESHOLD",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.decisions.latency_threshold: needs the under-threshold count (HO-OBS-05)"
+  },
+  {
+   "id": "S7-L1-1.5",
+   "title": "SLO TARGETS FROM NFR",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.decisions.targets (two adapted field targets)"
+  },
+  {
+   "id": "S7-L1-1.6",
+   "title": "WINDOW TYPE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.decisions.window"
+  },
+  {
+   "id": "S7-L1-1.7",
+   "title": "SLA LOOSER THAN SLO",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.decisions.sla"
+  },
+  {
+   "id": "S7-L1-1.8",
+   "title": "DEPENDENCY CONSISTENT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.decisions.dependency"
+  },
+  {
+   "id": "S7-L1-1.9",
+   "title": "SLO AS CODE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.decisions.as_code"
+  },
+  {
+   "id": "S7-L1-1.10",
+   "title": "OPENSLO VERSION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.decisions.openslo_version"
+  },
+  {
+   "id": "S7-L1-1.11",
+   "title": "ERROR BUDGET POLICY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.decisions.budget_policy"
+  },
+  {
+   "id": "S7-L1-1.12",
+   "title": "BURN-RATE ALERTING",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.decisions.burn_rate: adapted 1 d / 7 d at 2× (S9-L6-8.6)"
+  },
+  {
+   "id": "S7-L1-1.13",
+   "title": "ALERTS AS CODE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.decisions.alerts_as_code"
+  },
+  {
+   "id": "S7-L1-1.14",
+   "title": "SEVERITY MODEL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.decisions.severity"
+  },
+  {
+   "id": "S7-L1-1.15",
+   "title": "OUTPUT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.decisions.output"
+  },
+  {
+   "id": "S7-L2-2.1",
+   "title": "SLO DOCUMENT PER SERVICE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.slo_document.per_service"
+  },
+  {
+   "id": "S7-L2-2.2",
+   "title": "EXACT QUERIES",
+   "verdict": "partial",
+   "note": "round 1 (AGY) — content fixed",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.slo_document.queries"
+  },
+  {
+   "id": "S7-L2-2.3",
+   "title": "EXCLUSIONS LISTED",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/slo/*.yaml exclusions vs queries (buildType filter needs HO-OBS-03 / 05; OD-OBS-1)"
+  },
+  {
+   "id": "S7-L2-2.4",
+   "title": "RATIONALE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.slo_document.rationale"
+  },
+  {
+   "id": "S7-L2-2.5",
+   "title": "APPROVED BY THREE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.slo_document.approved"
+  },
+  {
+   "id": "S7-L2-2.6",
+   "title": "REVIEW DATE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.slo_document.review_date"
+  },
+  {
+   "id": "S7-L2-3.1",
+   "title": "BUDGET MATH",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/error-budget-policy.md §1 (math fixed; volumes are estimates)"
+  },
+  {
+   "id": "S7-L2-3.2",
+   "title": "ACTIONS WHEN SPENT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.budget.spent"
+  },
+  {
+   "id": "S7-L2-3.3",
+   "title": "SINGLE-INCIDENT RULE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.budget.single_incident"
+  },
+  {
+   "id": "S7-L2-3.4",
+   "title": "EXCEPTIONS ALLOWED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.budget.exceptions"
+  },
+  {
+   "id": "S7-L2-3.5",
+   "title": "ESCALATION",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.budget.escalation: no one to escalate to (accepted limit)"
+  },
+  {
+   "id": "S7-L2-3.6",
+   "title": "BUDGET REPORTING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.budget.reporting"
+  },
+  {
+   "id": "S7-L3-4.1",
+   "title": "TWO ALERT CLASSES",
+   "verdict": "partial",
+   "note": "round 1 (AGY) — content fixed",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.alerts.two_classes"
+  },
+  {
+   "id": "S7-L3-4.2",
+   "title": "ALERT ON SYMPTOMS, NOT CAUSES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.alerts.symptoms"
+  },
+  {
+   "id": "S7-L3-4.3",
+   "title": "THRESHOLD FROM THE TARGETS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.alerts.thresholds"
+  },
+  {
+   "id": "S7-L3-4.4",
+   "title": "ROUTING WITH SEVERITY",
+   "verdict": "partial",
+   "note": "round 1 (AGY) — content fixed",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.alerts.routing"
+  },
+  {
+   "id": "S7-L3-4.5",
+   "title": "ALERT-FATIGUE RULE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.alerts.fatigue"
+  },
+  {
+   "id": "S7-L3-4.6",
+   "title": "ERROR-BUDGET BURN ALERTS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.alerts.burn_alerts: slow-burn only, adapted"
+  },
+  {
+   "id": "S7-L3-4.7",
+   "title": "LOW-TRAFFIC RULE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.alerts.low_traffic"
+  },
+  {
+   "id": "S7-L3-4.8",
+   "title": "ALERT RULE FORMAT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.alerts.format"
+  },
+  {
+   "id": "S7-L3-4.9",
+   "title": "MINIMUM DURATION",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.alerts.min_duration (event-driven rules use dedupe)"
+  },
+  {
+   "id": "S7-L3-4.10",
+   "title": "ALERT MESSAGE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.alerts.message"
+  },
+  {
+   "id": "S7-L3-4.11",
+   "title": "RUNBOOK LINK REQUIRED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.alerts.runbook_link: runbook files in batch 8"
+  },
+  {
+   "id": "S7-L3-4.12",
+   "title": "GROUPING AND DEDUPE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.alerts.grouping"
+  },
+  {
+   "id": "S7-L3-4.13",
+   "title": "INHIBITION RULES",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.alerts.inhibition"
+  },
+  {
+   "id": "S7-L3-4.14",
+   "title": "NO-DATA ALERTS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.alerts.no_data"
+  },
+  {
+   "id": "S7-L3-4.15",
+   "title": "ALERTING PATH WATCHDOG",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.alerts.watchdog"
+  },
+  {
+   "id": "S7-L3-4.16",
+   "title": "ALERT TESTS PLANNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.alerts.tests"
+  },
+  {
+   "id": "S7-L3-4.17",
+   "title": "SECURITY ALERTS ROUTED",
+   "verdict": "partial",
+   "note": "round 1 (AGY) — content fixed",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.alerts.security"
+  },
+  {
+   "id": "S7-L3-4.18",
+   "title": "DEPENDENCY OUTAGES AS CONTEXT",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.alerts.dependencies"
+  },
+  {
+   "id": "S7-L3-4.19",
+   "title": "MAINTENANCE SILENCES",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.alerts.silences"
+  },
+  {
+   "id": "S7-L3-5.1",
+   "title": "GOLDEN SIGNALS ON ONE PAGE",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/dashboards/daily-summary.md (query fields need HO-OBS-03 / 05)"
+  },
+  {
+   "id": "S7-L3-5.2",
+   "title": "ONE PRIMARY DASHBOARD",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.dashboards.one_primary"
+  },
+  {
+   "id": "S7-L3-5.3",
+   "title": "DASHBOARD PER AUDIENCE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.dashboards.per_audience"
+  },
+  {
+   "id": "S7-L3-5.4",
+   "title": "OWNER PER DASHBOARD & SIGNAL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.dashboards.owner"
+  },
+  {
+   "id": "S7-L3-5.5",
+   "title": "DASHBOARD LINES SHOW TARGETS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.dashboards.targets_drawn"
+  },
+  {
+   "id": "S7-L3-5.6",
+   "title": "DASHBOARD HIERARCHY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.dashboards.hierarchy"
+  },
+  {
+   "id": "S7-L3-5.7",
+   "title": "TEMPLATE VARIABLES",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.dashboards.variables"
+  },
+  {
+   "id": "S7-L3-5.8",
+   "title": "DEPLOY MARKERS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.dashboards.deploy_markers"
+  },
+  {
+   "id": "S7-L3-5.9",
+   "title": "CONSISTENT UNITS AND COLOURS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.dashboards.units_colours"
+  },
+  {
+   "id": "S7-L3-5.10",
+   "title": "ACCESSIBLE CHARTS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.dashboards.accessible"
+  },
+  {
+   "id": "S7-L3-5.11",
+   "title": "DASHBOARDS AS CODE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.dashboards.as_code"
+  },
+  {
+   "id": "S7-L3-5.12",
+   "title": "SLO DASHBOARD",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.dashboards.slo_dashboard"
+  },
+  {
+   "id": "S7-L3-5.13",
+   "title": "UNUSED DASHBOARD RULE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.dashboards.unused"
+  },
+  {
+   "id": "S7-L4-6.1",
+   "title": "STATIC RESOURCE PAGES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided by rule: observability/observability-design.json › slo_alerting_2026_12.errors_avoided.static_resource_pages"
+  },
+  {
+   "id": "S7-L4-6.2",
+   "title": "100% TARGET",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided by rule: observability/observability-design.json › slo_alerting_2026_12.errors_avoided.target_100"
+  },
+  {
+   "id": "S7-L4-6.3",
+   "title": "ALERT WITHOUT RUNBOOK",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "avoided once the runbooks exist (batch 8): observability/observability-design.json › slo_alerting_2026_12.errors_avoided.no_runbook"
+  },
+  {
+   "id": "S7-L4-6.4",
+   "title": "ONE CHANNEL FOR EVERYTHING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided by rule: observability/observability-design.json › slo_alerting_2026_12.errors_avoided.one_channel"
+  },
+  {
+   "id": "S7-L4-6.5",
+   "title": "NO REVIEW CADENCE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided by rule: observability/observability-design.json › slo_alerting_2026_12.errors_avoided.no_review"
+  },
+  {
+   "id": "S7-L4-6.6",
+   "title": "TOO MANY DASHBOARDS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided by rule: observability/observability-design.json › slo_alerting_2026_12.errors_avoided.too_many_dashboards"
+  },
+  {
+   "id": "S7-L4-6.7",
+   "title": "POLICY WITHOUT TEETH",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided by rule: observability/observability-design.json › slo_alerting_2026_12.errors_avoided.policy_no_teeth"
+  },
+  {
+   "id": "S7-L4-6.8",
+   "title": "SINGLE-WINDOW BURN ALERT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided by rule: observability/observability-design.json › slo_alerting_2026_12.errors_avoided.single_window"
+  },
+  {
+   "id": "S7-L4-6.9",
+   "title": "SLI FAR FROM THE USER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided by rule: observability/observability-design.json › slo_alerting_2026_12.errors_avoided.sli_far_from_user"
+  },
+  {
+   "id": "S7-L4-6.10",
+   "title": "SLA EQUALS SLO",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided by rule: observability/observability-design.json › slo_alerting_2026_12.errors_avoided.sla_equals_slo"
+  },
+  {
+   "id": "S7-L4-6.11",
+   "title": "FLAPPING ALERTS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided by rule: observability/observability-design.json › slo_alerting_2026_12.errors_avoided.flapping"
+  },
+  {
+   "id": "S7-L4-6.12",
+   "title": "DEPENDENCY ALERTS PAGE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided by rule: observability/observability-design.json › slo_alerting_2026_12.errors_avoided.dependency_pages"
+  },
+  {
+   "id": "S7-L4-6.13",
+   "title": "SILENT ALERTING PATH",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "partly avoided: observability/observability-design.json › slo_alerting_2026_12.errors_avoided.silent_path (see alerts.watchdog)"
+  },
+  {
+   "id": "S7-L4-7.1",
+   "title": "LEVEL 1 ALL DECIDED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.gate.level1"
+  },
+  {
+   "id": "S7-L4-7.2",
+   "title": "ALL GROUPS TICKED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.gate.groups"
+  },
+  {
+   "id": "S7-L4-7.3",
+   "title": "SIGNED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.gate.signed (PROVISIONAL)"
+  }
+ ],
+ "round_1": {
+  "commit": "1c88c4aa",
+  "agy": "TAG: OBS-CHECKLIST-B7 FAIL — 6 disagreements (1.5, 2.3, 3.1, 4.9, 4.18, 5.1) + query / exclusion mismatches, Gmail grant not an alert type, evaluator per rule, daily jq",
+  "opencode": "TAG: OBS-CHECKLIST-B7-OC PASS at d1e4bcb3 — 75/75, 0 findings",
+  "dispositions": [
+   "targets: adapted field targets named; SLO queries filter buildType != debug, engine-start query rebuilt, feedback-sent uses daily outbox counters (HO-OBS-05); latency exclusions aligned; budget math fixed; min_duration semantics (event-driven vs windows), AuthAnomaly 10 min; GoogleGrantLost = state, not a page; evaluator per rule; daily-summary jq fixed; routing rows by design (4.1 / 4.4 / 4.17 partial)",
+   "new open decision OD-OBS-1: only a debuggable build's logs are readable over USB — which build is measured (default: staging build on the Developer's device, S9-L6-8.9); buildType added to shell_started"
+  ]
+ },
+ "round_2": {
+  "commit": "f464cbc8",
+  "agy": "TAG: OBS-CHECKLIST-B7R2 PASS-WITH-MINORS — all agreed; 1 MINOR (outbox.state type / max values) — applied"
+ },
+ "result": "batch 7 CLOSED 2026-12-17 (both auditors PASS)"
+}

@@ -1,0 +1,228 @@
+{
+ "id": "requirements-design-constraints-batch01",
+ "title": "Requirements audit (step 4.2) — design-constraints checklist batch 1 (step 4.2 batch 28), groups 1–4 (28 checks)",
+ "version": "0.1.1+section-number-follows",
+ "date": "2026-12-19",
+ "checklist": "tools/checklists/requirements/05_design-constraints.json",
+ "changed_files": [
+  "docs/planning/design-constraints.md 0.1.0: entry inputs, order, registry DC-001…021, source checklist for the external forces, source copies",
+  "docs/reviews/requirements/check_design_constraints.py: columns, ids, taxonomy, negotiable, review date, status, source checklist coverage; runs before every merge",
+  "docs/planning/assumptions.md 0.2.0: the constraints table now points to the registry (one home)",
+  "docs/planning/requirements-plan.md: ID table — DC-nnn and IR-NNN in use"
+ ],
+ "findings": [],
+ "for_the_developer": [
+  "an app release date (only the back-end code milestone 2027-01-31 is fixed)",
+  "a device floor (memory, storage, screen) comes with the reference phone (HO-NFR-04)"
+ ],
+ "not_changed": "the front-end design; every design file and lock; no workflow, GitHub issue or label changed",
+ "rows": [
+  {
+   "id": "1.1",
+   "check": "REGULATION SCREEN DONE",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §1; docs/planning/problem.md",
+   "note": "each law marked applies or not with its reason; none applies"
+  },
+  {
+   "id": "1.2",
+   "check": "SPONSOR LIMITS KNOWN",
+   "verdict": "partial",
+   "where": "docs/planning/design-constraints.md §1",
+   "note": "budget 0 per month and team 1 developer (+ Claude, AGY, OpenCode) as numbers; the date is the back-end code milestone 2027-01-31 — no app release date is fixed"
+  },
+  {
+   "id": "1.3",
+   "check": "EXISTING SYSTEMS LISTED",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §1",
+   "note": "legacy package and its data, release keystore and secrets, GitHub repository and Releases, the owner's Google account and OAuth client, the 11 sites"
+  },
+  {
+   "id": "2.1",
+   "check": "FORMAT",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §3",
+   "note": "one registry table: ID, constraint, category, source, impact, owner, verification, negotiable (no), review date, status (columns checked)"
+  },
+  {
+   "id": "2.2",
+   "check": "COUNT & NAMING",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md; docs/planning/assumptions.md",
+   "note": "one file design-constraints with DC-NNN ids (never reused); assumptions in assumptions.md, whose old constraints table now points here"
+  },
+  {
+   "id": "2.3",
+   "check": "LOCATION",
+   "verdict": "pass",
+   "where": "docs/planning/",
+   "note": "both files in docs/planning/"
+  },
+  {
+   "id": "3.1",
+   "check": "ORDER FIXED",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §2",
+   "note": "collect → classify → write → impact and verification → conflicts → approve and baseline"
+  },
+  {
+   "id": "3.2",
+   "check": "SOURCE CHECKLIST USED",
+   "verdict": "partial",
+   "where": "docs/planning/design-constraints.md §4",
+   "note": "every external-force category 4.1–4.18 visited with DC ids or none and the reason (checked); the internal-force categories (group 5) are visited in batch 2"
+  },
+  {
+   "id": "3.3",
+   "check": "CATEGORY TAXONOMY",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §3",
+   "note": "one category per row from the nine (checked)"
+  },
+  {
+   "id": "3.4",
+   "check": "SOURCE COPY KEPT",
+   "verdict": "partial",
+   "where": "docs/planning/design-constraints.md §5, §9",
+   "note": "clause and date kept as recorded by the design that read each source; verbatim copies and document versions of the outside documents are not stored"
+  },
+  {
+   "id": "4.1",
+   "check": "LEGAL / REGULATORY — NO FREE CHOICE",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §4 4.1",
+   "note": "no law applies (DPDP personal-use exemption, no EU market, no payments) — recorded with reasons"
+  },
+  {
+   "id": "4.2",
+   "check": "PLATFORM MINIMUMS — THE FLOOR WE MUST SUPPORT",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md DC-002…DC-007",
+   "note": "Android level floor (DC-002, open to confirm the level), 16 KB pages, no downgrade, process death, same signing key, loopback permission"
+  },
+  {
+   "id": "4.3",
+   "check": "THIRD-PARTY CONTRACTS — VENDOR RULES WE BOUGHT INTO",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md DC-008…DC-010",
+   "note": "Google terms and limits, GitHub rate limit and version pin, the sites' terms and robots.txt (open for 10 sources)"
+  },
+  {
+   "id": "4.4",
+   "check": "ACCESSIBILITY MANDATES — THE LEGAL/CONTRACTUAL BAR",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §4 4.4",
+   "note": "no mandate applies; WCAG 2.2 AA is a decision (NFR-UX-002)"
+  },
+  {
+   "id": "4.5",
+   "check": "STORE POLICY FLOORS",
+   "verdict": "n/a",
+   "where": "docs/planning/design-constraints.md §4 4.5",
+   "note": "not on Google Play (ADR-0007); Play's target-API rule followed as good practice"
+  },
+  {
+   "id": "4.6",
+   "check": "PRODUCT SECURITY LAW",
+   "verdict": "n/a",
+   "where": "docs/planning/design-constraints.md §4 4.6",
+   "note": "the EU CRA does not apply (problem.md); re-check trigger recorded"
+  },
+  {
+   "id": "4.7",
+   "check": "AI LAW",
+   "verdict": "n/a",
+   "where": "docs/planning/design-constraints.md §4 4.7",
+   "note": "no AI component"
+  },
+  {
+   "id": "4.8",
+   "check": "DATA LOCATION",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md DC-012",
+   "note": "personal data stays on the phone except the owner's own Google account (owner ruling)"
+  },
+  {
+   "id": "4.9",
+   "check": "CLIENT CERTIFICATIONS",
+   "verdict": "n/a",
+   "where": "docs/planning/design-constraints.md §4 4.9",
+   "note": "no clients"
+  },
+  {
+   "id": "4.10",
+   "check": "HOSTING AND NETWORK LIMITS",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md DC-001, DC-007",
+   "note": "no server, the owner's phone hosts everything; loopback-only plain HTTP"
+  },
+  {
+   "id": "4.11",
+   "check": "DEVICE FLOOR",
+   "verdict": "partial",
+   "where": "docs/planning/design-constraints.md §4 4.11",
+   "note": "Android level (DC-002); Google Play services not required; no memory, storage or screen-size floor is set (reference phone open, HO-NFR-04)"
+  },
+  {
+   "id": "4.12",
+   "check": "DISTRIBUTION CHANNELS",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §4 4.12",
+   "note": "nothing outside forces a channel; GitHub Releases with sideloading is a decision (ADR-0007)"
+  },
+  {
+   "id": "4.13",
+   "check": "CONTENT RATING AND AGE",
+   "verdict": "n/a",
+   "where": "docs/planning/design-constraints.md §4 4.13",
+   "note": "not on a store; the one user is the adult owner"
+  },
+  {
+   "id": "4.14",
+   "check": "MANDATED LANGUAGES",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §4 4.14",
+   "note": "none required; English chosen"
+  },
+  {
+   "id": "4.15",
+   "check": "CONSENT AND COOKIES",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §4 4.15",
+   "note": "no tracking, no cookies; e-mail alerts only when the owner turns them on"
+  },
+  {
+   "id": "4.16",
+   "check": "RETENTION REQUIRED BY LAW",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §4 4.16",
+   "note": "no law requires retention; keeping holdings and payments (DBC-23) is the owner's choice"
+  },
+  {
+   "id": "4.17",
+   "check": "PARTNER DATA FORMATS",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md DC-019",
+   "note": "ISIN in the ISO 6166 form, as the depositories publish it"
+  },
+  {
+   "id": "4.18",
+   "check": "COUNTRY AND SANCTIONS LIMITS",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §4 4.18",
+   "note": "one owner in India; no country limit"
+  }
+ ],
+ "counts": {
+  "pass": 19,
+  "partial": 4,
+  "n/a": 5
+ },
+ "result": "design-constraints batch 1 CLOSED 2026-12-19 (both auditors PASS in round 1); design-constraints checklist 28 of 81",
+ "round_1": {
+  "commit": "7a739545",
+  "agy": "TAG: RQ-DC-B1 PASS — 28/28 agreed, no findings",
+  "opencode": "TAG: RQ-DC-B1-OC PASS — 28/28 agreed, no findings; no constraint missing, none misfiled"
+ }
+}

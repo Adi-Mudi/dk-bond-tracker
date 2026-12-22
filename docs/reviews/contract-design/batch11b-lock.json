@@ -1,0 +1,161 @@
+{
+ "id": "contract-checklist-batch11b",
+ "kind": "checklist_audit_record",
+ "title": "Contract design checklist — batch 11b: Contract Lock (S11) groups 3–4",
+ "version": "0.1.1+files-moved-to-the-new-folder-plan",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/04_contract.json",
+  "md5": "aaa57c731042dba2999955a41bd68819",
+  "rows": "S11 groups 3–4 (16 of 74)"
+ },
+ "counts": {
+  "pass": 7,
+  "partial": 8,
+  "pending": 1
+ },
+ "fixed_in_this_batch": [
+  "RTM contract_items on all 304 rows (1.2.0-dev.3+contract-items)",
+  "contract-baseline status accounting (pending_changes, history per item; 0.1.0-dev.4)",
+  "glossary: 4 contract terms added",
+  "catalog EX-9 reviewed at lock (0.1.0-dev.28)"
+ ],
+ "rows": [
+  {
+   "id": "S11-L2-3.1",
+   "title": "FUNCTIONAL AUDIT (FCA)",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "docs/planning/dk_bond_tracker_global_rtm_20261130.json rows[].contract_items: all 304 requirements carry their contract items — 182 link to operations (from design/backend/inputs/coverage.csv and design/db/coverage/business-rules.csv, plus 6 rows completed in round 1: DBC-36 clearAlerts, AL-A1 markAllAlertsRead, ST-N1 startGmailConnect / oauthCallback / disconnectGmail, AB-P2 retryFeedback, WL-H2 removeInvalidBond, WL-C7 setListingStatus (deprecated)); the rest are presentation-only, engine / DB rules, deferred or coming-soon rows with a stated reason. Every one of the 50 operations now appears in at least one row's contract_items except getHealth (x-infra: engine liveness)"
+  },
+  {
+   "id": "S11-L2-3.2",
+   "title": "PHYSICAL AUDIT (PCA)",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "check_contract_lock.py --check: every item exists with a matching SHA-256 (clean); the tagged version does not exist yet (baseline tag on landing, 11a S11-L1-2.3)"
+  },
+  {
+   "id": "S11-L2-3.3",
+   "title": "LINT AND DIFF PASS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "Spectral 0 errors / 2 registered warnings (EX-12); oasdiff vs origin/feat: 32 breaking findings, all from CR-API-05 — approved PROVISIONAL (OD-1…4, changelog 0.4.0 breaking: true); the CI gate does not yet accept pre-1.0 breaking changes, so contract-lint fails until the Developer decides HO-CT-12"
+  },
+  {
+   "id": "S11-L2-3.4",
+   "title": "EXAMPLES AND MOCKS WORK",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "examples validate (contract-lint example step: 212 ok, 0 failed — OpenAPI and shared-response examples); no mock server chosen or run yet (HO-CT-16)"
+  },
+  {
+   "id": "S11-L2-3.5",
+   "title": "SECURITY REVIEW DONE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/security/threat-model.json covers every outside boundary (Gmail OAuth + send, Google Drive, NSDL / CDSL depository sources, GitHub Releases (update check, TB6); feedback goes through Gmail (TB4), loopback API + nonce) with STRIDE T-01…14, LINDDUN P-01…05; findings registered in design/security/risks.json and accepted risks AR-01…03 — all PROVISIONAL: the security design needs the Developer's re-approval and its own checklist audit (pre-implementation Stage 3)"
+  },
+  {
+   "id": "S11-L2-3.6",
+   "title": "NO OPEN TBD",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "no TBD / TODO in any baseline item (grep over openapi.yaml, schemas, shared-conventions, layer / third-party contracts, schema.sql, components_contract); every operation and every schema property has a description (0 empty)"
+  },
+  {
+   "id": "S11-L2-3.7",
+   "title": "GENERATED CODE REPRODUCIBLE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "the one generator in use (gen_method_contracts.py --check) reproduces its output exactly (56 methods current); no client / type generation is decided yet (HO-CT-16 generated-code plan)"
+  },
+  {
+   "id": "S11-L2-3.8",
+   "title": "EXCEPTIONS CARRIED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contract-baseline.json exceptions → catalog EX-1…EX-16: every open exception has an expiry or re-open trigger; EX-5 / EX-10 closed; EX-9 (due at this lock) reviewed and kept to 1.0.0"
+  },
+  {
+   "id": "S11-L2-3.9",
+   "title": "TERMS MATCH THE GLOSSARY",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "docs/planning/glossary.csv: the contract terms are in the glossary (4 missing ones added in this batch — Company limit, Watch state, Held, Idempotency key — status active PROVISIONAL); but 136 of 165 terms are still status draft, and the checklist asks for approved terms before lock — Developer approval needed"
+  },
+  {
+   "id": "S11-L2-4.1",
+   "title": "RTM UPDATED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "RTM 1.2.0-dev.4+all-ops-traced: document-level traceability_note + row field contract_items on all 304 rows; 49 of 50 operations appear (getHealth = infrastructure)"
+  },
+  {
+   "id": "S11-L2-4.2",
+   "title": "DESIGN CONSISTENCY",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "Front End lock: contract aligned in CR-API-05 (no fields the locked screens cannot send or show); Database: no schema change needed (docs/reviews/db-changes/2026-12-17-front-end-alignment.md); Back End: the locked back-end design still describes 0.3.x in places — HO-CT-10 (complete CR-API-05 change list) and HO-CT-11 are open for the back-end owner"
+  },
+  {
+   "id": "S11-L2-4.3",
+   "title": "CONSUMERS NOTIFIED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "one consumer: the Flutter app (same developer). Notice = contracts/CHANGELOG.md 0.4.0 + catalog; it is given the baseline version when the tag exists (on landing)"
+  },
+  {
+   "id": "S11-L2-4.4",
+   "title": "GENERATED CODE PLAN",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "only layer method contracts are generated today (docs/reviews/contract-design/gen_method_contracts.py from layer_contract.json); the client / server / types plan is HO-CT-16"
+  },
+  {
+   "id": "S11-L2-4.5",
+   "title": "DRIFT MONITOR READY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "catalog health_metrics \"spec-vs-runtime drift\" (route-vs-spec parity test + Schemathesis, api-detail S4-L6-8.x) tracked in Maintenance · Contract Monitoring"
+  },
+  {
+   "id": "S11-L2-4.6",
+   "title": "OPEN RISKS RECORDED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contract-baseline.json open_risks → catalog handoffs (HO-CT-*, HO-FE-*, each with owner and status) and open_decisions; third_party_contract 4_open_items (TP3-P*); components_contract CMP-P1…P4; design/security/risks.json"
+  },
+  {
+   "id": "S11-L2-4.7",
+   "title": "STATUS ACCOUNTING REPORT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contract-baseline.json is the one report: per item path, baselined version, sha256, pending_changes and history (its changelog home). pending_changes follows one stated rule (status_accounting): only open items that would change the file's content — openapi: OD-1…4; catalog: OD-1…4, HO-CT-13 (docs_build), HO-CT-15 (gate_proof), EX-16; oasdiff rule files: HO-CT-12; third_party_contract: open TP3 items; components_contract: HO-FE-01…07, CMP-P1…P4. Handoff status flips, read-only tools (HO-CT-16) and CI-only changes are not counted; back-end handoffs change the back-end design and stay in catalog handoffs / open_risks"
+  }
+ ],
+ "round_1": {
+  "commit": "50031792",
+  "agy": "TAG: CT-CHECKLIST-B11B FAIL — 2 REAL (3.1 / 4.1 8 operations untraced in the RTM; 4.7 pending_changes over / under-matched), 2 MINOR (4.1 shared, 3.4 example count)",
+  "opencode": "TAG: CT-CHECKLIST-B11B-OC FAIL at ea834914 — 1 REAL (4.7 pending_changes rule not applied consistently), 1 MINOR (3.5 TB6 label); notes on 4.1 wording and 4.6 owners",
+  "dispositions": [
+   "RTM: 6 rows completed so 49 of 50 operations are traced (1.2.0-dev.4)",
+   "baseline pending_changes rebuilt as an explicit map (0.1.0-dev.5)",
+   "3.4 count 212",
+   "4.7 one content-only rule stated and applied (openapi drops HO-CT-16; catalog keeps HO-CT-13/15 + OD + EX-16; changelogs none) — baseline 0.1.0-dev.6",
+   "3.5 label: GitHub Releases (TB6), feedback via Gmail (TB4)",
+   "4.1 wording (document-level traceability_note)"
+  ]
+ },
+ "round_2": {
+  "commit": "ea834914",
+  "agy": "TAG: CT-CHECKLIST-B11BR2 PASS — 4/4 agreed, 0 findings",
+  "opencode": "TAG: CT-CHECKLIST-B11BR2-OC PASS-WITH-MINORS at 4a314ede — 3/3; 1 MINOR (apps/backend/.importlinter.ini → TP3-P11) applied after close, with HO-CT-05 → layer_contract (baseline 0.1.0-dev.7); verified in batch 11c"
+ },
+ "round_3": {
+  "commit": "4a314ede",
+  "agy": "TAG: CT-CHECKLIST-B11BR3 PASS — 4.7 confirmed"
+ },
+ "result": "batch 11b CLOSED 2026-12-17 (AGY PASS, OpenCode PASS-WITH-MINORS; minor applied)"
+}

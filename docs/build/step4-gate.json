@@ -1,0 +1,89 @@
+{
+ "id": "implementation-step4-gate",
+ "version": "0.1.2+two-notes-refreshed",
+ "date": "2026-12-21",
+ "flow": "tools/implementation-flow-checklist.json step 4",
+ "checkpoints": [
+  {
+   "id": "4.1",
+   "title": "AI BUILD GATE SIGNED",
+   "status": "partial",
+   "evidence": [
+    "AGENTS.md",
+    "docs/build/build-plan.json#C4"
+   ],
+   "note": "the rules for agents are written and in use; the signed set (policy, tools, permissions, guards) is condition C4, due 2027-01-05, before the first feature, step 7"
+  },
+  {
+   "id": "4.2",
+   "title": "ALL FOUNDATION PARTS DONE",
+   "status": "pass",
+   "evidence": [
+    "docs/build/foundation.json"
+   ],
+   "note": "built, checked by both auditors and merged with pull request 476, release 2.2.0"
+  },
+  {
+   "id": "4.3",
+   "title": "ONE HELLO SLICE PROVES THE WIRING",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/network/engine.dart",
+    "apps/backend/src/shared/health/__init__.py"
+   ],
+   "note": "the app calls getHealth, and the engine opens the database and tests that it can write"
+  },
+  {
+   "id": "4.4",
+   "title": "SLICE DEPLOYED THROUGH THE PIPELINE",
+   "status": "partial",
+   "evidence": [
+    "design/deployment/deployment-design.json"
+   ],
+   "note": "built and tried on this computer; the build on GitHub comes in step 6"
+  },
+  {
+   "id": "4.5",
+   "title": "SLICE ON BOTH PLATFORMS",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "Android only: no web version, no Google Play in version 1"
+  },
+  {
+   "id": "4.6",
+   "title": "CONTRACT TESTS PASS",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py",
+    "apps/frontend/test/core/network/generated/engine_api_test.dart"
+   ],
+   "note": "both sides pass on this computer; on GitHub in step 6, after the Developer allows the change"
+  },
+  {
+   "id": "4.7",
+   "title": "FOUNDATION LOCK SIGNED",
+   "status": "pending",
+   "evidence": [
+    "docs/build/foundation.json"
+   ],
+   "note": "the checklist locks the foundation after the first feature (6.1)"
+  }
+ ],
+ "checklist_status": "docs/build/step4-checklist-status.json",
+ "counts": {
+  "pass": 179,
+  "partial": 144,
+  "pending": 2,
+  "n/a": 112
+ },
+ "decision": "pending: both auditors passed; merged on 2026-12-21; open are 4.1, 4.4, 4.6 and the lock after the first feature",
+ "conditions": [
+  "docs/build/build-plan.json#conditions"
+ ],
+ "auditors": {
+  "Kimi": "PASS-WITH-MINORS on 0a938018 (round 2: 0 real, 7 minor, closed; round 1 on 40ceb5ca: 11 real, 8 minor, repaired); second auditor in the place of AGY, which has no quota until 2026-12-27 (Developer, 2026-12-21)",
+  "OpenCode": "PASS on 0a938018 (0 findings); before that PASS-WITH-MINORS on 2d19693e, pieces 1 to 8 (4 minor, closed)"
+ }
+}

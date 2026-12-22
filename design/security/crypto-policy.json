@@ -1,0 +1,76 @@
+{
+ "id": "dk-bond-tracker-crypto-policy",
+ "title": "Cryptography and key policy",
+ "version": "1.1.0+drive-backup-keys",
+ "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
+ "date": "2026-12-17",
+ "author": "PM (Claude)",
+ "source": "design/security/security-design.json (baseline Security Plan v1.1.0 + current_alignment_2026_12)",
+ "rule": "No homegrown crypto: platform and vetted libraries only.",
+ "items": [
+  {
+   "use": "bonds.db at rest",
+   "algorithm": "Android file-based encryption (AES-256, platform)",
+   "key": "device credential-bound platform key",
+   "owner": "Android",
+   "rotation": "platform"
+  },
+  {
+   "use": "Google tokens / app-lock state",
+   "algorithm": "Android Keystore-backed secure storage (AES-GCM, hardware-backed where available)",
+   "key": "Keystore key, non-exportable",
+   "owner": "app shell",
+   "rotation": "refresh-token rotation by Google replaces the stored value in one write"
+  },
+  {
+   "use": "loopback nonce",
+   "algorithm": "CSPRNG, ≥ 128 bits",
+   "key": "per engine run, memory only",
+   "owner": "engine",
+   "rotation": "every run"
+  },
+  {
+   "use": "OAuth PKCE",
+   "algorithm": "S256 code challenge, CSPRNG verifier",
+   "key": "per flow",
+   "owner": "engine",
+   "rotation": "per flow"
+  },
+  {
+   "use": "transport",
+   "algorithm": "TLS 1.2+ (platform defaults, no custom trust store)",
+   "key": "n/a",
+   "owner": "platform",
+   "rotation": "n/a"
+  },
+  {
+   "use": "release signing",
+   "algorithm": "Android APK signature scheme v2+ / Play app signing",
+   "key": "upload key in GitHub Actions secrets",
+   "owner": "Developer",
+   "rotation": "on exposure (incident runbook)"
+  },
+  {
+   "use": "Drive backup",
+   "algorithm": "AES-256-GCM with a new random 256-bit data key per backup; the data key is locked by a random account key, or with the optional extra lock by a key made from the owner's password (scrypt N = 2^17, r = 8, p = 1) — design/security/backup-encryption.md",
+   "key": "account key: Keystore-backed storage on the phone and the hidden Drive folder; password key: Keystore-backed storage only; the password itself is never stored",
+   "owner": "engine (locking), app shell (key storage)",
+   "rotation": "data key: every backup; locking key: when the extra lock is turned on or off or its password changes"
+  }
+ ],
+ "asymmetric_inventory": [
+  {
+   "where": "outbound TLS (market sources, Gmail API, GitHub Releases, Google OAuth)",
+   "algorithms": "RSA / ECDHE / ECDSA per the server and platform TLS stack",
+   "owner": "platform (Android, Python ssl)",
+   "pq_migration": "follows platform updates (hybrid ML-KEM key exchange as TLS stacks ship it)"
+  },
+  {
+   "where": "APK release signing",
+   "algorithms": "RSA or EC key in the release keystore (DKBT_RELEASE_KEYSTORE_BASE64, SEC-19); APK signature scheme v2+",
+   "owner": "Developer",
+   "pq_migration": "follows Android / Play app-signing support for post-quantum signatures (ML-DSA) on the NIST IR 8547 timeline"
+  }
+ ],
+ "annual_review": "yearly (with TP3-P9): the Developer reviews this file against NIST SP 800-131A and NIST IR 8547; deprecated items are logged here"
+}

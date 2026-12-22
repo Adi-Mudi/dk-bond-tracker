@@ -1,0 +1,18 @@
+# Database decision records (ADR)
+
+Format: context → options → decision → consequences. Numbered `NNNN-topic.md`; never rewritten. A change gets a new ADR that supersedes the old one.
+
+- [ADR-0001](0001-engine-sqlite.md) — Engine: SQLite (STRICT) on the device
+- [ADR-0002](0002-ulid-keys.md) — Keys: ULID surrogate keys + business keys
+- [ADR-0003](0003-delete-policy.md) — Delete policy: hard delete through guarded flows; permanent tables
+- [ADR-0004](0004-no-tenancy.md) — Tenancy: none (single user)
+- [ADR-0005](0005-changelog-naming-on-device.md) — Change-file naming for the on-device store
+- [ADR-0006](0006-erd-svg-generated.md) — ERD pictures: SVG generated from the DrawDB snapshots
+- [ADR-0007](0007-audit-columns-single-user.md) — Audit columns for a single-user store
+- [ADR-0008](0008-row-version-concurrency.md) — Optimistic concurrency with a row version number (supersedes the concurrency part of ADR-0007)
+- [ADR-0009](0009-fetch-limits-error-detail-backup-check.md) — Per-source fetch limits, fetch error detail, backup check and retry counters (CR-009, accepted)
+- [ADR-0010](0010-watchlist-expiry-job-and-data-sources.md) — Watchlist expiry job type and the Data Sources requirements in scope (CR-010)
+- [ADR-0011](0011-final-audit-fixes.md) — Fixes from the AGY + OpenCode final audit: DS-03 merge priority, final-exit rule B17, payment fields empty until recorded, JSON object (CR-011)
+- [ADR-0012](0012-company-rule-same-isin-per-broker.md) — The same ISIN once per broker on the Watchlist; a Move keeps only the bought entry (CR-016)
+
+Other decisions are recorded with date and decider in the stage records (L0 D1–D5, C1–C7; P0–P7).

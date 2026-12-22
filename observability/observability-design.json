@@ -1,0 +1,1015 @@
+{
+ "id": "dk-bond-tracker-observability-design",
+ "kind": "observability_design",
+ "title": "Observability design — DK Bond Tracker",
+ "version": "1.0.3+engine-log-4-files",
+ "date": "2026-12-17",
+ "author": "PM (Claude)",
+ "status": "LOCKED WITH CONDITIONS — PROVISIONAL (2026-12-17)",
+ "rule": "One home for what the app says about itself. Masters it builds on: design/backend/errors-logs/errors-and-logs.json (error catalog, log format, fields, never_logged, levels), design/backend/errors-logs/errors-detail.json / design/backend/errors-logs/errors-outline.json (S9), design/backend/integrations/integration-detail.json S8-L6 (vendor metrics, gap alerts, SLO), design/backend/async (job metrics), design/backend/runtime (runtime metrics, health), design/nfr/nfr-design.json (SLO targets, OBS-001…003). Output files live in observability/ (slo/, alerts/, dashboards/, runbooks/, adr/, collector.yaml) and are written batch by batch.",
+ "overview_2026_12": {
+  "meaning": "the owner (and the Developer investigating) can explain what the app did from what it records, without adding code: structured local logs with a request id on every request and error line (and a job run id on job lines; lifecycle events such as engine_started carry the version), daily metrics summaries, startup health, and the database's own history tables.",
+  "vs_monitoring": "monitoring = the predicted failures the app checks and shows (sync failure strip, backup age, update modal, gap alerts, start-up error); observability = the open questions answered afterwards from the 7-day logs, the metrics_summary lines and the change history — both designed here.",
+  "questions": [
+   "is the owner hurt right now (a screen failing, data not saving, the app not starting)?",
+   "where (screen, operation, source, job)?",
+   "since which release (appVersion on every engine_started line)?",
+   "for how long and how often (daily metrics_summary)?",
+   "is a source blocked or drifting (gap alerts)?",
+   "did a job or the outbox fail (job logs, failed rows)?",
+   "did anything private leak (never_logged + CI scanner)?"
+  ],
+  "logs": "structured JSON lines, one event per line from a fixed catalog with allow-listed fields, written by the engine only (design/backend/errors-logs/errors-and-logs.json logs.format, fields; design/backend/errors-logs/errors-detail.json S9-L4-6.15).",
+  "metrics": "no metrics store: the engine aggregates counters and timings in memory and writes one metrics_summary line per day plus on shutdown (request counts and durations per operation, error codes, vendor calls, jobs, pool, runtime RSS — design/backend/errors-logs/errors-detail.json S9-L5, design/backend/integrations/integration-detail.json S8-L6-14.1, runtime-detail S10-L4-7.7).",
+  "traces": "adapted: one process, no distributed hops — the request id (ULID) plays the trace id across the request, its log lines, its queued jobs and the Problem correlationId (api-detail S4-L5-7.7, async S6-L4-9.3); per-dependency timings stand in for spans (runtime-detail S10-L4-7.3).",
+  "profiles": "off for the engine and the app: no continuous profiling (phone, privacy, no backend); performance is checked with the device passes and the Flutter timeline on demand (ADR-OBS-0001).",
+  "correlated": "request and error log lines carry requestId, job lines the run id, queued jobs the requestId that queued them, and every Problem shows correlationId = requestId — so a report and its log lines join on one id; the daily metrics_summary is an aggregate without requestId and links by date, operationId, error code and appVersion. By design — the logger and metrics code are built in Implementation.",
+  "consumers": [
+   {
+    "who": "the owner",
+    "view": "in-app signals: sync strip, backup age, update modal, gap alerts, start-up error with the reference id"
+   },
+   {
+    "who": "the Developer (developer, on-call, support, security)",
+    "view": "the 7-day local log files and metrics_summary lines — the Developer reads logs from a debug build over USB (adb, jq on the JSON lines) and takes incident evidence with sha256 and chain of custody — the app has no export (owner ruling; design/backend/errors-logs/errors-detail.json S9-L5-7.1, 7.13); CI results, GitHub Actions history"
+   },
+   {
+    "who": "product",
+    "view": "the quarterly NFR review table (targets vs measured)"
+   },
+   {
+    "who": "auditors",
+    "view": "AGY and OpenCode review the design, the event catalog and CI records; no external auditor reads live telemetry (one-user app, nothing leaves the phone)"
+   }
+  ],
+  "scope": "observed: the engine (HTTP operations, jobs, outbox, gateways, database access), the Flutter app (start-up, crashes / errors shown, client timings in device passes), the local database (integrity, size, history tables), the outside sources, Gmail, GitHub Releases (vendor metrics, gap alerts), the CI pipeline (Actions history). Not observed: any server or queue (none exist), web front end (none).",
+  "design_only": "this design defines signals, SLOs, alerts and runbooks; the code (shared/logging, metrics_summary, health) is built in Implementation; drills and go-live checks run in Release; the first measured values come from the first app release.",
+  "order": "Overview → Inputs → Standards & Pipeline → Logs & Events → Metrics & Traces → Client & UX → SLOs & Alerting → Response Readiness → Platform, Cost & Governance → Lock."
+ },
+ "principles_2026_12": {
+  "user_centric": "health is measured where the owner feels it: screen open time, save success, start-up, lookup success within 30 s (NFR SLOs), before internal counters.",
+  "fit": "daily metrics for trends and the quarterly review, log events for detail and reasons, the history tables for data changes (business steps), the request id for one request's path.",
+  "open_standards": "adapted (ADR-OBS-0001): no OpenTelemetry API, SDK or Collector in the app — there is no backend to send to and nothing leaves the phone; field meanings follow OpenTelemetry where one exists (severityNumber per the OTel logs data model, error.type-style codes, UTC timestamps) so a later move to OTel is a mapping, not a redesign.",
+  "context": "every unit of work runs with a context id: requests get a requestId ULID, jobs a run id, queued jobs carry the request id that queued them (async S6-L4-9.3).",
+  "dod": "a feature is done only when its catalog events, metric counters and SLI events exist and the logging tests pass (added to the definition of done with the NFR checks).",
+  "contract": "the event catalog, field dictionary and metrics_summary keys are a versioned schema (logSchema, design/backend/errors-logs/errors-detail.json S9-L5-7.15); renames and removals follow change control.",
+  "sample": "no sampling needed at one user's volume; volume is bounded by levels, the bounded log queue and rotation (7 days / 5 MB) — no signal is switched off for a whole component.",
+  "private": "never_logged list + redaction inside the logger + allow-listed fields + the CI PII scanner (design/backend/errors-logs/errors-detail.json S9-L4-6.2, 6.5, 6.15, S9-L5-7.14); telemetry stays on the phone (app-private storage); no export exists — only the Developer can read it, from a debug build over USB (errors-detail S9-L5-7.13).",
+  "cost": "cost is zero money (no backend); the cost line is phone storage (≤ 5 MB logs) and a few kB of daily summaries; each signal has an owner (the Developer)."
+ },
+ "output_files_2026_12": {
+  "format": "observability/: telemetry-plan.json (signals per feature) and semconv.json (names, fields, units — the registry) written in batch 3–5; slo/*.yaml in OpenSLO format (batch 7); alerts/*.yaml for the in-app gap alerts and release checks (batch 7); dashboards/: the local daily summary view and the quarterly review table (batch 7); runbooks/: one per alert (batch 8); error-budget-policy.md (batch 7); inputs.json (batch 2); collector.yaml documents the local pipeline (batch 3); adr/ decisions. Today only READMEs exist in those folders.",
+  "naming": "one telemetry plan for the app, one SLO file per user-facing area (engine, app start-up, sources), one runbook per alert, lowercase kebab-case file names.",
+  "location": "observability/ at the repository root; owner @Adi-Mudi in CODEOWNERS (/observability/).",
+  "versioned": "every versioned design, spec and YAML file carries a version line (check_versions.py) and changes by PR review (AGENTS.md versioning); ADRs are immutable dated records (id, status, date) — a change is a new ADR.",
+  "as_code": "SLOs, alerts and the summary views are files in observability/, never only a UI (there is no UI to click).",
+  "registry": "semconv.json will list every field, event and metric with type, unit, stability and owner — built from the field dictionary and event catalog in design/backend/errors-logs/errors-detail.json (batch 3–5).",
+  "inputs": "observability/inputs.json (batch 2).",
+  "budget_policy": "observability/error-budget-policy.md (batch 7) — adapted policy: fail fast and fix-first (no live budget).",
+  "adr": "observability/adr/0001-local-telemetry-no-otel.json (this batch); one record per tool, retention or backend decision.",
+  "templates": "runbook template (alert, impact, checks, actions, escalation, fix-forward) and post-incident template fixed in batch 8.",
+  "root": "observability/ holds the files listed in format; today: READMEs + this design + ADR-OBS-0001."
+ },
+ "standards_2026_12": {
+  "otel": "adapted (ADR-OBS-0001): OpenTelemetry not used as API / SDK / OTLP; its logs data model guides field meanings.",
+  "w3c": "not applicable: no service hops; the request id is the only context (one process); W3C traceparent would only matter if a server appears (relock trigger).",
+  "semconv": "field names follow one dictionary (lowerCamelCase, design/backend/errors-logs/errors-detail.json S9-L4-6.6); OpenTelemetry semantic-convention meanings are reused where they exist (e.g. HTTP method / status, error type) — local names elsewhere.",
+  "golden": "for the engine (the only service): latency (durationMs per operation), traffic (requests per operation per day), errors (error codes per operation), saturation (pool waits, log queue depth, RSS) — in metrics_summary.",
+  "red_use": "RED per operation (rate, errors, duration); USE for resources: DB pool (busy waits), log queue (depth, drops), memory (RSS), storage (file size).",
+  "slo_alerting": "adapted: no pager; the owner is alerted in the app by gap alerts tied to SLO-relevant failures (sources blocked / drifting / stale), and Must-NFR failures block a release; no resource-threshold alerts at all.",
+  "security_logging": "OWASP logging vocabulary mapped event by event (design/backend/errors-logs/errors-detail.json S9-L4-6.12, 6.13); ISO 27001 A.8.15 / A.8.16 covered with local logs and the history tables.",
+  "privacy": "no secrets, tokens, amounts, ISINs or e-mail in any signal (never_logged, CI scanner).",
+  "wire": "not applicable: no export — nothing leaves the phone (ADR-OBS-0001).",
+  "log_shape": "each line has ts (UTC RFC 3339), level + severityNumber, event (the body name), requestId (trace-id role), fields — the OTel logs data-model fields minus span_id (no spans).",
+  "metric_format": "adapted (no OTel metric instruments): metrics_summary keys carry their unit in the name with UCUM-style suffixes (ms, bytes, count); one exception kept from the field dictionary — rssMb (megabytes); no Prometheus scrape (nothing scrapes).",
+  "slo_format": "OpenSLO YAML in observability/slo/ (batch 7).",
+  "time_severity": "UTC RFC 3339 timestamps; severityNumber per OTel (DEBUG 5, INFO 9, WARNING 13, ERROR 17, CRITICAL 21) mapped to RFC 5424 (design/backend/errors-logs/errors-detail.json S9-L4-6.16, design/backend/errors-logs/errors-outline.json S9-L1-1.7).",
+  "stability": "only stable fields and events (logSchema 1) feed SLOs and alerts; nothing experimental is used."
+ },
+ "errors_2026_12": {
+  "definition": "an operation is in error when it failed for the owner: 5xx (internalError, fetchFailed), a timeout, or a wrong / stale result detected (fill-rate, drift); handled outcomes the owner expects (notFound for an unknown ISIN, a validation message) are not errors of the app.",
+  "span_status": "adapted: no spans; the request's log line records outcome = ok / error with the error code, set only on failure.",
+  "error_type": "every failed operation carries the contract error code as its error type — 8 values (validationError, authRequired, notFound, conflict, companyLimitExceeded, rateLimited, fetchFailed, internalError; contracts/shared-conventions.json ErrorCode) — never a message with values. design/backend/errors-logs/errors-and-logs.json still lists 7 (it predates CR-API-04 / 05, which added companyLimitExceeded) — handoff HO-OBS-01.",
+  "once": "an exception is logged once, by the central error handler with its stack (debug builds) or type (release), never re-logged in each layer (design/backend/errors-logs/errors-detail.json).",
+  "caller_vs_server": "one rule: validationError, notFound, conflict, companyLimitExceeded (a domain rule the owner hits on Move) and rateLimited are caller / domain outcomes, not app errors in SLIs; authRequired is a caller outcome but bursts are a security signal; internalError and fetchFailed count as bad events.",
+  "contract_codes": "telemetry uses exactly the contract error codes (contracts/shared-conventions.json ErrorCode, 8 codes: validationError, authRequired, notFound, conflict, companyLimitExceeded, rateLimited, fetchFailed, internalError), so a screen error, a log line and a metric agree.",
+  "user_reference": "every Problem carries correlationId = the requestId; the app shows it as a reference the owner can quote; no internals are shown.",
+  "silent": "retries, fallbacks (last-known data served), outbox retries, dropped log records and degraded responses each increment a counter in metrics_summary even when the owner saw success (design/backend/integrations/integration-detail.json S8-L6-14.1, design/backend/errors-logs/errors-detail.json S9-L5-7.8).",
+  "client": "Flutter errors and crashes: caught by the app's error handlers and written to a local client log with appVersion and the last requestId; Android crashes / ANRs visible in Android vitals only if published on Play — designed in batch 6."
+ },
+ "roles_2026_12": {
+  "owner": "the Developer — standards, the local pipeline and this lock.",
+  "service_owners": "one service (the engine) + the app: both owned by the Developer (you build it, you run it).",
+  "platform": "no platform team: the \"platform\" is the shared logging and metrics module in the engine, owned by the Developer.",
+  "targets": "SLO targets agreed by product (the owner) and engineering (the Developer) — the same person; recorded in the NFR register.",
+  "reviewers": "AGY and OpenCode review SLOs, alert policy and this design (SRE / ops, security and product roles are the Developer).",
+  "privacy": "the Developer as privacy lead approves which personal data may appear in any signal: none (never_logged).",
+  "raci": "every output file: decides — Developer; builds — PM (design) / implementation (code); reviews — AGY, OpenCode; informed — the owner.",
+  "adrs": "tool, sampling, retention and backend choices recorded as ADRs in observability/adr/ (ADR-OBS-0001 now)."
+ },
+ "management_2026_12": {
+  "maturity": "today: reactive — nothing runs yet (no code); target for the first release: proactive — local metrics, gap alerts and the start-up checks tell the owner before data is hurt; predictive is out of scope.",
+  "event_types": "informational (INFO lifecycle events), warning (WARNING degraded-but-handled), exception (ERROR / CRITICAL) — handled as: info logged, warnings counted and shown when repeated (gap alerts), exceptions logged with the reference id and shown as a clear error.",
+  "security_split": "security events (auth_failed, oauth_*, auth_anomaly) stay in the same local log, tagged; there is no SIEM — the Developer reads them during an incident (security incident runbook); operations events go to the daily summary.",
+  "review_cadence": "SLO and alert review per release and quarterly with the NFR review; cost review not needed (zero money); the reviews run in Maintenance.",
+  "change_control": "changes to the event catalog, fields, SLOs or alerts go through PR review and raise the version / logSchema (new baseline).",
+  "success": "judged by: time to notice (gap alert within a day), time to restore (fix release ≤ 1 day), alert precision (gap alerts that were real / all), and the share of core journeys with an SLI (target: all five)."
+ },
+ "errors_avoided": {
+  "logs_only": "by design (built in Implementation): metrics (daily summary) and the request-id path exist besides logs",
+  "no_correlation": "by design (built in Implementation): requestId joins a report (correlationId) with its log lines and queued jobs; metrics join by operation, code and version",
+  "lock_in": "no vendor agent or SDK in code (no vendor at all)",
+  "alert_everything": "no resource-threshold alerts; owner alerts are about user-visible problems only",
+  "no_slo": "SLOs exist (NFR targets, integration S8-L6-14.5) and become OpenSLO files in batch 7",
+  "pii": "by design (built in Implementation): never_logged list, redaction inside the logger and the CI PII scanner test (errors-detail S9-L4-6.2, S9-L5-7.14)",
+  "cardinality": "by design (built in Implementation): no user ids or values as labels; summaries keyed by operation, code, source",
+  "after_outage": "instrumentation designed now, before any code",
+  "dashboard_sprawl": "two views only (daily summary, quarterly table) — written in batch 7",
+  "no_owner": "every signal and alert owned by the Developer",
+  "tool_first": "questions written before any tool; no tool bought",
+  "status_200": "by design (built in Implementation): wrong / stale results counted (fill-rate, drift, stale alerts)",
+  "every_4xx": "caller outcomes excluded from bad events",
+  "logged_everywhere": "by design (built in Implementation): logged once by the central error handler",
+  "high_card_error_type": "error type = the contract code (8 values)",
+  "swallowed": "by design (built in Implementation): no bare except — errors go to the central handler or a counted fallback; enforced by ruff BLE001 / S110 once the lint config exists (errors-detail S9-L3-5.5)",
+  "dependency_excluded": "fetch failures stay in the lookup SLI (facts-or-502 within 30 s)",
+  "background_invisible": "by design (built in Implementation): jobs carry run ids, job_* events and per-job metrics (async S6-L4-9.x)"
+ },
+ "gate_2026_12": {
+  "register": "tools/checklists/design/11_observability.json subtabs[0].references O1–O32 apply; every audit row names its standard (none of the 32 carries a \"To check\" clause).",
+  "signed": "groups 1–8 signed PROVISIONAL by the Developer (back-end lead, SRE / ops and security roles are the Developer) — final with the signature."
+ },
+ "handoffs": [
+  {
+   "id": "HO-OBS-01",
+   "to": "back-end design owner (change request — design/backend is locked)",
+   "item": "Add companyLimitExceeded (409, moveBond, CR-API-04 / 05) to design/backend/errors-logs/errors-and-logs.json codes, so the error catalog matches contracts/shared-conventions.json ErrorCode (8 codes).",
+   "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-OBS-02",
+   "to": "back-end implementation (shared/logging)",
+   "item": "When a log line cannot be written (I/O error, storage full), count it and raise a WARNING-level in-app signal on the next start (log_write_failed); set the field and stack size caps in shared/logging.",
+   "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-OBS-03",
+   "to": "back-end design owner (change request — errors-detail metrics_summary) + implementation",
+   "item": "Extend metrics_summary: add appVersion and buildType; cap internal_error fingerprints at the top 20 per day plus an \"other\" count; count dropped unknown labels and impossible durations under log. Keep p99 out of the daily line (checked from raw lines in release runs).",
+   "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-OBS-04",
+   "to": "front-end implementation (Flutter shell) + front-end change request",
+   "item": "(a) Build the shell log: the 9 events in telemetry-plan.json feature \"app shell\" as JSON lines to files/logs/shell.jsonl; FlutterError.onError, PlatformDispatcher.onError, ApplicationExitInfo read at start; Dart port of the engine masks over messages, stacks, exit descriptions and traces, with the field / stack caps (HO-OBS-02); Dart fingerprint rule (client_ux errors.grouping); flood guard 100 lines a minute → one line a minute with a count (errors-detail S9-L5-7.3). No UI change. (b) Front-end change request (the design is locked, not edited here): show the correlationId as a short reference on the full error page and the crash-recovery screen (B7). (c) Back-end change request (errors-detail S9-L5-7.2): engine log 4 files × 1 MB so that engine + shell (1 file × 1 MB) stay within the 5 MB of NFR-OBS-001.",
+   "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-OBS-05",
+   "to": "back-end design owner (change request — errors-detail metrics_summary and S9-L6-8.3) + implementation",
+   "item": "(a) Fix the metrics_summary JSON layout (key paths used by observability/slo/*.yaml and dashboards/daily-summary.md) and add, per operation class (reads / writes), the count of requests under the SLO threshold (≤ 200 ms reads, ≤ 300 ms writes), plus vendor.lookups (total, answered within deadline), vendor.identity (total, succeeded) and daily outbox counters sentToday, failedToday, sentWithin24h; buildType and appVersion on metrics_summary (with HO-OBS-03). (b) errors-detail S9-L6-8.3 says \"roll back (install the previous APK…)\": Android blocks a downgrade, so the way back is roll forward (NFR alignment A8, deployment roll-forward rule) — correct the wording. (c) Build the alert rules in observability/alerts/*.yaml with a unit test each.",
+   "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-OBS-06",
+   "to": "implementation (CI + apps/backend/tests)",
+   "item": "(a) A CI check that loads observability/semconv.json and fails when an event or field in design/backend/errors-logs/errors-detail.json event_catalog / field_dictionary or observability/telemetry-plan.json is missing from it, or a removed entry was not first marked deprecated. (b) In the per-event logging tests of the engine (errors-detail S9-L6-8.12) and of the Flutter shell (HO-OBS-04), validate every emitted line against semconv.json (live check).",
+   "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-OBS-07",
+   "to": "deployment design owner (change request) — only if OD-OBS-1 (a) is chosen",
+   "item": "Set debuggable true on the .staging variant only (HO-DEP-01), keep release non-debuggable; record that staging logs are readable over USB for SLO measurement.",
+   "status": "open (waits for OD-OBS-1)",
+   "raised": "2026-12-17"
+  }
+ ],
+ "inputs_2026_12": {
+  "note": "Inputs (checklist 11 subtab 2), 2026-12-17 — PROVISIONAL. The register is observability/inputs.json (IN-01…IN-16, assumptions AS-01…03, conflicts CF-01…02); this section adds business inputs, current state, journeys and dependencies.",
+  "earlier_work": "register observability/inputs.json IN-01…IN-16 (have 13, partial 3: architecture map — checklist 02 pending, error catalog — HO-OBS-01, client platforms — HO-NFR-01).",
+  "business": {
+   "traffic": "one user: peak ≈ 10 requests / s for under 1 s on a screen open, < 1 request / min average, no seasonal spikes; month-end payment entry is the busiest day; low-traffic journeys: restore, update install, Gmail connect (design/backend/inputs/inputs.json capacity).",
+   "business_events": "counted from the database, not telemetry: positions saved, moves, payments recorded, goals created (change_log action codes); fetch runs (fetch_run); owner: the Developer.",
+   "sla": "no SLA to anyone (no customers); internal SLOs are the only targets.",
+   "severity": "reliability SEV1–3 (nfr reliability_2026_12.readiness.severity) + security SEV1–3 (security devsecops_2026_12.incident.severity), with acknowledge / restore times.",
+   "compliance": "no PCI, SOC 2 or sector rules apply; DPDP personal-use exemption (security regulation_check); audit trail = the append-only history tables, not logs.",
+   "consent": "no client telemetry leaves the phone, so no analytics / RUM / crash-report consent is needed; if crash reporting were ever added it would need the owner's opt-in (privacy by default).",
+   "residency": "all telemetry stays on the phone in India (app-private storage); a log file leaves the phone only as incident evidence taken by the Developer over USB from a debug build (chain of custody, design/backend/errors-logs/errors-detail.json S9-L5-7.13).",
+   "support": "from a report the Developer needs: the reference (correlationId = requestId), the time, the app version (About) and the screen — enough to find the log lines.",
+   "stack": "engine: Python 3.13 (embedded via serious_python), Flask-style WSGI on loopback, stdlib logging + QueueHandler, sqlite3; app: Flutter / Dart on Android; no auto-instrumentation SDKs (ADR-OBS-0001).",
+   "consumers": "overview_2026_12.consumers (owner, Developer, product review, auditors)."
+  },
+  "current_state": {
+   "tools": "none running: no app code yet; the legacy app had file logs only (legacy/ is reference); CI history (GitHub Actions) is the only live signal today.",
+   "inventory": "no logs, metrics, dashboards or alerts exist yet; none feed an SLI today — the first release creates them.",
+   "maturity": "reactive / none (score 0 of 3) today; target proactive at the first release (management_2026_12.maturity).",
+   "incidents": "no production incidents (no release yet); the legacy app's known pain — the auto-fetch / refresh bug (docs/planning/auto_fetch_refresh_bug_psrs_20261116.json) — is covered by sync-failure signals and gap alerts.",
+   "alerts": "no pages ever sent (no paging exists).",
+   "blind_spots": "from the legacy app: a silent sync failure (the owner noticed stale data first) — now covered by the sync strip, source_stale / source_blocked gap alerts and the fetch_run record."
+  },
+  "journeys": {
+   "ranked": [
+    {
+     "rank": 1,
+     "journey": "record a payment / save a holding (data integrity)",
+     "slo": "yes"
+    },
+    {
+     "rank": 2,
+     "journey": "open the dashboard (read)",
+     "slo": "yes"
+    },
+    {
+     "rank": 3,
+     "journey": "add a bond by ISIN lookup (fetch)",
+     "slo": "yes"
+    },
+    {
+     "rank": 4,
+     "journey": "app start-up",
+     "slo": "yes"
+    },
+    {
+     "rank": 5,
+     "journey": "set an alert / receive alerts",
+     "slo": "yes"
+    },
+    {
+     "rank": 6,
+     "journey": "restore from backup",
+     "slo": "no — low traffic, drilled per release"
+    }
+   ],
+   "population": "the one owner on their Android phone (all journeys).",
+   "boundary": "start = the owner's tap; success per SLO journey: (1) save a holding / payment — committed and shown; (2) open the dashboard — the screen shows the totals and next payouts from local data; (3) ISIN lookup — facts or a clear 502 within 30 s; (4) start-up — first screen with local data; (5) alerts — setting a rule is saved and shown; a triggered alert is visible on the next app open after the refresh that raised it, or within 5 min while the app is in the foreground (NFR-OBS-002); expected outcomes (validation message, unknown ISIN) count as success of the app.",
+   "max_time": "targets vs give-up points: save — app timeout 10 s (Retry); read / dashboard — 5 s (Retry); lookup — 30 s (Retry); start-up — target 3.5 s cold (NFR-PERF-004), ≤ 10 s with a migration (NFR-REL-005), and the shell gives up after 15 s of getHealth polling with the start-up error and Retry (runtime-detail S10-L3-5.3); alerts — visible on the next open or ≤ 5 min in the foreground (NFR-OBS-002).",
+   "correctness": "wrong = totals that do not match the ledger, a missed payout, a merged fact from a lower-priority source overriding a higher one; stale = held facts older than twice cache_hours (source_stale), last sync shown in the top bar.",
+   "exclusions": "not counted: CI test traffic, debug / staging builds (only release builds count), caller outcomes (validationError, notFound, conflict, companyLimitExceeded, rateLimited).",
+   "low_traffic": "restore, update install and Gmail connect are too rare for statistics — covered by per-release drills instead of an SLI.",
+   "client_steps": "all journeys start and end in the Flutter app (render, input, navigation); the engine does the work on loopback; client signals (screen time, crash) are part of each journey (batch 6)."
+  },
+  "dependencies": {
+   "hard_soft": "hard (the journey fails): the bonds.db file, the engine process, Android storage, the Android OS, and the Keystore (Gmail-backed parts only); soft (the journey degrades): the 11 sources (lookup falls back to last-known data), Gmail (alert copy / feedback wait), GitHub (update check skipped) — as in nfr reliability_2026_12.inputs.dependencies.",
+   "targets": "vendors have no SLA (integration outline S8-L1-1.3); hard dependencies are on the phone, so journey SLOs are not capped by any vendor; the lookup SLO (99 % facts-or-clear-502 within 30 s) is set so a failing vendor still counts as a met \"clear 502\".",
+   "fallback": "last-known data + 502 with Retry (sources), outbox (Gmail), skip and retry next day (GitHub) — integration S8-L2-3.8.",
+   "counted": "every failure counts inside the journey SLI it hurts: hard-dependency failures (a refused or damaged bonds.db, an engine that does not start, storage full, a Keystore error) are bad events of the save, read, start-up and alert journeys; soft source failures stay inside the lookup SLI (a fetch that neither returns facts nor a clear 502 within 30 s is bad); none is excluded."
+  },
+  "register_rules": {
+   "one": "observability/inputs.json",
+   "locked": "inputs come from locked baselines, all PROVISIONAL until the Developer signs except the DB baseline: contract (contract-baseline.json), back end (be-lock.json), DB (db-baseline-1.1.0), security, integration, NFR and deployment; architecture (checklist 02) is the one unlocked source — marked partial.",
+   "assumptions": "observability/inputs.json assumptions AS-01…03 with owner and confirm date.",
+   "conflicts": "observability/inputs.json conflicts CF-01 (resolved: contract wins) and CF-02 (open: HO-NFR-01)."
+  },
+  "quality": {
+   "traced": "each register entry names its source document.",
+   "measurable": "every target in IN-01 is a number with unit and window (NFR register).",
+   "mapped": "journeys → services: every journey crosses the Flutter app → loopback engine → repository → bonds.db; lookup also crosses the gateways → sources; alerts also the job runner → Gmail.",
+   "owners": "every service and journey: the Developer.",
+   "agreed": "targets agreed by product and engineering (both the Developer) in the NFR register.",
+   "workshop": "adapted: no workshop with separate roles (one person); the inputs were walked through by the auditors AGY and OpenCode in this batch.",
+   "gaps": "gaps recorded as open items: HO-OBS-01 (error catalog), HO-NFR-01 (Android floor), checklist 02 (architecture)."
+  },
+  "errors_avoided": {
+   "invented": "targets come from the NFR register, not made up here",
+   "no_journeys": "six journeys ranked, five with SLOs",
+   "mobile": "the Flutter app is in scope with client signals (batch 6)",
+   "retention": "logs ≤ 7 days / 5 MB (NFR-OBS-001); history tables permanent by owner ruling",
+   "budget": "money cost zero, storage bounded",
+   "sla_as_slo": "no SLA exists to copy",
+   "success": "each journey has a success boundary",
+   "dependencies": "source failures counted in the lookup SLI",
+   "drafts": "inputs from locked baselines (PROVISIONAL locks named)",
+   "engineers_only": "product targets are the owner's (the same person) and recorded in the NFR register",
+   "security": "security events come from the security design and errors-detail S9-L4-6.12",
+   "current_state": "current state reviewed: nothing exists yet, legacy blind spot noted"
+  },
+  "gate": {
+   "present": "groups 1–5 complete; gaps recorded with owners (3 partial inputs).",
+   "quality": "groups 6–8 ticked.",
+   "open": "Inputs complete → open Standards & Pipeline (when this batch closes and the Developer signs)."
+  }
+ },
+ "standards_pipeline_2026_12": {
+  "note": "Telemetry Standards & Pipeline (checklist 11 subtab 3), 2026-12-17 — PROVISIONAL. The subtab assumes OpenTelemetry SDKs exporting OTLP to a Collector; ADR-OBS-0001 decides local telemetry only, so the OTel-specific rows are answered by the in-process pipeline (observability/collector.yaml) or marked not applicable with that reason. New files: observability/telemetry-plan.json (49 events, all features), observability/semconv.json (65 fields, 49 events).",
+  "decisions": {
+   "api": "adapted: one in-house logging API per component — engine: shared/logging log_event(event, **fields) on Python stdlib logging; app: a Dart logger writing the same JSON line shape to its own local file (batch 6) — no OpenTelemetry API / SDK (ADR-OBS-0001).",
+   "auto_manual": "no auto-instrumentation libraries; the request middleware, the repository execute wrapper, the gateway client and the job runner emit the framework-level events (request_summary, slow_query, outbound_call, job_*) in one place each — business events are manual catalog events.",
+   "export": "not applicable (observability/adr/0001-local-telemetry-no-otel.json): no export at all — nothing leaves the phone; no vendor SDK in code.",
+   "collector": "not applicable (observability/adr/0001-local-telemetry-no-otel.json): no Collector process; observability/collector.yaml documents the in-process pipeline instead.",
+   "propagation": "adapted: one context per unit of work — the request middleware creates the requestId (or accepts none from the app: the shell does not send one), contextvars carry it through every layer and into queued jobs; outbound vendor calls carry no trace header (api-detail S4-L5-7.7).",
+   "baggage": "not applicable (observability/adr/0001-local-telemetry-no-otel.json): no baggage — no downstream services.",
+   "resource": "adapted: the \"resource\" is written once per process on engine_started (appVersion, buildType, schemaVersion, logSchema) and the version is on every metrics_summary line; service.name is implicit (one engine); environment = buildType (release / debug; staging is a release build with its own applicationId); no region.",
+   "time": "UTC RFC 3339 with milliseconds on every line (field ts); the phone clock is network-synchronised (Android automatic time).",
+   "semconv_pinned": "logSchema 1 is pinned now; the OpenTelemetry specification version used as the reference meaning is pinned when the first release is cut, and any change goes through change control with a logSchema bump (observability/semconv.json conventions_version).",
+   "namespace": "no app.* prefix needed — no shared backend; all names live in one registry (observability/semconv.json).",
+   "config_file": "by design (built in Implementation): logging and summary settings (levels, queue size 10,000, rotation 4 × 1 MB, retention 7 days) will be constants in config.py — reviewed code, not a separate SDK config; runtime-detail config_keys lists only the start-environment keys (ENGINE_LOG_LEVEL, DRIVE_BACKUP, DEBUG_TOOLS, BIND_HOST), the logging constants are code constants beside them.",
+   "stable": "only Python stdlib logging and Flutter's own logging — mature, no experimental components.",
+   "libraries": "none — no auto-instrumentation libraries are used (listed as none on purpose).",
+   "output": "Telemetry: SDK none (stdlib logging + Dart logger, ADR-OBS-0001), export none (on-phone files), Collector none (in-process pipeline, observability/collector.yaml), propagation requestId in contextvars (no W3C, one process)."
+  },
+  "context": {
+   "inbound_trust": "not applicable (observability/adr/0001-local-telemetry-no-otel.json): no traceparent is accepted from anywhere; the engine starts its own requestId for every request.",
+   "tracestate": "not applicable (observability/adr/0001-local-telemetry-no-otel.json): no tracestate.",
+   "stripping": "nothing to strip: no baggage or tracestate exists, and outbound calls send no trace header to vendors.",
+   "messaging": "adapted: the only queue is in-process (job queue, outbox rows); the queued job carries the requestId that queued it (async S6-L4-9.3).",
+   "client_server": "adapted: the Flutter shell does not start a trace; the engine creates the requestId and returns it as correlationId in every Problem; no CORS (loopback, no browser).",
+   "jobs": "every scheduled job run gets its own run id (jobId) and job_started / job_finished events named after the job type (async S6-L4-9.x).",
+   "proxies": "not applicable (observability/adr/0001-local-telemetry-no-otel.json): no proxies, gateways or CDNs between the app and the engine (loopback)."
+  },
+  "plan": {
+   "emit_list": "observability/telemetry-plan.json — one row per event per feature (lifecycle, requests, security / auth, data access, jobs and outbox, integrations, logging pipeline, daily metrics), written before code.",
+   "questions": "each feature group in observability/telemetry-plan.json carries the question its signals answer.",
+   "business_events": "business steps are recorded as data, not telemetry: change_log action codes (saved, moved, fieldFilled, limitOverride, paymentRecorded) and fetch_run — the telemetry events stay technical.",
+   "errors_on_spans": "adapted: no spans; a failure is recorded once on the request_summary (status, code) and, for internal errors, one internal_error event with the type and fingerprint (errors-detail).",
+   "async_context": "context carried across threads via contextvars and into queued jobs by the stored requestId; the outbox row keeps the originating requestId.",
+   "table": "observability/telemetry-plan.json columns: feature, signal (log event / metric), name, type (log event, counter, gauge, histogram), level, unit, attributes, question, sli, volume — 49 log events + 16 metric keys from metrics_summary.",
+   "semconv_check": "every new name is checked against the field dictionary and OpenTelemetry meanings, then added to observability/semconv.json (definition of done).",
+   "sli_marked": "observability/telemetry-plan.json sli column marks request_summary, engine_started, startup_failed, db_open_failed, fetch_summary, job_finished and metrics_summary as SLI sources.",
+   "volume": "observability/telemetry-plan.json volume_estimate: ≈ 400 lines / ≈ 100 KB per day, ≈ 0.7 MB over 7 days — under the 5 MB cap with ~7× headroom; keys are low-cardinality (operationId, code, source, jobType).",
+   "done": "a feature is done when its planned events exist, are in the registry and pass the logging tests (allow-list, PII scanner) — overview principles dod.",
+   "review_with_spec": "the telemetry rows are reviewed with each feature's spec and PR by the auditors."
+  },
+  "pipeline": {
+   "stages": "by design (built in Implementation): observability/collector.yaml pipeline: emit → redact → queue → write → summarise, per signal (log lines; the daily summary).",
+   "order": "adapted processor order: redaction inside the logger first (before any handler), then the bounded queue, then the file writer; no sampling stage (not needed).",
+   "redaction": "by design (built in Implementation): first line: allow-listed fields per event (log_event drops unknown fields); second line: the redaction filter masks never_logged keys before any handler (errors-detail S9-L4-6.2, 6.15) — both in-process (no Collector).",
+   "limits": "bounded queue 10,000 records; one writer thread; rotation 4 × 1 MB; overload policy in observability/collector.yaml.",
+   "persistent_queue": "not applicable (observability/adr/0001-local-telemetry-no-otel.json): no backend to outlive — the files themselves are the durable store; audit data lives in the database history tables, not in logs.",
+   "tail_sampling": "not applicable (observability/adr/0001-local-telemetry-no-otel.json): no sampling.",
+   "collector_ha": "not applicable (observability/adr/0001-local-telemetry-no-otel.json): no Collector.",
+   "never_breaks": "by design (built in Implementation): logging never blocks or fails a request: the QueueHandler puts records on a bounded queue; when full, low levels are dropped and counted; WARNING+ waits at most 50 ms (errors-detail S9-L4-6.9).",
+   "self_monitoring": "by design (built in Implementation): queue depth, drops by level, bytes written and rotations go into metrics_summary; log_dropped and log_volume_high events (errors-detail S9-L5-7.8).",
+   "environments": "release, debug and staging builds write to their own app sandboxes (separate applicationId) and carry buildType on engine_started.",
+   "transport": "not applicable (observability/adr/0001-local-telemetry-no-otel.json): no network transport; files in app-private storage (Android sandbox + file-based encryption).",
+   "hardening": "not applicable (observability/adr/0001-local-telemetry-no-otel.json): no receiver or endpoint exists.",
+   "minimal": "not applicable (observability/adr/0001-local-telemetry-no-otel.json): no Collector distribution.",
+   "client_ingest": "not applicable (observability/adr/0001-local-telemetry-no-otel.json): no public ingest endpoint; the app writes locally (batch 6).",
+   "fleet": "not applicable (observability/adr/0001-local-telemetry-no-otel.json): no Collector fleet; logging config ships with the APK."
+  },
+  "pipeline_errors": {
+   "retry": "not applicable (observability/adr/0001-local-telemetry-no-otel.json): no export, nothing to retry.",
+   "partial_success": "not applicable (observability/adr/0001-local-telemetry-no-otel.json): no OTLP.",
+   "sdk_errors": "by design (built in Implementation): a failure inside the logging code is contained by the logging handler (Python logging's own error path) and reported once, never raised into the request.",
+   "flush": "by design (built in Implementation): on orderly shutdown the QueueListener is stopped so queued lines are written (observability/collector.yaml flush_on_shutdown); Android may kill the process, losing at most the queued lines.",
+   "drop_policy": "by design (built in Implementation): when overloaded: DEBUG and INFO dropped first and counted; WARNING and above wait up to 50 ms; the audit trail is in the database (never dropped).",
+   "loss_budget": "debug / info: best effort (drops counted); warning / error: no loss except on a process kill; audit (history tables): zero loss (transactions) — measured by the log_dropped counts in metrics_summary."
+  },
+  "errors_avoided": {
+   "custom_header": "accepted deviation: the requestId / correlationId is a home-made id instead of traceparent — no tool support is needed (no tracing backend); recorded in ADR-OBS-0001",
+   "vendor_sdk": "no vendor SDK in code",
+   "service_version": "by design (built in Implementation): appVersion on engine_started and every metrics_summary line",
+   "blocking_export": "by design (built in Implementation): no export; logging is queued and never blocks",
+   "baggage": "no baggage",
+   "clocks": "one clock (the phone, network time)",
+   "header_stripped": "no proxies",
+   "jobs_without_context": "by design (built in Implementation): every job run has a jobId and job_* events",
+   "no_memory_limit": "by design (built in Implementation): bounded queue (10,000) and bounded files",
+   "split_traces": "no sampling",
+   "deprecated": "no OpenTelemetry components used",
+   "collector_exposed": "no receiver exists",
+   "silent_loss": "by design (built in Implementation): drops counted (log_dropped) and summarised daily"
+  },
+  "gate": {
+   "level1": "1.1–1.14 decided (adapted or not applicable with ADR-OBS-0001).",
+   "groups": "groups 2–6 answered.",
+   "signed": "signed PROVISIONAL by the Developer (SRE / ops and back-end lead roles) — then frozen at this version; any later change = new version + re-run."
+  }
+ },
+ "logs_events_2026_12": {
+  "note": "Logs & Events (checklist 11 subtab 4), 2026-12-17 — PROVISIONAL. The back-end design already specifies the engine's logging in detail (design/backend/errors-logs/errors-detail.json S9-L3…L5, field_dictionary, event_catalog); this section maps the checklist onto it and adds the client and retention tables. Nothing is built yet: every mechanism is by design.",
+  "decisions": {
+   "format": "JSON lines, one object per line: ts, level, severityNumber, event, requestId (trace-id role), logSchema, appVersion (static, on engine_started), then the event's allow-listed fields; no span_id (no spans) — design/backend/errors-logs/errors-detail.json field_dictionary, S9-L4-6.6, 6.15.",
+   "levels": "ERROR failed, WARNING degraded but handled, INFO lifecycle / significant action, DEBUG debug builds only — errors-and-logs.json logs.levels; design/backend/errors-logs/errors-detail.json S9-L4-6.17.",
+   "severity_map": "DEBUG → 5, INFO → 9, WARNING → 13, ERROR → 17, CRITICAL → 21 (OpenTelemetry SeverityNumber; design/backend/errors-logs/errors-detail.json S9-L4-6.16) and RFC 5424 levels (errors-outline S9-L1-1.7).",
+   "schema": "ts (timestamp), level / severityNumber (severity), event (EventName role), requestId (trace_id role), static context (resource role), code (error.type role); no personal fields exist to pseudonymise — design/backend/errors-logs/errors-detail.json field_dictionary.",
+   "event_name": "every line carries event from the fixed catalog (49 names); security events map to OWASP vocabulary names (design/backend/errors-logs/errors-detail.json S9-L4-6.12).",
+   "timestamps": "adapted: one timestamp (ts, UTC, ms) — the writer and the event are the same process on the same clock, so event time and observed time are equal; no receive step exists.",
+   "library": "by design (built in Implementation): one library per language — Python stdlib logging through shared/logging log_event (engine), a Dart logger in the app (batch 6); no OpenTelemetry appender (ADR-OBS-0001).",
+   "streams": "audit = database tables (change_log, instrument_change, append-only — design/backend/errors-logs/errors-detail.json S9-L5-7.11), separate from the logs; application, access (request_summary) and security events share one local log file, tagged by event name — one retention (7 days) and one access rule (app sandbox) fit all three on a one-user phone.",
+   "retention_pii": "logs 7 days / 5 MB (NFR-OBS-001); metrics_summary lines live in the same files (7 days); audit tables permanent with the holding (DBC-23); hard rule: no passwords (none exist), tokens, nonce, amounts, ISINs, e-mail or bodies in any line (never_logged, design/backend/errors-logs/errors-detail.json S9-L4-6.2, 6.5).",
+   "output": "deviation (ADR-OBS-0001): logs go to local files inside the app sandbox (files/logs/engine.jsonl + rotations, design/backend/errors-logs/errors-detail.json S9-L5-7.1) — there is no stdout collector on a phone and nothing may leave it.",
+   "wide_events": "request_summary is the per-request summary event (operationId, status, code, durationMs); a wider event is not needed at one user's volume.",
+   "output_line": "Logs: format JSON lines (logSchema 1), levels DEBUG / INFO / WARNING / ERROR / CRITICAL (DEBUG debug builds only), retention 7 days / 5 MB, audit stream = append-only database tables."
+  },
+  "error_logging": {
+   "content": "by design (built in Implementation): an internal_error line keeps the exception type, its message (through the masks), the stack (traceback) and the fingerprint, with the code and requestId (design/backend/errors-logs/errors-detail.json S9-L4-6.14, S9-L5-7.4).",
+   "level_by_impact": "validationError, notFound, conflict, rateLimited → INFO; authRequired → WARNING; fetchFailed → WARNING; internalError → ERROR (design/backend/errors-logs/errors-detail.json S9-L3-5.7); companyLimitExceeded follows conflict (INFO) once the back-end catalog adds it (HO-OBS-01).",
+   "stack_inside": "stacks go to the log only; the Problem carries code, title and correlationId (design/backend/errors-logs/errors-detail.json S9-L4-6.11).",
+   "reference": "the reference the owner sees (correlationId) is the requestId on the log lines (design/backend/errors-logs/errors-detail.json S9-L2-4.4).",
+   "retries": "each retry is an outbound_call line with attempt; only the final failure raises the WARNING / ERROR event (design/backend/errors-logs/errors-detail.json outbound_call fields; integration S8-L2-3.18).",
+   "dead_letter": "a feedback row that fails 5 times logs outbox_failed with its outboxId, attempt and error code, and outbox_stale when it waits too long (event_catalog).",
+   "flood_guard": "repeats are throttled: any event above 100 lines a minute is written once a minute with a count (design/backend/errors-logs/errors-detail.json S9-L5-7.3).",
+   "client": "app error lines carry appVersion, Android version and device model class, never personal data — batch 6."
+  },
+  "content": {
+   "structured": "every line is one JSON object (design/backend/errors-logs/errors-detail.json S9-L4-6.8).",
+   "trace_in_every_line": "requestId on every line written while serving a request (contextvars, design/backend/errors-logs/errors-detail.json S9-L4-6.1); job lines carry the jobId.",
+   "context_fields": "adapted: service (engine) and appVersion / buildType are static context set once at start-up on the formatter (design/backend/errors-logs/errors-detail.json S9-L4-6.7), operationId names the route; no tenant (one user).",
+   "no_secrets": "never_logged + redaction at source (design/backend/errors-logs/errors-detail.json S9-L4-6.2, 6.5).",
+   "one_id_chain": "given one requestId, the request's lines and its queued job's lines can be found in the same file (one process).",
+   "no_pii": "ULIDs only; no personal data (design/backend/errors-logs/errors-detail.json S9-L4-6.10).",
+   "pseudonymous": "no user id exists (one owner, no accounts); the e-mail address is in never_logged (design/backend/errors-logs/errors-detail.json S9-L4-6.18).",
+   "no_bodies": "request and response bodies are never logged; only listed fields (design/backend/errors-logs/errors-detail.json S9-L4-6.15).",
+   "once": "logged once where handled (central handler, design/backend/errors-logs/errors-detail.json S9-L3-5.5, 5.6).",
+   "templates": "the event name is the constant; values are fields — no string-built messages (design/backend/errors-logs/errors-detail.json S9-L4-6.15).",
+   "size_limits": "by design (built in Implementation): no free text: fields are bounded by their type (ids, codes, counts); masked exception messages and stacks are capped — exact caps set with shared/logging (open in the back-end design).",
+   "runtime_level": "adapted: a release build is fixed at INFO with no switch; a debug build can raise one feature to DEBUG for 30 minutes (design/backend/errors-logs/errors-detail.json S9-L4-6.17)."
+  },
+  "security": {
+   "vocabulary": "design/backend/errors-logs/errors-detail.json S9-L4-6.12 (OWASP vocabulary per event).",
+   "what": "design/backend/errors-logs/errors-detail.json S9-L4-6.13 (login / failure, session end, validation failures, high-risk actions in the audit tables, admin actions none).",
+   "attributes": "when (ts), where (engine, appVersion), source (127.0.0.1 — the app; the request has no remote address), actor (the owner / job — audit tables), action (event / operationId), object (ids), result (status / code).",
+   "audit": "change_log and instrument_change: who (actor user / job), what (action, field, old / new), when (logged_at), object (position / instrument) — a separate stream (database), not the logs.",
+   "audit_schema": "the audit tables have one fixed schema versioned with the database (PRAGMA user_version, Liquibase changelog).",
+   "tamper": "partly met: the audit tables are append-only by trigger for history that must stay (instrument_change always; change_log for positions — rows of an unheld watching entry are deleted only by the owner's Remove, DB ADR-0003; errors-detail S9-L5-7.11); security events live in the rotating log file, which is not write-once and can be altered on a rooted phone (AR-04); reading logs needs a debug build over USB, and such a read is written in the incident note by hand (chain of custody, S9-L5-7.13) — not logged automatically by the app.",
+   "integrity": "audit = append-only database rows; logs are not hash-chained (accepted, AR-04, security design).",
+   "failure_alert": "not designed: a failure to write a log line (disk full, I/O error) is not raised to the owner; drops are counted (log_dropped) — HO-OBS-02.",
+   "time": "the phone's network time; UTC.",
+   "access": "least privilege by the Android sandbox: no other app can read the files; the Developer reads them only from a debug build over USB (design/backend/errors-logs/errors-detail.json S9-L5-7.5).",
+   "siem": "not applicable: no SIEM; security events stay in the local log and are read during an incident (security incident runbook).",
+   "detection": "named rules: auth_anomaly (repeated auth_failed — brute force on the nonce), oauth_grant_lost, malicious_host_refused (SSRF / redirect attempt), new_error_fingerprint, error_spike, config_drift — each in the event catalog.",
+   "injection": "one json.dumps object per line: newlines and control characters in values are escaped (design/backend/errors-logs/errors-detail.json S9-L4-6.8; CWE-117)."
+  },
+  "retention": {
+   "table": [
+    {
+     "stream": "application / access / security log (files/logs/engine.jsonl)",
+     "retention": "7 days and 5 MB",
+     "tier": "one local file set",
+     "basis": "NFR-OBS-001 (privacy, phone storage)",
+     "owner": "Developer"
+    },
+    {
+     "stream": "metrics_summary (same files)",
+     "retention": "7 days",
+     "tier": "same",
+     "basis": "NFR-OBS-001",
+     "owner": "Developer"
+    },
+    {
+     "stream": "debug log (debug builds only)",
+     "retention": "7 days in the debug sandbox",
+     "tier": "same",
+     "basis": "debug only",
+     "owner": "Developer"
+    },
+    {
+     "stream": "audit (change_log, instrument_change)",
+     "retention": "instrument_change: permanent; change_log: permanent for holdings (DBC-23), while the rows of an unheld watching entry are deleted when the owner removes it (DB ADR-0003, errors-detail S9-L5-7.12)",
+     "tier": "bonds.db",
+     "basis": "DBC-23 owner ruling (tax records)",
+     "owner": "Developer"
+    },
+    {
+     "stream": "failed source pages (debug folder)",
+     "retention": "7 days, last 10 files, ≤ 512 KB each",
+     "tier": "app-private folder",
+     "basis": "integration S8-L5-12.5",
+     "owner": "Developer"
+    }
+   ],
+   "per_class": "see table: debug, application, security and audit each have a written retention.",
+   "tiers": "not applicable: one local tier; all 7 days are searchable at once with jq on the debug build.",
+   "erasure": "logs hold no personal data and expire in 7 days; owner data is erased by the app's own removal flows (design/backend/errors-logs/errors-detail.json S9-L5-7.12).",
+   "legal_hold": "not applicable for a personal app; if ever needed, incident evidence is copied out with chain of custody before the 7 days pass (design/backend/errors-logs/errors-detail.json S9-L5-7.13).",
+   "deletion": "by design (built in Implementation): rotation and the start-up / midnight cleanup delete expired files; each cleanup counts the files removed in metrics_summary.",
+   "residency": "logs stay on the phone in India.",
+   "volume": "≈ 100 KB / day, ≈ 0.7 MB / 7 days, money cost 0 (telemetry-plan.json volume_estimate).",
+   "audit_backup": "audit tables are inside bonds.db, so they are backed up with it — the Drive backup is off until its proofs pass (flag DRIVE_BACKUP, SEC-P7), so today no off-device copy exists."
+  },
+  "errors_avoided": {
+   "string_only": "by design (built in Implementation): JSON fields, no free text",
+   "log_and_throw": "by design (built in Implementation): logged once at the central handler",
+   "tokens": "by design (built in Implementation): tokens and nonce in never_logged",
+   "debug_on": "by design (built in Implementation): release builds fixed at INFO",
+   "no_audit": "by design (built in Implementation): the audit tables and their append-only triggers exist in db/on-device (v001); the engine writes that fill change_log on every money write are built in Implementation",
+   "deletable": "by design (built in Implementation): logs are deletable by the app (rotation) by design, but the audit trail is append-only in the database; tampering on a rooted phone is accepted (AR-04)",
+   "no_trace_id": "by design (built in Implementation): requestId on every request line",
+   "error_for_expected": "by design (built in Implementation): expected outcomes at INFO",
+   "stack_to_user": "by design (built in Implementation): Problem carries code, title, correlationId only",
+   "bodies": "by design (built in Implementation): no bodies logged",
+   "one_stream": "by design (built in Implementation): audit separated in the database; the rest share one stream with one retention by design",
+   "email_as_id": "by design (built in Implementation): no user id; e-mail never logged",
+   "flood": "by design (built in Implementation): throttled to one line a minute with a count"
+  },
+  "gate": {
+   "level1": "1.1–1.12 decided.",
+   "groups": "groups 2–6 answered.",
+   "signed": "signed PROVISIONAL by the Developer (back-end lead and security reviewer roles) — frozen at this version."
+  }
+ },
+ "corrections_2026_12": [
+  {
+   "date": "2026-12-17",
+   "item": "\"the owner shares / exports log files on request\" (overview consumers, inputs AS-02 and business.residency, collector.yaml exporters) contradicted the back-end design: there is no export; the Developer reads logs from a debug build over USB (adb, jq on the JSON lines) and takes incident evidence with sha256 and chain of custody — the app has no export (owner ruling; design/backend/errors-logs/errors-detail.json S9-L5-7.1, 7.13). Corrected in this version; the audited batches 1–3 are not re-opened (wording only, no verdict depends on it)."
+  },
+  {
+   "date": "2026-12-17",
+   "item": "ADR-OBS-0001 (observability/adr/0001-local-telemetry-no-otel.json) says \"the Developer reads exported logs on request\"; read it as: there is no export — the Developer reads logs from a debug build over USB (errors-detail S9-L5-7.13). The ADR is a dated record and is not edited; this note is its correction."
+  },
+  {
+   "date": "2026-12-17",
+   "item": "earlier sections said the version is on every metrics_summary line (overview correlated, standards_pipeline decisions.resource / errors_avoided.service_version); the back-end spec has appVersion only on engine_started — adding it to metrics_summary is HO-OBS-03. Until then a daily line is matched to its release by date."
+  }
+ ],
+ "metrics_traces_2026_12": {
+  "note": "Metrics & Traces (checklist 11 subtab 5), 2026-12-17 — PROVISIONAL. Metrics = in-memory counters and fixed-bucket histograms in the engine, written once a day as the metrics_summary line (observability/telemetry-plan.json metric rows); traces = the requestId path plus per-dependency timing lines (outbound_call, slow_query, slow_transaction) — no spans, no sampler (ADR-OBS-0001). All by design: nothing is built yet.",
+  "metric_decisions": {
+   "naming": "metric keys inside metrics_summary use dotted feature names without a unit suffix (requests.duration, vendor.latency, process.memory …); each key's unit is in observability/semconv.json metrics and telemetry-plan.json — one namespace, nothing exported.",
+   "translation": "not applicable: no backend receives the names, so no name translation is needed (ADR-OBS-0001).",
+   "instruments": "observability/telemetry-plan.json metric rows: counter, gauge or histogram per key (16 keys).",
+   "histograms": "by design (built in Implementation): latency is recorded in fixed-bucket histograms per operation and per vendor (never averages); the daily line reports p50 / p95 read from the buckets (errors-detail metrics_summary).",
+   "exponential": "not used: fixed buckets are enough at one user's volume and keep the SLO thresholds exact (row 1.6).",
+   "buckets": "by design (built in Implementation): bucket boundaries in ms include every SLO / budget threshold exactly: 50, 100, 200 (read p95), 300 (write p95), 500 (read p99), 800 (write p99), 1000, 2000 (screen p95, NFR-PERF-001), 3000 (screen p95 at max volume, NFR-CAP-001), 3500 (cold start), 5000, 10000, 15000 (fetch p95), 30000 (fetch p99 / deadline). The daily line reports p50 / p95; the p99 budgets are checked from the raw request_summary / outbound_call lines in the release load run and device passes (20 runs per operation, inputs.json latency_budget), not from the daily line.",
+   "units": "every key carries its unit (ms, MB, count, bytes) in observability/telemetry-plan.json and observability/semconv.json; UCUM-style suffixes with the one rssMb exception (overview standards).",
+   "temporality": "a daily window: counters and histograms cover one day and reset after the daily line is written to the local log after the midnight job; an orderly shutdown writes the partial day early and the window restarts with the engine.",
+   "views": "not applicable: no SDK; the engine records only the keys listed in observability/telemetry-plan.json — nothing to drop or rename.",
+   "interval": "one interval: daily (after the midnight job), plus a partial line on orderly shutdown.",
+   "cardinality": "labels limited to operationId (50), error code (8), vendor (14), job type (≈ 8), named query (≈ 30), level (5) — never user ids, ISINs, amounts or free text. internal_error fingerprints are not a fixed list: the daily line keeps the top 20 fingerprints and counts the rest as \"other\" (HO-OBS-03).",
+   "budget": "maximum values per day, per metric key (telemetry-plan.json volume): requests.total 100, requests.errors 73, requests.duration 100, internal_error.by_fingerprint 21 (top 20 + other), security.events 4, jobs.state ≈ 32, outbox.state 6 (3 gauges + 3 daily counters, HO-OBS-05), vendor.calls 154, vendor.latency 14, db.queries ≈ 90, db.pool 5, db.transactions 3, process.memory 1, process.runtime 5, log.pipeline 10, summary.context 2 — ≈ 620 values (621 with the outbox counters) in one daily line.",
+   "exemplars": "by design (built in Implementation): adapted: each daily histogram keeps the requestId of the slowest request per operation as its exemplar, so a slow day points to one request's log lines.",
+   "output": "Metrics: naming feature.key (unit in the registry) in metrics_summary, histograms fixed buckets incl. every SLO threshold, p50 / p95 in the daily line; Traces: no spans, no sampling — requestId path + per-dependency timing lines (ADR-OBS-0001)."
+  },
+  "sampling": {
+   "policy": "no sampling: every request, error and slow call is recorded (one user's volume is small — telemetry-plan volume_estimate).",
+   "parent_based": "not applicable (ADR-OBS-0001): no spans exist — no sampler.",
+   "probability": "not applicable (ADR-OBS-0001): no spans exist — no sampling, so nothing to scale back.",
+   "red_all": "by design (built in Implementation): RED per operation is computed from every request in-process (request_summary counts and durations feed the histograms).",
+   "tail": "not applicable (ADR-OBS-0001): no spans exist — everything is kept for 7 days.",
+   "span_limits": "not applicable (ADR-OBS-0001): no spans exist — field sizes are bounded in shared/logging instead (HO-OBS-02).",
+   "retention": "the timing lines (the \"trace\" data) live 7 days with the logs; metrics_summary lines also 7 days on the phone — the quarterly review copies the numbers it needs into the review record."
+  },
+  "service_metrics": {
+   "standard": "adapted: OpenTelemetry semantic-convention meanings reused for the custom keys (http request duration ↔ requests.duration, db operation duration ↔ db.queries) — no semconv instruments (no SDK).",
+   "red": "by design (built in Implementation): per operationId: requests.total, requests.errors (by code), requests.duration (histogram).",
+   "use": "by design (built in Implementation): memory (process.memory), threads and fds (process.runtime), DB pool (db.pool: active, idle, waiting, acquire p50 / p95), log queue (log.pipeline: depth, drops), job queue (jobs.state: depth, oldest age).",
+   "golden": "by design (built in Implementation): for the engine: latency (requests.duration), traffic (requests.total), errors (requests.errors), saturation (db.pool, jobs.state, log.pipeline, memory).",
+   "error_type_on_duration": "adapted: the duration histogram is per operationId only (errors-detail metrics_summary); error counts by code live in requests.errors for the same operationId, so error rate and latency are read side by side from one daily line.",
+   "saturation": "by design (built in Implementation): queue depth (jobs.state, log.pipeline), pool wait (db.pool acquire time), rate-limit rejections (requests.errors code rateLimited, vendor 429s).",
+   "dependencies": "by design (built in Implementation): DB per named query calls / total ms / max ms (db.queries) and pool active / idle / waiting / acquire p50 / p95 (db.pool), job queue oldest age (jobs.state), vendor latency p95 (vendor.latency); no cache exists.",
+   "resilience": "by design (built in Implementation): per vendor the integration S8-L6-14.1 metrics: retries, breaker state and open time, fallbacks and fallback selectors used, deprecation headers (vendor.calls).",
+   "business": "business counts come from the database (payments recorded, positions saved, moves) and are read at the quarterly review — not telemetry metrics (one user; no rates per minute matter).",
+   "jobs": "by design (built in Implementation): jobs.state per job type: queue depth, oldest age, last run, failures over 7 days (errors-detail metrics_summary); per-run duration is on job_finished lines.",
+   "runtime": "by design (built in Implementation): gc collections per generation, threads, fds, peak RSS (runtime-detail S10-L4-7.7); no event loop (threads).",
+   "sli_metric": "defined in batch 7 (OpenSLO files): each SLI names its metric key, filter and good / total rule; the sources are marked in observability/telemetry-plan.json (sli column)."
+  },
+  "traces": {
+   "root_edge": "by design (built in Implementation): adapted: the request middleware stamps requestId and the start time first for every request, so queueing inside the engine is part of the measured duration (no gateway in front).",
+   "per_layer": "by design (built in Implementation): adapted: no spans; on the critical journeys the per-layer time is visible from request_summary (total), slow_query / slow_transaction (repository) and outbound_call (gateway) lines carrying the same requestId.",
+   "outbound": "not applicable: outbound calls to vendors carry no trace header (api-detail S4-L5-7.7); messages are in-process (queued jobs carry the requestId).",
+   "span_naming": "not applicable (ADR-OBS-0001): no spans exist — operationId (a fixed contract name) is the low-cardinality name used instead.",
+   "route": "operationId is the route template equivalent; raw paths and query values are never logged (design/backend/errors-logs/errors-detail.json).",
+   "kind_status": "not applicable (ADR-OBS-0001): no spans exist — outcome and error code are on request_summary.",
+   "dependency_spans": "by design (built in Implementation): adapted: every vendor call is one outbound_call line (vendor, host, path template, status, durationMs, attempt) and slow database statements are slow_query lines — the CLIENT-span equivalent.",
+   "async_links": "by design (built in Implementation): adapted: a queued job carries the requestId of the request that queued it (async S6-L4-9.3).",
+   "batch_links": "by design (built in Implementation): adapted: a sync run (fetch_summary) carries its jobId; each per-source fetch logs outbound_call lines with the same jobId.",
+   "long_work": "by design (built in Implementation): long jobs log per-step lines (per source, per batch) under one jobId instead of one long record.",
+   "db_safe": "query text is never logged — slow_query carries the named query id and duration only (design/backend/errors-logs/errors-detail.json).",
+   "no_sensitive": "secret and auth values (nonce, tokens, Authorization) and url query values and bodies are never logged (never_logged, errors-detail S9-L4-6.2); only allow-listed header values such as the vendor request id and Retry-After appear (semconv.json).",
+   "root_attributes": "by design (built in Implementation): engine_started carries appVersion, buildType, schemaVersion, buildCommit and buildTime (errors-detail event_catalog); the daily metrics_summary does not carry the version yet — adding appVersion and buildType to it is HO-OBS-03; build flags (DRIVE_BACKUP, DEBUG_TOOLS) are config constants, not logged today; no tenant.",
+   "trace_to_logs": "one requestId: grep / jq the 7-day file on the debug build."
+  },
+  "errors": {
+   "failed_timed": "by design (built in Implementation): every request, including failed and timed-out ones, records its duration.",
+   "timeouts": "by design (built in Implementation): timeouts have their own outcome: deadline expiry maps to its own value in request_summary / outbound_call (timeout class, integration S8-L5-7.6), distinct from server errors.",
+   "cardinality_overflow": "by design (built in Implementation): labels come from fixed lists, except internal_error fingerprints, which are capped at the top 20 per day plus \"other\"; an unknown label is dropped and counted in log.pipeline (HO-OBS-03).",
+   "missing_data": "by design (built in Implementation): a missing metrics_summary for a day (engine not run, or crash) is shown as \"no data\" in the quarterly table, never as healthy.",
+   "resets": "adapted: counters are per-day values written once a day, so there are no running counter resets to handle; a crash mid-day loses that day's partial counts (written as missing).",
+   "clock_skew": "by design (built in Implementation): one clock (the phone); a negative or impossible duration is dropped and counted in log.pipeline (HO-OBS-03)."
+  },
+  "errors_avoided": {
+   "averages": "by design (built in Implementation): percentiles from histograms, never averages",
+   "user_id_label": "no user id exists; labels from fixed lists",
+   "ids_in_names": "operationId is fixed",
+   "broken_traces": "by design (built in Implementation): one process; requestId carried into queued jobs",
+   "head_sampling": "no sampling",
+   "no_units": "every key has a unit",
+   "averaged_percentiles": "one instance — percentiles from one histogram",
+   "raw_path": "operationId, never raw paths",
+   "metrics_from_samples": "by design (built in Implementation): RED from every request",
+   "buckets_miss_slo": "by design (built in Implementation): bucket boundaries include every threshold",
+   "no_dependency_timing": "by design (built in Implementation): outbound_call and slow_query lines",
+   "metric_sprawl": "16 metric keys, each tied to a question in the telemetry plan"
+  },
+  "gate": {
+   "level1": "1.1–1.14 decided (adapted or not applicable).",
+   "groups": "groups 2–6 answered.",
+   "signed": "signed PROVISIONAL by the Developer (SRE / ops and back-end lead roles) — frozen at this version."
+  }
+ },
+ "client_ux_2026_12": {
+  "note": "Client & User Experience (checklist 11 subtab 6), 2026-12-17 — PROVISIONAL. The only client is the Flutter Android shell on the owner's phone; there is no web client (platform scope) and no Play distribution in v1 (sideloaded APK). Nothing leaves the phone (ADR-OBS-0001), so there is no crash service, RUM, ingest key or consent banner. The back-end design covers the engine only; this section designs the shell's own log (a small fixed event list in the same logs folder) — handed to the shell implementation as HO-OBS-04. The front-end design is locked and is not changed here.",
+  "decisions": {
+   "signals": "Android only: crashes and ANRs (read at the next start from ApplicationExitInfo), cold start time, engine start time, slow / frozen frames on the scroll screens in test passes; web vitals not applicable (no web client — nfr-design performance_capacity_2026_12.client_vitals.web).",
+   "crash_tool": "adapted (ADR-OBS-0001): no crash service (no Crashlytics, no Sentry) — the shell writes crash and ANR records to its own local log file; the Developer reads them over USB like the engine log.",
+   "otel_sdk": "not applicable: no client SDK — evaluated and rejected in ADR-OBS-0001 (an SDK exists to export; nothing may be exported). No vendor SDK is used, so no vendor ADR is needed.",
+   "rum": "adapted: the gap is recorded in ADR-OBS-0001 — the only \"real user\" is the owner; field data is the shell log on that one phone.",
+   "front_to_back": "by design (built in Implementation): adapted: the shell sends no traceparent; the engine makes the requestId and returns it as correlationId in every Problem; the shell writes that correlationId on its api_call_failed line, so the two files join on one id for failed calls; successful calls are only in the engine log (request_summary), joined by time (errors-detail S9-L2-4.4).",
+   "session": "by design (built in Implementation): adapted: a session = one app process (app start to process end); no session.id — every shell line carries the process start time (startedAt) as the session key; no inactivity timeout (the app lock handles idle, SEC-02).",
+   "catalog": "by design (built in Implementation): shell events (fields in telemetry-plan.json feature \"app shell (HO-OBS-04)\", registered in semconv.json under logSchema 1): shell_started (startedAt, startKind (cold / warm), timeToFirstScreenMs, appVersion, buildNumber, buildType, androidSdk, deviceModel); engine_ready (startedAt, engineReadyMs); engine_start_failed (startedAt, attempt, reason); screen_view (startedAt, route); api_call_failed (startedAt, operationId, status, code, correlationId, durationMs); flutter_error (startedAt, fatal, exceptionType, message (masked), fingerprint, stack (masked, capped), breadcrumbs); platform_error (startedAt, fatal, exceptionType, message (masked), fingerprint, stack (masked, capped), breadcrumbs); previous_exit (startedAt, exitReason (crash, crash_native, anr, low_memory, user_stop …), exitTime, description (masked, capped), trace (ANR / tombstone, masked, capped)); slow_frames (startedAt, route, framesTotal, slowFrames, frozenFrames, worstFrameMs).",
+   "consent": "adapted: no consent prompt is needed — telemetry never leaves the phone, holds no personal data and is used only to keep the app working (operational, not analytics); there is no product analytics at all.",
+   "sampling": "no sampling: every shell event is written (a few lines a day).",
+   "version_tags": "by design (built in Implementation): shell_started carries appVersion, buildNumber, Android version (SDK level) and device model; later lines in the same process carry startedAt to join to it (no repeated device fields).",
+   "kill_switch": "not applicable: no remote config (no server); the release log level is fixed, and a fix is a new release (roll forward).",
+   "output": "Clients: crash = local shell log (ApplicationExitInfo at next start, FlutterError / PlatformDispatcher handlers), RUM = none (one owner; ADR-OBS-0001), consent = not needed (nothing leaves the phone, no personal data, no analytics)."
+  },
+  "errors": {
+   "global_handlers": "by design (built in Implementation): FlutterError.onError and PlatformDispatcher.instance.onError write flutter_error / platform_error; the Android side relies on ApplicationExitInfo at the next start (a JVM uncaught handler adds nothing a crash record does not).",
+   "handled_vs_fatal": "by design (built in Implementation): caught errors are flutter_error / platform_error lines with fatal = false; process deaths are previous_exit lines (crash, ANR, native crash) — counted separately.",
+   "native": "by design (built in Implementation): native and engine crashes (CPython inside serious_python, the Flutter engine) appear as previous_exit with reason REASON_CRASH_NATIVE and its tombstone description; symbols are not uploaded anywhere — native symbol files are kept with the release build artefacts in CI for the Developer.",
+   "anr": "by design (built in Implementation): ANR reasons read from ApplicationExitInfo (REASON_ANR, with its trace when Android supplies it) on the next start and written as previous_exit.",
+   "network": "by design (built in Implementation): api_call_failed: operationId (the route template), HTTP status, error code, correlationId, durationMs — never the query string or body.",
+   "breadcrumbs": "by design (built in Implementation): the shell keeps the last 10 route names (no values) in memory and writes them on flutter_error / platform_error; route names hold no personal data.",
+   "grouping": "by design (built in Implementation): flutter_error and platform_error lines carry a fingerprint = sha256[:12] of the exception type plus the top 3 app frames (package:file → function, no line numbers), the Dart form of the engine rule (errors-detail S9-L5-7.4: type + file:function); appVersion is on shell_started, so a new fingerprint in a release is visible.",
+   "user_reference": "partial: the engine returns correlationId on every Problem, but the locked front-end design shows no reference on error screens (full error page: Try again / Go to dashboard; the crash-recovery screen is \"design needed B7\"). The Developer instead joins by time and api_call_failed. Showing the reference needs a front-end change request — HO-OBS-04 (b)."
+  },
+  "targets": {
+   "web_vitals": "not applicable: no web client (platform scope).",
+   "android_vitals": "the Android vitals lines (crash 1.09 %, ANR 0.47 %, 8 % per device) apply only to Play data (not used in v1); the local targets: 0 crashes in a 30-minute staging soak (NFR-REL-003) and 0 previous_exit crash / ANR records in the release device pass; one phone, so a per-device-model line is not applicable.",
+   "wake_locks": "the app holds no partial wake locks: telemetry does no network or background work, and v1 runs jobs while the app is running and catches up due jobs at the next start (async HO-S4-01) — no WorkManager or foreground service is designed.",
+   "frames": "NFR-CAP-003: scroll p99 frame stall ≤ 100 ms at max volume, measured in the L3 seeded-volume scroll pass (frame statistics); frozen frames are reported in the pass (slow_frames) for information — no separate target.",
+   "crash_free": "100 % crash-free sessions in the release device pass and the staging soak (NFR-REL-003); in the field, any previous_exit crash / ANR line is investigated.",
+   "startup": "targets from the NFR register, verified in the L3 device passes on the reference device (Flutter Android staging): cold open ≤ 3.5 s max (NFR-PERF-004), warm screen ≤ 2.0 s p95 (NFR-PERF-001), screen-open at max volume ≤ 3.0 s p95 (NFR-CAP-001); in normal use by design (built in Implementation): shell_started (time to first screen) and engine_ready record the start times — screen-open times are measured in the passes, not logged.",
+   "field_over_lab": "adapted: the field is one phone; targets are judged on the device passes on the reference device (the owner's phone class, 20 runs, p95) plus the shell log in normal use — no emulator-only judgement.",
+   "segments": "adapted: one owner and one phone — segments are app version (per release) and the reference device vs the older test device; country, network and device class segments are not applicable.",
+   "web_diagnostics": "not applicable: no web client.",
+   "client_api_view": "by design (built in Implementation): api_call_failed gives the client-side failures; client-side latency of every call is not logged (the engine's request_summary times them; the loopback hop is under 1 ms)."
+  },
+  "privacy": {
+   "consent_gating": "adapted: nothing is sent, so nothing waits on consent; the legal basis for keeping crash lines is the owner's own legitimate interest in a working app (personal-use app, India; DPDP Act personal-use exemption noted in security design).",
+   "scrubbing": "by design (built in Implementation): shell lines are allow-listed fields only (route names, codes, ids, times, exception types); exception messages, stacks, exit descriptions and ANR / tombstone traces pass a Dart port of the engine masks (errors-detail S9-L4-6.2, 6.5) and the field / stack caps (HO-OBS-02) before they are written — and nothing leaves the device.",
+   "ip_location": "no IP (loopback only) and no location is collected.",
+   "opt_out": "not applicable: there is no analytics to switch off; the operational log is part of the app and holds no personal data.",
+   "store_disclosure": "not applicable: no Play listing in v1; if the app is published, the Data safety form says \"no data collected or shared\" — true while ADR-OBS-0001 stands (deployment Play rules kept in view).",
+   "ingest_keys": "not applicable: no ingest endpoint and no client key.",
+   "symbols": "R8 mapping and native symbol files are kept per release with the build artefacts (HO-DEP-04), so a stack from a previous_exit or flutter_error line can be decoded by the Developer.",
+   "source_maps": "not applicable: no web code.",
+   "offline_buffer": "not applicable: nothing is sent; lines are written straight to the local file. Shell and engine share the 5 MB cap (NFR-OBS-001): engine 4 files × 1 MB + shell 1 file × 1 MB, 7 days — HO-OBS-04 (c).",
+   "battery_data": "by design (built in Implementation): no mobile data is used by telemetry; writes are small and buffered by the logger."
+  },
+  "synthetic": {
+   "probes": "not applicable: no server or public endpoint exists to probe; the external sources are probed only by the app's own fetches (the source checks are covered by integration S8 contract tests in CI, not by monitoring).",
+   "where": "not applicable: no probes.",
+   "excluded": "not applicable: no synthetic traffic.",
+   "funnels": "adapted: no product analytics; the critical journeys are measured by their end events (request_summary for save / read / lookup, fetch_summary for sync), with the save / sync success rate per day in metrics_summary — no per-step drop-off.",
+   "release_comparison": "by design (built in Implementation): per release: crash / ANR records (previous_exit) and the daily metrics are compared release to release at the quarterly review; a daily line is matched to a release by date until HO-OBS-03 adds appVersion.",
+   "rollout_gate": "adapted: staging then install (deployment ADR-0001): a staging build that crashes or misses a vital in the device pass is not promoted; a regressed release is fixed by rolling forward.",
+   "adoption": "not applicable: one phone — the installed version is known from shell_started."
+  },
+  "errors_avoided": {
+   "no_symbols": "by design (built in Implementation): R8 mappings kept per release (HO-DEP-04)",
+   "pii_in_crash": "by design (built in Implementation): route names only in breadcrumbs; masks on messages",
+   "server_only_view": "by design (built in Implementation): the shell writes its own crash / start lines",
+   "anr_ignored": "by design (built in Implementation): ANR read from ApplicationExitInfo at next start",
+   "no_version": "by design (built in Implementation): appVersion on shell_started",
+   "lab_only": "device passes on the reference device + field log",
+   "average": "p95 / max over the NFR device passes (PERF-001 warm p95, PERF-004 cold max, CAP-001 p95, CAP-003 p99)",
+   "before_consent": "nothing is sent",
+   "source_maps_public": "no web code",
+   "network_unseen": "by design (built in Implementation): api_call_failed lines",
+   "wake_locks": "no wake locks or background work",
+   "client_flood": "by design (built in Implementation): flood guard: any shell event above 100 lines a minute is written once a minute with a count (errors-detail S9-L5-7.3, HO-OBS-04 a)"
+  },
+  "gate": {
+   "level1": "1.1–1.12 decided (adapted or not applicable).",
+   "groups": "groups 2–6 answered.",
+   "signed": "signed PROVISIONAL by the Developer (front-end lead and SRE / ops roles) — frozen at this version."
+  }
+ },
+ "slo_alerting_2026_12": {
+  "note": "SLOs, Dashboards & Alerting (checklist 11 subtab 7), 2026-12-17 — PROVISIONAL. Files: observability/slo/engine.yaml, app-startup.yaml, sources.yaml (OpenSLO v1), observability/alerts/engine.yaml, sources.yaml, release-checks.yaml, observability/error-budget-policy.md, observability/dashboards/daily-summary.md, quarterly-review.md. Built on errors-detail S9-L6-8.x and integration-detail S8-L6-14.x; no pager, no Prometheus, no dashboard service (ADR-OBS-0001). Everything is evaluated by the engine or read from the local log — built in Implementation.",
+  "decisions": {
+   "sli_per_journey": "8 SLIs as good / valid events: critical-path availability, read latency, write latency (engine); cold start, engine start (app shell); lookup within deadline, identity success, feedback sent (sources).",
+   "sli_type": "request service (engine): availability + latency; pipelines (sources, outbox): freshness / coverage as \"answered within deadline\", identity success and feedback sent; storage durability is not an SLO but a hard requirement tested every release (NFR-REL-001 0 rows lost, REL-006) — a 100 % target belongs in a test, not a budget.",
+   "measurement": "engine SLIs at the server (metrics_summary, built from every request); start-up SLIs at the client (shell log); the trade-off: on loopback the server and client views differ by < 1 ms, so the server view loses nothing except failures before the engine answers — those are the client start-up SLIs. Data source: the Developer's own everyday device (errors-detail S9-L6-8.9) running a debuggable non-development build, because only a debuggable build's logs can be read over USB (S9-L5-7.13); the owner's release build cannot be read without an export — OD-OBS-1.",
+   "latency_threshold": "written as share under a threshold: 95 % of reads ≤ 200 ms, 95 % of writes ≤ 300 ms, 95 % of cold starts ≤ 3.5 s — needs a count of requests under the threshold in metrics_summary (HO-OBS-05).",
+   "targets": "from approved sources where they exist: 99.9 % critical-path availability (errors-detail S9-L6-8.5), 95 % reads ≤ 200 ms / writes ≤ 300 ms (latency budget D-BE0-1: p95), 99 % lookups within deadline, 95 % identity, 99 % feedback within 24 h (integration-detail S8-L6-14.5); adapted field targets (not NFR numbers, the NFR value is the device-pass gate): cold start 95 % within 3.5 s (PERF-004 is a max in the pass), engine start 99 % (S10-L3-5.10 one restart, REL-006 clean start tested 100 % in the pass). None is 100 %.",
+   "window": "rolling 28 days (identity: rolling 30 days, \"per month\" in S8-L6-14.5); calendar quarter only for the review report.",
+   "sla": "not applicable: no external SLA exists (one owner, no customer contract).",
+   "dependency": "the lookup SLO counts a clear 502 within the deadline as good, so it is not stricter than vendors that offer no SLA; the identity SLO (95 %) sits below the two depositories' observed availability; engine SLOs depend only on the phone (OS, file, engine).",
+   "as_code": "observability/slo/engine.yaml, app-startup.yaml, sources.yaml — OpenSLO v1 YAML in the repository, reviewed by PR.",
+   "openslo_version": "apiVersion openslo/v1 in every document; v2 (alpha) not used.",
+   "budget_policy": "observability/error-budget-policy.md: availability budget spent or Sev0 / Sev1 open → only fixes ship; decider the Developer (errors-detail S9-L6-8.9).",
+   "burn_rate": "adapted (errors-detail S9-L6-8.6): two windows, 1 day and 7 days, alert (ticket) when both burn > 2× — at a few hundred requests a day, 5-minute and 1-hour windows hold too few events, and there is no one to page; the 14.4× / 6× page pairs are not used.",
+   "alerts_as_code": "observability/alerts/engine.yaml, sources.yaml, release-checks.yaml — reviewed by PR like code.",
+   "severity": "Sev0 data lost / secret leaked — same day; Sev1 app or engine cannot serve — within 1 day; Sev2 one feature broken or a source down > 3 days — next release; Sev3 cosmetic / single failure — backlog; responder the Developer (errors-detail S9-L6-8.7).",
+   "output": "SLOs: 8 (3 engine, 2 app start-up, 3 sources), window rolling 28 days (identity 30), budget policy = only fixes ship when spent (error-budget-policy.md), alerting burn-rate = 2 windows (1 d / 7 d) at 2× as tickets — adapted for one user."
+  },
+  "slo_document": {
+   "per_service": "each SLO file carries owner, SLIs, target, window, rationale, exclusions and review date (annotations dkbt/*); approvers recorded in the file header.",
+   "queries": "by design (built in Implementation): good and valid events are jq queries in each SLO file; the metric key paths follow telemetry-plan.json, and the exact metrics_summary JSON layout is fixed with shared/logging — HO-OBS-05.",
+   "exclusions": "listed per SLO: debug builds, CI and device-pass runs (only the release build on the owner's phone counts), expected outcomes (validationError, notFound …), cancelled lookups, time while Gmail is not connected; there is no synthetic or abusive traffic and no planned maintenance.",
+   "rationale": "per SLO (dkbt/rationale): the NFR / budget it comes from.",
+   "approved": "adapted: product owner, engineering lead and SRE / ops are the same person — the Developer signs PROVISIONAL (final at the end); AGY / OpenCode review.",
+   "review_date": "quarterly, next 2027-03-31, in each file."
+  },
+  "budget": {
+   "math": "error-budget-policy.md §1: budget = (1 − target) × valid events, in events and (availability) minutes, with today's estimated volumes.",
+   "spent": "§2: only fixes ship; reliability work first until back within SLO.",
+   "single_incident": "§3: > 20 % of a 28-day budget, or any Sev0–2, → postmortem within 48 h.",
+   "exceptions": "§4: security, data-safety and vulnerability fixes, and changes that cannot burn the budget.",
+   "escalation": "§5: no one to escalate to — the Developer decides; auditor disagreements recorded in the release record (accepted limit, S9-L6-8.7).",
+   "reporting": "§6: every release (go / no-go pack) and every quarter (quarterly-review.md)."
+  },
+  "alerts": {
+   "two_classes": "by design (built in Implementation): page = shown to the owner in the app (start-up error screen, a fetchFailed row in the notifications feed); ticket = WARNING log line read at the next USB pull or release check; a lost Google grant is a setting state (not connected), not an alert (S8-L6-14.2); everything else is a summary-table line (errors-detail S9-L6-8.8).",
+   "symptoms": "pages are user symptoms only: engine did not start, database cannot open, a refresh failed, facts stale or a source blocked; causes (pool waiting, memory, drops) are table lines or tickets.",
+   "thresholds": "every threshold cites its source in the expr (S9-L6-8.2 / 8.6, S8-L6-14.2, NFR targets).",
+   "routing": "by design (built in Implementation): pages reach the owner at once in the app; tickets reach the Developer at the next USB pull / release check; one person owns both (S9-L6-8.7).",
+   "fatigue": "each rule names its action in its runbook; a rule that fired twice without action is removed or turned into a table line at the quarterly review.",
+   "burn_alerts": "ErrorBudgetBurn (1 d and 7 d, both > 2×) — adapted, no fast-burn page (low traffic, no pager).",
+   "low_traffic": "long windows (1 d / 7 d) and a minimum count (≥ 5 for ErrorSpike), so one failed request does not alert.",
+   "format": "every rule: alert, class, expr, source, for, dedupe, labels (severity, owner, service), annotations (summary, impact, runbook_url, dashboard), test.",
+   "min_duration": "every rule states \"for\": a minimum duration or counting window for rate rules (1 d / 7 d burn, 1 d spike, 10 minutes for AuthAnomaly, 24 h for blocked / breaker), and \"event-driven\" for rules that fire on a single event (start / database failure, failed run, new fingerprint) — those rely on dedupe (once per start / run / fingerprint) instead of a duration.",
+   "message": "by design (built in Implementation): the in-app alert row shows title (summary) and body (impact and since when); the runbook link is for the Developer — the owner sees plain words.",
+   "runbook_link": "every rule carries runbook_url; the runbook files are written in batch 8.",
+   "grouping": "by design (built in Implementation): source problems outside a run are collected by the midnight job into one alert naming the sources; ticket rules fire at most once a day (S8-L6-14.2, S9-L6-8.8).",
+   "inhibition": "by design (built in Implementation): EngineStartFailed and DbOpenFailed inhibit the error and summary alerts; SourceBlocked inhibits SourceDrift / SourceStale for the same source; BreakerOpenIdentity inhibits SourceBlocked / SourceStale.",
+   "no_data": "by design (built in Implementation): MetricsSummaryMissing: a day on which the app ran but wrote no metrics_summary; the summary shows NO DATA, never OK.",
+   "watchdog": "partial: there is no separate alerting path to watch — alerts are written by the engine itself; if the engine cannot run, the start-up error screen is the alert; a silent failure of the midnight job is caught by MetricsSummaryMissing only at the next debug pull.",
+   "tests": "planned: each rule gets a unit test fed with fixture metrics_summary lines or rows (apps/backend/tests/observability), alongside the per-event logging tests (S9-L6-8.12).",
+   "security": "by design (built in Implementation): AuthAnomaly routes to the Developer as security reviewer (ticket), not to the owner's feed; AGY checks the security counts in each release review (S9-L6-8.13).",
+   "dependencies": "vendor problems reach the owner only as user symptoms (24 h block, breaker open 24 h on an identity source, stale facts of a held bond, a failed run); vendor blips are table lines (vendor.calls); a lost Google grant shows as \"not connected\" in Settings.",
+   "silences": "not applicable: no planned maintenance windows (the app runs on one phone); a release install is the owner's own action."
+  },
+  "dashboards": {
+   "golden_one_page": "dashboards/daily-summary.md: traffic, errors, latency, saturation per day in one table.",
+   "one_primary": "daily-summary.md is the one health page; deep-dives link from it.",
+   "per_audience": "owner: the app's notifications feed and the quarterly status line; Developer: daily-summary.md (on-call / service) and the debug jq; review: quarterly-review.md.",
+   "owner": "every view and alert rule: owner the Developer (labels.owner).",
+   "targets_drawn": "adapted: each column header carries its target and each row a text status (OK / BREACH / NO DATA).",
+   "hierarchy": "overview → per operation → per vendor / query → raw lines of one request.",
+   "variables": "adapted: the jq takes the date range and build type; one service and one environment, so no copies.",
+   "deploy_markers": "by design (built in Implementation): the Release column and the quarterly release table; appVersion in metrics_summary is HO-OBS-03 — until then by date from GitHub Releases.",
+   "units_colours": "ms / MB / counts everywhere; status as words, no colour.",
+   "accessible": "text tables; colour never the only signal (WCAG 2.2 SC 1.4.1).",
+   "as_code": "markdown files in observability/dashboards/.",
+   "slo_dashboard": "quarterly-review.md: budget remaining and burn 1 d / 7 d per SLO.",
+   "unused": "a column or view unused in two reviews in a row is removed."
+  },
+  "errors_avoided": {
+   "static_resource_pages": "resource lines are table lines, never pages",
+   "target_100": "no SLO is 100 %; durability is a test",
+   "no_runbook": "every rule has runbook_url (files in batch 8)",
+   "one_channel": "pages in the app feed, tickets in the log",
+   "no_review": "quarterly review date in every SLO",
+   "too_many_dashboards": "one health page",
+   "policy_no_teeth": "only fixes ship when spent (go / no-go pack)",
+   "single_window": "1 d and 7 d windows",
+   "sli_far_from_user": "start-up SLIs at the client; engine SLIs on every request",
+   "sla_equals_slo": "no SLA",
+   "flapping": "\"for\" and once-a-day dedupe",
+   "dependency_pages": "vendor blips are table lines",
+   "silent_path": "MetricsSummaryMissing; start-up error screen when the engine cannot run"
+  },
+  "gate": {
+   "level1": "1.1–1.15 decided (adapted or not applicable).",
+   "groups": "groups 2–6 answered.",
+   "signed": "signed PROVISIONAL by the Developer (product owner and SRE / ops roles) — frozen at this version."
+  }
+ },
+ "open_decisions": [
+  {
+   "id": "OD-OBS-1",
+   "for": "Developer (final sign-off)",
+   "question": "Which build is measured for the SLOs? Only a debuggable build's logs can be read over USB (errors-detail S9-L5-7.13) and the app has no export (owner ruling). The deployment design (locked) defines Staging as the release-signed build with debuggable false, and the release build is never debuggable — so today no build that the SLO queries count (buildType ≠ debug) can be read. Options: (a) make only the .staging variant debuggable and use it as the Developer's everyday app on their own device (errors-detail S9-L6-8.9 \"the Developer's own device\") — needs a deployment change request (HO-DEP-01 variant settings); (b) measure a debug build on the Developer's device and drop the debug exclusion from the SLO queries (less realistic performance); (c) add an owner-started export — against the owner ruling (no export surfaces).",
+   "default": "recommended (a): debuggable .staging variant on the Developer's own device, by deployment change request; release stays non-debuggable",
+   "raised": "2026-12-17"
+  }
+ ],
+ "response_2026_12": {
+  "note": "Response Readiness (checklist 11 subtab 8), 2026-12-17 — PROVISIONAL. One-person project: the Developer is owner, on-call, incident commander and only responder (errors-detail S9-L6-8.7, accepted limit). Files: observability/runbooks/ (9 runbooks: engine-start-failed, db-open-failed, errors-spiking, auth-anomaly, telemetry-gap, source-down, source-layout-changed, google-grant-lost, release-regression); observability/runbooks/runbook-template.md, incident-note.md, postmortem.md, problem-record.md. The back-end runbooks stay where they are (design/backend/auth-security/incident-runbook.json, design/backend/integrations/integration-runbook.json) and are linked. Drills and reviews are planned here and run in Maintenance.",
+  "decisions": {
+   "definition": "incident = an unplanned break the owner notices or could notice (app cannot open, data at risk, a feature broken, a secret exposed, a source down > 3 days); problem = the cause of one or more incidents (problem-record.md, opened on a repeat); service request = an owner's wish or question (new feature, how-to) — GitHub issue, never an incident.",
+   "on_call": "adapted: no rotation, shifts, handover or pay — the Developer is the only responder; pages reach the owner in the app and tickets reach the Developer at the next USB pull or release check; the page cap is the alert noise policy (once a day per rule, errors-detail S9-L6-8.8).",
+   "primary_secondary": "not applicable: one person, no secondary and no escalation timer (accepted limit, S9-L6-8.7).",
+   "page_load": "adapted: target at most 2 owner-visible pages a week; more than that triggers an alerting review at the next release check.",
+   "readiness": "adapted: before the first release the Developer dry-runs the runbooks (drill plan) and checks USB access to the debug-capable build (adb, run-as) on the measured device (OD-OBS-1).",
+   "handoff": "not applicable: no shifts.",
+   "roles": "adapted: the Developer holds all three roles (commander, communications, scribe); the incident note (templates/incident-note.md) is the scribe's record.",
+   "command_handoff": "not applicable: one person.",
+   "severity": "Sev0 committed data lost or corrupted, or a secret leaked — same day; Sev1 the app cannot open or the engine cannot serve — within 1 day; Sev2 one feature broken or a source down > 3 days — next release; Sev3 cosmetic or a single failure — backlog (errors-detail S9-L6-8.7). Update times: Sev0 / Sev1 — the incident note updated at each step; Sev2 / Sev3 — at the fix.",
+   "declaration": "the Developer declares; criteria = the severity list; the owner may report anything and the Developer classifies it.",
+   "tooling": "adapted: one incident note file per incident (templates/incident-note.md) kept with the release record (Issues & Gate record, SEC-10); the timeline is written by hand from the log lines (the log itself is the automatic timeline); no chat channel.",
+   "communication": "adapted: no status page and no other stakeholders — the owner is the only user and is the Developer; the status lines in the incident note are the update.",
+   "support_intake": "not applicable: no support staff; the owner reports through the in-app feedback mail (when Gmail is connected) or directly to the Developer.",
+   "regulatory": "the Developer decides; India DPDP Act 2023 — personal-use exemption (security design regulation_check: Sec. 3(c)(i)); GDPR not applicable; if the app is ever published or holds another person's data, the 72-hour breach rule is re-checked (security design re-check trigger).",
+   "output": "On-call: the Developer alone (no rotation; pages in the app, tickets at the USB pull), roles: Developer = commander, communications and scribe, severities: Sev0–Sev3 (errors-detail S9-L6-8.7)."
+  },
+  "runbooks": {
+   "per_alert": "observability/runbooks/ (9 runbooks: engine-start-failed, db-open-failed, errors-spiking, auth-anomaly, telemetry-gap, source-down, source-layout-changed, google-grant-lost, release-regression) — one per rule in observability/alerts/*.yaml; written before the first release.",
+   "template": "observability/runbooks/runbook-template.md: meaning, user impact, mitigate first, confirm, fix, escalate / declare, links.",
+   "format": "markdown in the repository with fixed headings, owner, version and \"last tested\" (not yet — dry run before the first release).",
+   "mitigate_first": "every runbook starts with \"Mitigate first\" (switch off, retry, do not uninstall, do not promote) before the checks.",
+   "rollback": "adapted: the way back is roll forward — every runbook links the deployment roll-forward rule; there is no one-command rollback because Android blocks a downgrade (NFR A8).",
+   "kill_switches": "named in the runbooks where they exist: the auto-fetch toggle and disconnect Google (Settings); no remote switch exists (no server). DRIVE_BACKUP is off until its proofs pass (SEC-P7), so no runbook needs it.",
+   "escalation": "adapted: no one to wake; each runbook says when to declare and who decides (the Developer).",
+   "diagnosis": "each runbook names its jq log query and links the daily health view; there is no trace search (no spans, ADR-OBS-0001).",
+   "access": "adapted: access = USB + a debug-capable build on the measured device (OD-OBS-1); no break-glass account exists; each evidence pull is recorded in the incident note with sha256 (S9-L5-7.13).",
+   "vendors": "adapted: the public sources and Google offer no support contract or contract number (integration outline 1.3); source-down.md points to integration-runbook case 1 and to checking the source in a browser.",
+   "two_person": "adapted: one person — data-changing steps are made safe instead: never uninstall or clear data, take the pre-migration copy (HO-DEP-07) first, keep evidence before restarting; AGY / OpenCode review the postmortem.",
+   "safe_steps": "runbook steps are read-only (USB pull, jq) or owner-safe app actions; the repeated step — the USB pull command and its jq query — is written out in each runbook that needs logs.",
+   "security": "auth-anomaly.md and google-grant-lost.md route into design/backend/auth-security/incident-runbook.json (NIST SP 800-61, ISO 27001 A.5.26) with evidence preserved first."
+  },
+  "communication": {
+   "templates": "investigating / identified / monitoring / resolved lines in templates/incident-note.md.",
+   "cadence": "adapted: one person informs themself; Sev0 / Sev1 — the note updated at each step; Sev2 / Sev3 — at the fix.",
+   "stakeholders": "not applicable: no leadership, support, legal or privacy staff — the owner is the only stakeholder.",
+   "plain_language": "status lines in plain words, no internals, times in IST (UTC+05:30).",
+   "security_need_to_know": "security incidents: evidence pulled first with sha256 and chain of custody; the incident note is kept out of public places (not a public GitHub issue)."
+  },
+  "resilience": {
+   "ack_timeout": "not applicable: no pager and no second responder.",
+   "backup_channel": "adapted: owner-visible problems show in two places — the start-up error screen or notifications feed in the app, and the Settings state for Google; tickets have no second channel (they wait for the USB pull).",
+   "out_of_band": "the incident note, runbooks and design live in the repository on GitHub and the Developer's computer — independent of the phone and the app.",
+   "runbooks_reachable": "runbooks are markdown in the repository: readable on GitHub or the local clone when the app is down.",
+   "rotation": "not applicable: one person."
+  },
+  "learning": {
+   "efficacy_review": "planned for Maintenance: at each quarterly review — did each alert fire, was it acted on, did it catch a real problem (quarterly-review.md).",
+   "noise": "a rule that fired twice without action is removed or turned into a table line at that review (slo_alerting alerts.fatigue).",
+   "triggers": "postmortem when: Sev0–Sev2, any data loss, any manual data repair, one incident using > 20 % of a 28-day budget, or a detection missed (found by the owner, not an alert) — error-budget-policy.md §3.",
+   "template": "docs/operations/postmortems/postmortem.md (blameless).",
+   "content": "summary, impact, timeline, detection, root causes and contributing factors, what went well / badly, action items.",
+   "review": "reviewed by AGY / OpenCode at the next release review and kept with the release record.",
+   "actions": "every action has owner (the Developer) and due date; an open item past its date blocks the next feature release.",
+   "problems": "templates/problem-record.md — opened when the same fingerprint or alert causes a second incident within 90 days.",
+   "drills": "planned for Maintenance: before the first release and then yearly, on a debug build — force each critical alert (engine start failure, db open failure, internal_error spike, auth anomaly, source down), follow its runbook, record the time; joined with the integration and incident runbook drills.",
+   "tabletop": "planned yearly: one Sev0 scenario (bonds.db corrupt after an update) and one security scenario (Google token stolen) walked through on paper.",
+   "detect_restore": "time to detect = alert or report time − start time; time to restore = resolved time − start time — both in every incident note.",
+   "dora": "failed deployment recovery time and change failure rate from the release record (deployment design DORA measures: rework rate, releases needing a fix).",
+   "metrics": "per quarter: incidents by severity, time to detect, time to restore and repeat rate, counted from the incident notes; there is no acknowledgement step (no pager)."
+  },
+  "errors_avoided": {
+   "hero": "one person by design — mitigated by written runbooks and templates (accepted limit S9-L6-8.7)",
+   "no_commander": "the Developer is the commander",
+   "stale_runbook": "runbooks name only things that exist (phone, USB, jq); \"last tested\" date in each",
+   "blame": "blameless postmortem template",
+   "whole_team": "one named responder",
+   "root_cause_first": "mitigate first in every runbook",
+   "no_criteria": "Sev0–Sev3 criteria written",
+   "silent_status": "by design (built in Implementation): the owner sees owner-impact alerts in the app (start-up error screen, notifications feed)",
+   "actions_never_done": "open actions block the next feature release",
+   "same_platform": "runbooks and notes are off the phone",
+   "one_channel": "two in-app places; tickets wait for the pull",
+   "security_as_outage": "evidence pulled before any restart (auth-anomaly.md)"
+  },
+  "gate": {
+   "level1": "1.1–1.15 decided (adapted or not applicable).",
+   "groups": "groups 2–6 answered.",
+   "signed": "signed PROVISIONAL by the Developer (SRE / ops and service owner roles) — frozen at this version."
+  }
+ },
+ "platform_governance_2026_12": {
+  "note": "Platform, Cost & Governance (checklist 11 subtab 9), 2026-12-17 — PROVISIONAL. The \"platform\" is the phone's app-private log folder plus jq on the Developer's computer; there is no backend, vendor, bill or account (ADR-OBS-0001). Governance of the schema (semconv.json) is the part that matters here.",
+  "decisions": {
+   "backend": "per signal: logs and metrics_summary — JSON-lines files in the app sandbox (files/logs/), queried with jq on the Developer's computer after a USB pull; audit — the database tables; reason: no data may leave the phone (ADR-OBS-0001).",
+   "build_vs_buy": "decided in ADR-OBS-0001: SaaS and self-hosted stacks (OpenTelemetry Collector + a backend) compared on privacy, cost, operating load and residency; both rejected — any export breaks the owner's no-data-leaves-the-phone rule; cost 0 and no operating load for the local files.",
+   "otlp": "not applicable: no store receives OTLP (ADR-OBS-0001).",
+   "query_languages": "jq over JSON lines (logs, metrics_summary, shell lines) and SQL (sqlite3) over the audit tables; the SLO queries and the dashboard recipes are written in jq (observability/slo, dashboards).",
+   "exit": "adapted: the data is open JSON lines with a registry (semconv.json), so any future backend can read it; adopting OpenTelemetry later means mapping the registry names (the conventions were reused for meaning) — no vendor to leave.",
+   "exit_plan": "not applicable: no vendor, contract or switching charge.",
+   "due_diligence": "not applicable: no SaaS vendor.",
+   "region": "on the owner's phone in India; nothing is stored elsewhere (residency met by not moving data).",
+   "prod_separate": "each build type has its own app sandbox by applicationId (debug, staging, release — deployment design), so their logs never mix; the SLO queries also filter buildType != debug.",
+   "access": "adapted: no SSO or roles — the Android sandbox allows only the app; the Developer reads logs from a debuggable build over USB (S9-L5-7.5, OD-OBS-1).",
+   "budget": "money ceiling 0 per month for every signal (owner: the Developer); the real budgets are space and battery: ≤ 5 MB / 7 days of logs (NFR-OBS-001), engine 4 MB + shell 1 MB (HO-OBS-04 c).",
+   "output": "Backend: local JSON-lines files in the app sandbox + jq (no export, ADR-OBS-0001), region: the owner's phone (India), budget: money 0 / month; space ≤ 5 MB, 7 days."
+  },
+  "cost": {
+   "drivers": "no money drivers; the drivers of space are lines per day and line size (telemetry-plan volume_estimate).",
+   "volume": "≈ 400 lines / ≈ 100 KB a day engine, a few shell lines a day, 1 metrics_summary line with ≈ 620 values a day; ≈ 0.7 MB over 7 days (telemetry-plan.json volume_estimate).",
+   "tiers": "one tier: 7 days hot on the phone; no warm or cold tier (NFR-OBS-001); incident evidence copied off with sha256 is kept with the incident note.",
+   "sampling": "not applicable: no traces and no sampling — every line is kept within the 7-day cap.",
+   "cardinality": "by design (built in Implementation): labels from fixed lists, fingerprints capped at top 20 + other, unknown labels dropped and counted (metrics_traces errors.cardinality_overflow, HO-OBS-03).",
+   "volume_controls": "by design (built in Implementation): one service, release builds fixed at INFO (DEBUG only in debug builds), flood guard 100 lines a minute → one line with a count (errors-detail S9-L5-7.3), bounded queue drops DEBUG / INFO first.",
+   "logs_to_metrics": "by design (built in Implementation): counts that are only counted go into metrics_summary instead of stored lines; request_summary stays one line per request for debugging at ≈ 300 a day (telemetry-plan volume_estimate), far below 1,000 a minute.",
+   "allocation": "not applicable: no spend to allocate; one team.",
+   "unit_cost": "by design (built in Implementation): unit cost: 0 money; space ≈ 250 bytes per line, ≈ 100 KB a day (telemetry-plan volume_estimate), against the 5 MB cap — log bytes per day (log.pipeline bytes in metrics_summary) are a column of the daily summary and a row of the quarterly review.",
+   "focus": "not applicable: no billing data.",
+   "budget_alerts": "by design (built in Implementation): space instead of money: log.pipeline bytes and rotations are in the daily line; LogDrops (alerts/engine.yaml) fires when the cap forces drops.",
+   "commitments": "not applicable: no contracts."
+  },
+  "access": {
+   "roles": "adapted matrix: owner — no view of logs (no in-app log viewer); Developer — viewer / editor / admin / security / auditor of everything, through a debuggable build over USB; auditors (AGY, OpenCode) — read the repository (design, alert rules, SLOs) only, never device logs.",
+   "sso_mfa": "adapted: no telemetry accounts exist; the repository (where rules and dashboards live) is on GitHub with the Developer's account (2FA required by GitHub for code contributors); the phone is protected by the device lock.",
+   "sensitive_views": "audit tables and security events are on the phone only; reading them needs the device unlocked, USB debugging on and a debuggable build. There is no automatic read audit (\"who queried\" has no subject — errors-detail S9-L5-7.5); only incident pulls are recorded by hand in the incident note with sha256 (S9-L5-7.13) — routine summary pulls are not recorded.",
+   "keys": "not applicable: no ingest or query keys.",
+   "at_rest": "Android file-based encryption covers files/logs/ and bonds.db (S9-L5-7.5); SQLCipher deferred (SEC-P9).",
+   "platform_audit": "changes to alert rules, SLOs, dashboards, retention and the registry are git commits reviewed by PR (git history is the audit log).",
+   "access_review": "adapted: one person; at each quarterly review the Developer checks which devices have USB debugging enabled and which debuggable builds are installed, and removes old ones."
+  },
+  "reliability": {
+   "redundancy": "not applicable: no Collector or gateway; the writer is in-process.",
+   "watchdog": "partial: no independent watchdog exists — the alert path is the app itself; MetricsSummaryMissing (at the USB pull) and the start-up error screen are the only self-checks (slo_alerting alerts.watchdog).",
+   "loss_budget": "written in standards_pipeline_2026_12.pipeline_errors.loss_budget (with drop_policy and flush): DEBUG / INFO best effort with counted drops, WARNING / ERROR no loss except a process kill, audit zero loss; by design (built in Implementation): watched by log.pipeline drops in the daily line (LogDrops alert).",
+   "platform_slos": "not applicable: no telemetry platform to run; alert delivery is in-process (same moment as the event).",
+   "failure_domain": "shared on purpose: the log lives on the phone it observes; the start-up error screen covers the case where the engine cannot run, and a lost phone loses only 7 days of logs (data backup is a separate design, SEC-P7) — accepted.",
+   "degraded": "when the engine is down the shell still writes its own log (HO-OBS-04) and shows the start-up error; when storage is full the queue drops DEBUG / INFO first and counts the drops.",
+   "restorable": "every rule, SLO, dashboard recipe, runbook and the registry are files in the repository — nothing to restore from a backend.",
+   "capacity": "by design (built in Implementation): capacity = the 5 MB cap (engine 4 MB + shell 1 MB, HO-OBS-04 c; the debug failed-pages folder has its own cap, ≤ 10 files × 512 KB, debug builds only): ≈ 0.7 MB used for 7 days at today's estimate (≈ 14 %); reviewed quarterly from log.pipeline bytes (quarterly-review.md) — log.pipeline counts the engine file; the shell file size is read from the pulled folder (ls -l)."
+  },
+  "governance": {
+   "schema_versioned": "semconv.json is versioned (version line, check_versions.py) and changes by PR; a rename or removal goes through change control and is listed in the PR (logSchema bumped on a breaking change).",
+   "registry_ci": "by design (built in Implementation): a CI check compares semconv.json with the back-end event catalog and telemetry-plan.json on every change (HO-OBS-06).",
+   "live_check": "by design (built in Implementation): the per-event logging tests (errors-detail S9-L6-8.12) assert each emitted line against semconv.json (HO-OBS-06).",
+   "semconv_upgrade": "adapted: no OpenTelemetry semantic-conventions dependency; the registry pins logSchema 1 and records the OTel reference version at the first release; a change of meaning bumps logSchema and lists affected SLO queries, alerts and dashboards in the PR.",
+   "deprecation": "a field, event or metric is first marked stability \"deprecated\" in semconv.json with a \"replacedBy\" entry, kept for one release, then removed; the PR lists the affected SLO, alert and dashboard files (shape defined in semconv.json deprecation_rule).",
+   "owner_label": "owner Developer on every registry entry, alert rule (labels.owner), SLO (dkbt/owner) and dashboard file.",
+   "platform_product": "not applicable: no platform team and no service teams.",
+   "cadence": "quarterly (next 2027-03-31): standards, space budget, SLOs, alerts, dashboards.",
+   "maturity": "current: level 1 by design (structured local logs, daily metrics, runbooks; nothing built yet); target at first release: level 2 — every planned event emitted and tested, SLOs computed from real data, alerts firing in the app; no plan to go beyond local telemetry (ADR-OBS-0001).",
+   "ai": "not applicable: the app uses no AI model."
+  },
+  "errors_avoided": {
+   "surprise_bill": "no bill exists",
+   "tool_sprawl": "one format and one tool (jq)",
+   "everyone_admin": "only the Developer with a debuggable build can read logs",
+   "no_watchdog": "partly: MetricsSummaryMissing and the start-up screen only",
+   "retention_forever": "7 days / 5 MB",
+   "no_exit": "open JSON lines + registry",
+   "shared_fate": "accepted: on the phone by design",
+   "query_key_in_client": "no keys exist",
+   "prod_test_mixed": "one sandbox per build type; SLO queries filter debug",
+   "silent_drift": "registry versioned; CI check planned (HO-OBS-06)",
+   "cost_without_owner": "no cost; the space budget has an owner",
+   "access_never_reviewed": "quarterly device / build check"
+  },
+  "gate": {
+   "level1": "1.1–1.12 decided (adapted or not applicable).",
+   "groups": "groups 2–6 answered.",
+   "signed": "signed PROVISIONAL by the Developer (observability owner and product owner roles) — frozen at this version."
+  }
+ },
+ "lock_2026_12": {
+  "note": "Observability lock (checklist 11 subtab 10), 2026-12-17 — LOCKED WITH CONDITIONS, PROVISIONAL (signed by PM (Claude) under the Developer's delegation; the Developer signs once at the end). Record: observability/lock-record.json.",
+  "gates": {
+   "batches": "subtab gates 1–9 closed by both auditors (docs/reviews/obs-design/batch01…09, each \"CLOSED 2026-12-17 (both auditors PASS)\"); each gate's \"signed\" row stays pending for the final signature.",
+   "other_locks": "aligned with conditions: contract error codes — 8 incl. companyLimitExceeded, missing from the back-end catalog (HO-OBS-01); back-end events — all 49 catalog events in semconv.json, extensions requested by change request (HO-OBS-02 / 03 / 05); NFR targets — SLOs and budgets cite NFR-PERF-001 / 004, CAP-001 / 003, REL-003 / 005 / 006, OBS-001 / 002 / 003 (adapted field targets named); deployment — roll-forward rule applied everywhere, staging debuggability conflict recorded (OD-OBS-1, HO-OBS-07); security — AR-04, SEC-P7, SEC-P9, regulation_check cited.",
+   "no_tbd": "no TBD, TODO or blank in any design or YAML file (grep); the templates hold <placeholders> by purpose and the quarterly-review tables are empty by purpose (filled each quarter)."
+  },
+  "baseline": {
+   "inputs": "observability/inputs.json (IN-01…16 with source versions).",
+   "plan_registry": "observability/telemetry-plan.json and semconv.json, versioned; registry = semconv.json (fields, events, metrics, deprecation_rule).",
+   "slo": "observability/slo/engine.yaml, app-startup.yaml, sources.yaml — 8 SLOs, every critical journey covered (traceability table).",
+   "budget_policy": "observability/error-budget-policy.md (signed PROVISIONAL).",
+   "alerts_runbooks": "observability/alerts/*.yaml (16 rules) and observability/runbooks/*.md (9) — every rule has exactly one runbook.",
+   "dashboards": "observability/dashboards/daily-summary.md (primary + service + dependency views), quarterly-review.md (SLO view) — as code.",
+   "pipeline": "observability/collector.yaml (in-process pipeline, redaction order, drop policy; no sampling).",
+   "response": "response_2026_12 (severity matrix, one-person on-call model), the templates (incident note with status templates in docs/operations/incidents/, postmortem in docs/operations/postmortems/, problem record in docs/operations/problems/, runbook template in observability/runbooks/).",
+   "platform": "ADR-OBS-0001 (backend, sampling, exit), retention table (logs_events_2026_12.retention), role matrix (platform_governance_2026_12.access.roles).",
+   "signed_tag": "partial: file checksums (sha256) are in the lock record; the repository's release tags are made by release.yml and are not GPG-signed — signing tags is not set up (deployment open item HO-DEP-02 tag protection).",
+   "tag": "the release tag of the landing that carries this record (release.yml) marks the locked set."
+  },
+  "audits": {
+   "functional": "every input traced: journeys → SLOs (traceability table), NFR targets → SLOs / release checks, security events → AuthAnomaly / runbooks, retention rules → retention table; IN-01…16 each used in a section (batch 2).",
+   "physical": "the files listed in lock-record.json files[] with sha256 are exactly the files under observability/ except the record itself.",
+   "traceability": "journey → SLI → SLO → alert → runbook → dashboard: lock-record.json traceability (7 rows).",
+   "names": "checked by script at the lock: all telemetry-plan events and metrics are in semconv.json; all 49 back-end catalog events are in semconv.json; every alert rule's runbook and dashboard file exists; every event name in alert expressions and runbook queries is in semconv.json (log_write_failed registered at the lock); the SLO query sub-keys (reads.le200, vendor.lookups, outbox.sentToday …) are the metrics_summary layout requested by HO-OBS-05 (a).",
+   "standards": "partial: the standards register O1–O32 is the references list of tools/checklists/design/11_observability.json, and each checkpoint there carries its standard citation by name; the batch records (docs/reviews/obs-design/batch01…10) carry the verdict and evidence path per checkpoint id, so a row's standard is found through its id in the checklist — there is no separate O-id column in the records.",
+   "glossary": "13 observability terms added to docs/planning/glossary.csv as active, approved PROVISIONAL at this lock; \"Alert rule\" and \"Incident severity\" named apart from the existing \"Alert\" (feed row) and \"Severity order\"; metrics_summary uses the existing term \"Metrics summary\" (no duplicate); \"Problem record\" has no alias, so it does not collide with \"Problem\" (the error body)."
+  },
+  "readiness": {
+   "golden": "dashboards/daily-summary.md defined as code; going live is checked in Maintenance.",
+   "journeys": "every critical journey has planned structured logs (request_summary, fetch_summary, shell lines) and the requestId path (no spans by design, ADR-OBS-0001).",
+   "page_runbooks": "every page / ticket rule has a runbook with mitigation, escalation and the roll-forward link.",
+   "alert_tests": "a unit test is planned per rule (test field in each rule; HO-OBS-05 c).",
+   "drills": "planned in response_2026_12.learning.drills (before the first release, then yearly).",
+   "security_review": "logging, redaction, access and retention reviewed by AGY (security reviewer) across batches 3, 4, 6 and 9.",
+   "privacy_review": "adapted: the Developer as privacy lead approved the data inventory (no personal data in any signal; never_logged); no DPIA — DPDP personal-use exemption, GDPR not applicable (security design regulation_check).",
+   "on_call": "adapted: one responder, no rotation (EX-05); readiness = runbook dry run before the first release.",
+   "cost": "pending: money 0; space budget 5 MB / 7 days — approval by the budget owner (the Developer) at the final signature.",
+   "risks": "lock-record.json open_risks.",
+   "exceptions": "lock-record.json exceptions (EX-01…08) with reason, approver and review / expiry."
+  },
+  "handoff": {
+   "implementation": "the emit list per feature is telemetry-plan.json (feature column) — each back-end feature spec and the shell build read their rows; HO-OBS-02 … 06.",
+   "maintenance": "Monitor Setup / Monitoring receive dashboards/, alerts/, runbooks/, slo/, error-budget-policy.md and the drill plan.",
+   "security": "the security stream (auth_failed, auth_anomaly, oauth_callback_rejected, malicious_host_refused, oauth_grant_lost) and detection rules go with the security design (incident-runbook.json).",
+   "accepted": "pending: the receiving roles are the Developer — acceptance is part of the final signature.",
+   "change_control": "after the lock a change is a change request: new version of the file(s), re-run of the affected subtab gate, a new release tag.",
+   "classes": "minor (a threshold, a column, a runbook step) — Developer, recorded in the PR; major (a new SLO, a new backend, a logSchema break, a new alert class) — Developer plus both auditors' review before merge.",
+   "rerun": "a changed subtab re-runs its own batch audit before the new tag.",
+   "emergency": "an alert rule may be changed during an incident; the change is recorded in the incident note and brought back to the repository within 2 days.",
+   "drift": "planned for Maintenance: at each release, the alert rules and SLO keys built into the app are compared with observability/alerts and slo (the built code is generated from or tested against these files — HO-OBS-05 c, HO-OBS-06).",
+   "reopen": "a new critical journey, a server or publication (ADR-OBS-0001 trigger), a major incident finding, a logSchema break."
+  },
+  "errors_avoided": {
+   "open_gates": "all 9 gates closed by both auditors before this lock",
+   "untagged": "release tag + sha256 list",
+   "no_owner": "owner Developer on every rule",
+   "no_handoff": "handoff section with files per receiver",
+   "engineering_only": "product, security, privacy and budget roles listed as signers (PROVISIONAL now, final at the end)",
+   "no_traceability": "traceability table",
+   "exceptions_no_expiry": "each exception has a review / expiry",
+   "before_input_locks": "contract, back-end, NFR, security and deployment are locked; their pending changes are change requests listed as open items",
+   "baseline_not_deployed": "nothing is deployed yet; drift check planned"
+  }
+ }
+}

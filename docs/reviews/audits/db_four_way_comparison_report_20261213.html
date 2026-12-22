@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DK Bond Tracker — 4-Way Database Design Comparison &amp; Golden Schema Blueprint (2026-12-13)</title>
+<style>
+  :root {
+    --bg: #eff2f5;
+    --card: #ffffff;
+    --surface-soft: #f6f8fa;
+    --ink: #18212c;
+    --muted: #55606e;
+    --line: #cfd7e2;
+    --accent: #28595b;
+    --accent-soft: #eaf3ef;
+    --pass: #067647;
+    --pass-bg: #ecfdf3;
+    --warn: #b54708;
+    --warn-bg: #fffaeb;
+    --fail: #b42318;
+    --fail-bg: #fef3f2;
+    --info: #1d4ed8;
+    --info-bg: #eff6ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.55;
+  }
+  main { max-width: 1240px; margin: 0 auto; padding: 32px 24px 80px; }
+  header.hero {
+    background: linear-gradient(135deg, #1f4648 0%, #28595b 65%, #346f72 100%);
+    color: #fff;
+    border-radius: 14px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 24px rgba(24, 33, 44, 0.08);
+  }
+  header.hero h1 { margin: 0 0 8px; font-size: 1.85rem; line-height: 1.25; }
+  header.hero .sub { opacity: 0.92; font-size: 0.96rem; margin-bottom: 14px; }
+  header.hero .meta-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  header.hero .pill {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.24);
+    border-radius: 999px;
+    padding: 3px 12px;
+    font-size: 0.82rem;
+  }
+  h2 {
+    font-size: 1.35rem;
+    margin: 40px 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--line);
+    color: var(--accent);
+  }
+  h3 { font-size: 1.08rem; margin: 22px 0 8px; color: var(--ink); }
+  p, li { font-size: 0.95rem; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin: 14px 0;
+  }
+  .callout {
+    border-left: 5px solid var(--accent);
+    background: var(--card);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-top: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .callout.warn { border-left-color: var(--warn); background: var(--warn-bg); }
+  .callout.pass { border-left-color: var(--pass); background: var(--pass-bg); }
+  .callout.fail { border-left-color: var(--fail); background: var(--fail-bg); }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin: 16px 0;
+  }
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .stat .label { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }
+  .stat .num { font-size: 1.55rem; font-weight: 800; color: var(--accent); margin: 4px 0; }
+  .stat .desc { font-size: 0.85rem; color: var(--muted); }
+  .stat.winner { border: 2px solid var(--accent); background: var(--accent-soft); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card);
+    font-size: 0.88rem;
+    margin: 12px 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  th, td {
+    border: 1px solid var(--line);
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #e8eef2; font-weight: 700; color: var(--ink); }
+  tr:nth-child(even) td { background: #fafbfc; }
+  code {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.84em;
+    background: #eef2f6;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  pre {
+    background: #18212c;
+    color: #f2f4f8;
+    padding: 14px 16px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-size: 0.83rem;
+    line-height: 1.45;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .b-pass { background: var(--pass-bg); color: var(--pass); border: 1px solid #a6f4c5; }
+  .b-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #fedf89; }
+  .b-fail { background: var(--fail-bg); color: var(--fail); border: 1px solid #fecdca; }
+  .b-info { background: var(--info-bg); color: var(--info); border: 1px solid #bfdbfe; }
+  .b-winner { background: var(--accent); color: #fff; }
+  .toc { columns: 2; column-gap: 24px; }
+  .toc ol { margin: 6px 0 0 18px; padding: 0; }
+  .toc li { margin: 4px 0; }
+  .toc a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  .toc a:hover { text-decoration: underline; }
+  .score-bar-wrap { width: 100%; background: #e5e7eb; border-radius: 999px; height: 10px; overflow: hidden; margin-top: 4px; }
+  .score-bar { height: 100%; background: var(--accent); border-radius: 999px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 860px) {
+    .two-col { grid-template-columns: 1fr; }
+    .toc { columns: 1; }
+  }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .filter-btn {
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .small { color: var(--muted); font-size: 0.84rem; }
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.83rem; }
+</style>
+</head>
+<body>
+<main>
+
+<header class="hero">
+  <h1>DK Bond Tracker — 4-Way Database Design Evaluation &amp; Golden Schema Blueprint</h1>
+  <div class="sub">
+    Independent technical, requirement-traceability (RTM/PRD), contract, security, and industry-standard comparison across
+    <code>db-claude</code>, <code>wt-agy</code>, <code>wt-kimi</code>, and <code>wt-fb</code>.
+  </div>
+  <div class="meta-pills">
+    <span class="pill">Date: 2026-12-13</span>
+    <span class="pill">Baseline: feat @ 5de17f57 · OpenAPI v0.2.9 (41 paths / 50 ops)</span>
+    <span class="pill">RTM: 250 / 256 PRD + 48 DBC rules + 226 FI</span>
+    <span class="pill">Checklist: 05_database.json (13 subtabs / 1,222 CPs)</span>
+  </div>
+</header>
+
+<nav class="card">
+  <strong>Report Contents</strong>
+  <div class="toc">
+    <ol>
+      <li><a href="#s1">Executive Verdict: Select vs. Combine?</a></li>
+      <li><a href="#s2">Weighted Scorecard &amp; Worktree Snapshots</a></li>
+      <li><a href="#s3">Authoritative Requirement &amp; Contract Baseline</a></li>
+      <li><a href="#s4">Structural &amp; Lifecycle Comparison (All 4 Worktrees)</a></li>
+      <li><a href="#s5">32-Point Capability, RTM &amp; Contract Coverage Matrix</a></li>
+      <li><a href="#s6">Enum &amp; Type System Alignment (<code>shared-conventions.json</code>)</a></li>
+      <li><a href="#s7">Deep Dive per Worktree (Strengths, Gaps &amp; Risks)</a></li>
+      <li><a href="#s8">Industry Standards &amp; Engineering Evaluation</a></li>
+      <li><a href="#s9">Cross-Worktree Contradictions &amp; Decisions Needed</a></li>
+      <li><a href="#s10">Combined Golden Database Design (<code>db-baseline-2.0.0</code> Blueprint)</a></li>
+    </ol>
+  </div>
+</nav>
+
+<!-- SECTION 1 -->
+<h2 id="s1">1. Executive Verdict: Select One or Combine All Four?</h2>
+
+<div class="callout pass">
+  <strong>Decision Recommendation: Select <code>db-claude</code> as the Core Architectural Base + Combine 7 Targeted Enhancements from <code>wt-agy</code>, <code>wt-kimi</code>, and <code>wt-fb</code>.</strong>
+  <p style="margin:8px 0 0;">
+    <strong>Do NOT merge the 15-table branches blindly, and do NOT replace <code>db-claude</code> with any of the other three.</strong>
+    <code>db-claude</code> (<code>d8850101</code>) is overwhelmingly the most complete, normalized, SQLite-native, and production-verified database design in the repository: it is the <strong>only</strong> worktree that completed all 12 database lifecycle subtabs (<code>05_database.json</code>), generated real SQLite <code>STRICT</code> DDL + Liquibase changelogs + 60 enforcement triggers + 2 derived views + 120 passing pytest tests, and passed dual-auditor reviews (AGY + OpenCode).
+  </p>
+  <p style="margin:8px 0 0;">
+    <strong>However, combining beats pure single-selection:</strong> our independent audit identified <strong>7 high-value contract/operational elements</strong> present in <code>wt-agy</code>, <code>wt-kimi</code>, and <code>wt-fb</code> (plus 2 subtle defects in <code>db-claude</code>, notably non-deduplicating <code>NULL</code> keys on <code>alert</code> and missing <code>has_auto_fetch_consent</code> / <code>fetch_run.job_run_id</code>) that should be folded into <code>db-claude</code> via one final additive change request (<code>CR-012</code>) to establish the unified <strong>Golden Database Design (<code>db-baseline-2.0.0</code>)</strong>.
+  </p>
+</div>
+
+<div class="grid">
+  <div class="stat winner">
+    <div class="label">1st · Recommended Base</div>
+    <div class="num">db-claude · 94 / 100</div>
+    <div class="desc">17 tables · 232 cols · 60 triggers · 2 views · Liquibase · 120/120 pytest pass · Dual-audited</div>
+  </div>
+  <div class="stat">
+    <div class="label">2nd · Best 15-Table Design</div>
+    <div class="num">wt-agy · 76 / 100</div>
+    <div class="desc">15 tables · 223 cols · 35 indexes · 137 CHECKs · Strong contract/v1.1 tracking · No DDL/tests</div>
+  </div>
+  <div class="stat">
+    <div class="label">3rd · Cleanest Enums/Types</div>
+    <div class="num">wt-kimi · 66 / 100</div>
+    <div class="desc">15 tables · 194 cols · 29 indexes · Strong camelCase enums &amp; holding dates · Open G-02..G-08</div>
+  </div>
+  <div class="stat">
+    <div class="label">4th · Minimalist 15-Table</div>
+    <div class="num">wt-fb · 57 / 100</div>
+    <div class="desc">15 tables · 173 cols · 25 indexes · Stored JSON blob &amp; derived status · Extra PII risk</div>
+  </div>
+</div>
+
+<!-- SECTION 2 -->
+<h2 id="s2">2. Weighted Scorecard &amp; Worktree Snapshots</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Evaluation Dimension (Weight)</th>
+      <th>db-claude (<code>d8850101</code>)</th>
+      <th>wt-agy (<code>18427061</code>)</th>
+      <th>wt-kimi (<code>97d607d5</code>)</th>
+      <th>wt-fb (<code>cc3d7f61</code>)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. RTM, PRD &amp; Business Rule Coverage (25%)</strong></td>
+      <td><strong>24 / 25</strong> <span class="badge b-pass">96%</span><br><span class="small">304/304 reqs, 330 ACs, 38 enforced rules; only <code>has_auto_fetch_consent</code> &amp; <code>job_run</code> link missing; <code>WL-D6</code> intentionally deferred via <code>DBC-01</code>/<code>DBC-H4</code>.</span></td>
+      <td><strong>22 / 25</strong> <span class="badge b-pass">88%</span><br><span class="small">256/256 PRD rows, explicit <code>v1.1</code> deferrals; lacks <code>issuer_company</code> limit/dedup &amp; supertype.</span></td>
+      <td><strong>18 / 25</strong> <span class="badge b-warn">72%</span><br><span class="small">Strong holding/payment coverage, but lacks <code>data_source</code> TTL/rate/retry, <code>field_sources</code>, <code>error_code</code>, <code>dissenting_rating</code>.</span></td>
+      <td><strong>16 / 25</strong> <span class="badge b-warn">64%</span><br><span class="small">Missing <code>dissenting_rating</code>, <code>liquidity_grade</code>, <code>priority_rank</code>, <code>error_code</code>, early-exit payment fields.</span></td>
+    </tr>
+    <tr>
+      <td><strong>2. Normalization &amp; Data Integrity (20%)</strong></td>
+      <td><strong>19 / 20</strong> <span class="badge b-pass">95%</span><br><span class="small">3NF/BCNF/5NF: <code>issuer_company</code>, <code>bond_position</code> supertype, composite PK on <code>source_snapshot</code>, 231 CHECKs, 60 triggers. Minor: <code>alert</code> NULL unique gap.</span></td>
+      <td><strong>16 / 20</strong> <span class="badge b-pass">80%</span><br><span class="small">Decomposed <code>source_snapshot</code>, 137 CHECKs, <code>alert_dedup_key</code>. Lacks company entity &amp; supertype; duplicates <code>exit_reason</code> &amp; derived <code>fetch_run.is_stale</code>.</span></td>
+      <td><strong>15 / 20</strong> <span class="badge b-warn">75%</span><br><span class="small">Clean 3NF 15-table split &amp; decomposed snapshots; redundant <code>currency_code='INR'</code>; logical <code>unique:true</code> bug (G-02).</span></td>
+      <td><strong>11 / 20</strong> <span class="badge b-fail">55%</span><br><span class="small">Violates 1NF in <code>source_snapshot</code> (JSON blob), stores derived <code>holding_status</code>, puts <code>yield</code> on <code>bond_instrument</code>.</span></td>
+    </tr>
+    <tr>
+      <td><strong>3. Contract &amp; Enum Alignment (15%)</strong></td>
+      <td><strong>13 / 15</strong> <span class="badge b-pass">87%</span><br><span class="small">All stored enums match <code>shared-conventions.json</code>; 368 contract mappings. Omits stored <code>scheduled_gross</code>/<code>expected_net</code> &amp; separate consent flag.</span></td>
+      <td><strong>14 / 15</strong> <span class="badge b-pass">93%</span><br><span class="small">477/477 contract field mappings, includes <code>ErrorCode</code>, <code>has_auto_fetch_consent</code>, <code>scheduled_gross</code>, <code>expected_net</code>.</span></td>
+      <td><strong>12 / 15</strong> <span class="badge b-warn">80%</span><br><span class="small">100% camelCase enum match for stored enums, includes <code>tracking_start/end</code> &amp; <code>maturity_payout</code>, missing <code>ErrorCode</code>.</span></td>
+      <td><strong>11 / 15</strong> <span class="badge b-warn">73%</span><br><span class="small">Stores <code>SyncState</code> &amp; <code>BondStatus</code> enums directly, missing <code>ErrorCode</code> and payment exit fields.</span></td>
+    </tr>
+    <tr>
+      <td><strong>4. SQLite <code>STRICT</code> &amp; Industrial Engine Fit (15%)</strong></td>
+      <td><strong>15 / 15</strong> <span class="badge b-pass">100%</span><br><span class="small">17/17 <code>STRICT</code> tables, <code>TEXT</code>/<code>INTEGER</code> only, integer paise &amp; ×10,000 rates, WAL + <code>secure_delete=ON</code> + <code>trusted_schema=OFF</code>, 41 indexes.</span></td>
+      <td><strong>10 / 15</strong> <span class="badge b-warn">67%</span><br><span class="small">35 indexes &amp; good <code>*_minor</code> paise, but uses <code>DATE</code>/<code>DATETIME</code> (incompatible with <code>STRICT</code> without rewrite) and <code>TEXT</code> decimal rates.</span></td>
+      <td><strong>10 / 15</strong> <span class="badge b-warn">67%</span><br><span class="small">29 indexes &amp; integer rates/money, but uses <code>DATE</code>/<code>DATETIME</code> in <code>physical_erd.json</code>; no <code>STRICT</code> DDL/PRAGMAs.</span></td>
+      <td><strong>9 / 15</strong> <span class="badge b-warn">60%</span><br><span class="small">25 indexes &amp; integer paise/bp, uses <code>TIMESTAMP</code>/<code>DATE</code>; no <code>STRICT</code> DDL/PRAGMAs.</span></td>
+    </tr>
+    <tr>
+      <td><strong>5. Migrations, Security &amp; Governance (15%)</strong></td>
+      <td><strong>13 / 15</strong> <span class="badge b-pass">87%</span><br><span class="small">Liquibase master + <code>v001/</code> SQL, <code>migrate.py</code>, <code>row_version</code> concurrency, Governance/Ops/Verification packs, 11 ADRs. Minor: backup <code>records_ingested</code> &amp; phone step-8 GO open.</span></td>
+      <td><strong>8 / 15</strong> <span class="badge b-warn">53%</span><br><span class="small">Strong <code>tables.md</code> &amp; hand-over notes, 4 ADRs; no Liquibase, no Governance/Ops docs, no triggers/PRAGMAs.</span></td>
+      <td><strong>6 / 15</strong> <span class="badge b-fail">40%</span><br><span class="small">4 ADRs &amp; dictionary/coverage; no Liquibase, no SQL export, no Governance/Ops packs.</span></td>
+      <td><strong>5 / 15</strong> <span class="badge b-fail">33%</span><br><span class="small">4 ADRs; extra unrequired PII (<code>drive_account_email</code>, <code>contact_email</code>); no Liquibase or Governance/Ops packs.</span></td>
+    </tr>
+    <tr>
+      <td><strong>6. Verification, Testing &amp; Checklist Gates (10%)</strong></td>
+      <td><strong>10 / 10</strong> <span class="badge b-pass">100%</span><br><span class="small">12/12 subtabs, 120 pytest tests + 34 subtests PASS, 30k-row restore drill, EXPLAIN plans (&le;12.6ms), <code>config_audit</code> PASS, dual-audited.</span></td>
+      <td><strong>6 / 10</strong> <span class="badge b-warn">60%</span><br><span class="small">4/12 subtabs (Conceptual/Logical/Physical/Coverage); <code>:memory:</code> smoke test only; no dual-auditor passes.</span></td>
+      <td><strong>5 / 10</strong> <span class="badge b-fail">50%</span><br><span class="small">4/12 subtabs; open <code>G-05..G-08</code> (no audits, no EXPLAIN, no SQL tests).</span></td>
+      <td><strong>5 / 10</strong> <span class="badge b-fail">50%</span><br><span class="small">4/12 subtabs; no tests, no audits, no EXPLAIN baseline.</span></td>
+    </tr>
+    <tr style="background:#eaf3ef; font-weight:700;">
+      <td><strong>TOTAL WEIGHTED SCORE (100%)</strong></td>
+      <td><strong>94 / 100</strong> <span class="badge b-winner">SELECT AS BASE</span></td>
+      <td><strong>76 / 100</strong> <span class="badge b-info">MINE FOR UPGRADES</span></td>
+      <td><strong>66 / 100</strong> <span class="badge b-warn">REFERENCE ONLY</span></td>
+      <td><strong>57 / 100</strong> <span class="badge b-fail">DO NOT SELECT</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- SECTION 3 -->
+<h2 id="s3">3. Authoritative Requirement &amp; Contract Baseline Checked</h2>
+<p>Every worktree was audited directly against the current repository specifications on <code>feat</code> (<code>5de17f57</code>) and the worktree-resident governance/design docs:</p>
+<div class="two-col">
+  <div class="card">
+    <h3>Product &amp; Requirement Sources</h3>
+    <ul>
+      <li><strong>Global PRD &amp; RTM:</strong> <code>docs/planning/dk_bond_tracker_global_prd_20261130.json</code> &amp; <code>dk_bond_tracker_global_rtm_20261130.json</code> (250 core requirements across 10 areas + 6 Data Sources <code>DS-01..06</code> = <strong>256 PRD rows</strong>).</li>
+      <li><strong>Feature Inventory &amp; Matrix:</strong> <code>docs/planning/feature-inventory.html</code> (<code>FEAT-001..FEAT-226</code>) &amp; <code>traceability-matrix.csv</code> (226 rows).</li>
+      <li><strong>Database Core Rules PSRS:</strong> <code>db-claude/docs/requirements/db_claude_core_rules_psrs_20261209.json</code> (<strong>48 rules</strong>: <code>DBC-01..44</code> MVP + <code>DBC-H1..H4</code> coming-soon/v1.1).</li>
+      <li><strong>ISIN Autofetch PSRS (Roadmap v1.1):</strong> <code>isin_autofetch_psrs_20261112.json</code> (38 reqs: <code>AF</code>, <code>LIQ</code>, <code>PC</code>, <code>PV</code>, <code>TDS</code>).</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Contracts, Architecture &amp; Standards</h3>
+    <ul>
+      <li><strong>API &amp; Layer Contracts:</strong> <code>contracts/openapi.yaml</code> (OAS 3.1.1 <strong>v0.2.9</strong>, 41 paths, 50 ops), <code>contracts/schemas/*.json</code> (14 schemas), <code>contracts/shared-conventions.json</code> (14 enums), <code>contracts/layer_contract.json</code> (CSR + UoW + <code>ErrorCode</code>), <code>contracts/third_party_contract.json</code> (14 vendors).</li>
+      <li><strong>Domain Model:</strong> <code>design/architecture/dk_bond_tracker_domain_model_v1.json</code> (v1.1.0).</li>
+      <li><strong>Security, NFR &amp; Interfaces:</strong> <code>dk_bond_tracker_security_plan_v1.json</code> (v1.1.0, ASVS 5.0 L2, <code>SEC-01..20</code>, <code>SEC-P1..P10</code>), <code>dk_bond_tracker_nfr_v1.json</code> (v1.0.6, ISO 25010), <code>dk_bond_tracker_interface_requirements_v1.json</code> (v1.0.3, 16 <code>IF-*</code>).</li>
+      <li><strong>Database Checklist:</strong> <code>tools/checklists/design/05_database.json</code> (13 subtabs, <strong>1,222 checkpoints</strong>) + <code>tools/drawdb/check_levels.py</code>.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- SECTION 4 -->
+<h2 id="s4">4. Structural &amp; Lifecycle Comparison Across All 4 Worktrees</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Metric / Artifact</th>
+      <th>db-claude</th>
+      <th>wt-agy</th>
+      <th>wt-kimi</th>
+      <th>wt-fb</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Branch &amp; HEAD</strong></td>
+      <td class="mono">db-claude @ d8850101</td>
+      <td class="mono">wt-agy @ 18427061</td>
+      <td class="mono">wt-kimi @ 97d607d5</td>
+      <td class="mono">wt-fb @ cc3d7f61</td>
+    </tr>
+    <tr>
+      <td><strong>Starting Outline</strong></td>
+      <td>Independent CDM/LDM/PDM with Supertype/Subtype + Issuer normalization</td>
+      <td><code>developer_outline_15table.json</code> (15 tables)</td>
+      <td><code>developer_outline_15table.json</code> (15 tables)</td>
+      <td><code>developer_outline_15table.json</code> (15 tables)</td>
+    </tr>
+    <tr>
+      <td><strong>Conceptual Entities / Fields / Rels</strong></td>
+      <td>11 boxes · 22 fields · 11 rels (v0.2.5)</td>
+      <td>9 boxes · 19 fields · 10 rels (v1.0.0)</td>
+      <td>9 boxes · 19 fields · 10 rels (v1.0.0)</td>
+      <td>9 boxes · 19 fields · 10 rels (v1.0.5)</td>
+    </tr>
+    <tr>
+      <td><strong>Physical Tables / Columns</strong></td>
+      <td><strong>17 tables · 232 columns</strong> (v0.9.0)</td>
+      <td>15 tables · 223 columns (v1.0.0)</td>
+      <td>15 tables · 194 columns (v1.0.0)</td>
+      <td>15 tables · 173 columns (v1.1.0)</td>
+    </tr>
+    <tr>
+      <td><strong>Foreign Keys (ERD)</strong></td>
+      <td>14 FKs (13 <code>RESTRICT</code>, 1 <code>CASCADE</code>)</td>
+      <td>15 FKs (10 <code>RESTRICT</code>, 5 <code>SET NULL</code>)</td>
+      <td>15 FKs (9 <code>RESTRICT</code>, 5 <code>SET NULL</code>, 1 <code>CASCADE</code>)</td>
+      <td>15 FKs (9 <code>RESTRICT</code>, 5 <code>SET NULL</code>, 1 <code>CASCADE</code>)</td>
+    </tr>
+    <tr>
+      <td><strong>Indexes (Physical)</strong></td>
+      <td><strong>41 total</strong> (17 PK + 14 UQ + 10 IX, incl. 1 partial)</td>
+      <td>35 explicit (15 UQ + 20 IX) + 15 PKs</td>
+      <td>29 explicit (15 UQ + 14 IX) + 15 PKs</td>
+      <td>25 explicit (16 UQ + 9 IX) + 15 PKs</td>
+    </tr>
+    <tr>
+      <td><strong>CHECK Constraints</strong></td>
+      <td><strong>231 named <code>ck_*</code> CHECKs</strong></td>
+      <td>137 field CHECKs</td>
+      <td>81 field CHECKs</td>
+      <td>72 field CHECKs</td>
+    </tr>
+    <tr>
+      <td><strong>SQLite <code>STRICT</code> Tables</strong></td>
+      <td><span class="badge b-pass">YES (17 / 17)</span></td>
+      <td><span class="badge b-warn">Deferred to Phase 8</span> (uses <code>DATE</code>/<code>DATETIME</code>)</td>
+      <td><span class="badge b-warn">No DDL</span> (uses <code>DATE</code>/<code>DATETIME</code>)</td>
+      <td><span class="badge b-warn">No DDL</span> (uses <code>TIMESTAMP</code>/<code>DATE</code>)</td>
+    </tr>
+    <tr>
+      <td><strong>Triggers &amp; Views</strong></td>
+      <td><span class="badge b-pass">60 triggers · 2 views</span></td>
+      <td><span class="badge b-fail">0</span> (hand-over notes only)</td>
+      <td><span class="badge b-fail">0</span></td>
+      <td><span class="badge b-fail">0</span></td>
+    </tr>
+    <tr>
+      <td><strong>Primary Key Style</strong></td>
+      <td><code>id</code> (26-char ULID <code>TEXT</code>) + composite PK on <code>source_snapshot</code></td>
+      <td><code>id</code> (opaque <code>TEXT</code>)</td>
+      <td><code>&lt;table&gt;_id</code> (opaque <code>TEXT</code>)</td>
+      <td><code>&lt;table&gt;_id</code> (<code>INTEGER</code>)</td>
+    </tr>
+    <tr>
+      <td><strong>Money &amp; Rate Units</strong></td>
+      <td>Money: <code>INTEGER</code> paise (<code>*_minor</code>)<br>Rates: <code>INTEGER</code> × 10,000</td>
+      <td>Money: <code>INTEGER</code> paise (<code>*_minor</code>)<br>Rates: <code>TEXT</code> decimals (<code>GLOB</code>+<code>REAL</code> cast)</td>
+      <td>Money: <code>INTEGER</code> paise + <code>currency_code</code><br>Rates: <code>INTEGER</code> bp</td>
+      <td>Money: <code>INTEGER</code> paise (<code>*_minor</code>)<br>Rates: <code>INTEGER</code> bp (<code>*_bp</code>)</td>
+    </tr>
+    <tr>
+      <td><strong><code>check_levels.py</code> (3 levels + <code>--against</code>)</strong></td>
+      <td><span class="badge b-pass">PASS (0 errors)</span></td>
+      <td><span class="badge b-pass">PASS (0 errors)</span></td>
+      <td><span class="badge b-pass">PASS (0 errors)</span></td>
+      <td><span class="badge b-pass">PASS (0 errors)</span></td>
+    </tr>
+    <tr>
+      <td><strong>Liquibase Changelog &amp; <code>schema.sql</code></strong></td>
+      <td><span class="badge b-pass">YES</span> (<code>db/on-device/v001/*.sql</code> + <code>migrate.py</code> + <code>build_changelog.py</code>)</td>
+      <td><span class="badge b-fail">NO</span></td>
+      <td><span class="badge b-fail">NO</span></td>
+      <td><span class="badge b-fail">NO</span></td>
+    </tr>
+    <tr>
+      <td><strong>Automated DB Tests &amp; Baselines</strong></td>
+      <td><span class="badge b-pass">120 pytest + 34 subtests PASS</span> + 30k-row restore + <code>p8_measure.py</code></td>
+      <td><span class="badge b-warn">:memory: DDL smoke only</span></td>
+      <td><span class="badge b-fail">None</span></td>
+      <td><span class="badge b-fail">None</span></td>
+    </tr>
+    <tr>
+      <td><strong>Checklist Subtabs Completed</strong></td>
+      <td><span class="badge b-pass">12 / 12 subtabs</span> (incl. Gov, Ops, Migrations, Verif, Lock)</td>
+      <td>4 / 12 subtabs (Conceptual, Logical, Physical, Coverage)</td>
+      <td>4 / 12 subtabs (Conceptual, Logical, Physical, Coverage)</td>
+      <td>4 / 12 subtabs (Conceptual, Logical, Physical, Coverage)</td>
+    </tr>
+    <tr>
+      <td><strong>Dual-Auditor Reviews (AGY + OC)</strong></td>
+      <td><span class="badge b-pass">11 batches + L6 + P7 + Final</span></td>
+      <td><span class="badge b-fail">Not run</span></td>
+      <td><span class="badge b-fail">Open (G-05)</span></td>
+      <td><span class="badge b-fail">Not run</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- SECTION 5 -->
+<h2 id="s5">5. 32-Point Capability, RTM &amp; Contract Coverage Matrix</h2>
+<p>Filter rows to inspect exact differences across requirements, domain invariants, and contract schema attributes:</p>
+<div class="filter-bar">
+  <button class="filter-btn active" onclick="filterMatrix('all', this)">All 32 Checks</button>
+  <button class="filter-btn" onclick="filterMatrix('diff', this)">Differences Only</button>
+  <button class="filter-btn" onclick="filterMatrix('claude-gap', this)">Where db-claude Lacks / Differs</button>
+</div>
+<table id="capMatrix">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Capability / Requirement / Contract Field</th>
+      <th>Source Ref</th>
+      <th>db-claude</th>
+      <th>wt-agy</th>
+      <th>wt-kimi</th>
+      <th>wt-fb</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>Normalized <code>issuer_company</code> table + <code>normalised_name</code></td><td class="mono">DBC-01..03</td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-fail">NO</span></td><td><span class="badge b-fail">NO</span></td><td><span class="badge b-fail">NO</span></td></tr>
+    <tr><td>2</td><td><code>bond_position</code> supertype unifying Watchlist &amp; Holding</td><td class="mono">3NF / BCNF</td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-fail">NO</span></td><td><span class="badge b-fail">NO</span></td><td><span class="badge b-fail">NO</span></td></tr>
+    <tr><td>3</td><td>Company exposure limit (₹1L + ₹5k) &amp; per-company override</td><td class="mono">DBC-04..08</td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-fail">NO</span></td><td><span class="badge b-fail">NO</span></td><td><span class="badge b-fail">NO</span></td></tr>
+    <tr><td>4</td><td>Multi-broker compare for same ISIN (Watchlist)</td><td class="mono">WL-D6 / DBC-H4</td><td><span class="badge b-warn">DEFERRED (v1.1)</span></td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-pass">YES</span></td></tr>
+    <tr><td>5</td><td><code>bond_instrument.dissenting_rating</code></td><td class="mono">AF-07 / DBC-41</td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-fail">NO</span></td><td><span class="badge b-fail">NO</span></td></tr>
+    <tr><td>6</td><td><code>bond_instrument.field_sources</code> JSON provenance map</td><td class="mono">DS-06 / bond.json</td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-fail">NO</span></td><td><span class="badge b-pass">YES</span></td></tr>
+    <tr><td>7</td><td><code>watchlist_entry</code> / <code>bond_position</code> own <code>field_sources</code></td><td class="mono">WL-C6</td><td><span class="badge b-warn">Instrument only</span></td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-fail">NO</span></td><td><span class="badge b-pass">YES</span></td></tr>
+    <tr><td>8</td><td><code>bond_instrument.liquidity_grade</code></td><td class="mono">LIQ-03/04</td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-fail">NO</span></td></tr>
+    <tr><td>9</td><td><code>bond_instrument.start_on</code> / <code>start_date</code></td><td class="mono">bond.startDate</td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-warn">On holding</span></td><td><span class="badge b-pass">YES</span></td></tr>
+    <tr><td>10</td><td>Official <code>credit_day</code> (1..31) on instrument + user override on holding</td><td class="mono">WL-C8 / DBC-34</td><td><span class="badge b-pass">YES (both)</span></td><td><span class="badge b-pass">YES (both)</span></td><td><span class="badge b-warn">Holding only</span></td><td><span class="badge b-warn">Instr only</span></td></tr>
+    <tr><td>11</td><td><code>data_source.priority_rank</code> (1..11 DS-03 merge rank)</td><td class="mono">DS-03</td><td><span class="badge b-pass">YES + Seeded</span></td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-fail">NO</span></td><td><span class="badge b-fail">NO</span></td></tr>
+    <tr><td>12</td><td><code>data_source.source_kind_code</code> (depository/exchange/regulator/rating)</td><td class="mono">DS-01..03</td><td><span class="badge b-fail">NO</span></td><td><span class="badge b-fail">NO</span></td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-fail">NO</span></td></tr>
+    <tr><td>13</td><td><code>data_source</code> cache TTL + rate limit + error/backoff</td><td class="mono">DS-04 / DS-05</td><td><span class="badge b-pass">YES (CR-009)</span></td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-fail">NO</span></td><td><span class="badge b-warn">No rate limit</span></td></tr>
+    <tr><td>14</td><td>Decomposed <code>source_snapshot</code> columns (1NF, not JSON blob)</td><td class="mono">DBC-13</td><td><span class="badge b-pass">YES (23 cols)</span></td><td><span class="badge b-pass">YES (22 cols)</span></td><td><span class="badge b-pass">YES (18 cols)</span></td><td><span class="badge b-fail">NO (JSON blob)</span></td></tr>
+    <tr><td>15</td><td><code>source_snapshot.content_fingerprint</code> (SHA-256)</td><td class="mono">Dedup / Drift</td><td><span class="badge b-pass">YES (CR-009)</span></td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-fail">NO</span></td></tr>
+    <tr><td>16</td><td><code>fetch_run.error_code</code> (<code>ErrorCode</code>) &amp; <code>error_detail</code></td><td class="mono">Problem / AF-A5</td><td><span class="badge b-pass">YES (CR-009)</span></td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-fail">NO</span></td><td><span class="badge b-fail">NO</span></td></tr>
+    <tr><td>17</td><td><code>fetch_run.job_run_id</code> FK &amp; <code>target_isin</code></td><td class="mono">Midnight audit</td><td><span class="badge b-fail">NO</span></td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-warn">job_run_id only</span></td><td><span class="badge b-warn">job_run_id only</span></td></tr>
+    <tr><td>18</td><td><code>instrument_change.rating_direction</code> (<code>upgrade</code>/<code>downgrade</code>)</td><td class="mono">alert.direction</td><td><span class="badge b-pass">YES (CR-009)</span></td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-fail">NO</span></td><td><span class="badge b-fail">NO</span></td></tr>
+    <tr><td>19</td><td><code>offered_yield_percent</code> on watchlist/position (not instrument)</td><td class="mono">WL-C4 / WL-D5</td><td><span class="badge b-pass">YES (position)</span></td><td><span class="badge b-pass">YES (watch)</span></td><td><span class="badge b-pass">YES (watch)</span></td><td><span class="badge b-fail">NO (on instr)</span></td></tr>
+    <tr><td>20</td><td><code>monthly_payment.scheduled_gross_minor</code> &amp; <code>expected_net_minor</code></td><td class="mono">payment.json</td><td><span class="badge b-warn">Derived (DBC-27)</span></td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-pass">YES</span></td></tr>
+    <tr><td>21</td><td><code>monthly_payment</code> early-exit fields (<code>exit_on</code>, <code>proceeds</code>, <code>reason</code>, <code>remark</code>)</td><td class="mono">payment.json / B16</td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-fail">NO (on holding)</span></td></tr>
+    <tr><td>22</td><td><code>alert</code> clear watermark (<code>alerts_cleared_at</code>) vs row <code>cleared_at</code></td><td class="mono">clearAlerts</td><td><span class="badge b-pass">Watermark (spec)</span></td><td><span class="badge b-warn">Row cleared_at</span></td><td><span class="badge b-warn">Row cleared_at</span></td><td><span class="badge b-warn">Row cleared_at</span></td></tr>
+    <tr><td>23</td><td><code>alert</code> deduplication across ALL 5 alert types (incl. NULL holding)</td><td class="mono">AL-* / DBC-30</td><td><span class="badge b-fail">GAP (NULLs)</span></td><td><span class="badge b-pass">alert_dedup_key</span></td><td><span class="badge b-warn">raised_at+title</span></td><td><span class="badge b-warn">event_code+at</span></td></tr>
+    <tr><td>24</td><td><code>alert.dismissed_at</code> (distinct from <code>is_read</code>)</td><td class="mono">dismissAlert</td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-pass">YES</span></td></tr>
+    <tr><td>25</td><td><code>app_settings.has_auto_fetch_consent</code> (separate from toggle)</td><td class="mono">autoFetchConsent</td><td><span class="badge b-fail">NO (overloaded)</span></td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-fail">NO</span></td></tr>
+    <tr><td>26</td><td><code>app_settings.auto_fetch_last_synced_at</code></td><td class="mono">prefs.json</td><td><span class="badge b-warn">Derived (fetch_run)</span></td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-fail">NO</span></td><td><span class="badge b-pass">YES</span></td></tr>
+    <tr><td>27</td><td>Backup integrity metadata (<code>schema_version</code>, <code>hash_algorithm</code>)</td><td class="mono">ST-D3 / DBC-44</td><td><span class="badge b-pass">YES (CR-009)</span></td><td><span class="badge b-fail">NO</span></td><td><span class="badge b-fail">NO</span></td><td><span class="badge b-pass">YES (+ingested)</span></td></tr>
+    <tr><td>28</td><td><code>job_run</code> supports both <code>rawDataClear</code> &amp; <code>watchlistExpiry</code> + catch-up</td><td class="mono">WL-X7 / DBC-14</td><td><span class="badge b-pass">YES (CR-009/010)</span></td><td><span class="badge b-warn">No catch-up cols</span></td><td><span class="badge b-warn">No catch-up cols</span></td><td><span class="badge b-warn">Different job enum</span></td></tr>
+    <tr><td>29</td><td><code>feedback_outbox.idempotency_key</code> + <code>send_attempts</code></td><td class="mono">send/retryFeedback</td><td><span class="badge b-pass">YES (CR-011)</span></td><td><span class="badge b-pass">YES</span></td><td><span class="badge b-warn">No idemp key</span></td><td><span class="badge b-warn">No idemp key</span></td></tr>
+    <tr><td>30</td><td>Optimistic concurrency (<code>row_version</code> + update triggers)</td><td class="mono">ADR-0008</td><td><span class="badge b-pass">YES (14 tables)</span></td><td><span class="badge b-warn">updated_at only</span></td><td><span class="badge b-warn">updated_at only</span></td><td><span class="badge b-fail">NO</span></td></tr>
+    <tr><td>31</td><td>DB-enforced immutability / permanent holding / exit triggers</td><td class="mono">B1..B17</td><td><span class="badge b-pass">YES (60 triggers)</span></td><td><span class="badge b-warn">Doc-only</span></td><td><span class="badge b-warn">Doc-only</span></td><td><span class="badge b-fail">NO</span></td></tr>
+    <tr><td>32</td><td><code>RecentSearch</code> persistence table</td><td class="mono">SE-E1 / DM</td><td><span class="badge b-warn">Not in DB (client)</span></td><td><span class="badge b-warn">Not in DB</span></td><td><span class="badge b-warn">Not in DB</span></td><td><span class="badge b-warn">Not in DB</span></td></tr>
+  </tbody>
+</table>
+
+<!-- SECTION 6 -->
+<h2 id="s6">6. Enum &amp; Type System Alignment (<code>contracts/shared-conventions.json</code>)</h2>
+<p>OpenAPI v0.2.9 defines 14 canonical enum sets in <code>contracts/shared-conventions.json</code>. Below is how each worktree stores or derives them:</p>
+<table>
+  <thead>
+    <tr>
+      <th>Contract Enum</th>
+      <th>db-claude</th>
+      <th>wt-agy</th>
+      <th>wt-kimi</th>
+      <th>wt-fb</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>PayoutType</code> (6)</td><td><span class="badge b-pass">monthly_payment.payment_type</span></td><td><span class="badge b-pass">monthly_payment.payment_type</span></td><td><span class="badge b-pass">monthly_payment.payment_kind_code</span></td><td><span class="badge b-pass">monthly_payment.payment_type</span></td></tr>
+    <tr><td><code>ListingStatus</code> (3)</td><td><span class="badge b-pass">bond_instrument &amp; snapshot</span></td><td><span class="badge b-pass">bond_instrument</span></td><td><span class="badge b-pass">bond_instrument &amp; snapshot</span></td><td><span class="badge b-pass">bond_instrument</span></td></tr>
+    <tr><td><code>GoalStatus</code> (3)</td><td><span class="badge b-pass">goal.goal_status</span></td><td><span class="badge b-pass">goal.goal_status</span></td><td><span class="badge b-pass">goal.goal_state_code</span></td><td><span class="badge b-pass">goal.goal_status</span></td></tr>
+    <tr><td><code>AlertSeverity</code> (3)</td><td><span class="badge b-pass">alert.severity</span></td><td><span class="badge b-pass">alert.severity</span></td><td><span class="badge b-pass">alert.severity_code</span></td><td><span class="badge b-pass">alert.severity_code</span></td></tr>
+    <tr><td><code>RatingAgency</code> (6)</td><td><span class="badge b-pass">bond_instrument &amp; snapshot</span></td><td><span class="badge b-pass">bond_instrument</span></td><td><span class="badge b-pass">bond_instrument.rating_agency_code</span></td><td><span class="badge b-pass">bond_instrument.rating_agency</span></td></tr>
+    <tr><td><code>PayoutCycle</code> (3)</td><td><span class="badge b-pass">bond_instrument &amp; snapshot</span></td><td><span class="badge b-pass">bond_instrument (+holding extra)</span></td><td><span class="badge b-pass">bond_instrument &amp; snapshot</span></td><td><span class="badge b-pass">bond_instrument.payout_cycle</span></td></tr>
+    <tr><td><code>IssuerType</code> (6)</td><td><span class="badge b-pass">bond_instrument &amp; snapshot</span></td><td><span class="badge b-pass">bond_instrument</span></td><td><span class="badge b-pass">bond_instrument &amp; snapshot</span></td><td><span class="badge b-pass">bond_instrument.issuer_type</span></td></tr>
+    <tr><td><code>RemarksChip</code> (5)</td><td><span class="badge b-pass">monthly_payment.remarks_chip</span></td><td><span class="badge b-pass">monthly_payment.remarks_chip</span></td><td><span class="badge b-pass">monthly_payment.remarks_chip_code</span></td><td><span class="badge b-pass">monthly_payment.remarks_code</span></td></tr>
+    <tr><td><code>ExitReasonChip</code> (4)</td><td><span class="badge b-pass">monthly_payment.exit_reason_chip</span></td><td><span class="badge b-pass">monthly_payment &amp; holding</span></td><td><span class="badge b-pass">monthly_payment.exit_reason_chip_code</span></td><td><span class="badge b-warn">holding.exit_reason only</span></td></tr>
+    <tr><td><code>ErrorCode</code> (7)</td><td><span class="badge b-pass">fetch_run.error_code</span></td><td><span class="badge b-pass">fetch_run.error_code</span></td><td><span class="badge b-fail">MISSING</span></td><td><span class="badge b-fail">MISSING</span></td></tr>
+    <tr><td><code>WatchState</code> (2)</td><td>Derived via <code>v_bond_position</code> (3NF)</td><td>Derived via table split (GAP-013)</td><td>Derived via table split</td><td><span class="badge b-warn">Stored on watchlist_entry</span></td></tr>
+    <tr><td><code>BondStatus</code> (6)</td><td>Derived by engine (DBC-29/31)</td><td>Derived by engine</td><td>Derived by engine</td><td><span class="badge b-fail">Stored on holding (stale risk)</span></td></tr>
+    <tr><td><code>SyncState</code> (4)</td><td>Derived from <code>fetch_run</code></td><td>Derived from <code>fetch_run</code></td><td>Derived from <code>fetch_run</code></td><td><span class="badge b-warn">Stored on job_run &amp; fetch_run</span></td></tr>
+    <tr><td><code>GoalHealth</code> (4)</td><td>Derived by engine (DBC-31)</td><td>Derived by engine</td><td>Derived by engine</td><td>Derived by engine</td></tr>
+  </tbody>
+</table>
+
+<!-- SECTION 7 -->
+<h2 id="s7">7. Deep-Dive Evaluation of Each Worktree</h2>
+
+<div class="card">
+  <h3>7.1 <code>db-claude</code> — 17 Tables, 232 Columns, SQLite <code>STRICT</code> + Liquibase + 120 Tests</h3>
+  <p><span class="badge b-winner">Recommended Foundation</span></p>
+  <div class="two-col">
+    <div>
+      <strong>What makes it best-in-class:</strong>
+      <ul>
+        <li><strong>True 3NF/BCNF/5NF modeling:</strong> <code>issuer_company</code> with generated <code>normalised_name</code> and ISIN chars 4–7 check; <code>bond_position</code> supertype unifying <code>watchlist_entry</code> and <code>holding</code>; composite PK on <code>source_snapshot</code>.</li>
+        <li><strong>Engine-enforced business invariants:</strong> 60 SQLite triggers enforce permanent holdings (<code>B5</code>), fill-once immutability (<code>B7</code>), company exposure limit ₹1L+₹5k (<code>B2</code>), early-exit row cleanup (<code>B16</code>), final-exit payment lock (<code>B17</code>), append-only logs (<code>B11/B12</code>), and <code>row_version</code> optimistic concurrency (<code>ADR-0008</code>).</li>
+        <li><strong>Production SQLite rigor:</strong> 100% <code>STRICT</code> tables, epoch-ms integers, ISO-8601 date strings with <code>date()</code> CHECKs, integer paise (<code>*_minor</code>), integer rates (×10,000), <code>secure_delete=ON</code>, <code>WAL</code>, <code>trusted_schema=OFF</code>.</li>
+        <li><strong>Full SDLC &amp; Automation:</strong> Liquibase <code>v001/</code> SQL generated via <code>build_changelog.py</code>, <code>migrate.py</code> phone runner, <code>config_audit.py</code> SHA-256 parity check, <code>P8_measured_baseline.md</code> (30k payments &le;12.6 ms), Governance/Ops/Verification docs, 11 ADRs, 120 passing pytest tests.</li>
+      </ul>
+    </div>
+    <div>
+      <strong>Verified Gaps / Items to Improve:</strong>
+      <ul>
+        <li><strong>Alert deduplication bug (Real):</strong> <code>uq_alert_1 (alert_type, holding_id, payout_month)</code> does not deduplicate <code>ratingChange</code> or <code>fetchFailed</code> alerts because SQLite treats <code>NULL != NULL</code> in unique indexes. Fix by adopting <code>wt-agy</code>'s <code>alert_dedup_key</code> or partial unique indexes.</li>
+        <li><strong>Missing <code>fetch_run &rarr; job_run</code> &amp; <code>alert &rarr; job_run</code> FKs:</strong> Nightly catch-up jobs cannot trace which <code>fetch_run</code> or <code>alert</code> a <code>job_run</code> spawned.</li>
+        <li><strong><code>is_auto_fetch_on</code> overloaded for consent:</strong> Missing distinct <code>has_auto_fetch_consent</code> (<code>POST /prefs/auto-fetch/consent</code>) and <code>auto_fetch_last_synced_at</code>.</li>
+        <li><strong><code>scheduled_gross_minor</code> / <code>expected_net_minor</code> omitted:</strong> Derived dynamically; if instrument facts later change, historical schedule expectations aren't preserved.</li>
+        <li><strong><code>WL-D6</code> vs <code>DBC-01</code> divergence:</strong> Enforces one active ISIN per company (blocks multi-broker same-ISIN comparison until v1.1 <code>DBC-H4</code>).</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>7.2 <code>wt-agy</code> — 15 Tables, 223 Columns, 35 Indexes (Strongest 15-Table Model)</h3>
+  <p><span class="badge b-info">Primary Source for Cherry-Picked Enhancements</span></p>
+  <ul>
+    <li><strong>Strengths:</strong> 477/477 contract property mappings; explicit <code>alert_dedup_key</code>; <code>fetch_run.job_run_id</code> + <code>target_isin</code>; <code>alert.job_run_id</code>; <code>has_auto_fetch_consent</code>; <code>watchlist_entry.field_sources</code>; <code>monthly_payment.scheduled_gross_minor</code> + <code>expected_net_minor</code>; 35 well-documented indexes tied to named queries Q1–Q10; explicit tracking of deferred <code>v1.1</code> specs (<code>PC-01..06</code>, <code>TDS-02..03</code>, <code>PV-01..05</code>, <code>LIQ-01..02</code>, <code>ILF-08</code>).</li>
+    <li><strong>Weaknesses:</strong> Stuck at design stage (4/12 checklist subtabs) — no Liquibase changelogs, no triggers/views, no Governance/Ops/Verification packs, no dual-auditor passes, no automated tests. Uses <code>DATE</code>/<code>DATETIME</code> (incompatible with SQLite <code>STRICT</code> without rewrite) and <code>TEXT</code> decimal strings with <code>CAST(... AS REAL)</code> for coupon/yield. Stores derived <code>fetch_run.is_stale</code> / <code>error_title</code> / <code>error_status</code>, duplicates <code>exit_reason</code> on both <code>holding</code> and <code>monthly_payment</code>, and lacks <code>issuer_company</code> / <code>bond_position</code> supertype / company limits.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h3>7.3 <code>wt-kimi</code> — 15 Tables, 194 Columns, 29 Indexes</h3>
+  <p><span class="badge b-warn">Secondary Reference (Enums &amp; Source Kind)</span></p>
+  <ul>
+    <li><strong>Strengths:</strong> Clean 100% camelCase enum alignment with <code>shared-conventions.json</code>; useful <code>data_source.source_kind_code</code> taxonomy (<code>depository</code>/<code>exchange</code>/<code>regulator</code>/<code>rating_agency</code>); explicit <code>holding.tracking_start_date</code>, <code>tracking_end_date</code>, <code>maturity_payout_amount</code>, <code>interest_payout_amount</code>; 3 crow-foot SVGs and full 445-row data-requirements inventory.</li>
+    <li><strong>Weaknesses:</strong> Incomplete coverage of Data Sources requirements (<code>DS-04/05</code> cache TTL, rate limit, backoff missing; <code>DS-06</code> <code>field_sources</code> missing), missing <code>fetch_run.error_code</code> and <code>dissenting_rating</code>, stores redundant <code>currency_code='INR'</code> on 5 tables, uses soft-delete <code>'deleted'</code> state on <code>watchlist_entry</code> (conflicts with <code>DBC-22</code> no-trace removal), and carries open gaps <code>G-02..G-08</code> (logical <code>unique:true</code> bug, no SQL export, no Liquibase, no audits, no tests).</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h3>7.4 <code>wt-fb</code> — 15 Tables, 173 Columns, 25 Indexes</h3>
+  <p><span class="badge b-fail">Not Recommended as Base</span></p>
+  <ul>
+    <li><strong>Strengths:</strong> Captures <code>settings.snapshot_schema_version</code> / <code>snapshot_hash_engine</code> / <code>snapshot_records_ingested</code> (<code>ST-D3</code>) and <code>job_run.catch_up_runs</code> / <code>attempt_no</code> (already adopted into <code>db-claude</code> via CR-009).</li>
+    <li><strong>Weaknesses:</strong> Critical modeling anti-patterns — stores <code>source_snapshot.captured_values</code> as an opaque JSON blob (violates 1NF), stores derived <code>holding.holding_status</code> (reintroduces stale-status risk), puts <code>yield_percent_bp</code> on <code>bond_instrument</code> instead of position/watchlist, omits early-exit columns on <code>monthly_payment</code>, omits <code>dissenting_rating</code> / <code>liquidity_grade</code> / <code>priority_rank</code> / <code>error_code</code>, and introduces extra unrequired PII (<code>drive_account_email</code>, <code>feedback_outbox.contact_email</code>) conflicting with data-minimization rules.</li>
+  </ul>
+</div>
+
+<!-- SECTION 8 -->
+<h2 id="s8">8. Industry Standards &amp; Engineering Evaluation</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Standard / Principle</th>
+      <th>Assessment Across the 4 Worktrees</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Normalization (DAMA-DMBOK2 / 3NF–5NF)</strong></td>
+      <td>Only <code>db-claude</code> eliminates transitive company duplication (<code>issuer_company</code>), polymorphic nullable FKs (<code>bond_position</code> supertype), and surrogate overhead on associative snapshots (composite PK on <code>source_snapshot</code>). <code>wt-fb</code> regresses below 1NF with a JSON blob in <code>source_snapshot</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>SQLite Engine Hygiene (<code>STRICT</code>, WAL, Pragmas)</strong></td>
+      <td><code>db-claude</code> is SQLite-production-ready: <code>STRICT</code> tables prevent silent type-affinity bugs (e.g., text inserted into integer paise), epoch-ms integers + ISO dates avoid SQLite's non-native <code>DATE</code>/<code>DATETIME</code> traps, and <code>PRAGMA trusted_schema=OFF</code> + <code>secure_delete=ON</code> + <code>foreign_keys=ON</code> + <code>WAL</code> satisfy ASVS/CIS hardening.</td>
+    </tr>
+    <tr>
+      <td><strong>Data Integrity &amp; Concurrency</strong></td>
+      <td><code>db-claude</code> combines DB-level <code>CHECK</code>s (231) + <code>BEFORE/AFTER</code> triggers (60) + <code>row_version</code> optimistic concurrency + UUIDv4 <code>idempotency_key</code>. The other three rely purely on application-layer discipline (<code>layer_contract.json</code> noted legacy code mixed SQL everywhere, making DB-level enforcement especially valuable!).</td>
+    </tr>
+    <tr>
+      <td><strong>Security &amp; Privacy (<code>SEC-01..20</code>, GDPR)</strong></td>
+      <td>All four keep OAuth/SMTP secrets out of <code>bonds.db</code> (Android Keystore per <code>SEC-15</code>). <code>db-claude</code> additionally models <code>classification.csv</code>, <code>retention-and-erasure.md</code>, <code>secure_delete=ON</code>, backup SHA-256 verification fields (<code>DBC-44</code>), and avoids storing extra email PII that <code>wt-fb</code> added.</td>
+    </tr>
+    <tr>
+      <td><strong>Evolutionary Migrations (Liquibase + Verification)</strong></td>
+      <td>Only <code>db-claude</code> implements <code>db/on-device/db.changelog-master.yaml</code> + versioned SQL changesets + parity verification (<code>config_audit.py --check</code>) + 30k-row restore verification + EXPLAIN QUERY PLAN measurements.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- SECTION 9 -->
+<h2 id="s9">9. Cross-Worktree Contradictions &amp; Developer Rulings Needed</h2>
+<div class="callout warn">
+  <strong>4 Cross-Document Contradictions Discovered During This Audit:</strong>
+  <ol style="margin-bottom:0;">
+    <li><strong><code>WL-D6</code> (Same ISIN at Multiple Brokers) vs. <code>DBC-01</code> (One Active ISIN per Company):</strong> Global PRD <code>WL-D6</code> requires multi-broker comparison cards for the same ISIN (supported by <code>wt-agy</code>/<code>wt-kimi</code>/<code>wt-fb</code>), whereas <code>db-claude</code> <code>DBC-01</code> blocks a second active ISIN for the same company in trigger <code>tr_bond_position_bi_b1_one_active</code> and defers multi-broker compare to <code>v1.1</code> (<code>DBC-H4</code>). <em>Action:</em> Confirm <code>DBC-01</code> for MVP and add an explicit waiver/amendment note to Global PRD <code>WL-D6</code>, OR scope <code>B1</code> uniqueness per <code>(bond_instrument_id, broker_name)</code> if multi-broker MVP compare is desired.</li>
+    <li><strong><code>WL-X7</code> / <code>ST-X5</code> (Watchlist Auto-Delete) vs. <code>DBC-11</code> (Human-Only Delete in MVP):</strong> <code>db-claude</code> CR-010 supports <code>job_type='watchlistExpiry'</code> in schema while leaving auto-vs-prompt behavior to the engine. Align Global RTM status on whether MVP runs silent expiry or human-confirmed expiry (<code>DBC-H2</code>).</li>
+    <li><strong><code>RecentSearch</code> (Domain Model &amp; <code>SE-E1</code>):</strong> None of the 4 worktrees store recent searches in SQLite. Record an explicit ADR confirming <code>RecentSearch</code> lives in device-local UI state (<code>SharedPreferences</code>, max 10 queries) so it stays out of <code>bonds.db</code> and Drive backups.</li>
+    <li><strong><code>ILF-08</code> (Holding <code>interest_start_date</code>) &amp; <code>LIQ-01/02</code> (30-Session Bhavcopy Cache):</strong> Logged open in <code>wt-agy</code> (<code>GAP-011</code>, <code>GAP-012</code>). Confirm <code>purchase_on</code> + <code>bond_instrument.start_on</code> suffice for MVP, and keep raw 45-day NSE bhavcopy parsing in transient cache / <code>v1.1</code>.</li>
+  </ol>
+</div>
+
+<!-- SECTION 10 -->
+<h2 id="s10">10. Recommended Action Plan: Combined Golden Database Design (<code>db-baseline-2.0.0</code>)</h2>
+<p>Rather than starting over from scratch or discarding <code>db-claude</code>'s 120 verified tests and Liquibase pipeline, execute <strong>one targeted additive update (<code>CR-012</code>) on top of <code>db-claude</code></strong> incorporating the best verified elements from <code>wt-agy</code>, <code>wt-kimi</code>, and <code>wt-fb</code>:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Golden Enhancement (Source Worktree)</th>
+      <th>Target Table(s)</th>
+      <th>Why It Must Be Added</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1</strong></td>
+      <td><code>alert_dedup_key TEXT NOT NULL</code> + <code>UNIQUE INDEX uq_alert_dedup_key</code> + nullable <code>job_run_id TEXT REFERENCES job_run(id)</code> <span class="badge b-info">from wt-agy</span></td>
+      <td><code>alert</code></td>
+      <td>Closes <code>db-claude</code>'s <code>NULL</code> uniqueness bug for <code>ratingChange</code> and <code>fetchFailed</code> alerts, and traces midnight/job-raised alerts back to <code>job_run</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>2</strong></td>
+      <td><code>job_run_id TEXT REFERENCES job_run(id)</code> + <code>target_isin TEXT</code> <span class="badge b-info">from wt-agy / wt-fb / wt-kimi</span></td>
+      <td><code>fetch_run</code></td>
+      <td>Links automated fetch runs to their parent <code>job_run</code> (nullable for manual ISIN/refresh fetches) and enables fast single-ISIN lookup history.</td>
+    </tr>
+    <tr>
+      <td><strong>3</strong></td>
+      <td><code>has_auto_fetch_consent INTEGER NOT NULL DEFAULT 0</code> + <code>auto_fetch_last_synced_at INTEGER</code> <span class="badge b-info">from wt-agy / wt-kimi</span></td>
+      <td><code>app_settings</code></td>
+      <td>Cleanly backs <code>POST /prefs/auto-fetch/consent</code> and <code>prefs.json#autoFetchLastSyncedAt</code> without overloading <code>is_auto_fetch_on</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>4</strong></td>
+      <td><code>source_kind TEXT NOT NULL CHECK (source_kind IN ('depository','exchange','regulator','rating_agency'))</code> <span class="badge b-info">from wt-kimi</span></td>
+      <td><code>data_source</code></td>
+      <td>Enables clean filtering and source classification across the 11 seeded feeds (<code>DS-01..03</code>).</td>
+    </tr>
+    <tr>
+      <td><strong>5</strong></td>
+      <td><code>field_sources TEXT</code> (JSON object CHECK) on <code>bond_position</code> (or <code>watchlist_entry</code>) <span class="badge b-info">from wt-agy / wt-fb</span></td>
+      <td><code>bond_position</code></td>
+      <td>Completes <code>WL-C6</code> provenance tracking for user-entered/overridden position fields (not only instrument-level <code>DS-06</code>).</td>
+    </tr>
+    <tr>
+      <td><strong>6</strong></td>
+      <td><code>scheduled_gross_minor INTEGER</code> + <code>expected_net_minor INTEGER</code> (plus <code>interest_start_on TEXT</code> if <code>ILF-08</code> confirmed) <span class="badge b-info">from wt-agy / wt-kimi / wt-fb</span></td>
+      <td><code>monthly_payment</code></td>
+      <td>Matches <code>contracts/schemas/payment.json</code> directly and snapshots scheduled cycle expectations at Move so later instrument refreshes don't rewrite past schedule hints.</td>
+    </tr>
+    <tr>
+      <td><strong>7</strong></td>
+      <td><code>last_backup_records_ingested INTEGER</code> + explicit <code>v1.1</code> Deferred Feature Register (<code>PC</code>, <code>TDS</code>, <code>PV</code>, <code>LIQ</code>) <span class="badge b-info">from wt-fb &amp; wt-agy</span></td>
+      <td><code>app_settings</code> &amp; <code>design/db/</code></td>
+      <td>Completes <code>prefs.json#snapshotStatus</code> / <code>ST-D3</code> audit parity and documents the exact additive path for Roadmap <code>v1.1</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Sample Pre-Release DDL Delta (<code>CR-012</code> atop <code>db-claude</code> <code>v001</code>)</h3>
+<pre>-- 1. data_source: classify feed role (from wt-kimi)
+ALTER TABLE data_source ADD COLUMN source_kind TEXT NOT NULL DEFAULT 'depository'
+  CHECK (source_kind IN ('depository', 'exchange', 'regulator', 'rating_agency'));
+
+-- 2. fetch_run: trace nightly job_run &amp; single-ISIN target (from wt-agy / wt-fb / wt-kimi)
+ALTER TABLE fetch_run ADD COLUMN job_run_id TEXT REFERENCES job_run(id) ON DELETE SET NULL ON UPDATE RESTRICT;
+ALTER TABLE fetch_run ADD COLUMN target_isin TEXT CHECK (length(target_isin) = 12);
+CREATE INDEX ix_fetch_run_job_run_id ON fetch_run (job_run_id);
+
+-- 3. alert: fix NULL uniqueness gap + link job_run (from wt-agy)
+ALTER TABLE alert ADD COLUMN job_run_id TEXT REFERENCES job_run(id) ON DELETE SET NULL ON UPDATE RESTRICT;
+ALTER TABLE alert ADD COLUMN alert_dedup_key TEXT NOT NULL CHECK (length(trim(alert_dedup_key)) &gt; 0 AND length(alert_dedup_key) &lt;= 120);
+CREATE UNIQUE INDEX uq_alert_dedup_key ON alert (alert_dedup_key);
+CREATE INDEX ix_alert_job_run_id ON alert (job_run_id);
+
+-- 4. bond_position: per-field provenance for WL-C6 (from wt-agy / wt-fb)
+ALTER TABLE bond_position ADD COLUMN field_sources TEXT
+  CHECK (json_valid(field_sources) AND json_type(field_sources) = 'object');
+
+-- 5. monthly_payment: snapshot scheduled hints per payment.json (from wt-agy / wt-kimi / wt-fb)
+ALTER TABLE monthly_payment ADD COLUMN scheduled_gross_minor INTEGER CHECK (scheduled_gross_minor &gt;= 0);
+ALTER TABLE monthly_payment ADD COLUMN expected_net_minor INTEGER CHECK (expected_net_minor &gt;= 0);
+
+-- 6. app_settings: separate consent, sync clock &amp; backup ingested count (from wt-agy / wt-fb)
+ALTER TABLE app_settings ADD COLUMN has_auto_fetch_consent INTEGER NOT NULL DEFAULT 0 CHECK (has_auto_fetch_consent IN (0, 1));
+ALTER TABLE app_settings ADD COLUMN auto_fetch_last_synced_at INTEGER CHECK (auto_fetch_last_synced_at &gt; 0);
+ALTER TABLE app_settings ADD COLUMN last_backup_records_ingested INTEGER CHECK (last_backup_records_ingested &gt;= 0);</pre>
+
+<div class="card">
+  <h3>Execution Steps to Finalize &amp; Merge</h3>
+  <ol style="margin-bottom:0;">
+    <li><strong>Resolve the 4 rulings in Section 9</strong> (especially <code>WL-D6</code> vs <code>DBC-01</code> and <code>RecentSearch</code> client-local ADR).</li>
+    <li><strong>Apply <code>CR-012</code> in DrawDB MCP</strong> on the <code>db-claude</code> base diagram (Logical <code>v1.0.0</code> &rarr; Physical <code>v1.0.0</code>), export fresh JSON/SVG snapshots, and regenerate <code>db/on-device/v001/*.sql</code> (since <code>v001</code> is unreleased) + <code>schema.sql</code> + <code>dictionary.md</code>.</li>
+    <li><strong>Extend pytest suite</strong> with tests for <code>alert_dedup_key</code> across all 5 alert types, <code>fetch_run.job_run_id</code>, and <code>has_auto_fetch_consent</code>, then run <code>check_levels.py</code>, <code>build_changelog.py --check</code>, <code>config_audit.py --check</code>, and <code>gen_coverage.py --check</code>.</li>
+    <li><strong>Dual-Auditor Final Sign-off &amp; Developer Merge Approval</strong>: Run AGY + OpenCode check on the <code>CR-012</code> delta (tag <code>db-baseline-2.0.0</code>), then merge into <code>dev</code> (retiring the 4 comparison worktrees per Q6).</li>
+  </ol>
+</div>
+
+<p class="small" style="margin-top:28px; text-align:center;">
+  Generated 2026-12-13 &middot; Read-only cross-worktree audit of <code>db-claude</code>, <code>wt-agy</code>, <code>wt-kimi</code>, and <code>wt-fb</code> against <code>feat</code> baseline.
+</p>
+
+</main>
+<script>
+function filterMatrix(mode, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const rows = document.querySelectorAll('#capMatrix tbody tr');
+  rows.forEach(tr => {
+    const cells = Array.from(tr.querySelectorAll('td')).slice(3).map(td => td.innerText.trim());
+    const claudeCell = cells[0];
+    if (mode === 'all') {
+      tr.style.display = '';
+    } else if (mode === 'diff') {
+      const uniq = new Set(cells);
+      tr.style.display = uniq.size > 1 ? '' : 'none';
+    } else if (mode === 'claude-gap') {
+      const isGap = !claudeCell.startsWith('YES');
+      tr.style.display = isGap ? '' : 'none';
+    }
+  });
+}
+</script>
+</body>
+</html>

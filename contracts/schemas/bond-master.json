@@ -2,16 +2,27 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://dk-bond-tracker.local/contracts/schemas/bond-master.json",
  "title": "BondMaster",
- "description": "Reference facts per ISIN (bond_master table) \u2014 read-only cache fed by depository/rating fetches (IF-EXT-001). External-owned facts, never user-edited.",
+ "description": "Reference facts per ISIN (bond_master table) — read-only cache fed by depository/rating fetches (IF-EXT-001). External-owned facts, never user-edited.",
  "type": "object",
  "additionalProperties": false,
  "required": [
   "isin",
   "fetchedAt",
-  "source"
+  "source",
+  "company",
+  "couponPercent",
+  "payoutCycle",
+  "faceValue",
+  "rating",
+  "ratingAgency",
+  "issuerType",
+  "secured",
+  "listingStatus",
+  "maturityDate"
  ],
  "properties": {
   "isin": {
+   "description": "ISIN of the instrument.",
    "$ref": "../shared-conventions.json#/$defs/Isin"
   },
   "company": {
@@ -81,7 +92,7 @@
      "type": "null"
     }
    ],
-   "description": "Instrument type: corporate_bond | ncd | sdi | government | fd."
+   "description": "Instrument type: corporate_bond | ncd | sdi | government | fd | nbfc."
   },
   "secured": {
    "type": [
@@ -102,12 +113,15 @@
    "description": "Exchange listing state: listed | unlisted | unknown."
   },
   "maturityDate": {
-   "type": [
-    "string",
-    "null"
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DateUtc"
+    },
+    {
+     "type": "null"
+    }
    ],
-   "description": "Maturity date as stored (date string).",
-   "maxLength": 10
+   "description": "Maturity date (YYYY-MM-DD UTC)."
   },
   "source": {
    "type": "string",
@@ -115,6 +129,7 @@
    "description": "Which provider supplied the facts (nsdl|bse|crisil|...). REQUIRED to match schema.sql NOT NULL."
   },
   "fetchedAt": {
+   "description": "When these facts were fetched (UTC).",
    "$ref": "../shared-conventions.json#/$defs/DateTimeUtc"
   }
  }

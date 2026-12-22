@@ -1,0 +1,289 @@
+{
+ "id": "contract-checklist-batch11c",
+ "kind": "checklist_audit_record",
+ "title": "Contract design checklist — batch 11c: Contract Lock (S11) groups 5–9",
+ "version": "0.1.1+files-moved-to-the-new-folder-plan",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/04_contract.json",
+  "md5": "aaa57c731042dba2999955a41bd68819",
+  "rows": "S11 groups 5–9 (36 of 74)"
+ },
+ "counts": {
+  "n/a": 1,
+  "pass": 21,
+  "pending": 5,
+  "partial": 9
+ },
+ "fixed_in_this_batch": [
+  "catalog governance.change_control (request, impact, approval by class, change board, gate re-run, new tag, feature loop, emergency, issue link, deferred log, reopen criteria, re-audit cadence) — 0.1.0-dev.29",
+  "baseline pending_changes: apps/backend/.importlinter.ini → TP3-P11, layer_contract → HO-CT-05 (OpenCode 11b minor) — 0.1.0-dev.7",
+  "HO-CT-16 extended: checksum check as a CI step"
+ ],
+ "rows": [
+  {
+   "id": "S11-L3-5.1",
+   "title": "REGISTRIES UPDATED",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no schema registry, buf registry or pact broker: one REST contract, one in-process client in the same APK (Stage 0: no async, no inter-service; catalog EX-8); the git repository is the registry"
+  },
+  {
+   "id": "S11-L3-5.2",
+   "title": "CATALOG UPDATED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json governance.baseline points to contracts/locks/contract-baseline.json (contract 0.4.0-dev.9) and the pass 1 lock records; files index lists contracts/locks/*"
+  },
+  {
+   "id": "S11-L3-5.3",
+   "title": "MOCK SERVER PUBLISHED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "no mock server chosen yet (HO-CT-16); the front end is locked as Stitch designs and builds against the real engine on loopback"
+  },
+  {
+   "id": "S11-L3-5.4",
+   "title": "CLIENTS PUBLISHED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "no generated client decided (HO-CT-16 generated-code plan); the Flutter client is in the same repository and ships in the same APK, so there is nothing to publish separately until a generator is chosen"
+  },
+  {
+   "id": "S11-L3-5.5",
+   "title": "DOCS PORTAL VERSIONED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "docs render locally from the contract (Redoc / Swagger UI); no versioned portal or per-baseline archive yet (HO-CT-13)"
+  },
+  {
+   "id": "S11-L3-6.1",
+   "title": "PROTECTED BRANCH",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "CODEOWNERS: /contracts/ @Adi-Mudi (code-owner review); contract changes reach feat only through pull requests with contract-lint; the GitHub branch-protection settings themselves are outside the repository and not verified here"
+  },
+  {
+   "id": "S11-L3-6.2",
+   "title": "DIFF AGAINST BASELINE IN CI",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "contract-lint.yml runs oasdiff on every PR touching contracts/ against the nearest reachable tag (git describe --tags) or else HEAD~1, and fails on breaking changes; a diff against the named baseline tag and the \"approved change request\" exception are not wired — HO-CT-12 (pre-1.0 rule) needs the Developer"
+  },
+  {
+   "id": "S11-L3-6.3",
+   "title": "CHECKSUM CHECK IN PIPELINE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "contracts/locks/check_contract_lock.py --check exists and is clean; it is not yet a CI step (CI change → Developer, added to HO-CT-16)"
+  },
+  {
+   "id": "S11-L3-6.4",
+   "title": "GENERATED CODE NOT HAND-EDITED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contract-lint.yml runs gen_method_contracts.py --check, which regenerates the method contracts and fails on any difference; no other generated code exists yet"
+  },
+  {
+   "id": "S11-L4-7.1",
+   "title": "CHANGE REQUEST REQUIRED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.change_control.request: CR-API-NN in changelog.json + brief naming items, reason, class, issue, impact"
+  },
+  {
+   "id": "S11-L4-7.2",
+   "title": "IMPACT ANALYSIS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.change_control.impact_analysis: consumers, stages, tests, data (DB changes also get the separate report)"
+  },
+  {
+   "id": "S11-L4-7.3",
+   "title": "APPROVAL BY CLASS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.change_control.approval_by_class: additive owner; behaviour owner + auditors; breaking / security owner + auditors + security step"
+  },
+  {
+   "id": "S11-L4-7.4",
+   "title": "RE-RUN STAGE GATE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.change_control.rerun_stage_gate: the changed stage gate re-run and a new lock record before the new version locks (new lock record only when a hashed file changes)"
+  },
+  {
+   "id": "S11-L4-7.5",
+   "title": "NEW BASELINE TAG",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.change_control.new_baseline_tag: new release tag via release.yml; old tags kept"
+  },
+  {
+   "id": "S11-L4-7.6",
+   "title": "FEATURE-LOOP ADDITIONS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.change_control.feature_loop_additions: same CR path just before the feature builds"
+  },
+  {
+   "id": "S11-L4-7.7",
+   "title": "EMERGENCY CHANGE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.change_control.emergency_change: fix first with the Developer's approval (CR-API-NN-E), full review within 2 working days"
+  },
+  {
+   "id": "S11-L4-7.8",
+   "title": "CHANGE BOARD NAMED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.change_control.change_board: the Developer decides (architect, owning lead, product owner), PM prepares, AGY + OpenCode review, security step"
+  },
+  {
+   "id": "S11-L4-7.9",
+   "title": "CHANGE LINKED TO ISSUE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.change_control.linked_issue: every CR names its issue / feature / defect; CR-API-04 / 05 name the Developer orders"
+  },
+  {
+   "id": "S11-L4-7.10",
+   "title": "DEFERRED CHANGES LOGGED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.change_control.deferred_log: rejected / deferred items noted with reason in the changelog change text (CR-API-05 \"Not taken\" list, open_decisions)"
+  },
+  {
+   "id": "S11-L4-7.11",
+   "title": "REOPEN CRITERIA",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.change_control.reopen_criteria: new style or stage, API leaves loopback, separate shipping (EX-8), broken architecture assumption"
+  },
+  {
+   "id": "S11-L4-7.12",
+   "title": "RE-AUDIT CADENCE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.change_control.re_audit_cadence: physical audit with check_contract_lock.py on every release, owner the Developer, in Maintenance"
+  },
+  {
+   "id": "S11-L5-8.1",
+   "title": "LOCK WITH OPEN GATES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: no stage is marked locked while its gate is open — s6 is recorded NOT LOCKED, s1 / s2 / s5 pass 1 locks are PROVISIONAL and the stage gates are reported pending (11a S11-L1-1.4)"
+  },
+  {
+   "id": "S11-L5-8.2",
+   "title": "NO TAG",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "checksums identify the approved files today, but the baseline tag exists only after landing (11a S11-L1-2.3) — until then the approved version is named by commit + contract-baseline.json"
+  },
+  {
+   "id": "S11-L5-8.3",
+   "title": "SILENT EDIT AFTER LOCK",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "check_contract_lock.py detects an in-place edit of any locked file; not yet enforced in CI (S11-L3-6.3)"
+  },
+  {
+   "id": "S11-L5-8.4",
+   "title": "UNTRACED OPERATION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "49 of 50 operations traced to requirements in the RTM, getHealth is infrastructure (11b S11-L2-3.1)"
+  },
+  {
+   "id": "S11-L5-8.5",
+   "title": "MISSING CONSUMER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "one consumer (the Flutter app) in the same repository and APK, built from the same commit (EX-8) — it cannot build against an older baseline unknowingly"
+  },
+  {
+   "id": "S11-L5-8.6",
+   "title": "LOCK AS DEAD END",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.change_control gives the change path (request, impact, approval, emergency, reopen criteria)"
+  },
+  {
+   "id": "S11-L5-8.7",
+   "title": "DIRECT PUSH BYPASS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "same as S11-L3-6.1: CODEOWNERS and PR-only workflow in place; branch-protection settings not verifiable from the repository"
+  },
+  {
+   "id": "S11-L5-8.8",
+   "title": "MUTABLE REMOTE REFS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "0 remote $ref in contracts/ (11a S11-L1-2.9)"
+  },
+  {
+   "id": "S11-L5-8.9",
+   "title": "HAND-EDITED GENERATED CODE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "gen_method_contracts.py --check in CI (S11-L3-6.4)"
+  },
+  {
+   "id": "S11-L5-8.10",
+   "title": "RISKS LEFT OUT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contract-baseline.json open_risks + pending_changes name every known gap (HO-CT-*, HO-FE-*, OD-1…4, TP3-P*, CMP-P*, EX-*, design/security/risks.json); the final implementation-readiness document (docs/planning/, written after the remaining design stages) will list them for builders"
+  },
+  {
+   "id": "S11-L5-9.1",
+   "title": "ALL GROUPS TICKED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "groups 1–8 still have partial / pending rows (11a, 11b, this batch) — they close with the Developer decisions and signature"
+  },
+  {
+   "id": "S11-L5-9.2",
+   "title": "BASELINE TAGGED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "checksums recorded in contract-baseline.json; the tag is recorded there after landing"
+  },
+  {
+   "id": "S11-L5-9.3",
+   "title": "LOCK RECORD COMPLETE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "contract-baseline.json holds date, item list with versions and checksums, signers (PROVISIONAL), exceptions and open risks; baseline tag pending"
+  },
+  {
+   "id": "S11-L5-9.4",
+   "title": "SIGN-OFF",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "architect, back-end lead, product owner = the Developer (one person); front-end lead = the front-end owner (Stage 6 blocked, HO-FE-05); security reviewer = the security checklist step. Recorded PROVISIONAL; the Developer signs once at the end"
+  },
+  {
+   "id": "S11-L5-9.5",
+   "title": "CONTRACT LOCKED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "contract design is not marked locked: PROVISIONAL baseline until 9.1–9.4 close; the database design already exists (db-baseline-1.1.0) and was checked against this contract (docs/reviews/db-changes/2026-12-17-front-end-alignment.md)"
+  }
+ ],
+ "round_1": {
+  "commit": "84f935d8",
+  "agy": "TAG: CT-CHECKLIST-B11C PASS-WITH-MINORS — 36/36, 3 MINOR (8.10 readiness-doc claim + security risks pointer; 7.4 lock-record condition; 7.10 changelog has no status field) — all applied",
+  "opencode": "TAG: CT-CHECKLIST-B11C-OC PASS-WITH-MINORS at 84f935d8 — 36/36, 4 MINOR (8.10, 7.4, 7.10 = AGY's three; 6.2 oasdiff base is the nearest tag or HEAD~1, not the target branch) — all applied"
+ },
+ "round_2": {
+  "commit": "3a37d278",
+  "agy": "TAG: CT-CHECKLIST-B11CR2 PASS — 4/4",
+  "opencode": "TAG: CT-CHECKLIST-B11CR2-OC PASS — 4/4"
+ },
+ "result": "batch 11c CLOSED 2026-12-17 — contract checklist (S1…S11, 981 checkpoints) complete"
+}

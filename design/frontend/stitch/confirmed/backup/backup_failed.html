@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DK Bond Alert — Data and Backup</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;family=Public+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#28595B",
+            "background-light": "#f6f7f7",
+            "background-dark": "#151d1d",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      color: #18212C;
+      margin: 0;
+      padding: 0;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      user-select: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-[#18212C] antialiased flex justify-center min-h-screen">
+<div class="w-full max-w-[412px] min-h-[844px] bg-[#F8FAFC] flex flex-col relative">
+<!-- Global Top App Bar (56px) -->
+<header class="sticky top-0 z-40 h-[56px] w-full bg-[#FFFFFF] border-b border-[#CFD7E2] px-4 flex items-center justify-between shrink-0">
+<div class="text-[16px] font-bold text-[#18212C] tracking-tight leading-none">
+        DK Bond Alert
+      </div>
+<div class="flex items-center gap-2.5">
+<!-- FAILURE Sync Pill -->
+<div class="h-7 px-2 rounded-full bg-[#EFF2F5] border border-[#CFD7E2] flex items-center gap-1.5"><span class="material-symbols-outlined text-[#28595B]" data-icon="sync" style="font-size: 14px;">sync</span><span class="font-mono-num text-[11px] font-semibold text-[#525F70] leading-none">2h ago</span></div>
+<!-- Eye-off icon -->
+<button aria-label="Hide balances" class="w-8 h-8 flex items-center justify-center rounded-full text-[#525F70] hover:bg-[#EFF2F5] active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined" data-icon="visibility_off" style="font-size: 20px;">visibility_off</span>
+</button>
+<!-- Bell icon -->
+<button aria-label="Notifications" class="w-8 h-8 flex items-center justify-center rounded-full text-[#525F70] hover:bg-[#EFF2F5] active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined" data-icon="notifications" style="font-size: 20px;">notifications</span>
+</button>
+<!-- 28px Circle Avatar -->
+<div class="w-7 h-7 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+          DK
+        </div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 px-4 pb-20 pt-1 space-y-2.5">
+<!-- 1. Sub-page Back Header -->
+<div class="flex items-center gap-1">
+<button aria-label="Go back" class="w-12 h-12 -ml-3 flex items-center justify-center rounded-full text-[#18212C] hover:bg-[#EFF2F5] active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined" data-icon="arrow_back" style="font-size: 22px;">arrow_back</span>
+</button>
+<h1 class="text-[20px] font-bold text-[#18212C] tracking-tight">
+          Data and Backup
+        </h1>
+</div>
+<!-- 2. PERSISTENT ERROR STRIP -->
+<section aria-live="polite" class="w-full rounded-xl bg-[#FCE8E6] border border-[#F5C2C7] border-l-4 border-l-[#9C3B44] px-3.5 py-2.5">
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[#9C3B44] shrink-0 mt-0.5" data-icon="error_outline" style="font-size: 20px;">error_outline</span>
+<div class="flex-1 min-w-0">
+<h2 class="text-[13px] font-bold text-[#9C3B44] leading-snug">
+              Could not back up
+            </h2>
+<p class="text-[12px] text-[#18212C] leading-relaxed mt-0.5">No connection. Your last backup is kept.</p>
+<div class="flex items-center justify-end gap-2 mt-1">
+<button class="min-h-[48px] px-3 rounded-lg text-[13px] font-medium text-[#525F70] hover:bg-[#F5C2C7]/40 active:scale-95 transition-all" type="button">
+                Dismiss
+              </button>
+<button class="min-h-[48px] px-4 rounded-xl bg-[#9C3B44] text-white text-[13px] font-semibold flex items-center gap-1.5 hover:opacity-95 active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined" data-icon="refresh" style="font-size: 18px;">refresh</span>
+<span>Try again</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. Section label: GOOGLE DRIVE BACKUP -->
+<div class="">
+<h3 class="text-[11px] font-semibold uppercase tracking-wider text-[#525F70] px-1 mb-1.5">
+          GOOGLE DRIVE BACKUP
+        </h3>
+<!-- 4. Connected Status Card -->
+<div class="bg-[#FFFFFF] rounded-xl border border-[#CFD7E2] p-3 space-y-2">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-[#525F70] shrink-0" data-icon="cloud" style="font-size: 20px;">cloud</span>
+<span class="text-[14px] font-semibold text-[#18212C] truncate">owner@example.com</span>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-[#E6F4EA] text-[#28614E] text-[11px] font-bold shrink-0">
+              Connected
+            </span>
+</div>
+<div class="space-y-2 pt-1 border-t border-[#EFF2F5]">
+<div class="flex items-center justify-between text-[13px]">
+<span class="text-[#525F70]">Last backup</span>
+<span class="font-mono-num text-[13px] text-[#18212C]">today, 09:41</span>
+</div>
+<div class="flex items-center justify-between text-[13px]">
+<span class="text-[#525F70]">Schedule</span>
+<span class="text-[#525F70]">Automatic, once a day</span>
+</div>
+</div>
+<button class="w-full min-h-[48px] rounded-xl bg-primary text-white text-[14px] font-semibold flex items-center justify-center hover:opacity-95 active:scale-[0.99] transition-all" type="button">
+            Back up now
+          </button>
+</div>
+</div>
+<!-- 5. Section label: MANAGE BACKUP -->
+<div class="">
+<h3 class="text-[11px] font-semibold uppercase tracking-wider text-[#525F70] px-1 mb-1.5">
+          MANAGE BACKUP
+        </h3>
+<!-- 6. Action Rows Card -->
+<div class="bg-[#FFFFFF] rounded-xl border border-[#CFD7E2] divide-y divide-[#CFD7E2] overflow-hidden">
+<button class="w-full min-h-[48px] px-4 flex items-center justify-between text-left hover:bg-[#EFF2F5] active:bg-[#EFF2F5] transition-colors py-2" type="button"><div class="flex items-center gap-3 min-w-0"><span class="material-symbols-outlined text-[#28595B] shrink-0" data-icon="lock" style="font-size: 20px;">lock</span><div class="min-w-0"><div class="text-[14px] font-medium text-[#18212C]">Extra lock</div><div class="text-[12px] text-[#525F70]">Add a password that only you know.</div></div></div><div class="flex items-center gap-2 shrink-0"><span class="px-2.5 py-0.5 rounded-full bg-[#EFF2F5] text-[#525F70] text-[12px] font-semibold">Off</span><span class="material-symbols-outlined text-[#525F70]" data-icon="chevron_right" style="font-size: 20px;">chevron_right</span></div></button>
+<button class="w-full min-h-[48px] px-4 flex items-center justify-between text-left hover:bg-[#EFF2F5] active:bg-[#EFF2F5] transition-colors py-2" type="button">
+<span class="text-[14px] font-medium text-[#18212C]">Disconnect Google Drive</span>
+<span class="material-symbols-outlined text-[#525F70]" data-icon="chevron_right" style="font-size: 20px;">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- 7. Bottom warning notice line -->
+<div class="px-1 space-y-1 text-[12px] text-[#525F70] leading-relaxed"><p>To get a backup back, install the app again on this or a new phone. Tap Back up now before you uninstall: anything newer than the last backup is lost.</p><p>The last 3 backups are kept.</p><p>Your backup is locked before it leaves the phone. Anyone who can sign in to this Google account can open it; the extra lock prevents that.</p></div><div class="rounded-xl bg-[#FEF7E0] border border-[#F6E09E] px-3.5 flex items-start gap-2.5 py-2.5">
+<span class="material-symbols-outlined text-[#8A6100] shrink-0 mt-0.5" data-icon="warning" style="font-size: 18px;">warning</span>
+<p class="text-[12px] text-[#18212C] leading-relaxed">
+          Do not remove DK Bond Alert in your Google Drive settings: Google would delete the backups.
+        </p>
+</div>
+</main>
+<!-- Global Bottom Navigation Bar (56px) -->
+<nav aria-label="Primary navigation" class="fixed bottom-0 w-full max-w-[412px] h-[56px] bg-[#FFFFFF] border-t border-[#CFD7E2] flex items-center justify-around z-50">
+<button class="flex-1 h-full flex flex-col items-center justify-center gap-0.5 text-[#525F70] hover:bg-[#EFF2F5] transition-colors" type="button">
+<span class="material-symbols-outlined" data-icon="dashboard" style="font-size: 20px;">dashboard</span>
+<span class="text-[11px] font-medium leading-none">Dashboard</span>
+</button>
+<button class="flex-1 h-full flex flex-col items-center justify-center gap-0.5 text-[#525F70] hover:bg-[#EFF2F5] transition-colors" type="button">
+<span class="material-symbols-outlined" data-icon="pie_chart" style="font-size: 20px;">pie_chart</span>
+<span class="text-[11px] font-medium leading-none">Portfolio</span>
+</button>
+<button class="flex-1 h-full flex flex-col items-center justify-center gap-0.5 text-[#525F70] hover:bg-[#EFF2F5] transition-colors" type="button">
+<span class="material-symbols-outlined" data-icon="visibility" style="font-size: 20px;">visibility</span>
+<span class="text-[11px] font-medium leading-none">Watchlist</span>
+</button>
+<button class="flex-1 h-full flex flex-col items-center justify-center gap-0.5 text-[#525F70] hover:bg-[#EFF2F5] transition-colors" type="button">
+<span class="material-symbols-outlined" data-icon="flag" style="font-size: 20px;">flag</span>
+<span class="text-[11px] font-medium leading-none">Goals</span>
+</button>
+<button aria-current="page" class="flex-1 h-full flex flex-col items-center justify-center gap-0.5 text-primary hover:bg-[#EFF2F5] transition-colors" type="button">
+<span class="material-symbols-outlined" data-icon="more_horiz" style="font-size: 20px; font-variation-settings: 'FILL' 1, 'wght' 600;">more_horiz</span>
+<span class="text-[11px] font-bold leading-none">More</span>
+</button>
+</nav>
+</div>
+</body></html>

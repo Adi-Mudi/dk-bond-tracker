@@ -1,0 +1,11 @@
+# Gitleaks rules for the inside of a built app (config/scripts/security.sh apk): the default rules, minus texts
+# that are known not to be keys. Each exception names its file and its exact text.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "OpenSSL's print format for a key heading inside its own library, not a key (seen 2026-12-22, release 2.2.7)"
+condition = "AND"
+paths = ['''lib/[^/]+/libcrypto_python\.so\.txt$''']
+regexTarget = "line"
+regexes = ['''^%\*s%s Private-Key:$''']

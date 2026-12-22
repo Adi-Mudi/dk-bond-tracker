@@ -1,0 +1,186 @@
+{
+ "id": "folder-lock-batch01",
+ "kind": "checklist_audit_record",
+ "title": "Folder lock (step 5.2) — one batch, 18 checks",
+ "version": "0.1.1+files-moved-to-the-new-folder-plan",
+ "date": "2026-12-19",
+ "checklist": "tools/structure/structure.json › tabs › Folders — Folder Lock (18 checkpoints); the other 367 structure checkpoints are the folder rules that tools/structure/check_structure.py tests on every pull request",
+ "structure_check": "clean clone: stages overview, requirements, design — 0 errors, 1 warning (design/frontend/stitch/confirmed/app_frame, locked); all 10 stages — 45 errors (missing required items of implementation, testing, review, release, maintenance) and 7 warnings; the working copy also shows two untracked local items (CLAUDE.md, .import_linter_cache)",
+ "rows": [
+  {
+   "id": "1.1",
+   "check": "ALL STAGE EXITS SIGNED",
+   "verdict": "partial",
+   "where": "tools/structure/structure.json tabs",
+   "note": "the Overview, Requirements and Design folder exits are met (structure check 0 errors on the tracked repository); Implementation, Testing, Review, Release and Maintenance exits come with those phases"
+  },
+  {
+   "id": "1.2",
+   "check": "TAILORING RECORD APPROVED",
+   "verdict": "pass",
+   "where": "docs/adr/0001-folder-structure.md",
+   "note": "status accepted"
+  },
+  {
+   "id": "1.3",
+   "check": "RESTRUCTURE SIGNED OR NOT APPLICABLE",
+   "verdict": "partial",
+   "where": "docs/restructure/; docs/adr/0001-folder-structure.md",
+   "note": "the existing repository was restructured folders-first (ADR-0001, legacy/ frozen), but docs/restructure/ holds only its README: no run records and no signed Restructure exit; ADR-0001 still lists pending moves"
+  },
+  {
+   "id": "2.1",
+   "check": "EVERY NAMED PATH HAS A HOME",
+   "verdict": "pass",
+   "where": "tools/structure/check_structure.py (run 2026-12-19, all stages, legacy excluded)",
+   "note": "every tracked path maps to the folder map for the stages overview, requirements and design (0 errors in a clean clone); the later stages are checked when their phases start"
+  },
+  {
+   "id": "2.2",
+   "check": "ONE HOME PER ITEM",
+   "verdict": "pass",
+   "where": "tools/structure/structure.json",
+   "note": "each entry has one path"
+  },
+  {
+   "id": "2.3",
+   "check": "NAMES AGREE ACROSS TABS",
+   "verdict": "partial",
+   "where": "tools/structure/check_structure.py (run 2026-12-19, all stages, legacy excluded); lock records",
+   "note": "lock and decision records use the manifest paths (check_locks resolves every path); ADR-0001 still names manifest 1.0.0 while the manifest is 1.2.0, and the rule key unlistedFolderInClosedFolder differs from the checker's unlistedInClosedFolder"
+  },
+  {
+   "id": "3.1",
+   "check": "MAP EQUALS REPOSITORY",
+   "verdict": "partial",
+   "where": "docs/README.md folder map; tools/structure/check_structure.py (run 2026-12-19, all stages, legacy excluded)",
+   "note": "no script compares docs/README.md with the folders (the checker reads structure.json); docs/README.md is out of date (lists deploy/ and contracts/*.md files that do not exist, says db/ is empty and docs/specs/ reserved, omits docs/archive/, generated/, scripts/, tmp/)"
+  },
+  {
+   "id": "3.2",
+   "check": "OWNERS COMPLETE",
+   "verdict": "pass",
+   "where": "CODEOWNERS",
+   "note": "every top-level area has an owner (one maintainer, deviation in ADR-0001)"
+  },
+  {
+   "id": "3.3",
+   "check": "LOCK TAGGED",
+   "verdict": "partial",
+   "where": "docs/planning/locks/ rule",
+   "note": "tags are made only by release.yml; the release tag of this landing is the lock tag"
+  },
+  {
+   "id": "4.1",
+   "check": "STRUCTURE CHECK BLOCKS MERGE",
+   "verdict": "pass",
+   "where": ".github/workflows/structure-check.yml",
+   "note": "the pipeline runs the checker on every pull request and fails on an unlisted top-level folder"
+  },
+  {
+   "id": "4.2",
+   "check": "BOUNDARY CHECK BLOCKS MERGE",
+   "verdict": "partial",
+   "where": ".github/workflows/ci.yml; apps/backend/.importlinter.ini",
+   "note": "import-linter guards the back-end layers in ci.yml (skipped while apps/backend/src is empty); the Flutter import check (config/scripts/check_flutter_imports.sh) is not wired in any workflow"
+  },
+  {
+   "id": "4.3",
+   "check": "CHANGE AFTER LOCK",
+   "verdict": "pass",
+   "where": "docs/adr/0001-folder-structure.md; tools/structure/structure.json rules",
+   "note": "a change needs a new ADR, an updated manifest and owner approval"
+  },
+  {
+   "id": "4.4",
+   "check": "STRUCTURE AUDIT BEFORE EACH RELEASE",
+   "verdict": "partial",
+   "where": "docs/reviews/folder-lock/",
+   "note": "this record is the first audit; a re-run before each release is the rule, not yet scheduled in the release checklist"
+  },
+  {
+   "id": "4.5",
+   "check": "MANIFEST PINNED",
+   "verdict": "partial",
+   "where": "tools/structure/structure.json",
+   "note": "manifestVersion 1.2.0 is pinned and schema-checked; the tailoredFrom field naming the master version is described but not set"
+  },
+  {
+   "id": "4.6",
+   "check": "CHECKER RUNS ON EVERY PULL REQUEST",
+   "verdict": "partial",
+   "where": ".github/workflows/structure-check.yml",
+   "note": "structure-check.yml runs the checker on every pull request for the stages overview and requirements only; the design stage is not included, and the later stages report 45 missing required items (they belong to the build phases)"
+  },
+  {
+   "id": "5.1",
+   "check": "LOCK WITHOUT A COVERAGE CHECK",
+   "verdict": "pass",
+   "where": "this record",
+   "note": "the coverage result is attached (structure check output)"
+  },
+  {
+   "id": "5.2",
+   "check": "STRUCTURE CHECK NOT BLOCKING",
+   "verdict": "partial",
+   "where": ".github/workflows/structure-check.yml",
+   "note": "the check fails the job; whether it is a required status check is a repository setting, not visible in the files"
+  },
+  {
+   "id": "6.1",
+   "check": "FOLDER LOCK SIGNED",
+   "verdict": "pass",
+   "where": "this record",
+   "note": "every checkpoint answered; architect, tech lead and product owner are the Developer — signed PROVISIONAL, final at step 6.2"
+  }
+ ],
+ "counts": {
+  "partial": 10,
+  "pass": 8
+ },
+ "result": "folder lock CLOSED 2026-12-19 (both auditors PASS); step 5.2 complete",
+ "round_1": {
+  "commit": "2de8e03f",
+  "agy": "TAG: FL-B1 FAIL — 14/18; REAL 1.3, 3.1, 4.2, 4.6; MINOR ADR version, rule key",
+  "opencode": "TAG: FL-B1-OC FAIL — 18/18 rows agreed; REAL 1: the 5.1 record version at 6fc800e6 (0.1.0-dev.3 below the released 0.1.0) — fixed in f583dcd7 (0.1.1-dev.1), not a folder-lock row",
+  "dispositions": [
+   "AGY fixed as FL1-F-01…05"
+  ]
+ },
+ "findings": [
+  {
+   "id": "FL1-F-01",
+   "kind": "REAL (AGY round 1)",
+   "what": "4.2 claimed a Flutter import check in CI",
+   "fix": "partial"
+  },
+  {
+   "id": "FL1-F-02",
+   "kind": "REAL (AGY round 1)",
+   "what": "3.1 claimed docs/README.md matches the folders",
+   "fix": "partial, mismatches named"
+  },
+  {
+   "id": "FL1-F-03",
+   "kind": "REAL (AGY round 1)",
+   "what": "1.3 cited restructure run records that do not exist",
+   "fix": "partial"
+  },
+  {
+   "id": "FL1-F-04",
+   "kind": "REAL (AGY round 1)",
+   "what": "'all stages' claimed; CI runs overview and requirements only",
+   "fix": "4.6 partial; structure_check and 2.1 name the stages"
+  },
+  {
+   "id": "FL1-F-05",
+   "kind": "MINOR (AGY round 1)",
+   "what": "ADR-0001 manifest version and a rule-key mismatch",
+   "fix": "2.3 partial naming both"
+  }
+ ],
+ "round_2": {
+  "agy": "TAG: FL-B1R2 PASS — 18/18",
+  "opencode": "TAG: FL-B1R2-OC PASS — 18/18"
+ }
+}

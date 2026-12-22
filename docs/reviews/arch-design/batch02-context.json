@@ -1,0 +1,290 @@
+{
+ "id": "arch-checklist-batch02",
+ "kind": "checklist_audit_record",
+ "title": "System architecture design checklist — batch 2: System context (S2)",
+ "version": "0.1.0+closed-both-auditors",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/02_system-architecture.json",
+  "md5": "56d1ed75709b1413092ff2354a95dc90",
+  "rows": "S2 (36 of 272)"
+ },
+ "counts": {
+  "pass": 30,
+  "partial": 3,
+  "n/a": 2,
+  "pending": 1
+ },
+ "fixed_in_this_batch": [
+  "architecture-design.json context.pass1 (commit 9103313d) → locks/context-pass1-v0.1.0.json (070dffe5) → context.pass2",
+  "new design/architecture/context-partners.json"
+ ],
+ "rows": [
+  {
+   "id": "S2-L1-1.1",
+   "title": "SYSTEM OF INTEREST — BLACK BOX NAMED WITH ONE-LINE PURPOSE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › context.pass1.system"
+  },
+  {
+   "id": "S2-L1-1.2",
+   "title": "ACTORS — WHO USES THE SYSTEM",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › context.pass1.actors"
+  },
+  {
+   "id": "S2-L1-1.3",
+   "title": "ACTOR VOLUMES",
+   "verdict": "pass",
+   "note": "OpenCode MINOR — source attribution fixed by CR-ARCH-02 (pass 1 lock v0.3.0)",
+   "evidence": "design/architecture/architecture-design.json › context.pass1.actors (volume per actor)"
+  },
+  {
+   "id": "S2-L1-1.4",
+   "title": "EXTERNAL SYSTEMS — WHAT THE SYSTEM TALKS TO OUTSIDE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › context.pass1.externals"
+  },
+  {
+   "id": "S2-L1-1.5",
+   "title": "EXTERNAL CRITICALITY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › context.pass1.externals (criticality + SLA)"
+  },
+  {
+   "id": "S2-L1-1.6",
+   "title": "EXTERNAL OWNER AND TERMS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › context.pass1.externals.owner_terms (no support contacts for public sources)"
+  },
+  {
+   "id": "S2-L1-1.7",
+   "title": "EXTERNAL INTERFACES",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — fixed (6.1 / 1.7 through CR-ARCH-01 and pass 1 lock v0.2.0); kept pass after the fix",
+   "evidence": "design/architecture/architecture-design.json › context.pass1.externals.interface"
+  },
+  {
+   "id": "S2-L1-1.8",
+   "title": "SYSTEM LANDSCAPE — SIBLING SYSTEMS WHEN IN A LARGER ECOSYSTEM",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › context.pass1.landscape (not applicable, reason)"
+  },
+  {
+   "id": "S2-L1-2.1",
+   "title": "BOUNDARY LINE EXPLICIT — INSIDE vs OUTSIDE STATED ON THE DIAGRAM",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › context.pass1.boundary"
+  },
+  {
+   "id": "S2-L1-3.1",
+   "title": "PASS 1 WALKTHROUGH HELD",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/architecture/locks/context-pass1-v0.1.0.json walkthrough (PROVISIONAL)"
+  },
+  {
+   "id": "S2-L1-3.2",
+   "title": "PASS 1 LOCKED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/locks/context-pass1-v0.1.0.json (v0.1.0, sha256, approver PROVISIONAL)"
+  },
+  {
+   "id": "S2-L1-3.3",
+   "title": "PASS 2 STARTS ONLY AFTER THE LOCK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "git: pass 1 9103313d → lock 070dffe5 → pass 2 after"
+  },
+  {
+   "id": "S2-L1-3.4",
+   "title": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "CR-ARCH-01 (architecture-design.json change_requests) + design/architecture/locks/context-pass1-v0.2.0.json — the one pass 1 change after the lock went through a change request"
+  },
+  {
+   "id": "S2-L2-4.1",
+   "title": "DATA ACROSS THE BOUNDARY — WHAT ENTERS AND LEAVES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › context.pass2.data_flows (11 flows)"
+  },
+  {
+   "id": "S2-L2-4.2",
+   "title": "DATA CLASSIFIED — EACH BOUNDARY FLOW MARKED PII, SECRETS OR PUBLIC",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — fixed (6.1 / 1.7 through CR-ARCH-01 and pass 1 lock v0.2.0); kept pass after the fix",
+   "evidence": "design/architecture/architecture-design.json › context.pass2.data_flows.class"
+  },
+  {
+   "id": "S2-L2-4.3",
+   "title": "BUSINESS vs TECHNICAL — DOMAIN I/O AND CHANNELS/PROTOCOLS BOTH STATED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › context.pass2.business_vs_technical"
+  },
+  {
+   "id": "S2-L2-5.1",
+   "title": "TRUST ZONES — PUBLIC / APPLICATION / DATA",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › context.pass2.zones.model (adapted on one phone)"
+  },
+  {
+   "id": "S2-L2-5.2",
+   "title": "NO TRUST BY ZONE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › context.pass2.zones.no_trust_by_zone"
+  },
+  {
+   "id": "S2-L2-5.3",
+   "title": "ENVIRONMENTS — LOCAL / STAGING / PRODUCTION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › context.pass2.environments"
+  },
+  {
+   "id": "S2-L2-5.4",
+   "title": "REGIONS & RESIDENCY — WHERE DATA PHYSICALLY LIVES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › context.pass2.residency"
+  },
+  {
+   "id": "S2-L2-5.5",
+   "title": "REGULATORY SCOPE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › context.pass2.regulatory"
+  },
+  {
+   "id": "S2-L2-5.6",
+   "title": "PAYMENT SCOPE MINIMISED",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › context.pass2.payments"
+  },
+  {
+   "id": "S2-L3-6.1",
+   "title": "ARROWS LABELED — EVERY RELATIONSHIP LINE CARRIES PLAIN-LANGUAGE TEXT",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — fixed (6.1 / 1.7 through CR-ARCH-01 and pass 1 lock v0.2.0); kept pass after the fix",
+   "evidence": "design/architecture/architecture-design.json › context.pass2.diagram.labels"
+  },
+  {
+   "id": "S2-L3-6.2",
+   "title": "NO INTERNALS — ZERO CONTAINERS, DATABASES OR QUEUES ON THIS DIAGRAM",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › context.pass2.diagram.no_internals"
+  },
+  {
+   "id": "S2-L3-6.3",
+   "title": "TITLE AND KEY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › context.pass2.diagram.title_key"
+  },
+  {
+   "id": "S2-L3-6.4",
+   "title": "GENERATED FROM THE MODEL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › context.pass2.diagram.generated"
+  },
+  {
+   "id": "S2-L3-6.5",
+   "title": "CONCERNS MAPPED — EACH CONTEXT ITEM NAMES THE STAKEHOLDER CONCERN IT SERVES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › context.pass2.diagram.concerns"
+  },
+  {
+   "id": "S2-L4-7.1",
+   "title": "INTERNALS ON CONTEXT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/architecture/architecture-design.json › context.pass2.errors_avoided.internals"
+  },
+  {
+   "id": "S2-L4-7.2",
+   "title": "UNLABELLED ARROWS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/architecture/architecture-design.json › context.pass2.errors_avoided.unlabelled"
+  },
+  {
+   "id": "S2-L4-7.3",
+   "title": "MISSING ACTORS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/architecture/architecture-design.json › context.pass2.errors_avoided.missing_actors"
+  },
+  {
+   "id": "S2-L4-7.4",
+   "title": "HIDDEN EXTERNALS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/architecture/architecture-design.json › context.pass2.errors_avoided.hidden_externals"
+  },
+  {
+   "id": "S2-L4-7.5",
+   "title": "NO DATA CLASSES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/architecture/architecture-design.json › context.pass2.errors_avoided.no_data_classes"
+  },
+  {
+   "id": "S2-L4-7.6",
+   "title": "TRUST BY NETWORK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/architecture/architecture-design.json › context.pass2.errors_avoided.trust_by_network"
+  },
+  {
+   "id": "S2-L4-7.7",
+   "title": "DETAIL WRITTEN BEFORE THE OUTLINE LOCK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/architecture/architecture-design.json › context.pass2.errors_avoided.detail_before_lock"
+  },
+  {
+   "id": "S2-L4-8.1",
+   "title": "ENTRY TICKS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › context.pass2.gate.entry"
+  },
+  {
+   "id": "S2-L4-8.2",
+   "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING CONTEXT",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › context.pass2.gate.exit (PROVISIONAL)"
+  }
+ ],
+ "round_1": {
+  "commit": "731c97cc",
+  "agy": "TAG: ARCH-CHECKLIST-B2 FAIL — 3 disagreements (4.2 data classes vs security scheme, 6.1 edge verbs, 1.7 Android interface); lock sha256 verified",
+  "opencode": "TAG: ARCH-CHECKLIST-B2-OC PASS-WITH-MINORS at a55515de — 36/36 agreed, 1 MINOR (1.3 volume source) — fixed by CR-ARCH-02",
+  "dispositions": [
+   "4.2: every flow uses the security scheme (public / internal / confidential / restricted) with classification.csv and x-data-class; 6.1 / 1.7: pass 1 change by CR-ARCH-01 (e02197de) with pass 1 lock v0.2.0, three edge verbs, Android auth / format / rate limits; all three kept pass after the fix"
+  ]
+ },
+ "round_2": {
+  "commit": "abb19537 (= 68ac0eea except this record's version suffix)",
+  "agy": "TAG: ARCH-CHECKLIST-B2R2 PASS — 36/36; lock v0.3.0 sha256 verified"
+ },
+ "result": "batch 2 CLOSED 2026-12-17 (both auditors PASS)"
+}

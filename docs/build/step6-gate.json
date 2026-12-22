@@ -1,0 +1,91 @@
+{
+ "id": "implementation-step6-gate",
+ "title": "Gate of step 6, Secure the pipeline",
+ "version": "0.1.4+supply-chain-lock-signed",
+ "status": "signed (PROVISIONAL)",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-22",
+ "updatedOn": "2026-12-22",
+ "flow": "tools/implementation-flow-checklist.json step 6",
+ "checkpoints": [
+  {
+   "id": "6.1",
+   "title": "UNPINNED ACTION BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "docs/source-policy.json",
+    "config/scripts/security.sh"
+   ],
+   "note": "pull request 481, commit a1ecffcf: an action by tag failed the job security (zizmor unpinned-uses), run 50869442992, 2026-12-21"
+  },
+  {
+   "id": "6.2",
+   "title": "WRONG PROVENANCE REFUSED",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/verify_release.sh",
+    "docs/source-policy.json"
+   ],
+   "note": "config/scripts/verify_release.sh, run by the job sign before publishing: an app stamped with another key and without proof was refused, release 2.2.7 passes (2026-12-22); gh attestation verify refused 2.2.7 for another repository"
+  },
+  {
+   "id": "6.3",
+   "title": "MALICIOUS PACKAGE BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "docs/source-policy.json",
+    "config/scripts/security.sh"
+   ],
+   "note": "MAL-2025-2929 (acloud-client 1.0.0) failed config/scripts/security.sh in a throwaway copy on 2026-12-21; not pushed, so the harmful name never stands in the public history"
+  },
+  {
+   "id": "6.4",
+   "title": "SECRET IN IMAGE DETECTED",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/security.sh",
+    "config/settings/security/gitleaks-apk.toml"
+   ],
+   "note": "adapted: no container image; the app file is the shipped image. security.sh apk scans every app (5 archive levels, program text); a key planted two archives deep was refused (2026-12-22); release 2.2.10 (run 51082225011, 2026-12-22) scan passed and is attested"
+  },
+  {
+   "id": "6.5",
+   "title": "SUPPLY CHAIN LOCK SIGNED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step6-gate.json",
+    "docs/security/supply-chain.json"
+   ],
+   "note": "signed PROVISIONAL by Claude on 2026-12-22 (delegation of 2026-12-17); the Developer signs once at the end; the partial points close in the step that each one names"
+  }
+ ],
+ "checklist_status": "docs/build/step6-checklist-status.json",
+ "counts": {
+  "pass": 116,
+  "partial": 62,
+  "n/a": 30
+ },
+ "decision": "conditional go, 2026-12-22, PROVISIONAL; 62 partial points close in the step that each one names; the Developer signs at the end",
+ "conditions": [
+  "docs/build/build-plan.json#C5"
+ ],
+ "auditors": {
+  "Kimi": "parts 1-2 PASS-WITH-MINORS after repair; part 3 round 1 on e33164ca: FAIL (3 real, 9 minor); round 2 on 9a7cb64c: PASS-WITH-MINORS (5 minor); all repaired",
+  "OpenCode": "parts 1-2 PASS-WITH-MINORS; part 3 round 1 on e33164ca: FAIL (4 real, 1 minor); round 2 on 9a7cb64c: PASS-WITH-MINORS (1 minor); all repaired",
+  "AGY": "part 3 round 1 on e33164ca: FAIL (3 real, 6 minor); round 2 on 9a7cb64c: PASS-WITH-MINORS (3 minor); all repaired"
+ },
+ "signatures": [
+  {
+   "what": "supply chain lock",
+   "who": "Claude (tech lead)",
+   "date": "2026-12-22",
+   "status": "signed (PROVISIONAL, delegation of 2026-12-17)"
+  },
+  {
+   "what": "supply chain lock",
+   "who": "the Developer",
+   "date": null,
+   "status": "pending: signs once at the end"
+  }
+ ]
+}

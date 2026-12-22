@@ -1,0 +1,293 @@
+#!/usr/bin/env python3
+"""Traceability matrix (requirements checklist 02 documentation, Traceability).
+
+docs/planning/traceability-matrix.csv is ONE living file with a row for every feature and every requirement of
+every kind. The tool rebuilds the descriptive columns from their sources on every run and keeps the hand-owned
+evidence columns (GitHub Issue, Test file, Defect, Build/Commit, Test result date) of each row by its ID:
+
+  feature      docs/planning/feature-inventory.csv  (+ components, operations, tables from feature-component-map.csv)
+  requirement  docs/planning/dk_bond_tracker_global_rtm_20261130.json  (attributes from the PRD and the core data rules)
+  nfr          design/nfr/nfr-design.json  baseline NFR register
+  security     design/security/security-design.json  security requirements SEC-nn
+  interface    design/integration/catalog.json  outside interfaces IF-EXT-nnn (design seams)
+               docs/planning/interface-requirements.md  interface requirements IR-NNN (§4 inventory, §10 proof)
+  constraint   docs/planning/design-constraints.md  design constraints DC-NNN (§3 registry)
+
+    python3 -B docs/reviews/requirements/gen_traceability.py          # write
+    python3 -B docs/reviews/requirements/gen_traceability.py --check  # fail when stale or a gap rule breaks
+"""
+import csv, io, json, re, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gen_security_requirements import VERIFY  # one source for the SEC verification methods
+
+
+def spec_cases(fid):
+    """The test cases of the feature's spec (docs/specs/FEAT-NNN.md §8), or the note that the spec comes in the feature loop."""
+    p = Path(__file__).resolve().parents[3] / "docs/specs" / f"{fid}.md"
+    if not p.exists():
+        return "— (written with the feature spec)"
+    ids = [int(n) for n in re.findall(r"^\| " + re.escape(fid) + r"\.TC-(\d+) \|", p.read_text(encoding="utf-8"), re.M)]
+    return f"{fid}.TC-{min(ids)} … TC-{max(ids)} (docs/specs/{fid}.md §8)" if ids else "— (written with the feature spec)"
+
+ROOT = Path(__file__).resolve().parents[3]
+P = lambda p: ROOT / p
+OUT = "docs/planning/traceability-matrix.csv"
+VERSION = "1.5.0+feature-spec-test-cases"
+
+COLS = ["ID", "Kind", "Requirement version", "Description", "Source", "Design element", "Verification method",
+        "Test case", "Test file", "GitHub Issue", "Status", "Defect", "Owner", "Build/Commit", "Test result date",
+        "Verified against version", "Note"]
+HAND = ["Test file", "GitHub Issue", "Defect", "Build/Commit", "Test result date", "Verified against version"]
+# App test folders (design-stage tests under design/ trace to the design's own rules, not to matrix rows).
+TEST_DIRS = ["tests", "apps/frontend/test", "apps/frontend/integration_test", "apps/backend/tests"]
+TEST_EXEMPT = {"apps/frontend/test/widget_test.dart": "tests the first thin slice (app, engine and database start together), not a feature; replaced with the app shell in step 3"}
+# database design proof tests, moved on 2026-12-21 from design/db/physical/tests/ (folder plan 2.5.545, CR-021); they prove the
+# locked schema, not a feature, and are traced in design/db/coverage/, so they name no matrix row
+TEST_EXEMPT.update({f"tests/integration/{n}.py": "database design proof test (CR-021); traced in design/db/coverage/" for n in (
+    "test_p2_rules", "test_p3_indexes", "test_p4_views", "test_p5_storage", "test_p6_migrations", "test_p8_examples",
+    "test_p9_concurrency", "test_p9_layout", "test_p9_lint", "test_p10_restore_volume", "test_p11_cr009")})
+TEST_EXEMPT["tests/integration/test_build_records.py"] = "tests the record checker tools/build-plan/check_build_records.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_stack_checks.py"] = "tests the stack checkers in tools/stack/, not an app feature"
+TEST_EXEMPT["tests/integration/test_layer_rules.py"] = "tests the layer rules and config/scripts/gen_layer_rules.py, not an app feature"
+TEST_EXEMPT["tests/integration/test_app_import_rules.py"] = "tests the import rules of the app, not an app feature"
+TEST_EXEMPT["tests/integration/test_lock_record_chain.py"] = "tests the check of the lock records, not an app feature"
+TEST_EXEMPT["apps/frontend/test/core/widgets/start_page_test.dart"] = "tests the start and fault pages of the app shell, not one feature"
+TEST_EXEMPT["apps/frontend/test/core/theme_fonts_test.dart"] = "tests the fonts of the app theme, not a feature"
+TEST_EXEMPT["apps/frontend/test/core/widgets/app_frame_test.dart"] = "tests the frame around every page (AF-A1 to AF-A11), not one feature"
+TEST_EXEMPT["apps/frontend/test/core/router/app_router_test.dart"] = "tests the bottom menu, the More sheet and Back for every page, not one feature"
+TEST_EXEMPT["apps/frontend/test/core/widgets/app_lock_test.dart"] = "tests the app lock around every page (SEC-02), not one feature"
+TEST_EXEMPT["apps/frontend/test/core/network/api_client_test.dart"] = "tests the one client of all features: time limits, repeats, errors"
+TEST_EXEMPT["apps/frontend/test/core/network/generated/engine_api_test.dart"] = "generated: every operation of the contract once, not one feature"
+TEST_EXEMPT["apps/backend/tests/test_secret_store.py"] = "tests the engine side of the safe storage for secrets, not one feature"
+TEST_EXEMPT["apps/frontend/test/core/storage/shell_log_test.dart"] = "tests the log of the app itself (HO-OBS-04), not one feature"
+TEST_EXEMPT["apps/frontend/test/core/storage/secret_store_test.dart"] = "tests the app side of the safe storage for secrets, not one feature"
+TEST_EXEMPT["apps/backend/tests/test_engine_start.py"] = "tests the engine start that every feature uses, not one feature"
+TEST_EXEMPT["apps/frontend/test/core/network/engine_test.dart"] = "tests the engine start that every feature uses, not one feature"
+TEST_EXEMPT["tests/integration/test_git_hooks.py"] = "tests the checks before a commit, not one feature"
+TEST_EXEMPT["tests/integration/test_code_rules.py"] = "tests the code rules of the build, not one feature"
+TEST_EXEMPT["tests/integration/test_licences.py"] = "tests the licence check of the build, not one feature"
+TEST_EXEMPT["tests/integration/test_settings.py"] = "tests the settings check of the repository, not one feature"
+TEST_EXEMPT["tests/integration/test_verify_release.py"] = "tests the release check of the app files, not one feature"
+TEST_EXEMPT["tests/integration/test_supply_chain.py"] = "tests the supply chain check of the repository, not one feature"
+TEST_EXEMPT["tests/integration/test_release_files.py"] = "tests the parts list and the notice of the release, not one feature"
+STATUS = {"Draft", "Implemented", "Partial", "Verified", "Deferred", "Retired"}
+EVIDENCE_STATUS = {"Implemented", "Partial", "Verified"}  # the source documents give Draft / Deferred / Retired
+RTM_STATUS = {"accepted": "Draft", "on_hold": "Deferred", "superseded": "Retired"}
+# Engine features: their job (design/backend/async-jobs/async-catalog.json) and the database CRUD row that realises it.
+ENGINE_JOB = {"FEAT-231": ("midnightJobRun", "SYS-MIDNIGHT"), "FEAT-232": ("alertRules", "SYS-ALERT-RULES"),
+              "FEAT-233": ("alertEmailCopy", None), "FEAT-234": ("updateCheck", "CON-checkUpdates"),
+              "FEAT-235": ("feedbackOutboxRelay", "CON-sendFeedback"), "FEAT-236": ("firstStart", "SYS-INSTALL"),
+              "FEAT-237": ("triggerSync (SyncService.trigger_sync)", "SYS-FETCH-MERGE"), "FEAT-238": ("autoFetchSync", None),
+              "FEAT-239": ("watchlistExpiry", None)}
+
+
+def crud_tables(row_id):
+    for r in csv.DictReader(P("design/db/coverage/crud-matrix.csv").open(encoding="utf-8")):
+        if r["feature_id"] == row_id:
+            return ", ".join(f"{k}:{v}" for k, v in r.items() if k not in ("feature_id", "feature", "build_order", "page", "note") and v)
+    return None
+
+
+def fp(*parts):
+    """Requirement version of one row: a short fingerprint of its own text, so only a real change makes a link suspect."""
+    import hashlib
+    return "text " + hashlib.sha256(" | ".join(str(x) for x in parts).encode("utf-8")).hexdigest()[:10]
+
+
+def load(p):
+    return json.loads(P(p).read_text(encoding="utf-8"))
+
+
+def walk(x, pred):
+    if isinstance(x, dict):
+        if pred(x):
+            yield x
+        for v in x.values():
+            yield from walk(v, pred)
+    elif isinstance(x, list):
+        for v in x:
+            yield from walk(v, pred)
+
+
+def old_rows():
+    if not P(OUT).exists():
+        return {}
+    rows = list(csv.DictReader(P(OUT).open(encoding="utf-8")))
+    key = "ID" if rows and "ID" in rows[0] else "Feature ID"
+    out = {}
+    for r in rows:
+        out[r[key]] = {h: r.get(h, "—") or "—" for h in HAND}
+        if r.get("Status") in EVIDENCE_STATUS:  # set by hand from test evidence: kept across runs
+            out[r[key]]["Status"] = r["Status"]
+    return out
+
+
+def build():
+    old = old_rows()
+    rows = []
+    # features
+    fmap = {r["Feature ID"]: r for r in csv.DictReader(P("docs/planning/feature-component-map.csv").open(encoding="utf-8"))}
+    for f in csv.DictReader(P("docs/planning/feature-inventory.csv").open(encoding="utf-8")):
+        m = fmap.get(f["Feature ID"])
+        if m:
+            design = f"components {m['Components Used']}; {m['API Endpoint']}; tables {m['DB Table(s)']}"
+        else:
+            job, crud = ENGINE_JOB[f["Feature ID"]]
+            tabs = crud_tables(crud) if crud else None
+            design = f"job {job} (design/backend/async-jobs/async-catalog.json); " + (f"tables {tabs} (database CRUD row {crud})" if tabs else "tables: none of its own (see the job's consumer)") + "; no screen"
+        rows.append({"ID": f["Feature ID"], "Kind": "feature", "Requirement version": fp(f["Feature Name"], f["One-sentence description"], f["Page"], f["Depends On"]),
+                     "Description": f"{f['Feature Name']} — {f['One-sentence description']}", "Source": f["Source"],
+                     "Design element": design,
+                     "Verification method": "test (widget or integration test per the Test Plan levels L2 / L3)" + (" and review (AGY and OpenCode, high risk)" if f["Risk class"] == "High" else ""),
+                     "Test case": spec_cases(f["Feature ID"]), "Status": f["Status"], "Owner": f["Owner"],
+                     "Note": f"risk {f['Risk class']}; priority {f['Priority']}"})
+    # requirements (RTM) with attributes from the PRD and the core data rules
+    attrs = {}
+    for p in ("docs/planning/dk_bond_tracker_global_prd_20261130.json", "docs/planning/db_claude_core_rules_psrs_20261209.json"):
+        d = load(p)
+        for r in d["requirements"]:
+            attrs[r["id"]] = (r, p.split("/")[-1], d["version"])
+    for r in load("docs/planning/dk_bond_tracker_global_rtm_20261130.json")["rows"]:
+        a, f, v = attrs[r["requirement_id"]]
+        rows.append({"ID": r["requirement_id"], "Kind": "requirement", "Requirement version": f"{fp(r['requirement_text'], a.get('acceptance_criteria', ''))} · changed {a.get('changed', '—')}",
+                     "Description": r["requirement_text"], "Source": a.get("source", "—"),
+                     "Design element": ("contract: " + ", ".join(r["contract_items"])) if isinstance(r["contract_items"], list) else r["contract_items"],
+                     "Verification method": a.get("verification_method", "—"), "Test case": r["test_case_id"],
+                     "Status": RTM_STATUS[r["status"]], "Owner": a.get("owner", "Developer"),
+                     "Note": f"area {r['area']}; phase {r['phase']}; priority {a.get('priority', '—')}; covers {r['covers']}"})
+    # non-functional
+    nfr = load("design/nfr/nfr-design.json")
+    for n in walk(nfr, lambda x: re.fullmatch(r"NFR-[A-Z]+-\d{3}", str(x.get("id", ""))) and "statement" in x):
+        rows.append({"ID": n["id"], "Kind": "nfr", "Requirement version": fp(n["statement"], n.get("metric"), n.get("threshold"), n.get("conditions")),
+                     "Description": f"{n['statement']} (metric: {n.get('metric', '—')}; threshold: {n.get('threshold', '—')})",
+                     "Source": f"NFR register (design/nfr/nfr-design.json), status {n.get('status', '—')}; need: {n.get('rationale', '—')}",
+                     "Design element": f"— (not yet linked to a design element; register coverage: {n.get('coverage', '—')})",
+                     "Verification method": n.get("verification", "—"), "Test case": "— (Test Plan §9)",
+                     "Status": "Draft", "Owner": "Developer", "Note": f"priority {n.get('priority', '—')}"})
+    # security
+    sec = load("design/security/security-design.json")
+    cur = sec.get("current_alignment_2026_12", {}).get("A16_requirement_wording", {}).get("requirements")
+    base = {s["id"]: s for s in walk(sec["baseline_security_plan"], lambda x: re.fullmatch(r"SEC-\d+", str(x.get("id", ""))) and "text" in x)}
+    for s in ([{**base.get(c["id"], {}), "text": c["text"], "maps_to": c["source"]} for c in cur] if cur else base.values()):
+        rows.append({"ID": s["id"], "Kind": "security", "Requirement version": fp(s["text"]),
+                     "Description": s["text"], "Source": s.get("maps_to", "—"), "Design element": "design/security/security-design.json controls",
+                     "Verification method": VERIFY[s["id"]][0] + " — " + VERIFY[s["id"]][1] + " (Test Plan " + VERIFY[s["id"]][2] + ")",
+                     "Test case": "— (Test Plan " + VERIFY[s["id"]][2] + ")", "Status": "Draft", "Owner": "Developer", "Note": "method from docs/planning/security-requirements.md §13"})
+    # interfaces
+    cat = load("design/integration/catalog.json")
+    need = {}
+    for m in fmap.values():
+        for g in re.findall(r"(Source|GitHub Releases|Google|Feedback desk) gateway", m.get("Vendor", "")):
+            need.setdefault(g, []).append(m["Feature ID"])
+    GW = {"IF-EXT-001": ["Source"], "IF-EXT-002": ["Google"], "IF-EXT-003": ["GitHub Releases"], "IF-EXT-004": ["Google", "Feedback desk"]}
+    seen = {}
+    for s in cat["seams"]:
+        seen.setdefault(s["interface_id"], []).append(s)
+    for iid, ss in sorted(seen.items()):
+        providers = ", ".join(sorted({x["provider"] for x in ss}))
+        rows.append({"ID": iid, "Kind": "interface", "Requirement version": fp(*[ss[0].get(k) for k in ("purpose", "data_class", "style", "contract")]),
+                     "Description": f"{ss[0]['purpose']} ({providers})",
+                     "Source": ("needed by FEAT-163 (Google Drive backup, switched off until its proofs pass)" if iid == "IF-EXT-002" else
+                                "needed by " + ", ".join(sorted({x for g in GW[iid] for x in need.get(g, [])})) + " (feature map Vendor column)") + "; design/integration/catalog.json",
+                     "Design element": "; ".join(sorted({x.get('wrapper', '—') for x in ss})),
+                     "Verification method": "test (contract tests against recorded fixtures, design/integration/fixtures)" + (" and review (privacy and security review, tier 1)" if any(x.get("tier") == "1" for x in ss) else ""),
+                     "Test case": "— (Test Plan, interface level)", "Status": "Draft", "Owner": "Developer", "Note": f"{len(ss)} seam(s)"})
+    # interface requirements IR-NNN (docs/planning/interface-requirements.md §4 inventory, §10 proof)
+    ir_doc = (ROOT / "docs/planning/interface-requirements.md").read_text(encoding="utf-8")
+
+    def table(section):
+        part = ir_doc.split(section, 1)[1].split("\n## ", 1)[0]
+        lines = [l for l in part.splitlines() if l.startswith("| ")]
+        head = [c.strip() for c in lines[0].strip().strip("|").split("|")]
+        return {c[0]: dict(zip(head, c)) for c in ([x.strip() for x in l.strip().strip("|").split("|")] for l in lines[1:]) if c[0].startswith("IR-")}
+    inv, stm = table("## 4. Interface inventory"), table("## 10. Interface statements")
+    for iid, r in sorted(inv.items()):
+        s = stm.get(iid, {})
+        rows.append({"ID": iid, "Kind": "interface", "Requirement version": fp(*[r.get(k) for k in ("Name", "Type", "Direction", "Highest data class (fields)")], s.get("Protocol, data and direction"), s.get("Failure expectation")),
+                     "Description": f"{r['Name']} ({r['Type']}, {r['Direction']})",
+                     "Source": f"docs/planning/interface-requirements.md §4, §10; criticality {r['Criticality (journey that stops)']}",
+                     "Design element": r["Detail designed in"] + ("" if r["Design ID"] in ("—", "") else f"; seam {r['Design ID']}"),
+                     "Verification method": s.get("Proof", "—"),
+                     "Test case": "— (Test Plan, interface level)", "Status": "Draft", "Owner": "Developer", "Note": f"status: {r['Status']}"})
+    # design constraints DC-NNN (docs/planning/design-constraints.md §3 registry)
+    dc_doc = (ROOT / "docs/planning/design-constraints.md").read_text(encoding="utf-8")
+    part = dc_doc.split("## 3. Registry", 1)[1].split("\n## ", 1)[0]
+    lines = [l for l in part.splitlines() if l.startswith("| ")]
+    head = [c.strip() for c in lines[0].strip().strip("|").split("|")]
+    for l in lines[1:]:
+        d = dict(zip(head, [c.strip() for c in l.strip().strip("|").split("|")]))
+        if not d.get("ID", "").startswith("DC-"):
+            continue
+        rows.append({"ID": d["ID"], "Kind": "constraint", "Requirement version": fp(d["Constraint"], d["Category"], d["Source"], d["Status"]),
+                     "Description": d["Constraint"], "Source": f"{d['Source']} (category {d['Category']}; docs/planning/design-constraints.md)",
+                     "Design element": d["Impact"], "Verification method": d["Verification"],
+                     "Test case": "— (review or check named in the registry)", "Status": "Draft", "Owner": "Developer",
+                     "Note": f"status: {d['Status']}; review {d['Review date']}"})
+    for r in rows:
+        r.update(old.get(r["ID"], {h: "—" for h in HAND}))
+    return rows
+
+
+def validate(rows):
+    errs = []
+    ids = [r["ID"] for r in rows]
+    if len(ids) != len(set(ids)):
+        errs.append("duplicate ID")
+    feats = {r["Feature ID"] for r in csv.DictReader(P("docs/planning/feature-inventory.csv").open(encoding="utf-8"))}
+    for r in rows:
+        if r["Status"] not in STATUS: errs.append(f"{r['ID']}: status {r['Status']!r}")
+        for k in COLS:
+            if not str(r[k]).strip(): errs.append(f"{r['ID']}: blank {k}")
+        if r["Status"] == "Verified" and (r["Test file"] in ("", "—") or r["Build/Commit"] in ("", "—")):
+            errs.append(f"{r['ID']}: Verified without a test file and a build")  # Traceability 4.3, 6.2
+        if r["Status"] == "Verified" and r["Verified against version"] != r["Requirement version"]:
+            errs.append(f"{r['ID']}: suspect — verified against {r['Verified against version']!r}, requirement is now {r['Requirement version']!r}")  # 4.4
+        if r["Status"] in ("Partial", "Verified") and r["Test file"] in ("", "—"):
+            errs.append(f"{r['ID']}: {r['Status']} without a test file")  # 4.1, 4.2
+        if r["Defect"] not in ("", "—") and (r["Status"] not in ("Partial", "Verified") or r["Test file"] in ("", "—")):
+            errs.append(f"{r['ID']}: a defect without its failing test and a Partial or Verified status")  # Traceability 3.5
+        if r["Kind"] == "feature" and r["ID"] not in feats:
+            errs.append(f"{r['ID']}: not in the Feature Inventory")
+    # 4.5 / 3.4: every app test file names the matrix row it verifies (its file name or a "traces:" line)
+    ids = set(ids)
+    for d in TEST_DIRS:
+        for f in sorted(P(d).rglob("*")) if P(d).exists() else []:
+            rel = f.relative_to(ROOT).as_posix()
+            if not f.is_file() or not re.search(r"(^test_.*\.py|_test\.dart|\.test\.[jt]s)$", f.name) or rel in TEST_EXEMPT:
+                continue
+            text = f.name + " " + "".join(f.read_text(encoding="utf-8", errors="ignore").splitlines(True)[:20])
+            if not any(i in text for i in re.findall(r"[A-Z]+-[A-Z0-9-]*\d", text) if i in ids):
+                errs.append(f"{rel}: test file names no matrix row (orphan test)")
+    return errs
+
+
+def to_csv(rows):
+    b = io.StringIO()
+    w = csv.DictWriter(b, COLS, lineterminator="\n")
+    w.writeheader()
+    w.writerows(rows)
+    return b.getvalue()
+
+
+def main():
+    rows = build()
+    errs = validate(rows)
+    text = to_csv(rows)
+    old = P(OUT).read_text(encoding="utf-8") if P(OUT).exists() else None
+    for e in errs:
+        print("ERROR", e)
+    kinds = {}
+    for r in rows:
+        kinds[r["Kind"]] = kinds.get(r["Kind"], 0) + 1
+    summary = " · ".join(f"{k} {v}" for k, v in kinds.items())
+    if "--check" in sys.argv:
+        print("traceability:", "stale" if text != old else "current", f"· {len(rows)} rows ({summary}) · {len(errs)} error(s)")
+        sys.exit(1 if text != old or errs else 0)
+    P(OUT).write_text(text, encoding="utf-8")
+    print("traceability written", f"· {len(rows)} rows ({summary}) · {len(errs)} error(s)")
+    sys.exit(1 if errs else 0)
+
+
+if __name__ == "__main__":
+    main()

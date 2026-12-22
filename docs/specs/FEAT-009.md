@@ -1,0 +1,642 @@
+# FEAT-009 ISIN lookup + Fetch
+
+| | |
+|---|---|
+| Feature | FEAT-009 ISIN lookup + Fetch |
+| Spec version | 0.9.2 |
+| Status | Approved |
+| Template | 1.0.0 |
+| User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
+| Page and design | Watchlist · `design/frontend/stitch/confirmed/watchlist/` · E9 Text input, W3 Multi-Broker Compare + Radio, E8 Buttons |
+| Contract | `createBond` POST /bonds, `lookupIsin` GET /watch/lookup — `contracts/openapi.yaml` |
+| Tables | `data_source` R, `issuer_company` CU, `bond_instrument` CU, `fetch_run` C, `source_snapshot` C, `instrument_change` C — `design/db/schema.sql` |
+| Glossary terms | ISIN, Fetch, Data Source, Bond Instrument, Issuer Company, Fetch Run, Source Snapshot, Instrument Change |
+| NFR | NFR-CAP-002, NFR-OBS-003, NFR-PERF-002, NFR-PERF-003, NFR-REL-001, NFR-UX-001, NFR-UX-002, NFR-UX-003, NFR-UX-006 |
+| Security | SEC-01, SEC-03, SEC-05, SEC-09, SEC-12, SEC-14, SEC-15, SEC-16, SEC-18, SEC-20 |
+| Interface | IR-001, IR-002, IR-003, IR-011 |
+| Constraints | DC-001, DC-005, DC-010, DC-011, DC-014, DC-019, DC-023 |
+| Priority · Size · Risk class · Release slice | — · — · Normal · v1 |
+| Feature flag | no |
+| Owner | the Developer |
+| Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review |
+| Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
+| Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; the Developer signs at step 6.2 |
+| Content hash | 04385e3aa6f70a944577aec5f5203680699290c2683794b9bce8c3396bc2b17c |
+
+## 1. Goal and non-goals
+
+- **Problem:** The owner today copies each bond's issuer, type, listing status and maturity by hand from depository web pages, which takes minutes per bond and lets typing errors into the ledger.
+- **Goal:** After the owner enters a valid 12-character ISIN and taps Fetch, the add form shows that bond's fetched facts from the public data sources, or a Not Found or Offline state with Retry, and the official bond facts among them cannot be edited.
+- **Non-goals:**
+  1. Saving the bond to the watchlist — FEAT-021 Source Note + Save + chips.
+  2. Search by company name or other text — the Search page (FEAT-188 Search field with clear X + Cancel).
+  3. The duplicate-ISIN banner — FEAT-011 Duplicate-ISIN error banner.
+  4. Fetching on a schedule or at engine start — FEAT-238 Auto-fetch on the owner's setting (COMING SOON, DBC-12: manual fetch only).
+  5. Browsing the depository list — FEAT-029 Browse NSDL Depository List (COMING SOON).
+  6. Editing the official bond facts — they are read-only (DBC-28).
+  7. Exporting or sharing anything (DC-011).
+
+## 2. Acceptance criteria
+
+### Terms used in the criteria
+
+- **Valid ISIN:** the typed value, after spaces are removed and letters are turned to capitals, is 12 characters and matches `^[A-Z]{2}[A-Z0-9]{9}\d$` (contract `Isin`).
+- **Fetch deadline:** 30 seconds from the tap, for every Fetch (ADR-BE-0004 user fetch deadline).
+- **Fetched facts:** what a lookup returns (contract `lookup.json`): Company, Rating, Agency, Issuer type, Listing status and Maturity date; Coupon, Face value, Payout cycle, Secured and Interest credit day when the source has them.
+- **Official bond facts:** the fetched facts that come only from the depository and are read-only — Face value, Coupon, Payout cycle, Maturity date, Rating and Listing status (contract `createBond`, DBC-28). Company is a fetched identity field, not an official bond fact; the save request carries it.
+
+### Functional requirements
+
+Each requirement is one behaviour, numbered inside this spec, and realised by the acceptance criteria named in its row. Type: all are functional; the numbers they depend on live in the NFR, security, interface and constraint documents named in the header.
+
+| FR | Requirement | Priority | Source | Derived | Rationale | Status | Verification | Criteria |
+|---|---|---|---|---|---|---|---|---|
+| FEAT-009.FR-001 | When the owner taps Fetch with a valid ISIN, the app shall send one lookup and show the state "Checking" until the answer arrives. | Must | WL-C2, WL-C3 | no | the owner starts every lookup by hand (DBC-12) | Draft | test | AC-1, AC-6 |
+| FEAT-009.FR-002 | When a source returns the bond, the app shall show each fetched fact with the auto chip. | Must | WL-C5, WL-C7 | no | the owner types no fact that a source has | Draft | test | AC-1, AC-4 |
+| FEAT-009.FR-003 | If no source knows the ISIN, then the app shall show "Not Found" and leave the fetched facts empty. | Must | WL-C3 | no | the owner learns at once that the ISIN is unknown | Draft | test | AC-2 |
+| FEAT-009.FR-004 | If no source answers within the fetch deadline, then the app shall show "Offline" with the banner and Retry. | Must | WL-C3, WL-X1 | no | a dead network never leaves the owner without a next step | Draft | test | AC-3, AC-4 |
+| FEAT-009.FR-005 | If the typed value is not a valid ISIN, then the app shall send no lookup and shall show the field message. | Must | WL-C2 | no | a wrong ISIN never costs a source call | Draft | test | AC-5 |
+| FEAT-009.FR-006 | While a source's wait time is running, the app shall show the wait message with the seconds left. | Should | SEC-18, DS-05 | yes — from SEC-18 and DS-05 | the app respects each source's limits | Draft | test | AC-7 |
+| FEAT-009.FR-007 | If the engine answers 401 after a restart, then the app shall read the new nonce from the start channel and send the lookup exactly once more. | Must | contract `authRequired` client action | yes — from the contract (SEC-15) | an engine restart is invisible to the owner | Draft | test | AC-8 |
+| FEAT-009.FR-008 | When a source returns the bond, the app shall show the ISIN as a locked chip. | Must | WL-C5 | no | the saved bond keeps the ISIN that was fetched | Draft | test | AC-1 |
+| FEAT-009.FR-009 | If a lookup ends "Offline", then the app shall keep every fact the form showed before it. | Must | WL-X1 | no | a failed retry never wipes what the owner already has | Draft | test | AC-3 |
+| FEAT-009.FR-010 | While a source's wait time is running, the app shall send no lookup. | Should | SEC-18, DS-05 | yes — from SEC-18 and DS-05 | a source that asked for a pause gets no call | Draft | test | AC-7 |
+
+Status moves Draft → Implemented → Partial → Verified only when the mapped test cases pass on a named build (§8 Results, traceability matrix). An edited requirement raises the spec version and marks its cases "reassess"; a split or merged requirement gets new numbers and the old ones are retired, never reused.
+
+### Acceptance criteria
+
+1. **FEAT-009.AC-1 Found** (FR-001, FR-002, FR-008) — Given the add form is open, the phone is online and a source knows INE002Z08143, when the owner types " ine002z08143 " and taps Fetch, then within the fetch deadline (1) the state reads "Found (NSDL/BSE)", (2) the ISIN reads INE002Z08143 in a locked chip, and (3) each fetched fact the source returned shows with the auto chip. Data: R D-lookup.state; R the fetched facts of `lookup.json` (preview, not stored); rule B10.
+2. **FEAT-009.AC-2 Not Found** (FR-003) — Given the phone is online and no source knows the valid ISIN INE000A00001, when the owner taps Fetch, then within the fetch deadline (1) the state reads "Not Found", (2) every fetched fact is empty, and (3) the ISIN field keeps INE000A00001 and stays editable. Data: R D-lookup.state; no rule applies (read only).
+3. **FEAT-009.AC-3 Offline** (FR-004, FR-009) — Given the phone is in airplane mode and the form shows facts from an earlier Fetch, when the owner taps Fetch for a valid ISIN, then within the fetch deadline (1) the state reads "Offline", (2) the banner reads "Could not reach the depository. What you typed is kept." with a Retry button, and (3) every fact shown before stays shown. Data: R D-lookup.state, R D-lookup.staleData; no rule applies (read only).
+4. **FEAT-009.AC-4 Retry** (FR-004, FR-002) — Given the state is "Offline" and the source answers again, when the owner taps Retry, then (1) the app sends exactly one lookup, and (2) within the fetch deadline the state reads "Found (NSDL/BSE)" with the returned facts shown, or "Not Found". Data: R D-lookup.state; R the fetched facts of `lookup.json` (preview, not stored); rule B10.
+5. **FEAT-009.AC-5 Not a valid ISIN** (FR-005) — Given the ISIN field holds "INE601U0723" (11 characters), when the owner taps Fetch, then (1) the app sends no lookup, and (2) the field shows "Enter the 12-character ISIN, for example INE601U07238." Data: none — the app check stops the request.
+6. **FEAT-009.AC-6 One lookup at a time** (FR-001) — Given the state reads "Checking", when the owner taps Fetch again, then (1) the app sends no second lookup, and (2) the state reads "Checking" until the first answer arrives. Data: none — no second request.
+7. **FEAT-009.AC-7 Wait time** (FR-006, FR-010) — Given the engine answered the last Fetch with 429 and Retry-After 45, when the owner taps Fetch within those 45 seconds, then (1) the form reads "The depository asked us to wait. Try again in 45 seconds.", and (2) the app sends the next lookup only on a tap after the 45 seconds. Data: none — the Retry-After header.
+8. **FEAT-009.AC-8 Engine restarted** (FR-007) — Given the engine restarted since the app's last request and the phone is online, when the owner taps Fetch for INE002Z08143, then (1) the app reads the new nonce from the start channel and sends the lookup exactly once more, and (2) within the fetch deadline the state reads "Found (NSDL/BSE)" with the returned facts shown. Data: none — the nonce lives only in memory.
+
+### Cross-cutting criteria (security, accessibility, privacy, audit, performance)
+
+| ID | Covers | Criterion |
+|---|---|---|
+| FEAT-009.XC-1 | SEC-01 | Given any Fetch, when the facts appear, then (1) they are the values of the engine's `lookupIsin` answer, and (2) the import-boundary check finds no screen code that opens `bonds.db`. |
+| FEAT-009.XC-2 | SEC-03, SEC-12 | Given hide amounts is on and the state reads "Found (NSDL/BSE)", when the owner looks at the form and then takes a screenshot, then (1) Face value shows masked, and (2) Android blocks the screenshot. |
+| FEAT-009.XC-3 | SEC-05, SEC-20 | Given a source answers a page of an unexpected shape or larger than its size cap, when the lookup runs, then (1) the state reads "Offline", (2) the banner reads "Could not reach the depository. What you typed is kept." with Retry, and (3) the form shows only the facts it showed before the Fetch. |
+| FEAT-009.XC-4 | SEC-09 | Given any failed lookup, when a message shows, then (1) its text is exactly one of the three messages of §2: the Offline banner, the field message or the wait message. |
+| FEAT-009.XC-5 | SEC-14 | Given a Fetch, when the engine calls a source, then (1) the call uses HTTPS with TLS 1.2 or newer, and (2) a source address that starts with http:// gets the refusal of the outbound allow-list. |
+| FEAT-009.XC-6 | SEC-15 | Given a lookup request without the per-start nonce, when it reaches the engine, then (1) the answer is 401, and (2) the engine log shows `auth_failed` and no `outbound_call` line for it. |
+| FEAT-009.XC-7 | SEC-16 | Given the state reads "Found (NSDL/BSE)", when the owner taps an official bond fact (Face value, Coupon, Payout cycle, Maturity date, Rating or Listing status) and a test sends a save request that carries one of them, then (1) the field shows read-only with its auto chip, and (2) the engine answers the request with 400 (contract `createBond`, additionalProperties false). |
+| FEAT-009.XC-8 | SEC-18 | Given a lookup request whose `isin` breaks the contract pattern (the app check bypassed), when it reaches the engine, then (1) the answer is 400 `validationError`, (2) the engine log shows no `outbound_call` line for it, and (3) the app returns to the idle state with "Enter the 12-character ISIN, for example INE601U07238." under the field. |
+| FEAT-009.XC-9 | NFR-UX-006, IR-011 | Given TalkBack is on, when the owner moves through the form and the state changes, then (1) TalkBack reads the new state text once, (2) the ISIN field is read as "ISIN, text field" and Fetch as "Fetch, button", and (3) focus moves ISIN field → Fetch → state → first fact. |
+| FEAT-009.XC-10 | NFR-UX-001, NFR-UX-002, NFR-UX-003 | Given the form on the 412 dp reference phone, when it is measured, then (1) Fetch and Retry are at least 48 × 48 dp, (2) every state text meets WCAG 2.2 AA contrast, and (3) at 200 % text every label shows in full without overlap. |
+| FEAT-009.XC-11 | NFR-UX-006 (keyboard, motion) | Given a hardware keyboard and Android "Remove animations" on, when the owner presses Tab and Enter and the state reads "Checking", then (1) focus reaches the ISIN field, Fetch and Retry in that order, (2) Enter presses the focused button, and (3) the "Checking" indicator shows as a still mark. |
+| FEAT-009.XC-12 | privacy | none — the lookup handles no personal data (no PII in §11); it asks for no consent and keeps nothing to delete. |
+| FEAT-009.XC-13 | audit (NFR-OBS-003) | Given any lookup, when it ends, then (1) the engine writes one `request_summary` line (operationId, status, code, durationMs), (2) it writes one `outbound_call` line per source call, and (3) the ISIN appears in neither (query values are scrubbed); the app has no analytics event (ADR-OBS-0001). |
+| FEAT-009.XC-14 | performance (NFR-PERF-003) | Given any Fetch, when it is measured, then (1) its answer — Found, Not Found or Offline — arrives within the 30-second fetch deadline, in 100 % of runs. |
+
+### Criteria that do not apply
+
+- **Copy and localisation:** the app is English only (Test Plan §9.5); there is no right-to-left layout. The texts above are the exact English copy.
+- **Defaults:** the ISIN field is empty and no state is shown when the form opens.
+- **Lists:** none — the feature shows no list.
+- **Notifications:** none — a lookup raises no alert and sends no e-mail.
+- **Destructive actions:** none — a lookup deletes and overwrites nothing; it stores nothing (contract `lookupIsin`: nothing is saved by this call).
+- **Event-driven system behaviour:** written in EARS as FR-001 to FR-010 above.
+
+## 3. Edge cases
+
+Each scene is testable; its mark is **Blocker** (must pass before release), **Accepted risk** (known, owner named) or **Not applicable** (with the reason).
+
+| # | Kind | Scene | Expected | Mark |
+|---|---|---|---|---|
+| 1 | Empty | The form opens with an empty ISIN field and the owner taps Fetch. | No lookup is sent; the field shows "Enter the 12-character ISIN, for example INE601U07238." | Blocker |
+| 2 | Duplicate | The owner fetches INE601U07238, which is already on the watchlist under the same broker. | The answer carries the duplicate flag; the duplicate banner is FEAT-011's job — this feature still shows the facts. | Blocker |
+| 3 | Permission | A request reaches the engine without the per-start nonce. | 401; no source is called (XC-6). There is no other role. | Blocker |
+| 4 | Outside-call failure | The source answers 502 three times in a row within one Fetch. | State "Offline" with the AC-3 banner within the fetch deadline. | Blocker |
+| 5 | Concurrency | The owner double-taps Fetch within 200 ms. | One lookup is sent (AC-6). | Blocker |
+| 6 | Boundary values | The owner types 11, 12 and 13 characters. | 11 and 13: the AC-5 field message, no lookup; 12 valid: lookup sent. | Blocker |
+| 7 | Malformed data | The source answers a page without the expected fields. | Nothing from it is shown; state "Offline" (XC-3). | Blocker |
+| 8 | Timing and interruption | The owner leaves the form while the state reads "Checking". | The lookup ends at the deadline; nothing is stored (the lookup saves nothing); on return the form shows what was typed. | Blocker |
+| 9 | Special characters | The owner pastes "INE601U07238 " with a trailing space, or "ine601u07238", or an emoji. | Spaces removed and capitals applied; the emoji makes the value invalid and shows the AC-5 message. | Blocker |
+| 10 | Three kinds of empty | The source returns the bond with Rating null, Agency absent and Coupon an empty string. | Each of those facts shows "—" without the auto chip; the other facts show with it. | Blocker |
+| 11 | Time | The source's maturity date is 29 Feb 2028, and a Fetch runs at 23:59:59 IST. | The date shows "29 Feb 2028" (DD Mon YYYY, WL-X4); the time of day changes nothing. | Blocker |
+| 12 | Must-not rules | — | The app must not resend a request answered 400; after a 401 it re-reads the nonce from the start channel and sends exactly once more, never with the old nonce and never a third time (contract client action); it must not send a second lookup while "Checking"; must not fetch at engine start (DBC-12); must not let the owner edit an official bond fact (DBC-28). Each "must not" is tested by counting the requests the engine receives. | Blocker |
+| 13 | Blockers versus accepted risks | A source changes its page layout. | The lookup fails as malformed (row 7) until the gateway is updated. | Accepted risk — owner: the Developer; a changed layout is not retried (integration-detail S8-L2-3.11) and the gateway is fixed in a new release |
+| 14 | State check | Each of: before Fetch, "Checking", "Found", "Not Found", "Offline", wait time. | Each state has its text from §2 and its Fetch button state: enabled, disabled, enabled, enabled, enabled with Retry, disabled until the wait ends. | Blocker |
+| 15 | Network loss mid-action | The network drops after the request left the phone and before the answer. | Nothing was stored, so a retry is safe and creates no duplicate; on reconnect the owner taps Retry (AC-4). | Blocker |
+| 16 | Scale limits | The owner fetches 30 different ISINs within one minute. | The source token bucket (30 calls per minute, DS-05) holds the 31st; the wait message of AC-7 shows. | Blocker |
+| 17 | Role change mid-session | — | Not applicable — one owner, one role, no role can change. | Not applicable |
+| 18 | Partial success | NSDL answers and BSE times out within one Fetch. | The state reads "Found (NSDL/BSE)"; the facts NSDL returned show with the auto chip and the facts only BSE would have given show "—". | Blocker |
+| 19 | Combined conditions | Airplane mode is switched on while "Checking" for an ISIN that is also a duplicate. | State "Offline" with the AC-3 banner; no duplicate banner (the answer never came); nothing stored. | Blocker |
+| 20 | Error copy | — | The exact texts are in §2: AC-3 banner, AC-5 field message, AC-7 wait message. | Blocker |
+| 21 | Offline and sync conflict | The owner fetches while offline. | Nothing is queued — the lookup is online only (feature inventory "Offline"); the AC-3 state shows. | Blocker |
+| 22 | App lifecycle | The phone rotates, or the app goes to the background, while "Checking"; or Android stops the app. | Rotation and background: the typed ISIN and the shown facts stay; process death: the typed ISIN is lost with the form, nothing was stored. | Blocker |
+| 23 | Rate limit reached | The engine answers 429 with Retry-After 45. | AC-7. | Blocker |
+| 24 | Edit conflict | — | Not applicable — the lookup edits no record. | Not applicable |
+| 25 | Other user's data | — | Not applicable — one owner on one phone; there is no other user's record to ask for. | Not applicable |
+| 26 | Deep link into the feature | — | Not applicable — the app has no deep link into the add form (security design: no deep links except the OAuth return path). | Not applicable |
+| 27 | Old app version | — | Not applicable — app and engine ship together in one APK (contract EX-8), so an old app never meets a new engine. | Not applicable |
+
+## 4. Business rules and dependencies
+
+### Business rules
+
+The rules live once in the global catalog (`design/db/coverage/business-rules.csv`, from the core data rules `docs/planning/db_claude_core_rules_psrs_20261209.json`); this feature obeys these, owned by the Developer:
+
+| Rule | Statement | Where this feature meets it |
+|---|---|---|
+| DBC-12 | Facts are fetched only when the owner asks; no fetch at engine start or on a schedule in version 1. | FR-001; §3 row 12 |
+| DBC-28 (rule B10) | Official bond facts are written only by the fetch merge; the owner never edits them. | XC-7; non-goal 6 |
+| DS-05 | Each source has a token bucket and a 60-second cooldown; robots.txt is obeyed. | FR-006, FR-010; §3 row 16 |
+
+### Dependencies
+
+| Operation | Features that use it |
+|---|---|
+| `createBond` | FEAT-009, FEAT-011, FEAT-012, FEAT-013, FEAT-014, FEAT-020, FEAT-021, FEAT-118 |
+| `lookupIsin` | FEAT-009, FEAT-010, FEAT-012, FEAT-022, FEAT-199 |
+
+| Table (this feature's CRUD) | Other operations that read or write it |
+|---|---|
+| `data_source` R | `searchEntities` |
+| `issuer_company` CU | `applyLookup`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getWatchMonths`, `moveBond`, `searchEntities` |
+| `bond_instrument` CU | `applyLookup`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getWatchMonths`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync` |
+| `fetch_run` C | `getAbout`, `getAlerts`, `getBond`, `getBondDetail`, `getBondFacts`, `getDashboard`, `getGoals`, `getSyncState`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync` |
+| `source_snapshot` C | `getBondDetail`, `getBondFacts`, `getDashboard`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync` |
+| `instrument_change` C | `getBondDetail`, `getBondFacts`, `getBondHistory`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync`, `updateBond` |
+
+| depends on → | FEAT-009 | FEAT-198 | FEAT-200 |
+|---|---|---|---|
+| FEAT-009 | — |  |  |
+| FEAT-198 |  | — |  |
+| FEAT-200 | ● | ● | — |
+
+Clients of the contract this feature uses: the Flutter app only — it is the engine's one client and ships in the same APK (assumption A5, contract EX-8); no unknown client exists.
+
+What crosses each link, and whether this feature's change crosses it:
+
+- **FEAT-200 Fetch from Depository & Add to Watchlist → FEAT-009:** FEAT-200 starts the same lookup from a Search result; it uses `lookupIsin` unchanged. This feature changes no operation, field or rule, so the link is not crossed by a change.
+- **Shared operations** (`createBond`, `lookupIsin` with FEAT-010 to FEAT-014, FEAT-020 to FEAT-022, FEAT-118, FEAT-199): they read or write through the same contract operations, which this feature leaves as they are.
+- **Shared tables:** the operations listed above read the tables the save path writes; this feature adds no column and changes no rule, so no reader sees a different shape.
+
+Result: no dependent is affected. FEAT-198 Exact ISIN Detected + Direct Fetch badges is FEAT-200's other prerequisite; it appears in the two-level grid and is not affected either.
+
+## 5. Paths
+
+### Happy path
+
+The owner types a valid ISIN that a source knows, taps Fetch, and sees "Found (NSDL/BSE)" with the fetched facts.
+
+- **Starting state:** the app is unlocked (app lock passed); the engine is ready and holds this run's nonce; the Watchlist page shows the add form (opened by the add button or the ADD FORM tab); the ISIN field is empty; the phone is online; no source wait time is running.
+- **Steps:**
+  1. The owner types the ISIN into the ISIN field.
+  2. The owner taps Fetch.
+  3. The app removes spaces, turns letters to capitals and checks the value against the ISIN form.
+  4. The app shows "Checking" and sends one `lookupIsin` request with the nonce.
+  5. The engine asks the sources, at most 3 attempts per source within the 30-second fetch deadline.
+  6. The app shows the answer.
+- **Finished when:** the state label reads "Found (NSDL/BSE)", the ISIN shows in a locked chip, and each fetched fact the source returned shows with the auto chip. Nothing is stored at this point; the bond is stored only when the owner saves it (FEAT-021).
+
+### Alternate routes (still a successful outcome)
+
+| Route | What decides it | Steps | End state |
+|---|---|---|---|
+| A1 Retry after Offline | the previous answer was "Offline" and the source answers now | the owner taps Retry; steps 4–6 | as the happy path |
+| A2 Typed in lower case or with spaces | the value has lower-case letters or spaces | step 3 turns it into the valid form; steps 4–6 | as the happy path, the chip shows the capitals |
+| A3 A second ISIN before saving | the owner clears the field after a result and types another ISIN | steps 1–6 for the new ISIN; the earlier preview is replaced | as the happy path for the new ISIN |
+
+### Error path for every step
+
+| Step | Failure | What decides it | What the owner sees | What the owner can do |
+|---|---|---|---|---|
+| 1 | empty field or not a valid ISIN | the step 3 check fails | "Enter the 12-character ISIN, for example INE601U07238." under the field | correct the value and tap Fetch |
+| 2 | a second tap while "Checking" | a lookup is already running | "Checking" stays; no second request | wait for the answer |
+| 4 | the engine answers 401 (`authRequired`) | the nonce is wrong after an engine restart | "Checking" stays while the app reads the new nonce from the start channel and sends once more (AC-8) | nothing — the app retries once by itself (contract client action) |
+| 4 | the engine answers 400 (`validationError`) | the value passed the app check but not the engine's | back to the idle state with "Enter the 12-character ISIN, for example INE601U07238." under the field | correct the value and tap Fetch |
+| 4 | the engine answers 429 (`rateLimited`) | a source wait time is running | "The depository asked us to wait. Try again in N seconds." (N = Retry-After) | tap Fetch after N seconds |
+| 5 | no source answers, or the phone is offline (502 `fetchFailed`) | the deadline passes or every attempt fails | "Offline" and the banner "Could not reach the depository. What you typed is kept." with Retry | tap Retry |
+| 5 | no source knows the ISIN (200, state `notFound`) | every source answered "not found" | "Not Found"; the fetched facts stay empty | change the ISIN and tap Fetch |
+| 6 | the engine answers 500 (`internalError`) or an unexpected problem | an engine fault | "Offline" and the banner "Could not reach the depository. What you typed is kept." with Retry | tap Retry; a repeat is reported through feedback with the correlation ID (contract client action) |
+
+### Failures the app handles
+
+`validationError` (400) → field message, no retry; `authRequired` (401) → re-read the nonce and send once more; `rateLimited` (429) → wait message, Fetch after Retry-After; `fetchFailed` (502) → Offline banner with Retry, last facts kept; `internalError` (500) and any other problem → Offline banner with Retry. No answer leads to a dead end: every one offers Fetch or Retry.
+
+### Screen states
+
+| State | Shown |
+|---|---|
+| Idle | empty ISIN field, no state label, Fetch enabled |
+| Loading | "Checking", Fetch disabled |
+| Empty | "Not Found", fetched facts empty, Fetch enabled |
+| Error | "Offline" with the banner and Retry |
+| Partial | "Found (NSDL/BSE)" with the missing facts shown as "—" |
+| Success | "Found (NSDL/BSE)" with the fetched facts and the locked ISIN chip |
+| Conflict | the answer carries the duplicate flag — the banner is FEAT-011's; this feature shows the facts as in Success |
+| Offline | "Offline" with the banner and Retry (same as Error) |
+
+### Flow diagram
+
+```mermaid
+stateDiagram-v2
+    [*] --> Idle
+    Idle --> Idle: Fetch with an invalid ISIN, field message
+    Idle --> Checking: Fetch with a valid ISIN
+    Checking --> Found: source returns the bond
+    Checking --> NotFound: every source says not found
+    Checking --> Offline: deadline passes, 502 or 500
+    Checking --> Wait: 429
+    Checking --> Idle: 400, field message
+    Checking --> Checking: 401, nonce re-read, sent once more
+    Offline --> Checking: Retry
+    Wait --> Idle: Retry-After seconds pass
+    NotFound --> Checking: Fetch with another ISIN
+    Found --> Checking: field cleared, another ISIN fetched
+    Found --> [*]: owner saves (FEAT-021) or leaves the form
+```
+
+## 6. Flow edges
+
+| Edge | Answer |
+|---|---|
+| Abandonment and return | The owner leaves the form while "Checking" or after a result: nothing is stored. While the app stays in memory, the typed ISIN and the shown facts are still there on return; after Android stops the app, the form opens empty. |
+| Prerequisites | Fetch is reachable only on the open add form, and the app shows no screen before the app lock and the engine are ready. An invalid ISIN blocks the request with the field message (step 1). |
+| Multi-actor steps | Three actors: the owner (types, taps), the engine (checks, asks the sources), the public sources (answer). A source that does not answer within the 30-second deadline ends in "Offline" with Retry. |
+| Timing and expiry | The fetch deadline is 30 seconds from the tap; a wait time lasts the Retry-After seconds. A shown preview does not expire while the form stays open. |
+| Reversal | Nothing to reverse: the lookup stores nothing. The owner clears the field to fetch another ISIN (route A3); leaving the form discards the preview. |
+| Cross-device continuation | Not supported: one owner on one phone, and nothing is stored until Save. |
+| End states | Found (preview shown, nothing stored) · Not Found (nothing stored, "Not Found") · Offline (nothing stored, banner with Retry) · Wait (nothing stored, wait message) · Invalid (no request, field message) · Abandoned (form left, nothing stored, no message). |
+
+## 7. Roles and data
+
+### Roles
+
+- **Permission-based view:** one role, the owner, sees the whole form; there is no other role and nothing is hidden by role. A request without the nonce is refused with 401 (XC-6).
+- **New versus returning owner:** on first use the watchlist shows its empty state "Add first bond", which opens the same form; the lookup works the same way for a new and a returning owner, with no onboarding step and the same defaults (empty field, no state).
+
+### Data collected and where it lives
+
+| Input | Field | Rules | Where it lives |
+|---|---|---|---|
+| ISIN | `lookupIsin` query `isin` | required; 12 characters; `^[A-Z]{2}[A-Z0-9]{9}\d$` after spaces removed and capitals applied | not stored by the lookup; stored as `bond_instrument.isin` (E-bond_instrument.isin) only when the owner saves (FEAT-021, `createBond`) |
+
+### Data per criterion
+
+| Criterion | Data (element, action, rule) |
+|---|---|
+| AC-1 | R D-lookup.state; R the fetched facts of `lookup.json` (preview, not stored); rule B10. |
+| AC-2 | R D-lookup.state; no rule applies (read only). |
+| AC-3 | R D-lookup.state, R D-lookup.staleData; no rule applies (read only). |
+| AC-4 | R D-lookup.state; R the fetched facts of `lookup.json` (preview, not stored); rule B10. |
+| AC-5 | none — the app check stops the request. |
+| AC-6 | none — no second request. |
+| AC-7 | none — the Retry-After header. |
+| AC-8 | none — the nonce lives only in memory. |
+
+### New data elements
+
+None — the feature adds no table, column or stored field (`design/db/coverage/data-requirements-inventory.csv` unchanged).
+
+### History and deletion
+
+The lookup keeps nothing, so it has no history and nothing to delete. When the owner saves, the fetch merge writes `fetch_run` (trigger `isinEntry`), `source_snapshot`, `issuer_company`, `bond_instrument` and `instrument_change`; `instrument_change` is append-only history (rule B11) and raw snapshots are purged by the midnight job (`design/db/governance/retention-and-erasure.md`) — owned by the save and sync design, not by this feature.
+
+### Error paths, their tests and safe answers
+
+Every row of the §5 error table gets its own test case in §8 (pass 2, written with the test cases); every answer the app shows is one of the three texts of §2, so no address, path, stack trace or SQL reaches the screen (XC-4, SEC-09).
+
+## 8. Test cases
+
+Every test case verifies exactly one criterion. Common to all cases unless a row says otherwise: **owner** the Developer; **test data** synthetic only, never a real `bonds.db` — the saved source answer `design/integration/fixtures/nsdl/nsdl_web_api_ine002z08143.json` for a known ISIN, and answers written with the test for "not found", late (after 2 s or 31 s), failed and oversized sources; **setup** a fresh install state with the app unlocked and the engine started by the test, each case creating its own data; **after** nothing is stored by a lookup, the test's fake source server is stopped and the app is closed. Automated cases live in the repository and carry the IDs in their names (for example `test_FEAT009_AC1_TC1_found`); manual cases live here.
+
+### Test cases
+
+| TC | Criterion | Kind | Given | Steps | Then | Level | Tags | Priority |
+|---|---|---|---|---|---|---|---|---|
+| FEAT-009.TC-1 | AC-1 | positive | the add form is open, the fake source returns the saved answer for INE002Z08143 | 1. Type INE002Z08143. 2. Tap Fetch. | the label reads "Found (NSDL/BSE)"; the chip reads INE002Z08143 and is locked; each returned fact has the auto chip | integration | feature, regression · automated | critical |
+| FEAT-009.TC-2 | AC-1 | boundary | as TC-1 | 1. Type " ine002z08143 " (lower case, a space before and after). 2. Tap Fetch. | the request carries INE002Z08143; the label reads "Found (NSDL/BSE)" | widget | feature, regression · automated | critical |
+| FEAT-009.TC-3 | AC-1 | negative | as TC-1, but the saved answer has Rating null | 1. Type INE002Z08143. 2. Tap Fetch. | Rating shows "—" without the auto chip; the other facts show with it | widget | feature · automated | scheduled |
+| FEAT-009.TC-4 | AC-2 | positive | the fake source answers "not found" for INE000A00001 | 1. Type INE000A00001. 2. Tap Fetch. | the label reads "Not Found"; every fetched fact is empty; the ISIN field holds INE000A00001 and accepts typing | integration | feature, regression · automated | critical |
+| FEAT-009.TC-5 | AC-2 | negative | the form shows the facts of an earlier Found for INE002Z08143; the fake source answers "not found" for INE000A00001 | 1. Clear the ISIN field. 2. Type INE000A00001. 3. Tap Fetch. | every fetched fact is empty — none of the earlier facts remains | widget | feature · automated | scheduled |
+| FEAT-009.TC-6 | AC-3 | positive | the form shows facts from an earlier Found; the phone is in airplane mode | 1. Tap Fetch. | within 30 s the label reads "Offline"; the banner reads "Could not reach the depository. What you typed is kept." with Retry; the earlier facts still show | integration | feature, regression · automated | critical |
+| FEAT-009.TC-7 | AC-3 | boundary | the fake source answers after 31 s | 1. Type INE002Z08143. 2. Tap Fetch. 3. Wait 31 s. | at 30 s the label reads "Offline"; the late answer changes nothing | integration | feature · automated | scheduled |
+| FEAT-009.TC-8 | AC-3 | negative | the fake engine answers 500 `internalError` | 1. Type INE002Z08143. 2. Tap Fetch. | the label reads "Offline" with the AC-3 banner and Retry | widget | feature · automated | scheduled |
+| FEAT-009.TC-9 | AC-4 | positive | the label reads "Offline"; the fake source now answers with the saved answer | 1. Tap Retry. | the engine receives exactly one lookup; the label reads "Found (NSDL/BSE)" | integration | feature, regression · automated | critical |
+| FEAT-009.TC-10 | AC-4 | negative | the label reads "Offline"; the fake source answers after 2 s | 1. Tap Retry. 2. Tap Retry again within 200 ms. | the engine receives exactly one lookup | widget | feature · automated | scheduled |
+| FEAT-009.TC-11 | AC-5 | positive | the add form is open | 1. Type INE601U0723 (11 characters). 2. Tap Fetch. | the field shows "Enter the 12-character ISIN, for example INE601U07238."; the engine receives no lookup | widget | feature, regression · automated | critical |
+| FEAT-009.TC-12 | AC-5 | boundary | the add form is open | 1. Type INE601U072381 (13 characters). 2. Tap Fetch. | the AC-5 field message shows; the engine receives no lookup | widget | feature · automated | scheduled |
+| FEAT-009.TC-13 | AC-5 | boundary | the add form is open | 1. Leave the ISIN field empty. 2. Tap Fetch. | the AC-5 field message shows; the engine receives no lookup | widget | feature · automated | scheduled |
+| FEAT-009.TC-14 | AC-5 | negative | the add form is open | 1. Type INE601U0723A (12 characters, a letter last). 2. Tap Fetch. | the AC-5 field message shows; the engine receives no lookup | widget | feature · automated | scheduled |
+| FEAT-009.TC-15 | AC-6 | positive | the fake source answers after 2 s | 1. Type INE002Z08143. 2. Tap Fetch. 3. Tap Fetch again within 200 ms. | the engine receives exactly one lookup; the label reads "Checking" until the answer | widget | feature, regression · automated | critical |
+| FEAT-009.TC-16 | AC-6 | negative | the first lookup has answered "Found (NSDL/BSE)" | 1. Clear the ISIN field. 2. Type INE000A00001. 3. Tap Fetch. | the engine receives a second lookup — a finished lookup does not block the next | widget | feature · automated | scheduled |
+| FEAT-009.TC-17 | AC-7 | positive | the fake engine answers 429 with Retry-After 45 | 1. Tap Fetch. 2. Tap Fetch again at 10 s. | the form reads "The depository asked us to wait. Try again in 45 seconds."; the engine receives no second lookup | widget | feature, regression · automated | critical |
+| FEAT-009.TC-18 | AC-7 | boundary | as TC-17 | 1. Tap Fetch. 2. Tap Fetch again at 46 s. | the engine receives the second lookup | widget | feature · automated | scheduled |
+| FEAT-009.TC-19 | AC-7 | negative | as TC-17 | 1. Tap Fetch. 2. Tap Fetch again at 44 s. | the wait message shows; the engine receives no second lookup | widget | feature · automated | scheduled |
+| FEAT-009.TC-20 | AC-8 | positive | the engine was restarted by the test after the app read its nonce | 1. Type INE002Z08143. 2. Tap Fetch. | the engine log shows one `auth_failed` and then one answered lookup; the label reads "Found (NSDL/BSE)" | integration | feature, regression · automated | critical |
+| FEAT-009.TC-21 | AC-8 | negative | the engine answers 401 to every request | 1. Type INE002Z08143. 2. Tap Fetch. | the engine receives exactly two lookups (the first and one resend) and no third; the label reads "Offline" with the AC-3 banner | widget | feature · automated | critical |
+| FEAT-009.TC-22 | XC-1 | positive | the project source tree | 1. Run the import-boundary check. | it reports 0 screen files that open `bonds.db` | static | regression · automated | critical |
+| FEAT-009.TC-23 | XC-2 | negative | hide amounts is on; the label reads "Found (NSDL/BSE)" | 1. Look at Face value. 2. Take a screenshot. | Face value shows masked; Android blocks the screenshot | manual | feature · manual only | scheduled |
+| FEAT-009.TC-24 | XC-3 | negative | the fake source answers a page 1 byte over its size cap | 1. Type INE002Z08143. 2. Tap Fetch. | the label reads "Offline" with the banner; no fact from that page shows | integration | feature, regression · automated | critical |
+| FEAT-009.TC-25 | XC-4 | negative | the fake engine answers 502 `fetchFailed` with the detail "The provider did not answer in time." | 1. Type INE002Z08143. 2. Tap Fetch. | the screen shows the Offline banner text of §2 and not the problem detail | widget | feature · automated | scheduled |
+| FEAT-009.TC-26 | XC-5 | negative | the source list holds one address starting with http:// | 1. Type INE002Z08143. 2. Tap Fetch. | the engine log shows the allow-list refusal for that address and no plain-HTTP call | integration | regression · automated | critical |
+| FEAT-009.TC-27 | XC-6 | negative | the engine is running | 1. Send `GET /watch/lookup?isin=INE002Z08143` without the nonce header. | the answer is 401; the log shows `auth_failed` and no `outbound_call` | contract | regression · automated | critical |
+| FEAT-009.TC-28 | XC-7 | negative | the engine is running | 1. Send `POST /bonds` with a valid body plus `couponPercent`. | the answer is 400 `validationError` | contract | regression · automated | critical |
+| FEAT-009.TC-29 | XC-8 | negative | the engine is running | 1. Send `GET /watch/lookup?isin=INE002Z0814` (11 characters) with the nonce. | the answer is 400 `validationError`; the log shows no `outbound_call` | contract | regression · automated | critical |
+| FEAT-009.TC-30 | XC-9 | positive | TalkBack is on; the add form is open; the fake source returns the saved answer | 1. Swipe through the form. 2. Double-tap Fetch for INE002Z08143. 3. Swipe right once after the state is read. | TalkBack reads "ISIN, text field", "Fetch, button", then "Found (NSDL/BSE)" once; after step 3 focus is on the first fact | manual | feature · manual only | scheduled |
+| FEAT-009.TC-31 | XC-10 | positive | the 412 dp reference phone at 200 % text | 1. Open the add form. 2. Measure Fetch and Retry. 3. Measure the state text contrast. | targets ≥ 48 × 48 dp; contrast meets WCAG 2.2 AA; every label shows in full | widget | regression · automated | scheduled |
+| FEAT-009.TC-32 | XC-11 | positive | a hardware keyboard; "Remove animations" on; the label reads "Offline" with the banner and Retry | 1. Press Tab three times. 2. Press Enter on Fetch. | focus reaches the ISIN field, Fetch, Retry in order; Enter starts the lookup; "Checking" shows as a still mark | manual | feature · manual only | scheduled |
+| FEAT-009.TC-33 | XC-13 | positive | the engine log is empty | 1. Tap Fetch for INE002Z08143. | the log holds one `request_summary` line and one `outbound_call` line per source call; the text INE002Z08143 is in none of them | integration | regression · automated | critical |
+| FEAT-009.TC-34 | XC-14 | boundary | the fake source never answers | 1. Tap Fetch. 2. Start a timer. | the "Offline" answer arrives at no more than 30 s, in 20 of 20 runs | integration | regression · automated | scheduled |
+| FEAT-009.TC-35 | XC-8 | negative | the fake engine answers 400 `validationError` to a lookup | 1. Type INE002Z08143. 2. Tap Fetch. | the app returns to the idle state; the field shows "Enter the 12-character ISIN, for example INE601U07238." | widget | feature · automated | scheduled |
+| FEAT-009.TC-36 | XC-7 | negative | the label reads "Found (NSDL/BSE)" for INE002Z08143 | 1. Tap the Coupon field. | Coupon stays read-only with its auto chip; no keyboard opens; the value is unchanged | widget | feature, regression · automated | critical |
+| FEAT-009.TC-37 | XC-1 | negative | a test copy of the source tree with one planted screen file that opens `bonds.db` | 1. Run the import-boundary check. | it reports exactly 1 violation, naming the planted file | static | regression · automated | critical |
+
+### Coverage per criterion
+
+| Criterion | Positive | Negative | Boundary |
+|---|---|---|---|
+| AC-1 | TC-1 | TC-3 | TC-2 |
+| AC-2 | TC-4 | TC-5 | not applicable — the criterion has no range |
+| AC-3 | TC-6 | TC-8 | TC-7 |
+| AC-4 | TC-9 | TC-10 | not applicable — no range |
+| AC-5 | TC-11 | TC-14 | TC-12, TC-13 |
+| AC-6 | TC-15 | TC-16 | not applicable — no range |
+| AC-7 | TC-17 | TC-19 | TC-18 |
+| AC-8 | TC-20 | TC-21 | not applicable — no range |
+| XC-1 (SEC-01) | TC-22 | TC-37 | not applicable |
+| XC-2 (SEC-03, SEC-12) | — | TC-23 | not applicable |
+| XC-3 (SEC-05, SEC-20) | — | TC-24 | not applicable |
+| XC-4 (SEC-09) | — | TC-25 | not applicable |
+| XC-5 (SEC-14) | — | TC-26 | not applicable |
+| XC-6 (SEC-15) | — | TC-27 | not applicable |
+| XC-7 (SEC-16) | — | TC-28, TC-36 | not applicable |
+| XC-8 (SEC-18) | — | TC-29, TC-35 | not applicable |
+| XC-9, XC-10, XC-11 (accessibility) | TC-30, TC-31, TC-32 | not applicable — no input to reject | not applicable |
+| XC-13 (audit) | TC-33 | not applicable | not applicable |
+| XC-14 (performance) | — | — | TC-34 |
+| XC-12 | none — no personal data, nothing to test | — | — |
+
+Known coverage gaps: none — every criterion has at least one case.
+
+### Results
+
+| TC | Status | Environment | Date | Tester | Defect |
+|---|---|---|---|---|---|
+| TC-1 … TC-37 | unexecuted | — | — | — | — |
+
+The traceability matrix row of FEAT-009 points to these cases; a run updates this table and the matrix in the same change. When a criterion changes, its cases are marked "reassess" here before the next sign-off.
+
+### Exploratory charter
+
+Not required: FEAT-009 is risk class Normal; the Test Plan §9.10 charter applies to high-risk features.
+
+## 9. Open questions, assumptions and decisions
+
+### Open questions
+
+None blocking. No question stops this spec's approval.
+
+### Decision log
+
+| Date | Who | Decision | Why |
+|---|---|---|---|
+| 2026-12-19 | the PM (Claude) for the Developer, PROVISIONAL | Labels follow the locked board: "Found (NSDL/BSE)", "Checking". | the contract carries no source name; the board is locked (DC-014) |
+| 2026-12-19 | the PM (Claude) for the Developer, PROVISIONAL | Fetched facts and official bond facts are told apart. | `createBond` accepts Company but refuses the official bond facts (DBC-28) |
+| 2026-12-19 | the PM (Claude) for the Developer, PROVISIONAL | After a 401 the app re-reads the nonce and sends exactly once more. | the contract client action of `authRequired` |
+
+### Assumptions
+
+1. We assume the public sources stay reachable without sign-in and keep their answer shape, because the integration design reads them as public pages (assumption A6). If that is not true, §3 row 13 (layout change) and the source gateway must be revisited.
+2. We assume the saved fixture `nsdl_web_api_ine002z08143.json` shows the live NSDL answer shape, because it was recorded from the live source for the integration design. If that is not true, the §8 cases that use it must be revisited.
+
+### Unknowns
+
+None open: this spec holds no clarification marker (README §12 rule 10), and no unknown can change the architecture, a security boundary, the cost or a criterion. The one technical unknown — the source answer shape — was checked against the saved live answer (the fixture above).
+
+### Boundaries for the builder
+
+1. Do not change `lookupIsin`, `createBond` or any contract file — the contract is locked; a needed change is a contract change request first.
+2. Do not add a table, column or migration — the schema is locked.
+3. Do not touch the locked board or another feature's screens (DC-014).
+4. Do not add a package without the adoption rule (security design, CR-SEC-03).
+5. Do not let the shell read `bonds.db` (SEC-01).
+
+## 10. Review record
+
+### Review record
+
+| Field | Value |
+|---|---|
+| Spec version reviewed | 0.8.1 (lock record `docs/planning/locks/FEAT-009-v0.8.1.json`) |
+| Review checklist | `docs/specs/README.md` §12, template 1.0.0 |
+| Reviewers by role | AGY — tester and security reviewer; OpenCode — developer reviewer; the Developer — product owner (PROVISIONAL, final at step 6.2). No designer: the feature changes no screen (the board is locked). |
+| Where | the feature-spec audit records `docs/reviews/requirements/feature-spec-batch01.json` … `batch07.json` and their pull requests into `feat` |
+| In review → verdict | 2026-12-19 → 2026-12-19 (within the 2 working days) |
+| Outcome | approved with conditions |
+| Rationale | every review item below passes; two conditions remain that need the Developer, none of them changes a criterion |
+| Open risks | a source changes its page layout — accepted risk, owner the Developer (§3 row 13) |
+| Conditions and deadlines | (1) the success measure and its review date (OQ-13) — before the requirements baseline, step 4.3; (2) the builder confirms every FR is buildable — at step 6.2 |
+| Follow-ups | the how-to article "How to Fetch the facts of one ISIN" ships in the feature's pull request |
+
+### Review items
+
+| Item | Status | Note |
+|---|---|---|
+| Clarity | pass | terms defined once; exact copy; no slash or vague word (lint) |
+| Completeness | pass | every step has its error path; screen states, edges and limits written (§3, §5, §6) |
+| Consistency | pass | one 401 rule; labels as the board; fetched versus official bond facts; contract and business rules agree |
+| Correctness | pass | every number has its source (30 s ADR-BE-0004, 30 calls a minute DS-05, 12 characters Isin) |
+| Testability | pass | 37 cases, each for one criterion (§8) |
+| Scope | pass | one problem; seven named non-goals |
+| Contracts and data | pass | no contract or schema change (§12) |
+| Release safety | pass | roll forward, health signals, guardrails written (§12) |
+| Dependencies | pass | the sources (owner the Developer; fallback: Offline with Retry and the facts kept); FEAT-200 unaffected (§4) |
+
+## 11. Four-layer outline
+
+- **Front end:** page Watchlist, locked board `design/frontend/stitch/confirmed/watchlist/`; components E9 Text input, W3 Multi-Broker Compare + Radio, E8 Buttons; states — E9: default · focused · filled · invalid · disabled; edge: long text truncates; W3: default · loading (if async) · empty · error+retry; edge: long text wrap, missing value; E8: default · pressed · focused · disabled; edge: long label ellipsis, missing value.
+- **Contract:** `createBond` POST /bonds, request: Idempotency-Key (header, required); body {isin*, company, name, amount, watchState*, expectedYieldPercent, qty, broker, sourceNote} → 201, 400, 401, 409, 413, 415, 422, 500; `lookupIsin` GET /watch/lookup, request: isin (query, required) → 200, 400, 401, 429, 500, 502 (* = required) — linked, never copied: `contracts/openapi.yaml`.
+- **Database:** `data_source` R, `issuer_company` CU, `bond_instrument` CU, `fetch_run` C, `source_snapshot` C, `instrument_change` C; all existing tables of the locked schema (`design/db/schema.sql`); migration: no.
+- **Back end:** controller → service `watchlist_service` → repository; each write is one transaction (NFR-CAP-002); authorization: the nonce guard (SEC-15) before routing, then the service rules. Outside call: Source gateways.
+- **Privacy:** no PII — none of the feature's tables holds a personal-data column (`design/db/governance/classification.csv`).
+- **Security:** SEC-01, SEC-03, SEC-05, SEC-09, SEC-12, SEC-14, SEC-15, SEC-16, SEC-18, SEC-20.
+- **Non-functional:** NFR-CAP-002, NFR-OBS-003, NFR-PERF-002, NFR-PERF-003, NFR-REL-001, NFR-UX-001, NFR-UX-002, NFR-UX-003, NFR-UX-006; no stricter per-feature target.
+- **Constraints:** DC-001, DC-005, DC-010, DC-011, DC-014, DC-019, DC-023.
+- **Domain entities:** Data Source, Issuer Company, Bond Instrument, Fetch Run, Source Snapshot, Instrument Change.
+- **Observability:** `request_summary` per operation; the outbound-call events of the gateway (`design/backend/errors-logs/errors-detail.json` event catalog); no metrics leave the phone (ADR-OBS-0001).
+- **Feature flag:** no.
+
+## 12. Impact and launch
+
+### Breaking-change test
+
+| Condition | This feature |
+|---|---|
+| Removes or renames a field, endpoint or parameter | no — it uses `lookupIsin` and `createBond` of contract 0.4.3 as they are |
+| Adds a required input | no |
+| Tightens validation | no — the ISIN pattern is the contract's own `Isin` |
+| Changes a field's type or meaning | no |
+| Alters status codes, error shapes or event behaviour | no |
+
+Result: not breaking — no contract change at all.
+
+### Parallel window
+
+Not applicable — no breaking change. There is one client, the app, and it ships in the same APK as the engine (contract EX-8), so two contract versions never run side by side.
+
+### Data migration
+
+None — the feature adds no table, column or rule; the locked schema (`design/db/schema.sql`) is used as it is, so no migration, backfill, lock or rollback script exists for it. A feature that changes the schema follows NFR-FLX-001 (tested in-place migration that keeps the data) and the database migration rules (`design/db/`), and fills this part with the 14 migration checks.
+
+### Downstream impact
+
+| Area | Impact | Decision |
+|---|---|---|
+| Tests to change | none — no code or test exists yet; the cases of §8 are new | accept — no impact |
+| Criteria to rewrite | none in other specs | accept — no impact |
+| Stored-data volume | no new table; on save the merge grows `fetch_run`, `source_snapshot` and `instrument_change` within the capacity design (≤ 500 bonds, NFR-CAP-001); raw snapshots are purged every night | accept — within the design |
+| Security | no new entry point, data flow or trust boundary: the engine ↔ market sources boundary already exists in the threat model (TB3, `design/security/threat-model.json`) | accept — no impact |
+| Privacy | no personal data (§11) — the record of processing is unchanged | accept — no impact |
+| Store and legal | no new permission or collected data; no Play Data safety form (GitHub Releases, ADR-0007) | accept — no impact |
+| Cost | 0 money per month — the sources are free public sites (DC-016) | accept — no impact |
+| Support and docs | the how-to article "How to Fetch the facts of one ISIN" (`docs/planning/user-docs-plan.md`) in `docs/user/how-to/` with the feature's pull request, and one release-note line | do — in the feature pull request |
+| Old app versions | none in use: app and engine ship together (EX-8); a minimum-version rule is open (security requirement 16.3) | accept — no impact |
+
+Every decision above: the PM (Claude) for the Developer, 2026-12-19, PROVISIONAL until step 6.2.
+
+### Additive changes
+
+1. No existing field removed or renamed — yes, confirmed.
+2. No existing parameter made required — yes, confirmed.
+3. No existing behaviour altered — yes, confirmed.
+
+All three hold, so no deprecation window is needed.
+
+### Launch records
+
+| Record | This feature |
+|---|---|
+| Analytics events | none — the app sends no analytics (ADR-OBS-0001); evidence comes from the local log (`request_summary`, `outbound_call`) |
+| Success metric | open — the Developer's success measure for each feature is open question OQ-13 (with OQ-02) |
+| Rollout | no feature flag; the feature ships on in the version 1 APK; kill-switch owner: the Developer, by a new APK |
+| Post-launch review date | set with the success metric (OQ-13) |
+| Guardrail metrics | 0 crashes in the staging soak (NFR-REL-003); every answer within 30 seconds (XC-14) |
+| Experiment | none — not an experiment |
+| Health signals and alerts | the local log lines above; the in-app alert for a sustained `fetchFailed` (NFR-OBS-002) |
+| Rollback path | roll forward: Android installs no older version (DC-004); the lookup stores nothing, so a bad release is replaced by the next APK without data loss |
+| Flag removal date | not applicable — no flag |
+| Rollout stages | not applicable — the APK is installed by hand from GitHub Releases, all at once (ADR-0007); there is no web app |
+| Kill switch tested | not applicable — no flag |
+| Store review lead time | not applicable — no store review (GitHub Releases) |
+| User communication | the release-note line and the how-to article, with the release |
+| Support briefed | the Developer is the only support (DC-020); the how-to article is the note |
+| Localised before launch | English only (Test Plan §9.5); nothing to translate |
+| Sunset plan | not applicable — the feature is not being removed |
+
+## 13. Approval and version history
+
+- **Outline approval (pass 1):** header, §1 and §11 approved PROVISIONAL on 2026-12-19 for the Developer (product owner and tech lead), recorded by the PM (Claude) under the Developer's delegation; final signature at step 6.2.
+- **Approval of the whole spec:** version 0.8.1 approved with conditions on 2026-12-19 (§10), PROVISIONAL. Versions 0.9.0 and 0.9.1 add only the handoff checklist run below and this readiness line; §1–§12 are unchanged, so `docs/planning/locks/FEAT-009-v0.9.1.json` holds the same SHA-256 of §1–§12 (checked by `tools/versioning/check_locks.py`). Version 0.9.2 (2026-12-21) changes only paths in §1–§12, after the files moved to the new folder plan, so `docs/planning/locks/FEAT-009-v0.9.2.json` holds the new SHA-256. Any later edit is a new version with its reason and a new review.
+- **Readiness:** conditionally ready — the build starts when the two conditions of §10 are met and the partial handoff lines below are closed: the size (OQ-12), the builder walkthrough, the drawn page states (FE-S-01), the approved tokens (FE-D-01) and the mock decision (HO-CT-16).
+- **Version history:**
+  1. 0.1.0 · 2026-12-19 · scaffold from the locked sources (gen_feature_spec.py 1.0.0).
+  2. 0.2.0 · 2026-12-19 · pass 1 written (user story, §1) and the outline approved PROVISIONAL — the pilot spec of template 1.0.0.
+  3. 0.3.0 · 2026-12-19 · pass 2 started after the outline approval: §2 acceptance criteria and §3 edge cases.
+  4. 0.3.1 · 2026-12-19 · audit round 1: fetched facts and official bond facts told apart; state labels as the locked board; outbound_call log scrubbing; IR-011 in the header; the same wording fix in the user story and §1, outline re-approved PROVISIONAL the same day.
+  5. 0.4.0 · 2026-12-19 · §5 paths, §6 flow edges, §7 roles and data; criteria number their outcomes and carry a data line.
+  6. 0.4.1 · 2026-12-19 · audit round 1: the 401 retry rule written once; data lines with their rule and the §7 table identical; cross-cutting criteria numbered.
+  7. 0.4.2 · 2026-12-19 · the flow diagram shows the 400 return to Idle and the 401 resend.
+  8. 0.5.0 · 2026-12-19 · §8 test cases; AC-8 engine restarted; XC-8 names the app side; AC-1 uses the fixture ISIN INE002Z08143.
+  9. 0.5.1 · 2026-12-19 · audit round 1: XC-7 read-only field case, XC-1 planted-violation case; every security criterion has a negative case.
+  10. 0.6.0 · 2026-12-19 · requirement rules: the FR table; §4 business rules; §9; header Reviewer.
+  11. 0.6.1 · 2026-12-19 · FR-010 split from FR-006; the EARS range line.
+  12. 0.7.0 · 2026-12-19 · §4 dependencies and §12 impact and launch.
+  13. 0.7.1 · 2026-12-19 · FEAT-198 named as FEAT-200's other prerequisite; FR-010 in the DS-05 row; the how-to article title.
+  14. 0.8.0 · 2026-12-19 · §9 assumptions in full, unknowns, boundaries; §10 review record; approved with conditions and locked.
+  15. 0.8.1 · 2026-12-19 · wording only (re-checked by the reviewers): one assumptions list in the "We assume … because … If not …" form; the decision log names who decided; lock record v0.8.1.
+  16. 0.9.0 · 2026-12-19 · the handoff checklist 1.0.0 run on the spec (§13); §1–§12 unchanged; lock record v0.9.0.
+  17. 0.9.1 · 2026-12-19 · audit round 1: the readiness line names every open handoff line; 2.4, 8.3, 8.4 notes; lock record v0.9.1 (same hash).
+  18. 0.9.2 · 2026-12-21 · paths only: the files moved to the new folder plan 2.5.518 (board `design/frontend/stitch/confirmed/watchlist/`, requirements in `docs/planning/`, spec locks in `docs/planning/locks/`); no requirement, criterion or test changed; lock record v0.9.2.
+
+### Handoff checklist (requirements checklist 09, version 1.0.0)
+
+Run 2026-12-19 on spec version 0.9.0, after the approval with conditions; partial lines are owned in §10 and §12.
+
+| Line | Check | Result | Evidence |
+|---|---|---|---|
+| 1.1 | Spec in review | pass | docs/specs/FEAT-009.md header, §13; docs/planning/locks/FEAT-009-v0.9.0.json — version and content hash recorded (the spec went through review in feature-spec batches 1–7) |
+| 1.2 | Spec lint passes | pass | check_feature_specs.py — 0 errors |
+| 1.3 | Feature spec subtab exits ticked | pass | feature-spec batches 1–6 — Overview, Functional, Requirement Rules and Impact & Launch exits |
+| 2.1 | One checklist for every feature | pass | docs/specs/README.md §12 rule 13; docs/specs/FEAT-009.md §13 — checklist 1.0.0 (tools/checklists/requirements/09_handoff-checklist.json) for every spec; the filled copy is §13 |
+| 2.2 | Not applicable needs a reason | pass | docs/specs/FEAT-009.md §13 — every not-applicable line has its reason |
+| 2.3 | Order fixed | pass | docs/specs/FEAT-009.md §13 — order: four-layer outline → completeness → design readiness → engineering readiness → sign-offs → approval |
+| 2.4 | Gate rule | partial | docs/specs/README.md §12 rule 13; docs/specs/FEAT-009.md header Status — adapted: the project gates the build (Definition of Ready) on this checklist, not the Approved status — FEAT-009 was approved with conditions in 0.8.x before this run |
+| 2.5 | Self-contained lines | pass | tools/checklists/requirements/09_handoff-checklist.json — each line carries its own pass condition |
+| 2.6 | Evidence link per tick | pass | docs/specs/FEAT-009.md §13 — every line names its evidence |
+| 2.7 | Re-run on a new version | pass | docs/specs/README.md §12 rule 9 — a new spec version re-runs the lines its change touches |
+| 2.8 | Checklist improved from escapes | pass | docs/specs/README.md §12 rule 14 — an escaped defect adds a line and a new checklist version |
+| 3.1 | Front end | pass | docs/specs/FEAT-009.md §11 Front end — page, board, components, states |
+| 3.2 | Contract | pass | docs/specs/FEAT-009.md §11 Contract — operations with method, path, request shape and every response code, linked |
+| 3.3 | Database | pass | docs/specs/FEAT-009.md §11 Database — tables, existing, migration no |
+| 3.4 | Back end | pass | docs/specs/FEAT-009.md §11 Back end — controller → service → repository, transaction, nonce guard |
+| 3.5 | Supporting lines | pass | docs/specs/FEAT-009.md §11 — entities, privacy, security, NFR, constraints, observability, flag |
+| 4.1 | Problem statement written | pass | docs/specs/FEAT-009.md §1 — one-sentence problem |
+| 4.2 | Scope in / out written | pass | docs/specs/FEAT-009.md §1 — goal and seven non-goals |
+| 4.3 | Acceptance criteria ready | pass | docs/specs/FEAT-009.md §2 — 10 FRs, 8 criteria with FR IDs, failure paths, lint 0 banned words |
+| 4.4 | Edge cases listed beyond the four states | pass | docs/specs/FEAT-009.md §3 — 27 edge kinds as scenes |
+| 4.5 | Paths and error copy complete | pass | docs/specs/FEAT-009.md §5, §6 — paths, end states, exact copy |
+| 4.6 | Accessibility and privacy criteria present | pass | docs/specs/FEAT-009.md §2 XC-9 … XC-12 — accessibility and privacy answered |
+| 4.7 | Every fr has a test case | pass | docs/specs/FEAT-009.md §2, §8 — every FR through its criteria to cases; negative cases for security criteria |
+| 4.8 | Open questions: none blocking | pass | docs/specs/FEAT-009.md §9 — none blocking |
+| 4.9 | Success metric stated | partial | docs/specs/FEAT-009.md §12 Launch records — open — OQ-13 (condition 1 of the approval) |
+| 4.10 | Analytics events listed with stable codes | pass | docs/specs/FEAT-009.md §12 — none — the app sends no analytics (ADR-OBS-0001); local log lines instead |
+| 4.11 | Post-launch review date set | partial | docs/specs/FEAT-009.md §12 — set with the success measure (OQ-13) |
+| 4.12 | Impact decision recorded | pass | docs/specs/FEAT-009.md §12 Downstream impact — each finding with decision, who and when |
+| 4.13 | Security criteria present | pass | docs/specs/FEAT-009.md §2 XC-1 … XC-8, §8 — criterion and negative case per security requirement |
+| 4.14 | Performance criteria present | pass | docs/specs/FEAT-009.md §2 XC-14 — 30 s for 100 % of runs |
+| 4.15 | Glossary terms used | pass | docs/specs/FEAT-009.md header Glossary terms; lint — terms checked against the glossary |
+| 4.16 | Risk class set | pass | docs/specs/FEAT-009.md header — risk class Normal; review depth: full (pilot) |
+| 4.17 | Ai-drafted content checked | pass | docs/specs/FEAT-009.md header Drafted by — AI drafting marked and checked |
+| 4.18 | Readiness rating | pass | docs/specs/FEAT-009.md §13 Readiness — conditionally ready, each condition owned and dated |
+| 5.1 | Screens at the baseline | pass | docs/planning/locks/front-end-design-v1.0.0.json — the watchlist board is locked; no screen in progress |
+| 5.2 | All states designed | partial | docs/planning/front-end-gaps-report.html FE-S-01 — the Fetch states are on the board; loading, error and offline of the whole page are rules, not drawn (FE-S-01) |
+| 5.3 | Annotations present | partial | docs/specs/FEAT-009.md §2 XC-9 … XC-11; front-end batch 10 — reading order, labels and roles are written in the spec; the boards carry no annotations of their own |
+| 5.4 | Tokens, not values | partial | docs/reviews/fe-design/tokens.proposed.json — the token set is a proposal until the Developer approves it (FE-D-01) |
+| 5.5 | Copy final with keys | partial | docs/reviews/fe-design/screen-texts.proposed.json; docs/specs/FEAT-009.md §2 — the copy is final in the spec; localisation keys are given in the build (one locale, English) |
+| 5.6 | Assets exported with naming rule | partial | docs/planning/front-end-gaps-report.html FE-D-08 — the feature uses only the shared icon set; app icon and name are FE-D-08 |
+| 5.7 | Data coverage confirmed | pass | docs/specs/FEAT-009.md §7; design/db/coverage/data-requirements-inventory.csv — every element in the inventory; no new element |
+| 6.1 | Estimate and owner | partial | docs/planning/feature-inventory.csv — owner the Developer; size is '—' until OQ-12 |
+| 6.2 | Dependencies delivered or dated | pass | docs/specs/FEAT-009.md §4, §9 — the sources: owner, fallback (Offline with Retry); the engine gateway is built with the feature (build order 1) |
+| 6.3 | Contract mock available | partial | contracts/catalog.json HO-CT-16; docs/adr/0003-test-tools.md — a Dart fake from the contract examples is the plan; the separate mock server is open (HO-CT-16) |
+| 6.4 | Test environment and data ready | pass | docs/specs/FEAT-009.md §8; design/integration/fixtures/ — synthetic fixtures; fake source server written with the tests |
+| 6.5 | Technical approach noted | pass | docs/adr/ — no new pattern or library |
+| 6.6 | Rollout plan one line | pass | docs/specs/FEAT-009.md §12 — no flag; ships on; kill switch = new APK, owner the Developer |
+| 6.7 | Operability ready | pass | docs/specs/FEAT-009.md §11, §12; design/backend/errors-logs/ — log lines, in-app alert, runbook in the back-end incident runbook |
+| 6.8 | Contract operations frozen | pass | contracts/openapi.yaml 0.4.3 — both operations exist; no contract change |
+| 6.9 | Domain model current | pass | docs/planning/domain-model.md — no new entity or attribute |
+| 6.10 | Migration plan ready | pass | docs/specs/FEAT-009.md §12 — no schema change |
+| 6.11 | External interfaces registered | pass | docs/planning/interface-requirements.md IR-003 — no new external system |
+| 6.12 | Constraints checked | pass | docs/specs/FEAT-009.md header Constraints — DC IDs checked; none broken |
+| 6.13 | Old app versions covered | pass | docs/specs/FEAT-009.md §12 — app and engine ship together (EX-8) |
+| 6.14 | Feature order respected | pass | docs/planning/feature-component-map.csv — FEAT-009 depends on no feature (build order 1) |
+| 7.1 | Security sign-off for high-risk features | pass | docs/specs/FEAT-009.md §10 — AGY reviewed as security reviewer |
+| 7.2 | Privacy sign-off when personal data changes | pass | docs/specs/FEAT-009.md §11 Privacy — not applicable — no personal data |
+| 7.3 | Three amigos agreement | pass | docs/specs/FEAT-009.md §10 — the Developer (product), OpenCode (development) and AGY (test) read and agree |
+| 7.4 | Handoff walkthrough recorded | partial | docs/specs/FEAT-009.md §10 — the live walkthrough with the builder happens when the feature enters the build; attendees, decisions and open points then go into §10 |
+| 7.5 | Store and legal updates planned | pass | docs/specs/FEAT-009.md §12 — not applicable — no Play form (ADR-0007); no new data or permission |
+| 7.6 | Support and docs planned | pass | docs/specs/FEAT-009.md §12 — the how-to article and release note, owner the Developer, with the feature's pull request |
+| 7.7 | Cost approved | pass | docs/specs/FEAT-009.md §12 — not applicable — 0 money (DC-016) |
+| 8.1 | Reviewer and date recorded | pass | docs/specs/FEAT-009.md header Reviewer, §10 — AGY and OpenCode, not the author; 2026-12-19 |
+| 8.2 | Version and hash recorded | pass | docs/specs/FEAT-009.md §13; lock record — version and hash |
+| 8.3 | Status flipped | partial | docs/specs/FEAT-009.md header Status, §10 Outcome — the header status is Approved (the §10 outcome is approved with conditions), set before this checklist ran; the build waits for the Definition of Ready |
+| 8.4 | Issue and traceability rows created | partial | docs/planning/traceability-matrix.csv; docs/specs/FEAT-009.md §2 — the matrix has one feature row for FEAT-009 naming TC-1 … TC-37; the FRs and their criteria are in the spec §2; the feature issue is created when the feature enters the build |
+| 8.5 | Checklist version recorded | pass | docs/specs/FEAT-009.md §13 — checklist 1.0.0 |
+| 8.6 | Readiness measured | pass | docs/specs/README.md §12 rule 14 — time in review from the §10 dates; first-time pass share per release |
+| 9.1 | Ticks without evidence | pass | docs/specs/FEAT-009.md §13 — avoided — every line has evidence |
+| 9.2 | File drop handoff | partial | docs/specs/FEAT-009.md §10 — the walkthrough (7.4) is still to come |
+| 9.3 | Design still moving | pass | docs/planning/locks/front-end-design-v1.0.0.json — avoided — the board is locked |
+| 9.4 | Silent not-applicable | pass | docs/specs/FEAT-009.md §13 — avoided — every not-applicable has a reason |
+| 9.5 | Contract assumed | pass | contracts/openapi.yaml — avoided — both operations are in the frozen contract |
+| 9.6 | Checklist frozen in time | pass | docs/specs/README.md §12 rule 14 — avoided — escapes add lines |
+| 10.1 | All groups ticked | pass | this record — groups 1–9 each answered |
+| 10.2 | Exit ticks | partial | docs/specs/FEAT-009.md §13 — approved with conditions; build waits on OQ-13, OQ-12 size, the walkthrough and the front-end decisions (FE-S-01, FE-D-01) |

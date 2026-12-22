@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Runs before every commit and stops it when a check fails, so a mistake never gets into the history.
+# Switched on by config/scripts/setup.sh. GitHub repeats the checks.
+set -uo pipefail
+cd "$(git rev-parse --show-toplevel)" || exit 1
+export PYTHONDONTWRITEBYTECODE=1
+bad=0
+run() {
+  local out
+  out="$("$@" 2>&1)" || { bad=1; echo "BLOCKED by: $*" >&2; tail -15 <<<"$out" >&2; }
+}
+run python3 tools/versioning/check_versions.py --staged
+[ -f tools/versioning/check_locks.py ] && run python3 tools/versioning/check_locks.py
+[ -f tools/build-plan/check_build_records.py ] && run python3 tools/build-plan/check_build_records.py
+[ -f tools/stack/check_stack.py ] && run python3 tools/stack/check_stack.py --lock
+[ -f config/scripts/check_keys.py ] && run python3 config/scripts/check_keys.py
+[ -f config/scripts/check_supply_chain.py ] && run python3 config/scripts/check_supply_chain.py
+[ -f config/scripts/security.sh ] && run bash config/scripts/security.sh staged   # Gitleaks on the staged changes
+if git diff --cached --name-only --diff-filter=AM | grep -qE '^(apps/backend|config/scripts)/.*\.py$'; then
+  if [ -x .venv/bin/ruff ]; then
+    run .venv/bin/ruff check --no-cache --config apps/backend/pyproject.toml apps/backend config/scripts
+    run .venv/bin/ruff format --no-cache --check --config apps/backend/pyproject.toml apps/backend config/scripts
+  else echo "pre-commit: Ruff is missing, run make setup; GitHub checks the code" >&2; fi
+fi
+if git diff --cached --name-only --diff-filter=AM | grep -qE '^apps/frontend/(lib|test)/.*\.dart$' && command -v dart >/dev/null; then
+  run dart format --output none --set-exit-if-changed apps/frontend/lib apps/frontend/test
+fi
+[ "$bad" = 0 ] || { echo "pre-commit: nothing was committed. Repair it and commit again. (All checks but the version look at the whole folder, also at changes you did not add.)" >&2; exit 1; }
+own="$HOME/.git-hooks/pre-commit"; [ ! -x "$own" ] || exec "$own" "$@"

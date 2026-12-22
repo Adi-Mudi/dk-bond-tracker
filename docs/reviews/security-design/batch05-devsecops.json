@@ -1,0 +1,285 @@
+{
+ "id": "security-checklist-batch05",
+ "kind": "checklist_audit_record",
+ "title": "Security design checklist — batch 5: DevSecOps & threat model (S5)",
+ "version": "0.1.0+closed-both-auditors",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/07_security.json",
+  "md5": "7fa3fc0cc7e1e93b855c6f62549286d6",
+  "rows": "S5 (35 of 242)"
+ },
+ "counts": {
+  "pending": 3,
+  "partial": 14,
+  "n/a": 3,
+  "pass": 15
+ },
+ "fixed_in_this_batch": [
+  "security-design.json devsecops_2026_12 + HO-SEC-06 — 1.2.0-dev.11",
+  "threat-model.json attack_patterns — 1.0.0-dev.3"
+ ],
+ "rows": [
+  {
+   "id": "S5-L1-1.1",
+   "title": "ENTRY TICKS",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "Application & API batch 4 closed by both auditors; its exit tick 8.4 waits on the Developer signature"
+  },
+  {
+   "id": "S5-L1-1.2",
+   "title": "SAST + DEPENDENCY SCAN IN CI — BLOCKS THE MERGE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.pipeline.sast_and_sca: designed, not wired in ci.yml (TP3-P10)"
+  },
+  {
+   "id": "S5-L1-1.3",
+   "title": "PRE-COMMIT SECRETS + LINT",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.pipeline.pre_commit: commit-msg hook only; secret scan + lint before push designed (SEC-P10)"
+  },
+  {
+   "id": "S5-L1-1.4",
+   "title": "BUILT ONCE, SAME ARTIFACT PROMOTED",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.pipeline.build_once: designed; release.yml builds / signs no APK yet — HO-SEC-06 (4)"
+  },
+  {
+   "id": "S5-L1-1.5",
+   "title": "BUILD PROVENANCE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.pipeline.provenance: SLSA provenance not yet — HO-SEC-06"
+  },
+  {
+   "id": "S5-L1-1.6",
+   "title": "DEPENDENCY HEALTH",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health: Dependabot active; adoption rule (maintenance, licence, Scorecard ≥ 5) decided; SBOM licence check (runtime-detail S10-L4-8.3) not wired"
+  },
+  {
+   "id": "S5-L1-1.7",
+   "title": "PIPELINE HARDENING",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.pipeline.pipeline_hardening: actions pinned by tag not hash, default token permissions — HO-SEC-06"
+  },
+  {
+   "id": "S5-L1-2.1",
+   "title": "DAST ON STAGING — PLANNED FOR EVERY RELEASE",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.dynamic.dast: CI loopback Schemathesis + OWASP ZAP (auth-detail S7-L4-6.13, S7-L5-7.3) — added with the first backend code"
+  },
+  {
+   "id": "S5-L1-2.2",
+   "title": "EXTERNAL CHECK BEFORE MAJOR RELEASE",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.dynamic.external_check: before 1.0.0 — not scheduled yet"
+  },
+  {
+   "id": "S5-L1-2.3",
+   "title": "CONTAINER IMAGE SCAN OR N/A",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.dynamic.containers"
+  },
+  {
+   "id": "S5-L1-2.4",
+   "title": "IAC SCAN OR N/A",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.dynamic.iac"
+  },
+  {
+   "id": "S5-L1-2.5",
+   "title": "MOBILE APP SCAN",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.dynamic.mobile_scan: planned in the test plan, which is not written yet"
+  },
+  {
+   "id": "S5-L2-3.1",
+   "title": "ASSETS & ENTRY POINTS LISTED PER FEATURE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.threat_model.assets_entries (threat-model.json assets + TB1…TB8; feature entry points = contract operations)"
+  },
+  {
+   "id": "S5-L2-3.2",
+   "title": "STRIDE-LITE PER FEATURE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.threat_model.stride (T-01…T-14 with mitigations)"
+  },
+  {
+   "id": "S5-L2-3.3",
+   "title": "PRIVACY THREATS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.threat_model.linddun (P-01…P-05)"
+  },
+  {
+   "id": "S5-L2-3.4",
+   "title": "ATTACK PATTERNS",
+   "verdict": "pass",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/threat-model.json 1.0.0-dev.4 attack_patterns: CAPEC-21 now applies at TB1 with its controls"
+  },
+  {
+   "id": "S5-L2-3.5",
+   "title": "ABUSE CASES",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.threat_model.abuse_cases: system level done; per-feature abuse cases are written when each feature builds"
+  },
+  {
+   "id": "S5-L2-4.1",
+   "title": "THREAT MODEL IN DEFINITION OF DONE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.threat_model.definition_of_done"
+  },
+  {
+   "id": "S5-L2-4.2",
+   "title": "RE-MODEL ON ARCHITECTURE CHANGE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.threat_model.re_model_triggers"
+  },
+  {
+   "id": "S5-L2-4.3",
+   "title": "THREAT MODEL REVIEWED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.threat_model.review (AGY + OpenCode; tracked in docs/reviews/security-design/)"
+  },
+  {
+   "id": "S5-L3-5.1",
+   "title": "SEVERITY + PAGING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.incident.severity + actions (no paging, one owner; runbook cases)"
+  },
+  {
+   "id": "S5-L3-5.2",
+   "title": "POST-MORTEM + ROTATION CADENCE DEFINED",
+   "verdict": "pass",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.incident.post_mortem_rotation: per-credential rotation reconciled with machine_identity and crypto-policy (signing key on exposure; github.token per run; future PATs 90 days)"
+  },
+  {
+   "id": "S5-L3-5.3",
+   "title": "INCIDENT COMMS PATH",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.incident.comms (release notes + advisories; no executives / customers)"
+  },
+  {
+   "id": "S5-L3-5.4",
+   "title": "REGULATORY CLOCKS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.incident.regulatory_clocks (GDPR / NIS2 n/a, CRA trigger, DPDP exemption)"
+  },
+  {
+   "id": "S5-L3-5.5",
+   "title": "FORENSIC READINESS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.incident.forensics: UTC structured logs, owner named, but kept 7 days by design, not 12 months — accepted gap"
+  },
+  {
+   "id": "S5-L3-6.1",
+   "title": "PATCH SLA BY SEVERITY",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.vulnerability.patch_sla: decided here, not yet published in SECURITY.md — HO-SEC-06"
+  },
+  {
+   "id": "S5-L3-6.2",
+   "title": "CVE INTAKE + DISCOVERY CONTACT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.vulnerability.intake: SECURITY.md private advisory, triage owner, coordinated disclosure"
+  },
+  {
+   "id": "S5-L3-6.3",
+   "title": "PRIORITISATION RULE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.vulnerability.prioritisation (CVSS 4.0 + EPSS + KEV)"
+  },
+  {
+   "id": "S5-L3-6.4",
+   "title": "VEX STATEMENTS",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.vulnerability.vex (no SBOM consumers; not-affected decisions in the PR / release notes)"
+  },
+  {
+   "id": "S5-L3-6.5",
+   "title": "SUPPORT PERIOD",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.vulnerability.support_period: \"latest release\" only; per-version period to publish — HO-SEC-06"
+  },
+  {
+   "id": "S5-L3-7.1",
+   "title": "SBOM PER RELEASE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.build_integrity.sbom: designed, not wired (TP3-P10)"
+  },
+  {
+   "id": "S5-L3-7.2",
+   "title": "ARTIFACT SIGNING + BRANCH PROTECTION",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.build_integrity.signing: CI signing designed (SEC-08 / 19), the scaffold still signs with the debug key (HO-SEC-05); branch protection not verifiable from the repository; release.yml has no APK build / signing job yet (HO-SEC-06 (4))"
+  },
+  {
+   "id": "S5-L3-7.3",
+   "title": "ERROR — SCANNER WITHOUT OWNER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/security/security-design.json › devsecops_2026_12.build_integrity.scanner_owner (the Developer)"
+  },
+  {
+   "id": "S5-L3-7.4",
+   "title": "ERROR — THREAT MODEL ONCE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/security/security-design.json › devsecops_2026_12.threat_model.definition_of_done + re_model_triggers"
+  },
+  {
+   "id": "S5-L3-7.5",
+   "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING DEVSECOPS & THREAT MODEL",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "exit tick when this batch closes with both auditors and the Developer signs"
+  }
+ ],
+ "round_1": {
+  "commit": "4e8986a3",
+  "agy": "TAG: SEC-CHECKLIST-B5 FAIL — 1 REAL (1.4 release.yml builds no APK), 4 MINOR (1.6, 2.1, 3.4, 5.2)",
+  "opencode": "TAG: SEC-CHECKLIST-B5-OC PASS at d7937274 — 35/35, 0 findings",
+  "dispositions": [
+   "security-design 1.2.0-dev.12: build_once, dependency_health, dast, post_mortem_rotation; HO-SEC-06 (4) Android release job",
+   "threat-model 1.0.0-dev.4: CAPEC-21 applies",
+   "record: 1.4, 1.6, 2.1 partial"
+  ]
+ },
+ "round_2": {
+  "commit": "d7937274",
+  "agy": "TAG: SEC-CHECKLIST-B5R2 PASS — 5/5 + 7.2 note"
+ },
+ "result": "batch 5 CLOSED 2026-12-17 (both auditors PASS)"
+}

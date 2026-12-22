@@ -1,0 +1,328 @@
+  1. Audited commit: f98cc9a324ac52cd4cb8c2fa32ab502e072debec (branch db-claude, frozen design tag v0.5.1-db-claude-physical; read-only checks verified: python3 -B -m unittest discover -s
+  design/db/physical/tests -p "test_*.py" → 73 tests OK; python3 -B db/tools/build_changelog.py --check → drift: none; python3 -B design/db/tools/gen_docs.py --check → stale: none; check_levels.py
+  physical design/db/erd/physical_erd.json --against design/db/erd/logical_erd.json --technical created_at,updated_at → errors 0).
+  2. Verdict lines (89 / 89 checkpoints):
+  • PASS: S4-1.1, S4-1.2, S4-1.3, S4-1.4, S4-1.5, S4-4.5, S4-4.6, S4-4.7, S4-5.2, S4-5.4, S4-5.5, S4-5.6, S4-6.4, S4-6.5, S4-6.6, S4-7.6, S4-7.7, S4-8.2, S4-8.3, S4-8.4, S4-9.3, S4-9.4, S4-9.6, S4-
+  12.5, S4-16.1, S4-16.5, S4-16.6
+  • PARTIAL: S4-2.1, S4-2.2, S4-2.4, S4-2.5, S4-2.6, S4-3.1, S4-3.2, S4-3.3, S4-3.4, S4-3.5, S4-3.6, S4-3.7, S4-3.8, S4-4.1, S4-4.2, S4-4.3, S4-4.4, S4-4.8, S4-4.10, S4-4.11, S4-5.1, S4-5.3, S4-5.7,
+  S4-6.1, S4-6.2, S4-6.3, S4-7.1, S4-7.2, S4-7.4, S4-7.5, S4-8.1, S4-8.5, S4-9.1, S4-9.2, S4-10.1, S4-10.2, S4-10.3, S4-11.1, S4-11.3, S4-12.1, S4-12.4, S4-13.1, S4-13.3, S4-14.1, S4-14.2, S4-14.3,
+  S4-14.4, S4-16.4
+  • FAIL: S4-2.3, S4-4.9, S4-7.3, S4-11.2, S4-12.2, S4-12.3, S4-13.2, S4-16.2, S4-16.3, S4-17.1
+  • N/A: S4-9.5 (single-user on-device SQLite app with no logins, roles, admin actions, or data exports per design/db/governance/access-roles.md, design/db/adr/0004-no-tenancy.md, ST-D1), S4-15.1
+  (greenfield rebuild from scratch after 2026-12-08 DB retirement; retired legacy bonds.db is reference-only with no data migration per design/db/inputs/inputs_baseline.md §10 and AGENTS.md), S4-
+  15.2 (greenfield rebuild with 0 existing user rows to check or migrate per design/db/inputs/inputs_baseline.md §8, §10), S4-15.3 (greenfield rebuild; no brownfield repair cycle applies per
+  design/db/inputs/inputs_baseline.md §10)
+  (Key PASS evidence: design/db/inputs/inputs_baseline.md §1/§3/§5/§8–§10/§20, design/db/schema-plan.md, design/db/dictionary.md, design/db/logical/L4_integrity_rules.md,
+  design/db/logical/L5_validation.md, design/db/physical/P1_base_tables.md, design/db/physical/P2_constraints_triggers.md, design/db/physical/P4_derived_data_views.md,
+  design/db/physical/P5_storage_security.md, design/db/governance/classification.csv, design/db/governance/retention-and-erasure.md, design/db/adr/0003-delete-policy.md,
+  design/db/standards_register.md, design/db/seed-data-plan.md, design/db/operations/runbooks.md, design/db/verification/evidence-pack.md, contracts/shared-conventions.json,
+  docs/requirements/db_claude_core_rules_psrs_20261209.json.)
+  3. Findings table (10 FAIL + 48 PARTIAL = 58 rows, most important first):
+   #  │ id      │ PARTIAL/FAIL │ what is missing or wrong                                │ evidence looked at                                       │ suggested fix (which file)
+  ────┼─────────┼──────────────┼─────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────┼────────────────────────────────────────────────
+   1  │ S4-17.1 │ FAIL         │ No S4 Requirements Coverage gate sign-off exists;       │ design/db/coverage/README.md,                            │ Create design/db/coverage/coverage-report.md
+      │         │              │ Groups 1–16 are not closed, S4-13.2 targets are unmet,  │ design/db/DESIGN_JOURNEY.md Part 4                       │ with full metrics and gate sign-off after
+      │         │              │ and no coverage-report signed by data modeller, product │                                                          │ closing Groups 1–16
+      │         │              │ owner, and tech lead with date and model version exists │                                                          │
+   2  │ S4-13.2 │ FAIL         │ S4 coverage targets are unmet: backward column tracing  │ design/db/coverage/README.md,                            │ Add missing S4 coverage artifacts, close or
+      │         │              │ is unmeasured (110/205 columns absent from              │ design/db/coverage/field_register.csv,                   │ record <= 30-day waivers/scope exclusions, and
+      │         │              │ field_register.csv), data-requirements-inventory.csv /  │ design/db/inputs/inputs_baseline.md §17                  │ verify 100% targets in
+      │         │              │ crud-matrix.csv / business-rules / coverage-report do   │                                                          │ design/db/coverage/coverage-report.md
+      │         │              │ not exist, coverage_tracker.csv is 94.3% (DBC-H1..H4    │                                                          │
+      │         │              │ pending), and O1–O6 lack <= 30 day waivers              │                                                          │
+   3  │ S4-7.3  │ FAIL         │ No backward column-to-element traceability exists; 110  │ design/db/coverage/field_register.csv,                   │ Add backward column mapping (every column of
+      │         │              │ of 205 columns in physical_erd.json are absent from     │ design/db/erd/physical_erd.json, design/db/dictionary.md │ all 205 mapped to element ID or tagged
+      │         │              │ field_register.csv (including non-technical columns     │                                                          │ technical) in design/db/coverage/field-
+      │         │              │ like feedback_outbox.*, job_run.*, data_source.*,       │                                                          │ mapping.csv (or extend field_register.csv)
+      │         │              │ instrument_change.*, change_log.*, source_snapshot.*,   │                                                          │
+      │         │              │ bond_instrument.dissenting_rating,                      │                                                          │
+      │         │              │ bond_position.limit_override_*,                         │                                                          │
+      │         │              │ app_settings.company_limit_*), and only                 │                                                          │
+      │         │              │ created_at/updated_at are tagged technical in           │                                                          │
+      │         │              │ dictionary.md                                           │                                                          │
+   4  │ S4-16.3 │ FAIL         │ Only forward traceability (coverage_tracker.csv,        │ design/db/coverage/README.md,                            │ Update design/db/tools/gen_docs.py and
+      │         │              │ field_register.csv) is measured in coverage/README.md;  │ design/db/tools/gen_docs.py                              │ design/db/coverage/coverage-report.md to
+      │         │              │ backward column-to-requirement traceability is neither  │                                                          │ compute and report both forward and backward %
+      │         │              │ measured nor reported                                   │                                                          │
+   5  │ S4-16.2 │ FAIL         │ coverage_tracker.csv maps DBC-01..44 at whole-          │ design/db/coverage/coverage_tracker.csv,                 │ Create design/db/coverage/data-requirements-
+      │         │              │ requirement level (1 row per DBC-*) rather than mapping │ docs/requirements/db_claude_core_rules_psrs_20261209.jso │ inventory.csv with rows per FR and per
+      │         │              │ each acceptance criterion on its own (e.g. DBC-02 has 4 │ n, design/db/tools/gen_docs.py                           │ individual acceptance criterion
+      │         │              │ ACs, DBC-22 has 2 ACs, DBC-34 has 2 ACs), and data-     │                                                          │
+      │         │              │ requirements-inventory.csv does not exist               │                                                          │
+   6  │ S4-2.3  │ FAIL         │ Fixed S4 fill order (inventory -> CRUD -> state models  │ design/db/DESIGN_JOURNEY.md, git log,                    │ Execute and record the fixed S4 sequence when
+      │         │              │ -> field mapping -> business rules -> history -> walk-  │ design/db/coverage/                                      │ populating all files in design/db/coverage/
+      │         │              │ throughs -> gap log -> coverage report) was not         │                                                          │
+      │         │              │ followed; coverage_tracker.csv and field_register.csv   │                                                          │
+      │         │              │ were generated retroactively after P7 and the remaining │                                                          │
+      │         │              │ S4 files do not exist                                   │                                                          │
+   7  │ S4-12.2 │ FAIL         │ design/db/coverage/gap-log does not exist and findings  │ design/db/coverage/, design/db/logical/L5_validation.md  │ Create design/db/coverage/gap-log.csv using
+      │         │              │ in L5, P7, and inputs_baseline.md §17 are not           │ §4, design/db/physical/P7_review_freeze.md §2            │ the fixed 10-value gap-type enum
+      │         │              │ classified using the 10 fixed gap types (missing        │                                                          │
+      │         │              │ entity, missing attribute, wrong type or size, etc.)    │                                                          │
+   8  │ S4-12.3 │ FAIL         │ docs/build/feature-order does not exist (docs/build/    │ docs/build/README.md, docs/planning/feature-component-   │ Create docs/build/feature-order.md (or link
+      │         │              │ has only README.md, while docs/planning/feature-        │ map.csv, design/db/coverage/                             │ docs/planning/feature-component-map.csv) and
+      │         │              │ component-map.csv holds Build Order), and no gap-log    │                                                          │ order design/db/coverage/gap-log.csv by
+      │         │              │ prioritised by feature order exists                     │                                                          │ feature order
+   9  │ S4-11.2 │ FAIL         │ Hoberman Data Model Scorecard requirements and          │ design/db/standards_register.md D24,                     │ Score requirements and completeness categories
+      │         │              │ completeness categories are not scored for this version │ design/db/coverage/, design/db/DESIGN_JOURNEY.md         │ on the Hoberman scorecard and record actions
+      │         │              │ and no actions are recorded (standards_register.md D24  │                                                          │ in design/db/coverage/coverage-report.md or
+      │         │              │ cites Hoberman only for anti-patterns in L3)            │                                                          │ docs/reviews/
+   10 │ S4-4.9  │ FAIL         │ Only a few columns in dictionary.md include example     │ design/db/dictionary.md,                                 │ Add a realistic spec example value for every
+      │         │              │ values (e.g. AA+, 9.1250, 10000000); the majority of    │ design/db/coverage/field_register.csv                    │ element in design/db/coverage/data-
+      │         │              │ the 205 columns and 188 contract fields have no         │                                                          │ requirements-inventory.csv
+      │         │              │ realistic example value from the specs                  │                                                          │
+   11 │ S4-2.1  │ PARTIAL      │ design/db/coverage/ holds only coverage_tracker.csv,    │ design/db/coverage/,                                     │ Create the missing S4 coverage artifacts under
+      │         │              │ field_register.csv, and README.md (with partial         │ design/db/logical/L4_integrity_rules.md,                 │ design/db/coverage/
+      │         │              │ equivalents in L4, L5, conceptual_design.md,            │ design/db/logical/L5_validation.md                       │
+      │         │              │ governance/); missing data-requirements-inventory.csv,  │                                                          │
+      │         │              │ crud-matrix.csv, full field-mapping.csv, business-      │                                                          │
+      │         │              │ rules, state-models, history-and-audit, gap-log, and    │                                                          │
+      │         │              │ coverage-report                                         │                                                          │
+   12 │ S4-2.2  │ PARTIAL      │ Existing coverage_tracker.csv and field_register.csv    │ design/db/coverage/coverage_tracker.csv,                 │ Create data-requirements-inventory.csv, crud-
+      │         │              │ parse cleanly as UTF-8 RFC 4180 CSVs with unique stable │ design/db/coverage/field_register.csv                    │ matrix.csv, field-mapping.csv, and gap-log.csv
+      │         │              │ ID columns (input_id, field_id), but data-requirements- │                                                          │ as valid UTF-8 CSVs with stable IDs
+      │         │              │ inventory.csv and crud-matrix.csv do not exist          │                                                          │
+   13 │ S4-3.1  │ PARTIAL      │ coverage_tracker.csv covers DBC-01..44 and H1..H4 and   │ design/db/coverage/coverage_tracker.csv,                 │ Extract every FR and acceptance criterion in
+      │         │              │ field_register.csv/L5 reference some page FRs, but      │ docs/requirements/dk_bond_tracker_global_prd_20261130.js │ scope (or record explicit "no data" reasons
+      │         │              │ data-requirements-inventory.csv is missing, acceptance  │ on                                                       │ for UI-only PRD FRs) in
+      │         │              │ criteria are not extracted individually, and the 250    │                                                          │ design/db/coverage/data-requirements-
+      │         │              │ global PRD FRs (IN-02) lack inventory rows or "no data" │                                                          │ inventory.csv
+      │         │              │ reasons                                                 │                                                          │
+   14 │ S4-7.1  │ PARTIAL      │ field_register.csv maps 188 contract response fields to │ design/db/coverage/field_register.csv,                   │ Create/extend design/db/coverage/field-
+      │         │              │ home, but lacks page and field, contract operation,     │ contracts/openapi.yaml                                   │ mapping.csv with page+field, operation+field,
+      │         │              │ transformation, element ID, and OpenAPI request fields  │                                                          │ table.column, transformation, and element_id
+   15 │ S4-7.2  │ PARTIAL      │ 188/188 properties of the 13 contracts/schemas/*.json   │ design/db/coverage/field_register.csv,                   │ Add all OpenAPI request/parameter fields and
+      │         │              │ response schemas are mapped in field_register.csv and   │ contracts/openapi.yaml,                                  │ all page fields to design/db/coverage/field-
+      │         │              │ 50 operations checked in L5 §2, but OpenAPI requestBody │ design/db/logical/L5_validation.md §2                    │ mapping.csv
+      │         │              │ fields (e.g. moveBond.target, moveBond.executionDate,   │                                                          │
+      │         │              │ sendFeedback.message/route) and query/path params, plus │                                                          │
+      │         │              │ a complete page-field inventory, are missing            │                                                          │
+   16 │ S4-3.4  │ PARTIAL      │ All 188 fields of the 13 response schemas are in        │ contracts/openapi.yaml,                                  │ Extend design/db/tools/gen_docs.py to parse
+      │         │              │ field_register.csv and all 50 operations are reviewed   │ design/db/coverage/field_register.csv,                   │ contracts/openapi.yaml requestBodies and
+      │         │              │ at operation level in L5 §2, but contracts/openapi.yaml │ design/db/tools/gen_docs.py                              │ parameters into field_register.csv / data-
+      │         │              │ requestBody properties and query/path parameters lack   │                                                          │ requirements-inventory.csv
+      │         │              │ rows in field_register.csv                              │                                                          │
+   17 │ S4-3.3  │ PARTIAL      │ L5_validation.md checked locked Watchlist/Portfolio     │ design/db/logical/L5_validation.md, frontend/confirmed/, │ Extract every input, display, filter, and sort
+      │         │              │ boards and field_register.csv maps 188 response fields, │ design/db/coverage/field_register.csv                    │ field across all 10 page areas into
+      │         │              │ but there is no inventory extracting every input,       │                                                          │ design/db/coverage/data-requirements-
+      │         │              │ display, filter, and sort field across all page         │                                                          │ inventory.csv and field-mapping.csv
+      │         │              │ specs/boards in IN-04 / IN-11                           │                                                          │
+   18 │ S4-3.5  │ PARTIAL      │ Top-level search-result (16), alert (10), dashboard-    │ design/db/coverage/field_register.csv,                   │ Add nested report/matrix fields and email
+      │         │              │ summary (11), portfolio-matrix (4), and goal-detail (5) │ contracts/schemas/dashboard-summary.json,                │ alert placeholders to design/db/coverage/data-
+      │         │              │ fields are in field_register.csv (exports N/A per ST-   │ contracts/schemas/portfolio-matrix.json                  │ requirements-inventory.csv
+      │         │              │ D1), but nested report/matrix sub-columns (kpis,        │                                                          │
+      │         │              │ returnsLedger, rows, months) and email notification     │                                                          │
+      │         │              │ placeholders lack inventory rows                        │                                                          │
+   19 │ S4-5.1  │ PARTIAL      │ L5_validation.md §2–§3 documents table-level C/U/D      │ design/db/logical/L5_validation.md §2–§3,                │ Create design/db/coverage/crud-matrix.csv with
+      │         │              │ owners and operation-level C/R/U/D, but                 │ design/db/coverage/                                      │ FEAT IDs as rows and the 17 entities as
+      │         │              │ design/db/coverage/crud-matrix.csv (one row per FEAT    │                                                          │ columns
+      │         │              │ ID, one column per entity) does not exist               │                                                          │
+   20 │ S4-5.3  │ PARTIAL      │ L5_validation.md §2–§3 and inputs_baseline.md §7        │ design/db/logical/L5_validation.md §2–§3,                │ Record explicit R entries (or internal
+      │         │              │ document reads for most tables and assert 0 orphans,    │ design/db/inputs/inputs_baseline.md §7                   │ reader/purpose) for all 17 tables in
+      │         │              │ but L5 §3 omits a Read column and explicit R mappings   │                                                          │ design/db/coverage/crud-matrix.csv
+      │         │              │ for data_source, job_run, feedback_outbox, and          │                                                          │
+      │         │              │ source_snapshot are missing                             │                                                          │
+   21 │ S4-5.7  │ PARTIAL      │ governance/access-roles.md and verification/access-     │ design/db/governance/access-roles.md,                    │ Add a per-entity role C/R/U/D matrix and
+      │         │              │ baseline.csv list single-user principals and DB-wide    │ design/db/verification/access-baseline.csv               │ backend handoff reference to
+      │         │              │ access (read/write vs none), but lack a per-entity      │                                                          │ design/db/coverage/crud-matrix.csv or
+      │         │              │ C/R/U/D matrix and formal handoff record to Back End    │                                                          │ design/db/governance/access-roles.md
+      │         │              │ authorisation                                           │                                                          │
+   22 │ S4-3.6  │ PARTIAL      │ L4_integrity_rules.md (B1–B16),                         │ design/db/logical/L4_integrity_rules.md,                 │ Create design/db/coverage/business-rules.csv
+      │         │              │ P2_constraints_triggers.md, P4_derived_data_views.md    │ design/db/physical/P2_constraints_triggers.md,           │ (or .md) consolidating DB and page-spec
+      │         │              │ §2, and IN-01 extract DB rules and calculations, but    │ design/db/physical/P4_derived_data_views.md              │ rules/validations/calculations
+      │         │              │ design/db/coverage/business-rules does not exist and    │                                                          │
+      │         │              │ page-spec validations are not consolidated              │                                                          │
+   23 │ S4-8.1  │ PARTIAL      │ L4_integrity_rules.md §2–§5 catalogues B1–B16 and       │ design/db/logical/L4_integrity_rules.md §5,              │ Add test_id mappings (linking each rule to
+      │         │              │ domain rules with DBC-* sources and ENGINE/DB           │ docs/requirements/db_claude_core_rules_psrs_20261209.jso │ test_*.py / TC-DBC-*) in
+      │         │              │ enforcement, and IN-01 binds DBC-* to TC-DBC-*, but     │ n                                                        │ design/db/coverage/business-rules.csv
+      │         │              │ design/db/coverage/business-rules is missing and L4     │                                                          │
+      │         │              │ lacks per-rule test IDs                                 │                                                          │
+   24 │ S4-8.5  │ PARTIAL      │ DB-enforced rules B1–B16 and domain/reference checks    │ design/db/physical/tests/test_p2_rules.py,               │ Map every DB rule to its unittest method in
+      │         │              │ have negative tests in test_p2_rules.py and             │ design/db/physical/tests/test_p7_audit_fixes.py,         │ business-rules.csv and track B10/B12 engine
+      │         │              │ test_p7_audit_fixes.py, and IN-01 plans TC-DBC-*, but   │ docs/requirements/db_claude_core_rules_psrs_20261209.jso │ tests for backend build
+      │         │              │ coverage/business-rules is missing and engine-only      │ n                                                        │
+      │         │              │ rules (B10, B12) only have planned tests pending        │                                                          │
+      │         │              │ backend build                                           │                                                          │
+   25 │ S4-6.1  │ PARTIAL      │ conceptual_design.md §6 sketches state transitions for  │ design/db/conceptual/conceptual_design.md §6,            │ Create design/db/coverage/state-models.md
+      │         │              │ 7 entities, but design/db/coverage/state-models is      │ design/db/dictionary.md                                  │ covering every stateful entity with start/end
+      │         │              │ missing, feedback_outbox and update_check are omitted,  │                                                          │ states, transitions, events, and roles
+      │         │              │ events/roles per transition are missing, and Monthly    │                                                          │
+      │         │              │ Payment states (due -> scheduled -> paid -> settled)    │                                                          │
+      │         │              │ differ from physical (recorded_at IS NULL vs set)       │                                                          │
+   26 │ S4-6.2  │ PARTIAL      │ Stored status columns (goal_status, run_outcome,        │ design/db/dictionary.md,                                 │ Align design/db/coverage/state-models.md with
+      │         │              │ send_status, check_status, listing_status,              │ design/db/conceptual/conceptual_design.md §6,            │ the physical column/derived representations of
+      │         │              │ liquidity_grade) have exact CHECK IN constraints and    │ design/db/physical/P4_derived_data_views.md              │ alert and monthly_payment
+      │         │              │ holding.status is intentionally derived (DBC-29/P4),    │                                                          │
+      │         │              │ but alert (is_read+dismissed_at) and monthly_payment    │                                                          │
+      │         │              │ (recorded_at+payment_type) spread state across multiple │                                                          │
+      │         │              │ columns rather than matching 1 column per model in      │                                                          │
+      │         │              │ conceptual_design.md §6                                 │                                                          │
+   27 │ S4-6.3  │ PARTIAL      │ Triggers B4–B7, B11, B16, and tr_alert_bu_dbc30_history │ design/db/physical/P2_constraints_triggers.md §5/§8,     │ Document all illegal transitions and their
+      │         │              │ block core illegal transitions in                       │ design/db/dictionary.md                                  │ DB/service rejection points in
+      │         │              │ P2_constraints_triggers.md, but there is no complete    │                                                          │ design/db/coverage/state-models.md
+      │         │              │ list of illegal transitions and transitions on goal,    │                                                          │
+      │         │              │ fetch_run, job_run, and feedback_outbox lack documented │                                                          │
+      │         │              │ rejection rules                                         │                                                          │
+   28 │ S4-9.1  │ PARTIAL      │ P0 §5, P1 §1, inputs_baseline.md §9, and L4 B11 decide  │ design/db/physical/P0_entry_gate.md §5,                  │ Create design/db/coverage/history-and-audit.md
+      │         │              │ audit columns on 14 tables and append-only history in   │ design/db/physical/P1_base_tables.md §1,                 │ assigning a formal history level and basis to
+      │         │              │ change_log/instrument_change, but                       │ design/db/inputs/inputs_baseline.md §9                   │ all 17 entities
+      │         │              │ design/db/coverage/history-and-audit assigning one      │                                                          │
+      │         │              │ explicit history level and requirement/regulation basis │                                                          │
+      │         │              │ to each of the 17 entities is missing                   │                                                          │
+   29 │ S4-9.2  │ PARTIAL      │ The 14 changeable tables carry UTC created_at and       │ design/db/conventions.md §5, design/db/dictionary.md,    │ Document the single-user/single-writer
+      │         │              │ updated_at (conventions.md §5) and change_log records   │ design/db/physical/P0_entry_gate.md §5                   │ rationale for omitting
+      │         │              │ actor, but created_by, updated_by, and a row version    │                                                          │ created_by/updated_by/version in
+      │         │              │ column are absent and their omission in a single-       │                                                          │ design/db/coverage/history-and-audit.md
+      │         │              │ user/single-writer design is not explicitly recorded    │                                                          │
+   30 │ S4-16.4 │ PARTIAL      │ Audit timestamps and append-only history were decided   │ design/db/logical/L4_integrity_rules.md B11/§8,          │ Record per-entity history levels in
+      │         │              │ in L4/L6 before Physical P0/P1, but no formal history-  │ design/db/physical/P0_entry_gate.md §5                   │ design/db/coverage/history-and-audit.md
+      │         │              │ and-audit register assigned history levels to all 17    │                                                          │
+      │         │              │ entities prior to Physical                              │                                                          │
+   31 │ S4-13.1 │ PARTIAL      │ coverage/README.md and DESIGN_JOURNEY.md Part 4 report  │ design/db/coverage/README.md,                            │ Create design/db/coverage/coverage-report.md
+      │         │              │ coverage_tracker.csv (94.3%) and field_register.csv     │ design/db/DESIGN_JOURNEY.md Part 4                       │ per model version (v0.5.1) with all 6 metrics
+      │         │              │ (100.0%), but coverage-report per model version         │                                                          │
+      │         │              │ recording all 6 required metrics (FRs, page+contract    │                                                          │
+      │         │              │ fields, columns traced backward, CRUD %, rules %,       │                                                          │
+      │         │              │ history levels) does not exist                          │                                                          │
+   32 │ S4-13.3 │ PARTIAL      │ design/db/tools/gen_docs.py (--check → stale: none)     │ design/db/tools/gen_docs.py,                             │ Extend design/db/tools/gen_docs.py to read
+      │         │              │ generates coverage_tracker.csv, field_register.csv, and │ design/db/coverage/README.md                             │ physical_erd.json and recompute all S4
+      │         │              │ coverage/README.md without hand counts, but it does not │                                                          │ coverage metrics
+      │         │              │ read physical_erd.json/schema.sql to verify mapped      │                                                          │
+      │         │              │ column homes or compute backward, CRUD, rule, and       │                                                          │
+      │         │              │ history coverage                                        │                                                          │
+   33 │ S4-3.8  │ PARTIAL      │ coverage_tracker.csv and L5_validation.md trace all 17  │ design/db/schema-plan.md,                                │ Add FEAT-NNN / RTM cross-references for all 17
+      │         │              │ tables to DBC-*, IN-CON-*, Domain Model, and locked     │ design/db/coverage/coverage_tracker.csv,                 │ tables in design/db/schema-plan.md or
+      │         │              │ boards (and migration-plan.md follows ADR-0005), but    │ docs/requirements/dk_bond_tracker_global_rtm_20261130.js │ design/db/coverage/coverage_tracker.csv
+      │         │              │ tables are not traced to FEAT-NNN feature specs or      │ on                                                       │
+      │         │              │ Global RTM (IN-03) in schema-plan.md                    │                                                          │
+   34 │ S4-3.2  │ PARTIAL      │ coverage_tracker.csv lists target tables per DBC-* and  │ design/db/coverage/coverage_tracker.csv,                 │ Add noun (entity/attribute) and verb (C/R/U/D)
+      │         │              │ L5_validation.md §2 lists C/R/U/D per operation, but    │ design/db/logical/L5_validation.md §2                    │ columns per FR ID in design/db/coverage/data-
+      │         │              │ nouns (entities/attributes) and CRUD verbs are not      │                                                          │ requirements-inventory.csv
+      │         │              │ recorded side-by-side per FR ID                         │                                                          │
+   35 │ S4-3.7  │ PARTIAL      │ inputs_baseline.md §8–§10,                              │ design/db/inputs/inputs_baseline.md §8–§10,              │ Add NFR attributes (privacy class, retention,
+      │         │              │ governance/classification.csv, retention-and-           │ design/db/governance/classification.csv                  │ time/currency/language notes) per row in
+      │         │              │ erasure.md, and conventions.md §4 document volumes,     │                                                          │ design/db/coverage/data-requirements-
+      │         │              │ retention, privacy, residency, UTF-8, INR, UTC/IST, and │                                                          │ inventory.csv
+      │         │              │ no tenancy at table/system level, not per individual    │                                                          │
+      │         │              │ element                                                 │                                                          │
+   36 │ S4-4.1  │ PARTIAL      │ field_register.csv has field_id, contract_field, home,  │ design/db/coverage/field_register.csv,                   │ Create design/db/coverage/data-requirements-
+      │         │              │ parent_input_id for 188 fields and dictionary.md lists  │ design/db/dictionary.md                                  │ inventory.csv with stable element ID, name,
+      │         │              │ 205 columns, but data-requirements-inventory.csv is     │                                                          │ entity, and source FR ID(s)
+      │         │              │ missing and columns lack unified element ID + source    │                                                          │
+      │         │              │ requirement ID(s)                                       │                                                          │
+   37 │ S4-4.2  │ PARTIAL      │ dictionary.md describes all 205 columns, but several    │ design/db/dictionary.md, design/db/erd/physical_erd.json │ Add full one-sentence definitions for every
+      │         │              │ columns carry only bare domain labels (e.g. domain:     │                                                          │ column/element in DrawDB comments
+      │         │              │ text, domain: code on change_log, data_source,          │                                                          │ (regenerating dictionary.md) and data-
+      │         │              │ feedback_outbox) without a one-sentence definition, and │                                                          │ requirements-inventory.csv
+      │         │              │ data-requirements-inventory.csv is missing              │                                                          │
+   38 │ S4-4.3  │ PARTIAL      │ dictionary.md and conventions.md §3 define type,        │ design/db/dictionary.md, design/db/conventions.md §3,    │ Include type, max length/precision/scale,
+      │         │              │ length/precision/scale, format, and unit for all 205    │ design/db/coverage/field_register.csv                    │ format, and unit for all elements in
+      │         │              │ stored columns, but data-requirements-inventory.csv is  │                                                          │ design/db/coverage/data-requirements-
+      │         │              │ missing and field_register.csv omits type/size/format   │                                                          │ inventory.csv
+      │         │              │ for derived/contract-only elements                      │                                                          │
+   39 │ S4-4.4  │ PARTIAL      │ dictionary.md and L4_integrity_rules.md §2 list every   │ design/db/dictionary.md,                                 │ Document every code list with all allowed
+      │         │              │ code list/range and allowed values, but per-value       │ design/db/logical/L4_integrity_rules.md §2               │ values and their meanings in
+      │         │              │ meanings are omitted for several code lists (e.g.       │                                                          │ design/db/coverage/data-requirements-
+      │         │              │ remarks_chip, exit_reason_chip, trigger_code,           │                                                          │ inventory.csv or a code-list section
+      │         │              │ action_code, alert_type, fetch_outcome, run_outcome,    │                                                          │
+      │         │              │ send_status, check_status)                              │                                                          │
+   40 │ S4-4.8  │ PARTIAL      │ conventions.md §4, inputs_baseline.md §10–§11, and      │ design/db/conventions.md §4,                             │ Record translation status (e.g. untranslated
+      │         │              │ dictionary.md state UTC/IST rules and INR-only money    │ design/db/inputs/inputs_baseline.md §10–§11,             │ user input / English UI) per text element in
+      │         │              │ semantics, but user-facing text columns do not state    │ design/db/dictionary.md                                  │ design/db/coverage/data-requirements-
+      │         │              │ per-element translation status                          │                                                          │ inventory.csv
+   41 │ S4-4.10 │ PARTIAL      │ conceptual/glossary.json v0.2.2 and                     │ design/db/conceptual/glossary.json,                      │ Add system entities and element terms to
+      │         │              │ docs/planning/glossary.csv cover conceptual/UI terms,   │ docs/planning/glossary.csv, design/db/dictionary.md      │ design/db/conceptual/glossary.json (or
+      │         │              │ but the 6 system tables (source_snapshot, fetch_run,    │                                                          │ docs/planning/glossary.csv)
+      │         │              │ job_run, app_settings, feedback_outbox, update_check)   │                                                          │
+      │         │              │ and many column/element names are not in either         │                                                          │
+      │         │              │ glossary                                                │                                                          │
+   42 │ S4-4.11 │ PARTIAL      │ inputs_baseline.md §8 states launch (fresh-install) and │ design/db/inputs/inputs_baseline.md §8                   │ Add an explicit growth_driver column for all
+      │         │              │ 1-year row counts for all 17 tables, but does not       │                                                          │ 17 tables in
+      │         │              │ explicitly record the growth driver per entity          │                                                          │ design/db/inputs/inputs_baseline.md §8 and
+      │         │              │                                                         │                                                          │ data-requirements-inventory.csv
+   43 │ S4-7.4  │ PARTIAL      │ dictionary.md lengths/bounds align closely with         │ design/db/dictionary.md, contracts/schemas/*.json,       │ Add a cross-layer type/size/bounds comparison
+      │         │              │ contracts/schemas/*.json and IN-01 contract_flags logs  │ docs/requirements/db_claude_core_rules_psrs_20261209.jso │ check in design/db/coverage/field-mapping.csv
+      │         │              │ known mismatches (bond.qty), but no systematic 3-layer  │ n                                                        │
+      │         │              │ page-vs-contract-vs-DB type/size comparison exists in   │                                                          │
+      │         │              │ coverage/                                               │                                                          │
+   44 │ S4-7.5  │ PARTIAL      │ dictionary.md, L4 §1, and IN-01 contract_flags record   │ contracts/schemas/bond.json, design/db/dictionary.md,    │ Record required-ness per layer and reasons for
+      │         │              │ some required-ness differences (bond.amount,            │ docs/requirements/db_claude_core_rules_psrs_20261209.jso │ every difference in design/db/coverage/field-
+      │         │              │ bond.creditDay, moveBond.executionDate), but others     │ n                                                        │ mapping.csv
+      │         │              │ (e.g. bond.json non-null company/name vs nullable DB    │                                                          │
+      │         │              │ columns on failed fetch) are not systematically         │                                                          │
+      │         │              │ recorded in a cross-layer mapping                       │                                                          │
+   45 │ S4-2.4  │ PARTIAL      │ Data modeller (db-claude lane (Claude)) and             │ design/db/inputs/inputs_baseline.md §2, §20,             │ Name the S4 gate signers (noting Developer
+      │         │              │ product/data owner (Adi-Mudi, Developer) are named in   │ design/db/coverage/coverage_tracker.csv                  │ acts as owner/tech lead if solo) in
+      │         │              │ inputs_baseline.md §2/§20, but a BA/tech lead sign-off  │                                                          │ design/db/coverage/coverage-report.md
+      │         │              │ role for S4 is not named and no S4 sign-off exists      │                                                          │
+   46 │ S4-2.5  │ PARTIAL      │ Build order (reference -> master -> transactions ->     │ design/db/schema-plan.md,                                │ Order inventory rows and gap-log.csv in DAMA
+      │         │              │ history -> system) is stated in schema-plan.md and      │ design/db/coverage/coverage_tracker.csv                  │ category / feature order
+      │         │              │ inputs_baseline.md §5, but coverage_tracker.csv is      │                                                          │
+      │         │              │ ordered by input ID and data-requirements-              │                                                          │
+      │         │              │ inventory.csv/gap-log do not exist                      │                                                          │
+   47 │ S4-2.6  │ PARTIAL      │ inputs_baseline.md §6 documents change-control triggers │ design/db/inputs/inputs_baseline.md §6,                  │ Write the explicit S4 re-run triggers in
+      │         │              │ for rulings/audits and rerunning gen_docs.py, but       │ design/db/coverage/README.md                             │ design/db/coverage/README.md or
+      │         │              │ explicit S4 coverage re-run triggers for every new      │                                                          │ inputs_baseline.md §6
+      │         │              │ feature, approved data CR, and Feature Spec version     │                                                          │
+      │         │              │ change are not written                                  │                                                          │
+   48 │ S4-10.1 │ PARTIAL      │ inputs_baseline.md §7 (Q1–Q12), L5 §2, P3_indexes.md,   │ design/db/inputs/inputs_baseline.md §7,                  │ Document relationship-join walkthroughs for
+      │         │              │ and field_register.csv trace main lists/reports/search  │ design/db/physical/P3_indexes.md,                        │ every list, filter, sort, search, and nested
+      │         │              │ operations to tables/columns, but do not walk every     │ design/db/logical/L5_validation.md §2                    │ report in design/db/coverage/walkthroughs.md
+      │         │              │ filter, sort, and nested report/search field across     │                                                          │
+      │         │              │ named FK relationships                                  │                                                          │
+   49 │ S4-10.2 │ PARTIAL      │ test_p2_rules.py, test_p4_views.py, and                 │ design/db/physical/tests/test_p2_rules.py,               │ Add sample-row fixtures covering all remaining
+      │         │              │ test_p7_audit_fixes.py load realistic sample rows for   │ test_p4_views.py,                                        │ DBC-* and feature Given/When/Then examples
+      │         │              │ B1–B16 and payment math with 0 key/null/FK conflicts,   │ docs/requirements/db_claude_core_rules_psrs_20261209.jso │ under design/db/physical/tests/
+      │         │              │ but not every Given/When/Then example of every spec in  │ n                                                        │
+      │         │              │ scope is written as sample rows and verified            │                                                          │
+   50 │ S4-10.3 │ PARTIAL      │ Tests cover some empty optionals, company-limit         │ design/db/physical/tests/test_p2_rules.py,               │ Add an edge-case test suite covering >= 3 edge
+      │         │              │ boundary, and 30k payment scale (P3), but >= 3 edge     │ design/db/physical/P3_indexes.md                         │ rows for each of the 17 entities in
+      │         │              │ rows per entity covering max text lengths, max          │                                                          │ design/db/physical/tests/
+      │         │              │ children, IST/UTC midnight boundary, and non-ASCII text │                                                          │
+      │         │              │ are not tried across all 17 entities                    │                                                          │
+   51 │ S4-11.1 │ PARTIAL      │ inputs_baseline.md §18 (L0 walkthrough) and             │ design/db/inputs/inputs_baseline.md §18,                 │ Conduct and record a feature-by-feature
+      │         │              │ L5_validation.md §7 (50-operation validation) record    │ design/db/logical/L5_validation.md §7                    │ coverage walkthrough with the Developer in
+      │         │              │ Developer reviews, but there is no single recorded      │                                                          │ docs/reviews/
+      │         │              │ feature-by-feature S4 coverage walkthrough session      │                                                          │
+   52 │ S4-11.3 │ PARTIAL      │ L5 G1–G4, L6, P7, and Batch 1 findings were tracked in  │ design/db/logical/L5_validation.md §4,                   │ Consolidate all review findings and open items
+      │         │              │ stage docs and inputs_baseline.md §17 (O1–O6), but      │ design/db/physical/P7_review_freeze.md §2,               │ into design/db/coverage/gap-log.csv with
+      │         │              │ design/db/coverage/gap-log does not exist               │ design/db/inputs/inputs_baseline.md §17                  │ owners
+   53 │ S4-12.1 │ PARTIAL      │ Partial equivalents exist in L5 §4 (G1–G4), P7 §2, and  │ design/db/coverage/, design/db/logical/L5_validation.md  │ Create design/db/coverage/gap-log.csv with the
+      │         │              │ inputs_baseline.md §17 (O1–O6), but                     │ §4, design/db/physical/P7_review_freeze.md §2            │ full required column set
+      │         │              │ design/db/coverage/gap-log with all required columns    │                                                          │
+      │         │              │ (ID, date, gap type, source, affected element/entity,   │                                                          │
+      │         │              │ owner, decision, fixing change, status) does not exist  │                                                          │
+   54 │ S4-12.4 │ PARTIAL      │ inputs_baseline.md §6 and db/README.md require DrawDB + │ design/db/inputs/inputs_baseline.md §6, db/README.md,    │ Document post-release expand-pattern rules in
+      │         │              │ gen_docs.py + db/changelog/ + build_changelog.py --     │ design/db/physical/tests/test_p7_audit_fixes.py          │ design/db/migration-plan.md and update
+      │         │              │ check together (verified by test_v002_upgrade_path),    │                                                          │ coverage/ files alongside model changes
+      │         │              │ but data-requirements-inventory.csv/gap-log are missing │                                                          │
+      │         │              │ and expand-pattern compatibility rules for post-release │                                                          │
+      │         │              │ upgrades are not explicitly documented                  │                                                          │
+   55 │ S4-14.1 │ PARTIAL      │ Later commits (8e70f1ac, 8810845d, 632af76b, 0a6469ab)  │ git log on db-claude                                     │ Require requirement/gap IDs in every future
+      │         │              │ name DBC-*/G1–G4 IDs, while earlier model version       │                                                          │ model commit message
+      │         │              │ commits (43cb261e, d17d469a, a219dfaf, 56bb1f69,        │                                                          │ (design/db/inputs/inputs_baseline.md §6)
+      │         │              │ 759ad087, 2a4f9c23, bb88d837) do not name requirement   │                                                          │
+      │         │              │ or gap IDs                                              │                                                          │
+   56 │ S4-14.2 │ PARTIAL      │ inputs_baseline.md §6 defines schema-impact steps and   │ design/db/inputs/inputs_baseline.md §6,                  │ Record pre-acceptance inventory,
+      │         │              │ schema-diff-20261210.md / L5 / L6 record schema diffs,  │ design/db/verification/schema-diff-20261210.md           │ entity/column, and Liquibase changeset impact
+      │         │              │ but pre-acceptance inventory diffs and affected         │                                                          │ in design/db/coverage/gap-log.csv or
+      │         │              │ changesets per Feature Spec/contract change are not     │                                                          │ design/db/verification/
+      │         │              │ recorded                                                │                                                          │
+   57 │ S4-14.3 │ PARTIAL      │ 73 SQLite tests in design/db/physical/tests/ verify DB  │ design/db/physical/tests/,                               │ Map write FRs to existing test_*.py checks and
+      │         │              │ state for B1–B16, Remove, Move, and Early exit, but     │ docs/requirements/db_claude_core_rules_psrs_20261209.jso │ track full engine C/U/D acceptance tests for
+      │         │              │ engine-level C/U/D transactions (TC-DBC-*) are planned  │ n                                                        │ backend build
+      │         │              │ pending backend build and not all write FRs are mapped  │                                                          │
+      │         │              │ to DB-state tests                                       │                                                          │
+   58 │ S4-14.4 │ PARTIAL      │ Dated audit/review records exist in                     │ docs/reviews/README.md, design/db/DESIGN_JOURNEY.md Part │ Add dated review records/index entries with
+      │         │              │ design/db/logical/L6_audit/,                            │ 4, design/db/logical/L6_audit/,                          │ attendees and findings under docs/reviews/
+      │         │              │ design/db/physical/P7_audit/,                           │ design/db/physical/P7_audit/                             │
+      │         │              │ design/db/checklist_audit/reports/, inputs_baseline.md  │                                                          │
+      │         │              │ §18, and DESIGN_JOURNEY.md Part 4, but docs/reviews/    │                                                          │
+      │         │              │ contains only README.md with no review records or index │                                                          │
+  4. Counts:
+  • PASS: 27
+  • PARTIAL: 48
+  • FAIL: 10
+  • N/A: 4
+  • Total: 89
+  TAG: DB-CHECKLIST-B2 FAIL

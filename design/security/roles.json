@@ -1,0 +1,59 @@
+{
+ "id": "dk-bond-tracker-roles",
+ "title": "Role × permission matrix",
+ "version": "1.0.0+security-outputs-from-plan",
+ "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
+ "date": "2026-12-17",
+ "author": "PM (Claude)",
+ "source": "design/security/security-design.json (baseline Security Plan v1.1.0 + current_alignment_2026_12)",
+ "roles": {
+  "owner": "the one person who unlocks the phone and the app",
+  "app_shell": "Flutter code holding the nonce and Keystore access",
+  "engine": "Python engine on loopback",
+  "ci": "GitHub Actions (build, sign, release)",
+  "developer": "repository owner and release approver"
+ },
+ "permissions": [
+  {
+   "permission": "read / write ledger (all engine operations)",
+   "owner": "yes (through the shell, after app lock)",
+   "app_shell": "yes (nonce)",
+   "engine": "yes (repository layer)",
+   "ci": "no",
+   "developer": "no (no remote access to any phone)"
+  },
+  {
+   "permission": "connect / disconnect Gmail",
+   "owner": "yes (Google consent)",
+   "app_shell": "opens browser",
+   "engine": "holds flow, writes SecretStore",
+   "ci": "no",
+   "developer": "no"
+  },
+  {
+   "permission": "read Google tokens",
+   "owner": "no",
+   "app_shell": "yes (Keystore)",
+   "engine": "yes (SecretStore port, memory only)",
+   "ci": "no",
+   "developer": "no"
+  },
+  {
+   "permission": "sign and publish a release",
+   "owner": "no",
+   "app_shell": "no",
+   "engine": "no",
+   "ci": "yes (Actions secrets SEC-19)",
+   "developer": "approves"
+  },
+  {
+   "permission": "change security design / waive a control",
+   "owner": "n/a",
+   "app_shell": "no",
+   "engine": "no",
+   "ci": "no",
+   "developer": "yes (written reason, release gate override)"
+  }
+ ],
+ "note": "No user accounts or admin roles exist (auth-outline: one person, one phone, one app)."
+}

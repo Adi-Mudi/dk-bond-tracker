@@ -1,0 +1,517 @@
+{
+ "id": "fe-checklist-batch06",
+ "kind": "checklist_audit_record",
+ "title": "Front-end design checklist — batch 6: Components (S6)",
+ "version": "0.1.3+files-moved-to-the-new-folder-plan",
+ "date": "2026-12-18",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/03_front-end.json",
+  "md5": "7bca8ed4afbd6d4d7f46f2f476cee701",
+  "rows": "S6 (68 of 557)"
+ },
+ "verdicts": "pass · partial · gap (missing) · n/a · pending (final signature)",
+ "locked_files": "design/frontend/stitch/confirmed and design/frontend are read, never edited",
+ "counts": {
+  "partial": 29,
+  "pass": 36,
+  "gap": 1,
+  "n/a": 1,
+  "pending": 1
+ },
+ "rows": [
+  {
+   "id": "S6-L1-1.1",
+   "title": "DEFINED BASE SET",
+   "verdict": "partial",
+   "note": "three lists with different counts; one list prepared (FE-D-11)",
+   "evidence": "app_essentials.html › Universal Elements (E1–E22); docs/reviews/fe-design/shared-components.proposed.json"
+  },
+  {
+   "id": "S6-L1-1.2",
+   "title": "EXISTING ELEMENTS AUDITED BEFORE ADDING",
+   "verdict": "pass",
+   "note": "done for Watchlist first, the other pages followed in the inventory (108 rows)",
+   "evidence": "component_audit.html (84 drawn parts grouped into 40 types)"
+  },
+  {
+   "id": "S6-L1-1.3",
+   "title": "NO BUSINESS LOGIC",
+   "verdict": "pass",
+   "note": "a rule for code that does not exist yet",
+   "evidence": "design/frontend/components_contract.json 1_3, 3_4"
+  },
+  {
+   "id": "S6-L1-2.1",
+   "title": "ANATOMY DIAGRAM",
+   "verdict": "partial",
+   "note": "E15–E22 are described in one table line only",
+   "evidence": "elements_gallery.html (E1–E14 with anatomy)"
+  },
+  {
+   "id": "S6-L1-2.2",
+   "title": "VARIANTS LISTED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "app_essentials.html › Universal Elements (E8: primary, secondary, ghost, destructive, link)"
+  },
+  {
+   "id": "S6-L1-2.3",
+   "title": "STATES LISTED",
+   "verdict": "partial",
+   "note": "default, pressed, focused, disabled are listed; loading is drawn for few parts (FE-S-01)",
+   "evidence": "app_essentials.html › Universal Elements (states column); elements_gallery.html"
+  },
+  {
+   "id": "S6-L1-2.4",
+   "title": "OVERFLOW BEHAVIOUR",
+   "verdict": "partial",
+   "note": "the rule exists, the answer per part only for Watchlist and Goals (FE-B-06)",
+   "evidence": "app_essentials.html › Universal Elements (\"every element documents truncate / wrap / scroll\")"
+  },
+  {
+   "id": "S6-L1-2.5",
+   "title": "SIZES FROM THE SCALE ONLY",
+   "verdict": "partial",
+   "note": "the boards use more sizes than the scale (FE-B-04, FE-D-01)",
+   "evidence": "docs/reviews/fe-design/measure_styles.py"
+  },
+  {
+   "id": "S6-L1-2.6",
+   "title": "USAGE RULES WITH EXAMPLES",
+   "verdict": "partial",
+   "note": "no do / don't pair for the other elements",
+   "evidence": "app_essentials.html §9 (correct / to fix pairs for buttons and forms)"
+  },
+  {
+   "id": "S6-L1-2.7",
+   "title": "STATE MATRIX",
+   "verdict": "partial",
+   "note": "E15–E22 missing; hover and dark do not apply (phone, one light theme)",
+   "evidence": "elements_gallery.html (14 \"States Matrix\" blocks)"
+  },
+  {
+   "id": "S6-L1-3.1",
+   "title": "COLOURS FROM SEMANTIC TOKENS ONLY",
+   "verdict": "pass",
+   "note": "a rule for code that does not exist yet",
+   "evidence": "design/frontend/components_contract.json 1_9; app_essentials.html › Universal Elements"
+  },
+  {
+   "id": "S6-L1-3.2",
+   "title": "ONE BUILD, EVERY THEME",
+   "verdict": "pass",
+   "note": "a rule for code that does not exist yet",
+   "evidence": "app_essentials.html › Universal Elements (\"theme switch must not edit component files\")"
+  },
+  {
+   "id": "S6-L1-3.3",
+   "title": "EACH ELEMENT VIEWED IN EACH THEME",
+   "verdict": "pass",
+   "note": "one theme",
+   "evidence": "confirmed boards, verified by the Developer"
+  },
+  {
+   "id": "S6-L1-4.1",
+   "title": "CONTRAST IN EVERY STATE",
+   "verdict": "partial",
+   "note": "the edge of input fields is too light (FE-S-12); single texts are judged in batch 10",
+   "evidence": "docs/reviews/fe-design/check_tokens.py"
+  },
+  {
+   "id": "S6-L1-4.2",
+   "title": "MINIMUM TAP TARGET",
+   "verdict": "pass",
+   "note": "built as FE-B-01",
+   "evidence": "app_essentials.html › Universal Elements (48 dp, 8 dp apart); AF-A9"
+  },
+  {
+   "id": "S6-L1-4.3",
+   "title": "VISIBLE FOCUS RING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "app_essentials.html › Universal Elements (focus ring 3:1, never removed)"
+  },
+  {
+   "id": "S6-L1-4.4",
+   "title": "SPECIAL CASES SPLIT OUT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "app_essentials.html › Universal Elements (E15 split from E8)"
+  },
+  {
+   "id": "S6-L1-4.5",
+   "title": "ROLE PER ELEMENT",
+   "verdict": "partial",
+   "note": "the role per part is written with each part when it is built (FE-B-06)",
+   "evidence": "design/frontend/components_contract.json 1_8; AF-A12"
+  },
+  {
+   "id": "S6-L1-4.6",
+   "title": "ONE TARGET-SIZE RULE",
+   "verdict": "pass",
+   "note": "Android only",
+   "evidence": "app_essentials.html › Universal Elements (48 dp)"
+  },
+  {
+   "id": "S6-L1-5.1",
+   "title": "SEMANTIC NAMES, NOT APPEARANCE NAMES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "app_essentials.html › Universal Elements (semantic names, sm / md / lg shared)"
+  },
+  {
+   "id": "S6-L1-5.2",
+   "title": "NAMES ARE CONTRACTS — CHANGES ARE DELIBERATE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "app_essentials.html › Universal Elements (alias, deprecation period); design/frontend/components_contract.json 3_5, 3_6"
+  },
+  {
+   "id": "S6-L1-5.3",
+   "title": "NEW ELEMENT NEEDS A REASON",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "app_essentials.html › Universal Elements (new element needs a reason); app_components.html"
+  },
+  {
+   "id": "S6-L2-6.1",
+   "title": "ONE PLACE FOR EVERYTHING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "tools/structure/structure.json (apps/frontend/lib/core/widgets)"
+  },
+  {
+   "id": "S6-L2-6.2",
+   "title": "NO RAW VALUES BELOW THE TOKEN LAYER",
+   "verdict": "pass",
+   "note": "a rule for code that does not exist yet",
+   "evidence": "design/frontend/components_contract.json 1_9, 3_2"
+  },
+  {
+   "id": "S6-L2-6.3",
+   "title": "ACCESSIBLE BY DEFAULT",
+   "verdict": "pass",
+   "note": "a rule for code that does not exist yet",
+   "evidence": "design/frontend/components_contract.json 1_8; AF-A12"
+  },
+  {
+   "id": "S6-L2-6.4",
+   "title": "NO HIDDEN DATA LINKS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 1_3, 3_4"
+  },
+  {
+   "id": "S6-L2-6.5",
+   "title": "OWN PACKAGE AT SCALE",
+   "verdict": "partial",
+   "note": "the rule asks for an own package from 30 parts; proposed exception: one app and one developer, the folder is enough",
+   "evidence": "docs/reviews/fe-design/shared-components.proposed.json (35 shared parts)"
+  },
+  {
+   "id": "S6-L2-7.1",
+   "title": "FIRST RELEASE LIMITED TO CORE COMPONENTS",
+   "verdict": "partial",
+   "note": "the order was not decided; proposed now (FE-D-11)",
+   "evidence": "docs/reviews/fe-design/shared-components.proposed.json (10 marked first)"
+  },
+  {
+   "id": "S6-L2-7.2",
+   "title": "PROMOTE WITH EVIDENCE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "app_components.html (two pages of evidence)"
+  },
+  {
+   "id": "S6-L2-7.3",
+   "title": "A COMPONENT MUST EARN ITS PLACE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "app_components.html (library rules)"
+  },
+  {
+   "id": "S6-L2-8.1",
+   "title": "NO PROP EXPLOSION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 1_4 (at most 8 inputs)"
+  },
+  {
+   "id": "S6-L2-8.2",
+   "title": "NAMES SAY MEANING, NOT APPEARANCE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 2_6; app_essentials.html › Universal Elements"
+  },
+  {
+   "id": "S6-L2-8.3",
+   "title": "DOCUMENTATION CLOSE TO THE COMPONENT",
+   "verdict": "partial",
+   "note": "the contract puts all descriptions in one file and names an old path (docs/design/), app_components asks for them beside the part; proposed: beside the code (FE-B-06)",
+   "evidence": "design/frontend/components_contract.json 1_5; app_components.html (library rules)"
+  },
+  {
+   "id": "S6-L2-8.4",
+   "title": "SPEC TEMPLATE",
+   "verdict": "partial",
+   "note": "missing for the parts of the other six pages (FE-B-06)",
+   "evidence": "watchlist_component_designs.html, goals_component_designs.html"
+  },
+  {
+   "id": "S6-L2-8.5",
+   "title": "COMPOSITION OVER FLAGS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 1_4"
+  },
+  {
+   "id": "S6-L2-8.6",
+   "title": "LOADING AND ERROR BUILT IN",
+   "verdict": "partial",
+   "note": "the rule exists; skeletons and errors are not drawn on most pages (FE-S-01)",
+   "evidence": "component_audit.html (row 26); app_essentials.html › Loading Patterns"
+  },
+  {
+   "id": "S6-L2-9.1",
+   "title": "THEME FROM ONE PLACE",
+   "verdict": "partial",
+   "note": "prepared, in force after the Developer says yes (FE-D-01)",
+   "evidence": "docs/reviews/fe-design/tokens.proposed.json"
+  },
+  {
+   "id": "S6-L2-9.2",
+   "title": "NOT EVERYTHING NEEDS TO BE CONFIGURABLE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "app_components.html (library rules); app_essentials.html › Universal Elements"
+  },
+  {
+   "id": "S6-L2-9.3",
+   "title": "ONE BUILD SERVES EVERY THEME",
+   "verdict": "pass",
+   "note": "a rule for code that does not exist yet",
+   "evidence": "app_essentials.html › Universal Elements"
+  },
+  {
+   "id": "S6-L2-9.4",
+   "title": "A TOKEN CHANGE IS A BEHAVIOUR CHANGE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/themes.md › Rules"
+  },
+  {
+   "id": "S6-L2-9.5",
+   "title": "CONTRAST CHECKED IN EVERY THEME",
+   "verdict": "pass",
+   "note": "one theme; the check runs without a manual step",
+   "evidence": "docs/reviews/fe-design/check_tokens.py"
+  },
+  {
+   "id": "S6-L2-10.1",
+   "title": "ALL STATES TESTED FOR EVERY CHANGE",
+   "verdict": "partial",
+   "note": "one fixed state per part is tested by picture; the checklist asks for every state: to be set in the Test Plan (step 4.1)",
+   "evidence": "design/frontend/components_contract.json 1_7"
+  },
+  {
+   "id": "S6-L2-10.2",
+   "title": "TESTED WITH MESSY CONTENT",
+   "verdict": "partial",
+   "note": "tests with long names and empty lists are not planned yet (step 4.1)",
+   "evidence": "app_essentials.html §7 (200 % text)"
+  },
+  {
+   "id": "S6-L2-10.3",
+   "title": "MULTI-LAYER TEST COVERAGE",
+   "verdict": "partial",
+   "note": "unit, widget and picture tests are planned; the accessibility test belongs to the Test Plan (step 4.1)",
+   "evidence": "design/frontend/components_contract.json 4_1, 4_2"
+  },
+  {
+   "id": "S6-L2-10.4",
+   "title": "CI GATES EVERY RELEASE",
+   "verdict": "partial",
+   "note": "checks run on every change; picture and accessibility tests start with the first widget",
+   "evidence": "design/frontend/components_contract.json 4_5"
+  },
+  {
+   "id": "S6-L2-10.5",
+   "title": "CHANGES GO THROUGH A REVIEW",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "app_essentials.html › Universal Elements (written proposal, risk-weighted); design/frontend/components_contract.json 3_5"
+  },
+  {
+   "id": "S6-L2-10.6",
+   "title": "REGULAR AUDIT",
+   "verdict": "gap",
+   "note": "no regular review date; proposed: at every minor version, at the latest every 90 days",
+   "evidence": "—"
+  },
+  {
+   "id": "S6-L2-10.7",
+   "title": "WATCH ADOPTION",
+   "verdict": "n/a",
+   "note": "one app, one developer",
+   "evidence": "—"
+  },
+  {
+   "id": "S6-L2-10.8",
+   "title": "VERSIONING AND DEPRECATION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 3_5, 3_6"
+  },
+  {
+   "id": "S6-L2-10.9",
+   "title": "CATALOG PLANNED",
+   "verdict": "partial",
+   "note": "decided against a catalog tool; the picture tests of every state take its place (10.1)",
+   "evidence": "design/frontend/components_contract.json 1_5 (\"No Storybook\")"
+  },
+  {
+   "id": "S6-L3-11.1",
+   "title": "DATA — WHAT DATA DOES IT SHOW?",
+   "verdict": "partial",
+   "note": "answered for the 40 types and for Watchlist and Goals; not for the page parts of six pages (FE-B-06)",
+   "evidence": "component_audit.html ①"
+  },
+  {
+   "id": "S6-L3-11.2",
+   "title": "PROPS — WHAT INPUTS AND VARIANTS DOES IT ACCEPT?",
+   "verdict": "partial",
+   "note": "the input lists are written when a part is built (CMP-P2)",
+   "evidence": "design/frontend/components_contract.json 3 (registry, \"pending-build\")"
+  },
+  {
+   "id": "S6-L3-12.1",
+   "title": "ACTIONS — WHAT CAN THE USER DO HERE?",
+   "verdict": "partial",
+   "note": "as 11.1 (FE-B-06); the inner scrolling of the cashflow table and the goal table is not described there",
+   "evidence": "component_audit.html ②"
+  },
+  {
+   "id": "S6-L3-12.2",
+   "title": "FEEDBACK — WHAT DOES THE USER SEE AFTER AN ACTION?",
+   "verdict": "partial",
+   "note": "as 11.1 (FE-B-06)",
+   "evidence": "component_audit.html ④"
+  },
+  {
+   "id": "S6-L3-13.1",
+   "title": "STATES — WHAT ARE ALL ITS STATES?",
+   "verdict": "partial",
+   "note": "as 11.1 (FE-B-06)",
+   "evidence": "component_audit.html ③"
+  },
+  {
+   "id": "S6-L3-14.1",
+   "title": "RULES — WHAT ARE THE RULES?",
+   "verdict": "partial",
+   "note": "as 11.1 (FE-B-06)",
+   "evidence": "component_audit.html ⑤"
+  },
+  {
+   "id": "S6-L3-14.2",
+   "title": "CONNECTION — HOW DOES IT CONNECT?",
+   "verdict": "pass",
+   "note": "the page gives the data, always",
+   "evidence": "component_audit.html ⑥; design/frontend/components_contract.json 3_4"
+  },
+  {
+   "id": "S6-L3-15.1",
+   "title": "SCREENS — HOW DOES IT LOOK ON DIFFERENT SCREENS?",
+   "verdict": "pass",
+   "note": "phone width only",
+   "evidence": "component_audit.html ⑦"
+  },
+  {
+   "id": "S6-L3-15.2",
+   "title": "ACCESSIBILITY — WHAT DOES THE SCREEN READER HEAR?",
+   "verdict": "partial",
+   "note": "the spoken text per part is not written (FE-B-02, FE-B-06)",
+   "evidence": "app_essentials.html §7; AF-A12"
+  },
+  {
+   "id": "S6-L3-16.1",
+   "title": "GESTURES DECLARED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "component_audit.html (gesture rules: taps only, one long press with a question first)"
+  },
+  {
+   "id": "S6-L3-16.2",
+   "title": "NESTING RULE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "component_audit.html (nesting rule)"
+  },
+  {
+   "id": "S6-L4-17.1",
+   "title": "FORTY BUTTONS",
+   "verdict": "partial",
+   "note": "filter chips, back bar and setting rows are described once per page (FE-D-11)",
+   "evidence": "docs/reviews/fe-design/shared-components.proposed.json"
+  },
+  {
+   "id": "S6-L4-17.2",
+   "title": "PROP EXPLOSION",
+   "verdict": "pass",
+   "note": "error not present",
+   "evidence": "design/frontend/components_contract.json 1_4"
+  },
+  {
+   "id": "S6-L4-17.3",
+   "title": "DATA-BOUND COMPONENTS",
+   "verdict": "pass",
+   "note": "error not present",
+   "evidence": "design/frontend/components_contract.json 3_4"
+  },
+  {
+   "id": "S6-L4-17.4",
+   "title": "DISABLED WITHOUT REASON",
+   "verdict": "pass",
+   "note": "error not present",
+   "evidence": "settings_all_sections.html (Sync now with COMING SOON and an explanation)"
+  },
+  {
+   "id": "S6-L4-17.5",
+   "title": "MISSING FOCUS STATE",
+   "verdict": "pass",
+   "note": "error not present in the rules",
+   "evidence": "app_essentials.html › Universal Elements"
+  },
+  {
+   "id": "S6-L4-18.1",
+   "title": "ENTRY TICKS",
+   "verdict": "partial",
+   "note": "batch 5 has open points for the Developer",
+   "evidence": "docs/reviews/fe-design/batch05-content.json"
+  },
+  {
+   "id": "S6-L4-18.2",
+   "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING COMPONENTS",
+   "verdict": "pending",
+   "note": "FE-D-11, the approval of components_contract.json (CMP-P3) and the final signature",
+   "evidence": "—"
+  }
+ ],
+ "round_1": {
+  "commit": "acbf6be7",
+  "agy": "TAG: FE-CHECKLIST-B6 FAIL — 66 of 68; 8.3, 12.1 and the page use of five parts",
+  "dispositions": [
+   "2 rows partial",
+   "checkbox, dialog, progress rail corrected; setting row and action stack added; \"to top\" marked as required but not drawn",
+   "FE-D-11 reworded",
+   "AppTopBar names the parts inside it"
+  ]
+ },
+ "round_2": {
+  "commit": "c568a0b9",
+  "agy": "TAG: FE-CHECKLIST-B6R2 PASS — 68/68",
+  "opencode": "TAG: FE-CHECKLIST-B6-OC PASS at 1b5c0b8b — 68/68, no findings",
+  "note": "the reply names the first ten rows of the list instead of the ten marked \"first\"; the marked ones are: AppTopBar, AppBottomBar, AppButton, AppIconButton, AppTextField, SegmentedTabs, StatusPill, AppCard, MessageBanner, EmptyState (checked by check_components.py and by AGY)"
+ },
+ "result": "batch 6 CLOSED 2026-12-18 (both auditors PASS)"
+}

@@ -1,0 +1,110 @@
+{
+ "id": "security-lock-record",
+ "kind": "lock_record",
+ "title": "Security design — checksums of the locked files",
+ "version": "1.0.8+files-moved-to-the-new-folder-plan",
+ "date": "2026-12-20",
+ "standard": "IEEE 828-2012",
+ "status": "LOCKED — PROVISIONAL",
+ "lock_decision": "design/security/risks.json › lock_record (signature, audit, follow-ups); this file only adds the checksums that record did not have",
+ "provisional_lock_commit": "03da8eab — checked in git: only version lines differ since then",
+ "checksum_rule": "released form of each file (tools/versioning/check_locks.py)",
+ "files_scope": "every file under design/security/ except this record",
+ "files": [
+  {
+   "path": "design/security/README.md",
+   "sha256": "c3f88c956a900676c17b103ed6c99585070844b22f681d5d2ad862c91c0bb215"
+  },
+  {
+   "path": "design/security/asvs-l2.csv",
+   "sha256": "cb53f82bd588a234b7578e9b5374c9dbb1f944a2e6c3ab80df28f40f825a3599"
+  },
+  {
+   "path": "design/security/backup-encryption.md",
+   "sha256": "47dc665efcf4f88a6df027060b4a8e7af8da61f04c043c13f4c0e0b439a35acb"
+  },
+  {
+   "path": "design/security/crypto-policy.json",
+   "sha256": "735e1f046f30d830dcf1ca333d3f961ee837e1b098269c24c1b57ffea965d71e"
+  },
+  {
+   "path": "design/security/masvs-l2.csv",
+   "sha256": "0d9a5b7ad04e79f3edf73978f97542c8b717e291f53d8e34a1b498a5c413c5a2"
+  },
+  {
+   "path": "design/security/risks.json",
+   "sha256": "fbd71b9f7359fcccc44ec4ee980e9a81893b15ad78c1c80ea2195d4aabf93072"
+  },
+  {
+   "path": "design/security/roles.json",
+   "sha256": "10ea9e3f0dc185df19f5d7323afbd991c02be2f97d4824f95cb31d6d4f3cd7fc"
+  },
+  {
+   "path": "design/security/security-design.json",
+   "sha256": "b619aee7b5b6e55f2992db43833be9a9094dcbe3f6e51cbd5618db7c3a292283"
+  },
+  {
+   "path": "design/security/threat-model.json",
+   "sha256": "4ed26cad118835be41a520b7cda4361c43564e951f0d60392ff34415eab3660f"
+  }
+ ],
+ "changes": [
+  {
+   "date": "2026-12-19",
+   "id": "CR-SEC-01",
+   "class": "minor (wording, no requirement meaning changed)",
+   "item": "current_alignment_2026_12.A16_requirement_wording restates SEC-01…20 as guarantees with ASVS 5.0 / MASVS 2.1 sources (A5–A14 folded in); the retired name BondMaster replaced by Bond Instrument in three places (D15-F-01, security part). Found in requirements security checklist batch 1.",
+   "approval": "PROVISIONAL"
+  },
+  {
+   "date": "2026-12-19",
+   "id": "CR-SEC-02",
+   "class": "minor (wording, no requirement meaning changed)",
+   "item": "identity_access_2026_12.tokens_and_sessions.session_policy lists the app-lock timeout values as the requirement ST-P3 and the database schema have them (immediate / 1 min / 5 min / never), not '15 min'. Found in requirements security checklist batch 2.",
+   "approval": "PROVISIONAL"
+  },
+  {
+   "date": "2026-12-19",
+   "id": "CR-SEC-03",
+   "class": "minor (one review item added; no requirement meaning changed)",
+   "item": "devsecops_2026_12.pipeline.dependency_health adoption rule: an Android or Flutter SDK is also reviewed for the data it collects and the permissions it asks for before adoption (requirements security checklist 12.5).",
+   "approval": "PROVISIONAL"
+  },
+  {
+   "date": "2026-12-19",
+   "id": "CR-SEC-04",
+   "class": "minor (three statements added; no requirement meaning changed)",
+   "item": "requirements security checklist 14.1 / 15.4 / 15.6: (1) application_api_2026_12.logging.events adds settings_changed (name only) for app-lock, lock-timeout, e-mail-alert and e-mail-address changes; (2) data_transport_2026_12.transit.android_network_config lists the release permissions with their purpose (INTERNET, USE_BIOMETRIC; no other in version 1); (3) data_transport_2026_12.leakage.client_side extends FLAG_SECURE to the Settings screen that shows the e-mail address. Carried to the back end and the shell by handoff HO-SEC-07 (errors-detail event_catalog; FLAG_SECURE; manifest permissions).",
+   "approval": "PROVISIONAL"
+  },
+  {
+   "date": "2026-12-20",
+   "id": "CR-SEC-05",
+   "class": "minor (wording, no requirement meaning changed)",
+   "item": "business_limits names the Developer's company rule of 2026-12-20 (DBC-01, DBC-10): one bought bond per company; before that the same ISIN once per broker on the Watchlist; a Move keeps only the bought entry",
+   "approval": "PROVISIONAL"
+  },
+  {
+   "date": "2026-12-20",
+   "id": "CR-SEC-06",
+   "class": "design added (SEC-P7 decided); no operation is released by it",
+   "item": "backup-encryption.md: the Drive backup is always encrypted on the phone, opened by the same Google account, with an optional password as extra lock; crypto-policy Drive item, A7, the data-class map and risk R-02 follow; restore only after a new installation, no restore in Settings, three copies (the Developer, 2026-12-20)",
+   "approval": "approach: the Developer, 2026-12-20; design PROVISIONAL"
+  },
+  {
+   "date": "2026-12-20",
+   "id": "CR-SEC-07",
+   "class": "content follows approved answers; no measured target changed",
+   "item": "the Developer's answers of 2026-12-20: Google Drive backup operations (CR-API-13), four bond states with the reason of Danger (CR-API-12), screenshots allowed (SEC-12), smallest text 11 (AF-A13)",
+   "approval": "the Developer, 2026-12-20; final signature at step 6.2"
+  },
+  {
+   "date": "2026-12-20",
+   "id": "CR-SEC-08",
+   "class": "adds to an existing rule; no security requirement changed",
+   "item": "library adoption rule: maintainers, security record, unsafe options, native code and install scripts; reopen triggers copied into this record",
+   "approval": "condition C7 of the Design Gate; final signature at step 6.2"
+  }
+ ],
+ "reopen_triggers": "new trust boundary, new data class, new regulation (e.g. CRA market placement), a serious incident (SEV1 / SEV2) or a new ASVS / MASVS version reopens this design."
+}

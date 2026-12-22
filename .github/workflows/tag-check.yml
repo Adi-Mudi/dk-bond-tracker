@@ -1,0 +1,25 @@
+name: tag-check
+
+# Every tag must be VERSION+suffix (version first, clear suffix, no branch names), developer rule 2026-12-13.
+# Applies to every tag (the legacy v* android-release workflow was retired 2026-12-13).
+
+on:
+  push:
+    tags:
+      - '**'
+
+permissions:
+  contents: read
+
+jobs:
+  tag-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Tag name is VERSION+suffix
+        run: python3 tools/versioning/release.py --check-tag "${GITHUB_REF_NAME}"

@@ -1,0 +1,39 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/backup.json",
+ "title": "Backup",
+ "description": "One backup in the owner's Google Drive (design/security/backup-encryption.md).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "backupId",
+  "createdAt",
+  "appVersion",
+  "hasExtraLock",
+  "isRestorable"
+ ],
+ "properties": {
+  "backupId": {
+   "type": "string",
+   "maxLength": 64,
+   "description": "Drive file id (opaque)."
+  },
+  "createdAt": {
+   "$ref": "../shared-conventions.json#/$defs/DateTimeUtc",
+   "description": "When the backup was made."
+  },
+  "appVersion": {
+   "type": "string",
+   "maxLength": 40,
+   "description": "App version that made it."
+  },
+  "hasExtraLock": {
+   "type": "boolean",
+   "description": "True when a password is needed to restore it."
+  },
+  "isRestorable": {
+   "type": "boolean",
+   "description": "False when a newer app made it: the page says Update the app first."
+  }
+ }
+}

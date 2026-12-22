@@ -20,4 +20,4 @@ Migration path = publish → deprecation period → removal; a component removed
 Repeated local overrides · duplicate components solving one problem · unclear ownership · slow/absent approval paths · recurring arguments about the same exception → address the cause.
 
 ## Decision records
-Significant visual/UX decisions that need a "why" → ADR series (`docs/architecture/decisions/`, numbered, supersession not rewrite). Day-to-day changes → `changelog.md`.
+Significant visual/UX decisions that need a "why" → ADR series (`docs/adr/`, numbered, supersession not rewrite). Day-to-day changes → `changelog.md`.

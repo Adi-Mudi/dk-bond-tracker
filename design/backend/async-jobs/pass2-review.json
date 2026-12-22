@@ -1,0 +1,109 @@
+{
+  "id": "backend-async-pass2-review",
+  "kind": "review_record",
+  "standard": "IEEE 1028-2008 · ISO/IEC 20246",
+  "checkpoint": "S6-L5-11.3",
+  "stage": 4,
+  "version": "1.2.0+new-checklist-points",
+  "reviewers": [
+    {
+      "name": "AGY (Antigravity CLI)",
+      "role": "auditor",
+      "terminal": "t29h"
+    },
+    {
+      "name": "OpenCode",
+      "role": "auditor",
+      "terminal": "t29j"
+    }
+  ],
+  "brief": "docs/reviews/be-design/batch07_brief.md (sections 0–8, identical for both)",
+  "approval": {
+    "name": "Adi-Mudi",
+    "role": "Developer",
+    "date": "2026-12-15",
+    "status": "PROVISIONAL — recorded under the Developer's delegation of 2026-12-14; final sign-off at the end"
+  },
+  "rounds": [
+    {
+      "round": "P1-1",
+      "commit": "cce5ecb8",
+      "scope": "pass 1 (8)",
+      "AGY": "PASS-WITH-MINORS 6/2/0",
+      "OpenCode": "FAIL 7/1/0",
+      "findings": [
+        "1.1 citation (MINOR)",
+        "2.1 walkthrough record (REAL/MINOR)"
+      ],
+      "status": "fixed with the lock (4e193e9f); confirmed in A-1"
+    },
+    {
+      "round": "A-1",
+      "commit": "a7a37fd0",
+      "scope": "1.1, 2.1 + 2.2–2.4, 3.x, 4.x (17)",
+      "AGY": "PASS 17/17",
+      "OpenCode": "PASS 17/17",
+      "status": "clean"
+    },
+    {
+      "round": "B-1",
+      "commit": "08ff62d9",
+      "scope": "5.x, 6.x, 7.x (19)",
+      "AGY": "FAIL 17/2/0",
+      "OpenCode": "FAIL 14/5/0",
+      "findings": [
+        "6.9 non-existent column (REAL)",
+        "7.2 non-schema states (REAL)",
+        "5.3 30-day discard not in retention record (REAL)",
+        "6.2 failure counter undefined (REAL)",
+        "6.5 failed rows not resendable (REAL)",
+        "found while fixing: CX-S4-5 job claim could never retry a failed day (Stage 3)"
+      ],
+      "status": "fixed"
+    },
+    {
+      "round": "B-2",
+      "commit": "4e013fda",
+      "scope": "20",
+      "AGY": "PASS 20/20",
+      "OpenCode": "PASS-WITH-MINORS 20/20",
+      "status": "clean (evidence note done)"
+    },
+    {
+      "round": "C-1",
+      "commit": "514ec6f8",
+      "scope": "8.x, 9.x, 10.x (19)",
+      "AGY": "PASS 19/19",
+      "OpenCode": "PASS-WITH-MINORS 18/1/0",
+      "findings": [
+        "9.4 cited log fields not yet in errors-and-logs (MINOR) → HO-S4-02"
+      ],
+      "status": "fixed"
+    },
+    {
+      "round": "D-1",
+      "commit": "6848b163",
+      "scope": "8.3, 9.4 + 11.1–11.4 (6)",
+      "AGY": "PASS 6/6",
+      "OpenCode": "PASS 6/6",
+      "status": "clean"
+    }
+  ],
+  "corrections_to_earlier_stages": [
+    "CX-S4-1 jobs table: alert e-mail at-most-once",
+    "CX-S4-2 jobs table: ratingChange raised by the merge",
+    "CX-S4-3 jobs table: first-start seeding",
+    "CX-S4-4 sendFeedback replay limit (data-access-detail 4.8, layers-detail 3.14)",
+    "CX-S4-5 retrying job_run claim (data-access-detail 4.4, 4.7; R18)"
+  ],
+  "handoffs": [
+    "HO-S4-01 → Stage 8 Runtime: Android keep-alive / restart of the engine",
+    "HO-S4-02 → Stage 7 Errors & logs: job log fields, never-logged message text"
+  ],
+  "gate": {
+    "met": "yes — all 68 checkpoints of subtab 6 audited clean by both auditors (pass 1 11, pass 2 54); 3 of them were added by tools kit 2.5.545, answered 2026-12-21 and in review",
+    "status": "PROVISIONAL — Developer sign-off at the end",
+    "opens": "Stage 5 Auth & security (subtab 7)",
+    "date": "2026-12-15"
+  }
+}

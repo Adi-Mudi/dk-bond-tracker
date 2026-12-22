@@ -11,6 +11,7 @@ Contract (pm-initiative-lifecycle section 5):
   - --dry-run prints proposals; --create prompts y/N on tty and refuses
     non-tty without --yes (OP4 gate)
 """
+
 from __future__ import annotations
 
 import argparse
@@ -65,11 +66,15 @@ def git_code_state() -> str:
     try:
         branch = subprocess.run(
             ["git", "-C", str(ROOT), "branch", "--show-current"],
-            capture_output=True, text=True, check=True,
+            capture_output=True,
+            text=True,
+            check=True,
         ).stdout.strip()
         tip = subprocess.run(
             ["git", "-C", str(ROOT), "log", "--oneline", "-1"],
-            capture_output=True, text=True, check=True,
+            capture_output=True,
+            text=True,
+            check=True,
         ).stdout.strip()
         return f"branch={branch}; tip={tip}"
     except (subprocess.CalledProcessError, FileNotFoundError):
@@ -96,8 +101,7 @@ def load_requirements(db: Path, doc_id: str | None, initiative: str | None):
     out = []
     for r in rows:
         acs = conn.execute(
-            "SELECT source_id, given_text, when_text, then_text FROM acceptance_criteria"
-            " WHERE req_id = ? ORDER BY id",
+            "SELECT source_id, given_text, when_text, then_text FROM acceptance_criteria WHERE req_id = ? ORDER BY id",
             (r["id"],),
         ).fetchall()
         tcs = conn.execute(
@@ -122,15 +126,17 @@ def build_body(req_row, acs, tcs, discussion_url: str, code_state: str) -> str:
     r = req_row
     rid = r["source_id"] or r["id"].split(":")[-1]
     lines = [
-        f"## 1. Requirement id",
+        "## 1. Requirement id",
         f"`{r['id']}` (source `{rid}`, doc `{r['doc_id']}`, category `{r['category']}`, check `{r['check_method']}`)",
         "",
         "## 2. Goal",
         r["text"],
         "",
         "## 3. Scope",
-        f"IN: implement this requirement on BOTH surfaces (web templates + Android WebView) per locked Discussion decisions. "
-        f"OUT: anything not named here (out-of-scope findings are reported, never fixed silently).",
+        (
+            "IN: implement this requirement on BOTH surfaces (web templates + Android WebView) per locked Discussion decisions. "
+            "OUT: anything not named here (out-of-scope findings are reported, never fixed silently)."
+        ),
         "",
         "## 4. Impacted files",
         "- src/templates/*.html, src/static/theme.css, src/static/app.js (presentation)",
@@ -141,9 +147,7 @@ def build_body(req_row, acs, tcs, discussion_url: str, code_state: str) -> str:
     ]
     if acs:
         for i, ac in enumerate(acs, 1):
-            lines.append(
-                f"{i}. **Given** {ac['given_text']} **When** {ac['when_text']} **Then** {ac['then_text']}"
-            )
+            lines.append(f"{i}. **Given** {ac['given_text']} **When** {ac['when_text']} **Then** {ac['then_text']}")
     else:
         lines.append("_No acceptance rows projected — see spec suite._")
     lines.append("")
@@ -162,17 +166,19 @@ def build_body(req_row, acs, tcs, discussion_url: str, code_state: str) -> str:
         "Design artifact: `.IDE_Plans/design_drafts/ui_layout_outline_v1.html` (sections D-01..D-17)",
         "",
         "## 7. DB design notes",
-        f"Projected rows: requirements `{r['id']}`, acceptance={len(acs)}, tests={len(tcs)}. "
-        "Store is the operative mirror; fix streams, never the DB.",
+        (
+            f"Projected rows: requirements `{r['id']}`, acceptance={len(acs)}, tests={len(tcs)}. "
+            "Store is the operative mirror; fix streams, never the DB."
+        ),
         "",
         "## 8. Dependencies",
         "Depends on: Stage 2 spec suite (G2 PASS), source discussion decisions (G1).",
         "",
         "## 9. Traceability",
         f"- requirement: `{r['id']}`",
-        f"- decision: see discussion Decisions block for this area",
+        "- decision: see discussion Decisions block for this area",
         f"- git code state at proposal: {code_state}",
-        f"- labels derived from taxonomy: initiative / type:feature / stage:issue / area / priority",
+        "- labels derived from taxonomy: initiative / type:feature / stage:issue / area / priority",
     ]
     return "\n".join(lines)
 
@@ -247,7 +253,7 @@ def main() -> int:
         cmd = ["gh", "issue", "create", "-R", REPO, "--title", p["title"], "--body", p["body"]]
         for lab in p["labels"]:
             cmd += ["--label", lab]
-        res = subprocess.run(cmd, capture_output=True, text=True)
+        res = subprocess.run(cmd, capture_output=True, text=True, check=False)
         if res.returncode != 0:
             print(f"FAIL {p['rid']}: {res.stderr.strip()}", file=sys.stderr)
             continue

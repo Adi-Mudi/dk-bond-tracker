@@ -2,7 +2,25 @@
 
 ## Issue
 
-Closes #
+Closes #  <!-- the feature issue; the title of this pull request and every commit carry the issue number and the FEAT-NNN -->
+Feature ID: FEAT-
+
+## Feature done (only for a feature pull request — every box ticked before merge)
+
+- [ ] Every acceptance criterion in the issue is ticked: happy path, error cases and edge cases
+- [ ] Front end: the feature's components pass the Front End checks (states, accessibility, tokens, page and component design questions)
+- [ ] Contract: each call's contract type chosen, the contract check run, an integration test for each call
+- [ ] Database: any table or column added or changed passed the per-table and per-column questions; a Liquibase changeset in `db/on-device/` is in this pull request
+- [ ] Tests: unit tests for the business logic, integration tests at the boundary, an end-to-end test for a critical journey — all green
+- [ ] Review: approved by a second reviewer (AGY or OpenCode, findings fixed and re-checked); no self-approval; CI green
+- [ ] Security: dependency and static scans show 0 open high or critical findings for this change, and 0 secrets in the diff
+- [ ] Logging: authentication events, errors and significant actions log a structured entry carrying the requestId / correlationId (ADR-OBS-0001: the engine's own id, no W3C traceparent); no sensitive field logged
+- [ ] Documentation: feature spec status Verified; traceability row complete (issue, test file, status Verified, build); changed contract or schema documents updated
+- [ ] Accessibility: automated checks show 0 WCAG 2.2 A / AA failures; one manual TalkBack pass recorded
+- [ ] Performance: the changed operations and screens stay within their NFR budgets
+- [ ] Constraints: no row of `docs/planning/design-constraints.md` is broken (a broken constraint blocks review like a failing test); the feature spec's constraints line names the rows it obeys
+- [ ] Product owner: the Developer saw the feature on the staging build and recorded acceptance
+- [ ] Feature flag (flagged features only): flag name, default and removal issue recorded
 
 ## Gates
 
@@ -10,6 +28,14 @@ Closes #
 - [ ] flutter analyze + test green
 - [ ] structure-check green
 - [ ] docs updated in the same change
+
+## Database changes (only when `db/` or `design/db/` changed)
+
+- [ ] DrawDB MCP changed first; JSON/SVG/SQL exported; `gen_docs.py`, `gen_coverage.py`, `gen_locks.py`, `build_changelog.py --check` clean
+- [ ] `tools/drawdb/check_levels.py` 0 errors on all three levels
+- [ ] new `db/on-device/vNNN/` only (released versions never edited); labels set; requirement / gap ids in changeset comments
+- [ ] risk tier: Low / High (High = rehearsal on heavy load + restore test; `design/db/migration-plan.md`)
+- [ ] change request recorded if a signed lock changed (`gen_locks.py --change-request`)
 
 ## Files changed
 

@@ -1,0 +1,196 @@
+{
+ "id": "requirements-documentation-batch03",
+ "title": "Requirements audit (step 4.2) — documentation checklist batch 3, Feature Inventory groups 1 to 3",
+ "version": "0.1.1+files-moved-to-the-new-folder-plan",
+ "date": "2026-12-18",
+ "checklist": "tools/checklists/requirements/02_documentation.json",
+ "changed_files": [
+  "docs/planning/feature-inventory.csv: now the source; 21 columns; 226 screen features + 9 engine features (FEAT-231..239); Status in the fixed vocabulary, old review notes in Checked",
+  "docs/planning/feature-inventory.html: table and header line generated from the CSV (screen features only); FI.1 file decision updated",
+  "docs/reviews/requirements/gen_handoff_files.py 1.1.0: derived columns, validation, the HTML view",
+  "docs/planning/handoff-record.md 0.3.0: §3, §4 and new §8 (columns and rules)",
+  "docs/planning/open-questions.md 0.2.0: OQ-12 size, OQ-13 success measures"
+ ],
+ "side_effect_check": "the back-end tools read feature-inventory.html as their list of page features (tools/be-design/gen_coverage.py, gen_plans.py): the view keeps the 226 screen features with the same first four columns, so both stay fresh; the engine features stay in the CSV",
+ "findings": [],
+ "not_changed": "the front-end design; the feature map and traceability matrix (the engine features join them with a database CR in the Feature-Comp Map part); every design lock",
+ "rows": [
+  {
+   "id": "1.1",
+   "check": "HANDOFF PLAN IN FORCE",
+   "verdict": "pass",
+   "where": "docs/planning/handoff-record.md §2, §3",
+   "note": "order and output locations recorded (batch 1, rows 2.1 and 2.4)"
+  },
+  {
+   "id": "1.2",
+   "check": "LOCKED DESIGN IN HAND",
+   "verdict": "partial",
+   "where": "design/frontend/stitch/confirmed/",
+   "note": "every page board is in the repository, locked by the Developer, but no design baseline tag exists yet (comes with the Design Gate)"
+  },
+  {
+   "id": "2.1",
+   "check": "ONE LIVING FILE FOR THE WHOLE APP",
+   "verdict": "pass",
+   "where": "docs/planning/feature-inventory.csv; docs/planning/feature-inventory.html (FI.1)",
+   "note": "FIXED: the CSV is now the one living file (235 rows, all columns); the HTML is a generated view of the screen features; before, the HTML was the source and the CSV a copy"
+  },
+  {
+   "id": "2.2",
+   "check": "COLUMNS FIXED",
+   "verdict": "pass",
+   "where": "docs/planning/feature-inventory.csv; docs/planning/handoff-record.md §8",
+   "note": "all ten columns present (Feature ID, Name, description, Page, Depends On, Priority, Status, Source, Owner, Release slice), plus the planning columns"
+  },
+  {
+   "id": "2.3",
+   "check": "PRIORITY IS SET BEFORE BUILD ORDER",
+   "verdict": "partial",
+   "where": "docs/planning/feature-inventory.csv Priority; open-questions OQ-02",
+   "note": "every row shows '—': the MoSCoW decision with the Developer is open; the map already carries a build order (1 to 9) that was set without priorities, so it is not final"
+  },
+  {
+   "id": "2.4",
+   "check": "STATUS VOCABULARY",
+   "verdict": "pass",
+   "where": "docs/planning/feature-inventory.csv Status; gen_handoff_files.py validate()",
+   "note": "FIXED: Draft, Approved, Built, Verified, Deferred, Retired only (233 Draft, 2 Deferred); the old 'audited (…)' review notes moved to the column Checked; the check fails on any other value"
+  },
+  {
+   "id": "2.5",
+   "check": "IDS NEVER REUSED",
+   "verdict": "pass",
+   "where": "docs/planning/feature-inventory.csv; gen_handoff_files.py RESERVED",
+   "note": "no feature retired yet; the next free number was used for the new engine features (FEAT-231); FEAT-227..230 are held for the proposals and the check fails if they are used"
+  },
+  {
+   "id": "2.6",
+   "check": "STORY MAP BUILT",
+   "verdict": "partial",
+   "where": "docs/planning/feature-inventory.csv Release slice",
+   "note": "release slices exist (v1, held, later), but the features are not laid out along the owner's journey"
+  },
+  {
+   "id": "2.7",
+   "check": "PLANNING COLUMNS",
+   "verdict": "partial",
+   "where": "docs/planning/feature-inventory.csv; docs/planning/handoff-record.md §8",
+   "note": "roles, platforms, offline, risk class and feature flag are filled; size and success measure are '—' (OQ-12, OQ-13)"
+  },
+  {
+   "id": "2.8",
+   "check": "MUST SHARE CAPPED",
+   "verdict": "partial",
+   "where": "open-questions OQ-02",
+   "note": "no priorities and no effort yet, so the Must share cannot be measured"
+  },
+  {
+   "id": "2.9",
+   "check": "REQUIREMENT LINKS",
+   "verdict": "partial",
+   "where": "docs/planning/feature-inventory.csv Requirement links",
+   "note": "the interface requirements (contract operations) are linked per feature; the NFR and security requirement IDs are not linked per feature"
+  },
+  {
+   "id": "3.1",
+   "check": "ONE SENTENCE PER USER ACTION",
+   "verdict": "pass",
+   "where": "docs/planning/feature-inventory.csv One-sentence description",
+   "note": "each feature has one When/Then sentence (from the PRD acceptance criteria, FI-7)"
+  },
+  {
+   "id": "3.2",
+   "check": "COMPLETENESS AGAINST THE SCREEN",
+   "verdict": "partial",
+   "where": "docs/planning/feature-inventory.html FI-1, FI-4; front-end FE-S-19",
+   "note": "known gaps are flagged, not filled: FI-1 four proposed features (FEAT-227..230), FI-4 missing hidden-state rows; screens not drawn (FE-S-09, FE-S-19)"
+  },
+  {
+   "id": "3.3",
+   "check": "EACH FEATURE IS A DISTINCT CAPABILITY",
+   "verdict": "partial",
+   "where": "docs/planning/feature-inventory.html FI-2",
+   "note": "FI-2 lists merge candidates (one form, one table, one alert card, one ISIN block, one modal) and cross-page duplicates (top bar ×8); not decided"
+  },
+  {
+   "id": "3.4",
+   "check": "TESTABLE AND WITHIN THE SLICE SIZE",
+   "verdict": "partial",
+   "where": "docs/planning/feature-inventory.html FI-2; OQ-12",
+   "note": "each sentence is testable, but sizes are not estimated and FI-2 names too-coarse features (FEAT-155, 042, 086, 222/223, 170/186/205)"
+  },
+  {
+   "id": "3.5",
+   "check": "HIDDEN STATES INCLUDED",
+   "verdict": "partial",
+   "where": "docs/planning/feature-inventory.html FI-4; front-end FE-S-01",
+   "note": "loading, empty and error rows exist for several pages (for example FEAT-059, 078), but FI-4 lists missing ones on Alerts, Settings and Search, and FE-S-01 says some are not drawn"
+  },
+  {
+   "id": "3.6",
+   "check": "MATCHES THE PAGE DATA AND ACTIONS",
+   "verdict": "partial",
+   "where": "docs/planning/feature-inventory.html FI-5; FE-S-02, FE-S-03",
+   "note": "FI-5: the Search board shows unmasked amounts against FEAT-197 and a goal % against FEAT-073; waits for the board fixes in step 3.1"
+  },
+  {
+   "id": "3.7",
+   "check": "DEPENDENCIES MAPPED",
+   "verdict": "pass",
+   "where": "docs/planning/feature-inventory.csv Depends On",
+   "note": "36 screen features and 8 of the 9 engine features name the features they need (FEAT-236 first start needs none); the check fails if a Depends On names no feature"
+  },
+  {
+   "id": "3.8",
+   "check": "EVERY FEATURE HAS A STABLE ID AND ONE SENTENCE",
+   "verdict": "pass",
+   "where": "docs/planning/feature-inventory.csv; docs/planning/feature-inventory.html FI-1..FI-7",
+   "note": "IDs unchanged since 2026-12-02; open questions flagged, not guessed"
+  },
+  {
+   "id": "3.9",
+   "check": "RISK CLASS SET",
+   "verdict": "pass",
+   "where": "docs/planning/feature-inventory.csv Risk class; docs/planning/handoff-record.md §8",
+   "note": "every feature has High (25), Normal (62) or Low (148) by the written rule: Normal now also covers any C/U/D letter in the coverage tables and any outside call (round 1 fix: 19 rows such as FEAT-182, 200, 208, 010, 022, 199, 209, 212 were Low); derived by the tool, waits for the Developer's line check like every row"
+  },
+  {
+   "id": "3.10",
+   "check": "OFFLINE BEHAVIOUR DECIDED",
+   "verdict": "pass",
+   "where": "docs/planning/feature-inventory.csv Offline",
+   "note": "three values: 188 work offline; 43 need the network only for the outside call (gateways in the locked back-end coverage, plus FEAT-163 Drive backup, and the engine features FEAT-231 and FEAT-237); 4 background jobs need the network and wait while offline (FEAT-233, 234, 235, 238)"
+  },
+  {
+   "id": "3.11",
+   "check": "SIZE ESTIMATED",
+   "verdict": "partial",
+   "where": "docs/planning/feature-inventory.csv Size; OQ-12",
+   "note": "not estimated yet"
+  }
+ ],
+ "counts": {
+  "pass": 10,
+  "partial": 12
+ },
+ "result": "batch 3 CLOSED 2026-12-18 (both auditors PASS); documentation checklist 66 of 368",
+ "round_1": {
+  "commit": "07afe17f",
+  "agy": "TAG: RQ-DOC-B3 FAIL — 19/22; 3.9 risk rule missed table writes and fetch operations (8 Low rows); FEAT-237 cited a job that is not in the async catalog; 3.10 FEAT-163 and FEAT-231 marked offline, only two offline values; 3.7 engine features had no Depends On; MINOR FEAT-235 retry cap",
+  "dispositions": [
+   "fixed, verdicts stay pass: risk rule now counts C/U/D table letters and outside calls (Normal 43 → 62); FEAT-237 source = service-layer-plan.json + crud-matrix.csv SYS-FETCH-MERGE; offline has three values, FEAT-163 and FEAT-231 online for the outside call; Depends On set for FEAT-231..239 (except 236); FEAT-231 and FEAT-235 sentences match the catalog (revoke retry, 5 tries with backoff, no Gmail grant = no try); duplicate 'dismiss' removed; handoff-record 0.3.1 §8"
+  ],
+  "opencode": "TAG: RQ-DOC-B3-OC PASS-WITH-MINORS — 22/22; MINOR: FEAT-237 Checked cited a job not in async-catalog.json (same as AGY, fixed)"
+ },
+ "round_2": {
+  "commit": "54469d66",
+  "agy": "TAG: RQ-DOC-B3R2 PASS-WITH-MINORS — 22/22; MINOR: 'waits and retries while offline' is untrue for FEAT-233 (alertEmailCopy is at most once) — fixed with neutral wording (gen_handoff_files 1.1.2, handoff-record 0.3.2)",
+  "opencode": "TAG: RQ-DOC-B3R2-OC PASS — 22/22, no findings"
+ },
+ "round_3": {
+  "commit": "9f81fcf0",
+  "agy": "TAG: RQ-DOC-B3R3 PASS — 22/22, no findings",
+  "opencode": "TAG: RQ-DOC-B3R3-OC PASS — 22/22, no findings"
+ }
+}

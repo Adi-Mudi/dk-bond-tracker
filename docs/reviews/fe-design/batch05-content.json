@@ -1,0 +1,291 @@
+{
+ "id": "fe-checklist-batch05",
+ "kind": "checklist_audit_record",
+ "title": "Front-end design checklist — batch 5: Content & Localisation (S5)",
+ "version": "0.1.4+files-moved-to-the-new-folder-plan",
+ "date": "2026-12-18",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/03_front-end.json",
+  "md5": "7bca8ed4afbd6d4d7f46f2f476cee701",
+  "rows": "S5 (35 of 557)"
+ },
+ "verdicts": "pass · partial · gap (missing) · n/a · pending (final signature)",
+ "locked_files": "design/frontend/stitch/confirmed and design/frontend are read, never edited",
+ "counts": {
+  "pass": 12,
+  "partial": 14,
+  "n/a": 8,
+  "pending": 1
+ },
+ "rows": [
+  {
+   "id": "S5-L1-1.1",
+   "title": "CONTENT STYLE GUIDE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/stitch/confirmed/essentials/app_essentials.html §9 (voice, buttons, errors, forms, formats)"
+  },
+  {
+   "id": "S5-L1-1.2",
+   "title": "VOICE AND TONE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/stitch/confirmed/essentials/app_essentials.html §9 (voice fixed, tone adapts)"
+  },
+  {
+   "id": "S5-L1-1.3",
+   "title": "PLAIN LANGUAGE",
+   "verdict": "partial",
+   "note": "no reading level is set, and several screen texts are technical (FE-S-14)",
+   "evidence": "design/frontend/stitch/confirmed/essentials/app_essentials.html §9 (\"Simple-English voice\")"
+  },
+  {
+   "id": "S5-L1-1.4",
+   "title": "LABELS AND TERMINOLOGY",
+   "verdict": "partial",
+   "note": "the list for screen words did not exist; proposed now (FE-S-14)",
+   "evidence": "design/frontend/stitch/confirmed/essentials/app_essentials.html §9 (one name per concept); docs/planning/glossary.csv; docs/reviews/fe-design/screen-texts.proposed.json › words"
+  },
+  {
+   "id": "S5-L1-1.5",
+   "title": "BUTTONS AND ACTIONS",
+   "verdict": "partial",
+   "note": "\"Confirm & Save\" still breaks the own rule (FE-S-14)",
+   "evidence": "design/frontend/stitch/confirmed/essentials/app_essentials.html §9 (verb and result); boards"
+  },
+  {
+   "id": "S5-L1-1.6",
+   "title": "STYLE, INCLUSION AND LOCALISATION",
+   "verdict": "pass",
+   "note": "single headings on the boards are in capitals by style",
+   "evidence": "design/frontend/stitch/confirmed/essentials/app_essentials.html §9 (sentence case, second person, no idioms)"
+  },
+  {
+   "id": "S5-L1-2.1",
+   "title": "MESSAGE PATTERNS",
+   "verdict": "pass",
+   "note": "the pattern is right; the advice in that example is wrong (FE-S-13)",
+   "evidence": "design/frontend/stitch/confirmed/essentials/app_essentials.html §9 (three parts, good example on Add Bond)"
+  },
+  {
+   "id": "S5-L1-2.2",
+   "title": "ERROR CODE TO MESSAGE MAP",
+   "verdict": "partial",
+   "note": "the messages were missing; 20 situations proposed for all 8 codes (FE-B-05)",
+   "evidence": "contracts/shared-conventions.json › ErrorCode x-catalog; docs/reviews/fe-design/screen-texts.proposed.json › error_messages"
+  },
+  {
+   "id": "S5-L1-2.3",
+   "title": "EMPTY STATE COPY",
+   "verdict": "partial",
+   "note": "Watchlist, Goals, Alerts and Search have one; Dashboard and Portfolio without any bond are not drawn (FE-S-01)",
+   "evidence": "WL-G2, GL-05, AL-E1, SE-E1, SE-N4, GL-32"
+  },
+  {
+   "id": "S5-L1-2.4",
+   "title": "FORMS",
+   "verdict": "partial",
+   "note": "required fields still carry a star on Payment Edit (FE-S-14)",
+   "evidence": "design/frontend/stitch/confirmed/essentials/app_essentials.html §9 (forms)"
+  },
+  {
+   "id": "S5-L1-2.5",
+   "title": "NOTIFICATION COPY",
+   "verdict": "pass",
+   "note": "in-app alerts; phone notifications are coming soon",
+   "evidence": "alerts_all_sections.html (\"HDFC payout in 3 days\"); AL-L1"
+  },
+  {
+   "id": "S5-L1-2.6",
+   "title": "ACCESSIBILITY TEXT",
+   "verdict": "partial",
+   "note": "the spoken names are written when the app is built, in the same style (FE-B-02)",
+   "evidence": "AF-A12; design/frontend/stitch/confirmed/essentials/app_essentials.html §9"
+  },
+  {
+   "id": "S5-L1-2.7",
+   "title": "LEGAL TEXT LAYERED",
+   "verdict": "partial",
+   "note": "the row exists, the privacy text behind it is not written; parts of the visible text are not true (FE-S-13)",
+   "evidence": "ST-O3 (Privacy statement row)"
+  },
+  {
+   "id": "S5-L1-2.8",
+   "title": "NO CONFIRMSHAMING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "Update window: Later, Remind me tomorrow; Cancel, Dismiss"
+  },
+  {
+   "id": "S5-L2-3.1",
+   "title": "STRINGS EXTERNALISED",
+   "verdict": "pass",
+   "note": "a rule for code that does not exist yet",
+   "evidence": "tools/structure/structure.json (apps/frontend/lib/l10n, one text file per language); FE-B-05"
+  },
+  {
+   "id": "S5-L2-3.2",
+   "title": "STRING KEYS AND CONTEXT",
+   "verdict": "n/a",
+   "note": "English only, no translators",
+   "evidence": "—"
+  },
+  {
+   "id": "S5-L2-3.3",
+   "title": "PLURALS AND GENDER",
+   "verdict": "partial",
+   "note": "the app must write \"1 payout\" correctly; one text file with plural forms (FE-B-05)",
+   "evidence": "boards (\"2 payouts\", \"12 Mos Left\")"
+  },
+  {
+   "id": "S5-L2-3.4",
+   "title": "NO CONCATENATION",
+   "verdict": "partial",
+   "note": "the writing guide has no rule against joined sentences; added to FE-B-05 and to the text proposal",
+   "evidence": "docs/reviews/fe-design/screen-texts.proposed.json › style; FE-B-05"
+  },
+  {
+   "id": "S5-L2-4.1",
+   "title": "FORMATTING RULES",
+   "verdict": "partial",
+   "note": "Goals and Payment Edit write ₹ without the space and Dashboard mixes k and L (FE-S-14); design/db/conventions.md still says DD-MM-YYYY for the display, the screens win",
+   "evidence": "design/frontend/stitch/confirmed/essentials/app_essentials.html §9 (dates, ₹, decimals, %, clock)"
+  },
+  {
+   "id": "S5-L2-4.2",
+   "title": "LOCALE TAGS AND FALLBACK",
+   "verdict": "n/a",
+   "note": "one language: en-IN",
+   "evidence": "—"
+  },
+  {
+   "id": "S5-L2-4.3",
+   "title": "PER-APP LANGUAGE",
+   "verdict": "n/a",
+   "note": "one language",
+   "evidence": "—"
+  },
+  {
+   "id": "S5-L2-4.4",
+   "title": "RIGHT-TO-LEFT LAYOUT",
+   "verdict": "n/a",
+   "note": "no right-to-left language",
+   "evidence": "—"
+  },
+  {
+   "id": "S5-L2-4.5",
+   "title": "TEXT EXPANSION",
+   "verdict": "n/a",
+   "note": "no translation; longer text is tested with the 200 % text size (AF-A13)",
+   "evidence": "—"
+  },
+  {
+   "id": "S5-L2-4.6",
+   "title": "NAMES AND ADDRESSES",
+   "verdict": "n/a",
+   "note": "the app asks for no names or addresses",
+   "evidence": "—"
+  },
+  {
+   "id": "S5-L2-4.7",
+   "title": "TIME ZONES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/db/conventions.md (stored in UTC, shown in Indian time)"
+  },
+  {
+   "id": "S5-L2-5.1",
+   "title": "PSEUDO-LOCALISATION",
+   "verdict": "n/a",
+   "note": "one language",
+   "evidence": "—"
+  },
+  {
+   "id": "S5-L2-5.2",
+   "title": "TRANSLATION PROCESS",
+   "verdict": "n/a",
+   "note": "one language",
+   "evidence": "—"
+  },
+  {
+   "id": "S5-L2-5.3",
+   "title": "CONTENT OWNERSHIP",
+   "verdict": "pass",
+   "note": "one owner for all texts: the Developer",
+   "evidence": "—"
+  },
+  {
+   "id": "S5-L3-6.1",
+   "title": "VAGUE ERRORS",
+   "verdict": "pass",
+   "note": "error not present; no vague message on the boards",
+   "evidence": "design/frontend/stitch/confirmed/essentials/app_essentials.html §9"
+  },
+  {
+   "id": "S5-L3-6.2",
+   "title": "TWO NAMES FOR ONE THING",
+   "verdict": "partial",
+   "note": "present: getting new facts has four names, TDS two, states two (FE-S-14)",
+   "evidence": "docs/reviews/fe-design/screen-texts.proposed.json › words"
+  },
+  {
+   "id": "S5-L3-6.3",
+   "title": "HARD-CODED STRINGS",
+   "verdict": "pass",
+   "note": "corrected in batch 9: the folder standard does have the place for the text file",
+   "evidence": "tools/structure/structure.json (apps/frontend/lib/l10n)"
+  },
+  {
+   "id": "S5-L3-6.4",
+   "title": "CONCATENATED SENTENCES",
+   "verdict": "pass",
+   "note": "error not present",
+   "evidence": "—"
+  },
+  {
+   "id": "S5-L3-6.5",
+   "title": "JARGON",
+   "verdict": "partial",
+   "note": "present on Search, Settings and About (FE-S-13, FE-S-14)",
+   "evidence": "docs/reviews/fe-design/screen-texts.proposed.json › unclear"
+  },
+  {
+   "id": "S5-L3-7.1",
+   "title": "ENTRY TICKS",
+   "verdict": "partial",
+   "note": "batch 4 has open points for the Developer",
+   "evidence": "docs/reviews/fe-design/batch04-foundations.json"
+  },
+  {
+   "id": "S5-L3-7.2",
+   "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING CONTENT & LOCALISATION",
+   "verdict": "pending",
+   "note": "FE-S-13, FE-S-14 and the final signature",
+   "evidence": "—"
+  }
+ ],
+ "round_1": {
+  "commit": "29d3f636",
+  "agy": "TAG: FE-CHECKLIST-B5 FAIL — 33 of 35; 3.4, 6.3 and 5 points in the text proposal",
+  "dispositions": [
+   "2 rows partial",
+   "Google Drive backup is in version 1 (OD-3): two texts corrected",
+   "Sync kept as the word (glossary, AF-A2…A5)",
+   "recorded entries cannot be changed (DBC-24); 8 more situations for conflict and fetchFailed",
+   "3 more untrue texts added (brokers, CAS on Data & Backup, Search capability)",
+   "screen names and the ₹ rows corrected"
+  ]
+ },
+ "round_2": {
+  "commit": "f2c3d50b",
+  "agy": "TAG: FE-CHECKLIST-B5R2 FAIL — 35/35 rows agreed; version numbers (already fixed in the next commit) and two wordings, fixed"
+ },
+ "round_3": {
+  "commit": "acbf6be7",
+  "agy": "TAG: FE-CHECKLIST-B5R3 PASS — 35/35",
+  "opencode": "TAG: FE-CHECKLIST-B5-OC PASS at 1b5c0b8b — 35/35, no findings"
+ },
+ "correction_2026_12_18": "rows 3.1 and 6.3 said the folder standard has no place for text files; it has (apps/frontend/lib/l10n)",
+ "result": "batch 5 CLOSED 2026-12-18 (both auditors PASS)"
+}

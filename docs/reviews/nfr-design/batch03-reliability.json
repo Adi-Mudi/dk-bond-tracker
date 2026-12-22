@@ -1,0 +1,394 @@
+{
+ "id": "nfr-checklist-batch03",
+ "kind": "checklist_audit_record",
+ "title": "Non-functional design checklist — batch 3: Reliability & Availability (S3)",
+ "version": "0.1.0+closed-both-auditors",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/09_non-functional.json",
+  "md5": "9ed59f50f60e478aeb5640625322e459",
+  "rows": "S3 (52 of 329)"
+ },
+ "counts": {
+  "pending": 2,
+  "pass": 38,
+  "partial": 8,
+  "n/a": 4
+ },
+ "fixed_in_this_batch": [
+  "nfr-design.json reliability_2026_12 (FMEA, BIA, recovery, SLOs) + HO-NFR-06 — 0.3.0-dev.1"
+ ],
+ "rows": [
+  {
+   "id": "S3-L1-1.1",
+   "title": "ENTRY TICKS",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "Performance & Capacity batch 2 closed by both auditors (batch02-performance.json); exit tick waits on the Developer"
+  },
+  {
+   "id": "S3-L1-1.2",
+   "title": "BUSINESS IMPACT ANALYSIS DONE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.inputs.bia"
+  },
+  {
+   "id": "S3-L1-1.3",
+   "title": "SERVICE CRITICALITY TIERS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.inputs.tiers"
+  },
+  {
+   "id": "S3-L1-1.4",
+   "title": "SERVICE HOURS + MAINTENANCE WINDOWS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.inputs.service_hours"
+  },
+  {
+   "id": "S3-L1-1.5",
+   "title": "DEPENDENCY INVENTORY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.inputs.dependencies"
+  },
+  {
+   "id": "S3-L1-1.6",
+   "title": "INCIDENT + OUTAGE HISTORY",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.inputs.history: no history or measured MTBF / MTTR — first values from the L3 tests"
+  },
+  {
+   "id": "S3-L1-1.7",
+   "title": "FAILURE MODE ANALYSIS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.inputs.fmea (8 rows: failure, effect, detection, mitigation, severity, likelihood)"
+  },
+  {
+   "id": "S3-L2-2.1",
+   "title": "AVAILABILITY TARGET",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.availability.target (local, not server uptime)"
+  },
+  {
+   "id": "S3-L2-2.2",
+   "title": "MAX TOLERABLE DOWNTIME",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.availability.mtd"
+  },
+  {
+   "id": "S3-L2-2.3",
+   "title": "RPO & RTO",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.availability.rpo_rto: off-device RPO unbounded while Drive is held (SEC-P7)"
+  },
+  {
+   "id": "S3-L2-2.4",
+   "title": "“AVAILABLE” DEFINED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.availability.available_defined"
+  },
+  {
+   "id": "S3-L2-2.5",
+   "title": "MTBF + MTTR TARGETS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.availability.mtbf_mttr"
+  },
+  {
+   "id": "S3-L2-2.6",
+   "title": "DEPENDENCY AVAILABILITY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.availability.chain"
+  },
+  {
+   "id": "S3-L2-3.1",
+   "title": "CRASH + ERROR RATE TARGET",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.faultlessness.crash"
+  },
+  {
+   "id": "S3-L2-3.2",
+   "title": "DATA INTEGRITY TARGET",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.faultlessness.integrity"
+  },
+  {
+   "id": "S3-L2-3.3",
+   "title": "RELEASE RELIABILITY CRITERIA",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.faultlessness.release"
+  },
+  {
+   "id": "S3-L2-4.1",
+   "title": "BACKUP STRATEGY",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.recovery.backup: designed, HELD behind SEC-P7 — no off-device backup in v1 until then"
+  },
+  {
+   "id": "S3-L2-4.2",
+   "title": "RESTORE TESTED",
+   "verdict": "partial",
+   "note": "round 1 (AGY) — wording fixed",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.recovery.restore_test: CI restore test; 90-day phone drill only once Drive backup exists"
+  },
+  {
+   "id": "S3-L2-4.3",
+   "title": "POINT-IN-TIME RECOVERY",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.recovery.pitr: not provided by design (recovery to the last full backup)"
+  },
+  {
+   "id": "S3-L2-4.4",
+   "title": "DISASTER RECOVERY STRATEGY",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.recovery.dr: backup and restore, HELD with Drive"
+  },
+  {
+   "id": "S3-L2-4.5",
+   "title": "DATA DURABILITY TARGET",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.recovery.durability: one on-device copy; off-device copy held"
+  },
+  {
+   "id": "S3-L3-5.1",
+   "title": "OFFLINE / DEGRADED BEHAVIOUR",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.degraded.offline"
+  },
+  {
+   "id": "S3-L3-5.2",
+   "title": "TIMEOUTS + RETRIES WITH BACKOFF",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.degraded.timeouts"
+  },
+  {
+   "id": "S3-L3-5.3",
+   "title": "IDEMPOTENT WRITES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.degraded.idempotent"
+  },
+  {
+   "id": "S3-L3-5.4",
+   "title": "ISOLATION OF FAILURES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.degraded.isolation"
+  },
+  {
+   "id": "S3-L3-5.5",
+   "title": "GRACEFUL DEGRADATION ORDER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.degraded.degradation_order"
+  },
+  {
+   "id": "S3-L3-5.6",
+   "title": "NO SINGLE POINT OF FAILURE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.degraded.spof (accepted single points listed)"
+  },
+  {
+   "id": "S3-L3-5.7",
+   "title": "FAIL-SAFE STATES + HAZARD WARNINGS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.degraded.fail_safe"
+  },
+  {
+   "id": "S3-L3-6.1",
+   "title": "HEALTH CHECKS + SELF-HEALING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.self_healing.health"
+  },
+  {
+   "id": "S3-L3-6.2",
+   "title": "LOAD SHEDDING + RATE LIMITS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.self_healing.load_shedding"
+  },
+  {
+   "id": "S3-L3-6.3",
+   "title": "GRACEFUL SHUTDOWN + DRAINING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.self_healing.shutdown (adapted)"
+  },
+  {
+   "id": "S3-L3-6.4",
+   "title": "QUEUES WITH DEAD-LETTER HANDLING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.self_healing.dead_letter"
+  },
+  {
+   "id": "S3-L3-6.5",
+   "title": "KILL SWITCHES + FEATURE FLAGS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.self_healing.kill_switches"
+  },
+  {
+   "id": "S3-L3-7.1",
+   "title": "APP STATE SURVIVES PROCESS DEATH",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.client.process_death: form state restoration not designed — HO-NFR-06"
+  },
+  {
+   "id": "S3-L3-7.2",
+   "title": "OFFLINE SYNC + CONFLICT RULES",
+   "verdict": "n/a",
+   "note": "round 1 (AGY) — wording fixed",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.client.offline_sync (no server copy, no conflicts)"
+  },
+  {
+   "id": "S3-L4-8.1",
+   "title": "SERVICE LEVEL OBJECTIVE SET",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.slo.objective"
+  },
+  {
+   "id": "S3-L4-8.2",
+   "title": "ERROR BUDGET DEFINED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.slo.error_budget (adapted: fail fast)"
+  },
+  {
+   "id": "S3-L4-8.3",
+   "title": "BURN ACTIONS AGREED",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.slo.burn_actions"
+  },
+  {
+   "id": "S3-L4-8.4",
+   "title": "SLIS FROM THE USER VIEW",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.slo.user_sli"
+  },
+  {
+   "id": "S3-L4-8.5",
+   "title": "SLO PER CRITICAL JOURNEY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.slo.per_journey"
+  },
+  {
+   "id": "S3-L4-8.6",
+   "title": "SLA LOOSER THAN SLO",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.slo.sla"
+  },
+  {
+   "id": "S3-L4-8.7",
+   "title": "BURN-RATE ALERTING",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.slo.burn_alerting"
+  },
+  {
+   "id": "S3-L4-9.1",
+   "title": "RECOVERY EXERCISED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.readiness.drills"
+  },
+  {
+   "id": "S3-L4-9.2",
+   "title": "INCIDENT SEVERITY + RESPONSE TARGETS",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — wording fixed",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.readiness.severity"
+  },
+  {
+   "id": "S3-L4-9.3",
+   "title": "RUNBOOKS FOR TOP FAILURE MODES",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — wording fixed",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.readiness.runbooks"
+  },
+  {
+   "id": "S3-L4-9.4",
+   "title": "BLAMELESS POSTMORTEMS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.readiness.postmortems"
+  },
+  {
+   "id": "S3-L4-9.5",
+   "title": "OUTAGE COMMUNICATION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.readiness.outage_comms"
+  },
+  {
+   "id": "S3-L4-9.6",
+   "title": "SLOs REVIEWED ON A CADENCE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.readiness.review_cadence"
+  },
+  {
+   "id": "S3-L4-9.7",
+   "title": "CHAOS EXPERIMENTS PLANNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › reliability_2026_12.readiness.chaos (adapted)"
+  },
+  {
+   "id": "S3-L4-9.8",
+   "title": "ERROR — 100% TARGET",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/nfr/nfr-design.json › reliability_2026_12.errors_avoided.hundred_percent"
+  },
+  {
+   "id": "S3-L4-9.9",
+   "title": "ERROR — SLO STRICTER THAN DEPENDENCIES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/nfr/nfr-design.json › reliability_2026_12.errors_avoided.slo_vs_dependencies"
+  },
+  {
+   "id": "S3-L4-9.10",
+   "title": "EXIT GATE — EVERY ITEM ABOVE PRESENT BEFORE LEAVING THIS SUBTAB",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "exit tick when this batch closes and the Developer signs"
+  }
+ ],
+ "round_1": {
+  "commit": "a7675822",
+  "agy": "TAG: NFR-CHECKLIST-B3 PASS-WITH-MINORS — 52/52 agreed; 4 MINOR (9.2 severity defined here, 9.3 runbook path, 4.2 / 9.1 wording, 7.2 DBC ids) — applied",
+  "opencode": "TAG: NFR-CHECKLIST-B3-OC PASS at 29517845 — 52/52, 0 findings"
+ },
+ "result": "batch 3 CLOSED 2026-12-17 (both auditors PASS; AGY minors applied at 29517845)"
+}

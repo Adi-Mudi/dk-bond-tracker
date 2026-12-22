@@ -1,0 +1,414 @@
+{
+ "id": "requirements-feature-spec-batch04",
+ "title": "Requirements audit (step 4.2) — feature-spec checklist batch 4 (step 4.2 batch 41), Functional subtab groups 11–18 (52 checks)",
+ "version": "0.1.0+both-auditors-passed",
+ "date": "2026-12-19",
+ "checklist": "tools/checklists/requirements/08_feature-spec.json (subtab 2 Functional, groups 11–18; once per project)",
+ "approach": "Rules for §8 in the template (README §10) and the lint 1.3.0; the traceability matrix reads each spec's cases (gen_traceability 1.5.0); the pilot FEAT-009 0.5.0 has 35 cases with coverage and results tables, AC-8 for the 401 resend and the app side of XC-8. The test case per error path that batch 3 left partial (7.7) now exists: TC-8, TC-21, TC-25, TC-35 and the AC cases.",
+ "changed_files": [
+  "docs/specs/README.md §10",
+  "docs/reviews/requirements/check_feature_specs.py 1.3.1",
+  "docs/reviews/requirements/gen_traceability.py 1.5.0 and docs/planning/traceability-matrix.csv (FEAT-009 Test case)",
+  "docs/specs/FEAT-009.md 0.5.1 (37 cases)"
+ ],
+ "findings": [
+  {
+   "id": "D41-F-01",
+   "kind": "REAL (AGY round 1)",
+   "what": "XC-7 outcome (1) (read-only field) had no case; TC-30 missed the first-fact focus; TC-32 had Retry without the Offline state",
+   "fix": "TC-36 (widget, the read-only Coupon field); TC-30 step 3 and focus check; TC-32 starts from Offline"
+  },
+  {
+   "id": "D41-F-02",
+   "kind": "MINOR (AGY round 1)",
+   "what": "XC-1, XC-2, XC-4 had no negative case although README §10 rule 2 asks one for every security criterion; the lint checked negatives only on ACs",
+   "fix": "TC-23 and TC-25 are negative cases; TC-37 plants an import-boundary violation for XC-1; the coverage table lists each security criterion's negative case; lint 1.3.1 fails a security criterion without a negative case"
+  }
+ ],
+ "for_the_developer": [],
+ "not_changed": "the front-end design, the contract; no workflow, GitHub issue or label changed",
+ "rows": [
+  {
+   "id": "11.1",
+   "check": "INCLUDE FAILURE PATHS ALONGSIDE THE SUCCESS CASE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "every success criterion has failure criteria: AC-1 → AC-2, AC-3, AC-5, AC-7, AC-8"
+  },
+  {
+   "id": "11.2",
+   "check": "PLAIN LANGUAGE EVERYONE READS THE SAME WAY",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 Terms",
+   "note": "terms defined once; exact copy and numbers, one reading"
+  },
+  {
+   "id": "11.3",
+   "check": "DO NOT OVER-SPECIFY — FOCUS ON CRITICAL CONDITIONS",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "8 functional criteria on the critical conditions; layout left to the board"
+  },
+  {
+   "id": "11.4",
+   "check": "A SET COUNT — 3 TO 8 CRITERIA",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2; lint",
+   "note": "8 criteria (lint: 3 to 8)"
+  },
+  {
+   "id": "11.5",
+   "check": "WRITTEN BEFORE THE WORK STARTS — NOT DURING",
+   "verdict": "pass",
+   "where": "repository",
+   "note": "criteria and cases written in pass 2 before any code exists"
+  },
+  {
+   "id": "11.6",
+   "check": "REVIEWED BY THE PEOPLE WHO WILL IMPLEMENT AND VERIFY",
+   "verdict": "pass",
+   "where": "this batch's audit",
+   "note": "AGY and OpenCode (not the author) review criteria and cases; the Developer as implementer signs PROVISIONAL, final at step 6.2"
+  },
+  {
+   "id": "12.1",
+   "check": "EVERY CRITERION HAS AT LEAST ONE NAMED TEST CASE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8 Coverage per criterion",
+   "note": "every AC and XC (except the 'none' XC-12) has named cases"
+  },
+  {
+   "id": "12.2",
+   "check": "THE TEST CAN BE WRITTEN FROM THE CRITERION ALONE — NO AUTHOR NEEDED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8",
+   "note": "each case has Given, numbered steps and an exact Then"
+  },
+  {
+   "id": "12.3",
+   "check": "TESTER SKETCHES THE TEST BEFORE WORK STARTS — NOT AFTER BUILD",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8",
+   "note": "cases written with the criteria, before any code"
+  },
+  {
+   "id": "12.4",
+   "check": "ERROR-PATH CRITERIA EACH HAVE THEIR OWN TEST",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8",
+   "note": "error criteria AC-2, AC-3, AC-5, AC-7, AC-8 have their own cases"
+  },
+  {
+   "id": "12.5",
+   "check": "NO ORPHAN TESTS — EVERY TEST MAPS BACK TO A CRITERION",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8; lint",
+   "note": "every case names one existing criterion"
+  },
+  {
+   "id": "12.6",
+   "check": "A CRITERION WITH NO LINKED TEST BLOCKS SIGN-OFF",
+   "verdict": "pass",
+   "where": "docs/specs/README.md §10 rule 1",
+   "note": "a criterion without a case blocks approval; the lint fails it"
+  },
+  {
+   "id": "13.1",
+   "check": "WHEN A CRITERION CHANGES, ITS LINKED TESTS ARE REASSESSED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8 Results; docs/specs/README.md §10 rule 5",
+   "note": "a changed criterion marks its cases 'reassess'"
+  },
+  {
+   "id": "13.2",
+   "check": "TRACEABILITY MAINTAINED: CRITERION TO TEST TO RESULT",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8 Results; docs/planning/traceability-matrix.csv",
+   "note": "criterion → case → result; the matrix row of FEAT-009 names TC-1 … TC-35"
+  },
+  {
+   "id": "13.3",
+   "check": "EVERY CRITERION HAS A STABLE ID",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "FEAT-009.FR-nnn, AC-n and XC-n are stable IDs"
+  },
+  {
+   "id": "13.4",
+   "check": "TESTS LINK TO CRITERIA BY ID — NOT BY NAME OR NAMING PATTERN",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8",
+   "note": "each case links by criterion ID"
+  },
+  {
+   "id": "13.5",
+   "check": "ONE CRITERION MAY NEED MORE THAN ONE TEST — LIST THEM ALL",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8 Coverage per criterion",
+   "note": "AC-1, AC-3, AC-5, AC-7 have three or four cases"
+  },
+  {
+   "id": "13.6",
+   "check": "EACH TEST STATES SETUP, ACTION, EXPECTED RESULT, AND COMPLETION CONDITION",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8",
+   "note": "Given (setup), steps (action), Then (expected); common setup and after-state above the table"
+  },
+  {
+   "id": "13.7",
+   "check": "EACH TEST RESULT RECORDED: STATUS, ENVIRONMENT, DATE, TESTER, DEFECT",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8 Results",
+   "note": "status, environment, date, tester, defect per case (unexecuted until the first run)"
+  },
+  {
+   "id": "13.8",
+   "check": "KNOWN COVERAGE GAPS ARE RECORDED AS ROWS — NOT OMITTED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8",
+   "note": "known coverage gaps: none, stated as a line"
+  },
+  {
+   "id": "14.1",
+   "check": "CHECK LINK QUALITY — NOT JUST COVERAGE PERCENTAGE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8",
+   "note": "each case checks its own criterion's outcomes: XC-7 has the field case TC-36 beside the request case TC-28; TC-30 checks focus on the first fact; TC-32 starts from Offline where Retry shows"
+  },
+  {
+   "id": "14.2",
+   "check": "HIGH-RISK CRITERIA MUST HAVE NEGATIVE TESTS",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8",
+   "note": "every security criterion (XC-1 … XC-8) has a negative case (TC-23 to TC-29, TC-35 to TC-37); the lint fails a security criterion without one"
+  },
+  {
+   "id": "14.3",
+   "check": "AUTOMATED TESTS CARRY THE CRITERION ID IN THE TEST TITLE",
+   "verdict": "pass",
+   "where": "docs/specs/README.md §10 rule 6",
+   "note": "automated test names carry the IDs (test_FEAT009_AC1_TC1_found)"
+  },
+  {
+   "id": "14.4",
+   "check": "TESTS DESCRIBE BEHAVIOUR — NOT IMPLEMENTATION",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8; docs/specs/README.md §10 rule 6",
+   "note": "cases describe behaviour; contract cases check status codes"
+  },
+  {
+   "id": "14.5",
+   "check": "TRACEABILITY MATRIX IS LIVE — UPDATED CONTINUOUSLY, NOT A ONE-OFF",
+   "verdict": "pass",
+   "where": "docs/reviews/requirements/gen_traceability.py 1.5.0",
+   "note": "the matrix reads the spec's cases on every run; a run updates results and matrix in one change"
+  },
+  {
+   "id": "15.1",
+   "check": "EACH TEST CASE MAPS TO EXACTLY ONE ACCEPTANCE CRITERION",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8; lint",
+   "note": "one criterion per case"
+  },
+  {
+   "id": "15.2",
+   "check": "WRITTEN IN GIVEN / WHEN / THEN FORMAT",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8",
+   "note": "Given, numbered When steps, Then"
+  },
+  {
+   "id": "15.3",
+   "check": "EXPECTED OUTPUT IS OBSERVABLE AND SPECIFIC — NO VAGUE LANGUAGE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8",
+   "note": "exact texts, status codes and request counts"
+  },
+  {
+   "id": "15.4",
+   "check": "ONE SCENARIO PER TEST CASE — NO BUNDLING",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8",
+   "note": "one scenario per case (the four-answer case split; the 400 app side is its own case)"
+  },
+  {
+   "id": "15.5",
+   "check": "NEGATIVE AND BOUNDARY CASES INCLUDED FOR EVERY CRITERION",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8 Coverage per criterion",
+   "note": "positive, negative and boundary or 'not applicable' with reason for every AC"
+  },
+  {
+   "id": "16.1",
+   "check": "TEST DATA IS INDEPENDENT — EACH CASE CREATES ITS OWN FIXTURES",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8 common setup",
+   "note": "each case starts from a fresh install state and creates its own data"
+  },
+  {
+   "id": "16.2",
+   "check": "ANY TESTER CAN RUN IT WITHOUT ASKING THE AUTHOR",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8",
+   "note": "cases run from the text alone"
+  },
+  {
+   "id": "16.3",
+   "check": "WRITTEN AT SPEC TIME — BEFORE IMPLEMENTATION BEGINS",
+   "verdict": "pass",
+   "where": "repository",
+   "note": "cases written at spec time"
+  },
+  {
+   "id": "16.4",
+   "check": "PRIORITY ASSIGNED AND OWNER NAMED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8",
+   "note": "priority critical or scheduled per case; owner the Developer"
+  },
+  {
+   "id": "16.5",
+   "check": "TEST CASES UPDATED IN THE SAME CHANGE AS THE CRITERION",
+   "verdict": "pass",
+   "where": "docs/specs/README.md §10 rule 5",
+   "note": "a criterion and its cases change in the same change"
+  },
+  {
+   "id": "16.6",
+   "check": "POSTCONDITIONS AND CLEANUP ARE STATED FOR EVERY TEST CASE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8 common after",
+   "note": "nothing stored by a lookup; fake server stopped; app closed"
+  },
+  {
+   "id": "16.7",
+   "check": "STEPS INSIDE EACH CASE ARE NUMBERED AND ATOMIC — ONE ACTION PER STEP",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8",
+   "note": "numbered steps, one action each"
+  },
+  {
+   "id": "16.8",
+   "check": "STATE TRANSITION CASES COVER EVERY STATUS CHANGE THE FEATURE INTRODUCES",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8",
+   "note": "the lookup states Idle → Checking → Found, Not Found, Offline, Wait and back are covered (TC-1, TC-4, TC-6, TC-17, TC-9, TC-35); the feature changes no stored status"
+  },
+  {
+   "id": "16.9",
+   "check": "EACH TEST CASE IS TAGGED WITH ITS TYPE AND AUTOMATION STATUS",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8 Tags",
+   "note": "feature or regression with automated or manual only"
+  },
+  {
+   "id": "16.10",
+   "check": "TEST LEVEL NAMED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8 Level",
+   "note": "static, widget, contract, integration, manual"
+  },
+  {
+   "id": "16.11",
+   "check": "TEST DATA NAMED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8 common test data",
+   "note": "the saved fixture nsdl_web_api_ine002z08143.json and answers written with the test; no production personal data"
+  },
+  {
+   "id": "16.12",
+   "check": "TEST CASES REVIEWED",
+   "verdict": "pass",
+   "where": "this batch's audit",
+   "note": "reviewed by AGY and OpenCode, not the author"
+  },
+  {
+   "id": "16.13",
+   "check": "TEST CASES STORED WITH THE CODE",
+   "verdict": "pass",
+   "where": "docs/specs/README.md §10 rule 6",
+   "note": "automated cases in the repository with their IDs; manual cases in the spec"
+  },
+  {
+   "id": "16.14",
+   "check": "EXPLORATORY CHARTER FOR HIGH RISK",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8 Exploratory charter",
+   "note": "not required — risk class Normal (Test Plan §9.10 applies to high-risk features)"
+  },
+  {
+   "id": "16.15",
+   "check": "ACCESSIBILITY AND SECURITY TEST CASES",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8",
+   "note": "every accessibility and security criterion has its own case (TC-22 to TC-37)"
+  },
+  {
+   "id": "17.1",
+   "check": "CRITERIA DESCRIBE THE UI",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "avoided — outcomes, no layout"
+  },
+  {
+   "id": "17.2",
+   "check": "EDGE CASES AS CATEGORIES",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3",
+   "note": "avoided — every edge is a scene"
+  },
+  {
+   "id": "17.3",
+   "check": "ONE TEST FOR EVERYTHING",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8; lint",
+   "note": "avoided — one criterion per case"
+  },
+  {
+   "id": "17.4",
+   "check": "SECURITY LEFT TO REVIEW",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 XC-1…XC-8",
+   "note": "avoided — access rules have criteria"
+  },
+  {
+   "id": "17.5",
+   "check": "VALIDATION LEFT TO THE DEVELOPER",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 Terms, AC-5",
+   "note": "avoided — the ISIN rule and its message are written"
+  },
+  {
+   "id": "18.1",
+   "check": "ALL GROUPS TICKED",
+   "verdict": "pass",
+   "where": "feature-spec-batch02/03/04 records",
+   "note": "groups 1–17 each have a verdict"
+  },
+  {
+   "id": "18.2",
+   "check": "EXIT TICKS",
+   "verdict": "partial",
+   "where": "docs/specs/FEAT-009.md",
+   "note": "§2, §3, §5, §6, §7 and §8 are complete; §4 (business rules and dependencies) is written with the Impact & Launch subtab, whose lead covers §4"
+  }
+ ],
+ "counts": {
+  "pass": 51,
+  "partial": 1
+ },
+ "result": "feature-spec batch 4 CLOSED 2026-12-19 (both auditors PASS); Functional subtab complete; feature-spec checklist 197 of 389",
+ "round_1": {
+  "commit": "2db35975",
+  "agy": "TAG: RQ-FS-B4 FAIL — 50/52; REAL 1 XC-7 field outcome untested, TC-30 / TC-32 gaps (14.1); MINOR 2 security criteria without negative cases (14.2)",
+  "opencode": "TAG: RQ-FS-B4-OC PASS — 52/52, no findings",
+  "dispositions": [
+   "AGY 1–2 fixed as D41-F-01…02; FEAT-009 0.5.1; lint 1.3.1"
+  ]
+ },
+ "round_2": {
+  "commit": "f45dad3e",
+  "agy": "TAG: RQ-FS-B4R2 PASS — 52/52, both fixes verified",
+  "opencode": "TAG: RQ-FS-B4R2-OC PASS — two fixes correct and proven, diff scope exact"
+ }
+}

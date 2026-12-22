@@ -1,0 +1,381 @@
+{
+ "id": "contract-checklist-batch03",
+ "kind": "checklist_audit_record",
+ "title": "Contract design checklist — batch 3: Stage 0 selection (S3)",
+ "version": "0.1.1+files-moved-to-the-new-folder-plan",
+ "date": "2026-12-16",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/04_contract.json",
+  "subtab": 3,
+  "checkpoints": 48,
+  "md5": "aaa57c731042dba2999955a41bd68819"
+ },
+ "verdict_words": "as batch 1",
+ "counts": {
+  "pass": 46,
+  "n/a": 1,
+  "pending": 1
+ },
+ "fixed_in_this_batch": 18,
+ "rows": [
+  {
+   "id": "S3-L1-1.1",
+   "title": "TEAM SIZE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/stage_selection.json sections.1_level_1_parameters 1.1_team_size: 1 developer + agents, split pressure No"
+  },
+  {
+   "id": "S3-L1-1.2",
+   "title": "DOMAIN CLARITY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/stage_selection.json sections.1_level_1_parameters 1.2_domain_clarity Yes (+ current_note: 17 tables, same domain)"
+  },
+  {
+   "id": "S3-L1-1.3",
+   "title": "WHO CALLS YOU",
+   "verdict": "pass",
+   "note": "fixed + round 1",
+   "evidence": "contracts/stage_selection.json 1.3_who_calls_you: the Flutter app over loopback; current_note: IF-P1 decided, and the system browser delivers the 2 OAuth redirects (startGmailConnect, oauthCallback: CT-1, catalog A10); no web-app browser client, no public or vendor callers"
+  },
+  {
+   "id": "S3-L1-1.4",
+   "title": "SYNC OR ASYNC",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/stage_selection.json sections.1_level_1_parameters 1.4_sync_or_async: broker No, in-process async Yes with examples"
+  },
+  {
+   "id": "S3-L1-1.5",
+   "title": "BUY OR BUILD",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/stage_selection.json sections.1_level_1_parameters 1.5_buy_or_build decisions list + current_note (Gmail API only; Drive = OD-3)"
+  },
+  {
+   "id": "S3-L1-1.6",
+   "title": "OPERATIONAL MATURITY",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "contracts/stage_selection.json sections.1_level_1_parameters 1.6_operational_maturity: CI/CD Yes, monitoring/on-call No"
+  },
+  {
+   "id": "S3-L1-1.7",
+   "title": "LATENCY / SCALE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/stage_selection.json sections.1_level_1_parameters 1.7_latency_scale: No (NFR-CAP-001 personal scale)"
+  },
+  {
+   "id": "S3-L1-1.8",
+   "title": "UI REUSE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/stage_selection.json sections.1_level_1_parameters 1.8_ui_reuse: 1 app, 9 pages, 108 shared components"
+  },
+  {
+   "id": "S3-L1-1.9",
+   "title": "COMPLIANCE / LEGAL ISOLATION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/stage_selection.json sections.1_level_1_parameters 1.9: no rule forces a split"
+  },
+  {
+   "id": "S3-L1-1.10",
+   "title": "EXISTING SYSTEM VS NEW BUILD",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "contracts/stage_selection.json sections.1_level_1_parameters 1.10: brownfield engine (legacy retired), greenfield Flutter"
+  },
+  {
+   "id": "S3-L1-1.11",
+   "title": "BUDGET / COST CEILING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/stage_selection.json sections.1_level_1_parameters 1.11: ≈ $0 recurring infrastructure, confirmed 2026-12-03"
+  },
+  {
+   "id": "S3-L1-1.12",
+   "title": "CLIENT TYPES",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/stage_selection.json sections.1_level_1_parameters 1.12_client_types: one client kind → one API"
+  },
+  {
+   "id": "S3-L1-1.13",
+   "title": "REAL-TIME NEED",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/stage_selection.json sections.1_level_1_parameters 1.13_real_time_need: No"
+  },
+  {
+   "id": "S3-L1-1.14",
+   "title": "EXPOSURE",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/stage_selection.json sections.1_level_1_parameters 1.14_exposure: private / partner, nothing public"
+  },
+  {
+   "id": "S3-L1-1.15",
+   "title": "DATA SENSITIVITY",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/stage_selection.json sections.1_level_1_parameters 1.15_data_sensitivity: personal-financial + personal; no payment card"
+  },
+  {
+   "id": "S3-L1-1.16",
+   "title": "CLIENT RELEASE LAG",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/stage_selection.json sections.1_level_1_parameters 1.16_client_release_lag: zero (one APK)"
+  },
+  {
+   "id": "S3-L1-1.17",
+   "title": "OUTBOUND NOTIFICATIONS",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/stage_selection.json sections.1_level_1_parameters 1.17_outbound_notifications: No webhooks; e-mail is a Stage 5 vendor call"
+  },
+  {
+   "id": "S3-L2-2.1",
+   "title": "STAGE 1 RULE",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "contracts/stage_selection.json sections.2_level_2_stage_rules stage_1_external_api: Yes (1.3 HTTP caller)"
+  },
+  {
+   "id": "S3-L2-2.2",
+   "title": "STAGE 2 RULE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/stage_selection.json sections.2_level_2_stage_rules stage_2_internal_layers: Yes"
+  },
+  {
+   "id": "S3-L2-2.3",
+   "title": "STAGE 3 RULE",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "contracts/stage_selection.json stage_3_inter_service: the checklist four are 1.1 No, 1.2 Yes, 1.6 mixed, 1.7 No → any No = skip; 1.9 No → no forced review (corrected in round 1)"
+  },
+  {
+   "id": "S3-L2-2.4",
+   "title": "STAGE 4 RULE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/stage_selection.json sections.2_level_2_stage_rules stage_4_async: No — in-process jobs only; payloads of the 8 jobs are documented in design/backend/async-jobs/ (see 4.2)"
+  },
+  {
+   "id": "S3-L2-2.5",
+   "title": "STAGE 5 RULE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/stage_selection.json sections.2_level_2_stage_rules stage_5_third_party: Yes, every vendor listed (reason text now Gmail API, no SMTP)"
+  },
+  {
+   "id": "S3-L2-2.6",
+   "title": "STAGE 6 RULE",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "contracts/stage_selection.json sections.2_level_2_stage_rules stage_6_component: Yes (1 real front end)"
+  },
+  {
+   "id": "S3-L2-2.7",
+   "title": "REAL-TIME ADDS STAGE 4",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/stage_selection.json sections.2_level_2_stage_rules added_rules_2026_12_16 2.7: real time No → no Stage 4"
+  },
+  {
+   "id": "S3-L2-2.8",
+   "title": "WEBHOOKS OUT ADD STAGE 4",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/stage_selection.json sections.2_level_2_stage_rules added_rules 2.8: no outbound webhooks"
+  },
+  {
+   "id": "S3-L2-2.9",
+   "title": "BFF RULE",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/stage_selection.json sections.2_level_2_stage_rules added_rules 2.9: one API, no BFF"
+  },
+  {
+   "id": "S3-L2-2.10",
+   "title": "MONOLITH FIRST DEFAULT",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/stage_selection.json sections.2_level_2_stage_rules added_rules 2.10: monolith first, 12 feature folders as module boundaries"
+  },
+  {
+   "id": "S3-L2-2.11",
+   "title": "STYLE CANDIDATES BY CONSUMER",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/stage_selection.json sections.2_level_2_stage_rules added_rules 2.11: REST vs GraphQL / gRPC chosen by the consumer (api_style_selection 1.1 options_considered)"
+  },
+  {
+   "id": "S3-L2-2.12",
+   "title": "COMPLIANCE SPLIT JUSTIFIED",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "contracts/stage_selection.json sections.2_level_2_stage_rules added_rules 2.12: 1.9 forces no isolation"
+  },
+  {
+   "id": "S3-L2-3.1",
+   "title": "EVERY STAGE DECIDED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/stage_selection.json sections.3_output_record 2.1: Stages 1–6 Yes/No with reasons"
+  },
+  {
+   "id": "S3-L2-3.2",
+   "title": "SKIP REASONS PRESENT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/stage_selection.json sections.3_output_record 2.2: Stage 3 and Stage 4 skip reasons present"
+  },
+  {
+   "id": "S3-L2-3.3",
+   "title": "OUTPUT LINE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/stage_selection.json sections.3_output_record 2.3_output_line"
+  },
+  {
+   "id": "S3-L2-3.4",
+   "title": "ONLY YES STAGES OPENED",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "only Yes stages have contract files (openapi.yaml, layer_contract, third_party_contract, components_contract); no asyncapi.yaml, no inter-service file"
+  },
+  {
+   "id": "S3-L2-3.5",
+   "title": "SIGNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/stage_selection.json sections.3_output_record 2.5_signature: Developer 2026-12-03; revision 1.1.0 PROVISIONAL (approval_record.revision_1_1_0)"
+  },
+  {
+   "id": "S3-L2-3.6",
+   "title": "ADR FOR SELECTION",
+   "verdict": "pass",
+   "note": "adapted",
+   "evidence": "contracts/stage_selection.json sections.3_output_record adr_note: the selection record is the decision record (options = Level 1 answers, reasons, signature), indexed in contracts/adr/README.md"
+  },
+  {
+   "id": "S3-L2-3.7",
+   "title": "REVISIT TRIGGERS",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/stage_selection.json sections.3_output_record revisit_triggers"
+  },
+  {
+   "id": "S3-L2-3.8",
+   "title": "STAGE OWNER & ORDER",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/stage_selection.json sections.3_output_record stage_owner_and_order"
+  },
+  {
+   "id": "S3-L2-3.9",
+   "title": "BOUNDARY MAP LABELLED",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/catalog.json boundaries A1…A11 each with contract + boundary_rules stage"
+  },
+  {
+   "id": "S3-L3-4.1",
+   "title": "MICROSERVICES BY FASHION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "absent: one engine process (Stage 3 = No)"
+  },
+  {
+   "id": "S3-L3-4.2",
+   "title": "HIDDEN ASYNC",
+   "verdict": "pass",
+   "note": "adapted",
+   "evidence": "absent as a gap: the 8 in-process jobs have no AsyncAPI file because no message crosses a process or a broker; their inputs, outputs, retries and job_run rows are documented in design/backend/async-jobs/ (async-catalog, async-detail)"
+  },
+  {
+   "id": "S3-L3-4.3",
+   "title": "VENDOR WITHOUT CONTRACT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "absent: every vendor call is in third_party_contract (11 sources, Google, GitHub)"
+  },
+  {
+   "id": "S3-L3-4.4",
+   "title": "ONE API FORCED ON ALL CLIENTS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "absent: one client; payloads shaped per screen"
+  },
+  {
+   "id": "S3-L3-4.5",
+   "title": "STYLE BY HYPE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "absent: REST chosen by the consumer"
+  },
+  {
+   "id": "S3-L3-4.6",
+   "title": "REAL-TIME UNDOCUMENTED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "absent: no WebSocket / SSE"
+  },
+  {
+   "id": "S3-L3-4.7",
+   "title": "STAGES NEVER REVISITED",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "absent: this revision re-ran Stage 0 against the current checklist (Gmail API change, IF-P1 decision); revisit triggers now written"
+  },
+  {
+   "id": "S3-L3-5.1",
+   "title": "LEVEL 1 ALL ANSWERED",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "1.1–1.17 all answered"
+  },
+  {
+   "id": "S3-L3-5.2",
+   "title": "ALL RULES AND RECORDS TICKED",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "groups 2–3 in contracts/stage_selection.json (stage rules, output record) and group 4 in its 3_output_record.common_selection_errors_checked_absent; FZ-1 now 1.1-1.17"
+  },
+  {
+   "id": "S3-L3-5.3",
+   "title": "STAGE LIST FROZEN",
+   "verdict": "pending",
+   "note": "signature",
+   "evidence": "stage list frozen and signed 2026-12-03; revision 1.1.0 (stage list unchanged) PROVISIONAL until the Developer re-signs; opens after both auditors"
+  }
+ ],
+ "round_1": {
+  "audited_commit": "d326e386",
+  "agy": "TAG: CT-CHECKLIST-B3 PASS-WITH-MINORS — 44/48 (1.3, 1.10, 2.6, 3.4 minor); confirms Stage 4 = No and the added revision",
+  "opencode": "TAG: CT-CHECKLIST-B3-OC FAIL — 44/48 (2.3 REAL; 1.6, 2.1, 5.2 minor); confirms Stage 4 = No and the added revision",
+  "dispositions": [
+   "2.3 REAL: Stage 3 reason rewritten with the checklist's four conditions; decision unchanged",
+   "1.3: browser calls the 2 OAuth redirects (CT-1, A10)",
+   "1.6: 7 workflows",
+   "1.10: apps/backend/src, apps/frontend/",
+   "2.1: IF-P1 closed",
+   "2.6: components_contract opened, script path",
+   "3.4: full list of opened files",
+   "5.2: group-4 checks recorded in the record, FZ-1 1.1-1.17",
+   "OC note: version_at_approval mismatch noted for re-signature"
+  ]
+ },
+ "round_2": {
+  "audited_commit": "df03eb3a",
+  "agy": "TAG: CT-CHECKLIST-B3R2 PASS — 8/8",
+  "opencode": "TAG: CT-CHECKLIST-B3R2-OC PASS-WITH-MINORS — 7/8 (1.3 row evidence still quoted the old claim; reworded)",
+  "result": "batch 3 closed — Stage 0 revision 1.1.0 PROVISIONAL until the Developer re-signs"
+ }
+}

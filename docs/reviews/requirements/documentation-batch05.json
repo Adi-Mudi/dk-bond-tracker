@@ -1,0 +1,138 @@
+{
+ "id": "requirements-documentation-batch05",
+ "title": "Requirements audit (step 4.2) — documentation checklist batch 5, Component Inventory groups 1 to 3",
+ "version": "0.1.1+files-moved-to-the-new-folder-plan",
+ "date": "2026-12-18",
+ "checklist": "tools/checklists/requirements/02_documentation.json",
+ "changed_files": [
+  "docs/planning/component-inventory.csv: now the source; 14 columns (Component ID split from the name; Status, Replaced by, Flutter widget, Design link, Used by features, Owner)",
+  "docs/planning/component-inventory.html: table and header line generated from the CSV (first six columns unchanged in order); CI.1 updated",
+  "docs/planning/asset-inventory.csv: new",
+  "docs/reviews/requirements/gen_handoff_files.py 1.2.0: component columns, component and asset checks, the view",
+  "docs/planning/handoff-record.md 0.5.0: §3 and new §9"
+ ],
+ "side_effect_check": "docs/reviews/fe-design/check_components.py reads the component HTML (cells 0, 2, 3): still passes; the back-end tools do not read it; back-end gen_coverage and gen_plans still fresh",
+ "observations": [
+  "feature-component-map.csv FEAT-194 names a component 'AA' that is in no inventory — for the Feature-Comp Map part",
+  "feature-inventory.csv FEAT-167 was corrected in batch 4"
+ ],
+ "findings": [],
+ "not_changed": "the front-end design; the component rows' names, sizes, sharing, variants, states and new-or-reused values; every design lock",
+ "rows": [
+  {
+   "id": "1.1",
+   "check": "FEATURE INVENTORY APPROVED",
+   "verdict": "partial",
+   "where": "documentation-batch04.json row 7.2",
+   "note": "the Feature Inventory exit is partial: no row is approved by the Developer yet"
+  },
+  {
+   "id": "1.2",
+   "check": "DESIGN SYSTEM VERSION KNOWN",
+   "verdict": "partial",
+   "where": "design/frontend/stitch/confirmed/essentials/; docs/reviews/fe-design/tokens.proposed.json",
+   "note": "the library is named (essentials E1–E22 and the 40-type kit), but the token set is still a proposal and no front-end lock version or tag exists yet (step 3.1)"
+  },
+  {
+   "id": "2.1",
+   "check": "ONE LIVING FILE FOR THE WHOLE APP",
+   "verdict": "pass",
+   "where": "docs/planning/component-inventory.csv; docs/planning/component-inventory.html (CI.1)",
+   "note": "FIXED: the CSV is the one living file (108 rows); the HTML is a generated view whose first six columns keep their order for docs/reviews/fe-design/check_components.py"
+  },
+  {
+   "id": "2.2",
+   "check": "COLUMNS FIXED",
+   "verdict": "pass",
+   "where": "docs/planning/component-inventory.csv; docs/planning/handoff-record.md §9",
+   "note": "all ten columns present (Component ID, Component, Size, Shared or page-specific, Variants, States, New or reused, Flutter widget, Design link, Owner), plus Status, Replaced by, Used by features, Drafted by"
+  },
+  {
+   "id": "2.3",
+   "check": "STABLE COMPONENT IDS",
+   "verdict": "pass",
+   "where": "docs/planning/component-inventory.csv Component ID; docs/planning/handoff-record.md §9",
+   "note": "the existing codes (E1–E22, KIT nn, page codes) are the stable IDs, unique (checked) and already used by the boards and the map; deviation: not renamed to CMP-NNN, so no reference breaks"
+  },
+  {
+   "id": "2.4",
+   "check": "LIFECYCLE STATUS",
+   "verdict": "pass",
+   "where": "docs/planning/component-inventory.csv Status, Replaced by",
+   "note": "NEW: proposed 79, stable 28, deprecated 1 (E7, names its replacement); the check refuses other values and a deprecated row without Replaced by"
+  },
+  {
+   "id": "2.5",
+   "check": "ASSET INVENTORY",
+   "verdict": "pass",
+   "where": "docs/planning/asset-inventory.csv",
+   "note": "NEW: Inter and JetBrains Mono (SIL OFL 1.1), Material Symbols Outlined (Apache 2.0), each with source and licence; the app icon is listed as open (OQ-04); the boards use no other images or illustrations"
+  },
+  {
+   "id": "3.1",
+   "check": "REUSED OR NEW PER COMPONENT",
+   "verdict": "pass",
+   "where": "docs/planning/component-inventory.csv New or reused, Used by features",
+   "note": "every row is marked reused (design system or kit) or NEW with the features it must be built before"
+  },
+  {
+   "id": "3.2",
+   "check": "COMPLETENESS AGAINST THE SCREEN",
+   "verdict": "partial",
+   "where": "front-end FE-D-11, FE-S-01; feature-component-map.csv FEAT-194",
+   "note": "FE-D-11: filter chips, the back bar and setting rows are drawn on several pages but in no list as shared; FE-S-01: some states are not drawn; the map names a component 'AA' for FEAT-194 that is in no inventory (to be fixed in the Feature-Comp Map part)"
+  },
+  {
+   "id": "3.3",
+   "check": "GROUPED BY SIZE",
+   "verdict": "pass",
+   "where": "docs/planning/component-inventory.csv Size; docs/planning/component-inventory.html CI-2",
+   "note": "every row is atom (27), molecule (57) or organism (24); the check refuses other values; CI-2 records the size conventions"
+  },
+  {
+   "id": "3.4",
+   "check": "REUSE MARKED",
+   "verdict": "partial",
+   "where": "docs/planning/component-inventory.csv Shared or page-specific; FE-D-11; docs/planning/component-inventory.html CI-3",
+   "note": "every row says shared (25) or its page (83), but FE-D-11 says the three shared lists disagree (22 / 40 / 25; docs/reviews/fe-design/shared-components.proposed.json waits for approval) and CI-3 says the status pill needs one visual check that it looks the same everywhere"
+  },
+  {
+   "id": "3.5",
+   "check": "VARIANTS, NOT COPIES",
+   "verdict": "pass",
+   "where": "docs/planning/component-inventory.csv Variants; docs/planning/component-inventory.html CI-4",
+   "note": "variants are folded into one row (E1 absorbs W12, G6, D11, S10; S1 absorbs S3, S5, S7, B3; the chip family; KIT19 absorbs D2, A1, Q2)"
+  },
+  {
+   "id": "3.6",
+   "check": "INDEPENDENT",
+   "verdict": "partial",
+   "where": "docs/planning/component-inventory.html CI-5",
+   "note": "CI-5 lists independence violations still to fix before build (goal-specific wording in E3, E5, E7, E10; W9, W15, S8, Q5–Q8, B5, FA1)"
+  },
+  {
+   "id": "3.7",
+   "check": "STATES COVERED",
+   "verdict": "partial",
+   "where": "docs/planning/component-inventory.csv States; front-end FE-S-01",
+   "note": "every row lists states, but many carry the same general list (default, loading, empty, error, permission) rather than the states drawn for that component, and FE-S-01 says some are not drawn"
+  },
+  {
+   "id": "3.8",
+   "check": "NEW ONES FLAGGED",
+   "verdict": "pass",
+   "where": "docs/planning/component-inventory.csv Status, New or reused, Used by features",
+   "note": "79 new components are proposed and say 'build before feature' with the feature IDs"
+  }
+ ],
+ "counts": {
+  "partial": 6,
+  "pass": 9
+ },
+ "result": "batch 5 CLOSED 2026-12-18 (both auditors PASS in round 1); documentation checklist 98 of 368",
+ "round_1": {
+  "commit": "49587837",
+  "agy": "TAG: RQ-DOC-B5 PASS — 15/15, no findings",
+  "opencode": "TAG: RQ-DOC-B5-OC PASS — 15/15, no findings"
+ }
+}

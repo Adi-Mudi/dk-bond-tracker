@@ -1,0 +1,124 @@
+{
+  "id": "backend-integrations-pass2-review",
+  "kind": "review_record",
+  "standard": "IEEE 1028-2008 · ISO/IEC 20246",
+  "checkpoint": "S8-L6-14.19",
+  "stage": 6,
+  "version": "1.1.1+files-moved-to-the-new-folder-plan",
+  "reviewers": [
+    {
+      "name": "AGY (Antigravity CLI)",
+      "role": "security reviewer (Security Plan roles) and auditor",
+      "terminal": "t29h"
+    },
+    {
+      "name": "OpenCode",
+      "role": "auditor",
+      "terminal": "t29j"
+    }
+  ],
+  "brief": "docs/reviews/be-design/batch09_brief.md (sections 0–8, identical for both)",
+  "approval": {
+    "name": "Adi-Mudi",
+    "role": "Developer",
+    "date": "2026-12-15",
+    "status": "PROVISIONAL — recorded under the Developer's delegation of 2026-12-14; final sign-off at the end"
+  },
+  "rounds": [
+    {
+      "round": "P1-1",
+      "commit": "2ae78f5a",
+      "scope": "pass 1 (17) + CX-S6-1/2, D6-1…5",
+      "AGY": "FAIL 16/0/1 + 2 REAL items",
+      "OpenCode": "FAIL 16/1/0",
+      "findings": [
+        "2.1 walkthrough record (REAL)",
+        "CX-S6-1 reference and missing guard (REAL)",
+        "D6-3 client type unnamed (REAL)",
+        "1.13 structure note (MINOR)"
+      ],
+      "status": "fixed with the lock (16e40615)"
+    },
+    {
+      "round": "A-1",
+      "commit": "37601e96",
+      "scope": "pass 1 re-check (7) + group 3 (19)",
+      "AGY": "FAIL 23/3/0",
+      "OpenCode": "PASS-WITH-MINORS 26/0/0",
+      "findings": [
+        "3.2 Gmail in-call retry vs Stage 4 (REAL) → CX-S6-3",
+        "3.17 one host per source (REAL)",
+        "3.13 bz2 (MINOR)",
+        "self-caught: breaker vs Stage 4 backoff"
+      ],
+      "status": "fixed"
+    },
+    {
+      "round": "B-1",
+      "commit": "3403f691",
+      "scope": "re-check (5) + groups 4–5 (37)",
+      "AGY": "PASS 42/42",
+      "OpenCode": "PASS 42/42",
+      "status": "clean"
+    },
+    {
+      "round": "C-1",
+      "commit": "02b43379",
+      "scope": "groups 6–9 (22)",
+      "AGY": "FAIL 21/1/0",
+      "OpenCode": "FAIL 19/3/0",
+      "findings": [
+        "7.6 stored codes and 429 rule (REAL; also self-caught)",
+        "6.5 count, 8.1 ADR claim (MINOR)"
+      ],
+      "status": "fixed"
+    },
+    {
+      "round": "D-1",
+      "commit": "150e9b89",
+      "scope": "re-check (5) + groups 10–13 (24)",
+      "AGY": "PASS-WITH-MINORS 27/2/0",
+      "OpenCode": "PASS-WITH-MINORS 28/1/0",
+      "findings": [
+        "11.5 HO-S6-02 not extended (MINOR)",
+        "12.5 citation (MINOR)"
+      ],
+      "status": "fixed"
+    },
+    {
+      "round": "E-1",
+      "commit": "b953c6d0",
+      "scope": "11.5, 12.5 + group 14 (19)",
+      "AGY": "PASS 21/21",
+      "OpenCode": "PASS-WITH-MINORS 20/1/0",
+      "findings": [
+        "14.2 per-source-per-day alert rule had no mechanism (MINOR)"
+      ],
+      "status": "fixed; re-check carried into the Stage 7 pass 1 brief"
+    }
+  ],
+  "corrections_to_earlier_stages": [
+    "CX-S6-1 async-catalog / async-detail 5.2: Gmail API for both feedback routes; no attempt without a grant",
+    "CX-S6-2 async-catalog midnightJobRun: revoke-pending retry",
+    "CX-S6-3 async-detail 6.2: one Gmail call per attempt; next_retry_at is the breaker"
+  ],
+  "resolved_from_earlier_stages": [
+    "HO-S5-01 by D6-4 (SecretStore port; bridge → HO-S6-01)",
+    "HO-S5-02 by D6-5",
+    "HO-S5-03 by D6-2, D6-3"
+  ],
+  "handoffs": [
+    "HO-S6-01 → Stage 8: SecretStore bridge; start-up revoke retry",
+    "HO-S6-02 → Stage 7: outbound_call, fetch_summary, source events, debug artifacts, integration metrics",
+    "HO-S6-03 → DB lane: data_source.cache_hours seed per DS-04"
+  ],
+  "open_items": [
+    "OI-S6-01 (Developer): Security Plan ROPA — feedback mail carries the owner's address and text"
+  ],
+  "gate": {
+    "met": "yes — all 141 checkpoints of subtab 8 audited by both auditors (pass 1 20, pass 2 121); the one open MINOR (14.2) fixed and carried to the next round's re-check",
+    "status": "PROVISIONAL — Developer sign-off at the end",
+    "opens": "Stage 7 Errors & logs (subtab 9)",
+    "date": "2026-12-15"
+  }
+}

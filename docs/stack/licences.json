@@ -1,0 +1,98 @@
+{
+ "id": "licence-rules",
+ "version": "0.1.6+update-bot-and-secret-store",
+ "date": "2026-12-21",
+ "owner": "Claude (tech lead); exceptions: the Developer",
+ "allowed_in_the_app": [
+  "MIT",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "Apache-2.0",
+  "MPL-2.0",
+  "PSF-2.0",
+  "ZPL-2.1",
+  "ISC",
+  "Zlib",
+  "Unicode-3.0",
+  "blessing (public domain)",
+  "OFL-1.1"
+ ],
+ "exceptions": [
+  {
+   "licence": "FSL-1.1-ALv2",
+   "component": "Liquibase",
+   "only": "CI, never shipped",
+   "decision": "docs/adr/0005-fixed-tools.json"
+  },
+  {
+   "licence": "AGPL-3.0-only",
+   "component": "DrawDB (drawdb-mcp build)",
+   "only": "drawing, never shipped",
+   "decision": "docs/adr/0005-fixed-tools.json"
+  },
+  {
+   "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
+   "component": "JDK",
+   "only": "build tool, never shipped",
+   "decision": "docs/adr/0022-android-toolchain.json"
+  },
+  {
+   "licence": "service terms",
+   "component": "Stitch",
+   "only": "design tool, never shipped",
+   "decision": "docs/adr/0005-fixed-tools.json"
+  },
+  {
+   "licence": "Android SDK terms",
+   "component": "NDK",
+   "only": "build tool",
+   "decision": "docs/adr/0022-android-toolchain.json"
+  },
+  {
+   "licence": "GPL-3.0-or-later",
+   "component": "ShellCheck",
+   "only": "build tool, never shipped",
+   "decision": "docs/adr/0031-workflow-check.json"
+  },
+  {
+   "licence": "GitHub CodeQL terms",
+   "component": "CodeQL",
+   "only": "runs on GitHub, never shipped",
+   "decision": "docs/adr/0030-code-security-scan.json"
+  },
+  {
+   "licence": "Android SDK terms",
+   "component": "apksigner (Android build-tools)",
+   "only": "build tool on GitHub, never shipped",
+   "decision": "docs/adr/0032-app-signing.json"
+  },
+  {
+   "licence": "GitHub terms",
+   "component": "Dependabot",
+   "only": "runs on GitHub, never shipped",
+   "decision": "docs/adr/0033-update-bot.json"
+  },
+  {
+   "licence": "GitHub terms",
+   "component": "GitHub encrypted secrets and environments",
+   "only": "runs on GitHub, never shipped",
+   "decision": "docs/adr/0034-secret-store.json"
+  }
+ ],
+ "rules": [
+  "a new licence in the app needs a decision record before it is added",
+  "the app shows every licence on the About page (Flutter licence page plus the Python packages)",
+  "a licence change in a new version stops the upgrade until it is reviewed"
+ ],
+ "ci_check": "make security (engine and Android, OSV-Scanner) and make lint (app, config/scripts/check_licences.py), on every pull request",
+ "contribution": "we use open source packages unchanged; a fix sent back to a project contains no code or data of this app and needs the Developer's yes first; this app itself is open source under the MIT licence (docs/adr/0027-open-source.json)",
+ "notice_sources": [
+  {
+   "component": "flet-libyaml 0.2.5",
+   "licence": "MIT",
+   "why": "the package itself ships no licence file; it packs the C library LibYAML",
+   "notice": "LibYAML licence file, https://github.com/yaml/libyaml/blob/0.2.5/License",
+   "used_by": "config/settings/security/osv-scanner.toml and the licence list of the app (About page)"
+  }
+ ]
+}

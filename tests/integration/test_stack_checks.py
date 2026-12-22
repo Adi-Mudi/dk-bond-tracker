@@ -1,0 +1,128 @@
+"""The stack checkers must catch planted mistakes (first set: review round 1 of implementation step 2)."""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+
+
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def write(path, text):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+REG, MATRIX, B = "docs/stack/stack-register.json", "docs/stack/decision-matrix.json", "apps/backend/"
+
+
+class StackChecks(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        reg = json.loads(read(os.path.join(ROOT, REG)))
+        files = {w["file"] for c in reg["components"] for w in c["found_in"]} | {c["decision"].split(" (")[0] for c in reg["components"]}
+        files |= {"docs/stack/" + f for f in os.listdir(os.path.join(ROOT, "docs/stack"))} | {"docs/adr/" + f for f in os.listdir(os.path.join(ROOT, "docs/adr"))}
+        files |= {B + f for f in ("requirements.txt", "requirements-dev.txt", "requirements.lock", "requirements-dev.lock", "requirements-android.lock", "constraints-android.txt")}
+        files |= {"tools/stack/check_stack.py", "tools/stack/gen_decisions.py"}
+        for f in files:
+            if os.path.isfile(os.path.join(ROOT, f)):
+                os.makedirs(os.path.dirname(os.path.join(self.dir.name, f)), exist_ok=True)
+                shutil.copy(os.path.join(ROOT, f), os.path.join(self.dir.name, f))
+
+    def run_check(self, tool, arg):
+        r = subprocess.run([sys.executable, "-B", os.path.join(self.dir.name, "tools/stack", tool), arg], capture_output=True, text=True)
+        self.assertNotIn("Traceback", r.stderr)
+        return r.returncode, r.stdout
+
+    def caught(self, tool, arg, path, change, words):
+        """Applies change(text) to one file, expects a failure that names the mistake, then restores the file."""
+        p = os.path.join(self.dir.name, path)
+        old = read(p) if os.path.exists(p) else None
+        new = change(old)
+        self.assertNotEqual(new, old, "the planted change did nothing")
+        write(p, new)
+        code, out = self.run_check(tool, arg)
+        os.remove(p) if old is None else write(p, old)
+        self.assertEqual(code, 1, out)
+        self.assertIn(words, out)
+
+    @staticmethod
+    def component(cid, **fields):
+        def change(text):
+            d = json.loads(text)
+            next(c for c in d["components"] if c["id"] == cid).update(fields)
+            return json.dumps(d)
+        return change
+
+    @staticmethod
+    def area(**fields):
+        def change(text):
+            d = json.loads(text)
+            d["areas"][0].update(fields)
+            return json.dumps(d)
+        return change
+
+    def test_real_files_pass(self):
+        for tool, arg in (("check_stack.py", "--lock"), ("gen_decisions.py", "--check")):
+            code, out = self.run_check(tool, arg)
+            self.assertEqual(code, 0, out)
+
+    def test_register_mistakes(self):
+        c = self.component
+        cases = [
+            (REG, c("ST-07", decision="docs/adr/none.json"), "does not exist"),
+            (REG, c("ST-07", decision="docs/adr/0005-fixed-tools.json"), "does not name this component"),
+            (REG, c("ST-07", version="latest"), "not an exact version"),
+            (REG, c("ST-07", licence="GPL-3.0-only"), "not allowed"),
+            (REG, c("ST-05", scope="app"), "not allowed"),
+            (REG, c("ST-07", found_in=[], note=""), "no file names it"),
+            (REG, c("ST-07", name="other"), "package flask"),
+            (REG, c("ST-07", owner=" "), "no owner"),
+            ("apps/frontend/pubspec.yaml", lambda t: t + "\ndependency_overrides:\n  http: 1.6.0\n", "dependency_overrides"),
+            (B + "requirements-android.lock", lambda t: t.replace("flet-libyaml==0.2.5", "flet-libyaml==0.2.6"), "flet-libyaml"),
+            (B + "requirements-dev.lock", lambda t: t + "leftpad==1.0 \\\n    --hash=sha256:" + "0" * 64 + "\n", "leftpad==1.0 was not written by uv"),
+            (REG, c("ST-07", status="pending"), "1 pending"),
+            (B + "requirements.txt", lambda t: t + "leftpad==1.0\n", "package leftpad"),
+            (B + "requirements.txt", lambda t: t + "leftpad>=1.0\n", "not an exact pin"),
+            ("apps/frontend/pubspec.yaml", lambda t: t.replace("  http: 1.7.0", "  http: 1.7.0\n  dio: 5.9.0"), "package dio"),
+            (B + "requirements.lock", lambda t: t.replace("idna==", "idna==9"), "idna"),
+            (B + "constraints-android.txt", lambda t: t.replace("idna==", "idna==9"), "idna"),
+            (B + "requirements-android.lock", lambda t: t.replace("idna==", "idna==9"), "idna"),
+            (B + "requirements-android.lock", lambda t: re.sub(r"(?m)(^idna==\S+)[^\n]*\n(?:    --hash.*\n)+", r"\1\n", t), "has no hash"),
+        ]
+        for path, change, words in cases:
+            with self.subTest(words=words, path=path):
+                self.caught("check_stack.py", "--lock", path, change, words)
+
+    def test_matrix_mistakes(self):
+        def weights(text):
+            d = json.loads(text)
+            for i, k in enumerate(d["criteria"]):
+                k["weight"] = 0 if i else 100
+            return json.dumps(d)
+        first = json.loads(read(os.path.join(ROOT, MATRIX)))["areas"][0]
+        chosen = first["chosen"]
+        cases = [
+            (MATRIX, self.area(why=""), "why is empty"),
+            (MATRIX, self.area(risk=" "), "risk is empty"),
+            (MATRIX, self.area(options={chosen: first["options"][chosen]}), "at least two options"),
+            (MATRIX, self.area(options={**first["options"], chosen: [99, 5, 5, 5, 5]}), "from 1 to 5"),
+            (MATRIX, weights, "weights must"),
+            ("docs/adr/0099-orphan.json", lambda t: '{"generated_by": "tools/stack/gen_decisions.py"}', "has no area"),
+        ]
+        for path, change, words in cases:
+            with self.subTest(words=words):
+                self.caught("gen_decisions.py", "--check", path, change, words)
+
+
+if __name__ == "__main__":
+    unittest.main()

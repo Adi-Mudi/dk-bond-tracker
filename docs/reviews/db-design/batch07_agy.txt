@@ -1,0 +1,113 @@
+  1. Audited commit: 1c2b169cb6d8807221889f334fe901b9f6083918 (branch db-claude, frozen design tag v0.5.1-db-claude-physical; read-only checks verified: python3 -B -m unittest discover -s
+  design/db/physical/tests -p "test_*.py" → 73 tests OK incl. test_p5_storage.py 5/5; python3 -B db/tools/build_changelog.py --check → drift: none; python3 -B design/db/tools/gen_docs.py --check →
+  stale: none; check_levels.py physical → errors 0).
+  2. Verdict lines (56 / 56 checkpoints):
+  • PASS: S9-1.1, S9-1.2, S9-1.4, S9-1.5, S9-2.1, S9-2.2, S9-2.3, S9-2.4, S9-3.1, S9-3.2, S9-4.2, S9-4.4, S9-5.7, S9-6.1, S9-6.2, S9-6.4, S9-6.6, S9-6.7, S9-8.2, S9-9.1, S9-9.2, S9-9.5
+  • PARTIAL: S9-1.3, S9-1.6, S9-1.7, S9-3.3, S9-3.5, S9-4.1, S9-4.3, S9-6.8, S9-7.1, S9-7.2, S9-7.3, S9-7.4, S9-7.5, S9-8.1, S9-8.3, S9-8.4, S9-9.3, S9-9.4, S9-9.6
+  • FAIL: (none)
+  • N/A: S9-3.4 (single-user personal-use app with no third-party legal-hold process per design/db/inputs/inputs_baseline.md §8–§9 and IN-08 erasure_map.legal_hold), S9-3.6 (no anonymised datasets
+  or analytics copies exist; hard delete + secure_delete used per design/db/adr/0003-delete-policy.md and design/db/inputs/inputs_baseline.md §2/§9), S9-4.5 (single-user personal tool exempt under
+  DPDP Act s. 3(c)(i); owner explicitly ruled out CSV/data export ST-D1 in design/db/inputs/inputs_baseline.md §5/§9, with all stored data visible in-app), S9-4.6 (single-owner local tool;
+  rectification is governed by deliberate product rules DBC-22/23/24 in design/db/inputs/inputs_baseline.md §9, and GDPR Art. 18 multi-tenant processing restriction flags do not apply per IN-08
+  erasure_map.restriction_flag), S9-5.1 (embedded single-process SQLite has no DB user accounts/logins; sandbox + single repository layer per design/db/governance/access-roles.md), S9-5.2 (SQLite
+  has no SQL GRANT/REVOKE/PUBLIC privileges per design/db/governance/access-roles.md and design/db/verification/access-baseline.csv), S9-5.3 (explicitly N/A for a single-user, single-device app per
+  design/db/adr/0004-no-tenancy.md), S9-5.4 (no multi-tenancy or shared tables per design/db/adr/0004-no-tenancy.md), S9-5.5 (no DB grants or multi-user staff access exist in single-user SQLite per
+  design/db/governance/access-roles.md), S9-5.6 (no admin/superuser or break-glass DB accounts exist per design/db/governance/access-roles.md), S9-5.8 (SQLite has no DB accounts/SSO; app access
+  uses Android device/biometric lock per design/db/governance/access-roles.md), S9-6.3 (no central production DB or production-to-non-prod copy pipeline exists; user data stays on-device per
+  design/db/governance/access-roles.md), S9-6.5 (single-user embedded SQLite has no logins/grants or off-host SIEM log shipping per design/db/governance/access-roles.md and
+  design/db/adr/0004-no-tenancy.md), S9-6.9 (no DB logins, grant changes, or data exports ST-D1 per design/db/governance/access-roles.md), S9-8.5 (single-device local app where engine and SQLite
+  share the same device OS UTC clock per design/db/conventions.md §1 and IN-08 local_security_logging)
+  (Key PASS evidence: design/db/governance/classification.csv, design/db/governance/access-roles.md, design/db/governance/retention-and-erasure.md, design/db/governance/quality-rules.md,
+  design/db/governance/control-map.md, design/db/inputs/inputs_baseline.md §2/§9/§11/§17/§20, design/db/physical/P5_storage_security.md, design/db/seed-data-plan.md,
+  design/db/standards_register.md, design/db/physical/tests/test_p5_storage.py.)
+  3. Findings table (0 FAIL + 19 PARTIAL = 19 rows, most important first):
+   #  │ id     │ PARTIAL/FAIL │ what is missing or wrong                                        │ evidence looked at                                │ suggested fix (which file)
+  ────┼────────┼──────────────┼─────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────┼────────────────────────────────────────────────
+   1  │ S9-9.6 │ PARTIAL      │ All 5 design/db/governance/ files exist with 0 FAILs, but 18    │ design/db/governance/,                            │ Close the PARTIAL items below and record S9
+      │        │              │ PARTIAL governance/quality/lineage/breach items remain open and │ design/db/DESIGN_JOURNEY.md Part 4                │ Governance gate sign-off
+      │        │              │ no standalone S9 Governance gate sign-off exists                │                                                   │
+   2  │ S9-1.6 │ PARTIAL      │ field_register.csv and P4_derived_data_views.md §2 map columns  │ design/db/coverage/field_register.csv,            │ Add a critical-column source -> table ->
+      │        │              │ to API/view outputs, but there is no updated column-level       │ design/db/physical/P4_derived_data_views.md §2,   │ report lineage table for the 17-table schema
+      │        │              │ source -> table -> report lineage in design/db/governance/ (IN- │ legacy/.../dk_bond_tracker_security_plan_v1.json  │ under design/db/governance/ (or coverage/)
+      │        │              │ 08 data_lineage still references retired                        │                                                   │
+      │        │              │ bonds/payment_ledger/financial_goals tables)                    │                                                   │
+   3  │ S9-6.8 │ PARTIAL      │ standards_register.md D29 cites parameterised SQL and           │ design/db/standards_register.md D29,              │ Add the mandatory parameterised-SQL + allow-
+      │        │              │ test_p2_rules.py uses parameterised queries, but                │ design/db/physical/P5_storage_security.md §3–§4,  │ list rule to
+      │        │              │ P5_storage_security.md §3–§4 and governance/control-map.md do   │ design/db/governance/control-map.md               │ design/db/physical/P5_storage_security.md §3
+      │        │              │ not write the explicit parameterised-SQL and dynamic-identifier │                                                   │ and design/db/governance/control-map.md
+      │        │              │ allow-list rule for the backend repository layer                │                                                   │
+   4  │ S9-9.3 │ PARTIAL      │ IN-08 breach_response records decider (Developer) and           │ legacy/.../dk_bond_tracker_security_plan_v1.json  │ Add an updated breach-response section
+      │        │              │ 72h/owner-notice rationale, but names retired tables (bonds,    │ breach_response, design/db/governance/            │ covering the 17-table schema
+      │        │              │ payment_ledger) and no updated breach-response record for the   │                                                   │ (app_settings.email_address, feedback_outbox,
+      │        │              │ 17-table schema exists under design/db/governance/              │                                                   │ etc.) under design/db/governance/
+   5  │ S9-9.4 │ PARTIAL      │ inputs_baseline.md §9 and IN-08 processors_art28 establish      │ design/db/inputs/inputs_baseline.md §9,           │ Add a short Art. 28 processor/sub-processor
+      │        │              │ there are no cloud processors/servers for user DB data, but     │ legacy/.../dk_bond_tracker_security_plan_v1.json  │ note under design/db/governance/
+      │        │              │ design/db/governance/ has no updated processor/sub-processor    │ processors_art28                                  │
+      │        │              │ note covering the current schema and optional feedback routes   │                                                   │
+      │        │              │ (email/github)                                                  │                                                   │
+   6  │ S9-4.1 │ PARTIAL      │ retention-and-erasure.md and inputs_baseline.md §9 map DB       │ design/db/governance/retention-and-erasure.md,    │ Expand design/db/governance/retention-and-
+      │        │              │ classes, whole bonds.db, and Drive backup, but                  │ design/db/inputs/inputs_baseline.md §9,           │ erasure.md with Android Keystore tokens, -
+      │        │              │ design/db/governance/ does not list Android Keystore tokens, -  │ legacy/.../dk_bond_tracker_security_plan_v1.json  │ wal/-shm, and app logs
+      │        │              │ wal/-shm sidecars, and app logs in one updated 17-table erasure │                                                   │
+      │        │              │ map (IN-08 erasure_map names retired tables)                    │                                                   │
+   7  │ S9-4.3 │ PARTIAL      │ retention-and-erasure.md records the restore guard and owner-   │ design/db/governance/retention-and-erasure.md,    │ Document the single-user Drive backup
+      │        │              │ initiated cryptographic erase of Drive backups, but Drive       │ design/db/physical/P5_storage_security.md §6      │ retention/rotation expectation and manual-
+      │        │              │ backups have no maximum expiry window or erasure-replay log if  │                                                   │ restore check in
+      │        │              │ an older backup is manually restored                            │                                                   │ design/db/governance/retention-and-erasure.md
+   8  │ S9-3.3 │ PARTIAL      │ inputs_baseline.md §8 lists retention for all 17 tables and     │ design/db/governance/retention-and-erasure.md,    │ Add goal and update_check explicitly to
+      │        │              │ retention-and-erasure.md maps classes and purge jobs, but       │ design/db/inputs/inputs_baseline.md §8            │ design/db/governance/retention-and-erasure.md
+      │        │              │ retention-and-erasure.md omits goal and update_check by name    │                                                   │
+   9  │ S9-3.5 │ PARTIAL      │ inputs_baseline.md §9 cites consent for email, feedback, and    │ design/db/inputs/inputs_baseline.md §9,           │ Record the single-user consent/withdrawal note
+      │        │              │ Drive backup and bond_position.limit_override_acknowledged_at   │ design/db/dictionary.md,                          │ for app_settings toggles (is_email_alert_on,
+      │        │              │ timestamps limit overrides, while app_settings stores only      │ legacy/.../dk_bond_tracker_security_plan_v1.json  │ is_drive_connected) in
+      │        │              │ current flags without consent timestamp/text version (noted in  │                                                   │ design/db/governance/retention-and-erasure.md
+      │        │              │ IN-08 as single-user local settings)                            │                                                   │
+   10 │ S9-8.1 │ PARTIAL      │ standards_register.md D6, L4 B11, and P0 §5/P1 §1 establish     │ design/db/standards_register.md D6,               │ Create design/db/coverage/history-and-audit.md
+      │        │              │ append-only history tables (instrument_change, change_log) and  │ design/db/logical/L4_integrity_rules.md B11,      │ covering all 17 tables
+      │        │              │ created_at/updated_at on 14 tables, but no per-table history-   │ design/db/coverage/                               │
+      │        │              │ and-audit register states the history choice and reason for all │                                                   │
+      │        │              │ 17 tables                                                       │                                                   │
+   11 │ S9-8.3 │ PARTIAL      │ change_log and instrument_change capture who/source, when,      │ design/db/dictionary.md, contracts/shared-        │ Record why request_id is omitted (single-
+      │        │              │ action/field, old/new values, are append-only (B11), and have   │ conventions.json                                  │ process local app; shared-conventions.json
+      │        │              │ retention set, but neither table includes a request_id column   │                                                   │ omits success correlation headers) in history-
+      │        │              │                                                                 │                                                   │ and-audit.md
+   12 │ S9-8.4 │ PARTIAL      │ B11 triggers enforce append-only immutability inside SQLite     │ design/db/physical/P2_constraints_triggers.md §5, │ Document single-user off-host tamper-evidence
+      │        │              │ (allowing only watching-entry Remove per DBC-22) and P5 Drive   │ design/db/physical/P5_storage_security.md §6,     │ posture (no server WORM; Drive SHA-256 backup)
+      │        │              │ backups carry SHA-256 hashes, but audit rows inside bonds.db    │ legacy/.../dk_bond_tracker_security_plan_v1.json  │ in design/db/governance/control-map.md
+      │        │              │ are not hash-chained or shipped to off-host write-once storage  │                                                   │
+   13 │ S9-7.1 │ PARTIAL      │ governance/quality-rules.md selects Accuracy, Completeness,     │ design/db/governance/quality-rules.md             │ Map ISO/IEC 25012 quality characteristics per
+      │        │              │ Consistency, and Currentness from ISO/IEC 25012 (plus           │                                                   │ critical table in
+      │        │              │ Uniqueness), but does not map chosen characteristics per        │                                                   │ design/db/governance/quality-rules.md
+      │        │              │ critical table                                                  │                                                   │
+   14 │ S9-7.2 │ PARTIAL      │ quality-rules.md sets 100% targets enforced by DDL constraints, │ design/db/governance/quality-rules.md             │ Add runtime/startup quality check queries and
+      │        │              │ quick_check/foreign_key_check, and 73 unit tests, but defines   │                                                   │ thresholds (including Currentness) in
+      │        │              │ no runtime measurement queries/jobs for quality thresholds      │                                                   │ design/db/governance/quality-rules.md
+      │        │              │ (e.g. Currentness)                                              │                                                   │
+   15 │ S9-7.3 │ PARTIAL      │ P5 §3 and L4 §5 enforce fail-fast refusal with no silent drops  │ design/db/governance/quality-rules.md,            │ Document the failed-quality issue/quarantine
+      │        │              │ or silent repairs, and P7 #2 handles fetch-merge B1 errors, but │ design/db/physical/P5_storage_security.md §3,     │ path with owner (Developer) in
+      │        │              │ quality-rules.md does not document a failed-rule                │ design/db/physical/P7_review_freeze.md §2         │ design/db/governance/quality-rules.md
+      │        │              │ issue/quarantine workflow with owner and fix-by date            │                                                   │
+   16 │ S9-7.4 │ PARTIAL      │ Open by phase: first real load cannot be profiled before the    │ design/db/governance/quality-rules.md,            │ Record first-real-load quality profiling
+      │        │              │ build/device run (inputs_baseline.md §17 O6, due build step 8), │ design/db/inputs/inputs_baseline.md §17 O6        │ (owner: backend lane + Developer, due: build
+      │        │              │ and quality-rules.md does not yet record the baseline profiling │                                                   │ step 8) in design/db/governance/quality-
+      │        │              │ step with owner and due point (IN-08 baseline_profile covered   │                                                   │ rules.md
+      │        │              │ retired legacy upgrade only)                                    │                                                   │
+   17 │ S9-7.5 │ PARTIAL      │ quality-rules.md names the Owner (Developer) and automated test │ design/db/governance/quality-rules.md             │ Define the quality scorecard review cadence
+      │        │              │ checks, but defines no 30-day quality scorecard or trend        │                                                   │ (or single-user on-device exemption/check) in
+      │        │              │ reporting cadence                                               │                                                   │ design/db/governance/quality-rules.md
+   18 │ S9-1.7 │ PARTIAL      │ dictionary.md, classification.csv, retention-and-erasure.md,    │ design/db/dictionary.md,                          │ Emit per-table owner, classification,
+      │        │              │ and inputs_baseline.md §8 record owner, classification,         │ design/db/tools/gen_docs.py,                      │ retention, and lineage link in dictionary() in
+      │        │              │ retention, and field links separately, but dictionary.md table  │ design/db/governance/classification.csv           │ design/db/tools/gen_docs.py
+      │        │              │ headings do not register classification, retention, and lineage │                                                   │
+      │        │              │ link per table                                                  │                                                   │
+   19 │ S9-1.3 │ PARTIAL      │ dictionary.md covers most of the 205 columns with naming-       │ design/db/dictionary.md, design/db/coverage/      │ Fill missing column definitions in DrawDB MCP
+      │        │              │ compliant names, but ~15 columns carry only bare domain: tags   │                                                   │ (regenerating dictionary.md) and create data-
+      │        │              │ without definitions and data-requirements-inventory.csv does    │                                                   │ requirements-inventory.csv
+      │        │              │ not exist                                                       │                                                   │
+  4. Counts:
+  • PASS: 22
+  • PARTIAL: 19
+  • FAIL: 0
+  • N/A: 15
+  • Total: 56
+  TAG: DB-CHECKLIST-B7 PASS-WITH-MINORS

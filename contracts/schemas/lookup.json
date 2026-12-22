@@ -7,10 +7,27 @@
  "additionalProperties": false,
  "required": [
   "isin",
-  "state"
+  "state",
+  "company",
+  "rating",
+  "agency",
+  "issuerType",
+  "couponPercent",
+  "faceValue",
+  "payoutCycle",
+  "secured",
+  "maturityDate",
+  "creditDay",
+  "listingStatus",
+  "duplicateInWatchlist",
+  "existingBroker",
+  "isinLocked",
+  "identitySource",
+  "staleData"
  ],
  "properties": {
   "isin": {
+   "description": "ISIN that was looked up.",
    "$ref": "../shared-conventions.json#/$defs/Isin"
   },
   "state": {
@@ -51,7 +68,15 @@
    "description": "Rating agency enum (crisil|icra|care|acuite|indiaRatings|other)."
   },
   "issuerType": {
-   "$ref": "../shared-conventions.json#/$defs/IssuerType"
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/IssuerType"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Instrument type; null when offline/notFound (WL-C4)."
   },
   "couponPercent": {
    "type": [
@@ -62,12 +87,44 @@
    "maximum": 100,
    "description": "Annual coupon rate in percent (a rate, not Money)."
   },
-  "maturityDate": {
+  "faceValue": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/Money"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Face/par value fact for the Economics section (WL-C4)."
+  },
+  "payoutCycle": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/PayoutCycle"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Payout frequency fact: monthly | quarterly | annual (WL-C4)."
+  },
+  "secured": {
    "type": [
-    "string",
+    "boolean",
     "null"
    ],
-   "maxLength": 10,
+   "description": "Secured flag fact for the Economics section (WL-C4)."
+  },
+  "maturityDate": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DateUtc"
+    },
+    {
+     "type": "null"
+    }
+   ],
    "description": "Maturity date (YYYY-MM-DD UTC)."
   },
   "creditDay": {
@@ -77,10 +134,33 @@
    ],
    "minimum": 1,
    "maximum": 31,
-   "description": "Interest credit day of month (1..31)."
+   "description": "Interest credit day of month (1..31) — auto-derived when the provider exposes it (WL-C8, read-only AUTO)."
   },
   "listingStatus": {
-   "$ref": "../shared-conventions.json#/$defs/ListingStatus"
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/ListingStatus"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Listing status; null when offline/notFound (WL-C4)."
+  },
+  "duplicateInWatchlist": {
+   "type": [
+    "boolean",
+    "null"
+   ],
+   "description": "True when a bond with the SAME ISIN + SAME broker already exists (DBC-01: the same ISIN at a DIFFERENT broker is allowed while nothing of the company is bought). A missing/null broker matches only entries whose broker is also null."
+  },
+  "existingBroker": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 60,
+   "description": "Broker recorded on the matching existing entry (same-ISIN duplicate check, DBC-01)."
   },
   "isinLocked": {
    "type": "boolean",

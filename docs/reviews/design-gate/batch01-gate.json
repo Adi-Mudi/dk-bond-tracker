@@ -1,0 +1,596 @@
+{
+ "id": "design-gate-batch01",
+ "kind": "checklist_audit_record",
+ "title": "Design Gate (step 6.1) — one batch, 70 checks",
+ "version": "0.1.1+files-moved-to-the-new-folder-plan",
+ "date": "2026-12-19",
+ "checklist": "tools/checklists/design/12_design-gate.json",
+ "proposed_decision": "Conditional Go — the design set is fit to start the build once the conditions below are met; the Developer decides and signs at step 6.2",
+ "conditions": [
+  {
+   "id": "C1",
+   "what": "FE-D-08 app icon and name; FE-S-08 start, lock and fault screens; FE-S-09 complete payout schedule",
+   "owner": "the Developer",
+   "due": "before implementation — proposed 2026-12-31"
+  },
+  {
+   "id": "C2",
+   "what": "the 17 open front-end answers; FE-D-01 tokens; FE-D-06 seal; FE-S-07 and FE-B-01 (on hold); builder notes FE-B-03 … FE-B-11",
+   "owner": "the Developer",
+   "due": "before step 6.2 — proposed 2026-12-31"
+  },
+  {
+   "id": "C3",
+   "what": "OQ-01 release date, OQ-02 priority, OQ-10 outside security check, OQ-12 size, OQ-13 success measure; the Android floor (HO-NFR-01); the phone model; APK and memory budgets (HO-NFR-05)",
+   "owner": "the Developer",
+   "due": "before step 6.2 — proposed 2026-12-31"
+  },
+  {
+   "id": "C4",
+   "what": "agents set-up — every item of the for_the_developer lists of docs/reviews/agents/batch01…batch04: docs/ai/ policy, tool register, vendor terms, skills and training; agent identity with short-lived scoped tokens, kill switch, spend caps; the MCP tool-server allow-list register; committed agent settings and sandbox; provenance rules (Signed-off-by, session links, generated-file markers); folder data classes and the AI-exclusion rule; mistake register, guards, guard tests, hidden-text scan, AI build-gate and cross-CLI proofs; pre-push hooks and server rules for the git flow, HO-DEP-02 branch and tag protection; monthly AI measures; AGENTS.md additions and fixes (incl. Q9); the one-maintainer approval adaptation",
+   "owner": "the Developer (approves); the PM drafts",
+   "due": "before the first build task — proposed 2027-01-05"
+  },
+  {
+   "id": "C5",
+   "what": "iteration 0: lock files and exact pins, CI scans and SBOM (TP3-P10), check_locks and the Flutter import check in CI, design stage in structure-check.yml, HO-NFR-08 64-bit and 16 KB checks, walking skeleton",
+   "owner": "the Developer with the build agents",
+   "due": "first implementation step — proposed 2027-01-08"
+  },
+  {
+   "id": "C6",
+   "what": "stage 6 component contract (HO-FE-01 … 03, 05); alignment handoffs HO-CT-01, 06, 09, 10, 14, HO-OBS-01, 03, 05, OR-02; SEC-18/20 timeout values (TP3-P2); HO-AR-03, 04; HO-NFR-09; SEC-P7 Drive cipher; HO-CT-16 the separate mock-server decision",
+   "owner": "the Developer (approves change requests); the PM drafts",
+   "due": "before the features that use them — proposed 2027-01-15"
+  },
+  {
+   "id": "C7",
+   "what": "records to finish: design-gate file linking all ten areas, requirements-baseline record, design-status page refresh, docs/README.md map sync, docs/restructure/ run record and exit, ADR-0001 manifest version and checker rule key, adoption-rule additions (LIB-4.3, 5.5, 5.6, 6.4), SVGs for the DSL, PlantUML and draw.io diagrams, reopen triggers in the security and integration lock records, owner and due date per finding",
+   "owner": "the PM (Claude)",
+   "due": "before step 6.2 — proposed 2026-12-31"
+  },
+  {
+   "id": "C8",
+   "what": "FEAT-009: the builder walkthrough and the feature issue",
+   "owner": "the Developer",
+   "due": "when FEAT-009 enters the build"
+  }
+ ],
+ "rows": [
+  {
+   "id": "1.1",
+   "check": "REVIEW TYPE NAMED",
+   "verdict": "pass",
+   "where": "this record",
+   "note": "audit-type review (IEEE 1028) by two independent auditors on a fixed commit"
+  },
+  {
+   "id": "1.2",
+   "check": "OBJECTIVE WRITTEN",
+   "verdict": "pass",
+   "where": "this record",
+   "note": "objective: decide whether the locked design set is fit to start the build"
+  },
+  {
+   "id": "1.3",
+   "check": "REVIEW LEADER",
+   "verdict": "pass",
+   "where": "this record",
+   "note": "review leader: the PM (Claude); decision-maker: the Developer"
+  },
+  {
+   "id": "1.4",
+   "check": "ROLES ASSIGNED",
+   "verdict": "pass",
+   "where": "this record",
+   "note": "roles: leader (PM), reviewers (AGY, OpenCode), decision-maker (the Developer)"
+  },
+  {
+   "id": "1.5",
+   "check": "INDEPENDENT REVIEWERS",
+   "verdict": "pass",
+   "where": "AGENTS.md dual-auditor rule",
+   "note": "AGY and OpenCode, not the authors"
+  },
+  {
+   "id": "1.6",
+   "check": "PACKAGE SENT EARLY",
+   "verdict": "pass",
+   "where": "the design and requirements records",
+   "note": "every package was audited batch by batch before this gate"
+  },
+  {
+   "id": "1.7",
+   "check": "ENTRY AND SUCCESS CRITERIA PUBLISHED",
+   "verdict": "pass",
+   "where": "tools/checklists/design/12_design-gate.json",
+   "note": "entry and success criteria are the checklist itself"
+  },
+  {
+   "id": "2.1",
+   "check": "FRONT END LOCK SIGNED",
+   "verdict": "pass",
+   "where": "docs/planning/locks/front-end-design-v1.0.0.json",
+   "note": "signed PROVISIONAL with waivers"
+  },
+  {
+   "id": "2.2",
+   "check": "CONTRACT LOCK SIGNED",
+   "verdict": "partial",
+   "where": "contracts/locks/contract-baseline.json",
+   "note": "stages 1, 2, 5 baselined PROVISIONAL; stage 6 component contract blocked (HO-FE-01 … 03, 05)"
+  },
+  {
+   "id": "2.3",
+   "check": "DATABASE LOCK SIGNED",
+   "verdict": "pass",
+   "where": "design/db/locks/; tag db-baseline-1.1.0",
+   "note": "locked"
+  },
+  {
+   "id": "2.4",
+   "check": "BACK END LOCK SIGNED",
+   "verdict": "pass",
+   "where": "design/backend/be-lock.json",
+   "note": "PROVISIONAL"
+  },
+  {
+   "id": "2.5",
+   "check": "SYSTEM ARCHITECTURE LOCK SIGNED",
+   "verdict": "pass",
+   "where": "design/architecture/lock-record.json",
+   "note": "PROVISIONAL"
+  },
+  {
+   "id": "2.6",
+   "check": "SECURITY DESIGN LOCK SIGNED",
+   "verdict": "pass",
+   "where": "design/security/lock-record.json",
+   "note": "PROVISIONAL"
+  },
+  {
+   "id": "2.7",
+   "check": "INTEGRATION DESIGN LOCK SIGNED",
+   "verdict": "pass",
+   "where": "design/integration/lock-record.json",
+   "note": "PROVISIONAL"
+  },
+  {
+   "id": "2.8",
+   "check": "DEPLOYMENT DESIGN LOCK SIGNED",
+   "verdict": "pass",
+   "where": "design/deployment/lock-record.json",
+   "note": "PROVISIONAL"
+  },
+  {
+   "id": "2.9",
+   "check": "NON-FUNCTIONAL DESIGN LOCK SIGNED",
+   "verdict": "pass",
+   "where": "design/nfr/lock-record.json",
+   "note": "PROVISIONAL"
+  },
+  {
+   "id": "2.10",
+   "check": "OBSERVABILITY DESIGN LOCK SIGNED",
+   "verdict": "pass",
+   "where": "observability/lock-record.json",
+   "note": "PROVISIONAL"
+  },
+  {
+   "id": "2.11",
+   "check": "REQUIREMENTS BASELINE LOCKED",
+   "verdict": "partial",
+   "where": "docs/planning/locks/ (requirements documents locked one by one)",
+   "note": "the requirements documents are locked one by one (PROVISIONAL); there is no single requirements-baseline record yet"
+  },
+  {
+   "id": "2.12",
+   "check": "DESIGN OVERVIEW CURRENT",
+   "verdict": "pass",
+   "where": "docs/reviews/design-overview/batch01-overview.json",
+   "note": "current (3.2 closed 2026-12-19)"
+  },
+  {
+   "id": "2.13",
+   "check": "ONE LOCK RECORD PER AREA",
+   "verdict": "partial",
+   "where": "the lock records listed in 2.1–2.10",
+   "note": "one lock record per area exists, but the database uses nine pass-1 lock files and no design-gate file links all ten areas"
+  },
+  {
+   "id": "3.1",
+   "check": "REQUIREMENT TO DESIGN",
+   "verdict": "pass",
+   "where": "docs/planning/traceability-matrix.csv; design/backend/inputs/",
+   "note": "641 rows; every requirement traced to design (coverage gaps 0)"
+  },
+  {
+   "id": "3.2",
+   "check": "NFR TARGETS ALLOCATED",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md",
+   "note": "targets allocated with owners"
+  },
+  {
+   "id": "3.3",
+   "check": "SECURITY CONTROLS MAPPED",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §13",
+   "note": "SEC-01…20 mapped with verification methods"
+  },
+  {
+   "id": "3.4",
+   "check": "TEST PLAN COVERS DESIGN",
+   "verdict": "pass",
+   "where": "docs/planning/test-plan.md",
+   "note": "covers the design levels L1–L6"
+  },
+  {
+   "id": "4.1",
+   "check": "FRONT END MATCHES CONTRACT",
+   "verdict": "partial",
+   "where": "docs/reviews/fe-design/batch09-architecture.json; HO-FE-01 … 06",
+   "note": "the screens agree with the contract operations; the component contract (HO-FE-*) is open"
+  },
+  {
+   "id": "4.2",
+   "check": "CONTRACT MATCHES BACK END",
+   "verdict": "partial",
+   "where": "contracts/catalog.json HO-CT-01, 06, 09, 10, 14",
+   "note": "generators check contract and back end; five alignment handoffs are open"
+  },
+  {
+   "id": "4.3",
+   "check": "CONTRACT MATCHES DATABASE",
+   "verdict": "pass",
+   "where": "design/backend/inputs/; contract tests plan",
+   "note": "contract fields map to the schema (coverage 0 gaps)"
+  },
+  {
+   "id": "4.4",
+   "check": "INTEGRATIONS MATCH ARCHITECTURE",
+   "verdict": "pass",
+   "where": "design/integration/; design/architecture/",
+   "note": "integrations match the containers"
+  },
+  {
+   "id": "4.5",
+   "check": "DEPLOYMENT FITS ARCHITECTURE",
+   "verdict": "pass",
+   "where": "design/deployment/",
+   "note": "one APK, GitHub Releases (ADR-0007)"
+  },
+  {
+   "id": "4.6",
+   "check": "OBSERVABILITY COVERS SLOS",
+   "verdict": "partial",
+   "where": "observability/lock-record.json HO-OBS-01, 03, 05, OR-02",
+   "note": "local-only SLOs covered; four observability handoffs open"
+  },
+  {
+   "id": "4.7",
+   "check": "ONE GLOSSARY",
+   "verdict": "pass",
+   "where": "docs/planning/glossary.csv",
+   "note": "one glossary (213 terms)"
+  },
+  {
+   "id": "5.1",
+   "check": "NO CONFLICTING ADRS",
+   "verdict": "pass",
+   "where": "docs/adr/, design/*/adr/",
+   "note": "no conflicting ADRs found in the audits"
+  },
+  {
+   "id": "5.2",
+   "check": "NO TBD LEFT",
+   "verdict": "partial",
+   "where": "non-functional and security open items",
+   "note": "open numbers with owners (TP3-P2, HO-NFR-01, HO-NFR-05, OQ-01, OQ-12) and the Developer's open answers"
+  },
+  {
+   "id": "5.3",
+   "check": "DESIGN-ONLY BOUNDARY",
+   "verdict": "pass",
+   "where": "design/, contracts/",
+   "note": "designs hold decisions only"
+  },
+  {
+   "id": "5.4",
+   "check": "CONSISTENCY REVIEW RECORDED",
+   "verdict": "pass",
+   "where": "docs/reviews/",
+   "note": "consistency reviewed in every audit batch; findings closed"
+  },
+  {
+   "id": "6.1",
+   "check": "RISK REGISTER REVIEWED",
+   "verdict": "pass",
+   "where": "design/architecture/risk-register.json; design/security/risks.json",
+   "note": "reviewed in their audits"
+  },
+  {
+   "id": "6.2",
+   "check": "HIGH RISKS RETIRED OR PLANNED",
+   "verdict": "partial",
+   "where": "risk registers",
+   "note": "high risks have mitigations; the outside security check (OQ-10) is not planned yet"
+  },
+  {
+   "id": "6.3",
+   "check": "THREAT MODEL CURRENT",
+   "verdict": "pass",
+   "where": "design/security/threat-model.json",
+   "note": "current (TB1–TB8, T-01…T-14)"
+  },
+  {
+   "id": "6.4",
+   "check": "PRIVACY IMPACT ASSESSED",
+   "verdict": "pass",
+   "where": "design/db/governance/retention-and-erasure.md",
+   "note": "DPIA screening done: not required"
+  },
+  {
+   "id": "6.5",
+   "check": "WAIVERS LISTED",
+   "verdict": "pass",
+   "where": "lock records' waivers",
+   "note": "listed (front-end lock, contract, security W-01)"
+  },
+  {
+   "id": "7.1",
+   "check": "FEATURE ORDER AGREED",
+   "verdict": "pass",
+   "where": "docs/planning/feature-component-map.csv",
+   "note": "build order by dependencies"
+  },
+  {
+   "id": "7.2",
+   "check": "ITERATION 0 READY",
+   "verdict": "partial",
+   "where": "—",
+   "note": "iteration 0 (walking skeleton, CI scans, lock files) is the first implementation step"
+  },
+  {
+   "id": "7.3",
+   "check": "ESTIMATES UPDATED",
+   "verdict": "partial",
+   "where": "docs/planning/feature-inventory.csv",
+   "note": "sizes are '—' (OQ-12)"
+  },
+  {
+   "id": "7.4",
+   "check": "TEAM AND SKILLS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "one developer with AI agents and two AI auditors; no dated AI training or skills list per role (agents batch A)"
+  },
+  {
+   "id": "7.5",
+   "check": "DESIGN SUPPORT DURING BUILD",
+   "verdict": "pass",
+   "where": "AGENTS.md; design change requests",
+   "note": "design support during build through change requests"
+  },
+  {
+   "id": "8.1",
+   "check": "INDIVIDUAL PREPARATION",
+   "verdict": "pass",
+   "where": "audit briefs",
+   "note": "each auditor prepared alone on a fresh clone"
+  },
+  {
+   "id": "8.2",
+   "check": "MEETING HELD",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no live meeting; the review ran as written rounds (one developer, AI auditors)"
+  },
+  {
+   "id": "8.3",
+   "check": "FINDINGS LOGGED",
+   "verdict": "partial",
+   "where": "docs/reviews/**",
+   "note": "findings are logged with an ID, kind and fix in every record, but without owner and due date"
+  },
+  {
+   "id": "8.4",
+   "check": "DISPOSITION OF FINDINGS",
+   "verdict": "pass",
+   "where": "docs/reviews/**",
+   "note": "every finding has a disposition"
+  },
+  {
+   "id": "9.1",
+   "check": "GATE DECISION",
+   "verdict": "partial",
+   "where": "this record",
+   "note": "proposed: Conditional Go — the Developer decides at step 6.2"
+  },
+  {
+   "id": "9.2",
+   "check": "CONDITIONS HAVE DEADLINES",
+   "verdict": "partial",
+   "where": "this record",
+   "note": "conditions now carry an owner and a target date; the dates are proposals for the Developer to confirm at step 6.2"
+  },
+  {
+   "id": "9.3",
+   "check": "DECISION-MAKER SIGNS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the Developer signs at step 6.2"
+  },
+  {
+   "id": "9.4",
+   "check": "REVIEW RECORD",
+   "verdict": "pass",
+   "where": "this record",
+   "note": "the review record"
+  },
+  {
+   "id": "10.1",
+   "check": "BUILD-TO BASELINE",
+   "verdict": "partial",
+   "where": "the lock records",
+   "note": "the build-to baseline is the locked set at this commit, but only db-baseline-1.1.0 is tagged and the stage 6 contract is blocked; no combined tag list yet"
+  },
+  {
+   "id": "10.2",
+   "check": "FUNCTIONAL AUDIT",
+   "verdict": "pass",
+   "where": "design/backend/output-gate/verification-trace.csv; traceability matrix",
+   "note": "functional audit: requirements to design"
+  },
+  {
+   "id": "10.3",
+   "check": "PHYSICAL AUDIT",
+   "verdict": "pass",
+   "where": "tools/versioning/check_locks.py",
+   "note": "physical audit: 39 records, 0 problems"
+  },
+  {
+   "id": "10.4",
+   "check": "SIGNED DESIGN TAG",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the design tag is made by release.yml when the branch lands"
+  },
+  {
+   "id": "11.1",
+   "check": "CHANGE BOARD",
+   "verdict": "pass",
+   "where": "change requests (CR-*)",
+   "note": "the Developer approves each change request"
+  },
+  {
+   "id": "11.2",
+   "check": "RE-GATE TRIGGERS",
+   "verdict": "partial",
+   "where": "lock records' reopen triggers",
+   "note": "re-gate triggers are listed in seven lock records; for security and integration they sit in the design files (security-design.json lock_2026_12.reopen; integration design), not in their lock records"
+  },
+  {
+   "id": "11.3",
+   "check": "IMPACT ON ALL DESIGNS",
+   "verdict": "pass",
+   "where": "change requests",
+   "note": "each change request names its impact on every design"
+  },
+  {
+   "id": "11.4",
+   "check": "HANDOFF STARTED",
+   "verdict": "pass",
+   "where": "docs/reviews/requirements/handoff-batch01.json",
+   "note": "the handoff checklist is in force (step 4.3)"
+  },
+  {
+   "id": "12.1",
+   "check": "RUBBER STAMP",
+   "verdict": "pass",
+   "where": "docs/reviews/**",
+   "note": "avoided — every batch had findings and fixes"
+  },
+  {
+   "id": "12.2",
+   "check": "AUTHOR CHAIRS REVIEW",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "avoided — the author does not judge alone"
+  },
+  {
+   "id": "12.3",
+   "check": "LOCKS OUT OF SYNC",
+   "verdict": "partial",
+   "where": "check_locks.py",
+   "note": "open cross-lock drift is tracked, not closed: HO-CT-01, 06, 09, 10, 14; HO-OBS-01, 03, 05, OR-02; HO-FE-01 … 06; HO-NFR-01"
+  },
+  {
+   "id": "12.4",
+   "check": "CONDITIONAL GO FOREVER",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the conditions carry deadlines; their closing is checked at step 6.2"
+  },
+  {
+   "id": "12.5",
+   "check": "SLIDES NOT ARTEFACTS",
+   "verdict": "pass",
+   "where": "the repository",
+   "note": "avoided — artefacts, not slides"
+  },
+  {
+   "id": "12.6",
+   "check": "BUILD STARTS EARLY",
+   "verdict": "pass",
+   "where": "—",
+   "note": "avoided — no code"
+  },
+  {
+   "id": "13.1",
+   "check": "ENTRY TICKS",
+   "verdict": "partial",
+   "where": "this record",
+   "note": "every design area is locked PROVISIONAL, but the stage 6 contract is blocked and the Developer's final signature is at step 6.2"
+  },
+  {
+   "id": "13.2",
+   "check": "SIGN-OFF",
+   "verdict": "partial",
+   "where": "—",
+   "note": "sign-off by the Developer at step 6.2"
+  },
+  {
+   "id": "13.3",
+   "check": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE IMPLEMENTATION STARTS",
+   "verdict": "partial",
+   "where": "this record",
+   "note": "every item answered; Conditional Go with the conditions below"
+  }
+ ],
+ "counts": {
+  "pass": 46,
+  "partial": 24
+ },
+ "result": "Design Gate review CLOSED 2026-12-19 (both auditors PASS); proposed decision Conditional Go with conditions C1–C8 — the Developer decides and signs at step 6.2",
+ "round_1": {
+  "commit": "e32e3a1c",
+  "agy": "TAG: DG-B1 FAIL — 63/70; 7 rows partial; conditions incomplete; 11.2",
+  "opencode": "TAG: DG-B1-OC FAIL — 70/70 rows agreed; REAL 1 conditions incomplete (HO-CT-16, agents deliverables)",
+  "dispositions": [
+   "AGY fixed as DG1-F-01…03"
+  ]
+ },
+ "condition_rule": "a missed date is a hold: the build does not start on the affected area until the condition is closed or the Developer moves the date",
+ "findings": [
+  {
+   "id": "DG1-F-01",
+   "kind": "REAL (AGY round 1)",
+   "what": "seven rows passed too early (2.13, 7.4, 8.3, 9.2, 10.1, 12.3, 13.1)",
+   "fix": "partial"
+  },
+  {
+   "id": "DG1-F-02",
+   "kind": "REAL (AGY round 1)",
+   "what": "conditions lacked owners, dates and many open items of earlier batches",
+   "fix": "eight conditions with owner and proposed date; a missed date is a hold; after OpenCode round 1, C4 names every agents deliverable and C6 adds HO-CT-16"
+  },
+  {
+   "id": "DG1-F-03",
+   "kind": "MINOR (AGY round 1)",
+   "what": "11.2 cited reopen triggers missing from two lock records",
+   "fix": "partial with where they sit"
+  },
+  {
+   "id": "DG1-F-04",
+   "kind": "REAL (OpenCode round 1)",
+   "what": "the conditions missed HO-CT-16 and several agents deliverables (identity and tokens, MCP register, provenance, pre-push and server rules, folder data classes, hidden-text scan, monthly measures)",
+   "fix": "added to C6 and C4"
+  }
+ ],
+ "conditions_check": "every open item of the earlier records (design overview, front-end lock, handoff, overview, folder lock, agents A–D) is in one of C1–C8; C4 names the agents lists as a whole so no item there is left out",
+ "round_2": {
+  "agy": "TAG: DG-B1R2 PASS; DG-B1R3 PASS (confirmation)",
+  "opencode": "TAG: DG-B1R2-OC PASS"
+ }
+}

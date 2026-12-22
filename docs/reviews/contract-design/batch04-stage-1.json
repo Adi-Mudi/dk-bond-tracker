@@ -1,0 +1,1173 @@
+{
+ "id": "contract-checklist-batch04",
+ "kind": "checklist_audit_record",
+ "title": "Contract design checklist — batch 4: Stage 1 External API (S4)",
+ "version": "0.1.0+batch-4-passed-both-auditors",
+ "date": "2026-12-16",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/04_contract.json",
+  "subtab": 4,
+  "checkpoints": 160,
+  "md5": "aaa57c731042dba2999955a41bd68819"
+ },
+ "verdict_words": "as batch 1",
+ "counts": {
+  "pass": 124,
+  "partial": 15,
+  "exception": 5,
+  "pending": 6,
+  "n/a": 10
+ },
+ "fixed_in_this_batch": [
+  "6.3/6.19 WWW-Authenticate: DKBT-Nonce on all 48 401s",
+  "6.17 414/431 documented",
+  "6.20 in-flight Idempotency-Key rule",
+  "7.5/7.13/7.14 transport, security headers, no CORS stated in info.description",
+  "6.4/6.16/6.18/6.21 status codes not used, on purpose",
+  "EX-12 decided: UpstreamFailed referenced by 9 ops, 405/406 kept global",
+  "OD-1 bundle gains one page-size maximum and IETF RateLimit headers",
+  "HO-CT-04 to the backend design"
+ ],
+ "rows": [
+  {
+   "id": "S4-L1-1.1",
+   "title": "API STYLE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "REST (api_style_selection 1.1) — contracts/api_style_selection.json (1.x outputs, FROZEN 2026-12-03) + design/backend/api/api-outline.json"
+  },
+  {
+   "id": "S4-L1-1.2",
+   "title": "SPEC FILE FORMAT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/api_style_selection.json (1.x outputs, FROZEN 2026-12-03) + design/backend/api/api-outline.json"
+  },
+  {
+   "id": "S4-L1-1.3",
+   "title": "BASE URL + VERSION POSITION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "base http://127.0.0.1:{port}; NO path version — app and engine ship in one APK, version = info.version (catalog EX-7, EX-8) — contracts/api_style_selection.json (1.x outputs, FROZEN 2026-12-03) + design/backend/api/api-outline.json"
+  },
+  {
+   "id": "S4-L1-1.4",
+   "title": "OPENAPI VERSION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "openapi: 3.1.1 + jsonSchemaDialect — contracts/api_style_selection.json (1.x outputs, FROZEN 2026-12-03) + design/backend/api/api-outline.json"
+  },
+  {
+   "id": "S4-L1-1.5",
+   "title": "AUDIENCE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "private — one bundled Flutter client (catalog clients, audience) — contracts/api_style_selection.json (1.x outputs, FROZEN 2026-12-03) + design/backend/api/api-outline.json"
+  },
+  {
+   "id": "S4-L1-1.6",
+   "title": "ONE API OR BFF",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "one API, no BFF — one client — contracts/api_style_selection.json (1.x outputs, FROZEN 2026-12-03) + design/backend/api/api-outline.json"
+  },
+  {
+   "id": "S4-L1-1.7",
+   "title": "REAL-TIME CHANNEL",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "none (stage_selection 1.13_real_time_need: no push streams)"
+  },
+  {
+   "id": "S4-L1-1.8",
+   "title": "TOOLCHAIN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "Spectral, oasdiff, Prism (api-detail 4.6), Schemathesis (7.3); client generator not yet chosen → see 10.13 — contracts/api_style_selection.json (1.x outputs, FROZEN 2026-12-03) + design/backend/api/api-outline.json"
+  },
+  {
+   "id": "S4-L1-2.1",
+   "title": "HTTP METHOD",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml: 41 paths / 50 operations, each with method, path, summary, description, unique operationId, tags, x-feature-ids; CI parse + Spectral (0 errors) in contract-lint.yml"
+  },
+  {
+   "id": "S4-L1-2.2",
+   "title": "PATH",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml: 41 paths / 50 operations, each with method, path, summary, description, unique operationId, tags, x-feature-ids; CI parse + Spectral (0 errors) in contract-lint.yml"
+  },
+  {
+   "id": "S4-L1-2.3",
+   "title": "ONE-LINE PURPOSE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml: 41 paths / 50 operations, each with method, path, summary, description, unique operationId, tags, x-feature-ids; CI parse + Spectral (0 errors) in contract-lint.yml"
+  },
+  {
+   "id": "S4-L1-2.4",
+   "title": "FEATURE ID",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "49 of 50 operations carry x-feature-ids; getHealth is the system health check with no product feature (n/a by design) — contracts/openapi.yaml: 41 paths / 50 operations, each with method, path, summary, description, unique operationId, tags, x-feature-ids; CI parse + Spectral (0 errors) in contract-lint.yml"
+  },
+  {
+   "id": "S4-L1-2.5",
+   "title": "PATH STYLE",
+   "verdict": "partial",
+   "note": "round 1",
+   "evidence": "lowercase kebab-case, plural collections, no verbs in base paths; recorded deviations: singular singletons /prefs, /about, /sync, /health and action sub-resources /watch/lookup, /gmail/connect (api_style_selection 1_path_style_note, api-outline S4-L1-2.2)"
+  },
+  {
+   "id": "S4-L1-2.6",
+   "title": "NOTHING ONLY IN CHAT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml: 41 paths / 50 operations, each with method, path, summary, description, unique operationId, tags, x-feature-ids; CI parse + Spectral (0 errors) in contract-lint.yml"
+  },
+  {
+   "id": "S4-L1-2.7",
+   "title": "DOMAIN NAMES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml: 41 paths / 50 operations, each with method, path, summary, description, unique operationId, tags, x-feature-ids; CI parse + Spectral (0 errors) in contract-lint.yml"
+  },
+  {
+   "id": "S4-L1-2.8",
+   "title": "HEALTH ENDPOINT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "GET /health getHealth with its response schema — contracts/openapi.yaml: 41 paths / 50 operations, each with method, path, summary, description, unique operationId, tags, x-feature-ids; CI parse + Spectral (0 errors) in contract-lint.yml"
+  },
+  {
+   "id": "S4-L1-2.9",
+   "title": "OWNER & CONSUMERS IN HEADER",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "info.contact (owner) + info.x-audience: private + info.x-consumers (added round 1); catalog CT-1"
+  },
+  {
+   "id": "S4-L1-2.10",
+   "title": "ONE OPENAPI FILE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml: 41 paths / 50 operations, each with method, path, summary, description, unique operationId, tags, x-feature-ids; CI parse + Spectral (0 errors) in contract-lint.yml"
+  },
+  {
+   "id": "S4-L1-2.11",
+   "title": "VALIDATOR PASSES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml: 41 paths / 50 operations, each with method, path, summary, description, unique operationId, tags, x-feature-ids; CI parse + Spectral (0 errors) in contract-lint.yml"
+  },
+  {
+   "id": "S4-L1-2.12",
+   "title": "UNIQUE OPERATIONID",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml: 41 paths / 50 operations, each with method, path, summary, description, unique operationId, tags, x-feature-ids; CI parse + Spectral (0 errors) in contract-lint.yml"
+  },
+  {
+   "id": "S4-L1-2.13",
+   "title": "TAGGED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml: 41 paths / 50 operations, each with method, path, summary, description, unique operationId, tags, x-feature-ids; CI parse + Spectral (0 errors) in contract-lint.yml"
+  },
+  {
+   "id": "S4-L1-2.14",
+   "title": "METHOD SEMANTICS RIGHT",
+   "verdict": "exception",
+   "note": "round 1",
+   "evidence": "GET safe on 23 of 24; oauthCallback GET stores the Gmail grant by protocol (catalog EX-13, operation description); PATCH for partial update, POST for create and actions, DELETE idempotent"
+  },
+  {
+   "id": "S4-L1-2.15",
+   "title": "SUCCESS CODES RIGHT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml: 41 paths / 50 operations, each with method, path, summary, description, unique operationId, tags, x-feature-ids; CI parse + Spectral (0 errors) in contract-lint.yml"
+  },
+  {
+   "id": "S4-L1-2.16",
+   "title": "ACTIONS BEYOND CRUD",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml: 41 paths / 50 operations, each with method, path, summary, description, unique operationId, tags, x-feature-ids; CI parse + Spectral (0 errors) in contract-lint.yml"
+  },
+  {
+   "id": "S4-L1-2.17",
+   "title": "SHALLOW NESTING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml: 41 paths / 50 operations, each with method, path, summary, description, unique operationId, tags, x-feature-ids; CI parse + Spectral (0 errors) in contract-lint.yml"
+  },
+  {
+   "id": "S4-L1-2.18",
+   "title": "SERVERS & SECURITY DECLARED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "servers: http://127.0.0.1:{port} (one environment, EX-7); security LoopbackNonce on every operation; startGmailConnect / oauthCallback security: [] on purpose — contracts/openapi.yaml: 41 paths / 50 operations, each with method, path, summary, description, unique operationId, tags, x-feature-ids; CI parse + Spectral (0 errors) in contract-lint.yml"
+  },
+  {
+   "id": "S4-L1-2.19",
+   "title": "LISTS CONSISTENT",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "every list uses CursorParam + limit + {items, nextCursor}; BUT the limit maximum differs (100 / 200 / 1000) and searchEntities uses query where others use q — both in the MAJOR bundle (catalog OD-1) — contracts/openapi.yaml: 41 paths / 50 operations, each with method, path, summary, description, unique operationId, tags, x-feature-ids; CI parse + Spectral (0 errors) in contract-lint.yml"
+  },
+  {
+   "id": "S4-L1-3.1",
+   "title": "OUTLINE FROZEN",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "endpoint outline frozen as the backend pass 1 record design/backend/api/api-outline.json (lock s4-api-pass1, 2026-12-14); no contract-side lock record yet — written in batch 11 (contracts/locks/)"
+  },
+  {
+   "id": "S4-L1-3.2",
+   "title": "PASS 1 WALKTHROUGH HELD",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "pass 1 walkthrough held on the backend side (design/backend/api/pass1-walkthrough.json); front-end lead walkthrough not recorded — batch 11"
+  },
+  {
+   "id": "S4-L1-3.3",
+   "title": "PASS 1 LOCKED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "contracts/locks/ does not exist yet — batch 11 writes the lock record"
+  },
+  {
+   "id": "S4-L1-3.4",
+   "title": "PASS 2 STARTS ONLY AFTER THE LOCK",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "history: the contract detail (0.1–0.2.8, 2026-12-03…08) was written before the backend pass 1 lock (2026-12-14); since then every change came through CR-API-01…04 — recorded, cannot be redone"
+  },
+  {
+   "id": "S4-L1-3.5",
+   "title": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "after the 2026-12-14 lock every change has a change request: CR-API-01…04 (changelog.json)"
+  },
+  {
+   "id": "S4-L2-4.1",
+   "title": "AUTH SCHEME",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "LoopbackNonce (per-run nonce, X-DKBT-Nonce) for the app; OAuth 2.1 code + PKCE only for the Google grant — contracts/api_style_selection.json 1.11 output line + design/backend/api/api-detail.json"
+  },
+  {
+   "id": "S4-L2-4.2",
+   "title": "PAGINATION STYLE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/api_style_selection.json 1.11 output line + design/backend/api/api-detail.json"
+  },
+  {
+   "id": "S4-L2-4.3",
+   "title": "ERROR SHAPE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/api_style_selection.json 1.11 output line + design/backend/api/api-detail.json"
+  },
+  {
+   "id": "S4-L2-4.4",
+   "title": "RATE LIMIT TIERS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "rate groups per SEC-18 (api-detail 6.6) — one policy, groups by outside reach — contracts/api_style_selection.json 1.11 output line + design/backend/api/api-detail.json"
+  },
+  {
+   "id": "S4-L2-4.5",
+   "title": "CORS POLICY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "no CORS (api_style_selection 1.8); now also stated in info.description — contracts/api_style_selection.json 1.11 output line + design/backend/api/api-detail.json"
+  },
+  {
+   "id": "S4-L2-4.6",
+   "title": "CACHE POLICY FOR GET",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "Cache-Control: no-store on every response (decided default changed on purpose: personal financial data); ETag only for If-Match concurrency — contracts/api_style_selection.json 1.11 output line + design/backend/api/api-detail.json"
+  },
+  {
+   "id": "S4-L2-4.7",
+   "title": "SLA TARGET",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/api_style_selection.json 1.11 output line + design/backend/api/api-detail.json"
+  },
+  {
+   "id": "S4-L2-4.8",
+   "title": "COMPATIBILITY RULE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/api_style_selection.json 1.11 output line + design/backend/api/api-detail.json"
+  },
+  {
+   "id": "S4-L2-4.9",
+   "title": "IDEMPOTENCY POLICY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "Idempotency-Key (UUID) required on all 25 POST/PATCH; 24 h replay store; same key + other body = 422 — contracts/api_style_selection.json 1.11 output line + design/backend/api/api-detail.json"
+  },
+  {
+   "id": "S4-L2-4.10",
+   "title": "PARTIAL UPDATE RULE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "PATCH = JSON Merge Patch semantics (missing key = leave as is), info.description field presence rule — contracts/api_style_selection.json 1.11 output line + design/backend/api/api-detail.json"
+  },
+  {
+   "id": "S4-L2-4.11",
+   "title": "LONG-RUNNING RULE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "one async op sendFeedback 202; fetches are bounded by 5/10/30 s deadlines, no LRO needed — contracts/api_style_selection.json 1.11 output line + design/backend/api/api-detail.json"
+  },
+  {
+   "id": "S4-L2-4.12",
+   "title": "ENFORCEMENT POINT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "enforced in the app (Flask middleware pipeline, layers-detail) — no gateway — contracts/api_style_selection.json 1.11 output line + design/backend/api/api-detail.json"
+  },
+  {
+   "id": "S4-L2-4.13",
+   "title": "OUTPUT",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "api_style_selection 1_11_output_line_current_note: REST, auth LoopbackNonce, pagination cursor, errors RFC 9457 Problem, BFF none"
+  },
+  {
+   "id": "S4-L2-5.1",
+   "title": "REQUEST FIELDS COMPLETE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml + shared-conventions.json + schemas/*: 481 properties typed and described; required lists; examples 199 ok"
+  },
+  {
+   "id": "S4-L2-5.2",
+   "title": "RESPONSE FIELDS COMPLETE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml + shared-conventions.json + schemas/*: 481 properties typed and described; required lists; examples 199 ok"
+  },
+  {
+   "id": "S4-L2-5.3",
+   "title": "NO TBD",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "0 TBD, 0 empty descriptions (batch 1 count: 481/481) — contracts/openapi.yaml + shared-conventions.json + schemas/*: 481 properties typed and described; required lists; examples 199 ok"
+  },
+  {
+   "id": "S4-L2-5.4",
+   "title": "FULL WORDS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "mostly full words; abbreviations left: qty, cy, q — renaming is breaking, in the MAJOR bundle (OD-1) — contracts/openapi.yaml + shared-conventions.json + schemas/*: 481 properties typed and described; required lists; examples 199 ok"
+  },
+  {
+   "id": "S4-L2-5.5",
+   "title": "SHARED SCHEMAS REUSED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml + shared-conventions.json + schemas/*: 481 properties typed and described; required lists; examples 199 ok"
+  },
+  {
+   "id": "S4-L2-5.6",
+   "title": "PAGINATION SHAPE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml + shared-conventions.json + schemas/*: 481 properties typed and described; required lists; examples 199 ok"
+  },
+  {
+   "id": "S4-L2-5.7",
+   "title": "NO EXCESS DATA",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml + shared-conventions.json + schemas/*: 481 properties typed and described; required lists; examples 199 ok"
+  },
+  {
+   "id": "S4-L2-5.8",
+   "title": "EXAMPLES MATCH SCHEMA",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml + shared-conventions.json + schemas/*: 481 properties typed and described; required lists; examples 199 ok"
+  },
+  {
+   "id": "S4-L2-5.9",
+   "title": "NAMING CONVENTION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml + shared-conventions.json + schemas/*: 481 properties typed and described; required lists; examples 199 ok"
+  },
+  {
+   "id": "S4-L2-5.10",
+   "title": "CONTENT TYPE DECLARED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml + shared-conventions.json + schemas/*: 481 properties typed and described; required lists; examples 199 ok"
+  },
+  {
+   "id": "S4-L2-5.11",
+   "title": "SHARED CONVENTIONS FROZEN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml + shared-conventions.json + schemas/*: 481 properties typed and described; required lists; examples 199 ok"
+  },
+  {
+   "id": "S4-L2-5.12",
+   "title": "CONSTRAINTS ON EVERY FIELD",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "response and most request fields bounded; request bounds that would be breaking (qty 1..10 000 000, cycleNumber, amountMinor ≤ 2^53-1) are checked as 422 and wait for the MAJOR (catalog EX-5, OD-1) — contracts/openapi.yaml + shared-conventions.json + schemas/*: 481 properties typed and described; required lists; examples 199 ok"
+  },
+  {
+   "id": "S4-L2-5.13",
+   "title": "READ-ONLY / WRITE-ONLY",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "server fields readOnly in responses; createBond / updateBond still accept the official facts (ignored, described read-only) — removal in the MAJOR (EX-10, OD-1) — contracts/openapi.yaml + shared-conventions.json + schemas/*: 481 properties typed and described; required lists; examples 199 ok"
+  },
+  {
+   "id": "S4-L2-5.14",
+   "title": "FORMATS DECLARED",
+   "verdict": "partial",
+   "note": "round 1",
+   "evidence": "date-time, date, uuid, uri declared; format: email on the prefs response (added round 1); on the PATCH /prefs request it is breaking → OD-1 bundle"
+  },
+  {
+   "id": "S4-L2-5.15",
+   "title": "MONEY & BIG NUMBERS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "Money = amountMinor integer (paise) + currency INR; ids are ULID strings; no 64-bit numbers above 2^53 — contracts/openapi.yaml + shared-conventions.json + schemas/*: 481 properties typed and described; required lists; examples 199 ok"
+  },
+  {
+   "id": "S4-L2-5.16",
+   "title": "EXTENSIBLE ENUMS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "x-extensible-enum on 14 growable enums (shared-conventions) — contracts/openapi.yaml + shared-conventions.json + schemas/*: 481 properties typed and described; required lists; examples 199 ok"
+  },
+  {
+   "id": "S4-L2-5.17",
+   "title": "REQUEST STRICTNESS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "additionalProperties: false on request objects → unknown field = 400 (x-conventions unknown_fields) — contracts/openapi.yaml + shared-conventions.json + schemas/*: 481 properties typed and described; required lists; examples 199 ok"
+  },
+  {
+   "id": "S4-L2-5.18",
+   "title": "POLYMORPHISM EXPLICIT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "no polymorphic bodies: every oneOf in the contract is a nullable wrapper ($ref | null) — checked 2026-12-16 — contracts/openapi.yaml + shared-conventions.json + schemas/*: 481 properties typed and described; required lists; examples 199 ok"
+  },
+  {
+   "id": "S4-L2-5.19",
+   "title": "NULLABLE EXPLICIT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "nullable written explicitly as type [x, null] or oneOf [$ref, null] — contracts/openapi.yaml + shared-conventions.json + schemas/*: 481 properties typed and described; required lists; examples 199 ok"
+  },
+  {
+   "id": "S4-L2-5.20",
+   "title": "ENUM OVER BOOLEAN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml + shared-conventions.json + schemas/*: 481 properties typed and described; required lists; examples 199 ok"
+  },
+  {
+   "id": "S4-L2-6.1",
+   "title": "ONE ERROR SHAPE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "Problem (RFC 9457) + code + correlationId (the trace id) — contracts/openapi.yaml: shared Problem (application/problem+json) on every error; ErrorCode x-catalog; api-detail 6.1 cause per status"
+  },
+  {
+   "id": "S4-L2-6.2",
+   "title": "400 CONDITION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml: shared Problem (application/problem+json) on every error; ErrorCode x-catalog; api-detail 6.1 cause per status"
+  },
+  {
+   "id": "S4-L2-6.3",
+   "title": "401 CONDITION",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "401 = X-DKBT-Nonce missing or wrong (48 operations); now with WWW-Authenticate: DKBT-Nonce (fixed in this batch) — contracts/openapi.yaml: shared Problem (application/problem+json) on every error; ErrorCode x-catalog; api-detail 6.1 cause per status"
+  },
+  {
+   "id": "S4-L2-6.4",
+   "title": "403 CONDITION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "403 not used, on purpose: one owner, no roles (DB ADR-0004; info.description \"Status codes not used\") — contracts/openapi.yaml: shared Problem (application/problem+json) on every error; ErrorCode x-catalog; api-detail 6.1 cause per status"
+  },
+  {
+   "id": "S4-L2-6.5",
+   "title": "404 CONDITION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml: shared Problem (application/problem+json) on every error; ErrorCode x-catalog; api-detail 6.1 cause per status"
+  },
+  {
+   "id": "S4-L2-6.6",
+   "title": "409 CONDITION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml: shared Problem (application/problem+json) on every error; ErrorCode x-catalog; api-detail 6.1 cause per status"
+  },
+  {
+   "id": "S4-L2-6.7",
+   "title": "429 CONDITION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "429 on the 20 rate-grouped operations with Retry-After — contracts/openapi.yaml: shared Problem (application/problem+json) on every error; ErrorCode x-catalog; api-detail 6.1 cause per status"
+  },
+  {
+   "id": "S4-L2-6.8",
+   "title": "ERROR EXAMPLE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml: shared Problem (application/problem+json) on every error; ErrorCode x-catalog; api-detail 6.1 cause per status"
+  },
+  {
+   "id": "S4-L2-6.9",
+   "title": "NO INTERNALS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml: shared Problem (application/problem+json) on every error; ErrorCode x-catalog; api-detail 6.1 cause per status"
+  },
+  {
+   "id": "S4-L2-6.10",
+   "title": "MACHINE-READABLE CODES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml: shared Problem (application/problem+json) on every error; ErrorCode x-catalog; api-detail 6.1 cause per status"
+  },
+  {
+   "id": "S4-L2-6.11",
+   "title": "405 DOCUMENTED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "components.responses.MethodNotAllowed with Allow, global rule in info.description (kept, EX-12 decided) — contracts/openapi.yaml: shared Problem (application/problem+json) on every error; ErrorCode x-catalog; api-detail 6.1 cause per status"
+  },
+  {
+   "id": "S4-L2-6.12",
+   "title": "NO SUCCESS-ONLY OPERATION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml: shared Problem (application/problem+json) on every error; ErrorCode x-catalog; api-detail 6.1 cause per status"
+  },
+  {
+   "id": "S4-L2-6.13",
+   "title": "PROBLEM CONTENT TYPE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml: shared Problem (application/problem+json) on every error; ErrorCode x-catalog; api-detail 6.1 cause per status"
+  },
+  {
+   "id": "S4-L2-6.14",
+   "title": "ERROR CATALOG LINKED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml: shared Problem (application/problem+json) on every error; ErrorCode x-catalog; api-detail 6.1 cause per status"
+  },
+  {
+   "id": "S4-L2-6.15",
+   "title": "VALIDATION ERROR LIST",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "400 for schema failure, 422 for rules (one split); errors[].field RFC 6901 JSON Pointer — contracts/openapi.yaml: shared Problem (application/problem+json) on every error; ErrorCode x-catalog; api-detail 6.1 cause per status"
+  },
+  {
+   "id": "S4-L2-6.16",
+   "title": "CONCURRENCY ERRORS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "412 on stale If-Match (4 PATCH); 428 not used — If-Match optional, documented in info.description — contracts/openapi.yaml: shared Problem (application/problem+json) on every error; ErrorCode x-catalog; api-detail 6.1 cause per status"
+  },
+  {
+   "id": "S4-L2-6.17",
+   "title": "SIZE & MEDIA ERRORS",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "413 / 415 on the 13 writes with a body, 406 global; 414 / 431 now documented (fixed in this batch) — contracts/openapi.yaml: shared Problem (application/problem+json) on every error; ErrorCode x-catalog; api-detail 6.1 cause per status"
+  },
+  {
+   "id": "S4-L2-6.18",
+   "title": "SERVER ERRORS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "default UnexpectedProblem + 500 on all 50; 503 not used (documented); 429 sends Retry-After — contracts/openapi.yaml: shared Problem (application/problem+json) on every error; ErrorCode x-catalog; api-detail 6.1 cause per status"
+  },
+  {
+   "id": "S4-L2-6.19",
+   "title": "401 VS 403 VS 404",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "401 with WWW-Authenticate (fixed); 403 not used; 404 hides existence for ids (api-detail 6.17) — contracts/openapi.yaml: shared Problem (application/problem+json) on every error; ErrorCode x-catalog; api-detail 6.1 cause per status"
+  },
+  {
+   "id": "S4-L2-6.20",
+   "title": "IDEMPOTENCY ERRORS",
+   "verdict": "exception",
+   "note": "round 1",
+   "evidence": "same key + other body = 422; in-progress key: the second request waits and gets the stored answer, no 409 (catalog EX-15, HO-CT-04)"
+  },
+  {
+   "id": "S4-L2-6.21",
+   "title": "UPGRADE REQUIRED ERROR",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "app and engine ship in one APK: no older app can call this engine (catalog EX-8) — contracts/openapi.yaml: shared Problem (application/problem+json) on every error; ErrorCode x-catalog; api-detail 6.1 cause per status"
+  },
+  {
+   "id": "S4-L3-7.1",
+   "title": "AUTH SCHEME NAMED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "securitySchemes.LoopbackNonce + security on every operation (2 OAuth redirects public on purpose); auth-detail.json"
+  },
+  {
+   "id": "S4-L3-7.2",
+   "title": "SCOPES LISTED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "no scopes inside the API: one owner, no roles (documented); Google grant scope gmail.send in third_party_contract — securitySchemes.LoopbackNonce + security on every operation (2 OAuth redirects public on purpose); auth-detail.json"
+  },
+  {
+   "id": "S4-L3-7.3",
+   "title": "TOKEN LIFETIME",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "nonce lives for one engine run (Security Plan SEC-15, one source); Google tokens per third_party_contract — securitySchemes.LoopbackNonce + security on every operation (2 OAuth redirects public on purpose); auth-detail.json"
+  },
+  {
+   "id": "S4-L3-7.4",
+   "title": "OBJECT-LEVEL RULE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "one owner, no other principal — no cross-user object exists (api-detail 6.7 API1) — securitySchemes.LoopbackNonce + security on every operation (2 OAuth redirects public on purpose); auth-detail.json"
+  },
+  {
+   "id": "S4-L3-7.5",
+   "title": "HTTPS ONLY",
+   "verdict": "n/a",
+   "note": "fixed",
+   "evidence": "HTTPS not used: loopback only, traffic never leaves the phone (catalog EX-7; info.description, fixed) — securitySchemes.LoopbackNonce + security on every operation (2 OAuth redirects public on purpose); auth-detail.json"
+  },
+  {
+   "id": "S4-L3-7.6",
+   "title": "NO SECRETS IN URL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "nonce only in a header; the OAuth code/state on oauthCallback are the protocol redirect (RFC 6749), single-use and bounded — securitySchemes.LoopbackNonce + security on every operation (2 OAuth redirects public on purpose); auth-detail.json"
+  },
+  {
+   "id": "S4-L3-7.7",
+   "title": "AUTH VS PUBLIC LIST",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "all operations need the nonce except startGmailConnect / oauthCallback (security: []) — securitySchemes.LoopbackNonce + security on every operation (2 OAuth redirects public on purpose); auth-detail.json"
+  },
+  {
+   "id": "S4-L3-7.8",
+   "title": "APP FLOW SAFE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "Gmail grant: authorization code + PKCE S256 in the system browser (auth-detail) — securitySchemes.LoopbackNonce + security on every operation (2 OAuth redirects public on purpose); auth-detail.json"
+  },
+  {
+   "id": "S4-L3-7.9",
+   "title": "TOKEN AUDIENCE",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no API access tokens: the nonce is engine-local; Google refresh token handled per third_party_contract — securitySchemes.LoopbackNonce + security on every operation (2 OAuth redirects public on purpose); auth-detail.json"
+  },
+  {
+   "id": "S4-L3-7.10",
+   "title": "FUNCTION-LEVEL RULE",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no admin or staff operations exist — securitySchemes.LoopbackNonce + security on every operation (2 OAuth redirects public on purpose); auth-detail.json"
+  },
+  {
+   "id": "S4-L3-7.11",
+   "title": "PROPERTY-LEVEL RULE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "one role, no hidden fields; writes cannot set ids / status, but the official facts are still accepted (EX-10) — see 5.13 — securitySchemes.LoopbackNonce + security on every operation (2 OAuth redirects public on purpose); auth-detail.json"
+  },
+  {
+   "id": "S4-L3-7.12",
+   "title": "SENSITIVE BUSINESS FLOWS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "no sign-up / OTP / checkout; sensitive flows (Gmail connect, test email, feedback) rate-grouped (api-detail 6.18) — securitySchemes.LoopbackNonce + security on every operation (2 OAuth redirects public on purpose); auth-detail.json"
+  },
+  {
+   "id": "S4-L3-7.13",
+   "title": "RESPONSE SECURITY HEADERS",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "no-store, nosniff, X-Frame-Options DENY on every response; HSTS not sent on plain loopback — now stated in info.description (fixed) — securitySchemes.LoopbackNonce + security on every operation (2 OAuth redirects public on purpose); auth-detail.json"
+  },
+  {
+   "id": "S4-L3-7.14",
+   "title": "CORS EXACT",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "no CORS headers at all — stated (fixed) — securitySchemes.LoopbackNonce + security on every operation (2 OAuth redirects public on purpose); auth-detail.json"
+  },
+  {
+   "id": "S4-L3-7.15",
+   "title": "NO GUESSABLE IDS",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "ids are prefixed ULIDs, not sequential integers — securitySchemes.LoopbackNonce + security on every operation (2 OAuth redirects public on purpose); auth-detail.json"
+  },
+  {
+   "id": "S4-L3-8.1",
+   "title": "RATE LIMIT VALUES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "values live in the Security Plan SEC-18 (one source); groups in api-detail 6.6 — components.responses.RateLimited (429 + Retry-After + X-RateLimit-*), CursorParam + limit; api-detail 6.4 / 6.6; info.description request bounds"
+  },
+  {
+   "id": "S4-L3-8.2",
+   "title": "RATE LIMIT HEADERS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "X-RateLimit-Limit / Remaining / Reset used; IETF RateLimit / RateLimit-Policy not yet — in the MAJOR bundle (OD-1) — components.responses.RateLimited (429 + Retry-After + X-RateLimit-*), CursorParam + limit; api-detail 6.4 / 6.6; info.description request bounds"
+  },
+  {
+   "id": "S4-L3-8.3",
+   "title": "429 RETRY BEHAVIOUR",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "components.responses.RateLimited (429 + Retry-After + X-RateLimit-*), CursorParam + limit; api-detail 6.4 / 6.6; info.description request bounds"
+  },
+  {
+   "id": "S4-L3-8.4",
+   "title": "PAGINATION CHOSEN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "cursor, default page size 100 — components.responses.RateLimited (429 + Retry-After + X-RateLimit-*), CursorParam + limit; api-detail 6.4 / 6.6; info.description request bounds"
+  },
+  {
+   "id": "S4-L3-8.5",
+   "title": "IDEMPOTENCY KEY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "Idempotency-Key required on all POST/PATCH; DELETE idempotent — components.responses.RateLimited (429 + Retry-After + X-RateLimit-*), CursorParam + limit; api-detail 6.4 / 6.6; info.description request bounds"
+  },
+  {
+   "id": "S4-L3-8.6",
+   "title": "TIMEOUTS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "deadlines 5 / 10 / 30 s (api-detail 6.7), client save budget 10 s — components.responses.RateLimited (429 + Retry-After + X-RateLimit-*), CursorParam + limit; api-detail 6.4 / 6.6; info.description request bounds"
+  },
+  {
+   "id": "S4-L3-8.7",
+   "title": "BULK LIMITS",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no bulk or batch endpoint — components.responses.RateLimited (429 + Retry-After + X-RateLimit-*), CursorParam + limit; api-detail 6.4 / 6.6; info.description request bounds"
+  },
+  {
+   "id": "S4-L3-8.8",
+   "title": "CACHE HEADERS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "Cache-Control: no-store on every response; ETag on item reads for If-Match — components.responses.RateLimited (429 + Retry-After + X-RateLimit-*), CursorParam + limit; api-detail 6.4 / 6.6; info.description request bounds"
+  },
+  {
+   "id": "S4-L3-8.9",
+   "title": "PAYLOAD SIZE LIMIT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "body at most 64 KiB, 413 (info.description) — components.responses.RateLimited (429 + Retry-After + X-RateLimit-*), CursorParam + limit; api-detail 6.4 / 6.6; info.description request bounds"
+  },
+  {
+   "id": "S4-L3-8.10",
+   "title": "PAGE SIZE MAX",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "default 100, maximum per list in the schema, larger = 400 (values differ — see 2.19) — components.responses.RateLimited (429 + Retry-After + X-RateLimit-*), CursorParam + limit; api-detail 6.4 / 6.6; info.description request bounds"
+  },
+  {
+   "id": "S4-L3-8.11",
+   "title": "IDEMPOTENCY KEY WINDOW",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "24 h; replay returns the stored answer — components.responses.RateLimited (429 + Retry-After + X-RateLimit-*), CursorParam + limit; api-detail 6.4 / 6.6; info.description request bounds"
+  },
+  {
+   "id": "S4-L3-8.12",
+   "title": "QUERY COST LIMITS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "filters are enums, search text bounded, no includes / depth — components.responses.RateLimited (429 + Retry-After + X-RateLimit-*), CursorParam + limit; api-detail 6.4 / 6.6; info.description request bounds"
+  },
+  {
+   "id": "S4-L3-8.13",
+   "title": "CONDITIONAL REQUESTS",
+   "verdict": "exception",
+   "note": "round 1",
+   "evidence": "If-Match on the 4 PATCH; If-None-Match not used (catalog EX-14)"
+  },
+  {
+   "id": "S4-L3-9.1",
+   "title": "VERSION STRATEGY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "no path version; info.version + one APK (EX-8) — contracts/changelog.json + CHANGELOG.md; contract-lint oasdiff step; info.version SemVer; catalog EX-8"
+  },
+  {
+   "id": "S4-L3-9.2",
+   "title": "VERSION IN PATH",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no path versioning — contracts/changelog.json + CHANGELOG.md; contract-lint oasdiff step; info.version SemVer; catalog EX-8"
+  },
+  {
+   "id": "S4-L3-9.3",
+   "title": "DEPRECATION WINDOW",
+   "verdict": "exception",
+   "note": "round 1",
+   "evidence": "12-month minimum deprecation window written in contracts/changelog.json rules; Deprecation / Sunset headers not needed with one APK (catalog EX-8); the second-client trigger is in stage_selection revisit_triggers"
+  },
+  {
+   "id": "S4-L3-9.4",
+   "title": "BREAKING CHANGE DEFINED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "changelog.json rules: removed field, new required field, changed status = MAJOR — contracts/changelog.json + CHANGELOG.md; contract-lint oasdiff step; info.version SemVer; catalog EX-8"
+  },
+  {
+   "id": "S4-L3-9.5",
+   "title": "SPEC DIFF STEP",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "oasdiff breaking step in contract-lint.yml — contracts/changelog.json + CHANGELOG.md; contract-lint oasdiff step; info.version SemVer; catalog EX-8"
+  },
+  {
+   "id": "S4-L3-9.6",
+   "title": "CHANGELOG",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/changelog.json + CHANGELOG.md; contract-lint oasdiff step; info.version SemVer; catalog EX-8"
+  },
+  {
+   "id": "S4-L3-9.7",
+   "title": "OVERLAP PERIOD",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "one APK (EX-8) — contracts/changelog.json + CHANGELOG.md; contract-lint oasdiff step; info.version SemVer; catalog EX-8"
+  },
+  {
+   "id": "S4-L3-9.8",
+   "title": "DIFF BLOCKS MERGE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "oasdiff --fail-on ERR with oasdiff-err-ignore.txt as the approved-exception list — contracts/changelog.json + CHANGELOG.md; contract-lint oasdiff step; info.version SemVer; catalog EX-8"
+  },
+  {
+   "id": "S4-L3-9.9",
+   "title": "INFO.VERSION IS SEMVER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/changelog.json + CHANGELOG.md; contract-lint oasdiff step; info.version SemVer; catalog EX-8"
+  },
+  {
+   "id": "S4-L3-9.10",
+   "title": "DEPRECATED MARKED",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "nothing retiring yet — contracts/changelog.json + CHANGELOG.md; contract-lint oasdiff step; info.version SemVer; catalog EX-8"
+  },
+  {
+   "id": "S4-L3-9.11",
+   "title": "MINIMUM APP VERSION",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "one APK (EX-8) — contracts/changelog.json + CHANGELOG.md; contract-lint oasdiff step; info.version SemVer; catalog EX-8"
+  },
+  {
+   "id": "S4-L3-9.12",
+   "title": "CONSUMERS NOTIFIED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "one consumer, same repository, same release — contracts/changelog.json + CHANGELOG.md; contract-lint oasdiff step; info.version SemVer; catalog EX-8"
+  },
+  {
+   "id": "S4-L3-9.13",
+   "title": "USAGE MEASUREMENT PLANNED",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "one consumer, one APK — nothing can be removed from an old app version (EX-8) — contracts/changelog.json + CHANGELOG.md; contract-lint oasdiff step; info.version SemVer; catalog EX-8"
+  },
+  {
+   "id": "S4-L4-10.1",
+   "title": "REQUEST EXAMPLES",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "all 13 request bodies carry a media-type example (dismissUpdate example moved out of the schema in round 1)"
+  },
+  {
+   "id": "S4-L4-10.2",
+   "title": "SUCCESS EXAMPLES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml examples (199 validated in CI); api-detail 4.6 (Prism), 7.3 (Schemathesis), 6.16 (runtime validation), 8.5 (Redocly docs)"
+  },
+  {
+   "id": "S4-L4-10.3",
+   "title": "ERROR EXAMPLES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "every operation has an error example (checked 2026-12-16) — contracts/openapi.yaml examples (199 validated in CI); api-detail 4.6 (Prism), 7.3 (Schemathesis), 6.16 (runtime validation), 8.5 (Redocly docs)"
+  },
+  {
+   "id": "S4-L4-10.4",
+   "title": "EXAMPLES VALIDATE",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "CI example step now also validates components.responses: 212 ok, 0 failed (round 1)"
+  },
+  {
+   "id": "S4-L4-10.5",
+   "title": "DOCS GENERATED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "Redocly build-docs (api-detail 8.5) — contracts/openapi.yaml examples (199 validated in CI); api-detail 4.6 (Prism), 7.3 (Schemathesis), 6.16 (runtime validation), 8.5 (Redocly docs)"
+  },
+  {
+   "id": "S4-L4-10.6",
+   "title": "CONTRACT TEST PLANNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml examples (199 validated in CI); api-detail 4.6 (Prism), 7.3 (Schemathesis), 6.16 (runtime validation), 8.5 (Redocly docs)"
+  },
+  {
+   "id": "S4-L4-10.7",
+   "title": "BOTH SIDES SIGNED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "front-end + back-end sign-off: Developer final signature pending (PROVISIONAL) — contracts/openapi.yaml examples (199 validated in CI); api-detail 4.6 (Prism), 7.3 (Schemathesis), 6.16 (runtime validation), 8.5 (Redocly docs)"
+  },
+  {
+   "id": "S4-L4-10.8",
+   "title": "NO OPEN QUESTIONS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "open decisions OD-1…OD-4 still open — contracts/openapi.yaml examples (199 validated in CI); api-detail 4.6 (Prism), 7.3 (Schemathesis), 6.16 (runtime validation), 8.5 (Redocly docs)"
+  },
+  {
+   "id": "S4-L4-10.9",
+   "title": "CHECK ORDER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "info.description check order; contract-lint runs file checks first — contracts/openapi.yaml examples (199 validated in CI); api-detail 4.6 (Prism), 7.3 (Schemathesis), 6.16 (runtime validation), 8.5 (Redocly docs)"
+  },
+  {
+   "id": "S4-L4-10.10",
+   "title": "ONE DOCUMENT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml examples (199 validated in CI); api-detail 4.6 (Prism), 7.3 (Schemathesis), 6.16 (runtime validation), 8.5 (Redocly docs)"
+  },
+  {
+   "id": "S4-L4-10.11",
+   "title": "LINT 0 ERRORS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "0 errors; 2 warnings registered as EX-12 (decided in this batch) — contracts/openapi.yaml examples (199 validated in CI); api-detail 4.6 (Prism), 7.3 (Schemathesis), 6.16 (runtime validation), 8.5 (Redocly docs)"
+  },
+  {
+   "id": "S4-L4-10.12",
+   "title": "MOCK READY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "Prism mock tried 2026-12-14 (api-detail 4.6) — contracts/openapi.yaml examples (199 validated in CI); api-detail 4.6 (Prism), 7.3 (Schemathesis), 6.16 (runtime validation), 8.5 (Redocly docs)"
+  },
+  {
+   "id": "S4-L4-10.13",
+   "title": "CLIENT GENERATION PLANNED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "client generator, version and output path not chosen yet — front-end lane (added to HO-CT-02) — contracts/openapi.yaml examples (199 validated in CI); api-detail 4.6 (Prism), 7.3 (Schemathesis), 6.16 (runtime validation), 8.5 (Redocly docs)"
+  },
+  {
+   "id": "S4-L4-10.14",
+   "title": "FUZZ TEST PLANNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml examples (199 validated in CI); api-detail 4.6 (Prism), 7.3 (Schemathesis), 6.16 (runtime validation), 8.5 (Redocly docs)"
+  },
+  {
+   "id": "S4-L4-10.15",
+   "title": "RUNTIME VALIDATION PLANNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "schema-check middleware validates every request against openapi.yaml (api-detail 6.16) — contracts/openapi.yaml examples (199 validated in CI); api-detail 4.6 (Prism), 7.3 (Schemathesis), 6.16 (runtime validation), 8.5 (Redocly docs)"
+  },
+  {
+   "id": "S4-L4-10.16",
+   "title": "JOURNEYS DESCRIBED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "journeys exist as the 30 user flows in design/architecture (flowchart branch) and backend sequence notes, not as Arazzo or contract-side sequence tables — contracts/openapi.yaml examples (199 validated in CI); api-detail 4.6 (Prism), 7.3 (Schemathesis), 6.16 (runtime validation), 8.5 (Redocly docs)"
+  },
+  {
+   "id": "S4-L4-10.17",
+   "title": "SECURITY REVIEWED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "security reviewer signature pending (Developer) — contracts/openapi.yaml examples (199 validated in CI); api-detail 4.6 (Prism), 7.3 (Schemathesis), 6.16 (runtime validation), 8.5 (Redocly docs)"
+  },
+  {
+   "id": "S4-L4-11.1",
+   "title": "VERBS IN PATHS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent across contracts/openapi.yaml"
+  },
+  {
+   "id": "S4-L4-11.2",
+   "title": "PUT FOR PARTIAL UPDATE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent across contracts/openapi.yaml"
+  },
+  {
+   "id": "S4-L4-11.3",
+   "title": "GET WITH SIDE EFFECTS",
+   "verdict": "exception",
+   "note": "round 1",
+   "evidence": "one GET with a side effect, on purpose: oauthCallback (catalog EX-13); every other GET is read-only"
+  },
+  {
+   "id": "S4-L4-11.4",
+   "title": "200 FOR EVERYTHING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent across contracts/openapi.yaml"
+  },
+  {
+   "id": "S4-L4-11.5",
+   "title": "OFFSET PAGING ON LIVE DATA",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent across contracts/openapi.yaml"
+  },
+  {
+   "id": "S4-L4-11.6",
+   "title": "SEQUENTIAL IDS EXPOSED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent across contracts/openapi.yaml"
+  },
+  {
+   "id": "S4-L4-11.7",
+   "title": "WILDCARD CORS WITH CREDENTIALS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent across contracts/openapi.yaml"
+  },
+  {
+   "id": "S4-L4-11.8",
+   "title": "BIG NUMBERS AS JSON NUMBERS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent across contracts/openapi.yaml"
+  },
+  {
+   "id": "S4-L4-11.9",
+   "title": "MIXED VERSIONS PER ENDPOINT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent across contracts/openapi.yaml"
+  },
+  {
+   "id": "S4-L4-11.10",
+   "title": "OVER-FETCHING ON MOBILE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent across contracts/openapi.yaml"
+  },
+  {
+   "id": "S4-L4-11.11",
+   "title": "TOKEN IN QUERY STRING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent across contracts/openapi.yaml"
+  },
+  {
+   "id": "S4-L4-11.12",
+   "title": "UNDOCUMENTED HEADERS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent across contracts/openapi.yaml"
+  },
+  {
+   "id": "S4-L4-11.13",
+   "title": "DETAIL WRITTEN BEFORE THE OUTLINE LOCK",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "see 3.4 — contract detail predates the pass 1 lock (history) — checked absent across contracts/openapi.yaml"
+  },
+  {
+   "id": "S4-L4-12.1",
+   "title": "ALL GROUPS 1–11 TICKED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "batch 11"
+  },
+  {
+   "id": "S4-L4-12.2",
+   "title": "BOTH SIDES SIGNED THE SAME DOCUMENT",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "batch 11"
+  },
+  {
+   "id": "S4-L4-12.3",
+   "title": "PLAN FROZEN",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "batch 11"
+  }
+ ],
+ "round_1": {
+  "audited_commit": "b93aa430",
+  "agy": "TAG: CT-CHECKLIST-B4 PASS-WITH-MINORS — 154/160 (1.7, 2.5, 2.9, 9.3, 10.1, 10.4 minor)",
+  "opencode": "TAG: CT-CHECKLIST-B4-OC PASS-WITH-MINORS — 153/160 (2.14, 4.13, 5.14, 6.20, 9.3, 10.1, 11.3 minor) + residuals: CI misses component examples, register If-None-Match waiver, stale IF-P1 DEPENDENCY line",
+  "result": "all minors and residuals applied, no re-audit (AGENTS.md Q11); batch 4 closed",
+  "dispositions": [
+   "1.7 citation 1.13",
+   "2.5 partial with the recorded path-style deviations",
+   "2.9 info.x-audience + x-consumers added",
+   "2.14 / 11.3 EX-13 OAuth callback GET",
+   "4.13 output line completed as a current note",
+   "5.14 response email format added; request format → OD-1 (breaking)",
+   "6.20 EX-15",
+   "8.13 EX-14",
+   "9.3 exception EX-8, citations fixed",
+   "10.1 / 10.4 dismissUpdate example moved; CI validates component examples (212)",
+   "info.description IF-P1 marked closed"
+  ]
+ }
+}

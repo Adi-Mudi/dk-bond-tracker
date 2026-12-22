@@ -1,0 +1,149 @@
+  • Audited commit: cfbd0feeae9bc06c09ba878f7a52b30491bd4590
+   #  │ Severity │ Artifact + Location            │ Finding                         │ Evidence                          │ Suggested fix
+  ────┼──────────┼────────────────────────────────┼─────────────────────────────────┼───────────────────────────────────┼────────────────────────────────
+   1  │ MAJOR    │ design/db/erd/logical_erd.json │ change_log unique constraint    │ DBC-35 fills both                 │ Add changed_field to the
+      │          │ (change_log uq_change_log_1);  │ (bond_position_id, action_code, │ planned_amount_minor and          │ uniqueness rule (or rely on id
+      │          │ design/db/logical/L4_integrity │ logged_at) omits changed_field, │ planned_quantity in one Edit      │ PK for the append-only log,
+      │          │ _rules.md (§3 L33)             │ causing a constraint failure    │ target save (updateBond), writing │ with Physical expression index
+      │          │                                │ whenever one transaction fills  │ two fieldFilled rows in the same  │ handling NULL changed_field).
+      │          │                                │ multiple fields.                │ transaction timestamp.            │
+   2  │ MAJOR    │ design/db/logical/L4_integrity │ B8 contradicts Early exit (PF-  │ B8 requires received_minor,       │ Define two explicit
+      │          │ _rules.md (§5 B8, §2);         │ E9) and no rule governs the 4   │ tds_minor, principal_minor,       │ recorded_at IS NOT NULL
+      │          │ design/db/erd/logical_erd.json │ exit_* columns or mutual        │ recorded_at all filled or all     │ branches in B8: regular
+      │          │ (monthly_payment)              │ exclusivity.                    │ empty.                            │ payment types (received_minor,
+      │          │                                │                                 │ contracts/schemas/payment.json    │ tds_minor, principal_minor,
+      │          │                                │                                 │ (exitRemark) states Early exit is │ remarks_chip required; exit_*
+      │          │                                │                                 │ mutually exclusive with a regular │ NULL) vs earlyExit (exit_on,
+      │          │                                │                                 │ save; L4 neither exempts Early    │ liquidation_proceeds_minor,
+      │          │                                │                                 │ exit from B8 nor requires/forbids │ exit_reason_chip, exit_remark
+      │          │                                │                                 │ exit_* and remarks_chip by        │ required; clarify whether
+      │          │                                │                                 │ payment_type.                     │ received_minor stays NULL or
+      │          │                                │                                 │                                   │ is removed in favour of one
+      │          │                                │                                 │                                   │ proceeds column).
+   3  │ MAJOR    │ design/db/logical/L4_integrity │ Deleting fetch_run at midnight  │ L5 derives                        │ Keep fetch_run rows (small
+      │          │ _rules.md (§5 B12);            │ erases global sync status,      │ getPrefs.autoFetchLastSyncedAt    │ metadata) and purge only
+      │          │ design/db/logical/L5_validatio │ lastFetched, and persistent     │ and getSyncState from fetch_run,  │ source_snapshot rows at
+      │          │ n.md (§2, §3 L64)              │ failure state required by       │ while B12 deletes fetch_run older │ midnight (DBC-14 only requires
+      │          │                                │ getSyncState and getPrefs.      │ than today. sync-result.json      │ clearing raw scraped data), or
+      │          │                                │                                 │ requires lastFetched and          │ store last_sync_* state in
+      │          │                                │                                 │ state=failure ("stays red until   │ app_settings.
+      │          │                                │                                 │ next successful fetch", AF-A5),   │
+      │          │                                │                                 │ which                             │
+      │          │                                │                                 │ bond_instrument.last_fetched_at   │
+      │          │                                │                                 │ cannot preserve across midnight   │
+      │          │                                │                                 │ or failed runs.                   │
+   4  │ MAJOR    │ design/db/erd/logical_erd.json │ Contract updatedAt fields on    │ contracts/schemas/goal.json#L105- │ Add updated_at (or
+      │          │ (goal, monthly_payment,        │ goal and unrecorded             │ L108 and payment.json#L1303-L1306 │ created_at/updated_at) to
+      │          │ bond_position);                │ monthly_payment rows cannot be  │ define updatedAt (DateTimeUtc,    │ goal, monthly_payment, and
+      │          │ design/db/logical/L5_validatio │ derived from stored columns.    │ matching DB updated_at), and      │ bond_position (or document
+      │          │ n.md                           │                                 │ bond.json#L321-L324 uses it for   │ updated_at as a named Physical
+      │          │                                │                                 │ optimistic CAS. goal has zero     │ technical column in
+      │          │                                │                                 │ timestamp columns and no          │ check_levels.py --technical
+      │          │                                │                                 │ change_log; unrecorded            │ and flag L5).
+      │          │                                │                                 │ monthly_payment rows have         │
+      │          │                                │                                 │ recorded_at = NULL.               │
+   5  │ MAJOR    │ design/db/erd/logical_erd.json │ getBondDetail.ratingAudit       │ contracts/openapi.yaml            │ Persist the audit mismatch
+      │          │ (bond_instrument,              │ (bondRating, agencyRating,      │ getBondDetail (ratingAudit, PF-   │ state / dissenting
+      │          │ source_snapshot);              │ state=mismatch) cannot be       │ D3) returns bondRating vs         │ agency_rating on
+      │          │ design/db/logical/L5_validatio │ derived after the midnight      │ dissenting agencyRating ("Rating  │ bond_instrument during fetch
+      │          │ n.md                           │ source_snapshot purge.          │ Mismatch: AAA · provider shows    │ merge (or store it on the
+      │          │                                │                                 │ AA"). bond_instrument stores only │ active rating-mismatch alert
+      │          │                                │                                 │ one merged credit_rating and      │ and document the derivation).
+      │          │                                │                                 │ rating_agency, and                │
+      │          │                                │                                 │ source_snapshot is purged at      │
+      │          │                                │                                 │ midnight (B12/DBC-14).            │
+   6  │ MAJOR    │ design/db/logical/L4_integrity │ B7 (fill-once) omits            │ DBC-24 locks all entered data     │ Extend B7 to explicitly cover
+      │          │ _rules.md (§5 B7);             │ bond_position.offered_yield_per │ once set and allows empty fields  │ all bond_position columns
+      │          │ design/db/erd/logical_erd.json │ cent, source_note, broker_name, │ to be filled once. updateBond     │ (offered_yield_percent,
+      │          │ (bond_position)                │ bond_instrument_id, and         │ (WL-F2) accepts                   │ source_note fill-once;
+      │          │                                │ saved_at.                       │ expectedYieldPercent, sourceNote, │ broker_name,
+      │          │                                │                                 │ and broker, yet L4 B7 lists only  │ bond_instrument_id, saved_at
+      │          │                                │                                 │ goal_id, planned_amount_minor,    │ immutable).
+      │          │                                │                                 │ and planned_quantity on           │
+      │          │                                │                                 │ bond_position.                    │
+   7  │ MAJOR    │ design/db/logical/L4_integrity │ alert unique key is             │ L4 L33 omits alert, while L35     │ Define alert uniqueness
+      │          │ _rules.md (§3 L33, L35);       │ undocumented in L4 §3 and       │ refers to an undocumented alert   │ explicitly in L4 §3 and
+      │          │ design/db/erd/logical_erd.json │ uq_alert_1 fails to prevent     │ unique key with optional columns. │ logical_erd.json (e.g.,
+      │          │ (alert uq_alert_1)             │ duplicate payout/maturity       │ logical_erd.json sets uq_alert_1  │ (alert_type, holding_id,
+      │          │                                │ alerts while including          │ = (alert_type,                    │ payout_month) for reminders,
+      │          │                                │ raised_at.                      │ bond_instrument_id, holding_id,   │ while allowing
+      │          │                                │                                 │ raised_at), omitting payout_month │ timestamped/repeated
+      │          │                                │                                 │ and letting different timestamps  │ ratingChange and fetchFailed
+      │          │                                │                                 │ duplicate                         │ events).
+      │          │                                │                                 │ paymentDue/paymentDelayed alerts. │
+   8  │ MAJOR    │ design/db/logical/L4_integrity │ B1 says "another ISIN" (leaving │ L4 B1 says "Saving a Watchlist    │ Reword B1 to "any ISIN (same
+      │          │ _rules.md (§5 B1);             │ same-ISIN re-save ambiguous)    │ entry for another ISIN of an      │ or different) of an active
+      │          │ design/db/erd/logical_erd.json │ and requires normalised-name    │ active company is refused" (if    │ company", and add
+      │          │ (issuer_company)               │ matching in a DB trigger        │ coded as bi.isin != NEW.isin,     │ normalised_name (UNIQUE or
+      │          │                                │ without a normalised column.    │ same-ISIN re-entry would bypass   │ indexed) on issuer_company (or
+      │          │                                │                                 │ B1, violating DBC-10). Also       │ scope the normalised-name
+      │          │                                │                                 │ issuer_company lacks a            │ check to ENGINE only).
+      │          │                                │                                 │ normalised_name column for the DB │
+      │          │                                │                                 │ bond_position insert trigger      │
+      │          │                                │                                 │ (DBC-03).                         │
+   9  │ MAJOR    │ design/db/erd/logical_erd.json │ removed remains in              │ DBC-22 and L4 §7 Decision 2 lock  │ Remove removed from
+      │          │ (change_log.action_code);      │ change_log.action_code and      │ "Remove deletes everything — no   │ change_log.action_code in
+      │          │ design/db/logical/L4_integrity │ conceptual_design.md §3.9 says  │ trace kept". conceptual_design.md │ logical_erd.json and L4 §2,
+      │          │ _rules.md (§2 L25);            │ removed entries keep their ISIN │ L124 states "even when its        │ and update
+      │          │ design/db/conceptual/conceptua │ log, directly contradicting     │ Watchlist entry is removed it     │ conceptual_design.md §3.9 to
+      │          │ l_design.md (§3.9 L122–124)    │ DBC-22 and L4 B6.               │ keeps the ISIN"; L4 L25 and       │ match DBC-22.
+      │          │                                │                                 │ logical_erd.json still list       │
+      │          │                                │                                 │ removed in action_code.           │
+   10 │ MINOR    │ design/db/logical/L4_integrity │ B16 deletes unrecorded schedule │ L5 R2 justifies B16 as "so they   │ Delete all unrecorded
+      │          │ _rules.md (§5 B16);            │ rows after the exit month,      │ never show as Due or Danger",     │ (recorded_at IS NULL) rows of
+      │          │ docs/planning/db_claude_co │ leaving any earlier             │ which fails if an earlier month   │ that holding on Early exit (or
+      │          │ re_rules_psrs_20261209.json    │ missed/unrecorded schedule rows │ before an Early exit was          │ settle/close prior unrecorded
+      │          │ (DBC-38)                       │ active as Due/Delayed.          │ unrecorded.                       │ rows), while preserving all
+      │          │                                │                                 │                                   │ recorded rows.
+   11 │ MINOR    │ design/db/logical/L4_integrity │ Internal code list casing       │ L4 §2 specifies noTrades,         │ Align logical_erd.json field
+      │          │ _rules.md (§2 L25) vs          │ differs between L4 §2           │ isinEntry, refreshIcon,           │ comments to the exact
+      │          │ design/db/erd/logical_erd.json │ (camelCase) and                 │ rawDataClear, fieldFilled,        │ camelCase tokens in L4 §2
+      │          │                                │ logical_erd.json comments       │ limitOverride, paymentRecorded,   │ before Physical CHECK
+      │          │                                │ (spaces).                       │ ratingChange, paymentDue,         │ constraints are generated.
+      │          │                                │                                 │ paymentDelayed, maturityNear,     │
+      │          │                                │                                 │ fetchFailed, whereas              │
+      │          │                                │                                 │ logical_erd.json writes no        │
+      │          │                                │                                 │ trades, isin entry, raw data      │
+      │          │                                │                                 │ clear, field filled, rating       │
+      │          │                                │                                 │ change, etc.                      │
+   12 │ MINOR    │ design/db/logical/L4_integrity │ B10 says only fetch merge       │ L4 B10 states bond_instrument and │ Clarify in L4 B10 and L5
+      │          │ _rules.md (§5 B10) vs          │ writes                          │ issuer_company are written only   │ whether createBond requires a
+      │          │ design/db/logical/L5_validatio │ bond_instrument/issuer_company, │ by fetch merge; L5 lists          │ prior lookupIsin fetch merge
+      │          │ n.md (§2 L27, §3 L52–54)       │ while L5 says createBond can    │ createBond as a creator (e.g.,    │ or may insert minimal
+      │          │                                │ create them.                    │ direct API call or offline save). │ issuer_company/bond_instrument
+      │          │                                │                                 │                                   │ skeleton rows when absent.
+   13 │ MINOR    │ design/db/logical/L5_validatio │ CRUD matrix states              │ For quarterly/annual bonds, DBC-  │ Update L5 CRUD matrix
+      │          │ n.md (§3 L60 CRUD matrix)      │ monthly_payment is created only │ 16 generates one row per payout   │ monthly_payment Created-by to
+      │          │                                │ by moveBond and updated by      │ cycle; an off-cycle Early exit    │ moveBond (schedule rows),
+      │          │                                │ createPayment/updatePayment.    │ via createPayment must be able to │ createPayment (off-cycle/early
+      │          │                                │                                 │ insert a new monthly_payment row. │ exit).
+   14 │ MINOR    │ design/db/conceptual/conceptua │ Residual stale pre-L0 / pre-    │ conceptual_design.md L85 still    │ Clean up conceptual_design.md
+      │          │ l_design.md (§3.4 L85, §5      │ DBC-11 text and duplicate rule  │ says "One active position per     │ (§3.4, §5 numbering, BR12, §9
+      │          │ L165–170, §9 L211);            │ numbers in conceptual           │ ISIN + broker (BR2)", L169 BR12   │ ⓐ–ⓒ resolution notes) and
+      │          │ design/db/conceptual/glossary. │ documents.                      │ says "Midnight only expires       │ glossary.json (expiry marked
+      │          │ json (L47, L68)                │                                 │ Watchlist entries", §5 reuses BR9 │ coming soon / approval-based).
+      │          │                                │                                 │ and BR10 twice (and orders BR12   │
+      │          │                                │                                 │ before BR11), and glossary.json   │
+      │          │                                │                                 │ defines Watchlist Entry/expiry as │
+      │          │                                │                                 │ midnight auto-closing.            │
+   15 │ MINOR    │ design/db/logical/L4_integrity │ Minor documentation             │ L4 L41 says "All 14 links:        │ Change L4 L41 to "13 links:
+      │          │ _rules.md (§4 L41–42);         │ inconsistencies in L4 §4 and L0 │ Restrict" immediately above       │ Restrict" and tick L0 §4 exit
+      │          │ design/db/logical/L0_entry_gat │ §4.                             │ "source_snapshot -> fetch_run:    │ criteria boxes.
+      │          │ e.md (§4)                      │                                 │ Cascade"; L0 §4 exit checkboxes   │
+      │          │                                │                                 │ remain unticked [ ] despite       │
+      │          │                                │                                 │ CLOSED status.                    │
+  • What is correct:
+      • check_levels.py logical design/db/erd/logical_erd.json --against design/db/erd/conceptual_erd.json passes with 0 errors, and every conceptual box
+      maps cleanly to a logical table alongside the 6 system tables (17 tables, 175 columns total).
+      • Naming, domain comments, table-kind prefixes, money (_minor integer paise), exact-decimal percents (_percent), ISO dates (_on), UTC instants
+      (_at), ULID keys, and is_/has_ boolean conventions are applied consistently across all 17 tables.
+      • Normalisation (L3 F1–F4 applied, F5 withdrawn) properly eliminates stored derived aggregates (goal totals/health, bond tenure, payment
+      gross/interest, is_tds_applied, interest_payout_minor, holding_status) while preserving alert.severity as an event-log snapshot.
+      • The bond_position supertype with 1:1 watchlist_entry / holding subtypes accurately models the one-way Watchlist-to-Portfolio lifecycle and
+      matches the signed contract's unified bond resource (watchState).
+  TAG: DB-CLAUDE-L6-AUDIT FAIL
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+>
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+? for shortcuts                                                                                                              plan · Gemini 4 Hydrogen · high
+[hc] incomplete: older output may be missing

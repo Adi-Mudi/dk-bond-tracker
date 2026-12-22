@@ -1,3 +1,9 @@
-# scripts
+# config/scripts
 
-setup-local, run-local, backup, restore, release, rollback, smoke-test
+- `setup.sh`, `run.sh`: prepare this computer and run the engine; use `make setup` and `make run`.
+- `build_android.sh [release|debug]`: builds the app with the engine inside.
+- `gen_layer_rules.py [--check]`: writes the layer rules for the features that exist. Run it after adding a feature.
+- `check_flutter_imports.sh`: checks the import rules of the app.
+- `check_structure.sh`: checks the folder plan without local files; part of `make check`.
+- `gen_theme.py [--check]`: writes the app theme from `design/frontend/tokens.json`.
+- `gen_api_client.py [--check]`: writes the app's API client and its test from `contracts/openapi.yaml`.

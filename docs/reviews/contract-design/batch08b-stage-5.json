@@ -1,0 +1,280 @@
+{
+ "id": "contract-checklist-batch08b",
+ "kind": "checklist_audit_record",
+ "title": "Contract design checklist — batch 8b: Stage 5 Third-party Contract (S8) groups 5–7",
+ "version": "0.1.1+files-moved-to-the-new-folder-plan",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/04_contract.json",
+  "subtab": 8,
+  "groups": "5–7",
+  "checkpoints": 33,
+  "md5": "aaa57c731042dba2999955a41bd68819"
+ },
+ "counts": {
+  "pass": 28,
+  "partial": 2,
+  "pending": 1,
+  "n/a": 2
+ },
+ "fixed_in_this_batch": [
+  "per row: sla_support, supplier_assessment, quota, vendor_references",
+  "level-2: 5_vendor_terms, 6_10_sdk_and_libraries, 7_reliability_source, 7_12_unknown_outcome, 7_13_reconciliation, 7_16_sms",
+  "TP3-P9 (first supplier review), TP3-P10 (SEC-07 CI scan + SBOM)",
+  "3_1_3_6_failure: Message-ID guard restored",
+  "7_reliability_source: exact timeout and breaker numbers",
+  "TP3-P2 reopened: numbers are defaults until SEC-20 arrives with the Security Plan (closed too early in batch 8a)"
+ ],
+ "rows": [
+  {
+   "id": "S8-L2-5.1",
+   "title": "FIELD-LEVEL DATA",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "data_sent per row, field level; only the ISIN / search term and browser headers to sources, nothing to GitHub, owner's own mail to Google (integration-outline S8-L1-1.2)"
+  },
+  {
+   "id": "S8-L2-5.2",
+   "title": "DPA AND REGION RECORDED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "legal_basis per row (DPA: not needed, region, transfer basis); Google sub-processor list public (integration-outline S8-L1-1.9)"
+  },
+  {
+   "id": "S8-L2-5.3",
+   "title": "SUPPLIER ASSESSMENT RECORDED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "supplier_assessment per row names the certificate / report and the review rule; the first review date is not yet recorded — due at the first release (TP3-P9)"
+  },
+  {
+   "id": "S8-L2-5.4",
+   "title": "SLA AND SUPPORT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "sla_support per row: published SLA (none for these APIs), status page, support channel, escalation"
+  },
+  {
+   "id": "S8-L2-5.5",
+   "title": "QUOTAS AND PRICING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "quota per row (limits, cost 0, our own caps); 4_8_quota_and_cost"
+  },
+  {
+   "id": "S8-L2-5.6",
+   "title": "VENDOR REFERENCES STORED",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "vendor_references per row — adapted: vendor request id headers (x-goog-request-id, X-GitHub-Request-Id) kept in outbound_call log lines (7 days, vendorRequestId — integration-detail S8-L2-3.19); feedback Message-ID is ours, not a vendor id; no payment or customer ids exist; per-value provenance for sources (DS-06); Drive none in this version. Round 1: Gmail \"message id from the send answer\" and the Drive copy corrected"
+  },
+  {
+   "id": "S8-L2-6.1",
+   "title": "AUTH WRITTEN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "4_1_auth_model_2026_12 + 2_5_token_refresh_failure: token flow, rotation, scope gmail.send (drive.appdata separate)"
+  },
+  {
+   "id": "S8-L2-6.2",
+   "title": "SANDBOX VERIFIED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "sources: fixtures probed 2026-11-25/26 serve as sandbox; Google test-account date not yet recorded — TP3-P6 (at the first OAuth build, D6-3)"
+  },
+  {
+   "id": "S8-L2-6.3",
+   "title": "VERSION PINNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "version_pin per row: X-GitHub-Api-Version 2022-11-28, Gmail API v1, feeds fixture-pinned"
+  },
+  {
+   "id": "S8-L2-6.4",
+   "title": "SECRETS IN STORE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "Google tokens only in the Keystore-backed SecretStore (SEC-11, D6-4); no vendor key exists; never logged (errors-and-logs never_logged); secret scanning SEC-P10"
+  },
+  {
+   "id": "S8-L2-6.5",
+   "title": "TOKEN REFRESH FAILURE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "2_5_token_refresh_failure: user message, retry window, revoke-pending retry (D6-5)"
+  },
+  {
+   "id": "S8-L2-6.6",
+   "title": "LEAST-PRIVILEGE KEYS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "least scope gmail.send; drive.appdata a separate grant only with backup; client id per build (debug / release) as public config (integration-outline S8-L1-1.12)"
+  },
+  {
+   "id": "S8-L2-6.7",
+   "title": "KEY ROTATION PROCEDURE",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "no vendor keys to rotate; Google grant: refresh rotation, revoke procedure = disconnectGmail (POST /gmail/disconnect, OauthService.disconnect_gmail → oauth2.googleapis.com/revoke) with the pending-revoke retry (D6-5); drill: runbook case 3 \"Google outage or lost grant\" is walked before each release in the game day (design/backend/integrations/integration-detail.json S8-L6-14.7; the yearly dry-run of integration-runbook.json covers cases 1 and 2). Round 1: operation name and drill citation corrected"
+  },
+  {
+   "id": "S8-L2-6.8",
+   "title": "ID TOKEN VERIFIED SERVER-SIDE",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no ID token is requested or accepted (no openid scope — auth-detail S7-L2-4.3, 4.19); the engine authenticates only the loopback nonce"
+  },
+  {
+   "id": "S8-L2-6.9",
+   "title": "APP KEYS RESTRICTED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "4_9_client_side_keys: no API key or secret of ours in the APK; Desktop-app PKCE client id is public config (TP3-P8 confirms the installed-app client secret question)"
+  },
+  {
+   "id": "S8-L2-6.10",
+   "title": "SDK PINNED AND SCANNED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "6_10_sdk_and_libraries: no vendor SDK; libraries pinned in requirements*.txt today, apps/backend/requirements.lock with hashes at implementation start; SEC-07 CI scan and a CycloneDX SBOM on every CI build (runtime-detail S10-L4-8.2) not wired yet (TP3-P10). Round 1: lock-file and SBOM wording aligned with the runtime design"
+  },
+  {
+   "id": "S8-L2-6.11",
+   "title": "UPGRADE TESTED FIRST",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "GitHub version header is an explicit constant; a changed adapter ships first in a debug build tried against the live vendor (design/backend/integrations/integration-detail.json S8-L4-5.5, 5.7)"
+  },
+  {
+   "id": "S8-L3-7.1",
+   "title": "TIMEOUT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/backend/integrations/integration-detail.json S8-L2-3.1: connect 5 s / read 10 s per call, bulk catalogs read 30 s (sync job only), capped by the remaining deadline; the client refuses a request without both values. Values are defaults until the SEC-20 numbers arrive with the Security Plan (TP3-P2, reopened)"
+  },
+  {
+   "id": "S8-L3-7.2",
+   "title": "RETRY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/backend/integrations/integration-detail.json S8-L2-3.2 / 3.11: ≤ 3 attempts, exponential backoff with full jitter, cap 4 s, transient errors and idempotent calls only"
+  },
+  {
+   "id": "S8-L3-7.3",
+   "title": "IDEMPOTENCY KEY",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "7_12_unknown_outcome + integration-detail S8-L2-3.5 / async-outline S6-L1-1.3: Gmail has no idempotency key. Dedupe stores: feedback — the feedback_outbox row under the sender lock, attempts committed before the send, Message-ID from the outbox row id (crash duplicate recognisable, CX-S4-4 window); alert copies — no store: no sent marker exists yet, so the copy is sent once and never retried (at-most-once) until DB-HO-02 adds alert.emailed_at. Round 1: the false \"copy marked before the send\" removed (its source integration-detail S8-L2-3.5 contradicts the rest of the design → HO-CT-09)"
+  },
+  {
+   "id": "S8-L3-7.4",
+   "title": "429 HANDLING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/backend/integrations/integration-detail.json S8-L2-3.4: Retry-After honoured within the deadline, token bucket per source, upstream rate headers parsed (3_1_3_6_failure)"
+  },
+  {
+   "id": "S8-L3-7.5",
+   "title": "OUTAGE BEHAVIOR",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "fallback per row + design/backend/integrations/integration-detail.json S8-L2-3.8: degrade or queue, a typed error, no crash or loop"
+  },
+  {
+   "id": "S8-L3-7.6",
+   "title": "MONITOR DEFINED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/backend/integrations/integration-detail.json S8-L6-14.1 / 14.2: per-vendor 4xx / 5xx / 429, latency, breaker state; alerts source_drift / source_blocked / source_stale"
+  },
+  {
+   "id": "S8-L3-7.7",
+   "title": "CIRCUIT BREAKER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/backend/integrations/integration-detail.json S8-L2-3.3: breaker per host — sources open after each failed fetch for min(24 h, 30 min × 2^(n−1)) ± 20 % (a block: 24 h at once), stored in data_source.next_retry_at so it survives restarts; Google and GitHub open after 3 consecutive failures for 5 min; the first call after is the half-open probe (tested 3.15)"
+  },
+  {
+   "id": "S8-L3-7.8",
+   "title": "BULKHEAD",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/backend/integrations/integration-detail.json S8-L2-3.9: one pool per host (1 for sources, 2 for Google), job thread separate from request threads"
+  },
+  {
+   "id": "S8-L3-7.9",
+   "title": "RESPONSE VALIDATION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/backend/integrations/integration-detail.json S8-L2-3.7: status, content type, parse, record validation; JSON against contracts/schemas/provider/*.json"
+  },
+  {
+   "id": "S8-L3-7.10",
+   "title": "TRANSPORT AND REDIRECTS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/backend/integrations/integration-detail.json S8-L2-3.12 / 3.13: TLS 1.2+ verified, ≤ 3 redirects re-checked against the allow-list, byte caps 2 MB / 25 MB"
+  },
+  {
+   "id": "S8-L3-7.11",
+   "title": "ERROR TRANSLATION TABLE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/backend/integrations/integration-detail.json S8-L2-3.11 (retried vs not retried status table) + S8-L3-4.7 (Gmail 4xx permanent, 5xx / 429 temporary) → 502 fetchFailed Problem"
+  },
+  {
+   "id": "S8-L3-7.12",
+   "title": "UNKNOWN OUTCOME",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "7_12_unknown_outcome: Gmail send timeout treated as unknown — alert copy never retried, feedback retry within the duplicate window"
+  },
+  {
+   "id": "S8-L3-7.13",
+   "title": "RECONCILIATION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "7_13_reconciliation: no payment / SMS records to reconcile; pull-form reconciliation by the midnight job (design/backend/integrations/integration-detail.json S8-L6-14.4)"
+  },
+  {
+   "id": "S8-L3-7.14",
+   "title": "VENDOR REQUEST ID LOGGED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/backend/integrations/integration-detail.json S8-L2-3.18: outbound_call event per attempt with the vendor request id header when present"
+  },
+  {
+   "id": "S8-L3-7.15",
+   "title": "EGRESS ALLOW-LIST",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/backend/integrations/integration-detail.json S8-L2-3.17: one host allow-list in the shared client, refused before connecting; host-form gap for two sources tracked as TP3-P7 / HO-CT-07"
+  },
+  {
+   "id": "S8-L3-7.16",
+   "title": "SMS ABUSE GUARD",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "7_16_sms: no SMS / OTP vendor"
+  }
+ ],
+ "round_1": {
+  "audited_commit": "92c1e1ca",
+  "agy": "TAG: CT-CHECKLIST-B8B PASS-WITH-MINORS — 31/33 (5.6 Drive vendor_references copied from Gmail; 6.7 revokeGoogle → disconnectGmail, drill citation) + residual 6.10 lock file / SBOM on every build",
+  "dispositions": [
+   "Drive row vendor_references rewritten",
+   "6.7 operation and drill corrected",
+   "6_10 + TP3-P10 aligned with runtime-detail S10-L2-4.1 / S10-L4-8.2",
+   "3_1_3_6_failure + 7_12_unknown_outcome: alert copy has no sent marker, never retried until DB-HO-02; HO-CT-09 to fix integration-detail S8-L2-3.5",
+   "Gmail / Drive vendor_references: request id header only; Message-ID is ours"
+  ],
+  "opencode": "TAG: CT-CHECKLIST-B8B-OC FAIL — 31/33 (7.3 REAL: alert copy \"marked before the send\" — no marker exists, at-most-once until DB-HO-02; 5.6 MINOR: Gmail message id not in the outbound_call schema)"
+ },
+ "round_2": {
+  "audited_commit": "924a5db4",
+  "agy": "TAG: CT-CHECKLIST-B8BR2 PASS — 5/5, whole-contract scan clean",
+  "opencode": "TAG: CT-CHECKLIST-B8BR2-OC FAIL — 5/5 re-check rows agreed; the whole-contract scan found one REAL statement in 3_6_wrapper_tests (legacy tests 'PASS today', deleted 2026-12-15) — checklist row S8-L3-8.5, batch 8c scope",
+  "result": "batch 8b closed: every batch 8b row agreed by both auditors; the scan finding is fixed in and audited with batch 8c (row 8.5)"
+ }
+}

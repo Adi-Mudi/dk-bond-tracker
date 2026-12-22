@@ -1,278 +1,615 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dk-bond-tracker.local/contracts/shared-conventions.json",
-  "title": "DK Bond Tracker — Shared Conventions",
-  "description": "Layer-2 data contract: the one definition of money, IDs, dates, limits, enums and error shape used by every OpenAPI operation and every schema file. Written once; referenced via $ref — never copied (IR.2 / one-source).",
-  "x-conventions": {
-    "jsonProperties": "camelCase",
-    "paths": "lowercase plural nouns (bonds, goals, alerts, prefs)",
-    "timestamps": "RFC 3339 UTC (date-time); dates as YYYY-MM-DD",
-    "money": "integer minor units + ISO 4217 currency — never floating point",
-    "ids": "opaque prefixed strings; never database row internals",
-    "versioning": "contract semver in openapi info.version — additive changes bump MINOR, breaking changes bump MAJOR + deprecation window (IR.7 / NFR.9)",
-    "error_shape": "one problem shape for the whole API (RFC 9457 style) — machine code + human message; no stack traces, SQL, paths, ISINs or amounts in error bodies (SEC-09 one-source)",
-    "pagination": "cursor + limit query params on list endpoints; default limit 100; alert feed max 200; response envelope {items, nextCursor}; cursor null = end",
-    "idempotency_key": "Idempotency-Key header (UUID v4) REQUIRED on every POST/PATCH write — prevents duplicate submits (FEAT-118 class); same key + same body = idempotent replay."
-  },
-  "$defs": {
-    "Money": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "amountMinor",
-        "currency"
-      ],
-      "properties": {
-        "amountMinor": {
-          "type": "integer",
-          "description": "Whole number — amount in minor units (paise for INR). Never a float.",
-          "minimum": 0
-        },
-        "currency": {
-          "type": "string",
-          "const": "INR",
-          "description": "ISO 4217 currency code. Single-currency app today."
-        }
-      },
-      "examples": [
-        {
-          "amountMinor": 10000000,
-          "currency": "INR"
-        }
-      ]
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/shared-conventions.json",
+ "title": "DK Bond Tracker — Shared Conventions",
+ "description": "Layer-2 data contract: the one definition of money, IDs, dates, limits, enums and error shape used by every OpenAPI operation and every schema file. Written once; referenced via $ref — never copied (IR.2 / one-source).",
+ "x-conventions": {
+  "jsonProperties": "camelCase",
+  "paths": "lowercase plural nouns (bonds, goals, alerts, prefs)",
+  "timestamps": "RFC 3339 UTC (date-time); dates as YYYY-MM-DD",
+  "money": "integer minor units + ISO 4217 currency — never floating point",
+  "ids": "opaque prefixed strings; never database row internals",
+  "versioning": "contract semver in openapi info.version — additive changes bump MINOR, breaking changes bump MAJOR + deprecation window (IR.7 / NFR.9). Exception before 1.0.0 (SemVer 2.0.0 §4, major version zero): while info.version is 0.y.z a breaking change is allowed with a changelog line and a catalog record, because no released code consumes the contract yet (CR-API-05); 1.0.0 is cut with the first release that ships implemented code, and from then on the MAJOR rule applies.",
+  "error_shape": "one problem shape for the whole API (RFC 9457 style: type/title/status/detail/instance) — machine code + human message; no stack traces, SQL, paths, ISINs or amounts in error bodies (SEC-09 one-source); problem responses use media type application/problem+json; correlationId is optional on Problem bodies only (style 1.6 — success paths carry no correlation header by decision, accepted audit note)",
+  "pagination": "cursor + limit query params on list endpoints; default limit 100 (search included); alert feed max 200; response envelope {items, nextCursor} with items an ARRAY; cursor null = end",
+  "idempotency_key": "Idempotency-Key header (UUID v4) REQUIRED on every POST/PATCH write — prevents duplicate submits (FEAT-118 class); same key + same body = idempotent replay; same key + DIFFERENT body = unprocessable (422-class) per the IETF Idempotency-Key draft — per-op 422 surfaces land with the JSON API wave (logged 2026-12-08).",
+  "data_classes": "Every field has a data class (checklist Overview 5.6). Unmarked fields are 'app' (official bond facts, app state, counts: no personal data). Marked with x-data-class: 'personal' (e-mail address), 'personal-financial' (every Money value, quantity, broker and broker reference: the owner's holdings), 'user-text' (free text the owner types: notes, remarks, feedback). personal and user-text never appear in logs or error bodies (SEC-09); personal-financial is hidden on screen when hideAmounts is on.",
+  "null_vs_absent": "Success responses: every property is present (listed in required); an unknown value is null, never a missing key. Requests: an absent key means no change (PATCH, RFC 7396-style); null clears a field whose schema allows null. Problem bodies: optional members are omitted, never null (api-detail 5.6, 5.11).",
+  "unknown_fields": "Requests are closed (additionalProperties: false): an unknown field answers 400 validationError. Clients ignore unknown response fields and unknown enum values (tolerant reader, api-detail 5.13).",
+  "naming_exception": "Enum values and error codes are camelCase / lowercase, not UPPER_SNAKE (recorded exception EX-1 in contracts/catalog.json).",
+  "extensible_enums": "Response enums that may grow carry x-extensible-enum (same values as enum): clients must accept an unknown value with a neutral fallback; adding a value is MINOR with a changelog line (api-detail 5.13). In a request the same enum is closed: the engine accepts only the listed values (400 otherwise); the marker governs only what a client must tolerate in responses. Marked: ErrorCode, BondStatus, AlertSeverity, WatchState, SyncState, GoalHealth, GoalStatus, PayoutType, PayoutCycle, IssuerType, ListingStatus, RatingAgency, RemarksChip, ExitReasonChip."
+ },
+ "$defs": {
+  "Money": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "amountMinor",
+    "currency"
+   ],
+   "properties": {
+    "amountMinor": {
+     "type": "integer",
+     "description": "Whole number — amount in minor units (paise for INR). Never a float. At most 2^53 − 1 so it stays exact in Dart and JavaScript (bound in the schema since CR-API-05).",
+     "minimum": 0,
+     "maximum": 9007199254740991
     },
-    "DateUtc": {
-      "type": "string",
-      "format": "date",
-      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-      "description": "Calendar date UTC (YYYY-MM-DD)."
-    },
-    "DateTimeUtc": {
-      "type": "string",
-      "format": "date-time",
-      "description": "RFC 3339 timestamp in UTC (e.g. 2026-12-03T10:00:00Z)."
-    },
-    "Isin": {
-      "type": "string",
-      "pattern": "^[A-Z]{2}[A-Z0-9]{9}\\d$",
-      "minLength": 12,
-      "maxLength": 12,
-      "description": "12-character ISIN, uppercase (ISO 6166). Clients MUST normalize input to uppercase (trim, strip spaces, upper) on blur/submit before validate; never require Caps Lock. Server MUST also uppercase before check. Pattern applies to stored/wire value."
-    },
-    "FeatId": {
-      "type": "string",
-      "pattern": "^FEAT-\\d{3}$",
-      "description": "Feature Inventory identifier."
-    },
-    "IfId": {
-      "type": "string",
-      "pattern": "^IF-(UI|SW|EXT|COMM|HW|ASYNC|IMP)-\\d{3}$",
-      "description": "Interface Requirements identifier."
-    },
-    "NfrId": {
-      "type": "string",
-      "pattern": "^NFR-[A-Z]+-\\d{3}$",
-      "description": "Non-functional Requirements identifier."
-    },
-    "TextLimited": {
-      "type": "string",
-      "maxLength": 500,
-      "description": "Default text field limit (500 chars) unless a field states a tighter bound — size limits are explicit, never 'unlimited' (DM.8)."
-    },
-    "PayoutType": {
-      "type": "string",
-      "enum": [
-        "interestAfterTds",
-        "grossInterest",
-        "interestPlusPrincipal",
-        "principalOnly",
-        "maturityRedemption",
-        "earlyExit"
-      ]
-    },
-    "ListingStatus": {
-      "type": "string",
-      "enum": [
-        "listed",
-        "unlisted",
-        "unknown"
-      ],
-      "description": "DM/ER listing_status (db CHECK)."
-    },
-    "WatchState": {
-      "type": "string",
-      "enum": [
-        "holding",
-        "watching"
-      ],
-      "description": "DM watch_state (db CHECK): holding = held position, watching = watchlist."
-    },
-    "GoalStatus": {
-      "type": "string",
-      "enum": [
-        "active",
-        "achieved",
-        "archived"
-      ]
-    },
-    "AlertSeverity": {
-      "type": "string",
-      "enum": [
-        "Danger",
-        "Mismatch",
-        "Reminder"
-      ],
-      "description": "DM Alert.severity exact values; display order Danger > Mismatch (UI label 'Rating Mismatch') > Reminder (AL-L2)."
-    },
-    "RatingAgency": {
-      "type": "string",
-      "enum": [
-        "crisil",
-        "icra",
-        "care",
-        "acuite",
-        "indiaRatings",
-        "other"
-      ]
-    },
-    "ErrorCode": {
-      "type": "string",
-      "enum": [
-        "validationError",
-        "notFound",
-        "conflict",
-        "rateLimited",
-        "fetchFailed",
-        "authRequired",
-        "internalError"
-      ]
-    },
-    "Problem": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "code",
-        "title",
-        "status"
-      ],
-      "properties": {
-        "code": {
-          "$ref": "#/$defs/ErrorCode"
-        },
-        "title": {
-          "type": "string",
-          "description": "Human-readable summary — no internals (SEC-09)."
-        },
-        "status": {
-          "type": "integer",
-          "minimum": 400,
-          "maximum": 599,
-          "description": "HTTP-equivalent status code for the problem."
-        },
-        "detail": {
-          "type": "string",
-          "maxLength": 500,
-          "description": "Optional safe detail; never stack traces, SQL, file paths, ISINs or amounts."
-        },
-        "errors": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": [
-              "field",
-              "message"
-            ],
-            "properties": {
-              "field": {
-                "type": "string",
-                "description": "Offending field name for a validation error."
-              },
-              "message": {
-                "type": "string",
-                "description": "Feedback message text (max 2000)."
-              }
-            }
-          },
-          "description": "Field-level validation errors when applicable."
-        },
-        "correlationId": {
-          "type": "string",
-          "maxLength": 64,
-          "description": "Optional safe correlation id for support tracing (SEC-09: never internals, paths, SQL, ISINs or amounts)."
-        }
-      },
-      "example": {
-        "code": "validationError",
-        "title": "Validation failed",
-        "status": 400,
-        "detail": "month must match YYYY-MM.",
-        "errors": [
-          {
-            "field": "month",
-            "message": "must match YYYY-MM"
-          }
-        ],
-        "correlationId": "01J8XK9Q2M"
-      },
-      "examples": [
-        {
-          "code": "validationError",
-          "title": "Validation failed",
-          "status": 400,
-          "detail": "month must match YYYY-MM.",
-          "errors": [
-            {
-              "field": "month",
-              "message": "must match YYYY-MM"
-            }
-          ],
-          "correlationId": "01J8XK9Q2M"
-        }
-      ]
-    },
-    "BondStatus": {
-      "type": "string",
-      "enum": [
-        "Danger",
-        "Maturing",
-        "On-going",
-        "Matured",
-        "Delayed",
-        "Settled"
-      ],
-      "description": "DM Bond.status (status engine output; exact DM strings)."
-    },
-    "PayoutCycle": {
-      "type": "string",
-      "enum": [
-        "monthly",
-        "quarterly",
-        "annual"
-      ],
-      "description": "DM payout_cycle (db CHECK)."
-    },
-    "IssuerType": {
-      "type": "string",
-      "enum": [
-        "corporate_bond",
-        "ncd",
-        "sdi",
-        "government",
-        "fd"
-      ],
-      "description": "DM issuer_type (db CHECK)."
-    },
-    "Cursor": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "description": "Opaque pagination cursor (1.5). null = end of list. Default limit 100 rows (DM:31 Load More); alert feed max 200."
-    },
-    "IdempotencyKey": {
-      "type": "string",
-      "format": "uuid",
-      "description": "UUID v4 idempotency key sent as Idempotency-Key header on every write (POST/PATCH)."
+    "currency": {
+     "type": "string",
+     "const": "INR",
+     "description": "ISO 4217 currency code. Single-currency app today."
     }
+   },
+   "examples": [
+    {
+     "amountMinor": 10000000,
+     "currency": "INR"
+    }
+   ],
+   "x-data-class": "personal-financial",
+   "description": "An amount of money: integer minor units (paise) + ISO 4217 currency. Never a float."
+  },
+  "DateUtc": {
+   "type": "string",
+   "format": "date",
+   "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+   "description": "Calendar date UTC (YYYY-MM-DD)."
+  },
+  "DateTimeUtc": {
+   "type": "string",
+   "format": "date-time",
+   "description": "RFC 3339 timestamp in UTC (e.g. 2026-12-03T10:00:00Z)."
+  },
+  "Isin": {
+   "type": "string",
+   "pattern": "^[A-Z]{2}[A-Z0-9]{9}\\d$",
+   "minLength": 12,
+   "maxLength": 12,
+   "description": "12-character ISIN, uppercase (ISO 6166). Clients MUST normalize input to uppercase (trim, strip spaces, upper) on blur/submit before validate; never require Caps Lock. Server MUST also uppercase before check. Pattern applies to stored/wire value."
+  },
+  "FeatId": {
+   "type": "string",
+   "pattern": "^FEAT-\\d{3}$",
+   "description": "Feature Inventory identifier."
+  },
+  "IfId": {
+   "type": "string",
+   "pattern": "^IF-(UI|SW|EXT|COMM|HW|ASYNC|IMP)-\\d{3}$",
+   "description": "Interface Requirements identifier."
+  },
+  "NfrId": {
+   "type": "string",
+   "pattern": "^NFR-[A-Z]+-\\d{3}$",
+   "description": "Non-functional Requirements identifier."
+  },
+  "TextLimited": {
+   "type": "string",
+   "maxLength": 500,
+   "description": "Default text field limit (500 chars) unless a field states a tighter bound — size limits are explicit, never 'unlimited' (DM.8)."
+  },
+  "PayoutType": {
+   "type": "string",
+   "enum": [
+    "interestAfterTds",
+    "grossInterest",
+    "interestPlusPrincipal",
+    "principalOnly",
+    "maturityRedemption",
+    "earlyExit"
+   ],
+   "description": "Kind of payout row (interest, principal, maturity …).",
+   "x-extensible-enum": [
+    "interestAfterTds",
+    "grossInterest",
+    "interestPlusPrincipal",
+    "principalOnly",
+    "maturityRedemption",
+    "earlyExit"
+   ]
+  },
+  "ListingStatus": {
+   "type": "string",
+   "enum": [
+    "listed",
+    "unlisted",
+    "unknown"
+   ],
+   "description": "DM/ER listing_status (db CHECK).",
+   "x-extensible-enum": [
+    "listed",
+    "unlisted",
+    "unknown"
+   ]
+  },
+  "WatchState": {
+   "type": "string",
+   "enum": [
+    "holding",
+    "watching"
+   ],
+   "description": "DM watch_state (db CHECK): holding = held position, watching = watchlist.",
+   "x-extensible-enum": [
+    "holding",
+    "watching"
+   ]
+  },
+  "GoalStatus": {
+   "type": "string",
+   "enum": [
+    "active",
+    "achieved",
+    "archived"
+   ],
+   "description": "Lifecycle state of a goal.",
+   "x-extensible-enum": [
+    "active",
+    "achieved",
+    "archived"
+   ]
+  },
+  "AlertSeverity": {
+   "type": "string",
+   "enum": [
+    "Danger",
+    "Mismatch",
+    "Reminder"
+   ],
+   "description": "DM Alert.severity exact values; display order Danger > Mismatch (UI label 'Rating Mismatch') > Reminder (AL-L2). Filter chip label for Reminder is PAYOUTS (AL-F1); rating DOWNGRADES carry Danger-level severity (AL-L3).",
+   "x-extensible-enum": [
+    "Danger",
+    "Mismatch",
+    "Reminder"
+   ]
+  },
+  "RatingAgency": {
+   "type": "string",
+   "enum": [
+    "crisil",
+    "icra",
+    "care",
+    "acuite",
+    "indiaRatings",
+    "other"
+   ],
+   "description": "Credit rating agency that published the rating.",
+   "x-extensible-enum": [
+    "crisil",
+    "icra",
+    "care",
+    "acuite",
+    "indiaRatings",
+    "other"
+   ]
+  },
+  "ErrorCode": {
+   "type": "string",
+   "enum": [
+    "validationError",
+    "notFound",
+    "conflict",
+    "rateLimited",
+    "fetchFailed",
+    "authRequired",
+    "internalError",
+    "companyLimitExceeded",
+    "driveNotConnected",
+    "appNotEmpty",
+    "appUpdateRequired",
+    "backupDamaged",
+    "backupPasswordWrong"
+   ],
+   "description": "Machine error code. companyLimitExceeded (409, moveBond only): invested amount above the company maximum (DBC-05/06); the owner acknowledges it (DBC-06); moveBond accepts limitOverride (DBC-07) but the version 1 app has no override screen and never sends it (OD-1, CR-API-05). Clients must tolerate unknown codes. x-catalog lists every code once with its statuses, problem type URI, title, when it happens, whether a retry helps and what the client does (the seven codes of design/backend/errors-logs/errors-and-logs.json plus companyLimitExceeded, added by CR-API-04, and the five backup codes, added by CR-API-13; hand-off HO-CT-01 asks the back-end design to add them there). Codes are never removed or given a new meaning without a MAJOR version.",
+   "x-catalog": [
+    {
+     "code": "validationError",
+     "status": [
+      400,
+      405,
+      406,
+      413,
+      415,
+      422
+     ],
+     "type": "https://dk-bond-tracker.local/problems/validation-error",
+     "title": "Validation failed",
+     "when": "body, query or path fails the contract; wrong method, media type, size or Accept; Idempotency-Key reused with a different body (422)",
+     "retryable": false,
+     "clientAction": "fix the fields listed in errors[] (JSON Pointer per field) and send again"
+    },
+    {
+     "code": "authRequired",
+     "status": [
+      401
+     ],
+     "type": "https://dk-bond-tracker.local/problems/auth-required",
+     "title": "Authentication required",
+     "when": "X-DKBT-Nonce missing or wrong",
+     "retryable": false,
+     "clientAction": "re-read the nonce from the start channel (the engine restarted) and send again"
+    },
+    {
+     "code": "notFound",
+     "status": [
+      404
+     ],
+     "type": "https://dk-bond-tracker.local/problems/not-found",
+     "title": "Not found",
+     "when": "id unknown, malformed or with the wrong prefix; unknown route",
+     "retryable": false,
+     "clientAction": "refresh the list; the record is gone"
+    },
+    {
+     "code": "conflict",
+     "status": [
+      409,
+      412
+     ],
+     "type": "https://dk-bond-tracker.local/problems/conflict",
+     "title": "Conflict",
+     "when": "state does not allow the action, duplicate (company rule DBC-01, one payment per bond and month), fill-once field already filled (DBC-24), stale If-Match (412), database rule refusal",
+     "retryable": false,
+     "clientAction": "reload the record and decide again"
+    },
+    {
+     "code": "companyLimitExceeded",
+     "status": [
+      409
+     ],
+     "type": "https://dk-bond-tracker.local/problems/company-limit-exceeded",
+     "title": "Company limit exceeded",
+     "when": "moveBond only: invested amount above the company limit plus buffer (DBC-04, DBC-05, DBC-06)",
+     "retryable": false,
+     "clientAction": "show the limit error; after the owner acknowledges, re-send moveBond with limitOverride (DBC-07)"
+    },
+    {
+     "code": "rateLimited",
+     "status": [
+      429
+     ],
+     "type": "https://dk-bond-tracker.local/problems/rate-limited",
+     "title": "Too many requests",
+     "when": "rate-group or source cooldown active",
+     "retryable": true,
+     "clientAction": "retry after the Retry-After seconds"
+    },
+    {
+     "code": "fetchFailed",
+     "status": [
+      502
+     ],
+     "type": "https://dk-bond-tracker.local/problems/fetch-failed",
+     "title": "Upstream fetch failed",
+     "when": "a data source, Google or GitHub failed or is blocked; last-known data kept",
+     "retryable": true,
+     "clientAction": "show last-known data with Retry; retry later"
+    },
+    {
+     "code": "internalError",
+     "status": [
+      500
+     ],
+     "type": "https://dk-bond-tracker.local/problems/internal-error",
+     "title": "Internal error",
+     "when": "bug, unexpected exception, database busy past its timeout",
+     "retryable": true,
+     "clientAction": "retry once with the same Idempotency-Key; if it repeats, report it via feedback with the correlationId"
+    },
+    {
+     "code": "driveNotConnected",
+     "status": [
+      409
+     ],
+     "type": "https://dk-bond-tracker.local/problems/drive-not-connected",
+     "title": "Google Drive is not connected",
+     "when": "a backup operation without the Drive grant",
+     "retryable": false,
+     "clientAction": "show Connect Google Drive"
+    },
+    {
+     "code": "appNotEmpty",
+     "status": [
+      409
+     ],
+     "type": "https://dk-bond-tracker.local/problems/app-not-empty",
+     "title": "The app already holds data",
+     "when": "restoreBackup when one bond or goal is saved (BK-4)",
+     "retryable": false,
+     "clientAction": "leave the restore pages and open the Dashboard"
+    },
+    {
+     "code": "appUpdateRequired",
+     "status": [
+      409
+     ],
+     "type": "https://dk-bond-tracker.local/problems/app-update-required",
+     "title": "Update the app first",
+     "when": "restoreBackup of a backup made by a newer app",
+     "retryable": false,
+     "clientAction": "show Update the app first"
+    },
+    {
+     "code": "backupDamaged",
+     "status": [
+      409
+     ],
+     "type": "https://dk-bond-tracker.local/problems/backup-damaged",
+     "title": "This backup is damaged",
+     "when": "restoreBackup when the file fails its checks",
+     "retryable": false,
+     "clientAction": "go back to the list and choose another backup"
+    },
+    {
+     "code": "backupPasswordWrong",
+     "status": [
+      400
+     ],
+     "type": "https://dk-bond-tracker.local/problems/backup-password-wrong",
+     "title": "Wrong password, or this backup was changed",
+     "when": "restoreBackup with the extra lock when the password does not open the file",
+     "retryable": false,
+     "clientAction": "stay on the password page and let the owner try again"
+    }
+   ],
+   "x-extensible-enum": [
+    "validationError",
+    "notFound",
+    "conflict",
+    "rateLimited",
+    "fetchFailed",
+    "authRequired",
+    "internalError",
+    "companyLimitExceeded"
+   ]
+  },
+  "Problem": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "RFC 9457 problem. Field presence: omit-when-absent (RFC 9457 members) — code, title and status are always sent; type, instance, detail, errors and correlationId are left out when not applicable, never sent as null (api-detail 5.6).",
+   "required": [
+    "code",
+    "title",
+    "status"
+   ],
+   "properties": {
+    "type": {
+     "type": "string",
+     "maxLength": 120,
+     "description": "RFC 9457 problem type URI for this error class (e.g. https://dk-bond-tracker.local/problems/validation-error).",
+     "format": "uri"
+    },
+    "instance": {
+     "type": "string",
+     "maxLength": 200,
+     "description": "RFC 9457 instance pointer for the failing request (safe path only — no internals, SEC-09).",
+     "format": "uri-reference"
+    },
+    "code": {
+     "$ref": "#/$defs/ErrorCode",
+     "description": "Machine error code; clients branch on it (see ErrorCode x-catalog)."
+    },
+    "title": {
+     "type": "string",
+     "description": "Human-readable summary — no internals (SEC-09).",
+     "maxLength": 120
+    },
+    "status": {
+     "type": "integer",
+     "minimum": 400,
+     "maximum": 599,
+     "description": "HTTP-equivalent status code for the problem."
+    },
+    "detail": {
+     "type": "string",
+     "maxLength": 500,
+     "description": "Optional safe detail; never stack traces, SQL, file paths, ISINs or amounts."
+    },
+    "errors": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "field",
+       "message"
+      ],
+      "properties": {
+       "field": {
+        "type": "string",
+        "description": "Where the failing value is: an RFC 6901 JSON Pointer into the request body (/faceValue, /payments/2/month); query and path parameters as query:<name> / path:<name>; headers as header:<name> (errors-detail S9-L2-4.2).",
+        "maxLength": 200
+       },
+       "message": {
+        "type": "string",
+        "maxLength": 2000,
+        "description": "Safe field-level validation message (max 2000 chars, no internals)."
+       }
+      },
+      "additionalProperties": false
+     },
+     "description": "Field-level validation errors when applicable. At most 50 entries (the rest summarised in detail as \"and N more\"), sorted by field.",
+     "maxItems": 50
+    },
+    "correlationId": {
+     "type": "string",
+     "maxLength": 64,
+     "description": "Optional safe correlation id for support tracing (SEC-09: never internals, paths, SQL, ISINs or amounts)."
+    }
+   },
+   "example": {
+    "code": "validationError",
+    "title": "Validation failed",
+    "status": 400,
+    "detail": "month must match YYYY-MM.",
+    "errors": [
+     {
+      "field": "/month",
+      "message": "must match YYYY-MM"
+     }
+    ],
+    "correlationId": "01J8XK9Q2M",
+    "type": "https://dk-bond-tracker.local/problems/validation-error",
+    "instance": "/bonds?month=2026-13"
+   },
+   "examples": [
+    {
+     "code": "validationError",
+     "title": "Validation failed",
+     "status": 400,
+     "detail": "month must match YYYY-MM.",
+     "errors": [
+      {
+       "field": "/month",
+       "message": "must match YYYY-MM"
+      }
+     ],
+     "correlationId": "01J8XK9Q2M",
+     "type": "https://dk-bond-tracker.local/problems/validation-error",
+     "instance": "/bonds?month=2026-13"
+    }
+   ]
+  },
+  "BondStatus": {
+   "type": "string",
+   "enum": [
+    "Danger",
+    "Maturing",
+    "On-going",
+    "Matured"
+   ],
+   "description": "Holding status, calculated by the engine when read (DBC-29), the same four states on every page (PF-H4, DB-O5, WL-D2). Danger carries its reason in dangerReason.",
+   "x-extensible-enum": [
+    "Danger",
+    "Maturing",
+    "On-going",
+    "Matured"
+   ]
+  },
+  "DangerReason": {
+   "type": "string",
+   "enum": [
+    "missedPayout",
+    "ratingLowered"
+   ],
+   "x-extensible-enum": [
+    "missedPayout",
+    "ratingLowered"
+   ],
+   "description": "Why a holding is in Danger (DBC-29, PF-H4): missedPayout = a payout month is past its credit day and not recorded; ratingLowered = the newest rating change since the purchase is a downgrade. When both are true, missedPayout is sent."
+  },
+  "PayoutCycle": {
+   "type": "string",
+   "enum": [
+    "monthly",
+    "quarterly",
+    "annual"
+   ],
+   "description": "DM payout_cycle (db CHECK).",
+   "x-extensible-enum": [
+    "monthly",
+    "quarterly",
+    "annual"
+   ]
+  },
+  "IssuerType": {
+   "type": "string",
+   "enum": [
+    "corporate_bond",
+    "ncd",
+    "sdi",
+    "government",
+    "fd",
+    "nbfc"
+   ],
+   "description": "DM issuer_type + nbfc (locked Bond Detail instrument facts show NBFC entries).",
+   "x-extensible-enum": [
+    "corporate_bond",
+    "ncd",
+    "sdi",
+    "government",
+    "fd",
+    "nbfc"
+   ]
+  },
+  "SyncState": {
+   "type": "string",
+   "enum": [
+    "synced",
+    "syncing",
+    "success",
+    "failure"
+   ],
+   "description": "Locked app-frame sync legend (4 states): Synced (accent + relative time) | Syncing (rotating) | Success (just now) | FAILURE (red, stays red until next successful fetch — AF-A5).",
+   "x-extensible-enum": [
+    "synced",
+    "syncing",
+    "success",
+    "failure"
+   ]
+  },
+  "GoalHealth": {
+   "type": "string",
+   "enum": [
+    "behind",
+    "onTrack",
+    "safe",
+    "achieved"
+   ],
+   "description": "GL-09 four-tier goal status pill (colour + text): Behind | On track | Safe | Achieved.",
+   "x-extensible-enum": [
+    "behind",
+    "onTrack",
+    "safe",
+    "achieved"
+   ]
+  },
+  "RemarksChip": {
+   "type": "string",
+   "enum": [
+    "onTime",
+    "lateBankHoliday",
+    "lateOther",
+    "tdsAdjusted",
+    "other"
+   ],
+   "description": "PF-E7 required remarks chips: On time | Late — bank holiday | Late — other | TDS adjusted | Other.",
+   "x-extensible-enum": [
+    "onTime",
+    "lateBankHoliday",
+    "lateOther",
+    "tdsAdjusted",
+    "other"
+   ]
+  },
+  "ExitReasonChip": {
+   "type": "string",
+   "enum": [
+    "secondaryMarketSale",
+    "issuerCallOption",
+    "putExercised",
+    "other"
+   ],
+   "description": "PF-E9 early-exit reason chips: Secondary Market Sale | Issuer Call Option | Put Exercised | Other.",
+   "x-extensible-enum": [
+    "secondaryMarketSale",
+    "issuerCallOption",
+    "putExercised",
+    "other"
+   ]
+  },
+  "Cursor": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Opaque pagination cursor (1.5). null = end of list. Default limit 100 rows (DM:31 Load More); alert feed max 200."
+  },
+  "IdempotencyKey": {
+   "type": "string",
+   "format": "uuid",
+   "description": "UUID v4 idempotency key sent as Idempotency-Key header on every write (POST/PATCH)."
+  },
+  "CursorQuery": {
+   "type": "string",
+   "description": "Opaque pagination cursor for QUERY use — never null on input (response Cursor may be null = end)."
   }
+ }
 }

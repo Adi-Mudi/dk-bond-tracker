@@ -1,0 +1,252 @@
+{
+ "id": "contract-checklist-batch10b",
+ "kind": "checklist_audit_record",
+ "title": "Contract design checklist — batch 10b: Governance & Evolution (S10) groups 3–7",
+ "version": "0.1.1+files-moved-to-the-new-folder-plan",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/04_contract.json",
+  "md5": "aaa57c731042dba2999955a41bd68819",
+  "rows": "S10 groups 3–7 (30 of 48)"
+ },
+ "counts": {
+  "pass": 21,
+  "n/a": 3,
+  "partial": 4,
+  "pending": 2
+ },
+ "fixed_in_this_batch": [
+  "catalog governance: lifecycle_mapping, stability_promise, parallel_majors, deprecation, retirement, communication, exception_review, ruleset_versioning, audit_cadence, gate_proof",
+  "exceptions EX-3 / 6 / 7 / 11 / 13 given re-open triggers",
+  "CHANGELOG.md Migration (CR-API-05) paragraph",
+  "hand-off HO-CT-15 (gate proof)"
+ ],
+ "rows": [
+  {
+   "id": "S10-L2-3.1",
+   "title": "VERSIONING SCHEME",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "one scheme: REST, no major in the URL (one client, one APK); full SemVer in openapi info.version; documents use MAJOR.MINOR.PATCH-dev.N+suffix (shared-conventions versioning; AGENTS.md versioning) — the no-/v1/ deviation is the signed decision contracts/api_style_selection.json 1.3_base_url_version (confirmed by the Developer 2026-12-03)"
+  },
+  {
+   "id": "S10-L2-3.2",
+   "title": "LIFECYCLE STAGES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.lifecycle_mapping + catalog lifecycle_states; each contract shows contracts[].state"
+  },
+  {
+   "id": "S10-L2-3.3",
+   "title": "STABILITY PROMISE PER STAGE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.stability_promise per stage"
+  },
+  {
+   "id": "S10-L2-3.4",
+   "title": "PARALLEL MAJORS",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.parallel_majors: app and engine ship in one APK (EX-8)"
+  },
+  {
+   "id": "S10-L2-3.5",
+   "title": "DEPRECATION SIGNALS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.deprecation: deprecated: true in the spec (setListingStatus) + changelog line; Deprecation / Sunset headers waived while app and engine ship together (EX-8, api-detail 7.6)"
+  },
+  {
+   "id": "S10-L2-3.6",
+   "title": "NOTICE PERIOD",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.deprecation: notice per audience — internal single client one release; partner / public none"
+  },
+  {
+   "id": "S10-L2-3.7",
+   "title": "MOBILE CLIENT RULE",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.deprecation mobile rule: no old app calls a newer engine — one APK (EX-8)"
+  },
+  {
+   "id": "S10-L2-3.8",
+   "title": "USAGE BEFORE REMOVAL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.deprecation: the one client lives in this repository — usage checked by searching the Flutter code for the operation id before removal"
+  },
+  {
+   "id": "S10-L2-3.9",
+   "title": "RETIREMENT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.retirement: 410 Gone with Problem Details if reachable for a release, catalog marked retired, changelog entry"
+  },
+  {
+   "id": "S10-L3-4.1",
+   "title": "CHANGELOG",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "contracts/CHANGELOG.md + changelog.json (openapi, shared-conventions, schemas, third_party_contract, internal_api_selection), own changelog arrays in layer_contract / stage_selection / api_style_selection / catalog, design/frontend/CHANGELOG.md for the component contract (contracts/catalog.json › governance.communication.changelog)"
+  },
+  {
+   "id": "S10-L3-4.2",
+   "title": "MIGRATION GUIDE",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "CHANGELOG.md 0.4.0 \"Migration (CR-API-05)\": client steps + one before / after createBond body; full updated examples in contracts/openapi.yaml; back end HO-CT-10"
+  },
+  {
+   "id": "S10-L3-4.3",
+   "title": "ANNOUNCEMENT CHANNEL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.communication.announcement: PR into feat + CHANGELOG entry; the only consumer (Developer) reviews by CODEOWNERS"
+  },
+  {
+   "id": "S10-L3-4.4",
+   "title": "FEEDBACK PATH",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.communication.feedback: GitHub issues with .github/ISSUE_TEMPLATE (bug_report, feature_request), answered by the Developer"
+  },
+  {
+   "id": "S10-L3-5.1",
+   "title": "EXCEPTIONS REGISTER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "catalog exceptions EX-1…EX-15: each with rule, waiver, owner and expiry or re-open trigger (EX-3, 6, 7, 11, 13 given triggers in this batch)"
+  },
+  {
+   "id": "S10-L3-5.2",
+   "title": "EXCEPTION REVIEW CADENCE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.exception_review: register reviewed each release — fixed, renewed with reason, or escalated"
+  },
+  {
+   "id": "S10-L3-5.3",
+   "title": "HEALTH METRICS DEFINED",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "catalog health_metrics: lint (Spectral errors / warnings), breaking changes blocked (oasdiff), spec-vs-runtime drift, and — added in round 1 — review wait time, deprecated-API usage, catalog coverage; each with target, owner and tracked_in (Maintenance)"
+  },
+  {
+   "id": "S10-L3-5.4",
+   "title": "RULESET VERSIONED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.ruleset_versioning: .spectral.yaml + tools/spectral-rules/ versioned in git, a rule change is a contract change with a changelog line"
+  },
+  {
+   "id": "S10-L3-5.5",
+   "title": "AUDIT CADENCE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.audit_cadence: quarterly, owner the Developer — catalog vs the route table (parity test) and the vendor list"
+  },
+  {
+   "id": "S10-L4-6.1",
+   "title": "PAPER-ONLY STYLE GUIDE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "the ruleset is real and enforced (7 house rules at error) — but the guide list disagrees in places (S10-L1-1.3, HO-CT-14)"
+  },
+  {
+   "id": "S10-L4-6.2",
+   "title": "REVIEW BOTTLENECK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "prevented: contracts/catalog.json › governance.review_sla (one / two working days) and one owner with two parallel auditors"
+  },
+  {
+   "id": "S10-L4-6.3",
+   "title": "NO OWNER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "prevented: every catalog contract has owner; CODEOWNERS covers contracts/, design/, db/"
+  },
+  {
+   "id": "S10-L4-6.4",
+   "title": "ZOMBIE ENDPOINTS",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "no running endpoints yet; prevented by the parity test that starts with the walking skeleton (S10-L1-1.10, api-detail S4-L6-8.6)"
+  },
+  {
+   "id": "S10-L4-6.5",
+   "title": "SURPRISE BREAKING CHANGE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "prevented: oasdiff gate on every PR + breaking_list; the one breaking bundle (CR-API-05) is flagged breaking: true with changelog and migration note — the CI pre-1.0 rule waits on the Developer (HO-CT-12)"
+  },
+  {
+   "id": "S10-L4-6.6",
+   "title": "DEPRECATION WITHOUT DATA",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "one client in this repository; usage is checked in its code (contracts/catalog.json › governance.deprecation)"
+  },
+  {
+   "id": "S10-L4-6.7",
+   "title": "HAND-EDITED DOCS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "docs are generated from the contract (never hand-written), but not built on every merge yet (HO-CT-13)"
+  },
+  {
+   "id": "S10-L4-6.8",
+   "title": "PERMANENT EXCEPTIONS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "every exception now has an expiry or re-open trigger and the each-release review (contracts/catalog.json › governance.exception_review)"
+  },
+  {
+   "id": "S10-L4-7.1",
+   "title": "GROUPS 1–6 TICKED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "groups 1–6 not all ticked: 1.3, 1.9, 2.3, 6.1, 6.7 partial; 1.10, 6.4 pending — each with HO-CT-12 / 13 / 14 or the walking skeleton"
+  },
+  {
+   "id": "S10-L4-7.2",
+   "title": "GATES RUNNING",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "gate proof not recorded: contracts/catalog.json › governance.gate_proof → HO-CT-15"
+  },
+  {
+   "id": "S10-L4-7.3",
+   "title": "CATALOG COMPLETE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "catalog contracts CT-0, CT-1, CT-2L, CT-2D, CT-5, CT-6 each with owner and state; stages 3 and 4 skipped (stage_selection)"
+  },
+  {
+   "id": "S10-L4-7.4",
+   "title": "GOVERNANCE OWNER SIGNED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "governance record not signed yet — Developer signature at the final sign-off (Stage 6.2); model and SLA PROVISIONAL"
+  }
+ ],
+ "round_1": {
+  "agy": "TAG: CT-CHECKLIST-B10B FAIL — 29/30 (5.3 only 3 of 5 metrics, REAL; 4.1 changelog homes overstated; 4.2 no example)",
+  "dispositions": [
+   "3 health metrics added (review wait, deprecated usage, catalog coverage) → 5.3 pass",
+   "changelog homes stated exactly",
+   "migration paragraph gains a before / after body + pointer to openapi examples"
+  ],
+  "opencode": "TAG: CT-CHECKLIST-B10B-OC FAIL — 29/30 (5.3 partial: 3 of 5 metrics, REAL; 4.1 changelog homes) — both already fixed in the round-1 working tree; 3.1 note applied"
+ },
+ "round_2": {
+  "commit": "a4254402",
+  "agy": "TAG: CT-CHECKLIST-B10BR2 PASS — 4/4 (note applied: migration example carries watchState)",
+  "opencode": "TAG: CT-CHECKLIST-B10BR2-OC PASS — 4/4",
+  "result": "batch 10b CLOSED 2026-12-17"
+ }
+}

@@ -1,0 +1,115 @@
+{
+ "id": "container-edges",
+ "kind": "container_edge_register",
+ "version": "0.2.2+backup-operations-in-contract",
+ "date": "2026-12-20",
+ "owner": "the Developer",
+ "source": "design/architecture/architecture-design.json › containers.pass1.edges; design/architecture/workspace.dsl",
+ "legend": "sync = solid line (request-reply); async = dashed (through the named in-process queue or the feedback_outbox table)",
+ "edges": [
+  {
+   "from": "App shell",
+   "to": "Engine",
+   "what": "calls the API (58 operations) with nonce header, request id, ETag / If-Match, Idempotency-Key on writes",
+   "protocol": "HTTP/1.1 JSON over loopback 127.0.0.1:5000",
+   "sync": "sync request-reply",
+   "style": "REST-style JSON (OpenAPI 3.1) — one client, CRUD-shaped resources, ETag concurrency (contracts/api_style_selection.json)"
+  },
+  {
+   "from": "Engine",
+   "to": "bonds.db",
+   "what": "reads and writes through repositories, one writer, short transactions",
+   "protocol": "sqlite3 (in-process library)",
+   "sync": "sync",
+   "style": "SQL via repositories (ADR-BE-0002)"
+  },
+  {
+   "from": "Engine",
+   "to": "Log folder",
+   "what": "appends log lines and the daily metrics summary",
+   "protocol": "file append (QueueListener)",
+   "sync": "async in-process (bounded queue)",
+   "style": "—"
+  },
+  {
+   "from": "App shell",
+   "to": "Log folder",
+   "what": "appends shell log lines",
+   "protocol": "file append",
+   "sync": "async in-process",
+   "style": "—"
+  },
+  {
+   "from": "App shell",
+   "to": "Secure storage",
+   "what": "stores / reads the Google tokens and the backup key",
+   "protocol": "Android platform channel",
+   "sync": "sync",
+   "style": "platform API"
+  },
+  {
+   "from": "Engine",
+   "to": "App shell",
+   "what": "asks for the Google tokens and the backup key through the SecretStore bridge (first-build spike)",
+   "protocol": "SecretStore port over the platform bridge (ADR-BE-0008)",
+   "sync": "sync",
+   "style": "port call"
+  },
+  {
+   "from": "Job door",
+   "to": "Engine services",
+   "what": "runs due jobs through the same service functions as HTTP",
+   "protocol": "in-process function call (priority queue)",
+   "sync": "async (queued)",
+   "style": "in-process"
+  },
+  {
+   "from": "Engine",
+   "to": "Public sources",
+   "what": "fetches bond facts (GET only, timeouts, breaker)",
+   "protocol": "HTTPS",
+   "sync": "sync request-reply with a 30 s deadline (ADR-BE-0004)",
+   "style": "REST / page GET — the sources decide"
+  },
+  {
+   "from": "Engine",
+   "to": "Google",
+   "what": "exchanges OAuth tokens",
+   "protocol": "HTTPS, OAuth 2.0 + PKCE",
+   "sync": "sync",
+   "style": "REST (Google APIs)"
+  },
+  {
+   "from": "Engine",
+   "to": "Google",
+   "what": "sends feedback from the outbox and alert copies from a job",
+   "protocol": "HTTPS, Gmail API JSON",
+   "sync": "async (feedback_outbox and alertEmailCopy job)",
+   "style": "REST (Google APIs)"
+  },
+  {
+   "from": "Engine",
+   "to": "Google",
+   "what": "saves, lists and restores the encrypted backup (flag DRIVE_BACKUP off until its proofs pass)",
+   "protocol": "HTTPS, Drive API v3 (drive.appdata)",
+   "sync": "sync",
+   "style": "REST (Google APIs)"
+  },
+  {
+   "from": "Engine",
+   "to": "GitHub",
+   "what": "checks the latest release once a day",
+   "protocol": "HTTPS REST",
+   "sync": "async job (updateCheck)",
+   "style": "REST (GitHub API)"
+  },
+  {
+   "from": "App shell",
+   "to": "Android OS",
+   "what": "biometric prompt, Custom Tabs, exit reasons",
+   "protocol": "Android platform APIs",
+   "sync": "sync",
+   "style": "platform API"
+  }
+ ]
+}

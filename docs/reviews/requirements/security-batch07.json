@@ -1,0 +1,149 @@
+{
+ "id": "requirements-security-batch07",
+ "title": "Requirements audit (step 4.2) — security checklist batch 7 (step 4.2 batch 37), groups 19–21 (16 checks) — the security lock",
+ "version": "0.1.0+both-auditors-passed",
+ "date": "2026-12-19",
+ "checklist": "tools/checklists/requirements/06_security.json",
+ "changed_files": [
+  "docs/planning/security-requirements.md 0.2.0: Approval row at the top; §14 approval, change control and exit with the common-errors table (generated)",
+  "docs/reviews/requirements/gen_security_requirements.py: version 0.2.0, Approval row, §14",
+  "docs/planning/locks/security-requirements-v0.2.0.json: whole-document lock (PROVISIONAL); every cited open id in open_items, decided or accepted ids in cited_decided"
+ ],
+ "findings": [],
+ "for_the_developer": [],
+ "not_changed": "the security design, the front-end design; no workflow, GitHub issue or label changed",
+ "rows": [
+  {
+   "id": "19.1",
+   "check": "THE SECURITY APPROACH IS FROZEN BEFORE THE FIRST FEATURE",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §14 19.1",
+   "note": "whole-document lock v0.2.0; baselined with the requirements at step 4.3; no feature before the baseline"
+  },
+  {
+   "id": "19.2",
+   "check": "THIS DOCUMENT HAS AN APPROVAL RECORD",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md header (Approval row)",
+   "note": "approver, date and version 0.2.0 at the top (PROVISIONAL); a change raises the version, needs a CR and is approved again"
+  },
+  {
+   "id": "19.3",
+   "check": "REVIEWERS",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §14 19.3",
+   "note": "security lead, privacy contact, architect and product owner = the Developer (approver); AGY and OpenCode reviewed every batch"
+  },
+  {
+   "id": "19.4",
+   "check": "REVIEW TRIGGERS",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §14 19.4",
+   "note": "every release, plus the reopen triggers (new trust boundary, data class, regulation, SEV1/SEV2 incident, new ASVS / MASVS version)"
+  },
+  {
+   "id": "20.1",
+   "check": "DESIGN WRITTEN AS REQUIREMENT",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §14 20",
+   "note": "avoided: guarantees, not products (CR-SEC-01)"
+  },
+  {
+   "id": "20.2",
+   "check": "NO LEVEL CHOSEN",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §14 20",
+   "note": "avoided: ASVS 5.0 L2, MASVS 2.1 L2 without R"
+  },
+  {
+   "id": "20.3",
+   "check": "UI-ONLY ACCESS CONTROL",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §14 20",
+   "note": "avoided: SEC-16, engine guards"
+  },
+  {
+   "id": "20.4",
+   "check": "UNTESTABLE WORDING",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §14 20",
+   "note": "avoided: a method and a check per SEC requirement"
+  },
+  {
+   "id": "20.5",
+   "check": "PRIVACY LEFT OUT",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §14 20",
+   "note": "avoided: minimisation, retention, erasure, data-subject position"
+  },
+  {
+   "id": "20.6",
+   "check": "OBLIGATIONS MISSED",
+   "verdict": "partial",
+   "where": "docs/planning/security-requirements.md §14 20",
+   "note": "disclosure contact published; support period and patch times not yet published (HO-SEC-06); no breach clock applies"
+  },
+  {
+   "id": "20.7",
+   "check": "TOKENS IN BROWSER STORAGE",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md §14 20",
+   "note": "no web app"
+  },
+  {
+   "id": "20.8",
+   "check": "JWT ACCEPTED UNCHECKED",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md §14 20",
+   "note": "no JWT or ID token"
+  },
+  {
+   "id": "20.9",
+   "check": "BACKUP LEAK",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §14 20",
+   "note": "allowBackup=false; Keystore keys not exportable"
+  },
+  {
+   "id": "20.10",
+   "check": "DETAIL WRITTEN BEFORE THE OUTLINE LOCK",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §14 20",
+   "note": "pass 1 lock 18ef75bb before the first pass 2 commit; pass 1 changes only by CR (check_locks.py)"
+  },
+  {
+   "id": "21.1",
+   "check": "ALL GROUPS TICKED",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §14 21",
+   "note": "groups 1–20 ticked or n/a with reason in security-batch01…07"
+  },
+  {
+   "id": "21.2",
+   "check": "EXIT TICKS",
+   "verdict": "pass",
+   "where": "docs/planning/locks/security-requirements-v0.2.0.json",
+   "note": "approved PROVISIONAL and locked; baselined at step 4.3; the security design is already locked, so Design · Security is not blocked"
+  }
+ ],
+ "counts": {
+  "pass": 13,
+  "partial": 1,
+  "n/a": 2
+ },
+ "result": "security batch 7 CLOSED 2026-12-19 (both auditors PASS); SECURITY CHECKLIST COMPLETE 159 of 159",
+ "round_1": {
+  "commit": "05d255a4",
+  "agy": "TAG: RQ-SEC-B7 PASS-WITH-MINORS — 16/16; MINOR 1: lock open_items missed HO-CT-08 and listed decided SEC-P8 / SEC-P9",
+  "opencode": "TAG: RQ-SEC-B7-OC FAIL — 16/16 verdicts agreed; REAL 1: the same HO-CT-08 gap as AGY 1 (and the changed_files claim 'every cited open id listed' was false at 05d255a4)",
+  "dispositions": [
+   "AGY 1: open_items now holds every open id the document cites (HO-CT-08 added); decided or accepted ids (OD-3, OD-AR-1, SEC-P8, SEC-P9, W-01) moved to cited_decided; the rule names both lists",
+   "OpenCode 1: same fix as AGY 1 (commit 5e6e0fb3); with HO-CT-08 added the changed_files claim is now true"
+  ]
+ },
+ "round_2": {
+  "commit": "8876e047",
+  "agy": "TAG: RQ-SEC-B7 PASS — 16/16, 27-id partition exact",
+  "opencode": "TAG: RQ-SEC-B7R2-OC PASS — fix complete, diff scope exact"
+ }
+}

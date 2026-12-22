@@ -1,0 +1,266 @@
+{
+  "id": "backend_feature_folder_map",
+  "kind": "backend_design_feature_folders",
+  "title": "Feature-folder map — one folder per feature, three layers inside",
+  "version": "2.2.1+files-moved-to-the-new-folder-plan",
+  "status": "draft",
+  "stage": 1,
+  "generated_by": "tools/be-design/gen_plans.py",
+  "sources": [
+    "contracts/openapi.yaml v0.5.1",
+    "design/db/coverage/crud-matrix.csv",
+    "docs/planning/feature-inventory.html",
+    "design/backend/layers/layers.json 2.2.1+files-moved-to-the-new-folder-plan"
+  ],
+  "layout": {
+    "feature_folder": "apps/backend/src/features/<feature>/",
+    "files_inside": {
+      "controller.py": "layer 1",
+      "service.py": "layer 2",
+      "repository.py": "layer 3 (SQLite)",
+      "gateway.py or gateways/": "layer 3 (internet), only in a feature that owns an outside system",
+      "rules.py": "pure business rules called by the service (optional)",
+      "schemas.py": "request/response models at the edge"
+    },
+    "rule": "one feature = one folder = the three roles; grow files, never the layer count",
+    "tests": "apps/backend/tests/features/<feature>/",
+    "gateways": "inside the feature that owns the outside system (sync, oauth, about, feedback, backup)",
+    "job_door": "apps/backend/src/features/maintenance/jobs.py"
+  },
+  "folders": [
+    {
+      "folder": "apps/backend/src/features/dashboard/",
+      "contract_tag": "dashboard",
+      "api_calls": 1,
+      "page_features": 31,
+      "page": "Dashboard",
+      "files": [
+        "controller.py",
+        "service.py",
+        "repository.py"
+      ],
+      "owns_tables": {}
+    },
+    {
+      "folder": "apps/backend/src/features/watchlist/",
+      "contract_tag": "watchlist",
+      "api_calls": 10,
+      "page_features": 42,
+      "page": "Watchlist",
+      "files": [
+        "controller.py",
+        "service.py",
+        "repository.py"
+      ],
+      "owns_tables": {
+        "watchlist_entry": "RUD"
+      }
+    },
+    {
+      "folder": "apps/backend/src/features/portfolio/",
+      "contract_tag": "portfolio",
+      "api_calls": 12,
+      "page_features": 36,
+      "page": "Portfolio",
+      "files": [
+        "controller.py",
+        "service.py",
+        "repository.py"
+      ],
+      "owns_tables": {
+        "bond_position": "CU",
+        "holding": "R",
+        "monthly_payment": "RU"
+      }
+    },
+    {
+      "folder": "apps/backend/src/features/goals/",
+      "contract_tag": "goals",
+      "api_calls": 5,
+      "page_features": 36,
+      "page": "Goals",
+      "files": [
+        "controller.py",
+        "service.py",
+        "repository.py"
+      ],
+      "owns_tables": {
+        "goal": "RU"
+      }
+    },
+    {
+      "folder": "apps/backend/src/features/alerts/",
+      "contract_tag": "alerts",
+      "api_calls": 5,
+      "page_features": 16,
+      "page": "Alerts",
+      "files": [
+        "controller.py",
+        "service.py",
+        "repository.py"
+      ],
+      "owns_tables": {
+        "alert": "RU"
+      }
+    },
+    {
+      "folder": "apps/backend/src/features/search/",
+      "contract_tag": "search",
+      "api_calls": 1,
+      "page_features": 19,
+      "page": "Search",
+      "files": [
+        "controller.py",
+        "service.py",
+        "repository.py"
+      ],
+      "owns_tables": {}
+    },
+    {
+      "folder": "apps/backend/src/features/settings/",
+      "contract_tag": "settings",
+      "api_calls": 5,
+      "page_features": 19,
+      "page": "Settings",
+      "files": [
+        "controller.py",
+        "service.py",
+        "repository.py"
+      ],
+      "owns_tables": {
+        "app_settings": "RU"
+      }
+    },
+    {
+      "folder": "apps/backend/src/features/about/",
+      "contract_tag": "about",
+      "api_calls": 3,
+      "page_features": 13,
+      "page": "About",
+      "files": [
+        "controller.py",
+        "service.py",
+        "repository.py",
+        "gateway.py"
+      ],
+      "owns_tables": {
+        "update_check": "RU"
+      }
+    },
+    {
+      "folder": "apps/backend/src/features/sync/",
+      "contract_tag": "sync",
+      "api_calls": 2,
+      "page_features": 0,
+      "page": null,
+      "files": [
+        "controller.py",
+        "service.py",
+        "repository.py",
+        "gateways/"
+      ],
+      "owns_tables": {
+        "data_source": "via other features or jobs",
+        "issuer_company": "via other features or jobs",
+        "bond_instrument": "U",
+        "fetch_run": "CR",
+        "source_snapshot": "C",
+        "instrument_change": "C"
+      }
+    },
+    {
+      "folder": "apps/backend/src/features/oauth/",
+      "contract_tag": "oauth",
+      "api_calls": 5,
+      "page_features": 0,
+      "page": null,
+      "files": [
+        "controller.py",
+        "service.py",
+        "repository.py",
+        "gateway.py"
+      ],
+      "owns_tables": {
+        "app_settings": "U"
+      }
+    },
+    {
+      "folder": "apps/backend/src/features/backup/",
+      "contract_tag": "backup",
+      "api_calls": 6,
+      "page_features": 0,
+      "page": null,
+      "files": [
+        "controller.py",
+        "service.py",
+        "repository.py",
+        "gateway.py"
+      ],
+      "owns_tables": {
+        "app_settings": "U"
+      }
+    },
+    {
+      "folder": "apps/backend/src/features/feedback/",
+      "contract_tag": "feedback",
+      "api_calls": 2,
+      "page_features": 0,
+      "page": null,
+      "files": [
+        "controller.py",
+        "service.py",
+        "repository.py",
+        "gateway.py"
+      ],
+      "owns_tables": {
+        "feedback_outbox": "C"
+      }
+    },
+    {
+      "folder": "apps/backend/src/shared/health/",
+      "contract_tag": "system",
+      "api_calls": 1,
+      "role": "ops door, not a layer"
+    },
+    {
+      "folder": "apps/backend/src/features/maintenance/",
+      "contract_tag": null,
+      "api_calls": 0,
+      "page": null,
+      "files": [
+        "jobs.py (job door)",
+        "service.py",
+        "repository.py"
+      ],
+      "owns_tables": {
+        "job_run": "CRU"
+      }
+    }
+  ],
+  "shared_folders": {
+    "apps/backend/src/shared/": [
+      "config (typed settings)",
+      "logging",
+      "health (ops door, not a layer)",
+      "metrics",
+      "http middleware (request ID, nonce guard, Idempotency-Key, schema check, central error handler)",
+      "db (connection, single DB writer, unit of work)",
+      "audit (change_log recorder)",
+      "outbound HTTP client (timeouts, bounded retry, robots.txt, token bucket, circuit breaker)",
+      "clock and ID generator",
+      "base error types"
+    ],
+    "rule": "depends on no feature; ≤ 10 % of backend code lines (checked at build); no 'utils' folder"
+  },
+  "composition_root": "apps/backend/src/app.py (the entry point in tools/structure/structure.json)",
+  "not_owned_by_one_page": {
+    "front_end_shell_features": 14,
+    "note": "App shell, Essentials and App frame features are front-end; their backend needs are covered by the shared middleware, sync and health. sync, oauth, feedback, backup and maintenance have no page of their own."
+  },
+  "totals": {
+    "features_on_list": 226,
+    "api_calls": 58,
+    "tables": 17,
+    "feature_folders": 13
+  }
+}

@@ -1,0 +1,252 @@
+{
+ "id": "contract-checklist-batch08a",
+ "kind": "checklist_audit_record",
+ "title": "Contract design checklist — batch 8a: Stage 5 Third-party Contract (S8) groups 1–4",
+ "version": "0.1.1+files-moved-to-the-new-folder-plan",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/04_contract.json",
+  "subtab": 8,
+  "groups": "1–4",
+  "checkpoints": 29,
+  "md5": "aaa57c731042dba2999955a41bd68819"
+ },
+ "counts": {
+  "pass": 26,
+  "partial": 2,
+  "pending": 1
+ },
+ "fixed_in_this_batch": [
+  "vendor rows: wrapper → backend module paths (legacy kept as legacy_reference)",
+  "operations_used, criticality, fallback, legal_basis per row",
+  "sections 1_3 / 1_4 (2026-12) / 1_5 / 1_6 / 1_7 / 2_6 / 1_11 (2026-12) and level-2 4_1 / 4_7 / 4_8 / 4_9 / 4_10 / 4_11 / detail-source pointer",
+  "TP3-P7 + catalog HO-CT-07: allow-list host forms nsdl.com / rbi.org.in",
+  "version 1.0.2-dev.2, approval PROVISIONAL",
+  "4_1: scope corrected to gmail.send only (no openid / ID token), client type Desktop app",
+  "4_9: package + SHA-1 claim removed; TP3-P8 + HO-CT-08 (installed-app client secret check)"
+ ],
+ "rows": [
+  {
+   "id": "S8-L1-1.1",
+   "title": "STAGE 5 GATE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/third_party_contract.json 1_1_gate: Stage 5 = YES (stage_selection stage_5_third_party, output line includes Stage 5); vendor list non-empty (14 rows)"
+  },
+  {
+   "id": "S8-L1-1.2",
+   "title": "VENDOR LIST",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/third_party_contract.json 1_2_vendor_table: 14 rows, one per vendor, each with capability (11 data sources, Google Drive held, GitHub Releases, Google OAuth / Gmail API). The checklist examples (payment, SMS, maps) do not exist in this app (1_6_compliance_scope)"
+  },
+  {
+   "id": "S8-L1-1.3",
+   "title": "BUY VS BUILD CONFIRMED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "buy_vs_build on all 14 rows + rule 1_3_buy_vs_build_rule: no vendor capability is a differentiator"
+  },
+  {
+   "id": "S8-L1-1.4",
+   "title": "WRAPPER BOUNDARY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "1_4_wrapper_rule + 1_4_wrapper_rule_2026_12: one wrapper per vendor (shared RSS adapter exception recorded), anti-corruption records only; enforced by apps/backend/.importlinter.ini; design/backend/integrations/integration-detail.json S8-L2-3.6"
+  },
+  {
+   "id": "S8-L1-1.5",
+   "title": "DATA SHARED AND LEGAL BASIS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "data_sent + legal_basis per row; 1_5_data_and_legal_basis: only Google receives personal data, under the owner's own account; no DPA of ours (design/backend/integrations/integration-outline.json S8-L1-1.9, 1.14)"
+  },
+  {
+   "id": "S8-L1-1.6",
+   "title": "COMPLIANCE SCOPE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "1_6_compliance_scope: no payments (PCI out of scope) and no SMS (no OTP / DLT) in version 1; re-open trigger recorded"
+  },
+  {
+   "id": "S8-L1-1.7",
+   "title": "CRITICALITY AND FALLBACK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "criticality + fallback on every row; 1_7_criticality_rule (tier rule design/backend/integrations/integration-outline.json S8-L1-1.5); breaker per host ON (design/backend/integrations/integration-detail.json S8-L2-3.3)"
+  },
+  {
+   "id": "S8-L1-2.1",
+   "title": "STAGE 0 LINK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/third_party_contract.json 1_1_gate quotes the Stage 0 output line (\"Stage 5 (Third-party)\"); catalog CT-0"
+  },
+  {
+   "id": "S8-L1-2.2",
+   "title": "VENDOR ROW",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "each row: vendor, capability, owner, wrapper — wrapper now the backend module path (apps/backend/src/features/sync/gateways/<source>.py, features/about/gateway.py, shared/integrations/google.py); legacy file kept as legacy_reference. Fixed in this batch (rows pointed at legacy/src)"
+  },
+  {
+   "id": "S8-L1-2.3",
+   "title": "BUY REASON",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "buy_vs_build filled on all 14 rows — none blank"
+  },
+  {
+   "id": "S8-L1-2.4",
+   "title": "DOCS AS SOURCE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "docs_access per row (URL + live-verified 2026-11-25/26); 2_level_2 1_4_doc_urls"
+  },
+  {
+   "id": "S8-L1-2.5",
+   "title": "ONE DOCUMENT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "one document for all 14 vendors (contracts/third_party_contract.json covers); feature notes appended to it; catalog CT-5"
+  },
+  {
+   "id": "S8-L1-2.6",
+   "title": "OPERATIONS USED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "operations_used per row lists every endpoint the engine calls (taken from the legacy wrapper constants and the backend allow-list), with 2_6_operations_rule: nothing else is called (allow-list design/backend/integrations/integration-detail.json S8-L2-3.17). Added in this batch; it surfaced two host-form gaps (nsdl.com, rbi.org.in vs the allow-list) → TP3-P7 / HO-CT-07"
+  },
+  {
+   "id": "S8-L1-3.1",
+   "title": "PASS 1 WALKTHROUGH HELD",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "backend walkthrough design/backend/integrations/pass1-walkthrough.json (security reviewer AGY, open findings 0) and lock design/backend/locks/s8-integrations-pass1-v0.1.0.json; no contract-side record — batch 11"
+  },
+  {
+   "id": "S8-L1-3.2",
+   "title": "PASS 1 LOCKED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "contracts/locks/ does not exist yet — batch 11 writes the lock record"
+  },
+  {
+   "id": "S8-L1-3.3",
+   "title": "PASS 2 STARTS ONLY AFTER THE LOCK",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "history: third_party_contract 1.0 (2026-12-03…13) predates the backend Stage 6 pass 1 lock; since then changes come by change request (CR-API-04 Gmail API, this revision 1.0.2) — recorded, cannot be redone"
+  },
+  {
+   "id": "S8-L1-3.4",
+   "title": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "after the lock the changes came as CR-API-04 (Gmail API replaces SMTP, 1.0.2-dev.1) and this revision (1.0.2-dev.2 onward: same number, counter raised — AGENTS.md versioning; approval PROVISIONAL, open item TP3-P7). Round 1: the first commit of this batch raised the number a second time (1.1.0-dev.1); fixed by amending the unpushed commit (now e8712346), check_versions --base origin/feat 0 problems"
+  },
+  {
+   "id": "S8-L2-4.1",
+   "title": "AUTH MODEL",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "2_level_2 4_1_auth_model_2026_12: none for public GETs; Google OAuth 2.0 code + PKCE S256 in the system browser, loopback callback, Desktop app client (D6-3), rotation, Keystore SecretStore; scope gmail.send only (drive.appdata separate, only with backup). Corrected in this batch: the legacy \"openid email\" scope is not carried over (auth-detail S7-L2-4.19). OpenID Connect sign-in to our own backend does not exist (loopback nonce is the app auth). Round 1: GitHub row auth corrected to unauthenticated GET only — no token (integration-outline S8-L1-1.12)"
+  },
+  {
+   "id": "S8-L2-4.2",
+   "title": "VERSION PIN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "version_pin per row + 2_3_version_policy: GitHub X-GitHub-Api-Version 2022-11-28, Gmail API v1, feeds fixture-pinned; upgrade owner named; library versions pinned in the lock file (design/backend/integrations/integration-detail.json S8-L4-5.1, 5.5)"
+  },
+  {
+   "id": "S8-L2-4.3",
+   "title": "SANDBOX FIRST",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "1_7_sandbox_policy and 2_2_sandbox: sandbox / test credentials first (Yes); sources sandbox = recorded fixtures; Google test account date = TP3-P6 (open, before GA)"
+  },
+  {
+   "id": "S8-L2-4.4",
+   "title": "FAILURE POLICY",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "3_1_3_6_failure + design/backend/integrations/integration-detail.json S8-L2-3.1 timeouts, 3.2 backoff + jitter (max 3), 3.4 Retry-After / 429, 3.5 write idempotency (Gmail: at-most-once copy, sender lock), 3.8 user-visible fallback. Round 1: 3_1_3_6_failure corrected in place — 502/503/504 retried, 500 not (S8-L2-3.11); 3 attempts only for idempotent calls, Gmail send one call per outbox attempt (S8-L2-3.2, CX-S6-3); \"message-id dedupe\" replaced by the real Gmail guards (S8-L2-3.5); TP3-P2 closed (numbers in S8-L2-3.1 / 3.2)"
+  },
+  {
+   "id": "S8-L2-4.5",
+   "title": "WEBHOOK RULE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "1_9_webhooks: zero vendor webhooks → rule answered N/A by design (design/backend/integrations/integration-detail.json S8-L3-4.1…4.24)"
+  },
+  {
+   "id": "S8-L2-4.6",
+   "title": "EXIT PLAN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "exit_plan per row + 4_4_exit; retirement steps design/backend/integrations/integration-outline.json S8-L1-1.11, exit cost ADR-BE-0007"
+  },
+  {
+   "id": "S8-L2-4.7",
+   "title": "SUPPLIER SECURITY CHECK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "2_level_2 4_7_supplier_security: Google / GitHub ISO 27001 + SOC 2 reviewed yearly; public sources receive no data"
+  },
+  {
+   "id": "S8-L2-4.8",
+   "title": "QUOTA AND COST BUDGET",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "2_level_2 4_8_quota_and_cost: cost 0, per-source token bucket, Gmail warning above 50 sends a day (design/backend/integrations/integration-detail.json S8-L6-14.6)"
+  },
+  {
+   "id": "S8-L2-4.9",
+   "title": "CLIENT-SIDE KEYS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "2_level_2 4_9_client_side_keys: no API key or secret of ours in the APK; Desktop-app PKCE public client, client id public config; package + SHA-1 restriction not applicable (no Android API key / client type). Open: whether Google's installed-app client secret is needed at token exchange — TP3-P8 / HO-CT-08, confirmed at the first OAuth build"
+  },
+  {
+   "id": "S8-L2-4.10",
+   "title": "ERROR MAPPING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "2_level_2 4_10_error_mapping: vendor failures → 502 fetchFailed / UpstreamFailed Problem; raw vendor text never shown"
+  },
+  {
+   "id": "S8-L2-4.11",
+   "title": "CHANGE WATCH",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "2_level_2 4_11_change_watch: status pages, changelogs and owner e-mails subscribed (design/backend/integrations/integration-detail.json S8-L4-5.4, 5.12)"
+  },
+  {
+   "id": "S8-L2-4.12",
+   "title": "OUTPUT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "1_11_output_line_2026_12: \"Vendors: 14 …, auth: …, wrapper: …, exit: per row, fallback: degrade / queue, DPA: not needed\""
+  }
+ ],
+ "round_1": {
+  "audited_commit": "078bf21b (amended to e8712346 for the version fix — unpushed)",
+  "agy": "TAG: CT-CHECKLIST-B8A FAIL — 27/29 (4.1 REAL: GitHub 'optional token later' contradicts S8-L1-1.12; 4.4 MINOR: 3_1_3_6_failure says retry 5xx and 3 attempts incl. Gmail)",
+  "dispositions": [
+   "GitHub row auth: unauthenticated GET only, no token",
+   "3_1_3_6_failure corrected in place (retry classes, idempotent-only attempts, Gmail guards); TP3-P2 closed",
+   "self-scan of the whole contract for other stale claims (openid, SMTP, token, 5xx, client secret): none left",
+   "version: 1.0.2-dev.N kept (amended unpushed commit e8712346; status, changelog, record aligned); lesson: run check_versions --base after committing too",
+   "residuals: 1_11_output_line_current_note (superseded), 1_4 split import boundary vs review, 2_6 engine-scoped note (consent page, APK download URL)"
+  ],
+  "opencode": "TAG: CT-CHECKLIST-B8A-OC FAIL — 28/29 (3.4 REAL: version number raised twice on the branch, check_versions --base origin/feat exits 1) + 3 residual notes"
+ },
+ "round_2": {
+  "audited_commit": "6c85f701",
+  "agy": "TAG: CT-CHECKLIST-B8AR2 PASS — 6/6",
+  "opencode": "TAG: CT-CHECKLIST-B8AR2-OC PASS — 6/6 (wording residual on 3.4 applied)",
+  "result": "batch 8a closed: both auditors PASS"
+ }
+}

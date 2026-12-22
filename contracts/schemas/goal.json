@@ -12,7 +12,15 @@
   "startDate",
   "endDate",
   "targetAmount",
-  "totalMonths"
+  "totalMonths",
+  "savedAmount",
+  "note",
+  "status",
+  "health",
+  "completedMonths",
+  "missedMonthsCount",
+  "paceText",
+  "updatedAt"
  ],
  "properties": {
   "id": {
@@ -22,15 +30,20 @@
   "name": {
    "type": "string",
    "maxLength": 120,
-   "description": "Human-readable bond/goal name."
+   "description": "Human-readable bond/goal name.",
+   "x-data-class": "user-text"
   },
   "monthlyAmount": {
-   "$ref": "../shared-conventions.json#/$defs/Money"
+   "description": "Amount set aside each month.",
+   "$ref": "../shared-conventions.json#/$defs/Money",
+   "x-data-class": "personal-financial"
   },
   "startDate": {
+   "description": "Goal start date.",
    "$ref": "../shared-conventions.json#/$defs/DateUtc"
   },
   "endDate": {
+   "description": "Goal end date.",
    "$ref": "../shared-conventions.json#/$defs/DateUtc"
   },
   "totalMonths": {
@@ -41,7 +54,8 @@
   "targetAmount": {
    "$ref": "../shared-conventions.json#/$defs/Money",
    "readOnly": true,
-   "description": "Derived = monthlyAmount x totalMonths (GL-15). Never client-entered."
+   "description": "Derived = monthlyAmount x totalMonths (GL-15). Never client-entered.",
+   "x-data-class": "personal-financial"
   },
   "savedAmount": {
    "oneOf": [
@@ -53,7 +67,8 @@
     }
    ],
    "readOnly": true,
-   "description": "Auto-tracked from portfolio (GL-24). Never client-entered."
+   "description": "Auto-tracked from portfolio (GL-24). Never client-entered.",
+   "x-data-class": "personal-financial"
   },
   "note": {
    "type": [
@@ -61,17 +76,50 @@
     "null"
    ],
    "maxLength": 500,
-   "description": "Optional free-text note (max 500)."
+   "description": "Optional free-text note (max 500). Legacy storage only — the locked create form (GL-13) takes exactly four inputs and never sets it.",
+   "x-data-class": "user-text"
   },
   "status": {
    "$ref": "../shared-conventions.json#/$defs/GoalStatus",
-   "description": "Lifecycle state (DM Goal lifecycle)."
+   "description": "Lifecycle state (DM Goal lifecycle): active | achieved | archived."
   },
-  "updatedAt": {
+  "health": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/GoalHealth"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "GL-09 four-tier status pill (Behind | On track | Safe | Achieved); derived server-side, never typed."
+  },
+  "completedMonths": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "minimum": 0,
+   "description": "Green X/Y months signal numerator (GL-08)."
+  },
+  "missedMonthsCount": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "minimum": 0,
+   "description": "Red 'N months missed' signal — negative wins until resolved (GL-08); banner source (GL-28)."
+  },
+  "paceText": {
    "type": [
     "string",
     "null"
    ],
+   "maxLength": 60,
+   "description": "GL-11 pace line — inert read-only text owned by the card."
+  },
+  "updatedAt": {
+   "$ref": "../shared-conventions.json#/$defs/DateTimeUtc",
    "description": "Row last-update instant (UTC). Matches DB updated_at NOT NULL DEFAULT now."
   }
  }

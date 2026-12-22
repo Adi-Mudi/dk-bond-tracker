@@ -1,0 +1,216 @@
+{
+ "id": "requirements-documentation-batch11",
+ "title": "Requirements audit (step 4.2) — documentation checklist batch 11, Domain Model groups 9 to 14 (pass 2 relationships, invariants, events, retention)",
+ "version": "0.1.1+files-moved-to-the-new-folder-plan",
+ "date": "2026-12-18",
+ "checklist": "tools/checklists/requirements/02_documentation.json",
+ "changed_files": [
+  "docs/planning/domain-model.md 0.3.0: new §9 invariants, §10 domain events, §11 boundaries, §12 retention and delete style, §13 change log; §1–§6 unchanged",
+  "docs/reviews/requirements/gen_domain_model.py: those sections, rule owners (wildcards expanded against the schema), contract citation count computed"
+ ],
+ "findings": [],
+ "not_changed": "the front-end design; every design file and lock",
+ "rows": [
+  {
+   "id": "9.1",
+   "check": "DELETE BEHAVIOUR IS STATED FOR EVERY RELATIONSHIP",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §4, §12; design/db/schema.sql",
+   "note": "every one of the 14 relationships states restrict or cascade (13 restrict, Source Snapshot → Fetch Run cascade), taken from the schema that the migrations build"
+  },
+  {
+   "id": "9.2",
+   "check": "NO RELATIONSHIP SPANS A BOUNDARY WITHOUT AN EXPLICIT INTEGRATION DECISION",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §4, §5",
+   "note": "no foreign key reaches an outside system; each outside thing names how the app gets it (explicit fetch, API call, OAuth / Gmail API; Drive held)"
+  },
+  {
+   "id": "10.1",
+   "check": "EVERY INVARIANT IS WRITTEN AS A PLAIN SENTENCE THAT CAN BE TESTED",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §9; design/db/coverage/business-rules.csv",
+   "note": "38 invariants, each a short statement of a condition with the tests that check it (every rule names its test ids); none is an aim like 'data must be valid'"
+  },
+  {
+   "id": "10.2",
+   "check": "EVERY INVARIANT IS ASSIGNED TO THE ENTITY OR RELATIONSHIP THAT OWNS IT",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §9 'Belongs to'",
+   "note": "every rule names the entity (or the entities of the relationship) whose database object enforces it; rules with no named table are assigned to the entity their value or transaction belongs to, and the domain rules to every entity with that kind of attribute; the generator refuses a rule without an owner"
+  },
+  {
+   "id": "10.3",
+   "check": "INVARIANTS APPEAR IN THE CONTRACT SPEC FOR THE OPERATIONS THAT ENFORCE THEM",
+   "verdict": "partial",
+   "where": "docs/planning/domain-model.md §9; contracts/openapi.yaml",
+   "note": "only 12 of the 50 operations cite the rule or DBC requirement they uphold"
+  },
+  {
+   "id": "10.4",
+   "check": "NO INVARIANT IS ENFORCED ONLY IN ONE LAYER",
+   "verdict": "partial",
+   "where": "docs/planning/domain-model.md §9",
+   "note": "10 rules are enforced in the engine and the database; 23 only in the database and 5 only in the engine; the contract validation is not mapped rule by rule"
+  },
+  {
+   "id": "11.1",
+   "check": "THE BOUNDARY IS REVIEWED WHENEVER A NEW FEATURE IS PROPOSED",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §11",
+   "note": "the rule is written: a spec is checked for a new entity or a changed context or ownership before it goes to the contract"
+  },
+  {
+   "id": "11.2",
+   "check": "NO FEATURE SPEC REFERENCES AN ENTITY WITH NO BOUNDARY DECISION",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §11",
+   "note": "the rule is written (such a spec is returned); no feature spec exists yet"
+  },
+  {
+   "id": "11.3",
+   "check": "TENANCY OWNER STATED",
+   "verdict": "n/a",
+   "where": "docs/planning/domain-model.md §11",
+   "note": "one owner on one phone; not a multi-tenant product"
+  },
+  {
+   "id": "12.1",
+   "check": "EVERY DOMAIN EVENT IS LISTED: NAME, TRIGGER, PAYLOAD, CONSUMER",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §10; design/backend/async-jobs/async-catalog.json; layers-detail S3-L2-4.12, 4.13",
+   "note": "no broker: events are after-commit callbacks and one durable outbox; all 8 jobs listed with trigger, payload (job input schema) and consumer; no analytics"
+  },
+  {
+   "id": "12.2",
+   "check": "AGGREGATES AND VALUE OBJECTS ARE MARKED ONLY WHERE COMPLEXITY DEMANDS",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §4; conceptual_design.md §12.6",
+   "note": "aggregate roots only where several objects change in one transaction (Bond Position with its members, Bond Instrument with Instrument Change, Fetch Run with Source Snapshot); every other entity is plain"
+  },
+  {
+   "id": "12.3",
+   "check": "THE MODEL POINTS AT THE MASTER ER DIAGRAM",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §6; design/db/erd/logical_erd.json",
+   "note": "the model is generated from the DrawDB logical diagram, so every entity here is on it and the reverse"
+  },
+  {
+   "id": "12.4",
+   "check": "RETENTION PER ENTITY",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §12; design/db/governance/retention-and-erasure.md",
+   "note": "every entity states retention and end-of-retention action; the two personal-data holders: the e-mail address is kept until the owner clears it or uninstalls (switching e-mail alerts off only stops sending), a feedback message is deleted after a successful send"
+  },
+  {
+   "id": "12.5",
+   "check": "DELETE STYLE PER ENTITY",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §12",
+   "note": "every entity states its delete style (never, hard delete by a guarded action, purge after retention) and what happens to children"
+  },
+  {
+   "id": "12.6",
+   "check": "EVENT VERSIONING",
+   "verdict": "partial",
+   "where": "docs/planning/domain-model.md §10",
+   "note": "every payload has schemaVersion 1 and is closed (unknown fields refused), but the rule for adding a field is not written in the back-end design"
+  },
+  {
+   "id": "12.7",
+   "check": "MODEL CHANGE LOG",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §13",
+   "note": "dated entries 0.1.0 to 0.3.0, each saying why no change request was needed (pass 2 additions; §1–§6 unchanged)"
+  },
+  {
+   "id": "13.1",
+   "check": "MODEL COPIED INTO THE CONTRACT",
+   "verdict": "pass",
+   "where": "contracts/openapi.yaml",
+   "note": "the contract was designed on its own; the only internal value it shows is row_version as an opaque ETag for If-Match (DB ADR-0008), on purpose"
+  },
+  {
+   "id": "13.2",
+   "check": "UNTESTABLE INVARIANT",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §9",
+   "note": "every invariant names its tests"
+  },
+  {
+   "id": "13.3",
+   "check": "PERSONAL DATA UNMARKED",
+   "verdict": "pass",
+   "where": "design/db/dictionary.md; classification.csv",
+   "note": "every attribute has a privacy class"
+  },
+  {
+   "id": "13.4",
+   "check": "DIAGRAM AND TEXT DISAGREE",
+   "verdict": "pass",
+   "where": "docs/reviews/requirements/gen_domain_model.py check_diagram()",
+   "note": "text and class diagram are generated from the same sources; the check refuses an undeclared table or relationship"
+  },
+  {
+   "id": "13.5",
+   "check": "LOCAL TIME STORED AS INSTANT",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §8",
+   "note": "local dates are TEXT YYYY-MM-DD (_on) and months YYYY-MM; only instants (_at) are UTC milliseconds"
+  },
+  {
+   "id": "13.6",
+   "check": "PERSONAL DATA WITH NO PURPOSE",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md §8",
+   "note": "both personal attributes name their features"
+  },
+  {
+   "id": "13.7",
+   "check": "DETAIL WRITTEN BEFORE THE OUTLINE LOCK",
+   "verdict": "pass",
+   "where": "documentation-batch10.json row 6.3; tools/versioning/check_locks.py",
+   "note": "pass 2 came after the lock and §1–§6 are unchanged"
+  },
+  {
+   "id": "14.1",
+   "check": "ALL GROUPS TICKED",
+   "verdict": "partial",
+   "where": "documentation-batch09.json, 10, this record",
+   "note": "partial rows remain (3 in groups 1–5, 1 in groups 6–8, 3 in groups 9–13), not N/A"
+  },
+  {
+   "id": "14.2",
+   "check": "MODEL BASELINED",
+   "verdict": "partial",
+   "where": "requirements-plan.md §11",
+   "note": "the requirements baseline tag (requirements-v1.0.0) is set at step 4.3"
+  },
+  {
+   "id": "14.3",
+   "check": "EXIT TICKS",
+   "verdict": "partial",
+   "where": "docs/planning/domain-model.md",
+   "note": "not yet approved by the Developer (final signature at step 6.2)"
+  }
+ ],
+ "counts": {
+  "pass": 19,
+  "partial": 6,
+  "n/a": 1
+ },
+ "result": "batch 11 CLOSED 2026-12-18 (both auditors PASS); the Domain Model part is complete (62 of 62); documentation checklist 219 of 368",
+ "round_1": {
+  "commit": "4eab30b3",
+  "agy": "TAG: RQ-DOC-B11 FAIL — 25/26; REAL 12.4: §12 said the e-mail address is removed when e-mail alerts are turned off; retention-and-erasure.md keeps it until cleared or uninstall (alerts off only stops sending)",
+  "opencode": "TAG: RQ-DOC-B11-OC PASS — 26/26, no findings (it read the old e-mail sentence as matching; AGY's finding stands, because retention-and-erasure.md keeps the address until it is cleared or the app is uninstalled)",
+  "dispositions": [
+   "accepted and fixed: §12 now follows retention-and-erasure.md (domain-model 0.3.1, change log entry); row 12.4 note and source corrected; verdict stays pass"
+  ]
+ },
+ "round_2": {
+  "commit": "a8aba9a0",
+  "agy": "TAG: RQ-DOC-B11R2 PASS — 26/26, no findings",
+  "opencode": "TAG: RQ-DOC-B11R2-OC PASS — 26/26, no findings"
+ }
+}

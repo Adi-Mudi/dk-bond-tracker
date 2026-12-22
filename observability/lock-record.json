@@ -1,0 +1,388 @@
+{
+ "id": "observability-lock-record",
+ "kind": "lock_record",
+ "title": "Observability design — lock record",
+ "version": "1.0.5+engine-log-4-files",
+ "date": "2026-12-20",
+ "standard": "IEEE 828-2012 · IEEE 1028-2008 · EIA-649C",
+ "status": "LOCKED WITH CONDITIONS — PROVISIONAL",
+ "signature": {
+  "signed_by": "PM (Claude) — PROVISIONAL under the Developer's delegation (2026-12-17: \"you sign temporary, i will do in last\")",
+  "roles": [
+   "SRE / ops lead",
+   "back-end lead",
+   "front-end lead",
+   "security reviewer",
+   "product owner",
+   "privacy lead",
+   "budget owner"
+  ],
+  "role_holder": "the Developer (one-person project)",
+  "date": "2026-12-17",
+  "final": "pending — the Developer signs once at the end"
+ },
+ "audit": "checklist 11: 698 checkpoints in 10 batches, audited by AGY and OpenCode (docs/reviews/obs-design/batch01…10)",
+ "baseline_tag": "pending — the release tag of the landing that carries this record",
+ "decision": {
+  "outcome": "locked with conditions",
+  "date": "2026-12-17",
+  "conditions": "no app release before HO-OBS-04 (a, c), HO-OBS-05 and OD-OBS-1 are closed; the other handoffs close with the code they name"
+ },
+ "traceability": [
+  {
+   "journey": "save a position / payment (write)",
+   "slo": "critical-path-availability, write-latency",
+   "alert_rules": "ErrorBudgetBurn, ErrorSpike, NewErrorFingerprint",
+   "runbooks": "errors-spiking.md",
+   "dashboards": "daily-summary.md (errors, write p95), quarterly-review.md"
+  },
+  {
+   "journey": "read portfolio / dashboard (read)",
+   "slo": "critical-path-availability, read-latency",
+   "alert_rules": "ErrorBudgetBurn, ErrorSpike",
+   "runbooks": "errors-spiking.md",
+   "dashboards": "daily-summary.md (read p95), quarterly-review.md"
+  },
+  {
+   "journey": "open the app (start-up)",
+   "slo": "cold-start, engine-start",
+   "alert_rules": "EngineStartFailed, DbOpenFailed, DevicePassBreach",
+   "runbooks": "engine-start-failed.md, db-open-failed.md, release-regression.md",
+   "dashboards": "quarterly-review.md (start-up rows)"
+  },
+  {
+   "journey": "look up a bond (sources)",
+   "slo": "lookup-within-deadline, identity-success",
+   "alert_rules": "FetchRunFailed, SourceBlocked, BreakerOpenIdentity, SourceDrift, SourceStale",
+   "runbooks": "source-down.md, source-layout-changed.md",
+   "dashboards": "daily-summary.md deep-dive (vendor)"
+  },
+  {
+   "journey": "send feedback (outbox)",
+   "slo": "feedback-sent",
+   "alert_rules": "GoogleGrantLost (state)",
+   "runbooks": "google-grant-lost.md",
+   "dashboards": "quarterly-review.md"
+  },
+  {
+   "journey": "security (engine auth)",
+   "slo": "— (no SLO; detection)",
+   "alert_rules": "AuthAnomaly",
+   "runbooks": "auth-anomaly.md",
+   "dashboards": "daily-summary.md (security deep-dive: .security.events)"
+  },
+  {
+   "journey": "telemetry itself",
+   "slo": "— (self-monitoring)",
+   "alert_rules": "LogDrops, MetricsSummaryMissing",
+   "runbooks": "telemetry-gap.md",
+   "dashboards": "daily-summary.md (log drops / bytes)"
+  }
+ ],
+ "exceptions": [
+  {
+   "id": "EX-01",
+   "deviation": "No OpenTelemetry SDK, Collector, OTLP or remote backend; local JSON-lines files only",
+   "reason": "ADR-OBS-0001 — no data may leave the phone",
+   "approver": "Developer",
+   "review_or_expiry": "review quarterly; reopen if a server or publication appears"
+  },
+  {
+   "id": "EX-02",
+   "deviation": "No spans, no sampling; requestId path + timing lines instead of traces",
+   "reason": "one process on loopback; ADR-OBS-0001",
+   "approver": "Developer",
+   "review_or_expiry": "same as EX-01"
+  },
+  {
+   "id": "EX-03",
+   "deviation": "Burn-rate alerting on 1 d / 7 d windows at 2× (no 14.4× / 6× pages)",
+   "reason": "a few hundred requests a day; no pager (errors-detail S9-L6-8.6)",
+   "approver": "Developer",
+   "review_or_expiry": "2027-03-31 quarterly review"
+  },
+  {
+   "id": "EX-04",
+   "deviation": "No independent watchdog; MetricsSummaryMissing + start-up error screen only",
+   "reason": "the alert path is the app itself",
+   "approver": "Developer",
+   "review_or_expiry": "2027-03-31"
+  },
+  {
+   "id": "EX-05",
+   "deviation": "One-person response: no rotation, secondary, second person for risky steps, status page",
+   "reason": "one-person project (errors-detail S9-L6-8.7 accepted limit)",
+   "approver": "Developer",
+   "review_or_expiry": "reopen when a second person joins"
+  },
+  {
+   "id": "EX-06",
+   "deviation": "Logs share the failure domain with the app (same phone)",
+   "reason": "on-device privacy; lost phone loses only 7 days of logs",
+   "approver": "Developer",
+   "review_or_expiry": "2027-03-31"
+  },
+  {
+   "id": "EX-07",
+   "deviation": "No reference shown on error screens yet",
+   "reason": "front-end design locked — change request HO-OBS-04 (b)",
+   "approver": "Developer",
+   "review_or_expiry": "until the front-end change request is decided"
+  },
+  {
+   "id": "EX-08",
+   "deviation": "Log files not hash-chained / tamper-evident",
+   "reason": "accepted risk AR-04 (security design)",
+   "approver": "Developer",
+   "review_or_expiry": "with AR-04 review"
+  }
+ ],
+ "open_items": [
+  {
+   "id": "HO-OBS-01",
+   "owner": "back-end design owner (CR)",
+   "plan": "add companyLimitExceeded to design/backend/errors-logs/errors-and-logs.json",
+   "due": "before implementation of the shared error catalog"
+  },
+  {
+   "id": "HO-OBS-02",
+   "owner": "implementation (shared/logging)",
+   "plan": "stack cap done (8,000 characters, 2026-12-21); still open: the log_write_failed signal",
+   "due": "with shared/logging"
+  },
+  {
+   "id": "HO-OBS-03",
+   "owner": "back-end design owner (CR) + implementation",
+   "plan": "appVersion / buildType on metrics_summary; fingerprint cap; dropped-label and impossible-duration counts",
+   "due": "with shared/logging"
+  },
+  {
+   "id": "HO-OBS-04",
+   "owner": "front-end implementation + front-end CR + back-end CR",
+   "plan": "done 2026-12-21: shell log with 8 of 9 events, engine log 4 MB + shell 1 MB; still open: slow_frames (with the first page that scrolls), error reference on error screens (front-end change request)",
+   "due": "before the first release"
+  },
+  {
+   "id": "HO-OBS-05",
+   "owner": "back-end design owner (CR) + implementation",
+   "plan": "metrics_summary layout + SLO counters; roll-forward wording in S9-L6-8.3; alert rules with tests",
+   "due": "before the first release"
+  },
+  {
+   "id": "HO-OBS-06",
+   "owner": "implementation (CI + tests)",
+   "plan": "registry CI check + live check (engine and shell)",
+   "due": "with the first logging code"
+  },
+  {
+   "id": "HO-OBS-07",
+   "owner": "deployment design owner (CR)",
+   "plan": "debuggable .staging variant — only if OD-OBS-1 (a)",
+   "due": "with HO-DEP-01"
+  },
+  {
+   "id": "OD-OBS-1",
+   "owner": "Developer (final sign-off)",
+   "plan": "which build is measured for the SLOs",
+   "due": "at final sign-off"
+  }
+ ],
+ "open_risks": [
+  {
+   "id": "OR-01",
+   "risk": "SLO data unreadable until OD-OBS-1 is decided",
+   "owner": "Developer",
+   "mitigation": "decide OD-OBS-1 at sign-off; default (a)",
+   "review": "final sign-off"
+  },
+  {
+   "id": "OR-02",
+   "risk": "locked back-end spec lacks fields the SLOs and dashboards need (HO-OBS-03 / 05)",
+   "owner": "Developer",
+   "mitigation": "change requests before the first release",
+   "review": "before first release"
+  },
+  {
+   "id": "OR-03",
+   "risk": "logs tamperable on a rooted phone",
+   "owner": "Developer",
+   "mitigation": "accepted risk AR-04",
+   "review": "with AR-04"
+  },
+  {
+   "id": "OR-04",
+   "risk": "no backup of the phone (Drive backup off until its proofs pass, SEC-P7) — audit tables lost with the phone",
+   "owner": "Developer",
+   "mitigation": "SEC-P7 decision",
+   "review": "with SEC-P7"
+  }
+ ],
+ "glossary": "13 terms added to docs/planning/glossary.csv (active, approved PROVISIONAL at this lock)",
+ "files_scope": "every file under observability/ except this record itself",
+ "files": [
+  {
+   "path": "observability/README.md",
+   "sha256": "86856a678bc14704b69ab66683879ddd4bedd59d01d07692d67128c8b325c900"
+  },
+  {
+   "path": "observability/adr/0001-local-telemetry-no-otel.json",
+   "sha256": "13e8000ee5e4be34bc659f3fb215a242e3628aef6e77640709b6c9ceca4e6238"
+  },
+  {
+   "path": "observability/adr/README.md",
+   "sha256": "2cd7d1aae3e94b9b352126a03e8a8202cd6d156e933b308d8b575c022a503f14"
+  },
+  {
+   "path": "observability/alerts/README.md",
+   "sha256": "cf55bdd3d1f31639156d00330f89d2ef0350887cd0d1a13c3321309706a4d5de"
+  },
+  {
+   "path": "observability/alerts/engine.yaml",
+   "sha256": "88072c523876509f4f69dcb1ffe74bbf0c47048d363c64c0e43b9909927182ab"
+  },
+  {
+   "path": "observability/alerts/release-checks.yaml",
+   "sha256": "f59677339f34c03b630a3317021e4e27ae69314157d25217d35c25dcc8e36616"
+  },
+  {
+   "path": "observability/alerts/sources.yaml",
+   "sha256": "1dcf12f36078bafbfff37cd255f371c831b4ff1d47c3f98b349bf1eb1fde2ebf"
+  },
+  {
+   "path": "observability/collector.yaml",
+   "sha256": "ad6e6dd585f4457268a42be0bba61809dbb226f202af916005a7d62b18552fef"
+  },
+  {
+   "path": "observability/dashboards/README.md",
+   "sha256": "da0c53f206c5c0ba06ee99d0b7fa21db3e8522370e681c26cfaa6570510ae878"
+  },
+  {
+   "path": "observability/dashboards/daily-summary.md",
+   "sha256": "cb3e5594b137226e4f2bd6ce6fb613f73ea33cf9ae322d526c9d2be316ab2c24"
+  },
+  {
+   "path": "observability/dashboards/quarterly-review.md",
+   "sha256": "741e0efb2715052160a0cf6e5dbcbe65fbcd5deed1b5bdf91ba46cddb263ca41"
+  },
+  {
+   "path": "observability/error-budget-policy.md",
+   "sha256": "2456b0473af0006c08637947fc62384dee0b2ff836f26d7d6ebedb944eeebbf2"
+  },
+  {
+   "path": "observability/inputs.json",
+   "sha256": "c0d89e4f7034d97b1b57e256c937af08ef3b39c61c98cc4cbb2dba2c7db900a4"
+  },
+  {
+   "path": "observability/observability-design.json",
+   "sha256": "793f07a2068375015d9e05b5bd837aa57940c129d06ffe8f118a7f7819caeb81"
+  },
+  {
+   "path": "observability/runbooks/README.md",
+   "sha256": "cd1f4546724f279675c3a81954be2fbcb6abf193d6653776eca9ac91258174cf"
+  },
+  {
+   "path": "observability/runbooks/auth-anomaly.md",
+   "sha256": "1cf03769182700ea00484133cdfdd382403887c19581d98e4dfe7786f7b85094"
+  },
+  {
+   "path": "observability/runbooks/db-open-failed.md",
+   "sha256": "4a22d8ab04f4fc7f07f62d1ae203037607b406e87f122b87c2d38f1ecc54dc29"
+  },
+  {
+   "path": "observability/runbooks/engine-start-failed.md",
+   "sha256": "8163063491e9b65b26108ed71eb5c6c30f32b4ace571924464b4092b383ef765"
+  },
+  {
+   "path": "observability/runbooks/errors-spiking.md",
+   "sha256": "7ced58f485fe265e5cf88d0517af8eb7e4efc97ffaac72bb97c01df55dde7392"
+  },
+  {
+   "path": "observability/runbooks/google-grant-lost.md",
+   "sha256": "2f5a5ae29d47e8c9ce0335f03ff0b9c6cd79873571aad54e6215f90db8542167"
+  },
+  {
+   "path": "observability/runbooks/release-regression.md",
+   "sha256": "77fb3dbf8033c5bad869830ff8f627f6a63de446e4591f67fdc939d32aa079e7"
+  },
+  {
+   "path": "observability/runbooks/source-down.md",
+   "sha256": "9fecffb2c583f69f6113d5ae4aba126225120d341ffc73d9a75fd5f832607676"
+  },
+  {
+   "path": "observability/runbooks/source-layout-changed.md",
+   "sha256": "d20eef838cf53555679bdc29ce914f3a9bc0a47c8846c4607b0e1404c1cad80f"
+  },
+  {
+   "path": "observability/runbooks/telemetry-gap.md",
+   "sha256": "400c3a9b0f07e49b8e6b390b8263d4a5a93db8689ff920e6010b352ad8824389"
+  },
+  {
+   "path": "observability/semconv.json",
+   "sha256": "88bb743a478f105b29a33d68586f60840a113b8d2a6ad776866ad91b6491d6b7"
+  },
+  {
+   "path": "observability/slo/README.md",
+   "sha256": "ef8aad0d182b06ea0bbdc9de69ee8e3cf41389e1226a11e54b636aaa94a9cbdf"
+  },
+  {
+   "path": "observability/slo/app-startup.yaml",
+   "sha256": "b1258fcdff0e00be674ffba15eaf8415ed98fcf50b03364da1380f0c3e24400b"
+  },
+  {
+   "path": "observability/slo/engine.yaml",
+   "sha256": "8bc32c378f7cd0dd89b6555aac1fddfd1a35c36e1be69209fff4fecb932a8bd5"
+  },
+  {
+   "path": "observability/slo/sources.yaml",
+   "sha256": "16d334fb261a58f8de6d94be50a8d456efebd85ce589e3adf93fed213fd03607"
+  },
+  {
+   "path": "observability/telemetry-plan.json",
+   "sha256": "e8694a4c185c90f8fa01091b123b66128d49c07abf7b61b5e86b46ffa8499872"
+  },
+  {
+   "path": "docs/operations/incidents/incident-note.md",
+   "sha256": "bc86b88c10786df6a46ddd82e20cb8d4a5a6d0446e56e180bc6b54d0ad78b393"
+  },
+  {
+   "path": "docs/operations/postmortems/postmortem.md",
+   "sha256": "dc038ab62497dce32a0b479c25384317797f404535c231db385cab8e7fbc59c8"
+  },
+  {
+   "path": "docs/operations/problems/problem-record.md",
+   "sha256": "595c458b48a9100a8866b10a9702c7293158dde9b153c4cd87f796c02129d684"
+  },
+  {
+   "path": "observability/runbooks/runbook-template.md",
+   "sha256": "1d478e326cb2adb4c07a4689de4615d34b0a2ab15ea48440f523380a6a3e23ad"
+  }
+ ],
+ "checksum_notes": [
+  {
+   "date": "2026-12-17",
+   "paths": [
+    "observability/observability-design.json",
+    "observability/semconv.json",
+    "observability/telemetry-plan.json"
+   ],
+   "reason": "checksum re-taken on the released form of the file: release.py had removed \"-dev.N\" from the version line after signing; checked byte for byte that nothing else changed",
+   "rule": "tools/versioning/check_locks.py"
+  }
+ ],
+ "changes": [
+  {
+   "date": "2026-12-20",
+   "id": "CR-OBS-01",
+   "class": "content follows approved answers; no measured target changed",
+   "item": "the Developer's answers of 2026-12-20: Google Drive backup operations (CR-API-13), four bond states with the reason of Danger (CR-API-12), screenshots allowed (SEC-12), smallest text 11 (AF-A13)",
+   "approval": "the Developer, 2026-12-20; final signature at step 6.2"
+  },
+  {
+   "date": "2026-12-21",
+   "id": "CR-OBS-02",
+   "class": "text follows the design; no measured target changed",
+   "item": "collector.yaml: the engine log has 4 files of 1 MB, as errors-detail S9-L5-7.2 says since BE-GO-26",
+   "approval": "Claude (tech lead), PROVISIONAL; final signature at step 6.2"
+  }
+ ]
+}

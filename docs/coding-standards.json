@@ -1,0 +1,231 @@
+{
+ "id": "coding-standards",
+ "title": "Coding standards",
+ "version": "0.1.1+tested-lines-limit-added",
+ "status": "PROVISIONAL; the Developer signs at the end",
+ "owner": "Claude (tech lead)",
+ "updatedOn": "2026-12-21",
+ "for_everybody": "The same rules hold for code from a person and from an AI agent, without exception.",
+ "languages": {
+  "Dart": {
+   "version": "3.13.7",
+   "checked_with": "dart format, flutter analyze (apps/frontend/analysis_options.yaml), config/scripts/check_flutter_imports.sh",
+   "guide": "Effective Dart, flutter_lints"
+  },
+  "Python": {
+   "version": "3.13",
+   "checked_with": "Ruff, mypy strict (apps/backend/pyproject.toml), import-linter",
+   "guide": "PEP 8, PEP 257, PEP 484"
+  },
+  "SQL": {
+   "version": "SQLite",
+   "checked_with": "tools/drawdb, tools/db-changelog",
+   "guide": "names and rules of design/db/conventions.md"
+  }
+ },
+ "rules": [
+  {
+   "id": "CS-01",
+   "rule": "A query gets its values as inputs, never as text",
+   "source": "CWE-89; Ruff S608",
+   "checked_by": "lint",
+   "good": "db.execute('SELECT * FROM bonds WHERE id = ?', (bond_id,))",
+   "bad": "db.execute(f'SELECT * FROM bonds WHERE id = {bond_id}')"
+  },
+  {
+   "id": "CS-02",
+   "rule": "No key or password in the code",
+   "source": "CWE-798; config/scripts/check_keys.py, Ruff S105 to S107, GitHub push protection",
+   "checked_by": "lint",
+   "good": "the secret store of the phone",
+   "bad": "a text in the code"
+  },
+  {
+   "id": "CS-03",
+   "rule": "A check the app needs is an if with an error, never assert",
+   "source": "CWE-617; Ruff S101",
+   "checked_by": "lint",
+   "good": "if size > LIMIT: raise TooLarge()",
+   "bad": "assert size <= LIMIT"
+  },
+  {
+   "id": "CS-04",
+   "rule": "At most 400 lines in a file, 50 statements, 5 inputs and 10 ways through a function",
+   "source": "ISO/IEC 5055 maintainability; Ruff C901, PLR0913, PLR0915",
+   "checked_by": "lint and test for the engine; file length for both; the rest of the app by review"
+  },
+  {
+   "id": "CS-05",
+   "rule": "Every loop, retry, list and cache has a named limit",
+   "source": "CWE-770, CWE-835",
+   "checked_by": "review",
+   "good": "for page in range(MAX_PAGES):",
+   "bad": "while True: fetch_next()"
+  },
+  {
+   "id": "CS-06",
+   "rule": "Money is counted in whole paise, never in fractions of a number",
+   "source": "CWE-682; database design",
+   "checked_by": "review",
+   "good": "amount_paise: int = 12345",
+   "bad": "amount: float = 123.45"
+  },
+  {
+   "id": "CS-07",
+   "rule": "A time has its zone and is stored in UTC",
+   "source": "RFC 3339; Ruff DTZ",
+   "checked_by": "lint",
+   "good": "datetime.now(UTC)",
+   "bad": "datetime.now()"
+  },
+  {
+   "id": "CS-08",
+   "rule": "An error is handled or passed on; it is written to the log once",
+   "source": "CWE-390; Ruff BLE, S110",
+   "checked_by": "lint and review",
+   "good": "except OSError as e: raise StorageFailed() from e",
+   "bad": "except Exception: pass"
+  },
+  {
+   "id": "CS-09",
+   "rule": "The log takes only listed fields, never owner's data",
+   "source": "CWE-532; shared/logging EVENTS",
+   "checked_by": "code",
+   "good": "log.event('request_summary', status=200)",
+   "bad": "print(request.json)"
+  },
+  {
+   "id": "CS-10",
+   "rule": "Words for the owner come from app_en.arb, colours and sizes from the tokens",
+   "source": "design/frontend",
+   "checked_by": "review; colours by check_flutter_imports.sh",
+   "good": "Text(l10n.retry)",
+   "bad": "Text('Retry')"
+  },
+  {
+   "id": "CS-11",
+   "rule": "A comment says why, not what",
+   "source": "PEP 8, Effective Dart",
+   "checked_by": "review",
+   "good": "# a clock that was set back must not keep the app open",
+   "bad": "# set i to 0"
+  },
+  {
+   "id": "CS-12",
+   "rule": "A result or Future is used, awaited or dropped on purpose",
+   "source": "CWE-252; unawaited_futures, discarded_futures",
+   "checked_by": "lint for the app, review for the engine",
+   "good": "unawaited(refresh());",
+   "bad": "refresh();"
+  }
+ ],
+ "banned_calls": [
+  {
+   "language": "Python",
+   "calls": [
+    "eval",
+    "exec",
+    "pickle",
+    "subprocess with shell",
+    "random for secrets",
+    "print"
+   ],
+   "use": "plain code, JSON, no other program, secrets, the log",
+   "checked_by": "Ruff S102, S307, S301, S602, S311, T20"
+  },
+  {
+   "language": "Dart",
+   "calls": [
+    "print",
+    "dynamic calls",
+    "colour numbers in a page"
+   ],
+   "use": "the shell log, typed models, the tokens",
+   "checked_by": "avoid_print, avoid_dynamic_calls, check_flutter_imports.sh"
+  }
+ ],
+ "exceptions": {
+  "rule": "One line, the number of the rule and the reason beside it; without a reason the test fails. A lasting one is written here. Read again every 90 days, next on 2027-03-21. This list takes the place of an issue for each one (one-person project).",
+  "list": [
+   {
+    "where": "apps/backend/src/app.py",
+    "rule": "T201",
+    "reason": "the settings are wrong, so the log cannot start yet",
+    "owner": "tech lead",
+    "ends": "2027-03-21"
+   },
+   {
+    "where": "config/scripts",
+    "rule": "S603, S607, C901, E741, T201, PLR",
+    "reason": "tools of the build that call git and gh; not in the app",
+    "owner": "tech lead",
+    "ends": "2027-03-21"
+   },
+   {
+    "where": "tests",
+    "rule": "S101, E402",
+    "reason": "a test asserts, and sets its path first",
+    "owner": "tech lead",
+    "ends": "2027-03-21"
+   },
+   {
+    "where": "apps/backend/run_dev.py",
+    "rule": "E402",
+    "reason": "sets the path of the database steps before the imports",
+    "owner": "tech lead",
+    "ends": "2027-03-21"
+   },
+   {
+    "where": "config/scripts/gen_api_client.py",
+    "rule": "E501",
+    "reason": "one long line of a Dart file is written there",
+    "owner": "tech lead",
+    "ends": "2027-03-21"
+   }
+  ]
+ },
+ "findings": {
+  "severity": "every finding of a tool blocks the merge, whatever its weight",
+  "fix_times_days": {
+   "Critical": 7,
+   "High": 30,
+   "Medium": 90,
+   "Low": 180
+  },
+  "false_positive": "only with a written reason",
+  "map": {
+   "Critical": "a key in the code; a hole in a package that is used now",
+   "High": "Ruff S, a type or analyzer error, a broken layer rule",
+   "Medium": "other Ruff rules, analyzer warnings",
+   "Low": "form of the code, analyzer notes"
+  }
+ },
+ "build_variants": [
+  {
+   "name": "release",
+   "use": "the signed app"
+  },
+  {
+   "name": "debug",
+   "use": "tests on this computer"
+  },
+  {
+   "name": "debug with DKBT_TEST_WITHOUT_LOCK",
+   "use": "live view on the Developer's phone; impossible in a release build"
+  }
+ ],
+ "read_again": "every 90 days, and on a new language, a new tool or a major version of one, or two escaped faults of one CWE in 30 days",
+ "secure_coding": {
+  "asvs": "OWASP ASVS 5.0, level 2 (design/security/asvs-l2.csv)",
+  "masvs": "OWASP MASVS 2.1, L2 without R (design/security/masvs-l2.csv)",
+  "rules": [
+   "CS-01",
+   "CS-02",
+   "CS-03",
+   "CS-05",
+   "CS-08",
+   "CS-09"
+  ]
+ },
+ "tested_lines": "at least 80 of 100 changed lines of the engine and the app are run by a test (config/scripts/check_coverage.py); a line may not be taken out of the count"
+}

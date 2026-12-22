@@ -1,0 +1,528 @@
+{
+ "id": "obs-checklist-batch04",
+ "kind": "checklist_audit_record",
+ "title": "Observability design checklist — batch 4: Logs & Events (S4)",
+ "version": "0.1.0+closed-both-auditors",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/11_observability.json",
+  "md5": "0e2ad91a76a1f58605ca47216fe1e80a",
+  "rows": "S4 (70 of 698)"
+ },
+ "counts": {
+  "pass": 43,
+  "partial": 23,
+  "n/a": 3,
+  "pending": 1
+ },
+ "fixed_in_this_batch": [
+  "observability-design.json logs_events_2026_12 + HO-OBS-02 — 0.4.0-dev.1",
+  "correction: no log export — the Developer reads logs from a debug build over USB (overview consumers, inputs AS-02 / residency, collector.yaml)"
+ ],
+ "rows": [
+  {
+   "id": "S4-L1-1.1",
+   "title": "STRUCTURED LOG FORMAT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.decisions.format"
+  },
+  {
+   "id": "S4-L1-1.2",
+   "title": "LOG LEVELS DEFINED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.decisions.levels"
+  },
+  {
+   "id": "S4-L1-1.3",
+   "title": "SEVERITY MAPPING TABLE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.decisions.severity_map"
+  },
+  {
+   "id": "S4-L1-1.4",
+   "title": "LOG SCHEMA",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.decisions.schema"
+  },
+  {
+   "id": "S4-L1-1.5",
+   "title": "EVENT NAME FIELD",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.decisions.event_name"
+  },
+  {
+   "id": "S4-L1-1.6",
+   "title": "TWO TIMESTAMPS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.decisions.timestamps"
+  },
+  {
+   "id": "S4-L1-1.7",
+   "title": "LOGGING LIBRARY AND APPENDER",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.decisions.library: by design; no OTel appender (ADR-OBS-0001)"
+  },
+  {
+   "id": "S4-L1-1.8",
+   "title": "STREAMS SEPARATED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.decisions.streams: audit separate; application / access / security share one stream"
+  },
+  {
+   "id": "S4-L1-1.9",
+   "title": "RETENTION & PII RULE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.decisions.retention_pii"
+  },
+  {
+   "id": "S4-L1-1.10",
+   "title": "LOG OUTPUT",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.decisions.output: local files in the sandbox — deviation (ADR-OBS-0001)"
+  },
+  {
+   "id": "S4-L1-1.11",
+   "title": "WIDE EVENTS OPTION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.decisions.wide_events"
+  },
+  {
+   "id": "S4-L1-1.12",
+   "title": "OUTPUT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.decisions.output_line"
+  },
+  {
+   "id": "S4-L2-2.1",
+   "title": "ERROR RECORD CONTENT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.error_logging.content"
+  },
+  {
+   "id": "S4-L2-2.2",
+   "title": "LEVEL BY IMPACT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.error_logging.level_by_impact"
+  },
+  {
+   "id": "S4-L2-2.3",
+   "title": "STACK TRACES STAY INSIDE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.error_logging.stack_inside"
+  },
+  {
+   "id": "S4-L2-2.4",
+   "title": "ERROR REFERENCE MATCHES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.error_logging.reference"
+  },
+  {
+   "id": "S4-L2-2.5",
+   "title": "RETRIES LOGGED QUIETLY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.error_logging.retries"
+  },
+  {
+   "id": "S4-L2-2.6",
+   "title": "DEAD-LETTER LOGGED",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — wording fixed",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.error_logging.dead_letter"
+  },
+  {
+   "id": "S4-L2-2.7",
+   "title": "ERROR FLOOD GUARD",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.error_logging.flood_guard"
+  },
+  {
+   "id": "S4-L2-2.8",
+   "title": "CLIENT ERROR LOGS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.error_logging.client: designed in batch 6"
+  },
+  {
+   "id": "S4-L2-3.1",
+   "title": "STRUCTURED LOG LINES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.content.structured"
+  },
+  {
+   "id": "S4-L2-3.2",
+   "title": "TRACE ID IN EVERY LOG LINE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.content.trace_in_every_line"
+  },
+  {
+   "id": "S4-L2-3.3",
+   "title": "CONTEXT FIELDS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.content.context_fields"
+  },
+  {
+   "id": "S4-L2-3.4",
+   "title": "NO SECRETS OR PERSONAL DATA IN LOGS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.content.no_secrets"
+  },
+  {
+   "id": "S4-L2-3.5",
+   "title": "ONE TRACE ID JOINS THE CHAIN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.content.one_id_chain"
+  },
+  {
+   "id": "S4-L2-3.6",
+   "title": "NO PII IN SIGNALS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.content.no_pii"
+  },
+  {
+   "id": "S4-L2-3.7",
+   "title": "PSEUDONYMOUS USER ID",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.content.pseudonymous"
+  },
+  {
+   "id": "S4-L2-3.8",
+   "title": "NO BODIES BY DEFAULT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.content.no_bodies"
+  },
+  {
+   "id": "S4-L2-3.9",
+   "title": "LOGGED ONCE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.content.once"
+  },
+  {
+   "id": "S4-L2-3.10",
+   "title": "MESSAGE TEMPLATES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.content.templates"
+  },
+  {
+   "id": "S4-L2-3.11",
+   "title": "SIZE LIMITS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.content.size_limits: caps set with shared/logging — HO-OBS-02"
+  },
+  {
+   "id": "S4-L2-3.12",
+   "title": "RUNTIME LEVEL SWITCH",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.content.runtime_level: no runtime switch in release (adapted)"
+  },
+  {
+   "id": "S4-L3-4.1",
+   "title": "SECURITY EVENT VOCABULARY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.security.vocabulary"
+  },
+  {
+   "id": "S4-L3-4.2",
+   "title": "WHAT TO LOG LIST",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.security.what"
+  },
+  {
+   "id": "S4-L3-4.3",
+   "title": "EVENT ATTRIBUTES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.security.attributes"
+  },
+  {
+   "id": "S4-L3-4.4",
+   "title": "AUDIT TRAIL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.security.audit"
+  },
+  {
+   "id": "S4-L3-4.5",
+   "title": "AUDIT SCHEMA VERSIONED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.security.audit_schema"
+  },
+  {
+   "id": "S4-L3-4.6",
+   "title": "TAMPER RESISTANCE",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.security.tamper: audit append-only (with the Remove exception); security events in a rotating file (AR-04); log reads recorded by hand"
+  },
+  {
+   "id": "S4-L3-4.7",
+   "title": "INTEGRITY PROTECTION",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.security.integrity: logs not hash-chained (AR-04)"
+  },
+  {
+   "id": "S4-L3-4.8",
+   "title": "LOGGING FAILURE ALERT",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.security.failure_alert — HO-OBS-02"
+  },
+  {
+   "id": "S4-L3-4.9",
+   "title": "TIME SOURCE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.security.time"
+  },
+  {
+   "id": "S4-L3-4.10",
+   "title": "LOG ACCESS CONTROL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.security.access"
+  },
+  {
+   "id": "S4-L3-4.11",
+   "title": "SECURITY MONITORING FEED",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.security.siem"
+  },
+  {
+   "id": "S4-L3-4.12",
+   "title": "DETECTION USE CASES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.security.detection"
+  },
+  {
+   "id": "S4-L3-4.13",
+   "title": "LOG INJECTION SAFE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.security.injection"
+  },
+  {
+   "id": "S4-L3-5.1",
+   "title": "RETENTION TABLE",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — wording fixed",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.retention.table"
+  },
+  {
+   "id": "S4-L3-5.2",
+   "title": "RETENTION PER CLASS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.retention.per_class"
+  },
+  {
+   "id": "S4-L3-5.3",
+   "title": "HOT AND COLD TIERS",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.retention.tiers"
+  },
+  {
+   "id": "S4-L3-5.4",
+   "title": "ERASURE RULE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.retention.erasure"
+  },
+  {
+   "id": "S4-L3-5.5",
+   "title": "LEGAL HOLD",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.retention.legal_hold"
+  },
+  {
+   "id": "S4-L3-5.6",
+   "title": "DELETION AUTOMATIC",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.retention.deletion"
+  },
+  {
+   "id": "S4-L3-5.7",
+   "title": "LOG RESIDENCY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.retention.residency"
+  },
+  {
+   "id": "S4-L3-5.8",
+   "title": "VOLUME AND COST ESTIMATE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.retention.volume"
+  },
+  {
+   "id": "S4-L3-5.9",
+   "title": "AUDIT LOG BACKUP",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.retention.audit_backup: Drive backup HELD (SEC-P7)"
+  },
+  {
+   "id": "S4-L4-6.1",
+   "title": "STRING-ONLY LOGS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "avoided by design (built in Implementation): observability/observability-design.json › logs_events_2026_12.errors_avoided.string_only"
+  },
+  {
+   "id": "S4-L4-6.2",
+   "title": "LOG AND THROW EVERYWHERE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "avoided by design (built in Implementation): observability/observability-design.json › logs_events_2026_12.errors_avoided.log_and_throw"
+  },
+  {
+   "id": "S4-L4-6.3",
+   "title": "TOKENS IN LOGS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "avoided by design (built in Implementation): observability/observability-design.json › logs_events_2026_12.errors_avoided.tokens"
+  },
+  {
+   "id": "S4-L4-6.4",
+   "title": "DEBUG LEFT ON",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "avoided by design (built in Implementation): observability/observability-design.json › logs_events_2026_12.errors_avoided.debug_on"
+  },
+  {
+   "id": "S4-L4-6.5",
+   "title": "NO AUDIT TRAIL",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "by design: observability/observability-design.json › logs_events_2026_12.errors_avoided.no_audit (tables + triggers exist; engine writes built in Implementation)"
+  },
+  {
+   "id": "S4-L4-6.6",
+   "title": "LOGS DELETABLE BY THE APP",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.errors_avoided.deletable: logs rotate; audit append-only; rooted-phone tampering accepted (AR-04)"
+  },
+  {
+   "id": "S4-L4-6.7",
+   "title": "NO TRACE ID",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "avoided by design (built in Implementation): observability/observability-design.json › logs_events_2026_12.errors_avoided.no_trace_id"
+  },
+  {
+   "id": "S4-L4-6.8",
+   "title": "ERROR FOR EXPECTED OUTCOMES",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "avoided by design (built in Implementation): observability/observability-design.json › logs_events_2026_12.errors_avoided.error_for_expected"
+  },
+  {
+   "id": "S4-L4-6.9",
+   "title": "STACK TRACE TO THE USER",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "avoided by design (built in Implementation): observability/observability-design.json › logs_events_2026_12.errors_avoided.stack_to_user"
+  },
+  {
+   "id": "S4-L4-6.10",
+   "title": "BODIES LOGGED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "avoided by design (built in Implementation): observability/observability-design.json › logs_events_2026_12.errors_avoided.bodies"
+  },
+  {
+   "id": "S4-L4-6.11",
+   "title": "ONE STREAM FOR EVERYTHING",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "avoided by design (built in Implementation): observability/observability-design.json › logs_events_2026_12.errors_avoided.one_stream"
+  },
+  {
+   "id": "S4-L4-6.12",
+   "title": "EMAIL AS USER ID",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "avoided by design (built in Implementation): observability/observability-design.json › logs_events_2026_12.errors_avoided.email_as_id"
+  },
+  {
+   "id": "S4-L4-6.13",
+   "title": "ERROR FLOOD",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "avoided by design (built in Implementation): observability/observability-design.json › logs_events_2026_12.errors_avoided.flood"
+  },
+  {
+   "id": "S4-L4-7.1",
+   "title": "LEVEL 1 ALL DECIDED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.gate.level1"
+  },
+  {
+   "id": "S4-L4-7.2",
+   "title": "ALL GROUPS TICKED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.gate.groups"
+  },
+  {
+   "id": "S4-L4-7.3",
+   "title": "SIGNED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.gate.signed (PROVISIONAL)"
+  }
+ ],
+ "round_1": {
+  "commit": "0c66f26d",
+  "agy": "TAG: OBS-CHECKLIST-B4 FAIL — 2 disagreements (4.6 tamper resistance, 6.5 audit trail not built) + 3 MINOR (2.6 outbox code, 5.1 retention detail, missed export phrases)",
+  "opencode": "TAG: OBS-CHECKLIST-B4-OC PASS at 815c9498 — 70/70, 0 findings",
+  "dispositions": [
+   "4.6 / 6.5 partial; errors_avoided all prefixed by design (6.12 aligned to partial); outbox_failed code; audit / failed-page retention detail; principles.private and ADR-OBS-0001 export wording corrected (ADR via corrections note)"
+  ]
+ },
+ "round_2": {
+  "commit": "815c9498",
+  "agy": "TAG: OBS-CHECKLIST-B4R2 PASS — all items"
+ },
+ "result": "batch 4 CLOSED 2026-12-17 (both auditors PASS)"
+}

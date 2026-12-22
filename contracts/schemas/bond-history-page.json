@@ -1,0 +1,70 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/bond-history-page.json",
+ "title": "Bond history page",
+ "description": "One page of the bond change history (getBondHistory). Moved out of openapi.yaml by CR-API-01 (no change of meaning).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "items",
+  "nextCursor"
+ ],
+ "properties": {
+  "items": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "at",
+     "field",
+     "from",
+     "to",
+     "source"
+    ],
+    "properties": {
+     "at": {
+      "$ref": "../shared-conventions.json#/$defs/DateTimeUtc",
+      "description": "When the change happened."
+     },
+     "field": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "Changed field name."
+     },
+     "from": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 120,
+      "description": "Value before the change, as display text (no amounts when hideAmounts is on); null when the field was empty. May hold an amount or the owner's text, so it is treated as personal-financial.",
+      "x-data-class": "personal-financial"
+     },
+     "to": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 120,
+      "description": "Value after the change, as display text; null when the field was cleared.",
+      "x-data-class": "personal-financial"
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "user",
+       "fetch"
+      ],
+      "description": "Manual edit vs depository refresh provenance (WL-C6)."
+     }
+    }
+   },
+   "description": "History rows, newest first."
+  },
+  "nextCursor": {
+   "description": "Cursor for the next page; null = no more pages.",
+   "$ref": "../shared-conventions.json#/$defs/Cursor"
+  }
+ }
+}

@@ -1,0 +1,29 @@
+Received from AGY (t25s) via herdr message, 2026-12-10. Checklist: tools/checklists/design/05_database.json md5 ed9d5634… (updated, 1,222 checkpoints; S6 = 133).
+
+Audited commit: c7b86e2d181f90ea940a386be5de5ce84e569c75
+Checks: check_levels conceptual (full + outline) errors 0 · 89 tests OK · gen_docs --check stale: none · build_changelog --check drift: none
+
+PASS (114): S6-1.1, 1.4, 1.5, 2.1–2.7, 3.1, 3.3, 3.6, 4.1–4.16, 5.1–5.15, 6.1, 6.3–6.9, 6.11, 6.12, 7.1–7.15, 7.17, 7.18, 8.1–8.12, 8.14, 8.15, 8.17, 8.18, 8.20, 8.21, 9.2–9.4, 9.6–9.9, 10.1–10.15, 11.2–11.4
+PARTIAL (15): S6-1.2, 1.3, 3.2, 3.4, 3.5, 5.16, 7.16, 8.13, 8.16, 8.19, 9.1, 9.5, 9.10, 11.1, 12.1
+FAIL: none
+N/A (4): S6-4.17 (single tenant, ADR-0004), S6-4.18 (no shared Party roles), S6-6.2 (no self-reference), S6-6.10 (INR + English only; no lookup tables)
+
+Findings:
+1  S6-12.1  gate: product owner / tech lead sign-off PENDING; minors below open
+2  S6-5.16  R5 optionality: ERD endParticipation "optional" vs conceptual_design.md §12.3 1..1 both ends → align via DrawDB MCP
+3  S6-9.5   same R5 mismatch
+4  S6-8.19  glossary.csv entity rows status draft; relationship verbs only in design/db/conceptual/glossary.json
+5  S6-8.13  same (draft rows, verbs not synced)
+6  S6-9.10  checker run against design glossary.json, not an approved glossary.csv export
+7  S6-7.16  CI step present, but tools/drawdb/check_levels.py not in this branch → skipped; workflow not yet run (unpushed)
+8  S6-1.2   Requirements Coverage gate sign-off PENDING
+9  S6-1.3   Select gate sign-off PENDING
+10 S6-3.2   file name conceptual_erd.json (house convention) vs conceptual.json; outline tag v0.2.1-db-claude-draft vs v0.1.0
+11 S6-9.1   same file-name convention
+12 S6-3.4   no design/db/locks/ SHA-256 pass-1 lock record
+13 S6-3.5   post-freeze edits logged in §11 but no locks/ change-request records
+14 S6-11.1  pass-1 vs pass-2 lock order not provable without locks/
+15 S6-8.16  dark-theme SVG omitted (single-theme ruling Q12, documented)
+
+Counts: PASS 114 / PARTIAL 15 / FAIL 0 / N/A 4 (total 133)
+TAG: DB-CHECKLIST-B4-R2 PASS-WITH-MINORS

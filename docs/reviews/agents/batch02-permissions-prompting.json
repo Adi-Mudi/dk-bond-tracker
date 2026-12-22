@@ -1,0 +1,869 @@
+{
+ "id": "agents-batch02",
+ "kind": "checklist_audit_record",
+ "title": "Agents lock (step 5.3) — batch B of 4: permissions and sandbox, prompting and context (114 checks)",
+ "version": "0.1.0+both-auditors-passed",
+ "date": "2026-12-19",
+ "checklists": [
+  "tools/checklists/agents/04_permissions-sandbox.json",
+  "05_prompting-context.json"
+ ],
+ "for_the_developer": [
+  "secret and log exclusion rules for agents (.gitignore lines for .env, key.properties, *.jks, *.keystore; an AI-exclusion rule)",
+  "agent identity and tokens: a separate bot identity with short-lived scoped tokens, kill switch, spend caps, signed agent commits, secret push protection, browser limits",
+  "tool servers (MCP): an allow-list register with pinned versions and least scopes; reviewed hooks and memory files",
+  "platform rules: branch protection and a written ban on agent CI edits; update AGENTS.md Q9 to the current branch flow",
+  "committed agent permission settings (one source, allow and deny lists) and a sandbox for build agents",
+  "a build task template (risk class, size cap, model tier, contract and scope fields, self-check list incl. no weakened checks, session and loop limits, escalation after 2 failed reviews, fresh session per task, parallel-agent rules)",
+  "close the FEAT-009 handoff partials before the first build task"
+ ],
+ "rows": [
+  {
+   "id": "04-1.1",
+   "check": "RULE FILES EXIT TICKED",
+   "verdict": "partial",
+   "where": "previous exits",
+   "note": "the previous agents exits are partial"
+  },
+  {
+   "id": "04-2.1",
+   "check": "LEAST-PRIVILEGE TOOLS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no committed agent permission settings: each CLI's allow and deny lists live on the developer's machine; auditors work read-only on throw-away clones by brief rule"
+  },
+  {
+   "id": "04-2.2",
+   "check": "NO PRODUCTION ACCESS",
+   "verdict": "pass",
+   "where": "ADR-0007",
+   "note": "no production exists (sideloaded APK; no server)"
+  },
+  {
+   "id": "04-2.3",
+   "check": "SECRETS KEPT OUT OF CONTEXT",
+   "verdict": "partial",
+   "where": "SEC-19",
+   "note": ".gitignore does not list .env, key.properties, *.jks or *.keystore, and no AI-exclusion or deny rule stops an agent reading local secrets; SEC-19 keeps secrets out of git"
+  },
+  {
+   "id": "04-2.4",
+   "check": "NETWORK ACCESS LIMITED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no committed agent permission settings: each CLI's allow and deny lists live on the developer's machine; auditors work read-only on throw-away clones by brief rule"
+  },
+  {
+   "id": "04-2.5",
+   "check": "SESSIONS LOGGED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no committed agent permission settings: each CLI's allow and deny lists live on the developer's machine; auditors work read-only on throw-away clones by brief rule"
+  },
+  {
+   "id": "04-2.6",
+   "check": "COMMAND ALLOW-LIST",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no committed agent permission settings: each CLI's allow and deny lists live on the developer's machine; auditors work read-only on throw-away clones by brief rule"
+  },
+  {
+   "id": "04-2.7",
+   "check": "DENY LIST IN SETTINGS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no committed agent permission settings: each CLI's allow and deny lists live on the developer's machine; auditors work read-only on throw-away clones by brief rule"
+  },
+  {
+   "id": "04-2.8",
+   "check": "WRITE SCOPE LIMITED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no committed agent permission settings: each CLI's allow and deny lists live on the developer's machine; auditors work read-only on throw-away clones by brief rule"
+  },
+  {
+   "id": "04-2.9",
+   "check": "SETTINGS COMMITTED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no committed agent permission settings: each CLI's allow and deny lists live on the developer's machine; auditors work read-only on throw-away clones by brief rule"
+  },
+  {
+   "id": "04-2.10",
+   "check": "NO AUTO-APPROVE OUTSIDE A SANDBOX",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no committed agent permission settings: each CLI's allow and deny lists live on the developer's machine; auditors work read-only on throw-away clones by brief rule"
+  },
+  {
+   "id": "04-3.1",
+   "check": "ISOLATED ENVIRONMENT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no isolated sandbox or own agent identity: agents run as the developer on the developer's machine; the build sandbox is set at implementation start"
+  },
+  {
+   "id": "04-3.2",
+   "check": "EGRESS ALLOW-LIST ENFORCED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no isolated sandbox or own agent identity: agents run as the developer on the developer's machine; the build sandbox is set at implementation start"
+  },
+  {
+   "id": "04-3.3",
+   "check": "OWN AGENT IDENTITY",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no isolated sandbox or own agent identity: agents run as the developer on the developer's machine; the build sandbox is set at implementation start"
+  },
+  {
+   "id": "04-3.4",
+   "check": "SHORT-LIVED SCOPED TOKENS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no isolated sandbox or own agent identity: agents run as the developer on the developer's machine; the build sandbox is set at implementation start"
+  },
+  {
+   "id": "04-3.5",
+   "check": "AGENT CANNOT APPROVE OR MERGE",
+   "verdict": "partial",
+   "where": "AGENTS.md dual-auditor rule",
+   "note": "agents use the developer's identity; branch protection is a repository setting not visible in the files; the rule is prose in AGENTS.md"
+  },
+  {
+   "id": "04-3.6",
+   "check": "AGENT CANNOT CHANGE CI OR PROTECTIONS",
+   "verdict": "partial",
+   "where": "AGENTS.md; CLAUDE.md working rules",
+   "note": "no written AGENTS.md rule bans CI workflow edits (the working rule is in the untracked CLAUDE.md); no separate agent identity"
+  },
+  {
+   "id": "04-3.7",
+   "check": "KILL SWITCH",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no isolated sandbox or own agent identity: agents run as the developer on the developer's machine; the build sandbox is set at implementation start"
+  },
+  {
+   "id": "04-3.8",
+   "check": "SPEND CAPS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no isolated sandbox or own agent identity: agents run as the developer on the developer's machine; the build sandbox is set at implementation start"
+  },
+  {
+   "id": "04-3.9",
+   "check": "INSTALLS THROUGH THE REGISTRY PROXY",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no isolated sandbox or own agent identity: agents run as the developer on the developer's machine; the build sandbox is set at implementation start"
+  },
+  {
+   "id": "04-3.10",
+   "check": "INSTALL SCRIPTS OFF",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no isolated sandbox or own agent identity: agents run as the developer on the developer's machine; the build sandbox is set at implementation start"
+  },
+  {
+   "id": "04-3.11",
+   "check": "SANDBOX IMAGE PINNED AND SCANNED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no isolated sandbox or own agent identity: agents run as the developer on the developer's machine; the build sandbox is set at implementation start"
+  },
+  {
+   "id": "04-3.12",
+   "check": "AGENT COMMITS SIGNED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no isolated sandbox or own agent identity: agents run as the developer on the developer's machine; the build sandbox is set at implementation start"
+  },
+  {
+   "id": "04-3.13",
+   "check": "SECRET PUSH PROTECTION",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no isolated sandbox or own agent identity: agents run as the developer on the developer's machine; the build sandbox is set at implementation start"
+  },
+  {
+   "id": "04-3.14",
+   "check": "BROWSER USE LIMITED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no isolated sandbox or own agent identity: agents run as the developer on the developer's machine; the build sandbox is set at implementation start"
+  },
+  {
+   "id": "04-4.1",
+   "check": "TOOL SERVERS ALLOW-LISTED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "tool servers (MCP) are configured per CLI on the developer's machine; not allow-listed or pinned in the repository"
+  },
+  {
+   "id": "04-4.2",
+   "check": "VERSIONS PINNED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "tool servers (MCP) are configured per CLI on the developer's machine; not allow-listed or pinned in the repository"
+  },
+  {
+   "id": "04-4.3",
+   "check": "LEAST SCOPES PER SERVER",
+   "verdict": "partial",
+   "where": "—",
+   "note": "tool servers (MCP) are configured per CLI on the developer's machine; not allow-listed or pinned in the repository"
+  },
+  {
+   "id": "04-4.4",
+   "check": "TOOL DESCRIPTIONS READ",
+   "verdict": "partial",
+   "where": "—",
+   "note": "tool servers (MCP) are configured per CLI on the developer's machine; not allow-listed or pinned in the repository"
+  },
+  {
+   "id": "04-4.5",
+   "check": "HOOKS REVIEWED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "tool servers (MCP) are configured per CLI on the developer's machine; not allow-listed or pinned in the repository"
+  },
+  {
+   "id": "04-4.6",
+   "check": "MEMORY FILES REVIEWED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "tool servers (MCP) are configured per CLI on the developer's machine; not allow-listed or pinned in the repository"
+  },
+  {
+   "id": "04-4.7",
+   "check": "AGENT-TO-AGENT HAND-OFFS",
+   "verdict": "partial",
+   "where": "audit briefs (docs/reviews/**/…-brief.md)",
+   "note": "hand-offs go through written briefs, but there are no per-agent permissions and the session logs stay outside git"
+  },
+  {
+   "id": "04-5.1",
+   "check": "TRIGGER LIMITED TO MEMBERS",
+   "verdict": "pass",
+   "where": "—",
+   "note": "not applicable — no hosted agent"
+  },
+  {
+   "id": "04-5.2",
+   "check": "NO SECRETS ON UNTRUSTED TRIGGERS",
+   "verdict": "pass",
+   "where": "—",
+   "note": "not applicable — no pipeline agent"
+  },
+  {
+   "id": "04-5.3",
+   "check": "READ-ONLY TOKEN BY DEFAULT",
+   "verdict": "pass",
+   "where": "—",
+   "note": "not applicable — no pipeline agent"
+  },
+  {
+   "id": "04-5.4",
+   "check": "MODEL KEY SCOPED",
+   "verdict": "pass",
+   "where": "—",
+   "note": "not applicable — no pipeline agent"
+  },
+  {
+   "id": "04-5.5",
+   "check": "HIDDEN TEXT STRIPPED",
+   "verdict": "pass",
+   "where": "—",
+   "note": "not applicable — no pipeline agent"
+  },
+  {
+   "id": "04-5.6",
+   "check": "OUTBOUND ACTIONS NEED APPROVAL",
+   "verdict": "pass",
+   "where": "—",
+   "note": "not applicable — no pipeline agent"
+  },
+  {
+   "id": "04-5.7",
+   "check": "PIPELINE EGRESS FILTERED",
+   "verdict": "pass",
+   "where": "—",
+   "note": "not applicable — no pipeline agent"
+  },
+  {
+   "id": "04-6.1",
+   "check": "PERMISSION SOURCE IN THE AGENT SETTINGS FOLDER",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no single permission source; settings are edited per CLI"
+  },
+  {
+   "id": "04-6.2",
+   "check": "TOOL SETTINGS GENERATED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no single permission source; settings are edited per CLI"
+  },
+  {
+   "id": "04-6.3",
+   "check": "DENY LIST ALSO IN GIT AND PLATFORM RULES",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no single permission source; settings are edited per CLI"
+  },
+  {
+   "id": "04-6.4",
+   "check": "TOOL WITHOUT A PERMISSION MODEL SANDBOXED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no single permission source; settings are edited per CLI"
+  },
+  {
+   "id": "04-7.1",
+   "check": "AGENT CAN PUSH TO MAIN",
+   "verdict": "partial",
+   "where": "merge flow",
+   "note": "pushes to feat go through pull requests, but agents use the developer's token and branch protection is not visible in the files; AGENTS.md Q9 still names dev"
+  },
+  {
+   "id": "04-7.2",
+   "check": "PERSONAL TOKEN USED BY THE AGENT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "not yet avoided by a written or enforced rule"
+  },
+  {
+   "id": "04-7.3",
+   "check": "UNPINNED TOOL SERVER",
+   "verdict": "partial",
+   "where": "—",
+   "note": "not yet avoided by a written or enforced rule"
+  },
+  {
+   "id": "04-7.4",
+   "check": "BAN IN PROSE ONLY",
+   "verdict": "partial",
+   "where": "—",
+   "note": "not yet avoided by a written or enforced rule"
+  },
+  {
+   "id": "04-7.5",
+   "check": "AGENT TRIGGERED BY ANYONE",
+   "verdict": "pass",
+   "where": "—",
+   "note": "avoided — no agent is triggered by others"
+  },
+  {
+   "id": "04-7.6",
+   "check": "WRITE TOKEN ON A TRIAGE AGENT",
+   "verdict": "pass",
+   "where": "—",
+   "note": "avoided — no triage agent"
+  },
+  {
+   "id": "04-7.7",
+   "check": "SETTINGS HAND-EDITED PER TOOL",
+   "verdict": "partial",
+   "where": "—",
+   "note": "not yet avoided by a written or enforced rule"
+  },
+  {
+   "id": "04-8.1",
+   "check": "ALL GROUPS TICKED",
+   "verdict": "pass",
+   "where": "this record",
+   "note": "every row answered"
+  },
+  {
+   "id": "04-8.2",
+   "check": "EXIT TICKS",
+   "verdict": "partial",
+   "where": "this record",
+   "note": "partials remain"
+  },
+  {
+   "id": "05-1.1",
+   "check": "AGENT SETUP EXIT TICKED",
+   "verdict": "partial",
+   "where": "previous exits",
+   "note": "the previous agents exits are partial"
+  },
+  {
+   "id": "05-1.2",
+   "check": "TOOL IN THE REGISTER",
+   "verdict": "partial",
+   "where": "previous exits",
+   "note": "the previous agents exits are partial"
+  },
+  {
+   "id": "05-1.3",
+   "check": "FEATURE SPEC APPROVED",
+   "verdict": "partial",
+   "where": "docs/specs/FEAT-009.md",
+   "note": "FEAT-009 is approved with conditions; its handoff checklist has 15 partial lines, so no spec is build-ready yet"
+  },
+  {
+   "id": "05-2.1",
+   "check": "RISK CLASSES DEFINED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "risk classes exist for features (feature inventory) and for spec review depth; no risk class, size cap or model tier per agent task yet — set with the build task template"
+  },
+  {
+   "id": "05-2.2",
+   "check": "RISK CLASS PER TASK",
+   "verdict": "partial",
+   "where": "—",
+   "note": "risk classes exist for features (feature inventory) and for spec review depth; no risk class, size cap or model tier per agent task yet — set with the build task template"
+  },
+  {
+   "id": "05-2.3",
+   "check": "PLAN BEFORE CODE FOR NORMAL AND HIGH",
+   "verdict": "partial",
+   "where": "—",
+   "note": "risk classes exist for features (feature inventory) and for spec review depth; no risk class, size cap or model tier per agent task yet — set with the build task template"
+  },
+  {
+   "id": "05-2.4",
+   "check": "TASK SIZE CAP",
+   "verdict": "partial",
+   "where": "—",
+   "note": "risk classes exist for features (feature inventory) and for spec review depth; no risk class, size cap or model tier per agent task yet — set with the build task template"
+  },
+  {
+   "id": "05-2.5",
+   "check": "SLICE ORDER FIXED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "risk classes exist for features (feature inventory) and for spec review depth; no risk class, size cap or model tier per agent task yet — set with the build task template"
+  },
+  {
+   "id": "05-2.6",
+   "check": "HIGH-RISK LOGIC HUMAN-LED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "risk classes exist for features (feature inventory) and for spec review depth; no risk class, size cap or model tier per agent task yet — set with the build task template"
+  },
+  {
+   "id": "05-2.7",
+   "check": "MODEL TIER PER RISK CLASS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "risk classes exist for features (feature inventory) and for spec review depth; no risk class, size cap or model tier per agent task yet — set with the build task template"
+  },
+  {
+   "id": "05-3.1",
+   "check": "TASK TEMPLATE COMMITTED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no committed task template or prompt library; the audit briefs are the reusable prompts (versioned in git)"
+  },
+  {
+   "id": "05-3.2",
+   "check": "REUSABLE PROMPTS VERSIONED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no committed task template or prompt library; the audit briefs are the reusable prompts (versioned in git)"
+  },
+  {
+   "id": "05-3.3",
+   "check": "PROMPTS RE-RUN AFTER A MODEL CHANGE",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no committed task template or prompt library; the audit briefs are the reusable prompts (versioned in git)"
+  },
+  {
+   "id": "05-3.4",
+   "check": "NO SECRETS IN PROMPTS",
+   "verdict": "pass",
+   "where": "SEC-19",
+   "note": "no secrets in prompts (SEC-19)"
+  },
+  {
+   "id": "05-4.1",
+   "check": "ONE SLICE PER TASK",
+   "verdict": "pass",
+   "where": "audit briefs (docs/reviews/**/…-brief.md)",
+   "note": "one batch or slice per brief"
+  },
+  {
+   "id": "05-4.2",
+   "check": "ISSUE AND SPEC LINKED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the audit briefs carry scope, done criteria (reply format, TAG), files, read-only rules and checks to run; build-task briefs come with the task template at implementation start"
+  },
+  {
+   "id": "05-4.3",
+   "check": "CONTRACT GIVEN, NOT DESCRIBED",
+   "verdict": "partial",
+   "where": "audit briefs (docs/reviews/**/…-brief.md)",
+   "note": "only some audit briefs name the contract file; no build-task template"
+  },
+  {
+   "id": "05-4.4",
+   "check": "EXISTING PATTERNS POINTED TO",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the audit briefs carry scope, done criteria (reply format, TAG), files, read-only rules and checks to run; build-task briefs come with the task template at implementation start"
+  },
+  {
+   "id": "05-4.5",
+   "check": "DONE CRITERIA STATED",
+   "verdict": "pass",
+   "where": "audit briefs (docs/reviews/**/…-brief.md)",
+   "note": "each brief states the reply format and the TAG"
+  },
+  {
+   "id": "05-4.6",
+   "check": "FILES IN SCOPE LISTED",
+   "verdict": "pass",
+   "where": "audit briefs (docs/reviews/**/…-brief.md)",
+   "note": "each brief names the files to audit"
+  },
+  {
+   "id": "05-4.7",
+   "check": "OUT OF SCOPE STATED",
+   "verdict": "partial",
+   "where": "audit briefs (docs/reviews/**/…-brief.md)",
+   "note": "only some audit briefs name the out-of-scope folders; no build-task template"
+  },
+  {
+   "id": "05-4.8",
+   "check": "DESIGN INPUTS ATTACHED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the audit briefs carry scope, done criteria (reply format, TAG), files, read-only rules and checks to run; build-task briefs come with the task template at implementation start"
+  },
+  {
+   "id": "05-4.9",
+   "check": "VERSIONS STATED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the audit briefs carry scope, done criteria (reply format, TAG), files, read-only rules and checks to run; build-task briefs come with the task template at implementation start"
+  },
+  {
+   "id": "05-4.10",
+   "check": "SECURITY REQUIREMENTS ATTACHED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the audit briefs carry scope, done criteria (reply format, TAG), files, read-only rules and checks to run; build-task briefs come with the task template at implementation start"
+  },
+  {
+   "id": "05-4.11",
+   "check": "TEST CASES NAMED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the audit briefs carry scope, done criteria (reply format, TAG), files, read-only rules and checks to run; build-task briefs come with the task template at implementation start"
+  },
+  {
+   "id": "05-4.12",
+   "check": "ACCEPTANCE CRITERIA TESTABLE",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the audit briefs carry scope, done criteria (reply format, TAG), files, read-only rules and checks to run; build-task briefs come with the task template at implementation start"
+  },
+  {
+   "id": "05-4.13",
+   "check": "TESTS FIRST ON HIGH",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the audit briefs carry scope, done criteria (reply format, TAG), files, read-only rules and checks to run; build-task briefs come with the task template at implementation start"
+  },
+  {
+   "id": "05-4.14",
+   "check": "NON-FUNCTIONAL LIMITS GIVEN",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the audit briefs carry scope, done criteria (reply format, TAG), files, read-only rules and checks to run; build-task briefs come with the task template at implementation start"
+  },
+  {
+   "id": "05-5.1",
+   "check": "FRESH SESSION PER TASK",
+   "verdict": "partial",
+   "where": "audit briefs (docs/reviews/**/…-brief.md)",
+   "note": "each audit uses a fresh clone, but the auditor terminals are kept alive across gates (AGENTS.md Q6), so sessions are reused"
+  },
+  {
+   "id": "05-5.2",
+   "check": "ONLY THE SLICE'S FILES",
+   "verdict": "partial",
+   "where": "—",
+   "note": "audits run on fresh clones of a named commit; build sessions follow the rule when the build starts"
+  },
+  {
+   "id": "05-5.3",
+   "check": "NO REAL DATA IN PROMPTS",
+   "verdict": "pass",
+   "where": "docs/planning/test-plan.md",
+   "note": "no real data: fixtures are synthetic (Test Plan §11.1)"
+  },
+  {
+   "id": "05-5.4",
+   "check": "EXTERNAL CONTENT MARKED UNTRUSTED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "audits run on fresh clones of a named commit; build sessions follow the rule when the build starts"
+  },
+  {
+   "id": "05-5.5",
+   "check": "DOCS MATCH PINNED VERSIONS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "audits run on fresh clones of a named commit; build sessions follow the rule when the build starts"
+  },
+  {
+   "id": "05-5.6",
+   "check": "RESUMED SESSIONS CHECKED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "audits run on fresh clones of a named commit; build sessions follow the rule when the build starts"
+  },
+  {
+   "id": "05-5.7",
+   "check": "SCREENSHOTS CLEANED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "audits run on fresh clones of a named commit; build sessions follow the rule when the build starts"
+  },
+  {
+   "id": "05-6.1",
+   "check": "RUN TESTS AND LINTERS",
+   "verdict": "pass",
+   "where": "audit briefs (docs/reviews/**/…-brief.md)",
+   "note": "auditors run the repository checks on every batch"
+  },
+  {
+   "id": "05-6.2",
+   "check": "SELF-REVIEW PASS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "auditors re-run the checks on a clean clone; the build self-check list (tests, lint, fresh-clone build, contract diff) comes with the task template"
+  },
+  {
+   "id": "05-6.3",
+   "check": "COMPLEX LOGIC FLAGGED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "auditors re-run the checks on a clean clone; the build self-check list (tests, lint, fresh-clone build, contract diff) comes with the task template"
+  },
+  {
+   "id": "05-6.4",
+   "check": "UNKNOWNS ASKED, NOT GUESSED",
+   "verdict": "pass",
+   "where": "docs/planning/open-questions.md",
+   "note": "unknowns are asked: open questions go to the Developer"
+  },
+  {
+   "id": "05-6.5",
+   "check": "FRESH-CLONE BUILD AND FULL MODULE TESTS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "auditors re-run the checks on a clean clone; the build self-check list (tests, lint, fresh-clone build, contract diff) comes with the task template"
+  },
+  {
+   "id": "05-6.6",
+   "check": "NO CHECKS WEAKENED",
+   "verdict": "partial",
+   "where": "audit briefs (docs/reviews/**/…-brief.md)",
+   "note": "no brief or CI guard checks for weakened checks (disabled lints, skipped tests, lowered thresholds)"
+  },
+  {
+   "id": "05-6.7",
+   "check": "CONTRACT DIFF SHOWS 0 CHANGES",
+   "verdict": "partial",
+   "where": "—",
+   "note": "auditors re-run the checks on a clean clone; the build self-check list (tests, lint, fresh-clone build, contract diff) comes with the task template"
+  },
+  {
+   "id": "05-6.8",
+   "check": "HAND-OVER SUMMARY",
+   "verdict": "partial",
+   "where": "—",
+   "note": "auditors re-run the checks on a clean clone; the build self-check list (tests, lint, fresh-clone build, contract diff) comes with the task template"
+  },
+  {
+   "id": "05-7.1",
+   "check": "SESSION CAP",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no written session cap, loop stop or token budget; the auditor-polling and re-audit rules exist"
+  },
+  {
+   "id": "05-7.2",
+   "check": "LOOP STOP",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no written session cap, loop stop or token budget; the auditor-polling and re-audit rules exist"
+  },
+  {
+   "id": "05-7.3",
+   "check": "TOKEN BUDGET PER TASK",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no written session cap, loop stop or token budget; the auditor-polling and re-audit rules exist"
+  },
+  {
+   "id": "05-7.4",
+   "check": "STOP ON UNEXPECTED INSTRUCTION",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no written session cap, loop stop or token budget; the auditor-polling and re-audit rules exist"
+  },
+  {
+   "id": "05-7.5",
+   "check": "BACK TO A HUMAN AFTER 2 FAILED REVIEWS",
+   "verdict": "partial",
+   "where": "AGENTS.md checklist audit loop",
+   "note": "the audit loop repeats until both PASS; no rule sends the work to a human after 2 failed reviews"
+  },
+  {
+   "id": "05-8.1",
+   "check": "ONE BRANCH PER AGENT",
+   "verdict": "partial",
+   "where": "memory rule; AGENTS.md Q1",
+   "note": "all work is on one shared branch by the Developer's rule; per-agent branches come with the build phase"
+  },
+  {
+   "id": "05-8.2",
+   "check": "NO SHARED FILES IN FLIGHT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "one branch for all work (contract-upgrade) by the Developer's rule; build-phase parallel agents follow Q1–Q3 (one worktree per issue)"
+  },
+  {
+   "id": "05-8.3",
+   "check": "MERGE ORDER SET",
+   "verdict": "partial",
+   "where": "—",
+   "note": "one branch for all work (contract-upgrade) by the Developer's rule; build-phase parallel agents follow Q1–Q3 (one worktree per issue)"
+  },
+  {
+   "id": "05-8.4",
+   "check": "AGENT COUNT CAPPED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "one branch for all work (contract-upgrade) by the Developer's rule; build-phase parallel agents follow Q1–Q3 (one worktree per issue)"
+  },
+  {
+   "id": "05-9.1",
+   "check": "WHOLE APP IN ONE PROMPT",
+   "verdict": "pass",
+   "where": "audit briefs (docs/reviews/**/…-brief.md)",
+   "note": "avoided — one batch per brief"
+  },
+  {
+   "id": "05-9.2",
+   "check": "INVENTED API",
+   "verdict": "pass",
+   "where": "audit briefs (docs/reviews/**/…-brief.md)",
+   "note": "avoided — the contract is linked"
+  },
+  {
+   "id": "05-9.3",
+   "check": "TASK WITHOUT DONE CRITERIA",
+   "verdict": "pass",
+   "where": "audit briefs (docs/reviews/**/…-brief.md)",
+   "note": "avoided — every brief has its reply format"
+  },
+  {
+   "id": "05-9.4",
+   "check": "STALE CONTEXT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "not yet avoided by a written or enforced rule"
+  },
+  {
+   "id": "05-9.5",
+   "check": "REAL DATA IN A PROMPT",
+   "verdict": "pass",
+   "where": "Test Plan §11.1",
+   "note": "avoided — synthetic data only"
+  },
+  {
+   "id": "05-9.6",
+   "check": "PLAN SKIPPED ON HIGH RISK",
+   "verdict": "partial",
+   "where": "—",
+   "note": "not yet avoided by a written or enforced rule"
+  },
+  {
+   "id": "05-9.7",
+   "check": "VERSION DRIFT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "not yet avoided by a written or enforced rule"
+  },
+  {
+   "id": "05-9.8",
+   "check": "SCOPE CREEP ACCEPTED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "not yet avoided by a written or enforced rule"
+  },
+  {
+   "id": "05-10.1",
+   "check": "ALL GROUPS TICKED",
+   "verdict": "pass",
+   "where": "this record",
+   "note": "every row answered"
+  },
+  {
+   "id": "05-10.2",
+   "check": "EXIT TICKS",
+   "verdict": "partial",
+   "where": "this record",
+   "note": "partials remain"
+  }
+ ],
+ "counts": {
+  "partial": 91,
+  "pass": 23
+ },
+ "result": "agents batch B CLOSED 2026-12-19 (both auditors PASS)",
+ "round_1": {
+  "commit": "8564e33e",
+  "agy": "TAG: AG-B FAIL — 102/114; 12 rows partial; list narrow",
+  "opencode": "TAG: AG-B-OC PASS (on the corrected record)",
+  "dispositions": [
+   "AGY fixed as AGB-F-01…05"
+  ]
+ },
+ "findings": [
+  {
+   "id": "AGB-F-01",
+   "kind": "REAL (AGY round 1)",
+   "what": "five permission rows passed on prose, an untracked file or unseen settings",
+   "fix": "partial"
+  },
+  {
+   "id": "AGB-F-02",
+   "kind": "REAL (AGY round 1)",
+   "what": "05-7.5 claimed an escalation rule that does not exist",
+   "fix": "partial"
+  },
+  {
+   "id": "AGB-F-03",
+   "kind": "REAL (AGY round 1)",
+   "what": "05-4.3, 4.7, 5.1, 6.6, 8.1 relied on briefs or rules that do not meet the condition",
+   "fix": "partial"
+  },
+  {
+   "id": "AGB-F-04",
+   "kind": "REAL (AGY round 1)",
+   "what": "05-1.3 passed while the pilot's handoff has partials",
+   "fix": "partial"
+  },
+  {
+   "id": "AGB-F-05",
+   "kind": "MINOR (AGY round 1)",
+   "what": "developer list too narrow",
+   "fix": "expanded"
+  }
+ ],
+ "round_2": {
+  "agy": "TAG: AG-BR2 PASS",
+  "opencode": "TAG: AG-B-OC PASS"
+ }
+}

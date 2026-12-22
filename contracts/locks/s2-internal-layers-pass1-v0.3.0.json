@@ -1,0 +1,45 @@
+{
+ "id": "contract-lock-s2-internal-layers",
+ "kind": "pass1_lock_record",
+ "standard": "IEEE 828-2012 baselines · EIA-649C",
+ "checkpoint": "contract checklist S11-L1-1.9 (pass 1 lock per stage)",
+ "stage": 2,
+ "title": "Stage 2 Internal Layers — pass 1 (in-process calls, DTOs, layer rules)",
+ "pass": 1,
+ "version": "0.3.0+layer-rules-file",
+ "records": [
+  {
+   "path": "contracts/internal_api_selection.json",
+   "sha256": "00cd46efe783bb77dae9be1af85e000f115b74e9ee0f03bff3bad8dc64ebe347"
+  },
+  {
+   "path": "apps/backend/.importlinter.all.ini",
+   "sha256": "58891d26f6e0ac84b178dda57c6a4918d4fd3515e2964699be3ec6b755e26244"
+  }
+ ],
+ "pass1_basis": "Pass 1 decision signed by the Developer 2026-12-03 (internal_api_selection, FROZEN); back-end pass 1 locks design/backend/locks/s3-layers-pass1-v0.4.0.json and s5-data-access-pass1-v0.2.0.json (EX-16).",
+ "approver": {
+  "name": "Adi-Mudi",
+  "role": "Developer / product owner",
+  "date": "2026-12-21",
+  "status": "PROVISIONAL — recorded by Claude under the Developer's delegation; final Developer signature at step 6.2"
+ },
+ "rules": [
+  "After the lock, a change to a locked record needs a change request naming items, reason, class and impact (catalog governance.change_classes) and a new lock record v0.N+1.0 (S4-L1-3.4 pattern).",
+  "The checksums are verified by contracts/locks/check_contract_lock.py --check."
+ ],
+ "hashed_on": "2026-12-21",
+ "supersedes": "contracts/locks/s2-internal-layers-pass1-v0.2.0.json (PROVISIONAL)",
+ "change": {
+  "id": "CR-API-17",
+  "date": "2026-12-21",
+  "class": "file moved, no rule changed; no pass 1 decision changed",
+  "item": "the first back-end code exists. import-linter stops when a rule names a folder that is not there yet, so the locked rules moved, unchanged, to apps/backend/.importlinter.all.ini and config/scripts/gen_layer_rules.py writes apps/backend/.importlinter.ini from them for the features that exist; tests/integration/test_layer_rules.py proves the rules and that the written file is fresh"
+ },
+ "moved": [
+  {
+   "from": "apps/backend/.importlinter.ini",
+   "to": "apps/backend/.importlinter.all.ini"
+  }
+ ]
+}

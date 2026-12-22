@@ -1,0 +1,47 @@
+# Step 6, part 2 (the Developer's yes, 2026-12-21): the same checks as `make security`. No secret is used.
+name: security
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Weak or harmful packages, licences
+        run: bash config/scripts/security.sh packages
+      - name: Forgotten keys in the history
+        if: ${{ !cancelled() }}   # every part answers, also when one before it failed
+        run: bash config/scripts/security.sh secrets
+      - name: Workflow files
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}   # read only (permissions above); lets zizmor ask GitHub about each pinned commit
+        run: bash config/scripts/security.sh workflows
+
+  package-review:   # each pull request: added or changed packages, their weaknesses and their OpenSSF Scorecard
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: low
+          # licences: GitHub's tool cannot read the licence names of pub.dev (lower case, "could not be
+          # determined"), so the licence scan of security.sh (every pull request, licences.json) enforces them
+          license-check: false
+          show-openssf-scorecard: true
+          comment-summary-in-pr: never

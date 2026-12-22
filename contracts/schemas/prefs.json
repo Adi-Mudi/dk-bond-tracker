@@ -2,11 +2,12 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://dk-bond-tracker.local/contracts/schemas/prefs.json",
  "title": "Prefs",
- "description": "App + alert preferences (app prefs / alert_prefs). Factory defaults per locked settings design: alerts ON, hide amounts OFF, biometric ON, email OFF, auto-fetch OFF (COMING SOON), Drive not connected, watchlist auto-delete 3 days (watching only).",
+ "description": "App + alert preferences (app prefs / alert_prefs). Factory defaults per locked settings design: alerts ON, hide amounts OFF, biometric ON, email OFF, auto-fetch OFF (COMING SOON), Gmail not connected, Drive not connected, watchlist auto-delete 3 days (watching only; COMING SOON, stored only — no automatic deletion in version 1, DBC-11; planned as DBC-H2). Defaults (ST-X4): all alert toggles ON; hide amounts OFF; startup hide OFF; biometric ON; lockTimeout immediate; email alert OFF; auto-fetch OFF; Drive not connected; notification retention configurable (ST-N3).",
  "type": "object",
  "additionalProperties": false,
  "required": [
   "hideAmounts",
+  "startupHideAmounts",
   "biometricLock",
   "lockTimeout",
   "alertPayout",
@@ -15,12 +16,119 @@
   "emailAlert",
   "autoFetch",
   "autoFetchComingSoon",
-  "driveConnected"
+  "gmailConnected",
+  "driveConnected",
+  "extraLockOn",
+  "driveEmailAddress",
+  "lastEmailSentAt",
+  "watchlistAutoDeleteDays",
+  "emailAddress",
+  "autoFetchLastSyncedAt",
+  "lastBackupAt",
+  "snapshotStatus",
+  "notificationRetentionDays",
+  "systemInformation"
  ],
  "properties": {
   "hideAmounts": {
    "type": "boolean",
    "description": "Mask money amounts on screen (privacy toggle)."
+  },
+  "startupHideAmounts": {
+   "type": "boolean",
+   "description": "Hide amounts on app STARTUP — separate from the runtime toggle (ST-P1: 'Hide amounts on startup' switch with helper copy; developer ruling: hide amounts lives in TWO places — top bar AND settings, ST-A1)."
+  },
+  "emailAddress": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 254,
+   "format": "email",
+   "description": "Configured sending/recipient email address shown on the Email alert row; null until configured (ST-N1).",
+   "x-data-class": "personal"
+  },
+  "autoFetchLastSyncedAt": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DateTimeUtc"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Shows 'Never synced' while COMING SOON until a fetch happens (locked Settings Data & Backup row)."
+  },
+  "lastBackupAt": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DateTimeUtc"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Last successful Google Drive backup time for the Data & Backup row (ST-D1)."
+  },
+  "snapshotStatus": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "enum": [
+    "fresh",
+    "stale",
+    "none",
+    null
+   ],
+   "description": "Ledger Snapshot Status row (ST-D3): fresh | stale | none."
+  },
+  "notificationRetentionDays": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "minimum": 1,
+   "maximum": 365,
+   "description": "Notification History retention window in days (ST-N3)."
+  },
+  "systemInformation": {
+   "oneOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "appVersion",
+      "platform",
+      "locale"
+     ],
+     "properties": {
+      "appVersion": {
+       "type": "string",
+       "maxLength": 40,
+       "description": "App version (VERSION+suffix)."
+      },
+      "platform": {
+       "type": "string",
+       "maxLength": 40,
+       "description": "OS/platform line for the read-only System & Environment rows (ST-P4)."
+      },
+      "locale": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "maxLength": 20,
+       "description": "Device locale as a BCP 47 tag; null when not known."
+      }
+     },
+     "description": "Read-only System & Environment spec rows (ST-P4; offline-by-design badge is UI copy)."
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "App and device facts shown on the Settings page and attached to feedback; null when not collected (privacy setting)."
   },
   "biometricLock": {
    "type": "boolean",
@@ -34,7 +142,8 @@
     "fiveMinutes",
     "never"
    ],
-   "description": "App-lock idle timeout (SEC-10 session policy — values only, mechanics in Security Plan)."
+   "description": "App-lock idle timeout (SEC-10 session policy — values only, mechanics in Security Plan).",
+   "default": "immediate"
   },
   "alertPayout": {
    "type": "boolean",
@@ -61,16 +170,46 @@
    "const": true,
    "description": "Feature flag: auto-fetch is COMING SOON (ST-D2)."
   },
+  "gmailConnected": {
+   "type": "boolean",
+   "description": "Whether the owner's Google account is connected with the Gmail API send-only grant (alert e-mail copies, feedback by e-mail; ADR-BE-0007). False after disconnectGmail or when the grant is lost (auth-detail 4.2). Derived from the stored grant (SecretStore), read-only (OD-3, CR-API-05)."
+  },
   "driveConnected": {
    "type": "boolean",
-   "description": "Whether Google Drive backup is connected."
+   "description": "Whether Google Drive backup is connected (drive.appdata grant, app_settings.is_drive_connected). Drive is the only backup path. Until CR-API-05 this field reported the Gmail grant; that meaning moved to gmailConnected (OD-3). Read-only."
+  },
+  "extraLockOn": {
+   "type": "boolean",
+   "description": "Whether the backups need the owner's password (extra lock). Derived from the key kept in the SecretStore, read-only; false while Drive is not connected."
+  },
+  "driveEmailAddress": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 254,
+   "format": "email",
+   "description": "Address of the Google account that holds the backups (Drive about.get, allowed with drive.appdata). Kept with the Drive grant in the SecretStore, never in the database; null while not connected or when Google does not send it. Read-only.",
+   "x-data-class": "personal"
+  },
+  "lastEmailSentAt": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DateTimeUtc"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "When the last alert e-mail or test e-mail was sent. Kept with the Gmail connection in the SecretStore, never in the database; stays when Google access ends, cleared by disconnectGmail; null when none was sent. Read-only."
   },
   "watchlistAutoDeleteDays": {
    "type": "integer",
    "minimum": 0,
    "maximum": 90,
    "default": 3,
-   "description": "Auto-delete watching-only watchlist bonds after N days from created_at (default 3). 0 disables. Holdings never auto-deleted. Stored as alert_prefs key app_watchlist_auto_delete_days."
+   "description": "COMING SOON — not used in version 1: there is no automatic Watchlist deletion; an entry stays until the owner removes it (DBC-11 supersedes WL-X7 / ST-X5). The value is stored and returned only. Planned meaning: delete watching-only bonds N days after created_at (0 disables; holdings never auto-deleted).",
+   "x-status": "coming-soon"
   }
  }
 }

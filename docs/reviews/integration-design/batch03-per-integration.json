@@ -1,0 +1,289 @@
+{
+ "id": "integration-checklist-batch03",
+ "kind": "checklist_audit_record",
+ "title": "Integration design checklist — batch 3: Per integration (S3)",
+ "version": "0.1.0+closed-both-auditors",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/08_integration.json",
+  "md5": "4c9c37ae11f2f7498ef8158bea1647a8",
+  "rows": "S3 (36 of 195)"
+ },
+ "counts": {
+  "pending": 2,
+  "pass": 26,
+  "partial": 6,
+  "n/a": 2
+ },
+ "fixed_in_this_batch": [
+  "integration-design.json per_integration_2026_12 + HO-INT-02, HO-INT-03 — 0.4.0-dev.1"
+ ],
+ "rows": [
+  {
+   "id": "S3-L1-1.1",
+   "title": "ENTRY TICKS",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "Foundations batch 2 closed by both auditors (batch02-foundations.json); exit tick waits on the Developer"
+  },
+  {
+   "id": "S3-L1-1.2",
+   "title": "PROTOCOL DOCUMENTED — ENDPOINT, METHOD, AUTH, HEADERS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.contract.protocol"
+  },
+  {
+   "id": "S3-L1-1.3",
+   "title": "FIXTURES SAVED — REAL REQUEST/RESPONSE SAMPLES STORED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.contract.fixtures: Google / GitHub samples not recorded"
+  },
+  {
+   "id": "S3-L1-1.4",
+   "title": "PROVIDER VERSION PINNED + DEPRECATION WATCH",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.contract.version_and_deprecation"
+  },
+  {
+   "id": "S3-L1-1.5",
+   "title": "ERROR CONTRACT",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — fixed, stays pass",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.contract.error_contract"
+  },
+  {
+   "id": "S3-L1-1.6",
+   "title": "CONTRACT TESTS PLANNED FOR CI — BLOCK MERGE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.contract.contract_tests (planned; build fails on a fixture break)"
+  },
+  {
+   "id": "S3-L1-1.7",
+   "title": "BREAKING-CHANGE POLICY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.contract.breaking_change_policy"
+  },
+  {
+   "id": "S3-L1-1.8",
+   "title": "PAGINATION / LIST SEMANTICS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.contract.pagination"
+  },
+  {
+   "id": "S3-L1-1.9",
+   "title": "AUTH FLOW PER SEAM",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.contract.auth_flow"
+  },
+  {
+   "id": "S3-L1-1.10",
+   "title": "DATA MAPPING TABLE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.contract.data_mapping: field rules exist; one mapping table per seam not written — HO-INT-02"
+  },
+  {
+   "id": "S3-L1-1.11",
+   "title": "PROVIDER LIMITS RECORDED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.contract.limits (with expected peak)"
+  },
+  {
+   "id": "S3-L1-1.12",
+   "title": "TERMS OF USE CHECKED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.contract.terms_of_use: CDSL only; 10 sources not recorded — HO-INT-03"
+  },
+  {
+   "id": "S3-L2-2.1",
+   "title": "DOWNTIME MODE DECIDED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.failure.downtime_mode"
+  },
+  {
+   "id": "S3-L2-2.2",
+   "title": "DEAD-LETTER PATH FOR FAILED WORK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.failure.dead_letter (adapted: failed outbox rows + error snapshots)"
+  },
+  {
+   "id": "S3-L2-2.3",
+   "title": "429 + RETRY-AFTER PER PROVIDER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.failure.retry_after"
+  },
+  {
+   "id": "S3-L2-2.4",
+   "title": "UNCERTAIN WRITE RECONCILE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.failure.uncertain_write: same Message-ID on retry; no reconcile possible within gmail.send; duplicate window accepted (CX-S4-4)"
+  },
+  {
+   "id": "S3-L2-2.5",
+   "title": "MULTI-STEP RUNTIME SEQUENCE & DRAIN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.failure.runtime_and_drain (adapted drain, runtime-detail S10-L3-5.4)"
+  },
+  {
+   "id": "S3-L2-2.6",
+   "title": "ERROR CLASSES MAPPED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.failure.error_classes"
+  },
+  {
+   "id": "S3-L2-2.7",
+   "title": "TIMEOUT VALUES PER SEAM",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.failure.timeouts: written per seam, but defaults until SEC-20 numbers are signed (TP3-P2) — not from measured p99"
+  },
+  {
+   "id": "S3-L2-2.8",
+   "title": "COMPENSATION FOR MULTI-STEP WORK",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — fixed, stays pass",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.failure.compensation"
+  },
+  {
+   "id": "S3-L2-2.9",
+   "title": "RECONCILIATION JOB",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.failure.reconciliation"
+  },
+  {
+   "id": "S3-L3-3.1",
+   "title": "OUTBOUND METRICS PER PROVIDER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.observability.metrics (adapted: local daily summary)"
+  },
+  {
+   "id": "S3-L3-3.2",
+   "title": "CORRELATION ID ACROSS THE CALL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.observability.correlation (adapted: no trace header to vendors; request id + vendor request id logged)"
+  },
+  {
+   "id": "S3-L3-3.3",
+   "title": "WEBHOOK SIGNATURE VERIFICATION (WHEN RECEIVING)",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.observability.webhooks"
+  },
+  {
+   "id": "S3-L3-3.4",
+   "title": "DLQ DEPTH ALERT + SLI",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.observability.dlq_alert (adapted: owner sees failed rows at once)"
+  },
+  {
+   "id": "S3-L3-3.5",
+   "title": "PER-SEAM SLO",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.observability.slo"
+  },
+  {
+   "id": "S3-L3-3.6",
+   "title": "W3C TRACEPARENT ACROSS SYNC & ASYNC",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — fixed, stays pass",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.observability.correlation (one process: request id plays the trace id; no traceparent in the contract — async-detail S6-L4-9.3, api-detail S4-L5-7.7)"
+  },
+  {
+   "id": "S3-L3-3.7",
+   "title": "INTERNAL SLO + ERROR-BUDGET BURN-RATE ALERTS",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.observability.burn_rate (no pager; SLO reviewed per release and quarterly)"
+  },
+  {
+   "id": "S3-L3-3.8",
+   "title": "DLQ INFLOW RATE + CONSUMER LAG SLI",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.observability.dlq_rate_and_lag: no oldest-age / inflow-rate signal named"
+  },
+  {
+   "id": "S3-L3-3.9",
+   "title": "ALERTING THRESHOLD",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.observability.alert_threshold"
+  },
+  {
+   "id": "S3-L3-3.10",
+   "title": "PROVIDER REQUEST ID LOGGED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.observability.request_id"
+  },
+  {
+   "id": "S3-L3-3.11",
+   "title": "COST AND QUOTA SIGNAL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.observability.cost_quota"
+  },
+  {
+   "id": "S3-L3-4.1",
+   "title": "ERROR — DEFAULT TIMEOUTS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/integration/integration-design.json › per_integration_2026_12.errors_avoided.default_timeouts"
+  },
+  {
+   "id": "S3-L3-4.2",
+   "title": "ERROR — RAW PROVIDER ERRORS LEAKED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/integration/integration-design.json › per_integration_2026_12.errors_avoided.raw_errors"
+  },
+  {
+   "id": "S3-L3-4.3",
+   "title": "ERROR — NO FIXTURES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/integration/integration-design.json › per_integration_2026_12.errors_avoided.no_fixtures"
+  },
+  {
+   "id": "S3-L3-4.4",
+   "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING PER INTEGRATION",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "exit tick when this batch closes and the Developer signs"
+  }
+ ],
+ "round_1": {
+  "commit": "227d8eba",
+  "agy": "TAG: INT-CHECKLIST-B3 PASS-WITH-MINORS — 3 MINOR (1.5 error code name, 2.8 pointer, 3.6 traceparent statement) + 2 pointer notes (1.9, 1.11)",
+  "opencode": "TAG: INT-CHECKLIST-B3-OC PASS at 2ec828d8 — 36/36, 0 findings",
+  "dispositions": [
+   "integration-design 0.4.0-dev.2: all five applied; rows stay pass"
+  ]
+ },
+ "round_2": {
+  "commit": "2ec828d8",
+  "agy": "TAG: INT-CHECKLIST-B3R2 PASS — 3/3 + 2 notes"
+ },
+ "result": "batch 3 CLOSED 2026-12-17 (both auditors PASS)"
+}

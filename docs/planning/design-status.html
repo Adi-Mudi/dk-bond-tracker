@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design status</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1d1d1b;--mute:#6b6b66;--line:#e3e2dd;--done:#2f7d4f;--prog:#c98a12;--todo:#c9c8c2;--lock:#4a6fa5;--warn:#b4442f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--card:#1f1f1d;--ink:#ecebe6;--mute:#9c9b95;--line:#33322f;--done:#4fae74;--prog:#e0a63a;--todo:#45443f;--lock:#7c9fd4;--warn:#e07a62}}
+:root[data-theme="dark"]{--bg:#161615;--card:#1f1f1d;--ink:#ecebe6;--mute:#9c9b95;--line:#33322f;--done:#4fae74;--prog:#e0a63a;--todo:#45443f;--lock:#7c9fd4;--warn:#e07a62}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 10px}
+.sub{color:var(--mute);font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:18px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tile b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.tile span{color:var(--mute);font-size:12px}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--todo);margin:14px 0 6px}
+.bar i{display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.row{display:grid;grid-template-columns:1.6fr .6fr 1.3fr 2fr;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}
+.row:first-child{border-top:0}
+.row.head{font-size:12px;color:var(--mute);background:transparent}
+.num{font-variant-numeric:tabular-nums;text-align:right}
+.mini{height:8px;border-radius:4px;background:var(--todo);overflow:hidden;display:flex}
+.pill{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.p-done{color:var(--done)}.p-prog{color:var(--prog)}.p-todo{color:var(--mute)}.p-lock{color:var(--lock)}
+ul{margin:0;padding:12px 14px 12px 32px}li{margin:4px 0}
+.note{font-size:13px;color:var(--mute)}
+@media (max-width:640px){.row{grid-template-columns:1fr auto}.row .mini,.row .what{grid-column:1/-1}.row.head{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Design status: DK Bond Tracker</h1>
+<div class="sub">As of 2026-12-20 · branch <code>contract-upgrade</code> · release 2.1.3 · every batch is audited by two reviewers (AGY + OpenCode); approved by the Developer on 2026-12-20</div>
+
+<div class="tiles">
+ <div class="tile"><b>100%</b><span>design checks audited (5,894 of 5,894)</span></div>
+ <div class="tile"><b>12 of 12</b><span>design checklists closed</span></div>
+ <div class="tile"><b>8</b><span>conditions of the Design Gate; 4 closed (C1, C2, C3, C7), 4 open</span></div>
+</div>
+
+<div class="bar" aria-label="100 percent audited and closed">
+ <i style="width:100%;background:var(--done)"></i>
+</div>
+<div class="legend">
+ <span><i class="dot" style="background:var(--done)"></i>Audited and closed (5,894)</span>
+</div>
+
+<h2>Design checklists</h2>
+<div class="card">
+ <div class="row head"><div>Checklist</div><div class="num">Checks</div><div>Progress</div><div>Status</div></div>
+
+ <div class="row"><div>05 Database</div><div class="num">1,222</div><div class="mini"><i style="width:100%;background:var(--done)"></i></div><div class="what"><span class="pill p-done">Closed</span> Locked 2026-12-11 (db-baseline 1.1.0)</div></div>
+ <div class="row"><div>06 Back end</div><div class="num">999</div><div class="mini"><i style="width:100%;background:var(--done)"></i></div><div class="what"><span class="pill p-done">Closed</span> Stages 1–9 merged to feat (PR #359)</div></div>
+ <div class="row"><div>04 Contract</div><div class="num">981</div><div class="mini"><i style="width:100%;background:var(--done)"></i></div><div class="what"><span class="pill p-done">Closed</span> 11 batches · pass 592 · partial 123 · pending 46 · n/a 198 · deferred 3 · exception 19</div></div>
+ <div class="row"><div>07 Security</div><div class="num">242</div><div class="mini"><i style="width:100%;background:var(--done)"></i></div><div class="what"><span class="pill p-done">Closed</span> 6 batches · pass 152 · partial 43 · n/a 28 · pending 19 · lock record ready</div></div>
+<div class="row"><div>03 Front end</div><div class="num">557</div><div class="mini"><i style="width:100%;background:var(--done)"></i></div><div class="what"><span class="pill p-done">Closed</span> 13 batches · locked with waivers, provisional</div></div>
+<div class="row"><div>08 Integration</div><div class="num">195</div><div class="mini"><i style="width:100%;background:var(--done)"></i></div><div class="what"><span class="pill p-done">Closed</span> 5 batches · locked, provisional</div></div>
+<div class="row"><div>09 Non-functional</div><div class="num">329</div><div class="mini"><i style="width:100%;background:var(--done)"></i></div><div class="what"><span class="pill p-done">Closed</span> 7 batches · locked with conditions, provisional</div></div>
+<div class="row"><div>10 Deployment</div><div class="num">299</div><div class="mini"><i style="width:100%;background:var(--done)"></i></div><div class="what"><span class="pill p-done">Closed</span> 7 batches · locked with conditions, provisional</div></div>
+<div class="row"><div>11 Observability</div><div class="num">698</div><div class="mini"><i style="width:100%;background:var(--done)"></i></div><div class="what"><span class="pill p-done">Closed</span> 10 batches · locked with conditions, provisional (2.0.29)</div></div>
+<div class="row"><div>02 System architecture</div><div class="num">272</div><div class="mini"><i style="width:100%;background:var(--done)"></i></div><div class="what"><span class="pill p-done">Closed</span> 6 batches · locked with conditions, provisional (2.0.35)</div></div>
+ <div class="row"><div>01 Overview</div><div class="num">30</div><div class="mini"><i style="width:100%;background:var(--done)"></i></div><div class="what"><span class="pill p-done">Closed</span> 1 batch · 19 pass, 11 partial</div></div>
+ <div class="row"><div>12 Design gate</div><div class="num">70</div><div class="mini"><i style="width:100%;background:var(--done)"></i></div><div class="what"><span class="pill p-done">Closed</span> 1 batch · Conditional Go proposed</div></div>
+</div>
+<p class="note">All design audits are closed. What is left before the build stands in the <a href="implementation-readiness.html">readiness document</a>, section 2b. The lock record of every area: <code>docs/reviews/design-gate/design-gate.json</code>.</p>
+
+<h2>Waiting on the Developer</h2>
+<div class="card"><ul>
+ <li><b>Done 2026-12-20: the final approval</b> (step 6.2, Conditional Go). Next: the project set-up (C5).</li>
+ <li>The PROVISIONAL defaults in section 3 of the <a href="implementation-readiness.html">final document</a> are confirmed by the approval. The Drive backup is designed (SEC-P7); it is switched on when its proofs pass.</li>
+ <li><b>Security re-approval</b> of the 2026-12 additions to Security Plan v1.1.0, plus the glossary terms added under delegation.</li>
+</ul></div>
+
+<h2>Open handoffs (for implementation start)</h2>
+<div class="card"><ul>
+ <li><b>HO-SEC-01 to 06</b>: Host-header check; Gmail-only grant clearing; cleartext CI check; release manifest permissions; release build hardening (debug-key signing, no shrinking); CI action pinning, build provenance, SECURITY.md patch deadlines, Android release job.</li>
+ <li><b>HO-CT-13/15/16</b>: contract tooling (catalog items, pinned tools, mock server, signed tags).</li>
+ <li><b>HO-FE-01 to 07</b>: front-end scaffold alignment (locked design is not edited).</li>
+ <li><b>HO-INT-01 to 03</b>, <b>HO-NFR-01 to 09</b>, <b>HO-DEP-01 to 08</b>, <b>HO-OBS-01 to 07</b>, <b>HO-AR-02 to 06</b>: follow-ups from the integration, non-functional, deployment, observability and architecture locks. Each is described in its design file; all go into the readiness document.</li>
+ <li><b>R-01</b> (score 12): CI security gates (code scan, dependency scan, secret scan, SBOM) designed but not wired. They are wired at implementation step 1.</li>
+</ul></div>
+</main>
+</body>
+</html>

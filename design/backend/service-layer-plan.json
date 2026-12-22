@@ -1,0 +1,442 @@
+{
+  "id": "backend_service_layer_plan",
+  "kind": "backend_design_service_plan",
+  "title": "Service layer plan — functions, own tables, projections, called services and gateways per service",
+  "version": "2.2.1+files-moved-to-the-new-folder-plan",
+  "status": "draft",
+  "stage": 1,
+  "generated_by": "tools/be-design/gen_plans.py",
+  "sources": [
+    "contracts/openapi.yaml v0.5.1",
+    "design/db/coverage/crud-matrix.csv",
+    "docs/planning/feature-inventory.html",
+    "design/backend/layers/layers.json 2.2.1+files-moved-to-the-new-folder-plan"
+  ],
+  "rules": [
+    "A service is the only place for business rules; it never builds SQL and never opens a network connection itself.",
+    "A service writes only its own tables (layers.json table owners) through its own repository; another feature's table is changed only by calling that feature's service (writes_via_service).",
+    "Reads of another feature's tables are named SELECT-only projections in the reader's own repository (reads_by_projection).",
+    "The first service called by a door owns the unit of work (BEGIN IMMEDIATE, short commit, single DB writer); called services join it.",
+    "Outside work goes through the feature's own gateway. A gateway failure keeps last-known data and returns 502 fetchFailed (IF-EXT-001); it never rolls back unrelated saved data.",
+    "Fetched facts merge in DS-03 order, each value keeps its provenance (DS-06), and a user-edited value is never overwritten by a fetch.",
+    "Money is integer minor units; dates are YYYY-MM-DD; no floating point."
+  ],
+  "cross_cutting_features": {
+    "FEAT-118": "Idempotency-Key middleware (no double-post) — shared/http; its table effect belongs to the owner feature only"
+  },
+  "services": [
+    {
+      "service": "DashboardService",
+      "file": "apps/backend/src/features/dashboard/service.py",
+      "level": 1,
+      "functions": [
+        "get_dashboard"
+      ],
+      "owns_tables": {},
+      "reads_by_projection": [
+        "alert",
+        "app_settings",
+        "bond_instrument",
+        "fetch_run",
+        "holding",
+        "issuer_company"
+      ],
+      "writes_via_service": {
+        "bond_instrument": "SyncService (U)",
+        "fetch_run": "SyncService (C)",
+        "source_snapshot": "SyncService (C)"
+      },
+      "calls_services": [
+        "SyncService"
+      ],
+      "gateway": null
+    },
+    {
+      "service": "WatchlistService",
+      "file": "apps/backend/src/features/watchlist/service.py",
+      "level": 2,
+      "functions": [
+        "get_bonds",
+        "create_bond",
+        "delete_watch_bond",
+        "move_bond",
+        "get_bond_facts",
+        "browse_facts",
+        "lookup_isin",
+        "apply_lookup",
+        "get_watch_months",
+        "refresh_watchlist"
+      ],
+      "owns_tables": {
+        "watchlist_entry": "RUD"
+      },
+      "reads_by_projection": [
+        "bond_instrument",
+        "bond_position",
+        "data_source",
+        "fetch_run",
+        "holding",
+        "issuer_company",
+        "monthly_payment",
+        "source_snapshot"
+      ],
+      "writes_via_service": {
+        "issuer_company": "SyncService (CU)",
+        "bond_instrument": "SyncService (CU)",
+        "bond_position": "PortfolioService (UD)",
+        "holding": "PortfolioService (C)",
+        "monthly_payment": "PortfolioService (C)",
+        "fetch_run": "SyncService (C)",
+        "source_snapshot": "SyncService (C)",
+        "change_log": "shared audit recorder",
+        "instrument_change": "SyncService (C)"
+      },
+      "calls_services": [
+        "SyncService",
+        "PortfolioService"
+      ],
+      "gateway": null
+    },
+    {
+      "service": "PortfolioService",
+      "file": "apps/backend/src/features/portfolio/service.py",
+      "level": 1,
+      "functions": [
+        "get_bond",
+        "update_bond",
+        "get_bond_detail",
+        "get_bond_history",
+        "refresh_bond_facts",
+        "set_listing_status",
+        "remove_invalid_bond",
+        "get_payments",
+        "create_payment",
+        "update_payment",
+        "get_cashflow_matrix",
+        "get_payout_schedule"
+      ],
+      "owns_tables": {
+        "bond_position": "CU",
+        "holding": "R",
+        "monthly_payment": "RU"
+      },
+      "reads_by_projection": [
+        "bond_instrument",
+        "instrument_change",
+        "issuer_company"
+      ],
+      "writes_via_service": {
+        "bond_instrument": "SyncService (U)",
+        "fetch_run": "SyncService (C)",
+        "source_snapshot": "SyncService (C)",
+        "change_log": "shared audit recorder",
+        "instrument_change": "SyncService (C)"
+      },
+      "calls_services": [
+        "SyncService",
+        "GoalsService"
+      ],
+      "gateway": null
+    },
+    {
+      "service": "GoalsService",
+      "file": "apps/backend/src/features/goals/service.py",
+      "level": 0,
+      "functions": [
+        "get_goals",
+        "create_goal",
+        "get_goal_detail",
+        "update_goal",
+        "archive_goal"
+      ],
+      "owns_tables": {
+        "goal": "RU"
+      },
+      "reads_by_projection": [],
+      "writes_via_service": {},
+      "calls_services": [],
+      "gateway": null
+    },
+    {
+      "service": "AlertsService",
+      "file": "apps/backend/src/features/alerts/service.py",
+      "level": 2,
+      "functions": [
+        "get_alerts",
+        "get_alert",
+        "dismiss_alert",
+        "mark_all_alerts_read",
+        "clear_alerts"
+      ],
+      "owns_tables": {
+        "alert": "RU"
+      },
+      "reads_by_projection": [
+        "app_settings",
+        "fetch_run",
+        "holding"
+      ],
+      "writes_via_service": {},
+      "calls_services": [
+        "OauthService",
+        "PortfolioService"
+      ],
+      "gateway": null
+    },
+    {
+      "service": "SearchService",
+      "file": "apps/backend/src/features/search/service.py",
+      "level": 3,
+      "functions": [
+        "search_entities"
+      ],
+      "owns_tables": {},
+      "reads_by_projection": [
+        "bond_instrument",
+        "bond_position",
+        "data_source",
+        "goal",
+        "holding",
+        "issuer_company",
+        "monthly_payment"
+      ],
+      "writes_via_service": {
+        "issuer_company": "SyncService (CU)",
+        "bond_instrument": "SyncService (CU)",
+        "bond_position": "PortfolioService (C)",
+        "watchlist_entry": "WatchlistService (C)",
+        "fetch_run": "SyncService (C)",
+        "source_snapshot": "SyncService (C)",
+        "change_log": "shared audit recorder",
+        "instrument_change": "SyncService (C)"
+      },
+      "calls_services": [
+        "WatchlistService",
+        "SyncService"
+      ],
+      "gateway": null
+    },
+    {
+      "service": "SettingsService",
+      "file": "apps/backend/src/features/settings/service.py",
+      "level": 1,
+      "functions": [
+        "get_prefs",
+        "update_prefs",
+        "auto_fetch_consent",
+        "auto_fetch_sync",
+        "test_email_alert"
+      ],
+      "owns_tables": {
+        "app_settings": "RU"
+      },
+      "reads_by_projection": [],
+      "writes_via_service": {},
+      "calls_services": [
+        "SyncService",
+        "OauthService"
+      ],
+      "gateway": null
+    },
+    {
+      "service": "AboutService",
+      "file": "apps/backend/src/features/about/service.py",
+      "level": 1,
+      "functions": [
+        "get_about",
+        "dismiss_update",
+        "check_updates"
+      ],
+      "owns_tables": {
+        "update_check": "RU"
+      },
+      "reads_by_projection": [
+        "alert",
+        "app_settings",
+        "fetch_run"
+      ],
+      "writes_via_service": {},
+      "calls_services": [
+        "FeedbackService"
+      ],
+      "gateway": "apps/backend/src/features/about/gateway.py (GitHub Releases)"
+    },
+    {
+      "service": "SyncService",
+      "file": "apps/backend/src/features/sync/service.py",
+      "level": 0,
+      "functions": [
+        "get_sync_state",
+        "trigger_sync"
+      ],
+      "owns_tables": {
+        "data_source": "via other features or jobs",
+        "issuer_company": "via other features or jobs",
+        "bond_instrument": "U",
+        "fetch_run": "CR",
+        "source_snapshot": "C",
+        "instrument_change": "C"
+      },
+      "reads_by_projection": [],
+      "writes_via_service": {},
+      "calls_services": [],
+      "gateway": "apps/backend/src/features/sync/gateways/ (one per Data Source)"
+    },
+    {
+      "service": "OauthService",
+      "file": "apps/backend/src/features/oauth/service.py",
+      "level": 0,
+      "functions": [
+        "start_gmail_connect",
+        "oauth_callback",
+        "disconnect_gmail",
+        "start_drive_connect",
+        "disconnect_drive"
+      ],
+      "owns_tables": {
+        "app_settings": "U"
+      },
+      "reads_by_projection": [],
+      "writes_via_service": {},
+      "calls_services": [],
+      "gateway": "apps/backend/src/features/oauth/gateway.py (Google OAuth + Gmail)"
+    },
+    {
+      "service": "BackupService",
+      "file": "apps/backend/src/features/backup/service.py",
+      "level": 1,
+      "functions": [
+        "list_backups",
+        "create_backup",
+        "restore_backup",
+        "set_extra_lock",
+        "remove_extra_lock",
+        "check_extra_lock"
+      ],
+      "owns_tables": {
+        "app_settings": "U"
+      },
+      "reads_by_projection": [],
+      "writes_via_service": {},
+      "calls_services": [
+        "OauthService"
+      ],
+      "gateway": "apps/backend/src/features/backup/gateway.py (Google Drive, hidden app folder)"
+    },
+    {
+      "service": "FeedbackService",
+      "file": "apps/backend/src/features/feedback/service.py",
+      "level": 0,
+      "functions": [
+        "send_feedback",
+        "retry_feedback"
+      ],
+      "owns_tables": {
+        "feedback_outbox": "C"
+      },
+      "reads_by_projection": [
+        "update_check"
+      ],
+      "writes_via_service": {},
+      "calls_services": [],
+      "gateway": "apps/backend/src/features/feedback/gateway.py (Feedback desk)"
+    },
+    {
+      "service": "MaintenanceService",
+      "file": "apps/backend/src/features/maintenance/service.py",
+      "level": 3,
+      "functions": [
+        "midnight_job_run",
+        "watchlist_expiry",
+        "alert_rules",
+        "sync_on_the_auto_fetch_setting",
+        "update_check",
+        "feedback_outbox_retry",
+        "first_start"
+      ],
+      "owns_tables": {
+        "job_run": "CRU"
+      },
+      "reads_by_projection": [],
+      "writes_via_service": {},
+      "calls_services": [
+        "PortfolioService",
+        "SyncService",
+        "AlertsService",
+        "WatchlistService",
+        "FeedbackService",
+        "AboutService"
+      ],
+      "gateway": null
+    }
+  ],
+  "engine_jobs": [
+    {
+      "job": "Midnight Job Run",
+      "door": "maintenance/jobs.py",
+      "calls": [
+        "PortfolioService (mark missed payment dates)",
+        "SyncService (clear Source Snapshots older than one day)",
+        "AlertsService (alert retention)"
+      ],
+      "writes_own": "job_run (job_type rawDataClear)",
+      "does": "one Job Run row per date; incremental vacuum through the shared DB writer"
+    },
+    {
+      "job": "Watchlist expiry",
+      "door": "maintenance/jobs.py",
+      "calls": [
+        "WatchlistService"
+      ],
+      "writes_own": "job_run (job_type watchlistExpiry)",
+      "does": "OFF in version 1: not scheduled, nothing is deleted automatically (DBC-11; WL-X7 and ST-X5 superseded); returns as DBC-H2 (coming soon), which asks the owner before any watching-only entry is deleted"
+    },
+    {
+      "job": "Alert rules",
+      "door": "maintenance/jobs.py",
+      "calls": [
+        "AlertsService"
+      ],
+      "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)",
+      "does": "raise Danger, Mismatch and Reminder alerts after each Sync and at midnight"
+    },
+    {
+      "job": "Sync on the auto-fetch setting",
+      "door": "maintenance/jobs.py",
+      "calls": [
+        "SyncService"
+      ],
+      "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)",
+      "does": "never on app start (DS-05)"
+    },
+    {
+      "job": "Update Check",
+      "door": "maintenance/jobs.py",
+      "calls": [
+        "AboutService"
+      ],
+      "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)",
+      "does": "once a day"
+    },
+    {
+      "job": "Feedback Outbox retry",
+      "door": "maintenance/jobs.py",
+      "calls": [
+        "FeedbackService"
+      ],
+      "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)",
+      "does": "retry with backoff"
+    },
+    {
+      "job": "First start",
+      "door": "app.py start-up (composition root) → MaintenanceService",
+      "calls": [
+        "SyncService (seed the 11 Data Sources)",
+        "SettingsService (default settings)",
+        "AboutService (update_check row)"
+      ],
+      "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)",
+      "does": "one-shot at first start"
+    }
+  ]
+}

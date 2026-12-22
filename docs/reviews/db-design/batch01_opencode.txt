@@ -1,0 +1,209 @@
+1. Audited commit
+- d1f79d97edc5c0a9ecccaba09df3ca33072c62e1 — HEAD of db-claude (worktree 01_excel_dashboard-db-claude), design frozen at tag v0.5.1-db-claude-physical.
+- Read-only audit: no files written, no tests re-run (would create artifacts); test claims taken from documented results (73 tests, design/db/physical/
+  P7_review_freeze.md).
+- Checklist source: tools/checklists/design/05_database.json v1.0.0 (1001 checkpoints), batch 1 printed via design/db/checklist_audit/show_batch.py 1.
+  Independent verdict — not derived from the sibling AGY report.
+2. Verdict lines (120 ids, each exactly once)
+PASS (55)
+- S1: S1-1.1, S1-1.2, S1-1.3, S1-1.5, S1-1.6, S1-1.8, S1-2.4, S1-2.5, S1-2.10, S1-3.4, S1-4.1
+- S3: S3-1.2, S3-2.1, S3-2.2, S3-2.4, S3-2.5, S3-2.8, S3-2.9, S3-2.10, S3-2.13, S3-2.17, S3-2.18, S3-2.20, S3-2.21, S3-3.2, S3-3.3, S3-4.1, S3-4.5, S3-5.1,
+  S3-5.2, S3-5.3, S3-5.4, S3-5.5, S3-6.1, S3-6.4, S3-6.5, S3-6.6, S3-7.2, S3-8.1, S3-8.2, S3-8.3, S3-8.4, S3-9.1, S3-9.2, S3-9.3, S3-10.1, S3-10.3, S3-10.6,
+  S3-11.2, S3-11.6, S3-11.9, S3-11.12, S3-12.3, S3-12.5, S3-12.7
+PARTIAL (49)
+- S1: S1-1.4, S1-1.7, S1-2.1, S1-2.2, S1-2.3, S1-2.8, S1-2.9, S1-2.11, S1-2.13, S1-3.2, S1-3.3, S1-3.5, S1-4.2
+- S3: S3-1.3, S3-1.4, S3-2.3, S3-2.6, S3-2.7, S3-2.11, S3-2.12, S3-2.15, S3-2.16, S3-2.23, S3-3.1, S3-3.4, S3-3.5, S3-4.2, S3-4.3, S3-4.4, S3-4.6, S3-6.2,
+  S3-6.3, S3-7.1, S3-7.4, S3-10.2, S3-10.5, S3-11.1, S3-11.3, S3-11.4, S3-11.5, S3-11.7, S3-11.11, S3-11.13, S3-11.15, S3-12.2, S3-12.6, S3-12.8, S3-12.9,
+  S3-12.10
+FAIL (15)
+- S1: S1-2.6, S1-2.7, S1-2.12, S1-3.1
+- S3: S3-1.1, S3-2.14, S3-2.19, S3-2.22, S3-2.24, S3-10.4, S3-11.8, S3-11.10, S3-11.14, S3-12.1, S3-12.4
+N/A (1)
+- S3-7.3 (single-file SQLite, no tenant/time-window partitioning applicable)
+3. Findings (every FAIL and PARTIAL, most important first)
+#   id        V        What is missing / wrong                                 Evidence looked at                  Suggested fix
+1   S1-2.7    FAIL     Folder layout not followed: design/db/ has only         design/db/ tree (44 files); docs/   Create the seven named homes; seed from
+                       conceptual/ logical/ physical/ erd/ checklist_audit/ —  adr/ holds only folder-structure/   existing content (P0→conventions,
+                       no conventions file, dictionary, coverage/,             stage-locks                         P7→verification, security
+                       governance/, operations/, verification/, adr/                                               plan→governance, P5§6→operations)
+2   S1-2.12   FAIL     governance/ + operations/ absent; 4 of 9 named files'   design/db/ tree; security plan (    Create both folders; write the five
+                       content missing anywhere: access-roles, control-map,    has classification, retention,      missing files (access-roles can be
+                       topology, runbooks, readiness-checklist                 quality); P5§6 (backup only)        "single owner, documented n/a")
+3   S1-3.1    FAIL     No data owner / steward / modeller / DBA roles named    greps for roles/steward/modeller/   Add a roles record (owner=developer,
+                       anywhere, no decision rights per role                   DBA across design/db/, docs/,       modeller=db lane, DBA=n/a with reason)
+                                                                               contracts/ = 0 hits
+4   S1-2.6    FAIL     No named DB browse tool (DBeaver / DB Browser /         repo-wide grep = 0 hits             Record the chosen inspector in the
+                       pgAdmin etc.)                                                                               conventions file
+5   S3-12.4   FAIL     No owner sign-off (name, role, date) on the database    docs/requirements/                  Developer signs the inputs baseline;
+                       inputs                                                  db_claude_core_rules_psrs_20261209  record name/role/date
+                                                                               .json header: no approver/
+                                                                               signature fields
+6   S3-2.14   FAIL     Requirements baseline has no approval evidence —        same psrs header (status=draft,     Approve baseline: set status + approver +
+                       status: draft, no approver                              approver absent)                    date
+7   S3-12.1   FAIL     Required output line "Database inputs — path/entities/  L0_entry_gate.md, DESIGN_JOURNEY.   Add the verbatim output line to the
+                       top queries/scale/compliance — recorded and sourced"    md, psrs greps                      inputs record
+                       absent
+8   S3-2.19   FAIL     Workload class (OLTP/OLAP/hybrid/streaming) never       0 hits for OLTP/OLAP in design/db/  Record "local transactional (OLTP-class)"
+                       recorded or cited                                       , contracts/, docs/                 with its NFR/architecture source
+9   S3-2.22   FAIL     No stakeholder map with the four categories (business   repo greps: "stakeholder" only in   Add 4-line stakeholder map to inputs
+                       · engineering · analytics · compliance, name or         checklist + audit reports           record
+                       explicit n/a)
+10  S3-11.10  FAIL     No coverage tracker (input ID · entity/table · diagram  design/db/ tree; L5 coverage =      Add the tracker table to the inputs
+                       · status · owner · date)                                operation coverage, different       record
+                                                                               content
+11  S3-11.14  FAIL     No field-level register (field ID + parent input ID)    design/db/ tree; psrs items carry   Generate field register from contracts/
+                                                                               no field ids                        schemas/ + psrs acceptance criteria
+12  S3-11.8   FAIL     No data risk log (loss, leak, wrong data, growth) with  design/db greps: only P3 index      Add a risk register (e.g. in
+                       likelihood/impact/owner                                 trade-offs                          verification/ or inputs)
+13  S3-2.24   FAIL     No path-fit confirmation record; "requirements phase    psrs header; no comparison-table    Record path-fit confirmation after
+                       approved" not true (baseline draft)                     record anywhere                     baseline approval
+14  S3-1.1    FAIL     No explicit Path A / Path B choice with reason          design/db/logical/L0_entry_gate.md  One line: "Path B chosen — requirements
+                       recorded (L0 records inputs but never names the path)   (no path mention)                   phase ran first — date"
+15  S3-10.4   FAIL     DPIA trigger check (yes/no + who decided) not           security plan: DPIA = 0 hits        Add: "DPIA not required — single-user
+                       recorded; security plan engages GDPR, so the check                                          local app; decided by <name>, <date>"
+                       applies
+16  S3-12.8   PARTIAL  Inputs are committed and versioned (L0, psrs v1.5) but  L0 header; psrs changelog           Create versioned inputs baseline, sign
+                       not a signed design/db/inputs baseline — draft,                                             it, then freeze
+                       unsigned, no inputs home
+17  S3-4.6    PARTIAL  Every line has a source and versions exist, but owner   L0 Evidence columns; psrs           Same as #5 sign-off
+                       sign-off with date missing                              changelog
+18  S3-2.3    PARTIAL  NFR scale/latency reach the design only via contracts   contracts/api_style_selection.      Cite NFR ids in the inputs record incl.
+                       (api_style cites NFR-CAP-001/PERF-001); NFR retention   json; L0 evidence sources (no NFR)  retention
+                       targets never received into the DB input record
+19  S3-7.4    PARTIAL  RPO/RTO signed in NFR-P4 (zero write loss; restart RTO  NFR v1 NFR-P4 signed pack;          Copy RPO/RTO into P5 §6
+                       ≤10 s, restore ≤5 min) but absent from the DB backup    P5_storage_security.md §6 (no
+                       design                                                  numbers)
+20  S3-11.7   PARTIAL  Availability target exists (100% clean local DB         contracts/api_style_selection.      Record SLO next to RPO/RTO in P5 §6
+                       startup, NFR-REL-006) in api_style but not recorded     json; P5
+                       beside RPO/RTO in the design
+21  S3-3.4    PARTIAL  Retention periods per class exist (raw 1 day,           L0 D5; L4 counts row; PRD; NFR-     Add one retention table: class → period →
+                       notifications 1–365, audit log 90 d PRD, logs 7 d) but  OBS-001                             source/law
+                       no law/contract named per class
+22  S3-2.15   PARTIAL  Input artifact register incomplete: L0 lists 4 docs     L0_entry_gate.md evidence sources   Add full register: doc, version, date,
+                       without version/location; NFR, Security Plan,                                               location
+                       Glossary, Domain Model not listed
+23  S3-2.16   PARTIAL  Priority ranking exists in NFR (Must/Should) but not    NFR v1; psrs items                  Record priority order in inputs and cite
+                       received or used to drive schema build order (psrs has                                      it in P6 ordering
+                       phase=MVP only)
+24  S3-2.12   PARTIAL  Per-requirement quality evidence present (              psrs item structure                 Add a quality-screen pass record per
+                       acceptance_criteria, check_method, status) but no                                           requirement batch
+                       recorded screen vs ISO 29148 characteristics (
+                       unambiguous/singular/feasible)
+25  S3-3.1    PARTIAL  Whole-set check (complete/consistent/feasible/          psrs supersedes_items, changelog    Add set-level check record at baseline
+                       comprehensible/validatable) not recorded; supersession  v1.0→v1.5                           freeze
+                       flow exists
+26  S3-3.5    PARTIAL  Open questions logged (L0 D1–D5, H1–H4) with decider,   L0 §1/§3a–3g                        Add owner + due date columns; log receipt
+                       but no due dates and receipt gaps not logged                                                gaps
+27  S3-2.11   PARTIAL  Pending backlog named (H1–H4, REQ-NEW-01/02) but no     L0 on-hold register                 Add "arrives with vX" dates
+                       arrival dates
+28  S3-2.7    PARTIAL  Glossary exists (v0.2.2, cited with version) but        design/db/conceptual/glossary.json  Have Requirements approve/own the
+                       produced in the conceptual stage, not received/                                             glossary, cite its version as input
+                       approved from Requirements
+29  S3-2.6    PARTIAL  Hand-offs visible (design findings routed back: REQ-    L0 §3a; psrs changelog              Record parallel rule + hand-off points in
+                       NEW-01/02, psrs changelog) but no recorded parallel-                                        inputs
+                       rule agreement
+30  S3-2.23   PARTIAL  Path B outputs exist (17-table ERD, changelog, DBC      physical_erd.json; P6; psrs         Add risk-acceptance line with owner
+                       traceability) but named over-detailing risk acceptance
+                       not recorded
+31  S3-1.3    PARTIAL  Receipt list partial: L0 lists psrs + contracts only;   L0 evidence sources                 Extend L0 into the full receipt list
+                       no receipt of Domain Model, NFR, workload, typed
+                       attributes, cardinality, four stakeholder roles
+32  S3-1.4    PARTIAL  Path-A fallback rule not recorded (no switch ever       psrs changelog                      Pre-record the fallback rule in inputs
+                       occurred; change control exists via psrs changelog)
+33  S3-4.2    PARTIAL  Retention ✓ and legal_minimums=NONE ✓ (ROPA 2026-12-    security plan ROPA; P3 volumes;     Add current/1-year row estimates per
+                       06); rows-now / rows-in-1-year per entity not recorded  NFR-CAP-001                         major entity
+34  S3-4.3    PARTIAL  Top queries Q1–Q12 with contract operations recorded;   P3_indexes.md §1                    Add workload ratio line to P3 or inputs
+                       no read-to-write ratio or who-reads/writes statement
+35  S3-4.4    PARTIAL  Cardinality ✓, keys ✓ (ULID + ISIN), PII classes ✓;     logical_erd; L0 C2; security plan   Fix #8 closes this
+                       workload class missing (see #8)
+36  S3-6.2    PARTIAL  Predicates and ordering captured in P3 Q-table +        P3_indexes.md §1/§3                 Add ORDER BY/LIMIT + expected rows per Q
+                       partial-index WHERE; pagination and per-query
+                       cardinality not recorded
+37  S3-6.3    PARTIAL  Measured latencies (P3) and p95 targets (api_style,     P3; api_style; NFR-P4               Record the three missing load numbers
+                       NFR-P4) exist; no read/write ratio, peak vs average,
+                       throughput target in the design record
+38  S3-7.1    PARTIAL  Measurement volumes (P3: 30k payments) and capacity     P3 §1; NFR-CAP-001                  Add per-entity size/growth table
+                       bounds (NFR-CAP-001) exist; no current-size/growth
+                       record per major entity
+39  S3-10.2   PARTIAL  Transfers recorded (ROPA: none cross-border, Drive      security plan ROPA; P5 §1           Name backup region / note "device-local,
+                       under Google terms; data on device) but country/region                                      no region pinning"
+                       not named
+40  S3-10.5   PARTIAL  Erasure mapped across stores (erasure_map); access,     security plan erasure_map; P5       Add rights table: right → mechanism/n-a
+                       rectification, portability rights not recorded (no
+                       export — ST-D1)
+41  S3-11.1   PARTIAL  Operation coverage (L5 50/50) and query latencies       L5_validation.md §2; P3             Build one matrix combining both
+                       exist; no single access-pattern matrix with inputs/
+                       outputs/frequency/latency target per operation
+42  S3-11.3   PARTIAL  Reference lists named (11 data sources, contract        conceptual; L0 C5; P6 seed          Add SoR/copy column + code-standard line
+                       enums); system-of-record-vs-copy not marked per
+                       entity, no code standards (ISO 3166/4217/639) named
+43  S3-11.4   PARTIAL  205/205 field descriptions + types exist as comments    physical_erd.json field comments    Emit design/db/dictionary from ERD
+                       in physical_erd.json; no dictionary file and no owner                                       comments; add owner once #3 exists
+                       field
+44  S3-11.5   PARTIAL  UTF-8 (P0 §3) and UTC storage (C3) recorded;            P0_entry_gate.md; L0 C3             Add "English UI, Asia/Kolkata display,
+                       languages/scripts and user time zone not recorded                                           UTC storage" line
+45  S3-11.11  PARTIAL  Pending items (H1–H4) and gaps (L5 G1–G4) have          L0 register; L5 gaps                Add owner + due date columns
+                       reasons; no owner/due date per pending input
+46  S3-11.13  PARTIAL  L5 reports operation coverage 50/50; input coverage %   L5_validation.md §2;                Add coverage line to each gate record
+                       not reported at each stage gate                         DESIGN_JOURNEY gates
+47  S3-11.15  PARTIAL  Derived/not-stored values flagged with reasons (P4,     P4_derived_data_views.md            Add field-status tracker (pairs with #11)
+                       DBC-31); no field-status tracker (done/pending/N-A)
+48  S3-12.2   PARTIAL  Path B groups 2.x/3.x not fully ticked — this audit     this report §2                      Close #13, #8, #9, #15 and the 2.x
+                       returns 4 FAIL + 8 PARTIAL there                                                            partials
+49  S3-12.6   PARTIAL  Shared-inputs groups 4–11 not fully ticked (4.2/4.3/4.  this report §2                      Close #33–#37, #41–#47
+                       4/4.6 + 11.x gaps)
+50  S3-12.9   PARTIAL  Path gate groups 1–11 not fully ticked (failing items   this report §2                      Same as #48/#49
+                       remain)
+51  S3-12.10  PARTIAL  Requirements Coverage did open (psrs exists) but        psrs exists; this report §2         Same as #48–#50
+                       groups 1–12 not fully ticked
+52  S1-4.2    PARTIAL  Gate structure present (last ID in subtab, Inputs       checklist subtab 1; L0 §4           Close #1–#4
+                       opened at L0) but groups 1–4 contain 4 FAILs, so exit
+                       criteria not met
+53  S1-2.1    PARTIAL  DrawDB JSON + Liquibase SQL present; no SVG export per  design/db/erd/ (3 JSON, no SVG);    Export one SVG per level; add dictionary
+                       level and no data-dictionary document (0 PNG/HTML/PDF   find for svg/pdf/html = 0           doc
+                       ✓)
+54  S1-2.2    PARTIAL  One ERD per level ✓; no dictionary; changesets not in   db/changelog/ tree; db/README.md    Either rename changesets to the pattern
+                       YYYYMMDDHHMMSS-FEAT-NNN-… naming (v001/010_tables.sql)                                      or record the accepted project naming
+                       ; no-applied-edit ✓
+55  S1-2.3    PARTIAL  JSON ERDs + changelog committed in repo ✓; SVG and      git tree; find = 0 SVG              Same as #53
+                       dictionary absent from the repo
+56  S1-2.8    PARTIAL  Schema/migration/seed content exists in the right       physical_erd.json;                  Split P6/ERD into the three named,
+                       order (physical_erd.json; P6 order + rollback; P6       P6_migrations_tests.md §1           approved plan docs
+                       seed) but no named schema-plan/migration-plan/seed-
+                       data-plan docs and no approval record
+57  S1-2.9    PARTIAL  Column descriptions complete (205/205) but live as      physical_erd.json comments          Emit dictionary file from ERD comments
+                       field comments inside physical_erd.json; no design/db/
+                       dictionary beside the ERD
+58  S1-2.11   PARTIAL  Conventions content exists but split (P0 §3–6: engine/  P0_entry_gate.md;                   Consolidate into one design/db/
+                       type/naming/time/encoding; lock rules in P7); no        P7_review_freeze.md                 conventions file
+                       single conventions file with global-lock rules
+59  S1-2.13   PARTIAL  Evidence exists (P7 drift check + dual-audit verdicts)  P7_review_freeze.md; contracts/     File P7 evidence into verification/;
+                       and decisions exist (L0/P0), but no verification/       adr/README.md (empty); docs/adr (   write ADRs for engine/key/delete/tenancy
+                       artifacts (evidence-pack, dated schema diffs, access-   non-DB)
+                       baseline.csv) and no adr/NNNN-… decision records
+60  S1-3.2    PARTIAL  Both Path A and Path B pages exist and are complete in  checklist subtabs 2–3; L0 (no       Record the path tick (pairs with #14)
+                       the checklist; no record ticking exactly one path for   tick)
+                       this project
+61  S1-3.3    PARTIAL  Stage reviews held for conceptual/logical (L6) and      P7_review_freeze.md; L0; P6 (       Add review schedule covering all five
+                       physical (P7) with named reviewers (AGY + OpenCode);    tests, not a review)                stage exits
+                       no scheduled review record for Inputs and Migrations
+                       exits
+62  S1-3.5    PARTIAL  Register D1–D34 exists, but many checkpoint citations   checklist subtabs[0].references (   Extend register or map every citation to
+                       do not resolve to a register entry (e.g. ISO/IEC        42 entries) vs 667 distinct         a D-entry; mark To-check items
+                       25010, Disciplined Agile, Barker/crow's foot, Android   citations
+                       Room, MoSCoW, FinOps); no "To check" entries exist to
+                       confirm before Schema Lock
+63  S1-1.4    PARTIAL  Conceptual + Logical DrawDB projects exist (            design/db/erd/                      Export after lock (pairs with #53)
+                       conceptual_erd.json, logical_erd.json); no SVG/SQL
+                       export after stabilization
+64  S1-1.7    PARTIAL  Bad-data rejection and backup restore proven by tests   P7_review_freeze.md;                Run schema on device, record GO evidence
+                       (73 tests incl. test_p5_storage.py); no on-device "GO"  P0_entry_gate.md (device run
+                       run of the built schema yet                             pending)
+4. Counts (total 120)
+- PASS: 55
+- PARTIAL: 49
+- FAIL: 15
+- N/A: 1
+- Total: 55 + 49 + 15 + 1 = 120 ✓
+5. Verdict
+TAG: DB-CHECKLIST-B1-OC FAIL

@@ -1,0 +1,29 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/restore-result.json",
+ "title": "Restore result",
+ "description": "Answer of restoreBackup, for the page Your data is back.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "createdAt",
+  "bonds",
+  "goals"
+ ],
+ "properties": {
+  "createdAt": {
+   "$ref": "../shared-conventions.json#/$defs/DateTimeUtc",
+   "description": "Time of the restored backup."
+  },
+  "bonds": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "Number of bonds in the restored data."
+  },
+  "goals": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "Number of goals in the restored data."
+  }
+ }
+}

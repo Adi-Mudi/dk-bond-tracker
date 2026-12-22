@@ -1,0 +1,996 @@
+{
+  "id": "backend-api-detail",
+  "kind": "pass2_detail_record",
+  "title": "Stage 2 · Backend API — pass 2 detail (subtab 4 groups 4–8)",
+  "version": "1.4.0+new-checklist-points",
+  "stage": 2,
+  "pass": 2,
+  "status": "complete — 88 checkpoints (groups 4–8) audited clean by both auditors (rounds 1–5); gate PROVISIONAL (api/pass2-review.json); the points added on 2026-12-21 are in review",
+  "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 4",
+  "lock_basis": "design/backend/locks/s4-api-pass1-v0.1.0.json (PROVISIONAL) — pass 2 started after it (S4-L1-3.3)",
+  "inputs": [
+    "contracts/openapi.yaml 0.3.0 (CR-API-01)",
+    "contracts/shared-conventions.json",
+    "contracts/schemas/*.json",
+    "contracts/api_style_selection.json",
+    "contracts/layer_contract.json",
+    "design/backend/api/api-outline.json 1.0.1",
+    "design/backend/layers/layers-detail.json 1.3.2",
+    "design/backend/inputs/inputs.json 3.2.0",
+    "design/db/conventions.md (ULID keys, DB ADR-0002)"
+  ],
+  "batches": [
+    {
+      "batch": "A",
+      "groups": "4 Contract first, 5 Resources & endpoints",
+      "status": "written"
+    },
+    {
+      "batch": "B",
+      "groups": "6 Errors, authz & safety",
+      "status": "written"
+    },
+    {
+      "batch": "C",
+      "groups": "7 Quality",
+      "status": "written"
+    },
+    {
+      "batch": "D",
+      "groups": "8 Ship gate",
+      "status": "written"
+    }
+  ],
+  "contract_revision": {
+    "id": "CR-API-01",
+    "from": "0.2.9",
+    "to": "0.3.0",
+    "date": "2026-12-14",
+    "carries": "Stage 1 CR-BE-02 (layers-detail handoffs)",
+    "approval": "PROVISIONAL — recorded under the Developer's delegation of 2026-12-14; final Developer sign-off pending",
+    "changes": [
+      "jsonSchemaDialect stated (OAS 3.1 base dialect)",
+      "Location + ETag on the three 201s (createBond, createPayment, createGoal); ETag on getBond, getGoalDetail, getPrefs and the PATCH 200s",
+      "optional If-Match on updateBond, updatePayment, updateGoal, updatePrefs → 412 PreconditionFailed",
+      "413 PayloadTooLarge, 415 UnsupportedMediaType, 422 Unprocessable on the 17 POST/PATCH operations with a body; 406 NotAcceptable defined",
+      "Retry-After + X-RateLimit-Limit/Remaining/Reset on components.responses.RateLimited; Reset is seconds until reset on all 12 rate-limited responses (was Unix seconds)",
+      "Allow header on MethodNotAllowed (405)",
+      "an example on every response body: 207 operation examples valid (was 114) and 12/12 shared error responses",
+      "x-feature-ids on updateBond (FEAT-018, FEAT-035) and getBondHistory (FEAT-035)",
+      "field presence rule 5.6: every response object lists every property (169 properties made always-present; unknown = null)",
+      "5 inline 200 schemas moved to contracts/schemas/ (bond-detail, bond-history-page, payout-schedule-page, search-page, email-test-result)",
+      "PATCH semantics written on the four PATCH operations; maxItems on bounded unpaged lists",
+      "contracts/api_style_selection.json §1.9 (ETag for If-Match only) and §1.10 (latency approved, not proposed) — closes the Stage 0 open item 'proposed wording at the next contract revision'",
+      "contracts/layer_contract.json 6_exception_map: rows for 422, 413/415/406, 412",
+      "contracts/changelog.json + CHANGELOG.md entry 0.3.0",
+      "audit round 1: inline list responses follow the field presence rule; Problem omit rule stated (type/instance not nullable); bond.qty integer > 0 (DBC-33); info.description: retry guidance, request bounds, 405/406 for all operations"
+    ],
+    "checks": {
+      "spectral": "0 errors, 49 warnings (0.2.9: 0 errors, 52 warnings) — npx @stoplight/spectral-cli lint contracts/openapi.yaml --ruleset contracts/.spectral.yaml",
+      "examples": "207 ok, 0 failed (the contract-lint.yml example step); 12/12 components.responses examples valid against Problem",
+      "oasdiff": "oasdiff breaking 0.2.9 → 0.3.0: only 9 response-property-one-of-added items, all from moving 5 inline schemas into files (oasdiff names the same shared $defs differently); the resolved 0.2.9 and 0.3.0 schemas of the 5 operations compare equal apart from the added required lists. Added required on responses and maxItems on responses only narrow what the server sends; request bodies are unchanged except optional headers.",
+      "mock": "Prism mock started from the file (4.6) — 200 with example data, 401 without the nonce, 404 example on Prefer: code=404"
+    },
+    "follow_on": "CR-BE-L-02 (Stage 1): generated plans re-read the 0.3.0 contract → design/backend/locks/s3-layers-pass1-v0.3.0.json (PROVISIONAL)"
+  },
+  "checkpoints": {
+    "S4-L2-4.1": {
+      "title": "Examples in the contract",
+      "status": "done",
+      "design": "Every response body in the contract has an example: success (all 42 × 200 with a body, 3 × 201, 1 × 202), validation failure (400 BadRequest with errors[], 422 Unprocessable), 404 NotFound, temporary failure (429 RateLimited with Retry-After, 502 UpstreamFailed), 409, 412, 413, 415, 406, 500. 403 is not used anywhere in this API: one owner, no roles, no tenancy (DB ADR-0004, layers-detail status_map '403 unused'), so it has no example on purpose. The ambiguous cases are made visible as examples: 400 vs 422 (Unprocessable example names Idempotency-Key reuse), 412 (row changed since read), 409 (same ISIN + same broker).",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 — every components.responses entry has an example (12/12)",
+        "contract-lint.yml example step: 207 ok, 0 failed",
+        "design/backend/layers/layers-detail.json › controller › status_map"
+      ]
+    },
+    "S4-L2-4.2": {
+      "title": "Auth decided before approval",
+      "status": "done",
+      "design": "Authentication is fixed in the contract before any endpoint approval: global security LoopbackNonce (apiKey header X-DKBT-Nonce, per-run single-use nonce, loopback transport only) on 55 of 58 operations; 3 public operations are explicit (security: []): startGmailConnect, startDriveConnect and oauthCallback, because the browser cannot attach the nonce. What each caller may do: there is one caller (the owner's app) with full rights on its own data; no scopes, no roles (DB ADR-0004 one owner). Errors and tests depend on it: 401 authRequired is on all 55 secured operations.",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 › security, components.securitySchemes.LoopbackNonce",
+        "contracts/api_style_selection.json 1_11_output_line",
+        "Security Plan SEC-15/SEC-18 (one source)"
+      ]
+    },
+    "S4-L2-4.3": {
+      "title": "NFR targets named",
+      "status": "done",
+      "design": "Per-call budget (approved by the Developer, D-BE0-1 2026-12-13 and D-BE0-6 2026-12-14): reads p95 ≤ 200 ms / p99 ≤ 500 ms, writes p95 ≤ 300 ms / p99 ≤ 800 ms, fetch p95 ≤ 15 s / p99 ≤ 30 s, measured over 20 runs on the reference phone at the NFR-CAP-001 maximum data set (≤ 500 bonds, 10k ledger rows, 1k alerts). Screen level: warm open ≤ 2.0 s p95, ≤ 3.0 s at max volume. Availability: no server uptime % (local-first, NFR-REL-NA1); 100 % clean start after abnormal exit (NFR-REL-006). The contract file now carries the approved numbers (api_style_selection §1.10 no longer says 'proposed').",
+      "evidence": [
+        "design/backend/inputs/inputs.json › latency_budget, decisions D-BE0-1, D-BE0-6",
+        "contracts/api_style_selection.json §1.10"
+      ]
+    },
+    "S4-L2-4.4": {
+      "title": "Traceability",
+      "status": "done",
+      "design": "57 of 58 operations carry x-feature-ids (feature inventory ids); CR-API-01 closed the 2 gaps of 0.2.9 (updateBond, getBondHistory). The 58th, getHealth, is marked x-infra: true — it serves the health door (layers-detail entry_points) and NFR-REL-006 clean start, not a product feature. Generated reverse trace: design/backend/inputs/ (gen_coverage.py: gaps 0; unused operations: getHealth only, as expected). Audit round 1 fix: gen_coverage.py and gen_plans.py now read a contracts/schemas file that only one operation uses as that operation's own text, so ids written in the 5 moved schemas still trace (requirements linked 55 → 73, features linked 63 → 66, gaps 0); inputs/requirement-screen.json regenerated (fresh).",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 x-feature-ids / x-infra",
+        "design/backend/inputs/coverage-report.md",
+        "design/backend/api-route-plan.json"
+      ]
+    },
+    "S4-L2-4.5": {
+      "title": "Approval recorded",
+      "status": "done (provisional)",
+      "design": "Approvals before code: consumer (Flutter app — front-end lead role held by the Developer), security (Developer, Security Plan owner), tech lead (Developer). All three are recorded PROVISIONAL under the Developer's delegation of 2026-12-14 and wait for the single final sign-off at the end of the backend design. Rule: no apps/backend/src code for the JSON API wave until that sign-off is final (blank or provisional approval = no code).",
+      "evidence": [
+        "approvals table below",
+        "design/backend/locks/s4-api-pass1-v0.1.0.json approver block"
+      ]
+    },
+    "S4-L2-4.6": {
+      "title": "Mock from the spec",
+      "status": "done",
+      "design": "Mock server from the OpenAPI file: `cd contracts && npx @stoplight/prism-cli mock openapi.yaml -p 4311`. Tried 2026-12-14 on 0.3.0: GET /goals with X-DKBT-Nonce → 200 with the contract example; without the nonce → 401; Prefer: code=404 on /goals/{goalId} → the NotFound example. The Flutter team (Developer) builds screens against it before the JSON API wave; Prism also validates requests against the schemas, so a wrong client body fails early. The run is repeatable by anyone with the command above (the log was scratch output and is not kept).",
+      "evidence": [
+        "Prism mock run 2026-12-14 (scratch log, not committed)",
+        "Stoplight Prism docs"
+      ]
+    },
+    "S4-L3-5.1": {
+      "title": "Validation inputs",
+      "status": "done (bounds gaps → batch B 6.14)",
+      "design": "Request bodies: 13 bodies with 103 top-level fields (more when the members of nested Money / date objects are counted) — 54 strings (53 bounded by maxLength / enum / pattern / format), 13 numbers (8 with a maximum), 15 booleans, 21 objects ($ref Money / dates); counted at the top level of each requestBody schema. Shape checks (type, range, format, required, closed object) run in the schema-check middleware (layers-detail pipeline step 5 → 400); business rules (month unique per bond, earlyExit needs exitRemark, endDate after startDate…) run in the service through rules.py (→ 422 or 409). Open item OI-API-01: 6 request fields have no upper bound — createBond.qty, updateBond.qty, moveBond.quantity, createPayment.cycleNumber, updatePayment.cycleNumber (no maximum) and moveBond.goalId (no maxLength); with the path id parameters and Money.amountMinor they are decided in batch B under 6.14 (adding a request bound is a breaking change for oasdiff, so it is decided once, together). qty and quantity are 'number' in the request schemas while the DB stores whole units (DBC-33): the response bond.qty is narrowed to integer (> 0) in 0.3.0; the request side is part of OI-API-01 (6.14).",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 requestBody schemas",
+        "design/backend/layers/layers-detail.json › controller 3.x pipeline, service rules"
+      ]
+    },
+    "S4-L3-5.2": {
+      "title": "Pagination default",
+      "status": "done",
+      "design": "8 collection GETs are cursor-paged with {items, nextCursor} and a bounded limit: getBonds, getBondHistory, browseFacts, getPayments, getPayoutSchedule, getGoals (limit 1..1000, default 100), getAlerts (≤ 200), searchEntities (≤ 100). Cursor = opaque encoded last sort key + id (shared/paging), right for changing data. Filters and sort are named query parameters (view, status, group, sort, q, severity, scope, cy). Unpaged lists are bounded: getWatchMonths ≤ 24; dashboard recentAlerts ≤ 3, holdings ≤ 500; portfolio matrix rows ≤ 500, months/cells/totals ≤ 12 (one calendar year); goal linkedBonds ≤ 500; bond-detail recentReceipts ≤ 3 (500 = NFR-CAP-001 bond ceiling). The rest grow only with the owner's own months of data inside the NFR-CAP-001 data set (returns ledger months, goal months, mini-ledger rows) and are covered by the max-volume read budget test.",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 components.parameters.CursorParam, limit parameters",
+        "contracts/schemas/*.json maxItems",
+        "layers-detail › repository 5.x paging"
+      ]
+    },
+    "S4-L3-5.3": {
+      "title": "Long work",
+      "status": "justified deviation (ADR-BE-0004)",
+      "design": "No endpoint returns 202 + status URL for heavy work. Backup and restore are request-reply with a 5 minute deadline (ADR-BE-0010). The other heavy work is the user-started fetch from providers; ADR-BE-0004 keeps it request-reply with a 30 s deadline (fetch p95 ≤ 15 s) because the app shows a spinner and Retry, there is one user, and the phone engine has no queue worker to poll. Background work (8 jobs) runs on the job door, never in a response path. sendFeedback answers 202 Accepted (put into the outbox; sent later by the outbox job) — the one asynchronous write; it needs no status URL because the outbox state is shown in Settings (retryFeedback).",
+      "evidence": [
+        "design/backend/adr/0004-user-fetch-is-request-reply.json",
+        "layers-detail › cross_cutting jobs"
+      ]
+    },
+    "S4-L3-5.4": {
+      "title": "Field naming locked",
+      "status": "done",
+      "design": "camelCase everywhere: 480 property declarations checked (every properties map in contracts/schemas, shared-conventions $defs, paths and components — a name declared in two places counts twice), 0 not camelCase; query parameters are short camelCase / lower words (q, cy, fy, limit, cursor, scope…). Database snake_case column names never leave the repository (layers-detail 5.x mapper rule).",
+      "evidence": [
+        "contract scan 2026-12-15 (480 property declarations, 0 non-camelCase)",
+        "house rule 'JSON properties camelCase' (api-outline style_guide, lint house-camel-case-properties)"
+      ]
+    },
+    "S4-L3-5.5": {
+      "title": "Date + money formats",
+      "status": "done",
+      "design": "Money = {amountMinor: integer minor units (paise), currency: 'INR' (ISO 4217)} through shared-conventions Money (53 structural $refs in contracts/schemas and 21 in openapi.yaml, examples not counted); never a float. Rates are numbers in percent (couponPercent, expectedYieldPercent), not money. Dates = DateUtc YYYY-MM-DD; instants = DateTimeUtc RFC 3339 UTC; months = YYYY-MM strings.",
+      "evidence": [
+        "contracts/shared-conventions.json $defs Money, DateUtc, DateTimeUtc"
+      ]
+    },
+    "S4-L3-5.6": {
+      "title": "Null vs omit policy",
+      "status": "done (CR-API-01)",
+      "design": "One rule for every success response object: always include — every property is listed in required; a value that is not known is null, never a missing key; fields that cannot be unknown (updatedAt, status, booleans, counts, lists) always carry a value. 0.2.9 mixed the two in 33 schema objects and 5 inline list objects; CR-API-01 made 169 schema properties always-present, moved the 5 inline screen schemas into files, and (audit round 1) added the inline list extras to required: getBonds.counts, browseFacts.total, getGoals.total + counts, getAlerts.counts, getWatchMonths months[].bondCount. Scan: 0 success-response objects with an optional property. The Problem error body is the one stated exception and uses the RFC 9457 omit rule consistently (code, title, status always; type, instance, detail, errors, correlationId only when they apply; none of them nullable). Request bodies use the request rule and say so: a key that is not sent is 'not given' (POST: default / none; PATCH: keep the stored value), null clears a nullable field (5.11).",
+      "evidence": [
+        "contracts/schemas/*.json and inline 2xx schemas in contracts/openapi.yaml (required lists)",
+        "contracts/shared-conventions.json $defs Problem description",
+        "openapi.yaml info.description 0.3.0 note"
+      ]
+    },
+    "S4-L3-5.7": {
+      "title": "Response envelope",
+      "status": "done",
+      "design": "Success bodies are the bare resource (no data/meta wrapper). Lists are {items: [...], nextCursor} and share the item definition with the item GET by $ref: getBonds/getBond → bond.json, getGoals → goal.json, getAlerts/getAlert → alert.json, getPayments → payment.json, browseFacts/getBondFacts → bond-master.json, searchEntities → search-result.json. Screen composites (dashboard, bond detail, goal detail, matrix) are their own named schemas. Errors are always application/problem+json Problem.",
+      "evidence": [
+        "contracts/schemas/*",
+        "house rule 'Every collection GET … returns {items, nextCursor}'"
+      ]
+    },
+    "S4-L3-5.8": {
+      "title": "URL craft",
+      "status": "done",
+      "design": "48 paths, all lowercase, kebab-case segments (listing-status, remove-invalid, read-all, auto-fetch), no file extensions. Nesting depth ≤ 3 segments and at most one parent: /bonds/{bondId}/payments; a payment edited later is flattened to /payments/{paymentId}. No path goes deeper than resource / id / sub-resource.",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 paths (scan 2026-12-14)"
+      ]
+    },
+    "S4-L3-5.9": {
+      "title": "Related links",
+      "status": "justified deviation",
+      "design": "No self / related links in bodies. The only consumer is the bundled Flutter app built from the same contract; it builds URLs from ids with generated client code, and paths are stable within a MAJOR version. Links would add bytes on every list row with no reader. Re-open if a second, independent consumer appears (7.12).",
+      "evidence": [
+        "api-outline consumers (Flutter app 48 operations, browser 2)"
+      ]
+    },
+    "S4-L3-5.10": {
+      "title": "Search + rare actions",
+      "status": "done (two recorded deviations)",
+      "design": "Search is GET /search (query, scope) plus q filters on GET /bonds and GET /facts. Rare actions are POST sub-resources on the item, only where a state change has its own rule: /bonds/{id}/move, /refresh, /listing-status, /remove-invalid, /goals/{id}/archive, /alerts/read-all, /alerts/clear, /prefs/auto-fetch/consent, /prefs/email/test, /about/update/dismiss. Deviation 1 (recorded in api_style_selection 1_path_style_note, Developer 2026-12-03): the action segment sits directly on the item (/goals/{id}/archive), not under /actions/. Deviation 2: searchEntities names its text parameter query while getBonds and browseFacts use q — renaming is breaking for oasdiff, so it is listed for the next MAJOR contract version and not changed in 0.3.0.",
+      "evidence": [
+        "contracts/api_style_selection.json 1_path_style_note",
+        "contracts/openapi.yaml 0.3.0 /search"
+      ]
+    },
+    "S4-L3-5.11": {
+      "title": "PATCH vs PUT",
+      "status": "done (CR-API-01)",
+      "design": "The API has PATCH only, no PUT. Each of the 4 PATCH operations now says in its description: partial update — send only the keys to change; a key not sent keeps its value; null clears a nullable field; server-derived fields are not in the body; optional If-Match → 412.",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 updateBond, updatePayment, updateGoal, updatePrefs descriptions"
+      ]
+    },
+    "S4-L3-5.12": {
+      "title": "Field behaviour marked",
+      "status": "done (one justified difference)",
+      "design": "Required / optional is marked on every property of every request and response schema (responses: all required after 5.6). readOnly vs writeOnly: request and response schemas are separate — server-owned fields (id, updatedAt, derived amounts, health, totals) exist only in response schemas, and request objects are closed (additionalProperties: false), so a client cannot send one; the 2 readOnly marks in goal.json stay as documentation. Difference from the checkpoint text: the server does not silently ignore a server-owned field — it answers 400, because the unknown-field policy (6.15, house rule 'closed request objects') is reject, and silent ignore would hide client bugs. No writeOnly fields exist (no passwords or secrets in bodies).",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 requestBody schemas (additionalProperties: false)",
+        "api-outline style_guide 'Object schemas closed … on requests'"
+      ]
+    },
+    "S4-L3-5.13": {
+      "title": "Enum evolution rule",
+      "status": "done",
+      "design": "Rule: the Flutter client must tolerate an unknown enum value in any response (shows a neutral 'Other' / hides the chip, never crashes) — a contract test case in Stage 7 tests (7.3). States that may grow are enums, not booleans: status, health, checkStatus, identitySource, kind, scope, severity, agency, payoutCycle… Booleans are kept only for true two-way facts (paid, secured, hideAmounts, staleData). Adding a value to a response enum is MINOR with a changelog line; oasdiff reports it as response-property-enum-value-added, which the CI breaking check treats as a reviewed warning (set in batch D, 8.x). Removing or renaming a value is MAJOR.",
+      "evidence": [
+        "contracts/shared-conventions.json enums",
+        "contracts/changelog.json rules"
+      ]
+    },
+    "S4-L3-5.14": {
+      "title": "Opaque string IDs",
+      "status": "done",
+      "design": "API ids are opaque strings: a type prefix + '_' + the row's ULID text key (DB ADR-0002, 26 chars): bnd_ (bond position), pay_ (monthly payment), gol_ (goal), alr_ (alert). The repository mapper adds the prefix on the way out and checks + strips it on the way in; a wrong prefix or shape is 404 (never reveals another type). ULIDs are random after the time part, never sequential row numbers, and SQLite rowid is never exposed. This follows the contract's own rule (shared-conventions x-conventions.ids 'opaque prefixed strings') and the pass 1 style guide. The contract examples still use placeholder ids ('sample'); the shared Id $def with the pattern ^(bnd|pay|gol|alr)_[0-9A-HJKMNP-TV-Z]{26}$ is part of OI-API-01 (batch B, 6.14).",
+      "evidence": [
+        "contracts/shared-conventions.json x-conventions.ids",
+        "design/db/conventions.md (ULID TEXT keys)",
+        "layers-detail › repository mapper rule"
+      ]
+    },
+    "S4-L3-5.15": {
+      "title": "RFC 3339 timestamps",
+      "status": "done",
+      "design": "Instants are DateTimeUtc (format date-time, UTC with Z, e.g. 2026-12-03T10:00:00Z); dates are YYYY-MM-DD. No epoch numbers in bodies: the repository converts the DB's millisecond INTEGER timestamps. CR-API-01 fixed the one epoch value in headers: X-RateLimit-Reset is now seconds until reset (a delta, as in the IETF RateLimit draft) on all 12 rate-limited responses. Retry-After is HTTP delay-seconds (RFC 9110), which is the standard form. No durations are sent.",
+      "evidence": [
+        "contracts/shared-conventions.json DateTimeUtc",
+        "contracts/openapi.yaml 0.3.0 RateLimited headers"
+      ]
+    },
+    "S4-L3-5.16": {
+      "title": "Large numbers safe",
+      "status": "done",
+      "design": "No 64-bit ids (ids are strings, 5.14). Money is integer paise: the NFR-CAP-001 data set (≤ 500 bonds) keeps every total far below 2^53 − 1 (≈ 9 × 10^15 paise = ₹ 90 lakh crore), so the number is exact in Dart and in JavaScript. Exact decimals: rates are percent numbers for display, never used for money arithmetic (money is integers). The 2^53 − 1 ceiling on Money.amountMinor is written into the contract with OI-API-01 (6.14).",
+      "evidence": [
+        "contracts/shared-conventions.json Money",
+        "NFR-CAP-001"
+      ]
+    },
+    "S4-L3-5.17": {
+      "title": "Empty collections",
+      "status": "done",
+      "design": "Every array in every response is required and not nullable (contract scan: 22 array property declarations in success responses — 11 distinct names — none nullable); an empty list is 200 with []. A list on a missing parent (payments of an unknown bond) is 404 for the parent, not an empty list.",
+      "evidence": [
+        "contract scan 2026-12-14"
+      ]
+    },
+    "S4-L3-5.18": {
+      "title": "Bulk operations",
+      "status": "not applicable",
+      "design": "No batch endpoints: no request body takes an array of items (contract scan). The two 'all' actions (/alerts/read-all, /alerts/clear) act on the owner's whole set with no item list, so there is no per-item result to report.",
+      "evidence": [
+        "contract scan 2026-12-14 (0 array request fields)"
+      ]
+    },
+    "S4-L3-5.19": {
+      "title": "Compression + charset",
+      "status": "done (compression: justified deviation)",
+      "design": "JSON is UTF-8 only (RFC 8259; media types application/json and application/problem+json without other charsets). No response compression: the API runs on loopback inside the phone, so bytes never cross a network; compressing would only spend CPU from the 200 ms read budget. Re-open if the engine ever serves another device.",
+      "evidence": [
+        "contracts/api_style_selection.json (loopback transport)"
+      ]
+    },
+    "S4-L3-5.20": {
+      "title": "Not a database mirror",
+      "status": "done",
+      "design": "Resources are shaped for screens, not tables: Bond joins bond_position + bond_instrument + holding facts; DashboardSummary, BondDetail, GoalDetail and PortfolioMatrix are composite reads for one screen each; Lookup is a fetch preview with provenance chips. Column names (snake_case), ULID keys (prefixed instead), millisecond INTEGER timestamps (RFC 3339 instead), row_version (ETag instead) and STRICT types never appear in the API.",
+      "evidence": [
+        "design/backend/layers/layers-detail.json › repository mapper rule",
+        "contracts/schemas/*"
+      ]
+    },
+    "S4-L4-6.1": {
+      "title": "Error cases",
+      "status": "done",
+      "design": "Every status in the contract has one cause and one raising layer (no orphan errors). 400 validationError — malformed JSON, schema failure, bad query value, missing or non-UUID Idempotency-Key → schema-check / idempotency middleware; on oauthCallback a missing or wrong state, a failed PKCE check or a provider error → OauthService (its contract lists 302/400/500 only). 401 authRequired — nonce missing or wrong → nonce guard (never on the three public OAuth operations). 404 notFound — unknown route (central handler), or an id path parameter that is unknown, malformed, too long or of the wrong prefix → mapper / repository returns none, service raises NotFound. 405 — method not listed → central handler (werkzeug MethodNotAllowed) with Allow. 406 — Accept excludes JSON → content-type middleware. 409 conflict — same ISIN + broker (B1 trigger / uq index), held-bond delete refused, row changed between read and write without If-Match (row_version) → service / repository. 412 conflict — If-Match not equal to the current ETag → service before the write. 413 / 415 validationError → content-type and size middleware. 422 validationError — business rule broken (rules.py) → service; Idempotency-Key reused with another body → idempotency middleware. 429 rateLimited → rate-group middleware. 500 internalError → central handler catch-all. 502 fetchFailed → gateway raises UpstreamFailed, service passes it up. 302 (OAuth redirects) → OauthService. Each status is a row of contracts/layer_contract.json 6_exception_map (11 rows after CR-API-01, 405 included), the one table the central handler maps with; 302 is a normal OauthService answer, not an error row.",
+      "evidence": [
+        "contracts/layer_contract.json 6_exception_map (11 rows after CR-API-01)",
+        "design/backend/layers/layers-detail.json › controller › status_map",
+        "design/backend/errors-logs/errors-and-logs.json"
+      ]
+    },
+    "S4-L4-6.2": {
+      "title": "Authorization",
+      "status": "done",
+      "design": "Who may call: only the owner's app, proven by the loopback nonce, on 55 operations; the three OAuth browser redirects (startGmailConnect, startDriveConnect, oauthCallback) are public by design and protected by PKCE verifier + state. On whose records: there is one owner and no tenancy (DB ADR-0004), so every row is the caller's; BOLA (object-level) has no second principal to protect against. Object checks still run in the service: the target exists, belongs to the expected parent (a payment of this bond, a bond linked to this goal) and is in an allowed state (held bonds cannot be deleted, archived goals cannot be edited). Field checks: the request objects are closed and list only the fields the user may set; locked fields (auto-fetch while 'coming soon', ISIN after apply) are refused by the service.",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 security / security: []",
+        "layers-detail › controller 3.5 (nonce), service 4.x checks",
+        "DB ADR-0004 one owner"
+      ]
+    },
+    "S4-L4-6.3": {
+      "title": "RFC 9457 body",
+      "status": "done",
+      "design": "Every 4xx/5xx response in the contract uses application/problem+json with the shared Problem (house rule, lint house-problem-json-errors). Problem fields: type (URI), title, status, detail, instance, errors[] for field problems, correlationId (= the request id) and code (stable machine code, 6.8). Never stack traces, SQL, file paths, ISINs or amounts (SEC-09): the central handler builds the body from the error class only; the exception text goes to the log, not to the client.",
+      "evidence": [
+        "contracts/shared-conventions.json $defs Problem",
+        "contracts/openapi.yaml 0.3.0 components.responses"
+      ]
+    },
+    "S4-L4-6.4": {
+      "title": "Idempotency-Key on unsafe writes",
+      "status": "done",
+      "design": "All 31 POST/PATCH operations require the Idempotency-Key header (UUID v4, shared-conventions IdempotencyKey). The client generates it once per user action and re-sends it on retry; the server never makes one. Server: replay store (key → body hash + stored answer, 24 h; a body with a password is hashed with a key made at start and the password is never kept) in the idempotency middleware; same key + same body → the stored answer; same key + different body → 422; durable database backstops on the 6 create paths (B1 trigger, uq_monthly_payment_1, uq_goal_1, uq_feedback_outbox_idempotency_key, uq_alert_1, uq_job_run_1). DELETE /bonds/{id} is idempotent by nature (second delete → 404) and takes no key.",
+      "evidence": [
+        "contracts/shared-conventions.json x-conventions.idempotency_key",
+        "layers-detail › S3-L2-3.14"
+      ]
+    },
+    "S4-L4-6.5": {
+      "title": "Concurrency",
+      "status": "done (CR-API-01)",
+      "design": "ETag = a quoted string of the row's row_version (weak validators not used). It is returned on getBond, getGoalDetail, getPrefs, the three 201s and the four PATCH 200s. The four PATCH operations accept If-Match; a different value → 412 PreconditionFailed and nothing changes. If-Match is optional, not required (no 428): the app sends it from the screen that read the item; a call without it still cannot lose an update, because the service reads and writes the row inside one BEGIN IMMEDIATE transaction (no other writer in between). 409 Conflict is only for database-rule refusals and is declared on every write a rule can refuse (corrected in Stage 3, CX-S3-3; contract 0.3.1 CR-API-02 added 409 to updateBond, createGoal, updateGoal). All documented in the contract (headers + components.responses.PreconditionFailed).",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 updateBond / updatePayment / updateGoal / updatePrefs",
+        "layers-detail › repository optimistic locking"
+      ]
+    },
+    "S4-L4-6.6": {
+      "title": "Rate limit",
+      "status": "done (one justified deviation)",
+      "design": "22 operations can answer 429 rateLimited with Retry-After + X-RateLimit-Limit / Remaining / Reset (CR-API-01 added the headers to the shared response). Groups follow SEC-18 (numbers live in the Security Plan, one source): the strict groups are the ones that reach outside the phone — provider fetch (refreshBondFacts, lookupIsin, applyLookup, refreshWatchlist, triggerSync, autoFetchSync, getBondFacts, browseFacts, and moveBond, which verifies the holding against the depository before it saves — hence its 429 and 502), e-mail (testEmailAlert), password tries (restoreBackup and checkExtraLock: a growing wait after five wrong passwords) and update check (checkUpdates), with the DS-05 60-second cooldown. Read groups (dashboard, lists, prefs, about) have a loose limit against a runaway client loop. Justified deviation from 'stricter on writes': plain local writes (create / update / delete with no outside call) have no rate group: they are one-row SQLite transactions protected by the nonce and the Idempotency-Key, so a limit would only block the user. Every 429 is logged once as a warning event rate_limited with operation and group (never the body) — abuse visible in the local log (Stage 7).",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 429 responses",
+        "contracts/api_style_selection.json 1.7_rate_limit_tiers",
+        "design/backend/inputs/inputs.json DS-05"
+      ]
+    },
+    "S4-L4-6.7": {
+      "title": "OWASP API Top 10 pass",
+      "status": "done",
+      "design": "API1 BOLA: one owner, no other principal; ids opaque and prefixed (5.14); object checks in the service (6.2). API2 broken auth: per-run nonce in a header, loopback only, constant-time compare; OAuth with PKCE + state. API3 object-property authz: closed request objects; responses screen-shaped (6.12). API4 resource consumption: 64 KiB body cap, bounded strings and lists, limit caps on paging, rate groups, deadlines 5/10/30 s, backup and restore 5 min. API5 function-level authz: no admin functions exist. API6 sensitive flows: see 6.18. API7 SSRF: provider URLs are fixed in the gateways, never taken from a request. API8 misconfiguration: loopback bind, no CORS, no-store, safe Problem bodies. API9 inventory: one contract file, 58 operations, oasdiff on every change. API10 unsafe consumption: gateways validate and map every fetched page/JSON before use (Stage 6).",
+      "evidence": [
+        "OWASP API Security Top 10 2023",
+        "layers-detail › errors_absent, cross_cutting"
+      ]
+    },
+    "S4-L4-6.8": {
+      "title": "Stable error codes",
+      "status": "done",
+      "design": "Every Problem carries code from one enum: validationError, notFound, conflict, rateLimited, fetchFailed, authRequired, internalError (shared-conventions ErrorCode). The Flutter client branches on status + code, never on title or detail text. Codes are versioned with the contract: adding a code is MINOR (clients must tolerate an unknown code → treat as internalError), renaming or removing is MAJOR. CR-API-01 added no code: 412 uses conflict; 406/413/415/422 use validationError.",
+      "evidence": [
+        "contracts/shared-conventions.json $defs ErrorCode"
+      ]
+    },
+    "S4-L4-6.9": {
+      "title": "400 vs 422 policy",
+      "status": "done (CR-API-01)",
+      "design": "One split for the whole API, written in the contract (info.description) and in layer_contract 6_exception_map: 400 = the request cannot be read or fails the schema (bad JSON, wrong type, missing field, pattern, bounds, unknown field, bad header). 422 = the request is well formed and passes the schema, but breaks a business rule (end before start, payment month already recorded, earlyExit without exitRemark…) or reuses an Idempotency-Key with a different body. All 13 writes with a body list both 400 and 422.",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 info.description, components.responses.Unprocessable",
+        "contracts/layer_contract.json 6_exception_map"
+      ]
+    },
+    "S4-L4-6.10": {
+      "title": "Retry guidance in contract",
+      "status": "done (CR-API-01)",
+      "design": "Written in the contract (info.description, 'Retry guidance'): retryable: 429 (wait Retry-After, then retry), 502 (fetch retries are user-started only — the user taps Retry; the app never re-fetches in a loop) and a write that timed out or lost its answer (the app retries it with the SAME Idempotency-Key, up to 3 times with backoff 1 s, 2 s, 4 s plus jitter, inside the 10 s save budget's Retry flow) (inputs.json client_behaviour). 409 → read the item again, then the user decides. 412 → read again. Never retry 400, 401, 404, 405, 406, 413, 415, 422. 500 → no automatic retry; the user may try again. 503 is not used (the engine runs inside the app; if it is down there is no HTTP answer at all, handled by the app's start-up check of /health).",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 info.description"
+      ]
+    },
+    "S4-L4-6.11": {
+      "title": "Transport + token safety",
+      "status": "done (HTTPS: justified deviation)",
+      "design": "HTTPS: not used — the engine binds only to 127.0.0.1 inside the phone, so traffic never leaves the device; a certificate for loopback would add no protection against anything that can already read the app's memory. Recorded in the contract (servers: http://127.0.0.1:5000, 'Loopback only (SEC-18)') and re-opened if the API is ever exposed beyond loopback. Token: the nonce is only in the X-DKBT-Nonce header, never in a URL or query; logs never print it. The OAuth callback's code and state are in the query because Google's redirect puts them there (RFC 6749); they are single-use and never logged. CORS: none — no Access-Control-* headers, so a web page cannot call the engine from a browser (api_style_selection 1.8).",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 servers",
+        "contracts/api_style_selection.json 1.8_cors_policy, 1.4_auth_scheme"
+      ]
+    },
+    "S4-L4-6.12": {
+      "title": "Field allowlist + no mass assignment",
+      "status": "done",
+      "design": "Request: each operation has its own closed request schema (additionalProperties: false) → the controller turns it into a typed input record (schemas.<Op>Request.to_input) → the service copies only named fields into the domain record; a request object is never bound to a database row. Response: screen-shaped schemas (5.20) — no internal columns, no keys, no row_version (sent as ETag), no secrets (Google tokens stay in app_settings and are never returned; prefs shows only connected yes/no).",
+      "evidence": [
+        "layers-detail › controller action_shape, repository mapper",
+        "contracts/openapi.yaml 0.3.0 request schemas"
+      ]
+    },
+    "S4-L4-6.13": {
+      "title": "Authn method recorded",
+      "status": "done",
+      "design": "Inbound: API key style — LoopbackNonce, a per-run single-use nonce in the X-DKBT-Nonce header (SEC-15/SEC-18), the only scheme in the contract. No user login (one owner on their own phone; the phone lock / optional biometric lock is the user gate). Outbound to Google: OAuth 2.0 authorization code with PKCE (RFC 7636) and state, for Gmail send only. NIST SP 800-63B password rules do not apply (no passwords).",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 components.securitySchemes",
+        "contracts/api_style_selection.json 1.4_auth_scheme"
+      ]
+    },
+    "S4-L4-6.14": {
+      "title": "Input bounds",
+      "status": "done (OI-API-01 decided)",
+      "design": "Body: ≤ 64 KiB on every write (413). Strings: top-level request-body string fields = 25 written inline (24 bounded by maxLength / enum / pattern / format; the 25th is moveBond.goalId) + 29 that $ref a shared string type (Isin pattern, date formats, enums — all bounded); arrays: none in requests; paging limit ≤ 1000 (alerts ≤ 200, search ≤ 100). OI-API-01 decision: the 6 unbounded request fields and the id path parameters get these bounds — qty and quantity are whole numbers 1..10 000 000 (DBC-33 — the DB stores INTEGER; the response bond.qty is already integer in 0.3.0), cycleNumber 1..1200 (100 years of monthly cycles), goalId in a body ≤ 30 characters (prefix + 26-character ULID), Money.amountMinor ≤ 9 007 199 254 740 991 (2^53 − 1). In 0.3.0 they are written in the contract text (info.description, 'Request bounds') and checked by the service (→ 422), because adding a bound to a request schema is a 'tighten type' change that the contract rules make MAJOR + 12-month deprecation. They move into the schemas (maximum / maxLength / Id pattern) in the next MAJOR contract version together with OI-API-02. Id path parameters are deliberately not part of this 422 rule: an id that is too long, malformed, of the wrong prefix or unknown answers 404 notFound with one body (6.17), and stays so at the next MAJOR (no schema pattern on path ids, so the schema check cannot turn it into 400). Other inputs outside OI-API-01: If-Match is compared with the current ETag, so a value over 64 characters can never match → 412; oauthCallback query values (code ≤ 512, state ≤ 128, error ≤ 64) → 400, its documented error. All written in info.description 'Request bounds'.",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 info.description 'Request bounds'",
+        "contracts/changelog.json rules"
+      ]
+    },
+    "S4-L4-6.15": {
+      "title": "Unknown-field policy",
+      "status": "done",
+      "design": "One rule everywhere: unknown request fields are rejected with 400 validationError (every request object has additionalProperties: false; house rule 'closed request objects', lint house-closed-request-objects). Unknown query parameters are ignored (standard HTTP practice; they cannot change any action). Responses are closed too, so the contract test notices an extra field the server would leak.",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 request schemas",
+        "api-outline style_guide"
+      ]
+    },
+    "S4-L4-6.16": {
+      "title": "Runtime schema validation",
+      "status": "done",
+      "design": "The schema-check middleware (pipeline step 5) validates every request (path, query, headers, body) against contracts/openapi.yaml at runtime with a validator built from the file itself — library chosen here in Stage 2, as layers-detail 3.2 says: openapi-core (OpenAPI 3.1 request and response validation for Flask/werkzeug, built on jsonschema Draft 2020-12); its version is pinned with the other dependencies in Stage 8 Runtime; hand-written checks exist only for business rules and for the OI-API-01 bounds until the next MAJOR. Contract tests (Schemathesis, contract check step 4) also validate every response against the schemas.",
+      "evidence": [
+        "layers-detail › controller pipeline step 5 (3.2)",
+        "contracts/openapi.yaml 0.3.0 info.description contract check order"
+      ]
+    },
+    "S4-L4-6.17": {
+      "title": "No resource enumeration",
+      "status": "done",
+      "design": "403 is never used. An id the caller cannot see does not exist for it: unknown id, wrong prefix or a malformed id → 404 notFound with the same title and detail for every case, so nothing about other rows leaks. With one owner there is no 'exists but not yours' case.",
+      "evidence": [
+        "layers-detail › controller 3.8 (401 vs 403)"
+      ]
+    },
+    "S4-L4-6.18": {
+      "title": "Sensitive business flows protected",
+      "status": "done",
+      "design": "No sign-up, checkout, voucher or booking flows. The flows that could be abused by automation are the ones that reach third parties: provider fetches (scraping limits / bans — SEC-18 cooldowns, DS-05 robots.txt + token bucket + 60 s cooldown), test e-mail (rate group) and feedback send (outbox; the outbox job sends at a fixed pace, limits set in Stage 6 integrations). All need the per-run nonce, so automation would need code inside the app process. Destructive flows (delete bond, clear alerts, disconnect Gmail) need an explicit confirm in the app and are single-row or owner-wide, never cross-account.",
+      "evidence": [
+        "contracts/third_party_contract.json",
+        "design/backend/inputs/inputs.json DS-05"
+      ]
+    },
+    "S4-L4-6.19": {
+      "title": "Method + media errors",
+      "status": "done (CR-API-01)",
+      "design": "405 with an Allow header for any unlisted method on a listed path (components.responses.MethodNotAllowed). 406 when Accept excludes application/json and application/problem+json (components.responses.NotAcceptable). 415 when a body is not application/json (listed on the 17 body operations). 405 and 406 can happen on every operation, so they are stated once for all operations in info.description instead of being repeated 58 times; Spectral therefore reports the two components as 'unused' (accepted warnings).",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 components.responses MethodNotAllowed, NotAcceptable, UnsupportedMediaType"
+      ]
+    },
+    "S4-L5-7.1": {
+      "title": "Transactions",
+      "status": "done",
+      "design": "One request = at most one unit of work, opened by the service (BEGIN IMMEDIATE, single writer), joined by called services through ctx.tx, committed once at the service boundary. What commits together, per write family: createBond — issuer_company + bond_instrument + bond_position + watchlist_entry + change_log; moveBond — the depository verification fetch first (no transaction open), then holding + the payout schedule (monthly_payment × N) + bond_position + watchlist_entry.moved_at + change_log ('moved') in one commit; holding, monthly_payment and bond_position are written through PortfolioService inside WatchlistService's unit of work (DB W2; service-layer-plan WatchlistService.writes_via_service); createPayment / updatePayment — monthly_payment (an Early exit also deletes the later unrecorded schedule rows) + change_log ('paymentRecorded') (DB W3, L4 'Record payment'); createGoal / updateGoal / archiveGoal — goal only (change_log records position actions only: bond_position_id is NOT NULL and action_code is saved / moved / fieldFilled / limitOverride / paymentRecorded) (DB W7); a fetch — fetch_run + source_snapshot rows + the merged bond_instrument + instrument_change rows in one short merge transaction after the network part (DB W4) (never a transaction open during a network call). Outside the unit, eventually consistent: alerts raised by jobs, the feedback outbox send, e-mail alerts, the midnight purge and the watchlist expiry (off in version 1, DBC-11; designed for DBC-H2) (jobs, each its own unit). The Idempotency-Key answer is stored after the commit; a crash between commit and store is covered by the database backstops (6.4).",
+      "evidence": [
+        "design/backend/layers/layers-detail.json › service 4.3 unit of work, repository S3-L2-5.10",
+        "design/backend/adr/0004-user-fetch-is-request-reply.json",
+        "design/db/inputs/inputs_baseline.md §7 W1–W7",
+        "design/db/schema.sql change_log constraints",
+        "design/backend/service-layer-plan.json WatchlistService"
+      ]
+    },
+    "S4-L5-7.2": {
+      "title": "Logging",
+      "status": "done",
+      "design": "One JSON line per event in app-private storage with ts (RFC 3339 UTC), level, requestId (= Problem.correlationId), layer, feature, event, durationMs and code for errors. One 'request' event per call (operationId, status, durationMs), one log line per error (central handler), fetch events (source, result, wait applied), job events (start, end, counts). Never logged: amounts, ISINs, the loopback nonce, Google tokens, e-mail addresses — and request / response bodies (Stage 1 handoff HO-S7-01 adds 'request bodies' to the never-logged list in Stage 7). Retention ≤ 7 days / 5 MB (NFR).",
+      "evidence": [
+        "design/backend/errors-logs/errors-and-logs.json › logs",
+        "design/backend/layers/layers-detail.json › handoffs HO-S7-01"
+      ]
+    },
+    "S4-L5-7.3": {
+      "title": "Tests",
+      "status": "done",
+      "design": "Per layer: unit — services and rules.py with fake repositories and gateways (marker unit, ~70 %); integration — repositories against a real SQLite file built from design/db/schema.sql (marker integration, ~20 %); contract / end-to-end — every endpoint against contracts/openapi.yaml (marker web, ~10 %): Schemathesis generates requests from the spec and validates every response, plus hand-written cases for the cases the generator cannot see — 400 vs 422, 409, 412 with a stale If-Match, Idempotency-Key replay and reuse, 404 for malformed / wrong-prefix ids, unknown enum value tolerated by the client (5.13), and the request bounds of OI-API-01. Gateways are tested against recorded provider fixtures (contracts/schemas/provider).",
+      "evidence": [
+        "design/backend/layers/layers-detail.json › enforcement S3-L6-10.4 test pyramid",
+        "contracts/openapi.yaml info.description contract check order"
+      ]
+    },
+    "S4-L5-7.4": {
+      "title": "Performance",
+      "status": "done",
+      "design": "Hot paths (inputs.json hot_paths) and their index support (DB query list Q1–Q12, design/db/inputs/inputs_baseline.md §7, physical indexes design/db/physical/P3_indexes.md): getDashboard — Q3 next payouts ix_monthly_payment_open, Q4 returns ledger: a full scan of paid rows on purpose (GROUP BY month, ≤ 120 groups; an index made it slower and was rejected in P3 §3; measured 12.6 ms); getBonds — Q12 watchlist: scan of watchlist_entry (moved_at IS NULL, ≤ 500 rows), then bond_position by its primary key (sqlite_autoindex_bond_position_1, id = ?); getAlerts — Q6 ix_alert_raised_at; getSyncState — Q10 uq_fetch_run_started_at; getCashflowMatrix — Q2 payout_month range on uq_monthly_payment_1; getPayments — Q5 holding_id on uq_monthly_payment_1; getBondHistory — Q8 uq_change_log_1 / uq_instrument_change_1; lookupIsin — Q9 uq_bond_instrument_isin; createBond duplicate check — Q1 ix_issuer_company_normalised_name; getGoalDetail — Q11 ix_bond_position_goal_id. Budget: reads p95 ≤ 200 ms, writes ≤ 300 ms (4.3), measured at the NFR-CAP-001 maximum data set (7.11).",
+      "evidence": [
+        "design/backend/inputs/inputs.json › hot_paths, latency_budget",
+        "design/db/inputs/inputs_baseline.md §7 (Q1–Q12)",
+        "design/db/schema.sql indexes",
+        "design/db/physical/P8_measured_baseline.md (measured plans Q1–Q12)"
+      ]
+    },
+    "S4-L5-7.5": {
+      "title": "Versioning",
+      "status": "done",
+      "design": "Strategy chosen: no version in the path or a header; the contract carries SemVer in info.version (now 0.5.0), and every change is checked by oasdiff and logged in contracts/changelog.json. Additive = MINOR, stays in the same API; breaking (remove / rename a field, tighten a type, change the error shape) = MAJOR. Why no /v1 path: the API and its only consumer ship inside the same Android package and are always the same build, so two live versions never meet; a path version would add a segment to 58 operations with nothing to route. The engine reports its contract version in GET /health (version) and the app compares it at start-up. Re-open (path /v2) only if a second, independently released consumer appears (7.12).",
+      "evidence": [
+        "contracts/changelog.json rules",
+        "contracts/openapi.yaml 0.3.0 info.version, getHealth",
+        "contracts/api_style_selection.json 1.3"
+      ]
+    },
+    "S4-L5-7.6": {
+      "title": "Deprecation",
+      "status": "done (headers: applies only after a split release)",
+      "design": "Rule recorded: a field or operation to be removed is first marked deprecated: true in the contract, gets a changelog line with the replacement, and the server sends Deprecation (RFC 9745) and Sunset (RFC 8594) headers on it; it is removed only in the next MAJOR, at least 12 months later (contracts/changelog.json rules). Today nothing is deprecated, and because app and engine release together the headers matter only if the two are ever released separately — the rule is kept so that MAJOR bumps stay honest (OI-API-02 rename will use it).",
+      "evidence": [
+        "contracts/changelog.json rules (12-month window)"
+      ]
+    },
+    "S4-L5-7.7": {
+      "title": "Distributed tracing",
+      "status": "not applicable",
+      "design": "There are no service hops: the engine is one process inside the app, and its outside calls go to third-party sites that do not take our trace headers. The request id (ULID) is the correlation id end to end — created by the Request ID middleware, carried in RequestContext to services, repositories and gateways, written on every log line and returned as Problem.correlationId. W3C traceparent / OpenTelemetry are re-opened only if the engine ever calls a service of ours over the network.",
+      "evidence": [
+        "design/backend/layers/layers-detail.json › controller 3.10 correlation id"
+      ]
+    },
+    "S4-L5-7.8": {
+      "title": "Runtime metrics",
+      "status": "done (local, no dashboard server)",
+      "design": "Golden signals are kept on the phone in shared/metrics (structure.json already lists it): per operationId request count, error count by code, duration (p95 / p99 over the last 200 calls) and saturation (time waiting for the single-writer lock, open fetches). They are written to the daily metrics_summary line of the local log (CX-S7-1; an in-app view is open item OI-S7-01); there is no server to send them to and no telemetry leaves the phone (privacy). Fetch success per Data Source is part of it (inputs.json observability needs).",
+      "evidence": [
+        "design/backend/inputs/inputs.json observability needs",
+        "tools/structure/structure.json shared/metrics"
+      ]
+    },
+    "S4-L5-7.9": {
+      "title": "SLO recorded",
+      "status": "done",
+      "design": "Latency SLO = the approved per-call budget (4.3): reads p95 ≤ 200 ms / p99 ≤ 500 ms, writes p95 ≤ 300 ms / p99 ≤ 800 ms, fetch p95 ≤ 15 s / p99 ≤ 30 s, over 20 runs on the reference phone at the maximum data set. Availability SLO = 100 % clean engine start after an abnormal exit (NFR-REL-006); no uptime % (local-first). Owner: the Developer. Error budget: a release fails the gate (8.x) when a measured p95 / p99 is over budget, or when the error rate of the release test run is over 0 % for non-fetch operations; fetch failures from providers are expected and only counted.",
+      "evidence": [
+        "design/backend/inputs/inputs.json latency_budget, decisions D-BE0-1, D-BE0-6"
+      ]
+    },
+    "S4-L5-7.10": {
+      "title": "Test stages named",
+      "status": "done (adapted to an on-device app)",
+      "design": "On every PR: file checks (OpenAPI validate + Spectral, example validation, oasdiff), unit tests and the layer-guard job. On merge to feat: integration (SQLite) + contract (Schemathesis against the engine started locally in CI). Before a release (the 'staging' of this app): the APK on the reference phone — functional run, the max-volume load run (7.11) and the security checks of the Security Plan. In production: no synthetic checks (there is no server to probe); the app's start-up /health check and the local metrics take that place.",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 info.description contract check order",
+        "design/backend/layers/layers-detail.json › enforcement layer-guard"
+      ]
+    },
+    "S4-L5-7.11": {
+      "title": "Load test at 2–3× peak",
+      "status": "done (adapted)",
+      "design": "Peak for one user = a screen open (2–3 calls) and a few writes a minute. The release run drives 3× that peak — 9 reads/s for 60 s plus a write every 2 s — on the reference phone with the NFR-CAP-001 maximum data set (500 bonds, 10k ledger rows, 1k alerts, 5k cache rows), and records p95 / p99 per operation against the budget (7.9) in the release record; fetch operations are measured separately against recorded fixtures so provider speed does not count.",
+      "evidence": [
+        "design/backend/inputs/inputs.json latency_budget measurement",
+        "NFR-CAP-001"
+      ]
+    },
+    "S4-L5-7.12": {
+      "title": "Consumer-driven contracts",
+      "status": "not applicable (one consumer)",
+      "design": "There is one consumer, the Flutter app, built from the same contract file in the same repository; the 2 browser operations are OAuth redirects with no client code. Pact is not used. Trigger to re-open: a second consumer (for example a desktop or web client) or a separately released app.",
+      "evidence": [
+        "api-outline consumers"
+      ]
+    },
+    "S4-L5-7.13": {
+      "title": "API changelog",
+      "status": "done",
+      "design": "Every contract change has a line in contracts/changelog.json (version, date, author, change, breaking) and a section in contracts/CHANGELOG.md for people; 0.3.0 is the latest. It pairs with 7.5 (SemVer + oasdiff) and 7.6 (deprecation rule). The CI breaking check fails a PR whose change is breaking without a MAJOR bump and a changelog line (set in batch D, 8.x).",
+      "evidence": [
+        "contracts/changelog.json",
+        "contracts/CHANGELOG.md"
+      ]
+    },
+    "S4-L5-7.14": {
+      "title": "Long-running operation pattern",
+      "status": "justified deviation (ADR-BE-0004)",
+      "design": "No operation resource with polling. Backup and restore have 5 minutes (ADR-BE-0010). The longest other call is a user-started fetch, synchronous with a 30 s deadline (p95 ≤ 15 s), because one user waits on one screen with a spinner and Retry (ADR-BE-0004). Its time to complete is measured (fetch durationMs in the log and the local metrics, 7.8). Background jobs report through GET /sync (state, last run) instead of per-job operation resources. Re-open if a fetch p95 goes over 15 s.",
+      "evidence": [
+        "design/backend/adr/0004-user-fetch-is-request-reply.json",
+        "contracts/openapi.yaml 0.3.0 getSyncState"
+      ]
+    },
+    "S4-L5-7.15": {
+      "title": "Conditional GET",
+      "status": "justified deviation",
+      "design": "GETs answer Cache-Control: no-store and no 304: reads are fresh SQLite reads on the same phone (well inside 200 ms), and a stale cached answer would show wrong money figures. ETag exists only for If-Match on writes (6.5). Recorded in api_style_selection 1.9 (Developer 2026-12-03, updated for 0.3.0).",
+      "evidence": [
+        "contracts/api_style_selection.json 1.9_cache_policy_get"
+      ]
+    },
+    "S4-L5-7.16": {
+      "title": "Rate limits per consumer",
+      "status": "done (single consumer and tier)",
+      "design": "One consumer and one tier (api_style_selection 1.7: single global tier, no free / paid split). The limits are per operation group (6.6) and published in the contract through the 429 response headers clients will see (Retry-After, X-RateLimit-Limit / Remaining / Reset); the numbers live in the Security Plan SEC-18 (one source).",
+      "evidence": [
+        "contracts/api_style_selection.json 1.7_rate_limit_tiers",
+        "contracts/openapi.yaml 0.3.0 RateLimited"
+      ]
+    },
+    "S4-L5-7.17": {
+      "title": "Chattiness checked",
+      "status": "done",
+      "design": "First load per main screen (every screen that shows the shared sync chip in its top bar also reads GET /sync — inputs.json hot_paths; About and the Search sheet have no sync chip): Dashboard — getDashboard + getSyncState = 2; Watchlist — getBonds (view=watch) + getWatchMonths + getSyncState = 3; Portfolio — getBonds (view=portfolio) + getCashflowMatrix + getSyncState = 3; Bond detail — getBondDetail + getSyncState = 2; Goals — getGoals + getSyncState = 2; Goal detail — getGoalDetail + getSyncState = 2; Alerts — getAlerts + getSyncState = 2; Search — searchEntities on submit; Settings — getPrefs + getSyncState = 2; first start after an installation — listBackups after the owner connects Drive = 1; About — getAbout = 1. No screen needs a call per list row: list items already carry what the row shows (payoutBlock, status, rating on Bond; health, paceText on Goal), and the detail screens are composite reads (5.20). Maximum 3 calls on first load.",
+      "evidence": [
+        "contracts/schemas/dashboard-summary.json, bond-detail.json, goal-detail.json, portfolio-matrix.json",
+        "design/backend/inputs/inputs.json hot_paths"
+      ]
+    },
+    "S4-L6-8.1": {
+      "title": "OpenAPI file updated",
+      "status": "done",
+      "design": "contracts/openapi.yaml is at 0.3.0 (info.version pinned, SemVer), updated through CR-API-01 for every Stage 2 decision and reviewed by both auditors in rounds 1–5 of this pass. Shared files changed in the same revision: shared-conventions.json, schemas/*.json (5 new), layer_contract.json, api_style_selection.json, changelog.json, CHANGELOG.md.",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0",
+        "design/backend/api/api-detail.json › contract_revision"
+      ]
+    },
+    "S4-L6-8.2": {
+      "title": "Lint green",
+      "status": "done (CI rule set extended)",
+      "design": "Spectral runs in CI (.github/workflows/contract-lint.yml, on every push / PR that touches contracts/): spectral:oas plus 7 house rules at severity error in contracts/.spectral.yaml with functions in tools/spectral-rules/ — camelCase properties, kebab-case paths, errors only as application/problem+json, Idempotency-Key required on POST/PATCH, list GETs with cursor + limit and required {items, nextCursor}, no float money, closed request objects. A missing error media type or an inconsistent list shape now fails the build. Result on 0.3.0: 0 errors, 48 warnings — 45 operations without a description (summary only; accepted, filled when each operation is implemented) and 3 'unused' components: MethodNotAllowed and NotAcceptable (global, stated once, 6.19) and UpstreamFailed (the 12 operations with 502 write it inline; kept as the shared template). Negative test 2026-12-15: a broken copy of the contract raised exactly one error per house rule (7 / 7).",
+      "evidence": [
+        "contracts/.spectral.yaml",
+        "tools/spectral-rules/house-*.js",
+        ".github/workflows/contract-lint.yml"
+      ]
+    },
+    "S4-L6-8.3": {
+      "title": "Breaking-change check",
+      "status": "done (CI fixed)",
+      "design": "Found and fixed in this batch: the CI oasdiff step could never block anything — `oasdiff breaking` exits 0 even when it reports breaking changes, and the old base contract was written to a lone temp file, so its relative $refs could not resolve. Now the step extracts the whole contracts/ folder of the last release tag (git archive), runs `oasdiff breaking --fail-on ERR` with contracts/oasdiff-err-ignore.txt (the 9 reviewed CR-API-01 schema-move items) and contracts/oasdiff-levels.txt (a new response enum value is a warning, 5.13), and fails the job on any other breaking change without a MAJOR bump. Tested locally 2026-12-15: 0.3.0 vs tag 1.1.0+database-design-final (contract 0.2.9) → exit 0; a copy with a new required request field → exit 1.",
+      "evidence": [
+        ".github/workflows/contract-lint.yml",
+        "contracts/oasdiff-err-ignore.txt",
+        "contracts/oasdiff-levels.txt"
+      ]
+    },
+    "S4-L6-8.4": {
+      "title": "Design review approved",
+      "status": "done (provisional)",
+      "design": "The design note is this record plus the pass 1 outline: problem and scope (api-outline), JSON shapes (contract 0.3.0 + 5.x), behaviour (6.x, 7.x). Reviewed in IEEE 1028 style by two independent auditors with recorded rounds (pass1-walkthrough.json, api-detail round_1 … round_5, api/pass2-review.json). Approval PROVISIONAL under the Developer's delegation of 2026-12-14; implementation of the JSON API wave waits for the final sign-off (4.5).",
+      "evidence": [
+        "design/backend/api/pass2-review.json",
+        "design/backend/api/pass1-walkthrough.json"
+      ]
+    },
+    "S4-L6-8.5": {
+      "title": "Docs published from spec",
+      "status": "done (adapted: no public portal)",
+      "design": "Docs are generated from the spec, never written by hand: on merge to dev / main the contract-lint workflow (step added with the first backend code) runs `npx @redocly/cli build-docs contracts/openapi.yaml` and keeps the HTML as a build artifact. The docs are not published to a public site: the API is loopback-only on the owner's phone, so there is no prod or staging URL to mix up, and the design is kept local (project rule). Docs match the running API because both come from the same file and Schemathesis (8.6) checks the API against it.",
+      "evidence": [
+        ".github/workflows/contract-lint.yml (docs step at first backend code)",
+        "CLAUDE.md local-only rule"
+      ]
+    },
+    "S4-L6-8.6": {
+      "title": "Spec vs implementation",
+      "status": "done (job starts with the first backend code)",
+      "design": "Conformance in CI = contract check step 4 (info.description): the engine is started in the CI job and Schemathesis runs `schemathesis run contracts/openapi.yaml --base-url http://127.0.0.1:5000` with all checks (status codes listed, response schemas, content types, headers), plus the hand-written cases of 7.3. It is added with the walking skeleton (goals) and blocks merge from then on; until backend code exists there is nothing to run against.",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 info.description contract check order",
+        "layers-detail › enforcement walking skeleton"
+      ]
+    },
+    "S4-L6-8.7": {
+      "title": "Health + readiness live",
+      "status": "done (CR-API-01)",
+      "design": "GET /health is liveness + readiness in one: 200 'ok' only when the SQLite file opens, PRAGMA user_version equals the schema version of this build, and a write transaction can begin; any failed check → 500 internalError (the failed check goes to the log). The engine binds its port only after start-up migrations finish, so no request reaches a half-ready engine. Providers are not part of readiness (a provider failure is a per-call 502). Written in the getHealth description of 0.3.0; served by shared/health (layers-detail health door).",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 getHealth",
+        "layers-detail › entry_points health door"
+      ]
+    },
+    "S4-L6-8.8": {
+      "title": "Rollback tested",
+      "status": "done (adapted)",
+      "design": "Release unit = one APK = engine + contract version + schema version (tag pair: app release tag + db-vNNN). Rollback for the engine and contract = install the previous APK; for data = forward-only schema with the automatic backup the engine takes before an upgrade, restored from the last verified Drive backup (DB migration plan). Because an older APK cannot open a newer schema (user_version check, 8.7 → 500), the rehearsal before each release is: install release N-1, upgrade to N, restore the pre-upgrade backup, reinstall N-1 and open the app — recorded in the release record. First rehearsal with the first release that changes the schema.",
+      "evidence": [
+        "design/db/migration-plan.md rollback strategy",
+        "design/db/operations/backup-and-restore.md"
+      ]
+    },
+    "S4-L6-8.9": {
+      "title": "Owners named",
+      "status": "done",
+      "design": "API owner: the Developer (PM design + approvals, contract info.contact). On-call: the Developer (single-person project; no server to page). Rollback authority: the Developer. Recorded here and in the contract contact block.",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 info.contact"
+      ]
+    },
+    "S4-L6-8.10": {
+      "title": "Monitoring covers new endpoints",
+      "status": "done (adapted)",
+      "design": "Every operation — the 0.3.0 ones included — is counted by operationId in the local metrics (7.8: count, errors by code, p95 / p99, saturation) automatically, because the counter sits in the shared HTTP middleware, not per endpoint. 'Green before go-live' = the release run on the reference phone (7.11) shows every operationId within budget and no unexpected error code; no dashboard server exists.",
+      "evidence": [
+        "design/backend/api/api-detail.json 7.8, 7.11"
+      ]
+    },
+    "S4-L6-8.11": {
+      "title": "Post-deploy smoke + observation window",
+      "status": "done (adapted)",
+      "design": "After installing a release on the reference phone: smoke of the critical paths — app start (/health 200), Dashboard, Watchlist add by ISIN (fetch), Move to portfolio, record a payment, Goals, Alerts — then a 7-day observation window on the Developer's own phone (blast radius = one user, the release candidate owner) reading the local log and metrics before the APK is shared further.",
+      "evidence": [
+        "design/backend/api/api-detail.json 7.10"
+      ]
+    },
+    "S4-L6-8.12": {
+      "title": "Go/no-go recorded",
+      "status": "done (provisional)",
+      "design": "Decider: the Developer. Evidence for this stage's go: api/pass2-review.json (both auditors clean, all rounds), the CI checks of 8.2/8.3, and this record. Accepted risks with owner + date: OI-API-01 request bounds checked by the service until the next MAJOR (Developer, at the next MAJOR contract version); OI-API-02 query → q rename (same);. Not a risk but a standing design decision (6.19): 405 and 406 are stated once for all operations instead of per operation. The go is PROVISIONAL until the single final sign-off.",
+      "evidence": [
+        "design/backend/api/pass2-review.json › gate"
+      ]
+    },
+    "S4-L6-8.13": {
+      "title": "Inventory + catalog updated",
+      "status": "done",
+      "design": "The inventory is the contract (58 operations, 48 paths) and the generated design/backend/api-route-plan.json (operation → controller → service), regenerated for 0.5.0; contracts/changelog.json lists the version. No retired versions exist; no developer portal (one consumer).",
+      "evidence": [
+        "design/backend/api-route-plan.json",
+        "contracts/changelog.json"
+      ]
+    },
+    "S4-L6-8.14": {
+      "title": "Consumers notified",
+      "status": "done",
+      "design": "The one consumer is the Flutter app in this repository (frontend lane). Notice = contracts/CHANGELOG.md 0.3.0 section with the client-visible points (ETag / If-Match / 412, 400 vs 422, always-present response fields, Problem omit rule, rate-limit headers, retry guidance, request bounds) — the frontend lane reads contracts/ before the JSON API wave. Migration notes are not needed: no client code calls the JSON API yet.",
+      "evidence": [
+        "contracts/CHANGELOG.md"
+      ]
+    },
+    "S4-L6-8.15": {
+      "title": "No silent breaking changes",
+      "status": "done",
+      "design": "Checked 0.2.9 → 0.3.0 with oasdiff (8.3): no removed or renamed field, no optional made required on a request, no tightened request limit or type, no changed type, no new response enum value; the only reports are the 9 reviewed schema-move items. Every decision that would tighten a request (OI-API-01 bounds, qty integer on requests, query → q) was deliberately not made in 0.3.0 and is parked for a MAJOR version. Tightening on the response side (required fields, maxItems, qty integer, Problem type/instance not null) gives clients more guarantees and is not breaking for them.",
+      "evidence": [
+        "oasdiff run 2026-12-15",
+        "contracts/changelog.json 0.3.0"
+      ]
+    },
+    "S4-L6-8.16": {
+      "title": "No verbs in URLs",
+      "status": "done (one recorded deviation)",
+      "design": "No /getX, /createX or /doX paths. The action sub-resources (/move, /refresh, /archive, /dismiss, /clear, /read-all, /test, /consent, /sync, /remove-invalid, /listing-status) are the recorded deviation of 5.10 (api_style_selection 1_path_style_note, Developer 2026-12-03) — commands on a resource, POST only.",
+      "evidence": [
+        "contracts/api_style_selection.json 1_path_style_note"
+      ]
+    },
+    "S4-L6-8.17": {
+      "title": "No 200 with an error body",
+      "status": "done",
+      "design": "Every failure has a 4xx / 5xx status with a Problem body (house rule house-problem-json-errors). Three kinds of 200 body carry an outcome on purpose and are not errors: backup-result {made} says whether an automatic backup was due, testEmailAlert {sent, error} reports whether the e-mail provider accepted a test mail the user asked for, and SyncResult {state, stale, error} reports the last background sync; the last two describe a third party's result, and a failure of the call itself is still 502 / 500.",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 testEmailAlert, getSyncState"
+      ]
+    },
+    "S4-L6-8.18": {
+      "title": "No unbounded lists",
+      "status": "done",
+      "design": "All 8 collection GETs take limit (max 1000 / 200 / 100) and a cursor; unpaged lists have maxItems or are bounded by the owner's data inside NFR-CAP-001 (5.2). Spectral house-cursor-pagination fails a list GET without cursor + limit.",
+      "evidence": [
+        "design/backend/api/api-detail.json 5.2",
+        "contracts/.spectral.yaml"
+      ]
+    },
+    "S4-L6-8.19": {
+      "title": "No mixed conventions",
+      "status": "done",
+      "design": "camelCase everywhere (house rule), one date format per kind (DateUtc, DateTimeUtc, YYYY-MM months), one pagination style (cursor + {items, nextCursor}), one error shape (Problem, problem+json), one field-presence rule per object kind (5.6). The one parked inconsistency is the search text parameter name (query vs q, OI-API-02).",
+      "evidence": [
+        "design/backend/api/api-detail.json 5.4–5.6, 5.10"
+      ]
+    },
+    "S4-L6-8.20": {
+      "title": "No floats for money",
+      "status": "done",
+      "design": "Money is always shared-conventions Money {amountMinor integer, currency 'INR'}; house-no-float-money fails a number property whose name looks like money; percentages are named …Percent.",
+      "evidence": [
+        "contracts/shared-conventions.json Money",
+        "contracts/.spectral.yaml"
+      ]
+    },
+    "S4-L6-8.21": {
+      "title": "Canary / staged rollout",
+      "status": "done (adapted)",
+      "design": "Stages: (1) the reference phone (release run, 7.11), (2) the Developer's own daily phone for the 7-day window (8.11), (3) the public release of the APK. Stop conditions written: any 500 in the local log, a read or write p95 over budget on the reference phone, a failed /health after upgrade, or a schema upgrade that needs the backup restore → stop, fix, new version. There is no server traffic to split.",
+      "evidence": [
+        "design/backend/api/api-detail.json 7.9, 8.11"
+      ]
+    },
+    "S4-L6-8.22": {
+      "title": "Detail written before the outline lock — checked absent",
+      "status": "done",
+      "design": "Pass 1 lock: commit c713d985 (2026-12-14 23:47 +0530). First pass 2 commit: 188f409c (2026-12-15 00:01 +0530), which created this file and contract 0.3.0; no pass 2 item exists before the lock. Pass 1 files changed after the lock: 0 (git log c713d985..HEAD on api/api-outline.json and api/pass1-walkthrough.json is empty), so s4-api-pass1-v0.1.0.json hashes still match and no change request was needed. The 'prefixed ids' wording was checked against the contract and kept (5.14).",
+      "evidence": [
+        "git log",
+        "design/backend/locks/s4-api-pass1-v0.1.0.json"
+      ]
+    },
+    "S4-L6-8.23": {
+      "title": "Gate",
+      "status": "done (provisional)",
+      "design": "Groups 1–7 of subtab 4 ticked (pass 1: 1–3 locked; pass 2: 4–7 audited clean, 8 in this batch). Gate record: design/backend/api/pass2-review.json (PROVISIONAL under the delegation). Next: Stage 3 Data access & transactions (subtab 5), then Async → Auth → Integrations → Errors → Runtime → Output.",
+      "evidence": [
+        "design/backend/api/pass2-review.json",
+        "design/backend/stages.json"
+      ]
+    },
+    "S4-L3-5.21": {
+      "title": "Sort order ends with a unique field",
+      "status": "done",
+      "design": "All 8 paged lists sort by a stated key and last by the row id: the keyset cursor holds (last sort key, id) and the next page is WHERE (sort_key, id) > (:k, :id) ORDER BY sort_key, id LIMIT :n, so no row appears twice or is skipped.",
+      "evidence": [
+        "data-access-detail S5-L3-5.5",
+        "query-index-map.json"
+      ]
+    },
+    "S4-L4-6.20": {
+      "title": "Forbidden status change refused",
+      "status": "partial — closes with contract change request CR-API-16 in step 7 (contract build of the first feature), before the first 409 is coded",
+      "design": "A change that a rule does not allow answers 409 today (moveBond, removeInvalidBond, deleteWatchBond), and the rules stand in one place per feature: rules.py of portfolio, watchlist and goals; the triggers are the last guard. Open: the 409 examples of contract 0.5.1 are general and do not name the present state or what is allowed next. CR-API-16 writes both into the detail text of these answers; the Problem shape stays as it is.",
+      "evidence": [
+        "contracts/openapi.yaml 409 of moveBond, removeInvalidBond, deleteWatchBond",
+        "layers-detail rules.py list"
+      ]
+    },
+    "S4-L4-6.21": {
+      "title": "No new record under a deleted one",
+      "status": "partial — closes with contract change request CR-API-16 in step 7 (contract build of the first feature)",
+      "design": "There is no soft delete of bonds or goals: a deleted watchlist bond is gone, so a write that names it answers 404 notFound; a bought bond is never deleted. Payments and holdings need an existing bond (foreign key, checked in the same transaction). Open, planned rule: linking a bond to an achieved or archived goal answers 409 conflict. updateBond does not say this in contract 0.5.1 yet; CR-API-16 adds it. The check belongs in goals/rules.py, in the same transaction (both states are final in the domain model). Bonds linked before stay linked.",
+      "evidence": [
+        "design/db foreign keys fk_holding_bond_position, fk_bond_position_goal",
+        "SEC-16"
+      ]
+    }
+  },
+  "approvals": [
+    {
+      "role": "consumer (front-end lead)",
+      "who": "Developer",
+      "status": "PROVISIONAL (delegation 2026-12-14)"
+    },
+    {
+      "role": "security",
+      "who": "Developer (Security Plan owner)",
+      "status": "PROVISIONAL (delegation 2026-12-14)"
+    },
+    {
+      "role": "tech lead",
+      "who": "Developer",
+      "status": "PROVISIONAL (delegation 2026-12-14)"
+    }
+  ],
+  "open_items": [
+    {
+      "id": "OI-API-01",
+      "item": "Request-side bounds: maximum on qty / quantity / cycleNumber, maxLength on moveBond.goalId and the 4 id path parameters, shared Id $def with prefixed-ULID pattern, Money.amountMinor ≤ 2^53 − 1 — decide together (oasdiff counts a new request bound as breaking)",
+      "where": "batch B, S4-L4-6.14",
+      "status": "decided in 6.14 (contract text + service check now; schema bounds in the next MAJOR)"
+    },
+    {
+      "id": "OI-API-02",
+      "item": "searchEntities query → q rename",
+      "where": "next MAJOR contract version",
+      "status": "parked (breaking)"
+    },
+    {
+      "id": "CR-API-16",
+      "owner": "Claude (tech lead)",
+      "due": "step 7, contract build of the first feature that answers 409",
+      "item": "409 detail names the present state and what is allowed next; linking a bond to an achieved or archived goal answers 409 (S4-L4-6.20, S4-L4-6.21)",
+      "from": "CKIT-OC finding 1"
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-14",
+      "version": "1.0.0+batch-a",
+      "note": "Batch A (groups 4–5, 26 checkpoints) + contract revision 0.3.0 (CR-API-01)"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.1.0+batch-b",
+      "note": "Batch B (group 6, 19 checkpoints); OI-API-01 decided; contract text: retry guidance, request bounds, 405/406 for all operations"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.1.1+batch-b-round-2",
+      "note": "Round 2 fixes: 6.1, 6.6, 6.14, 6.16"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.2.0+batch-c",
+      "note": "Batch C (group 7 quality, 17 checkpoints)"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.2.1+batch-c-round-4",
+      "note": "Round 4 fixes: 7.1, 7.4, 7.17"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.0+batch-d",
+      "note": "Batch D (group 8 ship gate, 23 checkpoints); CI Spectral house rules and oasdiff gate fixed; getHealth readiness"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.1+stage2-final",
+      "note": "Round 5 clean; 8.12 note fixed; Stage 2 gate provisional"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.2+cx-s3-3",
+      "note": "6.5 corrected (Stage 3 batch A audit): no stale write without If-Match; 409 declared where a database rule can refuse (contract 0.3.1)"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.3+cx-s7-1",
+      "note": "CX-S7-1 (Stage 7): 'Settings › System information' does not exist in the contract or the confirmed frontend; local metrics go to the daily metrics_summary log line; an in-app view is open item OI-S7-01"
+    },
+    {
+      "date": "2026-12-21",
+      "version": "1.4.0+new-checklist-points",
+      "note": "3 new checklist points of tools kit 2.5.545 answered (S4-L3-5.21, S4-L4-6.20, S4-L4-6.21); condition C-KIT of the build plan"
+    }
+  ],
+  "round_1": {
+    "commit": "188f409c",
+    "AGY": "FAIL tag — 22 PASS / 3 PARTIAL (4.4 REAL, 5.6 REAL, 5.1 MINOR) / 1 N/A",
+    "OpenCode": "FAIL tag — 25 PASS / 1 PARTIAL (5.6 REAL) + 4 minor count notes",
+    "fixes": [
+      "5.6: 6 inline list properties added to required; Problem omit rule stated and made consistent",
+      "4.4: gen_coverage.py / gen_plans.py follow single-owner schema files; coverage and requirement-screen regenerated; '3 gaps' → '2 gaps'",
+      "5.1: count basis stated; qty integer (DBC-33) response side now, request side in OI-API-01",
+      "5.4 / 5.5 / 5.17: count basis stated (480 declarations; Money 53 + 21; 22 array declarations, 11 names)",
+      "4.6: repeatable command noted"
+    ]
+  },
+  "round_2": {
+    "commit": "ee6a2896",
+    "AGY": "FAIL tag — part 1: 4.4, 5.1, 5.6 PASS; part 2: 16 PASS / 3 PARTIAL (6.1 REAL, 6.14 REAL, 6.6 MINOR)",
+    "OpenCode": "PASS-WITH-MINORS — part 1: 5.6 PASS; part 2: 19 PASS + 2 notes (6.6, 6.16)",
+    "fixes": [
+      "6.1: oauthCallback bad state/PKCE is 400 (not 401); 405 row added to layer_contract 6_exception_map",
+      "6.14: path ids malformed/overlong → 404 (aligned with 6.17); string count basis stated (25 inline + 29 via shared $ref); If-Match and oauthCallback query bounds written",
+      "6.6: moveBond in the fetch group; 'stricter on writes' recorded as a justified deviation",
+      "6.16: validator library chosen now (openapi-core), pinned in Stage 8"
+    ]
+  },
+  "round_3": {
+    "commit": "4c8fc330",
+    "AGY": "PASS 19/19",
+    "OpenCode": "PASS 19/19",
+    "result": "batch B closed"
+  },
+  "round_4": {
+    "commit": "f6144b10",
+    "AGY": "FAIL tag — 15 PASS / 2 PARTIAL (7.1 REAL, 7.4 MINOR)",
+    "OpenCode": "FAIL tag — 16 PASS / 1 PARTIAL (7.1 REAL) + note 7.17",
+    "fixes": [
+      "7.1: goal families write goal only; moveBond adds monthly_payment × N (via PortfolioService); fetch adds instrument_change; payments name the paymentRecorded log and early-exit deletes",
+      "7.4: Q12 uses the bond_position primary key; Q4 is a deliberate full scan",
+      "7.17: sync-chip premise limited to screens that show it; paceText"
+    ]
+  },
+  "round_5": {
+    "commit": "2264bcfb",
+    "AGY": "PASS — part 1 3/3, part 2 23/23",
+    "OpenCode": "PASS-WITH-MINORS — 26/26 PASS; note 8.12 (405/406 recorded as a standing decision, fixed)"
+  }
+}

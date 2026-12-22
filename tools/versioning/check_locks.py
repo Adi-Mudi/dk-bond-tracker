@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Check every current lock record: does each locked file still have the content that was signed?
+
+Rule: a checksum is taken on the RELEASED FORM of a file. release.py removes "-dev.N" from the top-level
+version line when a change lands on feat, after the lock was signed; that edit changes no content, so it is
+removed here before hashing. Line endings are hashed as git stores them (LF), so a fresh checkout gives the same
+result as the computer that signed. Any other change is reported.
+
+A lock record that a newer record of the same name supersedes (…-v0.1.0.json, …-v0.2.0.json) is history and is skipped,
+but the newer record must still cover every file and section of the one before it. A record whose files_scope says
+"every file under <folder>" must list every file in that folder. A lock record without any checksum is reported.
+
+A part of a Markdown file is locked with {"path": FILE, "from": "## 1. First", "to": "## 6. Last", "sha256_of_text": HASH}:
+the text from the first heading to the end of the last chapter (both included; a chapter ends at the next "# " or "## " heading); later chapters may be added freely.
+
+Usage: python3 -B tools/versioning/check_locks.py              check (exit 1 when a locked file changed)
+       python3 -B tools/versioning/check_locks.py --hash FILE  print the released-form sha256 of FILE
+       python3 -B tools/versioning/check_locks.py --hash-text FILE "## 1. First" "## 6. Last"
+       python3 -B tools/versioning/check_locks.py --self-test
+"""
+import hashlib, json, re, subprocess, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_versions import read_version
+from release import set_version
+ROOT = Path(__file__).resolve().parents[2]
+HEX = re.compile(r"^[0-9a-f]{64}$")
+DEV = re.compile(r"-dev\.\d+\+")
+
+
+def released_form(text, path):
+    v = read_version(text, path) if path.endswith((".json", ".yaml", ".yml")) else None
+    return set_version(text, path, v, DEV.sub("+", v)) if v and DEV.search(v) else text
+
+
+def file_hash(path):
+    raw = (ROOT / path).read_bytes()
+    try:
+        raw = released_form(raw.decode("utf-8").replace("\r\n", "\n"), path).encode("utf-8")
+    except UnicodeDecodeError:
+        pass
+    return hashlib.sha256(raw).hexdigest()
+
+
+def section_hash(path, section):
+    node = json.loads((ROOT / path).read_text(encoding="utf-8"))
+    for key in section.split("."):
+        node = node[key]
+    return hashlib.sha256(json.dumps(node, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+def text_hash(path, first, last):
+    """sha256 of the chapters first … last of a Markdown file; each heading must exist exactly once."""
+    lines = (ROOT / path).read_text(encoding="utf-8").replace("\r\n", "\n").split("\n")
+    if lines.count(first) != 1 or lines.count(last) != 1:
+        raise KeyError("heading")
+    a, b = lines.index(first), lines.index(last)
+    if a > b:
+        raise ValueError("order")
+    end = next((i for i in range(b + 1, len(lines)) if re.match(r"#{1,2} ", lines[i])), len(lines))
+    return hashlib.sha256("\n".join(lines[a:end]).rstrip().encode("utf-8")).hexdigest()
+
+
+def entries(node):
+    """(path, section or None, sha256) for every checksum in a record, in the shapes the lock records use.
+
+    A damaged checksum is yielded too: it can never match, so it is reported instead of skipped."""
+    if isinstance(node, dict):
+        name = str(node.get("path") or node.get("file") or node.get("record") or "")
+        if "sha256_of_canonical_json" in node:
+            m = re.match(r"(\S+) › ([\w.]+)", name)
+            yield (m.group(1), m.group(2), str(node["sha256_of_canonical_json"])) if m else (name, None, "unreadable record")
+        if "sha256_of_text" in node:
+            yield name, f"{node.get('from')} … {node.get('to')}", str(node["sha256_of_text"])
+        if "sha256" in node:
+            yield name.split(" ")[0], None, str(node["sha256"])
+        for k, v in node.items():
+            if isinstance(v, str) and "/" in k and re.fullmatch(r"[0-9a-fA-F]{32,}", v):
+                yield k, None, v
+            else:
+                yield from entries(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from entries(v)
+
+
+def current_records():
+    names = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "*.json"],
+                           cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
+    found, versions = [], {}
+    for n in names:
+        if n.startswith("legacy/") or not (ROOT / n).exists():
+            continue
+        if "/locks/" not in n and not re.search(r"(^|/)(lock-record|be-lock|evidence-manifest)\.json$", n):
+            continue
+        m = re.match(r"(.*)-v(\d+)\.(\d+)\.(\d+)\.json$", n)
+        if not m:
+            found.append(n)
+        else:
+            versions.setdefault(m.group(1), []).append((tuple(map(int, m.groups()[1:])), n))
+    chains = [[n for _, n in sorted(v)] for v in versions.values()]
+    return sorted([(n, []) for n in found] + [(c[-1], c[:-1]) for c in chains])
+
+
+def load(rec):
+    return json.loads((ROOT / rec).read_text(encoding="utf-8"))
+
+
+def unlisted(rec, record):
+    """Files in the record's declared scope that it does not list."""
+    m = re.match(r"every file under (\S+?)/? ", str(record.get("files_scope", "")) + " ")
+    if not m:
+        return []
+    inside = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", m.group(1)],
+                            cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
+    listed = {path for path, _, _ in entries(record)}
+    return [f for f in inside if f != rec and f not in listed and (ROOT / f).exists()]
+
+
+def main():
+    bad = total = 0
+    records = current_records()
+    for rec, earlier in records:
+        record = load(rec)
+        have = {(p, s) for p, s, _ in entries(record)}
+        notes = [f"NOT LISTED {f}" for f in unlisted(rec, record)]
+        if not have:
+            notes.append("NO CHECKSUM")
+        if earlier:
+            # a moved file is not dropped when the record names the new path and the locked content is the same
+            # against all earlier versions, so that a file dropped in between is still found; the newest one tells the checksum
+            before = {}
+            for old in earlier + [rec]:
+                step = load(old)
+                listed = {(p, s): h for p, s, h in entries(step)}
+                for m in step.get("moved", []):
+                    for p, s in [k for k in before if k[0] == m["from"] and k not in listed]:
+                        if listed.get((m["to"], s)) == before[p, s][0]:  # moved unchanged: from here on the new path counts
+                            del before[p, s]
+                if old != rec:
+                    before.update({k: (h, old) for k, h in listed.items()})
+            notes += [f"DROPPED {p}{' › ' + s if s else ''} (was in {old})"
+                      for (p, s), (h, old) in before.items() if (p, s) not in have]
+        for n in notes:
+            bad += 1
+            print(f"{n}  (record {rec})")
+        for path, section, want in entries(record):
+            total += 1
+            try:
+                now = (text_hash(path, *section.split(" … ")) if section and section.startswith("## ")
+                       else section_hash(path, section) if section else file_hash(path))
+            except (OSError, KeyError, ValueError) as e:
+                now = f"missing ({type(e).__name__})"
+            if now != want:
+                bad += 1
+                print(f"{'CHANGED' if HEX.match(want) else 'BAD CHECKSUM'} {path}{' › ' + section if section else ''}  (signed in {rec})")
+    print(f"lock-check: {len(records)} current lock record(s) · {total} checksum(s) · {bad} problem(s)")
+    return 1 if bad or not total else 0
+
+
+def self_test():
+    dev, rel = '{\n "version": "1.2.0-dev.3+a-b",\n "x": 1\n}', '{\n "version": "1.2.0+a-b",\n "x": 1\n}'
+    assert released_form(dev, "a.json") == rel == released_form(rel, "a.json")
+    assert released_form(dev.replace('"x": 1', '"x": 2'), "a.json") != rel
+    assert released_form("plain -dev.1+ text", "a.md") == "plain -dev.1+ text"
+    h = "a" * 64
+    assert list(entries({"records": [{"record": "d.json › c.pass1 (note)", "sha256_of_canonical_json": h},
+                                     {"record": "w.dsl (elements)", "sha256": h}], "files": {"x/y.json": h}})) == [
+        ("d.json", "c.pass1", h), ("w.dsl", None, h), ("x/y.json", None, h)]
+    assert list(entries({"path": "a.md", "sha256": "12ab"})) == [("a.md", None, "12ab")]
+    assert list(entries({"path": "p.md", "from": "## 1. A", "to": "## 2. B", "sha256_of_text": h})) == [("p.md", "## 1. A … ## 2. B", h)]
+    import tempfile
+    with tempfile.TemporaryDirectory(dir=ROOT / "tools") as d:
+        f = Path(d) / "t.md"
+        rel_path = str(f.relative_to(ROOT))
+        f.write_text("# T\n\n## 1. A\none\n\n## 2. B\ntwo\n", encoding="utf-8")
+        locked = text_hash(rel_path, "## 1. A", "## 2. B")
+        f.write_text("# New head\n\n## 1. A\none\n\n## 2. B\ntwo\n\n## 3. C\nthree\n", encoding="utf-8")
+        assert text_hash(rel_path, "## 1. A", "## 2. B") == locked
+        f.write_text("# T\n\n## 1. A\none\n\n## 2. B\ntwo\n\n# Part 2\n\n## 3. C\n", encoding="utf-8")
+        assert text_hash(rel_path, "## 1. A", "## 2. B") == locked
+        f.write_text("# T\n\n## 1. A\none!\n\n## 2. B\ntwo\n", encoding="utf-8")
+        assert text_hash(rel_path, "## 1. A", "## 2. B") != locked
+    print("self-test ok")
+    return 0
+
+
+if __name__ == "__main__":
+    if "--self-test" in sys.argv:
+        sys.exit(self_test())
+    if "--hash-text" in sys.argv:
+        print(text_hash(*sys.argv[sys.argv.index("--hash-text") + 1:][:3])); sys.exit(0)
+    if "--hash" in sys.argv:
+        print(file_hash(sys.argv[sys.argv.index("--hash") + 1])); sys.exit(0)
+    sys.exit(main())

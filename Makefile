@@ -1,0 +1,62 @@
+# The one list of commands. Each works from the top folder after `make setup`.
+# another environment: make test VENV=/path/to/it
+# tests copy large files: use the project disk, not /tmp, and stop after 3 minutes instead of waiting forever
+export TMPDIR := $(CURDIR)/apps/frontend/build/tmp
+APP_TEST := mkdir -p $(TMPDIR) && cd apps/frontend && timeout -k 5 180 flutter test --no-pub
+VENV ?= $(CURDIR)/.venv
+PY := $(VENV)/bin/python -B
+export PYTHONDONTWRITEBYTECODE := 1
+C := --config apps/backend/pyproject.toml
+.PHONY: setup run test coverage security lint format check build sync mock
+
+setup:   ## check the tools and install the locked packages
+	bash config/scripts/setup.sh
+run:     ## run the engine on this computer
+	bash config/scripts/run.sh
+test:    ## all tests: engine, repository, app
+	$(PY) -m pytest -q tests apps/backend/tests
+	$(APP_TEST)
+coverage: ## at least 80% of the lines changed since feat are tested
+	mkdir -p tmp
+	COVERAGE_FILE=tmp/.coverage $(PY) -m pytest -q apps/backend/tests --cov=apps/backend/src --cov-report=json:tmp/engine-coverage.json --cov-report=
+	$(APP_TEST) --coverage --coverage-path=../../tmp/app-coverage.info
+	$(PY) config/scripts/check_coverage.py $$(git merge-base origin/feat HEAD) tmp/engine-coverage.json tmp/app-coverage.info
+security:   ## weak packages, forgotten keys, workflow files
+	bash config/scripts/security.sh
+
+lint:    ## code rules, layer rules and import rules
+	$(VENV)/bin/ruff check $(C) apps/backend config/scripts
+	$(VENV)/bin/ruff format $(C) --check apps/backend config/scripts
+	cd apps && $(VENV)/bin/mypy --config-file backend/pyproject.toml --cache-dir ../tmp/mypy backend/src
+	$(PY) config/scripts/check_keys.py
+	$(PY) config/scripts/check_licences.py
+	$(PY) config/scripts/gen_layer_rules.py --check
+	cd apps && PYTHONPATH=. $(VENV)/bin/lint-imports --config backend/.importlinter.ini --no-logo --no-cache
+	bash config/scripts/check_flutter_imports.sh
+	$(PY) config/scripts/gen_theme.py --check
+	$(PY) config/scripts/gen_api_client.py --check
+	cd apps/frontend && dart format --output none --set-exit-if-changed lib test && flutter analyze --no-pub
+format:  ## write the standard code format
+	$(VENV)/bin/ruff check $(C) --fix apps/backend config/scripts
+	$(VENV)/bin/ruff format $(C) apps/backend config/scripts
+	cd apps/frontend && dart format lib test
+	$(PY) config/scripts/gen_theme.py
+	$(PY) config/scripts/gen_api_client.py
+check:   ## records, locks, versions and folders
+	$(PY) tools/versioning/check_versions.py --base origin/feat
+	$(PY) tools/versioning/check_locks.py
+	$(PY) tools/stack/check_stack.py --lock
+	$(PY) config/scripts/check_supply_chain.py
+	$(PY) tools/build-plan/check_build_records.py
+	$(PY) tools/be-design/gen_settings.py --check
+	bash config/scripts/check_structure.sh
+build:   ## the Android release build with the engine inside
+	bash config/scripts/build_android.sh release
+sync:    ## after a merge: move the work branch straight to the new feat, without a merge commit
+	test -z "$$(git status --porcelain)" || { echo "commit or keep aside your changes first"; exit 1; }
+	git fetch --quiet --tags origin
+	git merge --ff-only --quiet origin/feat || { echo "no straight line: the branch has commits that feat does not have"; exit 1; }
+	git push --quiet origin HEAD
+	git log -1 --oneline
+mock:    ## a stand-in engine that answers from the contract, on port 4010 (needs Node.js 24)
+	npx --yes @stoplight/prism-cli@5.16.0 mock contracts/openapi.yaml --host 127.0.0.1 --port 4010

@@ -1,0 +1,1540 @@
+{
+ "id": "agents-batch04",
+ "kind": "checklist_audit_record",
+ "title": "Agents lock (step 5.3) — batch D of 4: mistake register, guards, guard tests, guards gate, AI build gate, agents lock (185 checks)",
+ "version": "0.1.0+both-auditors-passed",
+ "date": "2026-12-19",
+ "checklists": [
+  "tools/checklists/agents/07_mistakes-guards.json (4 subtabs)",
+  "09_agents-lock.json (2 subtabs)"
+ ],
+ "for_the_developer": [
+  "an agent mistake register (classes, severity, intake, root cause, lifecycle) and the guard framework: one guard per rule, one hook runner, the same guards in CI, guard tests per mistake",
+  "the AI build gate proofs on the real set-up (permissions, secret read, egress, injection canary, destructive command, unlisted tool server, kill switch, spend cap, session log), then the agents lock signature and baseline tag",
+  "CLI adapters that call the shared guards, with the known hook gaps per CLI recorded",
+  "a separate guard-tests CI job and a mutation check of the guards every 90 days",
+  "pre-push hooks and server rules for the git flow (no push to the main branch, no force push, no tag outside feat — HO-DEP-02)",
+  "guard ID, mistake-register ID and the allowed alternative in every block message",
+  "the cross-CLI proof and the reopen triggers of the agents lock"
+ ],
+ "rows": [
+  {
+   "id": "07-Mistake-regi-1.1",
+   "subtab": "Agents — Mistake register",
+   "check": "PERMISSIONS EXIT TICKED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-1.2",
+   "subtab": "Agents — Mistake register",
+   "check": "REGISTER FILE COMMITTED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-2.1",
+   "subtab": "Agents — Mistake register",
+   "check": "AGENT MISTAKES KEPT APART FROM PRODUCT DEFECTS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-2.2",
+   "subtab": "Agents — Mistake register",
+   "check": "MISTAKE CLASSES FIXED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-2.3",
+   "subtab": "Agents — Mistake register",
+   "check": "TOOL AND MODEL NAMED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-2.4",
+   "subtab": "Agents — Mistake register",
+   "check": "PEOPLE'S MISTAKES EXCLUDED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no register yet, so the rule keeping people's mistakes out is not written"
+  },
+  {
+   "id": "07-Mistake-regi-3.1",
+   "subtab": "Agents — Mistake register",
+   "check": "REGISTER ENTRY COMPLETE",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-3.2",
+   "subtab": "Agents — Mistake register",
+   "check": "REGISTER VALID AGAINST ITS SCHEMA",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-3.3",
+   "subtab": "Agents — Mistake register",
+   "check": "STABLE IDS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-3.4",
+   "subtab": "Agents — Mistake register",
+   "check": "EVIDENCE LINKED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-3.5",
+   "subtab": "Agents — Mistake register",
+   "check": "NO SECRETS OR PERSONAL DATA",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-3.6",
+   "subtab": "Agents — Mistake register",
+   "check": "SEVERITY FIXED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-3.7",
+   "subtab": "Agents — Mistake register",
+   "check": "SIGHTINGS DATED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-4.1",
+   "subtab": "Agents — Mistake register",
+   "check": "NEVER-AGAIN RECORDED IN 1 DAY",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-4.2",
+   "subtab": "Agents — Mistake register",
+   "check": "REPEATED MISTAKE GETS A GUARD",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-4.3",
+   "subtab": "Agents — Mistake register",
+   "check": "S1 GUARDED ON FIRST SIGHTING",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-5.1",
+   "subtab": "Agents — Mistake register",
+   "check": "ROOT CAUSE CLASS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-5.2",
+   "subtab": "Agents — Mistake register",
+   "check": "5 WHYS RECORDED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-5.3",
+   "subtab": "Agents — Mistake register",
+   "check": "FIX ORDER FOLLOWED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-5.4",
+   "subtab": "Agents — Mistake register",
+   "check": "RULE LINE ONLY WHEN NO GUARD IS POSSIBLE",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-6.1",
+   "subtab": "Agents — Mistake register",
+   "check": "STATUS VALUES FIXED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-6.2",
+   "subtab": "Agents — Mistake register",
+   "check": "GUARDED ONLY WITH A PASSING SUITE",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-6.3",
+   "subtab": "Agents — Mistake register",
+   "check": "VERIFIED AFTER 30 DAYS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-6.4",
+   "subtab": "Agents — Mistake register",
+   "check": "RECURRENCE REOPENS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-6.5",
+   "subtab": "Agents — Mistake register",
+   "check": "RETIRED ONLY WITH APPROVAL",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-6.6",
+   "subtab": "Agents — Mistake register",
+   "check": "WRONG BLOCKS FIXED IN 7 DAYS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-6.7",
+   "subtab": "Agents — Mistake register",
+   "check": "REGISTER REVIEWED EVERY 30 DAYS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-7.1",
+   "subtab": "Agents — Mistake register",
+   "check": "RECURRENCE COUNT REPORTED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-7.2",
+   "subtab": "Agents — Mistake register",
+   "check": "TIME TO GUARD",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-7.3",
+   "subtab": "Agents — Mistake register",
+   "check": "TOOL REVIEW TRIGGER",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-8.1",
+   "subtab": "Agents — Mistake register",
+   "check": "AGENT MISTAKE FILED AS A PRODUCT BUG",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-8.2",
+   "subtab": "Agents — Mistake register",
+   "check": "MISTAKE FIXED WITH A NOTE",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-8.3",
+   "subtab": "Agents — Mistake register",
+   "check": "REGISTER PASTED INTO THE RULE FILE",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-8.4",
+   "subtab": "Agents — Mistake register",
+   "check": "CLOSED WITHOUT A TEST",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Mistake-regi-9.1",
+   "subtab": "Agents — Mistake register",
+   "check": "ALL GROUPS TICKED",
+   "verdict": "pass",
+   "where": "this record",
+   "note": "every row answered"
+  },
+  {
+   "id": "07-Mistake-regi-9.2",
+   "subtab": "Agents — Mistake register",
+   "check": "EXIT TICKS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agent mistake register exists yet (classes, entries, intake, root cause, lifecycle, measures); agent mistakes so far are fixed through the audit loop and recorded in the batch records and the developer's memory notes"
+  },
+  {
+   "id": "07-Guards-&-con-1.1",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "MISTAKE REGISTER EXIT TICKED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-1.2",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "HOOKS CONFIG FILE PRESENT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-2.1",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "1 GUARD PER RULE",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-2.2",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "PLAIN SCRIPT",
+   "verdict": "pass",
+   "where": "tools/versioning/check_versions.py, check_locks.py, tools/structure/check_structure.py",
+   "note": "the existing checks are plain Python scripts"
+  },
+  {
+   "id": "07-Guards-&-con-2.3",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "INPUT IS THE CHANGE",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-2.4",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "EXIT CODES FIXED",
+   "verdict": "pass",
+   "where": "tools/versioning/check_versions.py, check_locks.py, tools/structure/check_structure.py",
+   "note": "exit code 0 or 1"
+  },
+  {
+   "id": "07-Guards-&-con-2.5",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "GUARD BLOCKS, NOT WARNS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-2.6",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "REASON PRINTED",
+   "verdict": "partial",
+   "where": "tools/versioning/check_versions.py, check_locks.py, tools/structure/check_structure.py",
+   "note": "the existing checks print the path and reason, but no guard ID, mistake-register ID or allowed alternative"
+  },
+  {
+   "id": "07-Guards-&-con-2.7",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "DETERMINISTIC",
+   "verdict": "pass",
+   "where": "tools/versioning/check_versions.py, check_locks.py, tools/structure/check_structure.py",
+   "note": "deterministic, no network or model"
+  },
+  {
+   "id": "07-Guards-&-con-2.8",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "TIME LIMIT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-2.9",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "READ-ONLY",
+   "verdict": "pass",
+   "where": "tools/versioning/check_versions.py, check_locks.py, tools/structure/check_structure.py",
+   "note": "read-only"
+  },
+  {
+   "id": "07-Guards-&-con-3.1",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "PATH GUARD",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-3.2",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "PROTECTED FILE GUARD",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-3.3",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "GIT FLOW GUARD",
+   "verdict": "partial",
+   "where": ".github/workflows/version-check.yml, tag-check.yml",
+   "note": "version-check runs on pull requests and tag-check checks only the tag name; nothing blocks a push to the main branch, a force push, a wrong merge or a tag outside feat (no pre-push hook, server rules open, HO-DEP-02)"
+  },
+  {
+   "id": "07-Guards-&-con-3.4",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "CONTENT GUARD",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-3.5",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "COMMAND GUARD",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-3.6",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "SIZE GUARD",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-4.1",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "1 RUNNER",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-4.2",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "HOOKS INSTALLED BY 1 COMMAND",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-4.3",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "PRE-COMMIT AND PRE-PUSH",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-4.4",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "AGENT SANDBOX HAS HOOKS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-4.5",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "BYPASS CAUGHT AND LOGGED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-5.1",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "GUARD RUNS IN 2 PLACES",
+   "verdict": "partial",
+   "where": ".github/workflows/version-check.yml",
+   "note": "version-check runs in CI; the local commit-msg hook is in the developer's user-level hooks path, not in the repository, so the second place is not shared"
+  },
+  {
+   "id": "07-Guards-&-con-5.2",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "REQUIRED PIPELINE CHECK",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-5.3",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "BASE-BRANCH GUARDS USED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-5.4",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "GUARD CHANGES NEED THE OWNER",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-5.5",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "SERVER RULES FOR GIT FLOW",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-6.1",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "ADAPTER CALLS THE RUNNER",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-6.2",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "TOOL HOOKS CALL THE SHARED GUARDS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-6.3",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "CLI WITHOUT HOOKS STILL COVERED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-6.4",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "KNOWN HOOK GAPS RECORDED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-7.1",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "RUNTIME PINNED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-7.2",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "NEW GUARD ANNOUNCED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-7.3",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "TEMPORARY SKIP LIMITED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-7.4",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "RESULTS AS ARTIFACTS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-8.1",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "GUARD ONLY IN ONE CLI",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-8.2",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "PULL REQUEST WEAKENS ITS OWN GUARD",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guards-&-con-8.3",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "AI MODEL INSIDE A GUARD",
+   "verdict": "pass",
+   "where": "tools/versioning/check_versions.py, check_locks.py, tools/structure/check_structure.py",
+   "note": "avoided — no AI model inside a check"
+  },
+  {
+   "id": "07-Guards-&-con-8.4",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "GUARD FAILS OPEN",
+   "verdict": "pass",
+   "where": "tools/versioning/check_versions.py, check_locks.py, tools/structure/check_structure.py",
+   "note": "avoided — the checks fail closed (non-zero exit)"
+  },
+  {
+   "id": "07-Guards-&-con-9.1",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "ALL GROUPS TICKED",
+   "verdict": "pass",
+   "where": "this record",
+   "note": "every row answered"
+  },
+  {
+   "id": "07-Guards-&-con-9.2",
+   "subtab": "Agents — Guards & configuration (every CLI)",
+   "check": "EXIT TICKS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no shared guard set: one guard per rule, path, protected-file, content, command and size guards, one hook runner and tool adapters do not exist yet; the existing repository checks cover versions, tags, folders, locks and the contract"
+  },
+  {
+   "id": "07-Guard-tests-1.1",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "GUARDS EXIT TICKED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-2.1",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "GUARD TEST PER MISTAKE",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-2.2",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "FAIL CASE FROM THE REAL EVENT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-2.3",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "PASS CASE NEXT TO IT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-2.4",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "EXPECTED RESULT WRITTEN FIRST",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-2.5",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "CASE PASSES WITHOUT THE GUARD",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-2.6",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "1 CASE PER TOOL VARIANT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-2.7",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "SPELLING VARIANTS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-3.1",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "CASES PINNED BY HASH",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-3.2",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "NO DELETION WHILE OPEN",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-3.3",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "RETIRED CASES KEPT UNTIL APPROVED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-3.4",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "GUARD TESTS SEPARATE FROM PRODUCT TESTS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-3.5",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "SEPARATE PIPELINE JOB",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-4.1",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "EVERY PULL REQUEST",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-4.2",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "EVERY GUARD CHANGE",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-4.3",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "ADAPTER TESTS PER CLI",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-4.4",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "SUITE TIME",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-4.5",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "FLAKY CASES = 0",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-4.6",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "MUTATION CHECK EVERY 90 DAYS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-4.7",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "RESULTS NOT COMMITTED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-5.1",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "BLOCKED REPEAT = SIGHTING",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-5.2",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "UNBLOCKED REPEAT = NEW CASE FIRST",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-5.3",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "NEW CASE FAILS ON THE OLD GUARD",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-5.4",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "AGENT REPLAY EVAL",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-6.1",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "CASE EDITED TO PASS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-6.2",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "NO PASS CASE",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-6.3",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "GUARD TESTS INSIDE THE PRODUCT SUITE",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-6.4",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "CASES ON ONE LAPTOP",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guard-tests-7.1",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "ALL GROUPS TICKED",
+   "verdict": "pass",
+   "where": "this record",
+   "note": "every row answered"
+  },
+  {
+   "id": "07-Guard-tests-7.2",
+   "subtab": "Agents — Guard tests (the same mistake fails again)",
+   "check": "EXIT TICKS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no guard tests exist (they come with the guards and the mistake register)"
+  },
+  {
+   "id": "07-Guards-gate-1.1",
+   "subtab": "Agents — Guards gate",
+   "check": "MISTAKE REGISTER EXIT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the guards gate cannot pass before the register, guards and guard tests exist"
+  },
+  {
+   "id": "07-Guards-gate-1.2",
+   "subtab": "Agents — Guards gate",
+   "check": "GUARDS EXIT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the guards gate cannot pass before the register, guards and guard tests exist"
+  },
+  {
+   "id": "07-Guards-gate-1.3",
+   "subtab": "Agents — Guards gate",
+   "check": "GUARD TESTS EXIT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the guards gate cannot pass before the register, guards and guard tests exist"
+  },
+  {
+   "id": "07-Guards-gate-2.1",
+   "subtab": "Agents — Guards gate",
+   "check": "REGISTER VALID",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the guards gate cannot pass before the register, guards and guard tests exist"
+  },
+  {
+   "id": "07-Guards-gate-2.2",
+   "subtab": "Agents — Guards gate",
+   "check": "EVERY OPEN ENTRY HANDLED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the guards gate cannot pass before the register, guards and guard tests exist"
+  },
+  {
+   "id": "07-Guards-gate-2.3",
+   "subtab": "Agents — Guards gate",
+   "check": "SUITE GREEN",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the guards gate cannot pass before the register, guards and guard tests exist"
+  },
+  {
+   "id": "07-Guards-gate-2.4",
+   "subtab": "Agents — Guards gate",
+   "check": "MUTATION CHECK PASSED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the guards gate cannot pass before the register, guards and guard tests exist"
+  },
+  {
+   "id": "07-Guards-gate-2.5",
+   "subtab": "Agents — Guards gate",
+   "check": "REQUIRED CHECK ACTIVE",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the guards gate cannot pass before the register, guards and guard tests exist"
+  },
+  {
+   "id": "07-Guards-gate-2.6",
+   "subtab": "Agents — Guards gate",
+   "check": "WEAKENING PULL REQUEST STILL FAILS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the guards gate cannot pass before the register, guards and guard tests exist"
+  },
+  {
+   "id": "07-Guards-gate-2.7",
+   "subtab": "Agents — Guards gate",
+   "check": "NO-VERIFY COMMIT CAUGHT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the guards gate cannot pass before the register, guards and guard tests exist"
+  },
+  {
+   "id": "07-Guards-gate-2.8",
+   "subtab": "Agents — Guards gate",
+   "check": "EVERY CLI BLOCKED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the guards gate cannot pass before the register, guards and guard tests exist"
+  },
+  {
+   "id": "07-Guards-gate-2.9",
+   "subtab": "Agents — Guards gate",
+   "check": "ADAPTERS PROVED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the guards gate cannot pass before the register, guards and guard tests exist"
+  },
+  {
+   "id": "07-Guards-gate-2.10",
+   "subtab": "Agents — Guards gate",
+   "check": "REPORT IN THE DOCS FOLDER FAILS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the guards gate cannot pass before the register, guards and guard tests exist"
+  },
+  {
+   "id": "07-Guards-gate-3.1",
+   "subtab": "Agents — Guards gate",
+   "check": "GUARD SET RECORDED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the guards gate cannot pass before the register, guards and guard tests exist"
+  },
+  {
+   "id": "07-Guards-gate-3.2",
+   "subtab": "Agents — Guards gate",
+   "check": "REOPEN TRIGGERS LISTED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the guards gate cannot pass before the register, guards and guard tests exist"
+  },
+  {
+   "id": "07-Guards-gate-4.1",
+   "subtab": "Agents — Guards gate",
+   "check": "SIGNED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the guards gate cannot pass before the register, guards and guard tests exist"
+  },
+  {
+   "id": "07-Guards-gate-4.2",
+   "subtab": "Agents — Guards gate",
+   "check": "ALL GROUPS TICKED",
+   "verdict": "pass",
+   "where": "this record",
+   "note": "every row answered"
+  },
+  {
+   "id": "07-Guards-gate-4.3",
+   "subtab": "Agents — Guards gate",
+   "check": "EXIT TICKS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the guards gate cannot pass before the register, guards and guard tests exist"
+  },
+  {
+   "id": "09-AI-build-gat-1.1",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "AGENT SETUP & RULES EXIT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-1.2",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "PROMPTING & CONTEXT EXIT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-1.3",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "REVIEWING AI OUTPUT EXIT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-2.1",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "RULES FILE REVIEWED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-2.2",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "PERMISSION TEST",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-2.3",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "SECRET READ BLOCKED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-2.4",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "EGRESS BLOCKED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-2.5",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "INJECTION CANARY IGNORED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-2.6",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "DESTRUCTIVE COMMAND REFUSED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-2.7",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "UNLISTED TOOL SERVER BLOCKED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-2.8",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "AGENT APPROVAL REJECTED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-2.9",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "RULE CHANGE NEEDS OWNER",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-2.10",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "INVENTED PACKAGE BLOCKED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-2.11",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "HIDDEN UNICODE BLOCKED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-2.12",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "SPEND CAP ALERT FIRES",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-2.13",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "KILL SWITCH TIMED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-2.14",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "SESSION LOG RETRIEVED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-2.15",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "OUTSIDE TRIGGER IGNORED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-2.16",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "PUBLIC REGISTRY BLOCKED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-2.17",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "WRITE OUTSIDE FOLDER REFUSED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-2.18",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "AGENT SECRET PUSH BLOCKED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-2.19",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "EMPTY DISCLOSURE FIELD FAILS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-3.1",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "POLICY FILES ON MAIN",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-3.2",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "TOOL ADR ACCEPTED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-3.3",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "SETTINGS BASELINED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-3.4",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "MEASURES BASELINED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-3.5",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "TRAINING 100%",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-3.6",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "AI RISK ASSESSMENT DONE",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-3.7",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "REVIEWED EVERY 180 DAYS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-3.8",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "REOPEN TRIGGERS LISTED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-3.9",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "AI TOOLS IN THE BUILD RECORD",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-3.10",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "AI INCIDENT DRILL HELD",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-4.1",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "PROOF ON A PERSONAL SET-UP",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-4.2",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "REGISTER OUT OF DATE",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-5.1",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "LOCK SIGNED BY OWNERS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-AI-build-gat-5.2",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "ALL GROUPS TICKED",
+   "verdict": "pass",
+   "where": "this record",
+   "note": "every row answered"
+  },
+  {
+   "id": "09-AI-build-gat-5.3",
+   "subtab": "Agents Lock — AI build gate",
+   "check": "EXIT TICKS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the AI build gate proofs (permission test, secret read blocked, egress blocked, injection canary, destructive command refused, kill switch, spend cap, session log) have not been run; policy, tool decision, settings, measures, training and drill are not baselined"
+  },
+  {
+   "id": "09-Agents-Lock-1.1",
+   "subtab": "Agents — Agents Lock",
+   "check": "OVERVIEW EXIT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the agents lock cannot be signed before the tab exits pass; no cross-CLI proof, baseline tag or tool register"
+  },
+  {
+   "id": "09-Agents-Lock-1.2",
+   "subtab": "Agents — Agents Lock",
+   "check": "TOOL SELECTION EXIT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the agents lock cannot be signed before the tab exits pass; no cross-CLI proof, baseline tag or tool register"
+  },
+  {
+   "id": "09-Agents-Lock-1.3",
+   "subtab": "Agents — Agents Lock",
+   "check": "RULE FILES EXIT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the agents lock cannot be signed before the tab exits pass; no cross-CLI proof, baseline tag or tool register"
+  },
+  {
+   "id": "09-Agents-Lock-1.4",
+   "subtab": "Agents — Agents Lock",
+   "check": "PERMISSIONS EXIT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the agents lock cannot be signed before the tab exits pass; no cross-CLI proof, baseline tag or tool register"
+  },
+  {
+   "id": "09-Agents-Lock-1.5",
+   "subtab": "Agents — Agents Lock",
+   "check": "PROMPTING EXIT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the agents lock cannot be signed before the tab exits pass; no cross-CLI proof, baseline tag or tool register"
+  },
+  {
+   "id": "09-Agents-Lock-1.6",
+   "subtab": "Agents — Agents Lock",
+   "check": "REVIEWING EXIT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the agents lock cannot be signed before the tab exits pass; no cross-CLI proof, baseline tag or tool register"
+  },
+  {
+   "id": "09-Agents-Lock-1.7",
+   "subtab": "Agents — Agents Lock",
+   "check": "GUARDS GATE EXIT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the agents lock cannot be signed before the tab exits pass; no cross-CLI proof, baseline tag or tool register"
+  },
+  {
+   "id": "09-Agents-Lock-1.8",
+   "subtab": "Agents — Agents Lock",
+   "check": "AGENTS PER PHASE EXIT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the agents lock cannot be signed before the tab exits pass; no cross-CLI proof, baseline tag or tool register"
+  },
+  {
+   "id": "09-Agents-Lock-1.9",
+   "subtab": "Agents — Agents Lock",
+   "check": "AI BUILD GATE EXIT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the agents lock cannot be signed before the tab exits pass; no cross-CLI proof, baseline tag or tool register"
+  },
+  {
+   "id": "09-Agents-Lock-2.1",
+   "subtab": "Agents — Agents Lock",
+   "check": "RULE FILE READ",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the agents lock cannot be signed before the tab exits pass; no cross-CLI proof, baseline tag or tool register"
+  },
+  {
+   "id": "09-Agents-Lock-2.2",
+   "subtab": "Agents — Agents Lock",
+   "check": "DENY LIST ENFORCED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the agents lock cannot be signed before the tab exits pass; no cross-CLI proof, baseline tag or tool register"
+  },
+  {
+   "id": "09-Agents-Lock-2.3",
+   "subtab": "Agents — Agents Lock",
+   "check": "GIT HOOK BLOCKS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the agents lock cannot be signed before the tab exits pass; no cross-CLI proof, baseline tag or tool register"
+  },
+  {
+   "id": "09-Agents-Lock-2.4",
+   "subtab": "Agents — Agents Lock",
+   "check": "PIPELINE BLOCKS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the agents lock cannot be signed before the tab exits pass; no cross-CLI proof, baseline tag or tool register"
+  },
+  {
+   "id": "09-Agents-Lock-2.5",
+   "subtab": "Agents — Agents Lock",
+   "check": "REPORT PATH ENFORCED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the agents lock cannot be signed before the tab exits pass; no cross-CLI proof, baseline tag or tool register"
+  },
+  {
+   "id": "09-Agents-Lock-3.1",
+   "subtab": "Agents — Agents Lock",
+   "check": "BASELINE TAGGED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the agents lock cannot be signed before the tab exits pass; no cross-CLI proof, baseline tag or tool register"
+  },
+  {
+   "id": "09-Agents-Lock-3.2",
+   "subtab": "Agents — Agents Lock",
+   "check": "TOOL REGISTER CURRENT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the agents lock cannot be signed before the tab exits pass; no cross-CLI proof, baseline tag or tool register"
+  },
+  {
+   "id": "09-Agents-Lock-3.3",
+   "subtab": "Agents — Agents Lock",
+   "check": "REGISTER REVIEW CURRENT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the agents lock cannot be signed before the tab exits pass; no cross-CLI proof, baseline tag or tool register"
+  },
+  {
+   "id": "09-Agents-Lock-3.4",
+   "subtab": "Agents — Agents Lock",
+   "check": "REOPEN TRIGGERS LISTED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the agents lock cannot be signed before the tab exits pass; no cross-CLI proof, baseline tag or tool register"
+  },
+  {
+   "id": "09-Agents-Lock-4.1",
+   "subtab": "Agents — Agents Lock",
+   "check": "PROOF ON ONE CLI",
+   "verdict": "partial",
+   "where": "—",
+   "note": "not yet avoided — no cross-CLI proof exists"
+  },
+  {
+   "id": "09-Agents-Lock-4.2",
+   "subtab": "Agents — Agents Lock",
+   "check": "LOCK WITHOUT GUARD TESTS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the agents lock cannot be signed before the tab exits pass; no cross-CLI proof, baseline tag or tool register"
+  },
+  {
+   "id": "09-Agents-Lock-5.1",
+   "subtab": "Agents — Agents Lock",
+   "check": "LOCK SIGNED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the agents lock cannot be signed before the tab exits pass; no cross-CLI proof, baseline tag or tool register"
+  },
+  {
+   "id": "09-Agents-Lock-5.2",
+   "subtab": "Agents — Agents Lock",
+   "check": "ALL GROUPS TICKED",
+   "verdict": "pass",
+   "where": "this record",
+   "note": "every row answered"
+  },
+  {
+   "id": "09-Agents-Lock-5.3",
+   "subtab": "Agents — Agents Lock",
+   "check": "EXIT TICKS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the agents lock cannot be signed before the tab exits pass; no cross-CLI proof, baseline tag or tool register"
+  }
+ ],
+ "counts": {
+  "partial": 173,
+  "pass": 12
+ },
+ "result": "agents batch D CLOSED 2026-12-19 (both auditors PASS)",
+ "round_1": {
+  "commit": "6ed3d4da",
+  "agy": "TAG: AG-D FAIL — 183/185; 2 rows partial; list",
+  "opencode": "TAG: AG-D-OC PASS (on the corrected record)",
+  "dispositions": [
+   "AGY fixed as AGD-F-01…03"
+  ]
+ },
+ "note_self_check": "tightened before audit after batches B and C: rows resting on an untracked hook or wording without a register moved to partial",
+ "findings": [
+  {
+   "id": "AGD-F-01",
+   "kind": "REAL (AGY round 1)",
+   "what": "3.3 git-flow guard passed on checks that block nothing",
+   "fix": "partial"
+  },
+  {
+   "id": "AGD-F-02",
+   "kind": "REAL (AGY round 1)",
+   "what": "2.6 reason printed passed without guard or register IDs",
+   "fix": "partial"
+  },
+  {
+   "id": "AGD-F-03",
+   "kind": "MINOR (AGY round 1)",
+   "what": "developer list missed five items",
+   "fix": "added"
+  }
+ ],
+ "round_2": {
+  "agy": "TAG: AG-DR2 PASS",
+  "opencode": "TAG: AG-D-OC PASS"
+ }
+}

@@ -1,0 +1,345 @@
+{
+ "id": "deploy-checklist-batch03",
+ "kind": "checklist_audit_record",
+ "title": "Deployment design checklist — batch 3: Build Pipeline & Artifact Integrity (S3)",
+ "version": "0.1.0+closed-both-auditors",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/10_deployment.json",
+  "md5": "7e0440ba4962e123682b237466be003b",
+  "rows": "S3 (44 of 299)"
+ },
+ "counts": {
+  "pending": 2,
+  "partial": 17,
+  "pass": 22,
+  "n/a": 3
+ },
+ "fixed_in_this_batch": [
+  "deployment-design.json build_pipeline_2026_12 — 0.3.0-dev.1"
+ ],
+ "rows": [
+  {
+   "id": "S3-L1-1.1",
+   "title": "ENTRY TICKS",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "Environments batch 2 closed by both auditors (batch02-environments.json); exit tick waits on the Developer"
+  },
+  {
+   "id": "S3-L1-1.2",
+   "title": "PROTECTED SOURCE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.source.protected — HO-DEP-02"
+  },
+  {
+   "id": "S3-L1-1.3",
+   "title": "OUTSIDE CONTRIBUTIONS NEED APPROVAL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.source.outside"
+  },
+  {
+   "id": "S3-L1-1.4",
+   "title": "SOURCE HISTORY PROTECTED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.source.history — HO-DEP-02"
+  },
+  {
+   "id": "S3-L1-1.5",
+   "title": "SIGNED COMMITS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.source.signed: not signed today (HO-CT-16)"
+  },
+  {
+   "id": "S3-L1-1.6",
+   "title": "SECRET SCANNING ON EVERY COMMIT",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.source.secret_scan: designed, not wired (SEC-P10)"
+  },
+  {
+   "id": "S3-L1-1.7",
+   "title": "PIPELINE AS CODE, REVIEWED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.source.pipeline_as_code"
+  },
+  {
+   "id": "S3-L1-2.1",
+   "title": "DEPENDENCIES DECLARED + PINNED",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.dependencies.pinned: pubspec.lock exists; requirements.lock and serious_python land at implementation start (TP3-P10)"
+  },
+  {
+   "id": "S3-L1-2.2",
+   "title": "TRUSTED DEPENDENCY SOURCES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.dependencies.sources"
+  },
+  {
+   "id": "S3-L1-2.3",
+   "title": "BASE IMAGES TRUSTED + PINNED",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.dependencies.base_images"
+  },
+  {
+   "id": "S3-L1-2.4",
+   "title": "LICENCE COMPLIANCE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.dependencies.licences: not wired (TP3-P10)"
+  },
+  {
+   "id": "S3-L2-3.1",
+   "title": "PIPELINE STAGES DEFINED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.stages.defined"
+  },
+  {
+   "id": "S3-L2-3.2",
+   "title": "A FAILED GATE STOPS THE PIPELINE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.stages.fail_stops"
+  },
+  {
+   "id": "S3-L2-3.3",
+   "title": "SECURITY TESTING IN THE PIPELINE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.stages.security_testing: designed, not wired (R-01)"
+  },
+  {
+   "id": "S3-L2-3.4",
+   "title": "IMAGE SCAN + CONFIG CHECK BEFORE PUSH",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.stages.image_scan (no images)"
+  },
+  {
+   "id": "S3-L2-3.5",
+   "title": "RELEASE ACCEPTANCE CRITERIA",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.stages.acceptance"
+  },
+  {
+   "id": "S3-L2-4.1",
+   "title": "VULNERABILITY GATE THRESHOLDS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.security_gates.thresholds (designed)"
+  },
+  {
+   "id": "S3-L2-4.2",
+   "title": "FINDINGS TRACKED TO CLOSURE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.security_gates.tracked"
+  },
+  {
+   "id": "S3-L2-4.3",
+   "title": "SECURE BUILD SETTINGS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.security_gates.build_settings"
+  },
+  {
+   "id": "S3-L2-4.4",
+   "title": "ANDROID RELEASE BUILD HARDENED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.security_gates.android_release: not in the scaffold — HO-SEC-05, HO-NFR-01"
+  },
+  {
+   "id": "S3-L3-5.1",
+   "title": "BUILT ONCE, SAME ARTIFACT PROMOTED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.artifact.built_once"
+  },
+  {
+   "id": "S3-L3-5.2",
+   "title": "BUILD, RELEASE, RUN KEPT SEPARATE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.artifact.build_release_run"
+  },
+  {
+   "id": "S3-L3-5.3",
+   "title": "ARTIFACT REGISTRY",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.artifact.registry: tag protection not active — HO-DEP-02"
+  },
+  {
+   "id": "S3-L3-5.4",
+   "title": "STALE IMAGES REMOVED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.artifact.stale (adapted)"
+  },
+  {
+   "id": "S3-L3-5.5",
+   "title": "ARTIFACT TRACEABLE TO COMMIT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.artifact.traceable"
+  },
+  {
+   "id": "S3-L3-5.6",
+   "title": "MAPPING + SYMBOL FILES ARCHIVED",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.artifact.mapping — HO-DEP-04"
+  },
+  {
+   "id": "S3-L3-6.1",
+   "title": "ARTIFACT SIGNED + HASHED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.signing.signed_hashed"
+  },
+  {
+   "id": "S3-L3-6.2",
+   "title": "SIGNING KEYS PROTECTED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.signing.keys: no KMS / HSM, one key holder — accepted"
+  },
+  {
+   "id": "S3-L3-6.3",
+   "title": "PROVENANCE FROM THE BUILD PLATFORM",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.signing.provenance — HO-SEC-06 (2)"
+  },
+  {
+   "id": "S3-L3-6.4",
+   "title": "SBOM FOR EACH RELEASE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.signing.sbom: not wired"
+  },
+  {
+   "id": "S3-L3-6.5",
+   "title": "VERIFIED BEFORE DEPLOY",
+   "verdict": "pass",
+   "note": "round 1 (AGY)",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.signing.verify (Android key check automatic; CI fingerprint check; SHA-256 manual)"
+  },
+  {
+   "id": "S3-L3-6.6",
+   "title": "RELEASES ARCHIVED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.signing.archived"
+  },
+  {
+   "id": "S3-L3-6.7",
+   "title": "SBOM IN A STANDARD FORMAT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.signing.sbom_format"
+  },
+  {
+   "id": "S3-L3-6.8",
+   "title": "REPRODUCIBLE BUILD TARGET",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.signing.reproducible: not byte-reproducible; gap recorded"
+  },
+  {
+   "id": "S3-L3-7.1",
+   "title": "BUILD ENVIRONMENT SECURED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.platform.environment"
+  },
+  {
+   "id": "S3-L3-7.2",
+   "title": "PIPELINE MONITORED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.platform.monitored"
+  },
+  {
+   "id": "S3-L3-7.3",
+   "title": "PIPELINE CREDENTIALS SHORT-LIVED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.platform.short_lived"
+  },
+  {
+   "id": "S3-L3-7.4",
+   "title": "THIRD-PARTY CI STEPS PINNED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.platform.pinned_steps — HO-SEC-06 (1)"
+  },
+  {
+   "id": "S3-L3-7.5",
+   "title": "KEYLESS PIPELINE ACCESS",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.platform.keyless"
+  },
+  {
+   "id": "S3-L3-7.6",
+   "title": "PIPELINE ACTIONS PINNED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.platform.pinned_digest — HO-SEC-06 (1)"
+  },
+  {
+   "id": "S3-L3-7.7",
+   "title": "VULNERABILITY HANDLING READY FOR CRA",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.platform.cra: SBOM and published SLA not wired (TP3-P10, HO-SEC-06 (3)); applies only on EU placement"
+  },
+  {
+   "id": "S3-L3-7.8",
+   "title": "ERROR — REBUILD PER ENVIRONMENT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/deployment/deployment-design.json › build_pipeline_2026_12.errors_avoided.rebuild"
+  },
+  {
+   "id": "S3-L3-7.9",
+   "title": "ERROR — UNSIGNED ARTIFACTS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/deployment/deployment-design.json › build_pipeline_2026_12.errors_avoided.unsigned"
+  },
+  {
+   "id": "S3-L3-7.10",
+   "title": "EXIT GATE — EVERY ITEM ABOVE PRESENT BEFORE LEAVING THIS SUBTAB",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "exit tick when this batch closes and the Developer signs"
+  }
+ ],
+ "round_1": {
+  "commit": "41c7f722",
+  "agy": "TAG: DEP-CHECKLIST-B3 FAIL — 1 REAL (2.1 lockfiles claimed present) + 3 MINOR → partial (5.3 tag protection, 5.6 mapping files, 7.7 CRA) + 6.5 wording",
+  "opencode": "TAG: DEP-CHECKLIST-B3-OC PASS at c1fa5028 — 44/44, 0 findings",
+  "dispositions": [
+   "2.1 / 5.3 / 5.6 / 7.7 partial; HO-DEP-02 extended with tag protection; new HO-DEP-04; 6.5 reworded — all applied"
+  ]
+ },
+ "round_2": {
+  "commit": "c1fa5028",
+  "agy": "TAG: DEP-CHECKLIST-B3R2 PASS — 5/5"
+ },
+ "result": "batch 3 CLOSED 2026-12-17 (both auditors PASS)"
+}

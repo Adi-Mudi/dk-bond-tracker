@@ -1,0 +1,47 @@
+"""Settings of the engine, read once at start (design S10-L1-1.1, S10-L2-3.1; list: design/backend/settings.json)."""
+
+import os
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path
+
+BIND_HOST = "127.0.0.1"
+LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
+
+
+class ConfigError(Exception):
+    """A start value is missing or wrong. `key` names it; the value itself is never kept."""
+
+    def __init__(self, key: str) -> None:
+        super().__init__(f"setting {key} is missing or not allowed")
+        self.key = key
+
+
+@dataclass(frozen=True)
+class Settings:
+    data_dir: Path
+    port: int
+    build: str
+    log_level: str
+    secrets_port: int = 0
+    DRIVE_BACKUP: bool = False
+    DEBUG_TOOLS: bool = False
+
+    @classmethod
+    def from_env(cls, env: Mapping[str, str] = os.environ) -> "Settings":
+        folder = env.get("DKBT_DATA_DIR", "")
+        if not folder or not os.path.isdir(folder) or not os.access(folder, os.W_OK):
+            raise ConfigError("DKBT_DATA_DIR")
+        port = env.get("DKBT_PORT", "5000")
+        if not (port.isascii() and port.isdigit() and 1024 <= int(port) <= 65535):
+            raise ConfigError("DKBT_PORT")
+        build = env.get("DKBT_BUILD", "release")
+        if build not in ("release", "debug"):
+            raise ConfigError("DKBT_BUILD")
+        level = env.get("ENGINE_LOG_LEVEL", "INFO") if build == "debug" else "INFO"
+        if level not in LEVELS:
+            raise ConfigError("ENGINE_LOG_LEVEL")
+        secrets_port = env.get("DKBT_SECRETS_PORT", "0")
+        if not (secrets_port.isascii() and secrets_port.isdigit()):
+            raise ConfigError("DKBT_SECRETS_PORT")
+        return cls(Path(folder), int(port), build, level, int(secrets_port), DEBUG_TOOLS=build == "debug")

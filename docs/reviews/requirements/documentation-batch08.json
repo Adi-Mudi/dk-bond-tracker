@@ -1,0 +1,197 @@
+{
+ "id": "requirements-documentation-batch08",
+ "title": "Requirements audit (step 4.2) — documentation checklist batch 8, Feature–Component Map groups 4 to 8",
+ "version": "0.1.0+both-auditors-passed",
+ "date": "2026-12-18",
+ "checklist": "tools/checklists/requirements/02_documentation.json",
+ "changed_files": [
+  "docs/planning/feature-component-map.csv: Build Order FEAT-181 9 → 10, FEAT-182 9 → 11; new derived column Needed by; Status now from the Feature Inventory (Approved → Draft)",
+  "design/db/coverage/crud-matrix.csv: regenerated (build_order of FEAT-181, FEAT-182); database lock 02 v0.5.0 + CR-014; report docs/reviews/db-changes/2026-12-18-build-order.md",
+  "docs/reviews/requirements/gen_handoff_files.py 1.4.0: Needed by, Status from the inventory, cycle and build-order checks",
+  "docs/planning/handoff-record.md 0.7.0 §7: build order 1 to 11, critical path"
+ ],
+ "findings": [
+  {
+   "id": "D8-F-01",
+   "severity": "REAL",
+   "what": "FEAT-181 depends on FEAT-180 and FEAT-182 on FEAT-181, but all three had Build Order 9, so a builder could start a feature before what it needs",
+   "fix": "Build Order 10 and 11; database CR-014; the map check refuses it from now on",
+   "status": "fixed and closed (both auditors PASS, round 1)"
+  },
+  {
+   "id": "D8-F-02",
+   "severity": "MINOR",
+   "what": "the map said Approved for all 226 features while the Feature Inventory says Draft",
+   "fix": "the map's Status is derived from the Feature Inventory",
+   "status": "fixed and closed (both auditors PASS, round 1)"
+  }
+ ],
+ "side_effect_check": "database gen_coverage, gen_docs, gen_locks current after CR-014; back-end gen_coverage and gen_plans fresh (they skip build_order); every lock and version check passes",
+ "not_changed": "the front-end design; no table, column or rule; no back-end or contract design",
+ "rows": [
+  {
+   "id": "4.1",
+   "check": "BLAST RADIUS",
+   "verdict": "pass",
+   "where": "docs/planning/component-inventory.csv Used by features",
+   "note": "each component lists every feature that uses it (for example E1 top app bar, E13 status pill), so the reach of one fix is visible"
+  },
+  {
+   "id": "4.2",
+   "check": "BUILD-ORDER DEPENDENCY",
+   "verdict": "partial",
+   "where": "docs/planning/component-inventory.csv New or reused; docs/planning/feature-component-map.csv Depends On",
+   "note": "a new component names the first feature it must be built before, but when a later feature reuses a component another feature defines, the map's Depends On does not show that blocking link"
+  },
+  {
+   "id": "4.3",
+   "check": "TWO QUESTIONS PER FEATURE",
+   "verdict": "pass",
+   "where": "docs/planning/feature-component-map.csv Depends On, Needed by",
+   "note": "NEW: Depends On says what must exist first; the new derived column Needed by says which features depend on this one (20 features are needed by others)"
+  },
+  {
+   "id": "4.4",
+   "check": "RECORD WHY",
+   "verdict": "partial",
+   "where": "docs/planning/feature-component-map.csv Why",
+   "note": "the arrow direction is consistent (A depends on B → A's row names B), but the Why column only says 'blocked by FEAT-…' for the 36 dependencies, not the reason"
+  },
+  {
+   "id": "4.5",
+   "check": "CHANGE IMPACT",
+   "verdict": "pass",
+   "where": "docs/planning/feature-component-map.csv Components Used; docs/planning/component-inventory.csv Used by features",
+   "note": "both directions are written: feature → components in the map, component → features in the inventory"
+  },
+  {
+   "id": "4.6",
+   "check": "NO CYCLES",
+   "verdict": "pass",
+   "where": "docs/planning/feature-component-map.csv Build Order; docs/reviews/requirements/gen_handoff_files.py validate_map(); docs/reviews/db-changes/2026-12-18-build-order.md",
+   "note": "FIXED (D8-F-01): FEAT-181 and FEAT-182 were in the same wave as what they need; moved to 10 and 11 (database CR-014); the check now refuses a cycle or a wrong order; 0 cycles"
+  },
+  {
+   "id": "4.7",
+   "check": "CRITICAL PATH",
+   "verdict": "partial",
+   "where": "handoff-record.md §7",
+   "note": "the longest chain is identified (11 features, FEAT-152 … FEAT-182) but not scheduled first; the order waits for the MoSCoW decision (OQ-02)"
+  },
+  {
+   "id": "5.1",
+   "check": "SHARED COMPONENTS STAY GENERIC",
+   "verdict": "partial",
+   "where": "component-inventory.html CI-5",
+   "note": "CI-5 lists shared components with page-specific wording, to fix before build"
+  },
+  {
+   "id": "5.2",
+   "check": "ONE PLACE FOR SHARED PARTS",
+   "verdict": "pass",
+   "where": "docs/planning/feature-component-map.csv; docs/planning/component-inventory.csv",
+   "note": "component details live only in the Component Inventory; the map lists component IDs only"
+  },
+  {
+   "id": "6.1",
+   "check": "PURPOSE LINE",
+   "verdict": "pass",
+   "where": "handoff-record.md §4",
+   "note": "one sentence per page"
+  },
+  {
+   "id": "6.2",
+   "check": "FEATURE LIST WITH IDS",
+   "verdict": "pass",
+   "where": "feature-inventory.csv filtered by Page",
+   "note": "every FEAT-NNN of a page with its one sentence; the overview is a filter of the CSV, not a separate file"
+  },
+  {
+   "id": "6.3",
+   "check": "COMPONENT LIST",
+   "verdict": "pass",
+   "where": "component-inventory.csv filtered by Shared or page-specific",
+   "note": "every component of the page, marked shared or new"
+  },
+  {
+   "id": "6.4",
+   "check": "CONNECTION MAP",
+   "verdict": "pass",
+   "where": "docs/planning/feature-component-map.csv filtered by Page",
+   "note": "each feature with its components, contract operations and tables"
+  },
+  {
+   "id": "6.5",
+   "check": "BUILD ORDER",
+   "verdict": "pass",
+   "where": "docs/planning/feature-component-map.csv Build Order; docs/planning/component-inventory.csv New or reused",
+   "note": "build waves 1 to 11 in dependency order; new components name the feature they come before"
+  },
+  {
+   "id": "6.6",
+   "check": "STATUS PER FEATURE",
+   "verdict": "pass",
+   "where": "docs/planning/feature-component-map.csv Status; feature-inventory.csv Status",
+   "note": "FIXED: the map's Status now comes from the Feature Inventory (Draft for all 226 screen features), so the two files no longer disagree (the map said Approved)"
+  },
+  {
+   "id": "6.7",
+   "check": "LINK TO EACH FEATURE DOCUMENT",
+   "verdict": "partial",
+   "where": "feature-inventory.csv Feature ID",
+   "note": "the feature ID will name each spec file, but no per-feature spec exists yet (they follow the handoff); one page-level example exists (goals_feature_spec.html)"
+  },
+  {
+   "id": "7.1",
+   "check": "FILED, NOT ANALYSED",
+   "verdict": "pass",
+   "where": "documentation-batch07.json, this record",
+   "note": "the gaps the map shows are listed and handled"
+  },
+  {
+   "id": "7.2",
+   "check": "NAMES INSTEAD OF IDS",
+   "verdict": "pass",
+   "where": "docs/planning/feature-component-map.csv",
+   "note": "rows use IDs"
+  },
+  {
+   "id": "7.3",
+   "check": "STALE OPERATION",
+   "verdict": "pass",
+   "where": "docs/reviews/requirements/gen_handoff_files.py validate_map()",
+   "note": "0 operations missing from contracts/openapi.yaml 0.4.2"
+  },
+  {
+   "id": "7.4",
+   "check": "PROCESSOR MISSING",
+   "verdict": "pass",
+   "where": "docs/planning/feature-component-map.csv Processors (personal data)",
+   "note": "every feature that sends personal data out names Google (the owner's own account); no other vendor receives personal data (integration-design)"
+  },
+  {
+   "id": "8.1",
+   "check": "ALL GROUPS TICKED",
+   "verdict": "partial",
+   "where": "documentation-batch07.json, this record",
+   "note": "5 partial rows in groups 1–3 and 5 in groups 4–7, not N/A"
+  },
+  {
+   "id": "8.2",
+   "check": "EXIT TICKS",
+   "verdict": "partial",
+   "where": "docs/planning/feature-component-map.csv",
+   "note": "the map is reviewed by both auditors but not approved by the Developer as tech lead; traceability rows exist as Draft"
+  }
+ ],
+ "counts": {
+  "pass": 15,
+  "partial": 7
+ },
+ "result": "batch 8 CLOSED 2026-12-18 (both auditors PASS in round 1); the Feature–Component Map part is complete (40 of 40); documentation checklist 157 of 368",
+ "round_1": {
+  "commit": "3620d3a2",
+  "agy": "TAG: RQ-DOC-B8 PASS — 22/22, no findings",
+  "opencode": "TAG: RQ-DOC-B8-OC PASS — 22/22, no findings"
+ }
+}

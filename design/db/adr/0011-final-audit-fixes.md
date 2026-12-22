@@ -1,0 +1,12 @@
+# ADR-0011 — Fixes from the AGY + OpenCode final audit (CR-011)
+
+- Status: **accepted** (Developer, 2026-12-13 — "fix and give me final DB design")
+- Context: the final audit of `db-claude` HEAD `56cf96ee` by both auditors (AGY: PASS WITH MINOR, TAG DB-FINAL-AGY; OpenCode: FAIL on one requirements-file id defect, TAG DB-FINAL-OC; database substance green in both) raised 11 findings. Each was re-checked by Claude against the files and in SQL before fixing; all were real.
+- Decisions:
+  1. **Merge priority (DS-03).** `data_source.priority_rank` is the rank when sources disagree, so it follows DS-03 (global PRD, 2026-12-09): 1 NSDL · 2 CDSL · 3 NSE · 4 BSE · 5 CRISIL · 6 Acuite · 7 ICRA · 8 CARE · 9 India Ratings · 10 RBI · 11 SEBI (RBI / SEBI give regulatory / G-sec context only). The older AF-06 rule (isin_autofetch spec, 2026-11-12) is a different thing — the fallback order when a source is down (NSDL - RBI - NSE - BSE) — and stays an engine read order by `source_code`. Reference ids are unchanged; only the ranks moved.
+  2. **B17 — nothing after a final exit (DBC-37).** Two triggers refuse recording a payment for a month after a recorded final exit (Maturity redemption or Early exit) and refuse a second recorded final exit. Late recording of an earlier month stays allowed (AGY's wider wording would have blocked that). 60 triggers.
+  3. **Payment fields empty until recorded.** `ck_monthly_payment_recorded_at` also requires `credit_on` and `note` to be empty while `recorded_at` is empty (the dictionary already said so; the fill-once trigger would otherwise freeze an early value).
+  4. **`field_sources` is a JSON object** (`json_type(field_sources) = 'object'`), as the contract and L3 define it.
+  5. **Traceability.** `feedback_outbox.send_attempts` is traced to the contract operation `retryFeedback` (no requirement covers outbox retries; AB-P2 was wrong). The PRD's second `ST-X2` (Nordic accent) is renumbered `ST-X6` with test case `TC-ST-X6`, matching the RTM — ids now unique. WL-X7 / ST-X5 carry `superseded_by: DBC-11` with a note.
+  6. **Records.** L4 lists `watchlistExpiry` and B17; stale lines in `schema-lock.md`, `evidence-pack.md`, `hoberman-scorecard.md` brought to the current state; ADR-0010 names the 3-day default.
+- Consequences: Physical v0.9.0 (two checks via DrawDB MCP); Logical stays v0.9.0 (it holds no checks); 232 columns; 60 triggers; `test_p13_cr011.py` (+7 tests; one older edge test now uses a recorded payment row); all checks green.

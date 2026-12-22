@@ -1,0 +1,1305 @@
+{
+  "id": "backend_api_route_plan",
+  "kind": "backend_design_route_plan",
+  "title": "API route plan — every operation, one section per feature",
+  "version": "2.2.1+files-moved-to-the-new-folder-plan",
+  "status": "draft",
+  "stage": 2,
+  "generated_by": "tools/be-design/gen_plans.py",
+  "sources": [
+    "contracts/openapi.yaml v0.5.1",
+    "design/db/coverage/crud-matrix.csv",
+    "docs/planning/feature-inventory.html",
+    "design/backend/layers/layers.json 2.2.1+files-moved-to-the-new-folder-plan"
+  ],
+  "rules": [
+    "Request ID middleware tags the request; every log line carries it (errors-and-logs.json).",
+    "Loopback nonce guard: header X-DKBT-Nonce (LoopbackNonce), single-use per run; missing or wrong -> 401 authRequired. Exempt only on /gmail/connect, /drive/connect and /auth/google/callback. Mechanics live in the Security Plan (SEC-15/SEC-18).",
+    "Idempotency-Key (UUID v4) required on every POST and PATCH write; same key + same body replays; same key + different body is refused.",
+    "Schema check validates body and query against the contract before the controller runs; failure -> 400 validationError with field errors.",
+    "Rate group: an operation that lists 429 checks its cooldown (SEC-18) before calling the service.",
+    "The controller only maps HTTP to one service call of its own feature; no business rule and no SQL. Answers go through the Response mapper."
+  ],
+  "check_codes": {
+    "N": "nonce",
+    "I": "Idempotency-Key",
+    "V": "schema check",
+    "RL": "rate group"
+  },
+  "features": [
+    {
+      "feature": "dashboard",
+      "controller": "apps/backend/src/features/dashboard/controller.py (DashboardController)",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/",
+          "operationId": "getDashboard",
+          "checks": [
+            "N",
+            "V",
+            "RL"
+          ],
+          "service": "DashboardService.get_dashboard",
+          "gateway": null,
+          "answers": [
+            "200",
+            "401",
+            "429",
+            "500",
+            "default"
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "watchlist",
+      "controller": "apps/backend/src/features/watchlist/controller.py (WatchlistController)",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/bonds",
+          "operationId": "getBonds",
+          "checks": [
+            "N",
+            "V",
+            "RL"
+          ],
+          "service": "WatchlistService.get_bonds",
+          "gateway": null,
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "429",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/bonds",
+          "operationId": "createBond",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "WatchlistService.create_bond",
+          "gateway": null,
+          "answers": [
+            "201",
+            "400",
+            "401",
+            "409",
+            "413",
+            "415",
+            "422",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "DELETE",
+          "path": "/bonds/{bondId}",
+          "operationId": "deleteWatchBond",
+          "checks": [
+            "N",
+            "V"
+          ],
+          "service": "WatchlistService.delete_watch_bond",
+          "gateway": null,
+          "answers": [
+            "204",
+            "401",
+            "404",
+            "409",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/bonds/{bondId}/move",
+          "operationId": "moveBond",
+          "checks": [
+            "N",
+            "I",
+            "V",
+            "RL"
+          ],
+          "service": "WatchlistService.move_bond",
+          "gateway": "sync: Source gateways",
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "404",
+            "409",
+            "413",
+            "415",
+            "422",
+            "429",
+            "500",
+            "502",
+            "default"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/facts/{isin}",
+          "operationId": "getBondFacts",
+          "checks": [
+            "N",
+            "V",
+            "RL"
+          ],
+          "service": "WatchlistService.get_bond_facts",
+          "gateway": null,
+          "answers": [
+            "200",
+            "401",
+            "404",
+            "429",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/facts",
+          "operationId": "browseFacts",
+          "checks": [
+            "N",
+            "V",
+            "RL"
+          ],
+          "service": "WatchlistService.browse_facts",
+          "gateway": null,
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "429",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/watch/lookup",
+          "operationId": "lookupIsin",
+          "checks": [
+            "N",
+            "V",
+            "RL"
+          ],
+          "service": "WatchlistService.lookup_isin",
+          "gateway": "sync: Source gateways",
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "429",
+            "500",
+            "502",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/watch/lookup/applied",
+          "operationId": "applyLookup",
+          "checks": [
+            "N",
+            "I",
+            "V",
+            "RL"
+          ],
+          "service": "WatchlistService.apply_lookup",
+          "gateway": "sync: Source gateways",
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "404",
+            "413",
+            "415",
+            "422",
+            "429",
+            "500",
+            "502",
+            "default"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/watch/months",
+          "operationId": "getWatchMonths",
+          "checks": [
+            "N",
+            "V"
+          ],
+          "service": "WatchlistService.get_watch_months",
+          "gateway": null,
+          "answers": [
+            "200",
+            "401",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/watch/refresh",
+          "operationId": "refreshWatchlist",
+          "checks": [
+            "N",
+            "I",
+            "V",
+            "RL"
+          ],
+          "service": "WatchlistService.refresh_watchlist",
+          "gateway": "sync: Source gateways",
+          "answers": [
+            "200",
+            "401",
+            "429",
+            "500",
+            "502",
+            "default"
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "portfolio",
+      "controller": "apps/backend/src/features/portfolio/controller.py (PortfolioController)",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/bonds/{bondId}",
+          "operationId": "getBond",
+          "checks": [
+            "N",
+            "V"
+          ],
+          "service": "PortfolioService.get_bond",
+          "gateway": null,
+          "answers": [
+            "200",
+            "401",
+            "404",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "PATCH",
+          "path": "/bonds/{bondId}",
+          "operationId": "updateBond",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "PortfolioService.update_bond",
+          "gateway": null,
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "404",
+            "409",
+            "412",
+            "413",
+            "415",
+            "422",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/bonds/{bondId}/detail",
+          "operationId": "getBondDetail",
+          "checks": [
+            "N",
+            "V"
+          ],
+          "service": "PortfolioService.get_bond_detail",
+          "gateway": null,
+          "answers": [
+            "200",
+            "401",
+            "404",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/bonds/{bondId}/history",
+          "operationId": "getBondHistory",
+          "checks": [
+            "N",
+            "V"
+          ],
+          "service": "PortfolioService.get_bond_history",
+          "gateway": null,
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "404",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/bonds/{bondId}/refresh",
+          "operationId": "refreshBondFacts",
+          "checks": [
+            "N",
+            "I",
+            "V",
+            "RL"
+          ],
+          "service": "PortfolioService.refresh_bond_facts",
+          "gateway": "sync: Source gateways",
+          "answers": [
+            "200",
+            "401",
+            "404",
+            "429",
+            "500",
+            "502",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/bonds/{bondId}/listing-status",
+          "operationId": "setListingStatus",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "PortfolioService.set_listing_status",
+          "gateway": null,
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "404",
+            "413",
+            "415",
+            "422",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/bonds/{bondId}/remove-invalid",
+          "operationId": "removeInvalidBond",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "PortfolioService.remove_invalid_bond",
+          "gateway": null,
+          "answers": [
+            "204",
+            "401",
+            "404",
+            "409",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/bonds/{bondId}/payments",
+          "operationId": "getPayments",
+          "checks": [
+            "N",
+            "V"
+          ],
+          "service": "PortfolioService.get_payments",
+          "gateway": null,
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "404",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/bonds/{bondId}/payments",
+          "operationId": "createPayment",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "PortfolioService.create_payment",
+          "gateway": null,
+          "answers": [
+            "201",
+            "400",
+            "401",
+            "409",
+            "413",
+            "415",
+            "422",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "PATCH",
+          "path": "/payments/{paymentId}",
+          "operationId": "updatePayment",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "PortfolioService.update_payment",
+          "gateway": null,
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "404",
+            "409",
+            "412",
+            "413",
+            "415",
+            "422",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/portfolio/cashflow",
+          "operationId": "getCashflowMatrix",
+          "checks": [
+            "N",
+            "V",
+            "RL"
+          ],
+          "service": "PortfolioService.get_cashflow_matrix",
+          "gateway": null,
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "429",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/portfolio/schedule",
+          "operationId": "getPayoutSchedule",
+          "checks": [
+            "N",
+            "V",
+            "RL"
+          ],
+          "service": "PortfolioService.get_payout_schedule",
+          "gateway": null,
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "429",
+            "500",
+            "default"
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "goals",
+      "controller": "apps/backend/src/features/goals/controller.py (GoalsController)",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/goals",
+          "operationId": "getGoals",
+          "checks": [
+            "N",
+            "V",
+            "RL"
+          ],
+          "service": "GoalsService.get_goals",
+          "gateway": null,
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "429",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/goals",
+          "operationId": "createGoal",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "GoalsService.create_goal",
+          "gateway": null,
+          "answers": [
+            "201",
+            "400",
+            "401",
+            "409",
+            "413",
+            "415",
+            "422",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/goals/{goalId}",
+          "operationId": "getGoalDetail",
+          "checks": [
+            "N",
+            "V"
+          ],
+          "service": "GoalsService.get_goal_detail",
+          "gateway": null,
+          "answers": [
+            "200",
+            "401",
+            "404",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "PATCH",
+          "path": "/goals/{goalId}",
+          "operationId": "updateGoal",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "GoalsService.update_goal",
+          "gateway": null,
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "404",
+            "409",
+            "412",
+            "413",
+            "415",
+            "422",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/goals/{goalId}/archive",
+          "operationId": "archiveGoal",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "GoalsService.archive_goal",
+          "gateway": null,
+          "answers": [
+            "200",
+            "401",
+            "404",
+            "500",
+            "default"
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "alerts",
+      "controller": "apps/backend/src/features/alerts/controller.py (AlertsController)",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/alerts",
+          "operationId": "getAlerts",
+          "checks": [
+            "N",
+            "V",
+            "RL"
+          ],
+          "service": "AlertsService.get_alerts",
+          "gateway": null,
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "429",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/alerts/{alertId}",
+          "operationId": "getAlert",
+          "checks": [
+            "N",
+            "V"
+          ],
+          "service": "AlertsService.get_alert",
+          "gateway": null,
+          "answers": [
+            "200",
+            "401",
+            "404",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/alerts/{alertId}",
+          "operationId": "dismissAlert",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "AlertsService.dismiss_alert",
+          "gateway": null,
+          "answers": [
+            "204",
+            "401",
+            "404",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/alerts/read-all",
+          "operationId": "markAllAlertsRead",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "AlertsService.mark_all_alerts_read",
+          "gateway": null,
+          "answers": [
+            "204",
+            "401",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/alerts/clear",
+          "operationId": "clearAlerts",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "AlertsService.clear_alerts",
+          "gateway": null,
+          "answers": [
+            "204",
+            "401",
+            "500",
+            "default"
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "search",
+      "controller": "apps/backend/src/features/search/controller.py (SearchController)",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/search",
+          "operationId": "searchEntities",
+          "checks": [
+            "N",
+            "V",
+            "RL"
+          ],
+          "service": "SearchService.search_entities",
+          "gateway": "sync: Source gateways",
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "429",
+            "500",
+            "502",
+            "default"
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "settings",
+      "controller": "apps/backend/src/features/settings/controller.py (SettingsController)",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/prefs",
+          "operationId": "getPrefs",
+          "checks": [
+            "N",
+            "V",
+            "RL"
+          ],
+          "service": "SettingsService.get_prefs",
+          "gateway": null,
+          "answers": [
+            "200",
+            "401",
+            "429",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "PATCH",
+          "path": "/prefs",
+          "operationId": "updatePrefs",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "SettingsService.update_prefs",
+          "gateway": null,
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "412",
+            "413",
+            "415",
+            "422",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/prefs/auto-fetch/consent",
+          "operationId": "autoFetchConsent",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "SettingsService.auto_fetch_consent",
+          "gateway": null,
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "413",
+            "415",
+            "422",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/prefs/auto-fetch/sync",
+          "operationId": "autoFetchSync",
+          "checks": [
+            "N",
+            "I",
+            "V",
+            "RL"
+          ],
+          "service": "SettingsService.auto_fetch_sync",
+          "gateway": "sync: Source gateways",
+          "answers": [
+            "200",
+            "401",
+            "429",
+            "500",
+            "502",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/prefs/email/test",
+          "operationId": "testEmailAlert",
+          "checks": [
+            "N",
+            "I",
+            "V",
+            "RL"
+          ],
+          "service": "SettingsService.test_email_alert",
+          "gateway": "oauth: Google gateway",
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "429",
+            "500",
+            "502",
+            "default"
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "about",
+      "controller": "apps/backend/src/features/about/controller.py (AboutController)",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/about",
+          "operationId": "getAbout",
+          "checks": [
+            "N",
+            "V",
+            "RL"
+          ],
+          "service": "AboutService.get_about",
+          "gateway": null,
+          "answers": [
+            "200",
+            "401",
+            "429",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/about/update/dismiss",
+          "operationId": "dismissUpdate",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "AboutService.dismiss_update",
+          "gateway": null,
+          "answers": [
+            "204",
+            "400",
+            "401",
+            "413",
+            "415",
+            "422",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/updates",
+          "operationId": "checkUpdates",
+          "checks": [
+            "N",
+            "V",
+            "RL"
+          ],
+          "service": "AboutService.check_updates",
+          "gateway": "about: GitHub Releases gateway",
+          "answers": [
+            "200",
+            "401",
+            "429",
+            "500",
+            "502",
+            "default"
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "sync",
+      "controller": "apps/backend/src/features/sync/controller.py (SyncController)",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/sync",
+          "operationId": "getSyncState",
+          "checks": [
+            "N",
+            "V"
+          ],
+          "service": "SyncService.get_sync_state",
+          "gateway": null,
+          "answers": [
+            "200",
+            "401",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/sync",
+          "operationId": "triggerSync",
+          "checks": [
+            "N",
+            "I",
+            "V",
+            "RL"
+          ],
+          "service": "SyncService.trigger_sync",
+          "gateway": "sync: Source gateways",
+          "answers": [
+            "200",
+            "401",
+            "429",
+            "500",
+            "502",
+            "default"
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "oauth",
+      "controller": "apps/backend/src/features/oauth/controller.py (OauthController)",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/gmail/connect",
+          "operationId": "startGmailConnect",
+          "checks": [
+            "V"
+          ],
+          "service": "OauthService.start_gmail_connect",
+          "gateway": null,
+          "answers": [
+            "302",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/auth/google/callback",
+          "operationId": "oauthCallback",
+          "checks": [
+            "V"
+          ],
+          "service": "OauthService.oauth_callback",
+          "gateway": null,
+          "answers": [
+            "302",
+            "400",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/gmail/disconnect",
+          "operationId": "disconnectGmail",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "OauthService.disconnect_gmail",
+          "gateway": "oauth: Google gateway",
+          "answers": [
+            "204",
+            "401",
+            "500",
+            "502",
+            "default"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/drive/connect",
+          "operationId": "startDriveConnect",
+          "checks": [
+            "V"
+          ],
+          "service": "OauthService.start_drive_connect",
+          "gateway": null,
+          "answers": [
+            "302",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/drive/disconnect",
+          "operationId": "disconnectDrive",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "OauthService.disconnect_drive",
+          "gateway": "oauth: Google gateway",
+          "answers": [
+            "204",
+            "401",
+            "500",
+            "502",
+            "default"
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "backup",
+      "controller": "apps/backend/src/features/backup/controller.py (BackupController)",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/backups",
+          "operationId": "listBackups",
+          "checks": [
+            "N",
+            "V"
+          ],
+          "service": "BackupService.list_backups",
+          "gateway": "backup: Google Drive gateway",
+          "answers": [
+            "200",
+            "401",
+            "409",
+            "500",
+            "502",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/backups",
+          "operationId": "createBackup",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "BackupService.create_backup",
+          "gateway": "backup: Google Drive gateway",
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "409",
+            "413",
+            "415",
+            "422",
+            "500",
+            "502",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/backups/{backupId}/restore",
+          "operationId": "restoreBackup",
+          "checks": [
+            "N",
+            "I",
+            "V",
+            "RL"
+          ],
+          "service": "BackupService.restore_backup",
+          "gateway": "backup: Google Drive gateway",
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "404",
+            "409",
+            "413",
+            "415",
+            "422",
+            "429",
+            "500",
+            "502",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/backups/extra-lock",
+          "operationId": "setExtraLock",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "BackupService.set_extra_lock",
+          "gateway": "backup: Google Drive gateway",
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "409",
+            "413",
+            "415",
+            "422",
+            "500",
+            "502",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/backups/extra-lock/remove",
+          "operationId": "removeExtraLock",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "BackupService.remove_extra_lock",
+          "gateway": "backup: Google Drive gateway",
+          "answers": [
+            "200",
+            "401",
+            "409",
+            "500",
+            "502",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/backups/extra-lock/check",
+          "operationId": "checkExtraLock",
+          "checks": [
+            "N",
+            "I",
+            "V",
+            "RL"
+          ],
+          "service": "BackupService.check_extra_lock",
+          "gateway": null,
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "409",
+            "413",
+            "415",
+            "422",
+            "429",
+            "500",
+            "default"
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "feedback",
+      "controller": "apps/backend/src/features/feedback/controller.py (FeedbackController)",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/feedback",
+          "operationId": "sendFeedback",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "FeedbackService.send_feedback",
+          "gateway": null,
+          "answers": [
+            "202",
+            "400",
+            "401",
+            "413",
+            "415",
+            "422",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/feedback/retry",
+          "operationId": "retryFeedback",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "FeedbackService.retry_feedback",
+          "gateway": "feedback: Feedback desk gateway",
+          "answers": [
+            "204",
+            "401",
+            "500",
+            "502",
+            "default"
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "system",
+      "controller": "apps/backend/src/shared/health/ (ops door, not a layer)",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/health",
+          "operationId": "getHealth",
+          "checks": [
+            "N",
+            "V"
+          ],
+          "service": null,
+          "gateway": null,
+          "answers": [
+            "200",
+            "401",
+            "500",
+            "default"
+          ]
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "paths": 48,
+    "operations": 58,
+    "features": 13
+  }
+}
