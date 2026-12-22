@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.2.9] - 2026-12-22 — 2.2.9+repair-the-points-of-audit-s6g
+
+### Fixed
+
+- supply-chain: repair the points of audit S6G (33ebea2b)
+- supply-chain: repair the points of audit S6F (58b2cc0c)
+
 ## [2.2.8] - 2026-12-22 — 2.2.8+lock-and-test-the-release-check
 
 ### Changed
