@@ -24,23 +24,81 @@ Usage:  python3 tools/versioning/check_versions.py --base origin/feat      (CI, 
         python3 tools/versioning/check_versions.py --staged                (before a commit: tools/git-hooks/pre-commit)
         python3 tools/versioning/check_versions.py --self-test
 """
+
 import argparse
 import json
 import re
 import subprocess
 import sys
 
-EXCLUDE_PREFIX = ("legacy/", "legacy2/",
-                  # the Developer's tools kit: its files carry the kit version (e.g. 2.5.518), set by the kit, not by this repo
-                  "tools/checklists/", "tools/drawdb/", "tools/master-files/", "tools/structure/structure",
-                  "tools/implementation-flow-checklist", "tools/work-order", "tools/templates/")
-EXCLUDE_FILES = set()   # files owned by another tool; none at present
+EXCLUDE_PREFIX = (
+    "legacy/",
+    "legacy2/",
+    # the Developer's tools kit: its files carry the kit version (e.g. 2.5.518), set by the kit, not by this repo
+    "tools/checklists/",
+    "tools/drawdb/",
+    "tools/master-files/",
+    "tools/structure/structure",
+    "tools/implementation-flow-checklist",
+    "tools/work-order",
+    "tools/templates/",
+)
+EXCLUDE_FILES = set()  # files owned by another tool; none at present
 VAGUE = {
-    "update", "updates", "updated", "updating", "fix", "fixes", "fixed", "change", "changes", "changed",
-    "misc", "wip", "minor", "major", "patch", "tweak", "tweaks", "edit", "edits", "edited", "stuff",
-    "temp", "tmp", "test", "testing", "new", "latest", "final", "version", "bump", "various", "small",
-    "some", "more", "other", "cleanup", "clean", "improve", "improved", "improvements", "work",
-    "draft", "sync", "refresh", "again", "v", "file", "files", "doc", "docs", "and", "the", "of", "to",
+    "update",
+    "updates",
+    "updated",
+    "updating",
+    "fix",
+    "fixes",
+    "fixed",
+    "change",
+    "changes",
+    "changed",
+    "misc",
+    "wip",
+    "minor",
+    "major",
+    "patch",
+    "tweak",
+    "tweaks",
+    "edit",
+    "edits",
+    "edited",
+    "stuff",
+    "temp",
+    "tmp",
+    "test",
+    "testing",
+    "new",
+    "latest",
+    "final",
+    "version",
+    "bump",
+    "various",
+    "small",
+    "some",
+    "more",
+    "other",
+    "cleanup",
+    "clean",
+    "improve",
+    "improved",
+    "improvements",
+    "work",
+    "draft",
+    "sync",
+    "refresh",
+    "again",
+    "v",
+    "file",
+    "files",
+    "doc",
+    "docs",
+    "and",
+    "the",
+    "of",
+    "to",
 }
 NEW = re.compile(r"^(\d+)\.(\d+)\.(\d+)\+([a-z0-9]+(?:-[a-z0-9]+)*)$")
 DEV = re.compile(r"^(\d+)\.(\d+)\.(\d+)-dev\.([1-9]\d*)\+([a-z0-9]+(?:-[a-z0-9]+)*)$")
@@ -85,8 +143,10 @@ def suffix_problem(s):
         return f"suffix '{s}' is longer than 60 characters"
     specific = [w for w in words if w not in VAGUE and not w.isdigit()]
     if len(specific) < 2:
-        return (f"suffix '{s}' is vague; name WHAT changed with at least 2 specific words "
-                f"(e.g. glossary-terms-added, payment-exit-rule) — vague words: {', '.join(w for w in words if w in VAGUE) or 'numbers only'}")
+        return (
+            f"suffix '{s}' is vague; name WHAT changed with at least 2 specific words "
+            f"(e.g. glossary-terms-added, payment-exit-rule) — vague words: {', '.join(w for w in words if w in VAGUE) or 'numbers only'}"
+        )
     return None
 
 
@@ -103,17 +163,23 @@ def check_one(path, old_text, new_text, start_text=None, exempt=False):
     the next free number."""
     new_v = read_version(new_text, path)
     if new_v is None:
-        return []                                   # not a versioned document
+        return []  # not a versioned document
     old_v = read_version(old_text, path)
     if old_text is not None and old_text == new_text:
         return []
     if old_v is not None and new_v == old_v:
-        form = "MAJOR.MINOR.PATCH+suffix (generated or baselined document)" if exempt or is_generated(new_text, path) else "MAJOR.MINOR.PATCH-dev.1+suffix"
+        form = (
+            "MAJOR.MINOR.PATCH+suffix (generated or baselined document)"
+            if exempt or is_generated(new_text, path)
+            else "MAJOR.MINOR.PATCH-dev.1+suffix"
+        )
         return [f"{path}: content changed but the version is still '{old_v}' — raise it to {form}"]
     m = NEW.match(new_v) or DEV.match(new_v)
     if not m:
-        return [f"{path}: version '{new_v}' must look like MAJOR.MINOR.PATCH-dev.N+suffix on a branch "
-                f"(e.g. 1.2.0-dev.1+payment-exit-rule-added) or MAJOR.MINOR.PATCH+suffix"]
+        return [
+            f"{path}: version '{new_v}' must look like MAJOR.MINOR.PATCH-dev.N+suffix on a branch "
+            f"(e.g. 1.2.0-dev.1+payment-exit-rule-added) or MAJOR.MINOR.PATCH+suffix"
+        ]
     out = []
     p = suffix_problem(m.groups()[-1])
     if p:
@@ -130,7 +196,9 @@ def check_one(path, old_text, new_text, start_text=None, exempt=False):
     return out
 
 
-MANIFESTS = ("design/backend/output-gate/evidence-manifest.json",)   # baselines: files hashed here keep the released form
+MANIFESTS = (
+    "design/backend/output-gate/evidence-manifest.json",
+)  # baselines: files hashed here keep the released form
 
 
 def baselined_paths():
@@ -166,10 +234,26 @@ def form_problem(path, old_text, new_text, exempt):
         return []
     if exempt or is_generated(new_text, path):
         if counter(new_v) is not None:
-            return [f"{path}: generated or baselined document — write the released form MAJOR.MINOR.PATCH+suffix, not '{new_v}'"]
+            return [
+                f"{path}: generated or baselined document — write the released form MAJOR.MINOR.PATCH+suffix, not '{new_v}'"
+            ]
         return []
     if NEW.match(new_v):
-        return [f"{path}: '{new_v}' is the released form — on a branch write MAJOR.MINOR.PATCH-dev.N+suffix; the release on feat removes -dev.N"]
+        return [
+            f"{path}: '{new_v}' is the released form — on a branch write MAJOR.MINOR.PATCH-dev.N+suffix; the release on feat removes -dev.N"
+        ]
+    return []
+
+
+def promotion_problem(path, old_text, new_text):
+    """feat into dev or main: the document carries a released version (no -dev.N) that is not lower than the base."""
+    new_v, old_v = read_version(new_text, path), read_version(old_text, path)
+    if new_v is None:
+        return []
+    if DEV.match(new_v):
+        return [f"{path}: '{new_v}' is not released yet — release it on feat before it goes further"]
+    if old_v and number(old_v) and number(new_v) and number(new_v) < number(old_v):
+        return [f"{path}: version went down from '{old_v}' to '{new_v}'"]
     return []
 
 
@@ -191,16 +275,22 @@ def check_history(path, versions):
             continue
         if counter(v) is None:
             if first is not None:
-                out.append(f"{path}: '{v}' written after '{last}' on this branch — keep the -dev.N form; "
-                           f"the release workflow on feat removes it")
+                out.append(
+                    f"{path}: '{v}' written after '{last}' on this branch — keep the -dev.N form; "
+                    f"the release workflow on feat removes it"
+                )
             continue
         if first is None:
             first, last = v, v
             continue
         if number(v) != number(first):
-            out.append(f"{path}: number changed from '{last}' to '{v}' on the same branch — raise it once, then only the counter")
+            out.append(
+                f"{path}: number changed from '{last}' to '{v}' on the same branch — raise it once, then only the counter"
+            )
         elif counter(v) <= counter(last):
-            out.append(f"{path}: counter did not go up from '{last}' to '{v}' — every commit that changes the file raises -dev.N")
+            out.append(
+                f"{path}: counter did not go up from '{last}' to '{v}' — every commit that changes the file raises -dev.N"
+            )
         last = v
     return out
 
@@ -229,8 +319,14 @@ def changed_files(base):
 
 
 def wanted(names):
-    return [n for n in names.split() if n.endswith((".json", ".yaml", ".yml"))
-            and not n.startswith(EXCLUDE_PREFIX) and n not in EXCLUDE_FILES and "node_modules/" not in n]
+    return [
+        n
+        for n in names.split()
+        if n.endswith((".json", ".yaml", ".yml"))
+        and not n.startswith(EXCLUDE_PREFIX)
+        and n not in EXCLUDE_FILES
+        and "node_modules/" not in n
+    ]
 
 
 def staged_problems(base):
@@ -248,7 +344,9 @@ def staged_problems(base):
         start = start_text(base, f) if branch_shas(base, f) else git("show", f"{fork}:{f}")
         problems += check_one(f, old, new, start, f in base_lined)
         versions = [*branch_versions(base, f), read_version(new, f)]
-        problems += check_history(f, versions) + check_start(f, read_version(start, f) if start else None, versions[:-1])
+        problems += check_history(f, versions) + check_start(
+            f, read_version(start, f) if start else None, versions[:-1]
+        )
         problems += form_problem(f, old, new, f in base_lined)
     return len(files), problems
 
@@ -257,42 +355,59 @@ def self_test():
     j = lambda v, body="a": json.dumps({"version": v, "body": body})
     cases = [
         (j("v1.1"), j("1.2.0+glossary-terms-added", "b"), True),
-        (j("v1.1"), j("v1.1", "b"), False),                                   # content changed, version same
-        (j("v1.1"), j("1.2.0", "b"), False),                                  # no suffix
-        (j("v1.1"), j("1.2.0+update", "b"), False),                           # vague
-        (j("v1.1"), j("1.2.0+fix-changes", "b"), False),                      # vague words only
+        (j("v1.1"), j("v1.1", "b"), False),  # content changed, version same
+        (j("v1.1"), j("1.2.0", "b"), False),  # no suffix
+        (j("v1.1"), j("1.2.0+update", "b"), False),  # vague
+        (j("v1.1"), j("1.2.0+fix-changes", "b"), False),  # vague words only
         (j("v1.1"), j("1.2.0+fix-glossary-typo", "b"), True),
-        (j("1.6"), j("1.5.0+rule-wording-aligned", "b"), False),              # lower
+        (j("1.6"), j("1.5.0+rule-wording-aligned", "b"), False),  # lower
         (j("0.9.0"), j("0.10.0+payment-exit-rule-added", "b"), True),
-        (None, j("1.0.0+first-data-source-register"), True),                  # new file
-        (None, j("1.0.0+x"), False),                                          # one word
-        (j("1.0.0"), j("1.0.0"), True),                                       # unchanged
-        ('{"no": "version"}', '{"no": "versions"}', True),                    # not versioned
-        ("openapi: 3.1.0\ninfo:\n  title: t\n  version: 0.2.9\n", "openapi: 3.1.0\ninfo:\n  title: t\n  version: 0.3.0+feedback-retry-operation\n", True),
-        ("openapi: 3.1.0\ninfo:\n  title: t\n  version: 0.2.9\n", "openapi: 3.1.0\ninfo:\n  title: u\n  version: 0.2.9\n", False),
-        (j("1.4.3+audits-closed"), j("1.5.0-dev.1+gate-decisions-recorded", "b"), True),   # branch form
+        (None, j("1.0.0+first-data-source-register"), True),  # new file
+        (None, j("1.0.0+x"), False),  # one word
+        (j("1.0.0"), j("1.0.0"), True),  # unchanged
+        ('{"no": "version"}', '{"no": "versions"}', True),  # not versioned
+        (
+            "openapi: 3.1.0\ninfo:\n  title: t\n  version: 0.2.9\n",
+            "openapi: 3.1.0\ninfo:\n  title: t\n  version: 0.3.0+feedback-retry-operation\n",
+            True,
+        ),
+        (
+            "openapi: 3.1.0\ninfo:\n  title: t\n  version: 0.2.9\n",
+            "openapi: 3.1.0\ninfo:\n  title: u\n  version: 0.2.9\n",
+            False,
+        ),
+        (j("1.4.3+audits-closed"), j("1.5.0-dev.1+gate-decisions-recorded", "b"), True),  # branch form
         (j("1.4.3+audits-closed"), j("1.5.0-dev.0+gate-decisions-recorded", "b"), False),  # counter starts at 1
         (j("1.4.3+audits-closed"), j("1.4.3-dev.1+gate-decisions-recorded", "b"), False),  # number not raised
-        (j("1.4.3+audits-closed"), j("1.5.0-dev.2+update", "b"), False),                   # vague suffix
+        (j("1.4.3+audits-closed"), j("1.5.0-dev.2+update", "b"), False),  # vague suffix
         (j("1.5.0-dev.1+gate-decisions-recorded"), j("1.5.0-dev.2+td5-wording-fixed", "b"), True),  # base on dev form
-        (j("1.4.3+audits-closed"), j("1.5.0-beta.1+gate-decisions-recorded", "b"), False), # only -dev.N
+        (j("1.4.3+audits-closed"), j("1.5.0-beta.1+gate-decisions-recorded", "b"), False),  # only -dev.N
     ]
     bad = 0
     # another branch landed 1.5.0 first; this branch merged feat and keeps 1.5.0-dev.2 (release picks 1.6.0)
     start = j("1.4.3+audits-closed")
-    landed = [(j("1.5.0+risk-register-sorted"), j("1.5.0-dev.2+td5-wording-fixed", "b"), start, True),
-              (j("1.5.0+risk-register-sorted"), j("1.5.0+td5-wording-fixed", "b"), start, False),   # released form must beat feat
-              (j("1.5.0+risk-register-sorted"), j("1.4.3-dev.2+td5-wording-fixed", "b"), start, False)]  # never raised
+    landed = [
+        (j("1.5.0+risk-register-sorted"), j("1.5.0-dev.2+td5-wording-fixed", "b"), start, True),
+        (
+            j("1.5.0+risk-register-sorted"),
+            j("1.5.0+td5-wording-fixed", "b"),
+            start,
+            False,
+        ),  # released form must beat feat
+        (j("1.5.0+risk-register-sorted"), j("1.4.3-dev.2+td5-wording-fixed", "b"), start, False),
+    ]  # never raised
     for i, (o, n, st, ok) in enumerate(landed, 1):
         got = not check_one("x.json", o, n, st)
         if got != ok:
             bad += 1
             print(f"self-test landed {i}: expected {'pass' if ok else 'fail'}: {check_one('x.json', o, n, st)}")
-    forms = [(j("1.4.3+a-b-c"), j("1.5.0+gate-decisions-recorded", "b"), False, False),   # ordinary: needs -dev.N
-             (j("1.4.3+a-b-c"), j("1.5.0-dev.1+gate-decisions-recorded", "b"), False, True),
-             (j("1.4.3+a-b-c"), j("1.5.0+gate-decisions-recorded", "b"), True, True),     # baselined: released form
-             (j("1.4.3+a-b-c"), j("1.5.0-dev.1+gate-decisions-recorded", "b"), True, False),
-             (None, json.dumps({"version": "1.0.0+service-notes-generated", "generated_by": "g.py"}), False, True)]
+    forms = [
+        (j("1.4.3+a-b-c"), j("1.5.0+gate-decisions-recorded", "b"), False, False),  # ordinary: needs -dev.N
+        (j("1.4.3+a-b-c"), j("1.5.0-dev.1+gate-decisions-recorded", "b"), False, True),
+        (j("1.4.3+a-b-c"), j("1.5.0+gate-decisions-recorded", "b"), True, True),  # baselined: released form
+        (j("1.4.3+a-b-c"), j("1.5.0-dev.1+gate-decisions-recorded", "b"), True, False),
+        (None, json.dumps({"version": "1.0.0+service-notes-generated", "generated_by": "g.py"}), False, True),
+    ]
     for i, (o, n, ex, ok) in enumerate(forms, 1):
         got = not form_problem("x.json", o, n, ex)
         if got != ok:
@@ -304,20 +419,33 @@ def self_test():
         got = not check_one(path, o, n)
         if got != ok:
             bad += 1
-            print(f"self-test case {i}: expected {'pass' if ok else 'fail'}, got {'pass' if got else 'fail'}: {check_one(path, o, n)}")
+            print(
+                f"self-test case {i}: expected {'pass' if ok else 'fail'}, got {'pass' if got else 'fail'}: {check_one(path, o, n)}"
+            )
     hist = [
         (["1.5.0-dev.1+a-b-c", "1.5.0-dev.2+c-d-e", "1.5.0-dev.3+e-f-g"], True),
-        (["1.5.0-dev.1+a-b-c", "1.6.0-dev.2+c-d-e"], False),                  # number raised twice
-        (["1.5.0-dev.2+a-b-c", "1.5.0-dev.2+c-d-e"], False),                  # counter not raised
-        (["1.4.4+old-style-bump", "1.5.0-dev.1+a-b-c"], True),                # older commits before the rule
-        (["1.5.0-dev.1+a-b-c", "1.5.0+a-b-c"], False),                        # hand-released on the branch
+        (["1.5.0-dev.1+a-b-c", "1.6.0-dev.2+c-d-e"], False),  # number raised twice
+        (["1.5.0-dev.2+a-b-c", "1.5.0-dev.2+c-d-e"], False),  # counter not raised
+        (["1.4.4+old-style-bump", "1.5.0-dev.1+a-b-c"], True),  # older commits before the rule
+        (["1.5.0-dev.1+a-b-c", "1.5.0+a-b-c"], False),  # hand-released on the branch
     ]
     for i, (vs, ok) in enumerate(hist, 1):
         got = not check_history("x.json", vs)
         if got != ok:
             bad += 1
             print(f"self-test history {i}: expected {'pass' if ok else 'fail'}: {check_history('x.json', vs)}")
-    print(f"self-test · {cases_n + len(hist)} cases · failures {bad}")
+    j = lambda v: json.dumps({"version": v})
+    promo = [  # feat into dev or main
+        (j("1.0.0+a-b"), j("1.2.0+c-d"), True),
+        (j("1.0.0+a-b"), j("1.2.0-dev.1+c-d"), False),  # not released on feat yet
+        (j("1.2.0+a-b"), j("1.1.0+c-d"), False),  # went down
+        (None, j("0.1.0+new-file"), True),
+    ]
+    for i, (old, new, ok) in enumerate(promo, 1):
+        if (not promotion_problem("x.json", old, new)) != ok:
+            bad += 1
+            print(f"self-test promotion {i}: expected {'pass' if ok else 'fail'}")
+    print(f"self-test · {cases_n + len(hist) + len(promo)} cases · failures {bad}")
     return 1 if bad else 0
 
 
@@ -326,6 +454,9 @@ def main():
     ap.add_argument("--base", default="origin/feat")
     ap.add_argument("--staged", action="store_true")
     ap.add_argument("--self-test", action="store_true")
+    # feat into dev or main: every version on feat was checked when it entered feat and released there,
+    # so only the end state counts (release form, not lower than the base), not the history of feat
+    ap.add_argument("--promotion", action="store_true")
     a = ap.parse_args()
     if a.self_test:
         return self_test()
@@ -339,7 +470,17 @@ def main():
     files = changed_files(a.base)
     base_lined = baselined_paths()
     for f in files:
-        problems += check_one(f, git("show", f"{a.base}:{f}"), open(f, encoding="utf-8").read(), start_text(a.base, f), f in base_lined)
+        if not a.promotion:
+            problems += check_one(
+                f,
+                git("show", f"{a.base}:{f}"),
+                open(f, encoding="utf-8").read(),
+                start_text(a.base, f),
+                f in base_lined,
+            )
+        if a.promotion:
+            problems += promotion_problem(f, git("show", f"{a.base}:{f}"), open(f, encoding="utf-8").read())
+            continue
         versions, start = branch_versions(a.base, f), start_text(a.base, f)
         problems += check_history(f, versions) + check_start(f, read_version(start, f) if start else None, versions)
         problems += form_problem(f, git("show", f"{a.base}:{f}"), open(f, encoding="utf-8").read(), f in base_lined)

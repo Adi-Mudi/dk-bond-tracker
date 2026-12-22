@@ -15,6 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       BASE: origin/${{ github.base_ref }}   # as a variable, so a branch name is never run as a command
+      # feat (this repository's, not a fork's branch of that name) into dev or main: its versions and commit
+      # messages were checked when they entered feat, so only the end state is checked
+      PROMOTION: ${{ github.head_ref == 'feat' && github.event.pull_request.head.repo.full_name == github.repository && (github.base_ref == 'dev' || github.base_ref == 'main') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,8 +29,11 @@ jobs:
       - name: Checker self-test
         run: python3 tools/versioning/check_versions.py --self-test
       - name: Versioned documents changed in this pull request
-        run: python3 tools/versioning/check_versions.py --base "$BASE"
+        run: |
+          if [ "$PROMOTION" = true ]; then python3 tools/versioning/check_versions.py --base "$BASE" --promotion
+          else python3 tools/versioning/check_versions.py --base "$BASE"; fi
       - name: Commit messages follow Conventional Commits (feeds the automatic version)
+        if: env.PROMOTION != 'true'
         run: |
           fail=0
           while IFS= read -r subject; do

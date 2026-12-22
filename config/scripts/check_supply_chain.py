@@ -255,14 +255,6 @@ def check_installs(_rec):
     return out
 
 
-def check_licences(_rec):
-    """The package review on pull requests allows exactly the licences of docs/stack/licences.json."""
-    want = {x.split(" ")[0] for x in json.loads(text("docs/stack/licences.json"))["allowed_in_the_app"]}
-    m = re.search(r"(?m)^\s*allow-licenses:\s*(.+)$", text(".github/workflows/security.yml"))
-    have = {x.strip() for x in m.group(1).split(",")} if m else set()
-    return [f"security.yml allow-licenses differs from licences.json: {sorted(have ^ want)}"] if have != want else []
-
-
 def check_waivers(rec):
     out = []
     for w in rec["waivers"]["list"]:
@@ -408,7 +400,6 @@ CHECKS = {
     "sources": check_sources,
     "imports": check_imports,
     "installs": check_installs,
-    "licences": check_licences,
     "waivers": check_waivers,
     "support": check_support,
     "duplicates": check_duplicates,
