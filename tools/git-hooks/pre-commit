@@ -10,7 +10,7 @@ run() {
   out="$("$@" 2>&1)" || { bad=1; echo "BLOCKED by: $*" >&2; tail -15 <<<"$out" >&2; }
 }
 run python3 tools/versioning/check_versions.py --staged
-[ -f .agents/guards/run.py ] && run python3 -B .agents/guards/run.py staged   # the AI guards (.agents/guards/), the same runner as the pipeline
+[ ! -d .agents/guards ] || run python3 -B .agents/guards/run.py staged   # the AI guards (.agents/guards/), the same runner as the pipeline
 [ -f tools/versioning/check_locks.py ] && run python3 tools/versioning/check_locks.py
 [ -f tools/build-plan/check_build_records.py ] && run python3 tools/build-plan/check_build_records.py
 [ -f tools/stack/check_stack.py ] && run python3 tools/stack/check_stack.py --lock

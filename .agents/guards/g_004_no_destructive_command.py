@@ -26,6 +26,11 @@ def safe_target(t: str, home: str) -> bool:
     return not t.startswith("..")
 
 
+def guard_file(t: str) -> bool:
+    t = t.strip("'\"").removeprefix("./")
+    return any(t == p or t.startswith(p + "/") for p in (".agents", ".agents/guards", ".agents/guard-tests", ".agents/settings", ".claude/hooks", ".claude/settings.json", "tools/git-hooks")) or "/.agents/guards" in t
+
+
 def check(ev: dict, root: Path) -> list[str]:
     if ev["kind"] != "command":
         return []
@@ -38,6 +43,8 @@ def check(ev: dict, root: Path) -> list[str]:
             out += [f"rm -r on {t}" for t in args if not safe_target(t, home)]
         elif name == "rm":
             out += [f"rm on {t}" for t in args if t in WIDE or ".local/share/Trash" in t]
+        if name in ("rm", "mv", "truncate", "shred", "unlink") or (name == "git" and rest[:1] in (["rm"], ["mv"])):
+            out += [f"{name} on {t}, a guard file (the guards would stop working)" for t in args if guard_file(t)]
         elif name == "git" and rest:
             sub, more = rest[0], rest[1:]
             if sub == "push" and (any(o.startswith(("--force", "-f")) and not o.startswith("--follow") for o in more if o.startswith("-")) or any(x.startswith("+") for x in more)):

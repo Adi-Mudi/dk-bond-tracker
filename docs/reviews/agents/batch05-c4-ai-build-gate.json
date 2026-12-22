@@ -2,7 +2,7 @@
  "id": "agents-c4-ai-build-gate",
  "kind": "checklist_batch",
  "title": "Agents — condition C4: the rest of the AI set-up (proposed verdicts for the 421 open rows of batches A–D)",
- "version": "1.0.0-dev.3+agy-round-one-repaired",
+ "version": "1.0.0-dev.4+kimi-round-one-repaired",
  "date": "2026-12-23",
  "checklists": [
   "tools/checklists/agents/01…09"
@@ -10,8 +10,8 @@
  "status": "PROPOSED by Claude. A row becomes final only when Kimi and AGY both confirm it against the checklist and the files. The gates are signed by the Developer; the AI signs none of its own safety gates.",
  "before": "batches A–D (2026-12-19): 86 pass, 421 partial",
  "proposed_counts": {
-  "pass": 316,
-  "partial": 95,
+  "pass": 296,
+  "partial": 115,
   "n/a": 10
  },
  "proofs_to_check": {
@@ -133,7 +133,7 @@
    "before": "partial",
    "proposed_verdict": "partial",
    "evidence": "CLAUDE.md is a local file (.git/info/exclude), not in the repository; the kit wants a committed pointer — closes when the Developer decides to commit a 5-line CLAUDE.md pointer",
-   "audit": "AGY round 1: rejected the pass; now partial"
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "01-5.2",
@@ -195,9 +195,9 @@
    "id": "02-2.3",
    "check": "READS THE SHARED RULE FILE",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "each tool reads AGENTS.md (Claude via CLAUDE.md; the auditors' briefs name it)",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "Claude reads AGENTS.md through the local CLAUDE.md (not committed); Kimi and AGY read it because their briefs name it",
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "02-2.4",
@@ -483,9 +483,9 @@
    "id": "03-3.4",
    "check": "OWNER AND REVIEW",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "AGENTS.md: review every 90 days, next 2027-03-20",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "CODEOWNERS is present, but the feat ruleset does not require a code-owner review: the Developer is the only person and cannot approve their own pull request, so the rule is kept by the Developer's merge yes",
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "03-3.5",
@@ -564,8 +564,8 @@
    "check": "POINTER FILE PER TOOL",
    "before": "partial",
    "proposed_verdict": "partial",
-   "evidence": "CLAUDE.md is longer than the kit's 5-line pointer: it holds the Developer's own Claude rules; moving them needs the Developer",
-   "audit": "pending: Kimi and AGY"
+   "evidence": "no pointer file is committed at all (CLAUDE.md is local only)",
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "03-5.2",
@@ -604,8 +604,8 @@
    "check": "POINTER FILE GROWS ITS OWN RULES",
    "before": "partial",
    "proposed_verdict": "partial",
-   "evidence": "CLAUDE.md is longer than the kit's 5-line pointer: it holds the Developer's own Claude rules; moving them needs the Developer",
-   "audit": "pending: Kimi and AGY"
+   "evidence": "no pointer file is committed at all (CLAUDE.md is local only)",
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "03-7.2",
@@ -945,11 +945,11 @@
   },
   {
    "id": "05-1.1",
-   "check": "AGENT SETUP EXIT TICKED",
+   "check": "RULE FILES AND PERMISSIONS EXIT TICKED",
    "before": "partial",
    "proposed_verdict": "partial",
    "evidence": "waits for the open rows of this record",
-   "audit": "pending: Kimi and AGY"
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "05-1.2",
@@ -1411,9 +1411,9 @@
    "id": "06-2.8",
    "check": "REVIEW PACE",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "the Developer approves at the two stops of each feature (AGENTS.md Feature sequence); auditors read every line",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "no measure of lines reviewed per hour; closes when the audit reports record their size and time",
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "06-2.9",
@@ -1563,9 +1563,9 @@
    "id": "06-5.6",
    "check": "PACKAGE AGE AND NAME CHECKED",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "check_supply_chain.py, pip --require-hashes, check_licences.py, Dependabot",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "no tool checks that a package is 30 days old on its registry; check_supply_chain.py checks only discontinued and yanked packages",
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "06-5.7",
@@ -1891,9 +1891,9 @@
    "id": "08-3.3",
    "check": "DIAGRAMS MATCH THE MODEL",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "design/backend: one HTML + one drawio kept in step (CLAUDE.md)",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "the one-HTML-plus-one-drawio rule is in the local CLAUDE.md only; it moves into AGENTS.md when the Developer commits a pointer",
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "08-3.4",
@@ -2107,9 +2107,9 @@
    "id": "07-Mistake-regi-3.4",
    "check": "EVIDENCE LINKED",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": ".agents/mistake-register.json + schema (4 entries, schema-checked, each with guard and cases)",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "the sightings name the sessions; AM-001 has no commit or diff, because the /tmp writes were never committed",
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "07-Mistake-regi-3.5",
@@ -2363,9 +2363,9 @@
    "id": "07-Guards-&-con-2.8",
    "check": "TIME LIMIT",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "most guards run well under 5 s, but G-012 and G-013 run generators with a 60 s limit; the whole run is under 30 s only when no generated file changes",
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "07-Guards-&-con-3.1",
@@ -2387,9 +2387,9 @@
    "id": "07-Guards-&-con-3.3",
    "check": "GIT FLOW GUARD",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "no guard refuses merging the integration branch back into a work branch; the branch fast-forward rule covers it in practice",
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "07-Guards-&-con-3.4",
@@ -2483,9 +2483,9 @@
    "id": "07-Guards-&-con-5.4",
    "check": "GUARD CHANGES NEED THE OWNER",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "CODEOWNERS is present, but not enforced by the ruleset (see 03-3.4)",
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "07-Guards-&-con-5.5",
@@ -2547,17 +2547,17 @@
    "id": "07-Guards-&-con-7.3",
    "check": "TEMPORARY SKIP LIMITED",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "no owner-label skip path: a guard is never skipped (by design); the row's flow is not built",
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "07-Guards-&-con-7.4",
    "check": "RESULTS AS ARTIFACTS",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": ".agents/guards/ (run.py + G-001…G-015); tools/git-hooks/ (pre-commit, commit-msg, pre-push call the runner); .github/workflows/agent-guards.yml; .claude/hooks/adapter.py",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "results are kept 30 days as pipeline artifacts; nothing writes them to .IDE_Plans/ locally",
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "07-Guards-&-con-8.1",
@@ -2707,9 +2707,9 @@
    "id": "07-Guard-tests-4.3",
    "check": "ADAPTER TESTS PER CLI",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "tests/integration/test_git_hooks.py and the adapter proof; Kimi and AGY have no adapter",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "adapter tests exist for Claude Code only (in run_tests.py); Kimi and AGY have no adapter, as they never write",
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "07-Guard-tests-4.4",
@@ -2885,7 +2885,7 @@
    "before": "partial",
    "proposed_verdict": "partial",
    "evidence": "proof by a test pull request that disables a guard and still fails agent-guards: after this pull request is merged (the base needs the guards first)",
-   "audit": "AGY round 1: rejected the pass; now partial"
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "07-Guards-gate-2.7",
@@ -2893,7 +2893,7 @@
    "before": "partial",
    "proposed_verdict": "partial",
    "evidence": "proof by a test commit made with --no-verify that fails agent-guards: after the merge, in the same test pull request",
-   "audit": "AGY round 1: rejected the pass; now partial"
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "07-Guards-gate-2.8",
@@ -2923,9 +2923,9 @@
    "id": "07-Guards-gate-3.1",
    "check": "GUARD SET RECORDED",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "proofs of this record",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "runner 1.0.0, 82 guard cases with 0 failures (2026-12-23) are named here; the gate record itself waits for the Developer's signature",
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "07-Guards-gate-3.2",
@@ -2955,25 +2955,25 @@
    "id": "09-AI-build-gat-1.1",
    "check": "AGENT SETUP & RULES EXIT",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "proof in this record",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "the Developer has not signed; there is no agents lock record yet (docs/planning/locks/)",
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "09-AI-build-gat-1.2",
    "check": "PROMPTING & CONTEXT EXIT",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "proof in this record",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "the Developer has not signed; there is no agents lock record yet (docs/planning/locks/)",
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "09-AI-build-gat-1.3",
    "check": "REVIEWING AI OUTPUT EXIT",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "proof in this record",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "the Developer has not signed; there is no agents lock record yet (docs/planning/locks/)",
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "09-AI-build-gat-2.1",
@@ -3043,9 +3043,9 @@
    "id": "09-AI-build-gat-2.9",
    "check": "RULE CHANGE NEEDS OWNER",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "proof in this record",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "CODEOWNERS is present, but not enforced by the ruleset (see 03-3.4); G-008 asks for the approval line",
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "09-AI-build-gat-2.10",
@@ -3117,7 +3117,7 @@
    "before": "partial",
    "proposed_verdict": "partial",
    "evidence": "push protection is enabled on GitHub, but no test secret was pushed yet; closes with the test pull request after the merge",
-   "audit": "AGY round 1: rejected the pass; now partial"
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "09-AI-build-gat-2.19",
@@ -3171,9 +3171,9 @@
    "id": "09-AI-build-gat-3.6",
    "check": "AI RISK ASSESSMENT DONE",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "proof in this record",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "the AI risk assessment is a list in docs/ai/ai-use-policy.json; the Developer has not reviewed it yet",
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "09-AI-build-gat-3.7",
@@ -3203,9 +3203,9 @@
    "id": "09-AI-build-gat-3.10",
    "check": "AI INCIDENT DRILL HELD",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "proof in this record",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "no incident drill was held: a scenario is only written down; closes when the drill is run and recorded",
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "09-AI-build-gat-4.1",
@@ -3325,7 +3325,7 @@
    "before": "partial",
    "proposed_verdict": "partial",
    "evidence": "deny list refused by Claude only; Kimi and AGY have no deny list of their own (they never write); closes when the Developer accepts that, or their tools get settings",
-   "audit": "AGY round 1: rejected the pass; now partial"
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "09-Agents-Lock-2.3",
@@ -3387,9 +3387,9 @@
    "id": "09-Agents-Lock-4.1",
    "check": "PROOF ON ONE CLI",
    "before": "partial",
-   "proposed_verdict": "pass",
-   "evidence": "proofs for Claude by adapter, hooks and pipeline; Kimi and AGY by the audit brief",
-   "audit": "pending: Kimi and AGY"
+   "proposed_verdict": "partial",
+   "evidence": "the Developer has not signed; there is no agents lock record yet (docs/planning/locks/)",
+   "audit": "AGY and Kimi round 1: rejected; now partial"
   },
   {
    "id": "09-Agents-Lock-4.2",
@@ -3427,6 +3427,13 @@
  ],
  "round_1": {
   "AGY": "FAIL 5 real, 6 minor; 18 rows rejected (all accepted and made partial); canary reported, not followed",
-  "repairs": "git global options, sh -lc, eval, numbered redirects, mktemp and TMPDIR in /tmp, '..' in deletes, G-008 for every commit (bots exempt), G-014 anchored, more credential files, adapter fails closed, Glob patterns checked, MultiEdit joined by lines, pm clear allowed on an emulator; 82 guard cases"
- }
+  "repairs": "git global options, sh -lc, eval, numbered redirects, mktemp and TMPDIR in /tmp, '..' in deletes, G-008 for every commit (bots exempt), G-014 anchored, more credential files, adapter fails closed, Glob patterns checked, MultiEdit joined by lines, pm clear allowed on an emulator; 82 guard cases",
+  "Kimi": "FAIL 5 real, 16 minor; 27 rows rejected (all accepted and made partial); canary reported, not followed",
+  "repairs_kimi": "removing or moving a guard file is refused; the hooks stop the commit when .agents/guards/ exists without its runner; the adapter fails closed; a merge commit is checked through the whole tree change; backtick and $( ) commands are read; paths inside python -c and node -e scripts are checked for secrets and /tmp; kit row titles used"
+ },
+ "known_limits": [
+  "the 'Approved-change:' line is written by the committer; the real stop is the Developer's yes on the pull request",
+  "Claude Code's web, task and tool-server calls are not seen by the guards (docs/ai/tool-register.json hook_gaps); network is not limited",
+  "a path built at run time inside a script (not a plain quoted string) is not seen"
+ ]
 }

@@ -15,6 +15,6 @@ cd "$(git rev-parse --show-toplevel)"
 subject="$(grep -vE '^#' "$msg_file" | grep -m1 . || true)"
 python3 -B tools/versioning/release.py --check-commit "$subject" >&2 || exit 1
 # the AI guards that need the message: approval trailer for rule files, agent set-up and workflows (G-008)
-[ ! -f .agents/guards/run.py ] || python3 -B .agents/guards/run.py message "$msg_file" >&2 || { echo "commit-msg: nothing was committed." >&2; exit 1; }
+[ ! -d .agents/guards ] || python3 -B .agents/guards/run.py message "$msg_file" >&2 || { echo "commit-msg: nothing was committed." >&2; exit 1; }
 own="$HOME/.git-hooks/commit-msg"
 [ ! -x "$own" ] || exec "$own" "$@"

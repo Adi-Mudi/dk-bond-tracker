@@ -52,6 +52,8 @@ def strip_heredocs(text: str) -> str:
 def commands(text: str) -> list[list[str]]:
     """The simple commands of a shell line, each as its words, wrappers and VAR=value prefixes removed."""
     text = strip_heredocs(text)
+    inner = re.findall(r"`([^`]*)`", text) + re.findall(r"\$\(([^()]*)\)", text)   # command substitution, also inside quotes
+    text = " ; ".join([text.replace("`", " ; "), *inner])
     try:
         lexer = shlex.shlex(text, posix=True, punctuation_chars=";&|()<>")
         lexer.whitespace_split = True
@@ -126,13 +128,28 @@ def write_targets(text: str) -> list[str]:
             found += [a for a in argv[1:] if not a.startswith("-")]
         elif name == "curl":
             found += [argv[i + 1] for i, a in enumerate(argv[:-1]) if a in ("-o", "--output")]
+    found += [s for s in script_literals(text) if s.startswith(("/tmp", "/var/tmp"))]   # an inline script that writes to /tmp
     return [t.strip("'\"") for t in found if t not in ("/dev/null", "/dev/stderr", "/dev/stdout", "&1", "&2")]
+
+
+INTERPRETERS = re.compile(r"(python[0-9.]*|node|perl|ruby|php)$")
+
+
+def script_literals(text: str) -> list[str]:
+    """Quoted strings inside inline scripts (python -c, node -e, perl -e): paths a script may open."""
+    out = []
+    for argv in commands(text):
+        if INTERPRETERS.match(os.path.basename(argv[0])):
+            for i, a in enumerate(argv[:-1]):
+                if a in ("-c", "-e", "-E") or (a.startswith("-") and not a.startswith("--") and a[-1] in "ce"):
+                    out += re.findall(r"['\"]([^'\"]+)['\"]", argv[i + 1])
+    return out
 
 
 def read_targets(text: str) -> list[str]:
     """Every word of a shell line that looks like a path: a reading command may take any of them."""
     words = [w for argv in commands(text) for w in argv[1:]]
-    words += re.findall(r"<\s*([^\s;&|)]+)", strip_heredocs(text))
+    words += re.findall(r"<\s*([^\s;&|)]+)", strip_heredocs(text)) + script_literals(text)
     return [w.strip("'\"") for w in words if not w.startswith("-")]
 
 
@@ -164,7 +181,7 @@ def staged(root: Path, message: str = "") -> dict:
 
 
 def history(root: Path, base: str) -> list[dict]:
-    """One change event per commit from BASE to HEAD (merge commits are skipped: their parts are checked)."""
+    """One change event per commit from BASE to HEAD, plus the whole tree change when a merge commit is in it."""
     events = []
     for sha in git(root, "rev-list", "--no-merges", "--reverse", f"{base}..HEAD").split():
         status = git(root, "show", "--no-renames", "--name-status", "--format=", sha).splitlines()
@@ -172,6 +189,13 @@ def history(root: Path, base: str) -> list[dict]:
                           git(root, "show", "-s", "--format=%B", sha))
         ev["commit"] = sha[:10]
         ev["author"] = git(root, "show", "-s", "--format=%an", sha).strip()
+        events.append(ev)
+    merges = git(root, "rev-list", "--merges", f"{base}..HEAD").split()
+    if merges:   # a merge commit can carry its own lines: check the whole tree change once, with every message
+        status = git(root, "diff", "--no-renames", "--name-status", f"{base}...HEAD").splitlines()
+        msgs = "\n".join(git(root, "show", "-s", "--format=%B", s) for s in git(root, "rev-list", f"{base}..HEAD").split())
+        ev = change_event(root, status, git(root, "diff", "--no-color", "--no-ext-diff", "-U0", f"{base}...HEAD"), msgs)
+        ev["commit"] = "whole change (" + ", ".join(m[:10] for m in merges) + " merged)"
         events.append(ev)
     return events
 

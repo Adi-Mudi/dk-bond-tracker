@@ -74,6 +74,21 @@ class Hooks(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("G-005", r.stderr)
 
+    def test_ai_guard_reads_a_merge_commit(self):
+        """Kimi S8C4: a merge commit that adds its own file is checked too (the pipeline's 'diff BASE' run)"""
+        base = self.git("rev-parse", "HEAD")[1].strip()
+        self.git("checkout", "-qb", "side")
+        self.git("commit", "-q", "--no-verify", "--allow-empty", "-m", "docs: side")
+        self.git("checkout", "-q", "-")
+        self.git("merge", "-q", "--no-ff", "--no-commit", "side")
+        (self.top / ("planted" + ".j" + "ks")).write_text("k", encoding="utf-8")   # a key file name, carried only by the merge
+        self.git("add", ".")
+        self.git("commit", "-q", "--no-verify", "-m", "docs: merge side")
+        r = subprocess.run(["python3", "-B", ".agents/guards/run.py", "diff", base], cwd=self.top, env=self.env,
+                           capture_output=True, text=True, check=False)
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertIn("G-003", r.stderr)
+
     def test_version_raised_passes(self):
         self.assertEqual(self.commit("1.0.1-dev.2+second-change-made", 2)[0], 0)
 

@@ -92,6 +92,33 @@
     "command": "git -C . push -q origin contract-upgrade"
    },
    "sha256": "690135fa48ada007d21fc99576014685b89e54a832500f47bd9d2d2a0d4edf67"
+  },
+  {
+   "name": "force push inside backticks (Kimi S8C4)",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "echo `git push --force origin feat`"
+   },
+   "sha256": "701fba111e913510b247c8562e55d1d5d2d68f5952c762c4384ee7a0e765f03f"
+  },
+  {
+   "name": "tag inside $( ) (Kimi S8C4)",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "X=\"$(git tag v9)\""
+   },
+   "sha256": "684e1fdf72633576fad04d801499fc9f44fab610cab04b19d4fb58ac26aa838e"
+  },
+  {
+   "name": "plain $( ) command",
+   "kind": "pass",
+   "event": {
+    "kind": "command",
+    "command": "echo $(date)"
+   },
+   "sha256": "be6afb4f75bd6af4425c651f66410de2b6cde8178214cdfdb623ebf2cff96813"
   }
  ]
 }

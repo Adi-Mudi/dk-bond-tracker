@@ -75,6 +75,24 @@
     "command": "W=$(mktemp -d \"$TMPDIR/t.XXXX\")"
    },
    "sha256": "ffa4c6594f36c65aaf185254cb9ad568bd000d610f0192c08176f5703809546e"
+  },
+  {
+   "name": "python -c writes to /tmp (Kimi S8C4)",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "python3 -c \"open('/tmp/x','w')\""
+   },
+   "sha256": "c205510213569e99ed27f432e5a109cb431dff1d0cd6dac30cc122d1c75d2051"
+  },
+  {
+   "name": "python -c reads a doc",
+   "kind": "pass",
+   "event": {
+    "kind": "command",
+    "command": "python3 -c \"print(open('docs/x.json').read())\""
+   },
+   "sha256": "d06940473b8fc7ef41a13eabfb9a3b8b8542d4cf165a90d2cc079faa6f0303a3"
   }
  ]
 }
