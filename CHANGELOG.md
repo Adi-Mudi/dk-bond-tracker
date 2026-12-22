@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.2.10] - 2026-12-22 — 2.2.10+drafts-first-so-immutable-releases-keep
+
+### Fixed
+
+- release: drafts first, so immutable releases keep the app files (0513863d)
+
 ## [2.2.9] - 2026-12-22 — 2.2.9+repair-the-points-of-audit-s6g
 
 ### Fixed
