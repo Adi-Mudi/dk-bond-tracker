@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.2.5] - 2026-12-22 — 2.2.5+read-licence-files-with-other-names
+
+### Removed
+
+- take the three planted security mistakes out again (59a3db15)
+
+### Fixed
+
+- security: read licence files with other names too (4909ac89)
+- security: repair the points of the part 2 audit (615168cb)
+
 ## [2.2.4] - 2026-12-21 — 2.2.4+refresh-two-notes-of-the-foundation
 
 ### Changed
