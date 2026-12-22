@@ -1,14 +1,27 @@
+# The update bot. A new version waits 7 days before it is offered, so a harmful release is noticed first; security fixes do not wait.
 version: 2
 updates:
   - package-ecosystem: pip
-    directory: /
-    schedule:
-      interval: weekly
+    directory: /apps/backend
+    schedule: {interval: weekly}
+    cooldown: {default-days: 7}
+    commit-message: {prefix: build}
+    groups: {python: {patterns: ['*']}}
+  - package-ecosystem: pub
+    directory: /apps/frontend
+    schedule: {interval: weekly}
+    cooldown: {default-days: 7}
+    commit-message: {prefix: build}
+    groups: {flutter: {patterns: ['*']}}
+  - package-ecosystem: gradle
+    directory: /apps/frontend/android
+    schedule: {interval: weekly}
+    cooldown: {default-days: 7}
+    commit-message: {prefix: build}
+    groups: {android: {patterns: ['*']}}
   - package-ecosystem: github-actions
     directory: /
-    schedule:
-      interval: weekly
-  - package-ecosystem: pub
-    directory: /frontend
-    schedule:
-      interval: weekly
+    schedule: {interval: weekly}
+    cooldown: {default-days: 7}
+    commit-message: {prefix: ci}
+    groups: {actions: {patterns: ['*']}}

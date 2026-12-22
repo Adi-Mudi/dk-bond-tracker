@@ -7,7 +7,7 @@ VENV ?= $(CURDIR)/.venv
 PY := $(VENV)/bin/python -B
 export PYTHONDONTWRITEBYTECODE := 1
 C := --config apps/backend/pyproject.toml
-.PHONY: setup run test coverage lint format check build sync mock
+.PHONY: setup run test coverage security lint format check build sync mock
 
 setup:   ## check the tools and install the locked packages
 	bash config/scripts/setup.sh
@@ -21,11 +21,15 @@ coverage: ## at least 80% of the lines changed since feat are tested
 	COVERAGE_FILE=tmp/.coverage $(PY) -m pytest -q apps/backend/tests --cov=apps/backend/src --cov-report=json:tmp/engine-coverage.json --cov-report=
 	$(APP_TEST) --coverage --coverage-path=../../tmp/app-coverage.info
 	$(PY) config/scripts/check_coverage.py $$(git merge-base origin/feat HEAD) tmp/engine-coverage.json tmp/app-coverage.info
+security:   ## weak packages, forgotten keys, workflow files
+	bash config/scripts/security.sh
+
 lint:    ## code rules, layer rules and import rules
 	$(VENV)/bin/ruff check $(C) apps/backend config/scripts
 	$(VENV)/bin/ruff format $(C) --check apps/backend config/scripts
 	cd apps && $(VENV)/bin/mypy --config-file backend/pyproject.toml --cache-dir ../tmp/mypy backend/src
 	$(PY) config/scripts/check_keys.py
+	$(PY) config/scripts/check_licences.py
 	$(PY) config/scripts/gen_layer_rules.py --check
 	cd apps && PYTHONPATH=. $(VENV)/bin/lint-imports --config backend/.importlinter.ini --no-logo --no-cache
 	bash config/scripts/check_flutter_imports.sh

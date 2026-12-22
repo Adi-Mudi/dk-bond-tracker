@@ -16,14 +16,18 @@ on:
       - 'design/backend/data-access/service-notes.json'
       - 'docs/reviews/contract-design/gen_method_contracts.py'
       - '.github/workflows/contract-lint.yml'
+permissions:
+  contents: read
+
 jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0  # full history for oasdiff vs release tags (AGY CV R2)
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
       - name: Parse + ref-check openapi.yaml
@@ -126,7 +130,7 @@ jobs:
           PY
 
       - name: Breaking-change diff vs last release (CV.5 / F-CV-02)
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: 'stable'
       - name: Run oasdiff (first-release baseline skips cleanly)
@@ -137,16 +141,16 @@ jobs:
         # values, api-detail 5.13) and still needs a changelog line.
         run: |
           go install github.com/oasdiff/oasdiff@v1.45.0
-          export PATH="$PATH:$(go env GOPATH)/bin"
+          GOBIN_DIR="$(go env GOPATH)/bin"; export PATH="$PATH:$GOBIN_DIR"
           BASE="$(git describe --tags --abbrev=0 2>/dev/null || echo HEAD~1)"
           PREV="$(mktemp -d)"
           if git archive "$BASE" contracts 2>/dev/null | tar -x -C "$PREV" 2>/dev/null && [ -f "$PREV/contracts/openapi.yaml" ]; then
-            oasdiff breaking "$PREV/contracts/openapi.yaml" contracts/openapi.yaml \
+            if oasdiff breaking "$PREV/contracts/openapi.yaml" contracts/openapi.yaml \
               --fail-on ERR \
               --err-ignore contracts/oasdiff-err-ignore.txt \
-              --severity-levels contracts/oasdiff-levels.txt \
-              && echo "no breaking changes vs $BASE" \
-              || {
+              --severity-levels contracts/oasdiff-levels.txt; then
+              echo "no breaking changes vs $BASE"
+            else
                 # 0.y.z rule (SemVer §4; HO-CT-12, approved by the Developer 2026-12-17): while info.version is 0.y.z a
                 # breaking change passes ONLY when the newest contracts/changelog.json entry is marked breaking: true and
                 # carries the same MAJOR.MINOR as info.version. From 1.0.0 on, every breaking change fails as before.
@@ -162,7 +166,7 @@ jobs:
               sys.exit(1)
           print("0.y.z pre-release: breaking change recorded in changelog.json — accepted (SemVer §4)")
           PY
-              }
+            fi
           else
             echo "first-release baseline — oasdiff diff skipped"
           fi

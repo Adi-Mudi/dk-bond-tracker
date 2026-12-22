@@ -1,7 +1,7 @@
 {
  "id": "source-policy",
  "title": "Source policy: how the source is protected",
- "version": "0.1.2+source-lock-signed",
+ "version": "0.1.3-dev.1+security-checks-required",
  "owner": "the Developer",
  "status": "signed (PROVISIONAL); the Developer signs at the end",
  "access": [
@@ -16,7 +16,7 @@
   "The team's work branch moves to the new feat after each merge by fast-forward only (make sync), before any new work; no merge commit is made for it. New commits wait until then, so the graph stays a clean line."
  ],
  "merge": [
-  "The checks test, layer-guard, structure-check, version-check, code and android-build are green. The checks of the contract and the database run only when their files change, so they are looked at by hand and are not required by GitHub.",
+  "The checks test, layer-guard, structure-check, version-check, code, android-build, security, codeql (python) and codeql (actions) are green, and CodeQL has no open finding of medium weight or higher. The checks of the contract and the database run only when their files change, so they are looked at by hand and are not required by GitHub.",
   "Method: merge commit.",
   "No second approval is asked by GitHub, because there is one maintainer and nobody can approve an own pull request; two AI auditors check every batch instead. This is an accepted difference from the checklist.",
   "AI agents merge code only when the Developer says so for that pull request.",
@@ -112,6 +112,30 @@
         {
          "context": "android-build",
          "integration_id": 15368
+        },
+        {
+         "context": "security",
+         "integration_id": 15368
+        },
+        {
+         "context": "codeql (python)",
+         "integration_id": 15368
+        },
+        {
+         "context": "codeql (actions)",
+         "integration_id": 15368
+        }
+       ]
+      }
+     },
+     {
+      "type": "code_scanning",
+      "parameters": {
+       "code_scanning_tools": [
+        {
+         "tool": "CodeQL",
+         "security_alerts_threshold": "medium_or_higher",
+         "alerts_threshold": "errors"
         }
        ]
       }
@@ -269,6 +293,11 @@
    "date": "2026-12-21",
    "what": "pull request 480 with code that no test runs, commit c595bb36",
    "result": "job code failed: 0 of 6 changed lines tested (run 50862681851, job log); after the two jobs were demanded, the pull request showed BLOCKED until the code was taken out"
+  },
+  {
+   "date": "2026-12-21",
+   "what": "pull request 481, commit a1ecffcf: a weak package, an action without exact commit, user input that chooses a file",
+   "result": "job security failed at packages and at workflow files (run 50869442992), CodeQL failed with py/path-injection; the harmful package MAL-2025-2929 and a made-up key were refused by the same script in a throwaway copy on this computer, so neither stands in the public history"
   }
  ],
  "changes_to_rules": "only after the Developer's yes; the change is written here with its date",
