@@ -1,7 +1,7 @@
 {
  "id": "source-policy",
  "title": "Source policy: how the source is protected",
- "version": "0.1.7-dev.1+supply-chain-and-release-checks",
+ "version": "0.1.7-dev.2+audit-s6f-repairs",
  "owner": "the Developer",
  "status": "signed (PROVISIONAL); the Developer signs at the end",
  "access": [
@@ -361,6 +361,11 @@
    "date": "2026-12-22",
    "what": "security.sh apk on release 2.2.7, then on a copy with a planted GitHub token",
    "result": "clean (23.5 MB read), then refused (github-pat)"
+  },
+  {
+   "date": "2026-12-22",
+   "what": "security.sh apk on a copy of release 2.2.7 with a GitHub token hidden two archives deep (sitepackages.zip > inner.zip)",
+   "result": "refused (github-pat); release 2.2.7 itself clean"
   }
  ],
  "changes_to_rules": "only after the Developer's yes; the change is written here with its date",

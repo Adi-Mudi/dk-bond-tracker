@@ -15,12 +15,15 @@ Online, weekly (--online): no package in use is discontinued, yanked or inactive
 repository is archived.
 """
 
+import ast
 import datetime
 import json
 import os
 import re
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -60,7 +63,13 @@ def check_actions(rec):
     listed = {a["uses"] for a in rec["actions"]}
     out, used = [], set()
     for f in workflows():
-        for m in re.finditer(r"uses: ([^\s@]+)@(\S+)(?: # (v\S+))?", f.read_text(encoding="utf-8")):
+        body = f.read_text(encoding="utf-8")
+        for m in re.finditer(r"(?m)^\s*-?\s*uses:\s*['\"]?([^\s'\"#]+)", body):
+            if m.group(1).startswith("./"):
+                continue  # an action of this repository, reviewed with it
+            if m.group(1).startswith("docker://") or "@" not in m.group(1):
+                out.append(f"{f.name}: {m.group(1)} is not an action pinned by a full commit")
+        for m in re.finditer(r"uses: ([^\s@]+)@(\S+)(?: # (v\S+))?", body):
             name, ref, tag = m.groups()
             used.add(f"{name}@{ref}")
             if not re.fullmatch(r"[0-9a-f]{40}", ref) or not tag:
@@ -74,10 +83,12 @@ def check_actions(rec):
 def check_secrets(_rec):
     inv = json.loads(text("docs/security/secrets.json"))
     names = {n.strip() for s in inv["secrets"] for n in s["name"].split(",")}
-    out = [f"secrets.json: '{s['name']}' has no owner" for s in inv["secrets"] if not s.get("owner")]
+    out = [
+        f"secrets.json: '{s['name']}' has no {k}" for s in inv["secrets"] for k in ("owner", "rotation") if not s.get(k)
+    ]
     used = {}
     for f in workflows():
-        for n in re.findall(r"secrets\.([A-Z0-9_]+)", f.read_text(encoding="utf-8")):
+        for n in re.findall(r"secrets(?:\.|\[\s*['\"])([A-Za-z0-9_]+)", f.read_text(encoding="utf-8")):
             used.setdefault(n, f".github/workflows/{f.name}")
     for n in re.findall(r"(?m)^([A-Z][A-Z0-9_]+)=", text(".env.example")):
         used.setdefault(n, ".env.example")
@@ -111,9 +122,7 @@ def check_sources(_rec):
         "constraints-android.txt",
     ):
         for line in text(f"apps/backend/{f}").splitlines():
-            allowed = f == "requirements-android.lock" and line.startswith(
-                "#   --extra-index-url https://pypi.flet.dev "
-            )
+            allowed = f == "requirements-android.lock" and line == FLET_LINE
             if not allowed and re.match(
                 r"#?\s*(-i|--index-url|--extra-index-url|-f|--find-links|--trusted-host)\b|.*(git\+|https?://|file:)",
                 line,
@@ -129,6 +138,12 @@ def check_sources(_rec):
                 if entry not in ("google()", "mavenCentral()", "gradlePluginPortal()"):
                     out.append(f"{f}: repository '{entry}' is not allowed (google, mavenCentral, gradlePluginPortal)")
     reg = json.loads(text("docs/stack/stack-register.json"))
+    types = {"framework", "library", "plugin", "tool", "sdk", "runtime", "toolchain", "setting", "font", "service"}
+    out += [
+        f"stack-register {c['id']} {c['name']}: type '{c.get('type')}' is not one of {sorted(types)}"
+        for c in json.loads(text("docs/stack/stack-register.json"))["components"]
+        if c.get("type") not in types
+    ]
     out += [
         f"stack-register {c['id']} {c['name']}: registry '{c.get('registry')}' is not one of the allowed registries"
         for c in reg["components"]
@@ -137,6 +152,7 @@ def check_sources(_rec):
     return out
 
 
+FLET_LINE = "#   --extra-index-url https://pypi.flet.dev --index-strategy unsafe-best-match --no-header --no-annotate"
 PY_NAMES = {
     "yaml": "pyyaml",
     "openapi_core": "openapi-core",
@@ -148,8 +164,11 @@ PY_NAMES = {
 def py_imports(folder):
     found = set()
     for f in (ROOT / folder).rglob("*.py"):
-        for m in re.finditer(r"(?m)^\s*(?:import|from)\s+([A-Za-z_]\w*)", f.read_text(encoding="utf-8")):
-            found.add(m.group(1))
+        for node in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):  # every form: import a, b / from a import b
+            if isinstance(node, ast.Import):
+                found |= {a.name.split(".")[0] for a in node.names}
+            elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                found.add(node.module.split(".")[0])
     local = {p.stem for p in (ROOT / "apps/backend").rglob("*.py")} | {
         p.name for p in (ROOT / "apps/backend").rglob("*") if p.is_dir()
     }
@@ -169,7 +188,7 @@ def pins(rel):
 def dart_imports(folder):
     found = set()
     for f in (ROOT / folder).rglob("*.dart"):
-        found |= set(re.findall(r"""import\s+['"]package:(\w+)/""", f.read_text(encoding="utf-8")))
+        found |= set(re.findall(r"""(?:import|export)\s+['"]package:(\w+)/""", f.read_text(encoding="utf-8")))
     return found - {"app"}
 
 
@@ -216,15 +235,25 @@ def check_installs(_rec):
     out = []
     files = [*workflows(), ROOT / "Makefile", *sorted((ROOT / "config/scripts").glob("*.sh"))]
     for f in files:
-        for line in f.read_text(encoding="utf-8").splitlines():
-            if (
-                re.search(r"\bpip (install|sync)\b", line)
-                and not line.lstrip().startswith("#")
-                and " -r " in f" {line} "
+        joined = re.sub(r"\\\n\s*", " ", f.read_text(encoding="utf-8"))  # a command over several lines is one command
+        for line in joined.splitlines():
+            if line.lstrip().startswith("#") or not re.search(r"\bpip3?\s+(install|sync|download)\b", line):
+                continue
+            if not re.search(r"--only-binary[= ]['\"]?:all:", line) or "--require-hashes" not in line:
+                out.append(f"{f.name}: '{line.strip()}' must use --only-binary :all: and --require-hashes")
+            if re.search(
+                r"(\s-i\s|--index-url|--extra-index-url|--find-links|\s-f\s|--trusted-host|git\+|https?://)", line
             ):
-                if "--only-binary" not in line or "--require-hashes" not in line:
-                    out.append(f"{f.name}: '{line.strip()}' must use --only-binary :all: and --require-hashes")
+                out.append(f"{f.name}: '{line.strip()}' names another package source than PyPI")
     return out
+
+
+def check_licences(_rec):
+    """The package review on pull requests allows exactly the licences of docs/stack/licences.json."""
+    want = {x.split(" ")[0] for x in json.loads(text("docs/stack/licences.json"))["allowed_in_the_app"]}
+    m = re.search(r"(?m)^\s*allow-licenses:\s*(.+)$", text(".github/workflows/security.yml"))
+    have = {x.strip() for x in m.group(1).split(",")} if m else set()
+    return [f"security.yml allow-licenses differs from licences.json: {sorted(have ^ want)}"] if have != want else []
 
 
 def check_waivers(rec):
@@ -255,47 +284,113 @@ def check_support(_rec):
     return out
 
 
+LOCKS = {
+    "apps/frontend/android/app/gradle.lockfile": r"(?m)^([^:#\s]+:[^:]+):([^=]+)=",
+    "apps/frontend/pubspec.lock": r'(?m)^  (\w+):\n(?:    .*\n)*?    version: "([^"]+)"',
+    "apps/backend/requirements.lock": r"(?m)^([A-Za-z0-9_.-]+)==(\S+)",
+    "apps/backend/requirements-dev.lock": r"(?m)^([A-Za-z0-9_.-]+)==(\S+)",
+    "apps/backend/requirements-android.lock": r"(?m)^([A-Za-z0-9_.-]+)==(\S+)",
+}
+
+
 def check_duplicates(rec):
-    seen = {}
-    for line in text("apps/frontend/android/app/gradle.lockfile").splitlines():
-        m = re.match(r"([^:#\s]+:[^:]+):([^=]+)=", line)
-        if m:
-            seen.setdefault(m.group(1), set()).add(m.group(2).split(".")[0])
     allowed = {d["package"] for d in rec["duplicate_versions"]["allowed"]}
-    return [
-        f"gradle.lockfile: {p} in major versions {sorted(v)} without a reason in supply-chain.json"
-        for p, v in sorted(seen.items())
-        if len(v) > 1 and p not in allowed
-    ]
+    out = []
+    for rel, pattern in LOCKS.items():
+        seen = {}
+        for name, version in re.findall(pattern, text(rel)):
+            seen.setdefault(name.lower(), set()).add(version.split(".")[0])
+        out += [
+            f"{rel}: {p} in major versions {sorted(v)} without a reason in supply-chain.json"
+            for p, v in sorted(seen.items())
+            if len(v) > 1 and p not in allowed
+        ]
+    return out
 
 
-def get_json(url):
-    with urllib.request.urlopen(url, timeout=30) as r:  # noqa: S310 - fixed https registry addresses
-        return json.load(r)
+def get_json(url, tries=3):
+    for left in range(tries - 1, -1, -1):  # a short network error is tried again
+        try:
+            with urllib.request.urlopen(url, timeout=30) as r:  # noqa: S310 - fixed https registry addresses
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None  # not on this registry
+            if not left:
+                raise
+            time.sleep(5)
+        except OSError:
+            if not left:
+                raise
+            time.sleep(5)
+    return None
+
+
+def gh_archived(repo, tries=3):
+    for _ in range(tries):
+        res = subprocess.run(
+            ["gh", "api", f"repos/{repo}", "--jq", ".archived"], capture_output=True, text=True, check=False
+        )
+        if not res.returncode:
+            return res.stdout.strip()
+        time.sleep(5)
+    return None
 
 
 def check_online(rec):
     out = []
-    for name in sorted(pub_section("dependencies") - {"flutter", "flutter_localizations"}):
+    hosted = {
+        n
+        for n, body in re.findall(r"(?ms)^  (\w+):\n(.*?)(?=^  \w+:|^sdks:)", text("apps/frontend/pubspec.lock"))
+        if "source: hosted" in body
+    }
+    for name in sorted(hosted):  # every app package in the lock, not only the direct ones
         info = get_json(f"https://pub.dev/api/packages/{name}")
-        if info.get("isDiscontinued"):
+        if info is None:
+            out.append(f"pub.dev: {name} is not found")
+        elif info.get("isDiscontinued"):
             out.append(f"pub.dev: {name} is discontinued (replaced by {info.get('replacedBy')})")
-    for rel in ("apps/backend/requirements.txt", "apps/backend/requirements-dev.txt"):
-        for name, version in re.findall(r"(?m)^([A-Za-z0-9_.-]+)==(\S+)", text(rel)):
-            info = get_json(f"https://pypi.org/pypi/{name}/{version}/json")
-            if info["info"].get("yanked"):
-                out.append(f"PyPI: {name} {version} is yanked: {info['info'].get('yanked_reason')}")
-            if "Development Status :: 7 - Inactive" in info["info"].get("classifiers", []):
-                out.append(f"PyPI: {name} is marked inactive")
-    for repo in sorted(
-        {a["uses"].split("@")[0].split("/")[0] + "/" + a["uses"].split("@")[0].split("/")[1] for a in rec["actions"]}
+    pinned = set()
+    for rel in (
+        "apps/backend/requirements.lock",
+        "apps/backend/requirements-dev.lock",
+        "apps/backend/requirements-android.lock",
     ):
-        archived = subprocess.run(
-            ["gh", "api", f"repos/{repo}", "--jq", ".archived"], capture_output=True, text=True, check=False
+        pinned |= set(re.findall(r"(?m)^([A-Za-z0-9_.-]+)==(\S+)", text(rel)))
+    for name, version in sorted(pinned):  # every Python package in the locks
+        info = get_json(f"https://pypi.org/pypi/{name}/{version}/json")
+        if info is None:
+            continue  # an Android wheel only on Flet's index (requirements-android.lock), which has no such data
+        if info["info"].get("yanked"):
+            out.append(f"PyPI: {name} {version} is yanked: {info['info'].get('yanked_reason')}")
+        if "Development Status :: 7 - Inactive" in info["info"].get("classifiers", []):
+            out.append(f"PyPI: {name} is marked inactive")
+    repos = {
+        a["uses"].split("@")[0].split("/")[0] + "/" + a["uses"].split("@")[0].split("/")[1] for a in rec["actions"]
+    }
+    for name in sorted(
+        pub_section("dependencies") - {"flutter", "flutter_localizations"}
+    ):  # source projects of direct packages
+        info = get_json(f"https://pub.dev/api/packages/{name}") or {}
+        pubspec = info.get("latest", {}).get("pubspec", {})
+        repos |= set(
+            re.findall(
+                r"github\.com/([\w.-]+/[\w.-]+)", str(pubspec.get("repository") or pubspec.get("homepage") or "")
+            )
         )
-        if archived.stdout.strip() == "true":
+    for name, _v in re.findall(
+        r"(?m)^([A-Za-z0-9_.-]+)==(\S+)",
+        text("apps/backend/requirements.txt") + text("apps/backend/requirements-dev.txt"),
+    ):
+        urls = ((get_json(f"https://pypi.org/pypi/{name}/json") or {}).get("info") or {}).get("project_urls") or {}
+        for key, url in urls.items():
+            if key.lower() in ("source", "source code", "repository", "code", "github"):
+                repos |= set(re.findall(r"github\.com/([\w.-]+/[\w.-]+)", url))
+    for repo in sorted({r.removesuffix(".git") for r in repos}):
+        archived = gh_archived(repo)
+        if archived == "true":
             out.append(f"GitHub: the action repository {repo} is archived")
-        elif archived.returncode:
+        elif archived is None:
             out.append(f"GitHub: {repo} cannot be read, so not checked")
     return out
 
@@ -306,6 +401,7 @@ CHECKS = {
     "sources": check_sources,
     "imports": check_imports,
     "installs": check_installs,
+    "licences": check_licences,
     "waivers": check_waivers,
     "support": check_support,
     "duplicates": check_duplicates,

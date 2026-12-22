@@ -21,6 +21,9 @@ permissions:
 jobs:
   weekly-security:   # new weaknesses appear also when nothing in the project changed
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write   # only the step that opens the replacement issue uses it
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -31,10 +34,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash config/scripts/security.sh
-      - name: Packages that became discontinued, withdrawn or inactive; archived action projects
+      - name: Packages that became discontinued, withdrawn or inactive; archived source projects
+        id: online
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 config/scripts/check_supply_chain.py --online
+        run: python3 config/scripts/check_supply_chain.py --online | tee "$RUNNER_TEMP/online.txt"
+        shell: bash   # pipefail: the check's own result counts, not tee's
+      - name: Open the replacement issue (owner rule, 7 days)
+        if: failure() && steps.online.outcome == 'failure' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { echo "The weekly check found packages to replace. Name the replacement and its date within 7 days"
+            echo "(docs/security/supply-chain.json, discontinued_rule)."; echo; echo '```'; cat "$RUNNER_TEMP/online.txt"; echo '```'
+          } > "$RUNNER_TEMP/issue.md"
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "Replace packages flagged by the weekly check ($(date -u +%F))" \
+            --body-file "$RUNNER_TEMP/issue.md"
 
   settings:   # the settings on GitHub are the written ones (docs/source-policy.json)
     # a pull request from a fork never gets the read login, so it skips this job instead of failing it

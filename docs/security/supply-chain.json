@@ -1,13 +1,13 @@
 {
  "id": "supply-chain-record",
  "title": "Supply chain record of DK Bond Tracker",
- "version": "0.1.0-dev.1+supply-chain-record",
+ "version": "0.1.0-dev.2+audit-s6f-repairs",
  "date": "2026-12-22",
  "owner": "Claude (tech lead), PROVISIONAL; the Developer signs at the end",
  "slsa": {
   "reached": {
    "build": "L2: hosted GitHub build, signed provenance (attest-build-provenance) for every release, checked before publishing (config/scripts/verify_release.sh); release 2.2.7, 2026-12-22",
-   "source": "L1: every change in git on GitHub; feat is protected by ruleset 30135539 (pull request, 9 checks, no force push, no delete)"
+   "source": "L1: every change in git on GitHub; feat needs a pull request with 9 checks and code scanning (ruleset 30135539) and refuses force push and deletion (ruleset 30133117); release tags cannot be changed or deleted (ruleset 30133119)"
   },
   "target": [
    {
@@ -436,13 +436,16 @@
    {
     "file": "assets/sitepackages.zip *.pyc",
     "cause": "compiled Python files carried the build time",
-    "now": "SOURCE_DATE_EPOCH makes Python write checksum-based .pyc files"
+    "now": "SOURCE_DATE_EPOCH: Python's py_compile then writes checked-hash .pyc files (PEP 552), which hold no time; to be confirmed by two GitHub builds of one commit"
    },
    {
     "file": "assets/app.zip, sitepackages.zip, stdlib.zip",
     "cause": "serious_python writes the file dates into its zip entries",
     "now": "remains; contents are the same"
    }
-  ]
- }
+  ],
+  "note": "serious_python also downloads the armeabi-v7a Python, which the split build does not ship (time only, not in the app)"
+ },
+ "online_scope": "weekly (check_supply_chain.py --online): every pub.dev package of pubspec.lock (discontinued), every PyPI package of the three Python locks (yanked, inactive; Android wheels only on Flet's index are skipped), and whether the GitHub projects of the actions and of the direct pub and Python packages are archived; Maven has no discontinued flag, so Gradle packages are watched by Dependabot",
+ "secrets_scope": "check_supply_chain.py compares the secret names of the workflows, .env.example and design/backend/settings.json (the code reads secrets only through that settings list) with docs/security/secrets.json, which needs an owner and a rotation rule for each"
 }

@@ -1,15 +1,15 @@
 {
  "id": "implementation-step6-checklist-status",
  "title": "Secure the pipeline: answers to the checklist",
- "version": "0.1.2-dev.1+supply-chain-record",
+ "version": "0.1.2-dev.2+audit-s6f-repairs",
  "status": "in progress",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-22",
  "updatedOn": "2026-12-22",
  "checklist": "tools/checklists/implementation/11_secure-build.json",
  "counts": {
-  "pass": 114,
-  "partial": 63,
+  "pass": 113,
+  "partial": 64,
   "n/a": 31
  },
  "rule": "pass = answered at the evidence; partial = owned, the note names what closes it and when (step numbers of tools/implementation-flow-checklist.json); pending = waits for the reviewers, the merge or the signature; n/a = does not apply, with the reason",
@@ -185,7 +185,7 @@
    "evidence": [
     "docs/stack/stack-register.json"
    ],
-   "note": "each component: area (purpose), scope (app, dev, ci), registry of origin, owner and decision record; check_supply_chain.py checks the registry"
+   "note": "each component: area (purpose), type (framework, library, plugin, tool, sdk, runtime, toolchain, setting, font, service), scope, registry of origin, owner and decision record; check_supply_chain.py checks type and registry"
   },
   {
    "subtab": "Dependencies",
@@ -308,7 +308,7 @@
     "config/scripts/check_supply_chain.py",
     ".github/workflows/weekly.yml"
    ],
-   "note": "check_supply_chain.py --online: pub.dev discontinued, PyPI yanked or inactive, archived action repositories; 0 found on 2026-12-22"
+   "note": "check_supply_chain.py --online, weekly: discontinued pub packages, yanked or inactive PyPI versions (all locked packages), archived GitHub projects of actions and direct packages; scope in supply-chain.json online_scope; 0 found on 2026-12-22"
   },
   {
    "subtab": "Dependencies",
@@ -319,7 +319,7 @@
    "evidence": [
     ".github/workflows/security.yml"
    ],
-   "note": "job package-review (dependency-review-action 5.0.1): added packages, their weaknesses (any severity fails) and OpenSSF Scorecard on every pull request"
+   "note": "job package-review (dependency-review-action 5.0.1) on every pull request: added packages, their weaknesses (any severity fails), their licences (only those of licences.json, kept equal by check_supply_chain.py) and OpenSSF Scorecard"
   },
   {
    "subtab": "Dependencies",
@@ -355,7 +355,7 @@
     "apps/backend/requirements.lock",
     "apps/frontend/pubspec.lock"
    ],
-   "note": "Python --require-hashes, pub sha256 in pubspec.lock, Gradle verification-metadata.xml (783 components); a changed Gradle checksum stopped the build (2026-12-22)"
+   "note": "Python --require-hashes, pub sha256 in pubspec.lock, Gradle verification-metadata.xml (788 components, recorded with an empty Gradle cache like GitHub's); a changed Gradle checksum stopped the build (2026-12-22)"
   },
   {
    "subtab": "Dependencies",
@@ -413,7 +413,7 @@
     "apps/frontend/android/gradle/verification-metadata.xml",
     "apps/frontend/android/gradle/wrapper/gradle-wrapper.properties"
    ],
-   "note": "verification-metadata.xml with sha256 for every Android package (release and debug builds pass, a wrong checksum fails); the Gradle download is checked by distributionSha256Sum; the wrapper program is made by Flutter, not stored"
+   "note": "verification-metadata.xml with sha256 for every Android package (788, recorded with an empty Gradle cache) (release and debug builds pass, a wrong checksum fails); the Gradle download is checked by distributionSha256Sum; the wrapper program is made by Flutter, not stored"
   },
   {
    "subtab": "Dependencies",
@@ -721,7 +721,7 @@
     ".github/workflows/weekly.yml",
     "docs/security/supply-chain.json"
    ],
-   "note": "the weekly job fails on a flag; the replacement issue within 7 days is the owner's rule in supply-chain.json"
+   "note": "the weekly job fails on a flag and opens the replacement issue itself (weekly.yml); the owner names the replacement within 7 days"
   },
   {
    "subtab": "Dependencies",
@@ -887,7 +887,7 @@
    "evidence": [
     "docs/adr/0034-secret-store.json"
    ],
-   "note": "ADR-0034: GitHub encrypted secrets and environments against a cloud secret manager and Vault; GitHub keeps the audit log"
+   "note": "ADR-0034: GitHub encrypted secrets and environments against a cloud secret manager and Vault; GitHub's audit log records changes to secrets, not reads (see Secrets 4.9)"
   },
   {
    "subtab": "Secrets",
@@ -978,7 +978,7 @@
     "config/scripts/check_supply_chain.py",
     "docs/security/secrets.json"
    ],
-   "note": "check_supply_chain.py compares the secret names of the workflows, .env.example and design/backend/settings.json with secrets.json (owner required); one missing fails the pull request"
+   "note": "check_supply_chain.py compares the secret names of the workflows, .env.example and design/backend/settings.json (the code reads secrets only through it) with secrets.json, which needs an owner and a rotation rule each; one missing fails the pull request"
   },
   {
    "subtab": "Secrets",
@@ -1840,7 +1840,7 @@
    "evidence": [
     ".github/workflows/app-release.yml"
    ],
-   "note": "only the release job (contents write, after approval) and the Developer can add files; immutable releases and a tag rule need the Developer, step 6 lock"
+   "note": "only the release job (contents write, after approval) and the Developer can add files; release tags cannot be changed or deleted (ruleset 30133119); GitHub's immutable releases setting needs the Developer, step 6 lock"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1891,12 +1891,12 @@
    "level": "Level 4 — Evidence",
    "id": "4.19",
    "title": "COMPONENTS IDENTIFIED BY PACKAGE URL",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "config/scripts/complete_sbom.py",
     "apps/frontend/android/gradle/verification-metadata.xml"
    ],
-   "note": "every part has its purl and exact version; 196 of 201 carry SHA-256 from the lock files and Gradle verification; the 5 others are parts of the Flutter SDK, pinned by its commit"
+   "note": "every part has its purl and exact version; 200 of 205 carry SHA-256 (lock files, Gradle verification, python-android.sha256); the 5 parts of the Flutter SDK carry version 3.47.9 and the SDK commit instead; a file hash for those 5 is looked at again at step 19"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -2018,7 +2018,7 @@
    "evidence": [
     "docs/security/supply-chain.json"
    ],
-   "note": "reached: Build L2, Source L1 (2026-12-22)"
+   "note": "reached: Build L2, Source L1 (2026-12-22); feat rules in rulesets 30135539 and 30133117, tags in 30133119"
   },
   {
    "subtab": "Supply Chain Lock",

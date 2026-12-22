@@ -48,11 +48,19 @@ staged() {   # the changes ready for a commit
 }
 
 apk() {   # every file inside each app, unpacked
-  local f dir
+  local f dir found z b
   gitleaks
   for f in "$@"; do
     dir="$(mktemp -d "$RUN/apk.XXXX")"; unzip -q "$f" -d "$dir"
-    while IFS= read -r -d '' z; do unzip -q -o "$z" -d "$z.d" && rm -f "$z"; done < <(find "$dir" -name '*.zip' -print0)   # the Python parts
+    for _ in 1 2 3 4 5; do   # packed files inside packed files, up to 5 levels: each is unpacked in place of itself
+      found=0
+      while IFS= read -r -d '' z; do   # unpacked, or, if it cannot be, kept under another name and scanned as it is
+        if unzip -q -o "$z" -d "$z.d" 2>/dev/null; then rm -f "$z"; else mv "$z" "$z.raw"; fi; found=1
+      done \
+        < <(find "$dir" -type f \( -name '*.zip' -o -name '*.jar' -o -name '*.aar' -o -name '*.whl' \) -print0)
+      [ "$found" = 1 ] || break
+    done
+    [ "$found" = 0 ] || { echo "$f: packed more than 5 levels deep, not checked"; exit 1; }
     while IFS= read -r -d '' b; do strings -n 8 "$b" > "$b.txt"; done < <(find "$dir" \( -name '*.so' -o -name '*.dex' \) -print0)   # readable text of programs
     "$TOOL" dir --config config/settings/security/gitleaks-apk.toml --redact --no-banner --verbose "$dir" || { echo "$f: a key-like text is inside the app"; exit 1; }
     echo "$f: no key inside"

@@ -27,11 +27,11 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/parts"
           n=0
-          for tag in $(gh release list --repo "$GITHUB_REPOSITORY" --limit 200 --json tagName --jq '.[].tagName'); do
+          while IFS= read -r tag; do
             if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -q '\.sbom\.cdx\.json$'; then
               gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern '*.sbom.cdx.json' --dir "$RUNNER_TEMP/parts"
               n=$((n + 1)); [ "$n" -lt 3 ] || break
             fi
-          done
+          done < <(gh release list --repo "$GITHUB_REPOSITORY" --limit 200 --json tagName --jq '.[].tagName')
           [ "$n" -gt 0 ] || { echo "no published app has a parts list"; exit 1; }
           bash config/scripts/security.sh sbom "$RUNNER_TEMP"/parts/*.sbom.cdx.json

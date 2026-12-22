@@ -20,6 +20,10 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+FLUTTER_VERSION = (ROOT / "apps/frontend/.flutter-version").read_text().strip()
+FLUTTER_COMMIT = re.search(
+    r"FLUTTER_COMMIT: ([0-9a-f]{40})", (ROOT / ".github/workflows/app-release.yml").read_text()
+).group(1)
 PROJECT = {"name": "DK Bond Tracker project", "url": ["https://github.com/Adi-Mudi/dk-bond-tracker"]}
 
 
@@ -66,6 +70,31 @@ def maven_hashes():
     return found
 
 
+def native_parts():
+    """CPython and its Dart bridge for the two shipped phone types, with the checksums of python-android.sha256."""
+    parts = []
+    for sha, rel in re.findall(
+        r"(?m)^([0-9a-f]{64})  (\S+)$", (ROOT / "apps/backend/python-android.sha256").read_text()
+    ):
+        if "armeabi-v7a" in rel:
+            continue  # not shipped (split per phone type: arm64-v8a and x86_64)
+        kind, version, file = rel.split("/")
+        name = {"python-build": "cpython-android", "dart-bridge": "dart-bridge"}[kind]
+        abi = re.search(r"(arm64-v8a|x86_64)", file).group(1)
+        parts.append(
+            {
+                "bom-ref": f"{name}-{abi}",
+                "type": "library",
+                "name": name,
+                "version": version.lstrip("v"),
+                "purl": f"pkg:generic/{name}@{version.lstrip('v')}?arch={abi}&download_url=https://github.com/flet-dev/{kind}/releases/download/{version}/{file}",
+                "hashes": [{"alg": "SHA-256", "content": sha}],
+                "supplier": {"name": "flet-dev (GitHub releases)", "url": [f"https://github.com/flet-dev/{kind}"]},
+            }
+        )
+    return parts
+
+
 def supplier(purl):
     kind = purl.split(":", 1)[1].split("/", 1)[0]
     if kind == "maven":
@@ -79,7 +108,9 @@ def supplier(purl):
 
 def main(path):
     bom = json.loads(Path(path).read_text())
-    epoch = int(os.environ.get("SOURCE_DATE_EPOCH", "0")) or int(datetime.datetime.now(datetime.UTC).timestamp())
+    if not os.environ.get("SOURCE_DATE_EPOCH", "").isdigit():
+        sys.exit("SOURCE_DATE_EPOCH is needed: the commit time, so the list does not depend on the clock")
+    epoch = int(os.environ["SOURCE_DATE_EPOCH"])
     meta = bom.setdefault("metadata", {})
     meta["timestamp"] = datetime.datetime.fromtimestamp(epoch, datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     meta["authors"] = [{"name": PROJECT["name"]}]
@@ -89,6 +120,11 @@ def main(path):
     root.setdefault("bom-ref", "dk-bond-tracker")
     py, pub, mvn, problems = python_hashes(), pub_hashes(), maven_hashes(), []
     parts = [c for c in bom["components"] if c.get("purl")]
+    problems += [
+        f"{c.get('name')}: a part without a package address (purl)"
+        for c in bom["components"]
+        if not c.get("purl") and c.get("type") != "file"
+    ]
     for c in parts:
         c["supplier"] = supplier(c["purl"])
         kind = c["purl"].split(":", 1)[1].split("/", 1)[0]
@@ -102,6 +138,10 @@ def main(path):
                 "name": "Flutter SDK (pinned by its commit)",
                 "url": ["https://github.com/flutter/flutter"],
             }
+            c["version"] = FLUTTER_VERSION  # the SDK's own version, not the placeholder of the lock file
+            c["purl"] = f"pkg:pub/{c['name']}@{FLUTTER_VERSION}"
+            c["properties"] = [p for p in c.get("properties", []) if not p["name"].startswith("syft:cpe23")]
+            c["properties"].append({"name": "flutter:commit", "value": FLUTTER_COMMIT})
             continue
         if sums:
             c["hashes"] = [{"alg": "SHA-256", "content": h} for h in sums]
@@ -109,7 +149,7 @@ def main(path):
             problems.append(f"{c['purl']}: no checksum in the lock file")
         if not c.get("version"):
             problems.append(f"{c['name']}: no version")
-    bom["components"] = parts
+    bom["components"] = parts = parts + native_parts()
     bom["dependencies"] = [{"ref": root["bom-ref"], "dependsOn": [c["bom-ref"] for c in parts]}]
     bom["compositions"] = [
         {
@@ -118,11 +158,11 @@ def main(path):
             "note": "the app holds every part; which part needs which is not in the lock files",
         }
     ]
+    if problems:  # the file stays as it was
+        sys.exit("\n".join(problems))
     Path(path).write_text(json.dumps(bom, indent=1, ensure_ascii=False) + "\n")
     with_sums = sum(1 for c in parts if c.get("hashes"))
     print(f"{path}: {len(parts)} parts, {with_sums} with checksums (the Flutter SDK parts are pinned by its commit)")
-    if problems:
-        sys.exit("\n".join(problems))
 
 
 if __name__ == "__main__":

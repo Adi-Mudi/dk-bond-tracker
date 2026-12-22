@@ -35,8 +35,13 @@ def main(apk, out):
         dists = {
             n.split("/")[0][: -len(".dist-info")] for n in site.namelist() if n.split("/")[0].endswith(".dist-info")
         }
-        if dists - set(packages):
-            sys.exit(f"no licence file inside the app for: {', '.join(sorted(dists - set(packages)))}")
+        licensed = {
+            d
+            for d, names in packages.items()
+            if any(re.search(r"(?i)licen[cs]e|copying|notice", n.split("/")[-1]) for n in names)
+        }
+        if dists - licensed:
+            sys.exit(f"no licence file inside the app for: {', '.join(sorted(dists - licensed))}")
         parts = [
             "DK Bond Tracker: notices of the open source parts inside this app.",
             "Each part keeps its own licence; the texts below are copied from the app file itself.",
