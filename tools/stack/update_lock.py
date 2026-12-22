@@ -16,6 +16,8 @@ FILES = ["docs/stack/stack-register.json", "docs/stack/decision-matrix.json", "d
          "apps/frontend/.flutter-version", "apps/frontend/android/app/build.gradle.kts", "apps/frontend/android/settings.gradle.kts",
          "apps/frontend/android/gradle/wrapper/gradle-wrapper.properties", "config/scripts/build_android.sh", "config/scripts/verify_release.sh",
          "config/settings/security/app-fingerprint.txt",
+         "apps/frontend/android/gradle/verification-metadata.xml", "config/scripts/check_supply_chain.py", "config/scripts/complete_sbom.py",
+         "config/scripts/make_notice.py", "config/settings/security/gitleaks-apk.toml",
          "apps/backend/python-android.sha256", "db/.liquibase-version",
          *sorted(glob.glob("apps/frontend/assets/fonts/*"))]
 P = "docs/stack/lock-record.json"

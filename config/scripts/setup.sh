@@ -10,7 +10,7 @@ flutter --version --machine | grep -q "\"frameworkVersion\": \"$FL\"" || { echo 
 [ -e .venv ] || uv venv --quiet --python "$PY" .venv
 .venv/bin/python -c "import sys; sys.exit('%d.%d' % sys.version_info[:2] != '$PY')" || {
   echo ".venv is not Python $PY. Make a new one with: uv venv --clear --python $PY .venv   then run setup again."; exit 1; }
-uv pip sync --quiet --require-hashes --python .venv/bin/python apps/backend/requirements-dev.lock
+uv pip sync --quiet --only-binary :all: --require-hashes --python .venv/bin/python apps/backend/requirements-dev.lock
 git config core.hooksPath tools/git-hooks   # checks before every commit and push
 (cd apps/frontend && { flutter pub get --offline --enforce-lockfile || flutter pub get --enforce-lockfile; } >/dev/null)
 echo "setup complete. Next: make test, or make run. For an Android build also set ANDROID_HOME and JAVA_HOME (JDK 21)."

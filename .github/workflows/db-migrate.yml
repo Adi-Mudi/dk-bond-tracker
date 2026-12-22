@@ -47,7 +47,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -c "import sqlite3; v=sqlite3.sqlite_version_info; print('sqlite', sqlite3.sqlite_version); assert v >= (3,37,0)"
-          python3 -m pip install --quiet --require-hashes -r apps/backend/requirements-dev.lock
+          python3 -m pip install --quiet --only-binary=:all: --require-hashes -r apps/backend/requirements-dev.lock
           python3 -B tools/db-changelog/build_changelog.py --check
           python3 -B tools/db-design/gen_docs.py --check
           python3 -B tools/db-design/gen_coverage.py --check

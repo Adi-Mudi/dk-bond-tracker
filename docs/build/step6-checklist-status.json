@@ -1,15 +1,15 @@
 {
  "id": "implementation-step6-checklist-status",
  "title": "Secure the pipeline: answers to the checklist",
- "version": "0.1.1+verify-before-publish",
+ "version": "0.1.2-dev.3+first-release-pending",
  "status": "in progress",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-22",
  "updatedOn": "2026-12-22",
  "checklist": "tools/checklists/implementation/11_secure-build.json",
  "counts": {
-  "pass": 68,
-  "partial": 109,
+  "pass": 109,
+  "partial": 68,
   "n/a": 31
  },
  "rule": "pass = answered at the evidence; partial = owned, the note names what closes it and when (step numbers of tools/implementation-flow-checklist.json); pending = waits for the reviewers, the merge or the signature; n/a = does not apply, with the reason",
@@ -87,11 +87,12 @@
    "level": "Level 2 — Plan & order",
    "id": "2.2",
    "title": "UPDATE BOT CHOSEN",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
+    "docs/adr/0033-update-bot.json",
     ".github/dependabot.yml"
    ],
-   "note": "Dependabot is set with groups, weekly and 7 days of waiting; its own decision record later in step 6"
+   "note": "ADR-0033: Dependabot, weekly, grouped, 7 days of waiting"
   },
   {
    "subtab": "Dependencies",
@@ -145,22 +146,24 @@
    "level": "Level 2 — Plan & order",
    "id": "2.7",
    "title": "TOOLCHAIN COUNTED AS DEPENDENCIES",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
+    "docs/security/supply-chain.json",
     "docs/stack/stack-register.json"
    ],
-   "note": "Flutter, Gradle and the build tools are in the stack register; the GitHub actions are pinned and updated by Dependabot but not listed there yet; later in step 6"
+   "note": "Flutter, Dart, Gradle, the Android Gradle Plugin, Kotlin, the NDK and the build tools are in the stack register; every action with its commit is in supply-chain.json actions and check_supply_chain.py fails on one not listed; no container images"
   },
   {
    "subtab": "Dependencies",
    "level": "Level 2 — Plan & order",
    "id": "2.8",
    "title": "WAIVER REGISTER",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/stack/stack-register.json"
+    "docs/security/supply-chain.json",
+    "config/scripts/check_supply_chain.py"
    ],
-   "note": "0 open findings today; the waiver file is made with the first finding that waits, later in step 6"
+   "note": "waivers.list with finding, reason, protection, owner and expiry; empty on 2026-12-22 (0 findings); check_supply_chain.py fails a waiver longer than 90 days"
   },
   {
    "subtab": "Dependencies",
@@ -178,11 +181,11 @@
    "level": "Level 2 — Plan & order",
    "id": "2.10",
    "title": "DEPENDENCY REGISTER",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "docs/stack/stack-register.json"
    ],
-   "note": "the stack register names purpose, owner and decision; the registry of origin is added later in step 6"
+   "note": "each component: area (purpose), type (framework, library, plugin, tool, sdk, runtime, toolchain, setting, font, service), scope, registry of origin, owner and decision record; check_supply_chain.py checks type and registry"
   },
   {
    "subtab": "Dependencies",
@@ -300,22 +303,23 @@
    "level": "Level 3 — Choosing",
    "id": "3.10",
    "title": "NOT DISCONTINUED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/stack/stack-register.json"
+    "config/scripts/check_supply_chain.py",
+    ".github/workflows/weekly.yml"
    ],
-   "note": "the weekly check does not yet flag a discontinued or archived package; later in step 6"
+   "note": "check_supply_chain.py --online, weekly: discontinued pub packages, yanked or inactive PyPI versions (all locked packages), archived GitHub projects of actions and direct packages; scope in supply-chain.json online_scope; 0 found on 2026-12-22"
   },
   {
    "subtab": "Dependencies",
    "level": "Level 3 — Choosing",
    "id": "3.11",
    "title": "DEPENDENCY REVIEW ON PULL REQUESTS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/stack/stack-register.json"
+    ".github/workflows/security.yml"
    ],
-   "note": "the scan shows new weaknesses and licences in each pull request; the GitHub dependency review with Scorecard data comes later in step 6"
+   "note": "job package-review (dependency-review-action 5.0.1) on every pull request: added packages, their weaknesses (any severity fails), their licences (only those of licences.json, kept equal by check_supply_chain.py) and OpenSSF Scorecard"
   },
   {
    "subtab": "Dependencies",
@@ -333,24 +337,25 @@
    "level": "Level 4 — Pinning and scanning",
    "id": "4.1",
    "title": "LOCK FILES COMMITTED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/requirements-dev.lock",
-    "apps/frontend/pubspec.lock"
+    "tools/stack/check_stack.py",
+    "Makefile"
    ],
-   "note": "all lock files are committed; the app build refuses a pubspec change without its lock (--enforce-lockfile); for Python a changed requirements file without a new lock is not refused yet, later in step 6"
+   "note": "the locks are committed; check_stack.py (make check, every pull request) fails when requirements*.txt and their locks differ; the app build uses --enforce-lockfile"
   },
   {
    "subtab": "Dependencies",
    "level": "Level 4 — Pinning and scanning",
    "id": "4.2",
    "title": "HASHES VERIFIED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/requirements-android.lock",
+    "apps/frontend/android/gradle/verification-metadata.xml",
+    "apps/backend/requirements.lock",
     "apps/frontend/pubspec.lock"
    ],
-   "note": "Python: --require-hashes; Flutter: sha256 in pubspec.lock; Gradle: versions only, its checksums with A4.7 later in step 6"
+   "note": "Python --require-hashes, pub sha256 in pubspec.lock, Gradle verification-metadata.xml (788 components, recorded with an empty Gradle cache like GitHub's); a changed Gradle checksum stopped the build (2026-12-22)"
   },
   {
    "subtab": "Dependencies",
@@ -379,11 +384,13 @@
    "level": "Level 4 — Pinning and scanning",
    "id": "4.5",
    "title": "INSTALL SCRIPTS OFF BY DEFAULT",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/stack/stack-register.json"
+    "config/scripts/check_supply_chain.py",
+    "config/scripts/setup.sh",
+    "config/scripts/build_android.sh"
    ],
-   "note": "the Android packages are wheels only; on the build computer pip may still build a package from source; --only-binary for all later in step 6"
+   "note": "every Python install uses --only-binary :all: and --require-hashes (here, on GitHub and for Android); check_supply_chain.py fails an install without them; pub and Gradle run no install scripts"
   },
   {
    "subtab": "Dependencies",
@@ -401,11 +408,12 @@
    "level": "Level 4 — Pinning and scanning",
    "id": "4.7",
    "title": "GRADLE DEPENDENCY VERIFICATION",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/stack/stack-register.json"
+    "apps/frontend/android/gradle/verification-metadata.xml",
+    "apps/frontend/android/gradle/wrapper/gradle-wrapper.properties"
    ],
-   "note": "no gradle/verification-metadata.xml yet; later in step 6"
+   "note": "verification-metadata.xml with sha256 for every Android package (788, recorded with an empty Gradle cache) (release and debug builds pass, a wrong checksum fails); the Gradle download is checked by distributionSha256Sum; the wrapper program is made by Flutter, not stored"
   },
   {
    "subtab": "Dependencies",
@@ -435,11 +443,12 @@
    "level": "Level 4 — Pinning and scanning",
    "id": "4.10",
    "title": "UNDECLARED DEPENDENCIES BLOCKED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/stack/stack-register.json"
+    "config/scripts/check_supply_chain.py",
+    "tests/integration/test_supply_chain.py"
    ],
-   "note": "the import rules check our own layers; a package used but not declared is not refused yet, later in step 6"
+   "note": "check_supply_chain.py fails an import not declared (Python and Dart); it found 4 on 2026-12-22, now declared (werkzeug, jsonschema and two app test packages)"
   },
   {
    "subtab": "Dependencies",
@@ -468,11 +477,12 @@
    "level": "Level 4 — Pinning and scanning",
    "id": "4.13",
    "title": "DUPLICATE VERSIONS LIMITED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/stack/stack-register.json"
+    "docs/security/supply-chain.json",
+    "config/scripts/check_supply_chain.py"
    ],
-   "note": "not listed yet; later in step 6"
+   "note": "0 packages in two major versions; the check fails a new one without a reason"
   },
   {
    "subtab": "Dependencies",
@@ -490,11 +500,12 @@
    "level": "Level 4 — Pinning and scanning",
    "id": "4.15",
    "title": "CONSUMPTION THROUGH THE PROXY CHECKED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/stack/stack-register.json"
+    "config/scripts/check_supply_chain.py",
+    "docs/security/supply-chain.json"
    ],
-   "note": "the lock files name the registry; a check that each resolved package came from it comes later in step 6"
+   "note": "check_supply_chain.py: pub.dev only in pubspec.lock, PyPI only in the Python files (Flet's index only in requirements-android.lock, with its risk written), google, mavenCentral and gradlePluginPortal only in Gradle"
   },
   {
    "subtab": "Dependencies",
@@ -514,9 +525,9 @@
    "title": "PROVENANCE CHECKED WHERE PUBLISHED",
    "status": "partial",
    "evidence": [
-    "docs/stack/stack-register.json"
+    "docs/security/supply-chain.json"
    ],
-   "note": "PyPI attestations are not checked yet; later in step 6"
+   "note": "the app is checked against its own provenance; checking PyPI attestations of each package needs pip support for them, looked at again at step 19"
   },
   {
    "subtab": "Dependencies",
@@ -548,9 +559,9 @@
    "title": "RISK RANKED",
    "status": "partial",
    "evidence": [
-    "docs/stack/stack-register.json"
+    "docs/security/supply-chain.json"
    ],
-   "note": "the scan shows the severity; EPSS and KEV ranking with the first finding, later in step 6"
+   "note": "0 findings on 2026-12-22; the ranking rule (CVSS, EPSS, KEV) is written; applied with the first finding, steps 7 to 18"
   },
   {
    "subtab": "Dependencies",
@@ -579,11 +590,12 @@
    "level": "Level 4 — Pinning and scanning",
    "id": "5.5",
    "title": "UNUSED DEPENDENCIES REMOVED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/stack/stack-register.json"
+    "config/scripts/check_supply_chain.py",
+    "docs/security/supply-chain.json"
    ],
-   "note": "an unused-package check comes later in step 6"
+   "note": "a declared package that is not imported fails, unless it is a command-line tool or has a first-use date (httpx and openapi-core by 2027-01-31)"
   },
   {
    "subtab": "Dependencies",
@@ -592,9 +604,9 @@
    "title": "REACHABILITY OR EXPLOITABILITY USED",
    "status": "partial",
    "evidence": [
-    "docs/stack/stack-register.json"
+    "docs/security/supply-chain.json"
    ],
-   "note": "with the first finding; later in step 6"
+   "note": "0 findings on 2026-12-22; the reachability rule is written; applied with the first finding, steps 7 to 18"
   },
   {
    "subtab": "Dependencies",
@@ -603,9 +615,9 @@
    "title": "NOT-AFFECTED FINDINGS DOCUMENTED",
    "status": "partial",
    "evidence": [
-    "docs/stack/stack-register.json"
+    "docs/security/supply-chain.json"
    ],
-   "note": "no finding judged not affected yet; the VEX form with the first one, later in step 6"
+   "note": "0 findings judged not affected; the VEX list is ready; filled with the first one, steps 7 to 18"
   },
   {
    "subtab": "Dependencies",
@@ -623,11 +635,12 @@
    "level": "Level 4 — Pinning and scanning",
    "id": "5.9",
    "title": "END-OF-LIFE TRACKED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
+    "config/scripts/check_supply_chain.py",
     "docs/stack/stack-register.json"
    ],
-   "note": "the stack register has an end-of-support field; its check comes later in step 6"
+   "note": "check_supply_chain.py fails a component past its recorded end of support (CPython 2029-10-31, Kotlin 2027-12-03)"
   },
   {
    "subtab": "Dependencies",
@@ -647,10 +660,11 @@
    "title": "LICENCE SCAN IN CI",
    "status": "partial",
    "evidence": [
-    "config/scripts/security.sh",
-    "config/scripts/check_licences.py"
+    ".github/workflows/app-release.yml",
+    "config/scripts/make_notice.py",
+    ".github/workflows/security.yml"
    ],
-   "note": "the licence scan runs on every pull request; the NOTICE file comes with the release build, later in step 6"
+   "note": "licence scan on every pull request (0 banned); NOTICE.txt is made from the app file (tested on 2.2.7: Flutter notice, CPython licence, 38 Python packages) and published with each app release; closes with the first app release made by this workflow, right after this merge (step 6 lock)"
   },
   {
    "subtab": "Dependencies",
@@ -701,11 +715,13 @@
    "level": "Level 4 — Pinning and scanning",
    "id": "5.16",
    "title": "DISCONTINUED AND ARCHIVED ALERTS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/stack/stack-register.json"
+    "config/scripts/check_supply_chain.py",
+    ".github/workflows/weekly.yml",
+    "docs/security/supply-chain.json"
    ],
-   "note": "later in step 6, with A3.10"
+   "note": "the weekly job fails on a flag and opens the replacement issue itself (weekly.yml); the owner names the replacement within 7 days"
   },
   {
    "subtab": "Dependencies",
@@ -812,11 +828,11 @@
    "level": "Level 5 — Common errors & exit",
    "id": "7.4",
    "title": "INSTALL SCRIPTS RUN IN CI",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/stack/stack-register.json"
+    "config/scripts/check_supply_chain.py"
    ],
-   "note": "as A4.5, later in step 6"
+   "note": "absent: wheels only, so no package build or install code runs in CI"
   },
   {
    "subtab": "Dependencies",
@@ -867,23 +883,24 @@
    "level": "Level 2 — Plan & order",
    "id": "2.1",
    "title": "SECRET STORE CHOSEN",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/security/secrets.json"
+    "docs/adr/0034-secret-store.json"
    ],
-   "note": "GitHub secrets and environments hold the robot keys; its decision record with 2 options comes with the signing decision, later in step 6"
+   "note": "ADR-0034: GitHub encrypted secrets and environments against a cloud secret manager and Vault; GitHub's audit log records changes to secrets, not reads (see Secrets 4.9)"
   },
   {
    "subtab": "Secrets",
    "level": "Level 2 — Plan & order",
    "id": "2.2",
    "title": "SCANNER CHOSEN",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "config/scripts/security.sh",
-    "config/scripts/check_keys.py"
+    "docs/adr/0020-security-scans.json",
+    "tools/git-hooks/pre-commit",
+    "config/scripts/security.sh"
    ],
-   "note": "Gitleaks runs on every pull request and over the whole history (ADR-0020); before a commit our own check_keys.py runs, Gitleaks joins the hook later in step 6"
+   "note": "Gitleaks before each commit (security.sh staged), on each pull request and over the whole history"
   },
   {
    "subtab": "Secrets",
@@ -956,11 +973,12 @@
    "level": "Level 2 — Plan & order",
    "id": "2.9",
    "title": "UNLISTED SECRET FAILS THE PULL REQUEST",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
+    "config/scripts/check_supply_chain.py",
     "docs/security/secrets.json"
    ],
-   "note": "the comparison script of secret names comes later in step 6"
+   "note": "check_supply_chain.py compares the secret names of the workflows, .env.example and design/backend/settings.json (the code reads secrets only through it) with secrets.json, which needs an owner and a rotation rule each; one missing fails the pull request"
   },
   {
    "subtab": "Secrets",
@@ -991,9 +1009,9 @@
    "title": "SECRET STORE FOR SHARED ENVIRONMENTS",
    "status": "partial",
    "evidence": [
-    "docs/security/secrets.json"
+    "docs/adr/0034-secret-store.json"
    ],
-   "note": "the staging app and its key come with HO-DEP-01, later in step 6"
+   "note": "production secrets are in the protected environment; there is no staging app yet, it comes with HO-DEP-01, step 19"
   },
   {
    "subtab": "Secrets",
@@ -1002,9 +1020,9 @@
    "title": "SEPARATE SECRETS PER ENVIRONMENT",
    "status": "partial",
    "evidence": [
-    "docs/security/secrets.json"
+    "docs/adr/0034-secret-store.json"
    ],
-   "note": "the staging app and its own key come with HO-DEP-01, later in step 6"
+   "note": "no staging app yet; its own key comes with HO-DEP-01, step 19"
   },
   {
    "subtab": "Secrets",
@@ -1069,9 +1087,10 @@
    "title": "NO PRODUCTION SECRETS ON LAPTOPS",
    "status": "partial",
    "evidence": [
-    "docs/security/secrets.json"
+    "docs/security/secrets.json",
+    "docs/security/supply-chain.json"
    ],
-   "note": "the old app's signing key is on this computer (never committed); its place is decided with the signing decision, later in step 6"
+   "note": "accepted difference for one person: the app key is on this laptop by the Developer's decision (a copy for recovery); looked at again at step 19"
   },
   {
    "subtab": "Secrets",
@@ -1091,9 +1110,10 @@
    "title": "SIGNING KEYS PROTECTED",
    "status": "partial",
    "evidence": [
-    ".github/workflows/release.yml"
+    "docs/security/supply-chain.json",
+    "docs/security/secrets.json"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "the key is in the protected environment, with a recovery plan and three copies; one holder (the Developer) until a second maintainer joins, step 19"
   },
   {
    "subtab": "Secrets",
@@ -1122,22 +1142,23 @@
    "level": "Level 3 — Storage",
    "id": "3.15",
    "title": "CI INTEGRATIONS REVIEWED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/security/secrets.json"
+    "docs/security/supply-chain.json"
    ],
-   "note": "connected apps are listed with the Developer later in step 6 (step 3 point 5.11)"
+   "note": "integrations listed on 2026-12-22, next review 2027-03-22; the Developer looks at the account apps page at each review"
   },
   {
    "subtab": "Secrets",
    "level": "Level 4 — Detection and rotation",
    "id": "4.1",
    "title": "PRE-COMMIT SECRET SCAN",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/security/secrets.json"
+    "tools/git-hooks/pre-commit",
+    ".github/workflows/security.yml"
    ],
-   "note": "Gitleaks runs on every pull request; before a commit our own check_keys.py runs, Gitleaks joins the hook later in step 6"
+   "note": "Gitleaks before each commit and on each pull request"
   },
   {
    "subtab": "Secrets",
@@ -1189,11 +1210,13 @@
    "level": "Level 4 — Detection and rotation",
    "id": "4.6",
    "title": "ARTIFACTS SCANNED FOR SECRETS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/security/secrets.json"
+    ".github/workflows/app-release.yml",
+    "config/scripts/security.sh",
+    "config/settings/security/gitleaks-apk.toml"
    ],
-   "note": "the APK is not scanned for secrets yet; with the release build, later in step 6"
+   "note": "security.sh apk unpacks each app, its Python archives and the readable text of its programs and scans them with Gitleaks before publishing; release 2.2.7 clean, a planted key found (2026-12-22)"
   },
   {
    "subtab": "Secrets",
@@ -1365,11 +1388,11 @@
    "level": "Level 2 — Plan & order",
    "id": "2.1",
    "title": "SLSA TARGET SET",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/code-checks.yml"
+    "docs/security/supply-chain.json"
    ],
-   "note": "SLSA target written with the Scorecard result, later in step 6"
+   "note": "targets: Build L3 and Source L2 by 2027-02-01 (step 19)"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1424,9 +1447,9 @@
    "title": "BUILD ONCE, PROMOTE",
    "status": "partial",
    "evidence": [
-    ".github/workflows/code-checks.yml"
+    ".github/workflows/app-release.yml"
    ],
-   "note": "with the staging app, HO-DEP-01, later in step 6"
+   "note": "one build is stamped and published; promotion from a staging app comes with HO-DEP-01, step 19"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1455,11 +1478,12 @@
    "level": "Level 3 — Build",
    "id": "3.2",
    "title": "PINNED BUILD TOOLS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/code-checks.yml"
+    ".github/workflows/app-release.yml",
+    "apps/frontend/.flutter-version"
    ],
-   "note": "Flutter by commit, actions by commit, Python and packages by hash; the JDK patch version comes from the runner and is pinned with the release build, later in step 6"
+   "note": "Java Temurin 21.0.13+9 by setup-java, Flutter by commit, actions by commit, Python and packages by hash, apksigner 36.0.0, Syft by checksum"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1477,11 +1501,12 @@
    "level": "Level 3 — Build",
    "id": "3.4",
    "title": "REPRODUCIBLE BUILD CHECKED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/release.yml"
+    "config/scripts/build_android.sh",
+    "docs/security/supply-chain.json"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "two builds of commit 98729de2 (runs 51022519103 and 51026422701): every file the same but the three Python archives; causes: the build time in build_info.json and in the compiled Python files (both now from SOURCE_DATE_EPOCH) and the entry dates that serious_python writes into its zip archives (listed in supply-chain.json)"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1490,9 +1515,9 @@
    "title": "COMPILER AND BUILD HARDENING",
    "status": "partial",
    "evidence": [
-    ".github/workflows/code-checks.yml"
+    "config/scripts/build_android.sh"
    ],
-   "note": "obfuscation and kept symbols, HO-DEP-04, later in step 6"
+   "note": "release build, no debug; minify and Dart obfuscation need a full test on the phone, HO-DEP-04, step 19"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1587,9 +1612,9 @@
    "title": "NETWORK LIMITED DURING BUILD",
    "status": "partial",
    "evidence": [
-    ".github/workflows/release.yml"
+    ".github/workflows/app-release.yml"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "the build reaches GitHub, pub.dev, PyPI, Flet's index, Google Maven and Maven Central; a network block list for the runner is looked at in step 19"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1629,11 +1654,12 @@
    "level": "Level 3 — Build",
    "id": "3.16",
    "title": "TIMESTAMPS FIXED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/release.yml"
+    "config/scripts/build_android.sh",
+    ".github/workflows/app-release.yml"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "SOURCE_DATE_EPOCH = the commit time for the build, the parts list and the build record"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1673,11 +1699,12 @@
    "level": "Level 4 — Evidence",
    "id": "4.2",
    "title": "SBOM MINIMUM ELEMENTS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/release.yml"
+    "config/scripts/complete_sbom.py",
+    ".github/workflows/app-release.yml"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "complete_sbom.py adds author, supplier, one timestamp and the relations to Syft's list; name, version and purl come from Syft"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1720,9 +1747,9 @@
    "title": "ARTIFACTS STORED IMMUTABLY",
    "status": "partial",
    "evidence": [
-    ".github/workflows/release.yml"
+    ".github/workflows/app-release.yml"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "published files are never replaced by the release job (upload refuses an existing name); GitHub's immutable releases setting needs the Developer, step 6 lock"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1788,9 +1815,10 @@
    "title": "RELEASED SBOMS MONITORED",
    "status": "partial",
    "evidence": [
-    ".github/workflows/release.yml"
+    ".github/workflows/release-watch.yml",
+    "config/scripts/security.sh"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "release-watch.yml checks the parts lists of the last three published apps every day once merged (its pull request run passed on 2.2.7's list); closes with its first daily run after this merge (step 6 lock)"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1799,9 +1827,9 @@
    "title": "BUILD LOGS KEPT",
    "status": "partial",
    "evidence": [
-    ".github/workflows/code-checks.yml"
+    ".github/workflows/app-release.yml"
    ],
-   "note": "GitHub keeps logs 90 days; a longer keep is decided with the release build, later in step 6"
+   "note": "the release job publishes the build job's log with each app release and the attestations stay in Sigstore; closes with the first app release made by this workflow, right after this merge (step 6 lock)"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1810,9 +1838,9 @@
    "title": "ARTIFACT REPOSITORY LOCKED",
    "status": "partial",
    "evidence": [
-    ".github/workflows/release.yml"
+    ".github/workflows/app-release.yml"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "only the release job (contents write, after approval) and the Developer can add files; release tags cannot be changed or deleted (ruleset 30133119); GitHub's immutable releases setting needs the Developer, step 6 lock"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1843,20 +1871,20 @@
    "title": "SCAN RESULTS ATTESTED",
    "status": "partial",
    "evidence": [
-    ".github/workflows/release.yml"
+    ".github/workflows/app-release.yml"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "actions/attest attaches the key scan and the weakness scan to each app release (predicate release-checks/v1); closes with the first app release made by this workflow, right after this merge (step 6 lock)"
   },
   {
    "subtab": "Build integrity & SBOM",
    "level": "Level 4 — Evidence",
    "id": "4.18",
    "title": "SIGNING KEY COMPROMISE PLAN",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/release.yml"
+    "docs/security/supply-chain.json"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "signing_key_plan: delete the secrets, stop releases, a new key with v3 rotation, tell users, reopen the lock"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1865,9 +1893,10 @@
    "title": "COMPONENTS IDENTIFIED BY PACKAGE URL",
    "status": "partial",
    "evidence": [
-    ".github/workflows/release.yml"
+    "config/scripts/complete_sbom.py",
+    "apps/frontend/android/gradle/verification-metadata.xml"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "every part has its purl and exact version; 200 of 205 carry SHA-256 (lock files, Gradle verification, python-android.sha256); the 5 parts of the Flutter SDK carry version 3.47.9 and the SDK commit instead; a file hash for those 5 is looked at again at step 19"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1896,11 +1925,12 @@
    "level": "Level 5 — Common errors & exit",
    "id": "5.3",
    "title": "SBOM NEVER READ",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/release.yml"
+    ".github/workflows/release-watch.yml",
+    ".github/workflows/app-release.yml"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "absent: the parts list is scanned at the build and every day after"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1984,22 +2014,22 @@
    "level": "Level 1 — Lock checks",
    "id": "2.1",
    "title": "SLSA LEVEL STATED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/source-policy.json"
+    "docs/security/supply-chain.json"
    ],
-   "note": "SLSA levels written with the Scorecard record, later in step 6"
+   "note": "reached: Build L2, Source L1 (2026-12-22); feat rules in rulesets 30135539 and 30133117, tags in 30133119"
   },
   {
    "subtab": "Supply Chain Lock",
    "level": "Level 1 — Lock checks",
    "id": "2.2",
    "title": "SCORECARD RESULT RECORDED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/weekly.yml"
+    "docs/security/supply-chain.json"
    ],
-   "note": "Scorecard runs weekly and its result is on the Security page; its record with owners comes later in step 6"
+   "note": "run 51036785436: 11 checks, 8 at 10, three gaps recorded"
   },
   {
    "subtab": "Supply Chain Lock",
@@ -2075,9 +2105,9 @@
    "title": "FORK PULL REQUEST HAS NO SECRETS",
    "status": "partial",
    "evidence": [
-    "docs/source-policy.json"
+    ".github/workflows/weekly.yml"
    ],
-   "note": "a test pull request from a fork comes later in step 6"
+   "note": "no workflow uses pull_request_target, GitHub gives fork pull requests no secrets, and the settings job skips forks; a real fork pull request needs a second account, step 19"
   },
   {
    "subtab": "Supply Chain Lock",
@@ -2116,33 +2146,35 @@
    "level": "Level 1 — Lock checks",
    "id": "2.12",
    "title": "REBUILD MATCHES",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/release.yml"
+    "docs/security/supply-chain.json",
+    "config/scripts/build_android.sh"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "as Build integrity 3.4: the differences are listed with their causes"
   },
   {
    "subtab": "Supply Chain Lock",
    "level": "Level 1 — Lock checks",
    "id": "2.13",
    "title": "EXPIRED WAIVER BLOCKS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/source-policy.json"
+    "config/scripts/check_supply_chain.py",
+    "tests/integration/test_supply_chain.py"
    ],
-   "note": "with the waiver file, later in step 6"
+   "note": "an expired waiver fails check_supply_chain.py (make check, every pull request); tested"
   },
   {
    "subtab": "Supply Chain Lock",
    "level": "Level 2 — Baseline & records",
    "id": "3.1",
    "title": "SCORECARD TARGET MET",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/source-policy.json"
+    "docs/security/supply-chain.json"
    ],
-   "note": "Scorecard gaps get an owner and a date later in step 6"
+   "note": "no total in the SARIF; each of the three gaps has an owner and a date"
   },
   {
    "subtab": "Supply Chain Lock",
@@ -2193,11 +2225,11 @@
    "level": "Level 2 — Baseline & records",
    "id": "3.6",
    "title": "SUPPLIER LIST",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/source-policy.json"
+    "docs/security/supply-chain.json"
    ],
-   "note": "later in step 6"
+   "note": "suppliers with their security pages, checked to open on 2026-12-22"
   },
   {
    "subtab": "Supply Chain Lock",
@@ -2226,11 +2258,11 @@
    "level": "Level 2 — Baseline & records",
    "id": "3.9",
    "title": "REOPEN TRIGGERS LISTED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/build/step6-gate.json"
+    "docs/security/supply-chain.json"
    ],
-   "note": "closes when the subtab is ticked at the step 6 lock"
+   "note": "reopen_triggers: new ecosystem, new CI platform, leaked or lost signing key, harmful package in use, failed proof test"
   },
   {
    "subtab": "Supply Chain Lock",
@@ -2259,11 +2291,12 @@
    "level": "Level 2 — Baseline & records",
    "id": "3.12",
    "title": "SBOM AND VEX ON REQUEST",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/release.yml"
+    "docs/security/supply-chain.json",
+    ".github/workflows/app-release.yml"
    ],
-   "note": "with the release build, its SBOM, provenance and signature, later in step 6 (needs the Developer's signing decision)"
+   "note": "each app release (a version started with app-release.yml) publishes its parts list, as 2.2.7 did; versions without an app have none; VEX statements live in supply-chain.json; both are given on request within 5 working days"
   },
   {
    "subtab": "Supply Chain Lock",
@@ -2281,22 +2314,22 @@
    "level": "Level 2 — Baseline & records",
    "id": "3.14",
    "title": "OSPS BASELINE LEVEL RECORDED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/source-policy.json"
+    "docs/security/supply-chain.json"
    ],
-   "note": "recorded with the Scorecard record later in step 6"
+   "note": "OSPS Baseline Level 1 met (self-check), Level 2 partial with what is missing"
   },
   {
    "subtab": "Supply Chain Lock",
    "level": "Level 2 — Baseline & records",
    "id": "3.15",
    "title": "REGISTRY SECURITY CONTACTS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/source-policy.json"
+    "docs/security/supply-chain.json"
    ],
-   "note": "later in step 6"
+   "note": "the security pages of pub.dev, PyPI, Flet's index, npm, Google Maven, Maven Central, the Gradle portal and GitHub are in suppliers"
   },
   {
    "subtab": "Supply Chain Lock",
@@ -2314,11 +2347,11 @@
    "level": "Level 2 — Baseline & records",
    "id": "4.2",
    "title": "SCORE WITHOUT FIXES",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/source-policy.json"
+    "docs/security/supply-chain.json"
    ],
-   "note": "Scorecard gaps get an owner and a date later in step 6"
+   "note": "absent: each Scorecard gap has an owner and a date"
   },
   {
    "subtab": "Supply Chain Lock",

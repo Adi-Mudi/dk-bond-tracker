@@ -9,9 +9,17 @@ on:
     paths:
       - .github/workflows/app-release.yml
       - config/scripts/build_android.sh
+      - config/scripts/complete_sbom.py
+      - config/scripts/make_notice.py
+      - config/scripts/security.sh
+      - config/settings/security/gitleaks-apk.toml
 
 permissions:
   contents: read
+
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command inside a pipe (| tee) fails the step
 
 concurrency:
   group: app-release-${{ github.ref }}
@@ -21,6 +29,7 @@ env:
   FLUTTER_COMMIT: c197ca5199e9ee5661e865596c9c07294dfab51c   # 3.47.9
   SYFT: https://github.com/anchore/syft/releases/download/v1.57.0/syft_1.57.0_linux_amd64.tar.gz
   SYFT_SHA256: 9c077a7d43029b3b13e98a8db720661e700c4d58db6352153a06395ae4a2a704
+  JAVA_VERSION: '21.0.13+9'   # Temurin, the same as on the Developer's computer
 
 jobs:
   build:   # no secret here
@@ -51,9 +60,14 @@ jobs:
           CODE=$((MA * 1000000 + MI * 10000 + PA * 10))   # Flutter 3.47.9 adds 2000 (arm64) or 4000 (x86_64); the old app was 11
           { echo "tag=$TAG"; echo "name=$NAME"; echo "code=$CODE"; } >> "$GITHUB_OUTPUT"
           echo "app version $NAME, number $CODE, from $TAG"
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && gh release view "$TAG" --json assets --jq '.assets[].name' | grep -q '\.apk$'; then
+          ASSETS="$(gh release view "$TAG" --json assets --jq '.assets[].name' 2>/dev/null || true)"   # read whole: grep -q on a pipe can break it
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && grep -q '\.apk$' <<< "$ASSETS"; then
             echo "the release $TAG already holds the app; published files are never replaced. Start it again on the next release."; exit 1
           fi
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
       - name: Saved Flutter and app packages
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -75,12 +89,13 @@ jobs:
           DKBT_BUILD_NAME: ${{ steps.version.outputs.name }}
           DKBT_BUILD_NUMBER: ${{ steps.version.outputs.code }}
         run: |
-          export JAVA_HOME="$JAVA_HOME_21_X64"
-          bash config/scripts/build_android.sh release
-      - name: Parts list (CycloneDX)
+          java -version 2>&1 | head -1
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" bash config/scripts/build_android.sh release
+      - name: Parts list (CycloneDX), notice, and checks of the app files
         env:
           VERSION: ${{ steps.version.outputs.name }}
         run: |
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"; export SOURCE_DATE_EPOCH
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/syft.tgz" "$SYFT"
           echo "$SYFT_SHA256  $RUNNER_TEMP/syft.tgz" | sha256sum -c --quiet
           tar -xzf "$RUNNER_TEMP/syft.tgz" -C "$RUNNER_TEMP" syft
@@ -91,6 +106,24 @@ jobs:
           "$RUNNER_TEMP/syft" scan dir:out/parts -q -o "cyclonedx-json=out/dk-bond-tracker-$VERSION.sbom.cdx.json" \
             --source-name dk-bond-tracker --source-version "$VERSION"
           rm -r out/parts
+          SBOM="out/dk-bond-tracker-$VERSION.sbom.cdx.json"
+          python3 config/scripts/complete_sbom.py "$SBOM"
+          python3 config/scripts/make_notice.py out/app-arm64-v8a-release.apk "out/dk-bond-tracker-$VERSION-NOTICE.txt"
+          python3 config/scripts/make_notice.py out/app-x86_64-release.apk "$RUNNER_TEMP/NOTICE-x86_64.txt"
+          cmp "out/dk-bond-tracker-$VERSION-NOTICE.txt" "$RUNNER_TEMP/NOTICE-x86_64.txt"   # both kinds carry the same parts
+          bash config/scripts/security.sh apk out/app-*-release.apk | tee "$RUNNER_TEMP/apk.txt"
+          bash config/scripts/security.sh sbom "$SBOM" | tee "$RUNNER_TEMP/sbom.txt"
+          python3 - "$RUNNER_TEMP/apk.txt" "$RUNNER_TEMP/sbom.txt" "out/dk-bond-tracker-$VERSION-checks.json" <<'PY'
+          import json, sys
+          apk, sbom, out = open(sys.argv[1]).read(), open(sys.argv[2]).read(), sys.argv[3]
+          import re
+          tools = open("config/scripts/security.sh").read()
+          gl = re.search(r"gitleaks/releases/download/v([0-9.]+)/", tools).group(1)
+          osv = re.search(r"osv-scanner/releases/download/v([0-9.]+)/", tools).group(1)
+          json.dump({"checks": [{"tool": f"gitleaks {gl}", "what": "keys inside the app files", "result": "passed", "output": apk[-4000:]},
+                                {"tool": f"osv-scanner {osv}", "what": "known weaknesses of the parts list", "result": "passed", "output": sbom[-4000:]}]},
+                    open(out, "w"), indent=1)
+          PY
           ls -l out
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -105,6 +138,7 @@ jobs:
     timeout-minutes: 15
     environment: android-release
     permissions:
+      actions: read          # copies the build job's log into the release
       contents: write        # adds the files to the release
       id-token: write        # signs the proof of origin
       attestations: write    # stores the proof of origin
@@ -142,7 +176,14 @@ jobs:
             [ -n "$want" ] && [ "$got" = "$want" ] || { echo "$final: the stamp is not the app's key"; exit 1; }
             echo "$final: stamped, fingerprint matches"
           done
-          (cd out && sha256sum ./*.apk ./*.json > SHA256SUMS)
+      - name: Keep the build log with the release (GitHub deletes logs after 90 days)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ needs.build.outputs.name }}
+        run: |
+          JOB="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '.jobs[] | select(.name == "build") | .id')"
+          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$JOB/logs" > "out/dk-bond-tracker-$NAME-build-log.txt"
+          (cd out && sha256sum ./*.apk ./*.json ./*.txt > SHA256SUMS)
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: out/*.apk
@@ -150,6 +191,11 @@ jobs:
         with:
           subject-path: out/*.apk
           sbom-path: out/dk-bond-tracker-${{ needs.build.outputs.name }}.sbom.cdx.json
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: out/*.apk
+          predicate-type: https://github.com/Adi-Mudi/dk-bond-tracker/release-checks/v1
+          predicate-path: out/dk-bond-tracker-${{ needs.build.outputs.name }}-checks.json
       - name: Check each app as an installer would, before anything is published
         env:
           GH_TOKEN: ${{ github.token }}

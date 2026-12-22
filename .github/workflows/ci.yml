@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: '3.13'
       - name: Install dependencies
-        run: pip install --require-hashes -r apps/backend/requirements-dev.lock
+        run: 'pip install --only-binary=:all: --require-hashes -r apps/backend/requirements-dev.lock'
       - name: Repository tool self-tests
         run: |
           python3 tools/versioning/check_versions.py --self-test
@@ -49,5 +49,5 @@ jobs:
           if ! find apps/backend/src -name '*.py' -print -quit | grep -q .; then
             echo "apps/backend/src has no Python code yet — layer guard skips (blocking from the first code commit)"; exit 0
           fi
-          pip install --require-hashes -r apps/backend/requirements-dev.lock
+          pip install --only-binary=:all: --require-hashes -r apps/backend/requirements-dev.lock
           cd apps && PYTHONPATH=. lint-imports --config backend/.importlinter.ini --no-logo

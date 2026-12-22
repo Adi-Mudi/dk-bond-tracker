@@ -1,6 +1,6 @@
 {
  "id": "stack-decision-matrix",
- "version": "0.1.5+apksigner-own-decision",
+ "version": "0.1.6-dev.2+audit-log-wording",
  "date": "2026-12-21",
  "scored_by": "Claude (tech lead); reviewers: AGY (security), OpenCode (developer)",
  "method": "pass / fail first (licence, Android support, not discontinued), then 1 (poor) to 5 (best) per criterion; total = sum of weight x score / 100; sensitivity = each weight moved by 10 points up and down, the others scaled",
@@ -42,7 +42,7 @@
    "adr": "0006",
    "slug": "back-end-framework",
    "area": "back-end framework",
-   "component": "ST-07",
+   "component": "ST-07, ST-57",
    "chosen": "Flask 3.1.3",
    "options": {
     "Flask 3.1.3": [
@@ -252,7 +252,7 @@
    "adr": "0013",
    "slug": "secure-storage",
    "area": "secure storage",
-   "component": "ST-16",
+   "component": "ST-16, ST-59",
    "chosen": "flutter_secure_storage 11.2.0",
    "options": {
     "flutter_secure_storage 11.2.0": [
@@ -304,7 +304,7 @@
    "adr": "0015",
    "slug": "app-lock",
    "area": "app lock",
-   "component": "ST-18",
+   "component": "ST-18, ST-60",
    "chosen": "local_auth 3.0.3",
    "options": {
     "local_auth 3.0.3": [
@@ -356,7 +356,7 @@
    "adr": "0017",
    "slug": "contract-tests",
    "area": "contract tests",
-   "component": "ST-33",
+   "component": "ST-33, ST-58",
    "chosen": "Schemathesis 4.36.1",
    "options": {
     "Schemathesis 4.36.1": [
@@ -744,6 +744,74 @@
    "risk": "one person holds the key; three copies (GitHub environment, laptop, encrypted Google Drive); no KMS",
    "revisit": "the app goes to Google Play, or a second maintainer joins",
    "date": "2026-12-22"
+  },
+  {
+   "adr": "0033",
+   "slug": "update-bot",
+   "area": "Package update bot",
+   "component": "ST-55",
+   "date": "2026-12-22",
+   "chosen": "Dependabot",
+   "options": {
+    "Dependabot": [
+     5,
+     4,
+     5,
+     5,
+     5
+    ],
+    "Renovate (GitHub app)": [
+     4,
+     4,
+     5,
+     3,
+     4
+    ],
+    "Updates by hand": [
+     3,
+     2,
+     2,
+     3,
+     5
+    ]
+   },
+   "why": "built into GitHub, needs no app with write access; one file .github/dependabot.yml for pip, pub, gradle and github-actions; weekly, grouped by kind, 7 days of waiting so a harmful new version is usually found first; it only opens pull requests, which pass the same 9 checks and need the Developer's yes",
+   "risk": "fewer grouping rules than Renovate",
+   "revisit": "Dependabot stops supporting one of our four ecosystems"
+  },
+  {
+   "adr": "0034",
+   "slug": "secret-store",
+   "area": "Secret store",
+   "component": "ST-56",
+   "date": "2026-12-22",
+   "chosen": "GitHub encrypted secrets and environments",
+   "options": {
+    "GitHub encrypted secrets and environments": [
+     5,
+     4,
+     5,
+     5,
+     4
+    ],
+    "A cloud secret manager (Google Secret Manager)": [
+     3,
+     5,
+     5,
+     2,
+     3
+    ],
+    "HashiCorp Vault (self-run)": [
+     2,
+     5,
+     4,
+     1,
+     3
+    ]
+   },
+   "why": "the only users of secrets are GitHub jobs; environments add the Developer's approval and branch rules, GitHub's audit log records who adds, changes or deletes a secret (not who reads it; a read is only possible by a job that the Developer approved) and secrets are replaced in one step; no server and no cloud account for a one-person project; secret values are never shown again after saving",
+   "risk": "no automatic rotation and no second holder; the app key cannot be rotated anyway (updates need the old key)",
+   "revisit": "a server or a second maintainer joins, or a secret must rotate on its own"
   }
  ],
  "note_on_scores": "fit weighs most and compares with designs that are already locked, so a tool the design names starts ahead; that is intended: replacing it would reopen a lock"

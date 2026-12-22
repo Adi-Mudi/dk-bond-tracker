@@ -1,7 +1,7 @@
 {
  "id": "source-policy",
  "title": "Source policy: how the source is protected",
- "version": "0.1.6+verify-before-publish",
+ "version": "0.1.7-dev.2+audit-s6f-repairs",
  "owner": "the Developer",
  "status": "signed (PROVISIONAL); the Developer signs at the end",
  "access": [
@@ -351,6 +351,21 @@
    "date": "2026-12-22",
    "what": "config/scripts/verify_release.sh on release 2.2.7 and on an app stamped with a throwaway key",
    "result": "rc 0, then rc 1 (no valid proof)"
+  },
+  {
+   "date": "2026-12-22",
+   "what": "Gradle dependency verification: the sha256 of annotation-jvm 1.9.1 changed in verification-metadata.xml, then :app:checkReleaseDuplicateClasses",
+   "result": "Dependency verification failed (rc 1); the file restored; the normal release build passes"
+  },
+  {
+   "date": "2026-12-22",
+   "what": "security.sh apk on release 2.2.7, then on a copy with a planted GitHub token",
+   "result": "clean (23.5 MB read), then refused (github-pat)"
+  },
+  {
+   "date": "2026-12-22",
+   "what": "security.sh apk on a copy of release 2.2.7 with a GitHub token hidden two archives deep (sitepackages.zip > inner.zip)",
+   "result": "refused (github-pat); release 2.2.7 itself clean"
   }
  ],
  "changes_to_rules": "only after the Developer's yes; the change is written here with its date",
