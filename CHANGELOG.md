@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.2.8] - 2026-12-22 — 2.2.8+lock-and-test-the-release-check
+
+### Changed
+
+- release: lock and test the release check (cf7efe2c)
+- release: check proof and stamp of every app before publishing (9cdddb1e)
+- release: finish the first app release and record it (80b74452)
+
 ## [2.2.7] - 2026-12-22 — 2.2.7+repair-the-points-of-the-release
 
 ### Fixed
