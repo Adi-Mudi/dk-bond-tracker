@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.2.13] - 2026-12-22 — 2.2.13+repair-the-two-codeql-alerts-that
+
+### Fixed
+
+- security: repair the two CodeQL alerts that block feat into dev (fe64b34c)
+
 ## [2.2.12] - 2026-12-22 — 2.2.12+let-feat-go-into-dev
 
 ### Changed
