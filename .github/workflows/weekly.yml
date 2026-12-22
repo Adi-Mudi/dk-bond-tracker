@@ -37,8 +37,12 @@ jobs:
           persist-credentials: false
       - name: Compare the settings
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 config/scripts/check_settings.py --repo "$GITHUB_REPOSITORY"
+          # the job's own login may not read the admin settings: a read-only login of the Developer, only for this
+          # repository, with an end date; forks never get it
+          GH_TOKEN: ${{ secrets.SETTINGS_READ_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "settings: not checked, the secret SETTINGS_READ_TOKEN is missing"; exit 1; fi
+          python3 config/scripts/check_settings.py --repo "$GITHUB_REPOSITORY"
 
   scorecard:   # OpenSSF Scorecard; the result stands on the Security page, nothing is published
     runs-on: ubuntu-24.04

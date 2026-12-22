@@ -12,7 +12,7 @@ on:
     branches: [feat]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:                       # one release job at a time on feat; a second push waits, never races
   group: release-${{ github.ref }}
@@ -22,6 +22,8 @@ jobs:
   release:
     if: ${{ !startsWith(github.event.head_commit.message, 'chore(release):') }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # pushes the version and makes the release; only this job
     environment: version-robot       # holds the key; GitHub gives it only to a job that runs on feat
     steps:
       # feat takes changes only by pull request. This job writes the version commit with its own key (a deploy key of this
