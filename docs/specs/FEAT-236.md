@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-236 First start |
-| Spec version | 0.7.0 |
+| Spec version | 0.8.0 |
 | Status | In review |
 | Template | 1.0.0 |
 | User story | As the engine, when the app starts and finds no database of its own (trigger: the first start after an install or after the update over the old app), I want to create the starting rows and bring over every row of the old app, so that the owner opens the new app with the bonds, payments and goals the old app held. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; OpenCode, Kimi and AGY review |
 | Outline approval | PROVISIONAL — Claude for the Developer (delegation of 2026-12-17), 2026-12-22; the Developer signs at the end |
 | Reviewer | pending — OpenCode, Kimi and AGY (independent auditors, not the author), step 7 audit |
-| Content hash | 8eaba2c6dee80cca32bb23895d45f7a0f98ee1283e99a5cbb871ce66d13458ca |
+| Content hash | 34a817f7fac6f82cb3e17bbcf6a50eceed8ffc279c3c74f010532b43876d71b0 |
 
 ## 1. Goal and non-goals
 
@@ -48,6 +48,7 @@
 - **Old Google keys:** every `alert_prefs` row of the old file whose key starts with `gmail_`; the old app writes six: `gmail_access_token`, `gmail_refresh_token`, `gmail_token_expiry`, `gmail_user`, `gmail_client_id` and `gmail_client_secret`.
 - **Rows that do not fit:** the cases of legacy import §4 — a bond with an unreadable date, amount or quantity, a bond without a valid ISIN, a second unfinished bought bond of one company, a watched bond of a company with a bought one, a goal without its dates or amount.
 - **Finished bond:** an old bought bond whose end date (or maturity date) is on or before the import day — the old app's own rule "Matured" (`legacy/src/engine.py`).
+- **Alert copy of the import (exact, English):** title "Not brought over from the old app" with the message "Old bond <ISIN>: <reason>. Please add it by hand." or "Old goal <name>: <reason>. Please add it by hand."; reasons: "the ISIN is not valid", "the <field> \"<value>\" is not a date", "the <field> \"<value>\" is not a number", "the <field> \"<value>\" is below 0", "its company already has a bought bond that is not finished", "the new app's rule <rule> refuses it", for a goal "the monthly amount is missing" or "the dates are missing"; <field> is one of purchase date, start date, end date, maturity date, amount, quantity, watch investment. Title "Please complete this bond" with the message "<ISIN> came in as a Watchlist entry: <what> in the old app. Move it to the Portfolio; its <n> recorded payment(s) come(s) with it.", where <what> is one of "the purchase date was missing", "the amount was missing", "the quantity was missing", "the quantity was 0", "the quantity was not a whole number".
 - **Paise total:** the sum of every money value in whole paise (rupees × 100, exact decimal, half up), per table.
 - **Start budget:** a start that runs migrations answers its health check within 10 s on the reference phone (NFR-REL-005; `design/backend/runtime-config/runtime-detail.json` S10-L3-5.3); the app shell waits up to 15 s for that first answer, then shows the start-up error. The job's own timeout of 1 minute (`design/backend/async-jobs/async-catalog.json`, job `firstStart`) is only an outer limit.
 - **Fault screen copy:** "We could not open the app right now." with the button "Try again" and the help line of the locked board (`design/frontend/stitch/confirmed/app-start/fault.html`); while the flag DRIVE_BACKUP is off no backup can exist, so the help line is "Do not remove the app: this deletes your saved data." (`app_start_design_notes.md`, confirmed by the Developer 2026-12-20).
@@ -69,7 +70,7 @@ Each requirement is one behaviour, numbered inside this spec, and realised by th
 | FEAT-236.FR-009 | If `files/bonds.db` is a foreign file, or the import check fails, then the engine shall change no file and the app shall show the fault screen. | Must | legacy import §2 steps 2 and 4 | no | an unknown file is never overwritten | Draft | test | AC-6 |
 | FEAT-236.FR-010 | When the first start ends, the engine shall write one `job_finished` log event with the job type `firstStart` and the counts it created and brought over, and no ISIN, name or amount. | Should | NFR-OBS-001 log rules | yes — from the log rules | the Developer can read what happened from the log on the phone | Draft | test | AC-1, AC-3, XC-4 |
 | FEAT-236.FR-011 | When an old bought bond is finished, the engine shall record its last paid payment as the final exit (`maturityRedemption`, principal 0, the note "From the old app; the principal was not recorded there"); a finished bond without any paid payment shall stay unfinished. | Must | legacy import §4 | yes — from DBC-01 | without the final exit the bond would block its company for ever | Draft | test | AC-8 |
-| FEAT-236.FR-012 | When an old bought amount is above the company limit, the engine shall record the override with the old amount and the import time. | Should | legacy import §4, DBC-06 | no | the purchase already happened; the limit applies to new purchases | Draft | test | AC-8 |
+| FEAT-236.FR-012 | When an old bought amount is above the company maximum (the company limit plus its buffer of 5,000 rupees, DBC-05), the engine shall record the override with the old amount and the import time. | Should | legacy import §4, DBC-06 | no | the purchase already happened; the limit applies to new purchases | Draft | test | AC-8 |
 
 Status moves Draft → Implemented → Partial → Verified only when the mapped test cases pass on a named build (§8 Results, traceability matrix). An edited requirement raises the spec version and marks its cases "reassess"; a split or merged requirement gets new numbers and the old ones are retired, never reused.
 
@@ -81,7 +82,7 @@ Status moves Draft → Implemented → Partial → Verified only when the mapped
 4. **FEAT-236.AC-4 Rows that do not fit** (FR-006) — Given the old file holds 4 bonds that fit, 1 bond with the ISIN INE000A0000X (its last character is not a digit) and the goal "House" without a monthly amount, when the engine starts, then (1) the 4 bonds are brought over, (2) the bad bond and the goal stay in `legacy-bonds.db`, and (3) exactly 2 Alerts are written with the title "Not brought over from the old app", one with the message "Old bond INE000A0000X: the ISIN is not valid. Please add it by hand." and one with "Old goal House: the monthly amount is missing. Please add it by hand." Data: C E-alert.title, C E-alert.message; legacy import §4.
 5. **FEAT-236.AC-5 Bought bond with a missing detail** (FR-007) — Given the old file holds a bought bond INE601U07236 with no purchase date and 3 paid payments, when the engine starts, then (1) INE601U07236 is a Watchlist Entry and not a Holding, (2) its 3 payments stay in `legacy-bonds.db`, and (3) one Alert has the title "Please complete this bond" and the message "INE601U07236 came in as a Watchlist entry: the purchase date was missing in the old app. Move it to the Portfolio; its 3 recorded payments come with it." A bought bond with a quantity of 2.5 gets the same Alert with "the quantity was not a whole number" in place of "the purchase date was missing". Data: C E-watchlist_entry.bond_position_id, C E-alert.message; legacy import §4, approved by the Developer 2026-12-20.
 6. **FEAT-236.AC-6 File the engine cannot use** (FR-004, FR-009) — Given `files/bonds.db` is a foreign file, or a test makes the import count check fail, when the engine starts, then (1) `files/bonds.db` keeps its exact bytes (same SHA-256), (2) no `legacy-bonds.db` is written and no `bonds.new.db` is left, and (3) the app shows the fault screen copy. Data: none — nothing stays written: `bonds.new.db` is rolled back and removed; the engine stops before the port opens.
-7. **FEAT-236.AC-7 Stop during the import** (FR-008) — Given the old file of AC-3, when the engine is stopped after each one of the import steps 3, 4, 5 and 6 (once for each of the five stop points of §5) and then started again, then after the last start (1) the counts and paise totals equal those of AC-3, (2) no row exists twice, and (3) `legacy-bonds.db` holds no `gmail_` key. Data: C E-holding.invested_minor, C E-monthly_payment.received_minor; legacy import §2 file-name table.
+7. **FEAT-236.AC-7 Stop during the import** (FR-008) — Given the old file of AC-3, when the engine is stopped after each one of the import steps 3, 4, 5 and 6 (once for each of the six stop points named in TC-15) and then started again, then after the last start (1) the counts and paise totals equal those of AC-3, (2) no row exists twice, and (3) `legacy-bonds.db` holds no `gmail_` key. Data: C E-holding.invested_minor, C E-monthly_payment.received_minor; legacy import §2 file-name table.
 8. **FEAT-236.AC-8 Old rows that meet the new rules** (FR-006, FR-011, FR-012) — Given the old file holds the finished bought bond INE444D07013 (end date 2026-02-01) with the paid payments of 230.40 and 30,230.40 rupees, the bought bond INE222B07017 of 2,50,000.75 rupees, the bought bond INE111A07014, a second unfinished bought bond INE111A07022 of the same company and the watched bond INE111A07030 of that company, when the engine starts, then (1) the payment of 30,230.40 rupees of INE444D07013 is a Monthly Payment of type `maturityRedemption` with principal 0 and the note "From the old app; the principal was not recorded there", (2) the Bond Position of INE222B07017 records the override of 25,000,075 paise, (3) INE111A07022 and INE111A07030 stay in `legacy-bonds.db`, each named in an Alert "Not brought over from the old app" whose message ends "its company already has a bought bond that is not finished. Please add it by hand." Data: C E-monthly_payment.payment_type, C E-monthly_payment.principal_minor, C E-bond_position.limit_override_minor, C E-alert.message; legacy import §4 and §6, rules DBC-01, DBC-06.
 
 ### Cross-cutting criteria (security, accessibility, privacy, audit, performance)
@@ -89,21 +90,21 @@ Status moves Draft → Implemented → Partial → Verified only when the mapped
 | ID | Covers | Criterion |
 |---|---|---|
 | FEAT-236.XC-1 | SEC-01 | Given the project source tree, when the import-boundary check runs, then (1) it finds no Flutter file that opens `bonds.db`, `bonds.new.db` or `legacy-bonds.db`, and (2) the import code lives only in the engine. |
-| FEAT-236.XC-2 | SEC-18 | Given an old bond whose ISIN, date or amount does not pass the engine's checks (pattern and check digit, ISO date, amount of 0 or more), when the import reads it, then (1) the row is named as a row that does not fit, and (2) no value is invented or changed to make it pass. |
+| FEAT-236.XC-2 | SEC-18 | Given an old bond whose ISIN, date, amount or quantity does not pass the engine's checks (pattern and check digit, a real date in the form YYYY-MM-DD, an amount or quantity that is a number and not below 0), when the import reads it, then (1) the row stays in `legacy-bonds.db` and is named in an Alert "Not brought over from the old app" that quotes the value, and (2) no value is invented or changed to make it pass; an amount of exactly 0 is a value and comes over. |
 | FEAT-236.XC-3 | privacy (SEC-01) | Given the old file holds the six old Google keys, five with a value and `gmail_user` empty, when the import has finished, then (1) no key that starts with `gmail_` is in `legacy-bonds.db`, (2) a byte search of `legacy-bonds.db` finds none of the values, and (3) the App Settings e-mail address is empty. |
 | FEAT-236.XC-4 | audit (NFR-OBS-001) | Given any first start, when it ends, then (1) the engine log holds one `job_finished` event with the job type `firstStart` and its counts — one per table and `notBroughtOver`, the number of rows that did not fit — and (2) no ISIN, company name, goal name or amount appears in it — neither of a row that came over nor of one that stays. |
-| FEAT-236.XC-5 | performance (NFR-REL-005, NFR-CAP-001) | Given an old file at the capacity design of NFR-CAP-001 (500 bonds, 10,000 paid payments, 20 goals), when the engine starts 20 times on the reference phone, each time from a fresh copy of that file, then (1) the health check answers 200 within 10 s in at least 19 of the 20 starts (p95), and (2) within the shell's 15 s wait in all 20. |
+| FEAT-236.XC-5 | performance (NFR-REL-005, NFR-CAP-001) | Given an old file at the data volume of NFR-CAP-001 (500 bonds and 10,000 ledger rows: here 10,000 paid payments, with 20 goals), when the engine starts 20 times on the reference phone, each time from a fresh copy of that file, then (1) the health check answers 200 within 10 s in every one of the 20 starts (the worst case, as NFR-REL-005 measures it); the shell's 15 s wait is not a target. |
 | FEAT-236.XC-6 | reliability (NFR-REL-001) | Given the import is running, when the process is killed at a random moment, then (1) after the next start the counts and paise totals equal those of an import without a kill. |
 | FEAT-236.XC-7 | accessibility | none — the feature has no screen of its own; the fault screen is the app shell's, built from the locked board. |
 
 ### Criteria that do not apply
 
-- **Copy and localisation:** the app is English only (Test Plan §9.5); the Alert texts of AC-4 and AC-5 and the fault screen copy are the exact English copy.
+- **Copy and localisation:** the app is English only (Test Plan §9.5); the Alert texts of AC-4, AC-5 and AC-8, the payment note of AC-8 and the fault screen copy are the exact English copy.
 - **Defaults:** the App Settings defaults are the column defaults of `design/db/schema.sql` (company limit 10,000,000 paise with a buffer of 500,000 paise).
 - **Lists:** none — the feature shows no list.
-- **Notifications:** the Alerts of AC-4 and AC-5 are rows in the Alerts list; no e-mail is sent (no Google connection exists at this point).
+- **Notifications:** the Alerts of AC-4, AC-5 and AC-8 are rows in the Alerts list; no e-mail is sent (no Google connection exists at this point).
 - **Destructive actions:** none for the owner — the old file is renamed, never deleted; only the old Google keys are removed from it.
-- **Event-driven system behaviour:** written in EARS as FR-001 to FR-010 above.
+- **Event-driven system behaviour:** written in EARS as FR-001 to FR-012 above.
 
 ## 3. Edge cases
 
@@ -126,11 +127,11 @@ Each scene is testable; its mark is **Blocker** (must pass before release), **Ac
 | 13 | Blockers versus accepted risks | An old app version older than 1.0.8 (signed with a debug key, legacy import §1). | It cannot be updated in place; the owner installs the new app beside it after a manual copy. | Accepted risk — owner: the Developer; 1.0.7 was a test build |
 | 14 | State check | Each of: no file, our file, old file, old file plus `bonds.new.db`, `legacy-bonds.db` plus `bonds.new.db`, foreign file. | The actions of the legacy import §2 table: create, start, import, import again, second rename, fault screen. | Blocker |
 | 15 | Network loss mid-action | — | Not applicable — no network is used. | Not applicable |
-| 16 | Scale limits | 500 bonds, 10,000 paid payments and 20 goals in the old file (NFR-CAP-001). | Ready within 10 s at p95 (XC-5). | Blocker |
+| 16 | Scale limits | 500 bonds, 10,000 paid payments and 20 goals in the old file (NFR-CAP-001). | Ready within 10 s in the worst of 20 starts (XC-5). | Blocker |
 | 17 | Role change mid-session | — | Not applicable — one owner, one role, and the first start has no session. | Not applicable |
 | 18 | Partial success | 9 bonds fit and 1 does not. | The 9 come over in the same transaction; the 1 is named in an Alert; the counts check passes because the 1 is on the list. | Blocker |
 | 19 | Combined conditions | A killed import of an old file that also holds a row that does not fit. | After the next start: one Alert for that row, not two. | Blocker |
-| 20 | Error copy | — | The exact texts are in §2: the fault screen copy and the two Alert texts of AC-4 and AC-5. | Blocker |
+| 20 | Error copy | — | The exact texts are in §2: the fault screen copy and the Alert texts of AC-4, AC-5 and AC-8 and the payment note of AC-8. | Blocker |
 | 21 | Offline and sync conflict | The phone is offline at the first start. | The first start completes; nothing waits for the network. | Blocker |
 | 22 | App lifecycle | Android stops the app in the background during the import (DC-005). | Same as a kill: the next start finishes the import (AC-7). | Blocker |
 | 23 | Rate limit reached | — | Not applicable — no outside call. | Not applicable |
@@ -148,7 +149,7 @@ The rules live once in the global catalog (`design/db/coverage/business-rules.cs
 | Rule or constraint | Statement | Where this feature meets it |
 |---|---|---|
 | DBC-01 (rule B1) | One unfinished bought bond per company. | §3 row 2; legacy import §6 |
-| DBC-06 | The company limit is checked on a purchase; an override is recorded. | an old amount above the limit comes over with the override recorded (legacy import §4) |
+| DBC-05, DBC-06 | The company maximum is the company limit plus its buffer; a purchase above it records an override. | an old amount above the company maximum comes over with the override recorded (legacy import §4, FR-012, AC-8) |
 | DBC-28 | Official bond facts come from a data source; the next fetch replaces the imported ones. | `field_sources` = `{"all":"oldApp"}` (legacy import §3) |
 | DC-018 | The first release updates the old app in place and keeps every row. | FR-003, FR-004; AC-3 |
 | B4 | The Move from the Watchlist to the Portfolio is one-way; its time is written once. | a bought bond with a missing detail comes in as a Watchlist Entry (AC-5); its payments come in with the owner's Move |
@@ -203,7 +204,7 @@ The owner updates the old app to the new app, opens it, and the engine brings ov
   6. The engine removes every old Google key from `legacy-bonds.db` with secure delete.
   7. The engine opens our file, runs the migrations and writes the starting rows that are still missing.
   8. The engine writes the `job_finished` log event of the job `firstStart`, makes the nonce and opens the port.
-- **Finished when:** our file holds every old row that fits and the starting rows, each row that does not fit is named in an Alert, `legacy-bonds.db` holds no old Google key, and the health check answers ready.
+- **Finished when:** our file holds every old row that fits and the starting rows, each row that does not fit is named in an Alert, `legacy-bonds.db` holds no old Google key, and the health check answers 200 with status ok.
 
 ### Alternate routes (still a successful outcome)
 
@@ -235,7 +236,7 @@ The engine ends with a non-zero exit code and the log event `startup_failed` or 
 | State | Shown |
 |---|---|
 | Idle | none — the feature has no screen; the shell shows the start screen of the locked board |
-| Loading | the start screen of the locked board while the health check answers "starting" |
+| Loading | the start screen of the locked board while the port is not open yet: the shell gets "connection refused" and treats it as starting (`runtime-detail.json` S10-L3-5.2) |
 | Empty | none — a fresh install opens the empty Watchlist (other features) |
 | Error | the fault screen copy with "Try again" |
 | Partial | none — rows that do not fit show as Alerts in the Alerts list (other features) |
@@ -324,7 +325,7 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 
 | TC | Criterion | Kind | Given | Steps | Then | Level | Tags | Priority |
 |---|---|---|---|---|---|---|---|---|
-| FEAT-236.TC-1 | AC-1 | positive | an empty files folder | 1. Start the engine. | our file holds 11 Data Source rows, 1 App Settings row, 1 Update Check row `notChecked`; no bond, goal, payment or Alert row; the health check answers ready | integration | feature, regression · automated | critical |
+| FEAT-236.TC-1 | AC-1 | positive | an empty files folder | 1. Start the engine. | our file holds 11 Data Source rows, 1 App Settings row, 1 Update Check row `notChecked`; no bond, goal, payment or Alert row; the health check answers 200 with status ok | integration | feature, regression · automated | critical |
 | FEAT-236.TC-2 | AC-1 | negative | a files folder that the engine cannot write | 1. Start the engine the way the app starts it. | exit code 2 (`startup_failed`, key `DKBT_DATA_DIR`) before the port opens; the folder stays empty | integration | feature · automated | scheduled |
 | FEAT-236.TC-3 | AC-2 | positive | our file after the first start of TC-5 | 1. Start the engine again. | 11, 1 and 1 rows; the same install key; every Holding and Monthly Payment row unchanged | integration | feature, regression · automated | critical |
 | FEAT-236.TC-4 | AC-2 | negative | our file from which the test deleted 2 Data Source rows | 1. Start the engine. | the 2 missing rows are written again; the other 9 are unchanged, value for value; still 1 App Settings row | integration | feature · automated | scheduled |
@@ -338,19 +339,20 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | FEAT-236.TC-12 | AC-6 | positive | a foreign `bonds.db` (other application id, no old tables) | 1. Start the engine. | the file's SHA-256 is unchanged; no `legacy-bonds.db`, no `bonds.new.db`; the engine ends with `db_open_failed` | integration | feature, regression · automated | critical |
 | FEAT-236.TC-13 | AC-6 | negative | an old file and a test hook that forgets one row that does not fit, so the check finds a difference | 1. Start the engine. | rolled back: the old file's SHA-256 is unchanged; no `legacy-bonds.db` and no `bonds.new.db`; the engine ends with exit code 3 and the `db_open_failed` event | integration | feature · automated | critical |
 | FEAT-236.TC-14 | AC-6 | positive | the app with a foreign `bonds.db` on the phone | 1. Open the app. | the fault screen copy and "Try again" show | manual | feature · manual only | scheduled |
-| FEAT-236.TC-15 | AC-7 | positive | the old file of TC-5 and a stop hook at each of the five stop points (new file made, in the import, import done, between the renames, renamed) and one after the keys are removed | 1. Start the engine once per stop. 2. Start it twice without a stop. | invested and received paise totals and the counts of TC-5; no row twice; no `gmail_` key | integration | feature, regression · automated | critical |
+| FEAT-236.TC-15 | AC-7 | positive | the old file of TC-5 and a stop hook at each of the six stop points: new file made, in the import, import done, between the renames, renamed, keys removed | 1. Start the engine once per stop. 2. Start it twice without a stop. | invested and received paise totals and the counts of TC-5; no row twice; no `gmail_` key | integration | feature, regression · automated | critical |
 | FEAT-236.TC-16 | AC-7 | negative | `legacy-bonds.db` and `bonds.new.db`, no `bonds.db` | 1. Start the engine. | the second rename is done; nothing is imported again | integration | feature · automated | critical |
 | FEAT-236.TC-17 | XC-1 | positive | the project source tree | 1. Run the import-boundary check. | 0 Flutter files open `bonds.db`, `bonds.new.db` or `legacy-bonds.db` | static | regression · automated | critical |
 | FEAT-236.TC-18 | XC-1 | negative | a test copy of the tree with one planted Dart file that opens `legacy-bonds.db` | 1. Run the import-boundary check. | exactly 1 violation, naming the planted file | static | regression · automated | critical |
 | FEAT-236.TC-19 | XC-2 | negative | an old bought bond with the purchase date "31-02-2026" and one with the amount "abc" | 1. Start the engine. | no Bond Position and no Watchlist Entry; both stay in `legacy-bonds.db`; 2 Alerts "Not brought over from the old app" | integration | feature · automated | critical |
 | FEAT-236.TC-20 | XC-3 | negative | an old file with the six old Google keys, five holding known test values and `gmail_user` empty | 1. Start the engine. 2. Search the bytes of `legacy-bonds.db` for each value. | no key and no value found; the App Settings e-mail address is empty | integration | regression · automated | critical |
 | FEAT-236.TC-21 | XC-4 | positive | the old file of TC-8 | 1. Start the engine. 2. Read the log. | one `job_finished` event of `firstStart` with the counts and 2 rows that did not fit; the ISINs of both bonds, Fit Ltd, Bad Ltd, House and the amount are in no log line | integration | regression · automated | critical |
-| FEAT-236.TC-22 | XC-5 | boundary | an old file with 500 bonds, 10,000 paid payments and 20 goals | 1. Start the engine on the reference phone 20 times, each from a fresh copy. 2. Measure until the health check answers 200. | at least 19 of 20 within 10 s; all 20 within 15 s | manual | regression · manual only | scheduled |
+| FEAT-236.TC-22 | XC-5 | boundary | an old file with 500 bonds, 10,000 paid payments and 20 goals | 1. Start the engine on the reference phone 20 times, each from a fresh copy. 2. Measure until the health check answers 200. | the slowest of the 20 within 10 s | manual | regression · manual only | scheduled |
 | FEAT-236.TC-23 | XC-6 | negative | the old file of TC-5 and a kill at a random moment, 20 runs | 1. Start and kill. 2. Start again. | after each run the counts, the invested and received paise totals of TC-5 and no `gmail_` key | integration | regression · automated | scheduled |
 | FEAT-236.TC-24 | AC-8 | positive | the old file of AC-8 | 1. Start the engine. | the final exit of INE444D07013, the override of INE222B07017 and the 2 Alerts of AC-8 | integration | feature, regression · automated | critical |
 | FEAT-236.TC-25 | AC-8 | negative | an old finished bought bond without any paid payment | 1. Start the engine. | a Holding without a final exit; no `maturityRedemption` row | integration | feature · automated | scheduled |
 | FEAT-236.TC-26 | AC-8 | boundary | an old bought amount of exactly the company limit plus its buffer, and one of 1 paisa more | 1. Start the engine. | no override for the first; the override for the second | integration | feature · automated | scheduled |
 | FEAT-236.TC-27 | AC-3 | positive | a phone or emulator with the old app 1.0.8, then 1.0.9, then 1.0.12 and its bonds | 1. Install the new app over it. 2. Open it. | counts and paise totals equal those of the old app's own screens; the first page opens | manual | regression · manual only | critical |
+| FEAT-236.TC-28 | XC-2 | boundary | an old bought bond with the amount 0 and one with the amount -0.01 | 1. Start the engine. | the first is a Holding with 0 paise invested; the second stays in `legacy-bonds.db` with the Alert "Old bond … : the amount \"-0.01\" is below 0. Please add it by hand." | integration | feature · automated | critical |
 
 ### Coverage per criterion
 
@@ -365,7 +367,7 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | AC-7 | TC-15 | TC-16 | not applicable — no range |
 | AC-8 | TC-24 | TC-25 | TC-26 |
 | XC-1 (SEC-01) | TC-17 | TC-18 | not applicable |
-| XC-2 (SEC-18) | — | TC-19 | not applicable |
+| XC-2 (SEC-18) | — | TC-19 | TC-28 |
 | XC-3 (privacy) | — | TC-20 | not applicable |
 | XC-4 (audit) | TC-21 | not applicable | not applicable |
 | XC-5 (performance) | — | — | TC-22 |
@@ -378,7 +380,7 @@ Known coverage gaps: none — every criterion has at least one case.
 
 | TC | Status | Environment | Date | Tester | Defect |
 |---|---|---|---|---|---|
-| TC-1 … TC-27 | unexecuted | — | — | — | — |
+| TC-1 … TC-28 | unexecuted | — | — | — | — |
 
 The traceability matrix row of FEAT-236 points to these cases; a run updates this table and the matrix in the same change. When a criterion changes, its cases are marked "reassess" here before the next sign-off.
 
@@ -424,7 +426,7 @@ None open: this spec holds no clarification marker, and no unknown can change th
 
 | Field | Value |
 |---|---|
-| Spec version reviewed | 0.5.0 (round 1), 0.6.0 (round 2) |
+| Spec version reviewed | 0.5.0 (round 1), 0.7.0 (round 2), 0.8.0 (round 2 repairs, checked by Claude) |
 | Review checklist | `docs/specs/README.md` §12, template 1.0.0 |
 | Reviewers by role | OpenCode — developer reviewer; Kimi — tester; AGY — security reviewer; the Developer — product owner (PROVISIONAL, signs at the end). No designer: the feature has no screen. |
 | Where | the step 7 audit of the implementation flow and its pull request into `feat` |
@@ -443,7 +445,7 @@ None open: this spec holds no clarification marker, and no unknown can change th
 | Completeness | pending | every step has its error path (§5) |
 | Consistency | pending | the legacy import design and the seed plan agree with §2 |
 | Correctness | pending | every number has its source (10 s start budget, 11 seed rows, paise rule) |
-| Testability | pending | 23 cases, each for one criterion (§8) |
+| Testability | pending | 28 cases, each for one criterion (§8) |
 | Scope | pending | one problem; seven named non-goals |
 | Contracts and data | pending | no contract or schema change (§12) |
 | Release safety | pending | roll forward; `legacy-bonds.db` kept (§12) |
@@ -541,10 +543,11 @@ All three hold, so no deprecation window is needed.
   3. 0.5.0 · 2026-12-22 · pass 2 written: §2 to §10 and §12; the handoff checklist 1.0.0 run (§13); in review.
   4. 0.6.0 · 2026-12-22 · audit round 1 (AGY, Kimi, OpenCode): every old Google key removed, the client secret included; unreadable values are not missing ones; ISIN INE601U07236 with a valid check digit; the log event is `job_finished` of the catalog; the failed check leaves no `bonds.new.db` (CR-023).
   5. 0.7.0 · 2026-12-22 · audit round 1 (Kimi): start budget 10 s (NFR-REL-005) instead of the job timeout; connection refused while starting; AC-8 and FR-011, FR-012 for finished bonds, the company limit and the company rule; part of a unit in FR-007 and AC-5; TC-24 … TC-27; element IDs in the Data lines; stricter tests; handoff lines 1.3, 4.11, 6.7, 8.4, 8.6 partial.
+  6. 0.8.0 · 2026-12-22 · audit round 2 (AGY, Kimi, OpenCode): XC-5 in the worst case of NFR-REL-005; an amount of 0 is a value, below 0 stays (XC-2, TC-28); the full Alert copy of the import; six stop points; company maximum in FR-012; health wording; the database-name rule in the app check (TC-17, TC-18 hold now).
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 
-Run 2026-12-22 on spec version 0.5.0 and re-run on 0.6.0 for the lines its change touches, before the review verdict; the lines that wait for the verdict are partial and close with it (§10).
+Run 2026-12-22 on spec version 0.5.0 and re-run on 0.8.0 for the lines its changes touch, before the review verdict; the lines that wait for the verdict are partial and close with it (§10).
 
 | Line | Check | Result | Evidence |
 |---|---|---|---|
@@ -577,7 +580,7 @@ Run 2026-12-22 on spec version 0.5.0 and re-run on 0.6.0 for the lines its chang
 | 4.11 | Post-launch review date set | partial | docs/specs/FEAT-236.md §12 — 7 days after the version 1 release; the calendar date is set when the version 1 release date is fixed (docs/build/build-plan.json milestones) |
 | 4.12 | Impact decision recorded | pass | docs/specs/FEAT-236.md §12 Downstream impact — each finding with decision, who and when |
 | 4.13 | Security criteria present | pass | docs/specs/FEAT-236.md §2 XC-1, XC-2, §8 TC-18, TC-19 — a criterion and a negative case per security requirement |
-| 4.14 | Performance criteria present | pass | docs/specs/FEAT-236.md §2 XC-5 — 10 s at p95 of 20 starts at the capacity design (NFR-REL-005, NFR-CAP-001) |
+| 4.14 | Performance criteria present | pass | docs/specs/FEAT-236.md §2 XC-5 — 10 s in the worst of 20 starts at the data volume of NFR-CAP-001 (NFR-REL-005) |
 | 4.15 | Glossary terms used | pass | docs/specs/FEAT-236.md header Glossary terms; lint — terms checked against the glossary |
 | 4.16 | Risk class set | pass | docs/specs/FEAT-236.md header — risk class Normal; review depth: full (three auditors) |
 | 4.17 | Ai-drafted content checked | pass | docs/specs/FEAT-236.md header Drafted by — AI drafting marked; checked by the three auditors |
@@ -611,7 +614,7 @@ Run 2026-12-22 on spec version 0.5.0 and re-run on 0.6.0 for the lines its chang
 | 7.6 | Support and docs planned | pass | docs/specs/FEAT-236.md §12 — the release-note line, owner the Developer, with the feature's pull request |
 | 7.7 | Cost approved | pass | docs/specs/FEAT-236.md §12 — not applicable — 0 money (DC-016) |
 | 8.1 | Reviewer and date recorded | partial | docs/specs/FEAT-236.md header Reviewer, §10 — OpenCode, Kimi and AGY, not the author; date with the verdict |
-| 8.2 | Version and hash recorded | pass | docs/specs/FEAT-236.md header Content hash, §13 — version 0.6.0 |
+| 8.2 | Version and hash recorded | pass | docs/specs/FEAT-236.md header Content hash, §13 — version 0.8.0 |
 | 8.3 | Status flipped | partial | docs/specs/FEAT-236.md header Status — In review; Approved with the verdict and the lock record |
 | 8.4 | Issue and traceability rows created | partial | docs/planning/traceability-matrix.csv row FEAT-236 — TC-1 … TC-27; the FRs trace to their criteria and cases in the spec §2 and §8; issues 494 and 495 (docs/build/FEAT-236-step7.json); complete when the spec is Approved |
 | 8.5 | Checklist version recorded | pass | docs/specs/FEAT-236.md §13 — checklist 1.0.0 |

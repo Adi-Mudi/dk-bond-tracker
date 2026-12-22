@@ -51,9 +51,14 @@ def unreadable(b):
     for k in ("amount", "qty", "watch_investment"):
         v = b[k]
         if v is not None and str(v).strip():
-            try: D(v)
-            except ArithmeticError: return f"the {'quantity' if k == 'qty' else k.replace('_', ' ')} \"{v}\" is not a number"
+            name = "quantity" if k == "qty" else k.replace("_", " ")
+            try: n = D(v)
+            except ArithmeticError: return f"the {name} \"{v}\" is not a number"
+            if n < 0: return f"the {name} \"{v}\" is below 0"
     return None
+
+
+def given(v): return v is not None and str(v).strip() != ""   # 0 is a value, not a missing one
 
 
 def month_no(m): return int(m[:4]) * 12 + int(m[5:7])
@@ -73,7 +78,7 @@ def import_rows(old, new):
             new.execute("INSERT INTO goal (id, goal_name, monthly_amount_minor, start_on, end_on, note, goal_status) VALUES (?,?,?,?,?,?,?)",
                         (i, g["name"].strip(), paise(g["monthly_amount"]), a, b, g["note"], "archived" if g["status"] == "archived" else "active"))
             goals[g["id"]] = i
-        except sqlite3.IntegrityError: left.append(("goal", g["name"] or g["id"], "it breaks a rule of the new app"))
+        except sqlite3.IntegrityError as e: left.append(("goal", g["name"] or g["id"], f"the new app's rule {str(e).split(': ', 1)[-1].split()[0]} refuses it"))
     facts = {r["isin"]: r for r in old.execute("SELECT * FROM bond_master")}
     pays = {}
     for p in old.execute("SELECT * FROM payment_ledger ORDER BY bond_id, month"): pays.setdefault(p["bond_id"], []).append(p)
@@ -111,8 +116,8 @@ def import_rows(old, new):
                              json.dumps({"all": "oldApp"}), NOW))
             qty, amount, bought = whole(b["qty"]), b["amount"], day(b["purchase_date"])
             hold = b["watch_state"] == "holding"
-            full = hold and qty and amount and bought
-            plan = b["watch_investment"] if b["watch_investment"] is not None else amount
+            full = hold and qty and given(amount) and bought
+            plan = b["watch_investment"] if given(b["watch_investment"]) else amount if given(amount) else None
             s = new.execute("SELECT company_limit_minor + company_limit_buffer_minor FROM app_settings").fetchone()[0]
             over = paise(amount) if full and paise(amount) > s else None
             pid = new_id()
@@ -136,15 +141,18 @@ def import_rows(old, new):
                                  "From the old app; the principal was not recorded there" if last else "From the old app", NOW))
             elif mine: left += [("payment", p["id"], "filled in after the Move") for p in mine]
             if hold and not full:
-                what = ("the purchase date was missing" if not bought else "the amount was missing" if not amount
-                        else "the quantity was missing" if b["qty"] is None else "the quantity was not a whole number")
+                what = ("the purchase date was missing" if not bought else "the amount was missing" if not given(amount)
+                        else "the quantity was missing" if not given(b["qty"]) else "the quantity was 0" if D(b["qty"]) == 0
+                        else "the quantity was not a whole number")
                 n = len(mine)
                 left.append(("incomplete", isin, f"{isin} came in as a Watchlist entry: {what} in the old app. Move it to the Portfolio; "
                                                  f"its {n} recorded payment{'' if n == 1 else 's'} come{'s' if n == 1 else ''} with it."))
             new.execute("RELEASE one")
         except (ValueError, sqlite3.IntegrityError) as e:
             new.execute("ROLLBACK TO one"); new.execute("RELEASE one")
-            why = str(e) if isinstance(e, ValueError) else "its company already has a bought bond that is not finished"
+            text = str(e)
+            why = (text if isinstance(e, ValueError) else "its company already has a bought bond that is not finished" if text.startswith("B1")
+                   else f"the new app's rule {text.split(': ', 1)[-1].split()[0]} refuses it")
             left.append(("bond", (b["isin"] or "").strip() or b["id"], why)); left += [("payment", p["id"], "its bond was not imported") for p in mine]
     return left
 
@@ -193,7 +201,7 @@ def start(folder, stop_at=None, lose_one=False):
         c = sqlite3.connect(kept, isolation_level=None)
         if c.execute(r"SELECT count(*) FROM alert_prefs WHERE key LIKE 'gmail\_%' ESCAPE '\'").fetchone()[0]:     # with or without a value
             c.execute("PRAGMA secure_delete = ON"); c.execute(r"DELETE FROM alert_prefs WHERE key LIKE 'gmail\_%' ESCAPE '\'"); c.execute("VACUUM"); c.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-        c.close()
+        c.close(); step("keys removed")
     return left
 
 
@@ -228,6 +236,8 @@ def old_data(folder):
     b["second unfinished"] = ins("bonds", company="Alpha Ltd", isin=isin("INE111A0702"), amount=10000, qty=1, purchase_date="2026-05-10", start_date="2026-06-01", end_date="2028-06-01", **h)
     b["part of a unit"] = ins("bonds", company="Zeta Ltd", isin=isin("INE666F0701"), amount=10000, qty=2.5, purchase_date="2026-05-10", start_date="2026-06-01", end_date="2028-06-01", **h)
     b["bad ISIN"] = ins("bonds", company="Eta Ltd", isin="INE000", amount=10000, qty=1, purchase_date="2026-05-10", **h)
+    b["amount 0"] = ins("bonds", company="Kappa Ltd", isin=isin("INE777K0701"), amount=0, qty=1, purchase_date="2026-05-10", **h)
+    b["amount below 0"] = ins("bonds", company="Lambda Ltd", isin=isin("INE777L0701"), amount=-0.01, qty=1, purchase_date="2026-05-10", **h)
     b["unreadable date"] = ins("bonds", company="Iota Ltd", isin=isin("INE999J0701"), amount=10000, qty=1, purchase_date="31-02-2026", **h)
     ins("bonds", company="Theta Ltd", isin=isin("INE888H0701"), watch_state="watching", watch_investment=25000, qty=25, broker="Zerodha", expected_yield_pct=9.6)
     ins("bonds", company="Alpha Ltd", isin=isin("INE111A0703"), watch_state="watching", broker="Zerodha")
@@ -240,7 +250,7 @@ def old_data(folder):
 
 
 def main():
-    for stop in (None, "new file made", "in the import", "import done", "between the renames", "renamed"):
+    for stop in (None, "new file made", "in the import", "import done", "between the renames", "renamed", "keys removed"):
         with tempfile.TemporaryDirectory() as t:
             f = Path(t); ids = old_data(f); left = None
             if stop:
@@ -254,11 +264,13 @@ def main():
             c = sqlite3.connect(f / "bonds.db"); n = lambda q: c.execute(q).fetchone()[0]
             got = dict(positions=n("SELECT count(*) FROM bond_position"), holdings=n("SELECT count(*) FROM holding"), watching=n("SELECT count(*) FROM watchlist_entry WHERE moved_at IS NULL"),
                        payments=n("SELECT count(*) FROM monthly_payment"), finished=n("SELECT count(*) FROM v_bond_position WHERE has_final_exit"), goals=n("SELECT count(*) FROM goal"), net=n("SELECT sum(received_minor) FROM monthly_payment"))
-            assert got == dict(positions=7, holdings=4, watching=3, payments=7, finished=1, goals=2, net=38438 + 42709 + 1 + 192188 + 23040 + 3023040 + 30750), got
-            assert n("SELECT count(*) FROM bond_position WHERE saved_at <> " + str(NOW)) == 7, "saved_at"
-            assert n("SELECT count(*) FROM alert WHERE title LIKE 'Not brought%'") == 5, "one alert per row that stays"
+            assert got == dict(positions=8, holdings=5, watching=3, payments=7, finished=1, goals=2, net=38438 + 42709 + 1 + 192188 + 23040 + 3023040 + 30750), got
+            assert n("SELECT count(*) FROM bond_position WHERE saved_at <> " + str(NOW)) == 8, "saved_at"
+            assert n("SELECT count(*) FROM alert WHERE title LIKE 'Not brought%'") == 6, "one alert per row that stays"
             assert not n("SELECT count(*) FROM alert WHERE message GLOB '*[0-9]: *' AND message LIKE 'Old bond 1%'"), "no row number in a message"
             assert n("SELECT count(*) FROM alert WHERE title LIKE 'Please complete%'") == 2, "one alert per bond with a missing detail"
+            assert n("SELECT invested_minor FROM holding h JOIN bond_position p ON p.id = h.bond_position_id JOIN bond_instrument i ON i.id = p.bond_instrument_id WHERE i.isin = '" + isin("INE777K0701") + "'") == 0, "0 is a value"
+            assert n("SELECT count(*) FROM alert WHERE message LIKE '%is below 0. Please add it by hand.'") == 1, "below 0 stays"
             assert n("SELECT coupon_percent FROM bond_instrument WHERE coupon_percent IS NOT NULL LIMIT 1") == 102500, "percent scale"
             assert n("PRAGMA integrity_check") == "ok"; c.close()
             print(f"stop: {stop or 'none':22} {got}")

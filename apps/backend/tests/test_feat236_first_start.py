@@ -1,6 +1,6 @@
 """FEAT-236 First start: acceptance tests written before the code (implementation step 7, checkpoint 7.4).
 
-Spec: docs/specs/FEAT-236.md (criteria AC-1 … AC-7, XC-1 … XC-6, cases TC-1 … TC-23).
+Spec: docs/specs/FEAT-236.md (criteria AC-1 … AC-8, XC-1 … XC-6, cases TC-1 … TC-28).
 Each test that waits for the feature is marked xfail(strict=True): it must fail now, and the run fails as soon as
 it passes, so the builder removes the mark in the same change that makes it pass (step 10).
 
@@ -232,7 +232,7 @@ def test_FEAT236_AC1_TC1_fresh_install(tmp_path):
     assert app.test_client().get("/health", headers={"X-DKBT-Nonce": nonce}).status_code == 200
 
 
-def test_FEAT236_AC1_TC2_folder_cannot_be_written(tmp_path, monkeypatch):
+def test_FEAT236_AC1_TC2_folder_cannot_be_written(tmp_path, monkeypatch, capsys):
     """The settings check refuses the folder before the log or the database opens (startup_failed, exit 2)."""
     folder = tmp_path / "files"
     folder.mkdir(mode=0o500)
@@ -240,6 +240,8 @@ def test_FEAT236_AC1_TC2_folder_cannot_be_written(tmp_path, monkeypatch):
     try:
         assert main(CHANGELOG) == 2  # the way the app starts the engine
         assert list(folder.iterdir()) == []
+        line = json.loads(capsys.readouterr().err.strip().splitlines()[-1])
+        assert (line["event"], line["key"]) == ("startup_failed", "DKBT_DATA_DIR")
     finally:
         log.stop()
         folder.chmod(0o700)
@@ -499,7 +501,6 @@ def test_FEAT236_XC1_TC17_the_app_code_passes_the_check():
     assert r.returncode == 0, r.stdout + r.stderr
 
 
-@WAITS
 def test_FEAT236_XC1_TC18_flutter_code_never_names_a_database_file(tmp_path):
     lib = tmp_path / "lib/features/x/data/services"
     lib.mkdir(parents=True)
@@ -652,6 +653,10 @@ def test_FEAT236_AC8_TC24_finished_bond_limit_and_company_rule(tmp_path):
         ("Not brought over from the old app", f"Old bond INE111A07022: {stays}"),
         ("Not brought over from the old app", f"Old bond INE111A07030: {stays}"),
     ]
+    assert count(tmp_path, "bonds", "isin IN ('INE111A07022', 'INE111A07030')", file="legacy-bonds.db") == 2
+    assert count(tmp_path, "bond_instrument", "isin IN ('INE111A07022', 'INE111A07030')") == 0
+    acknowledged = "SELECT DISTINCT p.limit_override_acknowledged_at " + OF_ISIN + "'INE222B07017'"
+    assert rows(tmp_path, acknowledged)[0][0] is not None  # the import time
 
 
 @WAITS
@@ -670,6 +675,7 @@ def test_FEAT236_AC8_TC25_finished_bond_without_payment_stays_unfinished(tmp_pat
     start(tmp_path)
     assert count(tmp_path, "holding") == 1
     assert count(tmp_path, "monthly_payment", "payment_type = 'maturityRedemption'") == 0
+    assert count(tmp_path, "v_bond_position", "has_final_exit") == 0  # it stays unfinished
 
 
 @WAITS
@@ -687,3 +693,20 @@ def test_FEAT236_AC8_TC26_company_limit_boundary(tmp_path):
         )
     )
     assert got == {isin("INE501K0701"): None, isin("INE502K0701"): 10_500_001}
+
+
+@WAITS
+def test_FEAT236_XC2_TC28_amount_zero_is_a_value_below_zero_stays(tmp_path):
+    old = Old(tmp_path)
+    old.bought("Zero Ltd", "INE777K0701", 0, qty=1)
+    old.bought("Below Ltd", "INE777L0701", -0.01, qty=1)
+    old.close()
+    start(tmp_path)
+    assert rows(tmp_path, "SELECT invested_minor FROM holding") == [(0,)]
+    assert rows(tmp_path, "SELECT title, message FROM alert") == [
+        (
+            "Not brought over from the old app",
+            f'Old bond {isin("INE777L0701")}: the amount "-0.01" is below 0. Please add it by hand.',
+        )
+    ]
+    assert count(tmp_path, "bonds", f"isin = '{isin('INE777L0701')}'", file="legacy-bonds.db") == 1
