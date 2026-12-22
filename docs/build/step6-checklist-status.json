@@ -1,15 +1,15 @@
 {
  "id": "implementation-step6-checklist-status",
  "title": "Secure the pipeline: answers to the checklist",
- "version": "0.1.2+first-release-pending",
+ "version": "0.1.3-dev.1+immutable-releases",
  "status": "in progress",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-22",
  "updatedOn": "2026-12-22",
  "checklist": "tools/checklists/implementation/11_secure-build.json",
  "counts": {
-  "pass": 109,
-  "partial": 68,
+  "pass": 111,
+  "partial": 66,
   "n/a": 31
  },
  "rule": "pass = answered at the evidence; partial = owned, the note names what closes it and when (step numbers of tools/implementation-flow-checklist.json); pending = waits for the reviewers, the merge or the signature; n/a = does not apply, with the reason",
@@ -1745,11 +1745,11 @@
    "level": "Level 4 — Evidence",
    "id": "4.6",
    "title": "ARTIFACTS STORED IMMUTABLY",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     ".github/workflows/app-release.yml"
    ],
-   "note": "published files are never replaced by the release job (upload refuses an existing name); GitHub's immutable releases setting needs the Developer, step 6 lock"
+   "note": "immutable releases on (2026-12-22, checked weekly by check_settings.py): a new version is a draft, app-release.yml adds every file and then publishes it; after that GitHub refuses any change; the upload also refuses an existing name"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1836,11 +1836,11 @@
    "level": "Level 4 — Evidence",
    "id": "4.14",
    "title": "ARTIFACT REPOSITORY LOCKED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     ".github/workflows/app-release.yml"
    ],
-   "note": "only the release job (contents write, after approval) and the Developer can add files; release tags cannot be changed or deleted (ruleset 30133119); GitHub's immutable releases setting needs the Developer, step 6 lock"
+   "note": "only the release job (contents write, after approval) and the Developer can add files, and only while the release is a draft; once published it is immutable (GitHub setting, on since 2026-12-22); release tags cannot be changed or deleted (ruleset 30133119)"
   },
   {
    "subtab": "Build integrity & SBOM",

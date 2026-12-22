@@ -32,6 +32,6 @@ jobs:
               gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern '*.sbom.cdx.json' --dir "$RUNNER_TEMP/parts"
               n=$((n + 1)); [ "$n" -lt 3 ] || break
             fi
-          done < <(gh release list --repo "$GITHUB_REPOSITORY" --limit 200 --json tagName --jq '.[].tagName')
+          done < <(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 200 --json tagName --jq '.[].tagName')
           [ "$n" -gt 0 ] || { echo "no published app has a parts list"; exit 1; }
           bash config/scripts/security.sh sbom "$RUNNER_TEMP"/parts/*.sbom.cdx.json
