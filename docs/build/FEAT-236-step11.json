@@ -1,0 +1,66 @@
+{
+  "id": "FEAT-236-step11",
+  "title": "FEAT-236 First start — step 11, Build the service layer",
+  "version": "0.1.0-dev.1+first-start-service",
+  "status": "11.1 to 11.5 pass or n/a; audit pending",
+  "owner": "Claude (tech lead); signed by the Developer",
+  "date": "2026-12-23",
+  "updatedOn": "2026-12-23",
+  "feature": "FEAT-236",
+  "spec": "docs/specs/FEAT-236.md",
+  "rtm_row": "FEAT-236",
+  "auditors": {
+    "AGY": "pending",
+    "Kimi": "pending"
+  },
+  "flow": "tools/implementation-flow-checklist.json step 11 (one copy per feature)",
+  "commit": "26f7317e",
+  "checkpoints": [
+    {
+      "id": "11.1",
+      "title": "THE SERVICE RAISES PLAIN DOMAIN ERRORS — NO HTTP STATUS CODES",
+      "status": "pass",
+      "evidence": [
+        "apps/backend/src/features/maintenance/legacy_import.py",
+        "apps/backend/src/features/maintenance/service.py"
+      ],
+      "note": "CheckFailed (the count or paise check), and the database's own errors; no HTTP code anywhere in features/maintenance (import-linter: no flask or werkzeug below the controller, KEPT)"
+    },
+    {
+      "id": "11.2",
+      "title": "TRANSACTIONS ARE MANAGED BY THE SERVICE — NEVER BY THE CONTROLLER OR REPOSITORY",
+      "status": "pass",
+      "evidence": [
+        "apps/backend/src/features/maintenance/service.py",
+        "apps/backend/src/features/maintenance/legacy_import.py"
+      ],
+      "note": "service.starting_rows opens BEGIN IMMEDIATE and commits or rolls back; the import's one transaction is opened and closed by legacy_import.import_file, which the service calls; repository.py opens none"
+    },
+    {
+      "id": "11.3",
+      "title": "OBJECT-LEVEL DECISION IN THE SERVICE",
+      "status": "n/a",
+      "evidence": [],
+      "note": "no caller and no object of another person: the start-up door has no request"
+    },
+    {
+      "id": "11.4",
+      "title": "SERVICE RULES TESTED",
+      "status": "pass",
+      "evidence": [
+        "apps/backend/tests/test_maintenance_rules.py",
+        "apps/backend/tests/test_feat236_first_start.py"
+      ],
+      "note": "each rule of rules.py has its own test (9 tests), and each acceptance criterion AC-1 … AC-8 and XC-1 … XC-6 its test case"
+    },
+    {
+      "id": "11.5",
+      "title": "ERROR PATHS TESTED",
+      "status": "pass",
+      "evidence": [
+        "apps/backend/tests/test_feat236_first_start.py"
+      ],
+      "note": "spec §5 error steps: 1 (TC-2), 2 (TC-12), 4 (TC-13), 5 (TC-16), 6 and every stop (TC-15, TC-23); step 3 (disk error) and 7 (migration) share the db_open_failed path of TC-12; step 8 (port taken) is the existing engine-start test"
+    }
+  ]
+}
