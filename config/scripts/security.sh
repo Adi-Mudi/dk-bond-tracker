@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Security checks, the same here and on GitHub: known weak or harmful packages, forgotten keys, safe workflow files.
 # Usage: config/scripts/security.sh [packages|secrets|workflows ...]   no word: all three. A tool that cannot run is a failure.
+#        config/scripts/security.sh staged             keys in the changes ready for a commit (the pre-commit hook)
+#        config/scripts/security.sh apk APP.apk ...    keys inside built app files (the release, before publishing)
+#        config/scripts/security.sh sbom PARTS.cdx.json  known weaknesses in the parts list of a released app
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 BIN="${DKBT_TOOLS:-$HOME/.cache/dkbt-tools}"; mkdir -p "$BIN"
@@ -29,10 +32,38 @@ packages() {   # OSV data: known weaknesses and the list of harmful packages (MA
     -L gradle.lockfile:apps/frontend/android/app/gradle.lockfile
 }
 
-secrets() {   # every commit that leads to this one
+gitleaks() {
   fetch gitleaks gitleaks_8.30.1_linux_x64.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
     551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+}
+
+secrets() {   # every commit that leads to this one
+  gitleaks
   "$TOOL" git --redact --no-banner --verbose --log-opts=HEAD --gitleaks-ignore-path config/settings/security/gitleaks-ignore.txt .
+}
+
+staged() {   # the changes ready for a commit
+  gitleaks
+  "$TOOL" git --staged --redact --no-banner --verbose --gitleaks-ignore-path config/settings/security/gitleaks-ignore.txt .
+}
+
+apk() {   # every file inside each app, unpacked
+  local f dir
+  gitleaks
+  for f in "$@"; do
+    dir="$(mktemp -d "$RUN/apk.XXXX")"; unzip -q "$f" -d "$dir"
+    while IFS= read -r -d '' z; do unzip -q -o "$z" -d "$z.d" && rm -f "$z"; done < <(find "$dir" -name '*.zip' -print0)   # the Python parts
+    while IFS= read -r -d '' b; do strings -n 8 "$b" > "$b.txt"; done < <(find "$dir" \( -name '*.so' -o -name '*.dex' \) -print0)   # readable text of programs
+    "$TOOL" dir --config config/settings/security/gitleaks-apk.toml --redact --no-banner --verbose "$dir" || { echo "$f: a key-like text is inside the app"; exit 1; }
+    echo "$f: no key inside"
+  done
+}
+
+sbom() {   # the parts list of a released app against today's weaknesses
+  fetch osv-scanner osv-scanner_linux_amd64 https://github.com/google/osv-scanner/releases/download/v2.7.0/osv-scanner_linux_amd64 \
+    160c6253e2922e9e0a6a9771c5c4c40a4b3c6090b34a3cdd5e80c96cc2e4218b
+  local f
+  for f in "$@"; do "$TOOL" scan source --no-resolve --config config/settings/security/osv-scanner.toml -L "$f"; done
 }
 
 workflows() {
@@ -55,7 +86,10 @@ workflows() {
 }
 
 [ $# -gt 0 ] || set -- packages secrets workflows
-for part in "$@"; do
-  case "$part" in packages|secrets|workflows) echo "== $part"; "$part";; *) echo "unknown part: $part"; exit 1;; esac
-done
+case "$1" in
+  apk|sbom) part="$1"; shift; [ $# -gt 0 ] || { echo "$part: name the files"; exit 1; }; echo "== $part"; "$part" "$@";;
+  *) for part in "$@"; do
+       case "$part" in packages|secrets|workflows|staged) echo "== $part"; "$part";; *) echo "unknown part: $part"; exit 1;; esac
+     done;;
+esac
 echo "security: no problem found"

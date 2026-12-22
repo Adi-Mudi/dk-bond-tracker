@@ -1,0 +1,326 @@
+"""Supply chain rules that a pull request must keep (docs/security/supply-chain.json).
+
+Offline, on every pull request (make check):
+  actions    every GitHub action is pinned by its full commit and listed in the record
+  secrets    every secret name used by a workflow or a settings file is in docs/security/secrets.json
+  sources    packages come only from the allowed registries (pub.dev, PyPI, Google Maven, Maven Central,
+             the Gradle plugin portal; Flet's index pypi.flet.dev only for the Android Python lock)
+  imports    code imports only declared packages; a declared package is imported, is a tool, or has a
+             written first-use date that has not passed
+  installs   Python packages install only as ready-made wheels and by checksum (no package build code runs)
+  waivers    no waiver is expired or longer than 90 days
+  support    no register component is past its end of support
+  duplicates no package in two major versions unless listed with a reason
+Online, weekly (--online): no package in use is discontinued, yanked or inactive, and no action's
+repository is archived.
+"""
+
+import datetime
+import json
+import os
+import re
+import subprocess
+import sys
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+TODAY = datetime.date.fromisoformat(
+    os.environ.get("DKBT_TODAY") or datetime.datetime.now(datetime.UTC).date().isoformat()
+)
+REGISTRIES = {
+    "pub.dev",
+    "PyPI",
+    "npm",
+    "Google Maven",
+    "Maven Central",
+    "Gradle plugin portal",
+    "Gradle distribution server",
+    "Android SDK repository",
+    "Google Fonts",
+    "Flet package index",
+    "GitHub",
+    "none",
+}
+
+
+def text(rel):
+    return (ROOT / rel).read_text(encoding="utf-8")
+
+
+def record():
+    return json.loads(text("docs/security/supply-chain.json"))
+
+
+def workflows():
+    return sorted((ROOT / ".github/workflows").glob("*.yml"))
+
+
+def check_actions(rec):
+    listed = {a["uses"] for a in rec["actions"]}
+    out, used = [], set()
+    for f in workflows():
+        for m in re.finditer(r"uses: ([^\s@]+)@(\S+)(?: # (v\S+))?", f.read_text(encoding="utf-8")):
+            name, ref, tag = m.groups()
+            used.add(f"{name}@{ref}")
+            if not re.fullmatch(r"[0-9a-f]{40}", ref) or not tag:
+                out.append(f"{f.name}: {name}@{ref} is not pinned by a full commit with its version comment")
+            elif f"{name}@{ref}" not in listed:
+                out.append(f"{f.name}: {name}@{ref} ({tag}) is not listed in docs/security/supply-chain.json actions")
+    out += [f"supply-chain.json lists {u}, which no workflow uses" for u in sorted(listed - used)]
+    return out
+
+
+def check_secrets(_rec):
+    inv = json.loads(text("docs/security/secrets.json"))
+    names = {n.strip() for s in inv["secrets"] for n in s["name"].split(",")}
+    out = [f"secrets.json: '{s['name']}' has no owner" for s in inv["secrets"] if not s.get("owner")]
+    used = {}
+    for f in workflows():
+        for n in re.findall(r"secrets\.([A-Z0-9_]+)", f.read_text(encoding="utf-8")):
+            used.setdefault(n, f".github/workflows/{f.name}")
+    for n in re.findall(r"(?m)^([A-Z][A-Z0-9_]+)=", text(".env.example")):
+        used.setdefault(n, ".env.example")
+    settings = json.loads(text("design/backend/settings.json"))
+    for s in settings.get("settings", []):
+        if s.get("secret"):
+            used.setdefault(s["name"], "design/backend/settings.json")
+    out += [
+        f"{where}: secret {n} is not in docs/security/secrets.json"
+        for n, where in sorted(used.items())
+        if n not in names
+    ]
+    return out
+
+
+def check_sources(_rec):
+    out = []
+    lock = text("apps/frontend/pubspec.lock")
+    for name, body in re.findall(r"(?ms)^  (\w+):\n(.*?)(?=^  \w+:|^sdks:)", lock):
+        src = re.search(r"source: (\w+)", body).group(1)
+        if src == "hosted" and 'url: "https://pub.dev"' not in body:
+            out.append(f"pubspec.lock: {name} comes from another host")
+        elif src not in ("hosted", "sdk"):
+            out.append(f"pubspec.lock: {name} comes from source '{src}' (only pub.dev or the Flutter SDK)")
+    for f in (
+        "requirements.txt",
+        "requirements-dev.txt",
+        "requirements.lock",
+        "requirements-dev.lock",
+        "requirements-android.lock",
+        "constraints-android.txt",
+    ):
+        for line in text(f"apps/backend/{f}").splitlines():
+            allowed = f == "requirements-android.lock" and line.startswith(
+                "#   --extra-index-url https://pypi.flet.dev "
+            )
+            if not allowed and re.match(
+                r"#?\s*(-i|--index-url|--extra-index-url|-f|--find-links|--trusted-host)\b|.*(git\+|https?://|file:)",
+                line,
+            ):
+                out.append(f"apps/backend/{f}: '{line.strip()}' names another package source than PyPI")
+    for f in (
+        "apps/frontend/android/build.gradle.kts",
+        "apps/frontend/android/settings.gradle.kts",
+        "apps/frontend/android/app/build.gradle.kts",
+    ):
+        for block in re.findall(r"(?s)repositories\s*\{(.*?)\}", text(f)):
+            for entry in [e.strip() for e in block.splitlines() if e.strip()]:
+                if entry not in ("google()", "mavenCentral()", "gradlePluginPortal()"):
+                    out.append(f"{f}: repository '{entry}' is not allowed (google, mavenCentral, gradlePluginPortal)")
+    reg = json.loads(text("docs/stack/stack-register.json"))
+    out += [
+        f"stack-register {c['id']} {c['name']}: registry '{c.get('registry')}' is not one of the allowed registries"
+        for c in reg["components"]
+        if c.get("registry") not in REGISTRIES
+    ]
+    return out
+
+
+PY_NAMES = {
+    "yaml": "pyyaml",
+    "openapi_core": "openapi-core",
+    "pytest_cov": "pytest-cov",
+    "pytest_socket": "pytest-socket",
+}
+
+
+def py_imports(folder):
+    found = set()
+    for f in (ROOT / folder).rglob("*.py"):
+        for m in re.finditer(r"(?m)^\s*(?:import|from)\s+([A-Za-z_]\w*)", f.read_text(encoding="utf-8")):
+            found.add(m.group(1))
+    local = {p.stem for p in (ROOT / "apps/backend").rglob("*.py")} | {
+        p.name for p in (ROOT / "apps/backend").rglob("*") if p.is_dir()
+    }
+    local |= {"backend"} | {
+        p.stem for p in (ROOT / "tools/db-changelog").glob("*.py")
+    }  # the package itself; the migration tool on the path
+    return {
+        PY_NAMES.get(n, n).lower().replace("_", "-")
+        for n in found - set(sys.stdlib_module_names) - local - {"__future__"}
+    }
+
+
+def pins(rel):
+    return {m.lower() for m in re.findall(r"(?m)^([A-Za-z0-9_.-]+)==", text(rel))}
+
+
+def dart_imports(folder):
+    found = set()
+    for f in (ROOT / folder).rglob("*.dart"):
+        found |= set(re.findall(r"""import\s+['"]package:(\w+)/""", f.read_text(encoding="utf-8")))
+    return found - {"app"}
+
+
+def pub_section(name):
+    m = re.search(rf"(?ms)^{name}:\n(.*?)(?=^\S)", text("apps/frontend/pubspec.yaml") + "\nend:\n")
+    return set(re.findall(r"(?m)^  (\w+):", m.group(1))) if m else set()
+
+
+def check_imports(rec):
+    out = []
+    run, dev = pins("apps/backend/requirements.txt"), pins("apps/backend/requirements-dev.txt")
+    src, tests = py_imports("apps/backend/src"), py_imports("apps/backend/tests")
+    out += [f"apps/backend/src imports {n}, which requirements.txt does not declare" for n in sorted(src - run)]
+    out += [f"apps/backend/tests import {n}, which no requirements file declares" for n in sorted(tests - run - dev)]
+    deps, devdeps = pub_section("dependencies"), pub_section("dev_dependencies")
+    lib, test = dart_imports("apps/frontend/lib"), dart_imports("apps/frontend/test")
+    out += [
+        f"apps/frontend/lib imports {n}, which pubspec.yaml dependencies do not declare" for n in sorted(lib - deps)
+    ]
+    out += [
+        f"apps/frontend/test imports {n}, which pubspec.yaml does not declare" for n in sorted(test - deps - devdeps)
+    ]
+    tools = set(rec["imports"]["tools"])
+    waiting = {w["package"]: w for w in rec["imports"]["not_imported_yet"]}
+    for name, w in waiting.items():
+        if datetime.date.fromisoformat(w["by"]) < TODAY:
+            out.append(f"{name}: its first use was due {w['by']} ({w['step']}); use it or remove it")
+    unused = (
+        (run - src - tests) | (dev - src - tests) | (deps - lib - {"flutter"}) | (devdeps - test - {"flutter_test"})
+    )
+    out += [
+        f"{n} is declared but never imported; remove it, or list it as a tool or with a first-use date"
+        for n in sorted(unused - tools - set(waiting))
+    ]
+    out += [
+        f"supply-chain.json imports lists {n}, which is imported now or not declared"
+        for n in sorted((tools | set(waiting)) - unused)
+    ]
+    return out
+
+
+def check_installs(_rec):
+    """Python packages are installed only from ready-made wheels, by checksum: no package runs its own build code."""
+    out = []
+    files = [*workflows(), ROOT / "Makefile", *sorted((ROOT / "config/scripts").glob("*.sh"))]
+    for f in files:
+        for line in f.read_text(encoding="utf-8").splitlines():
+            if (
+                re.search(r"\bpip (install|sync)\b", line)
+                and not line.lstrip().startswith("#")
+                and " -r " in f" {line} "
+            ):
+                if "--only-binary" not in line or "--require-hashes" not in line:
+                    out.append(f"{f.name}: '{line.strip()}' must use --only-binary :all: and --require-hashes")
+    return out
+
+
+def check_waivers(rec):
+    out = []
+    for w in rec["waivers"]["list"]:
+        start, end = datetime.date.fromisoformat(w["opened"]), datetime.date.fromisoformat(w["expires"])
+        missing = [k for k in ("finding", "reason", "protection", "owner") if not w.get(k)]
+        if missing:
+            out.append(f"waiver {w.get('finding')}: no {', '.join(missing)}")
+        if end < TODAY:
+            out.append(
+                f"waiver {w['finding']} expired on {w['expires']}: repair the finding or renew the waiver with a reason"
+            )
+        if (end - start).days > 90:
+            out.append(f"waiver {w['finding']} runs {(end - start).days} days; at most 90")
+    return out
+
+
+def check_support(_rec):
+    out = []
+    for c in json.loads(text("docs/stack/stack-register.json"))["components"]:
+        end = c.get("support_end")
+        end = end.get("date") if isinstance(end, dict) else end
+        if end and datetime.date.fromisoformat(end) < TODAY:
+            out.append(
+                f"{c['id']} {c['name']} {c['version']}: support ended {end}; replace it or record its replacement date"
+            )
+    return out
+
+
+def check_duplicates(rec):
+    seen = {}
+    for line in text("apps/frontend/android/app/gradle.lockfile").splitlines():
+        m = re.match(r"([^:#\s]+:[^:]+):([^=]+)=", line)
+        if m:
+            seen.setdefault(m.group(1), set()).add(m.group(2).split(".")[0])
+    allowed = {d["package"] for d in rec["duplicate_versions"]["allowed"]}
+    return [
+        f"gradle.lockfile: {p} in major versions {sorted(v)} without a reason in supply-chain.json"
+        for p, v in sorted(seen.items())
+        if len(v) > 1 and p not in allowed
+    ]
+
+
+def get_json(url):
+    with urllib.request.urlopen(url, timeout=30) as r:  # noqa: S310 - fixed https registry addresses
+        return json.load(r)
+
+
+def check_online(rec):
+    out = []
+    for name in sorted(pub_section("dependencies") - {"flutter", "flutter_localizations"}):
+        info = get_json(f"https://pub.dev/api/packages/{name}")
+        if info.get("isDiscontinued"):
+            out.append(f"pub.dev: {name} is discontinued (replaced by {info.get('replacedBy')})")
+    for rel in ("apps/backend/requirements.txt", "apps/backend/requirements-dev.txt"):
+        for name, version in re.findall(r"(?m)^([A-Za-z0-9_.-]+)==(\S+)", text(rel)):
+            info = get_json(f"https://pypi.org/pypi/{name}/{version}/json")
+            if info["info"].get("yanked"):
+                out.append(f"PyPI: {name} {version} is yanked: {info['info'].get('yanked_reason')}")
+            if "Development Status :: 7 - Inactive" in info["info"].get("classifiers", []):
+                out.append(f"PyPI: {name} is marked inactive")
+    for repo in sorted(
+        {a["uses"].split("@")[0].split("/")[0] + "/" + a["uses"].split("@")[0].split("/")[1] for a in rec["actions"]}
+    ):
+        archived = subprocess.run(
+            ["gh", "api", f"repos/{repo}", "--jq", ".archived"], capture_output=True, text=True, check=False
+        )
+        if archived.stdout.strip() == "true":
+            out.append(f"GitHub: the action repository {repo} is archived")
+        elif archived.returncode:
+            out.append(f"GitHub: {repo} cannot be read, so not checked")
+    return out
+
+
+CHECKS = {
+    "actions": check_actions,
+    "secrets": check_secrets,
+    "sources": check_sources,
+    "imports": check_imports,
+    "installs": check_installs,
+    "waivers": check_waivers,
+    "support": check_support,
+    "duplicates": check_duplicates,
+}
+
+
+def main(argv):
+    rec = record()
+    checks = {"online": check_online} if "--online" in argv else CHECKS
+    problems = [f"{k}: {p}" for k, f in checks.items() for p in f(rec)]
+    for p in problems:
+        print("ERROR", p)
+    print(f"supply chain: {len(checks)} check(s), {len(problems)} problem(s)")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

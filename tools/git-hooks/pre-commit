@@ -14,6 +14,8 @@ run python3 tools/versioning/check_versions.py --staged
 [ -f tools/build-plan/check_build_records.py ] && run python3 tools/build-plan/check_build_records.py
 [ -f tools/stack/check_stack.py ] && run python3 tools/stack/check_stack.py --lock
 [ -f config/scripts/check_keys.py ] && run python3 config/scripts/check_keys.py
+[ -f config/scripts/check_supply_chain.py ] && run python3 config/scripts/check_supply_chain.py
+[ -f config/scripts/security.sh ] && run bash config/scripts/security.sh staged   # Gitleaks on the staged changes
 if git diff --cached --name-only --diff-filter=AM | grep -qE '^(apps/backend|config/scripts)/.*\.py$'; then
   if [ -x .venv/bin/ruff ]; then
     run .venv/bin/ruff check --no-cache --config apps/backend/pyproject.toml apps/backend config/scripts

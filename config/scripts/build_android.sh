@@ -6,6 +6,9 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 MODE="${1:?usage: build_android.sh debug|release [engine folder]}"
 [[ "$MODE" == debug || "$MODE" == release ]] || { echo "first word must be debug or release, not $MODE"; exit 1; }
 ENGINE="${2:-}"
+# one fixed time for the whole build, the time of the commit: compiled Python files and the build record do not
+# depend on the clock, so two builds of one commit match (Reproducible Builds; docs/build/step6-checklist-status.json)
+export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(git -C "$ROOT" log -1 --format=%ct)}"
 if [ -z "$ENGINE" ]; then   # the engine as it ships: main.py, the package backend.src, the database runner and its SQL files
   ENGINE="$ROOT/apps/frontend/build/engine"
   mkdir -p "$ENGINE/backend/src" "$ENGINE/on-device"
@@ -15,7 +18,7 @@ if [ -z "$ENGINE" ]; then   # the engine as it ships: main.py, the package backe
   cp "$ROOT/tools/db-changelog/migrate.py" "$ENGINE/migrate.py"
   rsync -a --delete "$ROOT/db/on-device/" "$ENGINE/on-device/"
   printf '{"appVersion": "%s", "buildCommit": "%s", "buildTime": "%s"}\n' "${DKBT_BUILD_NAME:-$(sed -n 's/^version: \([^+]*\).*/\1/p' "$ROOT/apps/frontend/pubspec.yaml")}" \
-    "$(git -C "$ROOT" rev-parse --short HEAD)" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$ENGINE/build_info.json"
+    "$(git -C "$ROOT" rev-parse --short HEAD)" "$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y-%m-%dT%H:%M:%SZ)" > "$ENGINE/build_info.json"
 fi
 ENGINE="$(cd "$ENGINE" && pwd)"
 [ -f "$ENGINE/main.py" ] || { echo "no main.py in $ENGINE"; exit 1; }

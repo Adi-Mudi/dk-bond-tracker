@@ -1,0 +1,448 @@
+{
+ "id": "supply-chain-record",
+ "title": "Supply chain record of DK Bond Tracker",
+ "version": "0.1.0-dev.1+supply-chain-record",
+ "date": "2026-12-22",
+ "owner": "Claude (tech lead), PROVISIONAL; the Developer signs at the end",
+ "slsa": {
+  "reached": {
+   "build": "L2: hosted GitHub build, signed provenance (attest-build-provenance) for every release, checked before publishing (config/scripts/verify_release.sh); release 2.2.7, 2026-12-22",
+   "source": "L1: every change in git on GitHub; feat is protected by ruleset 30135539 (pull request, 9 checks, no force push, no delete)"
+  },
+  "target": [
+   {
+    "track": "build",
+    "level": "L3",
+    "by": "2027-02-01 (step 19)",
+    "how": "provenance made by a reusable workflow the release job cannot change"
+   },
+   {
+    "track": "source",
+    "level": "L2",
+    "by": "2027-02-01 (step 19)",
+    "how": "signed commits required on feat and a source attestation per merge"
+   }
+  ]
+ },
+ "scorecard": {
+  "read_on": "2026-12-22",
+  "run": "weekly.yml run 51036785436 (SARIF artifact, 90 days)",
+  "checks_run": 11,
+  "at_ten": [
+   "Packaging",
+   "Dependency-Update-Tool",
+   "Token-Permissions",
+   "Dangerous-Workflow",
+   "License",
+   "SAST",
+   "Pinned-Dependencies",
+   "Vulnerabilities"
+  ],
+  "overall": "not given: the action runs with publish_results false, so the SARIF has no total; target 7.0",
+  "gaps": [
+   {
+    "check": "Security-Policy",
+    "score": 3,
+    "cause": "SECURITY.md has a private reporting link and repair times; Scorecard still counts it low",
+    "owner": "Claude (tech lead)",
+    "by": "2027-01-08 (step 7)",
+    "action": "compare with the Scorecard rule text and add what it misses, without a personal e-mail"
+   },
+   {
+    "check": "Binary-Artifacts",
+    "score": 9,
+    "cause": "legacy/android/gradle/wrapper/gradle-wrapper.jar of the old app",
+    "owner": "the Developer",
+    "by": "2027-02-01 (step 19)",
+    "action": "accepted: legacy/ is reference only and is never changed; it leaves with the legacy folder at the release"
+   },
+   {
+    "check": "Fuzzing",
+    "score": 0,
+    "cause": "no fuzz tests",
+    "owner": "Claude (tech lead)",
+    "by": "2027-02-01 (step 19)",
+    "action": "property or fuzz tests (Hypothesis or Atheris) for the import and money parsers, built with those features"
+   }
+  ]
+ },
+ "osps_baseline": {
+  "level": "Level 1 met (self-check 2026-12-22): access by the owner only with 2-factor login, protected feat, no secrets in the code, SECURITY.md, licence, dependency list, release with checksums",
+  "level_2": "partial: signed releases and provenance are done; a written threat model per release and a second maintainer are not; checked again at step 19"
+ },
+ "suppliers": [
+  {
+   "name": "GitHub (code, Actions, secrets, releases)",
+   "contact": "https://bounty.github.com/"
+  },
+  {
+   "name": "GitHub Actions runner",
+   "contact": "https://github.com/actions/runner/security/policy"
+  },
+  {
+   "name": "Flutter SDK",
+   "contact": "https://github.com/flutter/flutter/security/policy"
+  },
+  {
+   "name": "Dart SDK",
+   "contact": "https://github.com/dart-lang/sdk/security/policy"
+  },
+  {
+   "name": "pub.dev (Flutter packages)",
+   "contact": "https://github.com/dart-lang/pub-dev/security/policy"
+  },
+  {
+   "name": "PyPI (Python packages)",
+   "contact": "https://pypi.org/security/"
+  },
+  {
+   "name": "Python (CPython)",
+   "contact": "https://www.python.org/dev/security/"
+  },
+  {
+   "name": "serious_python (Python on Android)",
+   "contact": "https://github.com/flet-dev/serious-python/security/policy"
+  },
+  {
+   "name": "Flet package index (Android wheels for serious_python)",
+   "contact": "https://github.com/flet-dev/flet/security/policy"
+  },
+  {
+   "name": "Flask",
+   "contact": "https://github.com/pallets/flask/security/policy"
+  },
+  {
+   "name": "Waitress",
+   "contact": "https://github.com/Pylons/waitress/security/policy"
+  },
+  {
+   "name": "SQLite",
+   "contact": "https://www.sqlite.org/security.html"
+  },
+  {
+   "name": "Gradle and the Gradle plugin portal",
+   "contact": "https://github.com/gradle/gradle/security/policy"
+  },
+  {
+   "name": "Google Maven and the Android SDK (build-tools, apksigner)",
+   "contact": "https://source.android.com/docs/security/overview/updates-resources"
+  },
+  {
+   "name": "Maven Central",
+   "contact": "https://central.sonatype.org/ (no separate security page found on 2026-12-22)"
+  },
+  {
+   "name": "CodeQL",
+   "contact": "https://github.com/github/codeql-action/security/policy"
+  },
+  {
+   "name": "OpenSSF Scorecard",
+   "contact": "https://github.com/ossf/scorecard/security/policy"
+  },
+  {
+   "name": "OSV-Scanner",
+   "contact": "https://github.com/google/osv-scanner/security/policy"
+  },
+  {
+   "name": "Gitleaks",
+   "contact": "https://github.com/gitleaks/gitleaks/security/policy"
+  },
+  {
+   "name": "Syft",
+   "contact": "https://github.com/anchore/syft/security/policy"
+  },
+  {
+   "name": "zizmor",
+   "contact": "https://github.com/zizmorcore/zizmor/security/policy"
+  },
+  {
+   "name": "actionlint",
+   "contact": "https://github.com/rhysd/actionlint/security/policy"
+  },
+  {
+   "name": "ShellCheck",
+   "contact": "https://github.com/koalaman/shellcheck/security/policy"
+  },
+  {
+   "name": "npm (Spectral and Prism, contract tools in CI)",
+   "contact": "https://github.com/npm/cli/security/policy"
+  }
+ ],
+ "registries": [
+  "pub.dev",
+  "PyPI",
+  "Flet package index (https://pypi.flet.dev, only for the Android Python packages: requirements-android.lock)",
+  "npm (contract tools in CI)",
+  "Google Maven",
+  "Maven Central",
+  "Gradle plugin portal",
+  "Gradle distribution server",
+  "Android SDK repository",
+  "Google Fonts (font files)",
+  "GitHub (actions, SDKs and tool downloads)"
+ ],
+ "integrations": {
+  "reviewed_on": "2026-12-22",
+  "next_review": "2027-03-22 (with the settings key)",
+  "list": [
+   {
+    "name": "GitHub Actions (GITHUB_TOKEN)",
+    "access": "read by default; write only where a job says so"
+   },
+   {
+    "name": "Dependabot",
+    "access": "opens update pull requests; no merge"
+   },
+   {
+    "name": "CodeQL code scanning",
+    "access": "writes code scanning results"
+   },
+   {
+    "name": "version robot (deploy key, environment version-robot)",
+    "access": "pushes the release commit and tag to feat"
+   },
+   {
+    "name": "settings check (SETTINGS_READ_TOKEN)",
+    "access": "read-only, this repository, until 2027-03-22"
+   },
+   {
+    "name": "the agents (Claude, Kimi, OpenCode)",
+    "access": "the Developer's own login on this laptop (decision 2026-12-22)"
+   }
+  ],
+  "webhooks": 0,
+  "note": "apps installed on the Developer's account are seen only on github.com/settings/installations; the Developer looks at that page at each review"
+ },
+ "signing_key_plan": {
+  "copies": [
+   "GitHub environment android-release",
+   "this laptop: legacy/android/release.jks (never committed)",
+   "encrypted (gpg AES-256) in the Developer's Google Drive"
+  ],
+  "holders": "one: the Developer (a one-person project; a second holder when a second maintainer joins)",
+  "if_leaked": [
+   "delete the four DKBT_RELEASE_ secrets on GitHub at once",
+   "stop all releases (no approval clicks)",
+   "make a new key and publish a release signed with the old and the new key (APK signature scheme v3 rotation) so phones accept the change",
+   "tell users in the GitHub release notes and the security advisory; ask them to install only from the GitHub release page",
+   "record it in docs/security and reopen the step 6 lock"
+  ],
+  "if_lost": "restore from the Google Drive copy with its password; without both, no update can ever reach the old app's users, so both copies are checked each quarter"
+ },
+ "waivers": {
+  "rule": "a finding that is not repaired within its time (SECURITY.md) gets a waiver here: finding, reason, protection in the meantime, owner, expiry at most 90 days; an expired waiver fails the security check",
+  "list": []
+ },
+ "vex": {
+  "rule": "a finding judged not affected gets a VEX statement here (CSAF 2.0 status not_affected with its justification); SBOM and VEX are given on request within 5 working days",
+  "list": []
+ },
+ "duplicate_versions": {
+  "checked_on": "2026-12-22",
+  "result": "0: no package in two versions in requirements*.lock, pubspec.lock or gradle.lockfile",
+  "allowed": []
+ },
+ "reopen_triggers": [
+  "a new package ecosystem or language",
+  "a new CI platform",
+  "a leaked or lost signing key",
+  "a harmful package found in use",
+  "a failed proof test of a check"
+ ],
+ "actions": [
+  {
+   "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "version": "v7.0.1",
+   "in": [
+    "app-release.yml",
+    "ci.yml",
+    "code-checks.yml",
+    "codeql.yml",
+    "contract-lint.yml",
+    "db-migrate.yml",
+    "release-watch.yml",
+    "security.yml",
+    "structure-check.yml",
+    "tag-check.yml",
+    "version-check.yml",
+    "weekly.yml"
+   ]
+  },
+  {
+   "uses": "actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+   "version": "v6.3.0",
+   "in": [
+    "app-release.yml",
+    "db-migrate.yml"
+   ]
+  },
+  {
+   "uses": "actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+   "version": "v6.1.0",
+   "in": [
+    "app-release.yml",
+    "code-checks.yml"
+   ]
+  },
+  {
+   "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+   "version": "v7.0.2",
+   "in": [
+    "app-release.yml",
+    "weekly.yml"
+   ]
+  },
+  {
+   "uses": "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+   "version": "v8.0.2",
+   "in": [
+    "app-release.yml"
+   ]
+  },
+  {
+   "uses": "actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8",
+   "version": "v4.2.2",
+   "in": [
+    "app-release.yml"
+   ]
+  },
+  {
+   "uses": "actions/attest-sbom@c604332985a26aa8cf1bdc465b92731239ec6b9e",
+   "version": "v4.1.0",
+   "in": [
+    "app-release.yml"
+   ]
+  },
+  {
+   "uses": "actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6",
+   "version": "v4.2.2",
+   "in": [
+    "app-release.yml"
+   ]
+  },
+  {
+   "uses": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+   "version": "v7.1.0",
+   "in": [
+    "ci.yml",
+    "code-checks.yml",
+    "contract-lint.yml",
+    "db-migrate.yml",
+    "structure-check.yml",
+    "tag-check.yml",
+    "version-check.yml"
+   ]
+  },
+  {
+   "uses": "github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c",
+   "version": "v4.39.7",
+   "in": [
+    "codeql.yml"
+   ]
+  },
+  {
+   "uses": "github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c",
+   "version": "v4.39.7",
+   "in": [
+    "codeql.yml"
+   ]
+  },
+  {
+   "uses": "actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+   "version": "v7.1.0",
+   "in": [
+    "contract-lint.yml"
+   ]
+  },
+  {
+   "uses": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+   "version": "v4.4.0",
+   "in": [
+    "release.yml"
+   ]
+  },
+  {
+   "uses": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+   "version": "v5.6.0",
+   "in": [
+    "release.yml"
+   ]
+  },
+  {
+   "uses": "actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec",
+   "version": "v5.0.1",
+   "in": [
+    "security.yml"
+   ]
+  },
+  {
+   "uses": "ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5",
+   "version": "v2.6.0",
+   "in": [
+    "weekly.yml"
+   ]
+  },
+  {
+   "uses": "github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c",
+   "version": "v4.39.7",
+   "in": [
+    "weekly.yml"
+   ]
+  }
+ ],
+ "imports": {
+  "rule": "code imports only declared packages; a declared package is imported, is a command-line tool, or has a first-use date (at most the end of its step); config/scripts/check_supply_chain.py",
+  "tools": [
+   "ruff",
+   "mypy",
+   "pytest-cov",
+   "pytest-socket",
+   "import-linter",
+   "schemathesis",
+   "flutter_lints"
+  ],
+  "not_imported_yet": [
+   {
+    "package": "httpx",
+    "step": "step 8, the first market-data call (ADR-0009)",
+    "by": "2027-01-31"
+   },
+   {
+    "package": "openapi-core",
+    "step": "step 8, the first API route checked against the contract (ADR-0008)",
+    "by": "2027-01-31"
+   }
+  ]
+ },
+ "registry_risks": [
+  {
+   "what": "requirements-android.lock is made with --extra-index-url https://pypi.flet.dev --index-strategy unsafe-best-match: a name on Flet's index could win over PyPI when the lock is made",
+   "protection": "every package is pinned by its sha256 in the lock and installed with --require-hashes, so a later change on either index is refused; a lock change is a pull request read by the reviewers",
+   "owner": "Claude (tech lead)",
+   "revisit": "when Flet's Android wheels move to PyPI, or at step 19"
+  }
+ ],
+ "discontinued_rule": "the weekly job (weekly.yml, check_supply_chain.py --online) fails when a package in use is discontinued, yanked or inactive, or an action's repository is archived; within 7 days the owner opens an issue that names the replacement and its date",
+ "findings_rule": "each finding is ranked by CVSS, EPSS (api.first.org) and whether it is in the CISA KEV list, and by whether our code reaches the weak part; not-affected findings get a VEX statement in vex.list",
+ "reproducible": {
+  "checked": "2026-12-22, commit 98729de2, runs 51022519103 and 51026422701",
+  "same": "every file of the APK except three",
+  "differences": [
+   {
+    "file": "assets/app.zip build_info.json",
+    "cause": "build time",
+    "now": "the commit time (SOURCE_DATE_EPOCH)"
+   },
+   {
+    "file": "assets/sitepackages.zip *.pyc",
+    "cause": "compiled Python files carried the build time",
+    "now": "SOURCE_DATE_EPOCH makes Python write checksum-based .pyc files"
+   },
+   {
+    "file": "assets/app.zip, sitepackages.zip, stdlib.zip",
+    "cause": "serious_python writes the file dates into its zip entries",
+    "now": "remains; contents are the same"
+   }
+  ]
+ }
+}

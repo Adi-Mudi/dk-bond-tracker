@@ -31,3 +31,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}   # read only (permissions above); lets zizmor ask GitHub about each pinned commit
         run: bash config/scripts/security.sh workflows
+
+  package-review:   # each pull request: added or changed packages, their weaknesses and their OpenSSF Scorecard
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: low
+          show-openssf-scorecard: true
+          comment-summary-in-pr: never

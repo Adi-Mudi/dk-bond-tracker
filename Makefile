@@ -46,6 +46,7 @@ check:   ## records, locks, versions and folders
 	$(PY) tools/versioning/check_versions.py --base origin/feat
 	$(PY) tools/versioning/check_locks.py
 	$(PY) tools/stack/check_stack.py --lock
+	$(PY) config/scripts/check_supply_chain.py
 	$(PY) tools/build-plan/check_build_records.py
 	$(PY) tools/be-design/gen_settings.py --check
 	bash config/scripts/check_structure.sh

@@ -10,6 +10,8 @@ on:
       - .github/workflows/weekly.yml
       - config/scripts/check_settings.py
       - config/scripts/security.sh
+      - config/scripts/check_supply_chain.py
+      - docs/security/supply-chain.json
       - docs/source-policy.json
       - tests/integration/test_settings.py
 
@@ -29,6 +31,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash config/scripts/security.sh
+      - name: Packages that became discontinued, withdrawn or inactive; archived action projects
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 config/scripts/check_supply_chain.py --online
 
   settings:   # the settings on GitHub are the written ones (docs/source-policy.json)
     # a pull request from a fork never gets the read login, so it skips this job instead of failing it

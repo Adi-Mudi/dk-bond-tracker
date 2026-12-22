@@ -1,0 +1,37 @@
+# Step 6: every day, the parts lists of the published apps are checked against the newest known weaknesses,
+# also when nothing in the project changed (EU CRA Annex I part II; NIST SSDF RV.1).
+name: release-watch
+
+on:
+  schedule:
+    - cron: '23 4 * * *'   # every day 04:23 UTC
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/release-watch.yml
+
+permissions:
+  contents: read
+
+jobs:
+  released-parts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Parts lists of the last three published apps
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/parts"
+          n=0
+          for tag in $(gh release list --repo "$GITHUB_REPOSITORY" --limit 200 --json tagName --jq '.[].tagName'); do
+            if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -q '\.sbom\.cdx\.json$'; then
+              gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern '*.sbom.cdx.json' --dir "$RUNNER_TEMP/parts"
+              n=$((n + 1)); [ "$n" -lt 3 ] || break
+            fi
+          done
+          [ "$n" -gt 0 ] || { echo "no published app has a parts list"; exit 1; }
+          bash config/scripts/security.sh sbom "$RUNNER_TEMP"/parts/*.sbom.cdx.json

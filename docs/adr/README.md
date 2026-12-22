@@ -37,6 +37,8 @@ The three-digit files are older folder decisions; their numbers stay because oth
 - [`0030-code-security-scan.json`](0030-code-security-scan.json): Stack: code security scan
 - [`0031-workflow-check.json`](0031-workflow-check.json): Stack: workflow file check
 - [`0032-app-signing.json`](0032-app-signing.json): Stack: app signing
+- [`0033-update-bot.json`](0033-update-bot.json): Stack: package update bot
+- [`0034-secret-store.json`](0034-secret-store.json): Stack: secret store
 - [`003-planning-stage-tree.json`](003-planning-stage-tree.json): Docs planning-stage tree — README entry point, four living planning docs, per-feature specs, contracts
 - [`004-design-docs-folder.json`](004-design-docs-folder.json): Design documentation folder — community-researched structure for docs/design/
 - [`005-top-level-folders.json`](005-top-level-folders.json): Top-level contracts/, design/, db/ folders — developer target tree

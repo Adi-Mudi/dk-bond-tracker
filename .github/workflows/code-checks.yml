@@ -55,7 +55,7 @@ jobs:
       - name: Locked Python packages
         run: |
           python -m venv .venv
-          .venv/bin/pip install --quiet --require-hashes -r apps/backend/requirements-dev.lock
+          .venv/bin/pip install --quiet --only-binary=:all: --require-hashes -r apps/backend/requirements-dev.lock
       - name: Format, code rules, types, keys, layers
         run: make lint
       - name: Records, locks, versions, folders
