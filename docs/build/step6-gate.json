@@ -1,8 +1,8 @@
 {
  "id": "implementation-step6-gate",
  "title": "Gate of step 6, Secure the pipeline",
- "version": "0.1.3+immutable-releases",
- "status": "in progress",
+ "version": "0.1.4-dev.1+supply-chain-lock-signed",
+ "status": "signed (PROVISIONAL)",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-22",
  "updatedOn": "2026-12-22",
@@ -41,31 +41,51 @@
   {
    "id": "6.4",
    "title": "SECRET IN IMAGE DETECTED",
-   "status": "n/a",
-   "evidence": [],
-   "note": "the project builds no container image; the secret scan of the APK comes with the release build"
+   "status": "pass",
+   "evidence": [
+    "config/scripts/security.sh",
+    "config/settings/security/gitleaks-apk.toml"
+   ],
+   "note": "adapted: no container image; the app file is the shipped image. security.sh apk scans every app (5 archive levels, program text); a key planted two archives deep was refused (2026-12-22); release 2.2.10 (run 51082225011, 2026-12-22) scan passed and is attested"
   },
   {
    "id": "6.5",
    "title": "SUPPLY CHAIN LOCK SIGNED",
-   "status": "pending",
-   "evidence": [],
-   "note": "signed when the partial points of this step are closed"
+   "status": "pass",
+   "evidence": [
+    "docs/build/step6-gate.json",
+    "docs/security/supply-chain.json"
+   ],
+   "note": "signed PROVISIONAL by Claude on 2026-12-22 (delegation of 2026-12-17); the Developer signs once at the end; the partial points close in the step that each one names"
   }
  ],
  "checklist_status": "docs/build/step6-checklist-status.json",
  "counts": {
-  "pass": 111,
-  "partial": 66,
-  "n/a": 31
+  "pass": 116,
+  "partial": 62,
+  "n/a": 30
  },
- "decision": "pending",
+ "decision": "conditional go, 2026-12-22, PROVISIONAL; 62 partial points close in the step that each one names; the Developer signs at the end",
  "conditions": [
   "docs/build/build-plan.json#C5"
  ],
  "auditors": {
-  "Kimi": "part 1 on 9d4c21d3: PASS-WITH-MINORS; part 2 on 59a3db15: FAIL (1 real, 4 minor), round 2 on 615168cb: PASS-WITH-MINORS; all repaired; part 3: pending",
-  "OpenCode": "part 1 on 9d4c21d3: PASS-WITH-MINORS; part 2 on 59a3db15: PASS-WITH-MINORS; all repaired; part 3: pending"
+  "Kimi": "parts 1-2 PASS-WITH-MINORS after repair; part 3 round 1 on e33164ca: FAIL (3 real, 9 minor); round 2 on 9a7cb64c: PASS-WITH-MINORS (5 minor); all repaired",
+  "OpenCode": "parts 1-2 PASS-WITH-MINORS; part 3 round 1 on e33164ca: FAIL (4 real, 1 minor); round 2 on 9a7cb64c: PASS-WITH-MINORS (1 minor); all repaired",
+  "AGY": "part 3 round 1 on e33164ca: FAIL (3 real, 6 minor); round 2 on 9a7cb64c: PASS-WITH-MINORS (3 minor); all repaired"
  },
- "signatures": []
+ "signatures": [
+  {
+   "what": "supply chain lock",
+   "who": "Claude (tech lead)",
+   "date": "2026-12-22",
+   "status": "signed (PROVISIONAL, delegation of 2026-12-17)"
+  },
+  {
+   "what": "supply chain lock",
+   "who": "the Developer",
+   "date": null,
+   "status": "pending: signs once at the end"
+  }
+ ]
 }
