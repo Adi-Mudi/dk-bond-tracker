@@ -36,6 +36,8 @@ jobs:
           persist-credentials: false
       - name: Version from the release tag of this commit
         id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           TAG="$(git tag --points-at HEAD | grep -E '^[0-9]+\.[0-9]+\.[0-9]+\+' | head -1 || true)"
           if [ -z "$TAG" ]; then
@@ -49,6 +51,9 @@ jobs:
           CODE=$((MA * 1000000 + MI * 10000 + PA * 10))   # Flutter 3.47.9 adds 2000 (arm64) or 4000 (x86_64); the old app was 11
           { echo "tag=$TAG"; echo "name=$NAME"; echo "code=$CODE"; } >> "$GITHUB_OUTPUT"
           echo "app version $NAME, number $CODE, from $TAG"
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && gh release view "$TAG" --json assets --jq '.assets[].name' | grep -q '\.apk$'; then
+            echo "the release $TAG already holds the app; published files are never replaced. Start it again on the next release."; exit 1
+          fi
       - name: Saved Flutter and app packages
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -126,7 +131,7 @@ jobs:
             kind="$(basename "$apk" | sed 's/^app-\(.*\)-release\.apk$/\1/')"
             final="out/dk-bond-tracker-$NAME-$kind.apk"
             "$BT/apksigner" sign --ks "$KS" --ks-key-alias "$ALIAS" --ks-pass env:PW --key-pass env:PW \
-              --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --out "$final" "$apk"
+              --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out "$final" "$apk"
             rm "$apk"
             info="$("$BT/apksigner" verify --print-certs -v "$final" 2>/dev/null)"
             grep -q '^Number of signers: 1$' <<< "$info" || { echo "$final: not exactly one stamp"; exit 1; }
