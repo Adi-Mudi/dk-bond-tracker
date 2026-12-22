@@ -22,6 +22,32 @@ def api(path: str) -> object:
     return json.loads(result.stdout)
 
 
+def merge_ways(repo: str, r: dict) -> dict:
+    """The allowed ways to merge; a read-only login gets them only through GraphQL."""
+    if "allow_merge_commit" in r:
+        return {
+            "merge_commit": r["allow_merge_commit"],
+            "squash": r["allow_squash_merge"],
+            "rebase": r["allow_rebase_merge"],
+        }
+    owner, name = repo.split("/")
+    query = "query($o:String!,$n:String!){repository(owner:$o,name:$n){mergeCommitAllowed squashMergeAllowed rebaseMergeAllowed}}"
+    result = subprocess.run(
+        ["gh", "api", "graphql", "-f", f"query={query}", "-f", f"o={owner}", "-f", f"n={name}"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode:
+        raise LookupError(f"merge ways: {result.stderr.strip()}")
+    g = json.loads(result.stdout)["data"]["repository"]
+    return {
+        "merge_commit": g["mergeCommitAllowed"],
+        "squash": g["squashMergeAllowed"],
+        "rebase": g["rebaseMergeAllowed"],
+    }
+
+
 def live(repo: str, rulesets: list[dict]) -> dict:
     """The settings as GitHub has them now, in the form of the written ones."""
     r = api(f"repos/{repo}")
@@ -29,9 +55,7 @@ def live(repo: str, rulesets: list[dict]) -> dict:
     found = {
         "visibility": r["visibility"],
         "default_branch": r["default_branch"],
-        "merge_commit": r.get("allow_merge_commit"),
-        "squash": r.get("allow_squash_merge"),
-        "rebase": r.get("allow_rebase_merge"),
+        **merge_ways(repo, r),
         "secret_scanning": (security.get("secret_scanning") or {}).get("status"),
         "push_protection": (security.get("secret_scanning_push_protection") or {}).get("status"),
         "private_reports": api(f"repos/{repo}/private-vulnerability-reporting")["enabled"],
