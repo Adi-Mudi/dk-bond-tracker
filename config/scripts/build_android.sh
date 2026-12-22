@@ -14,7 +14,7 @@ if [ -z "$ENGINE" ]; then   # the engine as it ships: main.py, the package backe
   cp "$ROOT/apps/backend/__init__.py" "$ENGINE/backend/__init__.py"
   cp "$ROOT/tools/db-changelog/migrate.py" "$ENGINE/migrate.py"
   rsync -a --delete "$ROOT/db/on-device/" "$ENGINE/on-device/"
-  printf '{"appVersion": "%s", "buildCommit": "%s", "buildTime": "%s"}\n' "$(sed -n 's/^version: \([^+]*\).*/\1/p' "$ROOT/apps/frontend/pubspec.yaml")" \
+  printf '{"appVersion": "%s", "buildCommit": "%s", "buildTime": "%s"}\n' "${DKBT_BUILD_NAME:-$(sed -n 's/^version: \([^+]*\).*/\1/p' "$ROOT/apps/frontend/pubspec.yaml")}" \
     "$(git -C "$ROOT" rev-parse --short HEAD)" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$ENGINE/build_info.json"
 fi
 ENGINE="$(cd "$ENGINE" && pwd)"
@@ -40,7 +40,9 @@ SUMS="$ROOT/apps/backend/python-android.sha256"; CACHE="${FLET_CACHE_DIR:-$HOME/
 if [ "${WRITE_LOCKS:-}" = 1 ]; then   # after a wanted change of an Android package
   (cd android && ./gradlew -q :app:dependencies --configuration releaseRuntimeClasspath --write-locks -Ptarget-platform=android-arm64,android-x64 >/dev/null)
 fi
-apk() { flutter build apk --no-pub "--$MODE" --target-platform android-arm64,android-x64 --split-per-abi; }
+# the release pipeline gives the version: DKBT_BUILD_NAME (2.2.6) and DKBT_BUILD_NUMBER (higher than the old app's 11)
+NUMBER=(); [ -z "${DKBT_BUILD_NAME:-}" ] || NUMBER=(--build-name "$DKBT_BUILD_NAME" --build-number "${DKBT_BUILD_NUMBER:?DKBT_BUILD_NUMBER is needed with DKBT_BUILD_NAME}")
+apk() { flutter build apk --no-pub "--$MODE" --target-platform android-arm64,android-x64 --split-per-abi "${NUMBER[@]}"; }
 if (cd "$CACHE" 2>/dev/null && sha256sum --quiet -c "$SUMS" 2>/dev/null); then
   DKBT_GRADLE_OFFLINE=1 apk || { echo "offline build failed, trying again with internet"; apk; }
 else

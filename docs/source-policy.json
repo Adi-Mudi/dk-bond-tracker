@@ -1,7 +1,7 @@
 {
  "id": "source-policy",
  "title": "Source policy: how the source is protected",
- "version": "0.1.4+developer-decisions-recorded",
+ "version": "0.1.5-dev.2+release-environment-for-feat",
  "owner": "the Developer",
  "status": "signed (PROVISIONAL); the Developer signs at the end",
  "access": [
@@ -248,9 +248,10 @@
      "required_reviewers"
     ],
     "branches": [
+     "feat",
      "v*"
     ],
-    "note": "made for the old app: version tags only, with a reviewer; no workflow of the new pipeline uses it"
+    "note": "the stamp of the app: the job sign of app-release.yml, started by hand on feat, after the Developer's approval; v* is left from the old app"
    },
    {
     "name": "version-robot",
@@ -378,7 +379,7 @@
  "decisions_of_the_developer": [
   {
    "date": "2026-12-22",
-   "what": "the signing key of the new app is kept in two places: GitHub's secret store for the release build, and an encrypted copy outside the laptop (Google Drive)",
+   "what": "the app keeps the old app's signing key (decided 2026-12-20: take id, key, version and data), so the new app installs as an update; it is kept on GitHub's secret store for the release build and as an encrypted copy outside the laptop (Google Drive)",
    "why": "a lost app key means no update can reach the phones"
   },
   {

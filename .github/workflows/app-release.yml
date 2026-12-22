@@ -1,0 +1,149 @@
+# Step 6 (the Developer's yes, 2026-12-22): the app is built, stamped with the old app's key, listed and published by
+# GitHub. Started by hand on feat. The key is read only by the job sign, after the Developer's approval
+# (environment android-release). A pull request that changes this file runs the build and the parts list, never the key.
+name: app-release
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/app-release.yml
+      - config/scripts/build_android.sh
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  FLUTTER_COMMIT: c197ca5199e9ee5661e865596c9c07294dfab51c   # 3.47.9
+  SYFT: https://github.com/anchore/syft/releases/download/v1.57.0/syft_1.57.0_linux_amd64.tar.gz
+  SYFT_SHA256: 9c077a7d43029b3b13e98a8db720661e700c4d58db6352153a06395ae4a2a704
+
+jobs:
+  build:   # no secret here
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      name: ${{ steps.version.outputs.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Version from the release tag of this commit
+        id: version
+        run: |
+          TAG="$(git tag --points-at HEAD | grep -E '^[0-9]+\.[0-9]+\.[0-9]+\+' | head -1 || true)"
+          if [ -z "$TAG" ]; then
+            [ "$GITHUB_EVENT_NAME" = pull_request ] || { echo "this commit has no release tag; start it on the newest release of feat"; exit 1; }
+            TAG="$(git describe --tags --abbrev=0 --match '[0-9]*' origin/feat)"   # a trial: the last release
+          fi
+          NAME="${TAG%%+*}"; IFS=. read -r MA MI PA <<< "$NAME"
+          [ "$MA" -ge 1 ] && [ "$MI" -lt 100 ] && [ "$PA" -lt 100 ] || { echo "version $NAME does not fit the number scheme"; exit 1; }
+          SAME="$(git tag --list "$NAME+*" | wc -l)"
+          [ "$SAME" -eq 1 ] || { echo "$SAME release tags carry the version $NAME; its number must be used once"; exit 1; }
+          CODE=$((MA * 1000000 + MI * 10000 + PA * 10))   # Flutter 3.47.9 adds 2000 (arm64) or 4000 (x86_64); the old app was 11
+          { echo "tag=$TAG"; echo "name=$NAME"; echo "code=$CODE"; } >> "$GITHUB_OUTPUT"
+          echo "app version $NAME, number $CODE, from $TAG"
+      - name: Saved Flutter and app packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/flutter
+            ~/.pub-cache
+          key: flutter-${{ env.FLUTTER_COMMIT }}-${{ hashFiles('apps/frontend/pubspec.lock') }}
+      - name: Flutter, exactly the pinned commit
+        run: |
+          if [ ! -d ~/flutter/.git ]; then
+            git clone --quiet --depth 1 --branch "$(cat apps/frontend/.flutter-version)" https://github.com/flutter/flutter ~/flutter
+          fi
+          test "$(git -C ~/flutter rev-parse HEAD)" = "$FLUTTER_COMMIT"
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+          ~/flutter/bin/flutter config --no-analytics >/dev/null
+          cd apps/frontend && ~/flutter/bin/flutter pub get --enforce-lockfile
+      - name: Release build (stamped with a throwaway key here; the real stamp comes in the job sign)
+        env:
+          DKBT_BUILD_NAME: ${{ steps.version.outputs.name }}
+          DKBT_BUILD_NUMBER: ${{ steps.version.outputs.code }}
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          bash config/scripts/build_android.sh release
+      - name: Parts list (CycloneDX)
+        env:
+          VERSION: ${{ steps.version.outputs.name }}
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/syft.tgz" "$SYFT"
+          echo "$SYFT_SHA256  $RUNNER_TEMP/syft.tgz" | sha256sum -c --quiet
+          tar -xzf "$RUNNER_TEMP/syft.tgz" -C "$RUNNER_TEMP" syft
+          mkdir -p out/parts
+          cp apps/backend/requirements-android.lock out/parts/requirements-android.txt
+          cp apps/frontend/pubspec.lock apps/frontend/android/app/gradle.lockfile out/parts/
+          cp apps/frontend/build/app/outputs/flutter-apk/app-*-release.apk out/
+          "$RUNNER_TEMP/syft" scan dir:out/parts -q -o "cyclonedx-json=out/dk-bond-tracker-$VERSION.sbom.cdx.json" \
+            --source-name dk-bond-tracker --source-version "$VERSION"
+          rm -r out/parts
+          ls -l out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-build
+          path: out/
+          retention-days: 7
+
+  sign:   # the only job that reads the key; GitHub waits for the Developer's approval first
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feat'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: android-release
+    permissions:
+      contents: write        # adds the files to the release
+      id-token: write        # signs the proof of origin
+      attestations: write    # stores the proof of origin
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned-build
+          path: out
+      - name: Stamp with the app's key and check the fingerprint
+        env:
+          KEYSTORE: ${{ secrets.DKBT_RELEASE_KEYSTORE_BASE64 }}
+          ALIAS: ${{ secrets.DKBT_RELEASE_KEY_ALIAS }}
+          PW: ${{ secrets.DKBT_RELEASE_PASSWORD }}
+          WANT: ${{ secrets.DKBT_RELEASE_FINGERPRINT }}
+          VERSION_TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          set -euo pipefail
+          BT="$ANDROID_HOME/build-tools/36.0.0"; test -x "$BT/apksigner"
+          KS="$RUNNER_TEMP/app.jks"; trap 'rm -f "$KS"' EXIT
+          printf '%s' "$KEYSTORE" | base64 -d > "$KS"
+          want="$(printf '%s' "$WANT" | tr -d ': ' | tr 'A-F' 'a-f')"
+          NAME="${VERSION_TAG%%+*}"
+          for apk in out/app-*-release.apk; do
+            kind="$(basename "$apk" | sed 's/^app-\(.*\)-release\.apk$/\1/')"
+            final="out/dk-bond-tracker-$NAME-$kind.apk"
+            "$BT/apksigner" sign --ks "$KS" --ks-key-alias "$ALIAS" --ks-pass env:PW --key-pass env:PW \
+              --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --out "$final" "$apk"
+            rm "$apk"
+            info="$("$BT/apksigner" verify --print-certs -v "$final" 2>/dev/null)"
+            grep -q '^Number of signers: 1$' <<< "$info" || { echo "$final: not exactly one stamp"; exit 1; }
+            got="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' <<< "$info")"
+            [ -n "$want" ] && [ "$got" = "$want" ] || { echo "$final: the stamp is not the app's key"; exit 1; }
+            echo "$final: stamped, fingerprint matches"
+          done
+          (cd out && sha256sum ./*.apk ./*.json > SHA256SUMS)
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: out/*.apk
+      - uses: actions/attest-sbom@c604332985a26aa8cf1bdc465b92731239ec6b9e # v4.1.0
+        with:
+          subject-path: out/*.apk
+          sbom-path: out/dk-bond-tracker-${{ needs.build.outputs.name }}.sbom.cdx.json
+      - name: Add the app to its release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION_TAG: ${{ needs.build.outputs.tag }}
+        run: gh release upload "$VERSION_TAG" out/* --repo "$GITHUB_REPOSITORY"
