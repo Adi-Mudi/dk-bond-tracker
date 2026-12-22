@@ -9,6 +9,15 @@ Please report it privately, not in a public issue:
 
 Only the maintainer sees the report. You get a first answer within 7 days. We repair the weakness first and then publish it, with your name if you want that.
 
+How fast we repair a confirmed weakness, counted from the first answer:
+
+- critical, or already used by attackers: within 7 days
+- high: within 30 days
+- medium: within 90 days
+- low: with the next planned release
+
+If we need longer, we tell you why and when. After the fix we publish a security advisory on GitHub.
+
 Never send real bond data, account data, passwords or keys.
 
 ## Supported versions
