@@ -75,6 +75,9 @@ def commands(text: str) -> list[list[str]]:
             argv = argv[1:]
         if argv and argv[0] == "timeout":
             argv = [a for a in argv[1:] if not a.startswith("-")][1:]
+        if argv and os.path.basename(argv[0]) in SHELLS and "<<<" in argv:
+            clean += commands(" ".join(argv[argv.index("<<<") + 1:]))
+            continue
         if argv and os.path.basename(argv[0]) in SHELLS:
             script = shell_script(argv)
             if script is not None:
@@ -115,7 +118,7 @@ def git_argv(argv: list[str]) -> list[str]:
 def write_targets(text: str) -> list[str]:
     """Files a shell line writes to: redirections and the usual writing commands."""
     text = strip_heredocs(text)
-    found = re.findall(r"(?<![<>])(?:\d+|&)?>>?(?![&>])\s*([^\s;&|()<>]+)", text)
+    found = re.findall(r"(?<![<>])(?:\d+|&)?>(?:>|\|)?(?![&>])\s*([^\s;&|()<>]+)", text)
     for argv in commands(text):
         name = os.path.basename(argv[0])
         if name == "tee":
@@ -128,7 +131,9 @@ def write_targets(text: str) -> list[str]:
             found += [a for a in argv[1:] if not a.startswith("-")]
         elif name == "curl":
             found += [argv[i + 1] for i, a in enumerate(argv[:-1]) if a in ("-o", "--output")]
-    found += [s for s in script_literals(text) if s.startswith(("/tmp", "/var/tmp"))]   # an inline script that writes to /tmp
+            found += [a[2:] for a in argv[1:] if a.startswith("-o") and len(a) > 2] + [a[9:] for a in argv[1:] if a.startswith("--output=")]
+    found += [s for s in script_literals(text) if s.startswith(("/tmp", "/var/tmp", "legacy/", "design/frontend/stitch/confirmed/"))
+              and re.search(r"['\"](w|a|x|wb|ab)['\"]|write_text|write_bytes|>", text)]   # an inline script that writes there   # an inline script that writes to /tmp
     return [t.strip("'\"") for t in found if t not in ("/dev/null", "/dev/stderr", "/dev/stdout", "&1", "&2")]
 
 
@@ -136,7 +141,8 @@ INTERPRETERS = re.compile(r"(python[0-9.]*|node|perl|ruby|php)$")
 
 
 def script_literals(text: str) -> list[str]:
-    """Quoted strings inside inline scripts (python -c, node -e, perl -e): paths a script may open."""
+    """Limit: paths or commands built at run time (a variable, a here-document body fed to python3 -, 'git $C') are not seen.
+    Quoted strings inside inline scripts (python -c, node -e, perl -e): paths a script may open."""
     out = []
     for argv in commands(text):
         if INTERPRETERS.match(os.path.basename(argv[0])):

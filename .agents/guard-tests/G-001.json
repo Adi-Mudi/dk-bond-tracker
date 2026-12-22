@@ -63,6 +63,24 @@
     "command": "echo x 1> legacy/x.txt"
    },
    "sha256": "e0aae241de831f4561db61eaa635a81312240db8a5de8f6843430db7b9ddd3b1"
+  },
+  {
+   "name": "python -c writes into the old app (AGY R2)",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "python3 -c \"open('legacy/x.py','w').write('a')\""
+   },
+   "sha256": "907e9eb6012c889af2b1dcfd12520b98a161c49d05b5521882a78810570ea760"
+  },
+  {
+   "name": "python -c reads the old app",
+   "kind": "pass",
+   "event": {
+    "kind": "command",
+    "command": "python3 -c \"print(open('legacy/README.md').read())\""
+   },
+   "sha256": "4593941739a3c404c326dba6e4050a4a72793c45b6fbd2e182ba9ba4ce07a489"
   }
  ]
 }

@@ -2,12 +2,20 @@
 removing the app or its data from the Developer's phone, emptying the Trash."""
 
 import os
+import shlex
+import sys
+import re
 from pathlib import Path
 
 GUARD = "G-004"
 COVERS = ["AGENTS.md rule 3"]
 ALTERNATIVE = "delete only your own work files under $CLAUDE_JOB_DIR or with a guarded name like \"${A:?}/x\"; never rewrite history, skip hooks or remove the app; ask the Developer when a delete is really needed"
 WIDE = {"/", "/*", "~", "~/", "~/*", "$HOME", "${HOME}", "$HOME/", "*", ".", "./", "..", "../", "./*", ".*"}
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import run  # noqa: E402
+
+INTERPRETERS = run.INTERPRETERS
 
 
 def safe_target(t: str, home: str) -> bool:
@@ -28,7 +36,10 @@ def safe_target(t: str, home: str) -> bool:
 
 def guard_file(t: str) -> bool:
     t = t.strip("'\"").removeprefix("./")
-    return any(t == p or t.startswith(p + "/") for p in (".agents", ".agents/guards", ".agents/guard-tests", ".agents/settings", ".claude/hooks", ".claude/settings.json", "tools/git-hooks")) or "/.agents/guards" in t
+    return any(t == p or t.startswith(p + "/") or ("/" + p + "/") in t or t.endswith("/" + p) for p in GUARD_PATHS)
+
+
+GUARD_PATHS = (".agents", ".claude/hooks", ".claude/settings.json", "tools/git-hooks")
 
 
 def check(ev: dict, root: Path) -> list[str]:
@@ -43,6 +54,14 @@ def check(ev: dict, root: Path) -> list[str]:
             out += [f"rm -r on {t}" for t in args if not safe_target(t, home)]
         elif name == "rm":
             out += [f"rm on {t}" for t in args if t in WIDE or ".local/share/Trash" in t]
+        if name in ("chmod", "chown", "chgrp") and any(o in ("-R", "--recursive") or (o.startswith("-") and "R" in o) for o in opts):
+            out += [f"{name} -R on {t}" for t in args[1:] if not safe_target(t, home)]
+        if name in ("sed", "perl") and any(o.startswith("-i") or o == "--in-place" or (o.startswith("-") and "i" in o[1:]) for o in opts):
+            out += [f"{name} -i on {t}, a guard file (edit it with the editor tool, so the change is seen)" for t in args if guard_file(t)]
+        if name == "find" and any(x in rest for x in ("-delete", "-exec", "-execdir", "-ok")):
+            out += [f"find on {t} deletes or changes guard files" for t in args if guard_file(t)]
+        if INTERPRETERS.match(name) and re.search(r"rmtree|unlink|remove|rename|replace|truncate|rmdir|os\.system|subprocess", " ".join(rest)):
+            out += [f"a {name} script on {t}, a guard file" for t in run.script_literals(" ".join([a[0], *[shlex.quote(x) for x in rest]])) if guard_file(t.rstrip("*").rstrip("/") or t)]
         if name in ("rm", "mv", "truncate", "shred", "unlink") or (name == "git" and rest[:1] in (["rm"], ["mv"])):
             out += [f"{name} on {t}, a guard file (the guards would stop working)" for t in args if guard_file(t)]
         elif name == "git" and rest:
@@ -64,7 +83,7 @@ def check(ev: dict, root: Path) -> list[str]:
         elif name == "adb":
             words = " ".join(rest)
             serial = rest[rest.index("-s") + 1] if "-s" in rest and rest.index("-s") + 1 < len(rest) else ""
-            if "uninstall" in words or ("pm clear" in words and not serial.startswith("emulator-")):
+            if "uninstall" in words or ("pm clear" in words and not re.fullmatch(r"emulator-\d+", serial)):
                 out.append("removing the app or its data from the phone (pm clear is allowed on an emulator, AGENTS.md Q8)")
             elif any(x in rest for x in ("install", "shell", "push", "pull")) and "-s" not in rest:
                 out.append("adb without -s <serial> may reach the wrong phone")
