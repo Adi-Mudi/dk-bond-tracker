@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.2.7] - 2026-12-22 — 2.2.7+repair-the-points-of-the-release
+
+### Fixed
+
+- release: repair the points of the release audit (44854030)
+
 ## [2.2.6] - 2026-12-22 — 2.2.6+compare-more-settings-and-name
 
 ### Fixed
