@@ -43,8 +43,10 @@ jobs:
             TAG="$(git describe --tags --abbrev=0 --match '[0-9]*' origin/feat)"   # a trial: the last release
           fi
           NAME="${TAG%%+*}"; IFS=. read -r MA MI PA <<< "$NAME"
-          [ "$MI" -lt 100 ] && [ "$PA" -lt 100 ] || { echo "version $NAME does not fit the number scheme"; exit 1; }
-          CODE=$((MA * 1000000 + MI * 10000 + PA * 10))   # Flutter adds 1000 or 2000 per kind of phone; the old app was 11
+          [ "$MA" -ge 1 ] && [ "$MI" -lt 100 ] && [ "$PA" -lt 100 ] || { echo "version $NAME does not fit the number scheme"; exit 1; }
+          SAME="$(git tag --list "$NAME+*" | wc -l)"
+          [ "$SAME" -eq 1 ] || { echo "$SAME release tags carry the version $NAME; its number must be used once"; exit 1; }
+          CODE=$((MA * 1000000 + MI * 10000 + PA * 10))   # Flutter 3.47.9 adds 2000 (arm64) or 4000 (x86_64); the old app was 11
           { echo "tag=$TAG"; echo "name=$NAME"; echo "code=$CODE"; } >> "$GITHUB_OUTPUT"
           echo "app version $NAME, number $CODE, from $TAG"
       - name: Saved Flutter and app packages
