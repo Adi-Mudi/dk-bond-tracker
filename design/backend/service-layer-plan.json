@@ -448,7 +448,8 @@
       "output": "our database file with every old row that fits and the starting rows; one job_finished log event (jobType firstStart, a count per table and notBroughtOver; no ISIN, name or amount — FR-010, XC-4); then the nonce is made and the port opens",
       "errors": [
         "server error (the engine stops; no client is connected yet), each shown as the fault screen copy (spec §5 error path):",
-        "step 1: the start environment lacks a value or the files folder cannot be written — Settings.from_env raises; startup_failed with the key DKBT_DATA_DIR, exit code 2",
+        "step 1: the start environment lacks a value — Settings.from_env raises; startup_failed",
+        "step 1: the files folder cannot be written — the settings check refuses it before the log or the database opens; startup_failed with the key DKBT_DATA_DIR, exit code 2",
         "step 2: a foreign file — files/bonds.db holds neither our id nor the old tables; no file is changed",
         "step 3: a disk or SQLite error while copying — the write raises; the old file is unchanged",
         "step 4: the count or paise check fails — rolled back; the old file is unchanged",
@@ -461,7 +462,7 @@
         "calls the legacy import, SyncService (seed the 11 Data Sources), SettingsService (default settings), AboutService (update_check row)",
         "files: deletes a left-over bonds.new.db, renames bonds.db to legacy-bonds.db and bonds.new.db to bonds.db (a second start finishes a half-done rename)",
         "removes every old Google key (gmail_*) from legacy-bonds.db with secure_delete and VACUUM",
-        "writes one Alert per old row that does not fit",
+        "writes one Alert per old row that does not fit (FR-006) and one per bought bond brought over as a Watchlist Entry for a missing detail (FR-007)",
         "one-shot at first start, before the engine opens its port (FEAT-236)"
       ]
     }
