@@ -1,15 +1,15 @@
 {
  "id": "implementation-step6-checklist-status",
  "title": "Secure the pipeline: answers to the checklist",
- "version": "0.1.2-dev.2+audit-s6f-repairs",
+ "version": "0.1.2-dev.3+first-release-pending",
  "status": "in progress",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-22",
  "updatedOn": "2026-12-22",
  "checklist": "tools/checklists/implementation/11_secure-build.json",
  "counts": {
-  "pass": 113,
-  "partial": 64,
+  "pass": 109,
+  "partial": 68,
   "n/a": 31
  },
  "rule": "pass = answered at the evidence; partial = owned, the note names what closes it and when (step numbers of tools/implementation-flow-checklist.json); pending = waits for the reviewers, the merge or the signature; n/a = does not apply, with the reason",
@@ -658,13 +658,13 @@
    "level": "Level 4 — Pinning and scanning",
    "id": "5.11",
    "title": "LICENCE SCAN IN CI",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     ".github/workflows/app-release.yml",
     "config/scripts/make_notice.py",
     ".github/workflows/security.yml"
    ],
-   "note": "licence scan on every pull request (0 banned); NOTICE.txt made from the app file (Flutter notice, CPython licence, 38 Python packages) and published with each release"
+   "note": "licence scan on every pull request (0 banned); NOTICE.txt is made from the app file (tested on 2.2.7: Flutter notice, CPython licence, 38 Python packages) and published with each app release; closes with the first app release made by this workflow, right after this merge (step 6 lock)"
   },
   {
    "subtab": "Dependencies",
@@ -1813,23 +1813,23 @@
    "level": "Level 4 — Evidence",
    "id": "4.12",
    "title": "RELEASED SBOMS MONITORED",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     ".github/workflows/release-watch.yml",
     "config/scripts/security.sh"
    ],
-   "note": "release-watch.yml checks the parts lists of the last three published apps every day with OSV-Scanner"
+   "note": "release-watch.yml checks the parts lists of the last three published apps every day once merged (its pull request run passed on 2.2.7's list); closes with its first daily run after this merge (step 6 lock)"
   },
   {
    "subtab": "Build integrity & SBOM",
    "level": "Level 4 — Evidence",
    "id": "4.13",
    "title": "BUILD LOGS KEPT",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     ".github/workflows/app-release.yml"
    ],
-   "note": "the build job's log is published with each release (with its checksum); the attestations stay in the public Sigstore log"
+   "note": "the release job publishes the build job's log with each app release and the attestations stay in Sigstore; closes with the first app release made by this workflow, right after this merge (step 6 lock)"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1869,11 +1869,11 @@
    "level": "Level 4 — Evidence",
    "id": "4.17",
    "title": "SCAN RESULTS ATTESTED",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     ".github/workflows/app-release.yml"
    ],
-   "note": "actions/attest attaches the key scan and the weakness scan of each release to its APKs (predicate release-checks/v1)"
+   "note": "actions/attest attaches the key scan and the weakness scan to each app release (predicate release-checks/v1); closes with the first app release made by this workflow, right after this merge (step 6 lock)"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -2296,7 +2296,7 @@
     "docs/security/supply-chain.json",
     ".github/workflows/app-release.yml"
    ],
-   "note": "each release publishes its parts list; VEX statements live in supply-chain.json; both are given on request within 5 working days"
+   "note": "each app release (a version started with app-release.yml) publishes its parts list, as 2.2.7 did; versions without an app have none; VEX statements live in supply-chain.json; both are given on request within 5 working days"
   },
   {
    "subtab": "Supply Chain Lock",
