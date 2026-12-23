@@ -1,0 +1,59 @@
+{
+ "id": "FEAT-009-step9",
+ "title": "FEAT-009 ISIN lookup + Fetch — step 9, Build the database change",
+ "version": "0.1.0-dev.1+no-database-change",
+ "status": "9.1, 9.2, 9.3, 9.5 n/a: no changeset; 9.4 pass",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-23",
+ "updatedOn": "2026-12-23",
+ "flow": "tools/implementation-flow-checklist.json step 9 (one copy per feature)",
+ "feature": "FEAT-009",
+ "spec": "docs/specs/FEAT-009.md",
+ "rtm_row": "FEAT-009",
+ "scope": "no table, column, index or migration changes (spec §7, §12): the lookup stores nothing and reads two tables through existing indexes.",
+ "checkpoints": [
+  {
+   "id": "9.1",
+   "title": "EVERY CHANGESET HAS A ROLLBACK",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "no changeset; the lookup writes nothing (spec §7 History and deletion), so there is nothing to roll back"
+  },
+  {
+   "id": "9.2",
+   "title": "ROLLBACK TESTED BEFORE MERGE",
+   "status": "n/a",
+   "evidence": [],
+   "note": "no changeset; TC 'a lookup stores nothing' (apps/backend/tests/test_feat009_lookup.py, §3 row 12) proves the five tables of §11 keep their counts"
+  },
+  {
+   "id": "9.3",
+   "title": "MIGRATION LINT IN CI",
+   "status": "n/a",
+   "evidence": [],
+   "note": "no migration file is added"
+  },
+  {
+   "id": "9.4",
+   "title": "QUERY PLANS FOR NEW QUERIES",
+   "status": "pass",
+   "evidence": [
+    "design/db/schema.sql"
+   ],
+   "note": "one new read: bond_instrument by isin (unique index uq_bond_instrument_isin) and its bond_position rows by bond_instrument_id (uq_bond_position_1 leads with it); both are index lookups, at most 500 bonds (NFR-CAP-001); step 10 records EXPLAIN QUERY PLAN in its test"
+  },
+  {
+   "id": "9.5",
+   "title": "APPLIED ON AN EMPTY AND A COPIED DATABASE",
+   "status": "n/a",
+   "evidence": [],
+   "note": "no changeset; the engine tests start on an empty files folder, and the phone run of step 17 uses the Developer's real file (restored afterwards)"
+  }
+ ],
+ "auditors": {
+  "AGY": "round 1: pending",
+  "Kimi": "round 1: pending"
+ }
+}

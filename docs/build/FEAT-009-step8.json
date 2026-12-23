@@ -1,0 +1,86 @@
+{
+ "id": "FEAT-009-step8",
+ "title": "FEAT-009 ISIN lookup + Fetch — step 8, Build the contract",
+ "version": "0.1.0-dev.1+no-contract-change",
+ "status": "8.1 to 8.6 pass, partial or n/a; audit by Kimi and AGY pending",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-23",
+ "updatedOn": "2026-12-23",
+ "flow": "tools/implementation-flow-checklist.json step 8 (one copy per feature)",
+ "feature": "FEAT-009",
+ "spec": "docs/specs/FEAT-009.md",
+ "rtm_row": "FEAT-009",
+ "scope": "FEAT-009 uses two operations that exist in contract 0.5.1, unchanged since 0.4.3: lookupIsin (GET /watch/lookup), which this feature builds, and createBond (POST /bonds), whose request check it uses for TC-28 (the route is FEAT-021's). No operation, field, code or error shape changes (spec §12).",
+ "checkpoints": [
+  {
+   "id": "8.1",
+   "title": "SPEC FILE PASSES THE LINTER WITH ZERO ERRORS",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no operation is added or changed: contracts/openapi.yaml is unchanged; the contract-lint workflow still lints it on the pull request"
+  },
+  {
+   "id": "8.2",
+   "title": "EVERY ERROR CASE NAMES ITS CATEGORY AND WHEN IT OCCURS",
+   "status": "pass",
+   "evidence": [
+    "contracts/openapi.yaml",
+    "contracts/layer_contract.json",
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "lookupIsin answers 200 (found or notFound), 400 validationError (the ISIN breaks the pattern), 401 authRequired (no or wrong nonce), 429 rateLimited (a source's wait time; Retry-After), 500 internalError and 502 fetchFailed (no source answered in 30 s); spec §5 names the step of each. The layer contract: WatchlistService.lookup_isin raises only UpstreamFailed → 502; 400, 401 and 429 are the edge's, before or around the service (MIDDLEWARE line) — the 429 of a source's wait is the rate-group check around the service"
+  },
+  {
+   "id": "8.3",
+   "title": "DIFF AGAINST THE LAST RELEASE",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/contract-lint.yml",
+    "contracts/oasdiff-levels.txt"
+   ],
+   "note": "openapi.yaml and layer_contract.json are unchanged by FEAT-009, so the oasdiff run in CI finds 0 breaking changes"
+  },
+  {
+   "id": "8.4",
+   "title": "THE MOCK SERVER IS GENERATED FROM THE SPEC FILE — NEVER HAND-WRITTEN",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/core/network/generated/engine_api.dart",
+    "apps/frontend/test/core/network/generated/engine_api_test.dart",
+    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+   ],
+   "note": "no mock server exists yet (HO-CT-16 open); the client and its test are generated from openapi.yaml; the screen tests' fake engine is written by hand, but every answer it gives passes through the generated IsinLookup.fromJson and Problem.fromJson, so an answer outside the contract fails the test"
+  },
+  {
+   "id": "8.5",
+   "title": "CONTRACT VERSION RECORDED",
+   "status": "pass",
+   "evidence": [
+    "contracts/openapi.yaml",
+    "contracts/layer_contract.json",
+    "contracts/locks/contract-baseline.json"
+   ],
+   "note": "openapi.yaml 0.5.1+files-moved-to-the-new-folder-plan and layer contract 1.2.4+first-start-errors-split, both unchanged; contract lint errors 0; breaking changes 0"
+  },
+  {
+   "id": "8.6",
+   "title": "FOUR CONTRACT LEVELS LOCKED",
+   "status": "pass",
+   "evidence": [
+    "contracts/openapi.yaml",
+    "contracts/layer_contract.json",
+    "contracts/locks/contract-baseline.json",
+    "design/backend/be-lock.json",
+    "design/db/schema.sql"
+   ],
+   "note": "front end–controller: lookupIsin in openapi.yaml; controller–service: WatchlistService.lookup_isin in the layer contract (door GET /watch/lookup, nothing saved, the outside call outside any transaction); service–repository: one read of bond_instrument by ISIN with its bond_position broker for the duplicate flag; repository–database: the existing tables, unchanged. All locked before this feature (contract baseline, be-lock); signatures PROVISIONAL under the Developer's delegation"
+  }
+ ],
+ "changes_with_this_step": [],
+ "auditors": {
+  "AGY": "round 1: pending",
+  "Kimi": "round 1: pending"
+ }
+}
