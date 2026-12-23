@@ -1,6 +1,6 @@
 from collections.abc import Mapping
 
-from backend.src.features.sync.gateways.config import SourceConfig
+from backend.src.features.sync.gateways.config import SourceConfig, choose
 from backend.src.features.sync.gateways.engine import Pages, cell
 from backend.src.features.sync.rules import SourceFacts, SourceFailed, Subject, minor_units, text
 
@@ -17,7 +17,7 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
         isin=subject.isin,
         company=text(cell(row, config, "company")),
         bond_name=text(cell(row, config, "bond_name")),
-        exchange="BSE",
+        exchange=config.field("exchange"),
         face_value_minor=minor_units(cell(row, config, "face_value")),
-        listing_status="listed" if text(cell(row, config, "status")) == "Active" else "unknown",
+        listing_status=choose(config.table("listing"), cell(row, config, "status")) or "unknown",
     )

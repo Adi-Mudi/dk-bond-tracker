@@ -1,3 +1,4 @@
+import re
 from html import unescape
 from xml.parsers import expat
 
@@ -41,15 +42,23 @@ class FeedReader:
         return self.items
 
 
+def names_company(company: str | None, said: str) -> bool:
+    if not company:
+        return False
+    name = without_legal_words(company)
+    ending = "" if " " in name else r"\s+(?:limited|ltd|private|pvt)"
+    return re.search(rf"(?<!\w){re.escape(name)}{ending}(?!\w)", said, re.IGNORECASE) is not None
+
+
 def news(page: str, subject: Subject, start: str) -> list[NewsItem]:
-    name = without_legal_words(subject.company).lower() if subject.company else ""
+    start = start.rstrip("/") + "/"
     found = []
     for item in FeedReader().read(page):
         title, link, at = text(unescape(item["title"])), item["link"].strip(), moment(item["pubDate"])
         if title is None or at is None or not link.startswith(start):
             raise SourceFailed("layout_changed", "feed item")
-        said = f"{title} {item['description']}".lower()
-        found.append(NewsItem(title, link, at, bool(name) and name in said))
+        said = f"{title} {item['description']}"
+        found.append(NewsItem(title, link, at, names_company(subject.company, said)))
     if not found:
         raise SourceFailed("layout_changed", "feed is empty")
     return found

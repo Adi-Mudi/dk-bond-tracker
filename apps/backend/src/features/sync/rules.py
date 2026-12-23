@@ -37,7 +37,12 @@ AGENCIES = (
     ("india rating", "indiaRatings"),
     ("ind-ra", "indiaRatings"),
 )
-GRADE = re.compile(r"(?<![A-Z])(AAA|AA|A|BBB|BB|B|C|D)([+-]?)(?![A-Z0-9])\s*(\((?:CE|SO)\))?")
+LETTERS = r"(?:PP-MLD\s*)?(AAA|AA|A|BBB|BB|B|C|D)([+-]?)(?![A-Z0-9])\s*(\((?:CE|SO)\))?"
+AGENCY_NAMES = r"(?:\[ICRA\]|(?<![A-Z])(?:CRISIL|ICRA|CARE|ACUIT[EÉ]|IND(?:-RA)?|BWR|IVR|SMERA|FITCH)(?![A-Z]))[\s:]*"
+GRADE_AFTER_AGENCY = re.compile(AGENCY_NAMES + LETTERS)
+GRADE_ALONE = re.compile(r"(?:PROVISIONAL\s+)?" + LETTERS)
+OTHER_NAMES = re.compile(r"\((?:erstwhile|formerly|previously|earlier)\b.*?\)", re.IGNORECASE)
+LEGAL_WORDS = re.compile(r"\b(?:(?:private|pvt)\b\.?\s+)?(?:limited|ltd)\b.*$", re.IGNORECASE)
 DATE_FORMS = (
     "%d-%m-%Y",
     "%d/%m/%Y",
@@ -175,17 +180,20 @@ def agency(value: object) -> str | None:
 
 
 def grade(value: object) -> str | None:
-    match = GRADE.search((text(value) or "").upper())
+    found = (text(value) or "").upper()
+    match = GRADE_AFTER_AGENCY.search(found) or GRADE_ALONE.match(found)
     return "".join(part or "" for part in match.groups()) if match else None
 
 
 def outlook(value: object) -> str | None:
-    match = re.search(r"stable|positive|negative|developing", text(value) or "", re.IGNORECASE)
+    match = re.search(
+        r"(?<!non-)(?<!non )\b(?:stable|positive|negative|developing)\b", text(value) or "", re.IGNORECASE
+    )
     return match.group().capitalize() if match else None
 
 
 def company_key(value: object) -> str:
-    words = re.sub(r"\(.*?\)", " ", (text(value) or "").lower().replace("&", " and "))
+    words = OTHER_NAMES.sub(" ", text(value) or "").lower().replace("&", " and ")
     short = {"ltd": "limited", "pvt": "private", "co": "company", "corpn": "corporation"}
     return " ".join(short.get(word, word) for word in re.findall(r"[a-z0-9]+", words) if word != "the")
 
@@ -200,7 +208,7 @@ def spellings(name: str) -> list[str]:
 
 def without_legal_words(name: str) -> str:
     plain = re.sub(r"\(.*?\)", " ", name)
-    return " ".join(re.sub(r"\b(?:private\s+)?limited\b.*$", "", plain, flags=re.IGNORECASE).split()) or name
+    return " ".join(LEGAL_WORDS.sub("", plain).split()) or name
 
 
 def usual_day(dates: Iterable[dt.date]) -> int | None:

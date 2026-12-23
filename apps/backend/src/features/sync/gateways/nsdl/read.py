@@ -4,20 +4,21 @@ from collections.abc import Mapping
 from decimal import Decimal
 
 from backend.src.features.sync.gateways.config import SourceConfig
-from backend.src.features.sync.gateways.engine import Pages, cell, rows
+from backend.src.features.sync.gateways.engine import Pages, cell, pick, rows
 from backend.src.features.sync.rules import SourceFacts, SourceFailed, Subject, text
 
-DATE = re.compile(r"(?<!UPTO)(?<!UPTO )(?<![\d.])(\d{2})\s?([A-Z]{2,3})\s?(\d{2})(?![A-Z0-9])")
+LAST_ALLOTMENT = re.compile(r"UPTO\W*\d{2}\s?[A-Z]{2,3}\s?\d{2}(?![A-Z0-9])")
+DATE = re.compile(r"(?<![\d.])(\d{2})\s?([A-Z]{2,3})\s?(\d{2})(?![A-Z0-9])")
 RATE = re.compile(r"(?<![\w./-])(\d{1,2}\.\d{1,4})(?=%|\s|NCD|BD|$)")
 WHOLE_RATE = re.compile(
     r"(?<!SR )(?<!TR )(?<!SERIES )(?<!TRANCHE )(?<!OPT )(?<!OP )(?<![\w./-])(\d{1,2})%? (?:RR )?(?:NCD|BD|LOA)\b"
 )
-FACE = re.compile(r"FV\s*RS\.?\s*(\d+(?:\.\d+)?)\s*(LAC|LAKH|CR)?")
+FACE = r"FV\s*RS\.?\s*(\d+(?:\.\d+)?)\s*"
 
 
 def maturity(description: str, months: Mapping[str, str], government: bool) -> dt.date | None:
     found = []
-    for day, month, year in DATE.findall(description):
+    for day, month, year in DATE.findall(LAST_ALLOTMENT.sub(" ", description)):
         if month not in months or (government and month == "JN" and day != "31"):
             continue
         try:
@@ -28,13 +29,14 @@ def maturity(description: str, months: Mapping[str, str], government: bool) -> d
 
 
 def coupon(description: str) -> Decimal | None:
-    words = FACE.sub(" ", description)
+    words = re.sub(FACE, " ", description)
     found = {Decimal(one) for one in RATE.findall(words) or WHOLE_RATE.findall(words)}
     return found.pop() if len(found) == 1 else None
 
 
 def face_value(description: str, amounts: Mapping[str, str]) -> int | None:
-    match = FACE.search(description)
+    units = "|".join(re.escape(unit) for unit in amounts if unit)
+    match = re.search(f"{FACE}({units})?", description)
     return int(Decimal(match.group(1)) * int(amounts[match.group(2) or ""]) * 100) if match else None
 
 
@@ -44,7 +46,7 @@ def issuer_type(kind: str, description: str, kinds: Mapping[str, str]) -> str | 
 
 
 def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | None:
-    if not isinstance(pages["search"], Mapping) or not isinstance(pages["search"].get("data"), list):
+    if not isinstance(pick(pages, config, "records"), list):
         raise SourceFailed("layout_changed", config.field("records"))
     records = rows(pages, config, "records")
     record = next((row for row in records if cell(row, config, "isin") == subject.isin), None)

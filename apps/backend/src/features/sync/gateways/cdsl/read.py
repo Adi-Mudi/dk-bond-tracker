@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from backend.src.features.sync.gateways.config import SourceConfig
+from backend.src.features.sync.gateways.config import SourceConfig, choose
 from backend.src.features.sync.gateways.engine import Pages, cell
 from backend.src.features.sync.gateways.tables import read_labels
 from backend.src.features.sync.rules import (
@@ -20,7 +20,7 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
     if config.field("summary_isin") not in summary and config.field("details_isin") not in details:
         raise SourceFailed("layout_changed", config.field("summary_isin"))
     in_summary = summary.get(config.field("summary_isin")) == subject.isin
-    if subject.isin in details.get(config.field("details_isin"), ""):
+    if details.get(config.field("details_isin"), "").split()[-1:] == [subject.isin]:
         return full(details, summary if in_summary else None, subject, config)
     if not in_summary:
         return None
@@ -34,14 +34,14 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
 
 
 def listing(summary: dict[str, str], config: SourceConfig) -> str:
-    return config.table("listing").get(cell(summary, config, "listing"), "unknown")
+    return choose(config.table("listing"), cell(summary, config, "listing")) or "unknown"
 
 
 def full(
     details: dict[str, str], summary: dict[str, str] | None, subject: Subject, config: SourceConfig
 ) -> SourceFacts:
     rate: Decimal | None = percent(cell(details, config, "coupon"))
-    secured = config.table("security").get(cell(details, config, "security"))
+    secured = choose(config.table("security"), cell(details, config, "security"))
     lasting = cell(details, config, "perpetual").lower() == "yes"
     return SourceFacts(
         source=config.code,

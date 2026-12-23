@@ -1,4 +1,4 @@
-from backend.src.features.sync.gateways.config import SourceConfig
+from backend.src.features.sync.gateways.config import SourceConfig, choose
 from backend.src.features.sync.gateways.engine import Pages, cell
 from backend.src.features.sync.gateways.tables import named_rows
 from backend.src.features.sync.rules import Rating, SourceFacts, SourceFailed, Subject, day, grade, outlook, text
@@ -21,6 +21,6 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
         company=text(cell(pages["company"], config, "company")),
         bond_name=text(bond["name"]),
         issuer_type="ncd" if "non-convertible deb" in bond["name"].lower() else None,
-        listing_status=config.table("listing").get(bond["listing"], "unknown"),
+        listing_status=choose(config.table("listing"), bond["listing"]) or "unknown",
         ratings=(rating,) if rating else (),
     )

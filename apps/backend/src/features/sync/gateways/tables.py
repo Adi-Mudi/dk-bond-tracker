@@ -70,11 +70,12 @@ class LabelReader(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag == self._tag:
-            self._depth += 1
-            if self._depth == 1:
-                self._name = dict(attrs).get("id") or ""
-                if self._name:
-                    self.values.setdefault(self._name, "")
+            name = dict(attrs).get("id")
+            if name:
+                self._name, self._depth = name, 1
+                self.values.setdefault(name, "")
+            elif self._depth:
+                self._depth += 1
 
     def handle_endtag(self, tag: str) -> None:
         if tag == self._tag and self._depth:

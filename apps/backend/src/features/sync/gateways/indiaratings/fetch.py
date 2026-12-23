@@ -4,12 +4,15 @@ from typing import Any
 
 from backend.src.features.sync.gateways.config import SourceConfig
 from backend.src.features.sync.gateways.engine import Pages, Session, cell, find_companies, pick
-from backend.src.features.sync.rules import Subject, without_legal_words
+from backend.src.features.sync.rules import SourceFailed, Subject, without_legal_words
 
 
-def released_on(release: Mapping[str, Any], config: SourceConfig) -> dt.date:
-    written = str(cell(release, config, "release_date")).split(" ")[0]
-    return dt.datetime.strptime(written, "%m/%d/%Y").replace(tzinfo=dt.UTC).date()
+def released_on(release: Mapping[str, Any], config: SourceConfig) -> dt.date | None:
+    written = str(cell(release, config, "release_date") or "").split(" ")[0]
+    try:
+        return dt.datetime.strptime(written, "%m/%d/%Y").replace(tzinfo=dt.UTC).date()
+    except ValueError:
+        return None
 
 
 def fetch(subject: Subject, session: Session) -> Pages | None:
@@ -21,9 +24,10 @@ def fetch(subject: Subject, session: Session) -> Pages | None:
     releases = []
     for issuer in find_companies(subject, config, "issuer_name", search)[: int(limits["issuers"])]:
         found = session.json("releases", issuer=str(cell(issuer, config, "issuer_id"))) or []
-        releases += [
-            (released_on(release, config), str(cell(release, config, "release_id")), issuer) for release in found
-        ]
+        dated = [(released_on(release, config), str(cell(release, config, "release_id"))) for release in found]
+        if found and not any(date for date, _ in dated):
+            raise SourceFailed("layout_changed", config.field("release_date"))
+        releases += [(date, number, issuer) for date, number in dated if date]
     releases.sort(key=lambda one: one[0], reverse=True)
     for date, number, issuer in releases[: int(limits["releases"])]:
         bonds = cell(session.json("release", release=number)[0], config, "bonds")

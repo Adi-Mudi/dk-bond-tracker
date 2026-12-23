@@ -1,7 +1,7 @@
 import csv
 import io
 
-from backend.src.features.sync.gateways.config import SourceConfig
+from backend.src.features.sync.gateways.config import SourceConfig, choose
 from backend.src.features.sync.gateways.engine import Pages, cell
 from backend.src.features.sync.rules import SourceFacts, SourceFailed, Subject, cycle, day, percent, text
 
@@ -21,12 +21,12 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
         source=config.code,
         isin=subject.isin,
         bond_name=text(cell(row, config, "bond_name")),
-        exchange="NSE",
+        exchange=config.field("exchange"),
         issuer_type=config.table("kinds").get(cell(row, config, "kind")),
         coupon_percent=rate,
         payout_cycle=pays,
         credit_day=pays_on.day if pays_on and pays not in (None, "atMaturity") else None,
         start_on=day(cell(row, config, "start_on")),
         maturity_on=day(cell(row, config, "maturity_on")),
-        listing_status=config.table("listing").get(status, "unknown"),
+        listing_status=choose(config.table("listing"), status) or "unknown",
     )

@@ -49,6 +49,11 @@ class SourceConfig:
         return self.tables[name]
 
 
+def choose(table: Mapping[str, str], value: object) -> str | None:
+    wanted = str(value).strip().lower()
+    return next((name for word, name in table.items() if word.lower() == wanted), None)
+
+
 def need(row: Mapping[str, Any], key: str, kind: type | tuple[type, ...]) -> Any:
     value = row.get(key)
     if not isinstance(value, kind) or (isinstance(value, bool) and kind is not bool) or value == "":

@@ -35,7 +35,7 @@ class Session:
 
     def text(self, page: str, **values: str) -> str | None:
         answer = self.get(page, **values)
-        return None if answer is None else answer.body.decode("utf-8", "replace")
+        return None if answer is None else answer.body.decode("utf-8-sig", "replace")
 
 
 Fetch = Callable[[Subject, Session], Pages | None]

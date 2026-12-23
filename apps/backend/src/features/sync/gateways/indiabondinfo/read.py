@@ -1,4 +1,5 @@
 import datetime as dt
+from collections.abc import Iterator, Mapping
 from decimal import Decimal
 
 from backend.src.features.sync.gateways.config import SourceConfig
@@ -19,6 +20,18 @@ from backend.src.features.sync.rules import (
     text,
     usual_day,
 )
+
+
+def isins_in(found: object, name: str) -> Iterator[object]:
+    if isinstance(found, Mapping):
+        for key, value in found.items():
+            if key == name and value:
+                yield value
+            else:
+                yield from isins_in(value, name)
+    elif isinstance(found, list):
+        for value in found:
+            yield from isins_in(value, name)
 
 
 def read_ratings(pages: Pages, config: SourceConfig) -> tuple[Rating, ...]:
@@ -68,6 +81,8 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts:
     company = text(pick(pages, config, "company"))
     if pick(pages, config, "isin") != subject.isin or company is None:
         raise SourceFailed("layout_changed", config.field("company"))
+    if any(isin != subject.isin for isin in isins_in(pages, config.field("any_isin"))):
+        raise SourceFailed("layout_changed", "a page of another bond")
     description = (text(pick(pages, config, "description")) or "").upper()
     secured = {"secured": True, "unsecured": False}.get((text(pick(pages, config, "secured")) or "").lower())
     perpetual = (text(pick(pages, config, "perpetual")) or "").lower() == "yes"

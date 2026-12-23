@@ -18,6 +18,7 @@ def newest_file(session: Session) -> str:
         raise SourceFailed("layout_changed", config.field("bond_report"))
     _, folder, row = max(found, key=lambda one: one[0])
     base = config.pages["bonds"].base_url + "/"
+    folder = folder.rstrip("/") + "/"
     if not folder.startswith(base):
         raise SourceFailed("config_error", "address not approved")
     return str(folder.removeprefix(base) + cell(row, config, "report_file"))

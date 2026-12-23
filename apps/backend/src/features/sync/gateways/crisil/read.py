@@ -17,9 +17,12 @@ from backend.src.features.sync.rules import (
 def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | None:
     if subject.isin not in pages["document"]:
         return None
-    found = [bond for bond in named_rows(pages["document"], config.table("columns")) if subject.isin in bond["isin"]]
-    if not found:
+    bonds = list(named_rows(pages["document"], config.table("columns")))
+    if not bonds:
         raise SourceFailed("layout_changed", "columns")
+    found = [bond for bond in bonds if subject.isin in bond["isin"].split()]
+    if not found:
+        return None
     bond = next((one for one in found if grade(one["rating"])), found[0])
     letters = grade(bond["rating"])
     rated_on = day(cell(pages["row"], config, "rated_on"))

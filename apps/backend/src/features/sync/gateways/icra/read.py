@@ -13,7 +13,7 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
     for row in rows:
         rank = next((place for word, place in order.items() if word in row["name"].lower()), None)
         letters = grade(row["rating"])
-        if rank and letters:
+        if rank and letters and "unrated" not in row["name"].lower():
             found.append((rank, letters, outlook(row["rating"])))
     if not found:
         return None

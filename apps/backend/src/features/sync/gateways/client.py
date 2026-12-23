@@ -40,6 +40,7 @@ ATTEMPTS = 3
 REDIRECTS = 3
 COOLDOWN_S = 60
 BLOCK_S = 86_400
+KEPT_ANSWERS = 32
 RETRIED = frozenset({502, 503, 504})
 REFUSED = frozenset({401, 403, 418})
 WALL_MARKS = (b"access denied", b"just a moment", b"cf-chl", b"request rejected", b"unauthorised access")
@@ -72,7 +73,7 @@ def retry_seconds(value: str | None) -> int:
     if value is None:
         return COOLDOWN_S
     if value.strip().isdigit():
-        return min(int(value), BLOCK_S)
+        return max(1, min(int(value), BLOCK_S))
     try:
         at = email.utils.parsedate_to_datetime(value)
     except ValueError:
@@ -83,6 +84,8 @@ def retry_seconds(value: str | None) -> int:
 
 def is_wall(body: bytes) -> bool:
     start = body[:20_000].lower()
+    if len(body) > 20_000:
+        start = start.partition(b"<title")[2].partition(b"</title")[0]
     return any(mark in start for mark in WALL_MARKS)
 
 
@@ -107,6 +110,8 @@ class Caller:
         if page.keep_minutes and answer.status == 200:
             with self._guard:
                 self._kept[str(request.url)] = (time.monotonic() + page.keep_minutes * 60, answer)
+                while len(self._kept) > KEPT_ANSWERS:
+                    del self._kept[min(self._kept, key=lambda name: self._kept[name][0])]
         return answer
 
     def _kept_answer(self, address: str) -> Answer | None:
@@ -182,7 +187,8 @@ class Caller:
             if is_wall(answer.body):
                 self._block(config, "block page")
             raise SourceFailed("layout_changed", "content type")
-        if page.kind == "html" and len(answer.body) < 20_000 and is_wall(answer.body):
+        is_data = page.kind == "json" and answer.body.lstrip()[:1] in (b"{", b"[")
+        if page.kind in ("html", "json") and not is_data and is_wall(answer.body):
             self._block(config, "block page")
         return answer
 
@@ -209,7 +215,8 @@ class Caller:
             now = time.monotonic()
             while calls and now - calls[0] >= 60:
                 calls.popleft()
-            wait = 0.0 if len(calls) < config.requests_per_minute else 60 - (now - calls[0])
+            full = len(calls) >= config.requests_per_minute
+            wait = max(0.0, calls[-config.requests_per_minute] + 60 - now) if full else 0.0
             if wait < deadline.left():
                 calls.append(now + wait)
         if wait >= deadline.left():
@@ -224,13 +231,17 @@ class Caller:
             turn = self._hosts.setdefault(host, threading.Lock())
         if not turn.acquire(timeout=deadline.need()):
             raise SourceFailed("timeout", "deadline")
+        try:
+            self._check_pause(config)
+        except SourceFailed:
+            turn.release()
+            raise
         started, status = time.monotonic(), None
         try:
-            answer = self._in_time(lambda: self._send(request, page, deadline), deadline)
+            answer = self._in_time(lambda: self._send(request, page, deadline), deadline, turn)
             status = answer.status
             return answer
         finally:
-            turn.release()
             log.event(
                 "outbound_call",
                 failed=status is None or (status >= 400 and status != config.not_found_status),
@@ -243,14 +254,20 @@ class Caller:
                 breaker="closed",
             )
 
-    def _in_time(self, work: Callable[[], Answer], deadline: Deadline) -> Answer:
+    def _in_time(self, work: Callable[[], Answer], deadline: Deadline, turn: threading.Lock) -> Answer:
         box: queue.Queue[Answer | httpx.HTTPError | SourceFailed] = queue.Queue(1)
 
         def run() -> None:
+            result: Answer | httpx.HTTPError | SourceFailed = SourceFailed("unreachable", "call")
             try:
-                box.put(work())
+                result = work()
             except (httpx.HTTPError, SourceFailed) as error:
-                box.put(error)
+                result = error
+            except (OSError, RuntimeError, ValueError, httpx.InvalidURL) as error:
+                result = SourceFailed("unreachable", type(error).__name__)
+            finally:
+                turn.release()
+                box.put(result)
 
         threading.Thread(target=run, daemon=True, name="source-call").start()
         try:
@@ -275,6 +292,7 @@ class Caller:
         try:
             body = bytearray()
             for chunk in response.iter_bytes():
+                deadline.need()
                 body += chunk
                 if len(body) > page.max_bytes:
                     raise SourceFailed("layout_changed", "size")
