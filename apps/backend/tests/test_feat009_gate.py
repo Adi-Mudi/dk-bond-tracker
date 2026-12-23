@@ -1,6 +1,7 @@
 import json
 import re
 import secrets
+import socket
 import sqlite3
 import statistics
 import string
@@ -177,3 +178,10 @@ def test_FEAT009_the_engine_itself_adds_little_time(engine):
         assert look_up(app, headers, MONTHLY).status_code == 200
         spent.append(time.monotonic() - begun)
     assert statistics.median(spent) < 1
+
+
+def test_FEAT009_no_test_can_reach_a_real_website():
+    with pytest.raises(RuntimeError, match="real website"):
+        socket.getaddrinfo("nsdl.com", 443)
+    with socket.socket() as line, pytest.raises(RuntimeError, match="real website"):
+        line.connect(("192.0.2.1", 443))

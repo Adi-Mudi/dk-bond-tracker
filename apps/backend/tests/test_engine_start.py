@@ -111,6 +111,10 @@ def test_every_error_has_the_contract_form(engine, error, status, code):
     check_problem(r, "/fail")
     assert "INE0007070001" not in r.text + log_text(folder)
     assert r.headers.get("Retry-After") == ("30" if status == 429 else None)
+    assert ("RateLimit" in r.headers, "RateLimit-Policy" in r.headers) == (status == 429, status == 429)
+    if status == 429:
+        assert r.headers["RateLimit"] == '"websites";r=0;t=30'
+        assert r.headers["RateLimit-Policy"].startswith('"websites";q=')
     assert ("errors" in r.json) == bool(getattr(error, "errors", None))
     lines = {row["event"]: row for row in map(json.loads, log_text(folder).splitlines())}
     assert lines["request_summary"]["code"] == code

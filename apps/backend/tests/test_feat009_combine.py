@@ -220,3 +220,10 @@ def test_FEAT009_between_agencies_the_newest_rating_wins():
     newer = bond("care", ratings=(Rating("A", "care", None, dt.date(2026, 1, 1)),))
     found = merge(ISIN, [older, newer])
     assert (found.rating.grade, found.given_by["rating"]) == ("A", "care")
+
+
+def test_FEAT009_agencies_get_the_name_from_another_website_when_the_naming_ones_have_none():
+    service, asked = joined(everyone(indiabondinfo=None, nsdl=None))
+    found = service.look_up(ISIN)
+    assert found.facts.company == "cdsl Limited"
+    assert {asked[name].company for name in RATERS} == {"cdsl Limited"}
