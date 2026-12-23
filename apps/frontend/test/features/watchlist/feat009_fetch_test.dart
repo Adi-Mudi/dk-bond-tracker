@@ -1,0 +1,439 @@
+// FEAT-009 ISIN lookup + Fetch — the screen half of the acceptance tests (docs/specs/FEAT-009.md §8).
+//
+// Written first (kit step 7.4). They carry the tag `not-built`, which dart_test.yaml skips, because the add
+// form does not exist yet. `flutter test --tags not-built --run-skipped` shows them failing for that reason.
+// The build (steps 14-16) removes the tag. The engine half is apps/backend/tests/test_feat009_lookup.py.
+@Tags(['not-built', 'feat009'])
+library;
+
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:app/core/network/api_client.dart';
+import 'package:app/core/network/generated/engine_api.dart';
+import 'package:app/main.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+const found = 'INE002Z08143';
+const unknown = 'INE000A00006';
+const fieldMessage = 'Enter the 12-character ISIN, for example INE601U07236.';
+const banner = 'Could not reach the depository. What you typed is kept.';
+const foundLabel = 'Found (NSDL/BSE)';
+
+/// The answer of `lookupIsin` for [isin] (contract lookup.json).
+Map<String, Object?> answer(String isin, {bool known = true, Object? rating}) =>
+    {
+      'isin': isin,
+      'state': known ? 'found' : 'notFound',
+      'company': known ? 'WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED' : null,
+      'rating': known ? rating : null,
+      'agency': null,
+      'issuerType': known ? 'ncd' : null,
+      'couponPercent': known ? 9.5 : null,
+      'faceValue': known ? {'amountMinor': 10000, 'currency': 'INR'} : null,
+      'payoutCycle': null,
+      'secured': null,
+      'maturityDate': known ? '2028-09-30' : null,
+      'creditDay': null,
+      'listingStatus': null,
+      'duplicateInWatchlist': known ? false : null,
+      'existingBroker': null,
+      'isinLocked': false,
+      'identitySource': 'fetch',
+      'staleData': false,
+    };
+
+http.Response ok(Map<String, Object?> body) => http.Response(
+  jsonEncode(body),
+  200,
+  headers: {'content-type': 'application/json'},
+);
+
+http.Response problem(int status, String code, {String? detail, int? wait}) =>
+    http.Response(
+      jsonEncode({
+        'code': code,
+        'title': 't',
+        'status': status,
+        'detail': ?detail,
+      }),
+      status,
+      headers: {
+        'content-type': 'application/problem+json',
+        if (wait != null) 'retry-after': '$wait',
+      },
+    );
+
+/// A fake engine: [reply] answers each lookup; every request is kept in [seen].
+class FakeEngine {
+  FakeEngine(this.reply);
+
+  Future<http.Response> Function(http.Request request) reply;
+  final seen = <http.Request>[];
+  List<String> nonces = ['first'];
+  var nonceReads = 0;
+
+  int get lookups => seen.where((r) => r.url.path == '/watch/lookup').length;
+
+  EngineApi api() => EngineApi(
+    ApiClient(
+      nonce: () => nonces[(nonceReads++).clamp(0, nonces.length - 1)],
+      pause: (_) async {},
+      client: MockClient((request) {
+        seen.add(request);
+        return reply(request);
+      }),
+    ),
+  );
+}
+
+/// Opens the app, the Watchlist page and its add form.
+Future<void> openAddForm(WidgetTester tester, FakeEngine engine) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [apiProvider.overrideWithValue(engine.api())],
+      child: DkBondAlertApp(
+        startEngine: () async => '0.5.1',
+        unlock: (_, {required tapped}) async => true,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Watchlist').last);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('ADD FORM'));
+  await tester.pumpAndSettle();
+}
+
+Finder get isinField => find.bySemanticsLabel(RegExp('^ISIN'));
+Finder get fetch => find.widgetWithText(FilledButton, 'Fetch');
+
+Future<void> fetchIsin(WidgetTester tester, String typed) async {
+  await tester.enterText(isinField, typed);
+  await tester.tap(fetch);
+  await tester.pump();
+}
+
+void main() {
+  late FakeEngine engine;
+
+  setUp(() {
+    engine = FakeEngine(
+      (request) async => ok(
+        answer(
+          request.url.queryParameters['isin']!,
+          known: request.url.queryParameters['isin'] == found,
+        ),
+      ),
+    );
+  });
+
+  testWidgets('FEAT009 AC1 TC1 found shows the facts with the auto chip', (
+    tester,
+  ) async {
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    expect(find.text(foundLabel), findsOneWidget);
+    expect(find.text(found), findsOneWidget);
+    expect(find.byIcon(Icons.lock), findsWidgets);
+    expect(
+      find.text('WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED'),
+      findsOneWidget,
+    );
+    expect(find.text('30 Sep 2028'), findsOneWidget);
+    expect(find.text('auto'), findsWidgets);
+  });
+
+  testWidgets('FEAT009 AC1 TC2 spaces and small letters are cleaned', (
+    tester,
+  ) async {
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, ' ine002z08143 ');
+    await tester.pumpAndSettle();
+    expect(engine.seen.single.url.queryParameters['isin'], found);
+    expect(find.text(foundLabel), findsOneWidget);
+  });
+
+  testWidgets('FEAT009 AC1 TC3 a fact the source lacks shows a dash', (
+    tester,
+  ) async {
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    final rating = find.ancestor(
+      of: find.text('Rating'),
+      matching: find.byType(ListTile),
+    );
+    expect(
+      find.descendant(of: rating, matching: find.text('—')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: rating, matching: find.text('auto')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('FEAT009 AC2 TC4 not found leaves the facts empty', (
+    tester,
+  ) async {
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, unknown);
+    await tester.pumpAndSettle();
+    expect(find.text('Not Found'), findsOneWidget);
+    expect(find.text('auto'), findsNothing);
+    await tester.enterText(isinField, 'INE601U07236');
+    expect(find.text('INE601U07236'), findsOneWidget);
+  });
+
+  testWidgets('FEAT009 AC2 TC5 not found removes the earlier facts', (
+    tester,
+  ) async {
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    await fetchIsin(tester, unknown);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('FEAT009 AC3 TC6 offline keeps the earlier facts', (
+    tester,
+  ) async {
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    engine.reply = (_) async => problem(502, 'fetchFailed');
+    await tester.tap(fetch);
+    await tester.pumpAndSettle();
+    expect(find.text('Offline'), findsOneWidget);
+    expect(find.text(banner), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(
+      find.text('WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('FEAT009 AC3 TC7 no answer within 30 s is offline', (
+    tester,
+  ) async {
+    engine.reply = (_) => Completer<http.Response>().future;
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pump();
+    expect(find.text('Offline'), findsOneWidget);
+  });
+
+  testWidgets('FEAT009 AC3 TC8 a 500 shows the offline banner', (tester) async {
+    engine.reply = (_) async => problem(500, 'internalError');
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    expect(find.text('Offline'), findsOneWidget);
+    expect(find.text(banner), findsOneWidget);
+  });
+
+  testWidgets('FEAT009 AC4 TC9 retry sends one lookup and finds the bond', (
+    tester,
+  ) async {
+    engine.reply = (_) async => problem(502, 'fetchFailed');
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    engine.reply = (_) async => ok(answer(found));
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(engine.lookups, 2);
+    expect(find.text(foundLabel), findsOneWidget);
+  });
+
+  testWidgets('FEAT009 AC4 TC10 a double tap on Retry sends one lookup', (
+    tester,
+  ) async {
+    engine.reply = (_) async => problem(502, 'fetchFailed');
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    engine.reply = (_) =>
+        Future.delayed(const Duration(seconds: 2), () => ok(answer(found)));
+    await tester.tap(find.text('Retry'));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.text('Retry'), warnIfMissed: false);
+    await tester.pump(const Duration(seconds: 3));
+    expect(engine.lookups, 2);
+  });
+
+  for (final (tc, typed) in [
+    ('TC11 11 characters', 'INE601U0723'),
+    ('TC12 13 characters', 'INE601U072361'),
+    ('TC13 empty', ''),
+    ('TC14 a letter last', 'INE601U0723A'),
+    ('edge9 an emoji', 'INE601U0723😀'),
+  ]) {
+    testWidgets('FEAT009 AC5 $tc sends no lookup', (tester) async {
+      await openAddForm(tester, engine);
+      await fetchIsin(tester, typed);
+      await tester.pumpAndSettle();
+      expect(find.text(fieldMessage), findsOneWidget);
+      expect(engine.lookups, 0);
+    });
+  }
+
+  testWidgets('FEAT009 AC6 TC15 one lookup at a time', (tester) async {
+    engine.reply = (_) =>
+        Future.delayed(const Duration(seconds: 2), () => ok(answer(found)));
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Checking'), findsOneWidget);
+    await tester.tap(fetch, warnIfMissed: false);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Checking'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    expect(engine.lookups, 1);
+    expect(find.text(foundLabel), findsOneWidget);
+  });
+
+  testWidgets('FEAT009 AC6 TC16 a finished lookup does not block the next', (
+    tester,
+  ) async {
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    await fetchIsin(tester, unknown);
+    await tester.pumpAndSettle();
+    expect(engine.lookups, 2);
+  });
+
+  for (final (tc, at, sent) in [
+    ('TC17 at 10 s', 10, false),
+    ('TC18 at 46 s', 46, true),
+    ('TC19 at 44 s', 44, false),
+  ]) {
+    testWidgets('FEAT009 AC7 $tc', (tester) async {
+      engine.reply = (_) async => problem(429, 'rateLimited', wait: 45);
+      await openAddForm(tester, engine);
+      await fetchIsin(tester, found);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('The depository asked us to wait. Try again in 45 seconds.'),
+        findsOneWidget,
+      );
+      engine.reply = (_) async => ok(answer(found));
+      await tester.pump(Duration(seconds: at));
+      await tester.tap(fetch, warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(engine.lookups, sent ? 2 : 1);
+    });
+  }
+
+  testWidgets('FEAT009 AC8 TC20 after a 401 the new key is read once', (
+    tester,
+  ) async {
+    engine
+      ..nonces = ['old', 'new']
+      ..reply = (request) async => request.headers['X-DKBT-Nonce'] == 'new'
+          ? ok(answer(found))
+          : problem(401, 'authRequired');
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    expect(engine.lookups, 2);
+    expect(engine.seen.last.headers['X-DKBT-Nonce'], 'new');
+    expect(find.text(foundLabel), findsOneWidget);
+  });
+
+  testWidgets('FEAT009 AC8 TC21 a second 401 is not sent a third time', (
+    tester,
+  ) async {
+    engine.reply = (_) async => problem(401, 'authRequired');
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    expect(engine.lookups, 2);
+    expect(find.text('Offline'), findsOneWidget);
+    expect(find.text(banner), findsOneWidget);
+  });
+
+  testWidgets('FEAT009 XC4 TC25 the problem detail is never shown', (
+    tester,
+  ) async {
+    engine.reply = (_) async => problem(
+      502,
+      'fetchFailed',
+      detail: 'The provider did not answer in time.',
+    );
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    expect(find.text(banner), findsOneWidget);
+    expect(find.textContaining('provider'), findsNothing);
+  });
+
+  testWidgets('FEAT009 XC7 TC36 Coupon stays read-only', (tester) async {
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Coupon (%)'));
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isFalse);
+    expect(find.text('9.50'), findsOneWidget);
+  });
+
+  testWidgets(
+    'FEAT009 XC8 TC35 a 400 from the engine shows the field message',
+    (tester) async {
+      engine.reply = (_) async => problem(400, 'validationError');
+      await openAddForm(tester, engine);
+      await fetchIsin(tester, found);
+      await tester.pumpAndSettle();
+      expect(find.text(fieldMessage), findsOneWidget);
+      expect(find.text('Offline'), findsNothing);
+      expect(engine.lookups, 1);
+    },
+  );
+
+  testWidgets('FEAT009 XC10 TC31 Fetch and Retry are at least 48 dp', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412 * 3, 915 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    engine.reply = (_) async => problem(502, 'fetchFailed');
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    for (final button in [fetch, find.text('Retry')]) {
+      final size = tester.getSize(button);
+      expect(size.width >= 48 && size.height >= 48, isTrue);
+    }
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'FEAT009 edge22 the typed ISIN stays when the app goes to the background',
+    (tester) async {
+      await openAddForm(tester, engine);
+      await tester.enterText(isinField, found);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(find.text(found), findsOneWidget);
+    },
+  );
+}

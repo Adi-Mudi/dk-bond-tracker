@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.9.3 |
+| Spec version | 0.10.0 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; the Developer signs at step 6.2 |
-| Content hash | 09647b16214c7074e8fe2f0bddaab68f76599598adb63e8a65d82d0167dca709 |
+| Content hash | b9bbff79c615bbe57bc2b28f95e228eef30a473d9ae1034726fb1e5cc0db0d8c |
 
 ## 1. Goal and non-goals
 
@@ -403,6 +403,9 @@ None blocking. No question stops this spec's approval.
 | 2026-12-19 | the PM (Claude) for the Developer, PROVISIONAL | Labels follow the locked board: "Found (NSDL/BSE)", "Checking". | the contract carries no source name; the board is locked (DC-014) |
 | 2026-12-19 | the PM (Claude) for the Developer, PROVISIONAL | Fetched facts and official bond facts are told apart. | `createBond` accepts Company but refuses the official bond facts (DBC-28) |
 | 2026-12-19 | the PM (Claude) for the Developer, PROVISIONAL | After a 401 the app re-reads the nonce and sends exactly once more. | the contract client action of `authRequired` |
+| 2026-12-23 | the tech lead (Claude) for the Developer, PROVISIONAL | The lookup of this feature asks one source, NSDL, through the shared source gateway; the other sources and the choice of the winning value per fact come with FEAT-237 Fetch merge. §3 row 18 is met here as "a fact NSDL did not return shows —"; its two-source case is tested again in FEAT-237. | FEAT-237 owns the merge of the sources (feature inventory); NSDL is the identity source with the saved live answer (§8) |
+| 2026-12-23 | the tech lead (Claude) for the Developer, PROVISIONAL | The answer of `lookupIsin` carries `isinLocked` false; the app shows the ISIN as a locked chip on "Found (NSDL/BSE)" by itself (FR-008). | the contract: `isinLocked` turns true when the form applies the answer (`applyLookup`, FEAT-012) |
+| 2026-12-23 | the tech lead (Claude) for the Developer, PROVISIONAL | TC-28 checks the engine's request check of `createBond` directly (an official bond fact in the body is a 400 `validationError`); the full POST /bonds call is tested again when FEAT-021 adds the route. | `createBond` is built by FEAT-021 Source Note + Save + chips; the refusal rule (additionalProperties false) is the contract's |
 
 ### Assumptions
 
@@ -472,7 +475,7 @@ None open: this spec holds no clarification marker (README §12 rule 10), and no
 
 | Condition | This feature |
 |---|---|
-| Removes or renames a field, endpoint or parameter | no — it uses `lookupIsin` and `createBond` of contract 0.4.3 as they are |
+| Removes or renames a field, endpoint or parameter | no — it uses `lookupIsin` and `createBond` of contract 0.4.3 as they are; both are unchanged in contract 0.5.1 |
 | Adds a required input | no |
 | Tightens validation | no — the ISIN pattern is the contract's own `Isin` |
 | Changes a field's type or meaning | no |
@@ -536,8 +539,8 @@ All three hold, so no deprecation window is needed.
 ## 13. Approval and version history
 
 - **Outline approval (pass 1):** header, §1 and §11 approved PROVISIONAL on 2026-12-19 for the Developer (product owner and tech lead), recorded by the PM (Claude) under the Developer's delegation; final signature at step 6.2.
-- **Approval of the whole spec:** version 0.8.1 approved with conditions on 2026-12-19 (§10), PROVISIONAL. Versions 0.9.0 and 0.9.1 add only the handoff checklist run below and this readiness line; §1–§12 are unchanged, so `docs/planning/locks/FEAT-009-v0.9.1.json` holds the same SHA-256 of §1–§12 (checked by `tools/versioning/check_locks.py`). Version 0.9.2 (2026-12-21) changes only paths in §1–§12, after the files moved to the new folder plan, so `docs/planning/locks/FEAT-009-v0.9.2.json` holds the new SHA-256. Version 0.9.3 (2026-12-22) changes only two example ISINs that failed the check digit (front-end point FE-D-14); the changed lines were checked by Claude with the same check-digit code as the engine, and `docs/planning/locks/FEAT-009-v0.9.3.json` holds the new SHA-256. Any later edit is a new version with its reason and a new review.
-- **Readiness:** conditionally ready — the build starts when the two conditions of §10 are met and the partial handoff lines below are closed: the size (OQ-12), the builder walkthrough, the drawn page states (FE-S-01), the approved tokens (FE-D-01) and the mock decision (HO-CT-16).
+- **Approval of the whole spec:** version 0.8.1 approved with conditions on 2026-12-19 (§10), PROVISIONAL. Versions 0.9.0 and 0.9.1 add only the handoff checklist run below and this readiness line; §1–§12 are unchanged, so `docs/planning/locks/FEAT-009-v0.9.1.json` holds the same SHA-256 of §1–§12 (checked by `tools/versioning/check_locks.py`). Version 0.9.2 (2026-12-21) changes only paths in §1–§12, after the files moved to the new folder plan, so `docs/planning/locks/FEAT-009-v0.9.2.json` holds the new SHA-256. Version 0.9.3 (2026-12-22) changes only two example ISINs that failed the check digit (front-end point FE-D-14); the changed lines were checked by Claude with the same check-digit code as the engine, and `docs/planning/locks/FEAT-009-v0.9.3.json` holds the new SHA-256. Version 0.10.0 (2026-12-23, build step 7) adds three decisions to §9 and the current contract version; `docs/planning/locks/FEAT-009-v0.10.0.json` holds the new SHA-256. Any later edit is a new version with its reason and a new review.
+- **Readiness:** ready for the build (2026-12-23, kit step 7, `docs/build/FEAT-009-step7.json`) on the Developer's word "Okay, proceed." (session 0ac93c12) — the same recorded exception as FEAT-236. Closed at step 7: the size (M, PROVISIONAL), the builder walkthrough (the step 7 record), the mock decision (a Dart fake engine, `apps/frontend/test/features/watchlist/feat009_fetch_test.dart`) and the issues. Still open, each with its owner: the success measure (OQ-13, at the release), the drawn page states (FE-S-01) and the approved tokens (FE-D-01) — the screens are approved by the Developer at Stop 1.
 - **Version history:**
   1. 0.1.0 · 2026-12-19 · scaffold from the locked sources (gen_feature_spec.py 1.0.0).
   2. 0.2.0 · 2026-12-19 · pass 1 written (user story, §1) and the outline approved PROVISIONAL — the pilot spec of template 1.0.0.
@@ -558,6 +561,7 @@ All three hold, so no deprecation window is needed.
   17. 0.9.1 · 2026-12-19 · audit round 1: the readiness line names every open handoff line; 2.4, 8.3, 8.4 notes; lock record v0.9.1 (same hash).
   18. 0.9.2 · 2026-12-21 · paths only: the files moved to the new folder plan 2.5.518 (board `design/frontend/stitch/confirmed/watchlist/`, requirements in `docs/planning/`, spec locks in `docs/planning/locks/`); no requirement, criterion or test changed; lock record v0.9.2.
   19. 0.9.3 · 2026-12-22 · two example ISINs had a wrong check digit, so the app's own check (FR-005) would refuse them: the help text example INE601U07238 → INE601U07236 and the Not Found example INE000A00001 → INE000A00006. The locked boards keep the old example; the app shows the valid one (front-end point FE-D-14, the Developer 2026-12-22). Nothing else changed.
+  20. 0.10.0 · 2026-12-23 · build step 7: three decisions in §9 (NSDL alone until FEAT-237; `isinLocked` false in the lookup answer; TC-28 at the request check until FEAT-021), contract 0.5.1 named in §12; the handoff lines 6.1, 6.3, 7.4, 8.4 and 9.2 closed. No criterion, case or copy changed; lock record v0.10.0.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 
@@ -606,14 +610,14 @@ Run 2026-12-19 on spec version 0.9.0, after the approval with conditions; partia
 | 5.5 | Copy final with keys | partial | docs/reviews/fe-design/screen-texts.proposed.json; docs/specs/FEAT-009.md §2 — the copy is final in the spec; localisation keys are given in the build (one locale, English) |
 | 5.6 | Assets exported with naming rule | partial | docs/planning/front-end-gaps-report.html FE-D-08 — the feature uses only the shared icon set; app icon and name are FE-D-08 |
 | 5.7 | Data coverage confirmed | pass | docs/specs/FEAT-009.md §7; design/db/coverage/data-requirements-inventory.csv — every element in the inventory; no new element |
-| 6.1 | Estimate and owner | partial | docs/planning/feature-inventory.csv — owner the Developer; size is '—' until OQ-12 |
+| 6.1 | Estimate and owner | pass | docs/build/FEAT-009-step7.json — owner the Developer; size M (PROVISIONAL, 2026-12-23); the inventory keeps '—' until OQ-12 |
 | 6.2 | Dependencies delivered or dated | pass | docs/specs/FEAT-009.md §4, §9 — the sources: owner, fallback (Offline with Retry); the engine gateway is built with the feature (build order 1) |
-| 6.3 | Contract mock available | partial | contracts/catalog.json HO-CT-16; docs/adr/0003-test-tools.md — a Dart fake from the contract examples is the plan; the separate mock server is open (HO-CT-16) |
+| 6.3 | Contract mock available | pass | apps/frontend/test/features/watchlist/feat009_fetch_test.dart — the Dart fake engine answers in the shape of the contract (lookup.json, problem.json); the engine side uses a fake source (apps/backend/tests/test_feat009_lookup.py) |
 | 6.4 | Test environment and data ready | pass | docs/specs/FEAT-009.md §8; design/integration/fixtures/ — synthetic fixtures; fake source server written with the tests |
 | 6.5 | Technical approach noted | pass | docs/adr/ — no new pattern or library |
 | 6.6 | Rollout plan one line | pass | docs/specs/FEAT-009.md §12 — no flag; ships on; kill switch = new APK, owner the Developer |
 | 6.7 | Operability ready | pass | docs/specs/FEAT-009.md §11, §12; design/backend/errors-logs/ — log lines, in-app alert, runbook in the back-end incident runbook |
-| 6.8 | Contract operations frozen | pass | contracts/openapi.yaml 0.4.3 — both operations exist; no contract change |
+| 6.8 | Contract operations frozen | pass | contracts/openapi.yaml 0.5.1 — both operations exist, unchanged since 0.4.3; no contract change |
 | 6.9 | Domain model current | pass | docs/planning/domain-model.md — no new entity or attribute |
 | 6.10 | Migration plan ready | pass | docs/specs/FEAT-009.md §12 — no schema change |
 | 6.11 | External interfaces registered | pass | docs/planning/interface-requirements.md IR-003 — no new external system |
@@ -623,18 +627,18 @@ Run 2026-12-19 on spec version 0.9.0, after the approval with conditions; partia
 | 7.1 | Security sign-off for high-risk features | pass | docs/specs/FEAT-009.md §10 — AGY reviewed as security reviewer |
 | 7.2 | Privacy sign-off when personal data changes | pass | docs/specs/FEAT-009.md §11 Privacy — not applicable — no personal data |
 | 7.3 | Three amigos agreement | pass | docs/specs/FEAT-009.md §10 — the Developer (product), OpenCode (development) and AGY (test) read and agree |
-| 7.4 | Handoff walkthrough recorded | partial | docs/specs/FEAT-009.md §10 — the live walkthrough with the builder happens when the feature enters the build; attendees, decisions and open points then go into §10 |
+| 7.4 | Handoff walkthrough recorded | pass | docs/build/FEAT-009-step7.json — the builder (Claude) walked the spec at step 7 on 2026-12-23; the decisions are in §9, the open points in the readiness line |
 | 7.5 | Store and legal updates planned | pass | docs/specs/FEAT-009.md §12 — not applicable — no Play form (ADR-0007); no new data or permission |
 | 7.6 | Support and docs planned | pass | docs/specs/FEAT-009.md §12 — the how-to article and release note, owner the Developer, with the feature's pull request |
 | 7.7 | Cost approved | pass | docs/specs/FEAT-009.md §12 — not applicable — 0 money (DC-016) |
 | 8.1 | Reviewer and date recorded | pass | docs/specs/FEAT-009.md header Reviewer, §10 — AGY and OpenCode, not the author; 2026-12-19 |
 | 8.2 | Version and hash recorded | pass | docs/specs/FEAT-009.md §13; lock record — version and hash |
 | 8.3 | Status flipped | partial | docs/specs/FEAT-009.md header Status, §10 Outcome — the header status is Approved (the §10 outcome is approved with conditions), set before this checklist ran; the build waits for the Definition of Ready |
-| 8.4 | Issue and traceability rows created | partial | docs/planning/traceability-matrix.csv; docs/specs/FEAT-009.md §2 — the matrix has one feature row for FEAT-009 naming TC-1 … TC-37; the FRs and their criteria are in the spec §2; the feature issue is created when the feature enters the build |
+| 8.4 | Issue and traceability rows created | pass | docs/planning/traceability-matrix.csv; docs/build/FEAT-009-step7.json — the matrix row FEAT-009 names TC-1 … TC-37; one issue per slice, named in the step 7 record |
 | 8.5 | Checklist version recorded | pass | docs/specs/FEAT-009.md §13 — checklist 1.0.0 |
 | 8.6 | Readiness measured | pass | docs/specs/README.md §12 rule 14 — time in review from the §10 dates; first-time pass share per release |
 | 9.1 | Ticks without evidence | pass | docs/specs/FEAT-009.md §13 — avoided — every line has evidence |
-| 9.2 | File drop handoff | partial | docs/specs/FEAT-009.md §10 — the walkthrough (7.4) is still to come |
+| 9.2 | File drop handoff | pass | docs/build/FEAT-009-step7.json — avoided — the walkthrough (7.4) is recorded |
 | 9.3 | Design still moving | pass | docs/planning/locks/front-end-design-v1.0.0.json — avoided — the board is locked |
 | 9.4 | Silent not-applicable | pass | docs/specs/FEAT-009.md §13 — avoided — every not-applicable has a reason |
 | 9.5 | Contract assumed | pass | contracts/openapi.yaml — avoided — both operations are in the frozen contract |

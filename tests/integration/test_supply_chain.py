@@ -97,7 +97,7 @@ def test_undeclared_and_unused_packages_are_found(monkeypatch):
 
 def test_first_use_date_that_passed_is_found(monkeypatch):
     monkeypatch.setattr(check, "TODAY", datetime.date(2027, 2, 1))
-    assert any("httpx: its first use was due" in p for p in check.check_imports(REC))
+    assert any("openapi-core: its first use was due" in p for p in check.check_imports(REC))
 
 
 def test_expired_or_long_waiver_is_found(monkeypatch):
