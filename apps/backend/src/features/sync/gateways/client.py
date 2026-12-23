@@ -112,6 +112,8 @@ class Caller:
             return self._try(config, page, request, deadline)
         address = str(request.url)
         with self._guard:
+            if len(self._downloads) >= KEPT_ANSWERS:
+                self._downloads = {name: lock for name, lock in self._downloads.items() if lock.locked()}
             download = self._downloads.setdefault(address, threading.Lock())
         if not download.acquire(timeout=deadline.need()):
             raise SourceFailed("timeout", "deadline")

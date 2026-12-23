@@ -229,6 +229,7 @@ def test_FEAT009_only_a_few_answers_are_kept_in_memory():
     for number in range(client.KEPT_ANSWERS + 5):
         caller.get(fast, kept, {"isin": str(number)}, Deadline(5))
     assert len(caller._kept) == client.KEPT_ANSWERS
+    assert len(caller._downloads) <= client.KEPT_ANSWERS
 
 
 def test_FEAT009_kept_answers_have_a_size_limit(monkeypatch):
@@ -333,3 +334,40 @@ def test_FEAT009_a_redirect_to_another_website_does_not_say_where_it_came_from()
     config = dataclasses.replace(CONFIG, headers={"Referer": "https://www.indiabondinfo.nsdl.com/"})
     Caller(httpx.MockTransport(answer)).get(config, PAGE, {"isin": "1"}, Deadline(5))
     assert came_from == ["https://www.indiabondinfo.nsdl.com/", None]
+
+
+@pytest.mark.parametrize("told", ["soon", "Wed, 99 Foo 2026", ""])
+def test_FEAT009_a_wait_that_cannot_be_read_is_one_minute(told):
+    assert client.retry_seconds(told) == client.COOLDOWN_S
+
+
+def test_FEAT009_a_lookup_does_not_wait_past_its_time_for_a_running_download():
+    kept = dataclasses.replace(PAGE, keep_minutes=60)
+    begun, release = threading.Event(), threading.Event()
+
+    def slow(request):
+        begun.set()
+        release.wait(5)
+        return reply({})
+
+    caller = Caller(httpx.MockTransport(slow))
+    first = threading.Thread(target=caller.get, args=(CONFIG, kept, {"isin": "1"}, Deadline(5)))
+    first.start()
+    try:
+        assert begun.wait(5)
+        with pytest.raises(SourceFailed) as failed:
+            caller.get(CONFIG, kept, {"isin": "1"}, Deadline(0.1))
+        assert (failed.value.kind, failed.value.field) == ("timeout", "deadline")
+    finally:
+        release.set()
+        first.join(5)
+
+
+def test_FEAT009_a_not_found_answer_is_not_kept():
+    kept = dataclasses.replace(PAGE, keep_minutes=60)
+    config = dataclasses.replace(CONFIG, not_found_status=404, not_found_text="none")
+    site = Website(lambda request: httpx.Response(404, content=b"none"))
+    caller = Caller(httpx.MockTransport(site))
+    for _ in range(2):
+        assert caller.get(config, kept, {"isin": "1"}, Deadline(5)).status == 404
+    assert len(site.calls) == 2
