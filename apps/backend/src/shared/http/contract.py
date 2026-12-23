@@ -1,6 +1,6 @@
 import json
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from functools import cache, lru_cache
 from pathlib import Path
 from typing import Any
@@ -50,8 +50,11 @@ def typed(name: str, value: str, kind: object) -> object:
     return value.upper() if name == "isin" else value
 
 
-def check_query(operation: str, query: Mapping[str, str]) -> dict[str, Any]:
+def check_query(operation: str, query: Mapping[str, Sequence[str]]) -> dict[str, Any]:
+    twice = [(f"query:/{name}", "does not meet the rule: once") for name, sent in query.items() if len(sent) != 1]
+    if twice:
+        raise ValidationFailed(errors=sorted(twice)[:MAX_ERRORS])
     known = operations().get(operation, {}).get("query", {}).get("properties", {})
-    values = {name: typed(name, value, known.get(name, {}).get("type")) for name, value in query.items()}
+    values = {name: typed(name, sent[0], known.get(name, {}).get("type")) for name, sent in query.items()}
     check(operation, "query", values)
     return values

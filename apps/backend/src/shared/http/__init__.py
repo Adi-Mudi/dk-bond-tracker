@@ -27,9 +27,10 @@ def create_app(nonce: str) -> Flask:
     @app.before_request
     def check_caller() -> None:
         g.request_id, g.started = new_ulid(), time.monotonic()
+        log.request_id.set(g.request_id)
         sent = request.headers.get("X-DKBT-Nonce")
         if matches(sent, nonce):
-            g.query = check_query(request.endpoint, request.args) if request.endpoint else {}
+            g.query = check_query(request.endpoint, request.args.to_dict(flat=False)) if request.endpoint else {}
             return
         log.event(
             "auth_failed",

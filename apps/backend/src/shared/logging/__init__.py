@@ -9,6 +9,7 @@ import logging.handlers
 import re
 import time
 import traceback
+from contextvars import ContextVar
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -46,6 +47,7 @@ EVENTS = {
     "source_drift": ("WARNING", {"source", "selector"}),
     "job_finished": ("INFO", {"jobId", "jobType", "durationMs", "counts"}),
 }
+request_id: ContextVar[str | None] = ContextVar("request_id", default=None)
 _log = logging.getLogger("engine")
 
 
@@ -70,6 +72,8 @@ class JsonLines(logging.Formatter):
             "service": "engine",
             "logSchema": 1,
         }
+        if request_id.get():
+            row["requestId"] = request_id.get()
         row.update(getattr(record, "fields", {}))
         return json.dumps(clean(row), ensure_ascii=False)
 

@@ -27,6 +27,6 @@ class WatchlistService:
         if found is None:
             return Lookup(isin)
         fetched_at = dt.datetime.now(dt.UTC)
-        with closing(self._database.connect()) as conn:
+        with closing(self._database.connect(read_only=True)) as conn:
             duplicate, broker = repository.saved_entry(conn, isin)
         return Lookup(isin, found, duplicate, broker, fetched_at)

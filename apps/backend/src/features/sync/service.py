@@ -1,4 +1,5 @@
 import concurrent.futures as cf
+import contextvars
 import time
 from collections.abc import Callable, Mapping
 
@@ -83,7 +84,8 @@ class Round:
 
     def _send(self, names: list[str], subject: Subject) -> None:
         for name in names:
-            self._waiting[self._pool.submit(self._ask, name, subject, self._deadline)] = name
+            context = contextvars.copy_context()
+            self._waiting[self._pool.submit(context.run, self._ask, name, subject, self._deadline)] = name
 
     def _collect(self) -> None:
         done, _ = cf.wait(self._waiting, timeout=self._time_left(), return_when=cf.FIRST_COMPLETED)

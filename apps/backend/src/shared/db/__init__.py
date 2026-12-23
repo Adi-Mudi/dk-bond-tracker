@@ -45,11 +45,13 @@ class Database:
         finally:
             part.unlink(missing_ok=True)
 
-    def connect(self) -> sqlite3.Connection:
+    def connect(self, read_only: bool = False) -> sqlite3.Connection:
         """The only way to the file: it must exist, and every connection gets the settings of connection_pragmas.sql."""
         conn = sqlite3.connect(f"{self.file.absolute().as_uri()}?mode=rw", uri=True, isolation_level=None)
         try:
             migrate.connection_pragmas(conn, str(self.changelog))
+            if read_only:
+                conn.execute("PRAGMA query_only = ON")
         except BaseException:
             conn.close()
             raise
