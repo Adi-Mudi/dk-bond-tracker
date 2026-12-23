@@ -1,0 +1,86 @@
+import datetime as dt
+
+import httpx
+import pytest
+from backend.src.features.sync.rules import SourceFailed, Subject, moment
+from sources import SAMPLES, ask, engine
+
+SUBJECT = Subject("INE053F09EO6", "INDIAN RAILWAY FINANCE CORPORATION LIMITED")
+FILES = {"pressreleases": "press.xml", "notifications": "notifications.xml", "sebirss": "news.xml"}
+XML = {"Content-Type": "text/xml"}
+NAMES = ["rbi", "sebi"]
+
+
+def website(name):
+    def answer(request):
+        file = next(file for part, file in FILES.items() if part in str(request.url))
+        return httpx.Response(200, content=(SAMPLES / name / file).read_bytes(), headers=XML)
+
+    return answer
+
+
+def feed(name, title="News", date="23 Dec 2026 10:00:00 +0530", link=None, before=""):
+    link = link or engine(name).config.field("link_start") + "a"
+    item = f"<item><title>{title}</title><link>{link}</link><pubDate>{date}</pubDate></item>" if title else ""
+    page = f"{before}<rss><channel><title>Feed</title>{item}</channel></rss>"
+    return lambda request: httpx.Response(200, text=page, headers=XML)
+
+
+@pytest.mark.parametrize(("name", "count"), [("rbi", 20), ("sebi", 30)])
+def test_FEAT237_every_news_item_is_read(name, count):
+    facts, _ = ask(name, SUBJECT, website(name))
+    assert len(facts.news) == count
+    assert all(item.title and item.link.startswith("https://") and item.published_at for item in facts.news)
+    assert not any("&#" in item.title for item in facts.news)
+    assert facts.isin is None
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_FEAT237_news_about_the_company_is_marked(name):
+    facts, _ = ask(name, SUBJECT, feed(name, "Order on Indian Railway Finance Corporation Ltd"))
+    assert facts.news[0].names_company
+    facts, _ = ask(name, Subject(SUBJECT.isin), feed(name))
+    assert not facts.news[0].names_company
+
+
+@pytest.mark.parametrize("name", NAMES)
+@pytest.mark.parametrize(
+    "case",
+    [
+        {"title": ""},
+        {"date": "soon"},
+        {"link": "https://example.org/a"},
+        {"before": "<!DOCTYPE rss [<!ENTITY a 'b'>]>"},
+    ],
+)
+def test_FEAT237_a_strange_feed_is_layout_changed(name, case):
+    with pytest.raises(SourceFailed) as failed:
+        ask(name, SUBJECT, feed(name, **case))
+    assert failed.value.kind == "layout_changed"
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_FEAT237_the_hidden_mark_at_the_start_of_a_feed_is_skipped(name):
+    facts, _ = ask(name, SUBJECT, feed(name, before="\ufeff"))
+    assert facts.news[0].title == "News"
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_FEAT237_a_broken_feed_is_layout_changed(name):
+    with pytest.raises(SourceFailed) as failed:
+        ask(name, SUBJECT, lambda request: httpx.Response(200, text="<rss><item>", headers=XML))
+    assert failed.value.kind == "layout_changed"
+
+
+@pytest.mark.parametrize(
+    ("written", "read"),
+    [
+        ("Wed, 23 Dec 2026 15:40:00", dt.datetime(2026, 12, 23, 10, 10, tzinfo=dt.UTC)),
+        ("23 Dec 2026 14:00:05 +0530", dt.datetime(2026, 12, 23, 8, 30, 5, tzinfo=dt.UTC)),
+        ("Wed, 23 Dec 2026 10:00:00 GMT", dt.datetime(2026, 12, 23, 10, 0, tzinfo=dt.UTC)),
+        ("22 Dec, 2026 +0530", dt.date(2026, 12, 22)),
+        ("", None),
+    ],
+)
+def test_FEAT237_times_are_read_as_india_time_unless_a_zone_is_written(written, read):
+    assert moment(written) == read

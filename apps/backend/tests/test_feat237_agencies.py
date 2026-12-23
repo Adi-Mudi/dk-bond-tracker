@@ -1,0 +1,175 @@
+import datetime as dt
+import json
+from decimal import Decimal
+
+import httpx
+import pytest
+from backend.src.features.sync.rules import Rating, SourceFailed, Subject
+from sources import SAMPLES, ask, engine
+
+SHRIRAM = Subject("INE721A07NU1", "SHRIRAM FINANCE LTD")
+MUTHOOT = Subject("INE05F407EC8", "MUTHOOT MERCANTILE LIMITED")
+SATIN = Subject("INE836B07881", "SATIN CREDITCARE NETWORK LIMITED")
+PAGES = {
+    "crisil": {"rating_sme_listing": "company.json", "RatingDocs": "document.html"},
+    "indiaratings": {
+        "GetSearch": "search.json",
+        "GetIssuerPressReleases": "releases.json",
+        "GetPressreleaseData": "release.json",
+    },
+    "acuite": {"company-search": "company.json", "latest-intrument": "instruments.html"},
+    "care": {"rating-list": "shriram.json"},
+    "icra": {"GetRatingCompanys": "companies.json", "RatingDetails": "company.html"},
+}
+SUBJECTS = {"crisil": SHRIRAM, "indiaratings": SHRIRAM, "acuite": MUTHOOT, "care": SHRIRAM, "icra": SATIN}
+NOBODY = {
+    "crisil": b"",
+    "indiaratings": b'{"issuerList": []}',
+    "acuite": b"[]",
+    "care": b'{"items": []}',
+    "icra": b"[]",
+}
+
+
+def body(name, file):
+    return (SAMPLES / name / file).read_bytes()
+
+
+def website(name, change=None):
+    def answer(request):
+        file = next(file for part, file in PAGES[name].items() if part in str(request.url))
+        content = body(name, file)
+        kind = "application/json" if file.endswith("json") else "text/html"
+        if change:
+            content = change(file, content)
+        return httpx.Response(200, content=content, headers={"Content-Type": kind})
+
+    return answer
+
+
+def failure(name, answer, subject=None):
+    with pytest.raises(SourceFailed) as failed:
+        ask(name, subject or SUBJECTS[name], answer)
+    return failed.value
+
+
+@pytest.mark.parametrize(
+    ("name", "agency", "rated_on"),
+    [("crisil", "crisil", dt.date(2026, 12, 17)), ("indiaratings", "indiaRatings", dt.date(2026, 4, 10))],
+)
+def test_FEAT237_an_agency_with_a_bond_table_gives_that_bond(name, agency, rated_on):
+    facts, _ = ask(name, SHRIRAM, website(name))
+    assert (facts.isin, facts.coupon_percent) == (SHRIRAM.isin, Decimal("9.03"))
+    assert (facts.start_on, facts.maturity_on) == (dt.date(2018, 7, 12), dt.date(2028, 7, 12))
+    assert facts.ratings == (Rating("AAA", agency, "Stable", rated_on),)
+
+
+def test_FEAT237_acuite_gives_rating_and_listing_of_the_bond():
+    facts, site = ask("acuite", MUTHOOT, website("acuite"))
+    assert facts.ratings == (Rating("A-", "acuite", "Stable", dt.date(2026, 12, 8)),)
+    assert (facts.isin, facts.listing_status, facts.issuer_type) == (MUTHOOT.isin, "listed", "ncd")
+    assert site.calls[1].url.params["company_code"] == "39770"
+
+
+@pytest.mark.parametrize(
+    ("name", "rating"),
+    [
+        ("care", Rating("AAA", "care", "Stable", dt.date(2026, 5, 14))),
+        ("icra", Rating("A", "icra", "Stable")),
+    ],
+)
+def test_FEAT237_a_rating_of_the_company_is_not_shown_as_a_fact_of_the_bond(name, rating):
+    facts, _ = ask(name, SUBJECTS[name], website(name))
+    assert facts.isin is None
+    assert facts.ratings == (rating,)
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_FEAT237_an_unknown_company_is_not_found(name):
+    kind = {"Content-Type": "application/json"}
+    facts, _ = ask(name, SUBJECTS[name], lambda request: httpx.Response(200, content=NOBODY[name], headers=kind))
+    assert facts is None
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_FEAT237_a_similar_name_is_never_taken(name):
+    subject = Subject(SUBJECTS[name].isin, SUBJECTS[name].company.split()[0] + " HOUSING LIMITED")
+    facts, site = ask(name, subject, website(name))
+    assert facts is None
+    assert all(next(iter(PAGES[name])) in str(call.url) for call in site.calls)
+
+
+@pytest.mark.parametrize("name", ["crisil", "indiaratings", "acuite"])
+def test_FEAT237_a_bond_that_the_agency_does_not_name_is_not_found(name):
+    assert ask(name, Subject("INE000A00006", SUBJECTS[name].company), website(name))[0] is None
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_FEAT237_without_a_company_name_the_engine_says_what_is_missing(name):
+    found = failure(name, website(name), Subject("INE721A07NU1"))
+    assert (found.kind, found.field) == ("config_error", "company name")
+
+
+@pytest.mark.parametrize("name", PAGES)
+@pytest.mark.parametrize(("status", "kind"), [(403, "blocked"), (404, "layout_changed"), (500, "server_error")])
+def test_FEAT237_a_refused_or_broken_agency_is_named(name, status, kind):
+    assert failure(name, lambda request: httpx.Response(status)).kind == kind
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_FEAT237_a_renamed_company_field_is_layout_changed(name):
+    old = engine(name).config.field("issuer_name" if name == "indiaratings" else "company")
+    first = next(iter(PAGES[name].values()))
+    found = failure(
+        name, website(name, lambda file, b: b.replace(f'"{old}"'.encode(), b'"other"') if file == first else b)
+    )
+    assert (found.kind, found.field) == ("layout_changed", old)
+
+
+@pytest.mark.parametrize(
+    ("name", "file", "old"),
+    [
+        ("crisil", "document.html", b"Coupon"),
+        ("indiaratings", "release.json", b"Coupon"),
+        ("acuite", "instruments.html", b"Rating"),
+        ("icra", "company.html", b"Ratings"),
+    ],
+)
+def test_FEAT237_a_renamed_table_column_is_layout_changed(name, file, old):
+    found = failure(name, website(name, lambda one, b: b.replace(old, b"Other") if one == file else b))
+    assert (found.kind, found.field) == ("layout_changed", "columns")
+
+
+def test_FEAT237_crisil_takes_the_document_of_the_company_not_of_a_trust():
+    rows = json.loads(body("crisil", "company.json"))["docs"]
+    assert "Trust" in rows[0]["ratingFileName"]
+    _, site = ask("crisil", SHRIRAM, website("crisil"))
+    assert "ShriramFinanceLimited" in str(site.calls[1].url)
+
+
+def test_FEAT237_a_name_with_and_is_asked_in_both_spellings():
+    empty = {"Content-Type": "application/json"}
+    subject = Subject("INE774D07AB1", "MAHINDRA & MAHINDRA FINANCIAL SERVICES LTD")
+    _, site = ask("crisil", subject, lambda request: httpx.Response(200, headers=empty))
+    asked = [json.loads(call.url.params["filters"])["company_name"] for call in site.calls]
+    assert asked == [
+        "MAHINDRA & MAHINDRA FINANCIAL SERVICES Limited",
+        "MAHINDRA and MAHINDRA FINANCIAL SERVICES Limited",
+    ]
+
+
+@pytest.mark.parametrize(
+    "rows", [b"<tr><td>NA</td><td>NA</td></tr>", b"<tr><td>Commercial Paper</td><td>[ICRA]A1+</td></tr>"]
+)
+def test_FEAT237_icra_without_a_bond_rating_is_not_found(rows):
+    page = b"<table><tr><th>Instrument</th><th>Ratings</th></tr>" + rows + b"</table>"
+    assert ask("icra", SATIN, website("icra", lambda file, b: page if file == "company.html" else b))[0] is None
+
+
+def test_FEAT237_a_withdrawn_rating_gives_the_dates_but_no_grade():
+    def withdrawn(file, content):
+        return content.replace(b"Crisil AAA/Stable", b"Withdrawn") if file == "document.html" else content
+
+    facts, _ = ask("crisil", SHRIRAM, website("crisil", withdrawn))
+    assert facts.ratings == ()
+    assert facts.maturity_on == dt.date(2028, 7, 12)
