@@ -1,0 +1,58 @@
+import argparse
+import dataclasses
+import logging
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "apps"))
+
+
+def main():
+    from backend.src.features.sync.gateways import load_engines
+    from backend.src.features.sync.gateways.client import Caller
+    from backend.src.features.sync.rules import SourceFailed, Subject
+
+    words = argparse.ArgumentParser()
+    words.add_argument("source")
+    words.add_argument("--isin", action="append", default=[])
+    given = words.parse_args()
+    logging.getLogger("engine").addHandler(logging.NullHandler())
+    found = load_engines()
+    names = list(found.ready) if given.source == "all" else [given.source]
+    bad = 0
+    for name in names:
+        if name not in found.ready:
+            print(f"FAIL {name}: {found.broken.get(name, 'no such engine')}")
+            bad += 1
+            continue
+        engine, caller = found.ready[name], Caller()
+        check = engine.config.check
+        subjects = [Subject(isin) for isin in given.isin] or [Subject(check["isin"], check.get("company"))]
+        for subject in subjects:
+            started = time.monotonic()
+            try:
+                facts = engine.look_up(subject, caller)
+            except SourceFailed as failure:
+                print(f"FAIL {name} {subject.isin}: {failure}")
+                bad += 1
+                continue
+            seconds = time.monotonic() - started
+            if facts is None:
+                print(f"{'NOT FOUND' if given.isin else 'FAIL'} {name} {subject.isin} {seconds:.1f}s")
+                bad += not given.isin
+                continue
+            values = {k: v for k, v in dataclasses.asdict(facts).items() if v not in (None, ())}
+            print(f"FOUND {name} {subject.isin} {seconds:.1f}s")
+            for key, value in values.items():
+                print(f"  {key}: {value}")
+            for key, want in () if given.isin else check["expect"].items():
+                same = str(getattr(facts, key)) == str(want)
+                bad += not same
+                print(f"  {'pass' if same else 'FAIL'} {key}")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

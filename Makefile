@@ -7,7 +7,7 @@ VENV ?= $(CURDIR)/.venv
 PY := $(VENV)/bin/python -B
 export PYTHONDONTWRITEBYTECODE := 1
 C := --config apps/backend/pyproject.toml
-.PHONY: setup run test coverage security lint format check guards build sync mock
+.PHONY: setup run test coverage security lint format check guards build sync mock source-check
 
 setup:   ## check the tools and install the locked packages
 	bash config/scripts/setup.sh
@@ -21,6 +21,8 @@ coverage: ## at least 80% of the lines changed since feat are tested
 	COVERAGE_FILE=tmp/.coverage $(PY) -m pytest -q apps/backend/tests --cov=apps/backend/src --cov-report=json:tmp/engine-coverage.json --cov-report=
 	$(APP_TEST) --coverage --coverage-path=../../tmp/app-coverage.info
 	$(PY) config/scripts/check_coverage.py $$(git merge-base origin/feat HEAD) tmp/engine-coverage.json tmp/app-coverage.info
+source-check:   ## ask the real websites: make source-check SOURCE=indiabondinfo (or all)
+	$(PY) config/scripts/source_check.py $(or $(SOURCE),all)
 security:   ## weak packages, forgotten keys, workflow files
 	bash config/scripts/security.sh
 
