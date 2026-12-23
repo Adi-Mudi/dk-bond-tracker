@@ -191,10 +191,8 @@ class _DkBondAlertAppState extends State<DkBondAlertApp> {
     builder: (context, pages) => FutureBuilder<String>(
       future: _start,
       builder: (context, state) {
-        if (state.connectionState != ConnectionState.done) {
-          return const StartPage();
-        }
-        if (state.hasError) {
+        final ready = state.connectionState == ConnectionState.done;
+        if (ready && state.hasError) {
           return FaultPage(
             onRetry: () => setState(() {
               _start = widget.startEngine();
@@ -204,8 +202,9 @@ class _DkBondAlertAppState extends State<DkBondAlertApp> {
         // Only a debug build on the Developer's phone can leave the lock out; a release build never does.
         const noLock =
             kDebugMode && bool.fromEnvironment('DKBT_TEST_WITHOUT_LOCK');
-        if (noLock) return pages!;
-        return AppLock(unlock: widget.unlock, child: pages!);
+        final page = ready ? pages! : const StartPage();
+        if (noLock) return page;
+        return AppLock(unlock: widget.unlock, child: page);
       },
     ),
   );

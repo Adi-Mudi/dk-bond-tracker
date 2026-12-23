@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app/core/widgets/app_frame.dart';
+import 'package:app/core/widgets/app_lock.dart';
 import 'package:app/core/widgets/start_page.dart';
 import 'package:app/main.dart';
 import 'package:flutter/services.dart';
@@ -26,6 +27,53 @@ void main() {
     engine.complete('0.5.1+any');
     await tester.pumpAndSettle();
     expect(find.byType(AppFrame), findsOneWidget);
+  });
+
+  testWidgets('the lock asks at once, while the engine is still starting', (
+    tester,
+  ) async {
+    final engine = Completer<String>();
+    final owner = Completer<bool>();
+    var asked = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        child: DkBondAlertApp(
+          startEngine: () => engine.future,
+          unlock: (_, {required tapped}) {
+            asked++;
+            return owner.future;
+          },
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(asked, 1);
+    expect(find.byType(LockPage), findsOneWidget);
+    engine.complete('1.0.0');
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(LockPage), findsOneWidget);
+    expect(find.byType(AppFrame), findsNothing);
+    owner.complete(true);
+    await tester.pumpAndSettle();
+    expect(asked, 1);
+    expect(find.byType(LockPage), findsNothing);
+    expect(find.byType(AppFrame), findsOneWidget);
+  });
+
+  testWidgets('a failed start is shown even when the app is locked', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        child: DkBondAlertApp(
+          startEngine: () async => throw Exception('no'),
+          unlock: (_, {required tapped}) async => false,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(FaultPage), findsOneWidget);
   });
 
   testWidgets('a failed start can be tried again', (tester) async {
