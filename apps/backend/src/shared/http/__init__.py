@@ -7,6 +7,7 @@ from flask import Flask, Response, g, request
 
 from backend.src.shared import logging as log
 from backend.src.shared.errors import AuthRequired
+from backend.src.shared.http.contract import check_query
 from backend.src.shared.http.errors import add_error_handler
 from backend.src.shared.http.nonce import matches
 
@@ -28,6 +29,7 @@ def create_app(nonce: str) -> Flask:
         g.request_id, g.started = new_ulid(), time.monotonic()
         sent = request.headers.get("X-DKBT-Nonce")
         if matches(sent, nonce):
+            g.query = check_query(request.endpoint, request.args) if request.endpoint else {}
             return
         log.event(
             "auth_failed",

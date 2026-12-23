@@ -1,7 +1,7 @@
 """FEAT-009 ISIN lookup + Fetch — the engine half of the acceptance tests (docs/specs/FEAT-009.md §8).
 
-Written first (kit step 7.4): every test fails today under xfail(strict=True) because the engine has no lookupIsin
-route and no source gateway yet. The build (steps 10-13) removes the marks one slice at a time.
+Written first (kit step 7.4), before the engine had the lookupIsin route. These cases follow ONE website, NSDL, from the
+request to the answer: the other eleven are switched off here. test_feat009_combine.py tests the twelve together.
 
 The fake sources are an httpx.MockTransport handed to build(); nothing leaves the computer. The screen half of the
 cases (the app's states, chips, field message, wait message, one lookup at a time, the 401 resend) is in
@@ -13,6 +13,8 @@ import json
 import sqlite3
 import sys
 import time
+from contextlib import contextmanager
+from dataclasses import replace
 from pathlib import Path
 
 import httpx
@@ -24,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "apps"), str(ROOT / "tools/db-changelog")]
 
 from backend.src.app import build
+from backend.src.features.sync.gateways import Engines, load_engines
 from backend.src.shared import logging as log
 from backend.src.shared.config import Settings
 
@@ -43,8 +46,19 @@ FACTS = (
     "creditDay",
     "listingStatus",
 )
-NOT_BUILT = pytest.mark.xfail(strict=True, reason="FEAT-009 is not built yet: no lookupIsin route, no source gateway")
-pytestmark = NOT_BUILT
+
+
+@pytest.fixture(autouse=True)
+def only_nsdl(monkeypatch):
+    ready = {"nsdl": load_engines().ready["nsdl"]}
+    monkeypatch.setattr("backend.src.app.load_engines", lambda: Engines(ready, {}))
+    return ready["nsdl"]
+
+
+def move_nsdl(monkeypatch, only_nsdl, base_url):
+    pages = {name: replace(page, base_url=base_url) for name, page in only_nsdl.config.pages.items()}
+    moved = replace(only_nsdl, config=replace(only_nsdl.config, pages=pages))
+    monkeypatch.setattr("backend.src.app.load_engines", lambda: Engines({"nsdl": moved}, {}))
 
 
 class Sources:
@@ -64,19 +78,27 @@ class Sources:
         return self.answer(request)
 
 
-@pytest.fixture
-def engine(tmp_path):
-    """The engine with this test's fake sources; yields (client, headers, sources, folder)."""
+@contextmanager
+def started(folder):
     sources = Sources()
-    log.start(tmp_path, "INFO")
+    log.start(folder, "INFO")
     app = build(
-        Settings.from_env({"DKBT_DATA_DIR": str(tmp_path)}),
+        Settings.from_env({"DKBT_DATA_DIR": str(folder)}),
         CHANGELOG,
         transport=httpx.MockTransport(sources),
     )
-    nonce = (tmp_path / "run/nonce").read_text()
-    yield app.test_client(), {"X-DKBT-Nonce": nonce}, sources, tmp_path
-    log.stop()
+    nonce = (folder / "run/nonce").read_text()
+    try:
+        yield app.test_client(), {"X-DKBT-Nonce": nonce}, sources, folder
+    finally:
+        log.stop()
+
+
+@pytest.fixture
+def engine(tmp_path, only_nsdl):
+    """The engine with this test's fake sources; yields (client, headers, sources, folder)."""
+    with started(tmp_path) as running:
+        yield running
 
 
 def lines(folder: Path) -> list[dict]:
@@ -211,24 +233,20 @@ def test_FEAT009_XC4_TC25_the_problem_never_names_the_isin_or_the_host(engine):
     assert FOUND not in text and "nsdl" not in text.lower()
 
 
-def test_FEAT009_XC5_TC26_a_plain_http_address_is_refused(engine, monkeypatch):
-    from backend.src.features.sync.gateways import nsdl
-
-    monkeypatch.setattr(nsdl, "ENDPOINT", nsdl.ENDPOINT.replace("https://", "http://", 1))
-    client, headers, sources, folder = engine
-    assert lookup(client, headers, FOUND).status_code == 502
-    assert sources.calls == []
-    assert events(folder, "source_blocked")[0]["source"] == "NSDL"
+def test_FEAT009_XC5_TC26_a_plain_http_address_is_refused(tmp_path, monkeypatch, only_nsdl):
+    move_nsdl(monkeypatch, only_nsdl, "http://nsdl.com")
+    with started(tmp_path) as (client, headers, sources, folder):
+        assert lookup(client, headers, FOUND).status_code == 502
+        assert sources.calls == []
+        assert events(folder, "source_blocked")[0]["source"] == "nsdl"
 
 
-def test_FEAT009_XC5_TC26_a_host_outside_the_allow_list_is_refused(engine, monkeypatch):
-    from backend.src.features.sync.gateways import nsdl
-
-    monkeypatch.setattr(nsdl, "ENDPOINT", "https://example.org/web/api/v1/participant/search")
-    client, headers, sources, folder = engine
-    assert lookup(client, headers, FOUND).status_code == 502
-    assert sources.calls == []
-    assert events(folder, "source_blocked")
+def test_FEAT009_XC5_TC26_a_host_outside_the_allow_list_is_refused(tmp_path, monkeypatch, only_nsdl):
+    move_nsdl(monkeypatch, only_nsdl, "https://example.org")
+    with started(tmp_path) as (client, headers, sources, folder):
+        assert lookup(client, headers, FOUND).status_code == 502
+        assert sources.calls == []
+        assert events(folder, "source_blocked")[0]["source"] == "nsdl"
 
 
 def test_FEAT009_XC6_TC27_no_nonce_is_401_and_no_source_call(engine):
@@ -356,9 +374,9 @@ def test_FEAT009_edge12_a_lookup_stores_nothing(engine):
 def test_FEAT009_contract_names_the_operation():
     spec = yaml.safe_load((ROOT / "contracts/openapi.yaml").read_text(encoding="utf-8"))
     assert spec["paths"]["/watch/lookup"]["get"]["operationId"] == "lookupIsin"
-    from backend.src.features.watchlist import routes  # the route module the build adds
+    from backend.src.features.watchlist import controller
 
-    assert routes.OPERATIONS == {"lookupIsin": ("GET", "/watch/lookup")}
+    assert controller.OPERATIONS == {"lookupIsin": ("GET", "/watch/lookup")}
 
 
 def test_FEAT009_XC3_a_gzip_page_over_the_cap_after_decoding_is_502(engine):
@@ -459,7 +477,7 @@ def test_FEAT009_edge10_empty_and_absent_source_values_are_null(engine):
 def test_FEAT009_edge11_a_29_february_maturity(engine):
     client, headers, sources, _ = engine
     record = json.loads(FIXTURE.read_text(encoding="utf-8"))
-    record["data"][0]["isin_description__value"] = '"WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED OCD 29FE28 FVRS100"'
+    record["data"][0]["isin_description__value"] = '"WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED OCD 29FB28 FVRS100"'
     sources.answer = lambda request: httpx.Response(200, json=record)
     assert lookup(client, headers, FOUND).get_json()["maturityDate"] == "2028-02-29"
 
@@ -478,7 +496,7 @@ def test_FEAT009_AC8_TC20_a_restarted_engine_refuses_the_old_nonce_then_answers(
     assert len(sources.calls) == 1
 
 
-def test_FEAT009_AC7_a_short_source_wait_is_waited_out(engine):
+def test_FEAT009_AC7_a_short_source_wait_is_waited_out(engine, quick_waits):
     """A source 429 whose Retry-After fits the deadline is waited out and asked once more (3.4)."""
     client, headers, sources, _ = engine
     sources.answer = lambda request: (
@@ -486,7 +504,6 @@ def test_FEAT009_AC7_a_short_source_wait_is_waited_out(engine):
         if len(sources.calls) == 1
         else httpx.Response(200, content=FIXTURE.read_bytes(), headers={"Content-Type": "application/json"})
     )
-    started = time.monotonic()
     assert lookup(client, headers, FOUND).get_json()["state"] == "found"
-    assert 2.0 <= time.monotonic() - started < 5.0
+    assert 2 in quick_waits
     assert len(sources.calls) == 2

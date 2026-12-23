@@ -142,6 +142,13 @@
    "author": "contract-upgrade lane (CR-API-13; the Developer's answers of 2026-12-20, final signature at step 6.2)",
    "change": "CR-API-13 (2026-12-20, the Developer's answers FE-S-19): Google Drive backup. New operations startDriveConnect, disconnectDrive, listBackups, createBackup, restoreBackup, setExtraLock, removeExtraLock and checkExtraLock (58 operations, 48 paths, 13 tags); new schemas backup, backup-list, backup-result, restore-result and extra-lock-check; new read-only field prefs.extraLockOn. Restore is refused as soon as one bond or goal is saved. No operation deletes, exports or shares a backup. restoreBackup and the other backup operations have one error code per cause (driveNotConnected, appNotEmpty, appUpdateRequired, backupDamaged, backupPasswordWrong); prefs also gets driveEmailAddress and lastEmailSentAt, which the approved pages show. This change itself is additive; the entry is marked breaking because release 0.5.0 as a whole is breaking (CR-API-12 renames the state settled to matured).",
    "breaking": true
+  },
+  {
+   "version": "0.6.0",
+   "date": "2026-12-23",
+   "author": "contract-upgrade lane (CR-API-19; the Developer's order of 2026-12-23, final signature at the end)",
+   "change": "CR-API-19 (2026-12-23, the Developer: twelve websites, one engine each, one combined answer; FEAT-009): PayoutCycle has two more values, halfYearly and atMaturity, because many listed bonds pay twice a year or only at maturity. New shared type SourceCode (the 12 websites, NSDL India Bond Info added). The lookup answer has two more fields: factSources names the website that gave each fact and fetchedAt is the time of the answer (DS-06). Texts: duplicateInWatchlist says what lookupIsin can know (it has no broker input). No path, request field, bound or error code changed.",
+   "breaking": false
   }
  ],
  "rules": "Contract semver: additive = MINOR; breaking (remove/rename field, tighten type, change error shape) = MAJOR + deprecation window (IR.7 / NFR.9). Every entry re-opens its proving tests before release (NFR.9). Deprecation window = minimum 12 months before removal (AGY F-CHK-11). Pre-1.0 exception (SemVer §4, approved by the Developer 2026-12-17, HO-CT-12): while the contract is 0.y.z a breaking change may ship in a MINOR bump when its entry is marked breaking: true; CI (contract-lint oasdiff step) accepts it only on that condition."

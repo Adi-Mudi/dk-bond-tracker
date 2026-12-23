@@ -1,0 +1,184 @@
+import datetime as dt
+import json
+import threading
+import time
+from dataclasses import replace
+from decimal import Decimal, InvalidOperation
+
+import httpx
+import pytest
+from backend.src.features.sync import service as sync
+from backend.src.features.sync.gateways import load_engines
+from backend.src.features.sync.gateways.client import Caller
+from backend.src.features.sync.rules import Rating, SourceFacts, SourceFailed, merge
+from backend.src.features.sync.service import SyncService
+from backend.src.shared.errors import RateLimited, UpstreamFailed
+from sources import SAMPLES, reply
+
+ISIN = "INE002Z08143"
+READY = load_engines().ready
+FACTS = [name for name, one in READY.items() if one.config.role == "facts"]
+RATERS = [name for name, one in READY.items() if one.config.role == "ratings"]
+NEWS = [name for name, one in READY.items() if one.config.role == "news"]
+KINDS = ["unreachable", "timeout", "server_error", "rate_limited", "blocked", "layout_changed", "config_error"]
+
+
+def bond(name, **values):
+    return SourceFacts(source=READY[name].config.code, **({"isin": ISIN, "company": f"{name} Limited"} | values))
+
+
+def joined(answers):
+    asked = {}
+
+    def fake(name):
+        def fetch(subject, session):
+            asked[name] = subject
+            answer = answers.get(name)
+            if callable(answer):
+                answer = answer()
+            if isinstance(answer, Exception):
+                raise answer
+            return None if answer is None else {"facts": answer}
+
+        return replace(READY[name], fetch=fetch, read=lambda pages, subject, config: pages["facts"])
+
+    return SyncService({name: fake(name) for name in READY}, Caller(None)), asked
+
+
+def everyone(**changed):
+    return {name: bond(name) for name in FACTS + RATERS} | changed
+
+
+def test_FEAT009_the_twelve_websites_have_their_roles():
+    assert FACTS == ["indiabondinfo", "nsdl", "cdsl", "nse", "bse"]
+    assert RATERS == ["crisil", "acuite", "icra", "care", "indiaratings"]
+    assert NEWS == ["rbi", "sebi"]
+
+
+def test_FEAT009_a_lookup_asks_the_ten_websites_with_bond_facts_and_gives_the_company_to_the_agencies():
+    service, asked = joined(everyone())
+    assert service.look_up(ISIN).facts.company == "indiabondinfo Limited"
+    assert sorted(asked) == sorted(FACTS + RATERS)
+    assert {asked[name].company for name in FACTS} == {None}
+    assert {asked[name].company for name in RATERS} <= {"indiabondinfo Limited", "nsdl Limited"}
+
+
+@pytest.mark.parametrize("name", FACTS + RATERS)
+@pytest.mark.parametrize("fault", [*KINDS, "bug"])
+def test_FEAT009_one_failing_website_never_stops_the_answer(name, fault):
+    failure = InvalidOperation() if fault == "bug" else SourceFailed(fault)
+    service, asked = joined(everyone(**{name: failure}))
+    found = service.look_up(ISIN)
+    assert found.facts.company
+    assert READY[name].config.code not in found.given_by.values()
+    assert sorted(asked) == sorted(FACTS + RATERS)
+
+
+@pytest.mark.parametrize("name", FACTS)
+def test_FEAT009_one_website_alone_is_enough(name):
+    failed = dict.fromkeys(FACTS + RATERS, SourceFailed("unreachable"))
+    service, _ = joined(failed | {name: bond(name, coupon_percent=Decimal("8.5"))})
+    found = service.look_up(ISIN)
+    code = READY[name].config.code
+    assert (found.facts.company, found.facts.coupon_percent) == (f"{name} Limited", Decimal("8.5"))
+    assert found.given_by == {"company": code, "coupon_percent": code}
+
+
+def test_FEAT009_agencies_are_not_asked_without_a_company_name():
+    service, asked = joined({})
+    assert service.look_up(ISIN) is None
+    assert sorted(asked) == sorted(FACTS)
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_FEAT009_not_found_is_said_only_when_the_register_answered(kind):
+    others_failed = {name: SourceFailed(kind) for name in FACTS if name != "nsdl"}
+    assert joined(others_failed)[0].look_up(ISIN) is None
+    with pytest.raises(RateLimited if kind == "rate_limited" else UpstreamFailed):
+        joined({"nsdl": SourceFailed(kind, retry_after=7)})[0].look_up(ISIN)
+
+
+def test_FEAT009_the_wait_of_the_register_is_passed_on():
+    with pytest.raises(RateLimited) as limited:
+        joined({"nsdl": SourceFailed("rate_limited", retry_after=42)})[0].look_up(ISIN)
+    assert limited.value.retry_after == 42
+
+
+def test_FEAT009_a_silent_website_does_not_hold_the_answer(monkeypatch):
+    monkeypatch.setattr(sync, "PATIENCE_S", 0.3)
+    release = threading.Event()
+    service, _ = joined(everyone(crisil=lambda: release.wait(10) and None))
+    begun = time.monotonic()
+    try:
+        assert service.look_up(ISIN).facts.company == "indiabondinfo Limited"
+        assert time.monotonic() - begun < 3
+    finally:
+        release.set()
+
+
+def test_FEAT009_websites_are_asked_at_the_same_time():
+    together = threading.Barrier(len(FACTS), timeout=5)
+
+    def answer(name):
+        return lambda: together.wait() >= 0 and bond(name)
+
+    service, _ = joined({name: answer(name) for name in FACTS})
+    assert service.look_up(ISIN).facts.company == "indiabondinfo Limited"
+
+
+def test_FEAT009_each_fact_comes_from_the_first_website_that_has_it():
+    found = merge(
+        ISIN,
+        [
+            bond("indiabondinfo", secured=False, listing_status="unknown"),
+            bond("nsdl", secured=True, face_value_minor=100_000),
+            bond("bse", face_value_minor=1, listing_status="listed", credit_day=5),
+        ],
+    )
+    assert (found.facts.secured, found.facts.face_value_minor) == (False, 100_000)
+    assert (found.facts.listing_status, found.facts.credit_day) == ("listed", 5)
+    assert found.given_by == {
+        "company": "indiabondinfo",
+        "secured": "indiabondinfo",
+        "face_value_minor": "nsdl",
+        "listing_status": "bse",
+        "credit_day": "bse",
+    }
+
+
+def test_FEAT009_an_unknown_listing_stays_when_nobody_knows_more():
+    found = merge(ISIN, [bond("indiabondinfo", listing_status="unknown")])
+    assert found.facts.listing_status == "unknown"
+
+
+def test_FEAT009_the_newer_rating_of_the_same_agency_wins():
+    old, new = Rating("AA", "crisil", None, dt.date(2025, 1, 1)), Rating("A", "crisil", None, dt.date(2026, 1, 1))
+    other = Rating("AAA", "care", None, dt.date(2026, 6, 1))
+    found = merge(
+        ISIN, [bond("indiabondinfo", ratings=(old,)), bond("crisil", ratings=(new,)), bond("care", ratings=(other,))]
+    )
+    assert (found.rating, found.given_by["rating"]) == (new, "crisil")
+
+
+def test_FEAT009_a_rating_of_the_company_is_not_shown_as_the_rating_of_the_bond():
+    company_level = bond("care", isin=None, ratings=(Rating("AAA", "care", None, dt.date(2026, 6, 1)),))
+    found = merge(ISIN, [bond("nsdl"), company_level])
+    assert found.rating is None
+    assert "rating" not in found.given_by
+
+
+def test_FEAT009_the_real_engines_answer_together_when_only_one_website_is_up():
+    hosts = set()
+
+    def websites(request):
+        hosts.add(request.url.host)
+        if request.url.host != "www.indiabondinfo.nsdl.com":
+            return reply({}, status=503)
+        page = request.url.path.rsplit("/", 1)[1]
+        saved = json.loads((SAMPLES / f"indiabondinfo/monthly__{page}.json").read_text(encoding="utf-8"))
+        return reply(saved["body"], saved["status"])
+
+    found = SyncService(READY, Caller(httpx.MockTransport(websites))).look_up("INE721A07NU1")
+    assert found.facts.payout_cycle == "monthly"
+    assert set(found.given_by.values()) == {"indiabondinfo"}
+    assert len(hosts) >= len(FACTS + RATERS)

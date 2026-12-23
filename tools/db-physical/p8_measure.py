@@ -29,7 +29,7 @@ def width(table):
 def rows12(table):
     m = re.search(r"[\d,]+", ents[table]["rows_12_months"].replace("≤ 11 ×", ""))
     v = int(m.group(0).replace(",", "")) if m else 1
-    return 11 * 40 if table == "source_snapshot" else v   # one day of answers: 11 sources x ~40 bonds
+    return 11 * 40 if table == "source_snapshot" else v   # one day of answers: 12 sources x ~40 bonds
 
 size = {r[0]: r[1] for r in c.execute("SELECT name, SUM(pgsize) FROM dbstat GROUP BY name")}
 tables = [r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")]

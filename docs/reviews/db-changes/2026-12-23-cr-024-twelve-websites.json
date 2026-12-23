@@ -1,0 +1,40 @@
+{
+ "id": "CR-024",
+ "title": "Twelve websites and two more payment cycles — database version 2",
+ "date": "2026-12-23",
+ "by": "Claude, for the Developer (PROVISIONAL)",
+ "feature": "FEAT-009",
+ "decision": "design/db/adr/0013-twelve-websites-and-payment-cycles.md",
+ "contract_change": "CR-API-19 (contract 0.6.0)",
+ "risk": "high: table rebuild",
+ "changes": [
+  {
+   "what": "payout_cycle takes halfYearly and atMaturity in bond_instrument and source_snapshot",
+   "where": "db/on-device/v002/010_payment_cycles.sql, design/db/erd/*.json"
+  },
+  {
+   "what": "website indiabondinfo added; merge order of all websites moved by it",
+   "where": "db/on-device/v002/040_seed_reference.sql, tools/db-changelog/build_changelog.py"
+  },
+  {
+   "what": "a checked copy of the file before an upgrade",
+   "where": "apps/backend/src/shared/db/__init__.py"
+  },
+  {
+   "what": "a website that is written again gets today's order, not that of version 1",
+   "where": "apps/backend/src/features/maintenance/repository.py"
+  },
+  {
+   "what": "requirements DS-01, DS-03, DS-04, DS-06 and DBC-13 name 12 websites",
+   "where": "docs/planning/"
+  }
+ ],
+ "proof": [
+  "tests/integration/test_p15_cr024.py",
+  "apps/backend/tests/test_database_upgrade.py",
+  "tools/db-changelog/build_changelog.py --check"
+ ],
+ "open": [
+  "the upgrade on the phone 1dffcaf1 (migration plan M4), at the next phone build"
+ ]
+}

@@ -500,13 +500,17 @@
    "enum": [
     "monthly",
     "quarterly",
-    "annual"
+    "halfYearly",
+    "annual",
+    "atMaturity"
    ],
-   "description": "DM payout_cycle (db CHECK).",
+   "description": "DM payout_cycle (db CHECK): how often the bond pays interest; atMaturity = one payment, on the maturity date.",
    "x-extensible-enum": [
     "monthly",
     "quarterly",
-    "annual"
+    "halfYearly",
+    "annual",
+    "atMaturity"
    ]
   },
   "IssuerType": {
@@ -610,6 +614,38 @@
   "CursorQuery": {
    "type": "string",
    "description": "Opaque pagination cursor for QUERY use — never null on input (response Cursor may be null = end)."
+  },
+  "SourceCode": {
+   "type": "string",
+   "enum": [
+    "indiabondinfo",
+    "nsdl",
+    "cdsl",
+    "nse",
+    "bse",
+    "crisil",
+    "acuite",
+    "icra",
+    "care",
+    "indiaRatings",
+    "rbi",
+    "sebi"
+   ],
+   "x-extensible-enum": [
+    "indiabondinfo",
+    "nsdl",
+    "cdsl",
+    "nse",
+    "bse",
+    "crisil",
+    "acuite",
+    "icra",
+    "care",
+    "indiaRatings",
+    "rbi",
+    "sebi"
+   ],
+   "description": "Website that gave a fact (data_source.source_code), in the merge order of DS-03."
   }
  }
 }

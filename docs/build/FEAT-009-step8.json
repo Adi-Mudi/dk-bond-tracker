@@ -1,7 +1,7 @@
 {
  "id": "FEAT-009-step8",
  "title": "FEAT-009 ISIN lookup + Fetch — step 8, Build the contract",
- "version": "0.1.0-dev.4+audit-closed",
+ "version": "0.1.0-dev.5+twelve-websites",
  "status": "8.1 to 8.6 pass, partial or n/a; audited by Kimi and AGY (S79, S80), every real finding repaired",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-23",
@@ -85,5 +85,12 @@
  },
  "open": [
   "contracts/schemas/lookup.json: the description of duplicateInWatchlist says 'SAME ISIN + SAME broker'; lookupIsin takes no broker, so the engine sets it for the ISIN at any broker (spec §9, 2026-12-23). The wording is aligned in the next contract change (FEAT-011 or FEAT-021, which add the broker); no field, type or code changes"
+ ],
+ "later_changes": [
+  {
+   "date": "2026-12-23",
+   "by": "Claude (tech lead), PROVISIONAL",
+   "what": "Contract 0.6.0 (CR-API-19) replaces the statement that no contract change is needed: the answer of lookupIsin gained factSources and fetchedAt, and the payment cycles quarterly and halfYearly. createBond is unchanged. The generated app client, its test and the request checks of the engine (config/scripts/gen_request_checks.py) follow the new contract."
+  }
  ]
 }

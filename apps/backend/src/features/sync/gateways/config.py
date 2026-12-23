@@ -7,6 +7,7 @@ from typing import Any
 from backend.src.features.sync.rules import SourceFailed
 
 KINDS = {"json", "html", "xml", "file"}
+ROLES = ("facts", "ratings", "news")
 MAX_BYTES = 2_000_000
 MAX_FILE_BYTES = 25_000_000
 
@@ -28,6 +29,7 @@ class SourceConfig:
     name: str
     enabled: bool
     priority: int
+    role: str
     last_checked: str
     headers: Mapping[str, str]
     requests_per_minute: int
@@ -83,6 +85,9 @@ def parse(row: Mapping[str, Any]) -> SourceConfig:
     limit = need(row, "requests_per_minute", int)
     if not 1 <= limit <= 600:
         raise SourceFailed("config_error", "requests_per_minute")
+    role = need(row, "role", str)
+    if role not in ROLES:
+        raise SourceFailed("config_error", "role")
     base_url = need(row, "base_url", str)
     not_found = row.get("not_found", {})
     return SourceConfig(
@@ -90,6 +95,7 @@ def parse(row: Mapping[str, Any]) -> SourceConfig:
         name=need(row, "name", str),
         enabled=need(row, "enabled", bool),
         priority=need(row, "priority", int),
+        role=role,
         last_checked=need(row, "last_checked", str),
         headers={str(k): str(v) for k, v in need(row, "headers", dict).items()},
         requests_per_minute=limit,

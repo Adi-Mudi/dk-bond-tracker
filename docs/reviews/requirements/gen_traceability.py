@@ -260,7 +260,7 @@ def validate(rows):
             rel = f.relative_to(ROOT).as_posix()
             if not f.is_file() or not re.search(r"(^test_.*\.py|_test\.dart|\.test\.[jt]s)$", f.name) or rel in TEST_EXEMPT:
                 continue
-            text = f.name + " " + "".join(f.read_text(encoding="utf-8", errors="ignore").splitlines(True)[:20])
+            text = re.sub(r"feat(\d{3})", r"FEAT-\1", f.name) + " " + "".join(f.read_text(encoding="utf-8", errors="ignore").splitlines(True)[:20])
             if not any(i in text for i in re.findall(r"[A-Z]+-[A-Z0-9-]*\d", text) if i in ids):
                 errs.append(f"{rel}: test file names no matrix row (orphan test)")
     return errs

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.10.0 |
+| Spec version | 0.11.0 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -18,10 +18,10 @@
 | Priority · Size · Risk class · Release slice | — · — · Normal · v1 |
 | Feature flag | no |
 | Owner | the Developer |
-| Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review |
+| Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22 |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
-| Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; the Developer signs at step 6.2 |
-| Content hash | c0487000a6b5fd7b87951d133fb68fd2421272c54b27945806c58e53ab25ce63 |
+| Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY for version 0.11.0; the Developer signs at step 6.2 |
+| Content hash | 86934cf634dacc85aefdc9a2103821ed9bb69d821e88e88b2a7e661d898abe4a |
 
 ## 1. Goal and non-goals
 
@@ -93,6 +93,7 @@ Status moves Draft → Implemented → Partial → Verified only when the mapped
 | FEAT-009.XC-12 | privacy | none — the lookup handles no personal data (no PII in §11); it asks for no consent and keeps nothing to delete. |
 | FEAT-009.XC-13 | audit (NFR-OBS-003) | Given any lookup, when it ends, then (1) the engine writes one `request_summary` line (operationId, status, code, durationMs), (2) it writes one `outbound_call` line per source call, and (3) the ISIN appears in neither (query values are scrubbed); the app has no analytics event (ADR-OBS-0001). |
 | FEAT-009.XC-14 | performance (NFR-PERF-003) | Given any Fetch, when it is measured, then (1) its answer — Found, Not Found or Offline — arrives within the 30-second fetch deadline, in 100 % of runs. |
+| FEAT-009.XC-15 | reliability (NFR-REL-001) | Given the twelve data websites are separate engines, when one of the ten that give bond facts fails, is silent or changes its layout, then (1) the answer still holds every fact the other websites gave, (2) each fact names the website that gave it (`factSources`), and (3) nothing already saved is changed. |
 
 ### Criteria that do not apply
 
@@ -193,7 +194,7 @@ The owner types a valid ISIN that a source knows, taps Fetch, and sees "Found (N
   2. The owner taps Fetch.
   3. The app removes spaces, turns letters to capitals and checks the value against the ISIN form.
   4. The app shows "Checking" and sends one `lookupIsin` request with the nonce.
-  5. The engine asks the sources, at most 3 attempts per source within the 30-second fetch deadline.
+  5. The engine asks the ten websites that give bond facts: the five bond websites at the same time, then the five rating agencies as soon as the company name is known; at most 3 attempts per source within the 30-second fetch deadline. It joins the answers into one (§9).
   6. The app shows the answer.
 - **Finished when:** the state label reads "Found (NSDL/BSE)", the ISIN shows in a locked chip, and each fetched fact the source returned shows with the auto chip. Nothing is stored at this point; the bond is stored only when the owner saves it (FEAT-021).
 
@@ -215,7 +216,7 @@ The owner types a valid ISIN that a source knows, taps Fetch, and sees "Found (N
 | 4 | the engine answers 400 (`validationError`) | the value passed the app check but not the engine's | back to the idle state with "Enter the 12-character ISIN, for example INE601U07236." under the field | correct the value and tap Fetch |
 | 4 | the engine answers 429 (`rateLimited`) | a source wait time is running | "The depository asked us to wait. Try again in N seconds." (N = Retry-After) | tap Fetch after N seconds |
 | 5 | no source answers, or the phone is offline (502 `fetchFailed`) | the deadline passes or every attempt fails | "Offline" and the banner "Could not reach the depository. What you typed is kept." with Retry | tap Retry |
-| 5 | no source knows the ISIN (200, state `notFound`) | every source answered "not found" | "Not Found"; the fetched facts stay empty | change the ISIN and tap Fetch |
+| 5 | no source knows the ISIN (200, state `notFound`) | NSDL, the register of every ISIN, answered "not found" and no other website knows the bond | "Not Found"; the fetched facts stay empty | change the ISIN and tap Fetch |
 | 6 | the engine answers 500 (`internalError`) or an unexpected problem | an engine fault | "Offline" and the banner "Could not reach the depository. What you typed is kept." with Retry | tap Retry; a repeat is reported through feedback with the correlation ID (contract client action) |
 
 ### Failures the app handles
@@ -243,7 +244,7 @@ stateDiagram-v2
     Idle --> Idle: Fetch with an invalid ISIN, field message
     Idle --> Checking: Fetch with a valid ISIN
     Checking --> Found: source returns the bond
-    Checking --> NotFound: every source says not found
+    Checking --> NotFound: the register says not found
     Checking --> Offline: deadline passes, 502 or 500
     Checking --> Wait: 429
     Checking --> Idle: 400, field message
@@ -295,7 +296,7 @@ stateDiagram-v2
 
 ### New data elements
 
-None — the feature adds no table, column or stored field (`design/db/coverage/data-requirements-inventory.csv` unchanged).
+None stored — the lookup adds no table, column or stored field. Its answer gains two fields that are shown or used once and not kept: `factSources` (the website of each fact) and `fetchedAt` (contract 0.6.0, CR-API-19). Database version 2 (CR-024) adds two payment cycles and the twelfth website to the lists of allowed values.
 
 ### History and deletion
 
@@ -350,6 +351,9 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | FEAT-009.TC-35 | XC-8 | negative | the fake engine answers 400 `validationError` to a lookup | 1. Type INE002Z08143. 2. Tap Fetch. | the app returns to the idle state; the field shows "Enter the 12-character ISIN, for example INE601U07236." | widget | feature · automated | scheduled |
 | FEAT-009.TC-36 | XC-7 | negative | the label reads "Found (NSDL/BSE)" for INE002Z08143 | 1. Tap the Coupon field. | Coupon stays read-only with its auto chip; no keyboard opens; the value is unchanged | widget | feature, regression · automated | critical |
 | FEAT-009.TC-37 | XC-1 | negative | a test copy of the source tree with one planted screen file that opens `bonds.db` | 1. Run the import-boundary check. | it reports exactly 1 violation, naming the planted file | static | regression · automated | critical |
+| FEAT-009.TC-38 | XC-15 | positive | the ten fake websites with bond facts know INE002Z08143 | 1. Look up INE002Z08143. | all ten are asked, RBI and SEBI are not; each fact is the one of the first website in the approved order; `factSources` names it | integration | feature, regression · automated | critical |
+| FEAT-009.TC-39 | XC-15 | negative | one of the ten fake websites fails; each website in turn with each of 8 faults | 1. Look up INE002Z08143. | the answer is "found" with the facts of the others, in 80 of 80 runs; the failed website is named for no fact | integration | feature, regression · automated | critical |
+| FEAT-009.TC-40 | XC-15 | boundary | one fake website stays silent | 1. Look up INE002Z08143. | the answer arrives after the patience of 20 s without the silent website | integration | feature, regression · automated | critical |
 
 ### Coverage per criterion
 
@@ -374,6 +378,7 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | XC-9, XC-10, XC-11 (accessibility) | TC-30, TC-31, TC-32 | not applicable — no input to reject | not applicable |
 | XC-13 (audit) | TC-33 | not applicable | not applicable |
 | XC-14 (performance) | — | — | TC-34 |
+| XC-15 (reliability) | TC-38 | TC-39 | TC-40 |
 | XC-12 | none — no personal data, nothing to test | — | — |
 
 Known coverage gaps: none — every criterion has at least one case.
@@ -382,7 +387,7 @@ Known coverage gaps: none — every criterion has at least one case.
 
 | TC | Status | Environment | Date | Tester | Defect |
 |---|---|---|---|---|---|
-| TC-1 … TC-37 | unexecuted | — | — | — | — |
+| TC-1 … TC-40 | unexecuted | — | — | — | — |
 
 The traceability matrix row of FEAT-009 points to these cases; a run updates this table and the matrix in the same change. When a criterion changes, its cases are marked "reassess" here before the next sign-off.
 
@@ -400,10 +405,15 @@ None blocking. No question stops this spec's approval.
 
 | Date | Who | Decision | Why |
 |---|---|---|---|
-| 2026-12-19 | the PM (Claude) for the Developer, PROVISIONAL | Labels follow the locked board: "Found (NSDL/BSE)", "Checking". | the contract carries no source name; the board is locked (DC-014) |
+| 2026-12-19 | the PM (Claude) for the Developer, PROVISIONAL | Labels follow the locked board: "Found (NSDL/BSE)", "Checking". | the board is locked (DC-014); from contract 0.6.0 the answer also names the website of each fact, which the board does not show |
 | 2026-12-19 | the PM (Claude) for the Developer, PROVISIONAL | Fetched facts and official bond facts are told apart. | `createBond` accepts Company but refuses the official bond facts (DBC-28) |
 | 2026-12-19 | the PM (Claude) for the Developer, PROVISIONAL | After a 401 the app re-reads the nonce and sends exactly once more. | the contract client action of `authRequired` |
-| 2026-12-23 | the tech lead (Claude) for the Developer, PROVISIONAL | The lookup of this feature asks one source, NSDL, through the shared source gateway; the other sources and the choice of the winning value per fact come with FEAT-237 Fetch merge. §3 row 18 is met here as "a fact NSDL did not return shows —"; its two-source case is tested again in FEAT-237. | FEAT-237 owns the merge of the sources (feature inventory); NSDL is the identity source with the saved live answer (§8) |
+| 2026-12-23 | the tech lead (Claude) for the Developer, PROVISIONAL | Replaced on 2026-12-23 by the next row. The lookup of this feature asks one source, NSDL, through the shared source gateway; the other sources and the choice of the winning value per fact come with FEAT-237 Fetch merge. §3 row 18 is met here as "a fact NSDL did not return shows —"; its two-source case is tested again in FEAT-237. | FEAT-237 owns the merge of the sources (feature inventory); NSDL is the identity source with the saved live answer (§8) |
+| 2026-12-23 | the Developer: "All the 12 websites need to work", each as a separate engine, and "Proceed." (joining the answers) | All twelve websites are built here as separate engines, and the lookup joins their answers. For each fact the first website in the approved order that has it wins: India Bond Info, NSDL, CDSL, NSE, BSE, CRISIL, Acuite, ICRA, CARE, India Ratings. FEAT-237 keeps the saving side: the history and the flag for ratings that differ. | one website alone does not give every fact, and one failure must not stop the app |
+| 2026-12-23 | the tech lead (Claude) for the Developer, PROVISIONAL | RBI and SEBI are not asked in a lookup: they publish news, not the facts of one bond. The alerts use them. | the answer of `lookupIsin` has no field for news |
+| 2026-12-23 | the tech lead (Claude) for the Developer, PROVISIONAL | The rating shown is the bond's own. For one agency the newer date wins. A rating an agency gives only for the whole company (CARE, ICRA) is not shown as the bond's rating. | a company rating can differ from the rating of one bond |
+| 2026-12-23 | the tech lead (Claude) for the Developer, PROVISIONAL | "Not Found" needs the answer of NSDL, the register of every ISIN. When NSDL did not answer and no other website knows the bond, the state is "Offline", never "Not Found". | a failed website must not look like a missing bond |
+| 2026-12-23 | the tech lead (Claude) for the Developer, PROVISIONAL | Once one website has found the bond, the others get 20 seconds from the tap; what arrives later is left out. | the owner does not wait 30 seconds for one silent website |
 | 2026-12-23 | the tech lead (Claude) for the Developer, PROVISIONAL | The answer of `lookupIsin` carries `isinLocked` false; the app shows the ISIN as a locked chip on "Found (NSDL/BSE)" by itself (FR-008). | the contract: `isinLocked` turns true when the form applies the answer (`applyLookup`, FEAT-012) |
 | 2026-12-23 | the tech lead (Claude) for the Developer, PROVISIONAL | `duplicateInWatchlist` is true when the ISIN is already on the watchlist at any broker, and `existingBroker` names that broker; it is null on Not Found. Whether the broker is the same is decided by the form with its broker field (FEAT-011's banner). | `lookupIsin` takes no broker, so the engine cannot compare brokers; the contract allows null |
 | 2026-12-23 | the tech lead (Claude) for the Developer, PROVISIONAL | The app's ISIN check includes the check digit; the engine keeps the contract pattern. | FE-D-14 (the Developer, 2026-12-22) says the app's own check refuses a wrong check digit; a stricter engine check would tighten the contract (§12) |
@@ -421,8 +431,8 @@ None open: this spec holds no clarification marker (README §12 rule 10), and no
 
 ### Boundaries for the builder
 
-1. Do not change `lookupIsin`, `createBond` or any contract file — the contract is locked; a needed change is a contract change request first.
-2. Do not add a table, column or migration — the schema is locked.
+1. Do not change `lookupIsin`, `createBond` or any contract file beyond CR-API-19 — the contract is locked; a needed change is a contract change request first.
+2. Do not add a table, column or migration beyond CR-024 — the schema is locked.
 3. Do not touch the locked board or another feature's screens (DC-014).
 4. Do not add a package without the adoption rule (security design, CR-SEC-03).
 5. Do not let the shell read `bonds.db` (SEC-01).
@@ -452,9 +462,9 @@ None open: this spec holds no clarification marker (README §12 rule 10), and no
 | Completeness | pass | every step has its error path; screen states, edges and limits written (§3, §5, §6) |
 | Consistency | pass | one 401 rule; labels as the board; fetched versus official bond facts; contract and business rules agree |
 | Correctness | pass | every number has its source (30 s ADR-BE-0004, 30 calls a minute DS-05, 12 characters Isin) |
-| Testability | pass | 37 cases, each for one criterion (§8) |
+| Testability | pass | 40 cases, each for one criterion (§8) |
 | Scope | pass | one problem; seven named non-goals |
-| Contracts and data | pass | no contract or schema change (§12) |
+| Contracts and data | pass | contract 0.6.0 (CR-API-19) and database version 2 (CR-024), both additive (§12) |
 | Release safety | pass | roll forward, health signals, guardrails written (§12) |
 | Dependencies | pass | the sources (owner the Developer; fallback: Offline with Retry and the facts kept); FEAT-200 unaffected (§4) |
 
@@ -478,13 +488,13 @@ None open: this spec holds no clarification marker (README §12 rule 10), and no
 
 | Condition | This feature |
 |---|---|
-| Removes or renames a field, endpoint or parameter | no — it uses `lookupIsin` and `createBond` of contract 0.4.3 as they are; both are unchanged in contract 0.5.1 |
+| Removes or renames a field, endpoint or parameter | no — contract 0.6.0 only adds to the answer of `lookupIsin`; `createBond` is unchanged |
 | Adds a required input | no |
 | Tightens validation | no — the ISIN pattern is the contract's own `Isin` |
-| Changes a field's type or meaning | no |
+| Changes a field's type or meaning | no — `payoutCycle` gains two values, quarterly and half-yearly |
 | Alters status codes, error shapes or event behaviour | no |
 
-Result: not breaking — no contract change at all.
+Result: not breaking — contract 0.6.0 (CR-API-19) adds `factSources`, `fetchedAt` and two payment cycles; the app and the engine ship together.
 
 ### Parallel window
 
@@ -492,13 +502,13 @@ Not applicable — no breaking change. There is one client, the app, and it ship
 
 ### Data migration
 
-None — the feature adds no table, column or rule; the locked schema (`design/db/schema.sql`) is used as it is, so no migration, backfill, lock or rollback script exists for it. A feature that changes the schema follows NFR-FLX-001 (tested in-place migration that keeps the data) and the database migration rules (`design/db/`), and fills this part with the 14 migration checks.
+Database version 2 (CR-024, ADR-0013): the payment cycles quarterly and half-yearly and the twelfth website, NSDL India Bond Info. No table or column is added. The upgrade keeps every row, runs in one transaction, and makes a checked safety copy of the old file first; without the copy there is no upgrade. Version 1 of the database scripts is unchanged. Tested by `tests/integration/test_p15_cr024.py` and `apps/backend/tests/test_database_upgrade.py`.
 
 ### Downstream impact
 
 | Area | Impact | Decision |
 |---|---|---|
-| Tests to change | none — no code or test exists yet; the cases of §8 are new | accept — no impact |
+| Tests to change | the engine half of the lookup tests was written for NSDL alone: it now switches the other websites off, and `test_feat009_combine.py` tests them together | done in 0.11.0 |
 | Criteria to rewrite | none in other specs | accept — no impact |
 | Stored-data volume | no new table; on save the merge grows `fetch_run`, `source_snapshot` and `instrument_change` within the capacity design (≤ 500 bonds, NFR-CAP-001); raw snapshots are purged every night | accept — within the design |
 | Security | no new entry point, data flow or trust boundary: the engine ↔ market sources boundary already exists in the threat model (TB3, `design/security/threat-model.json`) | accept — no impact |
@@ -542,7 +552,7 @@ All three hold, so no deprecation window is needed.
 ## 13. Approval and version history
 
 - **Outline approval (pass 1):** header, §1 and §11 approved PROVISIONAL on 2026-12-19 for the Developer (product owner and tech lead), recorded by the PM (Claude) under the Developer's delegation; final signature at step 6.2.
-- **Approval of the whole spec:** version 0.8.1 approved with conditions on 2026-12-19 (§10), PROVISIONAL. Versions 0.9.0 and 0.9.1 add only the handoff checklist run below and this readiness line; §1–§12 are unchanged, so `docs/planning/locks/FEAT-009-v0.9.1.json` holds the same SHA-256 of §1–§12 (checked by `tools/versioning/check_locks.py`). Version 0.9.2 (2026-12-21) changes only paths in §1–§12, after the files moved to the new folder plan, so `docs/planning/locks/FEAT-009-v0.9.2.json` holds the new SHA-256. Version 0.9.3 (2026-12-22) changes only two example ISINs that failed the check digit (front-end point FE-D-14); the changed lines were checked by Claude with the same check-digit code as the engine, and `docs/planning/locks/FEAT-009-v0.9.3.json` holds the new SHA-256. Version 0.10.0 (2026-12-23, build step 7) adds six decisions to §9, the check digit to the term Valid ISIN (FE-D-14) and the current contract version; `docs/planning/locks/FEAT-009-v0.10.0.json` holds the new SHA-256. Any later edit is a new version with its reason and a new review.
+- **Approval of the whole spec:** version 0.8.1 approved with conditions on 2026-12-19 (§10), PROVISIONAL. Versions 0.9.0 and 0.9.1 add only the handoff checklist run below and this readiness line; §1–§12 are unchanged, so `docs/planning/locks/FEAT-009-v0.9.1.json` holds the same SHA-256 of §1–§12 (checked by `tools/versioning/check_locks.py`). Version 0.9.2 (2026-12-21) changes only paths in §1–§12, after the files moved to the new folder plan, so `docs/planning/locks/FEAT-009-v0.9.2.json` holds the new SHA-256. Version 0.9.3 (2026-12-22) changes only two example ISINs that failed the check digit (front-end point FE-D-14); the changed lines were checked by Claude with the same check-digit code as the engine, and `docs/planning/locks/FEAT-009-v0.9.3.json` holds the new SHA-256. Version 0.10.0 (2026-12-23, build step 7) adds six decisions to §9, the check digit to the term Valid ISIN (FE-D-14) and the current contract version; `docs/planning/locks/FEAT-009-v0.10.0.json` holds the new SHA-256. Version 0.11.0 (2026-12-23, build step 10) puts the twelve websites and the joined answer into the feature, by the Developer's order; `docs/planning/locks/FEAT-009-v0.11.0.json` holds the new SHA-256. Any later edit is a new version with its reason and a new review.
 - **Readiness:** ready for the build (2026-12-23, kit step 7, `docs/build/FEAT-009-step7.json`) on the Developer's word "Okay, proceed." (session 0ac93c12) — the same recorded exception as FEAT-236. Closed at step 7: the size (M, PROVISIONAL), the builder walkthrough (the step 7 record), the mock decision (a Dart fake engine, `apps/frontend/test/features/watchlist/feat009_fetch_test.dart`) and the issues. Still open, each with its owner: the success measure (OQ-13, at the release), the drawn page states (FE-S-01) and the approved tokens (FE-D-01) — the screens are approved by the Developer at Stop 1.
 - **Version history:**
   1. 0.1.0 · 2026-12-19 · scaffold from the locked sources (gen_feature_spec.py 1.0.0).
@@ -565,6 +575,7 @@ All three hold, so no deprecation window is needed.
   18. 0.9.2 · 2026-12-21 · paths only: the files moved to the new folder plan 2.5.518 (board `design/frontend/stitch/confirmed/watchlist/`, requirements in `docs/planning/`, spec locks in `docs/planning/locks/`); no requirement, criterion or test changed; lock record v0.9.2.
   19. 0.9.3 · 2026-12-22 · two example ISINs had a wrong check digit, so the app's own check (FR-005) would refuse them: the help text example INE601U07238 → INE601U07236 and the Not Found example INE000A00001 → INE000A00006. The locked boards keep the old example; the app shows the valid one (front-end point FE-D-14, the Developer 2026-12-22). Nothing else changed.
   20. 0.10.0 · 2026-12-23 · build step 7: six decisions in §9 (the wait message counts down; NSDL alone until FEAT-237; `isinLocked` false in the lookup answer; the duplicate flag without a broker; the check digit in the app's ISIN check; TC-28 at the request check until FEAT-021), the check digit in the term Valid ISIN, contract 0.5.1 named in §12; the handoff lines 6.1, 6.3, 7.4, 8.4 and 9.2 closed. No criterion, case or copy changed; lock record v0.10.0.
+  21. 0.11.0 · 2026-12-23 · by the Developer's order all twelve websites are built here as separate engines with one joined answer: XC-15, TC-38 to TC-40, five decisions in §9, contract 0.6.0 (CR-API-19) and database version 2 (CR-024) in §7 and §12. No earlier criterion changed.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 
@@ -620,9 +631,9 @@ Run 2026-12-19 on spec version 0.9.0, after the approval with conditions; partia
 | 6.5 | Technical approach noted | pass | docs/adr/ — no new pattern or library |
 | 6.6 | Rollout plan one line | pass | docs/specs/FEAT-009.md §12 — no flag; ships on; kill switch = new APK, owner the Developer |
 | 6.7 | Operability ready | pass | docs/specs/FEAT-009.md §11, §12; design/backend/errors-logs/ — log lines, in-app alert, runbook in the back-end incident runbook |
-| 6.8 | Contract operations frozen | pass | contracts/openapi.yaml 0.5.1 — both operations exist, unchanged since 0.4.3; no contract change |
+| 6.8 | Contract operations frozen | pass | contracts/openapi.yaml 0.6.0 — both operations exist; the answer of lookupIsin gained two fields by CR-API-19 |
 | 6.9 | Domain model current | pass | docs/planning/domain-model.md — no new entity or attribute |
-| 6.10 | Migration plan ready | pass | docs/specs/FEAT-009.md §12 — no schema change |
+| 6.10 | Migration plan ready | pass | docs/specs/FEAT-009.md §12 — database version 2, design/db/migration-plan.md |
 | 6.11 | External interfaces registered | pass | docs/planning/interface-requirements.md IR-003 — no new external system |
 | 6.12 | Constraints checked | pass | docs/specs/FEAT-009.md header Constraints — DC IDs checked; none broken |
 | 6.13 | Old app versions covered | pass | docs/specs/FEAT-009.md §12 — app and engine ship together (EX-8) |

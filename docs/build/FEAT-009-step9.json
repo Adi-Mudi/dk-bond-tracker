@@ -1,7 +1,7 @@
 {
  "id": "FEAT-009-step9",
  "title": "FEAT-009 ISIN lookup + Fetch — step 9, Build the database change",
- "version": "0.1.0-dev.2+query-plan-at-step-ten",
+ "version": "0.1.0-dev.3+twelve-websites",
  "status": "9.1, 9.2, 9.3, 9.5 n/a: no changeset; 9.4 partial until step 10",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-23",
@@ -55,5 +55,12 @@
  "auditors": {
   "AGY": "round 1 on 7b006733: FAIL (3 real, 6 minor): security cases missing (gzip cap after decoding, block page type, redirects, wrong nonce with WWW-Authenticate), the duplicate flag only on an empty file, non-retried statuses and 429 headers; minors: 9.4, 10.2, TC-29/TC-33, screen cases of §3 rows 10, 11, 14, 19, 22. All repaired; the header content hash is not a defect (it covers §1 to the end, the lock covers §1–§12, by design)",
   "Kimi": "round 1 on 7b006733: PASS-WITH-MINORS (0 real, 6 minor): engine capitals-first order, the wait message seconds left, TC-20 engine side, a short source wait, the gzip cap, the duplicate flag true. All repaired"
- }
+ },
+ "later_changes": [
+  {
+   "date": "2026-12-23",
+   "by": "Claude (tech lead), PROVISIONAL",
+   "what": "Database version 2 (CR-024, ADR-0013) replaces the statement that no changeset is needed: db/on-device/v002 adds the two payment cycles and the twelfth website. Version 1 is unchanged. A checked safety copy is made before the upgrade. Tests: tests/integration/test_p15_cr024.py and apps/backend/tests/test_database_upgrade.py."
+  }
+ ]
 }

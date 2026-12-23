@@ -87,9 +87,9 @@ class Migrations(unittest.TestCase):
         self.path = os.path.join(self.dir, "bonds.db")
         self.log = os.path.join(self.dir, "db", "on-device"); shutil.copytree(os.path.join(ROOT, "db", "on-device"), self.log)
 
-    def v002(self, body, name="010_change.sql"):
-        os.makedirs(os.path.join(self.log, "v002"), exist_ok=True)
-        with open(os.path.join(self.log, "v002", name), "w") as f:
+    def v003(self, body, name="010_change.sql"):
+        os.makedirs(os.path.join(self.log, "v003"), exist_ok=True)
+        with open(os.path.join(self.log, "v003", name), "w") as f:
             f.write(body)
 
     # AGY#4b / OC#5 / OC#6 — damaged and broken files give the clear message, never a raw sqlite3 error
@@ -107,46 +107,46 @@ class Migrations(unittest.TestCase):
         with self.assertRaisesRegex(migrate.MigrationError, "links are broken"):
             migrate.open_db(self.path)
 
-    # AGY#3 / OC#1 — a v002 can be added: upgrade keeps data, fresh install gets it, v001 stays frozen, guard sees it
-    def test_v002_upgrade_path(self):
+    # AGY#3 / OC#1 — a v003 can be added: upgrade keeps data, fresh install gets it, v001 stays frozen, guard sees it
+    def test_v003_upgrade_path(self):
         c = migrate.open_db(self.path, self.log)
         c.execute("INSERT INTO issuer_company(id, issuer_code, company_name) VALUES (?,?,?)", (uid("C1"), "601U", "Tata Capital Ltd")); c.close()
         v001_before = text(os.path.join(self.log, "v001", "010_tables.sql"))
-        self.v002("--liquibase formatted sql\n--changeset db-claude:v002-010-001-ix_alert_is_read splitStatements:false\n"
-                  "CREATE INDEX ix_alert_is_read ON alert (is_read);\n--changeset db-claude:v002-090-001-stmt splitStatements:false\nPRAGMA user_version = 2;\n")
+        self.v003("--liquibase formatted sql\n--changeset db-claude:v003-010-001-ix_alert_is_read splitStatements:false\n"
+                  "CREATE INDEX ix_alert_is_read ON alert (is_read);\n--changeset db-claude:v003-090-001-stmt splitStatements:false\nPRAGMA user_version = 3;\n")
         c = migrate.open_db(self.path, self.log); self.addCleanup(c.close)
-        self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], 2)
+        self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], 3)
         self.assertEqual(c.execute("SELECT count(*) FROM issuer_company").fetchone()[0], 1)          # data kept
         fresh = migrate.open_db(os.path.join(self.dir, "fresh.db"), self.log); self.addCleanup(fresh.close)
         self.assertEqual(fresh.execute("SELECT count(*) FROM sqlite_schema WHERE name = 'ix_alert_is_read'").fetchone()[0], 1)
         out = os.path.join(self.dir, "out")
         build_changelog.main(out, self.log)
         master = text(os.path.join(out, "db", "on-device", "db.changelog-master.yaml"))
-        self.assertIn("v001/010_tables.sql", master); self.assertIn("v002/010_change.sql", master)
+        self.assertIn("v001/010_tables.sql", master); self.assertIn("v003/010_change.sql", master)
         self.assertFalse(os.path.exists(os.path.join(out, "db", "on-device", "v001")))                 # v001 frozen: not regenerated
         self.assertEqual(text(os.path.join(self.log, "v001", "010_tables.sql")), v001_before)
         self.assertEqual(build_changelog.schema_drift(self.log), ["ix_alert_is_read"])                # design not updated → caught
 
     # AGY#4c — user_version and links are verified BEFORE the commit
-    def test_v002_without_user_version_rolls_back(self):
+    def test_v003_without_user_version_rolls_back(self):
         migrate.open_db(self.path, self.log).close()
-        self.v002("CREATE INDEX ix_alert_is_read ON alert (is_read);\n")
+        self.v003("CREATE INDEX ix_alert_is_read ON alert (is_read);\n")
         with self.assertRaisesRegex(migrate.MigrationError, "rolled back.*user_version"):
             migrate.open_db(self.path, self.log)
         c = sqlite3.connect(self.path); self.addCleanup(c.close)
-        self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], 1)
+        self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], 2)
         self.assertEqual(c.execute("SELECT count(*) FROM sqlite_schema WHERE name = 'ix_alert_is_read'").fetchone()[0], 0)
 
-    def test_v002_breaking_links_rolls_back(self):
+    def test_v003_breaking_links_rolls_back(self):
         migrate.open_db(self.path, self.log).close()
-        self.v002(f"INSERT INTO watchlist_entry(bond_position_id) VALUES ('{uid('NOPOS')}');\nPRAGMA user_version = 2;\n")
+        self.v003(f"INSERT INTO watchlist_entry(bond_position_id) VALUES ('{uid('NOPOS')}');\nPRAGMA user_version = 3;\n")
         with self.assertRaisesRegex(migrate.MigrationError, "broken link"):
             migrate.open_db(self.path, self.log)
 
     # AGY#10b — create-time settings only in v001
     def test_notx_only_in_v001(self):
         migrate.open_db(self.path, self.log).close()
-        self.v002("PRAGMA user_version = 2;\n"); self.v002("PRAGMA page_size = 8192;\n", "000_x_notx.sql")
+        self.v003("PRAGMA user_version = 3;\n"); self.v003("PRAGMA page_size = 8192;\n", "000_x_notx.sql")
         with self.assertRaisesRegex(migrate.MigrationError, "only in v001"):
             migrate.open_db(self.path, self.log)
 

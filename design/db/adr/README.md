@@ -16,3 +16,4 @@ Format: context → options → decision → consequences. Numbered `NNNN-topic.
 - [ADR-0012](0012-company-rule-same-isin-per-broker.md) — The same ISIN once per broker on the Watchlist; a Move keeps only the bought entry (CR-016)
 
 Other decisions are recorded with date and decider in the stage records (L0 D1–D5, C1–C7; P0–P7).
+- [ADR-0013](0013-twelve-websites-and-payment-cycles.md) — Twelve websites, two more payment cycles, database version 2 (CR-024)

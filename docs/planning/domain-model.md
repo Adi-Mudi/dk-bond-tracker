@@ -39,7 +39,7 @@ Identifier strategy: every entity has a generated identifier, a ULID stored as 2
 | Entity | Table | Context | Kind | Definition (what it is) | Identifier · other unique keys |
 |---|---|---|---|---|---|
 | Issuer Company | `issuer_company` | A | entity | The company that issued a bond, identified by its NSDL issuer code (ISIN characters 4-7); at most one of its ISINs may be active at a time, and investment in it is capped by the company limit. | {id} · {issuer_code} |
-| Data Source | `data_source` | A | entity | One of the 11 websites bond details are fetched from; has a priority rank used when sources disagree. | {id} · {source_code} |
+| Data Source | `data_source` | A | entity | One of the 12 websites bond details are fetched from; has a priority rank used when sources disagree. | {id} · {source_code} |
 | Bond Instrument | `bond_instrument` | A | entity | The merged, trusted facts of one bond, identified by its ISIN; fetched, never typed by the user. | {id} · {isin} |
 | Instrument Change | `instrument_change` | A | history | One value of a Bond Instrument that changed at a refresh, with old value, new value and the reporting source. | {id} · {bond_instrument_id, changed_field, changed_at} |
 | Goal | `goal` | B | entity | A savings target over a date window that Bond Positions can be assigned to. | {id} · {goal_name, start_on, end_on} |
@@ -306,7 +306,7 @@ There is no message broker. An event is an in-process callback registered with `
 | autoFetchSync | scheduler per the auto-fetch setting (never at engine start, DS-05; off until DBC-H3) | sourceCodes | MaintenanceService.sync_on_the_auto_fetch_setting → SyncService | schemaVersion 1 |
 | updateCheck | scheduler (first run after 24 h) | currentVersion | MaintenanceService.update_check → AboutService | schemaVersion 1 |
 | feedbackOutboxRelay | scheduler every 15 min while rows are pending; engine start; retryFeedback request (same sender lock) | maxRows | MaintenanceService.feedback_outbox_retry → FeedbackService → feedback gateway → Google wrapper (Gmail API, both routes; Stage 6 D6-1, CX-S6-1); a row is not attempted and no attempt counted while no Gmail grant exists | schemaVersion 1 |
-| firstStart | app.py start-up (composition root) | — | MaintenanceService.first_start → SyncService, SettingsService, AboutService | schemaVersion 1 |
+| firstStart | app.py start-up (composition root) | — | MaintenanceService.first_start → legacy import (when the old app's file is there), SyncService, SettingsService, AboutService | schemaVersion 1 |
 
 Every payload is a closed JSON Schema (`additionalProperties: false`) with `schemaVersion` 1, so a payload with an unknown field is refused. The back-end design does not yet write the rule for adding a field (which version change it needs).
 

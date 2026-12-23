@@ -2,6 +2,10 @@
 
 Contract changes are recorded here per contract-lock.
 
+## 0.6.0 — 2026-12-23 (CR-API-19, additive)
+
+CR-API-19 (2026-12-23, the Developer: twelve websites, one engine each, one combined answer; FEAT-009): PayoutCycle has two more values, halfYearly and atMaturity, because many listed bonds pay twice a year or only at maturity. New shared type SourceCode (the 12 websites, NSDL India Bond Info added). The lookup answer has two more fields: factSources names the website that gave each fact and fetchedAt is the time of the answer (DS-06). Texts: duplicateInWatchlist says what lookupIsin can know (it has no broker input). No path, request field, bound or error code changed.
+
 ## 0.5.0 — 2026-12-20 (CR-API-11, behaviour)
 
 CR-API-11 (2026-12-20, the Developer's company rule): createBond accepts the same ISIN once per broker while nothing of the company is bought (before: 409); the same broker again, another ISIN of the company, and any bond of a company with a bought bond that is not finished stay 409. moveBond records only the bought entry and removes the other brokers' entries of the same ISIN in the same transaction. Texts of createBond, moveBond, Conflict, lookup.duplicateInWatchlist, lookup.existingBroker and the 409 convention follow. No path, field, type, bound or error code changed; documents that name contract 0.4.3 stay valid.

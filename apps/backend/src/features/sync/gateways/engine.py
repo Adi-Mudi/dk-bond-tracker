@@ -52,13 +52,13 @@ class Engine:
         try:
             pages = self.fetch(subject, Session(self.config, caller, deadline))
             return None if pages is None else self.read(pages, subject, self.config)
-        except (KeyError, IndexError, TypeError, ValueError, AttributeError) as error:
-            failure = SourceFailed("layout_changed", type(error).__name__)
-            self._report(failure)
-            raise failure from error
         except SourceFailed as failure:
             self._report(failure)
             raise
+        except Exception as error:
+            unexpected = SourceFailed("layout_changed", type(error).__name__)
+            self._report(unexpected)
+            raise unexpected from error
 
     def _report(self, failure: SourceFailed) -> None:
         if failure.kind == "layout_changed":

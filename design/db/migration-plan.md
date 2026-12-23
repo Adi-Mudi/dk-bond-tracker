@@ -50,7 +50,7 @@ The db-claude lane proposes; only the Developer approves and merges (AGENTS.md Q
 
 | # | Item | Target subtab / lane | Proof expected | Status |
 |---|---|---|---|---|
-| M1 | Backup before a schema upgrade (engine) | Back End | engine test: backup exists before `migrate.open_db` upgrades | open — backend lane |
+| M1 | Backup before a schema upgrade (engine) | Back End | `apps/backend/tests/test_database_upgrade.py`: a checked copy `bonds.before-vN.db` exists before the upgrade; no copy, no upgrade | done 2026-12-23 (CR-024) |
 | M2 | Liquibase CLI run in CI (`sqlite-jdbc`, physical P9 / operations O1) | CI on first push | `db-migrate.yml` Liquibase step green | open — first push |
 | M3 | Liquibase policy checks / migration linter (D15, conventions S7) | Schema Lock (batch 11) | decision + CI step | open |
 | M4 | On-device upgrade v001 → v002 on a real phone (operations O4) | Verification (build step 8) | run log | open by phase |

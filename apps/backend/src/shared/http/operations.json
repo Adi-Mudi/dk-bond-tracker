@@ -1,0 +1,1743 @@
+{
+ "applyLookup": {
+  "body": {
+   "additionalProperties": false,
+   "properties": {
+    "isin": {
+     "maxLength": 12,
+     "minLength": 12,
+     "pattern": "^[A-Z]{2}[A-Z0-9]{9}[0-9]$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "isin"
+   ],
+   "type": "object"
+  },
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "archiveGoal": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "autoFetchConsent": {
+  "body": {
+   "additionalProperties": false,
+   "properties": {
+    "consent": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "consent"
+   ],
+   "type": "object"
+  },
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "autoFetchSync": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "browseFacts": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {
+    "cursor": {
+     "type": "string"
+    },
+    "limit": {
+     "default": 100,
+     "maximum": 1000,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "q": {
+     "maxLength": 200,
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  }
+ },
+ "checkExtraLock": {
+  "body": {
+   "additionalProperties": false,
+   "properties": {
+    "password": {
+     "maxLength": 128,
+     "minLength": 1,
+     "type": "string",
+     "writeOnly": true
+    }
+   },
+   "required": [
+    "password"
+   ],
+   "type": "object"
+  },
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "checkUpdates": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "clearAlerts": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "createBackup": {
+  "body": {
+   "additionalProperties": false,
+   "properties": {
+    "automatic": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "automatic"
+   ],
+   "type": "object"
+  },
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "createBond": {
+  "body": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "additionalProperties": false,
+     "properties": {
+      "amountMinor": {
+       "maximum": 9007199254740991,
+       "minimum": 0,
+       "type": "integer"
+      },
+      "currency": {
+       "const": "INR",
+       "type": "string"
+      }
+     },
+     "required": [
+      "amountMinor",
+      "currency"
+     ],
+     "type": "object"
+    },
+    "broker": {
+     "maxLength": 60,
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "company": {
+     "maxLength": 120,
+     "type": "string"
+    },
+    "expectedYieldPercent": {
+     "maximum": 100,
+     "minimum": 0,
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "isin": {
+     "maxLength": 12,
+     "minLength": 12,
+     "pattern": "^[A-Z]{2}[A-Z0-9]{9}[0-9]$",
+     "type": "string"
+    },
+    "name": {
+     "maxLength": 120,
+     "type": "string"
+    },
+    "qty": {
+     "maximum": 10000000,
+     "minimum": 1,
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "sourceNote": {
+     "maxLength": 200,
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "watchState": {
+     "enum": [
+      "holding",
+      "watching"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "isin",
+    "watchState"
+   ],
+   "type": "object"
+  },
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "createGoal": {
+  "body": {
+   "additionalProperties": false,
+   "properties": {
+    "endDate": {
+     "format": "date",
+     "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+     "type": "string"
+    },
+    "monthlyAmount": {
+     "additionalProperties": false,
+     "properties": {
+      "amountMinor": {
+       "maximum": 9007199254740991,
+       "minimum": 0,
+       "type": "integer"
+      },
+      "currency": {
+       "const": "INR",
+       "type": "string"
+      }
+     },
+     "required": [
+      "amountMinor",
+      "currency"
+     ],
+     "type": "object"
+    },
+    "name": {
+     "maxLength": 120,
+     "type": "string"
+    },
+    "startDate": {
+     "format": "date",
+     "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "name",
+    "monthlyAmount",
+    "startDate",
+    "endDate"
+   ],
+   "type": "object"
+  },
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "createPayment": {
+  "body": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "additionalProperties": false,
+     "properties": {
+      "amountMinor": {
+       "maximum": 9007199254740991,
+       "minimum": 0,
+       "type": "integer"
+      },
+      "currency": {
+       "const": "INR",
+       "type": "string"
+      }
+     },
+     "required": [
+      "amountMinor",
+      "currency"
+     ],
+     "type": "object"
+    },
+    "creditDate": {
+     "oneOf": [
+      {
+       "format": "date",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "cycleNumber": {
+     "maximum": 1200,
+     "minimum": 1,
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "exitDate": {
+     "oneOf": [
+      {
+       "format": "date",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "exitReasonChip": {
+     "oneOf": [
+      {
+       "enum": [
+        "secondaryMarketSale",
+        "issuerCallOption",
+        "putExercised",
+        "other"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "exitRemark": {
+     "maxLength": 200,
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "expectedNet": {
+     "oneOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "amountMinor": {
+         "maximum": 9007199254740991,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "currency": {
+         "const": "INR",
+         "type": "string"
+        }
+       },
+       "required": [
+        "amountMinor",
+        "currency"
+       ],
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "interest": {
+     "oneOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "amountMinor": {
+         "maximum": 9007199254740991,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "currency": {
+         "const": "INR",
+         "type": "string"
+        }
+       },
+       "required": [
+        "amountMinor",
+        "currency"
+       ],
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "liquidationProceeds": {
+     "oneOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "amountMinor": {
+         "maximum": 9007199254740991,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "currency": {
+         "const": "INR",
+         "type": "string"
+        }
+       },
+       "required": [
+        "amountMinor",
+        "currency"
+       ],
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "month": {
+     "pattern": "^[0-9]{4}-[0-9]{2}$",
+     "type": "string"
+    },
+    "note": {
+     "maxLength": 200,
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "paid": {
+     "type": "boolean"
+    },
+    "paymentType": {
+     "oneOf": [
+      {
+       "enum": [
+        "interestAfterTds",
+        "grossInterest",
+        "interestPlusPrincipal",
+        "principalOnly",
+        "maturityRedemption",
+        "earlyExit"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "principal": {
+     "oneOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "amountMinor": {
+         "maximum": 9007199254740991,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "currency": {
+         "const": "INR",
+         "type": "string"
+        }
+       },
+       "required": [
+        "amountMinor",
+        "currency"
+       ],
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "remarksChip": {
+     "enum": [
+      "onTime",
+      "lateBankHoliday",
+      "lateOther",
+      "tdsAdjusted",
+      "other"
+     ],
+     "type": "string"
+    },
+    "scheduledGross": {
+     "oneOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "amountMinor": {
+         "maximum": 9007199254740991,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "currency": {
+         "const": "INR",
+         "type": "string"
+        }
+       },
+       "required": [
+        "amountMinor",
+        "currency"
+       ],
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "tds": {
+     "oneOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "amountMinor": {
+         "maximum": 9007199254740991,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "currency": {
+         "const": "INR",
+         "type": "string"
+        }
+       },
+       "required": [
+        "amountMinor",
+        "currency"
+       ],
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "tdsApplied": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "month",
+    "amount",
+    "remarksChip"
+   ],
+   "type": "object"
+  },
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "deleteWatchBond": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "disconnectDrive": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "disconnectGmail": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "dismissAlert": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "dismissUpdate": {
+  "body": {
+   "additionalProperties": false,
+   "properties": {
+    "mode": {
+     "enum": [
+      "later",
+      "remindTomorrow"
+     ],
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "getAbout": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "getAlert": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "getAlerts": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {
+    "cursor": {
+     "type": "string"
+    },
+    "limit": {
+     "default": 100,
+     "maximum": 200,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "severity": {
+     "enum": [
+      "Danger",
+      "Mismatch",
+      "Reminder"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  }
+ },
+ "getBond": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "getBondDetail": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "getBondFacts": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "getBondHistory": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {
+    "cursor": {
+     "type": "string"
+    },
+    "limit": {
+     "default": 100,
+     "maximum": 1000,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "required": [],
+   "type": "object"
+  }
+ },
+ "getBonds": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {
+    "cursor": {
+     "type": "string"
+    },
+    "group": {
+     "default": "allHoldings",
+     "enum": [
+      "allHoldings",
+      "activeAccruing",
+      "maturingRedeemed"
+     ],
+     "type": "string"
+    },
+    "limit": {
+     "default": 100,
+     "maximum": 1000,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "q": {
+     "maxLength": 200,
+     "type": "string"
+    },
+    "sort": {
+     "default": "status",
+     "enum": [
+      "status",
+      "name",
+      "nextPayout"
+     ],
+     "type": "string"
+    },
+    "status": {
+     "enum": [
+      "Danger",
+      "Maturing",
+      "On-going",
+      "Matured"
+     ],
+     "type": "string"
+    },
+    "view": {
+     "enum": [
+      "holding",
+      "watching"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  }
+ },
+ "getCashflowMatrix": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {
+    "cy": {
+     "pattern": "^[0-9]{4}$",
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  }
+ },
+ "getDashboard": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {
+    "fy": {
+     "pattern": "^[0-9]{4}-[0-9]{2}$",
+     "type": "string"
+    },
+    "month": {
+     "pattern": "^[0-9]{4}-[0-9]{2}$",
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  }
+ },
+ "getGoalDetail": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "getGoals": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {
+    "cursor": {
+     "type": "string"
+    },
+    "limit": {
+     "default": 100,
+     "maximum": 1000,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "sort": {
+     "default": "status",
+     "enum": [
+      "status",
+      "name"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  }
+ },
+ "getHealth": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "getPayments": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {
+    "cursor": {
+     "type": "string"
+    },
+    "limit": {
+     "default": 100,
+     "maximum": 1000,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "required": [],
+   "type": "object"
+  }
+ },
+ "getPayoutSchedule": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {
+    "cursor": {
+     "type": "string"
+    },
+    "cy": {
+     "pattern": "^[0-9]{4}$",
+     "type": "string"
+    },
+    "limit": {
+     "default": 100,
+     "maximum": 1000,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "required": [],
+   "type": "object"
+  }
+ },
+ "getPrefs": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "getSyncState": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "getWatchMonths": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "listBackups": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "lookupIsin": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {
+    "isin": {
+     "maxLength": 12,
+     "minLength": 12,
+     "pattern": "^[A-Z]{2}[A-Z0-9]{9}[0-9]$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "isin"
+   ],
+   "type": "object"
+  }
+ },
+ "markAllAlertsRead": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "moveBond": {
+  "body": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "additionalProperties": false,
+     "properties": {
+      "amountMinor": {
+       "maximum": 9007199254740991,
+       "minimum": 0,
+       "type": "integer"
+      },
+      "currency": {
+       "const": "INR",
+       "type": "string"
+      }
+     },
+     "required": [
+      "amountMinor",
+      "currency"
+     ],
+     "type": "object"
+    },
+    "brokerRef": {
+     "maxLength": 60,
+     "type": "string"
+    },
+    "creditDay": {
+     "maximum": 31,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "executionDate": {
+     "format": "date",
+     "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+     "type": "string"
+    },
+    "goalId": {
+     "maxLength": 30,
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "limitOverride": {
+     "oneOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "amountMinor": {
+         "maximum": 9007199254740991,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "currency": {
+         "const": "INR",
+         "type": "string"
+        }
+       },
+       "required": [
+        "amountMinor",
+        "currency"
+       ],
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "quantity": {
+     "maximum": 10000000,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "target": {
+     "const": "holding",
+     "type": "string"
+    }
+   },
+   "required": [
+    "target",
+    "quantity",
+    "amount",
+    "executionDate"
+   ],
+   "type": "object"
+  },
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "oauthCallback": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {
+    "code": {
+     "type": "string"
+    },
+    "error": {
+     "type": "string"
+    },
+    "state": {
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  }
+ },
+ "refreshBondFacts": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "refreshWatchlist": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "removeExtraLock": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "removeInvalidBond": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "restoreBackup": {
+  "body": {
+   "additionalProperties": false,
+   "properties": {
+    "password": {
+     "maxLength": 128,
+     "minLength": 1,
+     "type": [
+      "string",
+      "null"
+     ],
+     "writeOnly": true
+    }
+   },
+   "required": [
+    "password"
+   ],
+   "type": "object"
+  },
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "retryFeedback": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "searchEntities": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {
+    "cursor": {
+     "type": "string"
+    },
+    "limit": {
+     "default": 100,
+     "maximum": 100,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "q": {
+     "maxLength": 200,
+     "type": "string"
+    },
+    "scope": {
+     "default": "all",
+     "enum": [
+      "all",
+      "portfolio",
+      "watchlist",
+      "goals"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "q"
+   ],
+   "type": "object"
+  }
+ },
+ "sendFeedback": {
+  "body": {
+   "additionalProperties": false,
+   "properties": {
+    "message": {
+     "maxLength": 2000,
+     "type": "string"
+    },
+    "route": {
+     "enum": [
+      "email",
+      "github"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "message",
+    "route"
+   ],
+   "type": "object"
+  },
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "setExtraLock": {
+  "body": {
+   "additionalProperties": false,
+   "properties": {
+    "password": {
+     "maxLength": 128,
+     "minLength": 12,
+     "type": "string",
+     "writeOnly": true
+    }
+   },
+   "required": [
+    "password"
+   ],
+   "type": "object"
+  },
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "setListingStatus": {
+  "body": {
+   "additionalProperties": false,
+   "properties": {
+    "listingStatus": {
+     "enum": [
+      "listed",
+      "unlisted",
+      "unknown"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "listingStatus"
+   ],
+   "type": "object"
+  },
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "startDriveConnect": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "startGmailConnect": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "testEmailAlert": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "triggerSync": {
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "updateBond": {
+  "body": {
+   "additionalProperties": false,
+   "minProperties": 1,
+   "properties": {
+    "amount": {
+     "additionalProperties": false,
+     "properties": {
+      "amountMinor": {
+       "maximum": 9007199254740991,
+       "minimum": 0,
+       "type": "integer"
+      },
+      "currency": {
+       "const": "INR",
+       "type": "string"
+      }
+     },
+     "required": [
+      "amountMinor",
+      "currency"
+     ],
+     "type": "object"
+    },
+    "broker": {
+     "maxLength": 60,
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "company": {
+     "maxLength": 120,
+     "type": "string"
+    },
+    "expectedYieldPercent": {
+     "maximum": 100,
+     "minimum": 0,
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "name": {
+     "maxLength": 120,
+     "type": "string"
+    },
+    "qty": {
+     "maximum": 10000000,
+     "minimum": 1,
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "sourceNote": {
+     "maxLength": 200,
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "type": "object"
+  },
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "updateGoal": {
+  "body": {
+   "additionalProperties": false,
+   "minProperties": 1,
+   "properties": {
+    "endDate": {
+     "format": "date",
+     "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+     "type": "string"
+    },
+    "monthlyAmount": {
+     "additionalProperties": false,
+     "properties": {
+      "amountMinor": {
+       "maximum": 9007199254740991,
+       "minimum": 0,
+       "type": "integer"
+      },
+      "currency": {
+       "const": "INR",
+       "type": "string"
+      }
+     },
+     "required": [
+      "amountMinor",
+      "currency"
+     ],
+     "type": "object"
+    },
+    "name": {
+     "maxLength": 120,
+     "type": "string"
+    },
+    "startDate": {
+     "format": "date",
+     "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "updatePayment": {
+  "body": {
+   "additionalProperties": false,
+   "minProperties": 1,
+   "properties": {
+    "amount": {
+     "additionalProperties": false,
+     "properties": {
+      "amountMinor": {
+       "maximum": 9007199254740991,
+       "minimum": 0,
+       "type": "integer"
+      },
+      "currency": {
+       "const": "INR",
+       "type": "string"
+      }
+     },
+     "required": [
+      "amountMinor",
+      "currency"
+     ],
+     "type": "object"
+    },
+    "creditDate": {
+     "oneOf": [
+      {
+       "format": "date",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "cycleNumber": {
+     "maximum": 1200,
+     "minimum": 1,
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "exitDate": {
+     "oneOf": [
+      {
+       "format": "date",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "exitReasonChip": {
+     "oneOf": [
+      {
+       "enum": [
+        "secondaryMarketSale",
+        "issuerCallOption",
+        "putExercised",
+        "other"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "exitRemark": {
+     "maxLength": 200,
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "expectedNet": {
+     "oneOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "amountMinor": {
+         "maximum": 9007199254740991,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "currency": {
+         "const": "INR",
+         "type": "string"
+        }
+       },
+       "required": [
+        "amountMinor",
+        "currency"
+       ],
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "interest": {
+     "oneOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "amountMinor": {
+         "maximum": 9007199254740991,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "currency": {
+         "const": "INR",
+         "type": "string"
+        }
+       },
+       "required": [
+        "amountMinor",
+        "currency"
+       ],
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "liquidationProceeds": {
+     "oneOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "amountMinor": {
+         "maximum": 9007199254740991,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "currency": {
+         "const": "INR",
+         "type": "string"
+        }
+       },
+       "required": [
+        "amountMinor",
+        "currency"
+       ],
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "note": {
+     "maxLength": 200,
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "paid": {
+     "type": "boolean"
+    },
+    "paymentType": {
+     "oneOf": [
+      {
+       "enum": [
+        "interestAfterTds",
+        "grossInterest",
+        "interestPlusPrincipal",
+        "principalOnly",
+        "maturityRedemption",
+        "earlyExit"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "principal": {
+     "oneOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "amountMinor": {
+         "maximum": 9007199254740991,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "currency": {
+         "const": "INR",
+         "type": "string"
+        }
+       },
+       "required": [
+        "amountMinor",
+        "currency"
+       ],
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "remarksChip": {
+     "oneOf": [
+      {
+       "enum": [
+        "onTime",
+        "lateBankHoliday",
+        "lateOther",
+        "tdsAdjusted",
+        "other"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "scheduledGross": {
+     "oneOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "amountMinor": {
+         "maximum": 9007199254740991,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "currency": {
+         "const": "INR",
+         "type": "string"
+        }
+       },
+       "required": [
+        "amountMinor",
+        "currency"
+       ],
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "tds": {
+     "oneOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "amountMinor": {
+         "maximum": 9007199254740991,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "currency": {
+         "const": "INR",
+         "type": "string"
+        }
+       },
+       "required": [
+        "amountMinor",
+        "currency"
+       ],
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "tdsApplied": {
+     "type": "boolean"
+    }
+   },
+   "type": "object"
+  },
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ },
+ "updatePrefs": {
+  "body": {
+   "additionalProperties": false,
+   "properties": {
+    "alertPayout": {
+     "type": "boolean"
+    },
+    "alertRating": {
+     "type": "boolean"
+    },
+    "alertSync": {
+     "type": "boolean"
+    },
+    "autoFetch": {
+     "type": "boolean"
+    },
+    "biometricLock": {
+     "type": "boolean"
+    },
+    "emailAddress": {
+     "format": "email",
+     "maxLength": 254,
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "emailAlert": {
+     "type": "boolean"
+    },
+    "hideAmounts": {
+     "type": "boolean"
+    },
+    "lockTimeout": {
+     "enum": [
+      "immediate",
+      "oneMinute",
+      "fiveMinutes",
+      "never"
+     ],
+     "type": "string"
+    },
+    "notificationRetentionDays": {
+     "maximum": 365,
+     "minimum": 1,
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "startupHideAmounts": {
+     "type": "boolean"
+    },
+    "watchlistAutoDeleteDays": {
+     "default": 3,
+     "maximum": 90,
+     "minimum": 0,
+     "type": "integer"
+    }
+   },
+   "type": "object"
+  },
+  "query": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  }
+ }
+}

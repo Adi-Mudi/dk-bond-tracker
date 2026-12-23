@@ -2,7 +2,7 @@
   "id": "backend-integration-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 6 · Integrations — pass 2 detail (subtab 8 groups 3–14)",
-  "version": "1.4.6+files-moved-to-the-new-folder-plan",
+  "version": "1.4.7+twelve-websites",
   "stage": 6,
   "pass": 2,
   "status": "complete — all batches audited; gate PROVISIONAL (pass2-review.json); 14.2 minor re-checked in the Stage 7 round",
@@ -66,7 +66,7 @@
     "S8-L2-3.4": {
       "title": "Rate limits",
       "status": "done",
-      "design": "Per source token bucket from data_source.minute_request_limit (DS-05), one call in flight per host, at most 2 hosts at once for user lookups; a 429 with Retry-After waits that long when it fits the deadline, otherwise fails fast and sets next_retry_at = now + Retry-After (capped at 24 h, longer is a block); no Retry-After → 60 s cooldown (DS-05); a third 429 from the same source in one run is treated as a block (7.6, 24 h). GitHub: one check a day (SEC-18). Google: Gmail send paced one at a time by the outbox job; Google's quota is far above one person's alerts.",
+      "design": "Per source token bucket from data_source.minute_request_limit (DS-05), one call in flight per host; a user lookup asks its hosts at the same time, because 12 websites one after another do not fit the 30 s deadline, and each host still gets one call at a time (CR-024); a 429 with Retry-After waits that long when it fits the deadline, otherwise fails fast and sets next_retry_at = now + Retry-After (capped at 24 h, longer is a block); no Retry-After → 60 s cooldown (DS-05); a third 429 from the same source in one run is treated as a block (7.6, 24 h). GitHub: one check a day (SEC-18). Google: Gmail send paced one at a time by the outbox job; Google's quota is far above one person's alerts.",
       "evidence": [
         "inputs DS-04, DS-05",
         "design/db/schema.sql data_source.minute_request_limit"
@@ -179,7 +179,7 @@
     "S8-L2-3.17": {
       "title": "Egress controlled",
       "status": "done (adapted)",
-      "design": "Adapted for a phone (no proxy or firewall of ours): the shared client holds one explicit host allow-list in code, taken from the approved third-party contract — sources (13 hosts): www.nsdl.com, www.cdslindia.com, www.bseindia.com, api.bseindia.com, www.nseindia.com, nsearchives.nseindia.in, www.crisilratings.com, www.icra.in, www.careratings.com, connect.acuite.in, www.indiaratings.co.in, www.rbi.org.in, www.sebi.gov.in; Google (engine side): oauth2.googleapis.com (token, revoke), gmail.googleapis.com (send) — the consent page runs in the browser, not the engine; GitHub: api.github.com. Any other host is refused before connecting, including redirect targets (3.12). data_source.website_url stays the source's display / landing URL, not the allow-list. A new host is added only with a third-party contract change. Cleartext is blocked by networkSecurityConfig (SEC-14).",
+      "design": "Adapted for a phone (no proxy or firewall of ours): the shared client holds one explicit host allow-list in code, taken from the approved third-party contract — sources (13 hosts): api.bseindia.com, connect.acuite.in, nsdl.com, nsearchives.nseindia.in, rbi.org.in, www.careratings.com, www.cdslindia.com, www.crisilratings.com, www.icra.in, www.indiabondinfo.nsdl.com, www.indiaratings.co.in, www.nseindia.in, www.sebi.gov.in; Google (engine side): oauth2.googleapis.com (token, revoke), gmail.googleapis.com (send) — the consent page runs in the browser, not the engine; GitHub: api.github.com. Any other host is refused before connecting, including redirect targets (3.12). data_source.website_url stays the source's display / landing URL, not the allow-list. A new host is added only with a third-party contract change. Cleartext is blocked by networkSecurityConfig (SEC-14).",
       "evidence": [
         "contracts/third_party_contract.json 1_2_vendor_table domains",
         "Security Plan SEC-14"
@@ -383,7 +383,7 @@
     "S8-L3-4.23": {
       "title": "Reconcile when there is no replay",
       "status": "done",
-      "design": "Applied in pull form: no source offers events or replay, so refresh is scheduled per kind of fact (DS-04: static 7–30 days, ratings 24 h–7 days, regulatory RSS 1–6 h) through data_source.cache_hours and the sync job; a missed run is caught up at the next start (Stage 4 8.2). Gap: the schema seeds cache_hours = 168 for all 11 sources, which fits static facts but not DS-04's 1–6 h for the RBI / SEBI RSS feeds or 24 h–7 days for ratings — handoff HO-S6-03 to the DB lane to seed per-kind values (the engine reads the column, it does not hard-code the cadence).",
+      "design": "Applied in pull form: no source offers events or replay, so refresh is scheduled per kind of fact (DS-04: static 7–30 days, ratings 24 h–7 days, regulatory RSS 1–6 h) through data_source.cache_hours and the sync job; a missed run is caught up at the next start (Stage 4 8.2). Gap: the schema seeds cache_hours = 168 for all 12 sources, which fits static facts but not DS-04's 1–6 h for the RBI / SEBI RSS feeds or 24 h–7 days for ratings — handoff HO-S6-03 to the DB lane to seed per-kind values (the engine reads the column, it does not hard-code the cadence).",
       "evidence": [
         "inputs DS-04",
         "design/db/schema.sql data_source.cache_hours",
@@ -401,7 +401,7 @@
     "S8-L4-5.1": {
       "title": "Version and EOL buffer",
       "status": "done",
-      "design": "Recorded per vendor: GitHub REST X-GitHub-Api-Version 2022-11-28 (GitHub announces the end of a version at least 24 months ahead; migration started when a newer version is announced as the recommended one); Google OAuth 2.0 and Gmail API v1 (Google announces deprecations in its developer blogs and by e-mail to the OAuth client owner; migration started within the first month of a notice); the 11 sources are unversioned — their pinned fixtures are the version (third-party 2_3_version_policy).",
+      "design": "Recorded per vendor: GitHub REST X-GitHub-Api-Version 2022-11-28 (GitHub announces the end of a version at least 24 months ahead; migration started when a newer version is announced as the recommended one); Google OAuth 2.0 and Gmail API v1 (Google announces deprecations in its developer blogs and by e-mail to the OAuth client owner; migration started within the first month of a notice); the 12 sources are unversioned — their pinned fixtures are the version (third-party 2_3_version_policy).",
       "evidence": [
         "third-party 2_level_2.2_3_version_policy"
       ]
@@ -466,7 +466,7 @@
     "S8-L4-5.9": {
       "title": "Migration owner and notice clause",
       "status": "done",
-      "design": "Migration owner per vendor: PM role (Developer) for the sources, Developer for Google and GitHub (third-party 2_3). No vendor signs a contract with us, so no notice clause is possible: recorded as an accepted risk — public sites can change without notice; mitigated by the merge over 11 sources, fixtures and the weekly check.",
+      "design": "Migration owner per vendor: PM role (Developer) for the sources, Developer for Google and GitHub (third-party 2_3). No vendor signs a contract with us, so no notice clause is possible: recorded as an accepted risk — public sites can change without notice; mitigated by the merge over 12 sources, fixtures and the weekly check.",
       "evidence": [
         "third-party 2_level_2.2_3_version_policy"
       ]
@@ -741,7 +741,7 @@
     "S8-L5-11.2": {
       "title": "Fill-rate threshold",
       "status": "done",
-      "design": "Per source, the required fields of its role must be filled: identity sources (NSDL, CDSL, NSE, BSE) — ISIN, bond name, maturity; rating sources — rating and agency. A response with HTTP 200 but required fields missing counts as a failed fetch of that source ('error', 'invalid: fill'); the run is 'partial' when some sources failed and 'failed' when none succeeded (fetch_run.run_outcome).",
+      "design": "Per source, the required fields of its role must be filled: identity sources (NSDL India Bond Info, NSDL, CDSL, NSE, BSE) — ISIN, bond name, maturity; rating sources — rating and agency. A response with HTTP 200 but required fields missing counts as a failed fetch of that source ('error', 'invalid: fill'); the run is 'partial' when some sources failed and 'failed' when none succeeded (fetch_run.run_outcome).",
       "evidence": [
         "design/db/schema.sql fetch_run.run_outcome"
       ]

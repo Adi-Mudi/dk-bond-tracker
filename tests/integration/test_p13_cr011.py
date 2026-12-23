@@ -60,7 +60,7 @@ class FieldSourcesObject(Base):
 class MergePriority(Base):
     def test_ds03_order(self):
         order = [r[0] for r in self.c.execute("SELECT source_code FROM data_source ORDER BY priority_rank")]
-        self.assertEqual(order, ["nsdl", "cdsl", "nse", "bse", "crisil", "acuite", "icra", "care", "indiaRatings", "rbi", "sebi"])
+        self.assertEqual(order, ["indiabondinfo", "nsdl", "cdsl", "nse", "bse", "crisil", "acuite", "icra", "care", "indiaRatings", "rbi", "sebi"])
 
 
 if __name__ == "__main__":

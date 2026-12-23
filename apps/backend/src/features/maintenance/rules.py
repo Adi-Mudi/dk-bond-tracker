@@ -18,7 +18,7 @@ AGENCIES = {
     "india ratings": "indiaRatings",
     "ind-ra": "indiaRatings",
 }
-CYCLE_MONTHS = {"quarterly": 3, "annual": 12}
+CYCLE_MONTHS = {"quarterly": 3, "halfYearly": 6, "annual": 12, "atMaturity": 1200}
 DATE_FIELDS = ("purchase_date", "start_date", "end_date", "maturity_date")
 NUMBER_FIELDS = (
     ("amount", "amount"),

@@ -2,7 +2,7 @@
 // dart format off
 import 'package:app/core/network/api_client.dart';
 
-const contractVersion = '0.5.1+files-moved-to-the-new-folder-plan';
+const contractVersion = '0.6.0-dev.1+twelve-websites-and-payment-cycles';
 
 /// All operations of the engine.
 class EngineApi {
@@ -1974,7 +1974,7 @@ enum GoalStatus {
 }
 
 class IsinLookup {
-  const IsinLookup({required this.isin, required this.state, required this.company, required this.rating, required this.agency, required this.issuerType, required this.couponPercent, required this.faceValue, required this.payoutCycle, required this.secured, required this.maturityDate, required this.creditDay, required this.listingStatus, required this.duplicateInWatchlist, required this.existingBroker, required this.isinLocked, required this.identitySource, required this.staleData});
+  const IsinLookup({required this.isin, required this.state, required this.company, required this.rating, required this.agency, required this.issuerType, required this.couponPercent, required this.faceValue, required this.payoutCycle, required this.secured, required this.maturityDate, required this.creditDay, required this.listingStatus, required this.duplicateInWatchlist, required this.existingBroker, required this.isinLocked, required this.identitySource, required this.staleData, required this.factSources, required this.fetchedAt});
 
   factory IsinLookup.fromJson(Map<String, dynamic> json) => IsinLookup(
         isin: json['isin'] as String,
@@ -1995,6 +1995,8 @@ class IsinLookup {
         isinLocked: json['isinLocked'] as bool,
         identitySource: IsinLookupIdentitySource.parse(json['identitySource']),
         staleData: json['staleData'] as bool,
+        factSources: IsinLookupFactSources.fromJson(json['factSources'] as Map<String, dynamic>),
+        fetchedAt: json['fetchedAt'] == null ? null : json['fetchedAt'] as String,
       );
 
   final String isin;
@@ -2015,6 +2017,8 @@ class IsinLookup {
   final bool isinLocked;
   final IsinLookupIdentitySource identitySource;
   final bool staleData;
+  final IsinLookupFactSources factSources;
+  final String? fetchedAt;
 
   Map<String, dynamic> toJson() => {
         'isin': isin,
@@ -2035,6 +2039,52 @@ class IsinLookup {
         'isinLocked': isinLocked,
         'identitySource': identitySource.wire,
         'staleData': staleData,
+        'factSources': factSources.toJson(),
+        'fetchedAt': fetchedAt,
+      };
+}
+
+class IsinLookupFactSources {
+  const IsinLookupFactSources({required this.company, required this.rating, required this.agency, required this.issuerType, required this.couponPercent, required this.faceValue, required this.payoutCycle, required this.secured, required this.maturityDate, required this.creditDay, required this.listingStatus});
+
+  factory IsinLookupFactSources.fromJson(Map<String, dynamic> json) => IsinLookupFactSources(
+        company: json['company'] == null ? null : SourceCode.parse(json['company']),
+        rating: json['rating'] == null ? null : SourceCode.parse(json['rating']),
+        agency: json['agency'] == null ? null : SourceCode.parse(json['agency']),
+        issuerType: json['issuerType'] == null ? null : SourceCode.parse(json['issuerType']),
+        couponPercent: json['couponPercent'] == null ? null : SourceCode.parse(json['couponPercent']),
+        faceValue: json['faceValue'] == null ? null : SourceCode.parse(json['faceValue']),
+        payoutCycle: json['payoutCycle'] == null ? null : SourceCode.parse(json['payoutCycle']),
+        secured: json['secured'] == null ? null : SourceCode.parse(json['secured']),
+        maturityDate: json['maturityDate'] == null ? null : SourceCode.parse(json['maturityDate']),
+        creditDay: json['creditDay'] == null ? null : SourceCode.parse(json['creditDay']),
+        listingStatus: json['listingStatus'] == null ? null : SourceCode.parse(json['listingStatus']),
+      );
+
+  final SourceCode? company;
+  final SourceCode? rating;
+  final SourceCode? agency;
+  final SourceCode? issuerType;
+  final SourceCode? couponPercent;
+  final SourceCode? faceValue;
+  final SourceCode? payoutCycle;
+  final SourceCode? secured;
+  final SourceCode? maturityDate;
+  final SourceCode? creditDay;
+  final SourceCode? listingStatus;
+
+  Map<String, dynamic> toJson() => {
+        'company': company == null ? null : company!.wire,
+        'rating': rating == null ? null : rating!.wire,
+        'agency': agency == null ? null : agency!.wire,
+        'issuerType': issuerType == null ? null : issuerType!.wire,
+        'couponPercent': couponPercent == null ? null : couponPercent!.wire,
+        'faceValue': faceValue == null ? null : faceValue!.wire,
+        'payoutCycle': payoutCycle == null ? null : payoutCycle!.wire,
+        'secured': secured == null ? null : secured!.wire,
+        'maturityDate': maturityDate == null ? null : maturityDate!.wire,
+        'creditDay': creditDay == null ? null : creditDay!.wire,
+        'listingStatus': listingStatus == null ? null : listingStatus!.wire,
       };
 }
 
@@ -2218,7 +2268,9 @@ class Payment {
 enum PayoutCycle {
   monthly('monthly'),
   quarterly('quarterly'),
+  halfYearly('halfYearly'),
   annual('annual'),
+  atMaturity('atMaturity'),
   /// A value of a newer contract; the app must not fail on it.
   unrecognized('');
 
@@ -2899,6 +2951,27 @@ class SetListingStatusRequest {
   Map<String, dynamic> toJson() => {
         'listingStatus': listingStatus.wire,
       };
+}
+
+enum SourceCode {
+  indiabondinfo('indiabondinfo'),
+  nsdl('nsdl'),
+  cdsl('cdsl'),
+  nse('nse'),
+  bse('bse'),
+  crisil('crisil'),
+  acuite('acuite'),
+  icra('icra'),
+  care('care'),
+  indiaRatings('indiaRatings'),
+  rbi('rbi'),
+  sebi('sebi'),
+  /// A value of a newer contract; the app must not fail on it.
+  unrecognized('');
+
+  const SourceCode(this.wire);
+  final String wire;
+  static SourceCode parse(Object? value) => values.firstWhere((v) => v.wire == value, orElse: () => unrecognized);
 }
 
 class SyncResult {

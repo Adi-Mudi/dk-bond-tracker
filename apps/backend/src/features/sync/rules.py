@@ -4,7 +4,7 @@ import itertools
 import re
 import statistics
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from typing import Literal
@@ -14,6 +14,17 @@ FailureKind = Literal[
     "unreachable", "timeout", "server_error", "rate_limited", "blocked", "layout_changed", "config_error"
 ]
 
+MERGED = (
+    "company",
+    "issuer_type",
+    "coupon_percent",
+    "face_value_minor",
+    "payout_cycle",
+    "secured",
+    "maturity_on",
+    "credit_day",
+    "listing_status",
+)
 EMPTY = {"", "-", "--", "na", "n.a", "n.a.", "n/a", "nil", "null", "none", "not applicable"}
 CYCLES: tuple[tuple[str, PayoutCycle], ...] = (
     (r"half|semi|(?:twice|two times|2 times) (?:a|per) year|(?:six|6) month", "halfYearly"),
@@ -113,6 +124,37 @@ class SourceFacts:
     listing_status: str | None = None
     ratings: tuple[Rating, ...] = ()
     news: tuple[NewsItem, ...] = ()
+
+
+@dataclass(frozen=True)
+class BondFacts:
+    facts: SourceFacts
+    rating: Rating | None
+    given_by: Mapping[str, str]
+
+
+def merge(isin: str, answers: Sequence[SourceFacts]) -> BondFacts:
+    of_bond = [one for one in answers if one.isin == isin]
+    given: dict[str, SourceFacts] = {}
+    for name in MERGED:
+        having = [one for one in of_bond if getattr(one, name) is not None]
+        sure = [one for one in having if getattr(one, name) != "unknown"]
+        if having:
+            given[name] = (sure or having)[0]
+    values = {name: getattr(one, name) for name, one in given.items()}
+    given_by = {name: one.source for name, one in given.items()}
+    source, rating = newest_rating(of_bond)
+    if rating:
+        given_by["rating"] = source
+    return BondFacts(SourceFacts(source="merged", isin=isin, **values), rating, given_by)
+
+
+def newest_rating(answers: Sequence[SourceFacts]) -> tuple[str, Rating | None]:
+    found = [(one.source, rating) for one in answers for rating in one.ratings]
+    if not found:
+        return "", None
+    same_agency = [pair for pair in found if pair[1].agency == found[0][1].agency]
+    return max(same_agency, key=lambda pair: pair[1].rated_on or dt.date.min)
 
 
 def text(value: object) -> str | None:

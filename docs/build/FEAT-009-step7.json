@@ -1,7 +1,7 @@
 {
  "id": "FEAT-009-step7",
  "title": "FEAT-009 ISIN lookup + Fetch — step 7, Make the feature ready",
- "version": "0.1.0-dev.4+audit-s79-round-two",
+ "version": "0.1.0-dev.5+twelve-websites",
  "status": "7.1 to 7.6 pass; 7.7 partial: the AI gates wait for the Developer's signature (as for FEAT-236)",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-23",
@@ -234,5 +234,12 @@
   "AGY": "round 1 on 7b006733: FAIL (3 real, 6 minor): security cases missing (gzip cap after decoding, block page type, redirects, wrong nonce with WWW-Authenticate), the duplicate flag only on an empty file, non-retried statuses and 429 headers; minors: 9.4, 10.2, TC-29/TC-33, screen cases of §3 rows 10, 11, 14, 19, 22. All repaired; the header content hash is not a defect (it covers §1 to the end, the lock covers §1–§12, by design); round 2 on 1ebae146: FAIL (1 real, 2 minor): the test seed's issuer code broke the 4-character rule (repaired, the seed checked on a migrated file); lookup.json still describes the duplicate flag as same ISIN + same broker (open: aligned in the next contract change, step 8 record); 7.7 unsigned gates (known)",
   "Kimi": "round 1 on 7b006733: PASS-WITH-MINORS (0 real, 6 minor): engine capitals-first order, the wait message seconds left, TC-20 engine side, a short source wait, the gzip cap, the duplicate flag true. All repaired"
  },
- "decision": "ready for the build on 2026-12-23 (spec §13 readiness line); steps 8 and 9 follow (no contract or database change), then one audit of steps 7 to 9"
+ "decision": "ready for the build on 2026-12-23 (spec §13 readiness line); steps 8 and 9 follow (no contract or database change), then one audit of steps 7 to 9",
+ "later_changes": [
+  {
+   "date": "2026-12-23",
+   "by": "Claude (tech lead), PROVISIONAL",
+   "what": "The Developer's order of 2026-12-23 puts all twelve websites into this feature. Slice 1 now has twelve engine folders under features/sync/gateways/, the joined answer in features/sync/service.py and rules.py, the watchlist feature, and the request check in shared/http/contract.py. Spec 0.11.0. The migration line of slice 1 is now database version 2 (CR-024)."
+  }
+ ]
 }

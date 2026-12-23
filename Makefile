@@ -37,6 +37,7 @@ lint:    ## code rules, layer rules and import rules
 	bash config/scripts/check_flutter_imports.sh
 	$(PY) config/scripts/gen_theme.py --check
 	$(PY) config/scripts/gen_api_client.py --check
+	$(PY) config/scripts/gen_request_checks.py --check
 	cd apps/frontend && dart format --output none --set-exit-if-changed lib test && flutter analyze --no-pub
 format:  ## write the standard code format
 	$(VENV)/bin/ruff check $(C) --fix apps/backend config/scripts
@@ -44,6 +45,7 @@ format:  ## write the standard code format
 	cd apps/frontend && dart format lib test
 	$(PY) config/scripts/gen_theme.py
 	$(PY) config/scripts/gen_api_client.py
+	$(PY) config/scripts/gen_request_checks.py
 check:   ## records, locks, versions and folders
 	$(PY) tools/versioning/check_versions.py --base origin/feat
 	$(PY) tools/versioning/check_locks.py
