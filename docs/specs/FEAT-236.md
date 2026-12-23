@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; OpenCode, Kimi and AGY review |
 | Outline approval | PROVISIONAL — Claude for the Developer (delegation of 2026-12-17), 2026-12-22; the Developer signs at the end |
 | Reviewer | pending — OpenCode, Kimi and AGY (independent auditors, not the author), step 7 audit |
-| Content hash | b8219b8dbba9ace5ef408e301d5d214e06f1aa980108bc7697a6d72b68e4f7d8 |
+| Content hash | d6865443cd223455930f48f0034303f96ba309470f8a4be4190ad66e4ea4733d |
 
 ## 1. Goal and non-goals
 
@@ -536,7 +536,7 @@ All three hold, so no deprecation window is needed.
 ## 13. Approval and version history
 
 - **Outline approval (pass 1):** header, §1 and §11 approved PROVISIONAL on 2026-12-22 for the Developer (product owner and tech lead), recorded by Claude under the Developer's delegation of 2026-12-17; the Developer signs at the end.
-- **Approval of the whole spec:** version 0.9.0 approved with conditions on 2026-12-22 (§10), PROVISIONAL — recorded by Claude under the Developer's delegation of 2026-12-17; the Developer signs at the end. `docs/planning/locks/FEAT-236-v0.9.0.json` holds the SHA-256 of §1–§12 (checked by `tools/versioning/check_locks.py`). Any later edit is a new version with its reason and a new review.
+- **Approval of the whole spec:** version 0.9.0 approved with conditions on 2026-12-22 (§10), PROVISIONAL — recorded by Claude under the Developer's delegation of 2026-12-17; the Developer signs at the end. `docs/planning/locks/FEAT-236-v0.9.0.json` holds the SHA-256 of §1–§12 (checked by `tools/versioning/check_locks.py`). Any later edit is a new version with its reason and a new review. Version 0.10.0 (2026-12-23, the Alert copy line of §2 after the code audit S1013) is approved PROVISIONAL the same way after its round 2 review; `docs/planning/locks/FEAT-236-v0.10.0.json` holds its SHA-256.
 - **Readiness:** conditionally ready — the build (step 10) starts after the AI Build Gate (C4) is closed at checkpoint 7.7; the open handoff lines are 4.9, 4.11 (dates set with the version 1 release date), 6.1 (size, OQ-12) and 6.7 (runbook entry, written in the build).
 - **Version history:**
   1. 0.1.0 · 2026-12-22 · scaffold from the locked sources (gen_feature_spec.py, engine features read from the database CRUD rows SYS-INSTALL and SYS-LEGACY-IMPORT).

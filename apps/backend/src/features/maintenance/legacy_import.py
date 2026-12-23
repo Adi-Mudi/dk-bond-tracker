@@ -106,6 +106,7 @@ class Copy:
             problem = rules.number_problem(value, name)
             if problem:
                 raise ValueError(problem)
+        maturity = rules.day(self.pick(isin, bond, "maturity", "maturity_date")) or rules.day(bond["maturity_date"])
         self.new.execute(
             "INSERT INTO bond_instrument (id, isin, issuer_company_id, bond_name, issuer_type, is_secured, face_value_minor,"
             " coupon_percent, payout_cycle, credit_rating, rating_agency, maturity_on, listing_status, field_sources,"
@@ -122,7 +123,7 @@ class Copy:
                 self.pick(isin, bond, "payout_cycle", "payout_cycle"),
                 self.pick(isin, bond, "rating", "rating"),
                 rules.agency(self.pick(isin, bond, "rating_agency", "rating_agency")),
-                rules.day(self.pick(isin, bond, "maturity", "maturity_date")),
+                maturity,  # an unreadable bond_master date falls back to the bond's own (Kimi S1013R2)
                 self.pick(isin, bond, "listing_status", "listing_status"),
                 json.dumps({"all": "oldApp"}),
                 self.now,
@@ -364,8 +365,8 @@ def run(folder: Path, make: Callable[[Path], sqlite3.Connection], today: dt.date
     if not live.exists() and kept.exists() and fresh.exists():
         os.replace(fresh, live)
     after_step("renamed")
-    if kept.exists():
-        remove_google_keys(kept)
+    for copy in sorted(folder.glob("legacy-bonds*.db")):  # an earlier set-aside copy too (Kimi S1013R2)
+        remove_google_keys(copy)
     return left
 
 

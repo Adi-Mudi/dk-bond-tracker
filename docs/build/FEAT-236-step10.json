@@ -1,8 +1,8 @@
 {
   "id": "FEAT-236-step10",
   "title": "FEAT-236 First start — step 10, Build the repository layer",
-  "version": "0.1.0-dev.2+audit-round-1-repairs",
-  "status": "10.1 to 10.5 pass or n/a; audit pending",
+  "version": "0.1.0-dev.3+audit-round-1-repairs",
+  "status": "10.1 to 10.5 pass or n/a; audit passed (2 rounds)",
   "owner": "Claude (tech lead); signed by the Developer",
   "date": "2026-12-23",
   "updatedOn": "2026-12-23",
@@ -10,8 +10,8 @@
   "spec": "docs/specs/FEAT-236.md",
   "rtm_row": "FEAT-236",
   "auditors": {
-    "AGY": "round 1 FAIL (4 real, 5 minor) — repaired; round 2 pending",
-    "Kimi": "round 1 FAIL (2 real, 6 minor) — repaired; round 2 pending"
+    "AGY": "round 1 FAIL (4 real, 5 minor), repaired; round 2 PASS-WITH-MINORS (0 real, 3 minor), repaired",
+    "Kimi": "round 1 FAIL (2 real, 6 minor), repaired; round 2 PASS-WITH-MINORS (0 real, 2 minor), repaired"
   },
   "flow": "tools/implementation-flow-checklist.json step 10 (one copy per feature)",
   "commit": "26f7317e",
@@ -62,11 +62,13 @@
       "evidence": [
         "apps/backend/tests/test_feat236_first_start.py"
       ],
-      "note": "every test runs the real schema of db/on-device through tools/db-changelog/migrate.py on real SQLite files: 30 acceptance tests, 11 tests of bad old values and start errors, 14 rule tests; the kill test passed 7 runs in a row"
+      "note": "every test runs the real schema of db/on-device through tools/db-changelog/migrate.py on real SQLite files: 30 acceptance tests, 13 tests of bad old values and start errors, 14 rule tests; the kill test passed 7 runs in a row"
     }
   ],
   "decisions": [
     "the new file is made at the newest schema of the release (Database.prepare), which is the v001 of legacy import §2 step 3 while v001 is the only version; a later schema version changes the copy code in the same change (spec 0.10.0 history 8)",
-    "an earlier legacy-bonds.db is kept as legacy-bonds-<time>.db, never overwritten (Kimi S1013)"
-  ]
+    "an earlier legacy-bonds.db is kept as legacy-bonds-<time>.db, never overwritten (Kimi S1013)",
+    "every legacy-bonds*.db loses its old Google keys at each start; a later Drive backup excludes the pattern legacy-bonds*.db, not only the one name (Kimi S1013R2)"
+  ],
+  "repair_commit": "4859cf7d (audit S1013 round 1 repairs)"
 }

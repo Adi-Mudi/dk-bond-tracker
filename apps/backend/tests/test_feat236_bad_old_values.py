@@ -241,3 +241,29 @@ def test_invested_total_is_checked_before_the_commit(tmp_path, monkeypatch):
         log.stop()
     assert digest(tmp_path / "bonds.db") == before
     assert sorted(p.name for p in tmp_path.glob("bonds*")) == ["bonds.db"]
+
+
+def test_an_unreadable_master_maturity_falls_back_to_the_bond_own_date(tmp_path):
+    old = Old(tmp_path)
+    old.bought("Master Ltd", "INE814N0701", 10000, maturity_date="2030-06-30")
+    old.add("bond_master", isin=isin("INE814N0701"), maturity="soon")
+    old.close()
+    start(tmp_path)
+    assert rows(tmp_path, "SELECT maturity_on FROM bond_instrument") == [("2030-06-30",)]
+    assert alerts(tmp_path) == []
+
+
+def test_a_set_aside_copy_loses_its_google_keys_too(tmp_path):
+    first = Old(tmp_path)
+    first.bought("First Ltd", "INE815N0701", 10000)
+    first.close()
+    start(tmp_path)
+    (tmp_path / "bonds.db").unlink()
+    with sqlite3.connect(tmp_path / "legacy-bonds.db") as c:  # a copy whose key removal never ran (a stop)
+        c.execute("INSERT INTO alert_prefs (key, value) VALUES ('gmail_refresh_token', 'x')")
+    second = Old(tmp_path)
+    second.bought("Second Ltd", "INE816N0701", 10000)
+    second.close()
+    start(tmp_path)
+    for copy in tmp_path.glob("legacy-bonds*.db"):
+        assert count(tmp_path, "alert_prefs", "key LIKE 'gmail%'", file=copy.name) == 0

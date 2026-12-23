@@ -1,8 +1,8 @@
 {
   "id": "FEAT-236-step11",
   "title": "FEAT-236 First start — step 11, Build the service layer",
-  "version": "0.1.0-dev.2+audit-round-1-repairs",
-  "status": "11.1 to 11.5 pass or n/a; audit pending",
+  "version": "0.1.0-dev.3+audit-round-1-repairs",
+  "status": "11.1 to 11.5 pass or n/a; audit passed (2 rounds)",
   "owner": "Claude (tech lead); signed by the Developer",
   "date": "2026-12-23",
   "updatedOn": "2026-12-23",
@@ -10,8 +10,8 @@
   "spec": "docs/specs/FEAT-236.md",
   "rtm_row": "FEAT-236",
   "auditors": {
-    "AGY": "round 1 FAIL (4 real, 5 minor) — repaired; round 2 pending",
-    "Kimi": "round 1 FAIL (2 real, 6 minor) — repaired; round 2 pending"
+    "AGY": "round 1 FAIL (4 real, 5 minor), repaired; round 2 PASS-WITH-MINORS (0 real, 3 minor), repaired",
+    "Kimi": "round 1 FAIL (2 real, 6 minor), repaired; round 2 PASS-WITH-MINORS (0 real, 2 minor), repaired"
   },
   "flow": "tools/implementation-flow-checklist.json step 11 (one copy per feature)",
   "commit": "26f7317e",
@@ -63,5 +63,6 @@
       ],
       "note": "spec §5 error steps, each with its own test: 1 (TC-2), 2 (TC-12), 3 a database or disk error (test_a_database_error_in_the_import_changes_nothing), 4 the count check (TC-13), the paise and invested checks (test_a_wrong_paise_total_fails_the_check, test_invested_total_is_checked_before_the_commit), 5 (TC-16), 6 and every stop (TC-15, TC-23), 7 a migration error (the db_open_failed path of TC-12), 8 the port taken (test_a_taken_port_stops_the_engine_after_a_safe_start)"
     }
-  ]
+  ],
+  "repair_commit": "4859cf7d (audit S1013 round 1 repairs)"
 }
