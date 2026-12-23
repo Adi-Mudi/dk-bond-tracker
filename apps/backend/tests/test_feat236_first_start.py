@@ -1,8 +1,8 @@
 """FEAT-236 First start: acceptance tests written before the code (implementation step 7, checkpoint 7.4).
 
 Spec: docs/specs/FEAT-236.md (criteria AC-1 … AC-8, XC-1 … XC-6, cases TC-1 … TC-28).
-Each test that waits for the feature is marked xfail(strict=True): it must fail now, and the run fails as soon as
-it passes, so the builder removes the mark in the same change that makes it pass (step 10).
+They were written first and marked xfail(strict=True), so each failed until the code was built; the marks went in
+the change that made them pass (step 10, commit 26f7317e).
 
 The old app's file is built here with the old schema of legacy/src/db.py, read only, in the same way as the design
 proof design/db/verification/legacy_import_proof.py. Test data is synthetic; no real bonds.db is used.
@@ -41,7 +41,6 @@ def _old_schema():
 init_db = _old_schema()
 
 CHANGELOG = ROOT / "db/on-device"
-WAITS = pytest.mark.xfail(strict=True, reason="FEAT-236 is built in implementation step 10")
 TOKENS = (
     "gmail_access_token",
     "gmail_refresh_token",
@@ -216,7 +215,6 @@ def digest(path):
 # AC-1 Fresh install
 
 
-@WAITS
 def test_FEAT236_AC1_TC1_fresh_install(tmp_path):
     app = start(tmp_path)
     assert count(tmp_path, "data_source") == 11
@@ -250,7 +248,6 @@ def test_FEAT236_AC1_TC2_folder_cannot_be_written(tmp_path, monkeypatch, capsys)
 # AC-2 Second start
 
 
-@WAITS
 def test_FEAT236_AC2_TC3_second_start_writes_nothing_twice(tmp_path):
     ac3_old_file(tmp_path)
     start(tmp_path)
@@ -266,7 +263,6 @@ def test_FEAT236_AC2_TC3_second_start_writes_nothing_twice(tmp_path):
     assert rows(tmp_path, "SELECT install_key FROM app_settings")[0][0] == key
 
 
-@WAITS
 def test_FEAT236_AC2_TC4_missing_starting_rows_are_written_again(tmp_path):
     start(tmp_path)
     db = sqlite3.connect(tmp_path / "bonds.db")
@@ -283,7 +279,6 @@ def test_FEAT236_AC2_TC4_missing_starting_rows_are_written_again(tmp_path):
 # AC-3 Update over the old app
 
 
-@WAITS
 def test_FEAT236_AC3_TC5_update_over_the_old_app(tmp_path):
     totals = ac3_old_file(tmp_path)
     start(tmp_path)
@@ -299,7 +294,6 @@ def test_FEAT236_AC3_TC5_update_over_the_old_app(tmp_path):
     assert sorted(p.name for p in tmp_path.glob("*.db")) == ["bonds.db", "legacy-bonds.db"]
 
 
-@WAITS
 def test_FEAT236_AC3_TC6_money_turns_into_whole_paise(tmp_path):
     old = Old(tmp_path)
     big = old.bought("Big Ltd", "INE999Z0701", 10_000_000.005, coupon_pct=8.125)
@@ -311,7 +305,6 @@ def test_FEAT236_AC3_TC6_money_turns_into_whole_paise(tmp_path):
     assert rows(tmp_path, "SELECT coupon_percent FROM bond_instrument")[0][0] == 81_250
 
 
-@WAITS
 def test_FEAT236_AC3_TC7_open_month_is_not_a_payment(tmp_path):
     old = Old(tmp_path)
     b = old.bought("Open Ltd", "INE123B0701", 50000)
@@ -325,7 +318,6 @@ def test_FEAT236_AC3_TC7_open_month_is_not_a_payment(tmp_path):
 # AC-4 Rows that do not fit
 
 
-@WAITS
 def test_FEAT236_AC4_TC8_rows_that_do_not_fit_are_named(tmp_path):
     old = Old(tmp_path)
     for c in "1234":
@@ -345,7 +337,6 @@ def test_FEAT236_AC4_TC8_rows_that_do_not_fit_are_named(tmp_path):
     assert count(tmp_path, "goal") == 0
 
 
-@WAITS
 def test_FEAT236_AC4_TC9_no_alert_when_every_row_fits(tmp_path):
     ac3_old_file(tmp_path)
     start(tmp_path)
@@ -355,7 +346,6 @@ def test_FEAT236_AC4_TC9_no_alert_when_every_row_fits(tmp_path):
 # AC-5 Bought bond with a missing detail
 
 
-@WAITS
 def test_FEAT236_AC5_TC10_missing_purchase_date_goes_to_the_watchlist(tmp_path):
     old = Old(tmp_path)
     b = old.bought("Detail Ltd", "INE601U07236", 30000, purchase_date=None)
@@ -375,7 +365,6 @@ def test_FEAT236_AC5_TC10_missing_purchase_date_goes_to_the_watchlist(tmp_path):
     assert count(tmp_path, "payment_ledger", f"bond_id = {b} AND paid = 1", file="legacy-bonds.db") == 3
 
 
-@WAITS
 def test_FEAT236_AC5_TC11_part_of_a_unit_goes_to_the_watchlist(tmp_path):
     old = Old(tmp_path)
     old.bought("Half Ltd", "INE602U0723", 25000, qty=2.5)
@@ -411,7 +400,6 @@ def test_FEAT236_AC6_TC12_foreign_file_is_left_as_it_is(tmp_path, monkeypatch):
     assert [e["excType"] for e in events(tmp_path, "db_open_failed")] == ["MigrationError"]
 
 
-@WAITS
 def test_FEAT236_AC6_TC13_failed_count_check_rolls_back(tmp_path, monkeypatch):
     from backend.src.features.maintenance import legacy_import
 
@@ -441,7 +429,6 @@ def test_FEAT236_AC6_TC13_failed_count_check_rolls_back(tmp_path, monkeypatch):
 # AC-7 Stop during the import
 
 
-@WAITS
 @pytest.mark.parametrize("step", STEPS)
 def test_FEAT236_AC7_TC15_stop_at_every_step(tmp_path, monkeypatch, step):
     from backend.src.features.maintenance import legacy_import
@@ -468,7 +455,6 @@ def test_FEAT236_AC7_TC15_stop_at_every_step(tmp_path, monkeypatch, step):
     assert count(tmp_path, "alert_prefs", NO_GOOGLE_KEY, file="legacy-bonds.db") == 0
 
 
-@WAITS
 def test_FEAT236_AC7_TC16_second_rename_is_finished(tmp_path, monkeypatch):
     from backend.src.features.maintenance import legacy_import
 
@@ -517,7 +503,6 @@ def test_FEAT236_XC1_TC18_flutter_code_never_names_a_database_file(tmp_path):
 # XC-2 Every old value is checked at the boundary
 
 
-@WAITS
 def test_FEAT236_XC2_TC19_bad_old_values_are_named_not_changed(tmp_path):
     old = Old(tmp_path)
     old.bought("Date Ltd", "INE701D0701", 10000, purchase_date="31-02-2026")
@@ -542,7 +527,6 @@ def test_FEAT236_XC2_TC19_bad_old_values_are_named_not_changed(tmp_path):
 # XC-3 No Google token stays
 
 
-@WAITS
 def test_FEAT236_XC3_TC20_no_token_byte_stays(tmp_path):
     ac3_old_file(tmp_path)
     start(tmp_path)
@@ -555,7 +539,6 @@ def test_FEAT236_XC3_TC20_no_token_byte_stays(tmp_path):
 # XC-4 The log tells the counts and nothing else
 
 
-@WAITS
 def test_FEAT236_XC4_TC21_first_start_event_without_values(tmp_path):
     old = Old(tmp_path)
     old.bought("Fit Ltd", "INE321C0701", 12345.67)
@@ -585,24 +568,34 @@ build(Settings.from_env({{"DKBT_DATA_DIR": {folder!r}}}), Path({changelog!r}))
 """
 
 
-@WAITS
 def test_FEAT236_XC6_TC23_kill_at_a_random_moment(tmp_path):
     """A real engine process is killed at 20 moments; each next start ends with the totals of an import without a kill."""
     import random
     import time
 
-    for run in range(20):
-        folder = tmp_path / str(run)
-        folder.mkdir()
-        totals = ac3_old_file(folder)
+    def engine_for(folder):
         code = ONE_START.format(
             apps=str(ROOT / "apps"),
             tools=str(ROOT / "tools/db-changelog"),
             folder=str(folder),
             changelog=str(CHANGELOG),
         )
-        engine = subprocess.Popen([sys.executable, "-c", code])  # noqa: S603 - this test's own start code
-        time.sleep(random.uniform(0, 1.5))  # noqa: S311 - a test moment, not a secret
+        return subprocess.Popen([sys.executable, "-c", code])  # noqa: S603 - this test's own start code
+
+    calibrate = (
+        tmp_path / "whole start"
+    )  # how long one start takes here, so every kill falls inside a start (AGY S1013)
+    calibrate.mkdir()
+    ac3_old_file(calibrate)
+    began = time.monotonic()
+    engine_for(calibrate).wait()
+    whole = time.monotonic() - began
+    for run in range(20):
+        folder = tmp_path / str(run)
+        folder.mkdir()
+        totals = ac3_old_file(folder)
+        engine = engine_for(folder)
+        time.sleep(random.uniform(0, whole))  # noqa: S311 - a test moment, not a secret
         engine.kill()
         engine.wait()
         start(folder)
@@ -620,7 +613,6 @@ OF_ISIN = (
 )
 
 
-@WAITS
 def test_FEAT236_AC8_TC24_finished_bond_limit_and_company_rule(tmp_path):
     old = Old(tmp_path)
     d = old.bought(
@@ -659,7 +651,6 @@ def test_FEAT236_AC8_TC24_finished_bond_limit_and_company_rule(tmp_path):
     assert rows(tmp_path, acknowledged)[0][0] is not None  # the import time
 
 
-@WAITS
 def test_FEAT236_AC8_TC25_finished_bond_without_payment_stays_unfinished(tmp_path):
     old = Old(tmp_path)
     old.bought(
@@ -678,7 +669,6 @@ def test_FEAT236_AC8_TC25_finished_bond_without_payment_stays_unfinished(tmp_pat
     assert count(tmp_path, "v_bond_position", "has_final_exit") == 0  # it stays unfinished
 
 
-@WAITS
 def test_FEAT236_AC8_TC26_company_limit_boundary(tmp_path):
     old = Old(tmp_path)
     old.bought("At Ltd", "INE501K0701", 105_000.00, qty=105)  # 10,000,000 + 500,000 paise: the limit and its buffer
@@ -695,7 +685,6 @@ def test_FEAT236_AC8_TC26_company_limit_boundary(tmp_path):
     assert got == {isin("INE501K0701"): None, isin("INE502K0701"): 10_500_001}
 
 
-@WAITS
 def test_FEAT236_XC2_TC28_amount_zero_is_a_value_below_zero_stays(tmp_path):
     old = Old(tmp_path)
     old.bought("Zero Ltd", "INE777K0701", 0, qty=1)

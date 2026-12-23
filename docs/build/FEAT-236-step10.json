@@ -1,0 +1,74 @@
+{
+  "id": "FEAT-236-step10",
+  "title": "FEAT-236 First start — step 10, Build the repository layer",
+  "version": "0.1.0-dev.3+audit-round-1-repairs",
+  "status": "10.1 to 10.5 pass or n/a; audit passed (2 rounds)",
+  "owner": "Claude (tech lead); signed by the Developer",
+  "date": "2026-12-23",
+  "updatedOn": "2026-12-23",
+  "feature": "FEAT-236",
+  "spec": "docs/specs/FEAT-236.md",
+  "rtm_row": "FEAT-236",
+  "auditors": {
+    "AGY": "round 1 FAIL (4 real, 5 minor), repaired; round 2 PASS-WITH-MINORS (0 real, 3 minor), repaired",
+    "Kimi": "round 1 FAIL (2 real, 6 minor), repaired; round 2 PASS-WITH-MINORS (0 real, 2 minor), repaired"
+  },
+  "flow": "tools/implementation-flow-checklist.json step 10 (one copy per feature)",
+  "commit": "26f7317e",
+  "checkpoints": [
+    {
+      "id": "10.1",
+      "title": "THE REPOSITORY CONTAINS NO BUSINESS LOGIC OR VALIDATION",
+      "status": "pass",
+      "evidence": [
+        "apps/backend/src/features/maintenance/repository.py",
+        "apps/backend/src/features/maintenance/rules.py"
+      ],
+      "note": "repository.py holds data operations only (the missing starting rows, counts); every check and conversion of an old value is in rules.py. legacy_import.py is the one data-move module the spec names (§11): its SQL writes rows, its decisions call rules.py"
+    },
+    {
+      "id": "10.2",
+      "title": "PARAMETERISED QUERIES",
+      "status": "pass",
+      "evidence": [
+        "apps/backend/src/features/maintenance/repository.py",
+        "apps/backend/src/features/maintenance/legacy_import.py"
+      ],
+      "note": "every value is a ? parameter; the only built text is a table name from a constant of the code and the fixed text of the old-key query (ruff S608 checked)"
+    },
+    {
+      "id": "10.3",
+      "title": "TENANT AND OWNER SCOPE APPLIED",
+      "status": "n/a",
+      "evidence": [
+        "design/db/adr"
+      ],
+      "note": "one owner on one phone, no accounts (DB ADR-0004): there is no tenant or owner to scope by"
+    },
+    {
+      "id": "10.4",
+      "title": "NO N+1",
+      "status": "pass",
+      "evidence": [
+        "apps/backend/src/features/maintenance/legacy_import.py",
+        "apps/backend/tests/test_feat236_bad_old_values.py"
+      ],
+      "note": "the old file is read with one query per table; test_the_old_file_is_read_with_the_same_queries_for_1_or_60_bonds counts the statements on the old file and fails if they grow with the bonds (N+1). Per-bond look-ups are on the new file inside one transaction, at most 500 bonds (NFR-CAP-001): 1.4 s on the build computer for 500 bonds and 10,000 payments; TC-22 on the phone at step 17"
+    },
+    {
+      "id": "10.5",
+      "title": "INTEGRATION ON THE REAL ENGINE",
+      "status": "pass",
+      "evidence": [
+        "apps/backend/tests/test_feat236_first_start.py"
+      ],
+      "note": "every test runs the real schema of db/on-device through tools/db-changelog/migrate.py on real SQLite files: 30 acceptance tests, 13 tests of bad old values and start errors, 14 rule tests; the kill test passed 7 runs in a row"
+    }
+  ],
+  "decisions": [
+    "the new file is made at the newest schema of the release (Database.prepare), which is the v001 of legacy import §2 step 3 while v001 is the only version; a later schema version changes the copy code in the same change (spec 0.10.0 history 8)",
+    "an earlier legacy-bonds.db is kept as legacy-bonds-<time>.db, never overwritten (Kimi S1013)",
+    "every legacy-bonds*.db loses its old Google keys at each start; a later Drive backup excludes the pattern legacy-bonds*.db, not only the one name (Kimi S1013R2)"
+  ],
+  "repair_commit": "4859cf7d (audit S1013 round 1 repairs)"
+}

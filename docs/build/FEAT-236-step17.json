@@ -1,0 +1,71 @@
+{
+  "id": "FEAT-236-step17",
+  "title": "FEAT-236 First start — step 17, Test the whole feature",
+  "version": "0.1.0-dev.1+tested-on-the-phone",
+  "status": "17.1 to 17.5 pass or n/a; 17.6 waits for Stop 2",
+  "owner": "Claude (tech lead); signed by the Developer",
+  "date": "2026-12-23",
+  "updatedOn": "2026-12-23",
+  "feature": "FEAT-236",
+  "spec": "docs/specs/FEAT-236.md",
+  "rtm_row": "FEAT-236",
+  "flow": "tools/implementation-flow-checklist.json step 17 (one copy per feature)",
+  "checkpoints": [
+    {
+      "id": "17.1",
+      "title": "DEPLOYED TO STAGING",
+      "status": "pass",
+      "evidence": [
+        "docs/build/FEAT-236-step17.json phone_results"
+      ],
+      "note": "no server: the staging of this app is the phone. the Developer's phone 1dffcaf1 (Realme RMX1801, Android 10), debug build 1.0.1 of this branch with the engine inside, screen on; the app's own data was saved first and put back after, byte for byte"
+    },
+    {
+      "id": "17.2",
+      "title": "SMOKE AFTER EVERY DEPLOY",
+      "status": "pass",
+      "evidence": [],
+      "note": "no contract operation; each phone start was checked by the engine's first getHealth 200 and the job_finished event of firstStart"
+    },
+    {
+      "id": "17.3",
+      "title": "EVERY OPERATION IMPLEMENTED",
+      "status": "n/a",
+      "evidence": [],
+      "note": "FEAT-236 declares no operation (contract CR-API-18: an engine job)"
+    },
+    {
+      "id": "17.4",
+      "title": "OBJECT-LEVEL AUTHORIZATION",
+      "status": "n/a",
+      "evidence": [
+        "design/db/adr"
+      ],
+      "note": "one owner on one phone, no accounts (DB ADR-0004)"
+    },
+    {
+      "id": "17.5",
+      "title": "END-TO-END JOURNEY TEST",
+      "status": "pass",
+      "evidence": [
+        "apps/backend/tests/test_feat236_first_start.py"
+      ],
+      "note": "test_FEAT236_AC3_TC5_update_over_the_old_app runs the whole start (old file in, engine built, new file out) on every merge in make test; the phone runs below add the device"
+    },
+    {
+      "id": "17.6",
+      "title": "GO DECISION SIGNED BY QA AND CONTRACT OWNER",
+      "status": "partial",
+      "evidence": [],
+      "note": "waits for Stop 2: the Developer checks on the phone; the go is their yes, which merges PR 500"
+    }
+  ],
+  "phone_results": {
+    "TC-27 import over old data (example file made by the old app's own init_db)": "pass — 5 Holdings, invested Rs 1,50,000.00; 7 payments, received Rs 5,125.02, equal to the old file to the paisa; 2 Goals; the 2 Alerts word for word (a wrong ISIN; a bought bond without its purchase date came in as a Watchlist entry); 0 old Google keys; legacy-bonds.db kept whole; import 0.3 s",
+    "TC-27 install over the old app 1.0.8, 1.0.9, 1.0.12": "partial — the old app 1.0.12 was built from legacy/ (copy, debug key, never in place); the phone already holds a newer test build of the new app, so showing the install step itself would need a removal of the test app, which is not done on the owner's phone. The install over is plain Android (same id, same key, higher version); 1.0.8 and 1.0.9 are not in the source (the same old schema, legacy/src/db.py, which adds missing columns itself)",
+    "TC-22 500 bonds, 10,000 paid payments, 20 goals, 20 starts": "pass — slowest 9.72 s from app start to the first getHealth 200 (limit 10 s), import 4.4–4.8 s, all 500 Holdings and 10,000 payments in; with the debug build, which starts slower than the release build",
+    "TC-22 first measurement, before the speed repair": "fail — import 9.2 s, ready after 14.1 s; one start went past the shell's 15 s wait and showed the fault screen. Repaired: ids made 10 bits at a time with the time part made once; each bond's payments in one batch; only the 5 used payment columns read",
+    "TC-14 foreign bonds.db": "pass — the fault screen with 'Try again' and 'Do not remove the app: this deletes your saved data.'; the foreign file byte for byte unchanged (SHA-256); db_open_failed MigrationError in the log",
+    "note": "measurements with the phone screen off run several times slower (the phone slows itself) and are not counted"
+  }
+}

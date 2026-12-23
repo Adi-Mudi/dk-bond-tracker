@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-236 First start |
-| Spec version | 0.9.0 |
+| Spec version | 0.10.0 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the engine, when the app starts and finds no database of its own (trigger: the first start after an install or after the update over the old app), I want to create the starting rows and bring over every row of the old app, so that the owner opens the new app with the bonds, payments and goals the old app held. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; OpenCode, Kimi and AGY review |
 | Outline approval | PROVISIONAL — Claude for the Developer (delegation of 2026-12-17), 2026-12-22; the Developer signs at the end |
 | Reviewer | pending — OpenCode, Kimi and AGY (independent auditors, not the author), step 7 audit |
-| Content hash | b8219b8dbba9ace5ef408e301d5d214e06f1aa980108bc7697a6d72b68e4f7d8 |
+| Content hash | d6865443cd223455930f48f0034303f96ba309470f8a4be4190ad66e4ea4733d |
 
 ## 1. Goal and non-goals
 
@@ -48,7 +48,7 @@
 - **Old Google keys:** every `alert_prefs` row of the old file whose key starts with `gmail_`; the old app writes six: `gmail_access_token`, `gmail_refresh_token`, `gmail_token_expiry`, `gmail_user`, `gmail_client_id` and `gmail_client_secret`.
 - **Rows that do not fit:** the cases of legacy import §4 — a bond with an unreadable date, amount or quantity, a bond without a valid ISIN, a second unfinished bought bond of one company, a watched bond of a company with a bought one, a goal without its dates or amount.
 - **Finished bond:** an old bought bond whose end date (or maturity date) is on or before the import day — the old app's own rule "Matured" (`legacy/src/engine.py`).
-- **Alert copy of the import (exact, English):** title "Not brought over from the old app" with the message "Old bond <ISIN>: <reason>. Please add it by hand." or "Old goal <name>: <reason>. Please add it by hand."; reasons: "the ISIN is not valid", "the <field> \"<value>\" is not a date", "the <field> \"<value>\" is not a number", "the <field> \"<value>\" is below 0", "its company already has a bought bond that is not finished", "the new app's rule <rule> refuses it", for a goal "the monthly amount is missing" or "the dates are missing"; <field> is one of purchase date, start date, end date, maturity date, amount, quantity, watch investment. Title "Please complete this bond" with the message "<ISIN> came in as a Watchlist entry: <what> in the old app. Move it to the Portfolio; its <n> recorded payment(s) come(s) with it.", where <what> is one of "the purchase date was missing", "the amount was missing", "the quantity was missing", "the quantity was 0", "the quantity was not a whole number".
+- **Alert copy of the import (exact, English):** title "Not brought over from the old app" with the message "Old bond <ISIN>: <reason>. Please add it by hand." or "Old goal <name>: <reason>. Please add it by hand."; reasons: "the ISIN is not valid", "the <field> \"<value>\" is not a date", "the <field> \"<value>\" is not a number", "the <field> \"<value>\" is below 0", "its company already has a bought bond that is not finished", "the new app's rule <rule> refuses it", "a paid payment of the month \"<month>\" cannot be read", for a goal "the name is missing", "the monthly amount is missing", "the dates are missing" or "the end date is not after the start date"; <field> is one of purchase date, start date, end date, maturity date, amount, quantity, watch investment, face value, coupon, expected yield, monthly amount; "not a number" also covers NaN and infinity, and "not a date" any text after the date other than a time. Title "Please complete this bond" with the message "<ISIN> came in as a Watchlist entry: <what> in the old app. Move it to the Portfolio; its <n> recorded payment(s) come(s) with it.", where <what> is one of "the purchase date was missing", "the amount was missing", "the quantity was missing", "the quantity was 0", "the quantity was not a whole number".
 - **Paise total:** the sum of every money value in whole paise (rupees × 100, exact decimal, half up), per table.
 - **Start budget:** a start that runs migrations answers its health check within 10 s on the reference phone (NFR-REL-005; `design/backend/runtime-config/runtime-detail.json` S10-L3-5.3); the app shell waits up to 15 s for that first answer, then shows the start-up error. The job's own timeout of 1 minute (`design/backend/async-jobs/async-catalog.json`, job `firstStart`) is only an outer limit.
 - **Fault screen copy:** "We could not open the app right now." with the button "Try again" and the help line of the locked board (`design/frontend/stitch/confirmed/app-start/fault.html`); while the flag DRIVE_BACKUP is off no backup can exist, so the help line is "Do not remove the app: this deletes your saved data." (`app_start_design_notes.md`, confirmed by the Developer 2026-12-20).
@@ -536,7 +536,7 @@ All three hold, so no deprecation window is needed.
 ## 13. Approval and version history
 
 - **Outline approval (pass 1):** header, §1 and §11 approved PROVISIONAL on 2026-12-22 for the Developer (product owner and tech lead), recorded by Claude under the Developer's delegation of 2026-12-17; the Developer signs at the end.
-- **Approval of the whole spec:** version 0.9.0 approved with conditions on 2026-12-22 (§10), PROVISIONAL — recorded by Claude under the Developer's delegation of 2026-12-17; the Developer signs at the end. `docs/planning/locks/FEAT-236-v0.9.0.json` holds the SHA-256 of §1–§12 (checked by `tools/versioning/check_locks.py`). Any later edit is a new version with its reason and a new review.
+- **Approval of the whole spec:** version 0.9.0 approved with conditions on 2026-12-22 (§10), PROVISIONAL — recorded by Claude under the Developer's delegation of 2026-12-17; the Developer signs at the end. `docs/planning/locks/FEAT-236-v0.9.0.json` holds the SHA-256 of §1–§12 (checked by `tools/versioning/check_locks.py`). Any later edit is a new version with its reason and a new review. Version 0.10.0 (2026-12-23, the Alert copy line of §2 after the code audit S1013) is approved PROVISIONAL the same way after its round 2 review; `docs/planning/locks/FEAT-236-v0.10.0.json` holds its SHA-256.
 - **Readiness:** conditionally ready — the build (step 10) starts after the AI Build Gate (C4) is closed at checkpoint 7.7; the open handoff lines are 4.9, 4.11 (dates set with the version 1 release date), 6.1 (size, OQ-12) and 6.7 (runbook entry, written in the build).
 - **Version history:**
   1. 0.1.0 · 2026-12-22 · scaffold from the locked sources (gen_feature_spec.py, engine features read from the database CRUD rows SYS-INSTALL and SYS-LEGACY-IMPORT).
@@ -546,6 +546,7 @@ All three hold, so no deprecation window is needed.
   5. 0.7.0 · 2026-12-22 · audit round 1 (Kimi): start budget 10 s (NFR-REL-005) instead of the job timeout; connection refused while starting; AC-8 and FR-011, FR-012 for finished bonds, the company limit and the company rule; part of a unit in FR-007 and AC-5; TC-24 … TC-27; element IDs in the Data lines; stricter tests; handoff lines 1.3, 4.11, 6.7, 8.4, 8.6 partial.
   6. 0.8.0 · 2026-12-22 · audit round 2 (AGY, Kimi, OpenCode): XC-5 in the worst case of NFR-REL-005; an amount of 0 is a value, below 0 stays (XC-2, TC-28); the full Alert copy of the import; six stop points; company maximum in FR-012; health wording; the database-name rule in the app check (TC-17, TC-18 hold now).
   7. 0.9.0 · 2026-12-22 · approved with conditions (§10), PROVISIONAL; handoff lines closed with the verdict; readiness line; lock record v0.9.0.
+  8. 0.10.0 · 2026-12-23 · code audit S1013 (AGY, Kimi): every number the import reads is checked (face value, coupon, expected yield, a goal's monthly amount, a paid payment), so an unreadable value leaves only its row with an Alert and never stops the start; the Alert copy gains those reasons and a goal's own reasons (§2); the new file is made at the newest schema of the release, which is the v001 of legacy import §2 step 3 while v001 is the only version; approved PROVISIONAL again after the round 2 review of the changed line; lock record v0.10.0.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 

@@ -38,6 +38,7 @@ EVENTS = {
     "validation_rejected": ("INFO", {"operationId", "fields"}),
     "internal_error": ("ERROR", {"operationId", "excType", "stack", "fingerprint"}),
     "auth_failed": ("WARNING", {"operationId", "reason"}),
+    "job_finished": ("INFO", {"jobId", "jobType", "durationMs", "counts"}),
 }
 _log = logging.getLogger("engine")
 

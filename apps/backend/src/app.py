@@ -1,4 +1,5 @@
-"""Start of the engine in the order of design D8-3: settings, log, database, nonce, then the port."""
+"""Start of the engine in the order of design D8-3: settings, log, database (with the first start of FEAT-236), nonce,
+then the port."""
 
 import json
 import os
@@ -8,6 +9,7 @@ from pathlib import Path
 import migrate
 from flask import Flask
 
+from backend.src.features.maintenance import service as maintenance
 from backend.src.shared import logging as log
 from backend.src.shared.config import BIND_HOST, ConfigError, Settings
 from backend.src.shared.db import Database
@@ -25,7 +27,7 @@ def build_facts(folder: Path) -> dict[str, str]:
 def build(settings: Settings, changelog: Path) -> Flask:
     """The one place where the parts are put together."""
     database = Database(settings.data_dir / "bonds.db", changelog)
-    database.prepare()
+    maintenance.first_start(database)  # the old-app import, the migrations, the starting rows (FEAT-236)
     log.event(
         "engine_started",
         buildType=settings.build,
@@ -60,7 +62,7 @@ def run(changelog: Path) -> int:
     log.start(settings.data_dir, settings.log_level)
     try:
         app = build(settings, changelog)
-    except (migrate.MigrationError, OSError) as e:
+    except (migrate.MigrationError, OSError, *maintenance.START_ERRORS) as e:
         log.event("db_open_failed", excType=type(e).__name__)
         return 3
     serve(app, host=BIND_HOST, port=settings.port, threads=4, ident=None)
