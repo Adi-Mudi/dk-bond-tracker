@@ -3,11 +3,12 @@ import re
 from collections.abc import Mapping, Sequence
 from functools import cache, lru_cache
 from pathlib import Path
-from typing import Any
-
-from openapi_schema_validator import OAS31Validator
+from typing import TYPE_CHECKING, Any
 
 from backend.src.shared.errors import ValidationFailed
+
+if TYPE_CHECKING:
+    from openapi_schema_validator import OAS31Validator
 
 FILE = Path(__file__).with_name("operations.json")
 MAX_ERRORS = 50
@@ -20,9 +21,13 @@ def operations() -> dict[str, Any]:
 
 
 @cache
-def checker(operation: str, part: str) -> OAS31Validator | None:
+def checker(operation: str, part: str) -> "OAS31Validator | None":
     schema = operations().get(operation, {}).get(part)
-    return OAS31Validator(schema) if schema else None
+    if not schema:
+        return None
+    from openapi_schema_validator import OAS31Validator
+
+    return OAS31Validator(schema)
 
 
 def check(operation: str, part: str, value: object) -> None:
@@ -54,7 +59,10 @@ def check_query(operation: str, query: Mapping[str, Sequence[str]]) -> dict[str,
     twice = [(f"query:/{name}", "does not meet the rule: once") for name, sent in query.items() if len(sent) != 1]
     if twice:
         raise ValidationFailed(errors=sorted(twice)[:MAX_ERRORS])
-    known = operations().get(operation, {}).get("query", {}).get("properties", {})
+    rules = operations().get(operation, {}).get("query", {})
+    if not query and not rules.get("required"):
+        return {}
+    known = rules.get("properties", {})
     values = {name: typed(name, sent[0], known.get(name, {}).get("type")) for name, sent in query.items()}
     check(operation, "query", values)
     return values

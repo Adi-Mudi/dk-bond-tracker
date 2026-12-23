@@ -64,6 +64,7 @@ class ApiClient {
     this.port = 5000,
     this.pause = Future<void>.delayed,
     this.onFailure,
+    this.ready,
     Random? random,
   }) : _client = client ?? http.Client(),
        _random = random ?? Random.secure();
@@ -71,6 +72,7 @@ class ApiClient {
   /// The one-time key of this start of the engine.
   final String Function() nonce;
   final int port;
+  final Future<void> Function()? ready;
   final Future<void> Function(Duration) pause;
 
   /// Told about every call that failed for good: operation, status (null without an answer) and time.
@@ -110,6 +112,12 @@ class ApiClient {
       throw failure;
     }
 
+    try {
+      await ready?.call();
+    } on Exception {
+      fail(const ApiFailure());
+    }
+    clock.reset();
     // One key for all repeats: the engine then does the work only once.
     final key = idempotencyKey ?? newKey();
     for (var turn = 0; ; turn++) {

@@ -28,36 +28,14 @@ Future<void> open(WidgetTester tester, Widget app) async {
 }
 
 void main() {
-  double turn(WidgetTester t) => t
-      .widget<RotationTransition>(
-        find.ancestor(
-          of: find.byWidgetPredicate(
-            (w) => w is CustomPaint && w.painter is SyncSign,
-          ),
-          matching: find.byType(RotationTransition),
-        ),
-      )
-      .turns
-      .value;
-
   testWidgets('gaps and sizes are those of the locked screens', (tester) async {
     double gap(Finder above, Finder below) =>
         tester.getTopLeft(below).dy - tester.getBottomLeft(above).dy;
     final name = find.text('DK Bond Alert'), icon = find.byType(Image);
-    await open(tester, show(const StartPage(), still: true));
-    final sign = find.ancestor(
-      of: find.byWidgetPredicate(
-        (w) => w is CustomPaint && w.painter is SyncSign,
-      ),
-      matching: find.byType(Container),
-    );
-    expect(tester.getSize(icon), const Size(96, 96));
-    expect(tester.getSize(sign), const Size(40, 40));
-    expect((gap(icon, name), gap(name, sign)), (20, 24));
-
     await open(tester, show(FaultPage(onRetry: () {}), still: true));
     final message = find.text('We could not open the app right now.');
     final button = find.byType(FilledButton);
+    expect(tester.getSize(icon), const Size(96, 96));
     expect(gap(icon, name), 20);
     expect(gap(name, message), 14);
     expect(gap(message, button), 28);
@@ -68,30 +46,14 @@ void main() {
     expect(find.byType(Icon), findsNothing);
   });
 
-  testWidgets('the sign turns once in 2.4 seconds', (tester) async {
-    await open(tester, show(const StartPage()));
-    await tester.pump(const Duration(milliseconds: 600));
-    expect(turn(tester), closeTo(0.25, 0.01));
+  testWidgets('the fault page meets the accessibility rules', (tester) async {
+    final handle = tester.ensureSemantics();
+    await open(tester, show(FaultPage(onRetry: () {}), still: true));
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    handle.dispose();
   });
-
-  testWidgets('the sign stands still with reduced motion', (tester) async {
-    await open(tester, show(const StartPage(), still: true));
-    await tester.pump(const Duration(milliseconds: 600));
-    expect(turn(tester), 0);
-  });
-
-  for (final page in [const StartPage(), FaultPage(onRetry: () {})]) {
-    testWidgets('${page.runtimeType} meets the accessibility rules', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      await open(tester, show(page, still: true));
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-      handle.dispose();
-    });
-  }
 
   testWidgets('the fault page fits a small phone with double text size', (
     tester,

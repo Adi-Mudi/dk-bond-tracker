@@ -4,16 +4,14 @@ then the port."""
 import json
 import os
 import sys
+import threading
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-import httpx
 import migrate
 from flask import Flask
 
 from backend.src.features.maintenance import service as maintenance
-from backend.src.features.sync.gateways import load_engines
-from backend.src.features.sync.gateways.client import Caller
-from backend.src.features.sync.service import SyncService
 from backend.src.features.watchlist.controller import add_watchlist
 from backend.src.features.watchlist.service import WatchlistService
 from backend.src.shared import logging as log
@@ -23,6 +21,32 @@ from backend.src.shared.health import add_health
 from backend.src.shared.http import create_app
 from backend.src.shared.http.nonce import write_nonce
 
+if TYPE_CHECKING:
+    import httpx
+
+    from backend.src.features.sync.rules import BondFacts
+    from backend.src.features.sync.service import SyncService
+
+
+class Websites:
+    def __init__(self, transport: "httpx.BaseTransport | None") -> None:
+        self._transport = transport
+        self._guard = threading.Lock()
+        self._sync: SyncService | None = None
+
+    def look_up(self, isin: str) -> "BondFacts | None":
+        with self._guard:
+            if self._sync is None:
+                self._sync = self._load()
+        return self._sync.look_up(isin)
+
+    def _load(self) -> "SyncService":
+        from backend.src.features.sync.gateways import load_engines
+        from backend.src.features.sync.gateways.client import Caller
+        from backend.src.features.sync.service import SyncService
+
+        return SyncService(load_engines().ready, Caller(self._transport))
+
 
 def build_facts(folder: Path) -> dict[str, str]:
     """appVersion, buildCommit and buildTime, written next to main.py by config/scripts/build_android.sh."""
@@ -30,7 +54,7 @@ def build_facts(folder: Path) -> dict[str, str]:
     return json.loads(file.read_text(encoding="utf-8")) if file.is_file() else {}
 
 
-def build(settings: Settings, changelog: Path, transport: httpx.BaseTransport | None = None) -> Flask:
+def build(settings: Settings, changelog: Path, transport: "httpx.BaseTransport | None" = None) -> Flask:
     """The one place where the parts are put together."""
     database = Database(settings.data_dir / "bonds.db", changelog)
     maintenance.first_start(database)  # the old-app import, the migrations, the starting rows (FEAT-236)
@@ -42,7 +66,7 @@ def build(settings: Settings, changelog: Path, transport: httpx.BaseTransport | 
     )
     app = create_app(write_nonce(settings.data_dir))
     add_health(app, database.failed_check)
-    add_watchlist(app, WatchlistService(database, SyncService(load_engines().ready, Caller(transport))))
+    add_watchlist(app, WatchlistService(database, Websites(transport).look_up))
     return app
 
 

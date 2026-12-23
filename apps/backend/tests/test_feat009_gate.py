@@ -10,6 +10,7 @@ import threading
 import time
 from contextlib import closing
 from pathlib import Path
+from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -18,6 +19,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "apps"), str(ROOT / "tools/db-changelog")]
 
+from backend.src import app as engine_app
 from backend.src.app import build
 from backend.src.shared import logging as log
 from backend.src.shared.config import Settings
@@ -185,3 +187,21 @@ def test_FEAT009_no_test_can_reach_a_real_website():
         socket.getaddrinfo("nsdl.com", 443)
     with socket.socket() as line, pytest.raises(RuntimeError, match="real website"):
         line.connect(("192.0.2.1", 443))
+
+
+def test_FEAT009_two_first_lookups_load_the_websites_once(monkeypatch):
+    loads = []
+
+    def load(self):
+        loads.append(1)
+        time.sleep(0.1)
+        return SimpleNamespace(look_up=lambda isin: isin)
+
+    monkeypatch.setattr(engine_app.Websites, "_load", load)
+    websites, found = engine_app.Websites(None), []
+    asks = [threading.Thread(target=lambda: found.append(websites.look_up(MONTHLY))) for _ in range(4)]
+    for one in asks:
+        one.start()
+    for one in asks:
+        one.join(5)
+    assert (len(loads), found) == (1, [MONTHLY] * 4)

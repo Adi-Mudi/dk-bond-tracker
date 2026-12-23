@@ -11,7 +11,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:local_auth_platform_interface/local_auth_platform_interface.dart';
 
 void main() {
-  testWidgets('shows starting, then the app frame', (tester) async {
+  testWidgets('the app opens at once, while the engine is still starting', (
+    tester,
+  ) async {
     final engine = Completer<String>();
     await tester.pumpWidget(
       ProviderScope(
@@ -22,8 +24,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.byType(StartPage), findsOneWidget);
-    expect(find.text('DK Bond Alert'), findsOneWidget);
+    expect(find.byType(AppFrame), findsOneWidget);
     engine.complete('0.5.1+any');
     await tester.pumpAndSettle();
     expect(find.byType(AppFrame), findsOneWidget);

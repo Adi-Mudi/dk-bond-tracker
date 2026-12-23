@@ -51,14 +51,14 @@ FACTS = (
 @pytest.fixture(autouse=True)
 def only_nsdl(monkeypatch):
     ready = {"nsdl": load_engines().ready["nsdl"]}
-    monkeypatch.setattr("backend.src.app.load_engines", lambda: Engines(ready, {}))
+    monkeypatch.setattr("backend.src.features.sync.gateways.load_engines", lambda: Engines(ready, {}))
     return ready["nsdl"]
 
 
 def move_nsdl(monkeypatch, only_nsdl, base_url):
     pages = {name: replace(page, base_url=base_url) for name, page in only_nsdl.config.pages.items()}
     moved = replace(only_nsdl, config=replace(only_nsdl.config, pages=pages))
-    monkeypatch.setattr("backend.src.app.load_engines", lambda: Engines({"nsdl": moved}, {}))
+    monkeypatch.setattr("backend.src.features.sync.gateways.load_engines", lambda: Engines({"nsdl": moved}, {}))
 
 
 class Sources:

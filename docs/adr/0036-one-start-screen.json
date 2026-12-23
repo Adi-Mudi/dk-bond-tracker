@@ -1,0 +1,34 @@
+{
+ "id": "ADR-0036",
+ "title": "One start screen: the app opens at once and its pages load inside it",
+ "version": "0.1.0-dev.1+one-start-screen",
+ "format": "MADR 4.0 fields in JSON",
+ "status": "accepted (PROVISIONAL; the Developer signs at the end)",
+ "date": "2026-12-24",
+ "decision_makers": "the Developer, with Claude",
+ "consulted": "Android and Flutter documentation",
+ "decision_outcome": "Android's start screen with logo and name is the only one; then the app opens at once, and calls of its pages wait for the engine. The second page with the turning sign (app-start/start.html) is not used. The lock page and the fault page stay.",
+ "reason": "the Developer saw two start screens and a slow start on 2026-12-24. Measured on the RMX1801 with power saving on, full-speed build, from start screen to app: two screens 4.2 to 4.5 s, one screen 2.2 to 2.4 s",
+ "considered_options": [
+  {
+   "option": "keep two start screens",
+   "result": "rejected: Android's guide says to avoid a second start screen"
+  },
+  {
+   "option": "one start screen that stays until the engine is ready",
+   "result": "rejected: the owner waits just as long as before"
+  },
+  {
+   "option": "one start screen, then the app at once",
+   "result": "chosen"
+  }
+ ],
+ "replaces": "the start screen part of docs/specs/FEAT-236.md (states Idle and Loading, timing) and of app_start_design_notes.md",
+ "sources": [
+  "https://developer.android.com/develop/ui/views/launch/splash-screen/migrate",
+  "https://developer.android.com/develop/ui/views/launch/splash-screen",
+  "https://docs.flutter.dev/app-architecture/design-patterns/offline-first"
+ ],
+ "consequence": "every page with data shows its own loading state until the engine answers",
+ "revisit_when": "the engine needs more than 3 s to answer on the phone"
+}

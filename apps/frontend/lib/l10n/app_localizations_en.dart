@@ -13,9 +13,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'DK Bond Alert';
 
   @override
-  String get starting => 'Syncing';
-
-  @override
   String get faultMessage => 'We could not open the app right now.';
 
   @override

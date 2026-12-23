@@ -100,12 +100,6 @@ abstract class AppLocalizations {
   /// **'DK Bond Alert'**
   String get appName;
 
-  /// Read aloud while the app starts
-  ///
-  /// In en, this message translates to:
-  /// **'Syncing'**
-  String get starting;
-
   /// Fault page: the one sentence
   ///
   /// In en, this message translates to:

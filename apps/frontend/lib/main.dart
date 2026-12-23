@@ -33,6 +33,7 @@ void main() {
           EngineApi(
             ApiClient(
               nonce: () => _engine!.nonce,
+              ready: () async => _started,
               onFailure: (operation, status, failure, time) =>
                   _log.event('WARNING', 'api_call_failed', {
                     'operationId': operation,
@@ -45,7 +46,10 @@ void main() {
           ),
         ),
       ],
-      child: DkBondAlertApp(startEngine: startEngine, unlock: unlock),
+      child: DkBondAlertApp(
+        startEngine: () => _started = startEngine(),
+        unlock: unlock,
+      ),
     ),
   );
 }
@@ -85,6 +89,7 @@ Future<void> logStart(ShellLog log) async {
 }
 
 Engine? _engine;
+Future<String>? _started;
 int _attempt = 0;
 
 /// The way of the engine to the safe storage; it lives as long as the engine.
@@ -191,8 +196,8 @@ class _DkBondAlertAppState extends State<DkBondAlertApp> {
     builder: (context, pages) => FutureBuilder<String>(
       future: _start,
       builder: (context, state) {
-        final ready = state.connectionState == ConnectionState.done;
-        final failed = ready && state.hasError;
+        final failed =
+            state.connectionState == ConnectionState.done && state.hasError;
         // Only a debug build on the Developer's phone can leave the lock out; a release build never does.
         const noLock =
             kDebugMode && bool.fromEnvironment('DKBT_TEST_WITHOUT_LOCK');
@@ -202,9 +207,7 @@ class _DkBondAlertAppState extends State<DkBondAlertApp> {
                   _start = widget.startEngine();
                 }),
               )
-            : ready
-            ? pages!
-            : const StartPage();
+            : pages!;
         if (noLock) return page;
         return AppLock(
           unlock: widget.unlock,
