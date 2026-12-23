@@ -40,7 +40,9 @@ class Copy:
         self.facts = {r["isin"]: dict(r) for r in old.execute("SELECT * FROM bond_master")}
         self.paid: dict[object, list[dict[str, object]]] = {}
         self.bad: dict[object, str] = {}  # a bond with a paid row that cannot be read stays, with the reason
-        for row in old.execute("SELECT * FROM payment_ledger WHERE paid = 1 ORDER BY bond_id, month"):
+        for row in old.execute(
+            "SELECT id, bond_id, month, amount, tds_applied FROM payment_ledger WHERE paid = 1 ORDER BY bond_id, month"
+        ):
             p, state = dict(row), rules.payment_state(row["amount"], row["month"])
             if state == "unreadable":
                 self.bad.setdefault(p["bond_id"], f'a paid payment of the month "{p["month"]}" cannot be read')
@@ -184,26 +186,20 @@ class Copy:
         first = rules.day(bond["start_date"]) or (str(paid[0]["month"]) if paid else None)
         start = rules.month_no(first) if first else 0
         ends = self.finished(bond)
+        rows = []
         for n, p in enumerate(paid):
             net = rules.paise(p["amount"])
-            tds = rules.tds_of(net) if p["tds_applied"] else 0
             last = ends and n == len(paid) - 1
             kind = "maturityRedemption" if last else "interestAfterTds" if p["tds_applied"] else "grossInterest"
-            self.new.execute(
-                "INSERT INTO monthly_payment (id, holding_id, payout_month, cycle_number, payment_type, principal_minor,"
-                " tds_minor, received_minor, remarks_chip, note, recorded_at) VALUES (?, ?, ?, ?, ?, 0, ?, ?, 'other', ?, ?)",
-                (
-                    self.id(),
-                    pid,
-                    p["month"],
-                    max(1, (rules.month_no(str(p["month"])) - start) // step + 1),
-                    kind,
-                    tds,
-                    net,
-                    NO_PRINCIPAL if last else "From the old app",
-                    self.now,
-                ),
-            )
+            cycle = max(1, (rules.month_no(str(p["month"])) - start) // step + 1)
+            tds = rules.tds_of(net) if p["tds_applied"] else 0
+            note = NO_PRINCIPAL if last else "From the old app"
+            rows.append((self.id(), pid, p["month"], cycle, kind, tds, net, note, self.now))
+        self.new.executemany(  # one batch per bond: the phone is many times slower than a computer (XC-5)
+            "INSERT INTO monthly_payment (id, holding_id, payout_month, cycle_number, payment_type, principal_minor,"
+            " tds_minor, received_minor, remarks_chip, note, recorded_at) VALUES (?, ?, ?, ?, ?, 0, ?, ?, 'other', ?, ?)",
+            rows,
+        )
 
     def bond(self, bond: dict[str, object]) -> None:
         """One old bond inside a savepoint: it comes over whole, or not at all and is named."""
