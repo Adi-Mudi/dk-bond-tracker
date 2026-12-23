@@ -104,3 +104,18 @@ def test_FEAT237_a_link_to_a_look_alike_address_is_refused():
             SUBJECT,
             "https://www.sebi.gov.in",
         )
+
+
+@pytest.mark.parametrize(
+    ("title", "named"),
+    [
+        ("Order on Tata Motors Finance Ltd", False),
+        ("ORDER ON TATA MOTORS FINANCE LIMITED", False),
+        ("Order on Tata Motors Ltd", True),
+        ("Order on Tata Motors Limited and Others", True),
+        ("Tata Motors is fined", True),
+    ],
+)
+def test_FEAT237_a_sister_company_is_not_the_company(title, named):
+    facts, _ = ask("sebi", Subject("INE000A00006", "TATA MOTORS LTD"), feed("sebi", title))
+    assert facts.news[0].names_company is named

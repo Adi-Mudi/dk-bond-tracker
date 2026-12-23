@@ -74,6 +74,8 @@ def test_FEAT009_payment_cycle(raw, want):
         ("CARE A1+", None),
         ("IND PP-MLD AAA/Stable", "AAA"),
         ("Provisional CRISIL AA", "AA"),
+        ("CARE PROVISIONAL AA+", "AA+"),
+        ("CARE Long-Term AA+", "AA+"),
     ],
 )
 def test_FEAT009_rating_letters(raw, want):

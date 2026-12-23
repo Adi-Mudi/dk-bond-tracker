@@ -2,6 +2,7 @@ import collections
 import datetime as dt
 import email.utils
 import queue
+import re
 import secrets
 import threading
 import time
@@ -44,6 +45,7 @@ KEPT_ANSWERS = 32
 RETRIED = frozenset({502, 503, 504})
 REFUSED = frozenset({401, 403, 418})
 WALL_MARKS = (b"access denied", b"just a moment", b"cf-chl", b"request rejected", b"unauthorised access")
+HEADINGS = re.compile(rb"<(?:title|h1|h2)[^>]*>(.*?)</(?:title|h1|h2)", re.DOTALL)
 CONTENT = {"json": ("json",), "html": ("html",), "xml": ("xml",), "file": ("",)}
 
 
@@ -85,7 +87,7 @@ def retry_seconds(value: str | None) -> int:
 def is_wall(body: bytes) -> bool:
     start = body[:20_000].lower()
     if len(body) > 20_000:
-        start = start.partition(b"<title")[2].partition(b"</title")[0]
+        start = b" ".join(HEADINGS.findall(start))
     return any(mark in start for mark in WALL_MARKS)
 
 
@@ -170,7 +172,7 @@ class Caller:
         raise SourceFailed("blocked", reason)
 
     def _judge(self, config: SourceConfig, page: Page, answer: Answer) -> Answer:
-        if answer.status == config.not_found_status and config.not_found_text.encode() in answer.body:
+        if self._is_not_found(config, answer):
             return answer
         if answer.status in REFUSED:
             self._block(config, f"status {answer.status}")
@@ -210,6 +212,7 @@ class Caller:
             raise SourceFailed("config_error", "address not approved")
 
     def _take_turn(self, config: SourceConfig, deadline: Deadline) -> None:
+        deadline.need()
         with self._guard:
             calls = self._calls.setdefault(config.code, collections.deque())
             now = time.monotonic()
@@ -238,7 +241,7 @@ class Caller:
             raise
         started, status = time.monotonic(), None
         try:
-            answer = self._in_time(lambda: self._send(request, page, deadline), deadline, turn)
+            answer = self._in_time(lambda: self._send_and_note(config, request, page, deadline), deadline, turn)
             status = answer.status
             return answer
         finally:
@@ -263,13 +266,25 @@ class Caller:
                 result = work()
             except (httpx.HTTPError, SourceFailed) as error:
                 result = error
-            except (OSError, RuntimeError, ValueError, httpx.InvalidURL) as error:
+            except (
+                OSError,
+                RuntimeError,
+                ValueError,
+                LookupError,
+                TypeError,
+                AttributeError,
+                httpx.InvalidURL,
+            ) as error:
                 result = SourceFailed("unreachable", type(error).__name__)
             finally:
                 turn.release()
                 box.put(result)
 
-        threading.Thread(target=run, daemon=True, name="source-call").start()
+        try:
+            threading.Thread(target=run, daemon=True, name="source-call").start()
+        except RuntimeError as error:
+            turn.release()
+            raise SourceFailed("unreachable", "no free thread") from error
         try:
             result = box.get(timeout=deadline.need())
         except queue.Empty:
@@ -283,6 +298,15 @@ class Caller:
         if isinstance(result, SourceFailed):
             raise result
         return result
+
+    def _is_not_found(self, config: SourceConfig, answer: Answer) -> bool:
+        return answer.status == config.not_found_status and config.not_found_text.encode() in answer.body
+
+    def _send_and_note(self, config: SourceConfig, request: httpx.Request, page: Page, deadline: Deadline) -> Answer:
+        answer = self._send(request, page, deadline)
+        if answer.status in REFUSED and not self._is_not_found(config, answer):
+            self._pause(config, BLOCK_S, refused=True)
+        return answer
 
     def _send(self, request: httpx.Request, page: Page, deadline: Deadline) -> Answer:
         left = max(0.1, deadline.left())

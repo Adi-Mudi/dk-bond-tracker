@@ -182,7 +182,7 @@ def test_FEAT009_a_late_call_keeps_its_place_until_it_ends():
     assert max(most) == 1
 
 
-@pytest.mark.parametrize("error", [RuntimeError, OSError, ValueError])
+@pytest.mark.parametrize("error", [RuntimeError, OSError, ValueError, KeyError, TypeError])
 def test_FEAT009_an_unexpected_fault_is_named_at_once(error):
     def answer(request):
         raise error("boom")
@@ -202,6 +202,8 @@ def test_FEAT009_a_wait_of_zero_seconds_is_at_least_one(quick_waits):
     ("page", "kind"),
     [
         (b"<html><title>Access Denied</title>" + b"x" * 25_000, "blocked"),
+        (b"<html><title>Error</title><h1>Access Denied</h1>" + b"x" * 25_000, "blocked"),
+        (b"<html><h1 class='a'>Access Denied</h1>" + b"x" * 25_000, "blocked"),
         (b"Access Denied", "blocked"),
         (b'{"note": "access denied"}', None),
     ],
@@ -226,3 +228,34 @@ def test_FEAT009_only_a_few_answers_are_kept_in_memory():
     for number in range(client.KEPT_ANSWERS + 5):
         caller.get(fast, kept, {"isin": str(number)}, Deadline(5))
     assert len(caller._kept) == client.KEPT_ANSWERS
+
+
+def test_FEAT009_a_phone_without_a_free_thread_leaves_no_website_locked(monkeypatch):
+    caller = Caller(httpx.MockTransport(lambda request: reply({})))
+
+    def no_thread(self):
+        raise RuntimeError("can't start new thread")
+
+    with monkeypatch.context() as broken:
+        broken.setattr(threading.Thread, "start", no_thread)
+        with pytest.raises(SourceFailed) as failed:
+            caller.get(CONFIG, PAGE, {"isin": "A"}, Deadline(2))
+    assert failed.value.kind == "unreachable"
+    assert caller.get(CONFIG, PAGE, {"isin": "A"}, Deadline(2)).status == 200
+
+
+def test_FEAT009_a_refusal_also_stops_the_call_that_is_already_waiting():
+    calls = []
+
+    def answer(request):
+        calls.append(1)
+        time.sleep(0.2)
+        return httpx.Response(403) if len(calls) == 1 else reply({})
+
+    assert together(Caller(httpx.MockTransport(answer)), CONFIG, 2) == ["blocked", "blocked"]
+    assert len(calls) == 1
+
+
+def test_FEAT009_a_passed_deadline_is_a_timeout_not_a_speed_limit():
+    (failure,), site = call(lambda request: reply({}), seconds=0)
+    assert (failure.kind, len(site.calls)) == ("timeout", 0)

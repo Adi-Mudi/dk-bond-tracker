@@ -35,7 +35,7 @@ def coupon(description: str) -> Decimal | None:
 
 
 def face_value(description: str, amounts: Mapping[str, str]) -> int | None:
-    units = "|".join(re.escape(unit) for unit in amounts if unit)
+    units = "|".join(re.escape(unit) for unit in sorted(amounts, key=len, reverse=True) if unit)
     match = re.search(f"{FACE}({units})?", description)
     return int(Decimal(match.group(1)) * int(amounts[match.group(2) or ""]) * 100) if match else None
 

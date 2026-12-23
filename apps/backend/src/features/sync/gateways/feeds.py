@@ -4,6 +4,7 @@ from xml.parsers import expat
 
 from backend.src.features.sync.rules import NewsItem, SourceFailed, Subject, moment, text, without_legal_words
 
+OTHER_COMPANY = r"(?!(?-i:(?:\s+(?!Limited|Ltd|LIMITED|LTD)[A-Z][\w&]*){1,3}\s+(?:Limited|Ltd|LIMITED|LTD)\b))"
 PARTS = ("title", "link", "pubDate", "description")
 
 
@@ -47,7 +48,7 @@ def names_company(company: str | None, said: str) -> bool:
         return False
     name = without_legal_words(company)
     ending = "" if " " in name else r"\s+(?:limited|ltd|private|pvt)"
-    return re.search(rf"(?<!\w){re.escape(name)}{ending}(?!\w)", said, re.IGNORECASE) is not None
+    return re.search(rf"(?<!\w){re.escape(name)}{ending}(?!\w){OTHER_COMPANY}", said, re.IGNORECASE) is not None
 
 
 def news(page: str, subject: Subject, start: str) -> list[NewsItem]:

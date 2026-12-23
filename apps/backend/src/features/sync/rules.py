@@ -38,7 +38,10 @@ AGENCIES = (
     ("ind-ra", "indiaRatings"),
 )
 LETTERS = r"(?:PP-MLD\s*)?(AAA|AA|A|BBB|BB|B|C|D)([+-]?)(?![A-Z0-9])\s*(\((?:CE|SO)\))?"
-AGENCY_NAMES = r"(?:\[ICRA\]|(?<![A-Z])(?:CRISIL|ICRA|CARE|ACUIT[EÉ]|IND(?:-RA)?|BWR|IVR|SMERA|FITCH)(?![A-Z]))[\s:]*"
+AGENCY_NAMES = (
+    r"(?:\[ICRA\]|(?<![A-Z])(?:CRISIL|ICRA|CARE|ACUIT[EÉ]|IND(?:-RA)?|BWR|IVR|SMERA|FITCH)(?![A-Z]))[\s:]*"
+    r"(?:(?:PROVISIONAL|LONG[\s-]TERM|RATING|RATED)[\s:]*)*"
+)
 GRADE_AFTER_AGENCY = re.compile(AGENCY_NAMES + LETTERS)
 GRADE_ALONE = re.compile(r"(?:PROVISIONAL\s+)?" + LETTERS)
 OTHER_NAMES = re.compile(r"\((?:erstwhile|formerly|previously|earlier)\b.*?\)", re.IGNORECASE)
