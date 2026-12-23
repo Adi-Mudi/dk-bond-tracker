@@ -468,6 +468,7 @@ void main() {
     }
     await expectLater(tester, meetsGuideline(textContrastGuideline));
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     expect(tester.takeException(), isNull);
   });
 
@@ -742,5 +743,60 @@ void main() {
     expect(find.text(fieldMessage), findsOneWidget);
     expect(tester.getBottomLeft(find.text(fieldMessage)).dy, lessThan(380));
     expect(engine.lookups, 0);
+  });
+
+  testWidgets('FEAT009 small letters turn into capitals while typing', (
+    tester,
+  ) async {
+    await openAddForm(tester, engine);
+    await tester.showKeyboard(isinField);
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: 'ine0z',
+        selection: TextSelection.collapsed(offset: 4),
+      ),
+    );
+    await tester.pump();
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.controller.text, 'INE0Z');
+    expect(field.controller.selection.baseOffset, 4);
+    expect(engine.lookups, 0);
+  });
+
+  testWidgets('FEAT009 the search key while Checking changes nothing', (
+    tester,
+  ) async {
+    engine.reply = (_) =>
+        Future.delayed(const Duration(seconds: 2), () => ok(answer(found)));
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.enterText(isinField, ' $unknown ');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pump();
+    expect(find.text(' $unknown '), findsOneWidget);
+    expect(engine.lookups, 1);
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('FEAT009 XC11 Tab goes from the ISIN to Fetch to Retry', (
+    tester,
+  ) async {
+    engine.reply = (_) async => problem(502, 'fetchFailed');
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    await tester.showKeyboard(isinField);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    bool focused(Finder button) => Focus.of(
+      tester.element(find.descendant(of: button, matching: find.byType(Text))),
+    ).hasPrimaryFocus;
+    expect(focused(fetch), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(focused(retry), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(engine.lookups, 2);
   });
 }

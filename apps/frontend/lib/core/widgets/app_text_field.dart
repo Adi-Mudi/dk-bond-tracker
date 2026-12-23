@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 
@@ -40,6 +41,7 @@ class AppTextField extends StatelessWidget {
       textCapitalization: capitals
           ? TextCapitalization.characters
           : TextCapitalization.none,
+      inputFormatters: [if (capitals) const CapitalLetters()],
       textInputAction: action,
       scrollPadding: const EdgeInsets.all(AppSize.fabBottom),
       style: AppText.help,
@@ -59,6 +61,21 @@ class AppTextField extends StatelessWidget {
         errorStyle: AppText.caption.copyWith(color: AppColor.error),
         errorMaxLines: 6,
       ),
+    ),
+  );
+}
+
+class CapitalLetters extends TextInputFormatter {
+  const CapitalLetters();
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) => newValue.copyWith(
+    text: newValue.text.replaceAllMapped(
+      RegExp('[a-z]'),
+      (letter) => letter[0]!.toUpperCase(),
     ),
   );
 }

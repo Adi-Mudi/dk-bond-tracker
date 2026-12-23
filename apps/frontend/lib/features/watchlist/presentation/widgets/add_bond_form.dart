@@ -15,6 +15,7 @@ class AddBondForm extends ConsumerWidget {
   final TextEditingController isin;
 
   void _fetch(WidgetRef ref) {
+    if (!ref.read(isinLookupProvider).canFetch) return;
     final typed = cleanIsin(isin.text);
     if (isValidIsin(typed)) {
       isin.text = typed;
