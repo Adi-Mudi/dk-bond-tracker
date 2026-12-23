@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; the Developer signs at step 6.2 |
-| Content hash | b9bbff79c615bbe57bc2b28f95e228eef30a473d9ae1034726fb1e5cc0db0d8c |
+| Content hash | c0487000a6b5fd7b87951d133fb68fd2421272c54b27945806c58e53ab25ce63 |
 
 ## 1. Goal and non-goals
 
@@ -40,7 +40,7 @@
 
 ### Terms used in the criteria
 
-- **Valid ISIN:** the typed value, after spaces are removed and letters are turned to capitals, is 12 characters and matches `^[A-Z]{2}[A-Z0-9]{9}\d$` (contract `Isin`).
+- **Valid ISIN:** the typed value, after spaces are removed and letters are turned to capitals, is 12 characters, matches `^[A-Z]{2}[A-Z0-9]{9}\d$` (contract `Isin`) and ends with its ISO 6166 check digit (DC-019; the Developer's ruling FE-D-14). The engine checks the contract pattern only.
 - **Fetch deadline:** 30 seconds from the tap, for every Fetch (ADR-BE-0004 user fetch deadline).
 - **Fetched facts:** what a lookup returns (contract `lookup.json`): Company, Rating, Agency, Issuer type, Listing status and Maturity date; Coupon, Face value, Payout cycle, Secured and Interest credit day when the source has them.
 - **Official bond facts:** the fetched facts that come only from the depository and are read-only — Face value, Coupon, Payout cycle, Maturity date, Rating and Listing status (contract `createBond`, DBC-28). Company is a fetched identity field, not an official bond fact; the save request carries it.
@@ -405,6 +405,9 @@ None blocking. No question stops this spec's approval.
 | 2026-12-19 | the PM (Claude) for the Developer, PROVISIONAL | After a 401 the app re-reads the nonce and sends exactly once more. | the contract client action of `authRequired` |
 | 2026-12-23 | the tech lead (Claude) for the Developer, PROVISIONAL | The lookup of this feature asks one source, NSDL, through the shared source gateway; the other sources and the choice of the winning value per fact come with FEAT-237 Fetch merge. §3 row 18 is met here as "a fact NSDL did not return shows —"; its two-source case is tested again in FEAT-237. | FEAT-237 owns the merge of the sources (feature inventory); NSDL is the identity source with the saved live answer (§8) |
 | 2026-12-23 | the tech lead (Claude) for the Developer, PROVISIONAL | The answer of `lookupIsin` carries `isinLocked` false; the app shows the ISIN as a locked chip on "Found (NSDL/BSE)" by itself (FR-008). | the contract: `isinLocked` turns true when the form applies the answer (`applyLookup`, FEAT-012) |
+| 2026-12-23 | the tech lead (Claude) for the Developer, PROVISIONAL | `duplicateInWatchlist` is true when the ISIN is already on the watchlist at any broker, and `existingBroker` names that broker; it is null on Not Found. Whether the broker is the same is decided by the form with its broker field (FEAT-011's banner). | `lookupIsin` takes no broker, so the engine cannot compare brokers; the contract allows null |
+| 2026-12-23 | the tech lead (Claude) for the Developer, PROVISIONAL | The app's ISIN check includes the check digit; the engine keeps the contract pattern. | FE-D-14 (the Developer, 2026-12-22) says the app's own check refuses a wrong check digit; a stricter engine check would tighten the contract (§12) |
+| 2026-12-23 | the tech lead (Claude) for the Developer, PROVISIONAL | The wait message counts down: N is the seconds left, "1 second" at the last second, and Fetch stays disabled until the wait ends. | FR-006 says "with the seconds left"; the AC-7 text is the message at the moment of the answer (audit FEAT-009-S79, Kimi) |
 | 2026-12-23 | the tech lead (Claude) for the Developer, PROVISIONAL | TC-28 checks the engine's request check of `createBond` directly (an official bond fact in the body is a 400 `validationError`); the full POST /bonds call is tested again when FEAT-021 adds the route. | `createBond` is built by FEAT-021 Source Note + Save + chips; the refusal rule (additionalProperties false) is the contract's |
 
 ### Assumptions
@@ -539,7 +542,7 @@ All three hold, so no deprecation window is needed.
 ## 13. Approval and version history
 
 - **Outline approval (pass 1):** header, §1 and §11 approved PROVISIONAL on 2026-12-19 for the Developer (product owner and tech lead), recorded by the PM (Claude) under the Developer's delegation; final signature at step 6.2.
-- **Approval of the whole spec:** version 0.8.1 approved with conditions on 2026-12-19 (§10), PROVISIONAL. Versions 0.9.0 and 0.9.1 add only the handoff checklist run below and this readiness line; §1–§12 are unchanged, so `docs/planning/locks/FEAT-009-v0.9.1.json` holds the same SHA-256 of §1–§12 (checked by `tools/versioning/check_locks.py`). Version 0.9.2 (2026-12-21) changes only paths in §1–§12, after the files moved to the new folder plan, so `docs/planning/locks/FEAT-009-v0.9.2.json` holds the new SHA-256. Version 0.9.3 (2026-12-22) changes only two example ISINs that failed the check digit (front-end point FE-D-14); the changed lines were checked by Claude with the same check-digit code as the engine, and `docs/planning/locks/FEAT-009-v0.9.3.json` holds the new SHA-256. Version 0.10.0 (2026-12-23, build step 7) adds three decisions to §9 and the current contract version; `docs/planning/locks/FEAT-009-v0.10.0.json` holds the new SHA-256. Any later edit is a new version with its reason and a new review.
+- **Approval of the whole spec:** version 0.8.1 approved with conditions on 2026-12-19 (§10), PROVISIONAL. Versions 0.9.0 and 0.9.1 add only the handoff checklist run below and this readiness line; §1–§12 are unchanged, so `docs/planning/locks/FEAT-009-v0.9.1.json` holds the same SHA-256 of §1–§12 (checked by `tools/versioning/check_locks.py`). Version 0.9.2 (2026-12-21) changes only paths in §1–§12, after the files moved to the new folder plan, so `docs/planning/locks/FEAT-009-v0.9.2.json` holds the new SHA-256. Version 0.9.3 (2026-12-22) changes only two example ISINs that failed the check digit (front-end point FE-D-14); the changed lines were checked by Claude with the same check-digit code as the engine, and `docs/planning/locks/FEAT-009-v0.9.3.json` holds the new SHA-256. Version 0.10.0 (2026-12-23, build step 7) adds six decisions to §9, the check digit to the term Valid ISIN (FE-D-14) and the current contract version; `docs/planning/locks/FEAT-009-v0.10.0.json` holds the new SHA-256. Any later edit is a new version with its reason and a new review.
 - **Readiness:** ready for the build (2026-12-23, kit step 7, `docs/build/FEAT-009-step7.json`) on the Developer's word "Okay, proceed." (session 0ac93c12) — the same recorded exception as FEAT-236. Closed at step 7: the size (M, PROVISIONAL), the builder walkthrough (the step 7 record), the mock decision (a Dart fake engine, `apps/frontend/test/features/watchlist/feat009_fetch_test.dart`) and the issues. Still open, each with its owner: the success measure (OQ-13, at the release), the drawn page states (FE-S-01) and the approved tokens (FE-D-01) — the screens are approved by the Developer at Stop 1.
 - **Version history:**
   1. 0.1.0 · 2026-12-19 · scaffold from the locked sources (gen_feature_spec.py 1.0.0).
@@ -561,7 +564,7 @@ All three hold, so no deprecation window is needed.
   17. 0.9.1 · 2026-12-19 · audit round 1: the readiness line names every open handoff line; 2.4, 8.3, 8.4 notes; lock record v0.9.1 (same hash).
   18. 0.9.2 · 2026-12-21 · paths only: the files moved to the new folder plan 2.5.518 (board `design/frontend/stitch/confirmed/watchlist/`, requirements in `docs/planning/`, spec locks in `docs/planning/locks/`); no requirement, criterion or test changed; lock record v0.9.2.
   19. 0.9.3 · 2026-12-22 · two example ISINs had a wrong check digit, so the app's own check (FR-005) would refuse them: the help text example INE601U07238 → INE601U07236 and the Not Found example INE000A00001 → INE000A00006. The locked boards keep the old example; the app shows the valid one (front-end point FE-D-14, the Developer 2026-12-22). Nothing else changed.
-  20. 0.10.0 · 2026-12-23 · build step 7: three decisions in §9 (NSDL alone until FEAT-237; `isinLocked` false in the lookup answer; TC-28 at the request check until FEAT-021), contract 0.5.1 named in §12; the handoff lines 6.1, 6.3, 7.4, 8.4 and 9.2 closed. No criterion, case or copy changed; lock record v0.10.0.
+  20. 0.10.0 · 2026-12-23 · build step 7: six decisions in §9 (the wait message counts down; NSDL alone until FEAT-237; `isinLocked` false in the lookup answer; the duplicate flag without a broker; the check digit in the app's ISIN check; TC-28 at the request check until FEAT-021), the check digit in the term Valid ISIN, contract 0.5.1 named in §12; the handoff lines 6.1, 6.3, 7.4, 8.4 and 9.2 closed. No criterion, case or copy changed; lock record v0.10.0.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 
@@ -644,4 +647,4 @@ Run 2026-12-19 on spec version 0.9.0, after the approval with conditions; partia
 | 9.5 | Contract assumed | pass | contracts/openapi.yaml — avoided — both operations are in the frozen contract |
 | 9.6 | Checklist frozen in time | pass | docs/specs/README.md §12 rule 14 — avoided — escapes add lines |
 | 10.1 | All groups ticked | pass | this record — groups 1–9 each answered |
-| 10.2 | Exit ticks | partial | docs/specs/FEAT-009.md §13 — approved with conditions; build waits on OQ-13, OQ-12 size, the walkthrough and the front-end decisions (FE-S-01, FE-D-01) |
+| 10.2 | Exit ticks | partial | docs/specs/FEAT-009.md §13 — approved with conditions; ready for the build on 2026-12-23 (readiness line); still open: OQ-13 (4.9, 4.11, at the release) and the front-end decisions FE-S-01 and FE-D-01 (5.2 to 5.6, at Stop 1) |

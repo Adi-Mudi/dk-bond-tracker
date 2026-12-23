@@ -1,7 +1,7 @@
 {
  "id": "FEAT-009-step7",
  "title": "FEAT-009 ISIN lookup + Fetch — step 7, Make the feature ready",
- "version": "0.1.0-dev.2+steps-8-and-9-follow",
+ "version": "0.1.0-dev.3+audit-s79-repairs",
  "status": "7.1 to 7.6 pass; 7.7 partial: the AI gates wait for the Developer's signature (as for FEAT-236)",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-23",
@@ -173,7 +173,7 @@
     "docs/specs/FEAT-009.md",
     "docs/planning/locks/FEAT-009-v0.10.0.json"
    ],
-   "note": "spec 0.10.0 Approved with conditions (PROVISIONAL); 0.10.0 adds the three step-7 decisions to §9 and contract 0.5.1 to §12, no criterion, case or copy changed; the handoff lines 6.1, 6.3, 7.4, 8.4 and 9.2 are closed; still partial: 2.4 and 8.3 (adapted gate rule), 4.9 and 4.11 (OQ-13, at the release), 5.2 to 5.6 (front-end decisions, at Stop 1), 10.2"
+   "note": "spec 0.10.0 Approved with conditions (PROVISIONAL); 0.10.0 adds the six step-7 decisions and the check digit in the term Valid ISIN (FE-D-14) to §9 and contract 0.5.1 to §12, no criterion, case or copy changed; the handoff lines 6.1, 6.3, 7.4, 8.4 and 9.2 are closed; still partial: 2.4 and 8.3 (adapted gate rule), 4.9 and 4.11 (OQ-13, at the release), 5.2 to 5.6 (front-end decisions, at Stop 1), 10.2"
   },
   {
    "id": "7.3",
@@ -194,7 +194,7 @@
     "apps/frontend/test/features/watchlist/feat009_fetch_test.dart",
     "apps/frontend/dart_test.yaml"
    ],
-   "note": "engine: 28 tests, all xfail(strict=True) for the right reason (build() takes no source transport; no lookupIsin route). Screen: 27 tests tagged not-built, skipped by dart_test.yaml; run with --tags not-built --run-skipped all 27 fail for the right reason (no ADD FORM on the Watchlist page). The normal runs stay green: flutter test 108 passed"
+   "note": "engine: 49 tests, all xfail(strict=True) for the right reason (build() takes no source transport; no lookupIsin route). Screen: 32 tests tagged not-built, skipped by dart_test.yaml; with --tags not-built --run-skipped all 32 fail for the right reason (no ADD FORM on the Watchlist page). After audit FEAT-009-S79 round 1: security cases (gzip cap, block page, redirects, wrong nonce), duplicate flag both ways, non-retried statuses, 429 headers and waits, engine restart, §3 rows 10, 11, 14, 19, 22. The normal runs stay green"
   },
   {
    "id": "7.5",
@@ -231,8 +231,8 @@
   "docs/security/supply-chain.json: httpx leaves the not-imported-yet list (the FEAT-009 engine tests use it; the code follows in step 10)"
  ],
  "auditors": {
-  "AGY": "round 1: pending",
-  "Kimi": "round 1: pending"
+  "AGY": "round 1 on 7b006733: FAIL (3 real, 6 minor): security cases missing (gzip cap after decoding, block page type, redirects, wrong nonce with WWW-Authenticate), the duplicate flag only on an empty file, non-retried statuses and 429 headers; minors: 9.4, 10.2, TC-29/TC-33, screen cases of §3 rows 10, 11, 14, 19, 22. All repaired; the header content hash is not a defect (it covers §1 to the end, the lock covers §1–§12, by design)",
+  "Kimi": "round 1 on 7b006733: PASS-WITH-MINORS (0 real, 6 minor): engine capitals-first order, the wait message seconds left, TC-20 engine side, a short source wait, the gzip cap, the duplicate flag true. All repaired"
  },
  "decision": "ready for the build on 2026-12-23 (spec §13 readiness line); steps 8 and 9 follow (no contract or database change), then one audit of steps 7 to 9"
 }

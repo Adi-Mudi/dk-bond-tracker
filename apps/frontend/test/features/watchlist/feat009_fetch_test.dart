@@ -140,13 +140,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(foundLabel), findsOneWidget);
     expect(find.text(found), findsOneWidget);
-    expect(find.byIcon(Icons.lock), findsWidgets);
+    expect(
+      find.descendant(
+        of: find.ancestor(of: find.text(found), matching: find.byType(Chip)),
+        matching: find.byIcon(Icons.lock),
+      ),
+      findsOneWidget,
+    );
     expect(
       find.text('WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED'),
       findsOneWidget,
     );
     expect(find.text('30 Sep 2028'), findsOneWidget);
-    expect(find.text('auto'), findsWidgets);
+    expect(find.textContaining(RegExp(r'^₹\s?100(\.00)?$')), findsOneWidget);
+    expect(find.text('9.50'), findsOneWidget);
+    // company, face value, coupon, maturity date and issuer type came back: five auto chips
+    expect(find.text('auto'), findsNWidgets(5));
   });
 
   testWidgets('FEAT009 AC1 TC2 spaces and small letters are cleaned', (
@@ -279,6 +288,7 @@ void main() {
     ('TC13 empty', ''),
     ('TC14 a letter last', 'INE601U0723A'),
     ('edge9 an emoji', 'INE601U0723😀'),
+    ('FE-D-14 a wrong check digit', 'INE601U07238'),
   ]) {
     testWidgets('FEAT009 AC5 $tc sends no lookup', (tester) async {
       await openAddForm(tester, engine);
@@ -331,6 +341,17 @@ void main() {
       );
       engine.reply = (_) async => ok(answer(found));
       await tester.pump(Duration(seconds: at));
+      // FR-006: the message counts the seconds left (spec §9, 2026-12-23)
+      if (!sent) {
+        final left = 45 - at;
+        expect(
+          find.text(
+            'The depository asked us to wait. '
+            'Try again in $left ${left == 1 ? 'second' : 'seconds'}.',
+          ),
+          findsOneWidget,
+        );
+      }
       await tester.tap(fetch, warnIfMissed: false);
       await tester.pumpAndSettle();
       expect(engine.lookups, sent ? 2 : 1);
@@ -436,4 +457,77 @@ void main() {
       expect(find.text(found), findsOneWidget);
     },
   );
+
+  testWidgets('FEAT009 edge11 a 29 February maturity', (tester) async {
+    engine.reply = (_) async =>
+        ok({...answer(found), 'maturityDate': '2028-02-29'});
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    expect(find.text('29 Feb 2028'), findsOneWidget);
+  });
+
+  testWidgets('FEAT009 edge14 Fetch in each state', (tester) async {
+    bool enabled() => tester.widget<FilledButton>(fetch).onPressed != null;
+    final gate = Completer<http.Response>();
+    engine.reply = (_) => gate.future;
+    await openAddForm(tester, engine);
+    expect(enabled(), isTrue); // before Fetch
+    await fetchIsin(tester, found);
+    expect(enabled(), isFalse); // Checking
+    gate.complete(ok(answer(found)));
+    await tester.pumpAndSettle();
+    expect(enabled(), isTrue); // Found
+    engine.reply = (_) async => ok(answer(unknown, known: false));
+    await fetchIsin(tester, unknown);
+    await tester.pumpAndSettle();
+    expect(enabled(), isTrue); // Not Found
+    engine.reply = (_) async => problem(502, 'fetchFailed');
+    await tester.tap(fetch);
+    await tester.pumpAndSettle();
+    expect(
+      (enabled(), find.text('Retry').evaluate().length),
+      (true, 1),
+    ); // Offline
+    engine.reply = (_) async => problem(429, 'rateLimited', wait: 45);
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(enabled(), isFalse); // wait time
+    await tester.pump(const Duration(seconds: 46));
+    expect(enabled(), isTrue);
+  });
+
+  testWidgets(
+    'FEAT009 edge19 offline while Checking shows no duplicate banner',
+    (tester) async {
+      engine.reply = (_) => Future.delayed(
+        const Duration(seconds: 1),
+        () => throw http.ClientException('airplane mode'),
+      );
+      await openAddForm(tester, engine);
+      await fetchIsin(tester, found);
+      await tester.pump(const Duration(seconds: 30));
+      await tester.pumpAndSettle();
+      expect(find.text('Offline'), findsOneWidget);
+      expect(find.text(banner), findsOneWidget);
+      expect(find.textContaining('already in watchlist'), findsNothing);
+    },
+  );
+
+  testWidgets('FEAT009 edge22 rotation keeps the ISIN and the facts', (
+    tester,
+  ) async {
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    tester.view.physicalSize = const Size(915 * 3, 412 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpAndSettle();
+    expect(find.text(found), findsOneWidget);
+    expect(
+      find.text('WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED'),
+      findsOneWidget,
+    );
+  });
 }

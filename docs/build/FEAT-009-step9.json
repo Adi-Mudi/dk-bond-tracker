@@ -1,8 +1,8 @@
 {
  "id": "FEAT-009-step9",
  "title": "FEAT-009 ISIN lookup + Fetch — step 9, Build the database change",
- "version": "0.1.0-dev.1+no-database-change",
- "status": "9.1, 9.2, 9.3, 9.5 n/a: no changeset; 9.4 pass",
+ "version": "0.1.0-dev.2+query-plan-at-step-ten",
+ "status": "9.1, 9.2, 9.3, 9.5 n/a: no changeset; 9.4 partial until step 10",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-23",
  "updatedOn": "2026-12-23",
@@ -38,11 +38,11 @@
   {
    "id": "9.4",
    "title": "QUERY PLANS FOR NEW QUERIES",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "design/db/schema.sql"
    ],
-   "note": "one new read: bond_instrument by isin (unique index uq_bond_instrument_isin) and its bond_position rows by bond_instrument_id (uq_bond_position_1 leads with it); both are index lookups, at most 500 bonds (NFR-CAP-001); step 10 records EXPLAIN QUERY PLAN in its test"
+   "note": "moved to step 10, where the query is written: bond_instrument by isin (unique index uq_bond_instrument_isin) and its bond_position rows by bond_instrument_id (uq_bond_position_1 leads with it); step 10 records EXPLAIN QUERY PLAN in its test (as FEAT-236 step 9)"
   },
   {
    "id": "9.5",
@@ -53,7 +53,7 @@
   }
  ],
  "auditors": {
-  "AGY": "round 1: pending",
-  "Kimi": "round 1: pending"
+  "AGY": "round 1 on 7b006733: FAIL (3 real, 6 minor): security cases missing (gzip cap after decoding, block page type, redirects, wrong nonce with WWW-Authenticate), the duplicate flag only on an empty file, non-retried statuses and 429 headers; minors: 9.4, 10.2, TC-29/TC-33, screen cases of §3 rows 10, 11, 14, 19, 22. All repaired; the header content hash is not a defect (it covers §1 to the end, the lock covers §1–§12, by design)",
+  "Kimi": "round 1 on 7b006733: PASS-WITH-MINORS (0 real, 6 minor): engine capitals-first order, the wait message seconds left, TC-20 engine side, a short source wait, the gzip cap, the duplicate flag true. All repaired"
  }
 }

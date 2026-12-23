@@ -8,7 +8,9 @@ cases (the app's states, chips, field message, wait message, one lookup at a tim
 apps/frontend/test/features/watchlist/feat009_fetch_test.dart.
 """
 
+import gzip
 import json
+import sqlite3
 import sys
 import time
 from pathlib import Path
@@ -87,7 +89,7 @@ def events(folder: Path, name: str) -> list[dict]:
 
 
 def lookup(client, headers, isin):
-    return client.get("/watch/lookup", query_string={"isin": isin}, headers=headers)
+    return client.get("/watch/lookup", query_string={} if isin is None else {"isin": isin}, headers=headers)
 
 
 def lookup_schema() -> dict:
@@ -248,7 +250,7 @@ def test_FEAT009_XC7_TC28_a_save_with_an_official_fact_is_refused():
     assert refused.value.status == 400
 
 
-@pytest.mark.parametrize("isin", ["INE002Z0814", "INE002Z081433", "INE002Z0814A", "", "INE002Z08 43"])
+@pytest.mark.parametrize("isin", ["INE002Z0814", "INE002Z081433", "INE002Z0814A", "", "INE002Z08 43", None])
 def test_FEAT009_XC8_TC29_a_wrong_isin_is_400_and_no_source_call(engine, isin):
     client, headers, sources, folder = engine
     answer = lookup(client, headers, isin)
@@ -265,7 +267,9 @@ def test_FEAT009_XC13_TC33_log_lines_and_no_isin(engine):
     calls = events(folder, "outbound_call")
     assert len(calls) == len(sources.calls) == 1
     assert {"source", "host", "pathTemplate", "status", "durationMs", "attempt"} <= set(calls[0])
-    assert FOUND not in (folder / "logs/engine.jsonl").read_text(encoding="utf-8")
+    text = (folder / "logs/engine.jsonl").read_text(encoding="utf-8")
+    assert FOUND not in text and FOUND.lower() not in text
+    assert "?" not in calls[0]["pathTemplate"] and "isin" not in calls[0]["pathTemplate"].lower()
 
 
 def test_FEAT009_XC14_TC34_the_answer_never_waits_past_the_deadline(engine, monkeypatch):
@@ -303,10 +307,36 @@ def test_FEAT009_AC7_a_source_429_passes_its_wait_to_the_app(engine):
     assert again.status_code == 429 and len(sources.calls) == 1  # no call while the wait runs (FR-010)
 
 
-def test_FEAT009_edge2_the_answer_carries_the_duplicate_flag(engine):
+def test_FEAT009_edge2_no_saved_bond_no_duplicate(engine):
     client, headers, _, _ = engine
     body = lookup(client, headers, FOUND).get_json()
     assert body["duplicateInWatchlist"] is False and body["existingBroker"] is None
+
+
+def watch_entry(folder: Path, isin: str, broker: str) -> None:
+    """A saved watchlist entry, written straight into the file (FEAT-021 Save is not built yet)."""
+    now = int(time.time() * 1000)
+    with sqlite3.connect(folder / "bonds.db") as db:
+        db.execute("INSERT INTO issuer_company (id, issuer_code) VALUES (?, ?)", ("0" * 26, "WELSPUN"))
+        db.execute(
+            "INSERT INTO bond_instrument (id, isin, issuer_company_id, last_fetched_at) VALUES (?, ?, ?, ?)",
+            ("1" * 26, isin, "0" * 26, now),
+        )
+        db.execute(
+            "INSERT INTO bond_position (id, bond_instrument_id, broker_name, saved_at) VALUES (?, ?, ?, ?)",
+            ("2" * 26, "1" * 26, broker, now),
+        )
+
+
+def test_FEAT009_edge2_a_saved_isin_carries_the_duplicate_flag_and_its_broker(engine):
+    """lookupIsin has no broker input, so the flag says "this ISIN is on the watchlist" and names the broker;
+    the same-broker banner is FEAT-011's (spec §9, decision of 2026-12-23)."""
+    client, headers, _, folder = engine
+    watch_entry(folder, FOUND, "Zerodha")
+    body = lookup(client, headers, FOUND).get_json()
+    assert (body["duplicateInWatchlist"], body["existingBroker"]) == (True, "Zerodha")
+    other = lookup(client, headers, UNKNOWN).get_json()
+    assert (other["duplicateInWatchlist"], other["existingBroker"]) == (None, None)  # notFound: no facts, no flag
 
 
 def test_FEAT009_edge12_a_lookup_stores_nothing(engine):
@@ -329,3 +359,134 @@ def test_FEAT009_contract_names_the_operation():
     from backend.src.features.watchlist import routes  # the route module the build adds
 
     assert routes.OPERATIONS == {"lookupIsin": ("GET", "/watch/lookup")}
+
+
+def test_FEAT009_XC3_a_gzip_page_over_the_cap_after_decoding_is_502(engine):
+    """The cap applies to the decoded size (integration-detail 3.13, decompression guard)."""
+    from backend.src.features.sync.gateways import client as gateway
+
+    client, headers, sources, _ = engine
+    bomb = gzip.compress(b'{"data":[],"count":"0","pad":"' + b"0" * (gateway.MAX_BYTES + 1) + b'"}')
+    assert len(bomb) < gateway.MAX_BYTES
+    sources.answer = lambda request: httpx.Response(
+        200, content=bomb, headers={"Content-Type": "application/json", "Content-Encoding": "gzip"}
+    )
+    assert lookup(client, headers, FOUND).status_code == 502
+
+
+def test_FEAT009_XC3_a_block_page_of_another_type_is_502(engine):
+    client, headers, sources, folder = engine
+    sources.answer = lambda request: httpx.Response(
+        200, content=b"<html>Access denied</html>", headers={"Content-Type": "text/html"}
+    )
+    assert lookup(client, headers, FOUND).status_code == 502
+    assert len(sources.calls) == 1  # a block page is not retried (3.11)
+
+
+@pytest.mark.parametrize("target", ["http://www.nsdl.com/web/api/v1/participant/search", "https://example.org/steal"])
+def test_FEAT009_XC5_a_redirect_outside_the_allow_list_is_not_followed(engine, target):
+    client, headers, sources, folder = engine
+    sources.answer = lambda request: httpx.Response(302, headers={"Location": target})
+    assert lookup(client, headers, FOUND).status_code == 502
+    assert len(sources.calls) == 1  # the redirect target is never called
+    assert events(folder, "source_blocked")
+
+
+def test_FEAT009_XC5_more_than_three_redirects_are_not_followed(engine):
+    client, headers, sources, _ = engine
+
+    def answer(request):
+        n = len(sources.calls)
+        return httpx.Response(302, headers={"Location": f"{request.url.copy_with(query=None)}?hop={n}"})
+
+    sources.answer = answer
+    assert lookup(client, headers, FOUND).status_code == 502
+    assert len(sources.calls) == 4  # the first call and 3 redirects (3.12)
+
+
+def test_FEAT009_XC6_a_wrong_nonce_is_401_with_the_scheme(engine):
+    client, _, sources, folder = engine
+    answer = lookup(client, {"X-DKBT-Nonce": "x" * 43}, FOUND)
+    assert answer.status_code == 401
+    assert answer.headers["WWW-Authenticate"] == "DKBT-Nonce"
+    assert events(folder, "auth_failed")[0]["reason"] == "wrong"
+    assert sources.calls == []
+
+
+@pytest.mark.parametrize("status", [400, 401, 403, 404, 410, 418])
+def test_FEAT009_AC3_a_source_answer_that_is_never_retried(engine, status):
+    client, headers, sources, _ = engine
+    sources.answer = lambda request: httpx.Response(status)
+    assert lookup(client, headers, FOUND).status_code == 502
+    assert len(sources.calls) == 1  # integration-detail 3.11
+
+
+def test_FEAT009_AC7_a_source_429_without_retry_after_waits_60_seconds(engine):
+    client, headers, sources, _ = engine
+    sources.answer = lambda request: httpx.Response(429)
+    answer = lookup(client, headers, FOUND)
+    assert answer.status_code == 429
+    assert int(answer.headers["Retry-After"]) == 60  # DS-05 cooldown
+
+
+def test_FEAT009_AC7_a_wait_over_24_hours_is_a_24_hour_block(engine):
+    client, headers, sources, _ = engine
+    sources.answer = lambda request: httpx.Response(429, headers={"Retry-After": str(3 * 86400)})
+    answer = lookup(client, headers, FOUND)
+    assert answer.status_code == 429
+    assert int(answer.headers["Retry-After"]) == 86400  # capped at 24 h, longer is a block (3.4, 7.6)
+
+
+def test_FEAT009_contract_headers(engine):
+    client, headers, sources, _ = engine
+    assert lookup(client, headers, FOUND).headers["Cache-Control"] == "no-store"
+    sources.answer = lambda request: httpx.Response(429, headers={"Retry-After": "45"})
+    answer = lookup(client, headers, FOUND)
+    assert {"Retry-After", "RateLimit-Policy", "RateLimit"} <= set(answer.headers.keys())
+
+
+def test_FEAT009_edge10_empty_and_absent_source_values_are_null(engine):
+    """§3 row 10: Rating null, Agency absent, Coupon an empty string — each becomes null."""
+    client, headers, sources, _ = engine
+    record = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    record["data"][0].update({"credit_rating": None, "coupon_rate": "", "face_value": "100"})
+    sources.answer = lambda request: httpx.Response(200, json=record)
+    body = lookup(client, headers, FOUND).get_json()
+    assert (body["rating"], body["agency"], body["couponPercent"]) == (None, None, None)
+    assert body["faceValue"] == {"amountMinor": 10000, "currency": "INR"}
+
+
+def test_FEAT009_edge11_a_29_february_maturity(engine):
+    client, headers, sources, _ = engine
+    record = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    record["data"][0]["isin_description__value"] = '"WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED OCD 29FE28 FVRS100"'
+    sources.answer = lambda request: httpx.Response(200, json=record)
+    assert lookup(client, headers, FOUND).get_json()["maturityDate"] == "2028-02-29"
+
+
+def test_FEAT009_AC8_TC20_a_restarted_engine_refuses_the_old_nonce_then_answers(engine):
+    """The engine half of TC-20: a new start writes a new nonce; the old one gets 401, the new one 200."""
+    client, old, sources, folder = engine
+    restarted = build(
+        Settings.from_env({"DKBT_DATA_DIR": str(folder)}), CHANGELOG, transport=httpx.MockTransport(sources)
+    ).test_client()
+    new = {"X-DKBT-Nonce": (folder / "run/nonce").read_text()}
+    assert new != old
+    assert lookup(restarted, old, FOUND).status_code == 401
+    assert len(events(folder, "auth_failed")) == 1 and not events(folder, "outbound_call")
+    assert lookup(restarted, new, FOUND).get_json()["state"] == "found"
+    assert len(sources.calls) == 1
+
+
+def test_FEAT009_AC7_a_short_source_wait_is_waited_out(engine):
+    """A source 429 whose Retry-After fits the deadline is waited out and asked once more (3.4)."""
+    client, headers, sources, _ = engine
+    sources.answer = lambda request: (
+        httpx.Response(429, headers={"Retry-After": "2"})
+        if len(sources.calls) == 1
+        else httpx.Response(200, content=FIXTURE.read_bytes(), headers={"Content-Type": "application/json"})
+    )
+    started = time.monotonic()
+    assert lookup(client, headers, FOUND).get_json()["state"] == "found"
+    assert 2.0 <= time.monotonic() - started < 5.0
+    assert len(sources.calls) == 2
