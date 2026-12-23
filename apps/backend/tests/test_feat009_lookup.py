@@ -317,7 +317,7 @@ def watch_entry(folder: Path, isin: str, broker: str) -> None:
     """A saved watchlist entry, written straight into the file (FEAT-021 Save is not built yet)."""
     now = int(time.time() * 1000)
     with sqlite3.connect(folder / "bonds.db") as db:
-        db.execute("INSERT INTO issuer_company (id, issuer_code) VALUES (?, ?)", ("0" * 26, "WELSPUN"))
+        db.execute("INSERT INTO issuer_company (id, issuer_code) VALUES (?, ?)", ("0" * 26, isin[3:7]))
         db.execute(
             "INSERT INTO bond_instrument (id, isin, issuer_company_id, last_fetched_at) VALUES (?, ?, ?, ?)",
             ("1" * 26, isin, "0" * 26, now),
