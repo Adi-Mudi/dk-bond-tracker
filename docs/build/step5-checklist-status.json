@@ -1,15 +1,15 @@
 {
  "id": "implementation-step5-checklist-status",
  "title": "Code rules: answers to the checklist",
- "version": "0.1.1+signed-provisionally",
+ "version": "0.2.0-dev.1+kit-2-5-682-points",
  "status": "signed (PROVISIONAL)",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-21",
- "updatedOn": "2026-12-21",
+ "updatedOn": "2026-12-23",
  "checklist": "tools/checklists/implementation/05_coding-review.json",
  "counts": {
-  "pass": 157,
-  "partial": 86,
+  "pass": 151,
+  "partial": 95,
   "n/a": 35
  },
  "rule": "pass = answered at the evidence; partial = owned, the note names what closes it and when (step numbers of tools/implementation-flow-checklist.json, M2 = the test on the Developer's phone); pending = waits for the reviewers, the merge or the signature; n/a = does not apply, with the reason",
@@ -141,11 +141,11 @@
    "level": "Level 2 — Plan & order",
    "id": "3.4",
    "title": "EXCEPTION PROCESS",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/coding-standards.json"
    ],
-   "note": "adapted: the list in the file takes the place of an issue; a test asks for the reason"
+   "note": "kit 2.5.682: an exception is an approved issue held in the tool settings, 0 in code; today 17 Python and 6 Dart in-file suppressions with reasons — issue 503 (kit 2.5.682 code rules)"
   },
   {
    "subtab": "Coding standards",
@@ -345,7 +345,7 @@
    "evidence": [
     "docs/review-checklist.json"
    ],
-   "note": "by review, with every feature, step 17"
+   "note": "kit 2.5.682: comments in code = 0 by a script; today 265 Dart comment lines and 81 engine docstrings — issue 503 (kit 2.5.682 code rules); new code from FEAT-009 on has none"
   },
   {
    "subtab": "Coding standards",
@@ -397,12 +397,12 @@
    "level": "Level 4 — Design rules in code",
    "id": "5.10",
    "title": "TODO LINKED TO AN ISSUE",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "apps/backend/pyproject.toml",
     "apps/frontend/analysis_options.yaml"
    ],
-   "note": "0 TODOs today"
+   "note": "0 TODOs today; lint has TD003 (TODO with an issue link) only, the rule TODO = 0 by lint is issue 503 (kit 2.5.682 code rules)"
   },
   {
    "subtab": "Coding standards",
@@ -458,6 +458,17 @@
     "tests/integration/test_code_rules.py"
    ],
    "note": "engine and app tests pass the same format and lint"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "5.16",
+   "title": "SHARED CODE EASY TO FIND",
+   "status": "partial",
+   "evidence": [
+    "CODEOWNERS"
+   ],
+   "note": "shared code stands in apps/backend/src/shared and apps/frontend/lib/core; owners per shared folder, the component catalogue and code search are issue 503 (kit 2.5.682 code rules)"
   },
   {
    "subtab": "Coding standards",
@@ -744,11 +755,11 @@
    "level": "Level 5 — Common errors & exit",
    "id": "8.2",
    "title": "LINT DISABLED INLINE",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "tests/integration/test_code_rules.py"
    ],
-   "note": "absent; a test reads every engine and tool file"
+   "note": "kit 2.5.682: a warning silenced inside a source file now counts, also with a reason; 23 places move to the tool settings — issue 503 (kit 2.5.682 code rules)"
   },
   {
    "subtab": "Coding standards",
@@ -1218,11 +1229,11 @@
    "level": "Level 4 — Quality gate",
    "id": "5.5",
    "title": "SUPPRESSIONS REVIEWED",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/coding-standards.json"
    ],
-   "note": "adapted: the list in the file takes the place of an issue; read again every 90 days"
+   "note": "kit 2.5.682: suppressions in code = 0, each in the tool settings with an issue ID; issue 503 (kit 2.5.682 code rules)"
   },
   {
    "subtab": "Static analysis",
@@ -1289,6 +1300,17 @@
     "tools/git-hooks/commit-msg"
    ],
    "note": "step 6"
+  },
+  {
+   "subtab": "Static analysis",
+   "level": "Level 4 — Quality gate",
+   "id": "5.12",
+   "title": "COPY OF EXISTING CODE BLOCKED",
+   "status": "partial",
+   "evidence": [
+    ".github/pull_request_template.md"
+   ],
+   "note": "no copy checker yet (jscpd, 10 lines, 100 tokens, names ignored, baseline file) — issue 503 (kit 2.5.682 code rules)"
   },
   {
    "subtab": "Static analysis",
@@ -2901,11 +2923,11 @@
    "level": "Level 1 — Lock checks",
    "id": "2.10",
    "title": "SILENT SUPPRESSION BLOCKED",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "tests/integration/test_code_rules.py"
    ],
-   "note": "engine by test, app by lint"
+   "note": "kit 2.5.682: a test pull request that silences a warning inside a source file must fail; today a reasoned in-file suppression passes — issue 503 (kit 2.5.682 code rules)"
   },
   {
    "subtab": "Code Quality Gate",
@@ -2917,6 +2939,17 @@
     ".github/workflows/version-check.yml"
    ],
    "note": "step 6"
+  },
+  {
+   "subtab": "Code Quality Gate",
+   "level": "Level 1 — Lock checks",
+   "id": "2.12",
+   "title": "COPIED FUNCTION BLOCKED",
+   "status": "partial",
+   "evidence": [
+    ".github/pull_request_template.md"
+   ],
+   "note": "the test pull request with a renamed copy runs once the copy checker exists — issue 503 (kit 2.5.682 code rules)"
   },
   {
    "subtab": "Code Quality Gate",
@@ -3001,11 +3034,11 @@
    "level": "Level 2 — Baseline & records",
    "id": "3.8",
    "title": "EXCEPTION REGISTER CURRENT",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/coding-standards.json"
    ],
-   "note": ""
+   "note": "kit 2.5.682: every exception is an open issue with owner and end date; today the list in the file stands in for issues — issue 503 (kit 2.5.682 code rules)"
   },
   {
    "subtab": "Code Quality Gate",

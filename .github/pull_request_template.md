@@ -1,8 +1,14 @@
 ## Summary
 
+Risk class: <!-- Normal or High, as the feature spec header -->
+
 ## AI use
 
 AI tools: <!-- which AI tools took part and their roles, for example: Claude Code (claude-opus-5-5) builder; Kimi and AGY auditors — or: none -->
+
+## Existing code
+
+Reused: <!-- the existing functions, classes or components this change reuses — or: none fits, with the reason (kit 2.5.682, implementation flow 20.9) -->
 
 ## Issue
 
@@ -40,6 +46,10 @@ Feature ID: FEAT-
 - [ ] new `db/on-device/vNNN/` only (released versions never edited); labels set; requirement / gap ids in changeset comments
 - [ ] risk tier: Low / High (High = rehearsal on heavy load + restore test; `design/db/migration-plan.md`)
 - [ ] change request recorded if a signed lock changed (`gen_locks.py --change-request`)
+
+## Screenshots
+
+<!-- screen changes only: before and after, taken on the phone -->
 
 ## Files changed
 
