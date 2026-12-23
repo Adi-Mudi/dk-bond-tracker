@@ -1,8 +1,8 @@
 {
  "id": "FEAT-009-db-build",
  "title": "FEAT-009 — db build checklist",
- "version": "0.1.0-dev.1+first-answers",
- "status": "answered by Claude; audit by Kimi and AGY pending",
+ "version": "0.1.0-dev.2+audit-s80-repairs",
+ "status": "answered by Claude; audit S80 round 1 repaired; round 2 pending",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-23",
  "updatedOn": "2026-12-23",
@@ -13,12 +13,12 @@
   "Build Rules"
  ],
  "work_order_step": "9 (Plan)",
- "rule": "one row per point of the named subtabs; pass, partial (reason), pending (the later step of this feature that closes it) or n/a (reason); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
+ "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 62,
-  "partial": 8,
-  "n/a": 100,
-  "pending": 4
+  "pass": 44,
+  "partial": 12,
+  "n/a": 110,
+  "pending": 8
  },
  "items": [
   {
@@ -72,9 +72,9 @@
    "title": "BACKUP AND RESTORE DESIGNED",
    "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-236.md"
+    "docs/reviews/fe-design/developer-list.json"
    ],
-   "note": "set once: backup only to Google Drive (FE-S-06)"
+   "note": "designed once: backup only to Google Drive (FE-S-06); built by its own feature"
   },
   {
    "subtab": "Migration Path",
@@ -169,11 +169,11 @@
    "level": "Migration plan",
    "id": "3.6",
    "title": "ROLLBACK OR ROLL-FORWARD PER CHANGESET",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "tools/db-changelog/migrate.py"
    ],
-   "note": "roll-forward per changeset, stated in the changelog"
+   "note": "migrate.py runs each version in one transaction and rolls it back on error; no per-changeset rollback or roll-forward note is written — issue 504"
   },
   {
    "subtab": "Migration Path",
@@ -580,7 +580,7 @@
    "evidence": [
     "docs/adr/0013-secure-storage.json"
    ],
-   "note": "set once"
+   "note": "set once: secrets in the Android Keystore (ADR-0013); FEAT-009 stores no sensitive data"
   },
   {
    "subtab": "Migration Path",
@@ -657,7 +657,7 @@
    "evidence": [
     "tools/db-changelog/migrate.py"
    ],
-   "note": "avoided"
+   "note": "avoided: SQLite in tests, CI and the phone"
   },
   {
    "subtab": "Migration Path",
@@ -666,20 +666,20 @@
    "title": "HAND-EDITED DATABASE",
    "status": "pass",
    "evidence": [
-    "tools/db-changelog/migrate.py"
+    "db/on-device/db.changelog-master.yaml"
    ],
-   "note": "avoided"
+   "note": "avoided: every table comes from the changelog"
   },
   {
    "subtab": "Migration Path",
    "level": "Common migration-path errors",
    "id": "9.3",
    "title": "EDITED APPLIED CHANGESET",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "tools/db-changelog/migrate.py"
    ],
-   "note": "avoided"
+   "note": "no edited changeset so far, but migrate.py has no checksum to catch one — issue 504"
   },
   {
    "subtab": "Migration Path",
@@ -697,33 +697,33 @@
    "level": "Common migration-path errors",
    "id": "9.5",
    "title": "CONTRACT STEP TOO EARLY",
-   "status": "pass",
+   "status": "n/a",
    "evidence": [
     "tools/db-changelog/migrate.py"
    ],
-   "note": "avoided"
+   "note": "one APK: no old app version reads the new schema"
   },
   {
    "subtab": "Migration Path",
    "level": "Common migration-path errors",
    "id": "9.6",
    "title": "NO RESTORE POINT",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "tools/db-changelog/migrate.py"
    ],
-   "note": "avoided"
+   "note": "no file copy before a migration — issue 504"
   },
   {
    "subtab": "Migration Path",
    "level": "Common migration-path errors",
    "id": "9.7",
    "title": "APPLY FROM A LAPTOP",
-   "status": "pass",
+   "status": "n/a",
    "evidence": [
     "tools/db-changelog/migrate.py"
    ],
-   "note": "avoided"
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
   },
   {
    "subtab": "Migration Path",
@@ -734,18 +734,18 @@
    "evidence": [
     "tools/db-changelog/migrate.py"
    ],
-   "note": "avoided"
+   "note": "avoided: one branch"
   },
   {
    "subtab": "Migration Path",
    "level": "Common migration-path errors",
    "id": "9.9",
    "title": "END-OF-SUPPORT ENGINE",
-   "status": "pass",
+   "status": "n/a",
    "evidence": [
     "tools/db-changelog/migrate.py"
    ],
-   "note": "avoided"
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
   },
   {
    "subtab": "Migration Path",
@@ -800,7 +800,7 @@
    "evidence": [
     "db/on-device/db.changelog-master.yaml"
    ],
-   "note": "set once"
+   "note": "set once: the master changelog made the first table (v001)"
   },
   {
    "subtab": "Build Rules",
@@ -1207,18 +1207,18 @@
    "evidence": [
     "db/on-device/db.changelog-master.yaml"
    ],
-   "note": "avoided"
+   "note": "avoided: no database users or passwords exist"
   },
   {
    "subtab": "Build Rules",
    "level": "Data design in changesets",
    "id": "5.10",
    "title": "DYNAMIC SQL PARAMETERISED",
-   "status": "pass",
+   "status": "n/a",
    "evidence": [
     "db/on-device/db.changelog-master.yaml"
    ],
-   "note": "avoided"
+   "note": "SQLite has no stored functions"
   },
   {
    "subtab": "Build Rules",
@@ -1251,7 +1251,7 @@
    "evidence": [
     "docs/build/FEAT-009-step9.json"
    ],
-   "note": "the SQL is hand-written and reviewed; not logged in tests"
+   "note": "adapted: the SQL is hand-written and reviewed, not generated, so there is no library SQL to log"
   },
   {
    "subtab": "Build Rules",
@@ -1361,7 +1361,7 @@
    "evidence": [
     "design/backend/errors-logs/errors-detail.json"
    ],
-   "note": "request_summary logs the duration; no per-query slow log on the phone"
+   "note": "adapted: request_summary logs each call's duration; no per-query slow log on the phone"
   },
   {
    "subtab": "Build Rules",
@@ -1394,7 +1394,7 @@
    "evidence": [
     "design/backend/errors-logs/errors-detail.json"
    ],
-   "note": "request_summary logs the duration; no per-query slow log on the phone"
+   "note": "adapted: no query statistics service on the phone; request_summary per call"
   },
   {
    "subtab": "Build Rules",
@@ -1467,22 +1467,22 @@
    "level": "Security and recovery",
    "id": "9.5",
    "title": "AUTOMATED BACKUPS",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
-    "docs/specs/FEAT-236.md"
+    "docs/build/feature-order.json"
    ],
-   "note": "set once: backup to Google Drive (FE-S-06); restore is its own feature"
+   "note": "FEAT-163 Google Drive backup (FE-S-06) builds and tests this; not built yet"
   },
   {
    "subtab": "Build Rules",
    "level": "Security and recovery",
    "id": "9.6",
    "title": "RESTORE TESTED EVERY 90 DAYS",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
-    "docs/specs/FEAT-236.md"
+    "docs/build/feature-order.json"
    ],
-   "note": "set once: backup to Google Drive (FE-S-06); restore is its own feature"
+   "note": "FEAT-163 Google Drive backup (FE-S-06) builds and tests this; not built yet"
   },
   {
    "subtab": "Build Rules",
@@ -1522,11 +1522,11 @@
    "level": "Security and recovery",
    "id": "9.10",
    "title": "BACKUP RETENTION MATCHES ERASURE POLICY",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
-    "docs/specs/FEAT-236.md"
+    "docs/build/feature-order.json"
    ],
-   "note": "set once: backup to Google Drive (FE-S-06); restore is its own feature"
+   "note": "FEAT-163 Google Drive backup (FE-S-06) builds and tests this; not built yet"
   },
   {
    "subtab": "Build Rules",
@@ -1568,9 +1568,9 @@
    "title": "BACKUP RESULT ALERTED",
    "status": "pending",
    "evidence": [
-    "design/db/dictionary.md"
+    "docs/build/feature-order.json"
    ],
-   "note": "the backup feature's own record"
+   "note": "FEAT-163 Google Drive backup (FE-S-06)"
   },
   {
    "subtab": "Build Rules",
@@ -1645,9 +1645,9 @@
    "title": "RESTORE DRILL PASSED",
    "status": "pending",
    "evidence": [
-    "design/db/dictionary.md"
+    "docs/build/feature-order.json"
    ],
-   "note": "the backup feature's own record"
+   "note": "FEAT-163 Google Drive backup (FE-S-06)"
   },
   {
    "subtab": "Build Rules",
@@ -1797,11 +1797,11 @@
    "level": "Common DB build errors",
    "id": "13.1",
    "title": "CHANGESET WITHOUT ROLLBACK",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "tools/db-changelog/migrate.py"
    ],
-   "note": "avoided"
+   "note": "a failed version rolls back by transaction; changesets have no rollback block — issue 504"
   },
   {
    "subtab": "Build Rules",
@@ -1810,75 +1810,75 @@
    "title": "SEED DATA IN PRODUCTION",
    "status": "pass",
    "evidence": [
-    "tools/db-changelog/migrate.py"
+    "db/on-device/db.changelog-master.yaml"
    ],
-   "note": "avoided"
+   "note": "avoided: no seed changesets"
   },
   {
    "subtab": "Build Rules",
    "level": "Common DB build errors",
    "id": "13.3",
    "title": "DEFAULT POOL SETTINGS",
-   "status": "pass",
+   "status": "n/a",
    "evidence": [
     "tools/db-changelog/migrate.py"
    ],
-   "note": "avoided"
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
   },
   {
    "subtab": "Build Rules",
    "level": "Common DB build errors",
    "id": "13.4",
    "title": "UNMONITORED DATABASE",
-   "status": "pass",
+   "status": "n/a",
    "evidence": [
     "tools/db-changelog/migrate.py"
    ],
-   "note": "avoided"
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
   },
   {
    "subtab": "Build Rules",
    "level": "Common DB build errors",
    "id": "13.5",
    "title": "BLOCKING INDEX BUILD",
-   "status": "pass",
+   "status": "n/a",
    "evidence": [
-    "tools/db-changelog/migrate.py"
+    "docs/build/FEAT-009-step9.json"
    ],
-   "note": "avoided"
+   "note": "no schema change in FEAT-009 (step 9)"
   },
   {
    "subtab": "Build Rules",
    "level": "Common DB build errors",
    "id": "13.6",
    "title": "SCHEMA AND DATA IN ONE CHANGESET",
-   "status": "pass",
+   "status": "n/a",
    "evidence": [
-    "tools/db-changelog/migrate.py"
+    "docs/build/FEAT-009-step9.json"
    ],
-   "note": "avoided"
+   "note": "no schema change in FEAT-009 (step 9)"
   },
   {
    "subtab": "Build Rules",
    "level": "Common DB build errors",
    "id": "13.7",
    "title": "UNTESTED RESTORE",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
-    "tools/db-changelog/migrate.py"
+    "docs/build/feature-order.json"
    ],
-   "note": "avoided"
+   "note": "FEAT-163 Google Drive backup, as 11.5"
   },
   {
    "subtab": "Build Rules",
    "level": "Common DB build errors",
    "id": "13.8",
    "title": "DATABASE OPEN TO THE INTERNET",
-   "status": "pass",
+   "status": "n/a",
    "evidence": [
     "tools/db-changelog/migrate.py"
    ],
-   "note": "avoided"
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
   },
   {
    "subtab": "Build Rules",
@@ -1887,20 +1887,20 @@
    "title": "32-BIT KEY OVERFLOW",
    "status": "pass",
    "evidence": [
-    "tools/db-changelog/migrate.py"
+    "design/db/dictionary.md"
    ],
-   "note": "avoided"
+   "note": "avoided: text ULID keys"
   },
   {
    "subtab": "Build Rules",
    "level": "Common DB build errors",
    "id": "13.10",
    "title": "UNMASKED PRODUCTION COPY",
-   "status": "pass",
+   "status": "n/a",
    "evidence": [
     "tools/db-changelog/migrate.py"
    ],
-   "note": "avoided"
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
   },
   {
    "subtab": "Build Rules",

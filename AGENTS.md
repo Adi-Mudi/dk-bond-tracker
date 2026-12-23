@@ -127,7 +127,7 @@ One feature at a time, in the order of `docs/build/feature-order.json`. Each fea
 4. **Full testing** (kit 17): all tests, the audits, the whole feature against its plan. Checklists: Contract Verification, Build Order › Per-feature Checklist. No stop.
 5. **Feature complete** (kit 18): checklist Build Gate (Definition of Done). **Stop 2:** the Developer verifies the feature on the phone; the yes merges the code; then the next feature starts at step 1.
 
-In a checklist record, a point that is set once for the project points to the project's answer; points that do not fit the feature are n/a in groups with the reason; the auditors check the feature's own points.
+In a checklist record every point has its own reason: a point set once for the project points to the project's answer; a point that does not fit the feature is n/a with the reason; a partial or pending row names the step, feature or issue that closes it, or starts "adapted:" with the project decision it follows. Secure Build (`11_secure-build.json`) is not per feature: it was passed once at project step 6 (Supply Chain Lock).
 
 Only these 2 stops per feature; questions wait for the next stop. While the Developer checks a stop, the AI plans the next feature. Anything that needs sudo is given to the Developer as a command.
 

@@ -1,8 +1,8 @@
 {
  "id": "FEAT-009-contract-build",
  "title": "FEAT-009 — contract build checklist",
- "version": "0.1.0-dev.1+first-answers",
- "status": "answered by Claude; audit by Kimi and AGY pending",
+ "version": "0.1.0-dev.2+audit-s80-repairs",
+ "status": "answered by Claude; audit S80 round 1 repaired; round 2 pending",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-23",
  "updatedOn": "2026-12-23",
@@ -17,12 +17,12 @@
   "Execution"
  ],
  "work_order_step": "8 (Plan)",
- "rule": "one row per point of the named subtabs; pass, partial (reason), pending (the later step of this feature that closes it) or n/a (reason); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
+ "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 205,
-  "partial": 29,
-  "n/a": 71,
-  "pending": 29
+  "pass": 178,
+  "partial": 43,
+  "n/a": 77,
+  "pending": 36
  },
  "items": [
   {
@@ -34,7 +34,7 @@
    "evidence": [
     "contracts/locks/contract-baseline.json"
    ],
-   "note": "set once: contract locked, signed PROVISIONAL by delegation"
+   "note": "contract baseline locked, signed PROVISIONAL by delegation"
   },
   {
    "subtab": "Overview",
@@ -43,9 +43,9 @@
    "title": "SHARED CONVENTIONS BASELINED",
    "status": "pass",
    "evidence": [
-    "contracts/shared-conventions.json"
+    "contracts/shared-conventions.json#x-conventions"
    ],
-   "note": "set once: the file is contracts/shared-conventions.json"
+   "note": "ids, UTC timestamps, paging (Cursor), error shape (Problem) in contracts/shared-conventions.json"
   },
   {
    "subtab": "Overview",
@@ -54,10 +54,9 @@
    "title": "DOMAIN MODEL BASELINED",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json",
-    "contracts/locks/contract-baseline.json"
+    "design/db/conceptual/glossary.json"
    ],
-   "note": "entry met"
+   "note": "the business glossary of the conceptual design is the domain model"
   },
   {
    "subtab": "Overview",
@@ -66,10 +65,10 @@
    "title": "BACK END AND DATABASE DESIGNS LOCKED",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json",
-    "contracts/locks/contract-baseline.json"
+    "design/backend/locks",
+    "design/db/governance"
    ],
-   "note": "entry met"
+   "note": "back-end and database designs locked (PROVISIONAL)"
   },
   {
    "subtab": "Overview",
@@ -78,10 +77,10 @@
    "title": "FEATURE REACHED STEP 3",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json",
-    "contracts/locks/contract-baseline.json"
+    "docs/specs/FEAT-009.md",
+    "docs/build/FEAT-009-step7.json"
    ],
-   "note": "entry met"
+   "note": "spec 0.10.0 approved with conditions; step 7 done"
   },
   {
    "subtab": "Overview",
@@ -90,10 +89,9 @@
    "title": "VERSIONING SCHEME FIXED",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json",
-    "contracts/locks/contract-baseline.json"
+    "contracts/shared-conventions.json#versioning"
    ],
-   "note": "entry met"
+   "note": "version in info.version (SemVer), no /v1 path"
   },
   {
    "subtab": "Overview",
@@ -102,10 +100,10 @@
    "title": "API STYLE GUIDE IN FORCE",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json",
-    "contracts/locks/contract-baseline.json"
+    "contracts/.spectral.yaml",
+    ".github/workflows/contract-lint.yml"
    ],
-   "note": "entry met"
+   "note": "Spectral ruleset run by contract-lint on every PR"
   },
   {
    "subtab": "Overview",
@@ -114,11 +112,9 @@
    "title": "FOUR LEVELS IN ORDER",
    "status": "pass",
    "evidence": [
-    "contracts/catalog.json",
-    "contracts/shared-conventions.json",
-    "contracts/locks/contract-baseline.json"
+    "docs/specs/FEAT-009.md#Four-layer outline"
    ],
-   "note": "set once for the project"
+   "note": "spec §11 writes Levels 1→4 in order, then the build"
   },
   {
    "subtab": "Overview",
@@ -127,11 +123,9 @@
    "title": "LEVEL 1 FIRST",
    "status": "pass",
    "evidence": [
-    "contracts/catalog.json",
-    "contracts/shared-conventions.json",
-    "contracts/locks/contract-baseline.json"
+    "docs/specs/FEAT-009.md#Four-layer outline"
    ],
-   "note": "set once for the project"
+   "note": "Level 1 (lookupIsin) is the first level of §11"
   },
   {
    "subtab": "Overview",
@@ -162,11 +156,9 @@
    "title": "LEVELS LOCKED BEFORE EXECUTION",
    "status": "pass",
    "evidence": [
-    "contracts/catalog.json",
-    "contracts/shared-conventions.json",
-    "contracts/locks/contract-baseline.json"
+    "docs/build/FEAT-009-step8.json"
    ],
-   "note": "set once for the project"
+   "note": "levels locked in step 8 before any engine code"
   },
   {
    "subtab": "Overview",
@@ -175,11 +167,10 @@
    "title": "SPEC IS THE SINGLE SOURCE OF TRUTH",
    "status": "pass",
    "evidence": [
-    "contracts/catalog.json",
-    "contracts/shared-conventions.json",
-    "contracts/locks/contract-baseline.json"
+    "docs/adr/0025-api-client-generator.json",
+    "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "set once for the project"
+   "note": "the client is generated from openapi.yaml; the engine tests check answers against the schema"
   },
   {
    "subtab": "Overview",
@@ -188,11 +179,9 @@
    "title": "FOLDER LAYOUT FOLLOWED",
    "status": "pass",
    "evidence": [
-    "contracts/catalog.json",
-    "contracts/shared-conventions.json",
-    "contracts/locks/contract-baseline.json"
+    "tools/structure/structure.json"
    ],
-   "note": "set once for the project"
+   "note": "contracts/, schemas/, locks/, execution/ as the folder rules say"
   },
   {
    "subtab": "Overview",
@@ -201,11 +190,9 @@
    "title": "STATUS LIFECYCLE",
    "status": "pass",
    "evidence": [
-    "contracts/catalog.json",
-    "contracts/shared-conventions.json",
-    "contracts/locks/contract-baseline.json"
+    "contracts/catalog.json#lifecycle_states"
    ],
-   "note": "set once for the project"
+   "note": "draft → review → approved → frozen → deprecated → retired"
   },
   {
    "subtab": "Overview",
@@ -214,11 +201,9 @@
    "title": "APPROVERS NAMED",
    "status": "pass",
    "evidence": [
-    "contracts/catalog.json",
-    "contracts/shared-conventions.json",
-    "contracts/locks/contract-baseline.json"
+    "contracts/catalog.json#owner"
    ],
-   "note": "set once for the project"
+   "note": "the Developer approves; Claude signs PROVISIONAL by delegation"
   },
   {
    "subtab": "Overview",
@@ -229,7 +214,7 @@
    "evidence": [
     "docs/build/FEAT-009-step8.json"
    ],
-   "note": "one developer: Kimi and AGY review each contract PR, the Developer signs at the end; no two GitHub approvals"
+   "note": "adapted: one developer — Kimi and AGY review each contract PR, the Developer signs at the end; no two GitHub approvals"
   },
   {
    "subtab": "Overview",
@@ -239,10 +224,9 @@
    "status": "pass",
    "evidence": [
     "contracts/catalog.json",
-    "contracts/shared-conventions.json",
-    "contracts/locks/contract-baseline.json"
+    "contracts/changelog.json"
    ],
-   "note": "set once for the project"
+   "note": "change control: change request, version bump, changelog line"
   },
   {
    "subtab": "Overview",
@@ -253,7 +237,7 @@
    "evidence": [
     "contracts/catalog.json"
    ],
-   "note": "the catalog lists the contracts (CT-n), not one entry per FEAT-NNN; operations carry x-feature-ids"
+   "note": "adapted: the catalog lists the contracts (CT-n), not one entry per FEAT-NNN; operations carry x-feature-ids"
   },
   {
    "subtab": "Overview",
@@ -262,11 +246,9 @@
    "title": "CONTRACT FOLDER OWNED",
    "status": "pass",
    "evidence": [
-    "contracts/catalog.json",
-    "contracts/shared-conventions.json",
-    "contracts/locks/contract-baseline.json"
+    "CODEOWNERS"
    ],
-   "note": "set once for the project"
+   "note": "/contracts/ owned by the Developer"
   },
   {
    "subtab": "Overview",
@@ -275,11 +257,9 @@
    "title": "CONSUMERS LISTED PER CONTRACT",
    "status": "pass",
    "evidence": [
-    "contracts/catalog.json",
-    "contracts/shared-conventions.json",
-    "contracts/locks/contract-baseline.json"
+    "contracts/catalog.json#consumers"
    ],
-   "note": "set once for the project"
+   "note": "one consumer: the Flutter app in the same APK"
   },
   {
    "subtab": "Overview",
@@ -311,11 +291,9 @@
    "title": "CONTRACT CHANGELOG",
    "status": "pass",
    "evidence": [
-    "contracts/catalog.json",
-    "contracts/shared-conventions.json",
-    "contracts/locks/contract-baseline.json"
+    "contracts/changelog.json"
    ],
-   "note": "set once for the project"
+   "note": "one changelog line per version"
   },
   {
    "subtab": "Overview",
@@ -324,11 +302,11 @@
    "title": "TOOL AREAS LISTED",
    "status": "pass",
    "evidence": [
-    "contracts/catalog.json",
-    "contracts/shared-conventions.json",
-    "contracts/locks/contract-baseline.json"
+    "docs/adr/0018-contract-lint-diff-mock.json",
+    "docs/adr/0017-contract-tests.json",
+    "docs/adr/0025-api-client-generator.json"
    ],
-   "note": "set once for the project"
+   "note": "lint, diff, mock, client generator, contract tests"
   },
   {
    "subtab": "Overview",
@@ -337,11 +315,9 @@
    "title": "CRITERIA WRITTEN",
    "status": "pass",
    "evidence": [
-    "contracts/catalog.json",
-    "contracts/shared-conventions.json",
-    "contracts/locks/contract-baseline.json"
+    "docs/adr/0018-contract-lint-diff-mock.json"
    ],
-   "note": "set once for the project"
+   "note": "criteria in the ADR matrices"
   },
   {
    "subtab": "Overview",
@@ -350,24 +326,22 @@
    "title": "≥ 2 OPTIONS COMPARED PER AREA",
    "status": "pass",
    "evidence": [
-    "contracts/catalog.json",
-    "contracts/shared-conventions.json",
-    "contracts/locks/contract-baseline.json"
+    "docs/adr/0018-contract-lint-diff-mock.json",
+    "docs/adr/0017-contract-tests.json",
+    "docs/adr/0025-api-client-generator.json"
    ],
-   "note": "set once for the project"
+   "note": "2, 2 and 3 options compared"
   },
   {
    "subtab": "Overview",
    "level": "Tool selection",
    "id": "4.4",
    "title": "VERIFIED ON A SAMPLE CONTRACT",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    "contracts/catalog.json",
-    "contracts/shared-conventions.json",
-    "contracts/locks/contract-baseline.json"
+    ".github/workflows/contract-lint.yml"
    ],
-   "note": "set once for the project"
+   "note": "each tool runs in CI on the real contract; a planted breaking change and lint error are not kept as a test — issue 504"
   },
   {
    "subtab": "Overview",
@@ -376,11 +350,10 @@
    "title": "TOOL VERSIONS PINNED",
    "status": "pass",
    "evidence": [
-    "contracts/catalog.json",
-    "contracts/shared-conventions.json",
-    "contracts/locks/contract-baseline.json"
+    ".github/workflows/contract-lint.yml",
+    "Makefile"
    ],
-   "note": "set once for the project"
+   "note": "Spectral 6.17.1, oasdiff 1.45.0, Prism 5.16.0 pinned"
   },
   {
    "subtab": "Overview",
@@ -389,11 +362,10 @@
    "title": "GENERATED CODE POLICY RECORDED",
    "status": "pass",
    "evidence": [
-    "contracts/catalog.json",
-    "contracts/shared-conventions.json",
-    "contracts/locks/contract-baseline.json"
+    "docs/adr/0025-api-client-generator.json",
+    "Makefile"
    ],
-   "note": "set once for the project"
+   "note": "generated client committed; make lint runs gen_api_client.py --check"
   },
   {
    "subtab": "Overview",
@@ -402,11 +374,9 @@
    "title": "CONTRACT TESTING APPROACH RECORDED",
    "status": "pass",
    "evidence": [
-    "contracts/catalog.json",
-    "contracts/shared-conventions.json",
-    "contracts/locks/contract-baseline.json"
+    "docs/adr/0017-contract-tests.json"
    ],
-   "note": "set once for the project"
+   "note": "provider-side Schemathesis; no consumer pacts, with the reason"
   },
   {
    "subtab": "Overview",
@@ -417,7 +387,7 @@
    "evidence": [
     "docs/build/FEAT-009-step8.json"
    ],
-   "note": "avoided"
+   "note": "avoided: no FEAT-009 code before the contract check"
   },
   {
    "subtab": "Overview",
@@ -426,9 +396,9 @@
    "title": "SPEC CHANGED TO PASS A TEST",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "contracts/changelog.json"
    ],
-   "note": "avoided"
+   "note": "avoided: the spec is unchanged by FEAT-009"
   },
   {
    "subtab": "Overview",
@@ -437,20 +407,20 @@
    "title": "LOCAL CONVENTIONS",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "contracts/shared-conventions.json"
    ],
-   "note": "avoided"
+   "note": "avoided: lookupIsin uses the shared Isin, Money, DateUtc, Problem"
   },
   {
    "subtab": "Overview",
    "level": "Common contract build errors",
    "id": "5.4",
    "title": "TWO FEATURES IN ONE CONTRACT",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "contracts/openapi.yaml"
    ],
-   "note": "avoided"
+   "note": "adapted: lookupIsin carries x-feature-ids FEAT-009, 010, 012 and 199: one operation serves several features; FEAT-009 owns the call, the others add to its answer"
   },
   {
    "subtab": "Overview",
@@ -461,7 +431,7 @@
    "evidence": [
     "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
    ],
-   "note": "the Dart tests use a hand-written fake engine, not a mock generated from the spec; its answers follow the spec examples"
+   "note": "the Dart tests use a hand-written fake engine, not the Prism mock; every answer passes the generated fromJson"
   },
   {
    "subtab": "Overview",
@@ -472,7 +442,7 @@
    "evidence": [
     "docs/build/FEAT-009-step8.json"
    ],
-   "note": "avoided"
+   "note": "avoided: designed before the build"
   },
   {
    "subtab": "Overview",
@@ -481,9 +451,9 @@
    "title": "CONSUMER UNKNOWN",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "contracts/catalog.json#consumers"
    ],
-   "note": "avoided"
+   "note": "avoided: the consumer is listed"
   },
   {
    "subtab": "Overview",
@@ -494,7 +464,7 @@
    "evidence": [
     "docs/build/FEAT-009-step8.json"
    ],
-   "note": "groups answered; exit met"
+   "note": "groups 1–5 answered"
   },
   {
    "subtab": "Overview",
@@ -505,7 +475,7 @@
    "evidence": [
     "docs/build/FEAT-009-step8.json"
    ],
-   "note": "groups answered; exit met"
+   "note": "rules, approvers and tools in place"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -514,10 +484,9 @@
    "title": "OVERVIEW EXIT TICKED",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json",
-    "contracts/locks/contract-baseline.json"
+    "docs/build/features/FEAT-009/contract-build.json"
    ],
-   "note": "entry met"
+   "note": "Overview part of this record"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -526,10 +495,9 @@
    "title": "FEATURE SPEC APPROVED",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json",
-    "contracts/locks/contract-baseline.json"
+    "docs/specs/FEAT-009.md#2. Acceptance criteria"
    ],
-   "note": "entry met"
+   "note": "Given / When / Then in §2"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -549,13 +517,9 @@
    "title": "FEATURE AND USER STATED",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "docs/planning/feature-inventory.csv"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "the inventory sentence for FEAT-009"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -564,13 +528,9 @@
    "title": "COMMUNICATION STYLES COMPARED",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/api_style_selection.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "REST, GraphQL, gRPC and others compared once for the app"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -579,13 +539,9 @@
    "title": "CHOSEN STYLE AND REASON STATED",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/api_style_selection.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "REST over loopback, one first-party client"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -597,7 +553,7 @@
     "docs/planning/feature-inventory.csv",
     "contracts/api_style_selection.json"
    ],
-   "note": "style chosen once for the whole app (REST); not repeated per row of the inventory"
+   "note": "adapted: style chosen once for the whole app (REST); not repeated per row of the inventory"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -606,13 +562,10 @@
    "title": "SHARED CONVENTIONS LISTED, NONE REDEFINED",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/schemas/lookup.json",
+    "contracts/shared-conventions.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "Isin, Money, DateUtc, RatingAgency, IssuerType, PayoutCycle, ListingStatus come from shared conventions"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -621,13 +574,10 @@
    "title": "ENTITIES AND RULES MATCH THE DOMAIN MODEL",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/schemas/lookup.json",
+    "design/db/conceptual/glossary.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "company, rating, face value, maturity, ISIN match the glossary terms"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -638,7 +588,7 @@
    "evidence": [
     "contracts/openapi.yaml"
    ],
-   "note": "adapted: lookupIsin serves FEAT-009, 010 and 012 (one operation, x-feature-ids); FEAT-009 owns the call"
+   "note": "adapted: lookupIsin carries x-feature-ids FEAT-009, 010, 012 and 199: one operation serves several features; FEAT-009 owns the call, the others add to its answer"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -661,7 +611,7 @@
    "evidence": [
     "contracts/openapi.yaml"
    ],
-   "note": "OpenAPI 3.1 in YAML, one file"
+   "note": "adapted: OpenAPI 3.1 in YAML, one file (design decision)"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -670,13 +620,10 @@
    "title": "READABLE CONTRACT IS WRITTEN BEFORE THE SPEC FILE IS GENERATED",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "docs/specs/FEAT-009.md#Four-layer outline",
+    "docs/specs/FEAT-009.md#5. Paths"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "the readable contract is spec §5 and §11, written before the build"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -685,13 +632,10 @@
    "title": "SPEC FILE PASSES THE LINTER WITH ZERO ERRORS",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
+    ".github/workflows/contract-lint.yml",
     "docs/build/FEAT-009-step8.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "contract-lint passes with 0 errors (step 8 8.5); 8.1 is n/a only because no operation changed"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -700,13 +644,10 @@
    "title": "READABLE CONTRACT AND SPEC FILE SAY THE SAME THING",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "docs/specs/FEAT-009.md#Four-layer outline",
+    "contracts/openapi.yaml"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "§11 and lookupIsin name the same fields, answers and errors"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -715,13 +656,9 @@
    "title": "EVERY FIELD HAS AN EXPLICIT TYPE — NO IMPLIED OR AMBIGUOUS TYPES",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/schemas/lookup.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "faceValue is Money (amountMinor + currency), maturityDate is DateUtc, couponPercent a number 0–100"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -730,13 +667,9 @@
    "title": "EVERY ENDPOINT OPERATION IS TYPED: READ, CREATE, REPLACE, PARTIAL UPDATE, OR DELETE",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/openapi.yaml"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "GET: a read that saves nothing (description)"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -756,13 +689,9 @@
    "title": "AUTHENTICATION AND PERMISSION ARE STATED FOR EVERY OPERATION",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/openapi.yaml"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "protected: X-DKBT-Nonce, 401 with WWW-Authenticate"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -782,13 +711,9 @@
    "title": "EVERY ERROR CASE NAMES ITS CATEGORY AND WHEN IT OCCURS",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/openapi.yaml"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "400 validationError, 401 authRequired, 429 rateLimited, 500 internalError, 502 fetchFailed, each with when"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -798,12 +723,9 @@
    "status": "pass",
    "evidence": [
     "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/changelog.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "info.version 0.5.1; breaking changes bump it (changelog rule)"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -814,7 +736,7 @@
    "evidence": [
     "contracts/openapi.yaml"
    ],
-   "note": "as 2.7"
+   "note": "adapted: lookupIsin carries x-feature-ids FEAT-009, 010, 012 and 199"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -823,13 +745,10 @@
    "title": "EVERY SHARED CONVENTION REFERENCED IN THIS CONTRACT EXISTS IN SHARED CONVENTIONS AND IS NOT REDEFINED LOCALLY",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/schemas/lookup.json",
+    "contracts/shared-conventions.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "every $ref goes to shared-conventions; CI checks each $ref target"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -838,13 +757,10 @@
    "title": "EVERY ENTITY AND TERM IN THE FINISHED CONTRACT MATCHES THE DOMAIN MODEL",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/schemas/lookup.json",
+    "design/db/conceptual/glossary.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "as 2.6"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -853,13 +769,9 @@
    "title": "AN AUTOMATIC CHECK VERIFIES THAT THE SPEC FILE IS VALID ON EVERY PULL REQUEST",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    ".github/workflows/contract-lint.yml"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "contract-lint on every PR, required"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -868,13 +780,9 @@
    "title": "A BREAKING CHANGE AT THIS BOUNDARY IS CAUGHT BEFORE IT REACHES ANY OTHER LAYER",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    ".github/workflows/contract-lint.yml"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "oasdiff breaking against the last tag"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -883,13 +791,9 @@
    "title": "THE TOOL USED TO VALIDATE THIS CONTRACT MAY CHANGE; THE RULE DOES NOT",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "docs/adr/0018-contract-lint-diff-mock.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "tools named in an ADR; the rules live in the contract"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -898,13 +802,10 @@
    "title": "NO CONVENTION USED IN THIS CONTRACT IS REDEFINED LOCALLY",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/schemas/lookup.json",
+    "contracts/shared-conventions.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "as 2.5"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -913,13 +814,10 @@
    "title": "A BREAKING CHANGE TO ANY CONVENTION USED HERE TRIGGERS A VERSION BUMP AND NOTIFIES THIS CONTRACT",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/changelog.json",
+    "contracts/shared-conventions.json#versioning"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "a convention change bumps the version with a changelog line"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -928,13 +826,9 @@
    "title": "THE ERROR SHAPE IS THE AGREED ENVELOPE WITH NO LOCAL VARIATION",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/schemas/problem.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "every error is Problem (RFC 9457) with code and correlationId"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -943,13 +837,9 @@
    "title": "ERROR CODES NAME CATEGORIES, NOT TRANSPORT CODES",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/shared-conventions.json#error_shape"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "codes validationError, authRequired, rateLimited, fetchFailed"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -969,13 +859,9 @@
    "title": "AUTH AND PERMISSION NAMING FOLLOWS THE AGREED CONVENTION",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/openapi.yaml"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "scheme DKBT-Nonce as in the conventions"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -984,13 +870,10 @@
    "title": "A WRITTEN COMPATIBILITY POLICY STATES WHAT COUNTS AS A BREAKING CHANGE AT THIS BOUNDARY",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/changelog.json",
+    ".github/workflows/contract-lint.yml"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "breaking = oasdiff ERR level; the 0.y.z rule in contract-lint"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1010,10 +893,9 @@
    "title": "EVERY RESPONSE CARRIES A UNIQUE REQUEST ID THAT ALSO APPEARS IN THE SERVER LOG",
    "status": "partial",
    "evidence": [
-    "contracts/openapi.yaml",
-    "apps/backend/src/shared/http/__init__.py"
+    "contracts/schemas/problem.json"
    ],
-   "note": "the log line carries a request id; the response has no request-id header in the contract — issue 504"
+   "note": "errors carry correlationId; a success answer has no request id header — issue 504"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1044,13 +926,9 @@
    "title": "RATE LIMITS AND RETRY RULES ARE STATED FOR EVERY OPERATION GROUP",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/openapi.yaml"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "429 with Retry-After, RateLimit-Policy and RateLimit"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1059,28 +937,22 @@
    "title": "PERMISSION IS CHECKED PER RECORD AND PER RETURNED FIELD, INPUT SIZES ARE CAPPED, AND ERRORS EXPOSE NO INTERNALS",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/schemas/lookup.json",
+    "contracts/openapi.yaml"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "one owner; strings have maxLength; errors say safe text only (SEC-09)"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
    "level": "Shared rules at this boundary",
    "id": "4.15",
    "title": "EVERY ENUM FIELD IS OPEN: CONSUMERS MUST HANDLE VALUES THEY DO NOT RECOGNISE",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/schemas/lookup.json",
+    "contracts/shared-conventions.json#extensible_enums"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "agency, issuerType, payoutCycle, listingStatus are open (shared enums); state and identitySource are inline enums without x-extensible-enum — issue 504"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1100,13 +972,9 @@
    "title": "INPUT CLOSED TO UNKNOWN FIELDS",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/schemas/lookup.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "additionalProperties false; the call has only one query value"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1115,24 +983,20 @@
    "title": "OPTIONAL AND NULLABLE STATED APART",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/schemas/lookup.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "all 18 fields required; nullable ones typed with null"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
    "level": "Security and quality",
    "id": "5.3",
    "title": "EXAMPLES VALID",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml"
+    ".github/workflows/contract-lint.yml"
    ],
-   "note": "lookupIsin has examples for 200 and the problem answers; no CI step validates every example yet — issue 504"
+   "note": "contract-lint validates every example against its schema"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1141,13 +1005,9 @@
    "title": "FORMATS AND PATTERNS",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/shared-conventions.json#Isin"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "Isin has its pattern; strings have maxLength"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1156,13 +1016,9 @@
    "title": "ARRAYS BOUNDED",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/schemas/lookup.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "no arrays in the answer"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1171,13 +1027,9 @@
    "title": "SECURITY PER OPERATION IN THE SPEC",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/openapi.yaml"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "the nonce scheme on lookupIsin"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1186,13 +1038,9 @@
    "title": "SENSITIVE FIELDS MARKED",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/schemas/lookup.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "no personal or secret field: public bond facts"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1201,13 +1049,9 @@
    "title": "CACHE BEHAVIOUR STATED",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/openapi.yaml"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "Cache-Control no-store; no ETag (loopback, fresh by construction)"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1249,13 +1093,9 @@
    "title": "DIFF AGAINST THE LAST RELEASE",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    ".github/workflows/contract-lint.yml"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "oasdiff against the last tag; 0 breaking"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1264,13 +1104,9 @@
    "title": "OPERATION IDS STABLE",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/openapi.yaml"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "operationId lookupIsin, used by the generated client"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1279,28 +1115,20 @@
    "title": "STATUS CODES STATED PER OPERATION",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/openapi.yaml"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "200, 400, 401, 429, 500, 502 and default"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
    "level": "Security and quality",
    "id": "5.15",
    "title": "RETRYABLE FLAG IN ERRORS",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/shared-conventions.json#error_shape"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "the 429 says retry after Retry-After; other errors carry no retryable flag — issue 504"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1320,13 +1148,9 @@
    "title": "DATES, TIMES AND DURATIONS EXACT",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/shared-conventions.json#DateUtc"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "maturityDate is a date (DateUtc)"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1335,13 +1159,9 @@
    "title": "NO PERSONAL DATA IN URLS",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/openapi.yaml"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "the ISIN is a public code, not personal data"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1352,7 +1172,7 @@
    "evidence": [
     "contracts/openapi.yaml"
    ],
-   "note": "English only in v1; messages are keyed by code, the app holds the words"
+   "note": "adapted: English only in v1; messages are keyed by code, the app holds the words"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1361,13 +1181,9 @@
    "title": "MEDIA TYPES AND CHARSET",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/openapi.yaml"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "application/json and application/problem+json, UTF-8 (JSON)"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1398,13 +1214,9 @@
    "title": "SERVERS HOLD NO SECRETS",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/openapi.yaml"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "server is 127.0.0.1 only, no keys"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1435,9 +1247,9 @@
    "title": "MULTI-STEP FLOWS DESCRIBED",
    "status": "partial",
    "evidence": [
-    "contracts/openapi.yaml"
+    "docs/specs/FEAT-009.md"
    ],
-   "note": "lookup → applied → createBond is described in prose in the spec, not as an Arazzo workflow"
+   "note": "lookup → applied → createBond is described in prose in the spec, not as an Arazzo workflow — issue 504"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1457,9 +1269,9 @@
    "title": "UNTYPED OBJECT",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "contracts/schemas/lookup.json"
    ],
-   "note": "avoided"
+   "note": "avoided: every field typed"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1468,9 +1280,9 @@
    "title": "MISSING ERROR CASES",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "contracts/openapi.yaml"
    ],
-   "note": "avoided"
+   "note": "avoided: six error answers"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1479,42 +1291,42 @@
    "title": "MISSING AUTH MARKING",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "contracts/openapi.yaml"
    ],
-   "note": "avoided"
+   "note": "avoided: nonce scheme"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
    "level": "Common Level 1 errors",
    "id": "6.4",
    "title": "UNBOUNDED LIST",
-   "status": "pass",
+   "status": "n/a",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "contracts/openapi.yaml"
    ],
-   "note": "avoided"
+   "note": "no list"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
    "level": "Common Level 1 errors",
    "id": "6.5",
    "title": "CLOSED ENUM IN THE CLIENT",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "contracts/schemas/lookup.json"
    ],
-   "note": "avoided"
+   "note": "shared enums are open; state and identitySource are closed inline (4.15) — issue 504"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
    "level": "Common Level 1 errors",
    "id": "6.6",
    "title": "PRECISION LOSS",
-   "status": "pass",
+   "status": "n/a",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "contracts/openapi.yaml"
    ],
-   "note": "avoided"
+   "note": "no 64-bit numbers"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1523,9 +1335,9 @@
    "title": "SECRET IN THE SPEC",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "contracts/openapi.yaml"
    ],
-   "note": "avoided"
+   "note": "avoided: no secret in examples or servers"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1547,7 +1359,7 @@
    "evidence": [
     "docs/build/FEAT-009-step8.json"
    ],
-   "note": "groups answered; exit met"
+   "note": "groups 1–6 answered"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1558,7 +1370,7 @@
    "evidence": [
     "docs/build/FEAT-009-step8.json"
    ],
-   "note": "groups answered; exit met"
+   "note": "Level 1 approved PROVISIONAL"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1567,10 +1379,9 @@
    "title": "LEVEL 1 APPROVED",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json",
-    "contracts/locks/contract-baseline.json"
+    "docs/build/FEAT-009-step8.json"
    ],
-   "note": "entry met"
+   "note": "Level 1 approved PROVISIONAL"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1579,10 +1390,9 @@
    "title": "BACK END DESIGN LAYERS LOCKED",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json",
-    "contracts/locks/contract-baseline.json"
+    "design/backend/layers/layers-detail.json"
    ],
-   "note": "entry met"
+   "note": "layer rules locked (PROVISIONAL)"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1591,13 +1401,9 @@
    "title": "DATA OR ACTION HANDED TO THE SERVICE STATED",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/layer_contract.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "the controller hands the ISIN string to WatchlistService.lookup_isin"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1606,13 +1412,9 @@
    "title": "SERVICE RETURN VALUE STATED",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/layer_contract.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "the service returns the lookup preview or raises UpstreamFailed"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1621,13 +1423,10 @@
    "title": "NO BUSINESS LOGIC IN THE CONTROLLER, NO HTTP DETAIL IN THE SERVICE",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "design/backend/layers/layers-detail.json",
+    "contracts/layer_contract.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "stated: the controller checks shape, the service applies the rules"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1636,13 +1435,9 @@
    "title": "SHARED CONVENTIONS LISTED, NONE REDEFINED",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/shared-conventions.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "no convention redefined"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1651,28 +1446,20 @@
    "title": "ENTITIES AND RULES MATCH THE DOMAIN MODEL",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "design/db/conceptual/glossary.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "terms match the glossary"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
    "level": "Thinking",
    "id": "2.6",
    "title": "CONTRACT COVERS EXACTLY ONE FEATURE",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/layer_contract.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "lookup_isin serves the same features as lookupIsin (lookupIsin carries x-feature-ids FEAT-009, 010, 012 and 199: one operation serves several features; FEAT-009 owns the call, the others add to its answer)"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1692,13 +1479,9 @@
    "title": "THE CONTROLLER PASSES ONLY A TYPED DTO TO THE SERVICE — NEVER A RAW REQUEST OBJECT",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/layer_contract.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "input is the ISIN value, no request object"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1707,13 +1490,9 @@
    "title": "THE SERVICE RAISES PLAIN DOMAIN ERRORS — NO HTTP STATUS CODES",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/layer_contract.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "UpstreamFailed is a domain error; the edge maps it to 502"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1731,15 +1510,11 @@
    "level": "Boundary rules",
    "id": "3.5",
    "title": "THE FINISHED CONTRACT COVERS EXACTLY ONE FEATURE",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/layer_contract.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "adapted: lookup_isin serves the same features as lookupIsin (FEAT-009, 010, 012, 199)"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1748,13 +1523,9 @@
    "title": "EVERY SHARED CONVENTION REFERENCED IN THIS CONTRACT EXISTS IN SHARED CONVENTIONS AND IS NOT REDEFINED LOCALLY",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/shared-conventions.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "as 2.4"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1763,13 +1534,9 @@
    "title": "EVERY ENTITY AND TERM IN THE FINISHED CONTRACT MATCHES THE DOMAIN MODEL",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "design/db/conceptual/glossary.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "as 2.5"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1778,13 +1545,9 @@
    "title": "AN AUTOMATIC CHECK VERIFIES THAT THE CONTROLLER-TO-SERVICE BOUNDARY IS RESPECTED ON EVERY PULL REQUEST",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "apps/backend/.importlinter.ini"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "import-linter keeps web types out of services"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1793,13 +1556,9 @@
    "title": "BREAKING CHANGES AT THIS BOUNDARY ARE CAUGHT BEFORE THEY REACH PRODUCTION",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "config/scripts/gen_layer_rules.py"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "make lint checks the layer rules against the layer contract"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1808,13 +1567,9 @@
    "title": "NO CONVENTION USED IN THIS CONTRACT IS REDEFINED LOCALLY",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/shared-conventions.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "as 2.4"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1823,13 +1578,9 @@
    "title": "A BREAKING CHANGE TO ANY CONVENTION USED HERE TRIGGERS A VERSION BUMP AND NOTIFIES THIS CONTRACT",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/changelog.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "the layer contract has its own version and changelog"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1838,13 +1589,9 @@
    "title": "THE ERROR SHAPE IS THE AGREED ENVELOPE WITH NO LOCAL VARIATION",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/layer_contract.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "domain errors map to Problem at the edge"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1853,13 +1600,9 @@
    "title": "ERROR CODES NAME CATEGORIES, NOT TRANSPORT CODES",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/layer_contract.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "UpstreamFailed, not 502"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1879,13 +1622,9 @@
    "title": "AUTH AND PERMISSION NAMING FOLLOWS THE AGREED CONVENTION",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/layer_contract.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "one owner, the nonce guard before the service"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1894,13 +1633,9 @@
    "title": "A WRITTEN COMPATIBILITY POLICY STATES WHAT COUNTS AS A BREAKING CHANGE AT THIS BOUNDARY",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/layer_contract.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "the layer contract version rules"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1918,15 +1653,11 @@
    "level": "Shared rules at this boundary",
    "id": "4.9",
    "title": "EVERY RESPONSE OR RETURN VALUE CARRIES A CORRELATION ID THAT TRACES BACK TO THE ORIGINATING REQUEST",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "design/backend/errors-logs/errors-detail.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "the request id is carried into outbound_call lines; built in the Engine step"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1948,7 +1679,7 @@
    "evidence": [
     "design/backend/integrations/integration-detail.json"
    ],
-   "note": "as Level 1 4.12"
+   "note": "adapted: the lookup waits up to 30 s (integration 3.10); no in-progress state"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1957,28 +1688,20 @@
    "title": "PERMISSION IS CHECKED PER DOMAIN OBJECT AND PER RETURNED FIELD, AND ERRORS EXPOSE NO INTERNALS",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/layer_contract.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "one owner; no object-level rule beyond the record existing"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
    "level": "Shared rules at this boundary",
    "id": "4.13",
    "title": "EVERY ENUM FIELD IS OPEN: CONSUMERS MUST HANDLE VALUES THEY DO NOT RECOGNISE",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/schemas/lookup.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "state and identitySource are closed inline enums — issue 504"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1998,28 +1721,20 @@
    "title": "VALIDATION SPLIT",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "design/backend/layers/layers-detail.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "shape at the edge from the spec, rules in the service"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
    "level": "Inside the boundary",
    "id": "5.2",
    "title": "DTOS IMMUTABLE",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -2028,13 +1743,9 @@
    "title": "NO PERSISTENCE ENTITIES ABOVE THE SERVICE",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/layer_contract.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "the preview is built in the service; no rows reach the controller"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -2043,13 +1754,9 @@
    "title": "ERROR MAPPING TABLE",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/layer_contract.json#errors_raised"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "one mapping table; the tests cover 400/401/429/500/502"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -2082,7 +1789,7 @@
    "evidence": [
     "contracts/layer_contract.json"
    ],
-   "note": "no transaction"
+   "note": "no transaction; the outside call is never inside one"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -2091,13 +1798,9 @@
    "title": "OBJECT-LEVEL DECISION IN THE SERVICE",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/layer_contract.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "one owner; decided in the service"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -2117,13 +1820,9 @@
    "title": "DEADLINE PASSED DOWN",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "design/backend/integrations/integration-detail.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "the 30 s deadline goes down to the outside call (3.10)"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -2132,13 +1831,9 @@
    "title": "COMMANDS AND QUERIES APART",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/layer_contract.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "lookup_isin only reads; apply_lookup is the command"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -2178,15 +1873,11 @@
    "level": "Inside the boundary",
    "id": "5.15",
    "title": "STRUCTURED LOGS WITH TRACE ID",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "design/backend/errors-logs/errors-detail.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "outbound_call and request_summary lines, no personal data; tested by TC-33 in the Engine step"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -2217,57 +1908,53 @@
    "title": "BUSINESS LIMITS ENFORCED",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "design/backend/integrations/integration-detail.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "token bucket 30 a minute, Retry-After (3.4)"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
    "level": "Common Level 2 errors",
    "id": "6.1",
    "title": "HTTP STATUS IN THE SERVICE",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "avoided"
+   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
    "level": "Common Level 2 errors",
    "id": "6.2",
    "title": "BUSINESS RULE IN THE CONTROLLER",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "avoided"
+   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
    "level": "Common Level 2 errors",
    "id": "6.3",
    "title": "TRANSACTION OUTSIDE THE SERVICE",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "avoided"
+   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
    "level": "Common Level 2 errors",
    "id": "6.4",
    "title": "RAW REQUEST PASSED DOWN",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "avoided"
+   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -2300,7 +1987,7 @@
    "evidence": [
     "docs/build/FEAT-009-step8.json"
    ],
-   "note": "groups answered; exit met"
+   "note": "groups 1–6 answered"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -2311,7 +1998,7 @@
    "evidence": [
     "docs/build/FEAT-009-step8.json"
    ],
-   "note": "groups answered; exit met"
+   "note": "Level 2 approved PROVISIONAL"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2320,10 +2007,9 @@
    "title": "LEVEL 2 APPROVED",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json",
-    "contracts/locks/contract-baseline.json"
+    "docs/build/FEAT-009-step8.json"
    ],
-   "note": "entry met"
+   "note": "Level 2 approved PROVISIONAL"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2332,10 +2018,9 @@
    "title": "DATA ACCESS DESIGN LOCKED",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json",
-    "contracts/locks/contract-baseline.json"
+    "design/backend/data-access/data-access-detail.json"
    ],
-   "note": "entry met"
+   "note": "data access design locked (PROVISIONAL)"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2344,13 +2029,9 @@
    "title": "DATA OPERATIONS LISTED",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "docs/build/FEAT-009-step9.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "read one bond_instrument by ISIN and its bond_position brokers"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2359,13 +2040,9 @@
    "title": "NO BUSINESS LOGIC OR VALIDATION IN THE LISTED OPERATIONS",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "docs/build/FEAT-009-step9.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "the reads apply no rule; the duplicate decision is in the service"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2374,13 +2051,9 @@
    "title": "NOT-FOUND RETURN VALUE STATED",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "design/backend/data-access/data-access-detail.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "not found returns None"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2389,13 +2062,9 @@
    "title": "SHARED CONVENTIONS LISTED, NONE REDEFINED",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/shared-conventions.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "no convention redefined"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2404,28 +2073,20 @@
    "title": "ENTITIES AND RULES MATCH THE DOMAIN MODEL",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "design/db/conceptual/glossary.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "terms match the glossary"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
    "level": "Thinking",
    "id": "2.6",
    "title": "CONTRACT COVERS EXACTLY ONE FEATURE",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/layer_contract.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "the read is shared by FEAT-009 and FEAT-010"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2443,60 +2104,44 @@
    "level": "Boundary rules",
    "id": "3.2",
    "title": "THE REPOSITORY RETURNS TYPED DOMAIN OBJECTS — NOT RAW DATABASE ROWS",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
    "level": "Boundary rules",
    "id": "3.3",
    "title": "WHEN A RECORD IS NOT FOUND, THE REPOSITORY RETURNS AN EMPTY RESULT — IT NEVER RAISES A NOT-FOUND ERROR",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
    "level": "Boundary rules",
    "id": "3.4",
    "title": "THE REPOSITORY CONTAINS NO BUSINESS LOGIC OR VALIDATION",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
    "level": "Boundary rules",
    "id": "3.5",
    "title": "THE FINISHED CONTRACT COVERS EXACTLY ONE FEATURE",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/layer_contract.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "adapted: the read is shared by FEAT-009 and FEAT-010"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2505,13 +2150,9 @@
    "title": "EVERY SHARED CONVENTION REFERENCED IN THIS CONTRACT EXISTS IN SHARED CONVENTIONS AND IS NOT REDEFINED LOCALLY",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/shared-conventions.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "as 2.4"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2520,13 +2161,9 @@
    "title": "EVERY ENTITY AND TERM IN THE FINISHED CONTRACT MATCHES THE DOMAIN MODEL",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "design/db/conceptual/glossary.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "as 2.5"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2546,13 +2183,9 @@
    "title": "BREAKING CHANGES AT THIS BOUNDARY ARE CAUGHT BEFORE THEY REACH PRODUCTION",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "config/scripts/gen_layer_rules.py"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "make lint checks the layer rules"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2561,13 +2194,9 @@
    "title": "NO CONVENTION USED IN THIS CONTRACT IS REDEFINED LOCALLY",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/shared-conventions.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "as 2.4"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2576,13 +2205,9 @@
    "title": "A BREAKING CHANGE TO ANY CONVENTION USED HERE TRIGGERS A VERSION BUMP AND NOTIFIES THIS CONTRACT",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/changelog.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "version and changelog"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2591,13 +2216,9 @@
    "title": "THE ERROR SHAPE RETURNED BY THIS BOUNDARY USES THE AGREED DOMAIN ERROR CATEGORIES",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "design/backend/data-access/data-access-detail.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "driver errors become domain errors (data access design)"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2617,13 +2238,9 @@
    "title": "A WRITTEN COMPATIBILITY POLICY STATES WHAT COUNTS AS A BREAKING CHANGE AT THIS BOUNDARY",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/layer_contract.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "the layer contract version rules"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2652,45 +2269,33 @@
    "level": "Shared rules at this boundary",
    "id": "4.8",
    "title": "EVERY ENUM FIELD IS OPEN: CONSUMERS MUST HANDLE VALUES THEY DO NOT RECOGNISE",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/schemas/lookup.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "state and identitySource are closed inline enums — issue 504"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
    "level": "Query quality",
    "id": "5.1",
    "title": "PARAMETERISED QUERIES ONLY",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
    "level": "Query quality",
    "id": "5.2",
    "title": "FIXED QUERY COUNT",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist); planned: 2 queries"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2763,15 +2368,11 @@
    "level": "Query quality",
    "id": "5.9",
    "title": "TESTS ON THE REAL ENGINE",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "the tests use a real SQLite file but are xfail until the Engine step"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2793,7 +2394,7 @@
    "evidence": [
     "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "Engine step"
+   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2804,22 +2405,18 @@
    "evidence": [
     "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "the tests run on the real SQLite file; no separate fake"
+   "note": "adapted: the tests run on the real SQLite file; no separate fake repository"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
    "level": "Query quality",
    "id": "5.13",
    "title": "NAMED COLUMNS ONLY",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2839,13 +2436,9 @@
    "title": "READ CONSISTENCY STATED",
    "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/layer_contract.json",
-    "contracts/shared-conventions.json",
-    "docs/specs/FEAT-009.md",
-    "docs/build/FEAT-009-step8.json"
+    "contracts/layer_contract.json"
    ],
-   "note": "stated in the contract for lookupIsin"
+   "note": "two queries in one read snapshot (uow.read)"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2885,55 +2478,55 @@
    "level": "Common Level 3 errors",
    "id": "6.1",
    "title": "BUSINESS RULE IN THE REPOSITORY",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "avoided"
+   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
    "level": "Common Level 3 errors",
    "id": "6.2",
    "title": "NOT-FOUND RAISED",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "avoided"
+   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
    "level": "Common Level 3 errors",
    "id": "6.3",
    "title": "RAW ROWS RETURNED",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "avoided"
+   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
    "level": "Common Level 3 errors",
    "id": "6.4",
    "title": "N+1 QUERIES",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "avoided"
+   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
    "level": "Common Level 3 errors",
    "id": "6.5",
    "title": "SELECT * QUERIES",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "avoided"
+   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2955,7 +2548,7 @@
    "evidence": [
     "docs/build/FEAT-009-step8.json"
    ],
-   "note": "groups answered; exit met"
+   "note": "groups 1–6 answered"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2966,7 +2559,7 @@
    "evidence": [
     "docs/build/FEAT-009-step8.json"
    ],
-   "note": "groups answered; exit met"
+   "note": "Level 3 approved PROVISIONAL"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -2975,10 +2568,9 @@
    "title": "LEVEL 3 APPROVED",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json",
-    "contracts/locks/contract-baseline.json"
+    "docs/build/FEAT-009-step8.json"
    ],
-   "note": "entry met"
+   "note": "Level 3 approved PROVISIONAL"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -2987,10 +2579,9 @@
    "title": "SCHEMA LOCK BASELINE CURRENT",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json",
-    "contracts/locks/contract-baseline.json"
+    "design/db/governance"
    ],
-   "note": "entry met"
+   "note": "baseline db-baseline-1.1.0 current"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -3032,10 +2623,9 @@
    "title": "SHARED CONVENTIONS LISTED, NONE REDEFINED",
    "status": "pass",
    "evidence": [
-    "db/on-device",
-    "design/db/dictionary.md"
+    "contracts/shared-conventions.json"
    ],
-   "note": "set once for the schema; no change here"
+   "note": "no convention redefined"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -3044,22 +2634,20 @@
    "title": "ENTITIES AND RULES MATCH THE DOMAIN MODEL",
    "status": "pass",
    "evidence": [
-    "db/on-device",
-    "design/db/dictionary.md"
+    "design/db/conceptual/glossary.json"
    ],
-   "note": "set once for the schema; no change here"
+   "note": "terms match the glossary"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
    "level": "Thinking",
    "id": "2.6",
    "title": "CONTRACT COVERS EXACTLY ONE FEATURE",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    "db/on-device",
-    "design/db/dictionary.md"
+    "docs/build/FEAT-009-step9.json"
    ],
-   "note": "set once for the schema; no change here"
+   "note": "the tables serve many features; FEAT-009 only reads them"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -3121,12 +2709,11 @@
    "level": "Schema and migration",
    "id": "3.6",
    "title": "THE FINISHED CONTRACT COVERS EXACTLY ONE FEATURE",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    "db/on-device",
-    "design/db/dictionary.md"
+    "docs/build/FEAT-009-step9.json"
    ],
-   "note": "set once for the schema; no change here"
+   "note": "adapted: the tables serve many features; FEAT-009 only reads them"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -3135,10 +2722,9 @@
    "title": "EVERY SHARED CONVENTION REFERENCED IN THIS CONTRACT EXISTS IN SHARED CONVENTIONS AND IS NOT REDEFINED LOCALLY",
    "status": "pass",
    "evidence": [
-    "db/on-device",
-    "design/db/dictionary.md"
+    "contracts/shared-conventions.json"
    ],
-   "note": "set once for the schema; no change here"
+   "note": "as 2.4"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -3147,10 +2733,9 @@
    "title": "EVERY ENTITY AND TERM IN THE FINISHED CONTRACT MATCHES THE DOMAIN MODEL",
    "status": "pass",
    "evidence": [
-    "db/on-device",
-    "design/db/dictionary.md"
+    "design/db/conceptual/glossary.json"
    ],
-   "note": "set once for the schema; no change here"
+   "note": "as 2.5"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -3159,10 +2744,9 @@
    "title": "AN AUTOMATIC CHECK VERIFIES THAT THE DATABASE SCHEMA MATCHES THE MIGRATION FILES ON EVERY PULL REQUEST",
    "status": "pass",
    "evidence": [
-    "db/on-device",
-    "design/db/dictionary.md"
+    ".github/workflows/db-migrate.yml"
    ],
-   "note": "set once for the schema; no change here"
+   "note": "db-migrate applies the changelog in CI"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -3171,10 +2755,9 @@
    "title": "BREAKING CHANGES TO THE SCHEMA ARE CAUGHT BEFORE THEY REACH PRODUCTION",
    "status": "pass",
    "evidence": [
-    "db/on-device",
-    "design/db/dictionary.md"
+    ".github/workflows/db-migrate.yml"
    ],
-   "note": "set once for the schema; no change here"
+   "note": "set once; no change here"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -3183,22 +2766,20 @@
    "title": "NO CONVENTION USED IN THIS SCHEMA IS REDEFINED LOCALLY",
    "status": "pass",
    "evidence": [
-    "db/on-device",
-    "design/db/dictionary.md"
+    "design/db/conventions.md"
    ],
-   "note": "set once for the schema; no change here"
+   "note": "no change here"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
    "level": "Shared rules for this schema",
    "id": "4.2",
    "title": "A BREAKING CHANGE TO ANY CONVENTION USED HERE TRIGGERS A SCHEMA VERSION BUMP",
-   "status": "pass",
+   "status": "n/a",
    "evidence": [
-    "db/on-device",
-    "design/db/dictionary.md"
+    "docs/build/FEAT-009-step9.json"
    ],
-   "note": "set once for the schema; no change here"
+   "note": "no schema change"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -3207,10 +2788,9 @@
    "title": "A WRITTEN COMPATIBILITY POLICY STATES WHAT COUNTS AS A BREAKING CHANGE TO THIS SCHEMA",
    "status": "pass",
    "evidence": [
-    "db/on-device",
-    "design/db/dictionary.md"
+    "design/db/governance"
    ],
-   "note": "set once for the schema; no change here"
+   "note": "set once in the database governance"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -3219,10 +2799,9 @@
    "title": "EVERY ENUM COLUMN IS DESIGNED TO BE OPEN: THE APPLICATION HANDLES VALUES IT DOES NOT RECOGNISE",
    "status": "pass",
    "evidence": [
-    "db/on-device",
-    "design/db/dictionary.md"
+    "design/db/conventions.md"
    ],
-   "note": "set once for the schema; no change here"
+   "note": "set once; no change here"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -3242,7 +2821,7 @@
    "title": "APPLIED CHANGESETS NEVER EDITED",
    "status": "pass",
    "evidence": [
-    "db/on-device"
+    "db/on-device/db.changelog-master.yaml"
    ],
    "note": "avoided: no changeset edited"
   },
@@ -3462,7 +3041,7 @@
    "title": "DIRECT DATABASE EDIT",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "db/on-device/db.changelog-master.yaml"
    ],
    "note": "avoided"
   },
@@ -3471,11 +3050,11 @@
    "level": "Common Level 4 errors",
    "id": "6.2",
    "title": "FOREIGN KEY WITHOUT A DELETE RULE",
-   "status": "pass",
+   "status": "n/a",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "docs/build/FEAT-009-step9.json"
    ],
-   "note": "avoided"
+   "note": "no new foreign key"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -3484,7 +3063,7 @@
    "title": "EDITED APPLIED CHANGESET",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "db/on-device/db.changelog-master.yaml"
    ],
    "note": "avoided"
   },
@@ -3493,11 +3072,11 @@
    "level": "Common Level 4 errors",
    "id": "6.4",
    "title": "BREAKING CHANGE IN ONE STEP",
-   "status": "pass",
+   "status": "n/a",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "docs/build/FEAT-009-step9.json"
    ],
-   "note": "avoided"
+   "note": "no schema change"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -3506,9 +3085,9 @@
    "title": "LOCAL DATABASE NOT MIGRATED",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "tools/db-changelog/migrate.py"
    ],
-   "note": "avoided"
+   "note": "avoided: migrated at first start"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -3528,9 +3107,9 @@
    "title": "ALL GROUPS TICKED",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "docs/build/FEAT-009-step9.json"
    ],
-   "note": "groups answered; exit met"
+   "note": "groups 1–6 answered"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -3539,9 +3118,9 @@
    "title": "EXIT TICKS",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "docs/build/FEAT-009-step9.json"
    ],
-   "note": "groups answered; exit met"
+   "note": "Level 4 approved PROVISIONAL"
   },
   {
    "subtab": "Execution",
@@ -3564,7 +3143,7 @@
     "docs/adr/0018-contract-lint-diff-mock.json",
     "docs/adr/0025-api-client-generator.json"
    ],
-   "note": "set once"
+   "note": "tools chosen and pinned"
   },
   {
    "subtab": "Execution",
@@ -3575,7 +3154,7 @@
    "evidence": [
     "docs/build/FEAT-009-step8.json"
    ],
-   "note": "lint 0"
+   "note": "lint 0, locked"
   },
   {
    "subtab": "Execution",
@@ -3584,9 +3163,10 @@
    "title": "MOCK SERVER TOOL NAMED",
    "status": "pass",
    "evidence": [
-    "docs/adr/0018-contract-lint-diff-mock.json"
+    "docs/adr/0018-contract-lint-diff-mock.json",
+    "Makefile"
    ],
-   "note": "set once"
+   "note": "Prism 5.16.0 named in ADR-0018; make mock runs it"
   },
   {
    "subtab": "Execution",
@@ -3597,7 +3177,7 @@
    "evidence": [
     "docs/adr/0017-contract-tests.json"
    ],
-   "note": "set once"
+   "note": "Schemathesis 4.36.1 named in ADR-0017"
   },
   {
    "subtab": "Execution",
@@ -3619,7 +3199,7 @@
    "evidence": [
     "contracts/shared-conventions.json"
    ],
-   "note": ""
+   "note": "no convention redefined in lookupIsin"
   },
   {
    "subtab": "Execution",
@@ -3628,9 +3208,9 @@
    "title": "ENTITIES AND RULES MATCH THE DOMAIN MODEL",
    "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-009.md"
+    "design/db/conceptual/glossary.json"
    ],
-   "note": ""
+   "note": "terms match the glossary"
   },
   {
    "subtab": "Execution",
@@ -3663,91 +3243,85 @@
    "evidence": [
     "contracts/execution/README.md"
    ],
-   "note": "the execution record contracts/execution/FEAT-009-isin-lookup.execution.json is written at step 13; FEAT-236 has none yet — filled in its catch-up"
+   "note": "the execution record contracts/execution/FEAT-009-isin-lookup.execution.json is written at step 13; FEAT-236 has none yet — issue 504"
   },
   {
    "subtab": "Execution",
    "level": "Build against the contract",
    "id": "3.2",
    "title": "THE SPEC FILE IS LINTED AND STATUS IS LOCKED BEFORE ANY CODE GENERATION RUNS",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py",
-    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+    ".github/workflows/contract-lint.yml"
    ],
-   "note": "Engine and Full testing steps: the tests are written and fail today"
+   "note": "lint before generation; the client is generated from the locked file"
   },
   {
    "subtab": "Execution",
    "level": "Build against the contract",
    "id": "3.3",
    "title": "THE MOCK SERVER IS GENERATED FROM THE SPEC FILE — NEVER HAND-WRITTEN",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py",
-    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart",
+    "Makefile"
    ],
-   "note": "Engine and Full testing steps: the tests are written and fail today"
+   "note": "a Prism mock exists (make mock) but the Dart tests use a hand-written fake engine (step 8 8.4, HO-CT-16) — issue 504"
   },
   {
    "subtab": "Execution",
    "level": "Build against the contract",
    "id": "3.4",
    "title": "GENERATED CODE IS TREATED AS A BUILD ARTIFACT — NEVER EDITED BY HAND",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py",
-    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+    "Makefile"
    ],
-   "note": "Engine and Full testing steps: the tests are written and fail today"
+   "note": "make lint fails when the generated client differs"
   },
   {
    "subtab": "Execution",
    "level": "Build against the contract",
    "id": "3.5",
    "title": "CONTRACT TESTS RUN ON EVERY PULL REQUEST AND BLOCK MERGE ON FAILURE",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py",
-    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+    "docs/adr/0017-contract-tests.json"
    ],
-   "note": "Engine and Full testing steps: the tests are written and fail today"
+   "note": "Schemathesis is chosen but not run on PRs yet — issue 504; the FEAT-009 engine tests check the schema"
   },
   {
    "subtab": "Execution",
    "level": "Build against the contract",
    "id": "3.6",
    "title": "A FAILING CONTRACT TEST IS FIXED BY CORRECTING THE IMPLEMENTATION — NOT BY WEAKENING THE SPEC",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py",
-    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+    "contracts/changelog.json"
    ],
-   "note": "Engine and Full testing steps: the tests are written and fail today"
+   "note": "rule recorded; the spec changes only by change request"
   },
   {
    "subtab": "Execution",
    "level": "Build against the contract",
    "id": "3.7",
    "title": "THE BUNDLED SPEC FILE IS THE SINGLE FILE USED BY ALL TOOLS",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py",
-    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+    "contracts/openapi.yaml"
    ],
-   "note": "Engine and Full testing steps: the tests are written and fail today"
+   "note": "one file used by all tools"
   },
   {
    "subtab": "Execution",
    "level": "Build against the contract",
    "id": "3.8",
    "title": "FRONT END AND BACK END ARE VERIFIED AGAINST THE SAME SPEC FILE VERSION",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py",
-    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+    "docs/build/FEAT-009-step8.json"
    ],
-   "note": "Engine and Full testing steps: the tests are written and fail today"
+   "note": "both on 0.5.1"
   },
   {
    "subtab": "Execution",
@@ -3756,22 +3330,20 @@
    "title": "THE IMPLEMENTED FEATURE MATCHES THE SPEC SCOPE — NO SECOND FEATURE WAS ADDED UNDER THIS FEAT-NNN",
    "status": "pending",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py",
-    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+    "docs/build/FEAT-009-step7.json"
    ],
-   "note": "Engine and Full testing steps: the tests are written and fail today"
+   "note": "checked in the Full testing step"
   },
   {
    "subtab": "Execution",
    "level": "Build against the contract",
    "id": "3.10",
    "title": "EVERY SHARED CONVENTION USED IN THE SPEC EXISTS IN SHARED CONVENTIONS AND WAS NOT REDEFINED IN THE GENERATED CODE",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py",
-    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+    "contracts/shared-conventions.json"
    ],
-   "note": "Engine and Full testing steps: the tests are written and fail today"
+   "note": "as 2.5"
   },
   {
    "subtab": "Execution",
@@ -3780,34 +3352,31 @@
    "title": "EVERY ENTITY AND TERM IN THE GENERATED CODE MATCHES THE DOMAIN MODEL",
    "status": "pending",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py",
-    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+    "apps/frontend/lib/core/network/generated/engine_api.dart"
    ],
-   "note": "Engine and Full testing steps: the tests are written and fail today"
+   "note": "checked when the screen code is generated and written (Front end step)"
   },
   {
    "subtab": "Execution",
    "level": "Build against the contract",
    "id": "3.12",
    "title": "THE TOOL USED TO GENERATE, MOCK, OR VERIFY THE CONTRACT MAY CHANGE; THE RULE DOES NOT",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py",
-    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+    "docs/adr/0018-contract-lint-diff-mock.json"
    ],
-   "note": "Engine and Full testing steps: the tests are written and fail today"
+   "note": "tools in ADRs, the rule in the contract"
   },
   {
    "subtab": "Execution",
    "level": "Verification depth",
    "id": "4.1",
    "title": "CONSUMER-DRIVEN CONTRACT TESTS",
-   "status": "pending",
+   "status": "n/a",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py",
-    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+    "docs/adr/0017-contract-tests.json"
    ],
-   "note": "Engine and Full testing steps: the tests are written and fail today"
+   "note": "provider-side tests chosen (ADR-0017)"
   },
   {
    "subtab": "Execution",
@@ -3825,12 +3394,11 @@
    "level": "Verification depth",
    "id": "4.3",
    "title": "GENERATED FLUTTER CLIENT USED",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py",
-    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+    "apps/frontend/lib/core/network/generated/engine_api.dart"
    ],
-   "note": "Engine and Full testing steps: the tests are written and fail today"
+   "note": "the screen uses the generated client"
   },
   {
    "subtab": "Execution",
@@ -3839,10 +3407,9 @@
    "title": "RUNTIME REQUEST VALIDATION",
    "status": "pending",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py",
-    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+    "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "Engine and Full testing steps: the tests are written and fail today"
+   "note": "the engine checks requests against the spec; built in the Engine step (TC-26)"
   },
   {
    "subtab": "Execution",
@@ -3851,10 +3418,9 @@
    "title": "RESPONSE VALIDATION IN TESTS",
    "status": "pending",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py",
-    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+    "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "Engine and Full testing steps: the tests are written and fail today"
+   "note": "the engine tests validate each answer against lookup.json; green in the Engine step"
   },
   {
    "subtab": "Execution",
@@ -3863,7 +3429,7 @@
    "title": "SPEC-BASED FUZZING",
    "status": "partial",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py"
+    "docs/adr/0017-contract-tests.json"
    ],
    "note": "no spec fuzz run per PR yet — issue 504"
   },
@@ -3874,10 +3440,9 @@
    "title": "OPERATION AND ERROR COVERAGE",
    "status": "pending",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py",
-    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+    "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "Engine and Full testing steps: the tests are written and fail today"
+   "note": "every error answer has a test; green in the Engine step"
   },
   {
    "subtab": "Execution",
@@ -3888,7 +3453,7 @@
    "evidence": [
     "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "missing-auth tested; object-level and mass-assignment n/a for a read with one owner"
+   "note": "adapted: missing-auth tested (TC-27); object-level and mass-assignment do not fit a read with one owner"
   },
   {
    "subtab": "Execution",
@@ -3899,7 +3464,7 @@
    "evidence": [
     "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
    ],
-   "note": "as Overview 5.5: a hand-written fake, not a generated mock"
+   "note": "a Prism mock exists (make mock) but the Dart tests use a hand-written fake engine — issue 504"
   },
   {
    "subtab": "Execution",
@@ -3921,7 +3486,7 @@
    "evidence": [
     "docs/adr/0017-contract-tests.json"
    ],
-   "note": "no consumer pacts (provider-side tests)"
+   "note": "no consumer pacts"
   },
   {
    "subtab": "Execution",
@@ -3932,7 +3497,7 @@
    "evidence": [
     "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
    ],
-   "note": "as 4.9"
+   "note": "as 4.9 — issue 504"
   },
   {
    "subtab": "Execution",
@@ -3972,12 +3537,11 @@
    "level": "Verification depth",
    "id": "4.16",
    "title": "GENERATED CODE REPRODUCIBLE",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py",
-    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+    "Makefile"
    ],
-   "note": "Engine and Full testing steps: the tests are written and fail today"
+   "note": "make lint regenerates and diffs"
   },
   {
    "subtab": "Execution",
@@ -3986,10 +3550,9 @@
    "title": "TELEMETRY PER OPERATION",
    "status": "pending",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py",
-    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+    "design/backend/errors-logs/errors-detail.json"
    ],
-   "note": "Engine and Full testing steps: the tests are written and fail today"
+   "note": "request_summary per operation id; no OpenTelemetry (ADR-OBS-0001); built in the Engine step"
   },
   {
    "subtab": "Execution",
@@ -3998,10 +3561,9 @@
    "title": "SPEC VERSION TAGGED",
    "status": "pending",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py",
-    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+    "contracts/changelog.json"
    ],
-   "note": "Engine and Full testing steps: the tests are written and fail today"
+   "note": "tagged by the release workflow when the feature merges (Complete step)"
   },
   {
    "subtab": "Execution",
@@ -4032,10 +3594,9 @@
    "title": "RTM UPDATED",
    "status": "pending",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py",
-    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+    "docs/planning/traceability-matrix.csv"
    ],
-   "note": "Engine and Full testing steps: the tests are written and fail today"
+   "note": "Complete step: the RTM row gets the contract version and test ids"
   },
   {
    "subtab": "Execution",
@@ -4044,10 +3605,9 @@
    "title": "EXECUTION RECORD COMPLETE",
    "status": "pending",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py",
-    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+    "contracts/execution/README.md"
    ],
-   "note": "Engine and Full testing steps: the tests are written and fail today"
+   "note": "the execution record is written at step 13 (Engine step) — issue 504 for FEAT-236"
   },
   {
    "subtab": "Execution",
@@ -4067,10 +3627,9 @@
    "title": "EVIDENCE HANDED TO CONTRACT VERIFICATION",
    "status": "pending",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py",
-    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+    "docs/build/FEAT-009-step7.json"
    ],
-   "note": "Engine and Full testing steps: the tests are written and fail today"
+   "note": "Full testing step"
   },
   {
    "subtab": "Execution",
@@ -4079,9 +3638,9 @@
    "title": "EDITED GENERATED CODE",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "Makefile"
    ],
-   "note": "avoided"
+   "note": "avoided: make lint finds edited generated code"
   },
   {
    "subtab": "Execution",
@@ -4092,7 +3651,7 @@
    "evidence": [
     "docs/build/FEAT-009-step8.json"
    ],
-   "note": "avoided"
+   "note": "avoided: one APK, one spec version"
   },
   {
    "subtab": "Execution",
@@ -4101,9 +3660,9 @@
    "title": "ADVISORY CONTRACT TEST",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    ".github/workflows/contract-lint.yml"
    ],
-   "note": "avoided"
+   "note": "avoided: contract-lint blocks merges"
   },
   {
    "subtab": "Execution",
@@ -4112,9 +3671,9 @@
    "title": "SPEC WEAKENED TO PASS",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "contracts/changelog.json"
    ],
-   "note": "avoided"
+   "note": "avoided: no spec change"
   },
   {
    "subtab": "Execution",
@@ -4123,9 +3682,9 @@
    "title": "GENERATOR DRIFT",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "Makefile"
    ],
-   "note": "avoided"
+   "note": "avoided: make lint"
   },
   {
    "subtab": "Execution",
@@ -4147,7 +3706,7 @@
    "evidence": [
     "docs/build/FEAT-009-step7.json"
    ],
-   "note": "closes when the Engine and Full testing steps pass"
+   "note": "signed when the Engine and Full testing steps pass"
   },
   {
    "subtab": "Execution",
@@ -4158,7 +3717,7 @@
    "evidence": [
     "docs/build/FEAT-009-step7.json"
    ],
-   "note": "closes when the Engine and Full testing steps pass"
+   "note": "open rows close in the Engine and Full testing steps"
   },
   {
    "subtab": "Execution",

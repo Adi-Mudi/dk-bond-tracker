@@ -31,6 +31,22 @@ def wrong_counts(d):
     d["counts"]["pass"] += 1
 
 
+def no_subtabs(d):
+    d["subtabs"] = []
+
+
+def empty_pass_note(d):
+    next(r for r in d["items"] if r["status"] == "pass")["note"] = " "
+
+
+def pending_without_closer(d):
+    next(r for r in d["items"] if r["status"] == "pending")["note"] = "later"
+
+
+def bad_section(d):
+    d["items"][0]["evidence"] = ["contracts/shared-conventions.json#no-such-section"]
+
+
 def wrong_checklist(d):
     d["checklist"] = "tools/checklists/implementation/08_db-build.json"
 
@@ -64,7 +80,9 @@ class FeatureChecklistCheck(unittest.TestCase):
 
     def test_planted_mistakes_fail(self):
         plants = {drop_row: "rows are not the points", cut_reason: "without a reason", bad_status: "unknown status",
-                  lost_evidence: "does not exist", wrong_counts: "counts are", wrong_checklist: "do not match"}
+                  lost_evidence: "does not exist", wrong_counts: "counts are", wrong_checklist: "do not match",
+                  no_subtabs: "no subtabs named", empty_pass_note: "pass without a reason",
+                  pending_without_closer: "does not name the step", bad_section: "has no 'no-such-section'"}
         for change, message in plants.items():
             with self.subTest(change.__name__):
                 out = self.run_on(change)
