@@ -1,0 +1,98 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:app/features/watchlist/data/repositories/isin_lookup_repository.dart';
+import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
+import 'package:app/features/watchlist/domain/usecases/isin.dart';
+
+enum LookupStage { idle, invalid, checking, found, notFound, offline, waiting }
+
+@immutable
+class LookupView {
+  const LookupView({
+    this.stage = LookupStage.idle,
+    this.facts,
+    this.wait = 0,
+    this.left = 0,
+  });
+
+  final LookupStage stage;
+  final BondFacts? facts;
+  final int wait;
+  final int left;
+
+  bool get canFetch =>
+      stage != LookupStage.checking && stage != LookupStage.waiting;
+}
+
+class IsinLookupController extends Notifier<LookupView> {
+  Timer? _countdown;
+
+  @override
+  LookupView build() {
+    ref.onDispose(() => _countdown?.cancel());
+    return const LookupView();
+  }
+
+  void edited() {
+    if (state.stage == LookupStage.invalid) _show(LookupStage.idle);
+  }
+
+  Future<void> fetch(String typed) async {
+    if (!state.canFetch) return;
+    final isin = cleanIsin(typed);
+    if (!isValidIsin(isin)) return _show(LookupStage.invalid);
+    _show(LookupStage.checking);
+    final outcome = await ref.read(isinLookupRepositoryProvider).lookUp(isin);
+    if (!ref.mounted) return;
+    switch (outcome) {
+      case BondFound(:final facts):
+        state = LookupView(stage: LookupStage.found, facts: facts);
+      case BondUnknown():
+        state = const LookupView(stage: LookupStage.notFound);
+      case IsinRefused():
+        _show(LookupStage.invalid);
+      case AskedToWait(:final seconds):
+        _wait(seconds);
+      case NoAnswer():
+        _show(LookupStage.offline);
+    }
+  }
+
+  void _show(LookupStage stage) =>
+      state = LookupView(stage: stage, facts: state.facts);
+
+  void _wait(int seconds) {
+    void show(int left) => state = left > 0
+        ? LookupView(
+            stage: LookupStage.waiting,
+            facts: state.facts,
+            wait: seconds,
+            left: left,
+          )
+        : LookupView(facts: state.facts);
+    show(seconds);
+    if (seconds <= 0) return;
+    _countdown = Timer.periodic(const Duration(seconds: 1), (timer) {
+      show(seconds - timer.tick);
+      if (timer.tick >= seconds) timer.cancel();
+    });
+  }
+}
+
+final isinLookupProvider = NotifierProvider<IsinLookupController, LookupView>(
+  IsinLookupController.new,
+);
+
+class AddFormController extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void show({required bool form}) => state = form;
+}
+
+final addFormProvider = NotifierProvider<AddFormController, bool>(
+  AddFormController.new,
+);

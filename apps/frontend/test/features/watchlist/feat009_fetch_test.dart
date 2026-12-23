@@ -1,9 +1,7 @@
 // FEAT-009 ISIN lookup + Fetch — the screen half of the acceptance tests (docs/specs/FEAT-009.md §8).
 //
-// Written first (kit step 7.4). They carry the tag `not-built`, which dart_test.yaml skips, because the add
-// form does not exist yet. `flutter test --tags not-built --run-skipped` shows them failing for that reason.
-// The build (steps 14-16) removes the tag. The engine half is apps/backend/tests/test_feat009_lookup.py.
-@Tags(['not-built', 'feat009'])
+// The engine half is apps/backend/tests/test_feat009_lookup.py.
+@Tags(['feat009'])
 library;
 
 import 'dart:async';
@@ -11,8 +9,10 @@ import 'dart:convert';
 
 import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/generated/engine_api.dart';
+import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:app/main.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -45,6 +45,23 @@ Map<String, Object?> answer(String isin, {bool known = true, Object? rating}) =>
       'isinLocked': false,
       'identitySource': 'fetch',
       'staleData': false,
+      'factSources': {
+        for (final fact in [
+          'company',
+          'rating',
+          'agency',
+          'issuerType',
+          'couponPercent',
+          'faceValue',
+          'payoutCycle',
+          'secured',
+          'maturityDate',
+          'creditDay',
+          'listingStatus',
+        ])
+          fact: null,
+      },
+      'fetchedAt': known ? '2026-12-24T10:00:00Z' : null,
     };
 
 http.Response ok(Map<String, Object?> body) => http.Response(
@@ -111,9 +128,14 @@ Future<void> openAddForm(WidgetTester tester, FakeEngine engine) async {
 
 Finder get isinField => find.bySemanticsLabel(RegExp('^ISIN'));
 Finder get fetch => find.widgetWithText(FilledButton, 'Fetch');
+Finder get retry => find.widgetWithText(FilledButton, 'Retry');
+Finder get lockedIsin =>
+    find.descendant(of: find.byType(Chip), matching: find.text(found));
 
 Future<void> fetchIsin(WidgetTester tester, String typed) async {
   await tester.enterText(isinField, typed);
+  await tester.ensureVisible(fetch);
+  await tester.pumpAndSettle();
   await tester.tap(fetch);
   await tester.pump();
 }
@@ -139,12 +161,9 @@ void main() {
     await fetchIsin(tester, found);
     await tester.pumpAndSettle();
     expect(find.text(foundLabel), findsOneWidget);
-    expect(find.text(found), findsOneWidget);
+    expect(lockedIsin, findsOneWidget);
     expect(
-      find.descendant(
-        of: find.ancestor(of: find.text(found), matching: find.byType(Chip)),
-        matching: find.byIcon(Icons.lock),
-      ),
+      find.descendant(of: find.byType(Chip), matching: find.byIcon(Icons.lock)),
       findsOneWidget,
     );
     expect(
@@ -152,7 +171,10 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('30 Sep 2028'), findsOneWidget);
-    expect(find.textContaining(RegExp(r'^₹\s?100(\.00)?$')), findsOneWidget);
+    expect(find.text('₹ ••'), findsOneWidget);
+    await tester.tap(find.byTooltip('Show amounts'));
+    await tester.pumpAndSettle();
+    expect(find.text('₹100'), findsOneWidget);
     expect(find.text('9.50'), findsOneWidget);
     // company, face value, coupon, maturity date and issuer type came back: five auto chips
     expect(find.text('auto'), findsNWidgets(5));
@@ -176,7 +198,7 @@ void main() {
     await tester.pumpAndSettle();
     final rating = find.ancestor(
       of: find.text('Rating'),
-      matching: find.byType(ListTile),
+      matching: find.byType(FactBox),
     );
     expect(
       find.descendant(of: rating, matching: find.text('—')),
@@ -275,9 +297,11 @@ void main() {
     await tester.pumpAndSettle();
     engine.reply = (_) =>
         Future.delayed(const Duration(seconds: 2), () => ok(answer(found)));
-    await tester.tap(find.text('Retry'));
+    final place = tester.getCenter(retry);
+    await tester.tapAt(place);
+    await tester.tapAt(place);
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.text('Retry'), warnIfMissed: false);
+    await tester.tapAt(place);
     await tester.pump(const Duration(seconds: 3));
     expect(engine.lookups, 2);
   });
@@ -405,6 +429,8 @@ void main() {
     await openAddForm(tester, engine);
     await fetchIsin(tester, found);
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Coupon (%)'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Coupon (%)'));
     await tester.pump();
     expect(tester.testTextInput.isVisible, isFalse);
@@ -436,7 +462,7 @@ void main() {
     await openAddForm(tester, engine);
     await fetchIsin(tester, found);
     await tester.pumpAndSettle();
-    for (final button in [fetch, find.text('Retry')]) {
+    for (final button in [fetch, retry]) {
       final size = tester.getSize(button);
       expect(size.width >= 48 && size.height >= 48, isTrue);
     }
@@ -450,10 +476,17 @@ void main() {
     (tester) async {
       await openAddForm(tester, engine);
       await tester.enterText(isinField, found);
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-      await tester.pump();
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-      await tester.pump();
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+        await tester.pumpAndSettle();
+      }
       expect(find.text(found), findsOneWidget);
     },
   );
@@ -524,10 +557,173 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     await tester.pumpAndSettle();
-    expect(find.text(found), findsOneWidget);
+    expect(lockedIsin, findsOneWidget);
     expect(
       find.text('WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('FEAT009 the plus button opens the form; the typed ISIN stays', (
+    tester,
+  ) async {
+    await openAddForm(tester, engine);
+    await tester.enterText(isinField, found);
+    await tester.tap(find.text('LEDGER'));
+    await tester.pumpAndSettle();
+    expect(find.text('Quick ISIN Lookup'), findsNothing);
+    await tester.tap(find.text('Dashboard'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Quick ISIN Lookup'), findsOneWidget);
+    expect(find.text(found), findsOneWidget);
+    expect(engine.lookups, 0);
+  });
+
+  testWidgets('FEAT009 edge8 leaving while Checking keeps the answer', (
+    tester,
+  ) async {
+    engine.reply = (_) =>
+        Future.delayed(const Duration(seconds: 2), () => ok(answer(found)));
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.tap(find.text('Dashboard'));
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Watchlist').last);
+    await tester.pumpAndSettle();
+    expect(find.text(foundLabel), findsOneWidget);
+    expect(engine.lookups, 1);
+  });
+
+  testWidgets('FEAT009 every fact has its words', (tester) async {
+    engine.reply = (_) async => ok({
+      ...answer(found, rating: 'AA+'),
+      'agency': 'indiaRatings',
+      'couponPercent': 9.125,
+      'faceValue': {'amountMinor': 1234567850, 'currency': 'INR'},
+      'payoutCycle': 'halfYearly',
+      'secured': true,
+      'creditDay': 15,
+      'listingStatus': 'listed',
+    });
+    await openAddForm(tester, engine);
+    await tester.tap(find.byTooltip('Show amounts'));
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    for (final words in [
+      'AA+',
+      'India Ratings',
+      '9.125',
+      '₹1,23,45,678.50',
+      'Half-yearly',
+      'NCD',
+      'Listed',
+      '15',
+    ]) {
+      expect(find.text(words), findsOneWidget, reason: words);
+    }
+    expect(find.byIcon(Icons.check_box), findsOneWidget);
+    expect(find.text('auto'), findsNWidgets(11));
+    expect(find.text('—'), findsNothing);
+  });
+
+  testWidgets('FEAT009 a value the app does not know shows a dash', (
+    tester,
+  ) async {
+    engine.reply = (_) async => ok({
+      ...answer(found),
+      'agency': 'newAgency',
+      'issuerType': 'newType',
+      'payoutCycle': 'weekly',
+      'listingStatus': 'unknown',
+    });
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    expect(find.text('auto'), findsNWidgets(4));
+    expect(find.text('—'), findsNWidgets(7));
+  });
+
+  testWidgets('FEAT009 AC7 a wait without a time is 60 seconds', (
+    tester,
+  ) async {
+    engine.reply = (_) async => problem(429, 'rateLimited');
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Try again in 60 seconds.'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 59));
+    expect(find.textContaining('Try again in 1 second.'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.textContaining('Try again'), findsNothing);
+  });
+
+  testWidgets('FEAT009 XC9 names, order and state for TalkBack', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    final order = tester.semantics
+        .simulatedAccessibilityTraversal(
+          startNode: find.semantics.byLabel('ISIN'),
+        )
+        .map((node) => node.label.replaceAll('\n', ' '))
+        .toList();
+    expect(order.first, 'ISIN');
+    expect(order[1], 'Fetch');
+    expect(order[2], foundLabel);
+    expect(order[3], 'A. IDENTITY');
+    expect(
+      order,
+      contains(
+        'Company Name auto WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED',
+      ),
+    );
+    expect(order, contains('Face Value (₹) auto hidden'));
+    expect(order, contains('Rating not available'));
+    expect(
+      tester.getSemantics(find.text(foundLabel)),
+      isSemantics(isLiveRegion: true),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('FEAT009 XC11 keyboard, and a still mark without motion', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    engine.reply = (_) =>
+        Future.delayed(const Duration(seconds: 2), () => ok(answer(found)));
+    await openAddForm(tester, engine);
+    await tester.enterText(isinField, found);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(engine.lookups, 1);
+    expect(find.byIcon(Icons.hourglass_empty), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('FEAT009 the form fits a small phone with double text size', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(lockedIsin, findsOneWidget);
   });
 }

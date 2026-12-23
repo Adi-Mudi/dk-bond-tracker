@@ -243,6 +243,354 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlock'**
   String get unlock;
+
+  /// Watchlist: tab
+  ///
+  /// In en, this message translates to:
+  /// **'ADD FORM'**
+  String get tabAddForm;
+
+  /// Watchlist: tab
+  ///
+  /// In en, this message translates to:
+  /// **'LEDGER'**
+  String get tabLedger;
+
+  /// Add form: title
+  ///
+  /// In en, this message translates to:
+  /// **'Add Bond to Watchlist'**
+  String get addFormTitle;
+
+  /// Add form: step
+  ///
+  /// In en, this message translates to:
+  /// **'STEP 01'**
+  String get addFormStep;
+
+  /// Add form: above the ISIN field
+  ///
+  /// In en, this message translates to:
+  /// **'Quick ISIN Lookup'**
+  String get isinLookupLabel;
+
+  /// Read aloud: the ISIN field
+  ///
+  /// In en, this message translates to:
+  /// **'ISIN'**
+  String get isin;
+
+  /// Under the ISIN field when it is not a valid ISIN
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 12-character ISIN, for example INE601U07236.'**
+  String get isinInvalid;
+
+  /// Add form: button
+  ///
+  /// In en, this message translates to:
+  /// **'Fetch'**
+  String get fetch;
+
+  /// Offline strip: button
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// Lookup state
+  ///
+  /// In en, this message translates to:
+  /// **'Checking'**
+  String get lookupChecking;
+
+  /// Lookup state
+  ///
+  /// In en, this message translates to:
+  /// **'Found (NSDL/BSE)'**
+  String get lookupFound;
+
+  /// Lookup state
+  ///
+  /// In en, this message translates to:
+  /// **'Not Found'**
+  String get lookupNotFound;
+
+  /// Lookup state
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get lookupOffline;
+
+  /// Offline strip: the one sentence
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the depository. What you typed is kept.'**
+  String get lookupBanner;
+
+  /// Add form: group title
+  ///
+  /// In en, this message translates to:
+  /// **'A. IDENTITY'**
+  String get groupIdentity;
+
+  /// Add form: tag of group A
+  ///
+  /// In en, this message translates to:
+  /// **'NSDL Fetch'**
+  String get groupIdentityTag;
+
+  /// Add form: group title
+  ///
+  /// In en, this message translates to:
+  /// **'B. FINANCIAL ECONOMICS'**
+  String get groupEconomics;
+
+  /// Add form: group title
+  ///
+  /// In en, this message translates to:
+  /// **'C. STRUCTURE & TERMS'**
+  String get groupTerms;
+
+  /// Chip of a fetched fact
+  ///
+  /// In en, this message translates to:
+  /// **'auto'**
+  String get autoChip;
+
+  /// Read aloud: the dash of a missing fact
+  ///
+  /// In en, this message translates to:
+  /// **'not available'**
+  String get factMissing;
+
+  /// Read aloud: a hidden amount
+  ///
+  /// In en, this message translates to:
+  /// **'hidden'**
+  String get amountHidden;
+
+  /// Chip of the fetched ISIN
+  ///
+  /// In en, this message translates to:
+  /// **'ISIN (Locked):'**
+  String get isinLocked;
+
+  /// Beside the locked ISIN
+  ///
+  /// In en, this message translates to:
+  /// **'IMMUTABLE'**
+  String get isinImmutable;
+
+  /// Fact
+  ///
+  /// In en, this message translates to:
+  /// **'Company Name'**
+  String get factCompany;
+
+  /// Fact
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get factRating;
+
+  /// Fact
+  ///
+  /// In en, this message translates to:
+  /// **'Rating Agency'**
+  String get factAgency;
+
+  /// Fact
+  ///
+  /// In en, this message translates to:
+  /// **'Coupon (%)'**
+  String get factCoupon;
+
+  /// Fact
+  ///
+  /// In en, this message translates to:
+  /// **'Face Value (₹)'**
+  String get factFaceValue;
+
+  /// Fact
+  ///
+  /// In en, this message translates to:
+  /// **'Payout Cycle'**
+  String get factPayoutCycle;
+
+  /// Fact
+  ///
+  /// In en, this message translates to:
+  /// **'Issuer Type'**
+  String get factIssuerType;
+
+  /// Fact
+  ///
+  /// In en, this message translates to:
+  /// **'Listing Status'**
+  String get factListingStatus;
+
+  /// Fact
+  ///
+  /// In en, this message translates to:
+  /// **'Maturity Date'**
+  String get factMaturityDate;
+
+  /// Fact
+  ///
+  /// In en, this message translates to:
+  /// **'Interest Credit Day'**
+  String get factCreditDay;
+
+  /// Fact
+  ///
+  /// In en, this message translates to:
+  /// **'Secured NCD Instrument'**
+  String get factSecured;
+
+  /// Under Interest Credit Day
+  ///
+  /// In en, this message translates to:
+  /// **'Day of month the interest amount is credited to registered account.'**
+  String get creditDayHelp;
+
+  /// Under Secured NCD Instrument
+  ///
+  /// In en, this message translates to:
+  /// **'Asset-backed issue with senior claim on the issuer.'**
+  String get securedHelp;
+
+  /// Read aloud: secured
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yes;
+
+  /// Read aloud: not secured
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get no;
+
+  /// Issuer type
+  ///
+  /// In en, this message translates to:
+  /// **'Corporate bond'**
+  String get issuerCorporateBond;
+
+  /// Issuer type
+  ///
+  /// In en, this message translates to:
+  /// **'NCD'**
+  String get issuerNcd;
+
+  /// Issuer type
+  ///
+  /// In en, this message translates to:
+  /// **'SDI'**
+  String get issuerSdi;
+
+  /// Issuer type
+  ///
+  /// In en, this message translates to:
+  /// **'Government'**
+  String get issuerGovernment;
+
+  /// Issuer type
+  ///
+  /// In en, this message translates to:
+  /// **'FD'**
+  String get issuerFd;
+
+  /// Issuer type
+  ///
+  /// In en, this message translates to:
+  /// **'NBFC'**
+  String get issuerNbfc;
+
+  /// Payout cycle
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get cycleMonthly;
+
+  /// Payout cycle
+  ///
+  /// In en, this message translates to:
+  /// **'Quarterly'**
+  String get cycleQuarterly;
+
+  /// Payout cycle
+  ///
+  /// In en, this message translates to:
+  /// **'Half-yearly'**
+  String get cycleHalfYearly;
+
+  /// Payout cycle
+  ///
+  /// In en, this message translates to:
+  /// **'Annual'**
+  String get cycleAnnual;
+
+  /// Payout cycle
+  ///
+  /// In en, this message translates to:
+  /// **'At maturity'**
+  String get cycleAtMaturity;
+
+  /// Listing status
+  ///
+  /// In en, this message translates to:
+  /// **'Listed'**
+  String get listingListed;
+
+  /// Listing status
+  ///
+  /// In en, this message translates to:
+  /// **'Unlisted'**
+  String get listingUnlisted;
+
+  /// While a source's wait time runs
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, =1{The depository asked us to wait. Try again in 1 second.} other{The depository asked us to wait. Try again in {seconds} seconds.}}'**
+  String lookupWait(int seconds);
+
+  /// Rating agency
+  ///
+  /// In en, this message translates to:
+  /// **'CRISIL'**
+  String get agencyCrisil;
+
+  /// Rating agency
+  ///
+  /// In en, this message translates to:
+  /// **'ICRA'**
+  String get agencyIcra;
+
+  /// Rating agency
+  ///
+  /// In en, this message translates to:
+  /// **'CARE'**
+  String get agencyCare;
+
+  /// Rating agency
+  ///
+  /// In en, this message translates to:
+  /// **'Acuite'**
+  String get agencyAcuite;
+
+  /// Rating agency
+  ///
+  /// In en, this message translates to:
+  /// **'India Ratings'**
+  String get agencyIndiaRatings;
+
+  /// Rating agency
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get agencyOther;
 }
 
 class _AppLocalizationsDelegate

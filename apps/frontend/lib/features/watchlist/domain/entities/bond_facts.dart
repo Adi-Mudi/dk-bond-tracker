@@ -1,0 +1,57 @@
+class BondFacts {
+  const BondFacts({
+    required this.isin,
+    this.company,
+    this.rating,
+    this.agency,
+    this.issuerType,
+    this.couponPercent,
+    this.faceValueMinor,
+    this.payoutCycle,
+    this.secured,
+    this.maturityDate,
+    this.creditDay,
+    this.listingStatus,
+  });
+
+  final String isin;
+  final String? company;
+  final String? rating;
+  final String? agency;
+  final String? issuerType;
+  final double? couponPercent;
+  final int? faceValueMinor;
+  final String? payoutCycle;
+  final bool? secured;
+  final DateTime? maturityDate;
+  final int? creditDay;
+  final String? listingStatus;
+}
+
+sealed class LookupOutcome {
+  const LookupOutcome();
+}
+
+class BondFound extends LookupOutcome {
+  const BondFound(this.facts);
+
+  final BondFacts facts;
+}
+
+class BondUnknown extends LookupOutcome {
+  const BondUnknown();
+}
+
+class IsinRefused extends LookupOutcome {
+  const IsinRefused();
+}
+
+class AskedToWait extends LookupOutcome {
+  const AskedToWait(this.seconds);
+
+  final int seconds;
+}
+
+class NoAnswer extends LookupOutcome {
+  const NoAnswer();
+}

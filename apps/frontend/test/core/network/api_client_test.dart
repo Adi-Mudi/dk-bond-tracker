@@ -181,6 +181,23 @@ void main() {
     },
   );
 
+  test('after a 401 the key is read again, once', () async {
+    final keys = ['old', 'new', 'newer'].iterator;
+    final sent = <String?>[];
+    final e = await failure(
+      EngineApi(
+        ApiClient(
+          nonce: () => (keys..moveNext()).current,
+          client: MockClient((request) async {
+            sent.add(request.headers['X-DKBT-Nonce']);
+            return problem(401, 'authRequired');
+          }),
+        ),
+      ).triggerSync(),
+    );
+    expect((e.code, sent.join(',')), (ErrorCode.authRequired, 'old,new'));
+  });
+
   test('a call waits until the engine is ready', () async {
     final started = Completer<void>();
     var calls = 0;

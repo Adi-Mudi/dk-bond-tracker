@@ -93,4 +93,190 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unlock => 'Unlock';
+
+  @override
+  String get tabAddForm => 'ADD FORM';
+
+  @override
+  String get tabLedger => 'LEDGER';
+
+  @override
+  String get addFormTitle => 'Add Bond to Watchlist';
+
+  @override
+  String get addFormStep => 'STEP 01';
+
+  @override
+  String get isinLookupLabel => 'Quick ISIN Lookup';
+
+  @override
+  String get isin => 'ISIN';
+
+  @override
+  String get isinInvalid =>
+      'Enter the 12-character ISIN, for example INE601U07236.';
+
+  @override
+  String get fetch => 'Fetch';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get lookupChecking => 'Checking';
+
+  @override
+  String get lookupFound => 'Found (NSDL/BSE)';
+
+  @override
+  String get lookupNotFound => 'Not Found';
+
+  @override
+  String get lookupOffline => 'Offline';
+
+  @override
+  String get lookupBanner =>
+      'Could not reach the depository. What you typed is kept.';
+
+  @override
+  String get groupIdentity => 'A. IDENTITY';
+
+  @override
+  String get groupIdentityTag => 'NSDL Fetch';
+
+  @override
+  String get groupEconomics => 'B. FINANCIAL ECONOMICS';
+
+  @override
+  String get groupTerms => 'C. STRUCTURE & TERMS';
+
+  @override
+  String get autoChip => 'auto';
+
+  @override
+  String get factMissing => 'not available';
+
+  @override
+  String get amountHidden => 'hidden';
+
+  @override
+  String get isinLocked => 'ISIN (Locked):';
+
+  @override
+  String get isinImmutable => 'IMMUTABLE';
+
+  @override
+  String get factCompany => 'Company Name';
+
+  @override
+  String get factRating => 'Rating';
+
+  @override
+  String get factAgency => 'Rating Agency';
+
+  @override
+  String get factCoupon => 'Coupon (%)';
+
+  @override
+  String get factFaceValue => 'Face Value (₹)';
+
+  @override
+  String get factPayoutCycle => 'Payout Cycle';
+
+  @override
+  String get factIssuerType => 'Issuer Type';
+
+  @override
+  String get factListingStatus => 'Listing Status';
+
+  @override
+  String get factMaturityDate => 'Maturity Date';
+
+  @override
+  String get factCreditDay => 'Interest Credit Day';
+
+  @override
+  String get factSecured => 'Secured NCD Instrument';
+
+  @override
+  String get creditDayHelp =>
+      'Day of month the interest amount is credited to registered account.';
+
+  @override
+  String get securedHelp =>
+      'Asset-backed issue with senior claim on the issuer.';
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get issuerCorporateBond => 'Corporate bond';
+
+  @override
+  String get issuerNcd => 'NCD';
+
+  @override
+  String get issuerSdi => 'SDI';
+
+  @override
+  String get issuerGovernment => 'Government';
+
+  @override
+  String get issuerFd => 'FD';
+
+  @override
+  String get issuerNbfc => 'NBFC';
+
+  @override
+  String get cycleMonthly => 'Monthly';
+
+  @override
+  String get cycleQuarterly => 'Quarterly';
+
+  @override
+  String get cycleHalfYearly => 'Half-yearly';
+
+  @override
+  String get cycleAnnual => 'Annual';
+
+  @override
+  String get cycleAtMaturity => 'At maturity';
+
+  @override
+  String get listingListed => 'Listed';
+
+  @override
+  String get listingUnlisted => 'Unlisted';
+
+  @override
+  String lookupWait(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'The depository asked us to wait. Try again in $seconds seconds.',
+      one: 'The depository asked us to wait. Try again in 1 second.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agencyCrisil => 'CRISIL';
+
+  @override
+  String get agencyIcra => 'ICRA';
+
+  @override
+  String get agencyCare => 'CARE';
+
+  @override
+  String get agencyAcuite => 'Acuite';
+
+  @override
+  String get agencyIndiaRatings => 'India Ratings';
+
+  @override
+  String get agencyOther => 'Other';
 }

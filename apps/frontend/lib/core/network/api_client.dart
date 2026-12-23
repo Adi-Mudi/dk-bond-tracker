@@ -120,6 +120,7 @@ class ApiClient {
     clock.reset();
     // One key for all repeats: the engine then does the work only once.
     final key = idempotencyKey ?? newKey();
+    var keyReadAgain = false;
     for (var turn = 0; ; turn++) {
       final request = http.Request(method, address)
         ..headers.addAll({
@@ -153,6 +154,10 @@ class ApiClient {
           fail(failure, response.statusCode);
         }
         return answer;
+      }
+      if (response?.statusCode == 401 && !keyReadAgain) {
+        keyReadAgain = true;
+        continue;
       }
       final failure = response == null
           ? const ApiFailure()
