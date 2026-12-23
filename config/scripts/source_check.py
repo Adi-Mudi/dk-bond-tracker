@@ -1,12 +1,29 @@
 import argparse
 import dataclasses
 import logging
+import re
 import sys
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "apps"))
+
+
+def saving(caller_type, folder):
+    class SavingCaller(caller_type):
+        def get(self, config, page, values, deadline):
+            answer = super().get(config, page, values, deadline)
+            name = next(name for name, one in config.pages.items() if one is page)
+            folder.mkdir(parents=True, exist_ok=True)
+            file = folder / f"{config.code}__{values.get('isin', 'page')}__{name}.txt"
+            file.write_bytes(answer.body)
+            title = re.search(rb"<title[^>]*>(.*?)</title", answer.body, re.DOTALL | re.IGNORECASE)
+            said = " ".join(title.group(1).decode("utf-8", "replace").split()) if title else ""
+            print(f"  page {name}: status {answer.status}, {len(answer.body)} bytes, {said!r}, saved in {file}")
+            return answer
+
+    return SavingCaller
 
 
 def main():
@@ -17,7 +34,10 @@ def main():
     words = argparse.ArgumentParser()
     words.add_argument("source")
     words.add_argument("--isin", action="append", default=[])
+    words.add_argument("--save", action="store_true")
     given = words.parse_args()
+    if given.save:
+        Caller = saving(Caller, ROOT / "tmp/source-check")
     logging.getLogger("engine").addHandler(logging.NullHandler())
     found = load_engines()
     names = [given.source]
