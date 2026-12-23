@@ -38,6 +38,12 @@ EVENTS = {
     "validation_rejected": ("INFO", {"operationId", "fields"}),
     "internal_error": ("ERROR", {"operationId", "excType", "stack", "fingerprint"}),
     "auth_failed": ("WARNING", {"operationId", "reason"}),
+    "outbound_call": (
+        "INFO (WARNING on failure)",
+        {"source", "host", "pathTemplate", "status", "durationMs", "attempt", "breaker", "vendorRequestId"},
+    ),
+    "source_blocked": ("WARNING", {"source", "reason"}),
+    "source_drift": ("WARNING", {"source", "selector"}),
     "job_finished": ("INFO", {"jobId", "jobType", "durationMs", "counts"}),
 }
 _log = logging.getLogger("engine")
@@ -94,6 +100,7 @@ def stop() -> None:
 def event(name: str, **fields: object) -> None:
     """Writes one event. A field the design does not name is left out; an unknown event keeps only its name."""
     level, known = EVENTS.get(name, ("WARNING", set()))
+    level = "WARNING" if fields.get("failed") else level.split(" (")[0]
     allowed = {k: v for k, v in fields.items() if k in known or k == "requestId"}
     _log.log(logging.getLevelNamesMapping()[level], name, extra={"fields": allowed})
 

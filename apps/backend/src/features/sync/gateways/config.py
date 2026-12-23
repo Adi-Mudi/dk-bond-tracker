@@ -1,0 +1,104 @@
+import json
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from backend.src.features.sync.rules import SourceFailed
+
+KINDS = {"json", "html", "xml", "file"}
+MAX_BYTES = 2_000_000
+MAX_FILE_BYTES = 25_000_000
+
+
+@dataclass(frozen=True)
+class Page:
+    path: str
+    query: Mapping[str, str]
+    kind: str
+    base_url: str
+    read_timeout_s: float
+    max_bytes: int
+    keep_minutes: int
+
+
+@dataclass(frozen=True)
+class SourceConfig:
+    code: str
+    name: str
+    enabled: bool
+    priority: int
+    last_checked: str
+    headers: Mapping[str, str]
+    requests_per_minute: int
+    not_found_status: int
+    not_found_text: str
+    pages: Mapping[str, Page]
+    fields: Mapping[str, str]
+    tables: Mapping[str, Mapping[str, str]]
+    check: Mapping[str, Any]
+
+    def field(self, name: str) -> str:
+        if name not in self.fields:
+            raise SourceFailed("config_error", f"fields.{name}")
+        return self.fields[name]
+
+    def table(self, name: str) -> Mapping[str, str]:
+        if name not in self.tables:
+            raise SourceFailed("config_error", f"tables.{name}")
+        return self.tables[name]
+
+
+def need(row: Mapping[str, Any], key: str, kind: type | tuple[type, ...]) -> Any:
+    value = row.get(key)
+    if not isinstance(value, kind) or (isinstance(value, bool) and kind is not bool) or value == "":
+        raise SourceFailed("config_error", key)
+    return value
+
+
+def page(name: str, row: Mapping[str, Any], base_url: str) -> Page:
+    kind = need(row, "kind", str)
+    base = str(row.get("base_url", base_url))
+    path = need(row, "path", str)
+    if kind not in KINDS or not base.startswith("https://") or not path.startswith("/"):
+        raise SourceFailed("config_error", f"pages.{name}")
+    is_file = kind == "file"
+    return Page(
+        path,
+        {str(k): str(v) for k, v in row.get("query", {}).items()},
+        kind,
+        base.rstrip("/"),
+        float(row.get("read_timeout_s", 30 if is_file else 10)),
+        min(int(row.get("max_bytes", MAX_FILE_BYTES if is_file else MAX_BYTES)), MAX_FILE_BYTES),
+        int(row.get("keep_minutes", 0)),
+    )
+
+
+def parse(row: Mapping[str, Any]) -> SourceConfig:
+    limit = need(row, "requests_per_minute", int)
+    if not 1 <= limit <= 600:
+        raise SourceFailed("config_error", "requests_per_minute")
+    base_url = need(row, "base_url", str)
+    not_found = row.get("not_found", {})
+    return SourceConfig(
+        code=need(row, "code", str),
+        name=need(row, "name", str),
+        enabled=need(row, "enabled", bool),
+        priority=need(row, "priority", int),
+        last_checked=need(row, "last_checked", str),
+        headers={str(k): str(v) for k, v in need(row, "headers", dict).items()},
+        requests_per_minute=limit,
+        not_found_status=int(not_found.get("status", 0)),
+        not_found_text=str(not_found.get("text", "")),
+        pages={name: page(name, one, base_url) for name, one in need(row, "pages", dict).items()},
+        fields={str(k): str(v) for k, v in need(row, "fields", dict).items()},
+        tables={str(k): {str(a): str(b) for a, b in v.items()} for k, v in row.get("tables", {}).items()},
+        check=need(row, "check", dict),
+    )
+
+
+def load(folder: Path) -> SourceConfig:
+    try:
+        return parse(json.loads((folder / "source.json").read_text(encoding="utf-8")))
+    except (OSError, ValueError, AttributeError) as error:
+        raise SourceFailed("config_error", type(error).__name__) from error
