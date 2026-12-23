@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/router/app_router.dart';
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/widgets/app_text_field.dart';
 import 'package:app/features/watchlist/domain/usecases/isin.dart';
 import 'package:app/features/watchlist/presentation/state/isin_lookup.dart';
 import 'package:app/features/watchlist/presentation/widgets/bond_facts.dart';
@@ -49,9 +50,14 @@ class AddBondForm extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: _IsinField(
+                child: AppTextField(
                   controller: isin,
-                  invalid: view.stage == LookupStage.invalid,
+                  spokenName: words.isin,
+                  error: view.stage == LookupStage.invalid
+                      ? words.isinInvalid
+                      : null,
+                  capitals: true,
+                  action: TextInputAction.search,
                   onChanged: ref.read(isinLookupProvider.notifier).edited,
                   onSubmitted: () => _fetch(ref),
                 ),
@@ -101,58 +107,4 @@ class _FormTitle extends StatelessWidget {
       Text(step, style: AppText.navCode.copyWith(color: AppColor.slate)),
     ],
   );
-}
-
-class _IsinField extends StatelessWidget {
-  const _IsinField({
-    required this.controller,
-    required this.invalid,
-    required this.onChanged,
-    required this.onSubmitted,
-  });
-
-  final TextEditingController controller;
-  final bool invalid;
-  final VoidCallback onChanged;
-  final VoidCallback onSubmitted;
-
-  OutlineInputBorder _border(Color color, [double width = 1]) =>
-      OutlineInputBorder(
-        borderSide: BorderSide(color: color, width: width),
-        borderRadius: BorderRadius.circular(AppRadius.button),
-      );
-
-  @override
-  Widget build(BuildContext context) {
-    final words = AppLocalizations.of(context);
-    return Semantics(
-      label: words.isin,
-      child: TextField(
-        controller: controller,
-        onChanged: (_) => onChanged(),
-        onSubmitted: (_) => onSubmitted(),
-        autocorrect: false,
-        enableSuggestions: false,
-        textCapitalization: TextCapitalization.characters,
-        textInputAction: TextInputAction.search,
-        style: AppText.help,
-        decoration: InputDecoration(
-          filled: true,
-          fillColor: AppColor.canvas,
-          constraints: const BoxConstraints(minHeight: AppSize.touch),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 14,
-          ),
-          enabledBorder: _border(AppColor.accent),
-          focusedBorder: _border(AppColor.accent, 2),
-          errorBorder: _border(AppColor.error),
-          focusedErrorBorder: _border(AppColor.error, 2),
-          errorText: invalid ? words.isinInvalid : null,
-          errorStyle: AppText.caption.copyWith(color: AppColor.error),
-          errorMaxLines: 6,
-        ),
-      ),
-    );
-  }
 }

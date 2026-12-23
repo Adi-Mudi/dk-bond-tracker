@@ -726,4 +726,21 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(lockedIsin, findsOneWidget);
   });
+
+  testWidgets('FEAT009 field and message stay above the keyboard', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await openAddForm(tester, engine);
+    await tester.showKeyboard(isinField);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+    await tester.pumpAndSettle();
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(find.text(fieldMessage), findsOneWidget);
+    expect(tester.getBottomLeft(find.text(fieldMessage)).dy, lessThan(380));
+    expect(engine.lookups, 0);
+  });
 }
