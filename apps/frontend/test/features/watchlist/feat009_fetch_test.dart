@@ -947,7 +947,7 @@ void main() {
     expect(find.text(found), findsOneWidget);
     await tester.enterText(isinField, 'INE');
     await tester.pump();
-    expect(find.text('Not Found'), findsOneWidget);
+    expect(find.text('Not Found'), findsNothing);
     expect(find.byType(OutlinedButton), findsNothing);
   });
 
@@ -1040,5 +1040,72 @@ void main() {
     expect(find.text('INE0I5X07125'), findsOneWidget);
     expect(find.byIcon(Icons.check_circle), findsNothing);
     expect(engine.lookups, 0);
+  });
+
+  testWidgets('FEAT009 XC20 TC60 an answer for an ISIN that was changed', (
+    tester,
+  ) async {
+    engine.reply = (_) =>
+        Future.delayed(const Duration(seconds: 2), () => ok(answer(found)));
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.enterText(isinField, 'INE015X07125');
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.text(foundLabel), findsNothing);
+    expect(lockedIsin, findsOneWidget);
+    expect(find.text(mistyped), findsOneWidget);
+    engine.reply = (_) => Future.delayed(
+      const Duration(seconds: 2),
+      () => ok(answer(unknown, known: false)),
+    );
+    await fetchIsin(tester, unknown);
+    await tester.enterText(isinField, 'INE0');
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.text('Not Found'), findsNothing);
+  });
+
+  testWidgets('FEAT009 XC20 TC61 the state goes when the ISIN is changed', (
+    tester,
+  ) async {
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    expect(find.text(foundLabel), findsOneWidget);
+    await tester.enterText(isinField, 'INE0');
+    await tester.pump();
+    expect(find.text(foundLabel), findsNothing);
+    expect(lockedIsin, findsOneWidget);
+  });
+
+  testWidgets('FEAT009 XC18 TC62 a look-alike during a wait', (tester) async {
+    engine.reply = (_) async => problem(429, 'rateLimited', wait: 5);
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.enterText(isinField, 'INE015X07125');
+    await tester.pump();
+    await tester.tap(find.text('INE0I5X07125'));
+    await tester.pump();
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.controller.text, 'INE0I5X07125');
+    expect(find.textContaining('Try again in'), findsOneWidget);
+    expect(engine.lookups, 1);
+    await tester.pump(const Duration(seconds: 6));
+    expect(tester.widget<FilledButton>(fetch).onPressed, isNotNull);
+  });
+
+  testWidgets('FEAT009 XC19 TC63 an emoji of several parts is marked whole', (
+    tester,
+  ) async {
+    const family = '\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}';
+    await openAddForm(tester, engine);
+    await tester.enterText(isinField, 'INE0$family');
+    await tester.pump();
+    final field = tester.state<EditableTextState>(find.byType(EditableText));
+    final marked = <String>[];
+    field.buildTextSpan().visitChildren((span) {
+      if (span.style?.backgroundColor != null) marked.add(span.toPlainText());
+      return true;
+    });
+    expect(marked, [family]);
   });
 }

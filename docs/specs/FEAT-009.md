@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.14.0 |
+| Spec version | 0.15.0 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22 |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY from version 0.11.0; the Developer signs at step 6.2 |
-| Content hash | 283dbe836ba5673a93c1dfe47a68a33902e753d6a393e5c4173439f8fa754d8b |
+| Content hash | 19ae7181718913669a13f7d3fa17719441461cd51106d2c961fc047cd1a3804c |
 
 ## 1. Goal and non-goals
 
@@ -65,13 +65,14 @@ Each requirement is one behaviour, numbered inside this spec, and realised by th
 | FEAT-009.FR-012 | While the owner types in the ISIN field, the app shall turn small letters into capitals. | Must | the Developer, Stop 1, 2026-12-24 (FE-S-26) | no | an ISIN has only capitals and digits (ISO 6166) | Draft | test | AC-1, XC-17 |
 | FEAT-009.FR-013 | If a typed ISIN has a wrong check digit or is not found, then the app shall show each valid ISIN that differs from it by one look-alike character. | Must | the Developer, Stop 1, 2026-12-24 (FE-S-28) | no | the owner cannot see the difference of I and 1 or O and 0 | Draft | test | AC-5, XC-18 |
 | FEAT-009.FR-014 | While the owner types, the app shall mark the first character that breaks a fixed rule of an Indian ISIN, name the rule and show the number of typed characters out of 12. | Must | the Developer, Stop 1, 2026-12-24 (FE-S-29) | no | the owner finds a mistake at once and not after 12 characters | Draft | test | AC-5, XC-19 |
+| FEAT-009.FR-015 | When the owner changes the ISIN after Fetch, the app shall remove the state text of the earlier ISIN. | Should | audit E17 (AGY 3), 2026-12-24 | no | "Found" beside another ISIN misleads the owner | Draft | test | AC-2, XC-20 |
 
 Status moves Draft → Implemented → Partial → Verified only when the mapped test cases pass on a named build (§8 Results, traceability matrix). An edited requirement raises the spec version and marks its cases "reassess"; a split or merged requirement gets new numbers and the old ones are retired, never reused.
 
 ### Acceptance criteria
 
 1. **FEAT-009.AC-1 Found** (FR-001, FR-002, FR-008, FR-012) — Given the add form is open, the phone is online and a source knows INE002Z08143, when the owner types " ine002z08143 " and taps Fetch, then within the fetch deadline (1) the state reads "Found (NSDL/BSE)", (2) the ISIN reads INE002Z08143 in a locked chip, and (3) each fetched fact the source returned shows with the auto chip. Data: R D-lookup.state; R the fetched facts of `lookup.json` (preview, not stored); rule B10.
-2. **FEAT-009.AC-2 Not Found** (FR-003, FR-011) — Given the phone is online and no source knows the valid ISIN INE000A00006, when the owner taps Fetch, then within the fetch deadline (1) the state reads "Not Found", (2) every fetched fact is empty, and (3) the ISIN field keeps INE000A00006 and stays editable. Data: R D-lookup.state; no rule applies (read only).
+2. **FEAT-009.AC-2 Not Found** (FR-003, FR-011, FR-015) — Given the phone is online and no source knows the valid ISIN INE000A00006, when the owner taps Fetch, then within the fetch deadline (1) the state reads "Not Found", (2) every fetched fact is empty, and (3) the ISIN field keeps INE000A00006 and stays editable. Data: R D-lookup.state; no rule applies (read only).
 3. **FEAT-009.AC-3 Offline** (FR-004, FR-009) — Given the phone is in airplane mode and the form shows facts from an earlier Fetch, when the owner taps Fetch for a valid ISIN, then within the fetch deadline (1) the state reads "Offline", (2) the banner reads "Could not reach the depository. What you typed is kept." with a Retry button, and (3) every fact shown before stays shown. Data: R D-lookup.state, R D-lookup.staleData; no rule applies (read only).
 4. **FEAT-009.AC-4 Retry** (FR-004, FR-002) — Given the state is "Offline" and the source answers again, when the owner taps Retry, then (1) the app sends exactly one lookup, and (2) within the fetch deadline the state reads "Found (NSDL/BSE)" with the returned facts shown, or "Not Found". Data: R D-lookup.state; R the fetched facts of `lookup.json` (preview, not stored); rule B10.
 5. **FEAT-009.AC-5 Not a valid ISIN** (FR-005, FR-013, FR-014) — Given the ISIN field holds "INE601U0723" (11 characters), when the owner taps Fetch, then (1) the app sends no lookup, and (2) the field shows "Enter the 12-character ISIN, for example INE601U07236." Data: none — the app check stops the request.
@@ -100,8 +101,9 @@ Status moves Draft → Implemented → Partial → Verified only when the mapped
 | FEAT-009.XC-15 | reliability (NFR-REL-001) | Given the twelve data websites are separate engines, when one of the ten that give bond facts fails, is silent or changes its layout, then (1) the answer still holds every fact the other websites gave, (2) each fact names the website that gave it (`factSources`), and (3) nothing already saved is changed. |
 | FEAT-009.XC-16 | clear (FR-011) | Given the ISIN field holds text or the form shows fetched facts, when the owner taps the cross, then (1) the ISIN and every fetched fact are empty, (2) the state text and the field message are gone, (3) the cursor stands in the ISIN field, and (4) no lookup is sent. The cross is absent while the state reads "Checking", and it does not end a wait time. |
 | FEAT-009.XC-17 | capitals (FR-012) | Given the ISIN field is open, when the owner types "ine002z", then (1) the field reads "INE002Z" at once, and (2) the cursor stays where it was. |
-| FEAT-009.XC-18 | look-alikes (FR-013) | Given the ISIN field holds INE015X07125 (number 1 in place of the letter I), when the 12th character is typed, then (1) no lookup is sent and the field reads "This ISIN has a typing mistake. Check each letter and number.", (2) each valid ISIN that differs by one look-alike (1 I L, 0 O, 5 S, 8 B, 2 Z, 6 G) shows as a button with the changed character marked and named, for example "Character 5: letter I, not number 1", (3) a tap on it puts it in the field and starts one lookup, and (4) the ISIN field draws I with bars and 0 with a slash. The app never changes the ISIN by itself. |
+| FEAT-009.XC-18 | look-alikes (FR-013) | Given the ISIN field holds INE015X07125 (number 1 in place of the letter I), when the 12th character is typed, then (1) no lookup is sent and the field reads "This ISIN has a typing mistake. Check each letter and number.", (2) each valid ISIN that differs by one look-alike (1 I L, 0 O, 5 S, 8 B, 2 Z, 6 G) shows as a button with the changed character marked and named, for example "Character 5: letter I, not number 1", (3) a tap on it puts it in the field and starts one lookup (during a wait time it only puts it in the field), and (4) the ISIN field draws I with bars and 0 with a slash. The app never changes the ISIN by itself. |
 | FEAT-009.XC-19 | live check (FR-014) | Given the ISIN field is open, when the owner types, then (1) the label line reads "N of 12", (2) the first character that breaks a fixed rule is marked in red with its message: "Character 1 must be I. Indian ISINs start with IN." (place 2: N), "Character 3 must be a letter from A to G or a number. Companies have E.", "Character N must be a letter or a number.", "Character 12 must be a number." or "Too long. An ISIN has 12 characters.", (3) an unfinished ISIN without such a mistake shows no message, and (4) at the 12th character the check digit is checked without a tap: a green tick, or XC-18. No lookup is sent before the owner taps. |
+| FEAT-009.XC-20 | changed ISIN (FR-015) | Given an answer is shown or on its way, when the owner changes the ISIN, then (1) "Found (NSDL/BSE)" or "Not Found" is gone or does not appear, and (2) fetched facts stay under their own locked ISIN until the next answer or the cross. |
 
 ### Criteria that do not apply
 
@@ -110,7 +112,7 @@ Status moves Draft → Implemented → Partial → Verified only when the mapped
 - **Lists:** none — the feature shows no list.
 - **Notifications:** none — a lookup raises no alert and sends no e-mail.
 - **Destructive actions:** none — a lookup deletes and overwrites nothing; it stores nothing (contract `lookupIsin`: nothing is saved by this call).
-- **Event-driven system behaviour:** written in EARS as FR-001 to FR-014 above.
+- **Event-driven system behaviour:** written in EARS as FR-001 to FR-015 above.
 
 ## 3. Edge cases
 
@@ -369,13 +371,13 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | FEAT-009.TC-42 | XC-16 | positive | the field message shows for INE002Z08144 | 1. Tap the cross. | the message is gone; 0 lookups | widget | feature · automated | scheduled |
 | FEAT-009.TC-43 | XC-16 | negative | the label reads "Checking" | 1. Look for the cross. 2. Wait for the answer. | no cross while "Checking"; the cross is back with the answer | widget | feature · automated | scheduled |
 | FEAT-009.TC-44 | XC-16 | boundary | facts are shown and the engine answered 429 with Retry-After 5 | 1. Tap the cross. 2. Wait 5 seconds. | the facts are gone, the countdown goes on and Fetch stays disabled until it ends | widget | feature, regression · automated | critical |
-| FEAT-009.TC-45 | XC-17 | positive | the add form is open | 1. Type "ine0z". | the field reads INE0Z, the cursor is after the fifth character typed, 0 lookups | widget | feature, regression · automated | critical |
+| FEAT-009.TC-45 | XC-17 | positive | the add form is open | 1. Type "ine0z". | the field reads INE0Z, the cursor stays where it was, 0 lookups | widget | feature, regression · automated | critical |
 | FEAT-009.TC-46 | XC-2 | negative | Android 13 or newer; the label reads "Found (NSDL/BSE)" | 1. Open the recent-apps view. | the preview shows no page of the app | manual | feature · manual only | scheduled |
 | FEAT-009.TC-47 | AC-5 | boundary | government bonds IN0020200294, IN0020120047 and IN1020160405 | 1. Check each with the ISIN check of the app. | each is a valid ISIN; the same number with another last digit is not | unit | feature, regression · automated | critical |
 | FEAT-009.TC-48 | XC-18 | positive | the add form is open | 1. Type INE015X07125. 2. Tap Fetch. 3. Tap INE0I5X07125. | after step 2: 0 lookups, the typing-mistake message, "Character 5: letter I, not number 1"; after step 3 one lookup with INE0I5X07125 | widget | feature, regression · automated | critical |
 | FEAT-009.TC-49 | XC-18 | negative | the add form is open | 1. Type INE934X79373, which has no look-alike. 2. Tap Fetch. | only the typing-mistake message; no button; 0 lookups | widget | feature, regression · automated | scheduled |
 | FEAT-009.TC-50 | XC-18 | negative | the look-alikes of INE015X07125 show | 1. Delete the last character. | the message and the look-alikes are gone | widget | feature, regression · automated | scheduled |
-| FEAT-009.TC-51 | XC-18 | boundary | INE0O2Z08143 is a slip with a right check digit and no source knows it | 1. Type it. 2. Tap Fetch. | "Not Found" and the look-alike INE002Z08143 | widget | feature, regression · automated | critical |
+| FEAT-009.TC-51 | XC-18 | boundary | INE0O2Z08143 is a slip with a right check digit and no source knows it | 1. Type it. 2. Tap Fetch. | "Not Found" and the look-alike INE002Z08143; both go when the ISIN is changed | widget | feature, regression · automated | critical |
 | FEAT-009.TC-52 | XC-18 | boundary | a 320 dp screen with 200 % text | 1. Type INE015X07125. 2. Tap Fetch. | the look-alikes show in full without overflow | widget | feature, regression · automated | scheduled |
 | FEAT-009.TC-53 | XC-18 | positive | six real ISINs | 1. Put each look-alike in each place. 2. Ask for the look-alikes. | the right ISIN is among them every time, with at most five choices | unit | feature, regression · automated | critical |
 | FEAT-009.TC-54 | XC-18 | positive | INE015X07125 | 1. Ask for the look-alikes. | INE0I5X07125 comes first, with place 5; an unfinished ISIN gives none | unit | feature, regression · automated | scheduled |
@@ -384,6 +386,12 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | FEAT-009.TC-57 | XC-19 | boundary | the add form is open | 1. Type INE002Z08143 one character at a time. | "1 of 12" to "12 of 12", no message on the way; the green tick only at the 12th; 0 lookups | widget | feature, regression · automated | critical |
 | FEAT-009.TC-58 | XC-19 | negative | the add form is open | 1. Type INE015X07125. | the typing-mistake message and INE0I5X07125 show without a tap on Fetch; no tick; 0 lookups | widget | feature, regression · automated | critical |
 | FEAT-009.TC-59 | XC-19 | positive | the add form is open | 1. Check every beginning of six real ISINs, government and fund included. | no character is marked | unit | feature, regression · automated | critical |
+| FEAT-009.TC-60 | XC-20 | negative | the label reads "Checking" | 1. Change the ISIN. 2. Wait for the answer. | no "Found" and no "Not Found"; the facts of a found bond show under its own ISIN | widget | feature, regression · automated | critical |
+| FEAT-009.TC-61 | XC-20 | positive | the label reads "Found (NSDL/BSE)" | 1. Change the ISIN. | the label is gone; the facts and the locked ISIN stay | widget | feature, regression · automated | scheduled |
+| FEAT-009.TC-62 | XC-18 | negative | a wait time runs | 1. Type INE015X07125. 2. Tap INE0I5X07125. | the field holds it, the countdown goes on, no further lookup | widget | feature, regression · automated | scheduled |
+| FEAT-009.TC-63 | XC-19 | boundary | the add form is open | 1. Type INE0 and an emoji of three joined parts. | the whole emoji is marked | widget | feature, regression · automated | scheduled |
+| FEAT-009.TC-64 | XC-19 | negative | letters of other alphabets that look like S and I | 1. Check each ISIN. | none is valid; the letter is marked | unit | feature, regression · automated | critical |
+| FEAT-009.TC-65 | XC-19 | positive | places 4 to 11 | 1. Put every letter and number in each place. | no character is marked | unit | feature, regression · automated | critical |
 
 ### Coverage per criterion
 
@@ -411,8 +419,9 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | XC-15 (reliability) | TC-38 | TC-39 | TC-40 |
 | XC-16 (clear) | TC-41, TC-42 | TC-43 | TC-44 |
 | XC-17 (capitals) | TC-45 | not applicable — other characters stay as typed and AC-5 refuses them | not applicable |
-| XC-18 (look-alikes) | TC-48, TC-53, TC-54 | TC-49, TC-50 | TC-51, TC-52 |
-| XC-19 (live check) | TC-56, TC-59 | TC-55, TC-58 | TC-57 |
+| XC-18 (look-alikes) | TC-48, TC-53, TC-54 | TC-49, TC-50, TC-62 | TC-51, TC-52 |
+| XC-19 (live check) | TC-56, TC-59, TC-65 | TC-55, TC-58, TC-64 | TC-57, TC-63 |
+| XC-20 (changed ISIN) | TC-61 | TC-60 | not applicable |
 | XC-12 | none — no personal data, nothing to test | — | — |
 
 Known coverage gaps: none — every criterion has at least one case.
@@ -421,7 +430,7 @@ Known coverage gaps: none — every criterion has at least one case.
 
 | TC | Status | Environment | Date | Tester | Defect |
 |---|---|---|---|---|---|
-| TC-1 … TC-59 | unexecuted | — | — | — | — |
+| TC-1 … TC-65 | unexecuted | — | — | — | — |
 
 The traceability matrix row of FEAT-009 points to these cases; a run updates this table and the matrix in the same change. When a criterion changes, its cases are marked "reassess" here before the next sign-off.
 
@@ -503,7 +512,7 @@ None open: this spec holds no clarification marker (README §12 rule 10), and no
 | Completeness | pass | every step has its error path; screen states, edges and limits written (§3, §5, §6) |
 | Consistency | pass | one 401 rule; labels as the board; fetched versus official bond facts; contract and business rules agree |
 | Correctness | pass | every number has its source (30 s ADR-BE-0004, 30 calls a minute DS-05, 12 characters Isin) |
-| Testability | pass | 59 cases, each for one criterion (§8) |
+| Testability | pass | 65 cases, each for one criterion (§8) |
 | Scope | pass | one problem; seven named non-goals |
 | Contracts and data | pass | contract 0.6.0 (CR-API-19) and database version 2 (CR-024), both additive (§12) |
 | Release safety | pass | roll forward, health signals, guardrails written (§12) |
@@ -620,6 +629,7 @@ All three hold, so no deprecation window is needed.
   22. 0.12.0 · 2026-12-24 · what the Developer found at Stop 1: the cross that clears the form (FR-011, XC-16), capitals while typing (FR-012, XC-17), public bond facts are never hidden (XC-2); also the screenshot ruling of 2026-12-20 in XC-2, government ISINs in §3 row 6 (TC-47) and the start of the app in §6 (ADR-0036, audit E16 of Kimi). TC-23 is automated now; TC-41 to TC-47 are new; lock record `docs/planning/locks/FEAT-009-v0.12.0.json`.
   23. 0.13.0 · 2026-12-24 · look-alike characters (the Developer, Stop 1): FR-013, XC-18, the typing-mistake message, TC-48 to TC-54; lock record `docs/planning/locks/FEAT-009-v0.13.0.json`.
   24. 0.14.0 · 2026-12-24 · the live check (the Developer, Stop 1): FR-014, XC-19, TC-55 to TC-59; only Indian ISINs; TC-12 and TC-14 show their own message; lock record `docs/planning/locks/FEAT-009-v0.14.0.json`.
+  25. 0.15.0 · 2026-12-24 · audit E17 (Kimi, AGY): FR-015 and XC-20, TC-60 to TC-65; lock record `docs/planning/locks/FEAT-009-v0.15.0.json`.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 

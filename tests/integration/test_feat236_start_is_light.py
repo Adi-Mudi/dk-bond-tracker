@@ -20,7 +20,7 @@ print([name for name in heavy if name in sys.modules])
 
 
 class Start(unittest.TestCase):
-    def test_FEAT009_the_start_loads_nothing_of_the_websites(self):
+    def test_FEAT236_the_start_loads_nothing_of_the_websites(self):
         paths = [str(ROOT / "apps"), str(ROOT / "tools/db-changelog")]
         with tempfile.TemporaryDirectory() as folder:
             code = START.format(paths=paths, folder=folder, changelog=str(ROOT / "db/on-device"))

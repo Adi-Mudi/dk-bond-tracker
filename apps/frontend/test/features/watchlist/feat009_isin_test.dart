@@ -57,4 +57,25 @@ void main() {
       to: 3,
     ));
   });
+
+  test('FEAT-009 TC64 letters of other alphabets never pass', () {
+    for (final typed in [
+      'INE01\u017FX07125',
+      'INE0\u01315X07125',
+      'INE0І5X07125',
+    ]) {
+      expect(isValidIsin(cleanIsin(typed)), isFalse, reason: typed);
+      expect(firstSlip(typed)?.rule, IsinRule.sign, reason: typed);
+    }
+    expect(firstSlip('\u0131NE')?.rule, IsinRule.country);
+  });
+
+  test('FEAT-009 TC65 places 4 to 11 take every letter and number', () {
+    for (var place = 4; place < 12; place++) {
+      for (final sign in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('')) {
+        final typed = 'INE00000000'.replaceRange(place - 1, place, sign);
+        expect(firstSlip(typed), isNull, reason: typed);
+      }
+    }
+  });
 }

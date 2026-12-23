@@ -5,12 +5,16 @@ final _sign = RegExp('[A-Z0-9]');
 final _issuerType = RegExp('[A-G0-9]');
 final _digit = RegExp('[0-9]');
 final _space = RegExp(r'\s');
+final _small = RegExp('[a-z]');
 
 enum IsinRule { country, issuerType, sign, lastDigit, length }
 
 typedef IsinSlip = ({IsinRule rule, int place, int from, int to});
 
-String cleanIsin(String typed) => typed.replaceAll(_space, '').toUpperCase();
+String _capitals(String text) =>
+    text.replaceAllMapped(_small, (letter) => letter[0]!.toUpperCase());
+
+String cleanIsin(String typed) => _capitals(typed.replaceAll(_space, ''));
 
 bool hasIsinForm(String isin) => _form.hasMatch(isin);
 
@@ -36,7 +40,7 @@ IsinSlip? firstSlip(String typed) {
     final to = from + sign.length;
     if (!_space.hasMatch(sign)) {
       place++;
-      final rule = _broken(place, sign.toUpperCase());
+      final rule = _broken(place, _capitals(sign));
       if (rule != null) return (rule: rule, place: place, from: from, to: to);
     }
     from = to;

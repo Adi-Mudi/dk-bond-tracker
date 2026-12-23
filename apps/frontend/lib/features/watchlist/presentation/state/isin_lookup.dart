@@ -35,6 +35,7 @@ class LookupView {
 
 class IsinLookupController extends Notifier<LookupView> {
   Timer? _countdown;
+  var _changed = false;
 
   @override
   LookupView build() {
@@ -43,10 +44,14 @@ class IsinLookupController extends Notifier<LookupView> {
   }
 
   void edited() {
-    if (state.stage == LookupStage.notFound && state.hints.isNotEmpty) {
-      return _show(LookupStage.notFound);
+    switch (state.stage) {
+      case LookupStage.checking:
+        _changed = true;
+      case LookupStage.invalid || LookupStage.found || LookupStage.notFound:
+        _show(LookupStage.idle);
+      case LookupStage.idle || LookupStage.offline || LookupStage.waiting:
+        break;
     }
-    if (state.stage == LookupStage.invalid) _show(LookupStage.idle);
   }
 
   void cleared() {
@@ -60,17 +65,20 @@ class IsinLookupController extends Notifier<LookupView> {
     if (!state.canFetch) return;
     final isin = cleanIsin(typed);
     if (!isValidIsin(isin)) return _show(LookupStage.invalid);
+    _changed = false;
     _show(LookupStage.checking);
     final outcome = await ref.read(isinLookupRepositoryProvider).lookUp(isin);
     if (!ref.mounted) return;
     switch (outcome) {
       case BondFound(:final facts):
-        state = LookupView(stage: LookupStage.found, facts: facts);
-      case BondUnknown():
         state = LookupView(
-          stage: LookupStage.notFound,
-          hints: lookAlikes(isin),
+          stage: _changed ? LookupStage.idle : LookupStage.found,
+          facts: facts,
         );
+      case BondUnknown():
+        state = _changed
+            ? const LookupView()
+            : LookupView(stage: LookupStage.notFound, hints: lookAlikes(isin));
       case IsinRefused():
         _show(LookupStage.invalid);
       case AskedToWait(:final seconds):

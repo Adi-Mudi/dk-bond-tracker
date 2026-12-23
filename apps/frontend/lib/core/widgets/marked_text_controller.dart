@@ -21,19 +21,20 @@ class MarkedTextController extends TextEditingController {
         withComposing: withComposing,
       );
     }
+    final sign = CharacterRange.at(text, wrong.from, wrong.to);
     return TextSpan(
       style: style,
       children: [
-        TextSpan(text: text.substring(0, wrong.from)),
+        TextSpan(text: sign.stringBefore),
         TextSpan(
-          text: text.substring(wrong.from, wrong.to),
+          text: sign.current,
           style: const TextStyle(
             color: AppColor.onAccent,
             backgroundColor: AppColor.error,
             fontWeight: FontWeight.w700,
           ),
         ),
-        TextSpan(text: text.substring(wrong.to)),
+        TextSpan(text: sign.stringAfter),
       ],
     );
   }
