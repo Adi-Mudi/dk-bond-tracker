@@ -1,7 +1,7 @@
 {
  "id": "FEAT-009-contract-build",
  "title": "FEAT-009 — contract build checklist",
- "version": "0.1.0-dev.2+audit-s80-repairs",
+ "version": "0.1.0-dev.3+audit-s80-round2-repairs",
  "status": "answered by Claude; audit S80 round 1 repaired; round 2 pending",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-23",
@@ -19,10 +19,10 @@
  "work_order_step": "8 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 178,
-  "partial": 43,
+  "pass": 175,
+  "partial": 44,
   "n/a": 77,
-  "pending": 36
+  "pending": 38
  },
  "items": [
   {
@@ -147,7 +147,7 @@
    "evidence": [
     "docs/build/FEAT-009-step8.json"
    ],
-   "note": "adapted as 2.3"
+   "note": "adapted: the whole contract was designed in the design stage; each feature re-checks its operations just before its build (step 8)"
   },
   {
    "subtab": "Overview",
@@ -282,7 +282,7 @@
     "CODEOWNERS",
     ".agents/guards/g_008_protected_files_need_approval.py"
    ],
-   "note": "CODEOWNERS names the owner; the solo owner cannot block the AI by review, the audits and stops do"
+   "note": "adapted: one developer — CODEOWNERS names the owner; the audits and the two stops stop the AI instead of a second reviewer"
   },
   {
    "subtab": "Overview",
@@ -431,7 +431,7 @@
    "evidence": [
     "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
    ],
-   "note": "the Dart tests use a hand-written fake engine, not the Prism mock; every answer passes the generated fromJson"
+   "note": "the Dart tests use a hand-written fake engine, not the Prism mock; every answer passes the generated fromJson — issue 504"
   },
   {
    "subtab": "Overview",
@@ -3043,7 +3043,7 @@
    "evidence": [
     "db/on-device/db.changelog-master.yaml"
    ],
-   "note": "avoided"
+   "note": "avoided: every table comes from the changelog; FEAT-009 changes none"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -3061,11 +3061,11 @@
    "level": "Common Level 4 errors",
    "id": "6.3",
    "title": "EDITED APPLIED CHANGESET",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
-    "db/on-device/db.changelog-master.yaml"
+    "tools/db-changelog/migrate.py"
    ],
-   "note": "avoided"
+   "note": "no changeset was edited, but migrate.py has no checksum to catch one — issue 504"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -3317,11 +3317,11 @@
    "level": "Build against the contract",
    "id": "3.8",
    "title": "FRONT END AND BACK END ARE VERIFIED AGAINST THE SAME SPEC FILE VERSION",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
     "docs/build/FEAT-009-step8.json"
    ],
-   "note": "both on 0.5.1"
+   "note": "both sides target 0.5.1; verified when both are built (Full testing step)"
   },
   {
    "subtab": "Execution",
@@ -3394,11 +3394,12 @@
    "level": "Verification depth",
    "id": "4.3",
    "title": "GENERATED FLUTTER CLIENT USED",
-   "status": "pass",
+   "status": "pending",
    "evidence": [
-    "apps/frontend/lib/core/network/generated/engine_api.dart"
+    "apps/frontend/lib/core/network/generated/engine_api.dart",
+    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
    ],
-   "note": "the screen uses the generated client"
+   "note": "the generated client exists and the screen tests use it; the screen is built in the Front end step"
   },
   {
    "subtab": "Execution",
@@ -3519,7 +3520,7 @@
    "evidence": [
     "config/scripts/security.sh"
    ],
-   "note": "no dynamic scan; the engine listens on 127.0.0.1 only"
+   "note": "adapted: no dynamic scan; the engine listens on 127.0.0.1 only and is reached only by the app"
   },
   {
    "subtab": "Execution",

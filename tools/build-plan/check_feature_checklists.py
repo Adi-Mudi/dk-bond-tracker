@@ -2,7 +2,7 @@ import glob, json, os, re, sys
 
 ROOT = os.path.abspath(sys.argv[sys.argv.index("--root") + 1] if "--root" in sys.argv else os.path.join(os.path.dirname(__file__), "..", ".."))
 STATUSES = {"pass", "partial", "pending", "n/a"}
-CLOSES = re.compile(r"\b(adapted|step|Stop|Engine|Front end|Full testing|Complete|FEAT-\d{3}|issue \d+|#\d+)", re.I)
+CLOSES = re.compile(r"^adapted: |\b(step \d+|(Engine|Front end|Full testing|Complete)( and (Engine|Front end|Full testing|Complete))? steps?|Stop [12]|FEAT-\d{3}|issue #?\d+)\b|(?<!\w)#\d+\b")
 NAMES = {
     "build-order": "tools/checklists/implementation/06_build-order.json",
     "contract-build": "tools/checklists/implementation/07_contract-build.json",

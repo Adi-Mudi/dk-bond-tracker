@@ -40,7 +40,7 @@ def empty_pass_note(d):
 
 
 def pending_without_closer(d):
-    next(r for r in d["items"] if r["status"] == "pending")["note"] = "later"
+    next(r for r in d["items"] if r["status"] == "pending")["note"] = "a later step will close this"
 
 
 def bad_section(d):
