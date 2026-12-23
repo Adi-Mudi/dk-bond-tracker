@@ -21,6 +21,8 @@ import 'package:http/testing.dart';
 const found = 'INE002Z08143';
 const unknown = 'INE000A00006';
 const fieldMessage = 'Enter the 12-character ISIN, for example INE601U07236.';
+const mistyped =
+    'This ISIN has a typing mistake. Check each letter and number.';
 const banner = 'Could not reach the depository. What you typed is kept.';
 const foundLabel = 'Found (NSDL/BSE)';
 
@@ -310,7 +312,6 @@ void main() {
     ('TC13 empty', ''),
     ('TC14 a letter last', 'INE601U0723A'),
     ('edge9 an emoji', 'INE601U0723😀'),
-    ('FE-D-14 a wrong check digit', 'INE601U07238'),
   ]) {
     testWidgets('FEAT009 AC5 $tc sends no lookup', (tester) async {
       await openAddForm(tester, engine);
@@ -832,10 +833,11 @@ void main() {
   ) async {
     await openAddForm(tester, engine);
     await fetchIsin(tester, 'INE002Z08144');
-    expect(find.text(fieldMessage), findsOneWidget);
+    expect(find.text(mistyped), findsOneWidget);
     await tester.tap(clear);
     await tester.pump();
-    expect(find.text(fieldMessage), findsNothing);
+    expect(find.text(mistyped), findsNothing);
+    expect(find.byType(OutlinedButton), findsNothing);
     expect(engine.lookups, 0);
   });
 
@@ -886,5 +888,78 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('₹100'), findsOneWidget);
     expect(find.text('9.50'), findsOneWidget);
+  });
+
+  testWidgets('FEAT009 XC18 TC48 a look-alike is shown, named and used', (
+    tester,
+  ) async {
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, 'INE015X07125');
+    await tester.pumpAndSettle();
+    expect(engine.lookups, 0);
+    expect(find.text(mistyped), findsOneWidget);
+    expect(find.text('INE0I5X07125'), findsOneWidget);
+    expect(find.text('Character 5: letter I, not number 1'), findsOneWidget);
+    expect(find.byType(OutlinedButton), findsNWidgets(2));
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    await tester.tap(find.text('INE0I5X07125'));
+    await tester.pumpAndSettle();
+    expect(engine.seen.single.url.queryParameters['isin'], 'INE0I5X07125');
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.controller.text, 'INE0I5X07125');
+    expect(find.byType(OutlinedButton), findsNothing);
+  });
+
+  testWidgets('FEAT009 XC18 TC49 no look-alike leaves only the message', (
+    tester,
+  ) async {
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, 'INE934X79373');
+    await tester.pumpAndSettle();
+    expect(find.text(mistyped), findsOneWidget);
+    expect(find.byType(OutlinedButton), findsNothing);
+    expect(engine.lookups, 0);
+  });
+
+  testWidgets('FEAT009 XC18 TC50 typing on removes the look-alikes', (
+    tester,
+  ) async {
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, 'INE015X07125');
+    await tester.enterText(isinField, 'INE015X0712');
+    await tester.pump();
+    expect(find.text(mistyped), findsNothing);
+    expect(find.byType(OutlinedButton), findsNothing);
+  });
+
+  testWidgets('FEAT009 XC18 TC51 Not Found shows the look-alikes too', (
+    tester,
+  ) async {
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, 'INE0O2Z08143');
+    await tester.pumpAndSettle();
+    expect(find.text('Not Found'), findsOneWidget);
+    expect(find.text(found), findsOneWidget);
+    await tester.enterText(isinField, 'INE');
+    await tester.pump();
+    expect(find.text('Not Found'), findsOneWidget);
+    expect(find.byType(OutlinedButton), findsNothing);
+  });
+
+  testWidgets('FEAT009 XC18 TC52 look-alikes at 200 % on 320 dp', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(320, 640)
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, 'INE015X07125');
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('INE0I5X07125'), findsOneWidget);
   });
 }

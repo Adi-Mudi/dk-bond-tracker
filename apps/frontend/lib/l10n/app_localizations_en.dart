@@ -120,6 +120,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter the 12-character ISIN, for example INE601U07236.';
 
   @override
+  String get isinMistyped =>
+      'This ISIN has a typing mistake. Check each letter and number.';
+
+  @override
+  String get didYouMean => 'Did you mean? Tap the right one.';
+
+  @override
+  String hintPlace(int place, String meant, String typed) {
+    return 'Character $place: $meant, not $typed';
+  }
+
+  @override
+  String signLetter(String sign) {
+    return 'letter $sign';
+  }
+
+  @override
+  String signNumber(String sign) {
+    return 'number $sign';
+  }
+
+  @override
   String get fetch => 'Fetch';
 
   @override

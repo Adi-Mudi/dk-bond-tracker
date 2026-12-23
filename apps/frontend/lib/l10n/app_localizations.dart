@@ -292,6 +292,36 @@ abstract class AppLocalizations {
   /// **'Enter the 12-character ISIN, for example INE601U07236.'**
   String get isinInvalid;
 
+  /// Under the ISIN field when it has 12 characters and the last digit does not fit
+  ///
+  /// In en, this message translates to:
+  /// **'This ISIN has a typing mistake. Check each letter and number.'**
+  String get isinMistyped;
+
+  /// Above the ISINs that differ from the typed one by one character that looks alike
+  ///
+  /// In en, this message translates to:
+  /// **'Did you mean? Tap the right one.'**
+  String get didYouMean;
+
+  /// Under a suggested ISIN: which character is different
+  ///
+  /// In en, this message translates to:
+  /// **'Character {place}: {meant}, not {typed}'**
+  String hintPlace(int place, String meant, String typed);
+
+  /// Part of hintPlace: a letter
+  ///
+  /// In en, this message translates to:
+  /// **'letter {sign}'**
+  String signLetter(String sign);
+
+  /// Part of hintPlace: a digit
+  ///
+  /// In en, this message translates to:
+  /// **'number {sign}'**
+  String signNumber(String sign);
+
   /// Add form: button
   ///
   /// In en, this message translates to:

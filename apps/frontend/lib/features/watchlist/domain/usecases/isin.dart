@@ -2,8 +2,11 @@ final _form = RegExp(r'^[A-Z]{2}[A-Z0-9]{9}[0-9]$');
 
 String cleanIsin(String typed) =>
     typed.replaceAll(RegExp(r'\s'), '').toUpperCase();
+
+bool hasIsinForm(String isin) => _form.hasMatch(isin);
+
 bool isValidIsin(String isin) {
-  if (!_form.hasMatch(isin)) return false;
+  if (!hasIsinForm(isin)) return false;
   final digits = [
     for (final sign in isin.split(''))
       ...'${int.parse(sign, radix: 36)}'.split('').map(int.parse),

@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 
+const clearSigns = [FontFeature('ss02'), FontFeature.slashedZero()];
+
 class AppTextField extends StatefulWidget {
   const AppTextField({
     required this.controller,
@@ -68,7 +70,9 @@ class _AppTextFieldState extends State<AppTextField> {
       inputFormatters: [if (widget.capitals) const CapitalLetters()],
       textInputAction: widget.action,
       scrollPadding: const EdgeInsets.all(AppSize.fabBottom),
-      style: AppText.help,
+      style: widget.capitals
+          ? AppText.help.copyWith(fontFeatures: clearSigns)
+          : AppText.help,
       decoration: InputDecoration(
         filled: true,
         fillColor: AppColor.canvas,

@@ -6,8 +6,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:app/features/watchlist/data/repositories/isin_lookup_repository.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/usecases/isin.dart';
+import 'package:app/features/watchlist/domain/usecases/look_alikes.dart';
 
-enum LookupStage { idle, invalid, checking, found, notFound, offline, waiting }
+enum LookupStage {
+  idle,
+  invalid,
+  mistyped,
+  checking,
+  found,
+  notFound,
+  offline,
+  waiting,
+}
 
 @immutable
 class LookupView {
@@ -16,12 +26,14 @@ class LookupView {
     this.facts,
     this.wait = 0,
     this.left = 0,
+    this.hints = const [],
   });
 
   final LookupStage stage;
   final BondFacts? facts;
   final int wait;
   final int left;
+  final List<LookAlike> hints;
 
   bool get canFetch =>
       stage != LookupStage.checking && stage != LookupStage.waiting;
@@ -40,7 +52,13 @@ class IsinLookupController extends Notifier<LookupView> {
   }
 
   void edited() {
-    if (state.stage == LookupStage.invalid) _show(LookupStage.idle);
+    if (state.stage == LookupStage.notFound && state.hints.isNotEmpty) {
+      return _show(LookupStage.notFound);
+    }
+    if (state.stage == LookupStage.invalid ||
+        state.stage == LookupStage.mistyped) {
+      _show(LookupStage.idle);
+    }
   }
 
   void cleared() {
@@ -53,7 +71,15 @@ class IsinLookupController extends Notifier<LookupView> {
   Future<void> fetch(String typed) async {
     if (!state.canFetch) return;
     final isin = cleanIsin(typed);
-    if (!isValidIsin(isin)) return _show(LookupStage.invalid);
+    if (!hasIsinForm(isin)) return _show(LookupStage.invalid);
+    if (!isValidIsin(isin)) {
+      state = LookupView(
+        stage: LookupStage.mistyped,
+        facts: state.facts,
+        hints: lookAlikes(isin),
+      );
+      return;
+    }
     _show(LookupStage.checking);
     final outcome = await ref.read(isinLookupRepositoryProvider).lookUp(isin);
     if (!ref.mounted) return;
@@ -61,7 +87,10 @@ class IsinLookupController extends Notifier<LookupView> {
       case BondFound(:final facts):
         state = LookupView(stage: LookupStage.found, facts: facts);
       case BondUnknown():
-        state = const LookupView(stage: LookupStage.notFound);
+        state = LookupView(
+          stage: LookupStage.notFound,
+          hints: lookAlikes(isin),
+        );
       case IsinRefused():
         _show(LookupStage.invalid);
       case AskedToWait(:final seconds):

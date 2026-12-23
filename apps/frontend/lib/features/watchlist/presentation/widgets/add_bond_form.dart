@@ -6,6 +6,7 @@ import 'package:app/core/widgets/app_text_field.dart';
 import 'package:app/features/watchlist/domain/usecases/isin.dart';
 import 'package:app/features/watchlist/presentation/state/isin_lookup.dart';
 import 'package:app/features/watchlist/presentation/widgets/bond_facts.dart';
+import 'package:app/features/watchlist/presentation/widgets/isin_hints.dart';
 import 'package:app/features/watchlist/presentation/widgets/lookup_status.dart';
 import 'package:app/l10n/app_localizations.dart';
 
@@ -55,9 +56,11 @@ class AddBondForm extends ConsumerWidget {
                   builder: (context, _) => AppTextField(
                     controller: isin,
                     spokenName: words.isin,
-                    error: view.stage == LookupStage.invalid
-                        ? words.isinInvalid
-                        : null,
+                    error: switch (view.stage) {
+                      LookupStage.invalid => words.isinInvalid,
+                      LookupStage.mistyped => words.isinMistyped,
+                      _ => null,
+                    },
                     capitals: true,
                     action: TextInputAction.search,
                     onChanged: ref.read(isinLookupProvider.notifier).edited,
@@ -80,6 +83,14 @@ class AddBondForm extends ConsumerWidget {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: LookupStatus(view: view, onRetry: () => _fetch(ref)),
+          ),
+          if (view.hints.isNotEmpty) const SizedBox(height: AppSpace.s),
+          IsinHints(
+            hints: view.hints,
+            onUse: (hint) {
+              isin.text = hint;
+              _fetch(ref);
+            },
           ),
           BondFactsView(facts: view.facts),
         ],
