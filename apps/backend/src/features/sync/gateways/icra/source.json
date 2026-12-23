@@ -1,0 +1,61 @@
+{
+  "code": "icra",
+  "name": "ICRA",
+  "enabled": true,
+  "priority": 9,
+  "last_checked": "2026-12-23",
+  "base_url": "https://www.icra.in",
+  "headers": {
+    "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
+    "Accept": "application/json, text/html, */*",
+    "Accept-Language": "en-IN,en;q=0.9",
+    "Referer": "https://www.icra.in/Rating/AllRatingRationales"
+  },
+  "requests_per_minute": 30,
+  "pages": {
+    "companies": {
+      "kind": "json",
+      "path": "/Rating/GetRatingCompanys",
+      "query": {
+        "Term": "{company}"
+      },
+      "read_timeout_s": 20,
+      "max_bytes": 8000000,
+      "keep_minutes": 1440
+    },
+    "company": {
+      "kind": "html",
+      "path": "/Rating/RatingDetails",
+      "query": {
+        "CompanyId": "{id}",
+        "CompanyName": "{company}"
+      },
+      "read_timeout_s": 20
+    }
+  },
+  "fields": {
+    "company_id": "id",
+    "company": "label",
+    "agency": "icra"
+  },
+  "tables": {
+    "columns": {
+      "name": "instrument",
+      "rating": "ratings"
+    },
+    "bond_words": {
+      "debenture": "1",
+      "ncd": "1",
+      "bond": "1",
+      "borrowing programme": "2",
+      "subordinated debt": "3"
+    }
+  },
+  "check": {
+    "isin": "INE836B07881",
+    "company": "SATIN CREDITCARE NETWORK LIMITED",
+    "expect": {
+      "company": "Satin Creditcare Network Limited"
+    }
+  }
+}
