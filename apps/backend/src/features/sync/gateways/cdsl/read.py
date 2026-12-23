@@ -1,0 +1,59 @@
+from decimal import Decimal
+
+from backend.src.features.sync.gateways.config import SourceConfig
+from backend.src.features.sync.gateways.engine import Pages, cell
+from backend.src.features.sync.gateways.tables import read_labels
+from backend.src.features.sync.rules import (
+    SourceFacts,
+    SourceFailed,
+    Subject,
+    cycle,
+    day,
+    minor_units,
+    percent,
+    text,
+)
+
+
+def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | None:
+    summary, details = read_labels(pages["summary"]), read_labels(pages["details"])
+    if config.field("summary_isin") not in summary and config.field("details_isin") not in details:
+        raise SourceFailed("layout_changed", config.field("summary_isin"))
+    in_summary = summary.get(config.field("summary_isin")) == subject.isin
+    if subject.isin in details.get(config.field("details_isin"), ""):
+        return full(details, summary if in_summary else None, subject, config)
+    if not in_summary:
+        return None
+    return SourceFacts(
+        source=config.code,
+        isin=subject.isin,
+        bond_name=text(cell(summary, config, "summary_name")),
+        face_value_minor=minor_units(cell(summary, config, "summary_face")),
+        listing_status=listing(summary, config),
+    )
+
+
+def listing(summary: dict[str, str], config: SourceConfig) -> str:
+    return config.table("listing").get(cell(summary, config, "listing"), "unknown")
+
+
+def full(
+    details: dict[str, str], summary: dict[str, str] | None, subject: Subject, config: SourceConfig
+) -> SourceFacts:
+    rate: Decimal | None = percent(cell(details, config, "coupon"))
+    secured = config.table("security").get(cell(details, config, "security"))
+    lasting = cell(details, config, "perpetual").lower() == "yes"
+    return SourceFacts(
+        source=config.code,
+        isin=subject.isin,
+        company=text(cell(details, config, "company")),
+        bond_name=text(cell(details, config, "bond_name")),
+        series=text(cell(details, config, "series")),
+        secured=None if secured is None else secured == "yes",
+        face_value_minor=minor_units(cell(details, config, "face_value")),
+        coupon_percent=rate,
+        payout_cycle=cycle(cell(details, config, "cycle")),
+        start_on=day(cell(details, config, "start_on")),
+        maturity_on=None if lasting else day(cell(details, config, "maturity_on")),
+        listing_status=listing(summary, config) if summary else None,
+    )

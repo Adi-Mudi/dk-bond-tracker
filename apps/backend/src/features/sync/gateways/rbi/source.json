@@ -1,0 +1,37 @@
+{
+  "code": "rbi",
+  "name": "RBI",
+  "enabled": true,
+  "priority": 11,
+  "last_checked": "2026-12-23",
+  "base_url": "https://rbi.org.in",
+  "headers": {
+    "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
+    "Accept": "application/rss+xml, text/xml, */*",
+    "Accept-Language": "en-IN,en;q=0.9",
+    "Referer": "https://www.rbi.org.in/"
+  },
+  "requests_per_minute": 10,
+  "pages": {
+    "press": {
+      "kind": "xml",
+      "path": "/pressreleases_rss.xml",
+      "keep_minutes": 60
+    },
+    "notifications": {
+      "kind": "xml",
+      "path": "/notifications_rss.xml",
+      "keep_minutes": 60
+    }
+  },
+  "fields": {
+    "link_start": "https://www.rbi.org.in/"
+  },
+  "tables": {},
+  "check": {
+    "isin": "INE053F09EO6",
+    "expect": {
+      "source": "rbi"
+    }
+  }
+}
