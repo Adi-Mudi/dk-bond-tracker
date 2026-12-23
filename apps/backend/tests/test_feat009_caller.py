@@ -5,8 +5,8 @@ import time
 
 import httpx
 import pytest
-from backend.src.features.sync.gateways import client
-from backend.src.features.sync.gateways.client import Caller, Deadline
+from backend.src.features.sync.gateways import FOLDER, client
+from backend.src.features.sync.gateways.client import DEADLINE_S, Caller, Deadline
 from backend.src.features.sync.rules import SourceFailed
 from sources import JSON, Website, engine, reply
 
@@ -259,3 +259,20 @@ def test_FEAT009_a_refusal_also_stops_the_call_that_is_already_waiting():
 def test_FEAT009_a_passed_deadline_is_a_timeout_not_a_speed_limit():
     (failure,), site = call(lambda request: reply({}), seconds=0)
     assert (failure.kind, len(site.calls)) == ("timeout", 0)
+
+
+@pytest.mark.parametrize("name", sorted(folder.parent.name for folder in FOLDER.glob("*/source.json")))
+def test_FEAT009_a_silent_page_leaves_time_for_a_second_try(name):
+    for page in engine(name).config.pages.values():
+        assert 2 * page.read_timeout_s + 5 <= DEADLINE_S
+
+
+def test_FEAT009_a_page_that_hangs_once_answers_at_the_second_try():
+    def answer(request):
+        if len(site.calls) == 1:
+            raise httpx.ReadTimeout("silent", request=request)
+        return reply({})
+
+    site = Website(answer)
+    assert Caller(httpx.MockTransport(site)).get(CONFIG, PAGE, {"isin": "A"}, Deadline(5)).status == 200
+    assert len(site.calls) == 2

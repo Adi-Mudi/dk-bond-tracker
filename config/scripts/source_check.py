@@ -26,6 +26,14 @@ def saving(caller_type, folder):
     return SavingCaller
 
 
+class CallTimes(logging.Handler):
+    def emit(self, record):
+        call = getattr(record, "fields", {})
+        if record.getMessage() == "outbound_call":
+            seconds = call["durationMs"] / 1000
+            print(f"  call {call['pathTemplate']}: try {call['attempt']}, status {call['status']}, {seconds:.1f}s")
+
+
 def main():
     from backend.src.features.sync.gateways import load_engines
     from backend.src.features.sync.gateways.client import Caller
@@ -38,7 +46,10 @@ def main():
     given = words.parse_args()
     if given.save:
         Caller = saving(Caller, ROOT / "tmp/source-check")
-    logging.getLogger("engine").addHandler(logging.NullHandler())
+    log = logging.getLogger("engine")
+    log.addHandler(CallTimes())
+    log.setLevel(logging.INFO)
+    log.propagate = False
     found = load_engines()
     names = [given.source]
     if given.source == "all":

@@ -73,7 +73,7 @@ def page(name: str, row: Mapping[str, Any], base_url: str) -> Page:
         {str(k): str(v) for k, v in row.get("query", {}).items()},
         kind,
         base.rstrip("/"),
-        float(row.get("read_timeout_s", 30 if is_file else 10)),
+        float(row.get("read_timeout_s", 12 if is_file else 10)),
         min(int(row.get("max_bytes", MAX_FILE_BYTES if is_file else MAX_BYTES)), MAX_FILE_BYTES),
         int(row.get("keep_minutes", 0)),
     )
