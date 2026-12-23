@@ -1,0 +1,69 @@
+import datetime as dt
+import re
+from collections.abc import Mapping
+from decimal import Decimal
+
+from backend.src.features.sync.gateways.config import SourceConfig
+from backend.src.features.sync.gateways.engine import Pages, cell, rows
+from backend.src.features.sync.rules import SourceFacts, SourceFailed, Subject, text
+
+DATE = re.compile(r"(?<!UPTO)(?<!UPTO )(?<![\d.])(\d{2})\s?([A-Z]{2,3})\s?(\d{2})(?![A-Z0-9])")
+RATE = re.compile(r"(?<![\w./-])(\d{1,2}\.\d{1,4})(?=%|\s|NCD|BD|$)")
+WHOLE_RATE = re.compile(
+    r"(?<!SR )(?<!TR )(?<!SERIES )(?<!TRANCHE )(?<!OPT )(?<!OP )(?<![\w./-])(\d{1,2})%? (?:RR )?(?:NCD|BD|LOA)\b"
+)
+FACE = re.compile(r"FV\s*RS\.?\s*(\d+(?:\.\d+)?)\s*(LAC|LAKH|CR)?")
+
+
+def maturity(description: str, months: Mapping[str, str], government: bool) -> dt.date | None:
+    found = []
+    for day, month, year in DATE.findall(description):
+        if month not in months or (government and month == "JN" and day != "31"):
+            continue
+        try:
+            found.append(dt.date(2000 + int(year), int(months[month]), int(day)))
+        except ValueError:
+            continue
+    return max(found, default=None)
+
+
+def coupon(description: str) -> Decimal | None:
+    words = FACE.sub(" ", description)
+    found = {Decimal(one) for one in RATE.findall(words) or WHOLE_RATE.findall(words)}
+    return found.pop() if len(found) == 1 else None
+
+
+def face_value(description: str, amounts: Mapping[str, str]) -> int | None:
+    match = FACE.search(description)
+    return int(Decimal(match.group(1)) * int(amounts[match.group(2) or ""]) * 100) if match else None
+
+
+def issuer_type(kind: str, description: str, kinds: Mapping[str, str]) -> str | None:
+    found = next((name for word, name in kinds.items() if word in kind), None)
+    return "corporate_bond" if found == "ncd" and re.search(r"\b[OC]CD\b", description) else found
+
+
+def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | None:
+    if not isinstance(pages["search"], Mapping) or not isinstance(pages["search"].get("data"), list):
+        raise SourceFailed("layout_changed", config.field("records"))
+    records = rows(pages, config, "records")
+    record = next((row for row in records if cell(row, config, "isin") == subject.isin), None)
+    if record is None:
+        return None
+    company = text(cell(record, config, "company"))
+    if company is None:
+        raise SourceFailed("layout_changed", config.field("company"))
+    kind = (text(cell(record, config, "kind")) or "").upper()
+    name = text(cell(record, config, "description")) or ""
+    description = name.upper().removeprefix(company.upper())
+    government = "GOVERNMENT" in kind or subject.isin[2].isdigit()
+    return SourceFacts(
+        source=config.code,
+        isin=subject.isin,
+        company=company,
+        bond_name=name or None,
+        issuer_type=issuer_type(kind, description, config.table("kinds")),
+        face_value_minor=face_value(description, config.table("amounts")),
+        coupon_percent=coupon(description),
+        maturity_on=maturity(description, config.table("months"), government),
+    )
