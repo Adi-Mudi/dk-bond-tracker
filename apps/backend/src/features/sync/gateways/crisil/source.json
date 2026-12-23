@@ -1,0 +1,59 @@
+{
+  "code": "crisil",
+  "name": "CRISIL",
+  "enabled": true,
+  "priority": 5,
+  "last_checked": "2026-12-23",
+  "base_url": "https://www.crisilratings.com",
+  "headers": {
+    "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
+    "Accept": "application/json, text/html, */*",
+    "Accept-Language": "en-IN,en;q=0.9",
+    "Referer": "https://www.crisilratings.com/en/home/our-business/ratings/credit-ratings-list.html"
+  },
+  "requests_per_minute": 30,
+  "pages": {
+    "company": {
+      "kind": "json",
+      "path": "/bin/crisil/listing/rating_sme_listing_service.json",
+      "query": {
+        "cmd": "RR",
+        "start": "0",
+        "limit": "100",
+        "filters": "{filters}"
+      }
+    },
+    "document": {
+      "kind": "html",
+      "path": "/mnt/winshare/Ratings/RatingList/RatingDocs/{file}",
+      "max_bytes": 8000000,
+      "read_timeout_s": 20
+    }
+  },
+  "fields": {
+    "companies": "docs",
+    "company": "companyName",
+    "file": "ratingFileName",
+    "rated_on": "ratingDate",
+    "company_filter": "company_name",
+    "agency": "crisil"
+  },
+  "tables": {
+    "columns": {
+      "isin": "isin",
+      "start_on": "date of allotment",
+      "rate": "coupon",
+      "maturity_on": "maturity",
+      "rating": "rating"
+    }
+  },
+  "check": {
+    "isin": "INE721A07NU1",
+    "company": "SHRIRAM FINANCE LIMITED",
+    "expect": {
+      "company": "Shriram Finance Limited",
+      "coupon_percent": "9.03",
+      "maturity_on": "2028-07-12"
+    }
+  }
+}
