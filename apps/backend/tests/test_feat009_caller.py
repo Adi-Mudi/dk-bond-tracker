@@ -1,0 +1,142 @@
+import gzip
+import time
+
+import httpx
+import pytest
+from backend.src.features.sync.gateways import client
+from backend.src.features.sync.gateways.client import Caller, Deadline
+from backend.src.features.sync.rules import SourceFailed
+from sources import JSON, Website, engine, reply
+
+CONFIG = engine("indiabondinfo").config
+PAGE = CONFIG.pages["issuer"]
+
+
+def call(answer, seconds=30.0, times=1):
+    site = Website(answer)
+    caller = Caller(httpx.MockTransport(site))
+    results = []
+    for _ in range(times):
+        try:
+            results.append(caller.get(CONFIG, PAGE, {"isin": "INE053F09EO6"}, Deadline(seconds)).status)
+        except SourceFailed as failure:
+            results.append(failure)
+    return results, site
+
+
+def fail(error):
+    def answer(request):
+        raise error("no", request=request)
+
+    return answer
+
+
+@pytest.mark.parametrize(
+    ("error", "kind"),
+    [
+        (httpx.ConnectError, "unreachable"),
+        (httpx.ConnectTimeout, "unreachable"),
+        (httpx.ReadError, "unreachable"),
+        (httpx.ReadTimeout, "timeout"),
+    ],
+)
+def test_FEAT009_a_network_fault_is_tried_three_times(error, kind):
+    (failure,), site = call(fail(error))
+    assert (failure.kind, len(site.calls)) == (kind, 3)
+
+
+@pytest.mark.parametrize(("status", "calls"), [(500, 1), (501, 1), (502, 3), (503, 3), (504, 3)])
+def test_FEAT009_a_website_that_is_down_is_a_server_error(status, calls):
+    (failure,), site = call(lambda request: httpx.Response(status))
+    assert (failure.kind, len(site.calls)) == ("server_error", calls)
+
+
+def test_FEAT009_a_website_that_comes_back_answers():
+    answers = iter([httpx.Response(503), httpx.Response(502), reply({})])
+    (status,), site = call(lambda request: next(answers))
+    assert (status, len(site.calls)) == (200, 3)
+
+
+@pytest.mark.parametrize("status", [401, 403, 418])
+def test_FEAT009_a_refusal_stops_the_website_for_a_day(status, log_lines):
+    (first, second), site = call(lambda request: httpx.Response(status), times=2)
+    assert (first.kind, second.kind, len(site.calls)) == ("blocked", "blocked", 1)
+    assert 86_000 < second.retry_after <= 86_400
+    assert '"event": "source_blocked"' in log_lines()
+
+
+def test_FEAT009_a_block_page_that_says_ok_is_blocked():
+    page = b"<html><title>Access Denied</title></html>"
+    (failure,), _ = call(lambda request: httpx.Response(200, content=page, headers={"Content-Type": "text/html"}))
+    assert failure.kind == "blocked"
+
+
+@pytest.mark.parametrize("status", [400, 404, 410])
+def test_FEAT009_a_moved_page_is_layout_changed(status):
+    (failure,), site = call(lambda request: httpx.Response(status))
+    assert (failure.kind, len(site.calls)) == ("layout_changed", 1)
+
+
+def test_FEAT009_a_page_of_another_type_is_layout_changed():
+    page = {"content": b"<html>new site</html>", "headers": {"Content-Type": "text/html"}}
+    (failure,), _ = call(lambda request: httpx.Response(200, **page))
+    assert (failure.kind, failure.field) == ("layout_changed", "content type")
+
+
+@pytest.mark.parametrize("packed", [False, True])
+def test_FEAT009_a_huge_answer_is_dropped(packed):
+    body = b" " * (client.MAX_BYTES + 1)
+    headers = {**JSON, "Content-Encoding": "gzip"} if packed else JSON
+    content = gzip.compress(body) if packed else body
+    (failure,), _ = call(lambda request: httpx.Response(200, content=content, headers=headers))
+    assert (failure.kind, failure.field) == ("layout_changed", "size")
+
+
+@pytest.mark.parametrize(
+    "target",
+    ["http://www.indiabondinfo.nsdl.com/x", "https://example.org/x", "https://www.indiabondinfo.nsdl.com:8443/x"],
+)
+def test_FEAT009_a_redirect_to_an_address_that_is_not_approved_is_not_followed(target):
+    (failure,), site = call(lambda request: httpx.Response(302, headers={"Location": target}))
+    assert (failure.kind, len(site.calls)) == ("config_error", 1)
+
+
+def test_FEAT009_three_redirects_are_followed_and_not_a_fourth():
+    (failure,), site = call(lambda request: httpx.Response(302, headers={"Location": "/again"}))
+    assert (failure.kind, len(site.calls)) == ("layout_changed", 4)
+
+
+def test_FEAT009_a_short_wait_is_waited_out(quick_waits):
+    answers = iter([httpx.Response(429, headers={"Retry-After": "2"}), reply({})])
+    (status,), site = call(lambda request: next(answers))
+    assert (status, len(site.calls)) == (200, 2)
+    assert 2 in quick_waits
+
+
+@pytest.mark.parametrize(("header", "wait"), [("45", 45), (None, 60), ("259200", 86_400), ("not a date", 60)])
+def test_FEAT009_a_long_wait_is_given_back_and_no_call_is_made_meanwhile(header, wait):
+    headers = {"Retry-After": header} if header else {}
+    (first, second), site = call(lambda request: httpx.Response(429, headers=headers), times=2)
+    assert (first.kind, first.retry_after) == ("rate_limited", wait)
+    assert second.kind == "rate_limited" and len(site.calls) == 1
+
+
+def test_FEAT009_the_third_refusal_for_speed_is_a_block():
+    (failure,), site = call(lambda request: httpx.Response(429, headers={"Retry-After": "1"}))
+    assert (failure.kind, len(site.calls)) == ("blocked", 3)
+
+
+def test_FEAT009_the_speed_limit_of_the_configuration_file_holds():
+    limit = CONFIG.requests_per_minute
+    results, site = call(lambda request: reply({}), times=limit + 1)
+    assert results[:limit] == [200] * limit and len(site.calls) == limit
+    assert results[limit].kind == "rate_limited" and 0 < results[limit].retry_after <= 60
+
+
+def test_FEAT009_a_late_website_is_left_at_the_deadline():
+    gate = __import__("threading").Event()
+    started = time.monotonic()
+    (failure,), _ = call(lambda request: (gate.wait(5), reply({}))[1], seconds=0.3)
+    took = time.monotonic() - started
+    gate.set()
+    assert failure.kind == "timeout" and took < 1.0
