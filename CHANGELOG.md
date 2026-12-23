@@ -4,6 +4,21 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-23 — 2.4.0+first-start-and-the-old-app
+
+### Changed
+
+- engine: the first start fits 10 s on the phone (FEAT-236) (492a7916)
+
+### Added
+
+- engine: first start and the old app's data (FEAT-236) (26f7317e)
+
+### Fixed
+
+- engine: audit round 2 minors of the first start (bcf69ace)
+- engine: unreadable old values never stop the first start (4859cf7d)
+
 ## [2.3.1] - 2026-12-22 — 2.3.1+repair-round-2-of-the-feat
 
 ### Fixed
