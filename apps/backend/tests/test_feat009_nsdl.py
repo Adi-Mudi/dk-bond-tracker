@@ -52,10 +52,42 @@ def test_FEAT009_every_saved_bond_is_read(bond):
         ("9 NCD PERPETUAL FVRS10LAC LOA UPTO 16DC12", None),
         ("9 NCD 25JN29 FVRS1LAC LOA UPTO: 09JL37", "2029-01-25"),
         ("9 NCD 25XX29 FVRS1LAC", None),
+        ("SR IV ARG25SP81 BR NCD 03NV29 FVRS1LAC", "2029-11-03"),
+        ("SR III ARG25SP116 BR NCD FVRS1LAC", None),
+        ("STRPP-M 8.8493 BD25MR28FVRS1LAC LOAUPTO03JU10", "2028-03-25"),
+        ("SR-BBB 8.5 NCD19MY27FVRS10LACLOAUPTO11JU17", "2027-05-19"),
+        ("12 NCD 11JN2027 FVRS1LAC", "2027-01-11"),
     ],
 )
 def test_FEAT009_the_maturity_codes(words, ends):
     assert described(words).maturity_on == (dt.date.fromisoformat(ends) if ends else None)
+
+
+@pytest.mark.parametrize(
+    ("isin", "words", "kind"),
+    [
+        ("INE2V2U15015", "SERIES A1 PTC 30APR2026", "sdi"),
+        ("INE33W715235", "202611PTC23 PTC 02DEC26", "sdi"),
+        ("INE22CX18031", "SECURITY RECEIPT SERIES III 06OCT25", None),
+        ("INE607Z18015", "SECURITY RCEIPTS 30DC17", None),
+    ],
+)
+def test_FEAT009_a_name_with_the_issue_date_gives_no_maturity(isin, words, kind):
+    facts = described(words, isin=isin, kind="OTHER")
+    assert (facts.maturity_on, facts.issuer_type) == (None, kind)
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
+        "SR BT MTH SCHEME 2 RR NCD 27DC23 FVRS1000",
+        "SR-PDI 18 RR LOA PERPETUAL FVRS10LAC",
+        "12 RR NCD PERPETUAL FVRS5LAC LOA UPTO 16DC12",
+        "SR XXIII OP X 11. 5 NCD 11AP31 FVRS1000",
+    ],
+)
+def test_FEAT009_a_number_that_may_not_be_the_coupon_gives_no_coupon(words):
+    assert described(words).coupon_percent is None
 
 
 @pytest.mark.parametrize(("day", "ends"), [("07", None), ("31", "2036-01-31")])

@@ -18,7 +18,8 @@ Gives by company and ISIN: coupon, start, maturity, rating with outlook and date
 
 ## Known behaviour
 
-- The company list is searched by name; its newest own document holds a table of all bonds with their ISIN.
+- The company list is searched by name; each own document holds a table of bonds with their ISIN. The engine starts with
+  the newest and goes back until it finds the bond, at most `limits.documents` documents.
 - An empty answer means that CRISIL does not know the name.
 - Documents of trusts carry the name of the company too. The engine takes the document named after the company.
 - A document can be 1.5 MB.

@@ -244,3 +244,33 @@ def test_FEAT237_a_release_that_only_speaks_of_the_bond_is_passed_over():
     )
     assert facts is None
     assert sum("GetPressreleaseData" in str(call.url) for call in site.calls) == 3
+
+
+def crisil_with_many_documents(holding):
+    row = next(
+        one for one in json.loads(body("crisil", "company.json"))["docs"] if "Trust" not in one["ratingFileName"]
+    )
+    dates = [f"{month} 1, 2026" for month in ("Jan", "Mar", "Feb", "Jun", "May", "Apr", "Aug", "Jul")]
+    rows = [row | {"ratingFileName": f"ShriramFinanceLimited_{date[:3]}.html", "ratingDate": date} for date in dates]
+    other = body("crisil", "document.html").replace(b"INE721A07NU1", b"INE000A00000")
+
+    def answer(request):
+        if "RatingDocs" not in str(request.url):
+            return httpx.Response(200, json={"docs": rows})
+        page = body("crisil", "document.html") if holding in str(request.url) else other
+        return httpx.Response(200, content=page, headers={"Content-Type": "text/html"})
+
+    return answer
+
+
+def test_FEAT237_crisil_looks_in_older_documents_until_it_finds_the_bond():
+    facts, site = ask("crisil", SHRIRAM, crisil_with_many_documents("Jun"))
+    assert [str(call.url)[-8:-5] for call in site.calls[1:]] == ["Aug", "Jul", "Jun"]
+    assert facts.ratings[0].grade == "AAA"
+    assert facts.ratings[0].rated_on == dt.date(2026, 6, 1)
+
+
+def test_FEAT237_crisil_stops_after_the_set_number_of_documents():
+    facts, site = ask("crisil", SHRIRAM, crisil_with_many_documents("Jan"))
+    assert facts is None
+    assert len(site.calls) == 1 + int(engine("crisil").config.table("limits")["documents"])

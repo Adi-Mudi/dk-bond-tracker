@@ -4,6 +4,7 @@ import re
 from typing import Any
 
 from backend.src.features.sync.gateways.engine import Pages, Session, cell, find_companies, pick
+from backend.src.features.sync.gateways.tables import named_rows, rows_of_bond
 from backend.src.features.sync.rules import Subject, day
 
 
@@ -24,5 +25,12 @@ def fetch(subject: Subject, session: Session) -> Pages | None:
     own = [
         row for row in found if squeezed(cell(row, config, "file")).startswith(squeezed(cell(row, config, "company")))
     ]
-    row = max(own or found, key=lambda one: day(cell(one, config, "rated_on")) or dt.date.min)
-    return {"row": row, "document": session.text("document", file=cell(row, config, "file"))}
+    newest = sorted(own or found, key=lambda one: day(cell(one, config, "rated_on")) or dt.date.min, reverse=True)
+    for row in newest[: int(config.table("limits")["documents"])]:
+        document = session.text("document", file=cell(row, config, "file"))
+        if not document or subject.isin not in document:
+            continue
+        listed = list(named_rows(document, config.table("columns")))
+        if not listed or rows_of_bond(listed, subject.isin):
+            return {"row": row, "document": document}
+    return None
