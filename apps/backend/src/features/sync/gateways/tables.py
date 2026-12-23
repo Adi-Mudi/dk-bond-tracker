@@ -1,0 +1,92 @@
+from collections.abc import Iterator, Mapping
+from html.parser import HTMLParser
+
+CELLS = {"td", "th"}
+
+
+class TableReader(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.tables: list[list[list[str]]] = []
+        self._open: list[list[list[str]]] = []
+        self._writing = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "table":
+            self._open.append([])
+            self.tables.append(self._open[-1])
+        elif self._open and tag == "tr":
+            self._open[-1].append([])
+        elif self._open and tag in CELLS:
+            if not self._open[-1]:
+                self._open[-1].append([])
+            self._open[-1][-1].append("")
+            self._writing = True
+        elif tag in ("br", "p", "div"):
+            self.handle_data(" ")
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "table" and self._open:
+            self._open.pop()
+            self._writing = bool(self._open)
+        elif tag in CELLS:
+            self._writing = False
+
+    def handle_data(self, data: str) -> None:
+        if self._writing and self._open and self._open[-1] and self._open[-1][-1]:
+            self._open[-1][-1][-1] += data
+
+
+def read_tables(page: str) -> list[list[list[str]]]:
+    reader = TableReader()
+    reader.feed(page)
+    reader.close()
+    return [[[" ".join(cell.split()) for cell in row] for row in table] for table in reader.tables]
+
+
+def named_rows(page: str, columns: Mapping[str, str]) -> Iterator[dict[str, str]]:
+    for table in read_tables(page):
+        places: dict[str, int] = {}
+        for row in table:
+            heads = [cell.lower() for cell in row]
+            found = {
+                name: next(i for i, head in enumerate(heads) if words in head)
+                for name, words in columns.items()
+                if any(words in head for head in heads)
+            }
+            if len(found) == len(columns):
+                places = found
+            elif places and len(row) > max(places.values()):
+                yield {name: row[place] for name, place in places.items()}
+
+
+class LabelReader(HTMLParser):
+    def __init__(self, tag: str) -> None:
+        super().__init__(convert_charrefs=True)
+        self.values: dict[str, str] = {}
+        self._tag = tag
+        self._depth = 0
+        self._name = ""
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == self._tag:
+            self._depth += 1
+            if self._depth == 1:
+                self._name = dict(attrs).get("id") or ""
+                if self._name:
+                    self.values.setdefault(self._name, "")
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == self._tag and self._depth:
+            self._depth -= 1
+
+    def handle_data(self, data: str) -> None:
+        if self._depth and self._name:
+            self.values[self._name] += data
+
+
+def read_labels(page: str, tag: str = "span") -> dict[str, str]:
+    reader = LabelReader(tag)
+    reader.feed(page)
+    reader.close()
+    return {name: " ".join(value.split()) for name, value in reader.values.items()}
