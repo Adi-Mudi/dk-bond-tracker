@@ -1,0 +1,76 @@
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+CHECK = os.path.join(ROOT, "tools", "build-plan", "check_feature_checklists.py")
+RECORD = "docs/build/features/FEAT-009/contract-build.json"
+
+
+def drop_row(d):
+    d["items"].pop()
+
+
+def cut_reason(d):
+    next(r for r in d["items"] if r["status"] == "partial")["note"] = ""
+
+
+def bad_status(d):
+    d["items"][0]["status"] = "done"
+
+
+def lost_evidence(d):
+    d["items"][0]["evidence"] = ["docs/build/no-such-file.json"]
+
+
+def wrong_counts(d):
+    d["counts"]["pass"] += 1
+
+
+def wrong_checklist(d):
+    d["checklist"] = "tools/checklists/implementation/08_db-build.json"
+
+
+class FeatureChecklistCheck(unittest.TestCase):
+    def run_on(self, change):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as tmp:
+            for part in ("tools/checklists/implementation", "docs/build/features"):
+                shutil.copytree(os.path.join(ROOT, part), os.path.join(tmp, part))
+            records = [os.path.join(dp, n) for dp, _, ns in os.walk(os.path.join(ROOT, "docs/build/features")) for n in ns]
+            for f in {e.split("#")[0] for rec in records for r in json.load(open(rec, encoding="utf-8"))["items"] for e in r["evidence"]}:
+                src, dst = os.path.join(ROOT, f), os.path.join(tmp, f)
+                if os.path.exists(dst):
+                    continue
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                (shutil.copytree if os.path.isdir(src) else shutil.copy)(src, dst)
+            if change:
+                p = os.path.join(tmp, RECORD)
+                d = json.load(open(p, encoding="utf-8"))
+                change(d)
+                json.dump(d, open(p, "w", encoding="utf-8"))
+            return subprocess.run([sys.executable, CHECK, "--root", tmp], capture_output=True, text=True)
+
+    def test_real_records_pass(self):
+        out = subprocess.run([sys.executable, CHECK], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stdout)
+
+    def test_clean_copy_passes(self):
+        out = self.run_on(None)
+        self.assertEqual(out.returncode, 0, out.stdout)
+
+    def test_planted_mistakes_fail(self):
+        plants = {drop_row: "rows are not the points", cut_reason: "without a reason", bad_status: "unknown status",
+                  lost_evidence: "does not exist", wrong_counts: "counts are", wrong_checklist: "do not match"}
+        for change, message in plants.items():
+            with self.subTest(change.__name__):
+                out = self.run_on(change)
+                self.assertEqual(out.returncode, 1)
+                self.assertIn(message, out.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

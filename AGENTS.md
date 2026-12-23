@@ -120,12 +120,14 @@ Review of these rules: every 90 days, next 2027-03-20.
 
 ## Feature sequence (developer ruling 2026-12-22 — STRICT)
 
-One feature at a time, in the order of `docs/build/feature-order.json`. Each feature runs these 5 steps (kit steps 7–18 of `tools/implementation-flow-checklist.json`):
-1. **Plan** (kit 7–9): spec, issue, tests first, contract, database change; checked by Kimi and AGY; documents only, the AI merges into `feat`. No stop.
-2. **Engine** (kit 10–13): all engine code until every engine test is green. No stop.
-3. **Front end** (kit 14–16): built live on the Developer's phone. **Stop 1:** the Developer approves the screens; changes are fixed and shown again. A feature with no screen skips this step.
-4. **Full testing** (kit 17): all tests, the kit checklists, the audits, the whole feature against its plan. No stop.
-5. **Feature complete** (kit 18): **Stop 2:** the Developer verifies the feature on the phone; the yes merges the code; then the next feature starts at step 1.
+One feature at a time, in the order of `docs/build/feature-order.json`. Each feature runs these 5 steps (kit steps 7–18 of `tools/implementation-flow-checklist.json`); each step also passes its full kit checklists of `tools/checklists/implementation/` (kit work order 7–14, Developer ruling 2026-12-23), one record per checklist per feature in `docs/build/features/FEAT-NNN/`:
+1. **Plan** (kit 7–9): spec, issue, tests first, contract, database change. Checklists: Build Order › Agent Tasks, Contract Build, DB Build. Checked by Kimi and AGY; documents only, the AI merges into `feat`. No stop.
+2. **Engine** (kit 10–13): all engine code until every engine test is green. Checklist: BE Build. No stop.
+3. **Front end** (kit 14–16): built live on the Developer's phone. Checklist: FE Build. **Stop 1:** the Developer approves the screens; changes are fixed and shown again. A feature with no screen skips this step.
+4. **Full testing** (kit 17): all tests, the audits, the whole feature against its plan. Checklists: Contract Verification, Build Order › Per-feature Checklist. No stop.
+5. **Feature complete** (kit 18): checklist Build Gate (Definition of Done). **Stop 2:** the Developer verifies the feature on the phone; the yes merges the code; then the next feature starts at step 1.
+
+In a checklist record, a point that is set once for the project points to the project's answer; points that do not fit the feature are n/a in groups with the reason; the auditors check the feature's own points.
 
 Only these 2 stops per feature; questions wait for the next stop. While the Developer checks a stop, the AI plans the next feature. Anything that needs sudo is given to the Developer as a command.
 
