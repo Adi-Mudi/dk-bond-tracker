@@ -18,6 +18,8 @@ Gives by ISIN: company, name, series, secured, face value, coupon, payment cycle
 
 ## Known behaviour
 
-- Built and tested with saved pages of 2026-12-15. The live check is run by the Developer.
+- The live check is run by the Developer.
+- Since December 2026 the details page answers with a search form that loads a reCAPTCHA. The engine does not go around it.
+  It reads company, coupon and maturity from the short page. If the details page answers again, it is used again.
 - The website refuses AI assistants in its robots.txt. An assistant must not run the live check.
 - Every value has its own label name in the page. The names are under `fields` in `source.json`.

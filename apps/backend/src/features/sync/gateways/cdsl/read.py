@@ -1,3 +1,5 @@
+import datetime as dt
+import re
 from decimal import Decimal
 
 from backend.src.features.sync.gateways.config import SourceConfig, choose
@@ -14,6 +16,19 @@ from backend.src.features.sync.rules import (
     text,
 )
 
+RATE = re.compile(r"(?<![\d.])\d{1,2}(?:\.\d+)?(?=\s?%)")
+ENDS = re.compile(r"\bRE?D\W*DT\W*(\d{2})\W(\d{2})\W(\d{4})")
+
+
+def coupon_in(name: str) -> Decimal | None:
+    found = {Decimal(rate) for rate in RATE.findall(name)}
+    return found.pop() if len(found) == 1 else None
+
+
+def maturity_in(name: str) -> dt.date | None:
+    found = {day("-".join(parts)) for parts in ENDS.findall(name)}
+    return found.pop() if len(found) == 1 else None
+
 
 def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | None:
     summary, details = read_labels(pages["summary"]), read_labels(pages["details"])
@@ -24,10 +39,14 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
         return full(details, summary if in_summary else None, subject, config)
     if not in_summary:
         return None
+    name = cell(summary, config, "summary_name")
     return SourceFacts(
         source=config.code,
         isin=subject.isin,
-        bond_name=text(cell(summary, config, "summary_name")),
+        company=text(cell(summary, config, "summary_address").partition("\n")[0]),
+        bond_name=text(name),
+        coupon_percent=coupon_in(name.upper()),
+        maturity_on=maturity_in(name.upper()),
         face_value_minor=minor_units(cell(summary, config, "summary_face")),
         listing_status=listing(summary, config),
     )

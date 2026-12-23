@@ -76,6 +76,8 @@ class LabelReader(HTMLParser):
                 self.values.setdefault(name, "")
             elif self._depth:
                 self._depth += 1
+        elif tag == "br":
+            self.handle_data("\n")
 
     def handle_endtag(self, tag: str) -> None:
         if tag == self._tag and self._depth:
@@ -90,4 +92,7 @@ def read_labels(page: str, tag: str = "span") -> dict[str, str]:
     reader = LabelReader(tag)
     reader.feed(page)
     reader.close()
-    return {name: " ".join(value.split()) for name, value in reader.values.items()}
+    return {
+        name: "\n".join(" ".join(line.split()) for line in value.split("\n") if line.strip())
+        for name, value in reader.values.items()
+    }
