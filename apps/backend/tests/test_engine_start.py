@@ -4,6 +4,7 @@ import json
 import logging
 import os
 import re
+import socket
 import sqlite3
 import stat
 import sys
@@ -329,3 +330,16 @@ def test_every_connection_has_the_settings_of_the_design(tmp_path):
     ]
     conn.close()
     assert got == [1, 1, 0, "wal", 1, 5000]
+
+
+def test_a_taken_port_stops_the_start_and_names_the_reason(tmp_path, monkeypatch):
+    with socket.socket() as other:
+        other.bind(("127.0.0.1", 0))
+        other.listen()
+        monkeypatch.setenv("DKBT_DATA_DIR", str(tmp_path))
+        monkeypatch.setenv("DKBT_PORT", str(other.getsockname()[1]))
+        assert main(CHANGELOG) == 4
+    last = json.loads(log_text(tmp_path).splitlines()[-1])
+    assert (last["event"], last["level"], last["key"]) == ("startup_failed", "CRITICAL", "DKBT_PORT")
+    assert (tmp_path / "run/stopped").exists()
+    log.stop()

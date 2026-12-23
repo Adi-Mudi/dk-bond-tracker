@@ -34,6 +34,7 @@ NUMBERS = re.compile(r"\d[\d,.]*\d")
 # The events in use, with the level and the fields of the design (errors-detail.json event_catalog). A test compares them.
 EVENTS = {
     "engine_started": ("INFO", {"appVersion", "buildType", "schemaVersion", "buildCommit", "buildTime"}),
+    "startup_failed": ("CRITICAL", {"key", "excType", "stack"}),
     "db_open_failed": ("CRITICAL", {"excType"}),
     "request_summary": ("INFO", {"operationId", "status", "code", "durationMs"}),
     "validation_rejected": ("INFO", {"operationId", "fields"}),

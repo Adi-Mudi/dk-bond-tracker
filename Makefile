@@ -13,9 +13,9 @@ setup:   ## check the tools and install the locked packages
 	bash config/scripts/setup.sh
 run:     ## run the engine on this computer
 	bash config/scripts/run.sh
-test:    ## all tests: engine, repository, app
-	$(PY) -m pytest -q tests apps/backend/tests
-	$(APP_TEST)
+test:    ## all tests: engine, repository, app; the full log stays in tmp/test-logs/
+	@bash config/scripts/with_log.sh engine $(PY) -m pytest -v tests apps/backend/tests
+	@bash config/scripts/with_log.sh app bash -c '$(APP_TEST) --reporter expanded'
 coverage: ## at least 80% of the lines changed since feat are tested
 	mkdir -p tmp
 	COVERAGE_FILE=tmp/.coverage $(PY) -m pytest -q apps/backend/tests --cov=apps/backend/src --cov-report=json:tmp/engine-coverage.json --cov-report=

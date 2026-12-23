@@ -82,7 +82,7 @@ def main(changelog: Path) -> int:
 
 
 def run(changelog: Path) -> int:
-    from waitress import serve
+    from waitress import create_server
 
     try:
         settings = Settings.from_env()
@@ -96,5 +96,10 @@ def run(changelog: Path) -> int:
     except (migrate.MigrationError, OSError, *maintenance.START_ERRORS) as e:
         log.event("db_open_failed", excType=type(e).__name__)
         return 3
-    serve(app, host=BIND_HOST, port=settings.port, threads=4, ident=None)
+    try:
+        server = create_server(app, host=BIND_HOST, port=settings.port, threads=4, ident=None)
+    except OSError:
+        log.event("startup_failed", key="DKBT_PORT")
+        return 4
+    server.run()
     return 0
