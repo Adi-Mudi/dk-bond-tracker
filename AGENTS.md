@@ -48,10 +48,12 @@ Design changes happen ONLY via `stitch edit screen` on the SAME screen chain —
 ## Dual-Auditor Dispatch Rule (developer ruling 2026-12-06 — STRICT)
 
 EVERY audit checkpoint / brief the developer gives the PM MUST be sent to BOTH auditors, independently, with the SAME brief text:
-1. **AGY** — terminal `t21x` (`agy-setrev`)
-2. **OpenCode** — terminal `t22p`
+1. **Kimi** — terminal name `kimi-audit`
+2. **AGY** — terminal name `agy-audit`
 
-Rules: identical brief; READ-ONLY; separate verdict tags (e.g. `TAG: …` vs `TAG: …-OC`); harvest both reports; combine findings for the developer. Do not run one auditor only. New checkpoints and re-audits after fixes follow the same dual-dispatch rule.
+(Developer 2026-12-22: OpenCode is no longer dispatched.)
+
+Rules: identical brief; READ-ONLY; separate verdict tags (e.g. `TAG-KIMI: …` and `TAG-AGY: …`); harvest both reports; combine findings for the developer. Do not run one auditor only. New checkpoints and re-audits after fixes follow the same dual-dispatch rule.
 
 ## Checklist Audit Loop (developer ruling 2026-12-16 — STRICT, overrides the Q11 efficiency addendum for checklist audits)
 
@@ -121,7 +123,7 @@ Review of these rules: every 90 days, next 2027-03-20.
 ## Feature sequence (developer ruling 2026-12-22 — STRICT)
 
 One feature at a time, in the order of `docs/build/feature-order.json`. Each feature runs these 5 steps (kit steps 7–18 of `tools/implementation-flow-checklist.json`); each step also passes its full kit checklists of `tools/checklists/implementation/` (kit work order 7–14, Developer ruling 2026-12-23), one record per checklist per feature in `docs/build/features/FEAT-NNN/`:
-1. **Plan** (kit 7–9): spec, issue, tests first, contract, database change. Checklists: Build Order › Agent Tasks, Contract Build, DB Build. Checked by Kimi and AGY; documents only, the AI merges into `feat`. No stop.
+1. **Plan** (kit 7–9): spec, issue, tests first, contract, database change. Checklists: Build Order › Agent Tasks, Contract Build, DB Build. Checked by Kimi and AGY; pushed on the current branch, not merged (Developer 2026-12-23: one merge into `feat`, at the Stop 2 yes). No stop.
 2. **Engine** (kit 10–13): all engine code until every engine test is green. Checklist: BE Build. No stop.
 3. **Front end** (kit 14–16): built live on the Developer's phone. Checklist: FE Build. **Stop 1:** the Developer approves the screens; changes are fixed and shown again. A feature with no screen skips this step.
 4. **Full testing** (kit 17): all tests, the audits, the whole feature against its plan. Checklists: Contract Verification, Build Order › Per-feature Checklist. No stop.
