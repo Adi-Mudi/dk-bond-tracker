@@ -13,10 +13,10 @@ Pages = Mapping[str, Any]
 
 
 class Session:
-    def __init__(self, config: SourceConfig, caller: Caller, deadline: Deadline) -> None:
+    def __init__(self, config: SourceConfig, caller: Caller, deadline: Deadline | None = None) -> None:
         self.config = config
         self._caller = caller
-        self._deadline = deadline
+        self._deadline = deadline or Deadline()
 
     def get(self, page: str, **values: str) -> Answer | None:
         if page not in self.config.pages:
@@ -50,7 +50,7 @@ class Engine:
 
     def look_up(self, subject: Subject, caller: Caller, deadline: Deadline | None = None) -> SourceFacts | None:
         try:
-            pages = self.fetch(subject, Session(self.config, caller, deadline or Deadline()))
+            pages = self.fetch(subject, Session(self.config, caller, deadline))
             return None if pages is None else self.read(pages, subject, self.config)
         except (KeyError, IndexError, TypeError, ValueError, AttributeError) as error:
             failure = SourceFailed("layout_changed", type(error).__name__)

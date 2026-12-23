@@ -209,3 +209,38 @@ def test_FEAT237_icra_does_not_take_an_unrated_line():
         b"<table><tr><th>Instrument</th><th>Ratings</th></tr><tr><td>Unrated Bonds</td><td>[ICRA]AAA</td></tr></table>"
     )
     assert ask("icra", SATIN, website("icra", lambda file, b: page if file == "company.html" else b))[0] is None
+
+
+@pytest.mark.parametrize("name", ["crisil", "indiaratings"])
+def test_FEAT237_the_row_of_the_bond_alone_wins_over_a_shared_row(name):
+    file = {"crisil": "document.html", "indiaratings": "release.json"}[name]
+    head = ["ISIN", "Name", "Date of Allotment", "Coupon Rate (%)", "Maturity Date", "Rating"]
+    shared = [f"{SHRIRAM.isin} (incl. INE721A07NX5)", "NCD", "01-Jan-20", "8.00", "01-Jan-30", "CRISIL AA"]
+    alone = [SHRIRAM.isin, "NCD", "01-Jan-20", "9.50", "01-Jan-31", "CRISIL AAA"]
+    cells = ["".join(f"<td>{cell}</td>" for cell in row) for row in (head, shared, alone)]
+    table = "<table>" + "".join(f"<tr>{row}</tr>" for row in cells) + "</table>"
+
+    def crafted(one, content):
+        if one != file:
+            return content
+        return table.encode() if name == "crisil" else json.dumps([{"annexure": table}]).encode()
+
+    facts, _ = ask(name, SHRIRAM, website(name, crafted))
+    assert (facts.coupon_percent, facts.ratings[0].grade) == (Decimal("9.50"), "AAA")
+
+
+def test_FEAT237_a_release_that_only_speaks_of_the_bond_is_passed_over():
+    prose = json.dumps(
+        [
+            {
+                "annexure": "<table><tr><td>ISIN</td><td>Date of Issuance</td><td>Coupon</td><td>Maturity</td>"
+                "<td>Rating</td></tr><tr><td>INE000A00006</td><td>-</td><td>9</td><td>-</td><td>IND A</td></tr>"
+                f"</table><p>{SHRIRAM.isin}</p>"
+            }
+        ]
+    ).encode()
+    facts, site = ask(
+        "indiaratings", SHRIRAM, website("indiaratings", lambda f, b: prose if f == "release.json" else b)
+    )
+    assert facts is None
+    assert sum("GetPressreleaseData" in str(call.url) for call in site.calls) == 3

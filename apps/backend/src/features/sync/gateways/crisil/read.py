@@ -1,6 +1,6 @@
 from backend.src.features.sync.gateways.config import SourceConfig
 from backend.src.features.sync.gateways.engine import Pages, cell
-from backend.src.features.sync.gateways.tables import named_rows
+from backend.src.features.sync.gateways.tables import named_rows, rows_of_bond
 from backend.src.features.sync.rules import (
     Rating,
     SourceFacts,
@@ -20,7 +20,7 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
     bonds = list(named_rows(pages["document"], config.table("columns")))
     if not bonds:
         raise SourceFailed("layout_changed", "columns")
-    found = [bond for bond in bonds if subject.isin in bond["isin"].split()]
+    found = rows_of_bond(bonds, subject.isin)
     if not found:
         return None
     bond = next((one for one in found if grade(one["rating"])), found[0])

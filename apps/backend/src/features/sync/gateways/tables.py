@@ -1,3 +1,4 @@
+import re
 from collections.abc import Iterator, Mapping
 from html.parser import HTMLParser
 
@@ -58,6 +59,11 @@ def named_rows(page: str, columns: Mapping[str, str]) -> Iterator[dict[str, str]
                 places = found
             elif places and len(row) > max(places.values()):
                 yield {name: row[place] for name, place in places.items()}
+
+
+def rows_of_bond(rows: list[dict[str, str]], isin: str) -> list[dict[str, str]]:
+    exact = [row for row in rows if row["isin"].strip(" *#^$@") == isin]
+    return exact or [row for row in rows if re.search(rf"(?<!\w){re.escape(isin)}(?!\w)", row["isin"])]
 
 
 class LabelReader(HTMLParser):

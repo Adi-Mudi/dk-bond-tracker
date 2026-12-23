@@ -4,6 +4,7 @@ from typing import Any
 
 from backend.src.features.sync.gateways.config import SourceConfig
 from backend.src.features.sync.gateways.engine import Pages, Session, cell, find_companies, pick
+from backend.src.features.sync.gateways.tables import named_rows, rows_of_bond
 from backend.src.features.sync.rules import SourceFailed, Subject, without_legal_words
 
 
@@ -31,6 +32,9 @@ def fetch(subject: Subject, session: Session) -> Pages | None:
     releases.sort(key=lambda one: one[0], reverse=True)
     for date, number, issuer in releases[: int(limits["releases"])]:
         bonds = cell(session.json("release", release=number)[0], config, "bonds")
-        if subject.isin in str(bonds):
+        if subject.isin not in str(bonds):
+            continue
+        listed = list(named_rows(bonds, config.table("columns")))
+        if not listed or rows_of_bond(listed, subject.isin):
             return {"issuer": issuer, "bonds": bonds, "released_on": date}
     return None
