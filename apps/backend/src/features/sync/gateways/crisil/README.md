@@ -23,3 +23,5 @@ Gives by company and ISIN: coupon, start, maturity, rating with outlook and date
 - Documents of trusts carry the name of the company too. The engine takes the document named after the company.
 - A document can be 1.5 MB.
 - The older search (`cmd=CR`) misses many companies. Do not go back to it.
+- The website refuses AI assistants in its robots.txt. An assistant must not run the live check. The general rules allow
+  both pages that the app uses (read on 2026-12-23).

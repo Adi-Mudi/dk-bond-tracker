@@ -20,7 +20,11 @@ def main():
     given = words.parse_args()
     logging.getLogger("engine").addHandler(logging.NullHandler())
     found = load_engines()
-    names = list(found.ready) if given.source == "all" else [given.source]
+    names = [given.source]
+    if given.source == "all":
+        names = [name for name, engine in found.ready.items() if "run_by" not in engine.config.check]
+        for name in sorted(set(found.ready) - set(names)):
+            print(f"SKIP {name}: its website refuses AI assistants. A person runs: make source-check SOURCE={name}")
     bad = 0
     for name in names:
         if name not in found.ready:
