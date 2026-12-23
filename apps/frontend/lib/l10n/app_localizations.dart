@@ -280,6 +280,12 @@ abstract class AppLocalizations {
   /// **'ISIN'**
   String get isin;
 
+  /// Read aloud: the cross in the ISIN field; empties the ISIN and the fetched facts
+  ///
+  /// In en, this message translates to:
+  /// **'Clear ISIN'**
+  String get clearIsin;
+
   /// Under the ISIN field when it is not a valid ISIN
   ///
   /// In en, this message translates to:
@@ -363,12 +369,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'not available'**
   String get factMissing;
-
-  /// Read aloud: a hidden amount
-  ///
-  /// In en, this message translates to:
-  /// **'hidden'**
-  String get amountHidden;
 
   /// Chip of the fetched ISIN
   ///

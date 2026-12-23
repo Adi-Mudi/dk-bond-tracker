@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:app/core/router/app_router.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/app_text_field.dart';
 import 'package:app/features/watchlist/domain/usecases/isin.dart';
@@ -51,16 +50,23 @@ class AddBondForm extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: AppTextField(
-                  controller: isin,
-                  spokenName: words.isin,
-                  error: view.stage == LookupStage.invalid
-                      ? words.isinInvalid
-                      : null,
-                  capitals: true,
-                  action: TextInputAction.search,
-                  onChanged: ref.read(isinLookupProvider.notifier).edited,
-                  onSubmitted: () => _fetch(ref),
+                child: ListenableBuilder(
+                  listenable: isin,
+                  builder: (context, _) => AppTextField(
+                    controller: isin,
+                    spokenName: words.isin,
+                    error: view.stage == LookupStage.invalid
+                        ? words.isinInvalid
+                        : null,
+                    capitals: true,
+                    action: TextInputAction.search,
+                    onChanged: ref.read(isinLookupProvider.notifier).edited,
+                    onSubmitted: () => _fetch(ref),
+                    clearName: words.clearIsin,
+                    onClear: view.canClear(isin.text)
+                        ? ref.read(isinLookupProvider.notifier).cleared
+                        : null,
+                  ),
                 ),
               ),
               const SizedBox(width: AppSpace.s),
@@ -75,12 +81,7 @@ class AddBondForm extends ConsumerWidget {
             alignment: AlignmentDirectional.centerStart,
             child: LookupStatus(view: view, onRetry: () => _fetch(ref)),
           ),
-          BondFactsView(
-            facts: view.facts,
-            amountsHidden: ref.watch(
-              frameProvider.select((frame) => frame.amountsHidden),
-            ),
-          ),
+          BondFactsView(facts: view.facts),
         ],
       ),
     );

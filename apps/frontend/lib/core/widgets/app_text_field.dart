@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 
-class AppTextField extends StatelessWidget {
+class AppTextField extends StatefulWidget {
   const AppTextField({
     required this.controller,
     required this.spokenName,
@@ -12,6 +12,8 @@ class AppTextField extends StatelessWidget {
     this.action,
     this.onChanged,
     this.onSubmitted,
+    this.onClear,
+    this.clearName,
     super.key,
   });
 
@@ -22,6 +24,27 @@ class AppTextField extends StatelessWidget {
   final TextInputAction? action;
   final VoidCallback? onChanged;
   final VoidCallback? onSubmitted;
+  final VoidCallback? onClear;
+  final String? clearName;
+
+  @override
+  State<AppTextField> createState() => _AppTextFieldState();
+}
+
+class _AppTextFieldState extends State<AppTextField> {
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _clear() {
+    widget.controller.clear();
+    widget.onClear?.call();
+    _focus.requestFocus();
+  }
 
   OutlineInputBorder _border(Color color, [double width = 1]) =>
       OutlineInputBorder(
@@ -31,18 +54,19 @@ class AppTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: spokenName,
+    label: widget.spokenName,
     child: TextField(
-      controller: controller,
-      onChanged: (_) => onChanged?.call(),
-      onSubmitted: (_) => onSubmitted?.call(),
+      controller: widget.controller,
+      focusNode: _focus,
+      onChanged: (_) => widget.onChanged?.call(),
+      onSubmitted: (_) => widget.onSubmitted?.call(),
       autocorrect: false,
       enableSuggestions: false,
-      textCapitalization: capitals
+      textCapitalization: widget.capitals
           ? TextCapitalization.characters
           : TextCapitalization.none,
-      inputFormatters: [if (capitals) const CapitalLetters()],
-      textInputAction: action,
+      inputFormatters: [if (widget.capitals) const CapitalLetters()],
+      textInputAction: widget.action,
       scrollPadding: const EdgeInsets.all(AppSize.fabBottom),
       style: AppText.help,
       decoration: InputDecoration(
@@ -57,7 +81,16 @@ class AppTextField extends StatelessWidget {
         focusedBorder: _border(AppColor.accent, 2),
         errorBorder: _border(AppColor.error),
         focusedErrorBorder: _border(AppColor.error, 2),
-        errorText: error,
+        errorText: widget.error,
+        suffixIcon: widget.onClear == null
+            ? null
+            : ExcludeFocus(
+                child: IconButton(
+                  onPressed: _clear,
+                  tooltip: widget.clearName,
+                  icon: const Icon(Icons.close, color: AppColor.slate),
+                ),
+              ),
         errorStyle: AppText.caption.copyWith(color: AppColor.error),
         errorMaxLines: 6,
       ),

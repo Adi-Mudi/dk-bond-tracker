@@ -25,6 +25,9 @@ class LookupView {
 
   bool get canFetch =>
       stage != LookupStage.checking && stage != LookupStage.waiting;
+
+  bool canClear(String typed) =>
+      stage != LookupStage.checking && (typed.isNotEmpty || facts != null);
 }
 
 class IsinLookupController extends Notifier<LookupView> {
@@ -38,6 +41,13 @@ class IsinLookupController extends Notifier<LookupView> {
 
   void edited() {
     if (state.stage == LookupStage.invalid) _show(LookupStage.idle);
+  }
+
+  void cleared() {
+    if (state.stage == LookupStage.checking) return;
+    state = state.stage == LookupStage.waiting
+        ? LookupView(stage: state.stage, wait: state.wait, left: state.left)
+        : const LookupView();
   }
 
   Future<void> fetch(String typed) async {

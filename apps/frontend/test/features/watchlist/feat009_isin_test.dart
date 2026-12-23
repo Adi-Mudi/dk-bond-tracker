@@ -6,13 +6,16 @@ void main() {
     expect(cleanIsin(' ine 002z08143\n'), 'INE002Z08143');
   });
 
-  test('real numbers pass, one wrong sign does not', () {
+  test('TC47 real numbers pass, one wrong sign does not', () {
     for (final isin in [
       'INE002Z08143',
       'INE601U07236',
       'INE721A07NU1',
       'INE000A00006',
       'US0378331005',
+      'IN0020200294',
+      'IN0020120047',
+      'IN1020160405',
     ]) {
       expect(isValidIsin(isin), isTrue, reason: isin);
       final last = int.parse(isin[11]);

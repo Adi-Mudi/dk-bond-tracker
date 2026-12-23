@@ -8,14 +8,12 @@ class FactBox extends StatelessWidget {
     required this.label,
     required this.fetched,
     this.value,
-    this.spoken,
     super.key,
   });
 
   final String label;
   final bool fetched;
   final String? value;
-  final String? spoken;
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
@@ -33,7 +31,7 @@ class FactBox extends StatelessWidget {
             border: Border.all(color: AppColor.hairline),
             borderRadius: BorderRadius.circular(AppRadius.button),
           ),
-          child: FactValue(value: value, spoken: spoken, fetched: fetched),
+          child: FactValue(value: value, fetched: fetched),
         ),
       ],
     ),
@@ -41,11 +39,10 @@ class FactBox extends StatelessWidget {
 }
 
 class FactValue extends StatelessWidget {
-  const FactValue({required this.fetched, this.value, this.spoken, super.key});
+  const FactValue({required this.fetched, this.value, super.key});
 
   final bool fetched;
   final String? value;
-  final String? spoken;
 
   @override
   Widget build(BuildContext context) => !fetched
@@ -54,7 +51,7 @@ class FactValue extends StatelessWidget {
           value ?? '—',
           semanticsLabel: value == null
               ? AppLocalizations.of(context).factMissing
-              : spoken,
+              : null,
           style: AppText.help,
         );
 }

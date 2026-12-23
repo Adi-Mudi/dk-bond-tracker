@@ -2,8 +2,8 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.16+valid-example-isin",
- "date": "2026-12-22",
+ "version": "0.2.17-dev.1+findings-of-stop-1",
+ "date": "2026-12-24",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
   {
@@ -346,6 +346,45 @@
    "status": "decided",
    "decision": "Removed. Settings has two alert switches (2 active). The four email alert pages are changed; the locked Settings board still shows the third switch and is not edited, the app is built without it.",
    "decision_by": "Developer, 2026-12-20"
+  },
+  {
+   "id": "FE-S-25",
+   "type": "screen",
+   "title": "No way to clear the add form",
+   "point": "The board draws no button that empties the ISIN field and the fetched facts.",
+   "why": "An owner who changes their mind must delete the ISIN letter by letter, and the old facts stay.",
+   "page": "Watchlist (add form)",
+   "file": "design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
+   "suggestion": "a cross in the ISIN field",
+   "status": "decided",
+   "decision": "A way to clear is needed. Built as a cross in the ISIN field that empties the ISIN and the facts; absent while a lookup runs. The locked board is not edited. FEAT-009 XC-16. The look of the cross is shown to the Developer at Stop 1.",
+   "decision_by": "Developer, 2026-12-24"
+  },
+  {
+   "id": "FE-S-26",
+   "type": "screen",
+   "title": "Small letters in the ISIN field",
+   "point": "The board does not say what happens when the owner types small letters.",
+   "why": "An ISIN has only capitals and digits.",
+   "page": "Watchlist (add form)",
+   "file": "design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
+   "suggestion": "capitals while typing",
+   "status": "decided",
+   "decision": "The field always shows capitals, at once. FEAT-009 XC-17.",
+   "decision_by": "Developer, 2026-12-24"
+  },
+  {
+   "id": "FE-S-27",
+   "type": "screen",
+   "title": "The eye on the add form",
+   "point": "The eye of the top bar hid the face value on the add form.",
+   "why": "Coupon and face value are public facts of the bond, not the money of the owner.",
+   "page": "Watchlist (add form)",
+   "file": "design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
+   "suggestion": "never hide public facts",
+   "status": "decided",
+   "decision": "Hide amounts does not touch the add form. It hides the amounts of the owner, which come with the purchase forms. FEAT-009 XC-2, SEC-03.",
+   "decision_by": "Developer, 2026-12-24"
   },
   {
    "id": "FE-D-01",

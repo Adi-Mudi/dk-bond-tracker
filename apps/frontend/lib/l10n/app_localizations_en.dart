@@ -113,6 +113,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get isin => 'ISIN';
 
   @override
+  String get clearIsin => 'Clear ISIN';
+
+  @override
   String get isinInvalid =>
       'Enter the 12-character ISIN, for example INE601U07236.';
 
@@ -155,9 +158,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get factMissing => 'not available';
-
-  @override
-  String get amountHidden => 'hidden';
 
   @override
   String get isinLocked => 'ISIN (Locked):';

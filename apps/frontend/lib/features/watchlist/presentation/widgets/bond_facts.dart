@@ -8,21 +8,12 @@ import 'package:app/features/watchlist/presentation/widgets/fact_words.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 class BondFactsView extends StatelessWidget {
-  const BondFactsView({
-    required this.facts,
-    required this.amountsHidden,
-    super.key,
-  });
+  const BondFactsView({required this.facts, super.key});
 
   final BondFacts? facts;
-  final bool amountsHidden;
 
-  FactBox _box(String label, String? value, {String? spoken}) => FactBox(
-    label: label,
-    value: value,
-    spoken: spoken,
-    fetched: facts != null,
-  );
+  FactBox _box(String label, String? value) =>
+      FactBox(label: label, value: value, fetched: facts != null);
 
   @override
   Widget build(BuildContext context) {
@@ -49,15 +40,7 @@ class BondFactsView extends StatelessWidget {
         ),
         gap,
         FactPair(
-          _box(
-            words.factFaceValue,
-            face == null
-                ? null
-                : amountsHidden
-                ? '₹ ••'
-                : rupees(face),
-            spoken: amountsHidden ? words.amountHidden : null,
-          ),
+          _box(words.factFaceValue, face == null ? null : rupees(face)),
           _box(
             words.factPayoutCycle,
             words.payoutCycleName(facts?.payoutCycle),

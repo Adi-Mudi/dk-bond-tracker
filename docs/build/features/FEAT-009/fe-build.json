@@ -1,7 +1,7 @@
 {
  "id": "FEAT-009-fe-build",
  "title": "FEAT-009 — fe build checklist",
- "version": "0.1.0-dev.2+audit-e16-agy",
+ "version": "0.1.0-dev.3+findings-of-stop-1",
  "status": "answered by Claude; waits for the audit and for Stop 1",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-24",
@@ -26,8 +26,8 @@
  "work_order_step": "14 (Front end)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 181,
-  "partial": 61,
+  "pass": 182,
+  "partial": 60,
   "n/a": 168,
   "pending": 38
  },
@@ -1060,7 +1060,7 @@
    "evidence": [
     "design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html"
    ],
-   "note": "differences for Stop 1: the ISIN field uses the 13-point text letters because the theme has no 13-point code letters; touch sizes are 48 dp instead of the board's 36; Expected Yield, Default History and the tracking part come with their features"
+   "note": "differences for Stop 1: the ISIN field uses the 13-point text letters because the theme has no 13-point code letters; touch sizes are 48 dp instead of the board's 36; the cross that clears the ISIN field is new (FE-S-25); \"+\" on Goals does nothing until the Goals feature; Expected Yield, Default History and the tracking part come with their features"
   },
   {
    "subtab": "Screens, navigation & state",
@@ -2480,7 +2480,7 @@
    "evidence": [
     "apps/frontend/lib/l10n/app_en.arb"
    ],
-   "note": "every word comes from the word file; only the dash and the hidden amount are signs"
+   "note": "every word comes from the word file; only the dash is a sign"
   },
   {
    "subtab": "Accessibility & localisation",
@@ -2726,11 +2726,11 @@
    "subtab": "Security & privacy",
    "id": "3.4",
    "title": "SCREENS WITH SECRETS PROTECTED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "docs/specs/FEAT-009.md"
    ],
-   "note": "the face value is hidden until the eye is tapped; adapted: the owner may take screenshots (SEC-12, the Developer 2026-12-20), so the second half of the spec's XC-2 is out of date and is corrected in the Full testing step"
+   "note": "the form shows only public facts of a bond, so nothing on it is hidden (XC-2, the Developer 2026-12-24); the owner may take screenshots (SEC-12)"
   },
   {
    "subtab": "Security & privacy",
@@ -3200,7 +3200,7 @@
    "evidence": [
     "apps/frontend/lib/features/watchlist/presentation/widgets/bond_facts.dart"
    ],
-   "note": "the form watches only its lookup and the one value of the eye"
+   "note": "the form watches only its lookup, and the field its own text"
   },
   {
    "subtab": "Performance & observability",

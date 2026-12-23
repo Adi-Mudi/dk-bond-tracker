@@ -128,6 +128,7 @@ Future<void> openAddForm(WidgetTester tester, FakeEngine engine) async {
 
 Finder get isinField => find.bySemanticsLabel(RegExp('^ISIN'));
 Finder get fetch => find.widgetWithText(FilledButton, 'Fetch');
+Finder get clear => find.byTooltip('Clear ISIN');
 Finder get retry => find.widgetWithText(FilledButton, 'Retry');
 Finder get lockedIsin =>
     find.descendant(of: find.byType(Chip), matching: find.text(found));
@@ -171,9 +172,6 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('30 Sep 2028'), findsOneWidget);
-    expect(find.text('₹ ••'), findsOneWidget);
-    await tester.tap(find.byTooltip('Show amounts'));
-    await tester.pumpAndSettle();
     expect(find.text('₹100'), findsOneWidget);
     expect(find.text('9.50'), findsOneWidget);
     // company, face value, coupon, maturity date and issuer type came back: five auto chips
@@ -672,19 +670,24 @@ void main() {
         .simulatedAccessibilityTraversal(
           startNode: find.semantics.byLabel('ISIN'),
         )
-        .map((node) => node.label.replaceAll('\n', ' '))
+        .map(
+          (node) => node.label.isEmpty
+              ? node.tooltip
+              : node.label.replaceAll('\n', ' '),
+        )
         .toList();
     expect(order.first, 'ISIN');
-    expect(order[1], 'Fetch');
-    expect(order[2], foundLabel);
-    expect(order[3], 'A. IDENTITY');
+    expect(order[1], 'Clear ISIN');
+    expect(order[2], 'Fetch');
+    expect(order[3], foundLabel);
+    expect(order[4], 'A. IDENTITY');
     expect(
       order,
       contains(
         'Company Name auto WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED',
       ),
     );
-    expect(order, contains('Face Value (₹) auto hidden'));
+    expect(order, contains('Face Value (₹) auto ₹100'));
     expect(order, contains('Rating not available'));
     expect(
       tester.getSemantics(find.text(foundLabel)),
@@ -745,23 +748,24 @@ void main() {
     expect(engine.lookups, 0);
   });
 
-  testWidgets('FEAT009 small letters turn into capitals while typing', (
-    tester,
-  ) async {
-    await openAddForm(tester, engine);
-    await tester.showKeyboard(isinField);
-    tester.testTextInput.updateEditingValue(
-      const TextEditingValue(
-        text: 'ine0z',
-        selection: TextSelection.collapsed(offset: 4),
-      ),
-    );
-    await tester.pump();
-    final field = tester.widget<EditableText>(find.byType(EditableText));
-    expect(field.controller.text, 'INE0Z');
-    expect(field.controller.selection.baseOffset, 4);
-    expect(engine.lookups, 0);
-  });
+  testWidgets(
+    'FEAT009 XC17 TC45 small letters turn into capitals while typing',
+    (tester) async {
+      await openAddForm(tester, engine);
+      await tester.showKeyboard(isinField);
+      tester.testTextInput.updateEditingValue(
+        const TextEditingValue(
+          text: 'ine0z',
+          selection: TextSelection.collapsed(offset: 4),
+        ),
+      );
+      await tester.pump();
+      final field = tester.widget<EditableText>(find.byType(EditableText));
+      expect(field.controller.text, 'INE0Z');
+      expect(field.controller.selection.baseOffset, 4);
+      expect(engine.lookups, 0);
+    },
+  );
 
   testWidgets('FEAT009 the search key while Checking changes nothing', (
     tester,
@@ -798,5 +802,89 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(engine.lookups, 2);
+  });
+
+  testWidgets('FEAT009 XC16 TC41 the cross empties the ISIN and the facts', (
+    tester,
+  ) async {
+    await openAddForm(tester, engine);
+    expect(clear, findsNothing);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    await tester.tap(clear);
+    await tester.pumpAndSettle();
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.controller.text, isEmpty);
+    expect(field.focusNode.hasFocus, isTrue);
+    expect(clear, findsNothing);
+    expect(lockedIsin, findsNothing);
+    expect(find.text(foundLabel), findsNothing);
+    expect(find.text('₹100'), findsNothing);
+    expect(engine.lookups, 1);
+    await fetchIsin(tester, unknown);
+    await tester.pumpAndSettle();
+    expect(find.text('Not Found'), findsOneWidget);
+    expect(engine.lookups, 2);
+  });
+
+  testWidgets('FEAT009 XC16 TC42 the cross removes the wrong-ISIN message', (
+    tester,
+  ) async {
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, 'INE002Z08144');
+    expect(find.text(fieldMessage), findsOneWidget);
+    await tester.tap(clear);
+    await tester.pump();
+    expect(find.text(fieldMessage), findsNothing);
+    expect(engine.lookups, 0);
+  });
+
+  testWidgets('FEAT009 XC16 TC43 no cross while a lookup runs', (tester) async {
+    engine.reply = (_) =>
+        Future.delayed(const Duration(seconds: 2), () => ok(answer(found)));
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    expect(clear, findsNothing);
+    await tester.pump(const Duration(seconds: 3));
+    expect(clear, findsOneWidget);
+  });
+
+  testWidgets('FEAT009 XC16 TC44 the cross does not end a wait', (
+    tester,
+  ) async {
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    engine.reply = (_) async => problem(429, 'rateLimited', wait: 5);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    await tester.tap(clear);
+    await tester.pump();
+    expect(lockedIsin, findsNothing);
+    expect(find.textContaining('Try again in 5 seconds.'), findsOneWidget);
+    expect(tester.widget<FilledButton>(fetch).onPressed, isNull);
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.textContaining('Try again in 3 seconds.'), findsOneWidget);
+    expect(lockedIsin, findsNothing);
+    await tester.pump(const Duration(seconds: 4));
+    expect(tester.widget<FilledButton>(fetch).onPressed, isNotNull);
+  });
+
+  testWidgets('FEAT009 XC2 TC23 the eye never hides the public bond facts', (
+    tester,
+  ) async {
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Show amounts'), findsOneWidget);
+    expect(find.text('₹100'), findsOneWidget);
+    expect(find.text('9.50'), findsOneWidget);
+    await tester.tap(find.byTooltip('Show amounts'));
+    await tester.pumpAndSettle();
+    expect(find.text('₹100'), findsOneWidget);
+    await tester.tap(find.byTooltip('Hide amounts'));
+    await tester.pumpAndSettle();
+    expect(find.text('₹100'), findsOneWidget);
+    expect(find.text('9.50'), findsOneWidget);
   });
 }
