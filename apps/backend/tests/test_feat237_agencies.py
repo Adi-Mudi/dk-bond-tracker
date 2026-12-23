@@ -173,3 +173,39 @@ def test_FEAT237_a_withdrawn_rating_gives_the_dates_but_no_grade():
     facts, _ = ask("crisil", SHRIRAM, website("crisil", withdrawn))
     assert facts.ratings == ()
     assert facts.maturity_on == dt.date(2028, 7, 12)
+
+
+def test_FEAT237_a_release_without_a_date_does_not_stop_the_others():
+    def undated(file, content):
+        if file != "releases.json":
+            return content
+        rows = json.loads(content)
+        rows[-1]["effectiveDate"] = None
+        return json.dumps(rows).encode()
+
+    facts, _ = ask("indiaratings", SHRIRAM, website("indiaratings", undated))
+    assert facts.ratings[0].rated_on == dt.date(2026, 4, 10)
+
+
+def test_FEAT237_releases_without_any_date_are_layout_changed():
+    def undated(file, content):
+        rows = json.loads(content) if file == "releases.json" else []
+        return json.dumps([{**row, "effectiveDate": None} for row in rows]).encode() if rows else content
+
+    found = failure("indiaratings", website("indiaratings", undated))
+    assert (found.kind, found.field) == ("layout_changed", "effectiveDate")
+
+
+def test_FEAT237_an_isin_only_in_the_text_of_a_document_is_not_found():
+    page = b"<p>INE000A00006</p>"
+    subject = Subject("INE000A00006", SHRIRAM.company)
+    assert (
+        ask("crisil", subject, website("crisil", lambda file, b: b + page if file == "document.html" else b))[0] is None
+    )
+
+
+def test_FEAT237_icra_does_not_take_an_unrated_line():
+    page = (
+        b"<table><tr><th>Instrument</th><th>Ratings</th></tr><tr><td>Unrated Bonds</td><td>[ICRA]AAA</td></tr></table>"
+    )
+    assert ask("icra", SATIN, website("icra", lambda file, b: page if file == "company.html" else b))[0] is None

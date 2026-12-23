@@ -66,6 +66,14 @@ def test_FEAT009_payment_cycle(raw, want):
         ("Crisil BBB- / Stable", "BBB-"),
         ("Withdrawn", None),
         ("-", None),
+        ("Series A - CARE BBB+", "BBB+"),
+        ("CATEGORY B - CRISIL AAA", "AAA"),
+        ("PART A DEBENTURES [ICRA]AA-", "AA-"),
+        ("Tranche D: IND AA+/Stable", "AA+"),
+        ("Series B", None),
+        ("CARE A1+", None),
+        ("IND PP-MLD AAA/Stable", "AAA"),
+        ("Provisional CRISIL AA", "AA"),
     ],
 )
 def test_FEAT009_rating_letters(raw, want):
@@ -108,3 +116,36 @@ def test_FEAT009_money(raw, want):
 )
 def test_FEAT009_usual_payment_day(dates, want):
     assert rules.usual_day(dt.date(*one) for one in dates) == want
+
+
+@pytest.mark.parametrize(
+    ("raw", "want"),
+    [
+        ("AAA (Stable)", "Stable"),
+        ("Non-positive", None),
+        ("Unstable", None),
+        ("Stableford", None),
+        ("NEGATIVE", "Negative"),
+    ],
+)
+def test_FEAT009_outlook(raw, want):
+    assert rules.outlook(raw) == want
+
+
+@pytest.mark.parametrize(
+    ("one", "other", "same"),
+    [
+        ("L&T Finance Ltd.", "L&T FINANCE LIMITED", True),
+        ("Mahindra & Mahindra Ltd", "Mahindra and Mahindra Limited", True),
+        ("Shriram Finance Limited (erstwhile Shriram Transport)", "Shriram Finance Limited", True),
+        ("ABC Finance (India) Ltd", "ABC Finance (Maharashtra) Ltd", False),
+        ("L&T Finance Limited (Merged) - (OLD)", "L&T Finance Limited", False),
+    ],
+)
+def test_FEAT009_company_names(one, other, same):
+    assert (rules.company_key(one) == rules.company_key(other)) is same
+
+
+@pytest.mark.parametrize("name", ["Power Ltd", "Power Limited", "Power Pvt. Ltd.", "POWER PRIVATE LIMITED"])
+def test_FEAT009_a_name_without_its_legal_words(name):
+    assert rules.without_legal_words(name).lower() == "power"

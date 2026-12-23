@@ -2,6 +2,7 @@ import datetime as dt
 
 import httpx
 import pytest
+from backend.src.features.sync.gateways.feeds import news
 from backend.src.features.sync.rules import SourceFailed, Subject, moment
 from sources import SAMPLES, ask, engine
 
@@ -84,3 +85,22 @@ def test_FEAT237_a_broken_feed_is_layout_changed(name):
 )
 def test_FEAT237_times_are_read_as_india_time_unless_a_zone_is_written(written, read):
     assert moment(written) == read
+
+
+@pytest.mark.parametrize(
+    ("title", "named"),
+    [("Superpower Corp notice", False), ("Power supply rules", False), ("Order on Power Limited", True)],
+)
+def test_FEAT237_a_short_company_name_is_not_found_inside_other_words(title, named):
+    facts, _ = ask("sebi", Subject("INE000A00006", "POWER LTD"), feed("sebi", title))
+    assert facts.news[0].names_company is named
+
+
+def test_FEAT237_a_link_to_a_look_alike_address_is_refused():
+    with pytest.raises(SourceFailed):
+        news(
+            "<rss><channel><item><title>A</title><link>https://www.sebi.gov.in.evil.com/x</link>"
+            "<pubDate>23 Dec 2026</pubDate></item></channel></rss>",
+            SUBJECT,
+            "https://www.sebi.gov.in",
+        )

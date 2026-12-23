@@ -1,4 +1,6 @@
+import dataclasses
 import gzip
+import threading
 import time
 
 import httpx
@@ -140,3 +142,87 @@ def test_FEAT009_a_late_website_is_left_at_the_deadline():
     took = time.monotonic() - started
     gate.set()
     assert failure.kind == "timeout" and took < 1.0
+
+
+def together(caller, config, count, seconds=5.0):
+    results = []
+
+    def one():
+        try:
+            results.append(caller.get(config, PAGE, {"isin": "INE053F09EO6"}, Deadline(seconds)).status)
+        except SourceFailed as failure:
+            results.append(failure.kind)
+
+    threads = [threading.Thread(target=one) for _ in range(count)]
+    [thread.start() for thread in threads]
+    [thread.join() for thread in threads]
+    return results
+
+
+def test_FEAT009_calls_at_the_same_moment_share_the_speed_limit(quick_waits):
+    slow = dataclasses.replace(CONFIG, requests_per_minute=1)
+    results = together(Caller(httpx.MockTransport(lambda request: reply({}))), slow, 3, seconds=150)
+    assert results == [200, 200, 200]
+    assert sorted(round(wait) for wait in quick_waits if wait) == [60, 120]
+
+
+def test_FEAT009_a_late_call_keeps_its_place_until_it_ends():
+    running, most = [], []
+
+    def answer(request):
+        running.append(1)
+        most.append(len(running))
+        time.sleep(0.25)
+        running.pop()
+        return reply({})
+
+    caller = Caller(httpx.MockTransport(answer))
+    assert together(caller, CONFIG, 1, seconds=0.1) == ["timeout"]
+    assert together(caller, CONFIG, 2, seconds=2) == [200, 200]
+    assert max(most) == 1
+
+
+@pytest.mark.parametrize("error", [RuntimeError, OSError, ValueError])
+def test_FEAT009_an_unexpected_fault_is_named_at_once(error):
+    def answer(request):
+        raise error("boom")
+
+    started = time.monotonic()
+    (failure,), _ = call(answer, seconds=5)
+    assert failure.kind == "unreachable" and time.monotonic() - started < 1
+
+
+def test_FEAT009_a_wait_of_zero_seconds_is_at_least_one(quick_waits):
+    answers = iter([httpx.Response(429, headers={"Retry-After": "0"}), reply({})])
+    call(lambda request: next(answers))
+    assert 1 in quick_waits
+
+
+@pytest.mark.parametrize(
+    ("page", "kind"),
+    [
+        (b"<html><title>Access Denied</title>" + b"x" * 25_000, "blocked"),
+        (b"Access Denied", "blocked"),
+        (b'{"note": "access denied"}', None),
+    ],
+)
+def test_FEAT009_a_block_page_is_seen_in_any_size_and_type(page, kind):
+    (result,), _ = call(lambda request: httpx.Response(200, content=page, headers=JSON))
+    assert (result.kind if kind else result) == (kind or 200)
+
+
+def test_FEAT009_a_long_page_that_only_speaks_of_a_block_is_read():
+    config = engine("cdsl").config
+    page = b"<html><title>Bond</title><p>access denied</p>" + b"x" * 25_000
+    headers = {"Content-Type": "text/html"}
+    caller = Caller(httpx.MockTransport(lambda request: httpx.Response(200, content=page, headers=headers)))
+    assert caller.get(config, config.pages["summary"], {"isin": "X"}, Deadline(5)).status == 200
+
+
+def test_FEAT009_only_a_few_answers_are_kept_in_memory():
+    kept = dataclasses.replace(PAGE, keep_minutes=60)
+    fast = dataclasses.replace(CONFIG, requests_per_minute=600)
+    caller = Caller(httpx.MockTransport(lambda request: reply({})))
+    for number in range(client.KEPT_ANSWERS + 5):
+        caller.get(fast, kept, {"isin": str(number)}, Deadline(5))
+    assert len(caller._kept) == client.KEPT_ANSWERS

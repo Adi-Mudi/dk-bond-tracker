@@ -153,3 +153,15 @@ def test_FEAT009_the_links_come_from_the_configuration_file_only():
     assert [str(call.url.copy_with(query=None)) for call in site.calls] == [
         page.base_url + page.path for page in config.pages.values()
     ]
+
+
+@pytest.mark.parametrize("page", ["coupondetail", "credit-ratings"])
+def test_FEAT009_a_page_of_another_bond_is_never_mixed_in(page):
+    def answer(request):
+        asked = request.url.path.rsplit("/", 1)[1]
+        saved = sample("yearly" if asked == page else "half_yearly", asked)
+        return reply(saved["body"], saved["status"])
+
+    with pytest.raises(SourceFailed) as failed:
+        ask(NAME, Subject("INE053F09EO6"), answer)
+    assert (failed.value.kind, failed.value.field) == ("layout_changed", "a page of another bond")

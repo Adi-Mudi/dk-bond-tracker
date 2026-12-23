@@ -50,6 +50,7 @@ def test_FEAT009_every_saved_bond_is_read(bond):
         ("9 NCD 01SEP30 FVRS1LAC", "2030-09-01"),
         ("9 NCD 07JU27 FVRS10LAC LOA UPTO 09JL37", "2027-06-07"),
         ("9 NCD PERPETUAL FVRS10LAC LOA UPTO 16DC12", None),
+        ("9 NCD 25JN29 FVRS1LAC LOA UPTO: 09JL37", "2029-01-25"),
         ("9 NCD 25XX29 FVRS1LAC", None),
     ],
 )

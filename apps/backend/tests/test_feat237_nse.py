@@ -91,3 +91,15 @@ def test_FEAT237_another_file_never_gives_facts(file):
     with pytest.raises(SourceFailed) as failed:
         ask(NAME, Subject("INE053F09EO6"), website(file=file))
     assert failed.value.kind == ("blocked" if "Denied" in file else "layout_changed")
+
+
+def test_FEAT237_the_hidden_mark_at_the_start_of_the_file_is_skipped():
+    facts, _ = ask(NAME, Subject("INE053F09EO6"), website("\ufeff" + FILE))
+    assert facts.coupon_percent == Decimal("10.04")
+
+
+def test_FEAT237_a_folder_without_its_last_line_gives_the_same_address():
+    row = REPORTS["PreviousDay"][0]
+    short = {"PreviousDay": [{**row, "filePath": row["filePath"].rstrip("/")}]}
+    _, site = ask(NAME, Subject("INE053F09EO6"), website(reports=short))
+    assert str(site.calls[1].url) == row["filePath"].rstrip("/") + "/" + row["fileActlName"]

@@ -3,6 +3,7 @@ from decimal import Decimal
 
 import httpx
 import pytest
+from backend.src.features.sync.gateways.tables import read_labels
 from backend.src.features.sync.rules import SourceFailed, Subject
 from sources import SAMPLES, ask, engine
 
@@ -67,3 +68,20 @@ def test_FEAT237_a_refusal_is_blocked():
     with pytest.raises(SourceFailed) as failed:
         ask(NAME, BOND, lambda request: httpx.Response(403))
     assert failed.value.kind == "blocked"
+
+
+def test_FEAT237_a_part_of_an_isin_finds_nothing():
+    assert ask(NAME, Subject("INE020B"), website())[0] is None
+
+
+def test_FEAT237_small_letters_in_a_value_change_nothing():
+    facts, _ = ask(
+        NAME,
+        BOND,
+        website(lambda file, page: page.replace(">Listed<", ">LISTED<").replace(">Unsecured<", ">unsecured<")),
+    )
+    assert (facts.listing_status, facts.secured) == ("listed", False)
+
+
+def test_FEAT237_a_label_that_is_not_closed_does_not_swallow_the_next():
+    assert read_labels('<span id="a">1<span id="b">2</span>') == {"a": "1", "b": "2"}
