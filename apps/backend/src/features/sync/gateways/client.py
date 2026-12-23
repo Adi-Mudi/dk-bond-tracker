@@ -1,4 +1,5 @@
 import collections
+import contextlib
 import datetime as dt
 import email.utils
 import queue
@@ -6,7 +7,7 @@ import re
 import secrets
 import threading
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
 from urllib.parse import quote
 
@@ -101,7 +102,7 @@ class Caller:
         self._calls: dict[str, collections.deque[float]] = {}
         self._pauses: dict[str, tuple[float, bool]] = {}
         self._kept: dict[str, tuple[float, Answer]] = {}
-        self._downloads: dict[str, threading.Lock] = {}
+        self._downloads: dict[str, tuple[threading.Lock, int]] = {}
 
     def get(self, config: SourceConfig, page: Page, values: Mapping[str, str], deadline: Deadline) -> Answer:
         self._check_pause(config)
@@ -111,20 +112,30 @@ class Caller:
         if not page.keep_minutes:
             return self._try(config, page, request, deadline)
         address = str(request.url)
-        with self._guard:
-            if len(self._downloads) >= KEPT_ANSWERS:
-                self._downloads = {name: lock for name, lock in self._downloads.items() if lock.locked()}
-            download = self._downloads.setdefault(address, threading.Lock())
-        if not download.acquire(timeout=deadline.need()):
-            raise SourceFailed("timeout", "deadline")
-        try:
+        with self._one_download(address, deadline):
             answer = self._kept_answer(address)
             if answer is None:
                 answer = self._try(config, page, request, deadline)
                 self._keep(address, page, answer)
             return answer
+
+    @contextlib.contextmanager
+    def _one_download(self, address: str, deadline: Deadline) -> Iterator[None]:
+        with self._guard:
+            turn, users = self._downloads.get(address, (threading.Lock(), 0))
+            self._downloads[address] = (turn, users + 1)
+        try:
+            if not turn.acquire(timeout=deadline.need()):
+                raise SourceFailed("timeout", "deadline")
+            try:
+                yield
+            finally:
+                turn.release()
         finally:
-            download.release()
+            with self._guard:
+                turn, users = self._downloads.pop(address)
+                if users > 1:
+                    self._downloads[address] = (turn, users - 1)
 
     def _keep(self, address: str, page: Page, answer: Answer) -> None:
         if answer.status != 200:

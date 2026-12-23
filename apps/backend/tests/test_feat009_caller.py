@@ -229,7 +229,7 @@ def test_FEAT009_only_a_few_answers_are_kept_in_memory():
     for number in range(client.KEPT_ANSWERS + 5):
         caller.get(fast, kept, {"isin": str(number)}, Deadline(5))
     assert len(caller._kept) == client.KEPT_ANSWERS
-    assert len(caller._downloads) <= client.KEPT_ANSWERS
+    assert not caller._downloads
 
 
 def test_FEAT009_kept_answers_have_a_size_limit(monkeypatch):
@@ -256,6 +256,7 @@ def test_FEAT009_a_kept_file_wanted_twice_at_once_is_downloaded_once():
     for one in ask:
         one.join(5)
     assert len(site.calls) == 1
+    assert not caller._downloads
 
 
 @pytest.mark.parametrize("seconds", [0, -1, 13, 999])
@@ -358,9 +359,11 @@ def test_FEAT009_a_lookup_does_not_wait_past_its_time_for_a_running_download():
         with pytest.raises(SourceFailed) as failed:
             caller.get(CONFIG, kept, {"isin": "1"}, Deadline(0.1))
         assert (failed.value.kind, failed.value.field) == ("timeout", "deadline")
+        assert len(caller._downloads) == 1
     finally:
         release.set()
         first.join(5)
+    assert not caller._downloads
 
 
 def test_FEAT009_a_not_found_answer_is_not_kept():

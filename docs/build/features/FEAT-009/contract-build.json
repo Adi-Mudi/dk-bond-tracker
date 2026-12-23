@@ -1,8 +1,8 @@
 {
  "id": "FEAT-009-contract-build",
  "title": "FEAT-009 — contract build checklist",
- "version": "0.1.0-dev.5+twelve-websites-one-answer",
- "status": "audit S80 closed; rows answered again on 2026-12-23 for contract 0.6.0 and database version 2, their audit is open",
+ "version": "0.1.0-dev.6+twelve-websites-one-answer",
+ "status": "audit S80 closed; rows answered again for contract 0.6.0 and database version 2, audit E15 closed on 2026-12-23: Kimi PASS, AGY PASS-WITH-MINORS, every minor repaired; signed PROVISIONAL by Claude for the Developer",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-23",
  "updatedOn": "2026-12-23",
@@ -508,7 +508,7 @@
    "evidence": [
     "design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html"
    ],
-   "note": "the board shows the Fetch states; page-level loading/empty/error are FE-S-01 at Stop 1"
+   "note": "the board shows the Fetch states; page-level loading, empty and error are approved at Stop 1 in the Front end step (FE-S-01)"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -2766,7 +2766,7 @@
    "evidence": [
     ".github/workflows/db-migrate.yml"
    ],
-   "note": "set once; no change here"
+   "note": "set once; version 2 breaks nothing: it only allows two more payment cycles"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -2775,9 +2775,10 @@
    "title": "NO CONVENTION USED IN THIS SCHEMA IS REDEFINED LOCALLY",
    "status": "pass",
    "evidence": [
-    "design/db/conventions.md"
+    "design/db/conventions.md",
+    "db/on-device/v002/010_payment_cycles.sql"
    ],
-   "note": "no change here"
+   "note": "version 2 follows the same rules for names and types"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -2786,9 +2787,9 @@
    "title": "A BREAKING CHANGE TO ANY CONVENTION USED HERE TRIGGERS A SCHEMA VERSION BUMP",
    "status": "n/a",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "design/db/adr/0013-twelve-websites-and-payment-cycles.md"
    ],
-   "note": "no schema change"
+   "note": "version 2 changes no convention"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -2808,9 +2809,10 @@
    "title": "EVERY ENUM COLUMN IS DESIGNED TO BE OPEN: THE APPLICATION HANDLES VALUES IT DOES NOT RECOGNISE",
    "status": "pass",
    "evidence": [
-    "design/db/conventions.md"
+    "design/db/conventions.md",
+    "db/on-device/v002/010_payment_cycles.sql"
    ],
-   "note": "set once; no change here"
+   "note": "version 2 adds two payment cycles to the list in the table; payoutCycle stays an open list in the contract"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -3054,9 +3056,10 @@
    "title": "DIRECT DATABASE EDIT",
    "status": "pass",
    "evidence": [
-    "db/on-device/db.changelog-master.yaml"
+    "db/on-device/db.changelog-master.yaml",
+    "db/on-device/v002/010_payment_cycles.sql"
    ],
-   "note": "avoided: every table comes from the changelog; FEAT-009 changes none"
+   "note": "avoided: every table comes from the changelog, version 2 too"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -3087,9 +3090,9 @@
    "title": "BREAKING CHANGE IN ONE STEP",
    "status": "n/a",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "design/db/adr/0013-twelve-websites-and-payment-cycles.md"
    ],
-   "note": "no schema change"
+   "note": "version 2 is not a breaking change: every old value stays allowed"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
