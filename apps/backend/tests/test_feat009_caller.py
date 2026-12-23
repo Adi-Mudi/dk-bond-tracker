@@ -7,6 +7,7 @@ import httpx
 import pytest
 from backend.src.features.sync.gateways import FOLDER, client
 from backend.src.features.sync.gateways.client import DEADLINE_S, Caller, Deadline
+from backend.src.features.sync.gateways.config import page
 from backend.src.features.sync.rules import SourceFailed
 from sources import JSON, Website, engine, reply
 
@@ -230,6 +231,39 @@ def test_FEAT009_only_a_few_answers_are_kept_in_memory():
     assert len(caller._kept) == client.KEPT_ANSWERS
 
 
+def test_FEAT009_kept_answers_have_a_size_limit(monkeypatch):
+    monkeypatch.setattr(client, "KEPT_BYTES", 5)
+    kept = dataclasses.replace(PAGE, keep_minutes=60)
+    caller = Caller(httpx.MockTransport(lambda request: reply({})))
+    for number in range(4):
+        caller.get(CONFIG, kept, {"isin": str(number)}, Deadline(5))
+    assert sum(len(answer.body) for _, answer in caller._kept.values()) <= 5
+
+
+def test_FEAT009_a_kept_file_wanted_twice_at_once_is_downloaded_once():
+    kept = dataclasses.replace(PAGE, keep_minutes=60)
+
+    def slow(request):
+        time.sleep(0.2)
+        return reply({})
+
+    site = Website(slow)
+    caller = Caller(httpx.MockTransport(site))
+    ask = [threading.Thread(target=caller.get, args=(CONFIG, kept, {"isin": "1"}, Deadline(5))) for _ in range(3)]
+    for one in ask:
+        one.start()
+    for one in ask:
+        one.join(5)
+    assert len(site.calls) == 1
+
+
+@pytest.mark.parametrize("seconds", [0, -1, 13, 999])
+def test_FEAT009_a_reading_time_outside_the_limit_is_a_configuration_error(seconds):
+    with pytest.raises(SourceFailed) as failed:
+        page("one", {"kind": "json", "path": "/a", "read_timeout_s": seconds}, "https://nsdl.com")
+    assert (failed.value.kind, failed.value.field) == ("config_error", "pages.one.read_timeout_s")
+
+
 def test_FEAT009_a_phone_without_a_free_thread_leaves_no_website_locked(monkeypatch):
     caller = Caller(httpx.MockTransport(lambda request: reply({})))
 
@@ -263,8 +297,8 @@ def test_FEAT009_a_passed_deadline_is_a_timeout_not_a_speed_limit():
 
 @pytest.mark.parametrize("name", sorted(folder.parent.name for folder in FOLDER.glob("*/source.json")))
 def test_FEAT009_a_silent_page_leaves_time_for_a_second_try(name):
-    for page in engine(name).config.pages.values():
-        assert 2 * page.read_timeout_s + 5 <= DEADLINE_S
+    for one in engine(name).config.pages.values():
+        assert 2 * one.read_timeout_s + 5 <= DEADLINE_S
 
 
 def test_FEAT009_a_page_that_hangs_once_answers_at_the_second_try():
@@ -276,3 +310,26 @@ def test_FEAT009_a_page_that_hangs_once_answers_at_the_second_try():
     site = Website(answer)
     assert Caller(httpx.MockTransport(site)).get(CONFIG, PAGE, {"isin": "A"}, Deadline(5)).status == 200
     assert len(site.calls) == 2
+
+
+def test_FEAT009_after_the_answer_no_new_call_begins():
+    site = Website(lambda request: reply({}))
+    deadline = Deadline(5)
+    deadline.closed = True
+    with pytest.raises(SourceFailed) as failed:
+        Caller(httpx.MockTransport(site)).get(CONFIG, PAGE, {"isin": "1"}, deadline)
+    assert failed.value.kind == "timeout"
+    assert not site.calls
+
+
+def test_FEAT009_a_redirect_to_another_website_does_not_say_where_it_came_from():
+    came_from = []
+
+    def answer(request):
+        came_from.append(request.headers.get("Referer"))
+        there = {"Location": "https://nsdl.com/a"}
+        return httpx.Response(302, headers=there) if len(came_from) == 1 else reply({})
+
+    config = dataclasses.replace(CONFIG, headers={"Referer": "https://www.indiabondinfo.nsdl.com/"})
+    Caller(httpx.MockTransport(answer)).get(config, PAGE, {"isin": "1"}, Deadline(5))
+    assert came_from == ["https://www.indiabondinfo.nsdl.com/", None]

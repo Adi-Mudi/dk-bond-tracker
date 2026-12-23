@@ -26,11 +26,14 @@ def fetch(subject: Subject, session: Session) -> Pages | None:
         row for row in found if squeezed(cell(row, config, "file")).startswith(squeezed(cell(row, config, "company")))
     ]
     newest = sorted(own or found, key=lambda one: day(cell(one, config, "rated_on")) or dt.date.min, reverse=True)
+    without_table = None
     for row in newest[: int(config.table("limits")["documents"])]:
         document = session.text("document", file=cell(row, config, "file"))
         if not document or subject.isin not in document:
             continue
         listed = list(named_rows(document, config.table("columns")))
-        if not listed or rows_of_bond(listed, subject.isin):
+        if rows_of_bond(listed, subject.isin):
             return {"row": row, "document": document}
-    return None
+        if not listed and without_table is None:
+            without_table = {"row": row, "document": document}
+    return without_table

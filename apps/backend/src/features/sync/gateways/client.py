@@ -42,6 +42,7 @@ REDIRECTS = 3
 COOLDOWN_S = 60
 BLOCK_S = 86_400
 KEPT_ANSWERS = 32
+KEPT_BYTES = 60_000_000
 RETRIED = frozenset({502, 503, 504})
 REFUSED = frozenset({401, 403, 418})
 WALL_MARKS = (b"access denied", b"just a moment", b"cf-chl", b"request rejected", b"unauthorised access")
@@ -60,6 +61,7 @@ class Answer:
 class Deadline:
     def __init__(self, seconds: float | None = None) -> None:
         self._end = time.monotonic() + (DEADLINE_S if seconds is None else seconds)
+        self.closed = False
 
     def left(self) -> float:
         return self._end - time.monotonic()
@@ -99,22 +101,36 @@ class Caller:
         self._calls: dict[str, collections.deque[float]] = {}
         self._pauses: dict[str, tuple[float, bool]] = {}
         self._kept: dict[str, tuple[float, Answer]] = {}
+        self._downloads: dict[str, threading.Lock] = {}
 
     def get(self, config: SourceConfig, page: Page, values: Mapping[str, str], deadline: Deadline) -> Answer:
         self._check_pause(config)
         path = page.path.format_map({k: quote(v, safe="/" if k.endswith("_path") else "") for k, v in values.items()})
         query = {k: v.format_map(values) for k, v in page.query.items()}
         request = self._http.build_request("GET", page.base_url + path, params=query or None, headers=config.headers)
-        kept = self._kept_answer(str(request.url))
-        if kept:
-            return kept
-        answer = self._try(config, page, request, deadline)
-        if page.keep_minutes and answer.status == 200:
-            with self._guard:
-                self._kept[str(request.url)] = (time.monotonic() + page.keep_minutes * 60, answer)
-                while len(self._kept) > KEPT_ANSWERS:
-                    del self._kept[min(self._kept, key=lambda name: self._kept[name][0])]
-        return answer
+        if not page.keep_minutes:
+            return self._try(config, page, request, deadline)
+        address = str(request.url)
+        with self._guard:
+            download = self._downloads.setdefault(address, threading.Lock())
+        if not download.acquire(timeout=deadline.need()):
+            raise SourceFailed("timeout", "deadline")
+        try:
+            answer = self._kept_answer(address)
+            if answer is None:
+                answer = self._try(config, page, request, deadline)
+                self._keep(address, page, answer)
+            return answer
+        finally:
+            download.release()
+
+    def _keep(self, address: str, page: Page, answer: Answer) -> None:
+        if answer.status != 200:
+            return
+        with self._guard:
+            self._kept[address] = (time.monotonic() + page.keep_minutes * 60, answer)
+            while len(self._kept) > KEPT_ANSWERS or sum(len(one.body) for _, one in self._kept.values()) > KEPT_BYTES:
+                del self._kept[min(self._kept, key=lambda name: self._kept[name][0])]
 
     def _kept_answer(self, address: str) -> Answer | None:
         with self._guard:
@@ -203,6 +219,8 @@ class Caller:
             answer = self._call(config, page, request, deadline, attempt)
             if answer.onward is None:
                 return answer
+            if answer.onward.url.host != request.url.host:
+                answer.onward.headers.pop("Referer", None)
             request = answer.onward
         raise SourceFailed("layout_changed", "redirects")
 
@@ -213,6 +231,8 @@ class Caller:
 
     def _take_turn(self, config: SourceConfig, deadline: Deadline) -> None:
         deadline.need()
+        if deadline.closed:
+            raise SourceFailed("timeout", "answer already given")
         with self._guard:
             calls = self._calls.setdefault(config.code, collections.deque())
             now = time.monotonic()

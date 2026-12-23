@@ -31,7 +31,9 @@ class Database:
         part = copy.with_suffix(".part")
         try:
             with closing(sqlite3.connect(f"{self.file.absolute().as_uri()}?mode=rw", uri=True)) as source:
-                if not 0 < source.execute("PRAGMA user_version").fetchone()[0] < self.schema_version:
+                owner = source.execute("PRAGMA application_id").fetchone()[0]
+                version = source.execute("PRAGMA user_version").fetchone()[0]
+                if owner != migrate.APP_ID or not 0 < version < self.schema_version:
                     return
                 part.unlink(missing_ok=True)
                 part.touch(mode=0o600)

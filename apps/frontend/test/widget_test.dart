@@ -94,6 +94,51 @@ void main() {
     expect(find.byType(AppFrame), findsOneWidget);
   });
 
+  testWidgets('a second start does not ask an unlocked owner again', (
+    tester,
+  ) async {
+    final first = Completer<String>();
+    var calls = 0;
+    var asked = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        child: DkBondAlertApp(
+          startEngine: () => ++calls == 1 ? first.future : Future.value('1'),
+          unlock: (_, {required tapped}) async {
+            asked++;
+            return true;
+          },
+        ),
+      ),
+    );
+    await tester.pump();
+    first.completeError(Exception('no'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppFrame), findsOneWidget);
+    expect(asked, 1);
+  });
+
+  testWidgets('after a failed start the locked app is still locked', (
+    tester,
+  ) async {
+    var calls = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        child: DkBondAlertApp(
+          startEngine: () async => ++calls == 1 ? throw Exception('no') : '1',
+          unlock: (_, {required tapped}) async => false,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LockPage), findsOneWidget);
+    expect(find.byType(AppFrame), findsNothing);
+  });
+
   testWidgets('a phone without a screen lock never opens the app', (
     tester,
   ) async {

@@ -274,3 +274,21 @@ def test_FEAT237_crisil_stops_after_the_set_number_of_documents():
     facts, site = ask("crisil", SHRIRAM, crisil_with_many_documents("Jan"))
     assert facts is None
     assert len(site.calls) == 1 + int(engine("crisil").config.table("limits")["documents"])
+
+
+def test_FEAT237_crisil_passes_a_document_without_a_table_when_an_older_one_has_it():
+    documents = []
+
+    def answer(request):
+        if "RatingDocs" not in str(request.url):
+            return crisil_with_many_documents("Aug")(request)
+        documents.append(1)
+        prose = b"<html><p>INE721A07NU1 is rated.</p></html>"
+        return httpx.Response(
+            200,
+            content=prose if len(documents) == 1 else body("crisil", "document.html"),
+            headers={"Content-Type": "text/html"},
+        )
+
+    facts, _ = ask("crisil", SHRIRAM, answer)
+    assert (facts.isin, len(documents)) == (SHRIRAM.isin, 2)

@@ -7,7 +7,7 @@ from backend.src.features.sync.gateways.config import SourceConfig
 from backend.src.features.sync.gateways.engine import Pages, cell, pick, rows
 from backend.src.features.sync.rules import SourceFacts, SourceFailed, Subject, text
 
-LAST_ALLOTMENT = re.compile(r"UPTO\W*\d{2}\s?[A-Z]{2,4}\s?\d{2}(?:\d{2})?(?![A-Z0-9])")
+LAST_ALLOTMENT = re.compile(r"UPTO\W*\d{2}\s?[A-Z]{2,4}\s?\d{2}(?:\d{2})?(?=FV|LOA|(?![A-Z0-9]))")
 DATE = re.compile(
     r"(?:(?<![\w.])|(?<=[A-Z]BD)|(?<=[ -]BD)|(?<=[ .\d]BD)|(?<=NCD)|(?<=OCD)|(?<=CCD))"
     r"(\d{2})\s?([A-Z]{2,4})\s?(20\d{2}|\d{2})(?=FV|LOA|(?![A-Z0-9]))"
@@ -72,7 +72,11 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
         isin=subject.isin,
         company=company,
         bond_name=name or None,
-        issuer_type=named_by_issue_date.get(code) or issuer_type(kind, description, config.table("kinds")),
+        issuer_type=(
+            named_by_issue_date[code] or None
+            if code in named_by_issue_date
+            else issuer_type(kind, description, config.table("kinds"))
+        ),
         face_value_minor=face_value(description, config.table("amounts")),
         coupon_percent=coupon(description),
         maturity_on=None if code in named_by_issue_date else maturity(description, config.table("months"), government),

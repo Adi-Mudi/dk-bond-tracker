@@ -70,6 +70,29 @@ def test_a_damaged_file_is_refused_before_the_copy(version_1):
     assert not list(version_1.glob("*before*"))
 
 
+def test_a_file_of_another_app_is_refused_and_not_copied(version_1):
+    file = version_1 / "bonds.db"
+    with closing(sqlite3.connect(file)) as conn:
+        conn.execute("PRAGMA application_id = 7")
+    with pytest.raises(migrate.MigrationError):
+        Database(file, CHANGELOG).prepare()
+    assert version(file) == 1
+    assert not list(version_1.glob("*before*"))
+
+
+def test_a_fault_in_the_middle_of_version_2_leaves_version_1_whole(version_1):
+    broken = version_1 / "broken"
+    shutil.copytree(CHANGELOG, broken)
+    with (broken / "v002/040_seed_reference.sql").open("a", encoding="utf-8") as script:
+        script.write("\nINSERT INTO no_such_table VALUES (1);\n")
+    with pytest.raises((migrate.MigrationError, sqlite3.Error)):
+        Database(version_1 / "bonds.db", broken).prepare()
+    assert version(version_1 / "bonds.db") == 1
+    Database(version_1 / "bonds.db", CHANGELOG).prepare()
+    with closing(sqlite3.connect(version_1 / "bonds.db")) as conn:
+        assert conn.execute("SELECT install_key FROM app_settings").fetchall() == [("1" * 26,)]
+
+
 def test_the_engines_and_the_database_name_the_same_websites_in_the_same_order(tmp_path):
     database = Database(tmp_path / "bonds.db", CHANGELOG)
     database.prepare()

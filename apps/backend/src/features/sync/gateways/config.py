@@ -9,6 +9,7 @@ from backend.src.features.sync.rules import SourceFailed
 KINDS = {"json", "html", "xml", "file"}
 ROLES = ("facts", "ratings", "news")
 MAX_BYTES = 2_000_000
+MAX_READ_S = 12
 MAX_FILE_BYTES = 25_000_000
 
 
@@ -70,12 +71,15 @@ def page(name: str, row: Mapping[str, Any], base_url: str) -> Page:
     if kind not in KINDS or not base.startswith("https://") or not path.startswith("/"):
         raise SourceFailed("config_error", f"pages.{name}")
     is_file = kind == "file"
+    read_timeout_s = float(row.get("read_timeout_s", 12 if is_file else 10))
+    if not 0 < read_timeout_s <= MAX_READ_S:
+        raise SourceFailed("config_error", f"pages.{name}.read_timeout_s")
     return Page(
         path,
         {str(k): str(v) for k, v in row.get("query", {}).items()},
         kind,
         base.rstrip("/"),
-        float(row.get("read_timeout_s", 12 if is_file else 10)),
+        read_timeout_s,
         min(int(row.get("max_bytes", MAX_FILE_BYTES if is_file else MAX_BYTES)), MAX_FILE_BYTES),
         int(row.get("keep_minutes", 0)),
     )

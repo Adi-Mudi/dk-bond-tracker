@@ -182,3 +182,41 @@ def test_FEAT009_the_real_engines_answer_together_when_only_one_website_is_up():
     assert found.facts.payout_cycle == "monthly"
     assert set(found.given_by.values()) == {"indiabondinfo"}
     assert len(hosts) >= len(FACTS + RATERS)
+
+
+def test_FEAT009_a_page_of_another_bond_is_left_out_and_names_no_company():
+    wrong = bond("indiabondinfo", isin="INE999X99999", company="Wrong Company Limited", secured=True)
+    service, asked = joined(everyone(indiabondinfo=wrong))
+    found = service.look_up(ISIN)
+    assert (found.facts.company, found.facts.secured) == ("nsdl Limited", None)
+    assert {asked[name].company for name in RATERS} == {"nsdl Limited"}
+
+
+def test_FEAT009_agencies_are_asked_while_the_naming_websites_hang(monkeypatch):
+    monkeypatch.setattr(sync, "PATIENCE_S", 1.0)
+    monkeypatch.setattr(sync, "NAMING_WAIT_S", 0.1)
+    release = threading.Event()
+    hanging = dict.fromkeys(("indiabondinfo", "nsdl"), lambda: release.wait(10) and None)
+    service, asked = joined(everyone(**hanging))
+    try:
+        assert service.look_up(ISIN).facts.company == "cdsl Limited"
+        assert set(RATERS) <= set(asked)
+    finally:
+        release.set()
+
+
+def test_FEAT009_a_payment_day_never_comes_with_another_payment_cycle():
+    at_end = bond("indiabondinfo", payout_cycle="atMaturity")
+    yearly = bond("nse", payout_cycle="annual", credit_day=15)
+    found = merge(ISIN, [at_end, yearly])
+    assert (found.facts.payout_cycle, found.facts.credit_day) == ("atMaturity", None)
+    assert "credit_day" not in found.given_by
+    monthly = [bond("nsdl", payout_cycle="monthly"), yearly, bond("bse", credit_day=7)]
+    assert merge(ISIN, monthly).facts.credit_day == 7
+
+
+def test_FEAT009_between_agencies_the_newest_rating_wins():
+    older = bond("crisil", ratings=(Rating("AA", "crisil", None, dt.date(2024, 1, 1)),))
+    newer = bond("care", ratings=(Rating("A", "care", None, dt.date(2026, 1, 1)),))
+    found = merge(ISIN, [older, newer])
+    assert (found.rating.grade, found.given_by["rating"]) == ("A", "care")

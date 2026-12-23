@@ -17,6 +17,7 @@ class AppLock extends StatefulWidget {
     required this.child,
     this.timeout = Duration.zero,
     this.now = DateTime.now,
+    this.nothingPrivate = false,
     super.key,
   });
 
@@ -25,6 +26,7 @@ class AppLock extends StatefulWidget {
   /// Zero locks at once. The saved setting comes with the Settings feature.
   final Duration timeout;
   final DateTime Function() now;
+  final bool nothingPrivate;
   final Widget child;
 
   @override
@@ -41,6 +43,14 @@ class _AppLockState extends State<AppLock> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) => _ask());
+  }
+
+  @override
+  void didUpdateWidget(AppLock old) {
+    super.didUpdateWidget(old);
+    if (old.nothingPrivate && !widget.nothingPrivate) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _ask());
+    }
   }
 
   @override
@@ -69,13 +79,13 @@ class _AppLockState extends State<AppLock> with WidgetsBindingObserver {
 
   @override
   Future<bool> didPopRoute() async {
-    if (!_locked) return false;
+    if (!_locked || widget.nothingPrivate) return false;
     await SystemNavigator.pop(); // Back on the lock page leaves the app.
     return true;
   }
 
   Future<void> _ask({bool tapped = false}) async {
-    if (_asking || !_locked || !mounted) return;
+    if (_asking || !_locked || !mounted || widget.nothingPrivate) return;
     _asking = true;
     var open = false;
     try {
@@ -92,20 +102,23 @@ class _AppLockState extends State<AppLock> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) => Stack(
-    fit: StackFit.expand,
-    children: [
-      // The pages keep their place, but nobody can see, touch or hear them.
-      Offstage(
-        offstage: _locked,
-        child: ExcludeFocus(
-          excluding: _locked,
-          child: TickerMode(enabled: !_locked, child: widget.child),
+  Widget build(BuildContext context) {
+    final hidden = _locked && !widget.nothingPrivate;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // The pages keep their place, but nobody can see, touch or hear them.
+        Offstage(
+          offstage: hidden,
+          child: ExcludeFocus(
+            excluding: hidden,
+            child: TickerMode(enabled: !hidden, child: widget.child),
+          ),
         ),
-      ),
-      if (_locked) LockPage(onUnlock: () => _ask(tapped: true)),
-    ],
-  );
+        if (hidden) LockPage(onUnlock: () => _ask(tapped: true)),
+      ],
+    );
+  }
 }
 
 /// Behind Android's unlock window (locked screen app-start/locked.html); nothing private is visible.

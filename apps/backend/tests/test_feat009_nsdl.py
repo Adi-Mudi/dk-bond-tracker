@@ -145,3 +145,12 @@ def test_FEAT009_a_renamed_field_is_named(key):
 
 def test_FEAT009_the_month_codes_are_in_the_configuration_file():
     assert engine(NAME).config.table("months")["JN"] == "1"
+
+
+def test_FEAT009_the_last_allotment_date_glued_to_the_face_value_is_no_maturity():
+    words = "9 NCD 07JU27 LOA UPTO 09JL37FVRS10LAC"
+    assert described(words).maturity_on == dt.date(2027, 6, 7)
+
+
+def test_FEAT009_a_security_receipt_has_no_bond_type():
+    assert described("SR 12JU27", isin="INE607Z18015").issuer_type is None

@@ -14,6 +14,7 @@ FailureKind = Literal[
     "unreachable", "timeout", "server_error", "rate_limited", "blocked", "layout_changed", "config_error"
 ]
 
+RATES_ISSUES = ("indiabondinfo", "nsdl", "cdsl")
 MERGED = (
     "company",
     "issuer_type",
@@ -141,6 +142,12 @@ def merge(isin: str, answers: Sequence[SourceFacts]) -> BondFacts:
         sure = [one for one in having if getattr(one, name) != "unknown"]
         if having:
             given[name] = (sure or having)[0]
+    if "payout_cycle" in given:
+        cycle = given["payout_cycle"].payout_cycle
+        same = [one for one in of_bond if one.credit_day is not None and one.payout_cycle in (None, cycle)]
+        given.pop("credit_day", None)
+        if same and cycle != "atMaturity":
+            given["credit_day"] = same[0]
     values = {name: getattr(one, name) for name, one in given.items()}
     given_by = {name: one.source for name, one in given.items()}
     source, rating = newest_rating(of_bond)
@@ -153,8 +160,9 @@ def newest_rating(answers: Sequence[SourceFacts]) -> tuple[str, Rating | None]:
     found = [(one.source, rating) for one in answers for rating in one.ratings]
     if not found:
         return "", None
-    same_agency = [pair for pair in found if pair[1].agency == found[0][1].agency]
-    return max(same_agency, key=lambda pair: pair[1].rated_on or dt.date.min)
+    if found[0][0] in RATES_ISSUES:
+        found = [pair for pair in found if pair[1].agency == found[0][1].agency]
+    return max(found, key=lambda pair: pair[1].rated_on or dt.date.min)
 
 
 def text(value: object) -> str | None:

@@ -1,7 +1,7 @@
 {
  "id": "FEAT-009-be-build",
  "title": "FEAT-009 — be build checklist",
- "version": "0.1.0-dev.1+twelve-websites-one-answer",
+ "version": "0.1.0-dev.2+twelve-websites-one-answer",
  "status": "answered by Claude; audit open: Kimi and AGY",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-23",
@@ -22,8 +22,8 @@
  "work_order_step": "10 (Engine)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 183,
-  "partial": 65,
+  "pass": 177,
+  "partial": 71,
   "n/a": 113
  },
  "items": [
@@ -151,11 +151,11 @@
    "subtab": "Overview",
    "id": "2.8",
    "title": "DEBT LOGGED WITH A DATE",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/build/features/FEAT-009/be-build.json"
    ],
-   "note": "open points name issue 504 or a later feature"
+   "note": "open points are in issue 504, owned by the Developer; the issue has no due date"
   },
   {
    "subtab": "Overview",
@@ -1051,11 +1051,11 @@
    "subtab": "API & validation",
    "id": "6.16",
    "title": "ROUTE TIMEOUTS",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "TC-34: the answer never waits past 30 s"
+   "note": "the websites get 30 s at most, TC-34; a busy database can add up to 5 s - issue 504"
   },
   {
    "subtab": "API & validation",
@@ -1341,11 +1341,11 @@
    "subtab": "Data access & transactions",
    "id": "4.5",
    "title": "RETRIES ON SERIALISATION FAILURE",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "apps/backend/src/shared/db/__init__.py"
    ],
-   "note": "the busy wait of the connection is set; a lookup only reads"
+   "note": "adapted: one phone, one file; SQLite waits up to 5 s for a busy file instead of repeating; a lookup only reads"
   },
   {
    "subtab": "Data access & transactions",
@@ -1393,9 +1393,9 @@
    "title": "STAMPEDE PROTECTED",
    "status": "pass",
    "evidence": [
-    "apps/backend/src/features/sync/gateways/client.py"
+    "apps/backend/tests/test_feat009_caller.py"
    ],
-   "note": "one call per host at a time, so a second lookup waits for the same file and then finds it kept"
+   "note": "a kept file wanted by several lookups at once is downloaded once, tested; pages of one bond are not kept"
   },
   {
    "subtab": "Data access & transactions",
@@ -2241,11 +2241,11 @@
    "subtab": "Async & integrations",
    "id": "4.3",
    "title": "CIRCUIT BREAKER AND BULKHEAD",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "apps/backend/tests/test_feat009_caller.py"
    ],
-   "note": "a refusal stops one website for a day; one lock and one speed count per website"
+   "note": "adapted: a refusal stops one website for a day, and each has its own lock and speed count; the connection pool is shared"
   },
   {
    "subtab": "Async & integrations",
@@ -2681,11 +2681,11 @@
    "subtab": "Observability & runtime",
    "id": "5.4",
    "title": "REQUEST TIMEOUTS",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "apps/backend/src/features/sync/service.py"
    ],
-   "note": "30 s for the whole lookup; the app waits as long"
+   "note": "30 s for the websites of one lookup; there is no limit in the server itself, and a busy database can add up to 5 s - issue 504"
   },
   {
    "subtab": "Observability & runtime",
@@ -2995,7 +2995,7 @@
    "evidence": [
     "apps/backend/tests/test_feat009_gate.py"
    ],
-   "note": "98 % of the changed lines are tested, 1300 of 1326"
+   "note": "98 % of the changed lines were tested, 1300 of 1326, measured on 2026-12-23 before audit E13; CI measures it again"
   },
   {
    "subtab": "Testing & performance",
@@ -3011,11 +3011,11 @@
    "subtab": "Testing & performance",
    "id": "3.6",
    "title": "TIME AND LOCALE TESTS",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "apps/backend/tests/test_feat009_sync_rules.py"
    ],
-   "note": "dates are plain days without a zone; 29 February is tested; one locale, English"
+   "note": "adapted: dates are plain days without a zone, 29 February is tested; the app has one locale, English"
   },
   {
    "subtab": "Testing & performance",
@@ -3595,7 +3595,7 @@
    "evidence": [
     "apps/backend/tests/test_feat009_gate.py"
    ],
-   "note": "all proofs ran on this engine"
+   "note": "the error is avoided: all proofs ran on this engine"
   },
   {
    "subtab": "BE Build Gate",
