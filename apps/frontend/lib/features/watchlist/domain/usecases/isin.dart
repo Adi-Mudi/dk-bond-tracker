@@ -1,7 +1,16 @@
-final _form = RegExp(r'^[A-Z]{2}[A-Z0-9]{9}[0-9]$');
+const isinLength = 12;
 
-String cleanIsin(String typed) =>
-    typed.replaceAll(RegExp(r'\s'), '').toUpperCase();
+final _form = RegExp(r'^IN[A-G0-9][A-Z0-9]{8}[0-9]$');
+final _sign = RegExp('[A-Z0-9]');
+final _issuerType = RegExp('[A-G0-9]');
+final _digit = RegExp('[0-9]');
+final _space = RegExp(r'\s');
+
+enum IsinRule { country, issuerType, sign, lastDigit, length }
+
+typedef IsinSlip = ({IsinRule rule, int place, int from, int to});
+
+String cleanIsin(String typed) => typed.replaceAll(_space, '').toUpperCase();
 
 bool hasIsinForm(String isin) => _form.hasMatch(isin);
 
@@ -18,3 +27,28 @@ bool isValidIsin(String isin) {
   }
   return sum % 10 == 0;
 }
+
+IsinSlip? firstSlip(String typed) {
+  var place = 0;
+  var from = 0;
+  for (final rune in typed.runes) {
+    final sign = String.fromCharCode(rune);
+    final to = from + sign.length;
+    if (!_space.hasMatch(sign)) {
+      place++;
+      final rule = _broken(place, sign.toUpperCase());
+      if (rule != null) return (rule: rule, place: place, from: from, to: to);
+    }
+    from = to;
+  }
+  return null;
+}
+
+IsinRule? _broken(int place, String sign) => switch (place) {
+  1 => sign == 'I' ? null : IsinRule.country,
+  2 => sign == 'N' ? null : IsinRule.country,
+  3 => _issuerType.hasMatch(sign) ? null : IsinRule.issuerType,
+  isinLength => _digit.hasMatch(sign) ? null : IsinRule.lastDigit,
+  > isinLength => IsinRule.length,
+  _ => _sign.hasMatch(sign) ? null : IsinRule.sign,
+};

@@ -306,18 +306,22 @@ void main() {
     expect(engine.lookups, 2);
   });
 
-  for (final (tc, typed) in [
-    ('TC11 11 characters', 'INE601U0723'),
-    ('TC12 13 characters', 'INE601U072361'),
-    ('TC13 empty', ''),
-    ('TC14 a letter last', 'INE601U0723A'),
-    ('edge9 an emoji', 'INE601U0723😀'),
+  for (final (tc, typed, message) in [
+    ('TC11 11 characters', 'INE601U0723', fieldMessage),
+    (
+      'TC12 13 characters',
+      'INE601U072361',
+      'Too long. An ISIN has 12 characters.',
+    ),
+    ('TC13 empty', '', fieldMessage),
+    ('TC14 a letter last', 'INE601U0723A', 'Character 12 must be a number.'),
+    ('edge9 an emoji', 'INE601U0723😀', 'Character 12 must be a number.'),
   ]) {
     testWidgets('FEAT009 AC5 $tc sends no lookup', (tester) async {
       await openAddForm(tester, engine);
       await fetchIsin(tester, typed);
       await tester.pumpAndSettle();
-      expect(find.text(fieldMessage), findsOneWidget);
+      expect(find.text(message), findsOneWidget);
       expect(engine.lookups, 0);
     });
   }
@@ -961,5 +965,80 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('INE0I5X07125'), findsOneWidget);
+  });
+
+  for (final (typed, message) in [
+    ('A', 'Character 1 must be I. Indian ISINs start with IN.'),
+    ('IM', 'Character 2 must be N. Indian ISINs start with IN.'),
+    ('US0378331005', 'Character 1 must be I. Indian ISINs start with IN.'),
+    (
+      'INX',
+      'Character 3 must be a letter from A to G or a number. '
+          'Companies have E.',
+    ),
+    ('INE0😀', 'Character 5 must be a letter or a number.'),
+  ]) {
+    testWidgets('FEAT009 XC19 TC55 $typed is marked while typing', (
+      tester,
+    ) async {
+      await openAddForm(tester, engine);
+      await tester.enterText(isinField, typed);
+      await tester.pump();
+      expect(find.text(message), findsOneWidget);
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      await tester.tap(fetch);
+      await tester.pumpAndSettle();
+      expect(engine.lookups, 0);
+      await tester.enterText(isinField, 'IN');
+      await tester.pump();
+      expect(find.text(message), findsNothing);
+    });
+  }
+
+  testWidgets('FEAT009 XC19 TC56 only the wrong character is marked', (
+    tester,
+  ) async {
+    await openAddForm(tester, engine);
+    await tester.enterText(isinField, 'INX0');
+    await tester.pump();
+    final field = tester.state<EditableTextState>(find.byType(EditableText));
+    final marked = <String>[];
+    field.buildTextSpan().visitChildren((span) {
+      if (span.style?.backgroundColor != null) marked.add(span.toPlainText());
+      return true;
+    });
+    expect(marked, ['X']);
+  });
+
+  testWidgets('FEAT009 XC19 TC57 the counter, and no error on the way', (
+    tester,
+  ) async {
+    await openAddForm(tester, engine);
+    expect(find.textContaining(' of 12'), findsNothing);
+    for (var length = 1; length < 12; length++) {
+      await tester.enterText(isinField, found.substring(0, length));
+      await tester.pump();
+      expect(find.text('$length of 12'), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle), findsNothing);
+      expect(find.textContaining('must be'), findsNothing);
+      expect(find.text(mistyped), findsNothing);
+    }
+    await tester.enterText(isinField, found);
+    await tester.pump();
+    expect(find.text('12 of 12'), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    expect(engine.lookups, 0);
+  });
+
+  testWidgets('FEAT009 XC19 TC58 the 12th character is checked by itself', (
+    tester,
+  ) async {
+    await openAddForm(tester, engine);
+    await tester.enterText(isinField, 'INE015X07125');
+    await tester.pump();
+    expect(find.text(mistyped), findsOneWidget);
+    expect(find.text('INE0I5X07125'), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle), findsNothing);
+    expect(engine.lookups, 0);
   });
 }

@@ -8,16 +8,7 @@ import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/usecases/isin.dart';
 import 'package:app/features/watchlist/domain/usecases/look_alikes.dart';
 
-enum LookupStage {
-  idle,
-  invalid,
-  mistyped,
-  checking,
-  found,
-  notFound,
-  offline,
-  waiting,
-}
+enum LookupStage { idle, invalid, checking, found, notFound, offline, waiting }
 
 @immutable
 class LookupView {
@@ -55,10 +46,7 @@ class IsinLookupController extends Notifier<LookupView> {
     if (state.stage == LookupStage.notFound && state.hints.isNotEmpty) {
       return _show(LookupStage.notFound);
     }
-    if (state.stage == LookupStage.invalid ||
-        state.stage == LookupStage.mistyped) {
-      _show(LookupStage.idle);
-    }
+    if (state.stage == LookupStage.invalid) _show(LookupStage.idle);
   }
 
   void cleared() {
@@ -71,15 +59,7 @@ class IsinLookupController extends Notifier<LookupView> {
   Future<void> fetch(String typed) async {
     if (!state.canFetch) return;
     final isin = cleanIsin(typed);
-    if (!hasIsinForm(isin)) return _show(LookupStage.invalid);
-    if (!isValidIsin(isin)) {
-      state = LookupView(
-        stage: LookupStage.mistyped,
-        facts: state.facts,
-        hints: lookAlikes(isin),
-      );
-      return;
-    }
+    if (!isValidIsin(isin)) return _show(LookupStage.invalid);
     _show(LookupStage.checking);
     final outcome = await ref.read(isinLookupRepositoryProvider).lookUp(isin);
     if (!ref.mounted) return;

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/widgets/marked_text_controller.dart';
+import 'package:app/features/watchlist/domain/usecases/isin.dart';
 import 'package:app/features/watchlist/presentation/state/isin_lookup.dart';
 import 'package:app/features/watchlist/presentation/widgets/add_bond_form.dart';
 import 'package:app/l10n/app_localizations.dart';
@@ -14,7 +16,10 @@ class WatchlistPage extends ConsumerStatefulWidget {
 }
 
 class _WatchlistPageState extends ConsumerState<WatchlistPage> {
-  final _isin = TextEditingController();
+  final _isin = MarkedTextController((text) {
+    final slip = firstSlip(text);
+    return slip == null ? null : (from: slip.from, to: slip.to);
+  });
 
   @override
   void dispose() {

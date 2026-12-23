@@ -14,9 +14,7 @@ class LookupStatus extends StatelessWidget {
   Widget build(BuildContext context) {
     final words = AppLocalizations.of(context);
     return switch (view.stage) {
-      LookupStage.idle ||
-      LookupStage.invalid ||
-      LookupStage.mistyped => const SizedBox.shrink(),
+      LookupStage.idle || LookupStage.invalid => const SizedBox.shrink(),
       LookupStage.checking => _StatePill(
         words.lookupChecking,
         color: AppColor.slate,

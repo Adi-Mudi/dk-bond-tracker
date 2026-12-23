@@ -124,6 +124,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'This ISIN has a typing mistake. Check each letter and number.';
 
   @override
+  String slipCountry(int place, String letter) {
+    return 'Character $place must be $letter. Indian ISINs start with IN.';
+  }
+
+  @override
+  String get slipIssuerType =>
+      'Character 3 must be a letter from A to G or a number. Companies have E.';
+
+  @override
+  String slipSign(int place) {
+    return 'Character $place must be a letter or a number.';
+  }
+
+  @override
+  String get slipLastDigit => 'Character 12 must be a number.';
+
+  @override
+  String get slipLength => 'Too long. An ISIN has 12 characters.';
+
+  @override
+  String isinCount(int count, int total) {
+    return '$count of $total';
+  }
+
+  @override
+  String get isinFits => 'ISIN complete';
+
+  @override
   String get didYouMean => 'Did you mean? Tap the right one.';
 
   @override

@@ -5,7 +5,9 @@ import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/app_text_field.dart';
 import 'package:app/features/watchlist/domain/usecases/isin.dart';
 import 'package:app/features/watchlist/presentation/state/isin_lookup.dart';
+import 'package:app/features/watchlist/presentation/state/live_isin.dart';
 import 'package:app/features/watchlist/presentation/widgets/bond_facts.dart';
+import 'package:app/features/watchlist/presentation/widgets/isin_counter.dart';
 import 'package:app/features/watchlist/presentation/widgets/isin_hints.dart';
 import 'package:app/features/watchlist/presentation/widgets/lookup_status.dart';
 import 'package:app/l10n/app_localizations.dart';
@@ -24,10 +26,30 @@ class AddBondForm extends ConsumerWidget {
     ref.read(isinLookupProvider.notifier).fetch(typed).ignore();
   }
 
+  String? _error(AppLocalizations words, LiveIsin live, LookupStage stage) =>
+      switch (live.slip) {
+        (:final rule, :final place, from: _, to: _) => switch (rule) {
+          IsinRule.country => words.slipCountry(place, place == 1 ? 'I' : 'N'),
+          IsinRule.issuerType => words.slipIssuerType,
+          IsinRule.sign => words.slipSign(place),
+          IsinRule.lastDigit => words.slipLastDigit,
+          IsinRule.length => words.slipLength,
+        },
+        null when live.mistyped => words.isinMistyped,
+        null when stage == LookupStage.invalid => words.isinInvalid,
+        null => null,
+      };
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) => ListenableBuilder(
+    listenable: isin,
+    builder: (context, _) => _form(context, ref, LiveIsin(isin.text)),
+  );
+
+  Widget _form(BuildContext context, WidgetRef ref, LiveIsin live) {
     final words = AppLocalizations.of(context);
     final view = ref.watch(isinLookupProvider);
+    final hints = live.mistyped ? live.hints : view.hints;
     return Container(
       padding: const EdgeInsets.all(AppSpace.m),
       decoration: BoxDecoration(
@@ -40,36 +62,36 @@ class AddBondForm extends ConsumerWidget {
         children: [
           _FormTitle(title: words.addFormTitle, step: words.addFormStep),
           const Divider(height: AppSpace.m, color: AppColor.hairline),
-          ExcludeSemantics(
-            child: Text(
-              words.isinLookupLabel,
-              style: AppText.caption.copyWith(color: AppColor.slate),
-            ),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: AppSpace.s,
+            children: [
+              ExcludeSemantics(
+                child: Text(
+                  words.isinLookupLabel,
+                  style: AppText.caption.copyWith(color: AppColor.slate),
+                ),
+              ),
+              if (live.count > 0) IsinCounter(live),
+            ],
           ),
           const SizedBox(height: AppSpace.xs),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: ListenableBuilder(
-                  listenable: isin,
-                  builder: (context, _) => AppTextField(
-                    controller: isin,
-                    spokenName: words.isin,
-                    error: switch (view.stage) {
-                      LookupStage.invalid => words.isinInvalid,
-                      LookupStage.mistyped => words.isinMistyped,
-                      _ => null,
-                    },
-                    capitals: true,
-                    action: TextInputAction.search,
-                    onChanged: ref.read(isinLookupProvider.notifier).edited,
-                    onSubmitted: () => _fetch(ref),
-                    clearName: words.clearIsin,
-                    onClear: view.canClear(isin.text)
-                        ? ref.read(isinLookupProvider.notifier).cleared
-                        : null,
-                  ),
+                child: AppTextField(
+                  controller: isin,
+                  spokenName: words.isin,
+                  error: _error(words, live, view.stage),
+                  capitals: true,
+                  action: TextInputAction.search,
+                  onChanged: ref.read(isinLookupProvider.notifier).edited,
+                  onSubmitted: () => _fetch(ref),
+                  clearName: words.clearIsin,
+                  onClear: view.canClear(isin.text)
+                      ? ref.read(isinLookupProvider.notifier).cleared
+                      : null,
                 ),
               ),
               const SizedBox(width: AppSpace.s),
@@ -84,9 +106,9 @@ class AddBondForm extends ConsumerWidget {
             alignment: AlignmentDirectional.centerStart,
             child: LookupStatus(view: view, onRetry: () => _fetch(ref)),
           ),
-          if (view.hints.isNotEmpty) const SizedBox(height: AppSpace.s),
+          if (hints.isNotEmpty) const SizedBox(height: AppSpace.s),
           IsinHints(
-            hints: view.hints,
+            hints: hints,
             onUse: (hint) {
               isin.text = hint;
               _fetch(ref);

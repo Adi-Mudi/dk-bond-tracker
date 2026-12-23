@@ -298,6 +298,48 @@ abstract class AppLocalizations {
   /// **'This ISIN has a typing mistake. Check each letter and number.'**
   String get isinMistyped;
 
+  /// While typing: the first or second character is wrong
+  ///
+  /// In en, this message translates to:
+  /// **'Character {place} must be {letter}. Indian ISINs start with IN.'**
+  String slipCountry(int place, String letter);
+
+  /// While typing: the third character is wrong
+  ///
+  /// In en, this message translates to:
+  /// **'Character 3 must be a letter from A to G or a number. Companies have E.'**
+  String get slipIssuerType;
+
+  /// While typing: a character that is no letter and no number
+  ///
+  /// In en, this message translates to:
+  /// **'Character {place} must be a letter or a number.'**
+  String slipSign(int place);
+
+  /// While typing: the last character is not a number
+  ///
+  /// In en, this message translates to:
+  /// **'Character 12 must be a number.'**
+  String get slipLastDigit;
+
+  /// While typing: more than 12 characters
+  ///
+  /// In en, this message translates to:
+  /// **'Too long. An ISIN has 12 characters.'**
+  String get slipLength;
+
+  /// Under the ISIN field: how many characters are typed
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total}'**
+  String isinCount(int count, int total);
+
+  /// Read aloud: the green tick when the check digit fits
+  ///
+  /// In en, this message translates to:
+  /// **'ISIN complete'**
+  String get isinFits;
+
   /// Above the ISINs that differ from the typed one by one character that looks alike
   ///
   /// In en, this message translates to:
