@@ -1,0 +1,62 @@
+{
+ "id": "FEAT-009-execution",
+ "title": "FEAT-009 ISIN lookup — execution record",
+ "version": "0.1.0-dev.1+engine-built",
+ "status": "engine built; the screen and the Full testing step are open",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-23",
+ "updatedOn": "2026-12-23",
+ "feature": "FEAT-009",
+ "spec": {
+  "file": "docs/specs/FEAT-009.md",
+  "version": "0.11.0"
+ },
+ "contract": {
+  "file": "contracts/openapi.yaml",
+  "version": "0.6.0",
+  "operations": [
+   "lookupIsin"
+  ],
+  "answer": "contracts/schemas/lookup.json"
+ },
+ "mock": "make mock (Prism, from contracts/openapi.yaml)",
+ "generators": [
+  {
+   "for": "app client",
+   "run": "config/scripts/gen_api_client.py",
+   "result": "apps/frontend/lib/core/network/generated/"
+  },
+  {
+   "for": "engine request checks",
+   "run": "config/scripts/gen_request_checks.py",
+   "result": "apps/backend/src/shared/http/operations.json"
+  }
+ ],
+ "test_runs": [
+  {
+   "date": "2026-12-23",
+   "what": "back-end tests",
+   "result": "783 passed"
+  },
+  {
+   "date": "2026-12-23",
+   "what": "app tests",
+   "result": "112 passed, 1 skipped"
+  },
+  {
+   "date": "2026-12-23",
+   "what": "changed lines tested",
+   "result": "1377 of 1405, 98 %"
+  }
+ ],
+ "errors_tested": [
+  "validationError 400",
+  "authRequired 401",
+  "rateLimited 429",
+  "internalError 500",
+  "fetchFailed 502"
+ ],
+ "open": [
+  "Schemathesis run, phone measurements and the comparison with the screen: Full testing step"
+ ]
+}

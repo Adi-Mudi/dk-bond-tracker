@@ -1,8 +1,8 @@
 {
  "id": "FEAT-009-contract-build",
  "title": "FEAT-009 — contract build checklist",
- "version": "0.1.0-dev.4+audit-s80-closed",
- "status": "answered by Claude; audit S80 closed: Kimi and AGY round 2 PASS-WITH-MINORS, every minor repaired",
+ "version": "0.1.0-dev.5+twelve-websites-one-answer",
+ "status": "audit S80 closed; rows answered again on 2026-12-23 for contract 0.6.0 and database version 2, their audit is open",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-23",
  "updatedOn": "2026-12-23",
@@ -19,10 +19,10 @@
  "work_order_step": "8 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 175,
-  "partial": 44,
-  "n/a": 77,
-  "pending": 38
+  "pass": 211,
+  "partial": 56,
+  "n/a": 57,
+  "pending": 10
  },
  "items": [
   {
@@ -725,7 +725,7 @@
     "contracts/openapi.yaml",
     "contracts/changelog.json"
    ],
-   "note": "info.version 0.5.1; breaking changes bump it (changelog rule)"
+   "note": "info.version 0.6.0 since CR-API-19; the changelog names the change"
   },
   {
    "subtab": "Level 1 · FE ↔ Controller",
@@ -1653,11 +1653,12 @@
    "level": "Shared rules at this boundary",
    "id": "4.9",
    "title": "EVERY RESPONSE OR RETURN VALUE CARRIES A CORRELATION ID THAT TRACES BACK TO THE ORIGINATING REQUEST",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "design/backend/errors-logs/errors-detail.json"
+    "apps/backend/src/shared/logging/__init__.py",
+    "apps/backend/tests/test_feat009_gate.py"
    ],
-   "note": "the request id is carried into outbound_call lines; built in the Engine step"
+   "note": "every line of one lookup carries its request id, the website calls too; the error carries it as correlationId"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1730,11 +1731,12 @@
    "level": "Inside the boundary",
    "id": "5.2",
    "title": "DTOS IMMUTABLE",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py"
+    "apps/backend/src/features/watchlist/service.py",
+    "apps/backend/src/features/sync/service.py"
    ],
-   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
+   "note": "Lookup, BondFacts and SourceFacts are frozen dataclasses"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1774,11 +1776,12 @@
    "level": "Inside the boundary",
    "id": "5.6",
    "title": "SERVICE TESTS WITH FAKES",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
+    "apps/backend/tests/test_feat009_combine.py",
     "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "Engine step: the 49 tests run with a fake source"
+   "note": "adapted: the websites are fake and the database is a real SQLite file, so the SQL is tested too"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1873,11 +1876,12 @@
    "level": "Inside the boundary",
    "id": "5.15",
    "title": "STRUCTURED LOGS WITH TRACE ID",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "design/backend/errors-logs/errors-detail.json"
+    "apps/backend/src/shared/logging/__init__.py",
+    "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "outbound_call and request_summary lines, no personal data; tested by TC-33 in the Engine step"
+   "note": "TC-33: lines are JSON with the request id and no ISIN"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1895,11 +1899,12 @@
    "level": "Inside the boundary",
    "id": "5.17",
    "title": "CLOCK INJECTED",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py"
+    "apps/backend/src/features/watchlist/service.py",
+    "apps/backend/tests/test_feat009_caller.py"
    ],
-   "note": "Engine step: the clock is injected for the Retry-After cases"
+   "note": "adapted: the clock is the time module, and the tests replace it; fetchedAt is read from the clock in UTC"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -1917,44 +1922,45 @@
    "level": "Common Level 2 errors",
    "id": "6.1",
    "title": "HTTP STATUS IN THE SERVICE",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py"
+    "apps/backend/src/features/watchlist/service.py",
+    "tests/integration/test_layer_rules.py"
    ],
-   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
+   "note": "avoided: the service raises RateLimited and UpstreamFailed; statuses are in shared/http/errors.py"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
    "level": "Common Level 2 errors",
    "id": "6.2",
    "title": "BUSINESS RULE IN THE CONTROLLER",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py"
+    "apps/backend/src/features/watchlist/controller.py"
    ],
-   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
+   "note": "avoided: the controller calls the service and makes the answer"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
    "level": "Common Level 2 errors",
    "id": "6.3",
    "title": "TRANSACTION OUTSIDE THE SERVICE",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py"
+    "apps/backend/src/features/watchlist/service.py"
    ],
-   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
+   "note": "avoided: the service opens the one read-only connection"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
    "level": "Common Level 2 errors",
    "id": "6.4",
    "title": "RAW REQUEST PASSED DOWN",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py"
+    "apps/backend/src/features/watchlist/controller.py"
    ],
-   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
+   "note": "avoided: only the checked ISIN goes to the service"
   },
   {
    "subtab": "Level 2 · Controller ↔ Service",
@@ -2104,33 +2110,33 @@
    "level": "Boundary rules",
    "id": "3.2",
    "title": "THE REPOSITORY RETURNS TYPED DOMAIN OBJECTS — NOT RAW DATABASE ROWS",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py"
+    "apps/backend/src/features/watchlist/repository.py"
    ],
-   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
+   "note": "saved_entry returns a typed pair: saved or not, and the broker"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
    "level": "Boundary rules",
    "id": "3.3",
    "title": "WHEN A RECORD IS NOT FOUND, THE REPOSITORY RETURNS AN EMPTY RESULT — IT NEVER RAISES A NOT-FOUND ERROR",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py"
+    "apps/backend/src/features/watchlist/repository.py"
    ],
-   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
+   "note": "a bond that is not saved gives (False, None)"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
    "level": "Boundary rules",
    "id": "3.4",
    "title": "THE REPOSITORY CONTAINS NO BUSINESS LOGIC OR VALIDATION",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py"
+    "apps/backend/src/features/watchlist/repository.py"
    ],
-   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
+   "note": "one SELECT and no rule"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2280,33 +2286,33 @@
    "level": "Query quality",
    "id": "5.1",
    "title": "PARAMETERISED QUERIES ONLY",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py"
+    "apps/backend/src/features/watchlist/repository.py"
    ],
-   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
+   "note": "the ISIN is a ? parameter"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
    "level": "Query quality",
    "id": "5.2",
    "title": "FIXED QUERY COUNT",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py"
+    "apps/backend/src/features/watchlist/repository.py"
    ],
-   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist); planned: 2 queries"
+   "note": "adapted: one SELECT per lookup by its code; no test counts the queries"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
    "level": "Query quality",
    "id": "5.3",
    "title": "INDEX FOR EVERY FILTER AND SORT",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "apps/backend/tests/test_feat009_gate.py"
    ],
-   "note": "the two reads use the unique ISIN index; EXPLAIN QUERY PLAN is attached at step 10 (step 9 9.4)"
+   "note": "the read uses the unique ISIN index; the query plan is tested"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2368,11 +2374,12 @@
    "level": "Query quality",
    "id": "5.9",
    "title": "TESTS ON THE REAL ENGINE",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py"
+    "apps/backend/tests/test_feat009_lookup.py",
+    "apps/backend/tests/test_feat009_combine.py"
    ],
-   "note": "the tests use a real SQLite file but are xfail until the Engine step"
+   "note": "the tests use a real SQLite file made by the changelog"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2390,11 +2397,11 @@
    "level": "Query quality",
    "id": "5.11",
    "title": "REPOSITORY IS A PORT",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py"
+    "apps/backend/src/features/watchlist/repository.py"
    ],
-   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
+   "note": "adapted: the repository is a module with functions, and import rules keep the layers apart; no interface class"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2412,11 +2419,11 @@
    "level": "Query quality",
    "id": "5.13",
    "title": "NAMED COLUMNS ONLY",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py"
+    "apps/backend/src/features/watchlist/repository.py"
    ],
-   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
+   "note": "one named column, broker_name"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2478,55 +2485,55 @@
    "level": "Common Level 3 errors",
    "id": "6.1",
    "title": "BUSINESS RULE IN THE REPOSITORY",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py"
+    "apps/backend/src/features/watchlist/repository.py"
    ],
-   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
+   "note": "avoided"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
    "level": "Common Level 3 errors",
    "id": "6.2",
    "title": "NOT-FOUND RAISED",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py"
+    "apps/backend/src/features/watchlist/repository.py"
    ],
-   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
+   "note": "avoided: nothing is raised"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
    "level": "Common Level 3 errors",
    "id": "6.3",
    "title": "RAW ROWS RETURNED",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py"
+    "apps/backend/src/features/watchlist/repository.py"
    ],
-   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
+   "note": "avoided: the row stays inside the repository"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
    "level": "Common Level 3 errors",
    "id": "6.4",
    "title": "N+1 QUERIES",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py"
+    "apps/backend/src/features/watchlist/repository.py"
    ],
-   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
+   "note": "avoided: one query"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
    "level": "Common Level 3 errors",
    "id": "6.5",
    "title": "SELECT * QUERIES",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py"
+    "apps/backend/src/features/watchlist/repository.py"
    ],
-   "note": "the engine code is not written yet; checked in the Engine step (BE Build checklist)"
+   "note": "avoided: one named column"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2599,22 +2606,23 @@
    "level": "Thinking",
    "id": "2.2",
    "title": "NEW COLUMNS, KEYS AND DELETE RULES STATED",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/v002/010_payment_cycles.sql"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "no new link; the rebuilt tables keep their delete rules, written out"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
    "level": "Thinking",
    "id": "2.3",
    "title": "EVERY SCHEMA CHANGE IS A MIGRATION FILE",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/v002/010_payment_cycles.sql",
+    "db/on-device/db.changelog-master.yaml"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "version 2 is a migration folder beside the code that needs it"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -2654,55 +2662,56 @@
    "level": "Schema and migration",
    "id": "3.1",
    "title": "FILE NAME FOLLOWS THE RULE: YYYYMMDDHHMMSS-FEAT-NNN-[FEATURE-NAME]-[DESCRIPTION].[EXT]",
-   "status": "n/a",
+   "status": "partial",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/v002/010_payment_cycles.sql"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "adapted: files are named by version and order (ADR-0005, db/README.md); FEAT-009 is in each comment"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
    "level": "Schema and migration",
    "id": "3.2",
    "title": "EVERY TABLE HAS A PRIMARY KEY THAT IS AUTO-GENERATED AND NEVER REUSED",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/v002/010_payment_cycles.sql"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "the rebuilt tables keep their primary keys"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
    "level": "Schema and migration",
    "id": "3.3",
    "title": "EVERY FOREIGN KEY STATES ITS DELETE RULE EXPLICITLY",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/v002/010_payment_cycles.sql"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "each link of the rebuilt tables states ON DELETE and ON UPDATE"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
    "level": "Schema and migration",
    "id": "3.4",
    "title": "THE MIGRATION FILE STATES WHETHER IT CAN BE REVERSED, AND HOW",
-   "status": "n/a",
+   "status": "partial",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "design/db/migration-plan.md"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "adapted: versions only go forward (migration plan S11-3.9); a checked copy is made before the upgrade"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
    "level": "Schema and migration",
    "id": "3.5",
    "title": "THE MIGRATION FILE IS COMMITTED IN THE SAME PULL REQUEST AS THE CODE THAT DEPENDS ON IT",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/v002/010_payment_cycles.sql",
+    "apps/backend/src/features/watchlist/service.py"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "both are on the same branch and go into one pull request"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -2808,11 +2817,11 @@
    "level": "Liquibase changeset quality",
    "id": "5.1",
    "title": "CHANGESET ID AND AUTHOR",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/v002/010_payment_cycles.sql"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "each changeset has an id and the author db-claude"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -2830,33 +2839,33 @@
    "level": "Liquibase changeset quality",
    "id": "5.3",
    "title": "PRECONDITIONS ON RISKY CHANGES",
-   "status": "n/a",
+   "status": "partial",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "tools/db-changelog/migrate.py"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "adapted: the runner refuses another app's file, a newer version and broken links; the new rule accepts every old value"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
    "level": "Liquibase changeset quality",
    "id": "5.4",
    "title": "CONTEXTS FOR DATA",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/v002/040_seed_reference.sql"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "only the list of websites is loaded; no demo data exists"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
    "level": "Liquibase changeset quality",
    "id": "5.5",
    "title": "SQL PREVIEW REVIEWED",
-   "status": "n/a",
+   "status": "partial",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/v002/010_payment_cycles.sql"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "the SQL is in the files and was read; it is attached to the pull request at the Complete step"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -2865,9 +2874,9 @@
    "title": "EXPAND-CONTRACT FOR BREAKING CHANGES",
    "status": "n/a",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "design/db/adr/0013-twelve-websites-and-payment-cycles.md"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "nothing is renamed, changed in type or made required"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -2876,31 +2885,31 @@
    "title": "LOCK-SAFE DDL",
    "status": "n/a",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "design/db/migration-plan.md"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "nobody reads the file during the upgrade"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
    "level": "Liquibase changeset quality",
    "id": "5.8",
    "title": "BACKFILL TIMED",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "tests/integration/test_p15_cr024.py"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "measured on 2026-12-23: 57 310 rows upgraded in 0.33 s"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
    "level": "Liquibase changeset quality",
    "id": "5.9",
    "title": "NAMES FROM THE NAMING RULE",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "tests/integration/test_p9_lint.py"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "the name rules are tested"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -2909,53 +2918,57 @@
    "title": "DATA CLASS PER NEW COLUMN",
    "status": "n/a",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "design/db/dictionary.md"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "no new column"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
    "level": "Liquibase changeset quality",
    "id": "5.11",
    "title": "DIAGRAM AND DICTIONARY UPDATED",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "design/db/erd/physical_erd.json",
+    "design/db/dictionary.md"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "the diagram source and the dictionary changed in the same commit"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
    "level": "Liquibase changeset quality",
    "id": "5.12",
    "title": "UPDATE, ROLLBACK, UPDATE IN CI",
-   "status": "n/a",
+   "status": "partial",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "apps/backend/tests/test_database_upgrade.py",
+    "tests/integration/test_p15_cr024.py"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "adapted: no rollback step exists; a fresh file, an upgraded file and a fault in the middle are tested"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
    "level": "Liquibase changeset quality",
    "id": "5.13",
    "title": "INDEX WITH THE QUERY",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/v002/010_payment_cycles.sql",
+    "tests/integration/test_p3_indexes.py"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "the rebuild makes both indexes of the bond table again"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
    "level": "Liquibase changeset quality",
    "id": "5.14",
    "title": "INVARIANTS AS CONSTRAINTS",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/v002/010_payment_cycles.sql",
+    "tests/integration/test_p15_cr024.py"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "the payment cycle check accepts five words and refuses others"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -2964,9 +2977,9 @@
    "title": "NEW COLUMNS ON BIG TABLES SAFE",
    "status": "n/a",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/v002/010_payment_cycles.sql"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "no new column"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -2975,42 +2988,42 @@
    "title": "RETENTION FOR NEW DATA",
    "status": "n/a",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/v002/010_payment_cycles.sql"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "no new table"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
    "level": "Liquibase changeset quality",
    "id": "5.17",
    "title": "REFERENCE DATA BY LOADDATA",
-   "status": "n/a",
+   "status": "partial",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/v002/040_seed_reference.sql"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "adapted: the list of websites is loaded by changesets in SQL, not from a CSV file (ADR-0005)"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
    "level": "Liquibase changeset quality",
    "id": "5.18",
    "title": "RELEASE TAG AND LABELS",
-   "status": "n/a",
+   "status": "partial",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/v002/010_payment_cycles.sql"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "adapted: labels name the kind of change (migration plan S11-3.8); the release makes its tag at the Complete step"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
    "level": "Liquibase changeset quality",
    "id": "5.19",
    "title": "MASTER CHANGELOG ORDER",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/db.changelog-master.yaml"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "version 2 follows version 1 in the master file"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -3019,9 +3032,9 @@
    "title": "RUNTIME USER LEAST PRIVILEGE",
    "status": "n/a",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "design/db/migration-plan.md"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "SQLite has no database users"
   },
   {
    "subtab": "Level 4 · Repository ↔ Database",
@@ -3186,9 +3199,10 @@
    "title": "FRONT END AND BACK END ON THE SAME SPEC VERSION",
    "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "contracts/openapi.yaml",
+    "apps/backend/src/shared/http/operations.json"
    ],
-   "note": "both on 0.5.1"
+   "note": "the engine and the generated app client are both on 0.6.0"
   },
   {
    "subtab": "Execution",
@@ -3239,11 +3253,11 @@
    "level": "Build against the contract",
    "id": "3.1",
    "title": "EXECUTION RECORD FILE NAME FOLLOWS THE RULE: FEAT-NNN-[FEATURE-NAME].EXECUTION.MD",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "contracts/execution/README.md"
+    "contracts/execution/FEAT-009-isin-lookup.execution.json"
    ],
-   "note": "the execution record contracts/execution/FEAT-009-isin-lookup.execution.json is written at step 13; FEAT-236 has none yet — issue 504"
+   "note": "the execution record exists for FEAT-009; FEAT-236 has none yet, issue 504"
   },
   {
    "subtab": "Execution",
@@ -3319,9 +3333,10 @@
    "title": "FRONT END AND BACK END ARE VERIFIED AGAINST THE SAME SPEC FILE VERSION",
    "status": "pending",
    "evidence": [
-    "docs/build/FEAT-009-step8.json"
+    "contracts/openapi.yaml",
+    "contracts/execution/FEAT-009-isin-lookup.execution.json"
    ],
-   "note": "both sides target 0.5.1; verified when both are built (Full testing step)"
+   "note": "both sides are on 0.6.0; compared again when the screen is built (Full testing step)"
   },
   {
    "subtab": "Execution",
@@ -3406,22 +3421,24 @@
    "level": "Verification depth",
    "id": "4.4",
    "title": "RUNTIME REQUEST VALIDATION",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
+    "apps/backend/src/shared/http/contract.py",
     "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "the engine checks requests against the spec; built in the Engine step (TC-26)"
+   "note": "every query is checked by rules made from the contract, before the controller"
   },
   {
    "subtab": "Execution",
    "level": "Verification depth",
    "id": "4.5",
    "title": "RESPONSE VALIDATION IN TESTS",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py"
+    "apps/backend/tests/test_feat009_lookup.py",
+    "apps/backend/tests/test_feat009_combine.py"
    ],
-   "note": "the engine tests validate each answer against lookup.json; green in the Engine step"
+   "note": "the tests check each answer against lookup.json"
   },
   {
    "subtab": "Execution",
@@ -3439,11 +3456,12 @@
    "level": "Verification depth",
    "id": "4.7",
    "title": "OPERATION AND ERROR COVERAGE",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py"
+    "apps/backend/tests/test_feat009_lookup.py",
+    "apps/backend/tests/test_engine_start.py"
    ],
-   "note": "every error answer has a test; green in the Engine step"
+   "note": "found, not found, 400, 401, 429 and 502 are tested on the lookup; 500 on the shared error handler"
   },
   {
    "subtab": "Execution",
@@ -3549,11 +3567,11 @@
    "level": "Verification depth",
    "id": "4.17",
    "title": "TELEMETRY PER OPERATION",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "design/backend/errors-logs/errors-detail.json"
+    "apps/backend/src/shared/logging/__init__.py"
    ],
-   "note": "request_summary per operation id; no OpenTelemetry (ADR-OBS-0001); built in the Engine step"
+   "note": "adapted: request_summary per operation id with status and time, no spans (ADR-OBS-0001)"
   },
   {
    "subtab": "Execution",
@@ -3604,11 +3622,11 @@
    "level": "Record and publish",
    "id": "5.5",
    "title": "EXECUTION RECORD COMPLETE",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "contracts/execution/README.md"
+    "contracts/execution/FEAT-009-isin-lookup.execution.json"
    ],
-   "note": "the execution record is written at step 13 (Engine step) — issue 504 for FEAT-236"
+   "note": "versions, generators and engine tests are in; the Full testing step adds its results"
   },
   {
    "subtab": "Execution",

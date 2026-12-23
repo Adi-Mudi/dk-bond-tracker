@@ -1,8 +1,8 @@
 {
  "id": "FEAT-009-db-build",
  "title": "FEAT-009 — db build checklist",
- "version": "0.1.0-dev.4+audit-s80-closed",
- "status": "answered by Claude; audit S80 closed: Kimi and AGY round 2 PASS-WITH-MINORS, every minor repaired",
+ "version": "0.1.0-dev.5+twelve-websites-one-answer",
+ "status": "audit S80 closed; rows answered again on 2026-12-23 for contract 0.6.0 and database version 2, their audit is open",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-23",
  "updatedOn": "2026-12-23",
@@ -15,9 +15,9 @@
  "work_order_step": "9 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 44,
-  "partial": 12,
-  "n/a": 110,
+  "pass": 61,
+  "partial": 18,
+  "n/a": 87,
   "pending": 8
  },
  "items": [
@@ -248,9 +248,9 @@
    "title": "NEW COLUMNS READ BEHIND A FLAG",
    "status": "n/a",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "design/db/migration-plan.md"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "the app and the engine ship in one APK; the upgrade runs before the engine answers, so no flag is needed"
   },
   {
    "subtab": "Migration Path",
@@ -380,9 +380,10 @@
    "title": "ONE CHANGESET PER CHANGE",
    "status": "pass",
    "evidence": [
-    "db/on-device/db.changelog-master.yaml"
+    "db/on-device/v002/010_payment_cycles.sql",
+    "tests/integration/test_p15_cr024.py"
    ],
-   "note": "set once; FEAT-009 adds none"
+   "note": "set once; version 2 has one change per changeset, with its own id"
   },
   {
    "subtab": "Migration Path",
@@ -391,9 +392,9 @@
    "title": "CHECKSUMS NEVER EDITED",
    "status": "pass",
    "evidence": [
-    "db/on-device/db.changelog-master.yaml"
+    "apps/backend/tests/test_database_upgrade.py"
    ],
-   "note": "set once; FEAT-009 adds none"
+   "note": "version 1 is unchanged; version 2 is a new folder"
   },
   {
    "subtab": "Migration Path",
@@ -466,11 +467,12 @@
    "level": "Promotion order",
    "id": "6.7",
    "title": "RESTORE POINT BEFORE APPLY",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "tools/db-changelog/migrate.py"
+    "apps/backend/src/shared/db/__init__.py",
+    "apps/backend/tests/test_database_upgrade.py"
    ],
-   "note": "each version runs in one transaction and rolls back on error; no file copy before a migration — issue 504"
+   "note": "a checked copy bonds.before-v2.db is made before the upgrade; without the copy there is no upgrade"
   },
   {
    "subtab": "Migration Path",
@@ -565,11 +567,12 @@
    "level": "On-device database",
    "id": "7.2",
    "title": "UPGRADE FROM EVERY SUPPORTED VERSION",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "db/on-device/db.changelog-master.yaml"
+    "apps/backend/tests/test_database_upgrade.py",
+    "tests/integration/test_p15_cr024.py"
    ],
-   "note": "only v001 exists; upgrade tests start with the first v002"
+   "note": "version 1 is the only released version; ten years of rows stay the same after the upgrade; the phone proof is 12.8"
   },
   {
    "subtab": "Migration Path",
@@ -708,11 +711,12 @@
    "level": "Common migration-path errors",
    "id": "9.6",
    "title": "NO RESTORE POINT",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "tools/db-changelog/migrate.py"
+    "apps/backend/src/shared/db/__init__.py",
+    "apps/backend/tests/test_database_upgrade.py"
    ],
-   "note": "no file copy before a migration — issue 504"
+   "note": "avoided: no upgrade starts without the checked copy"
   },
   {
    "subtab": "Migration Path",
@@ -787,9 +791,10 @@
    "title": "FEATURE LEVEL 4 APPROVED",
    "status": "pass",
    "evidence": [
-    "docs/build/features/FEAT-009/contract-build.json"
+    "design/db/adr/0013-twelve-websites-and-payment-cycles.md",
+    "db/on-device/v002/010_payment_cycles.sql"
    ],
-   "note": "Level 4 n/a for a schema change, approved PROVISIONAL"
+   "note": "Level 4 answered again for version 2 (CR-024), approved PROVISIONAL"
   },
   {
    "subtab": "Build Rules",
@@ -818,22 +823,24 @@
    "level": "Change classes and order",
    "id": "3.1",
    "title": "CHANGE CLASS RECORDED",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "design/db/migration-plan.md",
+    "design/db/adr/0013-twelve-websites-and-payment-cycles.md"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "a table rebuild that only allows more values: backward-compatible, risk tier High"
   },
   {
    "subtab": "Build Rules",
    "level": "Change classes and order",
    "id": "3.2",
    "title": "ORDER PER FEATURE",
-   "status": "n/a",
+   "status": "partial",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "apps/backend/tests/test_database_upgrade.py",
+    "tests/integration/test_p15_cr024.py"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "written, applied and tested on this computer; the review by pull request and the merge come at the Complete step"
   },
   {
    "subtab": "Build Rules",
@@ -842,119 +849,121 @@
    "title": "EXPAND-CONTRACT STEPS TRACKED",
    "status": "n/a",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "design/db/adr/0013-twelve-websites-and-payment-cycles.md"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "nothing is removed or renamed: two more words are allowed"
   },
   {
    "subtab": "Build Rules",
    "level": "Change classes and order",
    "id": "3.4",
    "title": "DATA CHANGES APART FROM SCHEMA CHANGES",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/v002/010_payment_cycles.sql",
+    "db/on-device/v002/040_seed_reference.sql"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "the copy of the rows and the website rows are their own changesets, all inside one transaction of the version"
   },
   {
    "subtab": "Build Rules",
    "level": "Change classes and order",
    "id": "3.5",
    "title": "DANGEROUS OPERATIONS LISTED",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "design/db/migration-plan.md"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "the risk tiers of the migration plan list table rebuilds and stricter rules as High"
   },
   {
    "subtab": "Build Rules",
    "level": "Every changeset",
    "id": "4.1",
    "title": "EVERY CHANGESET HAS A ROLLBACK",
-   "status": "n/a",
+   "status": "partial",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "design/db/migration-plan.md"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "adapted: versions only go forward (migration plan S11-3.9); a failed version is undone as a whole, and the old file is kept as a copy"
   },
   {
    "subtab": "Build Rules",
    "level": "Every changeset",
    "id": "4.2",
    "title": "ROLLBACK TESTED BEFORE MERGE",
-   "status": "n/a",
+   "status": "partial",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "apps/backend/tests/test_database_upgrade.py"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "adapted: no rollback step exists (migration plan S11-3.9); a fault in the middle of version 2 leaves version 1 whole, tested"
   },
   {
    "subtab": "Build Rules",
    "level": "Every changeset",
    "id": "4.3",
    "title": "GENERATED DIFF REVIEWED, NEVER APPLIED BLIND",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "tests/integration/test_p15_cr024.py"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "version 2 comes from build_changelog.py, was read before the commit, and an upgraded file equals a new file"
   },
   {
    "subtab": "Build Rules",
    "level": "Every changeset",
    "id": "4.4",
    "title": "SCHEMA CHANGE MERGED WITH ITS CODE",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/v002/010_payment_cycles.sql",
+    "apps/backend/src/features/watchlist/repository.py"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "the change and its engine code are on the same branch and go into one pull request"
   },
   {
    "subtab": "Build Rules",
    "level": "Every changeset",
    "id": "4.5",
    "title": "SEEDS NEVER RUN IN PRODUCTION",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/v002/040_seed_reference.sql"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "only the list of websites is loaded; no test row is in the changelog"
   },
   {
    "subtab": "Build Rules",
    "level": "Every changeset",
    "id": "4.6",
    "title": "PORTABLE SQL UNLESS THE ENGINE IS FIXED",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/v002/010_payment_cycles.sql"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "SQLite is the one engine of this project; the SQL uses its STRICT tables"
   },
   {
    "subtab": "Build Rules",
    "level": "Every changeset",
    "id": "4.7",
    "title": "MIGRATION LINT IN CI",
-   "status": "n/a",
+   "status": "partial",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "tests/integration/test_p9_lint.py"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "a test checks names and types on every run; dangerous operations have no own check — issue 504"
   },
   {
    "subtab": "Build Rules",
    "level": "Every changeset",
    "id": "4.8",
    "title": "LOCK AND STATEMENT TIMEOUTS SET",
-   "status": "n/a",
+   "status": "partial",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "design/db/migration-plan.md"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "adapted: one engine owns the file and upgrades before it answers; a busy file is waited for 5 s; there is no statement limit"
   },
   {
    "subtab": "Build Rules",
@@ -963,42 +972,44 @@
    "title": "NON-BLOCKING INDEX BUILDS",
    "status": "n/a",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "design/db/migration-plan.md"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "nobody reads the file during the upgrade"
   },
   {
    "subtab": "Build Rules",
    "level": "Every changeset",
    "id": "4.10",
    "title": "NAMES FROM THE NAMING RULE",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "tests/integration/test_p9_lint.py"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "the name rules are tested on the database that both versions build"
   },
   {
    "subtab": "Build Rules",
    "level": "Every changeset",
    "id": "4.11",
    "title": "FOREIGN KEYS INDEXED",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/v002/010_payment_cycles.sql",
+    "tests/integration/test_p3_indexes.py"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "the rebuild makes every index again; tested"
   },
   {
    "subtab": "Build Rules",
    "level": "Every changeset",
    "id": "4.12",
    "title": "TYPES FROM THE DESIGN",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/v002/010_payment_cycles.sql",
+    "tests/integration/test_p9_lint.py"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "the column types did not change; tested"
   },
   {
    "subtab": "Build Rules",
@@ -1007,9 +1018,9 @@
    "title": "COMMENTS ON TABLES AND COLUMNS",
    "status": "n/a",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "design/db/dictionary.md"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "no new table or column; the dictionary has the two new words"
   },
   {
    "subtab": "Build Rules",
@@ -1018,9 +1029,9 @@
    "title": "PERSONAL DATA COLUMNS TAGGED",
    "status": "n/a",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "design/db/dictionary.md"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "no new column"
   },
   {
    "subtab": "Build Rules",
@@ -1029,64 +1040,64 @@
    "title": "GRANTS IN CHANGESETS",
    "status": "n/a",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "design/db/migration-plan.md"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "SQLite has no database users"
   },
   {
    "subtab": "Build Rules",
    "level": "Every changeset",
    "id": "4.16",
    "title": "VIEWS AND FUNCTIONS RE-RUN ON CHANGE",
-   "status": "n/a",
+   "status": "partial",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "design/db/migration-plan.md"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "adapted: a version removes the views and triggers and makes them again (migration plan S11-2.8)"
   },
   {
    "subtab": "Build Rules",
    "level": "Every changeset",
    "id": "4.17",
    "title": "PRECONDITIONS ON RISKY CHANGES",
-   "status": "n/a",
+   "status": "partial",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "tools/db-changelog/migrate.py"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "adapted: the runner refuses another app's file, a newer version and broken links; a check of the rows is not needed, because the new rule accepts every old value"
   },
   {
    "subtab": "Build Rules",
    "level": "Every changeset",
    "id": "4.18",
    "title": "FEATURE LABEL",
-   "status": "n/a",
+   "status": "partial",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/v002/010_payment_cycles.sql"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "adapted: labels name the kind of change (migration plan S11-3.8); FEAT-009 is in each comment"
   },
   {
    "subtab": "Build Rules",
    "level": "Every changeset",
    "id": "4.19",
    "title": "MIGRATION TIME MEASURED",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "tests/integration/test_p15_cr024.py"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "measured on 2026-12-23: 57 310 rows, 12 MB, ten years of data, upgraded in 0.33 s with its copy"
   },
   {
    "subtab": "Build Rules",
    "level": "Every changeset",
    "id": "4.20",
    "title": "QUERY PLANS FOR NEW QUERIES",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "apps/backend/tests/test_feat009_gate.py"
    ],
-   "note": "Engine step: EXPLAIN QUERY PLAN of the two reads (step 9 9.4)"
+   "note": "the saved-bond read uses the unique ISIN index; the plan is tested"
   },
   {
    "subtab": "Build Rules",
@@ -1104,11 +1115,12 @@
    "level": "Every changeset",
    "id": "4.22",
    "title": "CHANGESET CITES REQUIREMENTS OR GAPS",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/v002/010_payment_cycles.sql",
+    "design/db/coverage/entities.csv"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "every comment names CR-024 and ADR-0013; the coverage files changed with it"
   },
   {
    "subtab": "Build Rules",
@@ -1150,9 +1162,9 @@
    "title": "CONSTRAINTS ADDED WITHOUT LONG LOCKS",
    "status": "n/a",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "design/db/migration-plan.md"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "the upgrade runs before the engine answers, so nobody waits for a lock"
   },
   {
    "subtab": "Build Rules",
@@ -1161,9 +1173,9 @@
    "title": "PARTITIONING DECIDED FOR BIG TABLES",
    "status": "n/a",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "design/db/coverage/entities.csv"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "the biggest table stays far below that size: one owner's bonds"
   },
   {
    "subtab": "Build Rules",
@@ -1172,9 +1184,9 @@
    "title": "JSON COLUMNS LIMITED",
    "status": "n/a",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/v002/010_payment_cycles.sql"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "no JSON column is new"
   },
   {
    "subtab": "Build Rules",
@@ -1183,9 +1195,9 @@
    "title": "SOFT DELETE AND UNIQUE RULES AGREE",
    "status": "n/a",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/v002/010_payment_cycles.sql"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "no table with soft delete is touched"
   },
   {
    "subtab": "Build Rules",
@@ -1194,9 +1206,9 @@
    "title": "STATISTICS REFRESHED AFTER BULK LOADS",
    "status": "n/a",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "tests/integration/test_p15_cr024.py"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "not a bulk load: the same rows are copied once; reads go through unique indexes"
   },
   {
    "subtab": "Build Rules",
@@ -1786,11 +1798,11 @@
    "level": "Operations readiness",
    "id": "12.13",
    "title": "DIAGRAM RE-SYNCED AFTER RELEASE",
-   "status": "n/a",
+   "status": "pending",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "design/db/erd/physical_erd.json"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "the diagram source has version 2; the comparison after the release comes at the Complete step"
   },
   {
    "subtab": "Build Rules",
@@ -1843,20 +1855,21 @@
    "title": "BLOCKING INDEX BUILD",
    "status": "n/a",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "design/db/migration-plan.md"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "nobody reads the file during the upgrade"
   },
   {
    "subtab": "Build Rules",
    "level": "Common DB build errors",
    "id": "13.6",
    "title": "SCHEMA AND DATA IN ONE CHANGESET",
-   "status": "n/a",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step9.json"
+    "db/on-device/v002/010_payment_cycles.sql",
+    "db/on-device/v002/040_seed_reference.sql"
    ],
-   "note": "no schema change in FEAT-009 (step 9)"
+   "note": "avoided: the copy and the website rows are their own changesets"
   },
   {
    "subtab": "Build Rules",
