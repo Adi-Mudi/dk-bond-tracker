@@ -313,7 +313,7 @@ abstract class AppLocalizations {
   /// Under the ISIN field when it has 12 characters and the last digit does not fit
   ///
   /// In en, this message translates to:
-  /// **'This ISIN is not correct. Check each letter and number.'**
+  /// **'The last number does not fit. Check the ISIN, or tap Fetch.'**
   String get isinMistyped;
 
   /// While typing: the first or second character is wrong

@@ -13,7 +13,7 @@ void main() {
     final locked = {
       words.isinInvalid: 'The ISIN is not complete. Enter all 12 characters.',
       words.isinMistyped:
-          'This ISIN is not correct. Check each letter and number.',
+          'The last number does not fit. Check the ISIN, or tap Fetch.',
       words.slipCountry(1, 'I'):
           'Indian ISINs start with IN. Change character 1 to I.',
       words.slipIssuerType:

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
 import 'package:app/core/theme/app_theme.dart';
@@ -9,7 +10,7 @@ class AppTextField extends StatefulWidget {
   const AppTextField({
     required this.controller,
     required this.spokenName,
-    this.error,
+    this.wrong = false,
     this.capitals = false,
     this.action,
     this.onChanged,
@@ -21,7 +22,7 @@ class AppTextField extends StatefulWidget {
 
   final TextEditingController controller;
   final String spokenName;
-  final String? error;
+  final bool wrong;
   final bool capitals;
   final TextInputAction? action;
   final VoidCallback? onChanged;
@@ -48,6 +49,8 @@ class _AppTextFieldState extends State<AppTextField> {
     _focus.requestFocus();
   }
 
+  Color get _line => widget.wrong ? AppColor.error : AppColor.accent;
+
   OutlineInputBorder _border(Color color, [double width = 1]) =>
       OutlineInputBorder(
         borderSide: BorderSide(color: color, width: width),
@@ -57,8 +60,12 @@ class _AppTextFieldState extends State<AppTextField> {
   @override
   Widget build(BuildContext context) => Semantics(
     label: widget.spokenName,
+    validationResult: widget.wrong
+        ? SemanticsValidationResult.invalid
+        : SemanticsValidationResult.none,
     child: TextField(
       controller: widget.controller,
+      cursorColor: _line,
       focusNode: _focus,
       onChanged: (_) => widget.onChanged?.call(),
       onSubmitted: (_) => widget.onSubmitted?.call(),
@@ -81,11 +88,8 @@ class _AppTextFieldState extends State<AppTextField> {
           horizontal: 12,
           vertical: 14,
         ),
-        enabledBorder: _border(AppColor.accent),
-        focusedBorder: _border(AppColor.accent, 2),
-        errorBorder: _border(AppColor.error),
-        focusedErrorBorder: _border(AppColor.error, 2),
-        errorText: widget.error,
+        enabledBorder: _border(_line),
+        focusedBorder: _border(_line, 2),
         suffixIcon: widget.onClear == null
             ? null
             : IconButton(
@@ -93,8 +97,6 @@ class _AppTextFieldState extends State<AppTextField> {
                 tooltip: widget.clearName,
                 icon: const Icon(Icons.close, color: AppColor.slate),
               ),
-        errorStyle: AppText.caption.copyWith(color: AppColor.error),
-        errorMaxLines: 6,
       ),
     ),
   );

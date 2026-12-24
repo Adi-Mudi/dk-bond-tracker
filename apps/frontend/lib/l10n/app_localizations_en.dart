@@ -130,7 +130,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get isinMistyped =>
-      'This ISIN is not correct. Check each letter and number.';
+      'The last number does not fit. Check the ISIN, or tap Fetch.';
 
   @override
   String slipCountry(int place, String letter) {

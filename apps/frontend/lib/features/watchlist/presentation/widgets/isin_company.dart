@@ -6,9 +6,10 @@ import 'package:app/features/watchlist/presentation/state/live_isin.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 class IsinCompany extends StatelessWidget {
-  const IsinCompany(this.live, {super.key});
+  const IsinCompany(this.live, {required this.warn, super.key});
 
   final LiveIsin live;
+  final bool warn;
 
   @override
   Widget build(BuildContext context) {
@@ -17,22 +18,22 @@ class IsinCompany extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (live.company case final name?)
-          _Note(
+          IsinNote(
             live.bonds.isEmpty
                 ? name
                 : words.companyBonds(name, live.bonds.length),
             icon: Icons.business,
             color: AppColor.slate,
           ),
-        if (live.unknownCompany case final code?)
-          _Note(
+        if (live.unknownCompany case final code? when warn)
+          IsinNote(
             words.unknownCompany(code),
             icon: Icons.warning_amber,
             color: AppColor.warning,
             signs: clearSigns,
           ),
-        if (live.unknownType case final type?)
-          _Note(
+        if (live.unknownType case final type? when warn)
+          IsinNote(
             words.unknownType(type),
             icon: Icons.warning_amber,
             color: AppColor.warning,
@@ -43,8 +44,14 @@ class IsinCompany extends StatelessWidget {
   }
 }
 
-class _Note extends StatelessWidget {
-  const _Note(this.text, {required this.icon, required this.color, this.signs});
+class IsinNote extends StatelessWidget {
+  const IsinNote(
+    this.text, {
+    required this.icon,
+    required this.color,
+    this.signs,
+    super.key,
+  });
 
   final String text;
   final IconData icon;

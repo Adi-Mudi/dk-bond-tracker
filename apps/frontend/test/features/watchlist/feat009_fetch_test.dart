@@ -24,7 +24,7 @@ import 'package:http/testing.dart';
 const found = 'INE002Z08143';
 const unknown = 'INE000A00006';
 const fieldMessage = 'The ISIN is not complete. Enter all 12 characters.';
-const mistyped = 'This ISIN is not correct. Check each letter and number.';
+const mistyped = 'The last number does not fit. Check the ISIN, or tap Fetch.';
 const noInternet = 'No internet. Turn on Wi-Fi or mobile data.';
 const noAnswer = 'Bond websites did not answer. Wait a minute.';
 const appError = 'The app had a problem. Please try again.';
@@ -951,6 +951,8 @@ void main() {
     await tester.enterText(isinField, 'INE934X79373');
     await tester.pumpAndSettle();
     expect(find.text(mistyped), findsOneWidget);
+    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    expect(find.textContaining('not in our list'), findsNothing);
     expect(find.byType(OutlinedButton), findsNothing);
     expect(engine.lookups, 0);
   });

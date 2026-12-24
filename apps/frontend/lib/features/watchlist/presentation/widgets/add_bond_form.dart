@@ -77,6 +77,7 @@ class AddBondForm extends ConsumerWidget {
   ) {
     final words = AppLocalizations.of(context);
     final view = ref.watch(isinLookupProvider);
+    final error = _error(words, live, view.stage);
     final known = view.stage == LookupStage.found;
     final hints = known
         ? const <IsinFix>[]
@@ -116,7 +117,7 @@ class AddBondForm extends ConsumerWidget {
                 child: AppTextField(
                   controller: isin,
                   spokenName: words.isin,
-                  error: _error(words, live, view.stage),
+                  wrong: error != null,
                   capitals: true,
                   action: TextInputAction.search,
                   onChanged: ref.read(isinLookupProvider.notifier).edited,
@@ -134,7 +135,10 @@ class AddBondForm extends ConsumerWidget {
               ),
             ],
           ),
-          if (view.facts?.isin != cleanIsin(isin.text)) IsinCompany(live),
+          if (error != null)
+            IsinNote(error, icon: Icons.error_outline, color: AppColor.error),
+          if (view.facts?.isin != cleanIsin(isin.text))
+            IsinCompany(live, warn: error == null),
           if (live.bonds.isNotEmpty)
             CompanyBondList(
               company: live.company!,
