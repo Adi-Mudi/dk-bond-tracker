@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:app/features/watchlist/data/repositories/bond_companies_repository.dart';
 import 'package:app/features/watchlist/data/repositories/isin_lookup_repository.dart';
+import 'package:app/features/watchlist/domain/entities/bond_companies.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/usecases/isin.dart';
-import 'package:app/features/watchlist/domain/usecases/look_alikes.dart';
+import 'package:app/features/watchlist/domain/usecases/isin_fixes.dart';
 
 enum LookupStage { idle, invalid, checking, found, notFound, offline, waiting }
 
@@ -24,7 +26,7 @@ class LookupView {
   final BondFacts? facts;
   final int wait;
   final int left;
-  final List<LookAlike> hints;
+  final List<IsinFix> hints;
 
   bool get canFetch =>
       stage != LookupStage.checking && stage != LookupStage.waiting;
@@ -64,7 +66,9 @@ class IsinLookupController extends Notifier<LookupView> {
   Future<void> fetch(String typed) async {
     if (!state.canFetch) return;
     final isin = cleanIsin(typed);
-    if (!isValidIsin(isin)) return _show(LookupStage.invalid);
+    if (!isValidIsin(isin)) {
+      return _show(LookupStage.invalid, hints: missingFixes(isin, _companies));
+    }
     _changed = false;
     _show(LookupStage.checking);
     final outcome = await ref.read(isinLookupRepositoryProvider).lookUp(isin);
@@ -78,7 +82,10 @@ class IsinLookupController extends Notifier<LookupView> {
       case BondUnknown():
         state = _changed
             ? const LookupView()
-            : LookupView(stage: LookupStage.notFound, hints: lookAlikes(isin));
+            : LookupView(
+                stage: LookupStage.notFound,
+                hints: isinFixes(isin, _companies),
+              );
       case IsinRefused():
         _show(LookupStage.invalid);
       case AskedToWait(:final seconds):
@@ -88,8 +95,11 @@ class IsinLookupController extends Notifier<LookupView> {
     }
   }
 
-  void _show(LookupStage stage) =>
-      state = LookupView(stage: stage, facts: state.facts);
+  BondCompanies get _companies =>
+      ref.read(bondCompaniesProvider).value ?? BondCompanies.none;
+
+  void _show(LookupStage stage, {List<IsinFix> hints = const []}) =>
+      state = LookupView(stage: stage, facts: state.facts, hints: hints);
 
   void _wait(int seconds) {
     void show(int left) => state = left > 0

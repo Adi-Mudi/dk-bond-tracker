@@ -13,7 +13,11 @@ class IsinCounter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final words = AppLocalizations.of(context);
-    final color = live.fits ? AppColor.success : AppColor.slate;
+    final color = switch (live) {
+      LiveIsin(fits: true) => AppColor.success,
+      LiveIsin(wrong: true) => AppColor.warning,
+      _ => AppColor.slate,
+    };
     return Semantics(
       liveRegion: live.fits,
       child: Row(
@@ -27,9 +31,15 @@ class IsinCounter extends StatelessWidget {
               color: color,
               semanticLabel: words.isinFits,
             ),
-          Text(
-            words.isinCount(live.count, isinLength),
-            style: AppText.caption.copyWith(color: color),
+          if (live.wrong)
+            Icon(Icons.warning_amber, size: AppSize.iconSmall, color: color),
+          Flexible(
+            child: Text(
+              live.wrong
+                  ? words.isinCountWrong(live.count, isinLength)
+                  : words.isinCount(live.count, isinLength),
+              style: AppText.caption.copyWith(color: color),
+            ),
           ),
         ],
       ),

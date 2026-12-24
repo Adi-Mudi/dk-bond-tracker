@@ -311,7 +311,7 @@ void main() {
     (
       'TC12 13 characters',
       'INE601U072361',
-      'Too long. An ISIN has 12 characters.',
+      'Too long. An ISIN has 12 characters. The extra one can be anywhere.',
     ),
     ('TC13 empty', '', fieldMessage),
     ('TC14 a letter last', 'INE601U0723A', 'Character 12 must be a number.'),
@@ -904,7 +904,7 @@ void main() {
     expect(find.text(mistyped), findsOneWidget);
     expect(find.text('INE0I5X07125'), findsOneWidget);
     expect(find.text('Character 5: letter I, not number 1'), findsOneWidget);
-    expect(find.byType(OutlinedButton), findsNWidgets(2));
+    expect(find.byType(OutlinedButton), findsOneWidget);
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(textContrastGuideline));
     await tester.tap(find.text('INE0I5X07125'));
@@ -973,9 +973,9 @@ void main() {
     ('US0378331005', 'Character 1 must be I. Indian ISINs start with IN.'),
     (
       'INX',
-      'Character 3 must be a letter from A to G or a number. '
-          'Companies have E.',
+      'Character 3 is wrong. Companies have E, government bonds a number.',
     ),
+    ('INEO', 'Character 4 must be a number when character 3 is E.'),
     ('INE0😀', 'Character 5 must be a letter or a number.'),
   ]) {
     testWidgets('FEAT009 XC19 TC55 $typed is marked while typing', (

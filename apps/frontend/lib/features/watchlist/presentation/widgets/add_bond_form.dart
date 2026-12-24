@@ -3,10 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/app_text_field.dart';
+import 'package:app/features/watchlist/data/repositories/bond_companies_repository.dart';
+import 'package:app/features/watchlist/domain/entities/bond_companies.dart';
 import 'package:app/features/watchlist/domain/usecases/isin.dart';
 import 'package:app/features/watchlist/presentation/state/isin_lookup.dart';
 import 'package:app/features/watchlist/presentation/state/live_isin.dart';
 import 'package:app/features/watchlist/presentation/widgets/bond_facts.dart';
+import 'package:app/features/watchlist/presentation/widgets/isin_company.dart';
 import 'package:app/features/watchlist/presentation/widgets/isin_counter.dart';
 import 'package:app/features/watchlist/presentation/widgets/isin_hints.dart';
 import 'package:app/features/watchlist/presentation/widgets/lookup_status.dart';
@@ -31,6 +34,7 @@ class AddBondForm extends ConsumerWidget {
         (:final rule, :final place, from: _, to: _) => switch (rule) {
           IsinRule.country => words.slipCountry(place, place == 1 ? 'I' : 'N'),
           IsinRule.issuerType => words.slipIssuerType,
+          IsinRule.company => words.slipCompany,
           IsinRule.sign => words.slipSign(place),
           IsinRule.lastDigit => words.slipLastDigit,
           IsinRule.length => words.slipLength,
@@ -41,15 +45,25 @@ class AddBondForm extends ConsumerWidget {
       };
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ListenableBuilder(
-    listenable: isin,
-    builder: (context, _) => _form(context, ref, LiveIsin(isin.text)),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final companies =
+        ref.watch(bondCompaniesProvider).value ?? BondCompanies.none;
+    return ListenableBuilder(
+      listenable: isin,
+      builder: (context, _) =>
+          _form(context, ref, companies, LiveIsin(isin.text, companies)),
+    );
+  }
 
-  Widget _form(BuildContext context, WidgetRef ref, LiveIsin live) {
+  Widget _form(
+    BuildContext context,
+    WidgetRef ref,
+    BondCompanies companies,
+    LiveIsin live,
+  ) {
     final words = AppLocalizations.of(context);
     final view = ref.watch(isinLookupProvider);
-    final hints = live.mistyped ? live.hints : view.hints;
+    final hints = live.hints.isEmpty ? view.hints : live.hints;
     return Container(
       padding: const EdgeInsets.all(AppSpace.m),
       decoration: BoxDecoration(
@@ -101,6 +115,7 @@ class AddBondForm extends ConsumerWidget {
               ),
             ],
           ),
+          if (view.facts?.isin != cleanIsin(isin.text)) IsinCompany(live),
           const SizedBox(height: AppSpace.s),
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -109,6 +124,7 @@ class AddBondForm extends ConsumerWidget {
           if (hints.isNotEmpty) const SizedBox(height: AppSpace.s),
           IsinHints(
             hints: hints,
+            companies: companies,
             onUse: (hint) {
               isin.text = hint;
               _fetch(ref);

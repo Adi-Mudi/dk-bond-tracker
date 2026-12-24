@@ -1,20 +1,21 @@
 const isinLength = 12;
 
-final _form = RegExp(r'^IN[A-G0-9][A-Z0-9]{8}[0-9]$');
+final _form = RegExp(r'^IN(E[0-9]|[A-DFGKNSY0-9][A-Z0-9])[A-Z0-9]{7}[0-9]$');
 final _sign = RegExp('[A-Z0-9]');
-final _issuerType = RegExp('[A-G0-9]');
+final _issuerType = RegExp('[A-GKNSY0-9]');
 final _digit = RegExp('[0-9]');
-final _space = RegExp(r'\s');
+final _gap = RegExp(r'[\s\-\u2010-\u2015\u2212]');
+final _start = RegExp('IN');
 final _small = RegExp('[a-z]');
 
-enum IsinRule { country, issuerType, sign, lastDigit, length }
+enum IsinRule { country, issuerType, company, sign, lastDigit, length }
 
 typedef IsinSlip = ({IsinRule rule, int place, int from, int to});
 
 String _capitals(String text) =>
     text.replaceAllMapped(_small, (letter) => letter[0]!.toUpperCase());
 
-String cleanIsin(String typed) => _capitals(typed.replaceAll(_space, ''));
+String cleanIsin(String typed) => _capitals(typed.replaceAll(_gap, ''));
 
 bool hasIsinForm(String isin) => _form.hasMatch(isin);
 
@@ -35,12 +36,15 @@ bool isValidIsin(String isin) {
 IsinSlip? firstSlip(String typed) {
   var place = 0;
   var from = 0;
+  var company = false;
   for (final rune in typed.runes) {
     final sign = String.fromCharCode(rune);
     final to = from + sign.length;
-    if (!_space.hasMatch(sign)) {
+    if (!_gap.hasMatch(sign)) {
       place++;
-      final rule = _broken(place, _capitals(sign));
+      final capital = _capitals(sign);
+      if (place == 3) company = capital == 'E';
+      final rule = _broken(place, capital, company: company);
       if (rule != null) return (rule: rule, place: place, from: from, to: to);
     }
     from = to;
@@ -48,11 +52,29 @@ IsinSlip? firstSlip(String typed) {
   return null;
 }
 
-IsinRule? _broken(int place, String sign) => switch (place) {
-  1 => sign == 'I' ? null : IsinRule.country,
-  2 => sign == 'N' ? null : IsinRule.country,
-  3 => _issuerType.hasMatch(sign) ? null : IsinRule.issuerType,
-  isinLength => _digit.hasMatch(sign) ? null : IsinRule.lastDigit,
-  > isinLength => IsinRule.length,
-  _ => _sign.hasMatch(sign) ? null : IsinRule.sign,
-};
+String? isinInText(String cleaned) {
+  if (cleaned.length <= isinLength) return null;
+  final found = {
+    for (final start in _start.allMatches(cleaned))
+      if (start.start + isinLength <= cleaned.length)
+        cleaned.substring(start.start, start.start + isinLength),
+  }.where(isValidIsin);
+  return found.length == 1 ? found.single : null;
+}
+
+IsinSlip? slipToShow(String typed) {
+  final slip = firstSlip(typed);
+  if (slip == null || slip.rule == IsinRule.length) return slip;
+  return isinInText(cleanIsin(typed)) == null ? slip : null;
+}
+
+IsinRule? _broken(int place, String sign, {required bool company}) =>
+    switch (place) {
+      1 => sign == 'I' ? null : IsinRule.country,
+      2 => sign == 'N' ? null : IsinRule.country,
+      3 => _issuerType.hasMatch(sign) ? null : IsinRule.issuerType,
+      4 when company => _digit.hasMatch(sign) ? null : IsinRule.company,
+      isinLength => _digit.hasMatch(sign) ? null : IsinRule.lastDigit,
+      > isinLength => IsinRule.length,
+      _ => _sign.hasMatch(sign) ? null : IsinRule.sign,
+    };

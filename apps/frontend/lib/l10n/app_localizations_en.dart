@@ -130,7 +130,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get slipIssuerType =>
-      'Character 3 must be a letter from A to G or a number. Companies have E.';
+      'Character 3 is wrong. Companies have E, government bonds a number.';
+
+  @override
+  String get slipCompany =>
+      'Character 4 must be a number when character 3 is E.';
 
   @override
   String slipSign(int place) {
@@ -141,11 +145,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get slipLastDigit => 'Character 12 must be a number.';
 
   @override
-  String get slipLength => 'Too long. An ISIN has 12 characters.';
+  String get slipLength =>
+      'Too long. An ISIN has 12 characters. The extra one can be anywhere.';
 
   @override
   String isinCount(int count, int total) {
     return '$count of $total';
+  }
+
+  @override
+  String isinCountWrong(int count, int total) {
+    return '$count of $total · check';
+  }
+
+  @override
+  String unknownCompany(String code) {
+    return 'Please check characters 4 to 7: $code is no known bond company. If it is right, Fetch still works.';
+  }
+
+  @override
+  String unknownType(String type) {
+    return 'Please check characters 8 and 9: $type is no known security type. If it is right, Fetch still works.';
   }
 
   @override
@@ -158,6 +178,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String hintPlace(int place, String meant, String typed) {
     return 'Character $place: $meant, not $typed';
   }
+
+  @override
+  String hintSwapped(int first, int second) {
+    return 'Characters $first and $second change places';
+  }
+
+  @override
+  String hintExtra(int place, String typed) {
+    return 'Without character $place: $typed';
+  }
+
+  @override
+  String hintMissing(int place, String meant) {
+    return 'Character $place was missing: $meant';
+  }
+
+  @override
+  String get hintInText => 'The ISIN in your text';
 
   @override
   String signLetter(String sign) {

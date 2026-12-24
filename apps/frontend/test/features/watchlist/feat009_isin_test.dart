@@ -70,12 +70,36 @@ void main() {
     expect(firstSlip('\u0131NE')?.rule, IsinRule.country);
   });
 
-  test('FEAT-009 TC65 places 4 to 11 take every letter and number', () {
-    for (var place = 4; place < 12; place++) {
+  test('FEAT-009 TC65 places 5 to 11 take every letter and number', () {
+    for (var place = 5; place < 12; place++) {
       for (final sign in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('')) {
         final typed = 'INE00000000'.replaceRange(place - 1, place, sign);
         expect(firstSlip(typed), isNull, reason: typed);
       }
     }
+  });
+
+  test('FEAT-009 TC74 place 4 of a company is a number', () {
+    for (final sign in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')) {
+      expect(firstSlip('INE$sign')?.rule, IsinRule.company, reason: sign);
+      expect(firstSlip('INF$sign'), isNull, reason: sign);
+    }
+    for (final sign in '0123456789'.split('')) {
+      expect(firstSlip('INE$sign'), isNull, reason: sign);
+    }
+    expect(isValidIsin('INEOIY766799'), isFalse);
+  });
+
+  test('FEAT-009 TC75 the ISIN of a trust passes', () {
+    for (final isin in ['INS2QTV12019', 'INS0SSB12021', 'INS333312010']) {
+      expect(isValidIsin(isin), isTrue, reason: isin);
+      expect(firstSlip(isin), isNull, reason: isin);
+    }
+  });
+
+  test('FEAT-009 TC76 dashes go like spaces', () {
+    expect(cleanIsin('ine-601u\u201307236'), 'INE601U07236');
+    expect(firstSlip('INE-601U-07236'), isNull);
+    expect(firstSlip('INE-6x!')?.from, 6);
   });
 }

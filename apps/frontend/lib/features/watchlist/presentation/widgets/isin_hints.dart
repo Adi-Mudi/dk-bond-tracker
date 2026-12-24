@@ -2,13 +2,20 @@ import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/app_text_field.dart';
-import 'package:app/features/watchlist/domain/usecases/look_alikes.dart';
+import 'package:app/features/watchlist/domain/entities/bond_companies.dart';
+import 'package:app/features/watchlist/domain/usecases/isin_fixes.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 class IsinHints extends StatelessWidget {
-  const IsinHints({required this.hints, required this.onUse, super.key});
+  const IsinHints({
+    required this.hints,
+    required this.companies,
+    required this.onUse,
+    super.key,
+  });
 
-  final List<LookAlike> hints;
+  final List<IsinFix> hints;
+  final BondCompanies companies;
   final ValueChanged<String> onUse;
 
   @override
@@ -26,23 +33,53 @@ class IsinHints extends StatelessWidget {
               ),
             ),
             for (final hint in hints)
-              _Hint(hint, onUse: () => onUse(hint.isin)),
+              _Hint(
+                hint,
+                company: companies.nameOf(hint.isin),
+                onUse: () => onUse(hint.isin),
+              ),
           ],
         );
 }
 
 class _Hint extends StatelessWidget {
-  const _Hint(this.hint, {required this.onUse});
+  const _Hint(this.hint, {required this.company, required this.onUse});
 
-  final LookAlike hint;
+  final IsinFix hint;
+  final String? company;
   final VoidCallback onUse;
+
+  String _reason(AppLocalizations words) {
+    String sign(String of) =>
+        int.tryParse(of) == null ? words.signLetter(of) : words.signNumber(of);
+    final changes = hint.changes;
+    return switch (hint.kind) {
+      FixKind.lookAlike => [
+        for (final (:place, :typed, :meant) in changes)
+          words.hintPlace(place, sign(meant), sign(typed)),
+      ].join('\n'),
+      FixKind.swapped => words.hintSwapped(
+        changes.first.place,
+        changes.last.place,
+      ),
+      FixKind.extra => words.hintExtra(
+        changes.single.place,
+        sign(changes.single.typed),
+      ),
+      FixKind.missing => words.hintMissing(
+        changes.single.place,
+        sign(changes.single.meant),
+      ),
+      FixKind.inText => words.hintInText,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
-    final words = AppLocalizations.of(context);
-    String sign(String of) =>
-        int.tryParse(of) == null ? words.signLetter(of) : words.signNumber(of);
-    final at = hint.place - 1;
+    final changed = {
+      for (final change in hint.changes)
+        if (change.meant.isNotEmpty) change.place - 1,
+    };
     return OutlinedButton(
       onPressed: onUse,
       style: OutlinedButton.styleFrom(
@@ -61,27 +98,30 @@ class _Hint extends StatelessWidget {
           Text.rich(
             TextSpan(
               children: [
-                TextSpan(text: hint.isin.substring(0, at)),
-                TextSpan(
-                  text: hint.meant,
-                  style: const TextStyle(
-                    color: AppColor.onAccent,
-                    backgroundColor: AppColor.accent,
-                    fontWeight: FontWeight.w700,
+                for (final (at, sign) in hint.isin.split('').indexed)
+                  TextSpan(
+                    text: sign,
+                    style: changed.contains(at)
+                        ? const TextStyle(
+                            color: AppColor.onAccent,
+                            backgroundColor: AppColor.accent,
+                            fontWeight: FontWeight.w700,
+                          )
+                        : null,
                   ),
-                ),
-                TextSpan(text: hint.isin.substring(at + 1)),
               ],
             ),
             style: AppText.message.copyWith(fontFeatures: clearSigns),
           ),
           Text(
-            words.hintPlace(hint.place, sign(hint.meant), sign(hint.typed)),
+            _reason(AppLocalizations.of(context)),
             style: AppText.caption.copyWith(
               color: AppColor.slate,
               fontFeatures: clearSigns,
             ),
           ),
+          if (company case final name?)
+            Text(name, style: AppText.caption.copyWith(color: AppColor.slate)),
         ],
       ),
     );

@@ -307,8 +307,14 @@ abstract class AppLocalizations {
   /// While typing: the third character is wrong
   ///
   /// In en, this message translates to:
-  /// **'Character 3 must be a letter from A to G or a number. Companies have E.'**
+  /// **'Character 3 is wrong. Companies have E, government bonds a number.'**
   String get slipIssuerType;
+
+  /// While typing: a company ISIN whose fourth character is no number
+  ///
+  /// In en, this message translates to:
+  /// **'Character 4 must be a number when character 3 is E.'**
+  String get slipCompany;
 
   /// While typing: a character that is no letter and no number
   ///
@@ -325,7 +331,7 @@ abstract class AppLocalizations {
   /// While typing: more than 12 characters
   ///
   /// In en, this message translates to:
-  /// **'Too long. An ISIN has 12 characters.'**
+  /// **'Too long. An ISIN has 12 characters. The extra one can be anywhere.'**
   String get slipLength;
 
   /// Under the ISIN field: how many characters are typed
@@ -333,6 +339,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} of {total}'**
   String isinCount(int count, int total);
+
+  /// Above the ISIN field: 12 or more characters with a mistake
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} · check'**
+  String isinCountWrong(int count, int total);
+
+  /// While typing: the company code is not in the list of the app
+  ///
+  /// In en, this message translates to:
+  /// **'Please check characters 4 to 7: {code} is no known bond company. If it is right, Fetch still works.'**
+  String unknownCompany(String code);
+
+  /// While typing: no Indian security has this type
+  ///
+  /// In en, this message translates to:
+  /// **'Please check characters 8 and 9: {type} is no known security type. If it is right, Fetch still works.'**
+  String unknownType(String type);
 
   /// Read aloud: the green tick when the check digit fits
   ///
@@ -351,6 +375,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Character {place}: {meant}, not {typed}'**
   String hintPlace(int place, String meant, String typed);
+
+  /// Under a suggested ISIN: two neighbours were swapped
+  ///
+  /// In en, this message translates to:
+  /// **'Characters {first} and {second} change places'**
+  String hintSwapped(int first, int second);
+
+  /// Under a suggested ISIN: one character was too many
+  ///
+  /// In en, this message translates to:
+  /// **'Without character {place}: {typed}'**
+  String hintExtra(int place, String typed);
+
+  /// Under a suggested ISIN: one character was missing
+  ///
+  /// In en, this message translates to:
+  /// **'Character {place} was missing: {meant}'**
+  String hintMissing(int place, String meant);
+
+  /// Under a suggested ISIN: it stands inside the pasted text
+  ///
+  /// In en, this message translates to:
+  /// **'The ISIN in your text'**
+  String get hintInText;
 
   /// Part of hintPlace: a letter
   ///

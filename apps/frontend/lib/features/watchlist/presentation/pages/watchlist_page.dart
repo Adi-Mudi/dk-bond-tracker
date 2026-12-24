@@ -17,7 +17,7 @@ class WatchlistPage extends ConsumerStatefulWidget {
 
 class _WatchlistPageState extends ConsumerState<WatchlistPage> {
   final _isin = MarkedTextController((text) {
-    final slip = firstSlip(text);
+    final slip = slipToShow(text);
     return slip == null ? null : (from: slip.from, to: slip.to);
   });
 
