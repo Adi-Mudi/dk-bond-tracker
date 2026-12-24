@@ -1,0 +1,137 @@
+{
+ "id": "FEAT-009-verification-report",
+ "title": "FEAT-009 — contract verification report",
+ "version": "0.1.0-dev.1+first-report",
+ "status": "signed PROVISIONAL by Claude for the Developer; the final audit is open",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-24",
+ "updatedOn": "2026-12-24",
+ "feature": "FEAT-009",
+ "build": {
+  "commit": "4749ede6",
+  "contract": "0.6.0",
+  "database": "2",
+  "release_digest": "comes with the release build, Complete step"
+ },
+ "results": [
+  {
+   "what": "engine tests",
+   "result": "805 passed"
+  },
+  {
+   "what": "app tests",
+   "result": "255 passed, 3 with the real engine"
+  },
+  {
+   "what": "contract tests",
+   "result": "28 passed; Schemathesis: 68 requests, 0 differences, seed 9"
+  },
+  {
+   "what": "load on the computer",
+   "result": "16,000 requests, 3 at once, in 25 s: 0 with 5xx; p50 3.8 ms, p95 9 to 11 ms, p99 12 to 25 ms; 78 to 86 MB"
+  },
+  {
+   "what": "unusual requests by hand",
+   "result": "24 kinds: other methods, letter case, slash, bytes not UTF-8, NUL, long header and address; no 5xx, no server name in the headers"
+  },
+  {
+   "what": "use on the phone, Wi-Fi off",
+   "result": "13 rounds of typing, clearing and scrolling in 50 s: 133 to 144 MB, no crash"
+  }
+ ],
+ "replaced": "the websites, by their saved answers; the real ones were asked by the Developer on the phone and by make source-check",
+ "defects": [
+  {
+   "id": "V-1",
+   "found": "Accept without JSON got 200",
+   "contract": "406 for a caller that accepts no JSON",
+   "severity": "minor",
+   "cause": "code",
+   "owner": "Claude",
+   "found_on": "2026-12-24",
+   "fixed_in": "4749ede6",
+   "retest": "tests/contract/test_feat009_contract.py",
+   "status": "closed"
+  },
+  {
+   "id": "V-2",
+   "found": "HEAD and OPTIONS got 200",
+   "contract": "405 for a method that is not listed",
+   "severity": "minor",
+   "cause": "code",
+   "owner": "Claude",
+   "found_on": "2026-12-24",
+   "fixed_in": "4749ede6",
+   "retest": "tests/contract/test_feat009_contract.py",
+   "status": "closed"
+  },
+  {
+   "id": "V-3",
+   "found": "X-Frame-Options was missing",
+   "contract": "X-Frame-Options: DENY on every answer",
+   "severity": "minor",
+   "cause": "code",
+   "owner": "Claude",
+   "found_on": "2026-12-24",
+   "fixed_in": "4749ede6",
+   "retest": "tests/contract/test_feat009_contract.py",
+   "status": "closed"
+  },
+  {
+   "id": "V-4",
+   "found": "the GitHub job db-migrate failed on 2026-12-23 and 2026-12-24: a design lock record held the old hashes of two coverage lists",
+   "contract": "gen_locks.py --check",
+   "severity": "minor",
+   "cause": "record not renewed; the local checks did not have this check",
+   "owner": "Claude",
+   "found_on": "2026-12-24",
+   "fixed_in": "change request CR-API-20 in the lock record",
+   "retest": "gen_locks.py --check",
+   "status": "closed"
+  }
+ ],
+ "coverage": {
+  "operations": "2 of 2 built",
+  "status_codes": "200, 400, 401, 405, 406, 429, 500, 502",
+  "elements": "all rows of FEAT-009-elements.json"
+ },
+ "exit_values": [
+  {
+   "value": "0 differences from the contract",
+   "met": "yes, after the repairs"
+  },
+  {
+   "value": "0 answers with 5xx",
+   "met": "yes"
+  },
+  {
+   "value": "all tests pass",
+   "met": "yes"
+  },
+  {
+   "value": "0 open critical or major defects",
+   "met": "yes"
+  },
+  {
+   "value": "reads p95 200 ms or less",
+   "met": "yes on the computer; phone at the Complete step"
+  },
+  {
+   "value": "engine 150 MB or less",
+   "met": "yes on the computer: 86 MB"
+  }
+ ],
+ "open": [
+  "soak of 30 minutes (test plan 9.1): Complete step",
+  "ZAP scan (test plan 9.2), golden images, kept planted mistakes: issue #504",
+  "final audit by Kimi and AGY",
+  "go / no-go: Stop 2"
+ ],
+ "remaining_risk": "a website can change its page at any time; the app then shows the facts of the other websites or a clear message",
+ "run_again": [
+  ".venv/bin/python -m pytest tests/contract",
+  "cd apps/frontend && flutter test test/features/watchlist/feat009_real_engine_test.dart",
+  "make test"
+ ],
+ "raw_logs": "tmp/test-logs/ on this computer"
+}

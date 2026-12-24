@@ -1,0 +1,156 @@
+{
+ "id": "FEAT-009-verification-elements",
+ "title": "FEAT-009 — contract elements and their tests",
+ "version": "0.1.0-dev.1+first-list",
+ "status": "signed PROVISIONAL by Claude for the Developer; the final audit is open",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-24",
+ "updatedOn": "2026-12-24",
+ "feature": "FEAT-009",
+ "elements": [
+  {
+   "element": "lookupIsin",
+   "kind": "operation",
+   "tests": [
+    "apps/backend/tests/test_feat009_lookup.py",
+    "tests/contract/test_feat009_contract.py",
+    "apps/frontend/test/features/watchlist/feat009_real_engine_test.dart"
+   ]
+  },
+  {
+   "element": "getHealth",
+   "kind": "operation",
+   "tests": [
+    "apps/backend/tests/test_engine_start.py",
+    "tests/contract/test_feat009_contract.py"
+   ]
+  },
+  {
+   "element": "contracts/schemas/lookup.json",
+   "kind": "answer",
+   "tests": [
+    "apps/backend/tests/test_feat009_lookup.py",
+    "tests/contract/test_feat009_contract.py",
+    "apps/frontend/test/core/network/generated/engine_api_test.dart"
+   ]
+  },
+  {
+   "element": "Problem",
+   "kind": "error answer",
+   "tests": [
+    "apps/backend/tests/test_engine_start.py",
+    "apps/backend/tests/test_feat009_lookup.py"
+   ]
+  },
+  {
+   "element": "answers 200, 400, 401, 429, 500, 502",
+   "kind": "status",
+   "tests": [
+    "apps/backend/tests/test_feat009_lookup.py",
+    "apps/backend/tests/test_engine_start.py"
+   ]
+  },
+  {
+   "element": "answers 405, 406",
+   "kind": "status",
+   "tests": [
+    "tests/contract/test_feat009_contract.py"
+   ]
+  },
+  {
+   "element": "X-DKBT-Nonce",
+   "kind": "security",
+   "tests": [
+    "apps/backend/tests/test_feat009_gate.py",
+    "apps/backend/tests/test_engine_start.py"
+   ]
+  },
+  {
+   "element": "safety headers",
+   "kind": "security",
+   "tests": [
+    "tests/contract/test_feat009_contract.py"
+   ]
+  },
+  {
+   "element": "WatchlistService.lookup_isin",
+   "kind": "service",
+   "tests": [
+    "apps/backend/tests/test_feat009_lookup.py"
+   ]
+  },
+  {
+   "element": "SyncService.look_up",
+   "kind": "service",
+   "tests": [
+    "apps/backend/tests/test_feat009_combine.py"
+   ]
+  },
+  {
+   "element": "watchlist entries, read",
+   "kind": "table",
+   "tests": [
+    "apps/backend/tests/test_feat009_lookup.py"
+   ]
+  },
+  {
+   "element": "NSDL",
+   "kind": "website",
+   "tests": [
+    "apps/backend/tests/test_feat009_nsdl.py"
+   ]
+  },
+  {
+   "element": "India Bond Info",
+   "kind": "website",
+   "tests": [
+    "apps/backend/tests/test_feat009_indiabondinfo.py"
+   ]
+  },
+  {
+   "element": "CDSL",
+   "kind": "website",
+   "tests": [
+    "apps/backend/tests/test_feat237_cdsl.py"
+   ]
+  },
+  {
+   "element": "NSE",
+   "kind": "website",
+   "tests": [
+    "apps/backend/tests/test_feat237_nse.py"
+   ]
+  },
+  {
+   "element": "BSE",
+   "kind": "website",
+   "tests": [
+    "apps/backend/tests/test_feat237_bse.py"
+   ]
+  },
+  {
+   "element": "CRISIL, Acuite, ICRA, CARE, India Ratings",
+   "kind": "website",
+   "tests": [
+    "apps/backend/tests/test_feat237_agencies.py"
+   ]
+  },
+  {
+   "element": "RBI, SEBI",
+   "kind": "website",
+   "tests": [
+    "apps/backend/tests/test_feat237_feeds.py"
+   ]
+  },
+  {
+   "element": "add form with Fetch",
+   "kind": "component",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart",
+    "apps/frontend/test/features/watchlist/feat009_real_engine_test.dart",
+    "apps/frontend/test/features/watchlist/feat009_messages_test.dart",
+    "apps/frontend/test/features/watchlist/feat009_words_test.dart"
+   ]
+  }
+ ]
+}
