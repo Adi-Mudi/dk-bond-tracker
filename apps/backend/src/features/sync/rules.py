@@ -56,6 +56,7 @@ AGENCY_NAMES = (
     r"(?:(?:PROVISIONAL|LONG[\s-]TERM|RATING|RATED)[\s:]*)*"
 )
 GRADE_AFTER_AGENCY = re.compile(AGENCY_NAMES + LETTERS)
+GRADES = ("AAA", "AA", "A", "BBB", "BB", "B", "CCC", "CC", "C", "D")
 LOW_GRADE = re.compile(r"BB?(?!B)|C|D")
 GRADE_ALONE = re.compile(r"(?:PROVISIONAL\s+)?" + LETTERS)
 OTHER_NAMES = re.compile(r"\((?:erstwhile|formerly|previously|earlier)\b.*?\)", re.IGNORECASE)
@@ -199,28 +200,36 @@ def day_in_month(count: int, day_of_month: int) -> dt.date:
 
 
 def newest_rating(answers: Sequence[SourceFacts]) -> tuple[str, Rating | None]:
-    every = found = [(one.source, rating) for one in answers for rating in one.ratings]
+    found = [(one.source, rating) for one in answers for rating in one.ratings]
     if not found:
         return "", None
-    if found[0][0] in RATES_ISSUES:
-        found = [pair for pair in found if pair[1].agency == found[0][1].agency]
-    chosen = newest(found)
-    return newest(warnings_of_others(every, chosen[1]) or [chosen])
+    valid = [pair for pair in found if not any(replaces(other, pair) for other in found)]
+    first, official = found[0][1].agency, found[0][0] in RATES_ISSUES
+    chosen = newest([pair for pair in valid if pair[1].agency == first or not official])
+    return newest([pair for pair in valid if warns(pair[1], chosen[1])] or [chosen])
+
+
+def replaces(other: tuple[str, Rating], pair: tuple[str, Rating]) -> bool:
+    later, earlier = other[1], pair[1]
+    if later.agency != earlier.agency or later.rated_on is None:
+        return False
+    if earlier.rated_on is None:
+        return other[0] == pair[0]
+    return later.agency != "other" and later.rated_on > earlier.rated_on
+
+
+def warns(rating: Rating, shown: Rating) -> bool:
+    as_new = rating.rated_on is None or shown.rated_on is None or rating.rated_on >= shown.rated_on
+    return as_new and LOW_GRADE.match(rating.grade) is not None
 
 
 def newest(found: Sequence[tuple[str, Rating]]) -> tuple[str, Rating]:
-    return max(found, key=lambda pair: pair[1].rated_on or dt.date.min)
+    return max(found, key=lambda pair: (pair[1].rated_on or dt.date.min, weakness(pair[1].grade)))
 
 
-def warnings_of_others(found: Sequence[tuple[str, Rating]], shown: Rating) -> list[tuple[str, Rating]]:
-    agencies = {rating.agency for _, rating in found} - {shown.agency}
-    last = [newest([pair for pair in found if pair[1].agency == name]) for name in sorted(agencies)]
-    return [
-        pair
-        for pair in last
-        if LOW_GRADE.match(pair[1].grade)
-        and (pair[1].rated_on is None or shown.rated_on is None or pair[1].rated_on >= shown.rated_on)
-    ]
+def weakness(letters: str) -> tuple[int, int]:
+    step = re.match(r"([A-D]+)([+-]?)", letters)
+    return (GRADES.index(step[1]), ("+", "", "-").index(step[2])) if step else (0, 0)
 
 
 def text(value: object) -> str | None:

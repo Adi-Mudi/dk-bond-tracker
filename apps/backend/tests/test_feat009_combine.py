@@ -1,4 +1,5 @@
 import datetime as dt
+import itertools
 import json
 import threading
 import time
@@ -314,3 +315,69 @@ def test_FEAT009_XC31_TC133_one_website_that_says_unsecured_is_enough():
         assert found.facts.secured is False
         assert found.given_by["secured"] == ("nsdl", "cdsl")[order.index(False)]
     assert merge(ISIN, [bond("nsdl", secured=True), bond("cdsl")]).facts.secured is True
+
+
+def rated(name, *ratings):
+    return bond(name, ratings=tuple(Rating(letters, who, None, on) for who, letters, on in ratings))
+
+
+MID = dt.date(2025, 1, 1)
+
+
+@pytest.mark.parametrize(
+    ("answers", "shown"),
+    [
+        ((rated("indiabondinfo", ("care", "AA", NEW)), rated("care", ("care", "D", NEW))), "D"),
+        ((rated("nse", ("care", "AA", None)), rated("care", ("care", "D", None))), "D"),
+        ((rated("indiabondinfo", ("crisil", "AA", OLD)), rated("care", ("care", "AA", NEW), ("care", "D", NEW))), "D"),
+        ((rated("indiabondinfo", ("care", "CCC", NEW)), rated("icra", ("icra", "D", NEW))), "D"),
+        ((rated("nsdl", ("crisil", "AA", OLD)), rated("bse", ("other", "D", MID), ("other", "AAA", NEW))), "D"),
+        (
+            (
+                rated("nsdl", ("crisil", "AA", OLD)),
+                rated("bse", ("other", "D", MID)),
+                rated("nse", ("other", "AA", NEW)),
+            ),
+            "D",
+        ),
+        ((rated("nsdl", ("other", "AA", NEW)), rated("bse", ("other", "D", NEW))), "D"),
+        (
+            (
+                rated("nsdl", ("care", "AA", NEW)),
+                rated("bse", ("other", "AAA", NEW)),
+                rated("nse", ("other", "D", NEW)),
+            ),
+            "D",
+        ),
+        ((rated("nsdl", ("other", "AA", NEW)), rated("bse", ("other", "D", None))), "D"),
+        ((rated("nsdl", ("other", "AA", NEW)), rated("bse", ("other", "D", OLD))), "AA"),
+        ((rated("nsdl", ("crisil", "AA", NEW)), rated("crisil", ("crisil", "D", None))), "D"),
+        ((rated("nsdl", ("crisil", "AA", NEW), ("crisil", "D", None)),), "AA"),
+        ((rated("nsdl", ("crisil", "A", NEW)), rated("crisil", ("crisil", "A-", NEW))), "A-"),
+    ],
+)
+def test_FEAT009_XC31_TC131_same_day_no_date_and_unnamed_agencies_hide_no_warning(answers, shown):
+    assert merge(ISIN, answers).rating.grade == shown
+
+
+def test_FEAT009_XC31_TC135_every_hidden_low_rating_has_a_reason():
+    one = [
+        (name, who, letters, on)
+        for name, who in (("nsdl", "crisil"), ("nsdl", "other"), ("care", "care"), ("care", "crisil"), ("bse", "other"))
+        for letters in ("AA", "D")
+        for on in (None, OLD, NEW)
+    ]
+    for three in itertools.combinations(one, 3):
+        given = {name: rated(name, *[row[1:] for row in three if row[0] == name]) for name in {row[0] for row in three}}
+        found = merge(ISIN, [given[name] for name in ("nsdl", "care", "bse") if name in given]).rating
+        for name, who, letters, on in three:
+            if letters != "D" or found.grade == "D":
+                continue
+            older = on and found.rated_on and on < found.rated_on
+            replaced = any(
+                other[1] == who
+                and other[3]
+                and ((on and who != "other" and other[3] > on) or (not on and other[0] == name))
+                for other in three
+            )
+            assert older or replaced, three

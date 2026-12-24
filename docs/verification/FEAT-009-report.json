@@ -1,14 +1,14 @@
 {
  "id": "FEAT-009-verification-report",
  "title": "FEAT-009 — contract verification report",
- "version": "0.1.0-dev.2+audit-e21",
+ "version": "0.1.0-dev.3+audit-e22",
  "status": "signed PROVISIONAL by Claude for the Developer; audit E21: Kimi and AGY PASS-WITH-MINORS, security PASS; the repairs are checked again",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-24",
  "updatedOn": "2026-12-24",
  "feature": "FEAT-009",
  "build": {
-  "commit": "4749ede6",
+  "commit": "the commit of spec 0.27.0",
   "contract": "0.6.0",
   "database": "2",
   "release_digest": "comes with the release build, Complete step"
@@ -16,7 +16,7 @@
  "results": [
   {
    "what": "engine tests",
-   "result": "819 passed"
+   "result": "833 passed"
   },
   {
    "what": "app tests",
@@ -90,14 +90,26 @@
    "status": "closed"
   },
   {
+   "id": "V-9",
+   "found": "two ratings of the same day, and two agencies without a name of their own, hid a warning (audit E22, AGY)",
+   "contract": "XC-31 (7)",
+   "severity": "major",
+   "cause": "code",
+   "owner": "Claude",
+   "found_on": "2026-12-24, audits E21 and E22",
+   "fixed_in": "the commits of spec 0.26.0 and 0.27.0",
+   "retest": "apps/backend/tests/test_feat009_combine.py",
+   "status": "closed"
+  },
+  {
    "id": "V-5",
    "found": "a newer rating of D of another agency was hidden",
    "contract": "XC-31",
    "severity": "major",
    "cause": "code",
    "owner": "Claude",
-   "found_on": "2026-12-24, audit E21",
-   "fixed_in": "the commit of spec 0.26.0",
+   "found_on": "2026-12-24, audits E21 and E22",
+   "fixed_in": "the commits of spec 0.26.0 and 0.27.0",
    "retest": "apps/backend/tests/test_feat009_combine.py",
    "status": "closed"
   },
@@ -108,8 +120,8 @@
    "severity": "minor",
    "cause": "code",
    "owner": "Claude",
-   "found_on": "2026-12-24, audit E21",
-   "fixed_in": "the commit of spec 0.26.0",
+   "found_on": "2026-12-24, audits E21 and E22",
+   "fixed_in": "the commits of spec 0.26.0 and 0.27.0",
    "retest": "apps/backend/tests/test_feat009_combine.py",
    "status": "closed"
   },
@@ -120,9 +132,9 @@
    "severity": "minor",
    "cause": "code",
    "owner": "Claude",
-   "found_on": "2026-12-24, audit E21",
-   "fixed_in": "the commit of spec 0.26.0",
-   "retest": "apps/backend/tests/test_feat009_combine.py",
+   "found_on": "2026-12-24, audits E21 and E22",
+   "fixed_in": "the commits of spec 0.26.0 and 0.27.0",
+   "retest": "apps/backend/tests/test_feat009_combine.py; apps/backend/tests/test_feat009_sync_rules.py; apps/frontend/test/features/watchlist/feat009_risk_test.dart",
    "status": "closed"
   },
   {
@@ -132,8 +144,8 @@
    "severity": "minor",
    "cause": "code",
    "owner": "Claude",
-   "found_on": "2026-12-24, audit E21",
-   "fixed_in": "the commit of spec 0.26.0",
+   "found_on": "2026-12-24, audits E21 and E22",
+   "fixed_in": "the commits of spec 0.26.0 and 0.27.0",
    "retest": "tests/contract/test_feat009_contract.py",
    "status": "closed"
   }
@@ -146,7 +158,7 @@
  ],
  "coverage": {
   "operations": "2 of 2 built",
-  "status_codes": "200, 400, 401, 405, 406, 429, 500, 502",
+  "status_codes": "200, 400, 401, 404, 405, 406, 429, 500, 502",
   "elements": "all rows of FEAT-009-elements.json"
  },
  "exit_values": [
