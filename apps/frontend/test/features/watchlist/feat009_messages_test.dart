@@ -116,6 +116,18 @@ void main() {
     expect(await container.read(connectedProvider)(), isTrue);
   });
 
+  testWidgets('FEAT009 XC23 TC106 a change of network does not stop Fetch', (
+    tester,
+  ) async {
+    var asked = 0;
+    await openAddForm(tester, engine, connected: () async => asked++ > 0);
+    await fetchIsin(tester, found);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text(foundLabel), findsOne);
+    expect(engine.lookups, 1);
+  });
+
   testWidgets('FEAT009 XC24 TC99 menu and plus hide while typing', (
     tester,
   ) async {
@@ -160,6 +172,37 @@ void main() {
       );
     }
     await tester.tapAt(const Offset(5, 300));
+    await tester.pumpAndSettle();
+    expect(ring.first, isNot(paints..something(_isFrame)));
+  });
+
+  testWidgets('FEAT009 XC25 TC107 the frame never covers the tabs', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await openAddForm(tester, engine);
+    await tester.enterText(isinField, found);
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 2; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+    }
+    final page = Scrollable.of(tester.element(fetch));
+    final top = tester.getRect(find.byWidget(page.widget)).top;
+    final button = tester.getRect(fetch);
+    page.position.jumpTo(page.position.pixels + button.center.dy - top);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(fetch).top, lessThan(top));
+    expect(
+      ring.first,
+      paints..something(
+        (method, given) =>
+            _isFrame(method, given) && (given[0] as RRect).top >= top - 3,
+      ),
+    );
+    page.position.jumpTo(page.position.pixels + button.height);
     await tester.pumpAndSettle();
     expect(ring.first, isNot(paints..something(_isFrame)));
   });
@@ -227,6 +270,26 @@ void main() {
       find.descendant(of: find.byType(Chip), matching: find.byType(CopyText)),
     );
     expect(locked.style.fontFeatures, clearSigns);
+  });
+
+  testWidgets('FEAT009 XC29 TC108 the ISIN is read before its note', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byType(Chip));
+    await tester.pumpAndSettle();
+    final read = tester.semantics
+        .simulatedAccessibilityTraversal()
+        .map((node) => node.label)
+        .toList();
+    final isin = read.indexWhere((label) => label.contains(found));
+    final note = read.indexWhere((l) => l.contains('Cannot be changed'));
+    expect(isin, greaterThanOrEqualTo(0));
+    expect(note, greaterThan(isin));
+    handle.dispose();
   });
 
   for (final width in [360.0, 412.0, 800.0, 1280.0]) {

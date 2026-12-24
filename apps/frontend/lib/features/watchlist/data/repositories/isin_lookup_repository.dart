@@ -14,13 +14,20 @@ class IsinLookupRepository {
   final Future<bool> Function() _connected;
 
   static const waitWithoutTime = Duration(seconds: 60);
+  static const networkChange = Duration(seconds: 1);
 
   Future<LookupOutcome> lookUp(String isin) async {
-    if (!await _connected()) return const NoInternet();
+    if (await _isOffline()) return const NoInternet();
     final outcome = await _ask(isin);
-    return outcome is NoAnswer && !await _connected()
+    return outcome is NoAnswer && await _isOffline()
         ? const NoInternet()
         : outcome;
+  }
+
+  Future<bool> _isOffline() async {
+    if (await _connected()) return false;
+    await Future<void>.delayed(networkChange);
+    return !await _connected();
   }
 
   Future<LookupOutcome> _ask(String isin) async {

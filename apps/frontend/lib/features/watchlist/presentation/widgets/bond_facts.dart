@@ -123,33 +123,31 @@ class _LockedIsin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final words = AppLocalizations.of(context);
-    return MergeSemantics(
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: AppSpace.s,
-        children: [
-          Chip(
-            avatar: const Icon(Icons.lock, color: AppColor.slate),
-            backgroundColor: AppColor.canvas,
-            side: const BorderSide(color: AppColor.hairline),
-            label: Wrap(
-              spacing: AppSpace.xs,
-              children: [
-                Text(
-                  words.isinLocked,
-                  style: AppText.navCode.copyWith(color: AppColor.slate),
-                ),
-                CopyText(
-                  isin,
-                  style: AppText.help.copyWith(fontFeatures: clearSigns),
-                ),
-              ],
-            ),
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: AppSpace.s,
+      children: [
+        Chip(
+          avatar: const Icon(Icons.lock, color: AppColor.slate),
+          backgroundColor: AppColor.canvas,
+          side: const BorderSide(color: AppColor.hairline),
+          label: Wrap(
+            spacing: AppSpace.xs,
+            children: [
+              Text(
+                words.isinLocked,
+                style: AppText.navCode.copyWith(color: AppColor.slate),
+              ),
+              CopyText(
+                isin,
+                style: AppText.help.copyWith(fontFeatures: clearSigns),
+              ),
+            ],
           ),
-          Text(words.isinImmutable, style: _help),
-        ],
-      ),
+        ),
+        Text(words.isinImmutable, style: _help),
+      ],
     );
   }
 }

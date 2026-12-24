@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 
@@ -13,6 +14,7 @@ class FocusRing extends StatefulWidget {
 
 class _FocusRingState extends State<FocusRing> {
   Rect? _around;
+  bool _following = false;
 
   @override
   void initState() {
@@ -20,7 +22,7 @@ class _FocusRingState extends State<FocusRing> {
     FocusManager.instance
       ..addListener(_refresh)
       ..addHighlightModeListener(_modeChanged);
-    WidgetsBinding.instance.addPostFrameCallback(_follow);
+    _refresh();
   }
 
   @override
@@ -33,11 +35,19 @@ class _FocusRingState extends State<FocusRing> {
 
   void _modeChanged(FocusHighlightMode mode) => _refresh();
 
-  void _refresh() => WidgetsBinding.instance.scheduleFrame();
+  void _refresh() {
+    if (!_following) {
+      _following = true;
+      WidgetsBinding.instance.addPostFrameCallback(_follow);
+    }
+    WidgetsBinding.instance.scheduleFrame();
+  }
 
   void _follow(Duration _) {
     if (!mounted) return;
-    WidgetsBinding.instance.addPostFrameCallback(_follow);
+    _following =
+        FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+    if (_following) WidgetsBinding.instance.addPostFrameCallback(_follow);
     final next = _selected();
     if (next != _around) setState(() => _around = next);
   }
@@ -55,7 +65,21 @@ class _FocusRingState extends State<FocusRing> {
       return null;
     }
     final box = place.findRenderObject();
-    return box is RenderBox && box.attached && box.hasSize ? node.rect : null;
+    return box is RenderBox && box.attached && box.hasSize
+        ? _visible(node.rect, box)
+        : null;
+  }
+
+  static Rect? _visible(Rect control, RenderObject box) {
+    var seen = control;
+    for (RenderObject? at = box.parent; at != null; at = at.parent) {
+      if (at is RenderAbstractViewport) {
+        seen = seen.intersect(
+          MatrixUtils.transformRect(at.getTransformTo(null), at.paintBounds),
+        );
+      }
+    }
+    return seen.width > 0 && seen.height > 0 ? seen : null;
   }
 
   @override

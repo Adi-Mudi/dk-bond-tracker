@@ -5,7 +5,6 @@ import android.app.ApplicationExitInfo
 import android.app.admin.DevicePolicyManager
 import android.content.Intent
 import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.Bundle
 import android.os.Process
@@ -38,11 +37,7 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
-    private fun connected(): Boolean {
-        val networks = getSystemService(ConnectivityManager::class.java)
-        val now = networks.activeNetwork?.let(networks::getNetworkCapabilities) ?: return false
-        return now.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-    }
+    private fun connected() = getSystemService(ConnectivityManager::class.java).activeNetwork != null
 
     /** Facts for the app's own log (HO-OBS-04). Nothing here leaves the phone. */
     private fun startFacts(): Map<String, Any?> {
