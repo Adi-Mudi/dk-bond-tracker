@@ -6,18 +6,20 @@ import 'package:app/features/watchlist/presentation/state/live_isin.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 class IsinCounter extends StatelessWidget {
-  const IsinCounter(this.live, {super.key});
+  const IsinCounter(this.live, {required this.known, super.key});
 
   final LiveIsin live;
+  final bool known;
 
   @override
   Widget build(BuildContext context) {
     final words = AppLocalizations.of(context);
-    final color = switch (live) {
-      LiveIsin(fits: true) => AppColor.success,
-      LiveIsin(wrong: true) => AppColor.warning,
-      _ => AppColor.slate,
-    };
+    final doubtful = live.wrong && !known;
+    final color = live.fits
+        ? AppColor.success
+        : doubtful
+        ? AppColor.warning
+        : AppColor.slate;
     return Semantics(
       liveRegion: live.fits,
       child: Row(
@@ -31,11 +33,11 @@ class IsinCounter extends StatelessWidget {
               color: color,
               semanticLabel: words.isinFits,
             ),
-          if (live.wrong)
+          if (doubtful)
             Icon(Icons.warning_amber, size: AppSize.iconSmall, color: color),
           Flexible(
             child: Text(
-              live.wrong
+              doubtful
                   ? words.isinCountWrong(live.count, isinLength)
                   : words.isinCount(live.count, isinLength),
               style: AppText.caption.copyWith(color: color),

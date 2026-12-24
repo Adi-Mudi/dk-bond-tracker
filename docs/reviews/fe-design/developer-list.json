@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.17-dev.8+locked-words",
+ "version": "0.2.17-dev.9+doubtful-isin-allowed",
  "date": "2026-12-24",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -475,6 +475,19 @@
    "suggestion": "15 new texts, shown side by side with the old ones",
    "status": "decided",
    "decision": "Taken as suggested, except: \"No answer\" and \"App error\" keep their old words; a rating of BBB has no mark; interest at maturity reads \"All interest comes on {date}. No early warning.\" All 22 messages are locked (FEAT-009 XC-33); a change needs the yes of the Developer.",
+   "decision_by": "Developer, 2026-12-24"
+  },
+  {
+   "id": "FE-S-35",
+   "type": "screen",
+   "title": "A doubtful ISIN is allowed",
+   "point": "Fetch did nothing when the last digit of the ISIN did not fit the calculation.",
+   "why": "The app cannot know that the ISIN is wrong; it can be right.",
+   "page": "Watchlist (add form)",
+   "file": "design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
+   "suggestion": "warn, and let Fetch work; the bond websites decide",
+   "status": "decided",
+   "decision": "Locked. FEAT-009 FR-024 and XC-34. Replaces the part of FE-D-14 that let the app refuse a wrong check digit. A change needs the yes of the Developer.",
    "decision_by": "Developer, 2026-12-24"
   },
   {

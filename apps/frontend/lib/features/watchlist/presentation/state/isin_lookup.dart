@@ -76,7 +76,7 @@ class IsinLookupController extends Notifier<LookupView> {
   Future<void> fetch(String typed) async {
     if (!state.canFetch) return;
     final isin = cleanIsin(typed);
-    if (!isValidIsin(isin)) {
+    if (!hasIsinForm(isin)) {
       return _show(LookupStage.invalid, hints: missingFixes(isin, _companies));
     }
     _changed = false;

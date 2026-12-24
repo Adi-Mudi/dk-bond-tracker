@@ -7,6 +7,7 @@ import 'package:app/features/watchlist/data/repositories/bond_companies_reposito
 import 'package:app/features/watchlist/domain/entities/bond_companies.dart';
 import 'package:app/features/watchlist/domain/entities/company_bonds.dart';
 import 'package:app/features/watchlist/domain/usecases/isin.dart';
+import 'package:app/features/watchlist/domain/usecases/isin_fixes.dart';
 import 'package:app/features/watchlist/presentation/state/isin_lookup.dart';
 import 'package:app/features/watchlist/presentation/state/live_isin.dart';
 import 'package:app/features/watchlist/presentation/widgets/bond_facts.dart';
@@ -25,7 +26,7 @@ class AddBondForm extends ConsumerWidget {
   void _fetch(WidgetRef ref) {
     if (!ref.read(isinLookupProvider).canFetch) return;
     final typed = cleanIsin(isin.text);
-    if (isValidIsin(typed)) {
+    if (hasIsinForm(typed)) {
       isin.text = typed;
       FocusManager.instance.primaryFocus?.unfocus();
     }
@@ -47,7 +48,11 @@ class AddBondForm extends ConsumerWidget {
           IsinRule.lastDigit => words.slipLastDigit,
           IsinRule.length => words.slipLength,
         },
-        null when live.mistyped => words.isinMistyped,
+        null
+            when live.mistyped &&
+                stage != LookupStage.found &&
+                stage != LookupStage.notFound =>
+          words.isinMistyped,
         null when stage == LookupStage.invalid => words.isinInvalid,
         null => null,
       };
@@ -72,7 +77,12 @@ class AddBondForm extends ConsumerWidget {
   ) {
     final words = AppLocalizations.of(context);
     final view = ref.watch(isinLookupProvider);
-    final hints = live.hints.isEmpty ? view.hints : live.hints;
+    final known = view.stage == LookupStage.found;
+    final hints = known
+        ? const <IsinFix>[]
+        : live.hints.isEmpty
+        ? view.hints
+        : live.hints;
     return Container(
       padding: const EdgeInsets.all(AppSpace.m),
       decoration: BoxDecoration(
@@ -95,7 +105,7 @@ class AddBondForm extends ConsumerWidget {
                   style: AppText.caption.copyWith(color: AppColor.slate),
                 ),
               ),
-              if (live.count > 0) IsinCounter(live),
+              if (live.count > 0) IsinCounter(live, known: known),
             ],
           ),
           const SizedBox(height: AppSpace.xs),

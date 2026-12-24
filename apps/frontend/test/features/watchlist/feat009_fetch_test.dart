@@ -864,7 +864,8 @@ void main() {
     tester,
   ) async {
     await openAddForm(tester, engine);
-    await fetchIsin(tester, 'INE002Z08144');
+    await tester.enterText(isinField, 'INE002Z08144');
+    await tester.pump();
     expect(find.text(mistyped), findsOneWidget);
     await tester.tap(clear);
     await tester.pump();
@@ -926,7 +927,7 @@ void main() {
     tester,
   ) async {
     await openAddForm(tester, engine);
-    await fetchIsin(tester, 'INE015X07125');
+    await tester.enterText(isinField, 'INE015X07125');
     await tester.pumpAndSettle();
     expect(engine.lookups, 0);
     expect(find.text(mistyped), findsOneWidget);
@@ -947,11 +948,44 @@ void main() {
     tester,
   ) async {
     await openAddForm(tester, engine);
-    await fetchIsin(tester, 'INE934X79373');
+    await tester.enterText(isinField, 'INE934X79373');
     await tester.pumpAndSettle();
     expect(find.text(mistyped), findsOneWidget);
     expect(find.byType(OutlinedButton), findsNothing);
     expect(engine.lookups, 0);
+  });
+
+  testWidgets('FEAT009 XC34 TC121 a doubtful ISIN is fetched and found', (
+    tester,
+  ) async {
+    engine.reply = (_) async => ok(answer('INE015X07125'));
+    await openAddForm(tester, engine);
+    await tester.enterText(isinField, 'INE015X07125');
+    await tester.pump();
+    expect(find.text('12 of 12 · check'), findsOneWidget);
+    await fetchIsin(tester, 'INE015X07125');
+    await tester.pumpAndSettle();
+    expect(engine.seen.single.url.queryParameters['isin'], 'INE015X07125');
+    expect(find.text(foundLabel), findsOneWidget);
+    expect(find.text(mistyped), findsNothing);
+    expect(find.byType(OutlinedButton), findsNothing);
+    expect(find.text('12 of 12'), findsOneWidget);
+    await tester.enterText(isinField, 'INE015X07127');
+    await tester.pump();
+    expect(find.text(mistyped), findsOneWidget);
+  });
+
+  testWidgets('FEAT009 XC34 TC122 a doubtful ISIN no website knows', (
+    tester,
+  ) async {
+    engine.reply = (_) async => ok(answer('INE015X07125', known: false));
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, 'INE015X07125');
+    await tester.pumpAndSettle();
+    expect(engine.lookups, 1);
+    expect(find.text('Not Found'), findsOneWidget);
+    expect(find.text(mistyped), findsNothing);
+    expect(find.text('INE0I5X07125'), findsOneWidget);
   });
 
   testWidgets('FEAT009 XC18 TC50 typing on removes the look-alikes', (

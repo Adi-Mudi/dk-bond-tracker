@@ -5,7 +5,7 @@
 | Version | 1.4.1+bond-state-and-backup-terms · 2026-12-20 |
 | Owner | the Developer (domain expert and approver); Claude keeps it current |
 | Source | `docs/planning/glossary.csv` — edit the CSV, then run `python3 -B docs/reviews/requirements/gen_glossary.py`; this file is generated |
-| Terms | 224 · approved 72 · draft 140 · deprecated 12 |
+| Terms | 225 · approved 72 · draft 141 · deprecated 12 |
 
 Rules: a term is added when it first appears; a pull request that renames a term in code, specs or contracts changes this glossary in the same change (the old name stays as deprecated with Replaced by); every 90 days the owner sweeps code names, issues and documents for missing or unused terms; the check refuses a deprecated code-style name (for example BondMaster) in the living planning documents.
 
@@ -75,6 +75,7 @@ Status: **approved** = approved by the Developer (PROVISIONAL until the final si
 | Design system (Stitch) | A named token/style asset in the Stitch project; screens regenerate against it. | token system | — | — | draft | internal | — | — | Stitch design-systems; android-application-design skill |
 | DKBT | Short for DK Bond Tracker; the prefix of the engine's configuration keys (DKBT_DATA_DIR, DKBT_PORT, DKBT_BUILD). | — | DKBT = DK Bond Tracker | — | approved | internal | — | — | design/backend Stage 9 (S11-L3-3.16) · approved PROVISIONAL under the Developer's delegation 2026-12-14 |
 | DOC.1–DOC.17 | The documentation standard's numbered rules (entry point, grouping, ADR format, gates, ownership, growth watch…). | — | — | — | draft | internal | — | — | docs/INDEX.json; ADR-001 |
+| Doubtful ISIN | An ISIN of the right form whose last digit does not fit the calculation. The app warns, but Fetch works, because only the bond websites know whether it exists. | — | — | INE015X07125 | draft | internal | — | — | FEAT-009 XC-34 · the Developer 2026-12-24 |
 | Empty-state-first | Every page design starts from the empty/first-open state (zeroed stats, form hidden until trigger); content is added on top. | zero-state-first | — | — | draft | internal | — | — | AGENTS.md (developer 2026-11-25) |
 | Error budget | The failures an SLO allows in its window: (1 − target) × valid events; when it is spent only fixes ship (observability/error-budget-policy.md). | budget | — | — | approved | internal | — | — | observability/observability-design.json · approved PROVISIONAL under the Developer's delegation 2026-12-17 (observability lock) |
 | Error code | One of the 7 registered machine codes in a Problem (design/backend/errors-logs/errors-and-logs.json); the app chooses its words by code. | code | — | — | approved | internal | column fetch_run.error_code | — | design/backend Stage 9 (S11-L3-3.16) · approved PROVISIONAL under the Developer's delegation 2026-12-14 |
