@@ -27,7 +27,7 @@ class BondFactsView extends StatelessWidget {
   String _ratingNote(AppLocalizations words, RiskSign? risk) => switch (risk) {
     RiskSign.unrated => words.unratedNote,
     RiskSign.lowRating => words.lowRatingNote,
-    _ => words.middleRatingNote,
+    _ => '',
   };
 
   @override

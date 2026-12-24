@@ -307,31 +307,31 @@ abstract class AppLocalizations {
   /// Under the ISIN field when it is not a valid ISIN
   ///
   /// In en, this message translates to:
-  /// **'Enter all 12 characters of the ISIN, for example INE601U07236.'**
+  /// **'The ISIN is not complete. Enter all 12 characters.'**
   String get isinInvalid;
 
   /// Under the ISIN field when it has 12 characters and the last digit does not fit
   ///
   /// In en, this message translates to:
-  /// **'This ISIN has a typing mistake. Check each letter and number.'**
+  /// **'This ISIN is not correct. Check each letter and number.'**
   String get isinMistyped;
 
   /// While typing: the first or second character is wrong
   ///
   /// In en, this message translates to:
-  /// **'Character {place} must be {letter}. Indian ISINs start with IN.'**
+  /// **'Indian ISINs start with IN. Change character {place} to {letter}.'**
   String slipCountry(int place, String letter);
 
   /// While typing: the third character is wrong
   ///
   /// In en, this message translates to:
-  /// **'Character 3 is not possible in an Indian ISIN. Company bonds have E here, government bonds a number.'**
+  /// **'Character 3 is wrong. Use E (company) or a number (government).'**
   String get slipIssuerType;
 
   /// While typing: a company ISIN whose fourth character is no number
   ///
   /// In en, this message translates to:
-  /// **'Character 4 must be a number when the ISIN starts with INE.'**
+  /// **'After INE comes a number. Change character 4.'**
   String get slipCompany;
 
   /// While typing: a character that is no letter and no number
@@ -367,13 +367,13 @@ abstract class AppLocalizations {
   /// While typing: the company code is not in the list of the app
   ///
   /// In en, this message translates to:
-  /// **'Please check characters 4 to 7: {code} is not in our list of bond companies. If it is right, Fetch still works.'**
+  /// **'Company code {code} is not in our list. Check it, or tap Fetch.'**
   String unknownCompany(String code);
 
   /// While typing: no Indian security has this type
   ///
   /// In en, this message translates to:
-  /// **'Please check characters 8 and 9: {type} is not a known bond type. If it is right, Fetch still works.'**
+  /// **'Bond type {type} is not in our list. Check it, or tap Fetch.'**
   String unknownType(String type);
 
   /// While typing: the company and how many of its bonds fit the typed characters
@@ -471,6 +471,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not Found'**
   String get lookupNotFound;
+
+  /// Under Not Found: what to do next
+  ///
+  /// In en, this message translates to:
+  /// **'No bond website knows this ISIN. Check each letter and number.'**
+  String get notFoundMessage;
 
   /// Lookup state
   ///
@@ -643,7 +649,7 @@ abstract class AppLocalizations {
   /// Under Unrated
   ///
   /// In en, this message translates to:
-  /// **'No agency has checked this bond. High risk.'**
+  /// **'No agency has rated this bond. Treat it as high risk.'**
   String get unratedNote;
 
   /// Rating agency of an unrated bond
@@ -655,14 +661,8 @@ abstract class AppLocalizations {
   /// Under a rating of BB+ or lower
   ///
   /// In en, this message translates to:
-  /// **'High risk of not being paid back.'**
+  /// **'High risk: you may not get your money back.'**
   String get lowRatingNote;
-
-  /// Under a rating of BBB+, BBB or BBB-
-  ///
-  /// In en, this message translates to:
-  /// **'Moderate risk.'**
-  String get middleRatingNote;
 
   /// In place of Secured bond, when the bond is not secured
   ///
@@ -679,13 +679,13 @@ abstract class AppLocalizations {
   /// Under Payout Cycle: a missed payment shows only at the end
   ///
   /// In en, this message translates to:
-  /// **'No interest until {date}. No early warning.'**
+  /// **'All interest comes on {date}. No early warning.'**
   String atMaturityNote(String date);
 
   /// As atMaturityNote, when the date is not known
   ///
   /// In en, this message translates to:
-  /// **'No interest until the bond ends. No early warning.'**
+  /// **'All interest comes when the bond ends. No early warning.'**
   String get atMaturityNoteNoDate;
 
   /// Under Interest Credit Day; the date a website gave

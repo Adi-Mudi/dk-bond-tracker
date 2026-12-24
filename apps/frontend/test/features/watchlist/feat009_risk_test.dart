@@ -35,8 +35,8 @@ void main() {
       'AAA': null,
       'AA-': null,
       'A-(CE)': null,
-      'BBB+': RiskSign.middleRating,
-      'BBB-(CE)': RiskSign.middleRating,
+      'BBB+': null,
+      'BBB-(CE)': null,
       'BB+': RiskSign.lowRating,
       'B': RiskSign.lowRating,
       'C': RiskSign.lowRating,
@@ -80,11 +80,11 @@ void main() {
       expect(inBox('Rating Agency', 'None'), findsOne);
       expect(colorOf(tester, 'Unrated'), AppColor.error);
       expect(
-        find.text('No agency has checked this bond. High risk.'),
+        find.text('No agency has rated this bond. Treat it as high risk.'),
         findsOne,
       );
       expect(inBox('Payout Cycle', 'At maturity'), findsOne);
-      const until = 'No interest until 30 Sep 2028. No early warning.';
+      const until = 'All interest comes on 30 Sep 2028. No early warning.';
       expect(colorOf(tester, until), AppColor.warning);
       expect(inBox('Interest Credit Day', 'At maturity'), findsOne);
       expect(colorOf(tester, 'Unsecured'), AppColor.error);
@@ -93,15 +93,15 @@ void main() {
     },
   );
 
-  testWidgets('FEAT009 XC31 TC114 a rating of BBB is amber, of BB red', (
+  testWidgets('FEAT009 XC31 TC114 a rating of BBB has no mark, of BB red', (
     tester,
   ) async {
     await show(tester, {'rating': 'BBB', 'agency': 'icra', 'unrated': false});
-    expect(colorOf(tester, '1 risk sign: Rating BBB'), AppColor.warning);
-    expect(find.text('Moderate risk.'), findsOne);
+    expect(inBox('Rating', 'BBB'), findsOne);
+    expect(find.textContaining('risk'), findsNothing);
     await show(tester, {'rating': 'BB+', 'agency': 'icra', 'unrated': false});
     expect(colorOf(tester, '1 risk sign: Rating BB+'), AppColor.error);
-    expect(find.text('High risk of not being paid back.'), findsOne);
+    expect(find.text('High risk: you may not get your money back.'), findsOne);
   });
 
   testWidgets('FEAT009 XC31 TC115 a good or unknown bond has no mark', (
@@ -125,7 +125,7 @@ void main() {
   ) async {
     await show(tester, {'payoutCycle': 'atMaturity', 'maturityDate': null});
     expect(
-      find.text('No interest until the bond ends. No early warning.'),
+      find.text('All interest comes when the bond ends. No early warning.'),
       findsOne,
     );
   });

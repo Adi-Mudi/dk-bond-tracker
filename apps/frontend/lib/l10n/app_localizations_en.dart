@@ -126,24 +126,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get isinInvalid =>
-      'Enter all 12 characters of the ISIN, for example INE601U07236.';
+      'The ISIN is not complete. Enter all 12 characters.';
 
   @override
   String get isinMistyped =>
-      'This ISIN has a typing mistake. Check each letter and number.';
+      'This ISIN is not correct. Check each letter and number.';
 
   @override
   String slipCountry(int place, String letter) {
-    return 'Character $place must be $letter. Indian ISINs start with IN.';
+    return 'Indian ISINs start with IN. Change character $place to $letter.';
   }
 
   @override
   String get slipIssuerType =>
-      'Character 3 is not possible in an Indian ISIN. Company bonds have E here, government bonds a number.';
+      'Character 3 is wrong. Use E (company) or a number (government).';
 
   @override
-  String get slipCompany =>
-      'Character 4 must be a number when the ISIN starts with INE.';
+  String get slipCompany => 'After INE comes a number. Change character 4.';
 
   @override
   String slipSign(int place) {
@@ -169,12 +168,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String unknownCompany(String code) {
-    return 'Please check characters 4 to 7: $code is not in our list of bond companies. If it is right, Fetch still works.';
+    return 'Company code $code is not in our list. Check it, or tap Fetch.';
   }
 
   @override
   String unknownType(String type) {
-    return 'Please check characters 8 and 9: $type is not a known bond type. If it is right, Fetch still works.';
+    return 'Bond type $type is not in our list. Check it, or tap Fetch.';
   }
 
   @override
@@ -246,6 +245,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lookupNotFound => 'Not Found';
+
+  @override
+  String get notFoundMessage =>
+      'No bond website knows this ISIN. Check each letter and number.';
 
   @override
   String get lookupOffline => 'Offline';
@@ -334,16 +337,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unrated => 'Unrated';
 
   @override
-  String get unratedNote => 'No agency has checked this bond. High risk.';
+  String get unratedNote =>
+      'No agency has rated this bond. Treat it as high risk.';
 
   @override
   String get noAgency => 'None';
 
   @override
-  String get lowRatingNote => 'High risk of not being paid back.';
-
-  @override
-  String get middleRatingNote => 'Moderate risk.';
+  String get lowRatingNote => 'High risk: you may not get your money back.';
 
   @override
   String get unsecured => 'Unsecured';
@@ -353,12 +354,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String atMaturityNote(String date) {
-    return 'No interest until $date. No early warning.';
+    return 'All interest comes on $date. No early warning.';
   }
 
   @override
   String get atMaturityNoteNoDate =>
-      'No interest until the bond ends. No early warning.';
+      'All interest comes when the bond ends. No early warning.';
 
   @override
   String nextInterest(String date) {

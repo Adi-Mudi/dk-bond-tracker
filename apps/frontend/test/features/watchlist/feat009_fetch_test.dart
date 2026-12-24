@@ -23,10 +23,8 @@ import 'package:http/testing.dart';
 
 const found = 'INE002Z08143';
 const unknown = 'INE000A00006';
-const fieldMessage =
-    'Enter all 12 characters of the ISIN, for example INE601U07236.';
-const mistyped =
-    'This ISIN has a typing mistake. Check each letter and number.';
+const fieldMessage = 'The ISIN is not complete. Enter all 12 characters.';
+const mistyped = 'This ISIN is not correct. Check each letter and number.';
 const noInternet = 'No internet. Turn on Wi-Fi or mobile data.';
 const noAnswer = 'Bond websites did not answer. Wait a minute.';
 const appError = 'The app had a problem. Please try again.';
@@ -998,14 +996,11 @@ void main() {
   });
 
   for (final (typed, message) in [
-    ('A', 'Character 1 must be I. Indian ISINs start with IN.'),
-    ('IM', 'Character 2 must be N. Indian ISINs start with IN.'),
-    ('US0378331005', 'Character 1 must be I. Indian ISINs start with IN.'),
-    (
-      'INX',
-      'Character 3 is not possible in an Indian ISIN. Company bonds have E here, government bonds a number.',
-    ),
-    ('INEO', 'Character 4 must be a number when the ISIN starts with INE.'),
+    ('A', 'Indian ISINs start with IN. Change character 1 to I.'),
+    ('IM', 'Indian ISINs start with IN. Change character 2 to N.'),
+    ('US0378331005', 'Indian ISINs start with IN. Change character 1 to I.'),
+    ('INX', 'Character 3 is wrong. Use E (company) or a number (government).'),
+    ('INEO', 'After INE comes a number. Change character 4.'),
     ('INE0😀', 'Character 5 must be a letter or a number.'),
   ]) {
     testWidgets('FEAT009 XC19 TC55 $typed is marked while typing', (

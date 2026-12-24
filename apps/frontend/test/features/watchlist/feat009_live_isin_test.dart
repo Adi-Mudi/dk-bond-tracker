@@ -36,7 +36,7 @@ void main() {
     await tester.enterText(isinField, 'INE002A');
     await tester.pump();
     expect(find.text(reliance), findsOne);
-    expect(find.textContaining('Please check'), findsNothing);
+    expect(find.textContaining('not in our list'), findsNothing);
     expect(engine.lookups, 0);
   });
 
@@ -46,7 +46,7 @@ void main() {
     await openAddForm(tester, engine);
     await tester.enterText(isinField, 'INE000A');
     await tester.pump();
-    final warning = find.textContaining('Please check characters 4 to 7: 000A');
+    final warning = find.textContaining('Company code 000A is not in our list');
     expect(warning, findsOne);
     final style = tester.widget<Text>(warning).style!;
     expect(style.color, AppColor.warning);
@@ -62,13 +62,10 @@ void main() {
     await openAddForm(tester, engine);
     await tester.enterText(isinField, 'INE002AZ');
     await tester.pump();
-    expect(find.textContaining('Please check'), findsNothing);
+    expect(find.textContaining('not in our list'), findsNothing);
     await tester.enterText(isinField, 'INE002AZ8');
     await tester.pump();
-    expect(
-      find.textContaining('Please check characters 8 and 9: Z8'),
-      findsOne,
-    );
+    expect(find.textContaining('Bond type Z8 is not in our list'), findsOne);
     expect(find.text(reliance), findsOne);
   });
 

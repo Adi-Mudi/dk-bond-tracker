@@ -55,8 +55,7 @@ class RiskSummary extends StatelessWidget {
       for (final sign in signs)
         switch (sign) {
           RiskSign.unrated => words.unrated,
-          RiskSign.lowRating ||
-          RiskSign.middleRating => words.riskRating(facts.rating!),
+          RiskSign.lowRating => words.riskRating(facts.rating!),
           RiskSign.unsecured => words.unsecured,
           RiskSign.atMaturity => words.cycleAtMaturity,
         },

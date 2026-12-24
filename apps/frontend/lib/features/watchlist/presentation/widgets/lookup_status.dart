@@ -27,10 +27,20 @@ class LookupStatus extends StatelessWidget {
         color: AppColor.success,
         background: AppColor.successSoft,
       ),
-      LookupStage.notFound => StatePill(
-        words.lookupNotFound,
-        color: AppColor.warning,
-        background: AppColor.warningSoft,
+      LookupStage.notFound => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpace.s,
+        children: [
+          StatePill(
+            words.lookupNotFound,
+            color: AppColor.warning,
+            background: AppColor.warningSoft,
+          ),
+          Text(
+            words.notFoundMessage,
+            style: AppText.caption.copyWith(color: AppColor.warning),
+          ),
+        ],
       ),
       LookupStage.waiting => Semantics(
         liveRegion: view.left == view.wait,

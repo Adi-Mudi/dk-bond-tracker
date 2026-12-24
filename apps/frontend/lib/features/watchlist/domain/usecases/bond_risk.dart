@@ -3,7 +3,6 @@ import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 enum RiskSign {
   unrated(high: true),
   lowRating(high: true),
-  middleRating(high: false),
   unsecured(high: true),
   atMaturity(high: false);
 
@@ -26,7 +25,6 @@ RiskSign? ratingRisk(BondFacts facts) {
         : null;
   }
   return switch (_letters.stringMatch(rating)) {
-    'BBB' => RiskSign.middleRating,
     'BB' || 'B' || 'C' || 'D' => RiskSign.lowRating,
     _ => null,
   };
