@@ -39,6 +39,8 @@ void main() {
       'BBB-(CE)': null,
       'BB+': RiskSign.lowRating,
       'B': RiskSign.lowRating,
+      'CCC+': RiskSign.lowRating,
+      'CC': RiskSign.lowRating,
       'C': RiskSign.lowRating,
       'D': RiskSign.lowRating,
     };

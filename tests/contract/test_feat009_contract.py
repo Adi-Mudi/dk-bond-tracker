@@ -109,3 +109,8 @@ def test_FEAT009_every_answer_has_the_safety_headers(engine, path, key):
     safety = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY"}
     assert {name: answer.headers[name] for name in safety} == safety
     assert not [name for name in answer.headers if name.startswith("Access-Control")]
+
+
+@pytest.mark.parametrize("path", ["/watch//lookup", "/watch/lookup/", "/Watch/lookup", "/health/"])
+def test_FEAT009_XC35_TC134_an_address_outside_the_contract_is_not_found(engine, path):
+    assert ask(engine, "GET", f"{path}?isin={KNOWN}").status == 404

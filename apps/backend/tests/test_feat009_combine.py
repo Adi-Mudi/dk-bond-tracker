@@ -273,3 +273,44 @@ def test_FEAT009_XC32_TC110_dates_of_another_payment_cycle_do_not_count():
     monthly = bond("indiabondinfo", payout_cycle="monthly", maturity_on=dt.date(2028, 9, 30))
     yearly = bond("nse", payout_cycle="annual", interest_on=days("2027-06-15"))
     assert merge(ISIN, [monthly, yearly]).next_interest == NextInterest(dt.date(2026, 12, 30), estimated=True)
+
+
+def test_FEAT009_XC32_TC132_a_bond_without_interest_has_no_next_date():
+    for dates in ((), days("2027-01-14")):
+        facts = {"payout_cycle": "annual", "maturity_on": dt.date(2028, 9, 30), "interest_on": dates}
+        assert merge(ISIN, [bond("nsdl", coupon_percent=Decimal(0), **facts)]).next_interest is None
+        assert merge(ISIN, [bond("nsdl", coupon_percent=Decimal("0.01"), **facts)]).next_interest
+
+
+OLD, NEW = dt.date(2023, 1, 1), dt.date(2026, 12, 1)
+
+
+@pytest.mark.parametrize(
+    ("named", "others", "shown"),
+    [
+        (("AA", OLD), [("D", NEW)], "D"),
+        (("AA", OLD), [("BB+(CE)", NEW)], "BB+(CE)"),
+        (("AA", OLD), [("CCC", None)], "CCC"),
+        (("AA", None), [("C", OLD)], "C"),
+        (("AA", NEW), [("D", NEW)], "D"),
+        (("AA", OLD), [("BBB-", NEW)], "AA"),
+        (("AA", NEW), [("D", OLD)], "AA"),
+        (("D", OLD), [("AAA", NEW)], "D"),
+        (("AA", OLD), [("D", dt.date(2024, 1, 1)), ("A", NEW)], "AA"),
+        (("AA", OLD), [("BB", dt.date(2024, 1, 1)), ("AAA", NEW), ("D", dt.date(2024, 1, 1))], "AA"),
+    ],
+)
+def test_FEAT009_XC31_TC131_a_newer_low_rating_of_another_agency_is_never_hidden(named, others, shown):
+    first = bond("indiabondinfo", ratings=(Rating(named[0], "crisil", None, named[1]),))
+    rest = bond("care", ratings=tuple(Rating(letters, "care", None, on) for letters, on in others))
+    found = merge(ISIN, [first, rest])
+    assert found.rating.grade == shown
+    assert found.given_by["rating"] == ("indiabondinfo" if found.rating.agency == "crisil" else "care")
+
+
+def test_FEAT009_XC31_TC133_one_website_that_says_unsecured_is_enough():
+    for order in ((True, False), (False, True)):
+        found = merge(ISIN, [bond(name, secured=said) for name, said in zip(("nsdl", "cdsl"), order, strict=True)])
+        assert found.facts.secured is False
+        assert found.given_by["secured"] == ("nsdl", "cdsl")[order.index(False)]
+    assert merge(ISIN, [bond("nsdl", secured=True), bond("cdsl")]).facts.secured is True

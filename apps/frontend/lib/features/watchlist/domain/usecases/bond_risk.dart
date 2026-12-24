@@ -25,7 +25,7 @@ RiskSign? ratingRisk(BondFacts facts) {
         : null;
   }
   return switch (_letters.stringMatch(rating)) {
-    'BB' || 'B' || 'C' || 'D' => RiskSign.lowRating,
+    'BB' || 'B' || 'CCC' || 'CC' || 'C' || 'D' => RiskSign.lowRating,
     _ => null,
   };
 }

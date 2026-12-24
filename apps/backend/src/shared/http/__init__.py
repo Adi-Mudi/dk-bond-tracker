@@ -37,6 +37,7 @@ def create_app(nonce: str) -> Flask:
     app = Flask("engine", static_folder=None)
     app.config["MAX_CONTENT_LENGTH"] = MAX_BODY
     app.config["PROVIDE_AUTOMATIC_OPTIONS"] = False
+    app.url_map.merge_slashes = False
 
     @app.before_request
     def check_caller() -> None:

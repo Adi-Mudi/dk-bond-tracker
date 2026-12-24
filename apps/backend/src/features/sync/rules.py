@@ -50,12 +50,13 @@ AGENCIES = (
     ("india rating", "indiaRatings"),
     ("ind-ra", "indiaRatings"),
 )
-LETTERS = r"(?:PP-MLD\s*)?(AAA|AA|A|BBB|BB|B|C|D)([+-]?)(?![A-Z0-9])\s*(\((?:CE|SO)\))?"
+LETTERS = r"(?:PP-MLD\s*)?(AAA|AA|A|BBB|BB|B|CCC|CC|C|D)([+-]?)(?![A-Z0-9])\s*(\((?:CE|SO)\))?"
 AGENCY_NAMES = (
     r"(?:\[ICRA\]|(?<![A-Z])(?:CRISIL|ICRA|CARE|ACUIT[EÉ]|IND(?:-RA)?|BWR|IVR|SMERA|FITCH)(?![A-Z]))[\s:]*"
     r"(?:(?:PROVISIONAL|LONG[\s-]TERM|RATING|RATED)[\s:]*)*"
 )
 GRADE_AFTER_AGENCY = re.compile(AGENCY_NAMES + LETTERS)
+LOW_GRADE = re.compile(r"BB?(?!B)|C|D")
 GRADE_ALONE = re.compile(r"(?:PROVISIONAL\s+)?" + LETTERS)
 OTHER_NAMES = re.compile(r"\((?:erstwhile|formerly|previously|earlier)\b.*?\)", re.IGNORECASE)
 LEGAL_WORDS = re.compile(r"\b(?:(?:private|pvt)\b\.?\s+)?(?:limited|ltd)\b.*$", re.IGNORECASE)
@@ -153,6 +154,8 @@ def merge(isin: str, answers: Sequence[SourceFacts], today: dt.date) -> BondFact
         sure = [one for one in having if getattr(one, name) != "unknown"]
         if having:
             given[name] = (sure or having)[0]
+    if unsecured := [one for one in of_bond if one.secured is False]:
+        given["secured"] = unsecured[0]
     if "payout_cycle" in given:
         cycle = given["payout_cycle"].payout_cycle
         same = [one for one in of_bond if one.credit_day is not None and one.payout_cycle in (None, cycle)]
@@ -171,7 +174,7 @@ def merge(isin: str, answers: Sequence[SourceFacts], today: dt.date) -> BondFact
 
 def next_interest(facts: SourceFacts, answers: Sequence[SourceFacts], today: dt.date) -> NextInterest | None:
     pays, end = facts.payout_cycle, facts.maturity_on
-    if pays == "atMaturity" or (end and end < today):
+    if pays == "atMaturity" or facts.coupon_percent == 0 or (end and end < today):
         return None
     lists = [one.interest_on for one in answers if one.payout_cycle in (None, pays)]
     for dates in lists:
@@ -196,12 +199,28 @@ def day_in_month(count: int, day_of_month: int) -> dt.date:
 
 
 def newest_rating(answers: Sequence[SourceFacts]) -> tuple[str, Rating | None]:
-    found = [(one.source, rating) for one in answers for rating in one.ratings]
+    every = found = [(one.source, rating) for one in answers for rating in one.ratings]
     if not found:
         return "", None
     if found[0][0] in RATES_ISSUES:
         found = [pair for pair in found if pair[1].agency == found[0][1].agency]
+    chosen = newest(found)
+    return newest(warnings_of_others(every, chosen[1]) or [chosen])
+
+
+def newest(found: Sequence[tuple[str, Rating]]) -> tuple[str, Rating]:
     return max(found, key=lambda pair: pair[1].rated_on or dt.date.min)
+
+
+def warnings_of_others(found: Sequence[tuple[str, Rating]], shown: Rating) -> list[tuple[str, Rating]]:
+    agencies = {rating.agency for _, rating in found} - {shown.agency}
+    last = [newest([pair for pair in found if pair[1].agency == name]) for name in sorted(agencies)]
+    return [
+        pair
+        for pair in last
+        if LOW_GRADE.match(pair[1].grade)
+        and (pair[1].rated_on is None or shown.rated_on is None or pair[1].rated_on >= shown.rated_on)
+    ]
 
 
 def text(value: object) -> str | None:

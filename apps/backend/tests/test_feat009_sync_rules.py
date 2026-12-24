@@ -63,6 +63,8 @@ def test_FEAT009_payment_cycle(raw, want):
         ("BB+(CE)", "BB+(CE)"),
         ("AAA (SO)", "AAA(SO)"),
         ("CARE D", "D"),
+        ("CRISIL CCC+", "CCC+"),
+        ("CARE CC", "CC"),
         ("Crisil BBB- / Stable", "BBB-"),
         ("Withdrawn", None),
         ("-", None),

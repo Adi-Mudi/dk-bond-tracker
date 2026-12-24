@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.25.0 |
+| Spec version | 0.26.0 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22 |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY from version 0.11.0; the Developer signs at step 6.2 |
-| Content hash | aa1ec107711a7608f948f9762c20cfe863265579ab9f8f8410937b9e10e2db0c |
+| Content hash | b3e93537c6e6d3e789c705c41a6f14433873f3bc4f7b0f8c076dc5c6988e8c73 |
 
 ## 1. Goal and non-goals
 
@@ -124,8 +124,8 @@ Status moves Draft → Implemented → Partial → Verified only when the mapped
 | FEAT-009.XC-28 | ledger page | Given the list of watched bonds is not built, when the owner opens LEDGER, then (1) the page reads "COMING SOON" and "Your watched bonds will appear here." |
 | FEAT-009.XC-29 | clear signs | Given the state reads "Found", when the ISIN shows in the locked chip, then (1) it draws I with bars and 0 with a slash, as the ISIN field does, and (2) TalkBack reads the ISIN before "Cannot be changed". |
 | FEAT-009.XC-30 | wide screen | Given a screen of 360 to 1280 dp, when the page shows, then (1) the top bar fills the width with its buttons at the right edge, and (2) the ISIN stays when the size changes. |
-| FEAT-009.XC-31 | risk signs (FR-021) | Given the state reads "Found", when the facts hold a risk sign, then (1) red marks "Unrated" with "No agency has rated this bond. Treat it as high risk.", a rating of BB+ or lower with the low-rating message of TC-119 (it starts with "High risk:"), and "Unsecured" with "No assets protect your money.", (2) amber marks the payout cycle "At maturity" with "All interest comes on 30 Sep 2028. No early warning.", (3) a line under "Found" counts and names them, in red as soon as one is red: "3 risk signs: Unrated, Unsecured, At maturity", (4) "Unrated" needs the word of a website and no rating from another one, else the rating shows "—", and the agency of an unrated bond reads "None", (5) a government bond gets no mark for a missing rating or missing security, and (6) a rating of BBB- or higher gets no mark. |
-| FEAT-009.XC-32 | next interest (FR-022) | Given a bond that pays monthly, quarterly, half-yearly or once a year, when the facts show, then (1) "Next interest: 14 Jan 2027" is the first day of payment from today on in the list of a website, (2) without such a day the engine works it out from the payout cycle, the interest credit day and the last known date or the maturity date, never after maturity, and the text ends with "(estimated)", (3) without an interest credit day the box shows the day of that date, and (4) a bond that pays at maturity shows "At maturity" there and no next date; a matured bond shows no next date. |
+| FEAT-009.XC-31 | risk signs (FR-021) | Given the state reads "Found", when the facts hold a risk sign, then (1) red marks "Unrated" with "No agency has rated this bond. Treat it as high risk.", a rating of BB+ or lower with the low-rating message of TC-119 (it starts with "High risk:"), and "Unsecured" with "No assets protect your money.", (2) amber marks the payout cycle "At maturity" with "All interest comes on 30 Sep 2028. No early warning.", (3) a line under "Found" counts and names them, in red as soon as one is red: "3 risk signs: Unrated, Unsecured, At maturity", (4) "Unrated" needs the word of a website and no rating from another one, else the rating shows "—", and the agency of an unrated bond reads "None", (5) a government bond gets no mark for a missing rating or missing security, (6) a rating of BBB- or higher gets no mark, and (7) when websites disagree, the warning wins: a rating of BB+ or lower (CCC and CC included) from another agency shows when it is as new as the shown one or one of the two has no date, and "Unsecured" shows when one website says so. |
+| FEAT-009.XC-32 | next interest (FR-022) | Given a bond that pays monthly, quarterly, half-yearly or once a year, when the facts show, then (1) "Next interest: 14 Jan 2027" is the first day of payment from today on in the list of a website, (2) without such a day the engine works it out from the payout cycle, the interest credit day and the last known date or the maturity date, never after maturity, and the text ends with "(estimated)", (3) without an interest credit day the box shows the day of that date, and (4) a bond that pays at maturity shows "At maturity" there and no next date; a matured bond and a bond with 0 % interest show no next date. |
 | FEAT-009.XC-33 | locked words (FR-023) | Given any of the 22 messages of this feature and of the start fault, when it shows, then (1) its words are exactly those the Developer approved on 2026-12-24 (the "does not fit" message by the order to follow the checklist), as listed in the lock test TC-119, and (2) a changed word makes that test fail. A change needs the yes of the Developer first. |
 | FEAT-009.XC-34 | doubtful ISIN (FR-024) | Given the ISIN field holds the doubtful ISIN INE015X07125, when the owner taps Fetch, then (1) one lookup is sent with exactly this ISIN, (2) if a website knows it, the state reads "Found" with the facts, and the "does not fit" message, the look-alikes and the word "check" are gone, (3) if no website knows it, the state reads "Not Found" with its message, and the look-alikes stay, and (4) after a change of the ISIN the check of the app starts again. A value without the form of an ISIN (not 12 characters, or against a fixed rule of XC-19) still sends no lookup. |
 | FEAT-009.XC-35 | contract kept (contract 0.6.0, shared rules) | Given the running engine and a caller with the right key, when a request reaches `lookupIsin` or `getHealth`, then (1) the status, the headers and the body are those of the contract, (2) a method other than GET gets 405 with `Allow: GET`, (3) a caller that accepts no JSON gets 406, and (4) every answer, errors included, carries `Cache-Control: no-store`, `X-Content-Type-Options: nosniff` and `X-Frame-Options: DENY`, and no `Access-Control` header. |
@@ -463,7 +463,7 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | FEAT-009.TC-108 | XC-29 | positive | the state reads "Found"; a screen reader is on | 1. Read the page in order. | the ISIN comes before "Cannot be changed" | widget | feature, regression · automated | scheduled |
 | FEAT-009.TC-109 | XC-31 | positive | India Bond Info says "Unrated"; then an agency has a rating; then no website says a word | 1. Read the answer of the engine. | `unrated` is true, then false, then null | unit | feature, regression · automated | critical |
 | FEAT-009.TC-110 | XC-32 | boundary | eleven bonds: a list of dates, today in the list, only old dates, no list, month ends, maturity in between, matured, at maturity | 1. Read the answer of the engine on 2026-12-24. | the first day of payment from today on, or the estimated one, never after maturity; none for the last cases | unit | feature, regression · automated | critical |
-| FEAT-009.TC-111 | XC-31 | boundary | ratings AAA, AA-, A-(CE), BBB+, BBB-(CE), BB+, B, C, D | 1. Ask for the risk sign. | none for the first five, red for the others | unit | feature, regression · automated | critical |
+| FEAT-009.TC-111 | XC-31 | boundary | ratings AAA, AA-, A-(CE), BBB+, BBB-(CE), BB+, B, CCC+, CC, C, D | 1. Ask for the risk sign. | none for the first five, red for the others | unit | feature, regression · automated | critical |
 | FEAT-009.TC-112 | XC-31 | negative | a government bond by ISIN and by issuer type, unrated and not secured | 1. Ask for the risk signs. | none | unit | feature, regression · automated | critical |
 | FEAT-009.TC-113 | XC-31 | positive | unrated, not secured, pays at maturity on 30 Sep 2028 | 1. Tap Fetch. | the line with 3 risk signs, red and amber marks with their words | widget | feature, regression · automated | critical |
 | FEAT-009.TC-114 | XC-31 | boundary | rating BBB, then BB+ | 1. Tap Fetch for each. | no mark, then red | widget | feature, regression · automated | scheduled |
@@ -483,6 +483,10 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | FEAT-009.TC-128 | XC-35 | negative | as TC-127 | 1. Send HEAD, OPTIONS, POST, PUT, PATCH and DELETE to both operations. | 405 with `Allow: GET` | integration | feature, regression · automated | critical |
 | FEAT-009.TC-129 | XC-35 | boundary | as TC-127 | 1. Send seven values of Accept, two of them without JSON. | 406 for the two, 200 for the five | integration | feature, regression · automated | critical |
 | FEAT-009.TC-130 | XC-35 | positive | as TC-127 | 1. Ask four addresses, with the right key and with a wrong one. | the three safety headers on all eight answers, no `Access-Control` header | integration | feature, regression · automated | critical |
+| FEAT-009.TC-131 | XC-31 | negative | India Bond Info names a rating of CRISIL, CARE has another one: ten pairs, newer, older, same day, without a date | 1. Read the answer of the engine. | a low rating that is as new shows with its website; an older one or a higher one does not replace the shown one | unit | feature, regression · automated | critical |
+| FEAT-009.TC-132 | XC-32 | negative | a bond with 0 % interest and a yearly cycle, with and without a list of dates; then 0.01 % | 1. Read the answer of the engine. | no next date for 0 %, a date for 0.01 % | unit | feature, regression · automated | critical |
+| FEAT-009.TC-133 | XC-31 | negative | one website says secured, one says not secured, in both orders | 1. Read the answer of the engine. | not secured, with the name of the website that says so | unit | feature, regression · automated | critical |
+| FEAT-009.TC-134 | XC-35 | negative | as TC-127 | 1. Ask for addresses with a double slash inside, a slash at the end, another letter case. | 404 for each | integration | feature, regression · automated | scheduled |
 
 ### Coverage per criterion
 
@@ -519,11 +523,11 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | XC-24, XC-27, XC-28, XC-29 (screen) | TC-88, TC-99, TC-102, TC-103, TC-104, TC-108 | not applicable — no input to reject | not applicable |
 | XC-25, XC-30 (keyboard, wide screen) | TC-32, TC-100 | not applicable — no input to reject | TC-105, TC-107 |
 | XC-26 (copy) | TC-101 | TC-101 | not applicable |
-| XC-31 (risk signs) | TC-109, TC-113 | TC-112, TC-115 | TC-111, TC-114, TC-116, TC-118 |
-| XC-32 (next interest) | TC-117 | not applicable — no input to reject | TC-110 |
+| XC-31 (risk signs) | TC-109, TC-113 | TC-112, TC-115, TC-131, TC-133 | TC-111, TC-114, TC-116, TC-118 |
+| XC-32 (next interest) | TC-117 | TC-132 | TC-110 |
 | XC-33 (locked words) | TC-119 | not applicable — no input to reject | not applicable |
 | XC-34 (doubtful ISIN) | TC-121 | TC-122 | TC-12, TC-14 |
-| XC-35 (contract kept) | TC-127, TC-130 | TC-128 | TC-129 |
+| XC-35 (contract kept) | TC-127, TC-130 | TC-128, TC-134 | TC-129 |
 | XC-12 | none — no personal data, nothing to test | — | — |
 
 Known coverage gaps: none — every criterion has at least one case.
@@ -532,7 +536,7 @@ Known coverage gaps: none — every criterion has at least one case.
 
 | TC | Status | Environment | Date | Tester | Defect |
 |---|---|---|---|---|---|
-| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-130 | pass | the commit of spec 0.25.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-24 | Claude (automated run) | — |
+| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-134 | pass | the commit of spec 0.26.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-24 | Claude (automated run) | — |
 | TC-32, TC-46 | pass | Android 16 emulator, profile build; the still mark of TC-32 by the widget test of XC-11 | 2026-12-24 | Claude (by hand) | — |
 | TC-95 on a device | pass | phone 1dffcaf1, profile build, Wi-Fi off: "Offline" with its message | 2026-12-24 | Claude (by hand) | — |
 | drawing on a device | pass | phone 1dffcaf1, log 09:21:42.780: "Using the Impeller rendering backend (Vulkan)" | 2026-12-24 | Claude (by hand) | — |
@@ -591,6 +595,7 @@ None blocking. No question stops this spec's approval.
 | 2026-12-24 | the Developer: "again, we don't want to edit" | Clearer words for 11 messages, a new message under "Not Found", and the words of 22 messages are locked. The messages for "No answer" and "App error" keep their words. A rating of BBB has no mark any more. | compared side by side (now and recommended) with the checklist rows 1.3, 1.4, 2.1 and 6.1 of Content and the glossary |
 | 2026-12-24 | the Developer: "what if that one is correct? So we need to allow the user to type it and record and lock this in the documentation" | Locked: a doubtful ISIN is allowed. The app warns, never blocks; the bond websites decide. This replaces the part of FE-D-14 that let the app refuse a wrong check digit. The contract and the engine stay as they are: they check the form only. A change needs the yes of the Developer. | the check digit is a calculation; it cannot tell whether a website knows the bond |
 | 2026-12-24 | the Developer: "We need to follow the checklist. We don't want to keep very vague detail or lengthy detail" | The message of a doubtful ISIN names the rule that is broken and both ways out. Red messages get an icon and the full width. One warning shows at a time, red first. | front-end checklist, Forms 3.3 (state the rule; icon and text) and Content 2.1; "App error" keeps its general text by the choice of the Developer (Content 6.1) and the check while typing stays by the choice of the Developer (Forms 3.13) |
+| 2026-12-24 | the tech lead (Claude) for the Developer, PROVISIONAL, after audit E21 (Kimi and AGY: PASS-WITH-MINORS, security PASS) | When websites disagree about a danger, the warning wins (XC-31 (7)). Before, the agency named by India Bond Info, NSDL or CDSL hid a newer "D" of another agency. Without a danger the first website in the fixed order still wins, also for the interest date. | a hidden danger costs money, a warning too much costs a second look |
 
 ### Assumptions
 
@@ -634,7 +639,7 @@ None open: this spec holds no clarification marker (README §12 rule 10), and no
 | Completeness | pass | every step has its error path; screen states, edges and limits written (§3, §5, §6) |
 | Consistency | pass | one 401 rule; labels as the board; fetched versus official bond facts; contract and business rules agree |
 | Correctness | pass | every number has its source (30 s ADR-BE-0004, 30 calls a minute DS-05, 12 characters Isin) |
-| Testability | pass | 130 cases, each for one criterion (§8) |
+| Testability | pass | 134 cases, each for one criterion (§8) |
 | Scope | pass | one problem; seven named non-goals |
 | Contracts and data | pass | contract 0.6.0 (CR-API-19, CR-API-20) and database version 2 (CR-024), both additive (§12) |
 | Release safety | pass | roll forward, health signals, guardrails written (§12) |
@@ -763,6 +768,7 @@ All three hold, so no deprecation window is needed.
   34. 0.23.0 · 2026-12-24 · the Developer: messages follow the checklist (XC-18, XC-19, XC-21, XC-33, TC-49); lock record `docs/planning/locks/FEAT-009-v0.23.0.json`.
   35. 0.24.0 · 2026-12-24 · front-end checklist, Forms 3.15: the cursor goes to the ISIN field when Fetch refuses it (AC-5, TC-123); the messages checked by the Developer on the phone; lock record `docs/planning/locks/FEAT-009-v0.24.0.json`.
   36. 0.25.0 · 2026-12-24 · Full testing: the app against the real engine and the engine against the contract (XC-35, TC-124 to TC-130); the engine now gives 406, refuses HEAD and OPTIONS and sends X-Frame-Options, as the contract says; lock record `docs/planning/locks/FEAT-009-v0.25.0.json`.
+  37. 0.26.0 · 2026-12-24 · audit E21: a newer low rating of another agency and "Unsecured" of one website show; ratings CCC and CC; no next date at 0 % interest; a double slash gets 404 (XC-31, XC-32, TC-111, TC-131 to TC-134); lock record `docs/planning/locks/FEAT-009-v0.26.0.json`.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 

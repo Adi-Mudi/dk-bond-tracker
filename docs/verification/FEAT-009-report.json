@@ -1,8 +1,8 @@
 {
  "id": "FEAT-009-verification-report",
  "title": "FEAT-009 — contract verification report",
- "version": "0.1.0-dev.1+first-report",
- "status": "signed PROVISIONAL by Claude for the Developer; the final audit is open",
+ "version": "0.1.0-dev.2+audit-e21",
+ "status": "signed PROVISIONAL by Claude for the Developer; audit E21: Kimi and AGY PASS-WITH-MINORS, security PASS; the repairs are checked again",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-24",
  "updatedOn": "2026-12-24",
@@ -16,7 +16,7 @@
  "results": [
   {
    "what": "engine tests",
-   "result": "805 passed"
+   "result": "819 passed"
   },
   {
    "what": "app tests",
@@ -24,7 +24,7 @@
   },
   {
    "what": "contract tests",
-   "result": "28 passed; Schemathesis: 68 requests, 0 differences, seed 9"
+   "result": "32 passed; Schemathesis: 68 requests, 0 differences, seed 9"
   },
   {
    "what": "load on the computer",
@@ -88,7 +88,61 @@
    "fixed_in": "change request CR-API-20 in the lock record",
    "retest": "gen_locks.py --check",
    "status": "closed"
+  },
+  {
+   "id": "V-5",
+   "found": "a newer rating of D of another agency was hidden",
+   "contract": "XC-31",
+   "severity": "major",
+   "cause": "code",
+   "owner": "Claude",
+   "found_on": "2026-12-24, audit E21",
+   "fixed_in": "the commit of spec 0.26.0",
+   "retest": "apps/backend/tests/test_feat009_combine.py",
+   "status": "closed"
+  },
+  {
+   "id": "V-6",
+   "found": "a next interest date at 0 % interest",
+   "contract": "XC-32",
+   "severity": "minor",
+   "cause": "code",
+   "owner": "Claude",
+   "found_on": "2026-12-24, audit E21",
+   "fixed_in": "the commit of spec 0.26.0",
+   "retest": "apps/backend/tests/test_feat009_combine.py",
+   "status": "closed"
+  },
+  {
+   "id": "V-7",
+   "found": "ratings CCC and CC were not read; Unsecured of a second website was hidden",
+   "contract": "XC-31",
+   "severity": "minor",
+   "cause": "code",
+   "owner": "Claude",
+   "found_on": "2026-12-24, audit E21",
+   "fixed_in": "the commit of spec 0.26.0",
+   "retest": "apps/backend/tests/test_feat009_combine.py",
+   "status": "closed"
+  },
+  {
+   "id": "V-8",
+   "found": "/watch//lookup got 200",
+   "contract": "only the listed addresses exist",
+   "severity": "minor",
+   "cause": "code",
+   "owner": "Claude",
+   "found_on": "2026-12-24, audit E21",
+   "fixed_in": "the commit of spec 0.26.0",
+   "retest": "tests/contract/test_feat009_contract.py",
+   "status": "closed"
   }
+ ],
+ "not_changed": [
+  "two different interest dates: the first website in the fixed order wins (XC-32)",
+  "slashes at the start of an address are removed by waitress: same operation, same key",
+  "small letters are turned into capitals, as the contract says (Isin)",
+  "the test helper answers for two websites; the joining of twelve is tested in test_feat009_combine.py"
  ],
  "coverage": {
   "operations": "2 of 2 built",
