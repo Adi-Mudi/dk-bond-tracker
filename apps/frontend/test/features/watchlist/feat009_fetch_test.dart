@@ -343,6 +343,19 @@ void main() {
     });
   }
 
+  testWidgets('FEAT009 AC5 TC123 the cursor goes to an ISIN not complete', (
+    tester,
+  ) async {
+    await openAddForm(tester, engine);
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.focusNode.hasFocus, isFalse);
+    await tester.tap(fetch);
+    await tester.pump();
+    expect(field.focusNode.hasFocus, isTrue);
+    expect(find.text(fieldMessage), findsOneWidget);
+    expect(engine.lookups, 0);
+  });
+
   testWidgets('FEAT009 AC6 TC15 one lookup at a time', (tester) async {
     engine.reply = (_) =>
         Future.delayed(const Duration(seconds: 2), () => ok(answer(found)));

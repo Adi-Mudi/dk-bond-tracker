@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.23.0 |
+| Spec version | 0.24.0 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22 |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY from version 0.11.0; the Developer signs at step 6.2 |
-| Content hash | 58bd793c2135e14fa9a76009aa24d6eca4168f0f202cced71f73cf5c2bd2e0d0 |
+| Content hash | e83a547e0c95826d80b505b7461f6d1a626cc2ca4d029594f391b62c17aa932e |
 
 ## 1. Goal and non-goals
 
@@ -85,7 +85,7 @@ Status moves Draft → Implemented → Partial → Verified only when the mapped
 2. **FEAT-009.AC-2 Not Found** (FR-003, FR-011, FR-015) — Given the phone is online and no source knows the valid ISIN INE000A00006, when the owner taps Fetch, then within the fetch deadline (1) the state reads "Not Found" with "No bond website knows this ISIN. Check each letter and number." under it, (2) every fetched fact is empty, and (3) the ISIN field keeps INE000A00006 and stays editable. Data: R D-lookup.state; no rule applies (read only).
 3. **FEAT-009.AC-3 Offline** (FR-004, FR-009) — Given the phone is in airplane mode and the form shows facts from an earlier Fetch, when the owner taps Fetch for a valid ISIN, then within the fetch deadline (1) the state reads "Offline", (2) the banner reads "No internet. Turn on Wi-Fi or mobile data." with a Try again button, (3) every fact shown before stays shown, and (4) no lookup is sent to the engine. Data: R D-lookup.state, R D-lookup.staleData; no rule applies (read only).
 4. **FEAT-009.AC-4 Try again** (FR-004, FR-002) — Given the state is "Offline", "No answer" or "App error" and the source answers again, when the owner taps Try again, then (1) the app sends exactly one lookup, and (2) within the fetch deadline the state reads "Found" with the returned facts shown, or "Not Found". Data: R D-lookup.state; R the fetched facts of `lookup.json` (preview, not stored); rule B10.
-5. **FEAT-009.AC-5 Not the form of an ISIN** (FR-005, FR-013, FR-014, FR-018, FR-023, FR-024) — Given the ISIN field holds "INE601U0723" (11 characters), when the owner taps Fetch, then (1) the app sends no lookup, and (2) the field shows "The ISIN is not complete. Enter all 12 characters." Data: none — the app check stops the request.
+5. **FEAT-009.AC-5 Not the form of an ISIN** (FR-005, FR-013, FR-014, FR-018, FR-023, FR-024) — Given the ISIN field holds "INE601U0723" (11 characters), when the owner taps Fetch, then (1) the app sends no lookup, (2) the field shows "The ISIN is not complete. Enter all 12 characters.", and (3) the cursor stands in the ISIN field. Data: none — the app check stops the request.
 6. **FEAT-009.AC-6 One lookup at a time** (FR-001) — Given the state reads "Checking", when the owner taps Fetch again, then (1) the app sends no second lookup, and (2) the state reads "Checking" until the first answer arrives. Data: none — no second request.
 7. **FEAT-009.AC-7 Wait time** (FR-006, FR-010) — Given the engine answered the last Fetch with 429 and Retry-After 45, when the owner taps Fetch within those 45 seconds, then (1) the form reads "A bond website asked us to wait. Try again in 45 seconds.", and (2) the app sends the next lookup only on a tap after the 45 seconds. Data: none — the Retry-After header.
 8. **FEAT-009.AC-8 Engine restarted** (FR-007) — Given the engine restarted since the app's last request and the phone is online, when the owner taps Fetch for INE002Z08143, then (1) the app reads the new nonce from the start channel and sends the lookup exactly once more, and (2) within the fetch deadline the state reads "Found" with the returned facts shown. Data: none — the nonce lives only in memory.
@@ -474,6 +474,7 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | FEAT-009.TC-120 | AC-2 | positive | no website knows INE002Z08143 | 1. Type it. 2. Tap Fetch. | "Not Found" and "No bond website knows this ISIN. Check each letter and number." | widget | feature, regression · automated | critical |
 | FEAT-009.TC-121 | XC-34 | positive | a website knows INE015X07125 | 1. Type INE015X07125. 2. Tap Fetch. | one lookup with this ISIN; "Found"; no "does not fit" message, no look-alike, "12 of 12" without "check"; the message is back after a change to INE015X07127 | widget | feature, regression · automated | critical |
 | FEAT-009.TC-122 | XC-34 | negative | no website knows INE015X07125 | 1. Type INE015X07125. 2. Tap Fetch. | one lookup; "Not Found"; no "does not fit" message; the look-alike INE0I5X07125 | widget | feature, regression · automated | critical |
+| FEAT-009.TC-123 | AC-5 | positive | the add form is open, no field has the cursor | 1. Tap Fetch. | the field message shows and the cursor stands in the ISIN field; 0 lookups | widget | feature, regression · automated | critical |
 
 ### Coverage per criterion
 
@@ -483,7 +484,7 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | AC-2 | TC-4, TC-120 | TC-5 | not applicable — the criterion has no range |
 | AC-3 | TC-6 | TC-8 | TC-7 |
 | AC-4 | TC-9 | TC-10 | not applicable — no range |
-| AC-5 | TC-11 | TC-14 | TC-12, TC-13, TC-47 |
+| AC-5 | TC-11, TC-123 | TC-14 | TC-12, TC-13, TC-47 |
 | AC-6 | TC-15 | TC-16 | not applicable — no range |
 | AC-7 | TC-17 | TC-19 | TC-18 |
 | AC-8 | TC-20 | TC-21 | not applicable — no range |
@@ -522,12 +523,13 @@ Known coverage gaps: none — every criterion has at least one case.
 
 | TC | Status | Environment | Date | Tester | Defect |
 |---|---|---|---|---|---|
-| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-122 | pass | the commit of spec 0.23.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-24 | Claude (automated run) | — |
+| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-123 | pass | the commit of spec 0.24.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-24 | Claude (automated run) | — |
 | TC-32, TC-46 | pass | Android 16 emulator, profile build; the still mark of TC-32 by the widget test of XC-11 | 2026-12-24 | Claude (by hand) | — |
 | TC-95 on a device | pass | phone 1dffcaf1, profile build, Wi-Fi off: "Offline" with its message | 2026-12-24 | Claude (by hand) | — |
 | drawing on a device | pass | phone 1dffcaf1, log 09:21:42.780: "Using the Impeller rendering backend (Vulkan)" | 2026-12-24 | Claude (by hand) | — |
 | process stopped by Android (§3 row 22), size changes (XC-30) | pass | Android 16 emulator, profile build | 2026-12-24 | Claude (by hand) | — |
 | XC-31 with a real Fetch | pass | phone 1dffcaf1, INE002Z08143: Unrated, Unsecured, At maturity | 2026-12-24 | the Developer | — |
+| XC-31 to XC-34, AC-2 and AC-5 by hand | pass | phone 1dffcaf1: the Developer was given seven ISINs with the expected result and answered "all good now" | 2026-12-24 | the Developer | — |
 | scrolling (form, bond list) | pass | phone 1dffcaf1, 60 Hz: 1,083 frames, median 16.7 ms, 99 of 100 under 39 ms, longest 39.1 ms (limit 100 ms) | 2026-12-24 | Claude (by hand) | — |
 | memory with a real Fetch | pass | phone 1dffcaf1: highest 227 MB since the start of the app | 2026-12-24 | Claude (by hand) | — |
 | XC-31, XC-32 against India Bond Info | pass | three real bonds: unrated; quarterly 28 Jan 2027; monthly 12 Jan 2027 | 2026-12-24 | Claude (by hand) | — |
@@ -622,7 +624,7 @@ None open: this spec holds no clarification marker (README §12 rule 10), and no
 | Completeness | pass | every step has its error path; screen states, edges and limits written (§3, §5, §6) |
 | Consistency | pass | one 401 rule; labels as the board; fetched versus official bond facts; contract and business rules agree |
 | Correctness | pass | every number has its source (30 s ADR-BE-0004, 30 calls a minute DS-05, 12 characters Isin) |
-| Testability | pass | 122 cases, each for one criterion (§8) |
+| Testability | pass | 123 cases, each for one criterion (§8) |
 | Scope | pass | one problem; seven named non-goals |
 | Contracts and data | pass | contract 0.6.0 (CR-API-19, CR-API-20) and database version 2 (CR-024), both additive (§12) |
 | Release safety | pass | roll forward, health signals, guardrails written (§12) |
@@ -749,6 +751,7 @@ All three hold, so no deprecation window is needed.
   32. 0.21.0 · 2026-12-24 · the Developer: clearer words, locked (FR-023, XC-33, TC-119, TC-120), no mark for a rating of BBB; lock record `docs/planning/locks/FEAT-009-v0.21.0.json`.
   33. 0.22.0 · 2026-12-24 · the Developer: a doubtful ISIN is allowed, locked (FR-024, XC-34, TC-121, TC-122; FR-001, FR-005, AC-5, TC-48, TC-49 follow); lock record `docs/planning/locks/FEAT-009-v0.22.0.json`.
   34. 0.23.0 · 2026-12-24 · the Developer: messages follow the checklist (XC-18, XC-19, XC-21, XC-33, TC-49); lock record `docs/planning/locks/FEAT-009-v0.23.0.json`.
+  35. 0.24.0 · 2026-12-24 · front-end checklist, Forms 3.15: the cursor goes to the ISIN field when Fetch refuses it (AC-5, TC-123); the messages checked by the Developer on the phone; lock record `docs/planning/locks/FEAT-009-v0.24.0.json`.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 

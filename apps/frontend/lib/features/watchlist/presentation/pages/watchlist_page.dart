@@ -21,8 +21,11 @@ class _WatchlistPageState extends ConsumerState<WatchlistPage> {
     return slip == null ? null : (from: slip.from, to: slip.to);
   });
 
+  final _isinFocus = FocusNode();
+
   @override
   void dispose() {
+    _isinFocus.dispose();
     _isin.dispose();
     super.dispose();
   }
@@ -45,7 +48,7 @@ class _WatchlistPageState extends ConsumerState<WatchlistPage> {
                   child: Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 600),
-                      child: AddBondForm(isin: _isin),
+                      child: AddBondForm(isin: _isin, isinFocus: _isinFocus),
                     ),
                   ),
                 )

@@ -6,9 +6,10 @@ import 'package:app/core/theme/app_theme.dart';
 
 const clearSigns = [FontFeature('ss02'), FontFeature.slashedZero()];
 
-class AppTextField extends StatefulWidget {
+class AppTextField extends StatelessWidget {
   const AppTextField({
     required this.controller,
+    required this.focus,
     required this.spokenName,
     this.wrong = false,
     this.capitals = false,
@@ -21,6 +22,7 @@ class AppTextField extends StatefulWidget {
   });
 
   final TextEditingController controller;
+  final FocusNode focus;
   final String spokenName;
   final bool wrong;
   final bool capitals;
@@ -30,26 +32,13 @@ class AppTextField extends StatefulWidget {
   final VoidCallback? onClear;
   final String? clearName;
 
-  @override
-  State<AppTextField> createState() => _AppTextFieldState();
-}
-
-class _AppTextFieldState extends State<AppTextField> {
-  final _focus = FocusNode();
-
-  @override
-  void dispose() {
-    _focus.dispose();
-    super.dispose();
-  }
-
   void _clear() {
-    widget.controller.clear();
-    widget.onClear?.call();
-    _focus.requestFocus();
+    controller.clear();
+    onClear?.call();
+    focus.requestFocus();
   }
 
-  Color get _line => widget.wrong ? AppColor.error : AppColor.accent;
+  Color get _line => wrong ? AppColor.error : AppColor.accent;
 
   OutlineInputBorder _border(Color color, [double width = 1]) =>
       OutlineInputBorder(
@@ -59,25 +48,25 @@ class _AppTextFieldState extends State<AppTextField> {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: widget.spokenName,
-    validationResult: widget.wrong
+    label: spokenName,
+    validationResult: wrong
         ? SemanticsValidationResult.invalid
         : SemanticsValidationResult.none,
     child: TextField(
-      controller: widget.controller,
+      controller: controller,
       cursorColor: _line,
-      focusNode: _focus,
-      onChanged: (_) => widget.onChanged?.call(),
-      onSubmitted: (_) => widget.onSubmitted?.call(),
+      focusNode: focus,
+      onChanged: (_) => onChanged?.call(),
+      onSubmitted: (_) => onSubmitted?.call(),
       autocorrect: false,
       enableSuggestions: false,
-      textCapitalization: widget.capitals
+      textCapitalization: capitals
           ? TextCapitalization.characters
           : TextCapitalization.none,
-      inputFormatters: [if (widget.capitals) const CapitalLetters()],
-      textInputAction: widget.action,
+      inputFormatters: [if (capitals) const CapitalLetters()],
+      textInputAction: action,
       scrollPadding: const EdgeInsets.all(AppSize.fabBottom),
-      style: widget.capitals
+      style: capitals
           ? AppText.help.copyWith(fontFeatures: clearSigns)
           : AppText.help,
       decoration: InputDecoration(
@@ -90,11 +79,11 @@ class _AppTextFieldState extends State<AppTextField> {
         ),
         enabledBorder: _border(_line),
         focusedBorder: _border(_line, 2),
-        suffixIcon: widget.onClear == null
+        suffixIcon: onClear == null
             ? null
             : IconButton(
                 onPressed: _clear,
-                tooltip: widget.clearName,
+                tooltip: clearName,
                 icon: const Icon(Icons.close, color: AppColor.slate),
               ),
       ),

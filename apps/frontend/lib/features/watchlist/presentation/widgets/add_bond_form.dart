@@ -20,8 +20,10 @@ import 'package:app/features/watchlist/presentation/widgets/risk_marks.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 class AddBondForm extends ConsumerWidget {
-  const AddBondForm({required this.isin, super.key});
+  const AddBondForm({required this.isin, required this.isinFocus, super.key});
+
   final TextEditingController isin;
+  final FocusNode isinFocus;
 
   void _fetch(WidgetRef ref) {
     if (!ref.read(isinLookupProvider).canFetch) return;
@@ -29,6 +31,8 @@ class AddBondForm extends ConsumerWidget {
     if (hasIsinForm(typed)) {
       isin.text = typed;
       FocusManager.instance.primaryFocus?.unfocus();
+    } else {
+      isinFocus.requestFocus();
     }
     ref.read(isinLookupProvider.notifier).fetch(typed).ignore();
   }
@@ -116,6 +120,7 @@ class AddBondForm extends ConsumerWidget {
               Expanded(
                 child: AppTextField(
                   controller: isin,
+                  focus: isinFocus,
                   spokenName: words.isin,
                   wrong: error != null,
                   capitals: true,
