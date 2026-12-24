@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.16.0 |
+| Spec version | 0.16.1 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22 |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY from version 0.11.0; the Developer signs at step 6.2 |
-| Content hash | e5a312d962ac38a24f458e58099f8b593375fa8d9813af985020d611d41cc23c |
+| Content hash | cccdf31fd27955ed4a8eb50969965a38290da51d68a639b558da16446b3b3d77 |
 
 ## 1. Goal and non-goals
 
@@ -455,7 +455,8 @@ Known coverage gaps: none — every criterion has at least one case.
 
 | TC | Status | Environment | Date | Tester | Defect |
 |---|---|---|---|---|---|
-| TC-1 … TC-85 | unexecuted | — | — | — | — |
+| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-85 | pass | commit d3e1a451 · engine tests on Python 3.13, app tests with flutter test | 2026-12-24 | Claude (automated run) | — |
+| TC-30, TC-32, TC-46 | unexecuted | by hand on a device, Full testing step | — | — | — |
 
 The traceability matrix row of FEAT-009 points to these cases; a run updates this table and the matrix in the same change. When a criterion changes, its cases are marked "reassess" here before the next sign-off.
 
@@ -495,6 +496,7 @@ None blocking. No question stops this spec's approval.
 | 2026-12-24 | the Developer, after trying INE015X07125 more than six times at Stop 1 | The app names the wrong character. It offers the ISINs that differ by one look-alike; the owner taps the right one. Measured with 137 real ISINs and 714 slips: the right one was always offered, among at most four. | the bond is INE0I5X07125: a letter I that looks like a number 1 |
 | 2026-12-24 | the Developer: "yes. proceed" | The ISIN is checked while it is typed, and red shows only where a fixed rule is broken: places 1 and 2 are IN, place 3 is A to G or a number, place 12 is a number. Places 4 to 11 take letters and numbers, so a mistake there shows at the 12th character. The app takes only Indian ISINs, because all twelve websites are Indian; the engine keeps the contract pattern. | a warning that comes too early or is wrong confuses the owner; the public notes on the register of NSDL name the issuer types |
 | 2026-12-24 | the Developer: "yes proceed", after audit E18 (Kimi and AGY, 120 typed ISINs) | The app holds a list of 7,211 Indian bond companies. It shows the company at the 7th character, warns in orange at an unknown company or security type, and offers only ISINs of a real form. Red shows only for fixed rules. Not built: a long tip with all look-alikes, and guesses for any other wrong character. The list comes from the public data set india-isin-data (CC0) and is renewed with each release. | measured with 267,859 real ISINs: 0 refused; the right ISIN is offered for one look-alike in 100 %, two neighbours 98 %, two look-alikes 94 %, one too much 100 %, one missing 72 % |
+| 2026-12-24 | the Developer: "all good" | Stop 1: the Add Bond form is approved, with the company name, the warnings and the corrections. | tried by the Developer on the phone; the Full testing step starts |
 
 ### Assumptions
 
@@ -657,6 +659,7 @@ All three hold, so no deprecation window is needed.
   24. 0.14.0 · 2026-12-24 · the live check (the Developer, Stop 1): FR-014, XC-19, TC-55 to TC-59; only Indian ISINs; TC-12 and TC-14 show their own message; lock record `docs/planning/locks/FEAT-009-v0.14.0.json`.
   25. 0.15.0 · 2026-12-24 · audit E17 (Kimi, AGY): FR-015 and XC-20, TC-60 to TC-65; lock record `docs/planning/locks/FEAT-009-v0.15.0.json`.
   26. 0.16.0 · 2026-12-24 · the company list and better corrections (the Developer, Stop 1; audit E18): FR-013 widened, FR-016 to FR-018, XC-18, XC-19, XC-21, TC-66 to TC-85; lock record `docs/planning/locks/FEAT-009-v0.16.0.json`.
+  27. 0.16.1 · 2026-12-24 · Stop 1 approved by the Developer; results of the automated cases; lock record `docs/planning/locks/FEAT-009-v0.16.1.json`.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 
