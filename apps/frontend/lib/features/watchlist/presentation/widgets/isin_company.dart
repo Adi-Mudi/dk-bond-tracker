@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/widgets/app_text_field.dart';
 import 'package:app/features/watchlist/presentation/state/live_isin.dart';
 import 'package:app/l10n/app_localizations.dart';
 
@@ -22,12 +23,14 @@ class IsinCompany extends StatelessWidget {
             words.unknownCompany(code),
             icon: Icons.warning_amber,
             color: AppColor.warning,
+            signs: clearSigns,
           ),
         if (live.unknownType case final type?)
           _Note(
             words.unknownType(type),
             icon: Icons.warning_amber,
             color: AppColor.warning,
+            signs: clearSigns,
           ),
       ],
     );
@@ -35,11 +38,12 @@ class IsinCompany extends StatelessWidget {
 }
 
 class _Note extends StatelessWidget {
-  const _Note(this.text, {required this.icon, required this.color});
+  const _Note(this.text, {required this.icon, required this.color, this.signs});
 
   final String text;
   final IconData icon;
   final Color color;
+  final List<FontFeature>? signs;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -52,7 +56,13 @@ class _Note extends StatelessWidget {
         Expanded(
           child: Semantics(
             liveRegion: true,
-            child: Text(text, style: AppText.caption.copyWith(color: color)),
+            child: Text(
+              text,
+              style: AppText.caption.copyWith(
+                color: color,
+                fontFeatures: signs,
+              ),
+            ),
           ),
         ),
       ],

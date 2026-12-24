@@ -2,6 +2,7 @@
 library;
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/widgets/app_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -47,7 +48,9 @@ void main() {
     await tester.pump();
     final warning = find.textContaining('Please check characters 4 to 7: 000A');
     expect(warning, findsOne);
-    expect(tester.widget<Text>(warning).style!.color, AppColor.warning);
+    final style = tester.widget<Text>(warning).style!;
+    expect(style.color, AppColor.warning);
+    expect(style.fontFeatures, clearSigns);
     await fetchIsin(tester, unknown);
     await tester.pumpAndSettle();
     expect(engine.lookups, 1);
