@@ -96,7 +96,7 @@ void main() {
     await fetchIsin(tester, 'INE05X07125');
     await tester.pumpAndSettle();
     expect(find.text(fieldMessage), findsOne);
-    expect(find.text('Character 5 was missing: letter I'), findsOne);
+    expect(find.text('Add letter I as character 5'), findsOne);
     expect(engine.lookups, 0);
     await tester.tap(find.text('INE0I5X07125'));
     await tester.pumpAndSettle();
@@ -110,7 +110,7 @@ void main() {
     await tester.enterText(isinField, 'ISIN: $found 8.5%');
     await tester.pump();
     expect(find.textContaining('must be'), findsNothing);
-    expect(find.text('The ISIN in your text'), findsOne);
+    expect(find.text('ISIN found in your text'), findsOne);
     await tester.tap(find.text(found));
     await tester.pumpAndSettle();
     expect(find.text(foundLabel), findsOne);
@@ -118,8 +118,8 @@ void main() {
   });
 
   for (final (typed, reason) in [
-    ('INE841O07667', 'Characters 5 and 6 change places'),
-    ('INE601UX07236', 'Without character 8: letter X'),
+    ('INE841O07667', 'Swap characters 5 and 6'),
+    ('INE601UX07236', 'Remove character 8: letter X'),
     (
       'INE8I4007667',
       'Character 5: number 1, not letter I\n'

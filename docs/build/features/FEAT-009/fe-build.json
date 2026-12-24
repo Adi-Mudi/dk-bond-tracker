@@ -1,7 +1,7 @@
 {
  "id": "FEAT-009-fe-build",
  "title": "FEAT-009 — fe build checklist",
- "version": "0.1.0-dev.8+bond-list",
+ "version": "0.1.0-dev.9+clear-messages",
  "status": "answered by Claude; Stop 1 approved by the Developer on 2026-12-24; waits for the audit",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-24",
@@ -26,10 +26,10 @@
  "work_order_step": "14 (Front end)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 186,
-  "partial": 60,
+  "pass": 191,
+  "partial": 59,
   "n/a": 168,
-  "pending": 34
+  "pending": 30
  },
  "items": [
   {
@@ -2326,11 +2326,11 @@
    "subtab": "Accessibility & localisation",
    "id": "3.4",
    "title": "FOCUS VISIBLE AND NOT HIDDEN",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/lib/core/widgets/app_text_field.dart"
+    "apps/frontend/lib/core/widgets/focus_ring.dart"
    ],
-   "note": "the focused field has a 2-point frame; the buttons use Flutter's own focus colour, seen by eye in the Full testing step"
+   "note": "a dark frame of 3 dp around the selected control, seen on the emulator with a keyboard device (TC-32, TC-100)"
   },
   {
    "subtab": "Accessibility & localisation",
@@ -3166,11 +3166,11 @@
    "subtab": "Performance & observability",
    "id": "3.4",
    "title": "IMPELLER ON",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/planning/non-functional-requirements.md"
+    "docs/specs/FEAT-009.md"
    ],
-   "note": "looked at with 3.3, Full testing step"
+   "note": "the log of the profile build on the phone names Impeller, 2026-12-24"
   },
   {
    "subtab": "Performance & observability",
@@ -3656,11 +3656,11 @@
    "subtab": "Testing",
    "id": "4.6",
    "title": "PROCESS DEATH TEST",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/planning/test-plan.md"
+    "docs/specs/FEAT-009.md"
    ],
-   "note": "Android stops the app in the middle, Full testing step"
+   "note": "Android stopped the app on the Android 16 emulator; it opens again on the first page and the typed ISIN is lost, as the spec says (§3 row 22)"
   },
   {
    "subtab": "Testing",
@@ -3716,11 +3716,11 @@
    "subtab": "Testing",
    "id": "4.12",
    "title": "LARGE SCREEN AND RESIZE TESTS",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/planning/test-plan.md"
+    "apps/frontend/test/features/watchlist/feat009_messages_test.dart"
    ],
-   "note": "a tablet size on the emulator, Full testing step"
+   "note": "1600 × 2560 and 2560 × 1600 on the emulator, 360 to 1280 dp by test (XC-30)"
   },
   {
    "subtab": "Testing",
@@ -4346,11 +4346,11 @@
    "subtab": "FE Build Gate",
    "id": "2.12",
    "title": "RESIZE KEEPS STATE",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/planning/test-plan.md"
+    "docs/specs/FEAT-009.md"
    ],
-   "note": "a tablet size, Full testing step"
+   "note": "the ISIN and the message stayed through three size changes on the emulator"
   },
   {
    "subtab": "FE Build Gate",

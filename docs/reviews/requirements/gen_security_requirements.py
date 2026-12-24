@@ -17,7 +17,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 SEC = ROOT / "design/security"
 OUT = ROOT / "docs/planning/security-requirements.md"
-VERSION = "0.4.0-dev.2+own-security-check"
+VERSION = "0.4.0-dev.3+network-state-permission"
 DATE = "2026-12-20"
 AREAS = [  # checklist area -> SEC ids whose statement covers it, and the design part that details it
     ("4.1 Authentication", ["SEC-02", "SEC-11", "SEC-15"], "identity_access_2026_12; design/backend/auth-security/"),

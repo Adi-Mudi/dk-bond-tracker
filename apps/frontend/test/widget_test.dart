@@ -89,7 +89,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('We could not open the app right now.'), findsOneWidget);
+    expect(
+      find.text('The app could not start. Tap Try again.'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
     expect(find.byType(AppFrame), findsOneWidget);

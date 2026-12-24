@@ -38,20 +38,41 @@ class LookupStatus extends StatelessWidget {
           style: AppText.caption.copyWith(color: AppColor.warning),
         ),
       ),
-      LookupStage.offline => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _StatePill(
-            words.lookupOffline,
-            color: AppColor.error,
-            background: AppColor.errorSoft,
-          ),
-          const SizedBox(height: AppSpace.s),
-          _OfflineStrip(onRetry: onRetry),
-        ],
+      LookupStage.offline => _Failed(
+        words.lookupOffline,
+        words.offlineMessage,
+        onAgain: onRetry,
+      ),
+      LookupStage.noAnswer => _Failed(
+        words.lookupNoAnswer,
+        words.noAnswerMessage,
+        onAgain: onRetry,
+      ),
+      LookupStage.appError => _Failed(
+        words.lookupAppError,
+        words.appErrorMessage,
+        onAgain: onRetry,
       ),
     };
   }
+}
+
+class _Failed extends StatelessWidget {
+  const _Failed(this.label, this.message, {required this.onAgain});
+
+  final String label;
+  final String message;
+  final VoidCallback onAgain;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _StatePill(label, color: AppColor.error, background: AppColor.errorSoft),
+      const SizedBox(height: AppSpace.s),
+      _FailedStrip(message, onAgain: onAgain),
+    ],
+  );
 }
 
 class _StatePill extends StatelessWidget {
@@ -118,10 +139,11 @@ class _CheckingMark extends StatelessWidget {
   );
 }
 
-class _OfflineStrip extends StatelessWidget {
-  const _OfflineStrip({required this.onRetry});
+class _FailedStrip extends StatelessWidget {
+  const _FailedStrip(this.message, {required this.onAgain});
 
-  final VoidCallback onRetry;
+  final String message;
+  final VoidCallback onAgain;
 
   @override
   Widget build(BuildContext context) {
@@ -146,17 +168,16 @@ class _OfflineStrip extends StatelessWidget {
                   color: AppColor.error,
                 ),
                 const SizedBox(width: AppSpace.s),
-                Expanded(
-                  child: Text(words.lookupBanner, style: AppText.caption),
-                ),
+                Expanded(child: Text(message, style: AppText.caption)),
               ],
             ),
+            const SizedBox(height: AppSpace.xs),
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: AppColor.error),
-                onPressed: onRetry,
-                child: Text(words.retry),
+                onPressed: onAgain,
+                child: Text(words.tryAgain),
               ),
             ),
           ],

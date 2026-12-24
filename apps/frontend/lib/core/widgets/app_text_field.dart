@@ -88,12 +88,10 @@ class _AppTextFieldState extends State<AppTextField> {
         errorText: widget.error,
         suffixIcon: widget.onClear == null
             ? null
-            : ExcludeFocus(
-                child: IconButton(
-                  onPressed: _clear,
-                  tooltip: widget.clearName,
-                  icon: const Icon(Icons.close, color: AppColor.slate),
-                ),
+            : IconButton(
+                onPressed: _clear,
+                tooltip: widget.clearName,
+                icon: const Icon(Icons.close, color: AppColor.slate),
               ),
         errorStyle: AppText.caption.copyWith(color: AppColor.error),
         errorMaxLines: 6,

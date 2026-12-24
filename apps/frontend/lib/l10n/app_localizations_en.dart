@@ -13,14 +13,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'DK Bond Alert';
 
   @override
-  String get faultMessage => 'We could not open the app right now.';
+  String get faultMessage => 'The app could not start. Tap Try again.';
 
   @override
   String get tryAgain => 'Try again';
 
   @override
   String get faultHelp =>
-      'Do not remove the app: this deletes your saved data.';
+      'Do not uninstall the app. That deletes your saved data.';
 
   @override
   String get ownerInitials => 'DK';
@@ -101,6 +101,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabLedger => 'LEDGER';
 
   @override
+  String get comingSoon => 'COMING SOON';
+
+  @override
+  String get ledgerSoon => 'Your watched bonds will appear here.';
+
+  @override
+  String get close => 'Close';
+
+  @override
   String get addFormTitle => 'Add Bond to Watchlist';
 
   @override
@@ -117,7 +126,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get isinInvalid =>
-      'Enter the 12-character ISIN, for example INE601U07236.';
+      'Enter all 12 characters of the ISIN, for example INE601U07236.';
 
   @override
   String get isinMistyped =>
@@ -130,11 +139,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get slipIssuerType =>
-      'Character 3 is wrong. Companies have E, government bonds a number.';
+      'Character 3 is not possible in an Indian ISIN. Company bonds have E here, government bonds a number.';
 
   @override
   String get slipCompany =>
-      'Character 4 must be a number when character 3 is E.';
+      'Character 4 must be a number when the ISIN starts with INE.';
 
   @override
   String slipSign(int place) {
@@ -146,7 +155,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get slipLength =>
-      'Too long. An ISIN has 12 characters. The extra one can be anywhere.';
+      'Too long. An ISIN has 12 characters. Delete the extra ones.';
 
   @override
   String isinCount(int count, int total) {
@@ -160,12 +169,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String unknownCompany(String code) {
-    return 'Please check characters 4 to 7: $code is no known bond company. If it is right, Fetch still works.';
+    return 'Please check characters 4 to 7: $code is not in our list of bond companies. If it is right, Fetch still works.';
   }
 
   @override
   String unknownType(String type) {
-    return 'Please check characters 8 and 9: $type is no known security type. If it is right, Fetch still works.';
+    return 'Please check characters 8 and 9: $type is not a known bond type. If it is right, Fetch still works.';
   }
 
   @override
@@ -200,21 +209,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String hintSwapped(int first, int second) {
-    return 'Characters $first and $second change places';
+    return 'Swap characters $first and $second';
   }
 
   @override
   String hintExtra(int place, String typed) {
-    return 'Without character $place: $typed';
+    return 'Remove character $place: $typed';
   }
 
   @override
   String hintMissing(int place, String meant) {
-    return 'Character $place was missing: $meant';
+    return 'Add $meant as character $place';
   }
 
   @override
-  String get hintInText => 'The ISIN in your text';
+  String get hintInText => 'ISIN found in your text';
 
   @override
   String signLetter(String sign) {
@@ -230,13 +239,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fetch => 'Fetch';
 
   @override
-  String get retry => 'Retry';
-
-  @override
   String get lookupChecking => 'Checking';
 
   @override
-  String get lookupFound => 'Found (NSDL/BSE)';
+  String get lookupFound => 'Found';
 
   @override
   String get lookupNotFound => 'Not Found';
@@ -245,14 +251,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lookupOffline => 'Offline';
 
   @override
-  String get lookupBanner =>
-      'Could not reach the depository. What you typed is kept.';
+  String get offlineMessage => 'No internet. Turn on Wi-Fi or mobile data.';
+
+  @override
+  String get lookupNoAnswer => 'No answer';
+
+  @override
+  String get noAnswerMessage => 'Bond websites did not answer. Wait a minute.';
+
+  @override
+  String get lookupAppError => 'App error';
+
+  @override
+  String get appErrorMessage => 'The app had a problem. Please try again.';
 
   @override
   String get groupIdentity => 'A. IDENTITY';
 
   @override
-  String get groupIdentityTag => 'NSDL Fetch';
+  String get groupIdentityTag => 'Fetched facts';
 
   @override
   String get groupEconomics => 'B. FINANCIAL ECONOMICS';
@@ -270,7 +287,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get isinLocked => 'ISIN (Locked):';
 
   @override
-  String get isinImmutable => 'IMMUTABLE';
+  String get isinImmutable => 'Cannot be changed';
 
   @override
   String get factCompany => 'Company Name';
@@ -303,15 +320,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get factCreditDay => 'Interest Credit Day';
 
   @override
-  String get factSecured => 'Secured NCD Instrument';
+  String get factSecured => 'Secured bond';
 
   @override
   String get creditDayHelp =>
-      'Day of month the interest amount is credited to registered account.';
+      'Day of the month when the interest is paid to your bank account.';
 
   @override
   String get securedHelp =>
-      'Asset-backed issue with senior claim on the issuer.';
+      'Backed by assets of the issuer, which are used first to repay these bondholders.';
 
   @override
   String get yes => 'Yes';
@@ -363,8 +380,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       seconds,
       locale: localeName,
-      other: 'The depository asked us to wait. Try again in $seconds seconds.',
-      one: 'The depository asked us to wait. Try again in 1 second.',
+      other: 'A bond website asked us to wait. Try again in $seconds seconds.',
+      one: 'A bond website asked us to wait. Try again in 1 second.',
     );
     return '$_temp0';
   }

@@ -8,6 +8,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:app/core/network/api_client.dart';
+import 'package:app/core/network/connection.dart';
 import 'package:app/core/network/generated/engine_api.dart';
 import 'package:app/features/watchlist/data/repositories/bond_companies_repository.dart';
 import 'package:app/features/watchlist/domain/entities/company_bonds.dart';
@@ -22,11 +23,14 @@ import 'package:http/testing.dart';
 
 const found = 'INE002Z08143';
 const unknown = 'INE000A00006';
-const fieldMessage = 'Enter the 12-character ISIN, for example INE601U07236.';
+const fieldMessage =
+    'Enter all 12 characters of the ISIN, for example INE601U07236.';
 const mistyped =
     'This ISIN has a typing mistake. Check each letter and number.';
-const banner = 'Could not reach the depository. What you typed is kept.';
-const foundLabel = 'Found (NSDL/BSE)';
+const noInternet = 'No internet. Turn on Wi-Fi or mobile data.';
+const noAnswer = 'Bond websites did not answer. Wait a minute.';
+const appError = 'The app had a problem. Please try again.';
+const foundLabel = 'Found';
 
 /// The answer of `lookupIsin` for [isin] (contract lookup.json).
 Map<String, Object?> answer(String isin, {bool known = true, Object? rating}) =>
@@ -117,11 +121,13 @@ Future<void> openAddForm(
   WidgetTester tester,
   FakeEngine engine, {
   CompanyBonds? bonds = CompanyBonds.none,
+  Future<bool> Function()? connected,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         apiProvider.overrideWithValue(engine.api()),
+        connectedProvider.overrideWithValue(connected ?? () async => true),
         if (bonds != null)
           companyBondsProvider.overrideWith((ref) async => bonds),
       ],
@@ -141,7 +147,7 @@ Future<void> openAddForm(
 Finder get isinField => find.bySemanticsLabel(RegExp('^ISIN'));
 Finder get fetch => find.widgetWithText(FilledButton, 'Fetch');
 Finder get clear => find.byTooltip('Clear ISIN');
-Finder get retry => find.widgetWithText(FilledButton, 'Retry');
+Finder get retry => find.widgetWithText(FilledButton, 'Try again');
 Finder get lockedIsin =>
     find.descendant(of: find.byType(Chip), matching: find.text(found));
 
@@ -184,7 +190,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('30 Sep 2028'), findsOneWidget);
-    expect(find.text('₹100'), findsOneWidget);
+    expect(find.text('₹\u00a0100'), findsOneWidget);
     expect(find.text('9.50'), findsOneWidget);
     // company, face value, coupon, maturity date and issuer type came back: five auto chips
     expect(find.text('auto'), findsNWidgets(5));
@@ -255,9 +261,9 @@ void main() {
     engine.reply = (_) async => problem(502, 'fetchFailed');
     await tester.tap(fetch);
     await tester.pumpAndSettle();
-    expect(find.text('Offline'), findsOneWidget);
-    expect(find.text(banner), findsOneWidget);
-    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('No answer'), findsOneWidget);
+    expect(find.text(noAnswer), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
     expect(
       find.text('WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED'),
       findsOneWidget,
@@ -272,7 +278,7 @@ void main() {
     await fetchIsin(tester, found);
     await tester.pump(const Duration(seconds: 30));
     await tester.pump();
-    expect(find.text('Offline'), findsOneWidget);
+    expect(find.text('No answer'), findsOneWidget);
   });
 
   testWidgets('FEAT009 AC3 TC8 a 500 shows the offline banner', (tester) async {
@@ -280,8 +286,8 @@ void main() {
     await openAddForm(tester, engine);
     await fetchIsin(tester, found);
     await tester.pumpAndSettle();
-    expect(find.text('Offline'), findsOneWidget);
-    expect(find.text(banner), findsOneWidget);
+    expect(find.text('App error'), findsOneWidget);
+    expect(find.text(appError), findsOneWidget);
   });
 
   testWidgets('FEAT009 AC4 TC9 retry sends one lookup and finds the bond', (
@@ -292,7 +298,7 @@ void main() {
     await fetchIsin(tester, found);
     await tester.pumpAndSettle();
     engine.reply = (_) async => ok(answer(found));
-    await tester.tap(find.text('Retry'));
+    await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
     expect(engine.lookups, 2);
     expect(find.text(foundLabel), findsOneWidget);
@@ -321,7 +327,7 @@ void main() {
     (
       'TC12 13 characters',
       'INE601U072361',
-      'Too long. An ISIN has 12 characters. The extra one can be anywhere.',
+      'Too long. An ISIN has 12 characters. Delete the extra ones.',
     ),
     ('TC13 empty', '', fieldMessage),
     ('TC14 a letter last', 'INE601U0723A', 'Character 12 must be a number.'),
@@ -373,7 +379,7 @@ void main() {
       await fetchIsin(tester, found);
       await tester.pumpAndSettle();
       expect(
-        find.text('The depository asked us to wait. Try again in 45 seconds.'),
+        find.text('A bond website asked us to wait. Try again in 45 seconds.'),
         findsOneWidget,
       );
       engine.reply = (_) async => ok(answer(found));
@@ -383,7 +389,7 @@ void main() {
         final left = 45 - at;
         expect(
           find.text(
-            'The depository asked us to wait. '
+            'A bond website asked us to wait. '
             'Try again in $left ${left == 1 ? 'second' : 'seconds'}.',
           ),
           findsOneWidget,
@@ -419,8 +425,8 @@ void main() {
     await fetchIsin(tester, found);
     await tester.pumpAndSettle();
     expect(engine.lookups, 2);
-    expect(find.text('Offline'), findsOneWidget);
-    expect(find.text(banner), findsOneWidget);
+    expect(find.text('App error'), findsOneWidget);
+    expect(find.text(appError), findsOneWidget);
   });
 
   testWidgets('FEAT009 XC4 TC25 the problem detail is never shown', (
@@ -434,7 +440,7 @@ void main() {
     await openAddForm(tester, engine);
     await fetchIsin(tester, found);
     await tester.pumpAndSettle();
-    expect(find.text(banner), findsOneWidget);
+    expect(find.text(noAnswer), findsOneWidget);
     expect(find.textContaining('provider'), findsNothing);
   });
 
@@ -458,7 +464,7 @@ void main() {
       await fetchIsin(tester, found);
       await tester.pumpAndSettle();
       expect(find.text(fieldMessage), findsOneWidget);
-      expect(find.text('Offline'), findsNothing);
+      expect(find.text('No answer'), findsNothing);
       expect(engine.lookups, 1);
     },
   );
@@ -533,11 +539,11 @@ void main() {
     await tester.tap(fetch);
     await tester.pumpAndSettle();
     expect(
-      (enabled(), find.text('Retry').evaluate().length),
+      (enabled(), find.text('Try again').evaluate().length),
       (true, 1),
     ); // Offline
     engine.reply = (_) async => problem(429, 'rateLimited', wait: 45);
-    await tester.tap(find.text('Retry'));
+    await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
     expect(enabled(), isFalse); // wait time
     await tester.pump(const Duration(seconds: 46));
@@ -549,14 +555,16 @@ void main() {
     (tester) async {
       engine.reply = (_) => Future.delayed(
         const Duration(seconds: 1),
-        () => throw http.ClientException('airplane mode'),
+        () => problem(502, 'fetchFailed'),
       );
-      await openAddForm(tester, engine);
+      var connected = true;
+      await openAddForm(tester, engine, connected: () async => connected);
       await fetchIsin(tester, found);
+      connected = false;
       await tester.pump(const Duration(seconds: 30));
       await tester.pumpAndSettle();
       expect(find.text('Offline'), findsOneWidget);
-      expect(find.text(banner), findsOneWidget);
+      expect(find.text(noInternet), findsOneWidget);
       expect(find.textContaining('already in watchlist'), findsNothing);
     },
   );
@@ -630,7 +638,7 @@ void main() {
       'AA+',
       'India Ratings',
       '9.125',
-      '₹1,23,45,678.50',
+      '₹\u00a01,23,45,678.50',
       'Half-yearly',
       'NCD',
       'Listed',
@@ -702,7 +710,7 @@ void main() {
         'Company Name auto WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED',
       ),
     );
-    expect(order, contains('Face Value (₹) auto ₹100'));
+    expect(order, contains('Face Value (₹) auto ₹\u00a0100'));
     expect(order, contains('Rating not available'));
     expect(
       tester.getSemantics(find.text(foundLabel)),
@@ -721,8 +729,11 @@ void main() {
         Future.delayed(const Duration(seconds: 2), () => ok(answer(found)));
     await openAddForm(tester, engine);
     await tester.enterText(isinField, found);
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pump();
+    for (var key = 0; key < 2; key++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+    }
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump();
     expect(engine.lookups, 1);
@@ -797,27 +808,33 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
   });
 
-  testWidgets('FEAT009 XC11 Tab goes from the ISIN to Fetch to Retry', (
-    tester,
-  ) async {
-    engine.reply = (_) async => problem(502, 'fetchFailed');
-    await openAddForm(tester, engine);
-    await fetchIsin(tester, found);
-    await tester.pumpAndSettle();
-    await tester.showKeyboard(isinField);
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    await tester.pump();
-    bool focused(Finder button) => Focus.of(
-      tester.element(find.descendant(of: button, matching: find.byType(Text))),
-    ).hasPrimaryFocus;
-    expect(focused(fetch), isTrue);
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    await tester.pump();
-    expect(focused(retry), isTrue);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
-    expect(engine.lookups, 2);
-  });
+  testWidgets(
+    'FEAT009 XC11 Tab goes from the ISIN to the cross, Fetch and Try again',
+    (tester) async {
+      engine.reply = (_) async => problem(502, 'fetchFailed');
+      await openAddForm(tester, engine);
+      await fetchIsin(tester, found);
+      await tester.pumpAndSettle();
+      await tester.showKeyboard(isinField);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      bool focused(Finder button) => Focus.of(
+        tester.element(
+          find.descendant(of: button, matching: find.byType(Text)),
+        ),
+      ).hasPrimaryFocus;
+      expect(focused(fetch), isFalse);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(focused(fetch), isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(focused(retry), isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(engine.lookups, 2);
+    },
+  );
 
   testWidgets('FEAT009 XC16 TC41 the cross empties the ISIN and the facts', (
     tester,
@@ -834,7 +851,7 @@ void main() {
     expect(clear, findsNothing);
     expect(lockedIsin, findsNothing);
     expect(find.text(foundLabel), findsNothing);
-    expect(find.text('₹100'), findsNothing);
+    expect(find.text('₹\u00a0100'), findsNothing);
     expect(engine.lookups, 1);
     await fetchIsin(tester, unknown);
     await tester.pumpAndSettle();
@@ -893,14 +910,14 @@ void main() {
     await fetchIsin(tester, found);
     await tester.pumpAndSettle();
     expect(find.byTooltip('Show amounts'), findsOneWidget);
-    expect(find.text('₹100'), findsOneWidget);
+    expect(find.text('₹\u00a0100'), findsOneWidget);
     expect(find.text('9.50'), findsOneWidget);
     await tester.tap(find.byTooltip('Show amounts'));
     await tester.pumpAndSettle();
-    expect(find.text('₹100'), findsOneWidget);
+    expect(find.text('₹\u00a0100'), findsOneWidget);
     await tester.tap(find.byTooltip('Hide amounts'));
     await tester.pumpAndSettle();
-    expect(find.text('₹100'), findsOneWidget);
+    expect(find.text('₹\u00a0100'), findsOneWidget);
     expect(find.text('9.50'), findsOneWidget);
   });
 
@@ -983,9 +1000,9 @@ void main() {
     ('US0378331005', 'Character 1 must be I. Indian ISINs start with IN.'),
     (
       'INX',
-      'Character 3 is wrong. Companies have E, government bonds a number.',
+      'Character 3 is not possible in an Indian ISIN. Company bonds have E here, government bonds a number.',
     ),
-    ('INEO', 'Character 4 must be a number when character 3 is E.'),
+    ('INEO', 'Character 4 must be a number when the ISIN starts with INE.'),
     ('INE0😀', 'Character 5 must be a letter or a number.'),
   ]) {
     testWidgets('FEAT009 XC19 TC55 $typed is marked while typing', (

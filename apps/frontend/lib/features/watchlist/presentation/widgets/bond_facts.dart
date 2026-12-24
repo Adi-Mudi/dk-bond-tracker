@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/formats.dart';
+import 'package:app/core/widgets/app_text_field.dart';
+import 'package:app/core/widgets/copy_text.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_words.dart';
@@ -138,7 +140,10 @@ class _LockedIsin extends StatelessWidget {
                   words.isinLocked,
                   style: AppText.navCode.copyWith(color: AppColor.slate),
                 ),
-                Text(isin, style: AppText.navCodeStrong),
+                CopyText(
+                  isin,
+                  style: AppText.help.copyWith(fontFeatures: clearSigns),
+                ),
               ],
             ),
           ),

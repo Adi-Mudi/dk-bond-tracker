@@ -10,7 +10,17 @@ import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/usecases/isin.dart';
 import 'package:app/features/watchlist/domain/usecases/isin_fixes.dart';
 
-enum LookupStage { idle, invalid, checking, found, notFound, offline, waiting }
+enum LookupStage {
+  idle,
+  invalid,
+  checking,
+  found,
+  notFound,
+  offline,
+  noAnswer,
+  appError,
+  waiting,
+}
 
 @immutable
 class LookupView {
@@ -49,10 +59,10 @@ class IsinLookupController extends Notifier<LookupView> {
     switch (state.stage) {
       case LookupStage.checking:
         _changed = true;
-      case LookupStage.invalid || LookupStage.found || LookupStage.notFound:
-        _show(LookupStage.idle);
-      case LookupStage.idle || LookupStage.offline || LookupStage.waiting:
+      case LookupStage.idle || LookupStage.waiting:
         break;
+      case _:
+        _show(LookupStage.idle);
     }
   }
 
@@ -87,11 +97,15 @@ class IsinLookupController extends Notifier<LookupView> {
                 hints: isinFixes(isin, _companies),
               );
       case IsinRefused():
-        _show(LookupStage.invalid);
+        _failed(LookupStage.invalid);
       case AskedToWait(:final seconds):
         _wait(seconds);
+      case NoInternet():
+        _failed(LookupStage.offline);
       case NoAnswer():
-        _show(LookupStage.offline);
+        _failed(LookupStage.noAnswer);
+      case AppFault():
+        _failed(LookupStage.appError);
     }
   }
 
@@ -100,6 +114,8 @@ class IsinLookupController extends Notifier<LookupView> {
 
   void _show(LookupStage stage, {List<IsinFix> hints = const []}) =>
       state = LookupView(stage: stage, facts: state.facts, hints: hints);
+
+  void _failed(LookupStage stage) => _show(_changed ? LookupStage.idle : stage);
 
   void _wait(int seconds) {
     void show(int left) => state = left > 0

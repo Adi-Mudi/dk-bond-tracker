@@ -85,6 +85,13 @@ void main() {
     await tester.ensureVisible(find.text('Show all 6'));
     await tester.tap(find.text('Show all 6'));
     await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(isin('INE002A08690'), findsNothing);
+    await tester.tap(find.text('Show all 6'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(isin('INE002A08690'));
+    await tester.pumpAndSettle();
     await tester.tap(isin('INE002A08690'));
     await tester.pumpAndSettle();
     expect(engine.seen.single.url.queryParameters['isin'], 'INE002A08690');

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.3.0-dev.1+drive-backup-interface-designed · 2026-12-20 · PROVISIONAL (final signature at step 6.2) |
+| Version | 0.3.0-dev.2+network-state-permission · 2026-12-20 · PROVISIONAL (final signature at step 6.2) |
 | Owner | the Developer (owns every interface on our side); written by Claude |
 | Sources | `design/architecture/architecture-design.json` › context (actors, external systems, data flows, classes) · `design/integration/catalog.json` (IF-EXT seams) · `contracts/openapi.yaml` and `contracts/third_party_contract.json` · `design/security/security-design.json` (data classes) · locked front-end boards `design/frontend/stitch/confirmed/` |
 | Check | `python3 -B docs/reviews/requirements/check_interface_requirements.py` (runs before every merge) |
@@ -274,7 +274,7 @@ There is no file or CSV import and no export of any kind: nothing is ever export
 - **Push:** none; phone pop-up notifications are COMING SOON (OD-AR-1) and will need their own design (Android 13+ permission at a moment of value, channels).
 
 ### 13.3 Device and platform rules
-- **Least device access:** no camera, photos, location or microphone; the only permissions are INTERNET and USE_BIOMETRIC, neither asked at launch (security design, HO-SEC-04).
+- **Least device access:** no camera, photos, location or microphone; the only permissions are INTERNET, USE_BIOMETRIC and ACCESS_NETWORK_STATE (whether the phone is connected), none asked at launch (security design, HO-SEC-04).
 - **Background work:** no foreground service, no WorkManager job and no wake lock in version 1; jobs run only while the app is alive (ADR-BE-0008).
 - **Sign-in:** the app has no account and no password; the app lock uses BiometricPrompt or the device credential; Google sign-in uses Custom Tabs (no password typed in the app).
 - **Web platform:** none (Android only).

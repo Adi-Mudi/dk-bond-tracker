@@ -49,9 +49,37 @@ class _WatchlistPageState extends ConsumerState<WatchlistPage> {
                     ),
                   ),
                 )
-              : const SizedBox.expand(),
+              : const _LedgerSoon(),
         ),
       ],
+    );
+  }
+}
+
+class _LedgerSoon extends StatelessWidget {
+  const _LedgerSoon();
+
+  @override
+  Widget build(BuildContext context) {
+    final words = AppLocalizations.of(context);
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpace.m),
+        child: Column(
+          spacing: AppSpace.s,
+          children: [
+            Text(
+              words.comingSoon,
+              style: AppText.navCodeStrong.copyWith(color: AppColor.slate),
+            ),
+            Text(
+              words.ledgerSoon,
+              style: AppText.message,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

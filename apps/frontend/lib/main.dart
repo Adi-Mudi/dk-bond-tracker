@@ -16,6 +16,7 @@ import 'package:app/core/storage/secret_store.dart';
 import 'package:app/core/storage/shell_log.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/app_lock.dart';
+import 'package:app/core/widgets/focus_ring.dart';
 import 'package:app/core/widgets/start_page.dart';
 import 'package:app/features/watchlist/presentation/pages/watchlist_page.dart';
 import 'package:app/features/watchlist/presentation/state/isin_lookup.dart';
@@ -196,28 +197,30 @@ class _DkBondAlertAppState extends State<DkBondAlertApp> {
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     routerConfig: _router,
-    builder: (context, pages) => FutureBuilder<String>(
-      future: _start,
-      builder: (context, state) {
-        final failed =
-            state.connectionState == ConnectionState.done && state.hasError;
-        // Only a debug build on the Developer's phone can leave the lock out; a release build never does.
-        const noLock =
-            kDebugMode && bool.fromEnvironment('DKBT_TEST_WITHOUT_LOCK');
-        final page = failed
-            ? FaultPage(
-                onRetry: () => setState(() {
-                  _start = widget.startEngine();
-                }),
-              )
-            : pages!;
-        if (noLock) return page;
-        return AppLock(
-          unlock: widget.unlock,
-          nothingPrivate: failed,
-          child: page,
-        );
-      },
+    builder: (context, pages) => FocusRing(
+      child: FutureBuilder<String>(
+        future: _start,
+        builder: (context, state) {
+          final failed =
+              state.connectionState == ConnectionState.done && state.hasError;
+          // Only a debug build on the Developer's phone can leave the lock out; a release build never does.
+          const noLock =
+              kDebugMode && bool.fromEnvironment('DKBT_TEST_WITHOUT_LOCK');
+          final page = failed
+              ? FaultPage(
+                  onRetry: () => setState(() {
+                    _start = widget.startEngine();
+                  }),
+                )
+              : pages!;
+          if (noLock) return page;
+          return AppLock(
+            unlock: widget.unlock,
+            nothingPrivate: failed,
+            child: page,
+          );
+        },
+      ),
     ),
   );
 }

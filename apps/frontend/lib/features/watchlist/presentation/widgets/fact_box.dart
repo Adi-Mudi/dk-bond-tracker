@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/widgets/copy_text.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 class FactBox extends StatelessWidget {
@@ -47,13 +48,13 @@ class FactValue extends StatelessWidget {
   @override
   Widget build(BuildContext context) => !fetched
       ? const SizedBox.shrink()
-      : Text(
-          value ?? '—',
-          semanticsLabel: value == null
-              ? AppLocalizations.of(context).factMissing
-              : null,
+      : value == null
+      ? Text(
+          '—',
+          semanticsLabel: AppLocalizations.of(context).factMissing,
           style: AppText.help,
-        );
+        )
+      : CopyText(value!, style: AppText.help);
 }
 
 class FactLabel extends StatelessWidget {

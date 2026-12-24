@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-design",
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
- "version": "1.2.9-dev.1+public-bond-facts-always-show",
+ "version": "1.2.9-dev.2+network-state-permission",
  "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
  "date": "2026-12-17",
  "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
@@ -1061,7 +1061,7 @@
    }
   ],
   "principles": {
-   "least privilege": "Google scope gmail.send only (drive.appdata only with SEC-P7); the engine reads and writes only bonds.db in app-private storage; Android permissions limited to INTERNET (needed even for the loopback socket) and USE_BIOMETRIC — the scaffold main manifest lacks both today (HO-SEC-04)",
+   "least privilege": "Google scope gmail.send only (drive.appdata only with SEC-P7); the engine reads and writes only bonds.db in app-private storage; Android permissions limited to INTERNET (needed even for the loopback socket), USE_BIOMETRIC and ACCESS_NETWORK_STATE (only whether the phone is connected; the Developer, 2026-12-24, FE-S-32) — the scaffold main manifest lacks both today (HO-SEC-04)",
    "defense in depth": "device lock → app lock → loopback-only bind → per-run nonce → schema check → service rules → SQLite constraints",
    "default-deny": "outbound allow-list of hosts; additionalProperties false on every request body; unknown routes 404",
    "fail closed": "missing or wrong nonce = 401; a validation error rejects the whole request; a failed health check makes the engine unready",

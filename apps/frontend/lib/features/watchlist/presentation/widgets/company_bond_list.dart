@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/formats.dart';
 import 'package:app/core/widgets/app_text_field.dart';
+import 'package:app/core/widgets/sheet_header.dart';
 import 'package:app/features/watchlist/domain/entities/company_bonds.dart';
 import 'package:app/l10n/app_localizations.dart';
 
@@ -80,17 +81,9 @@ class _AllBonds extends StatelessWidget {
     builder: (context, scroll) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
-          child: Semantics(
-            header: true,
-            child: Text(
-              AppLocalizations.of(context).companyBonds(company, bonds.length),
-              style: AppText.button,
-            ),
-          ),
+        SheetHeader(
+          AppLocalizations.of(context).companyBonds(company, bonds.length),
         ),
-        const SizedBox(height: AppSpace.s),
         Expanded(
           child: ListView.builder(
             controller: scroll,

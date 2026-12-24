@@ -103,10 +103,10 @@ abstract class AppLocalizations {
   /// Fault page: the one sentence
   ///
   /// In en, this message translates to:
-  /// **'We could not open the app right now.'**
+  /// **'The app could not start. Tap Try again.'**
   String get faultMessage;
 
-  /// Fault page: button
+  /// Button of the fault page and of the red strip
   ///
   /// In en, this message translates to:
   /// **'Try again'**
@@ -115,7 +115,7 @@ abstract class AppLocalizations {
   /// Fault page: help line while no backup can exist (DRIVE_BACKUP is off)
   ///
   /// In en, this message translates to:
-  /// **'Do not remove the app: this deletes your saved data.'**
+  /// **'Do not uninstall the app. That deletes your saved data.'**
   String get faultHelp;
 
   /// Round sign at the right of the top bar
@@ -256,6 +256,24 @@ abstract class AppLocalizations {
   /// **'LEDGER'**
   String get tabLedger;
 
+  /// Label of a part that is not built yet
+  ///
+  /// In en, this message translates to:
+  /// **'COMING SOON'**
+  String get comingSoon;
+
+  /// Ledger page until the list is built
+  ///
+  /// In en, this message translates to:
+  /// **'Your watched bonds will appear here.'**
+  String get ledgerSoon;
+
+  /// Read aloud: the cross of a sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
   /// Add form: title
   ///
   /// In en, this message translates to:
@@ -289,7 +307,7 @@ abstract class AppLocalizations {
   /// Under the ISIN field when it is not a valid ISIN
   ///
   /// In en, this message translates to:
-  /// **'Enter the 12-character ISIN, for example INE601U07236.'**
+  /// **'Enter all 12 characters of the ISIN, for example INE601U07236.'**
   String get isinInvalid;
 
   /// Under the ISIN field when it has 12 characters and the last digit does not fit
@@ -307,13 +325,13 @@ abstract class AppLocalizations {
   /// While typing: the third character is wrong
   ///
   /// In en, this message translates to:
-  /// **'Character 3 is wrong. Companies have E, government bonds a number.'**
+  /// **'Character 3 is not possible in an Indian ISIN. Company bonds have E here, government bonds a number.'**
   String get slipIssuerType;
 
   /// While typing: a company ISIN whose fourth character is no number
   ///
   /// In en, this message translates to:
-  /// **'Character 4 must be a number when character 3 is E.'**
+  /// **'Character 4 must be a number when the ISIN starts with INE.'**
   String get slipCompany;
 
   /// While typing: a character that is no letter and no number
@@ -331,7 +349,7 @@ abstract class AppLocalizations {
   /// While typing: more than 12 characters
   ///
   /// In en, this message translates to:
-  /// **'Too long. An ISIN has 12 characters. The extra one can be anywhere.'**
+  /// **'Too long. An ISIN has 12 characters. Delete the extra ones.'**
   String get slipLength;
 
   /// Under the ISIN field: how many characters are typed
@@ -349,13 +367,13 @@ abstract class AppLocalizations {
   /// While typing: the company code is not in the list of the app
   ///
   /// In en, this message translates to:
-  /// **'Please check characters 4 to 7: {code} is no known bond company. If it is right, Fetch still works.'**
+  /// **'Please check characters 4 to 7: {code} is not in our list of bond companies. If it is right, Fetch still works.'**
   String unknownCompany(String code);
 
   /// While typing: no Indian security has this type
   ///
   /// In en, this message translates to:
-  /// **'Please check characters 8 and 9: {type} is no known security type. If it is right, Fetch still works.'**
+  /// **'Please check characters 8 and 9: {type} is not a known bond type. If it is right, Fetch still works.'**
   String unknownType(String type);
 
   /// While typing: the company and how many of its bonds fit the typed characters
@@ -397,25 +415,25 @@ abstract class AppLocalizations {
   /// Under a suggested ISIN: two neighbours were swapped
   ///
   /// In en, this message translates to:
-  /// **'Characters {first} and {second} change places'**
+  /// **'Swap characters {first} and {second}'**
   String hintSwapped(int first, int second);
 
   /// Under a suggested ISIN: one character was too many
   ///
   /// In en, this message translates to:
-  /// **'Without character {place}: {typed}'**
+  /// **'Remove character {place}: {typed}'**
   String hintExtra(int place, String typed);
 
   /// Under a suggested ISIN: one character was missing
   ///
   /// In en, this message translates to:
-  /// **'Character {place} was missing: {meant}'**
+  /// **'Add {meant} as character {place}'**
   String hintMissing(int place, String meant);
 
   /// Under a suggested ISIN: it stands inside the pasted text
   ///
   /// In en, this message translates to:
-  /// **'The ISIN in your text'**
+  /// **'ISIN found in your text'**
   String get hintInText;
 
   /// Part of hintPlace: a letter
@@ -436,12 +454,6 @@ abstract class AppLocalizations {
   /// **'Fetch'**
   String get fetch;
 
-  /// Offline strip: button
-  ///
-  /// In en, this message translates to:
-  /// **'Retry'**
-  String get retry;
-
   /// Lookup state
   ///
   /// In en, this message translates to:
@@ -451,7 +463,7 @@ abstract class AppLocalizations {
   /// Lookup state
   ///
   /// In en, this message translates to:
-  /// **'Found (NSDL/BSE)'**
+  /// **'Found'**
   String get lookupFound;
 
   /// Lookup state
@@ -466,11 +478,35 @@ abstract class AppLocalizations {
   /// **'Offline'**
   String get lookupOffline;
 
-  /// Offline strip: the one sentence
+  /// Red strip: the phone has no connection
   ///
   /// In en, this message translates to:
-  /// **'Could not reach the depository. What you typed is kept.'**
-  String get lookupBanner;
+  /// **'No internet. Turn on Wi-Fi or mobile data.'**
+  String get offlineMessage;
+
+  /// Lookup state
+  ///
+  /// In en, this message translates to:
+  /// **'No answer'**
+  String get lookupNoAnswer;
+
+  /// Red strip: no bond website answered
+  ///
+  /// In en, this message translates to:
+  /// **'Bond websites did not answer. Wait a minute.'**
+  String get noAnswerMessage;
+
+  /// Lookup state
+  ///
+  /// In en, this message translates to:
+  /// **'App error'**
+  String get lookupAppError;
+
+  /// Red strip: a fault inside the app
+  ///
+  /// In en, this message translates to:
+  /// **'The app had a problem. Please try again.'**
+  String get appErrorMessage;
 
   /// Add form: group title
   ///
@@ -481,7 +517,7 @@ abstract class AppLocalizations {
   /// Add form: tag of group A
   ///
   /// In en, this message translates to:
-  /// **'NSDL Fetch'**
+  /// **'Fetched facts'**
   String get groupIdentityTag;
 
   /// Add form: group title
@@ -517,7 +553,7 @@ abstract class AppLocalizations {
   /// Beside the locked ISIN
   ///
   /// In en, this message translates to:
-  /// **'IMMUTABLE'**
+  /// **'Cannot be changed'**
   String get isinImmutable;
 
   /// Fact
@@ -583,19 +619,19 @@ abstract class AppLocalizations {
   /// Fact
   ///
   /// In en, this message translates to:
-  /// **'Secured NCD Instrument'**
+  /// **'Secured bond'**
   String get factSecured;
 
   /// Under Interest Credit Day
   ///
   /// In en, this message translates to:
-  /// **'Day of month the interest amount is credited to registered account.'**
+  /// **'Day of the month when the interest is paid to your bank account.'**
   String get creditDayHelp;
 
-  /// Under Secured NCD Instrument
+  /// Under Secured bond
   ///
   /// In en, this message translates to:
-  /// **'Asset-backed issue with senior claim on the issuer.'**
+  /// **'Backed by assets of the issuer, which are used first to repay these bondholders.'**
   String get securedHelp;
 
   /// Read aloud: secured
@@ -691,7 +727,7 @@ abstract class AppLocalizations {
   /// While a source's wait time runs
   ///
   /// In en, this message translates to:
-  /// **'{seconds, plural, =1{The depository asked us to wait. Try again in 1 second.} other{The depository asked us to wait. Try again in {seconds} seconds.}}'**
+  /// **'{seconds, plural, =1{A bond website asked us to wait. Try again in 1 second.} other{A bond website asked us to wait. Try again in {seconds} seconds.}}'**
   String lookupWait(int seconds);
 
   /// Rating agency

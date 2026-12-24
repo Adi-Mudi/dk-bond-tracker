@@ -33,13 +33,13 @@ void main() {
         tester.getTopLeft(below).dy - tester.getBottomLeft(above).dy;
     final name = find.text('DK Bond Alert'), icon = find.byType(Image);
     await open(tester, show(FaultPage(onRetry: () {}), still: true));
-    final message = find.text('We could not open the app right now.');
+    final message = find.text('The app could not start. Tap Try again.');
     final button = find.byType(FilledButton);
     expect(tester.getSize(icon), const Size(96, 96));
     expect(gap(icon, name), 20);
     expect(gap(name, message), 14);
     expect(gap(message, button), 28);
-    expect(gap(button, find.textContaining('Do not remove')), 24);
+    expect(gap(button, find.textContaining('Do not uninstall')), 24);
     expect(tester.getSize(button).height, 48);
     // The letters of the tests are wider than the real ones.
     expect(tester.getSize(button).width, inInclusiveRange(180, 184));

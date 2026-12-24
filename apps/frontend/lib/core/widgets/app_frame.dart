@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/frame_state.dart';
+import 'package:app/core/widgets/sheet_header.dart';
 import 'package:app/core/widgets/sync_pill.dart';
 import 'package:app/l10n/app_localizations.dart';
 
@@ -35,39 +36,42 @@ class AppFrame extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: AppColor.surface,
-    resizeToAvoidBottomInset: true,
-    body: SafeArea(
-      child: Column(
-        children: [
-          _TopBar(this),
-          Expanded(
-            child: ColoredBox(
-              color: AppColor.raised,
-              child: Stack(
-                children: [
-                  Positioned.fill(child: child),
-                  if (onAdd != null)
-                    Positioned(
-                      right: AppSpace.m,
-                      bottom: AppSize.fabBottom - AppSize.bar,
-                      child: FloatingActionButton(
-                        onPressed: onAdd,
-                        tooltip: AppLocalizations.of(context).addBond,
-                        shape: const CircleBorder(),
-                        child: const Icon(Icons.add, size: AppSize.iconAdd),
+  Widget build(BuildContext context) {
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
+    return Scaffold(
+      backgroundColor: AppColor.surface,
+      resizeToAvoidBottomInset: true,
+      body: SafeArea(
+        child: Column(
+          children: [
+            _TopBar(this),
+            Expanded(
+              child: ColoredBox(
+                color: AppColor.raised,
+                child: Stack(
+                  children: [
+                    Positioned.fill(child: child),
+                    if (onAdd != null && !typing)
+                      Positioned(
+                        right: AppSpace.m,
+                        bottom: AppSize.fabBottom - AppSize.bar,
+                        child: FloatingActionButton(
+                          onPressed: onAdd,
+                          tooltip: AppLocalizations.of(context).addBond,
+                          shape: const CircleBorder(),
+                          child: const Icon(Icons.add, size: AppSize.iconAdd),
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-          _BottomMenu(selected: selected, onSelect: onSelect),
-        ],
+            if (!typing) _BottomMenu(selected: selected, onSelect: onSelect),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// Bars have a fixed height, so their text grows only a little with the phone's text size.
@@ -107,7 +111,10 @@ class _TopBar extends StatelessWidget {
             ),
             const SizedBox(width: AppSpace.s),
             Flexible(
-              child: SyncPill(state: state, onTap: frame.onSync),
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: SyncPill(state: state, onTap: frame.onSync),
+              ),
             ),
             _BarButton(
               tooltip: state.amountsHidden
@@ -252,6 +259,7 @@ Future<int?> showMoreSheet(BuildContext context) {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            SheetHeader(words.navMore),
             for (final (i, (label, icon)) in rows.indexed) ...[
               if (i > 0)
                 const Divider(

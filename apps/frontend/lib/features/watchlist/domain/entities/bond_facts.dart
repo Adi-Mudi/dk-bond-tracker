@@ -52,6 +52,14 @@ class AskedToWait extends LookupOutcome {
   final int seconds;
 }
 
+class NoInternet extends LookupOutcome {
+  const NoInternet();
+}
+
 class NoAnswer extends LookupOutcome {
   const NoAnswer();
+}
+
+class AppFault extends LookupOutcome {
+  const AppFault();
 }
