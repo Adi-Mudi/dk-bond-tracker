@@ -135,6 +135,17 @@ def test_wrong_method_and_too_large_body_have_the_contract_form(engine):
     check_problem(r, "/body")
 
 
+@pytest.mark.parametrize(
+    ("method", "sent", "status"),
+    [("HEAD", {}, 405), ("OPTIONS", {}, 405), ("GET", {"Accept": "text/xml"}, 406), ("GET", {"Accept": "*/*"}, 200)],
+)
+def test_the_edge_keeps_to_the_contract(engine, method, sent, status):
+    client, headers, _ = engine
+    r = client.open("/health", method=method, headers=headers | sent)
+    assert (r.status_code, r.headers["X-Frame-Options"]) == (status, "DENY")
+    assert r.headers.get("Allow") == ("GET" if status == 405 else None)
+
+
 @pytest.mark.parametrize("damage", ["gone", "other_version", "locked"])
 def test_health_fails_safely_when_the_database_is_not_ready(engine, damage):
     client, headers, folder = engine

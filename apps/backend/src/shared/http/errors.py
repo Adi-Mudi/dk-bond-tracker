@@ -70,7 +70,7 @@ def answer(error: Exception) -> Response:
     if isinstance(error, HTTPException) and error.code and 400 <= error.code < 500:
         r = problem(*EDGE.get(error.code, BAD_REQUEST))
         if isinstance(error, MethodNotAllowed) and error.valid_methods:
-            r.headers["Allow"] = ", ".join(sorted(error.valid_methods))
+            r.headers["Allow"] = ", ".join(sorted({*error.valid_methods} - {"HEAD"}))
         return r
     log.event(
         "internal_error",

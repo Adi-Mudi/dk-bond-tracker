@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.24.0 |
+| Spec version | 0.25.0 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22 |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY from version 0.11.0; the Developer signs at step 6.2 |
-| Content hash | e83a547e0c95826d80b505b7461f6d1a626cc2ca4d029594f391b62c17aa932e |
+| Content hash | aa1ec107711a7608f948f9762c20cfe863265579ab9f8f8410937b9e10e2db0c |
 
 ## 1. Goal and non-goals
 
@@ -128,6 +128,7 @@ Status moves Draft → Implemented → Partial → Verified only when the mapped
 | FEAT-009.XC-32 | next interest (FR-022) | Given a bond that pays monthly, quarterly, half-yearly or once a year, when the facts show, then (1) "Next interest: 14 Jan 2027" is the first day of payment from today on in the list of a website, (2) without such a day the engine works it out from the payout cycle, the interest credit day and the last known date or the maturity date, never after maturity, and the text ends with "(estimated)", (3) without an interest credit day the box shows the day of that date, and (4) a bond that pays at maturity shows "At maturity" there and no next date; a matured bond shows no next date. |
 | FEAT-009.XC-33 | locked words (FR-023) | Given any of the 22 messages of this feature and of the start fault, when it shows, then (1) its words are exactly those the Developer approved on 2026-12-24 (the "does not fit" message by the order to follow the checklist), as listed in the lock test TC-119, and (2) a changed word makes that test fail. A change needs the yes of the Developer first. |
 | FEAT-009.XC-34 | doubtful ISIN (FR-024) | Given the ISIN field holds the doubtful ISIN INE015X07125, when the owner taps Fetch, then (1) one lookup is sent with exactly this ISIN, (2) if a website knows it, the state reads "Found" with the facts, and the "does not fit" message, the look-alikes and the word "check" are gone, (3) if no website knows it, the state reads "Not Found" with its message, and the look-alikes stay, and (4) after a change of the ISIN the check of the app starts again. A value without the form of an ISIN (not 12 characters, or against a fixed rule of XC-19) still sends no lookup. |
+| FEAT-009.XC-35 | contract kept (contract 0.6.0, shared rules) | Given the running engine and a caller with the right key, when a request reaches `lookupIsin` or `getHealth`, then (1) the status, the headers and the body are those of the contract, (2) a method other than GET gets 405 with `Allow: GET`, (3) a caller that accepts no JSON gets 406, and (4) every answer, errors included, carries `Cache-Control: no-store`, `X-Content-Type-Options: nosniff` and `X-Frame-Options: DENY`, and no `Access-Control` header. |
 
 ### Criteria that do not apply
 
@@ -475,19 +476,26 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | FEAT-009.TC-121 | XC-34 | positive | a website knows INE015X07125 | 1. Type INE015X07125. 2. Tap Fetch. | one lookup with this ISIN; "Found"; no "does not fit" message, no look-alike, "12 of 12" without "check"; the message is back after a change to INE015X07127 | widget | feature, regression · automated | critical |
 | FEAT-009.TC-122 | XC-34 | negative | no website knows INE015X07125 | 1. Type INE015X07125. 2. Tap Fetch. | one lookup; "Not Found"; no "does not fit" message; the look-alike INE0I5X07125 | widget | feature, regression · automated | critical |
 | FEAT-009.TC-123 | AC-5 | positive | the add form is open, no field has the cursor | 1. Tap Fetch. | the field message shows and the cursor stands in the ISIN field; 0 lookups | widget | feature, regression · automated | critical |
+| FEAT-009.TC-124 | AC-1 | positive | the app and the real engine run; the websites are the saved answers of NSDL and India Bond Info | 1. Type INE002Z08143. 2. Tap Fetch. | "Found", the company, and the signs Unrated, Unsecured, At maturity | integration | feature, regression · automated | critical |
+| FEAT-009.TC-125 | XC-23 | negative | as TC-124; one ISIN is unknown, one gets a changed page, one gets 429 from NSDL | 1. Fetch each. | "Not Found"; "Bond websites did not answer. Wait a minute."; "A bond website asked us to wait. …" | integration | feature, regression · automated | critical |
+| FEAT-009.TC-126 | AC-8 | positive | as TC-124; the engine stopped and started again with a new key | 1. Tap Fetch. | "Found"; the app read the new key itself | integration | feature, regression · automated | critical |
+| FEAT-009.TC-127 | XC-35 | positive | the real engine runs on its port | 1. Schemathesis sends generated requests made from the contract (seed 9). | no difference from the contract; 200, 400 and 401 were seen | integration | feature, regression · automated | critical |
+| FEAT-009.TC-128 | XC-35 | negative | as TC-127 | 1. Send HEAD, OPTIONS, POST, PUT, PATCH and DELETE to both operations. | 405 with `Allow: GET` | integration | feature, regression · automated | critical |
+| FEAT-009.TC-129 | XC-35 | boundary | as TC-127 | 1. Send seven values of Accept, two of them without JSON. | 406 for the two, 200 for the five | integration | feature, regression · automated | critical |
+| FEAT-009.TC-130 | XC-35 | positive | as TC-127 | 1. Ask four addresses, with the right key and with a wrong one. | the three safety headers on all eight answers, no `Access-Control` header | integration | feature, regression · automated | critical |
 
 ### Coverage per criterion
 
 | Criterion | Positive | Negative | Boundary |
 |---|---|---|---|
-| AC-1 | TC-1 | TC-3 | TC-2 |
+| AC-1 | TC-1, TC-124 | TC-3 | TC-2 |
 | AC-2 | TC-4, TC-120 | TC-5 | not applicable — the criterion has no range |
 | AC-3 | TC-6 | TC-8 | TC-7 |
 | AC-4 | TC-9 | TC-10 | not applicable — no range |
 | AC-5 | TC-11, TC-123 | TC-14 | TC-12, TC-13, TC-47 |
 | AC-6 | TC-15 | TC-16 | not applicable — no range |
 | AC-7 | TC-17 | TC-19 | TC-18 |
-| AC-8 | TC-20 | TC-21 | not applicable — no range |
+| AC-8 | TC-20, TC-126 | TC-21 | not applicable — no range |
 | XC-1 (SEC-01) | TC-22 | TC-37 | not applicable |
 | XC-2 (SEC-03, SEC-12) | — | TC-23, TC-46 | not applicable |
 | XC-3 (SEC-05, SEC-20) | — | TC-24 | not applicable |
@@ -507,7 +515,7 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | XC-20 (changed ISIN) | TC-61 | TC-60 | not applicable |
 | XC-21 (company) | TC-77, TC-84 | TC-78, TC-79 | TC-73 |
 | XC-22 (bond list) | TC-87, TC-88, TC-89, TC-94 | TC-90, TC-92 | TC-86, TC-91, TC-93 |
-| XC-23 (failures) | TC-9 | TC-95, TC-96, TC-97 | TC-98, TC-106 |
+| XC-23 (failures) | TC-9 | TC-95, TC-96, TC-97, TC-125 | TC-98, TC-106 |
 | XC-24, XC-27, XC-28, XC-29 (screen) | TC-88, TC-99, TC-102, TC-103, TC-104, TC-108 | not applicable — no input to reject | not applicable |
 | XC-25, XC-30 (keyboard, wide screen) | TC-32, TC-100 | not applicable — no input to reject | TC-105, TC-107 |
 | XC-26 (copy) | TC-101 | TC-101 | not applicable |
@@ -515,6 +523,7 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | XC-32 (next interest) | TC-117 | not applicable — no input to reject | TC-110 |
 | XC-33 (locked words) | TC-119 | not applicable — no input to reject | not applicable |
 | XC-34 (doubtful ISIN) | TC-121 | TC-122 | TC-12, TC-14 |
+| XC-35 (contract kept) | TC-127, TC-130 | TC-128 | TC-129 |
 | XC-12 | none — no personal data, nothing to test | — | — |
 
 Known coverage gaps: none — every criterion has at least one case.
@@ -523,7 +532,7 @@ Known coverage gaps: none — every criterion has at least one case.
 
 | TC | Status | Environment | Date | Tester | Defect |
 |---|---|---|---|---|---|
-| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-123 | pass | the commit of spec 0.24.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-24 | Claude (automated run) | — |
+| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-130 | pass | the commit of spec 0.25.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-24 | Claude (automated run) | — |
 | TC-32, TC-46 | pass | Android 16 emulator, profile build; the still mark of TC-32 by the widget test of XC-11 | 2026-12-24 | Claude (by hand) | — |
 | TC-95 on a device | pass | phone 1dffcaf1, profile build, Wi-Fi off: "Offline" with its message | 2026-12-24 | Claude (by hand) | — |
 | drawing on a device | pass | phone 1dffcaf1, log 09:21:42.780: "Using the Impeller rendering backend (Vulkan)" | 2026-12-24 | Claude (by hand) | — |
@@ -532,6 +541,7 @@ Known coverage gaps: none — every criterion has at least one case.
 | XC-31 to XC-34, AC-2 and AC-5 by hand | pass | phone 1dffcaf1: the Developer was given seven ISINs with the expected result and answered "all good now" | 2026-12-24 | the Developer | — |
 | scrolling (form, bond list) | pass | phone 1dffcaf1, 60 Hz: 1,083 frames, median 16.7 ms, 99 of 100 under 39 ms, longest 39.1 ms (limit 100 ms) | 2026-12-24 | Claude (by hand) | — |
 | memory with a real Fetch | pass | phone 1dffcaf1: highest 227 MB since the start of the app | 2026-12-24 | Claude (by hand) | — |
+| 16,000 requests in 25 s, 3 at once, saved answers | pass | computer, Python 3.13: 0 answers with a 5xx status; 95 of 100 under 11 ms; memory between 78 and 86 MB, no growth | 2026-12-24 | Claude (by program) | — |
 | XC-31, XC-32 against India Bond Info | pass | three real bonds: unrated; quarterly 28 Jan 2027; monthly 12 Jan 2027 | 2026-12-24 | Claude (by hand) | — |
 | TC-30 | unexecuted | on hold by the Developer, 2026-12-24; by hand on a device before Stop 2 | — | — | — |
 
@@ -624,7 +634,7 @@ None open: this spec holds no clarification marker (README §12 rule 10), and no
 | Completeness | pass | every step has its error path; screen states, edges and limits written (§3, §5, §6) |
 | Consistency | pass | one 401 rule; labels as the board; fetched versus official bond facts; contract and business rules agree |
 | Correctness | pass | every number has its source (30 s ADR-BE-0004, 30 calls a minute DS-05, 12 characters Isin) |
-| Testability | pass | 123 cases, each for one criterion (§8) |
+| Testability | pass | 130 cases, each for one criterion (§8) |
 | Scope | pass | one problem; seven named non-goals |
 | Contracts and data | pass | contract 0.6.0 (CR-API-19, CR-API-20) and database version 2 (CR-024), both additive (§12) |
 | Release safety | pass | roll forward, health signals, guardrails written (§12) |
@@ -752,6 +762,7 @@ All three hold, so no deprecation window is needed.
   33. 0.22.0 · 2026-12-24 · the Developer: a doubtful ISIN is allowed, locked (FR-024, XC-34, TC-121, TC-122; FR-001, FR-005, AC-5, TC-48, TC-49 follow); lock record `docs/planning/locks/FEAT-009-v0.22.0.json`.
   34. 0.23.0 · 2026-12-24 · the Developer: messages follow the checklist (XC-18, XC-19, XC-21, XC-33, TC-49); lock record `docs/planning/locks/FEAT-009-v0.23.0.json`.
   35. 0.24.0 · 2026-12-24 · front-end checklist, Forms 3.15: the cursor goes to the ISIN field when Fetch refuses it (AC-5, TC-123); the messages checked by the Developer on the phone; lock record `docs/planning/locks/FEAT-009-v0.24.0.json`.
+  36. 0.25.0 · 2026-12-24 · Full testing: the app against the real engine and the engine against the contract (XC-35, TC-124 to TC-130); the engine now gives 406, refuses HEAD and OPTIONS and sends X-Frame-Options, as the contract says; lock record `docs/planning/locks/FEAT-009-v0.25.0.json`.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 

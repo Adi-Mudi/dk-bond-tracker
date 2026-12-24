@@ -1,15 +1,15 @@
 {
  "id": "FEAT-009-execution",
  "title": "FEAT-009 ISIN lookup — execution record",
- "version": "0.1.0-dev.6+cursor-to-the-isin",
- "status": "engine built; the screen and the Full testing step are open",
+ "version": "0.1.0-dev.7+contract-verified",
+ "status": "engine and screen built; tested together and against the contract",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-23",
  "updatedOn": "2026-12-24",
  "feature": "FEAT-009",
  "spec": {
   "file": "docs/specs/FEAT-009.md",
-  "version": "0.24.0"
+  "version": "0.25.0"
  },
  "contract": {
   "file": "contracts/openapi.yaml",
@@ -72,6 +72,21 @@
    "date": "2026-12-24",
    "what": "app tests",
    "result": "252 passed"
+  },
+  {
+   "date": "2026-12-24",
+   "what": "back-end tests",
+   "result": "805 passed"
+  },
+  {
+   "date": "2026-12-24",
+   "what": "app tests, three of them with the real engine",
+   "result": "255 passed"
+  },
+  {
+   "date": "2026-12-24",
+   "what": "contract tests (tests/contract): Schemathesis 4.36.1 with seed 9, methods, Accept, headers",
+   "result": "28 passed"
   }
  ],
  "errors_tested": [
@@ -82,6 +97,26 @@
   "fetchFailed 502"
  ],
  "open": [
-  "Schemathesis run, phone measurements and the comparison with the screen: Full testing step"
+  "phone measurements of memory and long use: Full testing step"
+ ],
+ "differences_found": [
+  {
+   "date": "2026-12-24",
+   "contract": "shared rules of contracts/openapi.yaml",
+   "found": "Accept without JSON got 200, not 406",
+   "fix": "engine changed, contract unchanged"
+  },
+  {
+   "date": "2026-12-24",
+   "contract": "shared rules of contracts/openapi.yaml",
+   "found": "HEAD and OPTIONS got 200, not 405",
+   "fix": "engine changed, contract unchanged"
+  },
+  {
+   "date": "2026-12-24",
+   "contract": "shared rules of contracts/openapi.yaml",
+   "found": "X-Frame-Options was missing",
+   "fix": "engine changed, contract unchanged"
+  }
  ]
 }

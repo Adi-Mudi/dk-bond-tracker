@@ -1,11 +1,11 @@
 {
  "id": "FEAT-009-contract-build",
  "title": "FEAT-009 — contract build checklist",
- "version": "0.1.0-dev.6+twelve-websites-one-answer",
+ "version": "0.1.0-dev.7+contract-verified",
  "status": "audit S80 closed; rows answered again for contract 0.6.0 and database version 2, audit E15 closed on 2026-12-23: Kimi PASS, AGY PASS-WITH-MINORS, every minor repaired; signed PROVISIONAL by Claude for the Developer",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-23",
- "updatedOn": "2026-12-23",
+ "updatedOn": "2026-12-24",
  "feature": "FEAT-009",
  "checklist": "tools/checklists/implementation/07_contract-build.json",
  "subtabs": [
@@ -19,10 +19,10 @@
  "work_order_step": "8 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 211,
-  "partial": 56,
+  "pass": 215,
+  "partial": 55,
   "n/a": 57,
-  "pending": 10
+  "pending": 7
  },
  "items": [
   {
@@ -3334,12 +3334,12 @@
    "level": "Build against the contract",
    "id": "3.8",
    "title": "FRONT END AND BACK END ARE VERIFIED AGAINST THE SAME SPEC FILE VERSION",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "contracts/openapi.yaml",
-    "contracts/execution/FEAT-009-isin-lookup.execution.json"
+    "apps/frontend/test/features/watchlist/feat009_real_engine_test.dart",
+    "tests/contract/test_feat009_contract.py"
    ],
-   "note": "both sides are on 0.6.0; compared again when the screen is built (Full testing step)"
+   "note": "the client and the request checks are generated from the same contracts/openapi.yaml 0.6.0 (make lint compares them); both sides run together in TC-124"
   },
   {
    "subtab": "Execution",
@@ -3368,11 +3368,11 @@
    "level": "Build against the contract",
    "id": "3.11",
    "title": "EVERY ENTITY AND TERM IN THE GENERATED CODE MATCHES THE DOMAIN MODEL",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
     "apps/frontend/lib/core/network/generated/engine_api.dart"
    ],
-   "note": "checked when the screen code is generated and written (Front end step)"
+   "note": "the names in the generated client are those of the contract; make lint fails on a difference"
   },
   {
    "subtab": "Execution",
@@ -3412,12 +3412,12 @@
    "level": "Verification depth",
    "id": "4.3",
    "title": "GENERATED FLUTTER CLIENT USED",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
     "apps/frontend/lib/core/network/generated/engine_api.dart",
-    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+    "apps/frontend/test/features/watchlist/feat009_real_engine_test.dart"
    ],
-   "note": "the generated client exists and the screen tests use it; the screen is built in the Front end step"
+   "note": "the form uses the generated client only, also against the real engine"
   },
   {
    "subtab": "Execution",
@@ -3625,11 +3625,11 @@
    "level": "Record and publish",
    "id": "5.5",
    "title": "EXECUTION RECORD COMPLETE",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "contracts/execution/FEAT-009-isin-lookup.execution.json"
    ],
-   "note": "versions, generators and engine tests are in; the Full testing step adds its results"
+   "note": "versions, generators, all test runs and the differences found are in"
   },
   {
    "subtab": "Execution",

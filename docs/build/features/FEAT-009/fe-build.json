@@ -1,7 +1,7 @@
 {
  "id": "FEAT-009-fe-build",
  "title": "FEAT-009 — fe build checklist",
- "version": "0.1.0-dev.16+android-9-tested",
+ "version": "0.1.0-dev.17+app-with-real-engine",
  "status": "answered by Claude; Stop 1 approved by the Developer on 2026-12-24; waits for the audit",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-24",
@@ -26,10 +26,10 @@
  "work_order_step": "14 (Front end)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 194,
+  "pass": 196,
   "partial": 60,
   "n/a": 168,
-  "pending": 26
+  "pending": 24
  },
  "items": [
   {
@@ -3606,21 +3606,23 @@
    "subtab": "Testing",
    "id": "4.1",
    "title": "INTEGRATION TESTS ON MAIN FLOWS",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/planning/test-plan.md"
+    "apps/frontend/test/features/watchlist/feat009_real_engine_test.dart",
+    "docs/specs/FEAT-009.md"
    ],
-   "note": "the whole way on the emulator, Full testing step"
+   "note": "the add form, the client and the real engine run together by program (TC-124 to TC-126); the whole way by hand on Android 9 and on the phone"
   },
   {
    "subtab": "Testing",
    "id": "4.2",
    "title": "MOCK AND REAL BACK END",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/planning/test-plan.md"
+    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart",
+    "apps/frontend/test/features/watchlist/feat009_real_engine_test.dart"
    ],
-   "note": "the app against the real engine, Full testing step"
+   "note": "a fake engine for each state, and the real engine for Found, Not Found, no answer, wait and a new key"
   },
   {
    "subtab": "Testing",

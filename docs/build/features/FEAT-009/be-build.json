@@ -1,11 +1,11 @@
 {
  "id": "FEAT-009-be-build",
  "title": "FEAT-009 — be build checklist",
- "version": "0.1.0-dev.6+twelve-websites-one-answer",
+ "version": "0.1.0-dev.7+contract-verified",
  "status": "answered by Claude; audits E13 and E14 closed: Kimi and AGY PASS-WITH-MINORS, every minor repaired; signed PROVISIONAL by Claude for the Developer on 2026-12-23",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-23",
- "updatedOn": "2026-12-23",
+ "updatedOn": "2026-12-24",
  "feature": "FEAT-009",
  "checklist": "tools/checklists/implementation/09_be-build.json",
  "subtabs": [
@@ -22,8 +22,8 @@
  "work_order_step": "10 (Engine)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 187,
-  "partial": 61,
+  "pass": 188,
+  "partial": 60,
   "n/a": 113
  },
  "items": [
@@ -3061,11 +3061,11 @@
    "subtab": "Testing & performance",
    "id": "4.1",
    "title": "CONTRACT TESTS PASS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py"
+    "tests/contract/test_feat009_contract.py"
    ],
-   "note": "every answer is checked against the contract schema; the Schemathesis run - Full testing step"
+   "note": "Schemathesis 4.36.1 against the running engine, 0 differences; three differences it does not look for were found by hand, repaired and are tested"
   },
   {
    "subtab": "Testing & performance",
@@ -3093,9 +3093,9 @@
    "title": "DYNAMIC SECURITY SCAN",
    "status": "partial",
    "evidence": [
-    "apps/backend/tests/test_feat009_gate.py"
+    "tests/contract/test_feat009_contract.py"
    ],
-   "note": "a dynamic scan of the running engine - Full testing step"
+   "note": "wrong methods, keys, characters, sizes and addresses were sent to the running engine, no 5xx; no scan with ZAP - Full testing step"
   },
   {
    "subtab": "Testing & performance",
@@ -3133,9 +3133,9 @@
    "title": "SOAK TEST",
    "status": "partial",
    "evidence": [
-    "apps/backend/src/features/sync/gateways/client.py"
+    "docs/specs/FEAT-009.md"
    ],
-   "note": "at most 32 answers are kept in memory; a long run on the phone - Full testing step"
+   "note": "16,000 requests on the computer: 0 with 5xx, memory 78 to 86 MB without growth; a long run on the phone - Full testing step"
   },
   {
    "subtab": "Testing & performance",
