@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/features/watchlist/presentation/state/isin_lookup.dart';
+import 'package:app/features/watchlist/presentation/widgets/state_pill.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 class LookupStatus extends StatelessWidget {
@@ -15,18 +16,18 @@ class LookupStatus extends StatelessWidget {
     final words = AppLocalizations.of(context);
     return switch (view.stage) {
       LookupStage.idle || LookupStage.invalid => const SizedBox.shrink(),
-      LookupStage.checking => _StatePill(
+      LookupStage.checking => StatePill(
         words.lookupChecking,
         color: AppColor.slate,
         background: AppColor.canvas,
         mark: const _CheckingMark(),
       ),
-      LookupStage.found => _StatePill(
+      LookupStage.found => StatePill(
         words.lookupFound,
         color: AppColor.success,
         background: AppColor.successSoft,
       ),
-      LookupStage.notFound => _StatePill(
+      LookupStage.notFound => StatePill(
         words.lookupNotFound,
         color: AppColor.warning,
         background: AppColor.warningSoft,
@@ -68,53 +69,10 @@ class _Failed extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      _StatePill(label, color: AppColor.error, background: AppColor.errorSoft),
+      StatePill(label, color: AppColor.error, background: AppColor.errorSoft),
       const SizedBox(height: AppSpace.s),
       _FailedStrip(message, onAgain: onAgain),
     ],
-  );
-}
-
-class _StatePill extends StatelessWidget {
-  const _StatePill(
-    this.text, {
-    required this.color,
-    required this.background,
-    this.mark,
-  });
-
-  final String text;
-  final Color color;
-  final Color background;
-  final Widget? mark;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    liveRegion: true,
-    child: Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpace.s,
-        vertical: AppSpace.xs,
-      ),
-      decoration: BoxDecoration(
-        color: background,
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-        borderRadius: BorderRadius.circular(AppSpace.xs),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          mark ?? Icon(Icons.circle, size: AppSize.dot, color: color),
-          const SizedBox(width: AppSpace.xs),
-          Flexible(
-            child: Text(
-              text,
-              style: AppText.navCodeStrong.copyWith(color: color),
-            ),
-          ),
-        ],
-      ),
-    ),
   );
 }
 

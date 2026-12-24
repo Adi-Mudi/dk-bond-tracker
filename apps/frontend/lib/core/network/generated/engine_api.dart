@@ -2,7 +2,7 @@
 // dart format off
 import 'package:app/core/network/api_client.dart';
 
-const contractVersion = '0.6.0-dev.1+twelve-websites-and-payment-cycles';
+const contractVersion = '0.6.0-dev.2+unrated-and-next-interest';
 
 /// All operations of the engine.
 class EngineApi {
@@ -1974,7 +1974,7 @@ enum GoalStatus {
 }
 
 class IsinLookup {
-  const IsinLookup({required this.isin, required this.state, required this.company, required this.rating, required this.agency, required this.issuerType, required this.couponPercent, required this.faceValue, required this.payoutCycle, required this.secured, required this.maturityDate, required this.creditDay, required this.listingStatus, required this.duplicateInWatchlist, required this.existingBroker, required this.isinLocked, required this.identitySource, required this.staleData, required this.factSources, required this.fetchedAt});
+  const IsinLookup({required this.isin, required this.state, required this.company, required this.rating, required this.agency, required this.issuerType, required this.couponPercent, required this.faceValue, required this.payoutCycle, required this.secured, required this.maturityDate, required this.creditDay, required this.listingStatus, required this.unrated, required this.nextInterestDate, required this.nextInterestEstimated, required this.duplicateInWatchlist, required this.existingBroker, required this.isinLocked, required this.identitySource, required this.staleData, required this.factSources, required this.fetchedAt});
 
   factory IsinLookup.fromJson(Map<String, dynamic> json) => IsinLookup(
         isin: json['isin'] as String,
@@ -1990,6 +1990,9 @@ class IsinLookup {
         maturityDate: json['maturityDate'] == null ? null : json['maturityDate'] as String,
         creditDay: json['creditDay'] == null ? null : json['creditDay'] as int,
         listingStatus: json['listingStatus'] == null ? null : ListingStatus.parse(json['listingStatus']),
+        unrated: json['unrated'] == null ? null : json['unrated'] as bool,
+        nextInterestDate: json['nextInterestDate'] == null ? null : json['nextInterestDate'] as String,
+        nextInterestEstimated: json['nextInterestEstimated'] == null ? null : json['nextInterestEstimated'] as bool,
         duplicateInWatchlist: json['duplicateInWatchlist'] == null ? null : json['duplicateInWatchlist'] as bool,
         existingBroker: json['existingBroker'] == null ? null : json['existingBroker'] as String,
         isinLocked: json['isinLocked'] as bool,
@@ -2012,6 +2015,9 @@ class IsinLookup {
   final String? maturityDate;
   final int? creditDay;
   final ListingStatus? listingStatus;
+  final bool? unrated;
+  final String? nextInterestDate;
+  final bool? nextInterestEstimated;
   final bool? duplicateInWatchlist;
   final String? existingBroker;
   final bool isinLocked;
@@ -2034,6 +2040,9 @@ class IsinLookup {
         'maturityDate': maturityDate,
         'creditDay': creditDay,
         'listingStatus': listingStatus == null ? null : listingStatus!.wire,
+        'unrated': unrated,
+        'nextInterestDate': nextInterestDate,
+        'nextInterestEstimated': nextInterestEstimated,
         'duplicateInWatchlist': duplicateInWatchlist,
         'existingBroker': existingBroker,
         'isinLocked': isinLocked,

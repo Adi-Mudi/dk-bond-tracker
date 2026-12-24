@@ -15,6 +15,7 @@ import 'package:app/features/watchlist/presentation/widgets/isin_company.dart';
 import 'package:app/features/watchlist/presentation/widgets/isin_counter.dart';
 import 'package:app/features/watchlist/presentation/widgets/isin_hints.dart';
 import 'package:app/features/watchlist/presentation/widgets/lookup_status.dart';
+import 'package:app/features/watchlist/presentation/widgets/risk_marks.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 class AddBondForm extends ConsumerWidget {
@@ -135,6 +136,11 @@ class AddBondForm extends ConsumerWidget {
             alignment: AlignmentDirectional.centerStart,
             child: LookupStatus(view: view, onRetry: () => _fetch(ref)),
           ),
+          if (view.stage == LookupStage.found && view.facts != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: RiskSummary(view.facts!),
+            ),
           if (hints.isNotEmpty) const SizedBox(height: AppSpace.s),
           IsinHints(
             hints: hints,

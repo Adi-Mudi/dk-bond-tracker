@@ -5,8 +5,10 @@ import 'package:app/core/utils/formats.dart';
 import 'package:app/core/widgets/app_text_field.dart';
 import 'package:app/core/widgets/copy_text.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
+import 'package:app/features/watchlist/domain/usecases/bond_risk.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_words.dart';
+import 'package:app/features/watchlist/presentation/widgets/risk_marks.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 class BondFactsView extends StatelessWidget {
@@ -14,8 +16,19 @@ class BondFactsView extends StatelessWidget {
 
   final BondFacts? facts;
 
-  FactBox _box(String label, String? value) =>
-      FactBox(label: label, value: value, fetched: facts != null);
+  FactBox _box(String label, String? value, {RiskSign? risk}) =>
+      FactBox(label: label, value: value, fetched: facts != null, risk: risk);
+
+  String? _creditDay(AppLocalizations words) =>
+      facts?.payoutCycle == 'atMaturity'
+      ? words.cycleAtMaturity
+      : (facts?.creditDay ?? facts?.nextInterest?.day)?.toString();
+
+  String _ratingNote(AppLocalizations words, RiskSign? risk) => switch (risk) {
+    RiskSign.unrated => words.unratedNote,
+    RiskSign.lowRating => words.lowRatingNote,
+    _ => words.middleRatingNote,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +36,10 @@ class BondFactsView extends StatelessWidget {
     final face = facts?.faceValueMinor;
     final coupon = facts?.couponPercent;
     final maturity = facts?.maturityDate;
+    final next = facts?.nextInterest;
+    final noRating = facts?.rating == null && (facts?.unrated ?? false);
+    final rating = facts == null ? null : ratingRisk(facts!);
+    final payout = facts == null ? null : payoutRisk(facts!);
     const gap = SizedBox(height: AppSpace.s);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -32,9 +49,17 @@ class BondFactsView extends StatelessWidget {
         gap,
         if (facts != null) ...[_LockedIsin(facts!.isin), gap],
         FactPair(
-          _box(words.factRating, facts?.rating),
-          _box(words.factAgency, words.agencyName(facts?.agency)),
+          _box(
+            words.factRating,
+            noRating ? words.unrated : facts?.rating,
+            risk: rating,
+          ),
+          _box(
+            words.factAgency,
+            noRating ? words.noAgency : words.agencyName(facts?.agency),
+          ),
         ),
+        RiskNote(rating, _ratingNote(words, rating)),
         _GroupTitle(words.groupEconomics),
         FactPair(
           _box(words.factCoupon, coupon == null ? null : percent(coupon)),
@@ -46,7 +71,14 @@ class BondFactsView extends StatelessWidget {
           _box(
             words.factPayoutCycle,
             words.payoutCycleName(facts?.payoutCycle),
+            risk: payout,
           ),
+        ),
+        RiskNote(
+          payout,
+          maturity == null
+              ? words.atMaturityNoteNoDate
+              : words.atMaturityNote(dayWords(maturity)),
         ),
         _GroupTitle(words.groupTerms),
         FactPair(
@@ -62,10 +94,17 @@ class BondFactsView extends StatelessWidget {
             words.factMaturityDate,
             maturity == null ? null : dayWords(maturity),
           ),
-          _box(words.factCreditDay, facts?.creditDay?.toString()),
+          _box(words.factCreditDay, _creditDay(words)),
         ),
         const SizedBox(height: AppSpace.xs),
-        Text(words.creditDayHelp, style: _help),
+        if (next != null)
+          Text(
+            facts!.nextInterestEstimated
+                ? words.nextInterestEstimated(dayWords(next))
+                : words.nextInterest(dayWords(next)),
+            style: AppText.caption,
+          ),
+        if (payout == null) Text(words.creditDayHelp, style: _help),
         gap,
         _Secured(facts),
       ],
@@ -161,12 +200,15 @@ class _Secured extends StatelessWidget {
   Widget build(BuildContext context) {
     final words = AppLocalizations.of(context);
     final secured = facts?.secured;
+    final risk = facts == null ? null : securityRisk(facts!);
     return MergeSemantics(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (secured == null)
             FactValue(fetched: facts != null)
+          else if (risk != null)
+            RiskIcon(risk, size: AppSize.icon)
           else
             Icon(
               secured ? Icons.check_box : Icons.check_box_outline_blank,
@@ -179,8 +221,15 @@ class _Secured extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                FactLabel(words.factSecured, auto: secured != null),
-                Text(words.securedHelp, style: _help),
+                FactLabel(
+                  risk == null ? words.factSecured : words.unsecured,
+                  auto: secured != null,
+                  risk: risk,
+                ),
+                if (risk == null)
+                  Text(words.securedHelp, style: _help)
+                else
+                  RiskNote(risk, words.unsecuredNote),
               ],
             ),
           ),

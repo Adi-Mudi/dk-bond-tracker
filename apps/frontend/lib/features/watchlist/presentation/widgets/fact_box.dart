@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/copy_text.dart';
+import 'package:app/features/watchlist/domain/usecases/bond_risk.dart';
+import 'package:app/features/watchlist/presentation/widgets/risk_marks.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 class FactBox extends StatelessWidget {
@@ -9,12 +11,14 @@ class FactBox extends StatelessWidget {
     required this.label,
     required this.fetched,
     this.value,
+    this.risk,
     super.key,
   });
 
   final String label;
   final bool fetched;
   final String? value;
+  final RiskSign? risk;
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
@@ -28,11 +32,11 @@ class FactBox extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           padding: const EdgeInsets.all(AppSpace.s),
           decoration: BoxDecoration(
-            color: AppColor.canvas,
-            border: Border.all(color: AppColor.hairline),
+            color: risk?.background ?? AppColor.canvas,
+            border: Border.all(color: risk?.color ?? AppColor.hairline),
             borderRadius: BorderRadius.circular(AppRadius.button),
           ),
-          child: FactValue(value: value, fetched: fetched),
+          child: FactValue(value: value, fetched: fetched, risk: risk),
         ),
       ],
     ),
@@ -40,10 +44,11 @@ class FactBox extends StatelessWidget {
 }
 
 class FactValue extends StatelessWidget {
-  const FactValue({required this.fetched, this.value, super.key});
+  const FactValue({required this.fetched, this.value, this.risk, super.key});
 
   final bool fetched;
   final String? value;
+  final RiskSign? risk;
 
   @override
   Widget build(BuildContext context) => !fetched
@@ -54,14 +59,28 @@ class FactValue extends StatelessWidget {
           semanticsLabel: AppLocalizations.of(context).factMissing,
           style: AppText.help,
         )
-      : CopyText(value!, style: AppText.help);
+      : risk == null
+      ? CopyText(value!, style: AppText.help)
+      : Row(
+          spacing: AppSpace.xs,
+          children: [
+            RiskIcon(risk!),
+            Flexible(
+              child: CopyText(
+                value!,
+                style: AppText.button.copyWith(color: risk!.color),
+              ),
+            ),
+          ],
+        );
 }
 
 class FactLabel extends StatelessWidget {
-  const FactLabel(this.text, {required this.auto, super.key});
+  const FactLabel(this.text, {required this.auto, this.risk, super.key});
 
   final String text;
   final bool auto;
+  final RiskSign? risk;
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
@@ -71,7 +90,12 @@ class FactLabel extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: AppSpace.xs,
       children: [
-        Text(text, style: AppText.micro.copyWith(color: AppColor.slate)),
+        Text(
+          text,
+          style: risk == null
+              ? AppText.micro.copyWith(color: AppColor.slate)
+              : AppText.button.copyWith(color: risk!.color),
+        ),
         if (auto)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.xs),

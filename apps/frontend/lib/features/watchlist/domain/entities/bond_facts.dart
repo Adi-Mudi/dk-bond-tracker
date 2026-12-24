@@ -12,6 +12,9 @@ class BondFacts {
     this.maturityDate,
     this.creditDay,
     this.listingStatus,
+    this.unrated,
+    this.nextInterest,
+    this.nextInterestEstimated = false,
   });
 
   final String isin;
@@ -26,6 +29,9 @@ class BondFacts {
   final DateTime? maturityDate;
   final int? creditDay;
   final String? listingStatus;
+  final bool? unrated;
+  final DateTime? nextInterest;
+  final bool nextInterestEstimated;
 }
 
 sealed class LookupOutcome {

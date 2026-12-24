@@ -45,6 +45,9 @@ FACTS = (
     "maturityDate",
     "creditDay",
     "listingStatus",
+    "unrated",
+    "nextInterestDate",
+    "nextInterestEstimated",
 )
 
 

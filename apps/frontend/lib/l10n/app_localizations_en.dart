@@ -331,6 +331,62 @@ class AppLocalizationsEn extends AppLocalizations {
       'Backed by assets of the issuer, which are used first to repay these bondholders.';
 
   @override
+  String get unrated => 'Unrated';
+
+  @override
+  String get unratedNote => 'No agency has checked this bond. High risk.';
+
+  @override
+  String get noAgency => 'None';
+
+  @override
+  String get lowRatingNote => 'High risk of not being paid back.';
+
+  @override
+  String get middleRatingNote => 'Moderate risk.';
+
+  @override
+  String get unsecured => 'Unsecured';
+
+  @override
+  String get unsecuredNote => 'No assets protect your money.';
+
+  @override
+  String atMaturityNote(String date) {
+    return 'No interest until $date. No early warning.';
+  }
+
+  @override
+  String get atMaturityNoteNoDate =>
+      'No interest until the bond ends. No early warning.';
+
+  @override
+  String nextInterest(String date) {
+    return 'Next interest: $date';
+  }
+
+  @override
+  String nextInterestEstimated(String date) {
+    return 'Next interest: $date (estimated)';
+  }
+
+  @override
+  String riskRating(String rating) {
+    return 'Rating $rating';
+  }
+
+  @override
+  String riskSummary(int count, String signs) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count risk signs: $signs',
+      one: '1 risk sign: $signs',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get yes => 'Yes';
 
   @override

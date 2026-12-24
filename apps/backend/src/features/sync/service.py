@@ -1,5 +1,6 @@
 import concurrent.futures as cf
 import contextvars
+import datetime as dt
 import time
 from collections.abc import Callable, Mapping
 
@@ -10,6 +11,7 @@ from backend.src.features.sync.rules import BondFacts, SourceFacts, SourceFailed
 from backend.src.shared import logging as log
 from backend.src.shared.errors import RateLimited, UpstreamFailed
 
+INDIA = dt.timezone(dt.timedelta(hours=5, minutes=30))
 REGISTER = "nsdl"
 NAMING = ("indiabondinfo", REGISTER)
 PATIENCE_S = 20.0
@@ -32,7 +34,7 @@ class SyncService:
         outcomes = Round(self._engines, self._ask_safely, isin).run()
         answers = [found for name in self._engines if isinstance(found := outcomes.get(name), SourceFacts)]
         if any(one.isin == isin for one in answers):
-            return rules.merge(isin, answers)
+            return rules.merge(isin, answers, dt.datetime.now(INDIA).date())
         if self._nobody_knows(outcomes):
             return None
         register = outcomes.get(REGISTER)

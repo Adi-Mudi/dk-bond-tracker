@@ -22,6 +22,9 @@ def lookup_body(answer: Lookup) -> dict[str, Any]:
         "isin": answer.isin,
         "state": "notFound",
         **dict.fromkeys(SOURCES),
+        "unrated": None,
+        "nextInterestDate": None,
+        "nextInterestEstimated": None,
         "duplicateInWatchlist": answer.duplicate,
         "existingBroker": answer.broker,
         "isinLocked": False,
@@ -34,6 +37,7 @@ def lookup_body(answer: Lookup) -> dict[str, Any]:
         return body
     facts, rating, given_by = answer.found.facts, answer.found.rating, answer.found.given_by
     face, coupon, maturity = facts.face_value_minor, facts.coupon_percent, facts.maturity_on
+    coming = answer.found.next_interest
     return {
         **body,
         "state": "found",
@@ -48,6 +52,9 @@ def lookup_body(answer: Lookup) -> dict[str, Any]:
         "maturityDate": maturity.isoformat() if maturity else None,
         "creditDay": facts.credit_day,
         "listingStatus": facts.listing_status,
+        "unrated": answer.found.unrated,
+        "nextInterestDate": coming.on.isoformat() if coming else None,
+        "nextInterestEstimated": coming.estimated if coming else None,
         "factSources": {name: given_by.get(fact) for name, fact in SOURCES.items()},
         "fetchedAt": answer.fetched_at.isoformat(timespec="seconds").replace("+00:00", "Z"),
     }

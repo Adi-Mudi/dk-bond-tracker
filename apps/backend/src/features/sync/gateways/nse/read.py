@@ -26,6 +26,7 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
         coupon_percent=rate,
         payout_cycle=pays,
         credit_day=pays_on.day if pays_on and pays not in (None, "atMaturity") else None,
+        interest_on=(pays_on,) if pays_on else (),
         start_on=day(cell(row, config, "start_on")),
         maturity_on=day(cell(row, config, "maturity_on")),
         listing_status=choose(config.table("listing"), status) or "unknown",

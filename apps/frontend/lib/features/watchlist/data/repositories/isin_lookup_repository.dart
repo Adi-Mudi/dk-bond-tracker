@@ -67,6 +67,9 @@ class IsinLookupRepository {
     maturityDate: DateTime.tryParse(answer.maturityDate ?? ''),
     creditDay: answer.creditDay,
     listingStatus: answer.listingStatus?.wire,
+    unrated: answer.unrated,
+    nextInterest: DateTime.tryParse(answer.nextInterestDate ?? ''),
+    nextInterestEstimated: answer.nextInterestEstimated ?? false,
   );
 }
 

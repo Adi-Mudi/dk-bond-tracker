@@ -26,6 +26,7 @@ MERGED = (
     "credit_day",
     "listing_status",
 )
+MONTHS: Mapping[PayoutCycle, int] = {"monthly": 1, "quarterly": 3, "halfYearly": 6, "annual": 12}
 EMPTY = {"", "-", "--", "na", "n.a", "n.a.", "n/a", "nil", "null", "none", "not applicable"}
 CYCLES: tuple[tuple[str, PayoutCycle], ...] = (
     (r"half|semi|(?:twice|two times|2 times) (?:a|per) year|(?:six|6) month", "halfYearly"),
@@ -120,11 +121,19 @@ class SourceFacts:
     coupon_percent: Decimal | None = None
     payout_cycle: PayoutCycle | None = None
     credit_day: int | None = None
+    interest_on: tuple[dt.date, ...] = ()
     start_on: dt.date | None = None
     maturity_on: dt.date | None = None
     listing_status: str | None = None
     ratings: tuple[Rating, ...] = ()
+    unrated: bool | None = None
     news: tuple[NewsItem, ...] = ()
+
+
+@dataclass(frozen=True)
+class NextInterest:
+    on: dt.date
+    estimated: bool
 
 
 @dataclass(frozen=True)
@@ -132,9 +141,11 @@ class BondFacts:
     facts: SourceFacts
     rating: Rating | None
     given_by: Mapping[str, str]
+    unrated: bool | None = None
+    next_interest: NextInterest | None = None
 
 
-def merge(isin: str, answers: Sequence[SourceFacts]) -> BondFacts:
+def merge(isin: str, answers: Sequence[SourceFacts], today: dt.date) -> BondFacts:
     of_bond = [one for one in answers if one.isin == isin]
     given: dict[str, SourceFacts] = {}
     for name in MERGED:
@@ -153,7 +164,35 @@ def merge(isin: str, answers: Sequence[SourceFacts]) -> BondFacts:
     source, rating = newest_rating(of_bond)
     if rating:
         given_by["rating"] = source
-    return BondFacts(SourceFacts(source="merged", isin=isin, **values), rating, given_by)
+    facts = SourceFacts(source="merged", isin=isin, **values)
+    unrated = False if rating else True if any(one.unrated for one in of_bond) else None
+    return BondFacts(facts, rating, given_by, unrated, next_interest(facts, of_bond, today))
+
+
+def next_interest(facts: SourceFacts, answers: Sequence[SourceFacts], today: dt.date) -> NextInterest | None:
+    pays, end = facts.payout_cycle, facts.maturity_on
+    if pays == "atMaturity" or (end and end < today):
+        return None
+    lists = [one.interest_on for one in answers if one.payout_cycle in (None, pays)]
+    for dates in lists:
+        if ahead := [one for one in dates if one >= today]:
+            return NextInterest(min(ahead), estimated=False)
+    known = max((one for dates in lists for one in dates), default=end)
+    if pays is None or known is None:
+        return None
+    on = next_in_cycle(known, MONTHS[pays], facts.credit_day or known.day, today)
+    return NextInterest(min(on, end) if end else on, estimated=True)
+
+
+def next_in_cycle(known: dt.date, months: int, day_of_month: int, today: dt.date) -> dt.date:
+    now = today.year * 12 + today.month - 1
+    first = now + (known.year * 12 + known.month - 1 - now) % months
+    return next(on for step in (0, months) if (on := day_in_month(first + step, day_of_month)) >= today)
+
+
+def day_in_month(count: int, day_of_month: int) -> dt.date:
+    year, month = count // 12, count % 12 + 1
+    return dt.date(year, month, min(day_of_month, calendar.monthrange(year, month)[1]))
 
 
 def newest_rating(answers: Sequence[SourceFacts]) -> tuple[str, Rating | None]:

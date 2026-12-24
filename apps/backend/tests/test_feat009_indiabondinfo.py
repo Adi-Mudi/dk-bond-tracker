@@ -64,6 +64,18 @@ def test_FEAT009_a_bond_with_two_agencies_keeps_both_newest_first():
     assert facts.ratings[0].rated_on > facts.ratings[1].rated_on
 
 
+def test_FEAT009_XC31_TC109_the_website_says_whether_a_bond_is_rated():
+    unrated, _ = ask(NAME, Subject("INE002Z08143"), website("unlisted_unrated"))
+    rated, _ = ask(NAME, Subject("INE721A07NU1"), website("monthly"))
+    assert (unrated.unrated, rated.unrated) == (True, False)
+
+
+def test_FEAT009_XC32_TC110_the_day_of_payment_counts_not_the_due_day():
+    facts, _ = ask(NAME, Subject("INE721A07NU1"), website("monthly"))
+    assert facts.interest_on[0] == dt.date(2025, 7, 14)
+    assert facts.credit_day == 12
+
+
 def test_FEAT009_an_unknown_bond_is_not_found_after_one_call():
     facts, site = ask(NAME, Subject("INE000A00006"), website("not_found"))
     assert facts is None and len(site.calls) == 1
@@ -103,6 +115,7 @@ def drop(target, key):
         ("coupondetail", "coupensVo.couponDetails.couponRate"),
         ("coupondetail", "coupensVo.couponDetails"),
         ("credit-ratings", "currentRatings"),
+        ("credit-ratings", "instrumentRateFlag"),
         ("listings", "listingStatus"),
     ],
 )

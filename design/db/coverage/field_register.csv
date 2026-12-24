@@ -139,13 +139,16 @@ FR-lookup-10,IN-CON-lookup,lookup.secured,stored,bond_instrument.is_secured,,don
 FR-lookup-11,IN-CON-lookup,lookup.maturityDate,stored,bond_instrument.maturity_on,,done,Developer (data owner),2026-12-10
 FR-lookup-12,IN-CON-lookup,lookup.creditDay,stored,bond_instrument.credit_day,DBC-34 official,done,Developer (data owner),2026-12-10
 FR-lookup-13,IN-CON-lookup,lookup.listingStatus,stored,bond_instrument.listing_status,,done,Developer (data owner),2026-12-10
-FR-lookup-14,IN-CON-lookup,lookup.duplicateInWatchlist,derived,v_bond_position (B1 / DBC-01),C4: true for the same ISIN at the same broker (DBC-01),done,Developer (data owner),2026-12-10
-FR-lookup-15,IN-CON-lookup,lookup.existingBroker,stored,bond_position.broker_name of the active position,,done,Developer (data owner),2026-12-10
-FR-lookup-16,IN-CON-lookup,lookup.isinLocked,not-stored,UI form state,FEAT-012,done,Developer (data owner),2026-12-10
-FR-lookup-17,IN-CON-lookup,lookup.identitySource,stored,bond_instrument.field_sources,auto vs user chips,done,Developer (data owner),2026-12-10
-FR-lookup-18,IN-CON-lookup,lookup.staleData,derived,latest fetch_run.run_outcome + last_fetched_at,,done,Developer (data owner),2026-12-10
-FR-lookup-19,IN-CON-lookup,lookup.factSources,not-stored,the website that gave each fact of this one answer; saving the bond writes field_sources,FEAT-009,done,Developer (data owner),2026-12-10
-FR-lookup-20,IN-CON-lookup,lookup.fetchedAt,not-stored,the time of this one answer; saving the bond writes last_fetched_at,FEAT-009,done,Developer (data owner),2026-12-10
+FR-lookup-14,IN-CON-lookup,lookup.unrated,not-stored,what a website says of the rating in this one answer; a saved rating stays in credit_rating,FEAT-009,done,Developer (data owner),2026-12-10
+FR-lookup-15,IN-CON-lookup,lookup.nextInterestDate,not-stored,"worked out for this one answer; the saved schedule comes from payout_cycle, credit_day and maturity_on",FEAT-009,done,Developer (data owner),2026-12-10
+FR-lookup-16,IN-CON-lookup,lookup.nextInterestEstimated,not-stored,tells how sure nextInterestDate of this one answer is,FEAT-009,done,Developer (data owner),2026-12-10
+FR-lookup-17,IN-CON-lookup,lookup.duplicateInWatchlist,derived,v_bond_position (B1 / DBC-01),C4: true for the same ISIN at the same broker (DBC-01),done,Developer (data owner),2026-12-10
+FR-lookup-18,IN-CON-lookup,lookup.existingBroker,stored,bond_position.broker_name of the active position,,done,Developer (data owner),2026-12-10
+FR-lookup-19,IN-CON-lookup,lookup.isinLocked,not-stored,UI form state,FEAT-012,done,Developer (data owner),2026-12-10
+FR-lookup-20,IN-CON-lookup,lookup.identitySource,stored,bond_instrument.field_sources,auto vs user chips,done,Developer (data owner),2026-12-10
+FR-lookup-21,IN-CON-lookup,lookup.staleData,derived,latest fetch_run.run_outcome + last_fetched_at,,done,Developer (data owner),2026-12-10
+FR-lookup-22,IN-CON-lookup,lookup.factSources,not-stored,the website that gave each fact of this one answer; saving the bond writes field_sources,FEAT-009,done,Developer (data owner),2026-12-10
+FR-lookup-23,IN-CON-lookup,lookup.fetchedAt,not-stored,the time of this one answer; saving the bond writes last_fetched_at,FEAT-009,done,Developer (data owner),2026-12-10
 FR-payment-01,IN-CON-payment,payment.id,stored,monthly_payment.id,,done,Developer (data owner),2026-12-10
 FR-payment-02,IN-CON-payment,payment.bondId,stored,monthly_payment.holding_id,= bond_position.id,done,Developer (data owner),2026-12-10
 FR-payment-03,IN-CON-payment,payment.month,stored,monthly_payment.payout_month,,done,Developer (data owner),2026-12-10

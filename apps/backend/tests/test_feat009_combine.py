@@ -10,12 +10,14 @@ import pytest
 from backend.src.features.sync import service as sync
 from backend.src.features.sync.gateways import load_engines
 from backend.src.features.sync.gateways.client import Caller
-from backend.src.features.sync.rules import Rating, SourceFacts, SourceFailed, merge
+from backend.src.features.sync.rules import NextInterest, Rating, SourceFacts, SourceFailed
+from backend.src.features.sync.rules import merge as merge_on
 from backend.src.features.sync.service import SyncService
 from backend.src.shared.errors import RateLimited, UpstreamFailed
 from sources import SAMPLES, reply
 
 ISIN = "INE002Z08143"
+TODAY = dt.date(2026, 12, 24)
 READY = load_engines().ready
 FACTS = [name for name, one in READY.items() if one.config.role == "facts"]
 RATERS = [name for name, one in READY.items() if one.config.role == "ratings"]
@@ -25,6 +27,10 @@ KINDS = ["unreachable", "timeout", "server_error", "rate_limited", "blocked", "l
 
 def bond(name, **values):
     return SourceFacts(source=READY[name].config.code, **({"isin": ISIN, "company": f"{name} Limited"} | values))
+
+
+def merge(isin, answers, today=TODAY):
+    return merge_on(isin, answers, today)
 
 
 def joined(answers):
@@ -227,3 +233,43 @@ def test_FEAT009_agencies_get_the_name_from_another_website_when_the_naming_ones
     found = service.look_up(ISIN)
     assert found.facts.company == "cdsl Limited"
     assert {asked[name].company for name in RATERS} == {"cdsl Limited"}
+
+
+def test_FEAT009_XC31_TC109_unrated_only_when_a_website_says_so():
+    says_so = bond("indiabondinfo", unrated=True)
+    assert merge(ISIN, [says_so, bond("nsdl")]).unrated is True
+    assert merge(ISIN, [bond("nsdl")]).unrated is None
+    assert merge(ISIN, [bond("indiabondinfo", unrated=False)]).unrated is None
+    rated = bond("crisil", ratings=(Rating("A", "crisil"),))
+    assert merge(ISIN, [says_so, rated]).unrated is False
+
+
+def days(*written):
+    return tuple(dt.date.fromisoformat(one) for one in written)
+
+
+@pytest.mark.parametrize(
+    ("facts", "expected"),
+    [
+        ({"interest_on": days("2026-12-12", "2027-01-14", "2027-02-12")}, ("2027-01-14", False)),
+        ({"interest_on": days("2026-12-24")}, ("2026-12-24", False)),
+        ({"payout_cycle": "halfYearly", "interest_on": days("2026-10-15")}, ("2027-04-15", True)),
+        ({"payout_cycle": "monthly", "maturity_on": dt.date(2028, 9, 30)}, ("2026-12-30", True)),
+        ({"payout_cycle": "monthly", "credit_day": 12, "maturity_on": dt.date(2028, 9, 30)}, ("2027-01-12", True)),
+        ({"payout_cycle": "quarterly", "maturity_on": dt.date(2028, 5, 31)}, ("2027-02-28", True)),
+        ({"payout_cycle": "annual", "credit_day": 30, "maturity_on": dt.date(2027, 3, 2)}, ("2027-03-02", True)),
+        ({"payout_cycle": "atMaturity", "maturity_on": dt.date(2028, 9, 30)}, None),
+        ({"payout_cycle": "monthly", "maturity_on": dt.date(2026, 12, 23)}, None),
+        ({"payout_cycle": "monthly"}, None),
+        ({"maturity_on": dt.date(2028, 9, 30)}, None),
+    ],
+)
+def test_FEAT009_XC32_TC110_the_next_interest_date(facts, expected):
+    wanted = expected and NextInterest(dt.date.fromisoformat(expected[0]), expected[1])
+    assert merge(ISIN, [bond("nsdl", **facts)]).next_interest == wanted
+
+
+def test_FEAT009_XC32_TC110_dates_of_another_payment_cycle_do_not_count():
+    monthly = bond("indiabondinfo", payout_cycle="monthly", maturity_on=dt.date(2028, 9, 30))
+    yearly = bond("nse", payout_cycle="annual", interest_on=days("2027-06-15"))
+    assert merge(ISIN, [monthly, yearly]).next_interest == NextInterest(dt.date(2026, 12, 30), estimated=True)

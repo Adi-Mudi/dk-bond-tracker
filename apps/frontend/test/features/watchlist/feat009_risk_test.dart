@@ -1,0 +1,166 @@
+@Tags(['feat009'])
+library;
+
+import 'package:app/core/theme/app_theme.dart';
+import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
+import 'package:app/features/watchlist/domain/usecases/bond_risk.dart';
+import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
+import 'package:app/features/watchlist/presentation/widgets/state_pill.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'feat009_fetch_test.dart'
+    show FakeEngine, answer, fetchIsin, found, ok, openAddForm;
+
+Finder box(String label) => find.widgetWithText(FactBox, label);
+
+Finder inBox(String label, String value) =>
+    find.descendant(of: box(label), matching: find.text(value));
+
+Future<void> show(WidgetTester tester, Map<String, Object?> facts) async {
+  final engine = FakeEngine((_) async => ok({...answer(found), ...facts}));
+  await openAddForm(tester, engine);
+  await fetchIsin(tester, found);
+  await tester.pumpAndSettle();
+}
+
+Color? colorOf(WidgetTester tester, String text) =>
+    tester.widget<Text>(find.text(text)).style?.color;
+
+void main() {
+  const plain = BondFacts(isin: found);
+
+  test('FEAT009 XC31 TC111 which ratings are a risk sign', () {
+    const signs = {
+      'AAA': null,
+      'AA-': null,
+      'A-(CE)': null,
+      'BBB+': RiskSign.middleRating,
+      'BBB-(CE)': RiskSign.middleRating,
+      'BB+': RiskSign.lowRating,
+      'B': RiskSign.lowRating,
+      'C': RiskSign.lowRating,
+      'D': RiskSign.lowRating,
+    };
+    for (final MapEntry(key: rating, value: sign) in signs.entries) {
+      final facts = BondFacts(isin: found, rating: rating, unrated: false);
+      expect(ratingRisk(facts), sign, reason: rating);
+    }
+    expect(riskSigns(plain), isEmpty);
+  });
+
+  test('FEAT009 XC31 TC112 a government bond is not called a risk', () {
+    const byIsin = BondFacts(
+      isin: 'IN0020200294',
+      unrated: true,
+      secured: false,
+    );
+    const byType = BondFacts(
+      isin: found,
+      issuerType: 'government',
+      unrated: true,
+      secured: false,
+    );
+    expect(riskSigns(byIsin), isEmpty);
+    expect(riskSigns(byType), isEmpty);
+  });
+
+  testWidgets(
+    'FEAT009 XC31 TC113 three risk signs show with colour and words',
+    (tester) async {
+      await show(tester, {
+        'unrated': true,
+        'secured': false,
+        'payoutCycle': 'atMaturity',
+      });
+      const line = '3 risk signs: Unrated, Unsecured, At maturity';
+      expect(find.widgetWithText(StatePill, line), findsOne);
+      expect(colorOf(tester, line), AppColor.error);
+      expect(inBox('Rating', 'Unrated'), findsOne);
+      expect(inBox('Rating Agency', 'None'), findsOne);
+      expect(colorOf(tester, 'Unrated'), AppColor.error);
+      expect(
+        find.text('No agency has checked this bond. High risk.'),
+        findsOne,
+      );
+      expect(inBox('Payout Cycle', 'At maturity'), findsOne);
+      const until = 'No interest until 30 Sep 2028. No early warning.';
+      expect(colorOf(tester, until), AppColor.warning);
+      expect(inBox('Interest Credit Day', 'At maturity'), findsOne);
+      expect(colorOf(tester, 'Unsecured'), AppColor.error);
+      expect(find.text('No assets protect your money.'), findsOne);
+      expect(find.text('Secured bond'), findsNothing);
+    },
+  );
+
+  testWidgets('FEAT009 XC31 TC114 a rating of BBB is amber, of BB red', (
+    tester,
+  ) async {
+    await show(tester, {'rating': 'BBB', 'agency': 'icra', 'unrated': false});
+    expect(colorOf(tester, '1 risk sign: Rating BBB'), AppColor.warning);
+    expect(find.text('Moderate risk.'), findsOne);
+    await show(tester, {'rating': 'BB+', 'agency': 'icra', 'unrated': false});
+    expect(colorOf(tester, '1 risk sign: Rating BB+'), AppColor.error);
+    expect(find.text('High risk of not being paid back.'), findsOne);
+  });
+
+  testWidgets('FEAT009 XC31 TC115 a good or unknown bond has no mark', (
+    tester,
+  ) async {
+    await show(tester, {
+      'rating': 'AA',
+      'unrated': false,
+      'secured': true,
+      'payoutCycle': 'quarterly',
+    });
+    expect(find.textContaining('risk'), findsNothing);
+    expect(find.text('Secured bond'), findsOne);
+    await show(tester, {});
+    expect(find.textContaining('risk'), findsNothing);
+    expect(inBox('Rating', '—'), findsOne);
+  });
+
+  testWidgets('FEAT009 XC31 TC116 without an end date the words fit', (
+    tester,
+  ) async {
+    await show(tester, {'payoutCycle': 'atMaturity', 'maturityDate': null});
+    expect(
+      find.text('No interest until the bond ends. No early warning.'),
+      findsOne,
+    );
+  });
+
+  testWidgets('FEAT009 XC32 TC117 the next interest date', (tester) async {
+    await show(tester, {
+      'payoutCycle': 'monthly',
+      'creditDay': 12,
+      'nextInterestDate': '2027-01-14',
+      'nextInterestEstimated': false,
+    });
+    expect(inBox('Interest Credit Day', '12'), findsOne);
+    expect(find.text('Next interest: 14 Jan 2027'), findsOne);
+    await show(tester, {
+      'payoutCycle': 'monthly',
+      'nextInterestDate': '2026-12-30',
+      'nextInterestEstimated': true,
+    });
+    expect(inBox('Interest Credit Day', '30'), findsOne);
+    expect(find.text('Next interest: 30 Dec 2026 (estimated)'), findsOne);
+  });
+
+  testWidgets('FEAT009 XC31 TC118 the marks fit 360 dp and 200 % letters', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await show(tester, {
+      'unrated': true,
+      'secured': false,
+      'payoutCycle': 'atMaturity',
+    });
+    expect(tester.takeException(), isNull);
+  });
+}

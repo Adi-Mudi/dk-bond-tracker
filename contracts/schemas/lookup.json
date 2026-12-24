@@ -19,6 +19,9 @@
   "maturityDate",
   "creditDay",
   "listingStatus",
+  "unrated",
+  "nextInterestDate",
+  "nextInterestEstimated",
   "duplicateInWatchlist",
   "existingBroker",
   "isinLocked",
@@ -148,6 +151,31 @@
     }
    ],
    "description": "Listing status; null when offline/notFound (WL-C4)."
+  },
+  "unrated": {
+   "type": [
+    "boolean",
+    "null"
+   ],
+   "description": "True when a website says that no agency rates this bond; false when rating is given; null when no website told it."
+  },
+  "nextInterestDate": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DateUtc"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Next interest payment, today or later in India; null when nothing is known, the bond has matured, or payoutCycle is atMaturity."
+  },
+  "nextInterestEstimated": {
+   "type": [
+    "boolean",
+    "null"
+   ],
+   "description": "True when the engine worked nextInterestDate out from payoutCycle, creditDay and maturityDate; false when a website gave it; null without a date."
   },
   "duplicateInWatchlist": {
    "type": [

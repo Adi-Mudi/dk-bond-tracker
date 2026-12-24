@@ -59,6 +59,15 @@ def read_coupon(pages: Pages, config: SourceConfig) -> tuple[Decimal | None, Pay
     return rate, pays, None if pays in (None, "atMaturity") else usual_day(known)
 
 
+def read_interest_dates(pages: Pages, config: SourceConfig) -> tuple[dt.date, ...]:
+    found = [
+        day(cell(row, config, "cash_flow_paid_on")) or day(cell(row, config, "cash_flow_date"))
+        for row in rows(pages, config, "cash_flows")
+        if text(cell(row, config, "cash_flow_event")) == "Interest"
+    ]
+    return tuple(one for one in found if one)
+
+
 def read_listing(pages: Pages, config: SourceConfig, description: str) -> tuple[str, str | None]:
     if pages["listing"] is None:
         return ("unlisted" if "UNLISTED" in description else "unknown"), None
@@ -101,8 +110,10 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts:
         coupon_percent=rate,
         payout_cycle=pays,
         credit_day=credit_day,
+        interest_on=read_interest_dates(pages, config),
         start_on=day(pick(pages, config, "start_on")),
         maturity_on=None if perpetual else day(pick(pages, config, "maturity_on")),
         listing_status=listing_status,
         ratings=read_ratings(pages, config),
+        unrated={"unrated": True, "rated": False}.get((text(pick(pages, config, "rated")) or "").lower()),
     )

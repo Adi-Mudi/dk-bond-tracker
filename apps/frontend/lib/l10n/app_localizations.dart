@@ -634,6 +634,84 @@ abstract class AppLocalizations {
   /// **'Backed by assets of the issuer, which are used first to repay these bondholders.'**
   String get securedHelp;
 
+  /// Rating of a bond that no agency rates
+  ///
+  /// In en, this message translates to:
+  /// **'Unrated'**
+  String get unrated;
+
+  /// Under Unrated
+  ///
+  /// In en, this message translates to:
+  /// **'No agency has checked this bond. High risk.'**
+  String get unratedNote;
+
+  /// Rating agency of an unrated bond
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get noAgency;
+
+  /// Under a rating of BB+ or lower
+  ///
+  /// In en, this message translates to:
+  /// **'High risk of not being paid back.'**
+  String get lowRatingNote;
+
+  /// Under a rating of BBB+, BBB or BBB-
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate risk.'**
+  String get middleRatingNote;
+
+  /// In place of Secured bond, when the bond is not secured
+  ///
+  /// In en, this message translates to:
+  /// **'Unsecured'**
+  String get unsecured;
+
+  /// Under Unsecured
+  ///
+  /// In en, this message translates to:
+  /// **'No assets protect your money.'**
+  String get unsecuredNote;
+
+  /// Under Payout Cycle: a missed payment shows only at the end
+  ///
+  /// In en, this message translates to:
+  /// **'No interest until {date}. No early warning.'**
+  String atMaturityNote(String date);
+
+  /// As atMaturityNote, when the date is not known
+  ///
+  /// In en, this message translates to:
+  /// **'No interest until the bond ends. No early warning.'**
+  String get atMaturityNoteNoDate;
+
+  /// Under Interest Credit Day; the date a website gave
+  ///
+  /// In en, this message translates to:
+  /// **'Next interest: {date}'**
+  String nextInterest(String date);
+
+  /// Under Interest Credit Day; the date the app worked out
+  ///
+  /// In en, this message translates to:
+  /// **'Next interest: {date} (estimated)'**
+  String nextInterestEstimated(String date);
+
+  /// Name of a rating in the line of risk signs
+  ///
+  /// In en, this message translates to:
+  /// **'Rating {rating}'**
+  String riskRating(String rating);
+
+  /// Under Found
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 risk sign: {signs}} other{{count} risk signs: {signs}}}'**
+  String riskSummary(int count, String signs);
+
   /// Read aloud: secured
   ///
   /// In en, this message translates to:
