@@ -1,11 +1,11 @@
 {
  "id": "FEAT-009-build-order",
  "title": "FEAT-009 — build order checklist",
- "version": "0.1.0-dev.4+audit-s80-closed",
+ "version": "0.1.0-dev.5+audit-e23",
  "status": "answered by Claude; audit S80 closed: Kimi and AGY round 2 PASS-WITH-MINORS, every minor repaired",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-23",
- "updatedOn": "2026-12-23",
+ "updatedOn": "2026-12-24",
  "feature": "FEAT-009",
  "checklist": "tools/checklists/implementation/06_build-order.json",
  "subtabs": [
@@ -16,10 +16,10 @@
  "work_order_step": "7 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 82,
+  "pass": 88,
   "partial": 23,
   "n/a": 22,
-  "pending": 23
+  "pending": 17
  },
  "items": [
   {
@@ -818,22 +818,22 @@
    "level": "The seven steps",
    "id": "3.5",
    "title": "STEP 5 · BACK END",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step7.json"
+    "docs/build/features/FEAT-009/be-build.json"
    ],
-   "note": "Engine step (kit 10–13)"
+   "note": "the engine is built and audited (E12 to E15, E21 to E23)"
   },
   {
    "subtab": "Seven Steps",
    "level": "The seven steps",
    "id": "3.6",
    "title": "STEP 6 · FRONT END",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step7.json"
+    "docs/build/features/FEAT-009/fe-build.json"
    ],
-   "note": "Front end step (kit 14–16)"
+   "note": "the form is built, approved at Stop 1 and audited (E16 to E21)"
   },
   {
    "subtab": "Seven Steps",
@@ -896,22 +896,24 @@
    "level": "Step evidence",
    "id": "4.5",
    "title": "STEP 5 EVIDENCE",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step7.json"
+    "docs/build/features/FEAT-009/be-build.json",
+    "docs/verification/FEAT-009-report.json"
    ],
-   "note": "Engine step"
+   "note": "834 engine tests; the answers of the checklist"
   },
   {
    "subtab": "Seven Steps",
    "level": "Step evidence",
    "id": "4.6",
    "title": "STEP 6 EVIDENCE",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step7.json"
+    "docs/build/features/FEAT-009/fe-build.json",
+    "docs/verification/FEAT-009-report.json"
    ],
-   "note": "Front end step"
+   "note": "255 app tests; the answers of the checklist"
   },
   {
    "subtab": "Seven Steps",
@@ -951,11 +953,11 @@
    "level": "Loop steps around the seven",
    "id": "5.3",
    "title": "TELEMETRY PER SLICE",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py"
+    "docs/specs/FEAT-009.md"
    ],
-   "note": "outbound_call and request_summary lines are tested (TC-33); built in the Engine step"
+   "note": "outbound_call and request_summary are written and tested (TC-33)"
   },
   {
    "subtab": "Seven Steps",
@@ -1161,12 +1163,11 @@
    "level": "Common step errors",
    "id": "8.4",
    "title": "HAND CHECK ONLY",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py",
-    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+    "apps/frontend/test/features/watchlist/feat009_real_engine_test.dart"
    ],
-   "note": "the end-to-end tests are automated; checked in the Full testing step"
+   "note": "avoided: TC-124 to TC-126 run the whole way by program"
   },
   {
    "subtab": "Seven Steps",

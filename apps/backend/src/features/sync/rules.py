@@ -211,11 +211,11 @@ def newest_rating(answers: Sequence[SourceFacts]) -> tuple[str, Rating | None]:
 
 def replaces(other: tuple[str, Rating], pair: tuple[str, Rating]) -> bool:
     later, earlier = other[1], pair[1]
-    if later.agency != earlier.agency or later.rated_on is None:
+    if later.agency != earlier.agency or later.agency == "other" or later.rated_on is None:
         return False
     if earlier.rated_on is None:
         return other[0] == pair[0]
-    return later.agency != "other" and later.rated_on > earlier.rated_on
+    return later.rated_on > earlier.rated_on
 
 
 def warns(rating: Rating, shown: Rating) -> bool:

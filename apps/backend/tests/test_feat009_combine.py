@@ -353,6 +353,7 @@ MID = dt.date(2025, 1, 1)
         ((rated("nsdl", ("other", "AA", NEW)), rated("bse", ("other", "D", OLD))), "AA"),
         ((rated("nsdl", ("crisil", "AA", NEW)), rated("crisil", ("crisil", "D", None))), "D"),
         ((rated("nsdl", ("crisil", "AA", NEW), ("crisil", "D", None)),), "AA"),
+        ((rated("nsdl", ("crisil", "AA", OLD)), rated("bse", ("other", "D", None), ("other", "AAA", MID))), "D"),
         ((rated("nsdl", ("crisil", "A", NEW)), rated("crisil", ("crisil", "A-", NEW))), "A-"),
     ],
 )
@@ -369,15 +370,15 @@ def test_FEAT009_XC31_TC135_every_hidden_low_rating_has_a_reason():
     ]
     for three in itertools.combinations(one, 3):
         given = {name: rated(name, *[row[1:] for row in three if row[0] == name]) for name in {row[0] for row in three}}
-        found = merge(ISIN, [given[name] for name in ("nsdl", "care", "bse") if name in given]).rating
+        merged = merge(ISIN, [given[name] for name in ("nsdl", "care", "bse") if name in given])
+        found = merged.rating
+        shown = (merged.given_by["rating"], found.agency, found.grade, found.rated_on)
+        assert shown in three
         for name, who, letters, on in three:
             if letters != "D" or found.grade == "D":
                 continue
             older = on and found.rated_on and on < found.rated_on
-            replaced = any(
-                other[1] == who
-                and other[3]
-                and ((on and who != "other" and other[3] > on) or (not on and other[0] == name))
-                for other in three
+            replaced = who != "other" and any(
+                other[1] == who and other[3] and (other[3] > on if on else other[0] == name) for other in three
             )
             assert older or replaced, three
