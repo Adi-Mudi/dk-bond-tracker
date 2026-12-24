@@ -32,6 +32,21 @@ class BondCompanies(unittest.TestCase):
         for line in lines[3:]:
             self.assertRegex(line, r"^[0-9][A-Z0-9]{3}\t\S.*$")
 
+    def test_FEAT009_TC93_the_bonds_that_have_not_matured(self):
+        def bond(code, rate, day):
+            return {"ISIN": f"INE002A{code}", "INTEREST_RATE": rate, "MATURITY_DATE": day}
+
+        rows = [
+            bond("08534", "9.050000", "17-Oct-2028"),
+            bond("07001", "0.000000", ""),
+            bond("08542", "", "31-Dec-9999"),
+            bond("08567", "8.000000", "22-Dec-2026"),
+            bond("01018", "", ""),
+        ]
+        self.assertEqual(
+            gen.build_bonds(rows, "2026-12-23"), "002A\t07001,,;08534,9.05,20281017;08542,,\n"
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

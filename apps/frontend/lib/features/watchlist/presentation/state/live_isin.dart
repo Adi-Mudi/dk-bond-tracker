@@ -1,9 +1,14 @@
 import 'package:app/features/watchlist/domain/entities/bond_companies.dart';
+import 'package:app/features/watchlist/domain/entities/company_bonds.dart';
 import 'package:app/features/watchlist/domain/usecases/isin.dart';
 import 'package:app/features/watchlist/domain/usecases/isin_fixes.dart';
 
 class LiveIsin {
-  factory LiveIsin(String typed, BondCompanies companies) {
+  factory LiveIsin(
+    String typed,
+    BondCompanies companies, [
+    CompanyBonds bonds = CompanyBonds.none,
+  ]) {
     final isin = cleanIsin(typed);
     final slip = slipToShow(typed);
     final fits = isValidIsin(isin);
@@ -23,6 +28,9 @@ class LiveIsin {
       mistyped: slip == null && isin.length == isinLength && !fits,
       hints: fits ? const [] : isinFixes(isin, companies),
       company: company,
+      bonds: company != null && slip == null && isin.length < isinLength
+          ? bonds.startingWith(isin, DateTime.now())
+          : const [],
       unknownCompany: ofCompany && company == null
           ? isin.substring(3, 7)
           : null,
@@ -37,6 +45,7 @@ class LiveIsin {
     required this.mistyped,
     required this.hints,
     required this.company,
+    required this.bonds,
     required this.unknownCompany,
     required this.unknownType,
   });
@@ -47,6 +56,7 @@ class LiveIsin {
   final bool mistyped;
   final List<IsinFix> hints;
   final String? company;
+  final List<CompanyBond> bonds;
   final String? unknownCompany;
   final String? unknownType;
 

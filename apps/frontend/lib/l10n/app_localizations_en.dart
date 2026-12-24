@@ -169,6 +169,25 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String companyBonds(String company, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$company · $count bonds',
+      one: '$company · 1 bond',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String showAllBonds(int count) {
+    return 'Show all $count';
+  }
+
+  @override
+  String get bondNotInList => 'Not in the list? Type the full ISIN.';
+
+  @override
   String get isinFits => 'ISIN complete';
 
   @override

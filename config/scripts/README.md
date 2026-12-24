@@ -7,4 +7,4 @@
 - `check_structure.sh`: checks the folder plan without local files; part of `make check`.
 - `gen_theme.py [--check]`: writes the app theme from `design/frontend/tokens.json`.
 - `gen_api_client.py [--check]`: writes the app's API client and its test from `contracts/openapi.yaml`.
-- `gen_bond_companies.py <csv> <date>`: writes the list of bond companies of the app. Before a release, download the newest `ISIN_DETAILS_….csv` from https://github.com/captn3m0/india-isin-data/releases (public data, CC0) and run it.
+- `gen_bond_companies.py <csv> <date>`: writes the two lists of the app: bond companies and their bonds. Before a release, download the newest `ISIN_DETAILS_….csv` from https://github.com/captn3m0/india-isin-data/releases (public data, CC0) and run it.

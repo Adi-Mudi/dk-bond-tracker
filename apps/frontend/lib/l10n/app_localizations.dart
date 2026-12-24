@@ -358,6 +358,24 @@ abstract class AppLocalizations {
   /// **'Please check characters 8 and 9: {type} is no known security type. If it is right, Fetch still works.'**
   String unknownType(String type);
 
+  /// While typing: the company and how many of its bonds fit the typed characters
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{company} · 1 bond} other{{company} · {count} bonds}}'**
+  String companyBonds(String company, int count);
+
+  /// Under the first five bonds of a company
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count}'**
+  String showAllBonds(int count);
+
+  /// Under the bonds of a company
+  ///
+  /// In en, this message translates to:
+  /// **'Not in the list? Type the full ISIN.'**
+  String get bondNotInList;
+
   /// Read aloud: the green tick when the check digit fits
   ///
   /// In en, this message translates to:

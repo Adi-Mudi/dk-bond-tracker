@@ -17,7 +17,13 @@ class IsinCompany extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (live.company case final name?)
-          _Note(name, icon: Icons.business, color: AppColor.slate),
+          _Note(
+            live.bonds.isEmpty
+                ? name
+                : words.companyBonds(name, live.bonds.length),
+            icon: Icons.business,
+            color: AppColor.slate,
+          ),
         if (live.unknownCompany case final code?)
           _Note(
             words.unknownCompany(code),

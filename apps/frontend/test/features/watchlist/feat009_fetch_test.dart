@@ -9,6 +9,8 @@ import 'dart:convert';
 
 import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/generated/engine_api.dart';
+import 'package:app/features/watchlist/data/repositories/bond_companies_repository.dart';
+import 'package:app/features/watchlist/domain/entities/company_bonds.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:app/main.dart';
 import 'package:flutter/material.dart';
@@ -111,10 +113,18 @@ class FakeEngine {
 }
 
 /// Opens the app, the Watchlist page and its add form.
-Future<void> openAddForm(WidgetTester tester, FakeEngine engine) async {
+Future<void> openAddForm(
+  WidgetTester tester,
+  FakeEngine engine, {
+  CompanyBonds? bonds = CompanyBonds.none,
+}) async {
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [apiProvider.overrideWithValue(engine.api())],
+      overrides: [
+        apiProvider.overrideWithValue(engine.api()),
+        if (bonds != null)
+          companyBondsProvider.overrideWith((ref) async => bonds),
+      ],
       child: DkBondAlertApp(
         startEngine: () async => '0.5.1',
         unlock: (_, {required tapped}) async => true,

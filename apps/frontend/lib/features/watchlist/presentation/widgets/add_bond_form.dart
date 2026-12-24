@@ -5,10 +5,12 @@ import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/app_text_field.dart';
 import 'package:app/features/watchlist/data/repositories/bond_companies_repository.dart';
 import 'package:app/features/watchlist/domain/entities/bond_companies.dart';
+import 'package:app/features/watchlist/domain/entities/company_bonds.dart';
 import 'package:app/features/watchlist/domain/usecases/isin.dart';
 import 'package:app/features/watchlist/presentation/state/isin_lookup.dart';
 import 'package:app/features/watchlist/presentation/state/live_isin.dart';
 import 'package:app/features/watchlist/presentation/widgets/bond_facts.dart';
+import 'package:app/features/watchlist/presentation/widgets/company_bond_list.dart';
 import 'package:app/features/watchlist/presentation/widgets/isin_company.dart';
 import 'package:app/features/watchlist/presentation/widgets/isin_counter.dart';
 import 'package:app/features/watchlist/presentation/widgets/isin_hints.dart';
@@ -27,6 +29,11 @@ class AddBondForm extends ConsumerWidget {
       FocusManager.instance.primaryFocus?.unfocus();
     }
     ref.read(isinLookupProvider.notifier).fetch(typed).ignore();
+  }
+
+  void _use(WidgetRef ref, String chosen) {
+    isin.text = chosen;
+    _fetch(ref);
   }
 
   String? _error(AppLocalizations words, LiveIsin live, LookupStage stage) =>
@@ -48,10 +55,11 @@ class AddBondForm extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final companies =
         ref.watch(bondCompaniesProvider).value ?? BondCompanies.none;
+    final bonds = ref.watch(companyBondsProvider).value ?? CompanyBonds.none;
     return ListenableBuilder(
       listenable: isin,
       builder: (context, _) =>
-          _form(context, ref, companies, LiveIsin(isin.text, companies)),
+          _form(context, ref, companies, LiveIsin(isin.text, companies, bonds)),
     );
   }
 
@@ -116,6 +124,12 @@ class AddBondForm extends ConsumerWidget {
             ],
           ),
           if (view.facts?.isin != cleanIsin(isin.text)) IsinCompany(live),
+          if (live.bonds.isNotEmpty)
+            CompanyBondList(
+              company: live.company!,
+              bonds: live.bonds,
+              onUse: (chosen) => _use(ref, chosen),
+            ),
           const SizedBox(height: AppSpace.s),
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -125,10 +139,7 @@ class AddBondForm extends ConsumerWidget {
           IsinHints(
             hints: hints,
             companies: companies,
-            onUse: (hint) {
-              isin.text = hint;
-              _fetch(ref);
-            },
+            onUse: (hint) => _use(ref, hint),
           ),
           BondFactsView(facts: view.facts),
         ],
