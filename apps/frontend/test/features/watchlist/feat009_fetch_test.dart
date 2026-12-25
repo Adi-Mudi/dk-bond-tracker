@@ -1110,11 +1110,16 @@ void main() {
   testWidgets('FEAT009 XC20 TC60 an answer for an ISIN that was changed', (
     tester,
   ) async {
-    engine.reply = (_) =>
-        Future.delayed(const Duration(seconds: 2), () => ok(answer(found)));
     await openAddForm(tester, engine);
     await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    engine.reply = (_) =>
+        Future.delayed(const Duration(seconds: 2), () => ok(answer(found)));
+    await fetchIsin(tester, found);
+    expect(company, findsOneWidget);
     await tester.enterText(isinField, 'INE015X07125');
+    await tester.pump();
+    expect(company, findsNothing);
     await tester.pump(const Duration(seconds: 3));
     expect(find.text(foundLabel), findsNothing);
     expect(company, findsNothing);
@@ -1127,6 +1132,18 @@ void main() {
     await tester.enterText(isinField, 'INE0');
     await tester.pump(const Duration(seconds: 3));
     expect(find.text('Not Found'), findsNothing);
+  });
+
+  testWidgets('FEAT009 XC20 TC143 an answer for another ISIN is refused', (
+    tester,
+  ) async {
+    engine.reply = (_) async => ok(answer(unknown));
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    expect(find.text(foundLabel), findsNothing);
+    expect(find.text('30 Sep 2028'), findsNothing);
+    expect(find.text('The app had a problem. Please try again.'), findsOne);
   });
 
   testWidgets('FEAT009 XC20 TC61 the state goes when the ISIN is changed', (

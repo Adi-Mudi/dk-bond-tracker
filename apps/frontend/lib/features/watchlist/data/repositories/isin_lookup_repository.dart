@@ -35,6 +35,7 @@ class IsinLookupRepository {
       final answer = await _api
           .lookupIsin(isin: isin)
           .timeout(Wait.fetch.limit);
+      if (answer.value.isin != isin) return const AppFault();
       return switch (answer.value.state) {
         IsinLookupState.found => BondFound(_facts(answer.value)),
         IsinLookupState.notFound => const BondUnknown(),

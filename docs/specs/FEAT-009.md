@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.34.0 |
+| Spec version | 0.35.0 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22 |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY from version 0.11.0; the Developer signs at step 6.2 |
-| Content hash | 901c457eb5fcdaef5f28b445278ee33d929f207e817fcc013d42ffd92de4c7b0 |
+| Content hash | daa11942b81d4995d96a6db47e9ea2e859b26f5b2b1bbee5911a3f30f9d0a435 |
 
 ## 1. Goal and non-goals
 
@@ -114,7 +114,7 @@ Status moves Draft → Implemented → Partial → Verified only when the mapped
 | FEAT-009.XC-17 | capitals (FR-012) | Given the ISIN field is open, when the owner types "ine002z", then (1) the field reads "INE002Z" at once, and (2) the cursor stays where it was. |
 | FEAT-009.XC-18 | corrections (FR-013, FR-018) | Given the ISIN field holds INE015X07125 (number 1 in place of the letter I), when the 12th character is typed, then (1) no lookup is sent before a tap and the field reads "The last number does not fit. Check the ISIN, or tap Fetch.", (2) the likely right ISINs show as buttons with the changed characters marked, the reason and the company: one or two look-alikes (1 I L, 0 O, 5 S, 8 B, 2 Z, 6 G) "Character 5: letter I, not number 1", two neighbours "Swap characters 5 and 6", one too much "Remove character 8: letter X", one missing (only at Fetch, and only with at most three choices) "Add letter I as character 5", and inside a pasted text "ISIN found in your text"; each has a valid check digit and, except inside a text, a known company or the digits-only form of a government bond, (3) a tap on it puts it in the field and starts one lookup (during a wait time it only puts it in the field), and (4) the ISIN field draws I with bars and 0 with a slash. The app never changes the ISIN by itself. |
 | FEAT-009.XC-19 | live check (FR-014) | Given the ISIN field is open, when the owner types, then (1) the label line reads "N of 12", (2) the first character that breaks a fixed rule is marked in red with its message: "Indian ISINs start with IN. Change character 1 to I." (place 2: N), "Character 3 is wrong. Use E (company) or a number (government).", "After INE comes a number. Change character 4.", "Character N must be a letter or a number.", "Character 12 must be a number." or "Too long. An ISIN has 12 characters. Delete the extra ones.", (3) an unfinished ISIN without such a mistake shows no message, and (4) at the 12th character the check digit is checked without a tap: a green tick, or the counter in orange with "check" and XC-18. A text that holds one valid ISIN shows no message of (2). No lookup is sent before the owner taps. Each red message stands with an icon under the field, as wide as the form. |
-| FEAT-009.XC-20 | changed ISIN (FR-015) | Given an answer is shown or on its way, when the owner changes the ISIN or taps a suggested one, then (1) the state text, also a failure with its message, is gone or does not appear, (2) every fetched fact is gone at once, and an answer for the earlier ISIN is not shown, and (3) a wait time goes on. |
+| FEAT-009.XC-20 | changed ISIN (FR-015) | Given an answer is shown or on its way, when the owner changes the ISIN or taps a suggested one, then (1) the state text, also a failure with its message, is gone or does not appear, (2) every fetched fact is gone at once, and an answer for the earlier ISIN is not shown, (3) a wait time goes on, and (4) an answer that names another ISIN than the one asked for shows no facts, but "The app had a problem. Please try again." |
 | FEAT-009.XC-21 | company (FR-016, FR-017) | Given the ISIN field is open, when the owner types a company ISIN, then (1) at the 7th character the name of the company shows, or in orange "Company code 000A is not in our list. Check it, or tap Fetch.", (2) at the 9th character an unknown security type shows in orange "Bond type Z8 is not in our list. Check it, or tap Fetch.", (3) Fetch sends the lookup of a valid or a doubtful ISIN in both cases, (4) without the list the form works as before, and (5) while a red message shows, the orange ones wait, so one warning shows at a time. The list holds public company names only and is part of the app; no website is asked. |
 | FEAT-009.XC-22 | bond list (FR-019) | Given the ISIN field holds 7 to 11 characters of a known company, when bonds of the list fit them, then (1) the company line reads "RELIANCE INDUSTRIES LIMITED · 6 bonds", (2) at most five bonds show under the field, the soonest maturity first, each with its ISIN and, when the list has them, its interest rate and maturity date, (3) "Show all 6" opens the whole list, (4) one tap on a bond puts its ISIN in the field and starts one lookup (during a wait time it only puts it in the field), and (5) "Not in the list? Type the full ISIN." stands below; a bond outside the list is fetched as before. The rate and the date of the list only help to choose; the facts of the form come from the websites. |
 | FEAT-009.XC-23 | failure messages (FR-004, FR-015) | Given a valid or a doubtful ISIN and a tap on Fetch, when the lookup fails, then (1) without a connection of the phone the state reads "Offline" with "No internet. Turn on Wi-Fi or mobile data." and the engine is not asked (the app asks the phone twice, 1 second apart, so a change from Wi-Fi to mobile data does not count), (2) when the bond websites are silent it reads "No answer" with "Bond websites did not answer. Wait a minute.", (3) for a fault inside the app it reads "App error" with "The app had a problem. Please try again.", (4) each has the button "Try again", and (5) the state and its message go as soon as the owner changes the ISIN. A connection without internet counts as (2), because Android reports a connection. |
@@ -415,7 +415,7 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | FEAT-009.TC-57 | XC-19 | boundary | the add form is open | 1. Type INE002Z08143 one character at a time. | "1 of 12" to "12 of 12", no message on the way; the green tick only at the 12th; 0 lookups | widget | feature, regression · automated | critical |
 | FEAT-009.TC-58 | XC-19 | negative | the add form is open | 1. Type INE015X07125. | the "does not fit" message and INE0I5X07125 show without a tap on Fetch; no tick; 0 lookups | widget | feature, regression · automated | critical |
 | FEAT-009.TC-59 | XC-19 | positive | the add form is open | 1. Check every beginning of six real ISINs, government and fund included. | no character is marked | unit | feature, regression · automated | critical |
-| FEAT-009.TC-60 | XC-20 | negative | the label reads "Checking" | 1. Change the ISIN. 2. Wait for the answer. | no "Found", no "Not Found" and no facts | widget | feature, regression · automated | critical |
+| FEAT-009.TC-60 | XC-20 | negative | the facts of a found bond show and the label reads "Checking" | 1. Change the ISIN. 2. Wait for the answer. | the facts are gone at once; no "Found", no "Not Found" and no facts | widget | feature, regression · automated | critical |
 | FEAT-009.TC-61 | XC-20 | positive | the label reads "Found" | 1. Change the ISIN. | the label and every fact are gone | widget | feature, regression · automated | critical |
 | FEAT-009.TC-62 | XC-18 | negative | a wait time runs | 1. Type INE015X07125. 2. Tap INE0I5X07125. | the field holds it, the countdown goes on, no further lookup | widget | feature, regression · automated | scheduled |
 | FEAT-009.TC-63 | XC-19 | boundary | the add form is open | 1. Type INE0 and an emoji of three joined parts. | the whole emoji is marked | widget | feature, regression · automated | scheduled |
@@ -498,6 +498,7 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | FEAT-009.TC-140 | XC-36 | negative | a government bond without a word on the rating | 1. Tap Fetch. | "—" in both boxes, no mark | widget | feature, regression · automated | critical |
 | FEAT-009.TC-141 | XC-15 | boundary | the line drops at the moment the answer is given | 1. Ask the website. | no wait and no second try | unit | feature, regression · automated | scheduled |
 | FEAT-009.TC-142 | XC-20 | negative | the facts of a doubtful ISIN show and a wait time of 5 s runs | 1. Tap the look-alike. 2. Wait 6 s. | the facts are gone at once and stay away; the wait goes on | widget | feature, regression · automated | critical |
+| FEAT-009.TC-143 | XC-20 | negative | the engine answers with the facts of another ISIN | 1. Tap Fetch. | no facts; "The app had a problem. Please try again." | widget | feature, regression · automated | critical |
 
 ### Coverage per criterion
 
@@ -527,7 +528,7 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | XC-17 (capitals) | TC-45 | not applicable — other characters stay as typed and AC-5 refuses them | TC-76 |
 | XC-18 (corrections) | TC-48, TC-53, TC-54, TC-66, TC-67, TC-71, TC-81, TC-82 | TC-49, TC-50, TC-62, TC-72, TC-85 | TC-51, TC-52, TC-68, TC-69, TC-70, TC-83 |
 | XC-19 (live check) | TC-56, TC-59, TC-65, TC-75 | TC-55, TC-58, TC-64, TC-74, TC-80 | TC-57, TC-63 |
-| XC-20 (changed ISIN) | TC-61 | TC-60, TC-142 | not applicable |
+| XC-20 (changed ISIN) | TC-61 | TC-60, TC-142, TC-143 | not applicable |
 | XC-21 (company) | TC-77, TC-84 | TC-78, TC-79 | TC-73 |
 | XC-22 (bond list) | TC-87, TC-88, TC-89, TC-94 | TC-90, TC-92 | TC-86, TC-91, TC-93 |
 | XC-23 (failures) | TC-9 | TC-95, TC-96, TC-97, TC-125 | TC-98, TC-106 |
@@ -549,7 +550,7 @@ Known coverage gaps: none — every criterion has at least one case.
 
 | TC | Status | Environment | Date | Tester | Defect |
 |---|---|---|---|---|---|
-| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-142 | pass | the commit of spec 0.34.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-25 | Claude (automated run) | — |
+| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-143 | pass | the commit of spec 0.35.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-25 | Claude (automated run) | — |
 | TC-32, TC-46 | pass | Android 16 emulator, profile build; the still mark of TC-32 by the widget test of XC-11 | 2026-12-24 | Claude (by hand) | — |
 | TC-95 on a device | pass | phone 1dffcaf1, profile build, Wi-Fi off: "Offline" with its message | 2026-12-24 | Claude (by hand) | — |
 | drawing on a device | pass | phone 1dffcaf1, log 09:21:42.780: "Using the Impeller rendering backend (Vulkan)" | 2026-12-24 | Claude (by hand) | — |
@@ -620,6 +621,7 @@ None blocking. No question stops this spec's approval.
 | 2026-12-25 | the tech lead (Claude) for the Developer, PROVISIONAL | The waits between the three tries are longer (XC-15 (4)). They do not bridge a longer cut; then XC-36 speaks. A test build is a separate app, "TEST Bond Alert" (`.test`), with a TEST ribbon, beside the real one. | before, three tries ended within 2 s; the Developer took a test build for the real app |
 | 2026-12-25 | the tech lead (Claude) for the Developer, PROVISIONAL, after audit E24 (Kimi and AGY: PASS-WITH-MINORS, 0 real findings) | The repairs at Stop 2 are closed: no wait after the answer, an empty rating reads "Not known", TC-136 checks the shipped waiting time. | both auditors tried every combination of rating, agency, issuer type and ISIN and found no unmarked danger |
 | 2026-12-25 | the Developer: "we don't need this one because we already know what ISN they are typing", then "remove" | The line "ISIN (Locked)" and "Cannot be changed" are gone. The facts go as soon as the ISIN changes, so facts always belong to the ISIN in the field. The features that save the bond (FEAT-012, FEAT-021) take the ISIN of the answer. | the ISIN stood twice; the line was the only sign of whose facts stayed after a change. A change by mistake costs one more Fetch |
+| 2026-12-25 | the tech lead (Claude) for the Developer, PROVISIONAL, after audit E25 (Kimi: PASS, 0 findings; AGY: PASS-WITH-MINORS, 0 real findings) | An answer for another ISIN than the one asked for is refused (XC-20 (4)). The audit of the repairs at Stop 2 is closed. | the engine does not do it today; without the locked line nobody would see it |
 
 ### Assumptions
 
@@ -663,7 +665,7 @@ None open: this spec holds no clarification marker (README §12 rule 10), and no
 | Completeness | pass | every step has its error path; screen states, edges and limits written (§3, §5, §6) |
 | Consistency | pass | one 401 rule; labels as the board; fetched versus official bond facts; contract and business rules agree |
 | Correctness | pass | every number has its source (30 s ADR-BE-0004, 30 calls a minute DS-05, 12 characters Isin) |
-| Testability | pass | 142 cases, each for one criterion (§8) |
+| Testability | pass | 143 cases, each for one criterion (§8) |
 | Scope | pass | one problem; seven named non-goals |
 | Contracts and data | pass | contract 0.6.0 (CR-API-19, CR-API-20: marked breaking, new required fields in the lookup answer; app and engine ship in one file) and database version 2 (CR-024, additive) (§12) |
 | Release safety | pass | roll forward, health signals, guardrails written (§12) |
@@ -801,6 +803,7 @@ All three hold, so no deprecation window is needed.
   43. 0.32.0 · 2026-12-25 · the Developer: Rating Agency in red, no auto tag, "Not known" (FR-025, XC-36, FE-S-37); longer waits between the tries (XC-15 (4)), no certificate file left (XC-37), TC-136 to TC-140, separate test app; lock record `docs/planning/locks/FEAT-009-v0.32.0.json`.
   44. 0.33.0 · 2026-12-25 · audit E24 (Kimi and AGY, 0 real findings): four minors repaired (XC-15 (4), XC-36, TC-136, TC-139, TC-141, test numbers in the records); lock record `docs/planning/locks/FEAT-009-v0.33.0.json`.
   45. 0.34.0 · 2026-12-25 · the Developer: no locked ISIN line, the facts go with a changed ISIN (FR-008, FR-015, XC-20, XC-29, TC-60, TC-61, TC-104, TC-108, TC-142, FE-S-38); lock record `docs/planning/locks/FEAT-009-v0.34.0.json`.
+  46. 0.35.0 · 2026-12-25 · audit E25 (Kimi and AGY, 0 real findings): an answer for another ISIN is refused (XC-20 (4), TC-143), TC-60 starts with facts; lock record `docs/planning/locks/FEAT-009-v0.35.0.json`.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 
