@@ -1,11 +1,11 @@
 {
  "id": "FEAT-009-db-build",
  "title": "FEAT-009 — db build checklist",
- "version": "0.1.0-dev.6+twelve-websites-one-answer",
+ "version": "0.1.0-dev.7+data-kept-after-new-install",
  "status": "audit S80 closed; rows answered again for database version 2, audit E15 closed on 2026-12-23: Kimi PASS, AGY PASS-WITH-MINORS, every minor repaired; signed PROVISIONAL by Claude for the Developer",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-23",
- "updatedOn": "2026-12-23",
+ "updatedOn": "2026-12-25",
  "feature": "FEAT-009",
  "checklist": "tools/checklists/implementation/08_db-build.json",
  "subtabs": [
@@ -15,10 +15,10 @@
  "work_order_step": "9 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 61,
+  "pass": 62,
   "partial": 18,
   "n/a": 87,
-  "pending": 8
+  "pending": 7
  },
  "items": [
   {
@@ -1743,11 +1743,12 @@
    "level": "Operations readiness",
    "id": "12.8",
    "title": "APP UPGRADE PATH PROVEN",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-236-step17.json"
+    "docs/specs/FEAT-009.md",
+    "apps/backend/tests/test_database_upgrade.py"
    ],
-   "note": "Full testing step: the app is upgraded over the last release on the phone"
+   "note": "adapted: the phone holds a newer test build and is never emptied, so an emulator took the update; the release build over a build of 2.4.0 on an Android 9 emulator: 57,300 rows unchanged, the lock still asks (spec §8 results, 2026-12-25)"
   },
   {
    "subtab": "Build Rules",

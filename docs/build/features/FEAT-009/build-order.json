@@ -1,11 +1,11 @@
 {
  "id": "FEAT-009-build-order",
  "title": "FEAT-009 — build order checklist",
- "version": "0.1.0-dev.5+audit-e23",
+ "version": "0.1.0-dev.6+how-to-article",
  "status": "answered by Claude; audit S80 closed: Kimi and AGY round 2 PASS-WITH-MINORS, every minor repaired",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-23",
- "updatedOn": "2026-12-24",
+ "updatedOn": "2026-12-25",
  "feature": "FEAT-009",
  "checklist": "tools/checklists/implementation/06_build-order.json",
  "subtabs": [
@@ -16,10 +16,10 @@
  "work_order_step": "7 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 88,
-  "partial": 23,
+  "pass": 95,
+  "partial": 25,
   "n/a": 22,
-  "pending": 17
+  "pending": 8
  },
  "items": [
   {
@@ -840,11 +840,11 @@
    "level": "The seven steps",
    "id": "3.7",
    "title": "STEP 7 · TEST & COMMIT",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "docs/build/FEAT-009-step7.json"
+    "docs/specs/FEAT-009.md"
    ],
-   "note": "Full testing and Complete steps"
+   "note": "tests per layer and the whole way are proven; the Developer verifies by hand at Stop 2"
   },
   {
    "subtab": "Seven Steps",
@@ -964,11 +964,11 @@
    "level": "Loop steps around the seven",
    "id": "5.4",
    "title": "DOCS IN THE SAME PULL REQUEST",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/specs/FEAT-009.md"
+    "docs/user/how-to/fetch-the-facts-of-one-isin.md"
    ],
-   "note": "the how-to article ships with the feature PR (spec §12); closes in the Complete step"
+   "note": "the how-to article is in docs/user/how-to/ and merges with the feature"
   },
   {
    "subtab": "Seven Steps",
@@ -1063,11 +1063,11 @@
    "level": "Quality inside the steps",
    "id": "6.6",
    "title": "DEVICE AND BROWSER MATRIX RUN",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "docs/build/FEAT-009-step7.json"
+    "docs/specs/FEAT-009.md"
    ],
-   "note": "the phone 1dffcaf1 at step 17; the reference phone is still to be named (HO-NFR-04)"
+   "note": "adapted: Android 9 and 16 emulators and the phone 1dffcaf1; there is no web app"
   },
   {
    "subtab": "Seven Steps",
@@ -1508,33 +1508,33 @@
    "level": "Front end (Flutter)",
    "id": "5.1",
    "title": "ONE COMPONENT AT A TIME",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step7.json"
+    "docs/build/features/FEAT-009/fe-build.json"
    ],
-   "note": "Front end step: one component per task"
+   "note": "the form was built component by component, each with its test first"
   },
   {
    "subtab": "Agent Tasks",
    "level": "Back end (selected framework)",
    "id": "6.1",
    "title": "ONE LAYER AT A TIME",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step7.json"
+    "docs/build/features/FEAT-009/be-build.json"
    ],
-   "note": "Engine step: one layer per task"
+   "note": "the engine was built layer by layer, website by website"
   },
   {
    "subtab": "Agent Tasks",
    "level": "Back end (selected framework)",
    "id": "6.2",
    "title": "THEN THE NEXT LAYER",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step7.json"
+    "docs/build/features/FEAT-009/be-build.json"
    ],
-   "note": "Engine step"
+   "note": "the next layer started on green tests"
   },
   {
    "subtab": "Agent Tasks",
@@ -1596,33 +1596,33 @@
    "level": "Common agent task errors",
    "id": "8.1",
    "title": "WHOLE FEATURE IN ONE TASK",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step7.json"
+    "docs/build/features/FEAT-009/be-build.json"
    ],
-   "note": "the task list splits by layer and component; checked as the tasks run (Engine and Front end steps)"
+   "note": "avoided: Engine and Front end were separate steps, split by website and component"
   },
   {
    "subtab": "Agent Tasks",
    "level": "Common agent task errors",
    "id": "8.2",
    "title": "LAYER SKIPPED",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/build/FEAT-009-step7.json"
+    "contracts/layer_contract.json"
    ],
-   "note": "the order repository → service → controller is in the task list; checked in the Engine step"
+   "note": "avoided: the import rules of the layers pass in every run"
   },
   {
    "subtab": "Agent Tasks",
    "level": "Common agent task errors",
    "id": "8.3",
    "title": "TASK WITHOUT A TEST",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat009_lookup.py"
+    "docs/specs/FEAT-009.md"
    ],
-   "note": "every task starts from a failing test; checked at each merge in the Engine and Front end steps"
+   "note": "avoided: every requirement names its test cases, checked by program"
   },
   {
    "subtab": "Agent Tasks",

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.29.0 |
+| Spec version | 0.30.0 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22 |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY from version 0.11.0; the Developer signs at step 6.2 |
-| Content hash | 7bd083b3d6051698ca4e9fd20a4d9f8fe560cfcbad9cab72275029c16e143063 |
+| Content hash | a41ec56bf42a32b9f30dca710963d1729b3d5e4cb87a1b99575d76e505d252ce |
 
 ## 1. Goal and non-goals
 
@@ -547,6 +547,9 @@ Known coverage gaps: none — every criterion has at least one case.
 | scrolling (form, bond list) | pass | phone 1dffcaf1, 60 Hz: 1,083 frames, median 16.7 ms, 99 of 100 under 39 ms, longest 39.1 ms (limit 100 ms) | 2026-12-24 | Claude (by hand) | — |
 | memory with a real Fetch | pass | phone 1dffcaf1: highest 227 MB since the start of the app | 2026-12-24 | Claude (by hand) | — |
 | 16,000 requests in 25 s, 3 at once, saved answers | pass | computer, Python 3.13: 0 answers with a 5xx status; 95 of 100 under 11 ms; memory between 78 and 86 MB, no growth | 2026-12-24 | Claude (by program) | — |
+| 30 minutes of use, Wi-Fi off | pass | phone 1dffcaf1, release build of f262456f, app lock on: 438 rounds of typing, clearing and scrolling in one session; memory between 106 and 119 MB, no growth; 0 crashes | 2026-12-25 | Claude (by program) | — |
+| update from 2.4.0 | pass | Android 9 emulator, release build of f262456f over a build of 2.4.0 with the same key: 57,300 rows of test data unchanged, database 1 to 2, a checked copy made first, the app lock still asks | 2026-12-25 | Claude (by program) | — |
+| app file | pass | release build of f262456f: 0 keys inside (gitleaks); 66 native files aligned to 16 KB | 2026-12-25 | Claude (by program) | — |
 | XC-31, XC-32 against India Bond Info | pass | three real bonds: unrated; quarterly 28 Jan 2027; monthly 12 Jan 2027 | 2026-12-24 | Claude (by hand) | — |
 | TC-30 | unexecuted | coming soon, by the Developer, 2026-12-25: by hand on a device after this release, issue #504; not needed for Stop 2 | — | — | — |
 
@@ -775,6 +778,7 @@ All three hold, so no deprecation window is needed.
   38. 0.27.0 · 2026-12-24 · audit E22 (Kimi and AGY): two ratings of the same day and agencies stored as "Other" hide no warning (XC-31 (7), TC-131, TC-135); lock record `docs/planning/locks/FEAT-009-v0.27.0.json`.
   39. 0.28.0 · 2026-12-24 · audit E23 (Kimi and AGY, 0 real findings): the tie of two ratings is written down; a rating without a date of an agency stored as "Other" is never replaced (XC-31 (7), TC-131, TC-135); lock record `docs/planning/locks/FEAT-009-v0.28.0.json`.
   40. 0.29.0 · 2026-12-25 · the walk with TalkBack (TC-30) comes after this release, by the Developer; lock record `docs/planning/locks/FEAT-009-v0.29.0.json`.
+  41. 0.30.0 · 2026-12-25 · results of the release build (30 minutes of use, update from 2.4.0, app file); the how-to article is written; lock record `docs/planning/locks/FEAT-009-v0.30.0.json`.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 

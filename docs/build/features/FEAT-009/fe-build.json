@@ -1,7 +1,7 @@
 {
  "id": "FEAT-009-fe-build",
  "title": "FEAT-009 — fe build checklist",
- "version": "0.1.0-dev.18+talkback-later",
+ "version": "0.1.0-dev.19+release-build-results",
  "status": "answered by Claude; Stop 1 approved by the Developer on 2026-12-24; waits for the audit",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-24",
@@ -26,10 +26,10 @@
  "work_order_step": "14 (Front end)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 198,
-  "partial": 60,
+  "pass": 200,
+  "partial": 64,
   "n/a": 168,
-  "pending": 22
+  "pending": 16
  },
  "items": [
   {
@@ -3648,11 +3648,12 @@
    "subtab": "Testing",
    "id": "4.5",
    "title": "UPGRADE TEST",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/planning/test-plan.md"
+    "docs/specs/FEAT-009.md",
+    "apps/backend/tests/test_database_upgrade.py"
    ],
-   "note": "the new version over the last release, Complete step"
+   "note": "the release build over a build of 2.4.0 on an Android 9 emulator: 57,300 rows unchanged, the lock still asks (spec §8 results, 2026-12-25)"
   },
   {
    "subtab": "Testing",
@@ -3768,11 +3769,11 @@
    "subtab": "Testing",
    "id": "6.2",
    "title": "EXIT TICKS",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "docs/planning/test-plan.md"
+    "docs/specs/FEAT-009.md"
    ],
-   "note": "proven after the Full testing step"
+   "note": "proven but for the golden images and the walk with TalkBack, issue #504"
   },
   {
    "subtab": "Build & release readiness",
@@ -4108,11 +4109,12 @@
    "subtab": "Build & release readiness",
    "id": "7.2",
    "title": "EXIT TICKS",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    ".github/workflows/release.yml"
+    "docs/specs/FEAT-009.md",
+    ".github/workflows/app-release.yml"
    ],
-   "note": "the release build, Complete step"
+   "note": "built, scanned, 16 KB, updated over 2.4.0; signed by the release workflow, Complete step"
   },
   {
    "subtab": "FE Build Gate",
@@ -4298,11 +4300,12 @@
    "subtab": "FE Build Gate",
    "id": "2.7",
    "title": "UPGRADE KEEPS DATA",
-   "status": "pending",
+   "status": "pass",
    "evidence": [
-    "docs/planning/test-plan.md"
+    "docs/specs/FEAT-009.md",
+    "apps/backend/tests/test_database_upgrade.py"
    ],
-   "note": "Complete step"
+   "note": "the release build over a build of 2.4.0 on an Android 9 emulator: 57,300 rows unchanged, the lock still asks (spec §8 results, 2026-12-25)"
   },
   {
    "subtab": "FE Build Gate",
@@ -4398,11 +4401,11 @@
    "subtab": "FE Build Gate",
    "id": "3.2",
    "title": "ACCESSIBILITY REPORT",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "docs/planning/test-plan.md"
+    "docs/specs/FEAT-009.md"
    ],
-   "note": "Full testing step"
+   "note": "the automatic checks pass; the walk with TalkBack comes after this release, by the Developer, issue #504; there is no web app"
   },
   {
    "subtab": "FE Build Gate",
@@ -4448,11 +4451,12 @@
    "subtab": "FE Build Gate",
    "id": "3.7",
    "title": "RELEASE APP SCAN HAS 0 HIGH FINDINGS",
-   "status": "pending",
+   "status": "partial",
    "evidence": [
-    "design/security/masvs-l2.csv"
+    "config/scripts/security.sh",
+    ".github/workflows/app-release.yml"
    ],
-   "note": "Complete step"
+   "note": "the release build holds 0 keys and the parts list is scanned by the release workflow; no MASTG scan of the app file yet, issue #504"
   },
   {
    "subtab": "FE Build Gate",
