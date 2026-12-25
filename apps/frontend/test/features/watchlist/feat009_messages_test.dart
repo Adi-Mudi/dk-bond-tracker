@@ -3,6 +3,7 @@ library;
 
 import 'dart:async';
 
+import 'package:app/core/widgets/glass_title.dart';
 import 'package:app/core/network/connection.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/app_text_field.dart';
@@ -295,8 +296,8 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await openAddForm(tester, engine);
-      expect(tester.getRect(find.byType(CircleAvatar)).right, width - 16);
-      expect(tester.getRect(find.text('DK Bond Alert')).left, 16);
+      expect(tester.getRect(find.byTooltip('Alerts')).right, width - 4);
+      expect(tester.getRect(find.byType(GlassTitle)).left, 12);
       expect(tester.takeException(), isNull);
     });
   }

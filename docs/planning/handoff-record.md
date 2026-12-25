@@ -57,7 +57,7 @@ Gestures (`app_essentials.html` §13, the gesture map): tap for every core flow,
 
 | # | Page | Purpose (what it shows, what the owner can do) | Features | Sensitive | Handed off |
 |---|---|---|---|---|---|
-| 1 | App frame | The same top bar and bottom bar on every page: app name, sync, eye, bell, avatar; five items to move between pages. | 9 (App shell 5, App frame 4) | yes: the eye hides amounts | — |
+| 1 | App frame | The same top bar and bottom bar on every page: app name, search, sync, eye, bell; five items to move between pages. | 9 (App shell 5, App frame 4) | yes: the eye hides amounts | — |
 | 2 | Dashboard | Shows the total of the portfolio, the payouts received and coming, and the cashflow by month; the owner opens a holding or the returns history. | 31 | yes | — |
 | 3 | Portfolio | Lists the bonds the owner holds with their payouts; the owner opens a bond, edits a payment, searches, filters and sorts. | 36 | yes | — |
 | 4 | Watchlist | Lists bonds the owner is watching; the owner adds a bond, reads the advisory, moves a bond to the portfolio or removes it. | 42 | yes | — |

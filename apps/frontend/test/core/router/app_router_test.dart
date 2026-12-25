@@ -100,6 +100,15 @@ void main() {
     expect(find.byTooltip('Hide amounts'), findsOneWidget);
   });
 
+  testWidgets('the search icon of the top bar opens Search', (tester) async {
+    await open(tester);
+    await tester.tap(find.byTooltip('Search'));
+    await tester.pumpAndSettle();
+    expect(find.text('page /search'), findsOneWidget);
+    await back(tester);
+    expect(find.text('page /dashboard'), findsOneWidget);
+  });
+
   testWidgets('every item remembers its pages; Back ends at Dashboard', (
     tester,
   ) async {

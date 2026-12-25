@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "1.5.2+ended-ratings",
+ "version": "1.5.3-dev.1+top-bar-upgrade",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -573,108 +573,113 @@
  "requirements": [
   {
    "id": "AF-A1",
-   "text": "The static top app bar SHALL be 56px with brand DK Bond Alert (bold 16px) left-aligned; page names NEVER appear in the bar.",
+   "text": "The static top app bar SHALL be 56px with the name on the left: the round DK sign and \"Bond Alert\" together in one light glass capsule. The letters SHALL play one round when the app opens or is unlocked, then one round every 30 seconds, using at most 3% of one processor core over a minute; page names NEVER appear in the bar.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/app_frame_psrs_20261130.json · board design/frontend/stitch/confirmed/app_frame/static_layout.html",
-   "rationale_status": "confirmed by the owner (front-end answer FE-D-08, 2026-12-20)",
+   "source": "docs/planning/app_frame_psrs_20261130.json · board design/frontend/stitch/confirmed/app_frame/top_bar.html · the Developer, 2026-12-25: \"Top bar: final design 6 - locked, all good\"",
+   "rationale_status": "confirmed by the owner (2026-12-25)",
    "verification_method": "inspection",
-   "changed": "2026-12-20",
+   "changed": "2026-12-25",
    "acceptance_criteria": [
     {
-     "given": "any screen",
-     "when": "top bar renders",
-     "then": "56px bar, brand left, no page title, no search field in the bar"
+     "given": "the app is open and nobody touches it",
+     "when": "one minute passes",
+     "then": "the bar is 56px with the glass name on the left and no page title; the letters close from the last, DK goes to the middle, the letters open again and the glass keeps its size; the app uses at most 3% of one core; with \"Remove animations\" on the phone nothing moves"
     }
-   ]
+   ],
+   "rationale": "the name stood twice in the bar and the sync words took much space"
   },
   {
    "id": "AF-A2",
-   "text": "The top bar SHALL be the one global bar of the final layout (design/frontend/stitch/confirmed/app_frame) on every page: app name DK Bond Alert on the left; Sync (status, FIRST) → eye-off (Toggle Hide Amounts) → Bell (badge) → Avatar (DK) on the right.",
+   "text": "The top bar SHALL be the one global bar of the final layout (design/frontend/stitch/confirmed/app_frame/top_bar.html) on every page: the name DK Bond Alert on the left; Search → Sync → eye-off (Toggle Hide Amounts) → Bell (badge) on the right. DK shows once: there is no avatar.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/app_frame_psrs_20261130.json · board design/frontend/stitch/confirmed/app_frame/static_layout.html",
-   "rationale_status": "confirmed by the owner (front-end answer FE-D-08, 2026-12-20)",
+   "source": "docs/planning/app_frame_psrs_20261130.json · board design/frontend/stitch/confirmed/app_frame/top_bar.html · the Developer, 2026-12-25: \"Top bar: final design 6 - locked, all good\"",
+   "rationale_status": "confirmed by the owner (2026-12-25)",
    "verification_method": "inspection",
-   "changed": "2026-12-20",
+   "changed": "2026-12-25",
    "acceptance_criteria": [
     {
      "given": "any page, Goals included",
      "when": "the top bar renders",
-     "then": "the right cluster is Sync → eye-off → Bell → Avatar, with the app name DK Bond Alert on the left — identical on every page"
+     "then": "the right cluster is Search → Sync → eye-off → Bell, with the name DK Bond Alert on the left — identical on every page; no avatar"
     }
-   ]
+   ],
+   "rationale": "the name stood twice in the bar and the sync words took much space"
   },
   {
    "id": "AF-A3",
-   "text": "Sync SHALL be a web-fetch control with an always-visible relative last-fetched time label (day words: just now / 2h ago / yesterday / 24h ago — never bare 'today').",
+   "text": "Sync SHALL show the age of the last successful sync as a sign on its icon, never as words in the bar: green tick under 1 hour, yellow with hours (\"3h\") from 1 hour, red with hours or days (\"14h\", \"2d\") from 12 hours.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/app_frame_psrs_20261130.json · board design/frontend/stitch/confirmed/app_frame/static_layout.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "source": "docs/planning/app_frame_psrs_20261130.json · board design/frontend/stitch/confirmed/app_frame/top_bar.html · the Developer, 2026-12-25: \"Top bar: final design 6 - locked, all good\"",
+   "rationale_status": "confirmed by the owner (2026-12-25)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-25",
    "acceptance_criteria": [
     {
-     "given": "any screen",
-     "when": "top bar renders",
-     "then": "sync control shows its last-fetched age in slate 11px beside/under the icon; label updates after each successful fetch"
+     "given": "the last sync was 20 minutes, 3 hours, 14 hours or 2 days ago",
+     "when": "the top bar renders",
+     "then": "the sign is a green tick, a yellow \"3h\", a red \"14h\" or a red \"2d\"; the full words are read aloud and show on a long press; before the first sync the icon is grey without a sign"
     }
-   ]
+   ],
+   "rationale": "the name stood twice in the bar and the sync words took much space"
   },
   {
    "id": "AF-A4",
-   "text": "Sync SHALL show states: Synced/Idle (accent #28595B + time), Syncing (rotating icon + 'Syncing…'), Success (accent + 'just now').",
+   "text": "Sync SHALL show its work by the icon: it turns while syncing; after success it shows the green tick. Until syncing is built, the button SHALL be grey, do nothing and say \"Sync, coming soon\".",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/app_frame_psrs_20261130.json · board design/frontend/stitch/confirmed/app_frame/static_layout.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "source": "docs/planning/app_frame_psrs_20261130.json · board design/frontend/stitch/confirmed/app_frame/top_bar.html · the Developer, 2026-12-25: \"Top bar: final design 6 - locked, all good\"",
+   "rationale_status": "confirmed by the owner (2026-12-25)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-25",
    "acceptance_criteria": [
     {
-     "given": "the user triggers sync",
-     "when": "fetch runs",
-     "then": "icon rotates with Syncing… label; on success icon returns to accent and time label reads just now"
+     "given": "the owner taps Sync",
+     "when": "the sync runs",
+     "then": "the icon turns and cannot be tapped again; on success the green tick shows"
     }
-   ]
+   ],
+   "rationale": "the name stood twice in the bar and the sync words took much space"
   },
   {
    "id": "AF-A5",
-   "text": "Sync SHALL turn RED (#9C3B44) on failure/stale — icon AND label with warning dot — and stay red until the next successful fetch (developer: if it crashed, red until user fetch succeeds).",
+   "text": "Sync SHALL turn red (#C62828) with a cross when a sync fails, and stay so until the next successful sync.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/app_frame_psrs_20261130.json · board design/frontend/stitch/confirmed/app_frame/static_layout.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "source": "docs/planning/app_frame_psrs_20261130.json · board design/frontend/stitch/confirmed/app_frame/top_bar.html · the Developer, 2026-12-25: \"Top bar: final design 6 - locked, all good\"",
+   "rationale_status": "confirmed by the owner (2026-12-25)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-25",
    "acceptance_criteria": [
     {
-     "given": "a fetch fails or crashes",
-     "when": "state evaluates",
-     "then": "sync icon and time label render #9C3B44 with a warning dot, showing last successful age (e.g. 24h ago) or Failed; remains red until a successful fetch resets it to accent"
+     "given": "a sync fails or crashes",
+     "when": "the state is shown",
+     "then": "the icon is red with a red cross; the words read aloud say that it failed and when the last success was; it stays until a sync succeeds"
     }
-   ]
+   ],
+   "rationale": "the name stood twice in the bar and the sync words took much space"
   },
   {
    "id": "AF-A6",
@@ -726,23 +731,23 @@
   },
   {
    "id": "AF-A8",
-   "text": "Search and filter inputs SHALL live strictly inside the Dynamic Content Zone (16px padding, 8px grid) — never in the static top bar; content scrolls beneath the bar and above the nav.",
+   "text": "Search and filter inputs SHALL live strictly inside the Dynamic Content Zone (16px padding, 8px grid) — never in the static top bar, which has only the search icon that opens the Search page; content scrolls beneath the bar and above the nav.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/app_frame_psrs_20261130.json · board design/frontend/stitch/confirmed/app_frame/static_layout.html",
-   "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/app_frame/static_layout.html",
-   "rationale_status": "derived from the source",
+   "source": "docs/planning/app_frame_psrs_20261130.json · board design/frontend/stitch/confirmed/app_frame/top_bar.html · the Developer, 2026-12-25: \"Top bar: final design 6 - locked, all good\"",
+   "rationale": "the name stood twice in the bar and the sync words took much space",
+   "rationale_status": "confirmed by the owner (2026-12-25)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-25",
    "acceptance_criteria": [
     {
      "given": "any screen",
      "when": "content renders",
-     "then": "search/filter rows sit in page content and scroll with data; top bar stays static"
+     "then": "search and filter rows sit in page content and scroll with data; a tap on the search icon opens the Search page"
     }
    ]
   },
@@ -769,24 +774,25 @@
   },
   {
    "id": "AF-A10",
-   "text": "The shell SHALL enforce the prohibited list: no navigation drawer, no duplicate tab bars, no second FAB style, no page titles in bar, no search in static bar, no web sidebar.",
+   "text": "The shell SHALL enforce the prohibited list: no navigation drawer, no duplicate tab bars, no second FAB style, no page titles in bar, no search field in static bar (the search icon is allowed), no web sidebar.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/app_frame_psrs_20261130.json · board design/frontend/stitch/confirmed/app_frame/static_layout.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "source": "docs/planning/app_frame_psrs_20261130.json · board design/frontend/stitch/confirmed/app_frame/top_bar.html · the Developer, 2026-12-25: \"Top bar: final design 6 - locked, all good\"",
+   "rationale_status": "confirmed by the owner (2026-12-25)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-25",
    "acceptance_criteria": [
     {
      "given": "the design is scanned",
      "when": "patterns are checked",
      "then": "none of the six prohibited patterns appear in the shell spec or any locked page"
     }
-   ]
+   ],
+   "rationale": "the name stood twice in the bar and the sync words took much space"
   },
   {
    "id": "AF-A11",
@@ -812,7 +818,7 @@
   },
   {
    "id": "WL-A1",
-   "text": "The global top bar (AF-A2) SHALL be shown on every Watchlist screen: app name, sync, eye-off, bell with badge, and avatar.",
+   "text": "The global top bar (AF-A2) SHALL be shown on every Watchlist screen: app name, search, sync, eye-off, and bell with badge.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
@@ -822,12 +828,12 @@
    "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "confirmed by the owner (front-end answer FE-D-08, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-20",
+   "changed": "2026-12-25",
    "acceptance_criteria": [
     {
      "given": "any app screen",
      "when": "it is opened",
-     "then": "the global top bar of AF-A2: app name DK Bond Alert, then sync → eye-off → bell with badge → avatar; exactly one eye button"
+     "then": "the global top bar of AF-A2: app name DK Bond Alert, then search → sync → eye-off → bell with badge; no avatar; exactly one eye button"
     }
    ]
   },
@@ -2333,7 +2339,7 @@
   },
   {
    "id": "PF-A1",
-   "text": "The global top bar (AF-A2) SHALL be shown on every Portfolio screen: app name, sync, eye-off, bell with badge, and avatar.",
+   "text": "The global top bar (AF-A2) SHALL be shown on every Portfolio screen: app name, search, sync, eye-off, and bell with badge.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
@@ -2343,12 +2349,12 @@
    "source": "docs/planning/portfolio_psrs_20261129.json · board design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "confirmed by the owner (front-end answer FE-D-08, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-20",
+   "changed": "2026-12-25",
    "acceptance_criteria": [
     {
      "given": "any portfolio screen",
      "when": "it is opened",
-     "then": "the global top bar of AF-A2: app name DK Bond Alert, then sync → eye-off → bell with badge → avatar; exactly one eye button"
+     "then": "the global top bar of AF-A2: app name DK Bond Alert, then search → sync → eye-off → bell with badge; no avatar; exactly one eye button"
     }
    ]
   },
@@ -3165,7 +3171,7 @@
   },
   {
    "id": "DB-A1",
-   "text": "The dashboard app shell SHALL show the global top bar (AF-A2): app name, sync, eye-off, notifications with badge, and avatar on every dashboard screen.",
+   "text": "The dashboard app shell SHALL show the global top bar (AF-A2): app name, search, sync, eye-off, and notifications with badge on every dashboard screen.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
@@ -3175,12 +3181,12 @@
    "source": "docs/planning/dashboard_psrs_20261130.json · board design/frontend/stitch/confirmed/dashboard/dashboard_all_sections.html",
    "rationale_status": "confirmed by the owner (front-end answer FE-D-08, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-20",
+   "changed": "2026-12-25",
    "acceptance_criteria": [
     {
      "given": "any dashboard screen (windows 01-04)",
      "when": "it is opened",
-     "then": "the right cluster is Sync → eye-off → Bell → Avatar, with the app name DK Bond Alert on the left — identical on every page"
+     "then": "the right cluster is Search → Sync → eye-off → Bell, with the app name DK Bond Alert on the left — identical on every page"
     }
    ]
   },
@@ -3879,12 +3885,12 @@
    "source": "docs/planning/settings_psrs_20261130.json · board design/frontend/stitch/confirmed/settings/settings_all_sections.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-12-17",
+   "changed": "2026-12-25",
    "acceptance_criteria": [
     {
      "given": "any screen with the standard top bar",
      "when": "it is rendered",
-     "then": "action cluster order is: sync → eye-off (Toggle Hide Amounts) → bell with badge → avatar; exactly ONE eye button per bar, no duplicates"
+     "then": "action cluster order is: search → sync → eye-off (Toggle Hide Amounts) → bell with badge; exactly ONE eye button per bar, no duplicates"
     },
     {
      "given": "the user taps the eye",
@@ -4343,7 +4349,7 @@
   },
   {
    "id": "AL-A1",
-   "text": "The global top bar (AF-A2) SHALL be shown on every Alerts screen: app name, sync, eye-off, bell with badge, and avatar.",
+   "text": "The global top bar (AF-A2) SHALL be shown on every Alerts screen: app name, search, sync, eye-off, and bell with badge.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
@@ -4353,12 +4359,12 @@
    "source": "docs/planning/alerts_psrs_20261130.json · board design/frontend/stitch/confirmed/alerts/alerts_all_sections.html",
    "rationale_status": "confirmed by the owner (front-end answer FE-D-08, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-20",
+   "changed": "2026-12-25",
    "acceptance_criteria": [
     {
      "given": "any alerts screen",
      "when": "it is rendered",
-     "then": "the global top bar of AF-A2: app name DK Bond Alert, then sync → eye-off → bell with badge → avatar; exactly one eye button"
+     "then": "the global top bar of AF-A2: app name DK Bond Alert, then search → sync → eye-off → bell with badge; no avatar; exactly one eye button"
     }
    ]
   },
@@ -4588,12 +4594,12 @@
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/alerts/alerts_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-25",
    "acceptance_criteria": [
     {
      "given": "advisory detail opens",
      "when": "it renders",
-     "then": "standard brand top bar (eye/sync/bell/avatar) remains; below it a sub-bar shows arrow_back + Back to Alerts; bottom nav visible with More active"
+     "then": "standard brand top bar (search/sync/eye/bell) remains; below it a sub-bar shows arrow_back + Back to Alerts; bottom nav visible with More active"
     }
    ]
   },
@@ -4708,7 +4714,7 @@
   },
   {
    "id": "SE-A1",
-   "text": "The global top bar (AF-A2) SHALL be shown on the Search screen: app name, sync, eye-off, bell with badge, and avatar.",
+   "text": "The global top bar (AF-A2) SHALL be shown on the Search screen: app name, search, sync, eye-off, and bell with badge.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
@@ -4718,12 +4724,12 @@
    "source": "docs/planning/search_psrs_20261130.json · board design/frontend/stitch/confirmed/search/search_all_sections.html",
    "rationale_status": "confirmed by the owner (front-end answer FE-D-08, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-20",
+   "changed": "2026-12-25",
    "acceptance_criteria": [
     {
      "given": "any search screen",
      "when": "it renders",
-     "then": "the global top bar of AF-A2: app name DK Bond Alert, then sync → eye-off → bell with badge → avatar; exactly one eye button"
+     "then": "the global top bar of AF-A2: app name DK Bond Alert, then search → sync → eye-off → bell with badge; no avatar; exactly one eye button"
     }
    ]
   },
@@ -5125,7 +5131,7 @@
   },
   {
    "id": "AB-A1",
-   "text": "The global top bar (AF-A2) SHALL be shown on the About screen: app name, sync, eye-off, bell with badge, and avatar.",
+   "text": "The global top bar (AF-A2) SHALL be shown on the About screen: app name, search, sync, eye-off, and bell with badge.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
@@ -5135,12 +5141,12 @@
    "source": "docs/planning/about_psrs_20261130.json · board design/frontend/stitch/confirmed/about/about_all_sections.html",
    "rationale_status": "confirmed by the owner (front-end answer FE-D-08, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-20",
+   "changed": "2026-12-25",
    "acceptance_criteria": [
     {
      "given": "any about screen",
      "when": "it renders",
-     "then": "the global top bar of AF-A2: app name DK Bond Alert, then sync → eye-off → bell with badge → avatar; exactly one eye button"
+     "then": "the global top bar of AF-A2: app name DK Bond Alert, then search → sync → eye-off → bell with badge; no avatar; exactly one eye button"
     }
    ]
   },
@@ -5474,7 +5480,7 @@
   },
   {
    "id": "GL-04",
-   "text": "The Goals screens SHALL use the global top bar (AF-A2) with the app name, sync, eye-off, bell and avatar; the page name is not shown in the bar (AF-A1) and there is no theme control (Q12).",
+   "text": "The Goals screens SHALL use the global top bar (AF-A2) with the app name, search, sync, eye-off and bell; the page name is not shown in the bar (AF-A1) and there is no theme control (Q12).",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
@@ -5484,12 +5490,12 @@
    "source": "docs/planning/goals_psrs_20261129.json · board design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
    "rationale_status": "confirmed by the owner (front-end answer FE-D-08, 2026-12-20)",
    "verification_method": "inspection",
-   "changed": "2026-12-20",
+   "changed": "2026-12-25",
    "acceptance_criteria": [
     {
      "given": "any goals main screen",
      "when": "viewed",
-     "then": "the right cluster is Sync → eye-off → Bell → Avatar, with the app name DK Bond Alert on the left — identical on every page; zero theme control in the bar"
+     "then": "the right cluster is Search → Sync → eye-off → Bell, with the app name DK Bond Alert on the left — identical on every page; zero theme control in the bar"
     }
    ]
   },
@@ -6789,7 +6795,7 @@
    "title": "AF-A1 check",
    "type": "uat",
    "steps": "1. Prepare the state described by AF-A1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "56px bar, brand left, no page title, no search field in the bar",
+   "expected": "the bar is 56px with the glass name on the left and no page title; the letters close from the last, DK goes to the middle, the letters open again and the glass keeps its size; the app uses at most 3% of one core; with \"Remove animations\" on the phone nothing moves",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -6798,7 +6804,7 @@
    "title": "AF-A2 check",
    "type": "uat",
    "steps": "1. Prepare the state described by AF-A2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "the right cluster is Sync → eye-off → Bell → Avatar, with the app name DK Bond Alert on the left — identical on every page",
+   "expected": "the right cluster is Search → Sync → eye-off → Bell, with the name DK Bond Alert on the left — identical on every page; no avatar",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -6807,7 +6813,7 @@
    "title": "AF-A3 check",
    "type": "uat",
    "steps": "1. Prepare the state described by AF-A3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "sync control shows its last-fetched age in slate 11px beside/under the icon; label updates after each successful fetch",
+   "expected": "the sign is a green tick, a yellow \"3h\", a red \"14h\" or a red \"2d\"; the full words are read aloud and show on a long press; before the first sync the icon is grey without a sign",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -6816,7 +6822,7 @@
    "title": "AF-A4 check",
    "type": "uat",
    "steps": "1. Prepare the state described by AF-A4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "icon rotates with Syncing… label; on success icon returns to accent and time label reads just now",
+   "expected": "the icon turns and cannot be tapped again; on success the green tick shows",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -6825,7 +6831,7 @@
    "title": "AF-A5 check",
    "type": "uat",
    "steps": "1. Prepare the state described by AF-A5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "sync icon and time label render #9C3B44 with a warning dot, showing last successful age (e.g. 24h ago) or Failed; remains red until a successful fetch resets it to accent",
+   "expected": "the icon is red with a red cross; the words read aloud say that it failed and when the last success was; it stays until a sync succeeds",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -6852,7 +6858,7 @@
    "title": "AF-A8 check",
    "type": "uat",
    "steps": "1. Prepare the state described by AF-A8. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "search/filter rows sit in page content and scroll with data; top bar stays static",
+   "expected": "search and filter rows sit in page content and scroll with data; a tap on the search icon opens the Search page",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -6888,7 +6894,7 @@
    "title": "Shell bar presence (WL-A1)",
    "type": "ui",
    "steps": "1. Open each of the five pages. 2. Inspect the top bar.",
-   "expected": "the global top bar of AF-A2: app name DK Bond Alert, then sync → eye-off → bell with badge → avatar; exactly one eye button",
+   "expected": "the global top bar of AF-A2: app name DK Bond Alert, then search → sync → eye-off → bell with badge; no avatar; exactly one eye button",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7509,7 +7515,7 @@
    "title": "shell check (PF-A1)",
    "type": "ui",
    "steps": "1. Prepare the state described by PF-A1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "the global top bar of AF-A2: app name DK Bond Alert, then sync → eye-off → bell with badge → avatar; exactly one eye button",
+   "expected": "the global top bar of AF-A2: app name DK Bond Alert, then search → sync → eye-off → bell with badge; no avatar; exactly one eye button",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7842,7 +7848,7 @@
    "title": "DB-A1 check",
    "type": "uat",
    "steps": "1. Prepare the state described by DB-A1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "the right cluster is Sync → eye-off → Bell → Avatar, with the app name DK Bond Alert on the left — identical on every page",
+   "expected": "the right cluster is Search → Sync → eye-off → Bell, with the app name DK Bond Alert on the left — identical on every page",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -8121,7 +8127,7 @@
    "title": "ST-A1 check",
    "type": "uat",
    "steps": "1. Prepare the state described by ST-A1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "action cluster order is: sync → eye-off (Toggle Hide Amounts) → bell with badge → avatar; exactly ONE eye button per bar, no duplicates | THEN: every amount masks to dots (or unmasks) in place; state matches the Hide amounts setting",
+   "expected": "action cluster order is: search → sync → eye-off (Toggle Hide Amounts) → bell with badge; exactly ONE eye button per bar, no duplicates | THEN: every amount masks to dots (or unmasks) in place; state matches the Hide amounts setting",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -8292,7 +8298,7 @@
    "title": "AL-A1 check",
    "type": "uat",
    "steps": "1. Prepare the state described by AL-A1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "the global top bar of AF-A2: app name DK Bond Alert, then sync → eye-off → bell with badge → avatar; exactly one eye button",
+   "expected": "the global top bar of AF-A2: app name DK Bond Alert, then search → sync → eye-off → bell with badge; no avatar; exactly one eye button",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -8382,7 +8388,7 @@
    "title": "AL-D1 check",
    "type": "uat",
    "steps": "1. Prepare the state described by AL-D1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "standard brand top bar (eye/sync/bell/avatar) remains; below it a sub-bar shows arrow_back + Back to Alerts; bottom nav visible with More active",
+   "expected": "standard brand top bar (search/sync/eye/bell) remains; below it a sub-bar shows arrow_back + Back to Alerts; bottom nav visible with More active",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -8436,7 +8442,7 @@
    "title": "SE-A1 check",
    "type": "uat",
    "steps": "1. Prepare the state described by SE-A1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "the global top bar of AF-A2: app name DK Bond Alert, then sync → eye-off → bell with badge → avatar; exactly one eye button",
+   "expected": "the global top bar of AF-A2: app name DK Bond Alert, then search → sync → eye-off → bell with badge; no avatar; exactly one eye button",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -8607,7 +8613,7 @@
    "title": "AB-A1 check",
    "type": "uat",
    "steps": "1. Prepare the state described by AB-A1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "the global top bar of AF-A2: app name DK Bond Alert, then sync → eye-off → bell with badge → avatar; exactly one eye button",
+   "expected": "the global top bar of AF-A2: app name DK Bond Alert, then search → sync → eye-off → bell with badge; no avatar; exactly one eye button",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -8751,7 +8757,7 @@
    "title": "shell check (GL-04)",
    "type": "ui",
    "steps": "1. Prepare the state described by GL-04. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "the right cluster is Sync → eye-off → Bell → Avatar, with the app name DK Bond Alert on the left — identical on every page; zero theme control in the bar",
+   "expected": "the right cluster is Search → Sync → eye-off → Bell, with the app name DK Bond Alert on the left — identical on every page; zero theme control in the bar",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -10759,6 +10765,10 @@
   {
    "date": "2026-12-25",
    "note": "FEAT-009, audit E26 (CR-028): WL-C29 added (a rating that has ended does not show); WL-C26 says that the two-year limit is for the ratings beside the shown one."
+  },
+  {
+   "date": "2026-12-25",
+   "note": "The top bar upgrade (final design 6, locked by the Developer): AF-A1 to AF-A5, AF-A8 and AF-A10 rewritten; the pages name the new order search, sync, eye, bell. The red name for an alert that is not read comes with the alerts (FEAT-232)."
   }
  ],
  "attribute_rules": {

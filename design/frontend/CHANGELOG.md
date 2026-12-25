@@ -10,3 +10,4 @@ Append-only · newest last.
 | 2026-11-29 | Watchlist all-sections re-themed + LOCKED to Nordic Mist PRIMARY via Stitch (screen `91967b25…`, md5 `936ba16a…`, content parity 381/381) | STITCH_LOCK_REGISTRY · INDEX changelog · `fe4d77c8` |
 | 2026-11-29 | docs/design/ structure created (README · foundations · guidelines · patterns · governance) | ADR-004 · `03fb19da` |
 | 2026-12-20 | Old folder links corrected in components_contract.json and guidelines/overview.md (folders renamed 2026-12-08); no design text changed | FE-D-13, the Developer 2026-12-20 |
+| 2026-12-25 | Top bar upgrade 1 added as design/frontend/stitch/confirmed/app_frame/top_bar.html: glass name, search icon, sync signs, no avatar; no older board changed | FE-D-15 · the Developer 2026-12-25 |

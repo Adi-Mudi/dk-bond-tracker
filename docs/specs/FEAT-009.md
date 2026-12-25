@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.49.0 |
+| Spec version | 0.50.0 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22 |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY from version 0.11.0; the Developer signs at step 6.2 |
-| Content hash | ed505140af07f7abfe2ab6c9c30f1478416974c73a4f771bc8ace05e3d84e6fb |
+| Content hash | 1e0e1ce9eeb4f90173ed978a88c74eb62ed7a9d2494339a25e7878ae1f6c7691 |
 
 ## 1. Goal and non-goals
 
@@ -469,7 +469,7 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | FEAT-009.TC-102 | XC-27 | positive | the More menu is open | 1. Tap Close. | the sheet is gone; the list of all bonds is proven in TC-88 | widget | feature, regression · automated | scheduled |
 | FEAT-009.TC-103 | XC-28 | positive | the add form is open | 1. Tap LEDGER. | "COMING SOON" and one sentence | widget | feature, regression · automated | scheduled |
 | FEAT-009.TC-104 | XC-29 | positive | the state reads "Found" | 1. Look at the ISIN. | it shows once, in the field, with the clear letter forms | widget | feature, regression · automated | scheduled |
-| FEAT-009.TC-105 | XC-30 | boundary | 360, 412, 800 and 1280 dp | 1. Open the page. | the round sign stands 16 dp from the right edge; no overflow | widget | feature, regression · automated | scheduled |
+| FEAT-009.TC-105 | XC-30 | boundary | 360, 412, 800 and 1280 dp | 1. Open the page. | the name starts 12 dp from the left edge and the bell ends 4 dp from the right edge; no overflow | widget | feature, regression · automated | scheduled |
 | FEAT-009.TC-106 | XC-23 | boundary | the phone says "not connected" once, then "connected" | 1. Tap Fetch for INE002Z08143. | one lookup, "Found"; no "Offline" | widget | feature, regression · automated | critical |
 | FEAT-009.TC-107 | XC-25 | boundary | the frame stands around Fetch | 1. Scroll until Fetch is half behind the tabs. 2. Scroll it away. | the frame stays below the tabs; after step 2 there is none | widget | feature, regression · automated | scheduled |
 | FEAT-009.TC-108 | XC-29 | positive | the state reads "Found"; a screen reader is on | 1. Read the page in order. | the ISIN is read once | widget | feature, regression · automated | scheduled |
@@ -596,7 +596,7 @@ Known coverage gaps: none — every criterion has at least one case.
 
 | TC | Status | Environment | Date | Tester | Defect |
 |---|---|---|---|---|---|
-| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-147, TC-149 … TC-172, TC-174 | pass | the commit of spec 0.49.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-25 | Claude (automated run) | — |
+| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-147, TC-149 … TC-172, TC-174 | pass | the commit of spec 0.50.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-25 | Claude (automated run) | — |
 | TC-32, TC-46 | pass | Android 16 emulator, profile build; the still mark of TC-32 by the widget test of XC-11 | 2026-12-24 | Claude (by hand) | — |
 | tablet size, 200 % letters, back movement, 4 GB of memory | pass | Android 16 emulator with 4 GB, 1600 × 2560 at 320 dpi, test app: every fact shows; the letters at 200 % cut the ISIN, repaired and looked at again there (TC-168); 0 crashes, 187 MB | 2026-12-25 | Claude (by hand) | — |
 | line cut and app stopped during a Fetch | pass | phone 1dffcaf1 and the Android 16 emulator: "Offline" with its message, then a new Fetch finds the bond; after a stop the app opens and fetches again | 2026-12-25 | Claude (by hand) | — |
@@ -884,6 +884,7 @@ All three hold, so no deprecation window is needed.
   58. 0.47.0 · 2026-12-25 · audit E27 (Kimi): "unrated" beside an ended rating is "Not known" (XC-42 (5), TC-171); the lock looked at on the phone; lock record `docs/planning/locks/FEAT-009-v0.47.0.json`.
   59. 0.48.0 · 2026-12-25 · audit E28 (AGY, 0 real findings): four minors repaired (XC-42 (5), XC-43 (2), TC-170, TC-171, TC-174); lock record `docs/planning/locks/FEAT-009-v0.48.0.json`.
   60. 0.49.0 · 2026-12-25 · audit E28 closed (Kimi and AGY, 0 real findings): two more wordings of a rating that still holds (TC-171); lock record `docs/planning/locks/FEAT-009-v0.49.0.json`.
+  61. 0.50.0 · 2026-12-25 · the top bar upgrade of every page (final design 6, locked by the Developer): only TC-105 changes; lock record `docs/planning/locks/FEAT-009-v0.50.0.json`.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 

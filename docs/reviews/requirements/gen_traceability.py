@@ -57,6 +57,7 @@ TEST_EXEMPT["tests/integration/test_lock_record_chain.py"] = "tests the check of
 TEST_EXEMPT["apps/frontend/test/core/widgets/start_page_test.dart"] = "tests the start and fault pages of the app shell, not one feature"
 TEST_EXEMPT["apps/frontend/test/core/theme_fonts_test.dart"] = "tests the fonts of the app theme, not a feature"
 TEST_EXEMPT["apps/frontend/test/core/widgets/app_frame_test.dart"] = "tests the frame around every page (AF-A1 to AF-A11), not one feature"
+TEST_EXEMPT["apps/frontend/test/core/widgets/glass_title_test.dart"] = "tests the moving name in the top bar of every page (AF-A1), not one feature"
 TEST_EXEMPT["apps/frontend/test/core/router/app_router_test.dart"] = "tests the bottom menu, the More sheet and Back for every page, not one feature"
 TEST_EXEMPT["apps/frontend/test/core/widgets/app_lock_test.dart"] = "tests the app lock around every page (SEC-02), not one feature"
 TEST_EXEMPT["apps/frontend/test/core/network/api_client_test.dart"] = "tests the one client of all features: time limits, repeats, errors"
