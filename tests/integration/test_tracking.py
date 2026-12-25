@@ -195,6 +195,22 @@ class Tracking(unittest.TestCase):
         self.commit("feat(watchlist): FEAT-902 the ledger opens first")
         self.assertIn("give it size M or L and a spec", self.found(start))
 
+    def test_a_commit_of_only_a_contract_file_is_looked_at(self):
+        start = self.small_feature()
+        self.change(tracking.MATRIX, "WL-C1,", "FEAT-902,apps/frontend/test/feat902_test.dart\nWL-C1,")
+        self.commit("feat(watchlist): FEAT-902 the ledger opens first")
+        for kind in ("feat", "fix"):
+            for name in ("contracts/schemas/a.json", "contracts/shared-conventions.json"):
+                before = self.git("rev-parse", "HEAD")
+                self.write(name, f"{kind}\n")
+                self.commit(f"{kind}(watchlist): FEAT-902 one more field")
+                self.assertIn("give it size M or L and a spec", self.found(before))
+        self.assertIn("changes the app and no test", self.found(start))
+        before = self.git("rev-parse", "HEAD")
+        self.write("contracts/locks/a.json", "x\n")
+        self.commit("fix(tools): a lock record")
+        self.assertEqual(self.found(before), "")
+
     def test_a_commit_that_changes_the_app_names_its_feature(self):
         start = self.git("rev-parse", "HEAD")
         for kind in ("feat", "fix", "refactor"):
