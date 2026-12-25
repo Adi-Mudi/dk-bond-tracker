@@ -17,7 +17,7 @@ INVENTORY = "docs/planning/feature-inventory.csv"
 ALIKE = 0.9
 TEST_DIRS = ("apps/backend/tests", "apps/frontend/test", "apps/frontend/integration_test", "tests")
 APP_CODE = ("apps/backend/src/", "apps/frontend/lib/", "db/on-device/", "contracts/openapi")
-NOT_SMALL = ("contracts/openapi", "db/on-device/")
+NOT_SMALL = ("contracts/", "db/on-device/")
 TEST_NAME = re.compile(
     r"^\s*(?:async\s+)?def (test_\w+)|\btest(?:Widgets)?\(\s*(?:'((?:[^'\\]|\\.)*)'|\"((?:[^\"\\]|\\.)*)\")", re.M
 )
@@ -221,12 +221,14 @@ def lost_numbers(root: Path, base: str) -> list[str]:
     ]
 
 
-def record_gap(fid: str, paths: list[str], small: set[str]) -> str:
+def record_gap(fid: str, paths: list[str], small: set[str], new: bool) -> str:
+    if fid in small and any(p.startswith(NOT_SMALL) for p in paths):
+        return f"{fid} has size S and changes the contract or the database: give it size M or L and a spec"
+    if not new:
+        return ""
     if fid not in small:
         spec = f"docs/specs/{fid}.md"
         return "" if spec in paths else f"adds to the app and does not change {spec}"
-    if any(p.startswith(NOT_SMALL) for p in paths):
-        return f"{fid} has size S and changes the contract or the database: give it size M or L and a spec"
     return "" if MATRIX in paths else f"{fid} has size S: its criterion belongs in its row of {MATRIX}"
 
 
@@ -250,8 +252,8 @@ def commit_gaps(root: Path, base: str, since: str) -> dict[str, str]:
         named = re.findall(r"FEAT-\d{3}", subject)
         if not named:
             out[f"{where}>feature"] = "changes the app and names no feature number"
-        for fid in named if kind and kind[1] == "feat" else ():
-            if gap := record_gap(fid, paths, small):
+        for fid in named if kind else ():
+            if gap := record_gap(fid, paths, small, new=kind[1] == "feat"):
                 out[f"{where}>spec"] = gap
     return out
 

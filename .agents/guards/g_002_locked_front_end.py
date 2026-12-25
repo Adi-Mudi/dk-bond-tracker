@@ -36,9 +36,14 @@ def locked(path: str, root: Path) -> bool:
 
 
 def later(old: str, new: str) -> bool:
-    """A version or a date only goes up."""
-    numbers = lambda text: [int(n) for n in re.findall(r"\d+", text)]  # noqa: E731
-    return bool(numbers(new)) and numbers(new) >= numbers(str(old))
+    """A date or a version only goes up; a release comes after its -dev.N, and the words after "+" do not count."""
+
+    def place(text: str) -> tuple[int, ...] | None:
+        m = re.match(r"(\d+)[.-](\d+)[.-](\d+)(?:-dev\.(\d+))?(?:\+|$)", text)
+        return m and (int(m[1]), int(m[2]), int(m[3]), m[4] is None, int(m[4] or 0))
+
+    before, after = place(str(old)), place(new)
+    return bool(before and after and after >= before)
 
 
 def grown(before: dict, after: dict) -> bool:
