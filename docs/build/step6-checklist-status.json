@@ -1,16 +1,16 @@
 {
  "id": "implementation-step6-checklist-status",
  "title": "Secure the pipeline: answers to the checklist",
- "version": "0.1.7-dev.1+tools-kit-2-5-788",
+ "version": "0.1.7-dev.2+tools-kit-2-5-788",
  "status": "in progress",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-22",
  "updatedOn": "2026-12-26",
  "checklist": "tools/checklists/06_implementation/11_secure-build.json",
  "counts": {
-  "pass": 111,
+  "pass": 110,
   "n/a": 33,
-  "partial": 70
+  "partial": 71
  },
  "rule": "pass = answered at the evidence; partial = owned, the note names what closes it and when (step numbers of tools/sequence/implementation-flow-checklist.json); pending = waits for the reviewers, the merge or the signature; n/a = does not apply, with the reason",
  "items": [
@@ -987,12 +987,12 @@
    "level": "Level 2 — Plan & order",
    "id": "2.8",
    "title": "UNLISTED SECRET FAILS THE PULL REQUEST",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "config/scripts/check_supply_chain.py",
     "docs/security/secrets.json"
    ],
-   "note": "check_supply_chain.py compares the secret names of the workflows, .env.example and design/backend/settings.json (the code reads secrets only through it) with secrets.json, which needs an owner and a rotation rule each; one missing fails the pull request"
+   "note": "the check compares the names and asks for owner and rotation; it does not ask for an end date; issue 503"
   },
   {
    "subtab": "Secrets",

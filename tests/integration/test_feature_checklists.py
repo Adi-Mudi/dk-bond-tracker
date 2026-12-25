@@ -51,6 +51,17 @@ def wrong_checklist(d):
     d["checklist"] = "tools/checklists/06_implementation/08_db-build.json"
 
 
+def better_answer(d):
+    r = next(r for r in d["items"] if r["status"] == "partial")
+    r["status"] = "pass"
+    d["counts"]["partial"] -= 1
+    d["counts"]["pass"] += 1
+
+
+def empty_adapted(d):
+    next(r for r in d["items"] if r["status"] == "partial")["note"] = "adapted: "
+
+
 def no_kit(d):
     del d["kit"]
 
@@ -87,7 +98,8 @@ class FeatureChecklistCheck(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stdout)
 
     def test_planted_mistakes_fail(self):
-        plants = {drop_row: "the rows of a finished feature changed", no_kit: "a finished record names its kit", cut_reason: "without a reason", bad_status: "unknown status",
+        plants = {drop_row: "the rows of a finished feature changed", no_kit: "a finished record names its kit",
+                  better_answer: "the rows of a finished feature changed", empty_adapted: "does not name the step", cut_reason: "without a reason", bad_status: "unknown status",
                   lost_evidence: "does not exist", wrong_counts: "counts are", wrong_checklist: "do not match",
                   no_subtabs: "no subtabs named", empty_pass_note: "pass without a reason",
                   pending_without_closer: "does not name the step", bad_section: "has no 'no-such-section'"}

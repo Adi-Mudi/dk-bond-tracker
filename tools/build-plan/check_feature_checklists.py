@@ -2,7 +2,7 @@ import glob, hashlib, json, os, re, sys
 
 ROOT = os.path.abspath(sys.argv[sys.argv.index("--root") + 1] if "--root" in sys.argv else os.path.join(os.path.dirname(__file__), "..", ".."))
 STATUSES = {"pass", "partial", "pending", "n/a"}
-CLOSES = re.compile(r"^adapted: |\b(step \d+|(Engine|Front end|Full testing|Complete)( and (Engine|Front end|Full testing|Complete))? steps?|Stop [12]|FEAT-\d{3}|issue #?\d+)\b|(?<!\w)#\d+\b")
+CLOSES = re.compile(r"^adapted: \S|\b(step \d+|(Engine|Front end|Full testing|Complete)( and (Engine|Front end|Full testing|Complete))? steps?|Stop [12]|FEAT-\d{3}|issue #?\d+)\b|(?<!\w)#\d+\b")
 NAMES = {
     "build-order": "tools/checklists/06_implementation/06_build-order.json",
     "contract-build": "tools/checklists/06_implementation/07_contract-build.json",
@@ -14,11 +14,11 @@ NAMES = {
 }
 
 # Finished before kit 2.5.788: these records stay as they were answered on kit 2.5.682. The number is the hash of their
-# rows, so no row can be taken out. A new feature never joins this list.
+# rows with answer, note and evidence, so nothing changes without a new number here. A new feature never joins this list.
 FINISHED_KIT = "2.5.682"
 FINISHED = {
-    "FEAT-009": "e57f1fd459ca92604385cc1fd1d3e7b34b400432307200c39c71a7d1c7daaba3",
-    "FEAT-236": "9ef8a16145f2458a8f4dde199c2487af21fe7d5d6ed394482e5ae061bb204ce7",
+    "FEAT-009": "3afd599bcbfb801fe04003457605b4869035ff964cf44ef67a9916317def0d7b",
+    "FEAT-236": "eb3b07e512827545aa8381775aa7e9b491aec473ebe33b8e4cad5e8756e2e743",
 }
 
 
@@ -116,7 +116,7 @@ def finished(problems):
         rows = []
         for f in sorted(glob.glob(os.path.join(ROOT, "docs/build/features", feature, "*.json"))):
             for r in json.load(open(f, encoding="utf-8"))["items"]:
-                rows.append([os.path.basename(f), r["subtab"], r["id"], r["title"]])
+                rows.append([os.path.basename(f), r["subtab"], r["id"], r["title"], r["status"], r["note"], r["evidence"]])
         if hashlib.sha256(json.dumps(rows, ensure_ascii=False).encode()).hexdigest() != known:
             problems.append(f"docs/build/features/{feature}: the rows of a finished feature changed")
 

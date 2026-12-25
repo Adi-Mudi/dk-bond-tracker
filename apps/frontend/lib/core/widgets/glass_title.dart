@@ -21,14 +21,25 @@ class _GlassTitleState extends State<GlassTitle> {
   int _step = TitleMove.steps;
   int _round = 0;
   bool _seen = false;
+  bool _away = false;
 
   @override
   void initState() {
     super.initState();
-    _life = AppLifecycleListener(onShow: _start, onHide: _stop);
+    _life = AppLifecycleListener(onShow: _back, onHide: _leave);
   }
 
   void _stop() => _timer?.cancel();
+
+  void _leave() {
+    _away = true;
+    _stop();
+  }
+
+  void _back() {
+    _away = false;
+    _start();
+  }
 
   void _start() {
     _round = 0;
@@ -38,11 +49,11 @@ class _GlassTitleState extends State<GlassTitle> {
   /// Few pictures a second and a long rest: every picture draws the whole screen and costs power.
   void _play() {
     _stop();
-    final move = _seen && !MediaQuery.disableAnimationsOf(context);
+    final move = _seen && !_away && !MediaQuery.disableAnimationsOf(context);
     setState(() => _step = move ? 0 : TitleMove.steps);
     if (!move) return;
     _timer = Timer.periodic(TitleMove.picture, (timer) {
-      setState(() => _step = timer.tick);
+      setState(() => _step = TitleMove.stepAt(timer.tick));
       if (_step == TitleMove.steps) _rest();
     });
   }
@@ -107,6 +118,10 @@ class TitleMove {
   static const picture = Duration(milliseconds: 70);
   static const rest = Duration(milliseconds: 27200);
   static const dangerRest = Duration(milliseconds: 2400);
+
+  /// A busy phone skips ticks, so the last step is also reached by any later tick.
+  static int stepAt(int tick) => tick < steps ? tick : steps;
+
   static const _curve = Cubic(0.35, 0, 0.2, 1);
 
   final double value;

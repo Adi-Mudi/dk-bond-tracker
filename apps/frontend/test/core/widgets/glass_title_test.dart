@@ -203,8 +203,15 @@ void main() {
         AppLifecycleState.hidden,
         AppLifecycleState.paused,
       ]);
+      final name = tester.element(find.byType(GlassTitle));
       await after(tester, round * 3);
       expect(tester.binding.hasScheduledFrame, isFalse);
+      expect(name.dirty, isFalse);
+      tester.binding.scheduleForcedFrame();
+      await show(tester, danger: true);
+      expect(tester.widget<GlassTitle>(find.byType(GlassTitle)).danger, isTrue);
+      await after(tester, 1700);
+      expect(name.dirty, isFalse);
       go([
         AppLifecycleState.hidden,
         AppLifecycleState.inactive,
@@ -256,6 +263,15 @@ void main() {
         expect(contrast, greaterThanOrEqualTo(4.5), reason: '$light');
       }
       handle.dispose();
+    },
+  );
+
+  test(
+    'FEAT-001 TC-31: a busy phone that skips ticks still ends the round',
+    () {
+      expect(TitleMove.stepAt(39), 39);
+      expect(TitleMove.stepAt(40), TitleMove.steps);
+      expect(TitleMove.stepAt(57), TitleMove.steps);
     },
   );
 }
