@@ -13,6 +13,7 @@ void main() {
   late List<bool> taps;
   late DateTime clock;
   Completer<bool>? waiting;
+  setUp(() => waiting = null);
 
   Future<bool> unlock(String reason, {required bool tapped}) async {
     asked++;
@@ -136,6 +137,23 @@ void main() {
       waiting = null;
       await closeAndOpen(tester);
       expect((asked, lock.evaluate().length), (2, 0));
+    },
+  );
+
+  testWidgets(
+    'FEAT009 XC43 TC174 the yes of an old question never opens the app',
+    (tester) async {
+      answers = [];
+      final old = waiting = Completer<bool>();
+      await open(tester);
+      final next = waiting = Completer<bool>();
+      await closeAndOpen(tester);
+      old.complete(true);
+      await tester.pumpAndSettle();
+      expect((asked, lock.evaluate().length), (2, 1));
+      next.complete(true);
+      await tester.pumpAndSettle();
+      expect(lock, findsNothing);
     },
   );
 

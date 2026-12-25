@@ -52,7 +52,7 @@ AGENCIES = (
     ("india rating", "indiaRatings"),
     ("ind-ra", "indiaRatings"),
 )
-ENDED = re.compile(r"(?<!not )(?<!no )(?<!non-)(?:withdr|suspend|discontinu)|\bWD\b", re.IGNORECASE)
+ENDED = re.compile(r"(?<!not )(?<!no )(?<!non-)(?:withdr|suspend|discontinu|\bWD\b)", re.IGNORECASE)
 LETTERS = r"(?:PP[-\s]MLD\s*)?(AAA|AA|A|BBB|BB|B|CCC|CC|C|D)([+-]?)(?![A-Z0-9])\s*(\((?:CE|SO)\))?"
 AGENCY_NAMES = (
     r"(?:\[ICRA\]|(?<![A-Z])(?:CRISIL|ICRA|CARE|ACUIT[EÉ]|IND(?:-RA)?|BWR|IVR|SMERA|FITCH)(?![A-Z]))[\s:]*"
@@ -174,7 +174,8 @@ def merge(isin: str, answers: Sequence[SourceFacts], today: dt.date) -> BondFact
     if rating:
         given_by["rating"] = source
     facts = SourceFacts(source="merged", isin=isin, **values)
-    unrated = False if rating else True if any(one.unrated and not one.ended_ratings for one in of_bond) else None
+    had_rating = any(one.ended_ratings for one in of_bond)
+    unrated = False if rating else True if any(one.unrated for one in of_bond) and not had_rating else None
     differing = differing_ratings(of_bond, rating, today) if rating else ()
     return BondFacts(facts, rating, given_by, unrated, next_interest(facts, of_bond, today), differing)
 

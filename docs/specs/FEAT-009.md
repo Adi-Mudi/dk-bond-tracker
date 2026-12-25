@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.47.0 |
+| Spec version | 0.48.0 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22 |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY from version 0.11.0; the Developer signs at step 6.2 |
-| Content hash | 2145087563cb3b62825cf1b74886a7a3ee3dbae3a827390de4b2f2342086aaab |
+| Content hash | a57a8476a768d97cb5b7254446e77c1538ba3cc76be9683a9670297ff82264a6 |
 
 ## 1. Goal and non-goals
 
@@ -534,11 +534,11 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | FEAT-009.TC-167 | XC-15 | boundary | a rate of 100 and 100.01 %; three dates with gaps at both ends of each payment cycle; 4 of 5 and 3 of 4 payments on one day | 1. Read each. | the value inside the limit counts, the one outside does not | unit | feature, regression · automated | critical |
 | FEAT-009.TC-168 | XC-30 | boundary | 320, 360, 412 and 800 dp with letters of 100, 130 and 200 %, and with 200 % the uneven way of Android 14 | 1. Type INE002Z08143, then two ISINs with the wide letters M and W, there also at 330 to 370 dp. | all 12 characters show; Fetch stands beside the field, or below it where both do not fit; no overflow | widget | feature, regression · automated | critical |
 | FEAT-009.TC-169 | XC-32 | boundary | a bond that ends today, one that pays today, two known dates, and 400 random dates | 1. Work out the next interest date. | never a past date, never more than one cycle away; the newest known date counts | unit | feature, regression · automated | critical |
-| FEAT-009.TC-170 | XC-42 | negative | "Withdrawn", "Suspended", "Rating Withdrawal", "Discontinued" and "WD" beside AA+; the saved real answer of India Bond Info with a withdrawn rating; a new rating after the end; India Bonds, CARE, CRISIL and India Ratings with an ended row beside an older or a second one | 1. Read each. | no letters; the older rating of the same agency is gone; the new rating and the other agency stay | unit | feature, regression · automated | critical |
-| FEAT-009.TC-171 | XC-42 | boundary | NSE says that the rating of CRISIL ended; other websites name an older one, one of the same day, one of a day later, one without a day, and one of CARE; the remarks "Not Withdrawn" and "No withdrawal"; a website that says "unrated" and names an ended rating | 1. Join the answers. | the older one and the one of the same day are gone and "Not known" is told; the three others stay; a rating that is not withdrawn stays; the last one is "Not known", never "Unrated" | unit | feature, regression · automated | critical |
+| FEAT-009.TC-170 | XC-42 | negative | "Withdrawn", "Suspended", "Rating Withdrawal", "Discontinued" and "WD" beside AA+; the saved real answer of India Bond Info with a withdrawn rating; a new rating after the end; India Bonds, CARE and whole documents of CRISIL and India Ratings with an ended row beside an older or a second one | 1. Read each. | no letters; the older rating of the same agency is gone; the new rating and the other agency stay | unit | feature, regression · automated | critical |
+| FEAT-009.TC-171 | XC-42 | boundary | NSE says that the rating of CRISIL ended; other websites name an older one, one of the same day, one of a day later, one without a day, and one of CARE; the remarks "Not Withdrawn" and "No withdrawal"; "unrated" of one website beside an ended rating of the same or another website | 1. Join the answers. | the older one and the one of the same day are gone and "Not known" is told; the three others stay; a rating that is not withdrawn stays; the last one is "Not known", never "Unrated" | unit | feature, regression · automated | critical |
 | FEAT-009.TC-172 | XC-42 | positive | a page of India Bonds with two agencies, whole and with the first rating missing; the names IND and Indus | 1. Read each. | each agency has its own rating; the broken page is refused as changed; IND is India Ratings, Indus is not | unit | feature, regression · automated | critical |
 | FEAT-009.TC-173 | XC-43 | positive | a phone with Android 9, 10 or 11; the app is installed | 1. Open the app. 2. Press Back after 0.7, 1.5 and 2.5 s, and when the engine runs. 3. Open it again. 4. Fetch a bond. | each time the pages show, no start fault, no crash; the bond is found | manual | feature · manual only | critical |
-| FEAT-009.TC-174 | XC-43 | negative | the app was unlocked and Android closed its page; then the same below the unlock window | 1. Open the app again. | the lock page shows and asks again | widget | feature, regression · automated | critical |
+| FEAT-009.TC-174 | XC-43 | negative | the app was unlocked and Android closed its page; then the same below the unlock window; then the old question is answered with yes | 1. Open the app again. | the lock page shows and asks again; the old answer opens nothing | widget | feature, regression · automated | critical |
 
 ### Coverage per criterion
 
@@ -596,7 +596,7 @@ Known coverage gaps: none — every criterion has at least one case.
 
 | TC | Status | Environment | Date | Tester | Defect |
 |---|---|---|---|---|---|
-| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-147, TC-149 … TC-172, TC-174 | pass | the commit of spec 0.47.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-25 | Claude (automated run) | — |
+| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-147, TC-149 … TC-172, TC-174 | pass | the commit of spec 0.48.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-25 | Claude (automated run) | — |
 | TC-32, TC-46 | pass | Android 16 emulator, profile build; the still mark of TC-32 by the widget test of XC-11 | 2026-12-24 | Claude (by hand) | — |
 | tablet size, 200 % letters, back movement, 4 GB of memory | pass | Android 16 emulator with 4 GB, 1600 × 2560 at 320 dpi, test app: every fact shows; the letters at 200 % cut the ISIN, repaired and looked at again there (TC-168); 0 crashes, 187 MB | 2026-12-25 | Claude (by hand) | — |
 | line cut and app stopped during a Fetch | pass | phone 1dffcaf1 and the Android 16 emulator: "Offline" with its message, then a new Fetch finds the bond; after a stop the app opens and fetches again | 2026-12-25 | Claude (by hand) | — |
@@ -686,6 +686,7 @@ None blocking. No question stops this spec's approval.
 | 2026-12-25 | the tech lead (Claude) for the Developer, PROVISIONAL, after audit E26 (Kimi: FAIL, 1 real finding; AGY: FAIL, 3 real findings) | A rating that has ended does not show (XC-42, WL-C29). India Bonds never gives a rating to the wrong agency. The line "Agencies differ" stays as built and its rule is written exactly (XC-41 (4), WL-C26): both auditors read the old text as "hide the line when the shown rating is old or an agency has no known name". | a withdrawn rating looked valid; hiding the line would hide a weaker rating from the owner |
 | 2026-12-25 | the tech lead (Claude) for the Developer, PROVISIONAL, after the first report of audit E27 (AGY: FAIL, 1 real finding) and a test on the phone | Every reader names a rating that has ended, India Bonds, CARE, CRISIL and India Ratings too (XC-42). The page of the app and the engine stay together as long as the app process lives (XC-43). | on Android 9 to 11, Back closes the page and the engine stays: the app opened again showed "The app could not start", because the one-time key of the engine was lost with the page |
 | 2026-12-25 | the tech lead (Claude) for the Developer, PROVISIONAL, after audit E27 (Kimi: FAIL, 1 real finding) | A website that says "unrated" and also names a rating that has ended gives "Not known", not "Unrated" (XC-42 (5)). | "Unrated" tells the owner that no agency ever rated the bond |
+| 2026-12-25 | the tech lead (Claude) for the Developer, PROVISIONAL, after audit E28 (AGY: PASS-WITH-MINORS, 0 real findings) | An ended rating on one website stops the "Unrated" of every website (XC-42 (5)); only the newest question of the lock can open the app (XC-43 (2)). | one website can say "unrated" while another one tells that the rating ended |
 
 ### Assumptions
 
@@ -880,6 +881,7 @@ All three hold, so no deprecation window is needed.
   56. 0.45.0 · 2026-12-25 · audit E26 (Kimi and AGY): a rating that has ended does not show (XC-42, TC-170 to TC-172, WL-C29, CR-028); the rule of "Agencies differ" exact (XC-41 (4), TC-163); wide letters in the ISIN (TC-168); lock record `docs/planning/locks/FEAT-009-v0.45.0.json`.
   57. 0.46.0 · 2026-12-25 · audit E27 and a test on the phone: the app opened again after Back works (XC-43, TC-173, TC-174); ended ratings of every reader (TC-170, TC-171); wide letters (TC-168); lock record `docs/planning/locks/FEAT-009-v0.46.0.json`.
   58. 0.47.0 · 2026-12-25 · audit E27 (Kimi): "unrated" beside an ended rating is "Not known" (XC-42 (5), TC-171); the lock looked at on the phone; lock record `docs/planning/locks/FEAT-009-v0.47.0.json`.
+  59. 0.48.0 · 2026-12-25 · audit E28 (AGY, 0 real findings): four minors repaired (XC-42 (5), XC-43 (2), TC-170, TC-171, TC-174); lock record `docs/planning/locks/FEAT-009-v0.48.0.json`.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 

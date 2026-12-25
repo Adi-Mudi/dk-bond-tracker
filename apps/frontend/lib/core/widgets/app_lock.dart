@@ -36,6 +36,7 @@ class AppLock extends StatefulWidget {
 class _AppLockState extends State<AppLock> with WidgetsBindingObserver {
   bool _locked = true;
   bool _asking = false;
+  int _question = 0;
   DateTime? _left;
 
   @override
@@ -63,6 +64,7 @@ class _AppLockState extends State<AppLock> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.detached) {
       _asking = false;
+      _question++;
       _left ??= widget.now();
       setState(() => _locked = true);
     }
@@ -92,6 +94,7 @@ class _AppLockState extends State<AppLock> with WidgetsBindingObserver {
   Future<void> _ask({bool tapped = false}) async {
     if (_asking || !_locked || !mounted || widget.nothingPrivate) return;
     _asking = true;
+    final question = ++_question;
     var open = false;
     try {
       open = await widget.unlock(
@@ -100,9 +103,9 @@ class _AppLockState extends State<AppLock> with WidgetsBindingObserver {
       );
     } on Exception {
       open = false; // The lock page stays, "Unlock" asks again.
-    } finally {
-      _asking = false;
     }
+    if (question != _question) return;
+    _asking = false;
     if (open && mounted) setState(() => _locked = false);
   }
 

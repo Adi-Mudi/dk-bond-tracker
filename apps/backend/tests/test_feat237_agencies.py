@@ -229,6 +229,20 @@ def test_FEAT237_the_row_of_the_bond_alone_wins_over_a_shared_row(name):
     assert (facts.coupon_percent, facts.ratings[0].grade) == (Decimal("9.50"), "AAA")
 
 
+@pytest.mark.parametrize("name", ["crisil", "indiaratings"])
+@pytest.mark.parametrize("ratings", [("CRISIL AA+ (Withdrawn)", "CRISIL AA"), ("CRISIL AA", "WD")])
+def test_FEAT009_XC42_TC170_one_ended_row_of_a_document_ends_the_rating(name, ratings):
+    file = {"crisil": "document.html", "indiaratings": "release.json"}[name]
+    head = ["ISIN", "Name", "Date of Allotment", "Coupon Rate (%)", "Maturity Date", "Rating"]
+    rows = [head, *([SHRIRAM.isin, "NCD", "01-Jan-20", "9.50", "01-Jan-31", one] for one in ratings)]
+    lines = ["".join(f"<td>{cell}</td>" for cell in row) for row in rows]
+    table = "<table>" + "".join(f"<tr>{line}</tr>" for line in lines) + "</table>"
+    page = table.encode() if name == "crisil" else json.dumps([{"annexure": table}]).encode()
+    facts, _ = ask(name, SHRIRAM, website(name, lambda one, content: page if one == file else content))
+    assert facts.ratings == ()
+    assert len(facts.ended_ratings) == 1
+
+
 def test_FEAT237_a_release_that_only_speaks_of_the_bond_is_passed_over():
     prose = json.dumps(
         [
