@@ -209,7 +209,9 @@ class _FieldAndFetch extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      final needed = MediaQuery.textScalerOf(context).scale(_letters) + _around;
+      final size = AppText.body.fontSize!;
+      final growth = MediaQuery.textScalerOf(context).scale(size) / size;
+      final needed = _letters * growth + _around;
       if (box.maxWidth < needed) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

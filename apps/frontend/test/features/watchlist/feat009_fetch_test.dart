@@ -124,6 +124,7 @@ Future<void> openAddForm(
   FakeEngine engine, {
   CompanyBonds? bonds = CompanyBonds.none,
   Future<bool> Function()? connected,
+  TextScaler? letters,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -133,9 +134,14 @@ Future<void> openAddForm(
         if (bonds != null)
           companyBondsProvider.overrideWith((ref) async => bonds),
       ],
-      child: DkBondAlertApp(
-        startEngine: () async => '0.5.1',
-        unlock: (_, {required tapped}) async => true,
+      child: Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: letters),
+          child: DkBondAlertApp(
+            startEngine: () async => '0.5.1',
+            unlock: (_, {required tapped}) async => true,
+          ),
+        ),
       ),
     ),
   );

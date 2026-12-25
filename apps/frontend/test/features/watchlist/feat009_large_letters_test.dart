@@ -9,6 +9,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'feat009_fetch_test.dart'
     show FakeEngine, answer, fetch, found, isinField, ok, openAddForm;
 
+class Android14Letters extends TextScaler {
+  const Android14Letters();
+
+  static const _sizes = [8, 10, 12, 14, 18, 20, 24, 30, 100];
+  static const _shown = [16, 20, 24, 26, 30, 34, 36, 38, 100];
+
+  @override
+  double get textScaleFactor => 2;
+
+  @override
+  double scale(double fontSize) {
+    if (fontSize <= _sizes.first) return fontSize * 2;
+    if (fontSize >= _sizes.last) return fontSize;
+    final next = _sizes.indexWhere((size) => size >= fontSize);
+    final part =
+        (fontSize - _sizes[next - 1]) / (_sizes[next] - _sizes[next - 1]);
+    return _shown[next - 1] + part * (_shown[next] - _shown[next - 1]);
+  }
+}
+
 void main() {
   late FakeEngine engine;
   setUpAll(() async {
@@ -23,16 +43,20 @@ void main() {
   });
   setUp(() => engine = FakeEngine((_) async => ok(answer(found))));
 
-  for (final (width, letters, below) in [
-    (412.0, 1.0, false),
-    (360.0, 1.0, false),
-    (412.0, 1.3, false),
-    (360.0, 1.3, true),
-    (412.0, 2.0, true),
-    (360.0, 2.0, true),
-    (320.0, 1.0, true),
-    (320.0, 2.0, true),
-    (800.0, 2.0, false),
+  for (final (width, letters, below) in const [
+    (412.0, TextScaler.noScaling, false),
+    (360.0, TextScaler.noScaling, false),
+    (412.0, TextScaler.linear(1.3), false),
+    (360.0, TextScaler.linear(1.3), true),
+    (412.0, TextScaler.linear(2), true),
+    (360.0, TextScaler.linear(2), true),
+    (320.0, TextScaler.noScaling, true),
+    (320.0, TextScaler.linear(2), true),
+    (800.0, TextScaler.linear(2), false),
+    (412.0, Android14Letters(), true),
+    (360.0, Android14Letters(), true),
+    (320.0, Android14Letters(), true),
+    (800.0, Android14Letters(), false),
   ]) {
     testWidgets('FEAT009 XC30 TC168 the whole ISIN at $width dp, $letters', (
       tester,
@@ -40,9 +64,7 @@ void main() {
       tester.view.physicalSize = Size(width, 915);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      tester.platformDispatcher.textScaleFactorTestValue = letters;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await openAddForm(tester, engine);
+      await openAddForm(tester, engine, letters: letters);
       await tester.enterText(isinField, 'INE002Z08143');
       await tester.pumpAndSettle();
       final line = tester.state<ScrollableState>(

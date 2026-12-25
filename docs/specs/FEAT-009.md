@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.43.0 |
+| Spec version | 0.44.0 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22 |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY from version 0.11.0; the Developer signs at step 6.2 |
-| Content hash | c2dadfef7e8f41ac5badbec4d886d84e431e692f583136f2394806dadbcbe5e5 |
+| Content hash | 5faf7528ef8802369d21ab502d20ea9b458767affaf0442f5f4ddbdbc2098196 |
 
 ## 1. Goal and non-goals
 
@@ -530,7 +530,7 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | FEAT-009.TC-165 | XC-41 | boundary | the agencies agree; then six different ratings with 200 % letters | 1. Tap Fetch. | no line; the line with six ratings fits | widget | feature, regression · automated | critical |
 | FEAT-009.TC-166 | XC-15 | negative | 400 random texts for each of the 11 readers of website texts, and every date form | 1. Read each text. | no reader breaks; each value is a possible one; each date form gives the same day | unit | feature, regression · automated | critical |
 | FEAT-009.TC-167 | XC-15 | boundary | a rate of 100 and 100.01 %; three dates with gaps at both ends of each payment cycle; 4 of 5 and 3 of 4 payments on one day | 1. Read each. | the value inside the limit counts, the one outside does not | unit | feature, regression · automated | critical |
-| FEAT-009.TC-168 | XC-30 | boundary | 320, 360, 412 and 800 dp with letters of 100, 130 and 200 % | 1. Type INE002Z08143. | all 12 characters show; Fetch stands beside the field, or below it where both do not fit; no overflow | widget | feature, regression · automated | critical |
+| FEAT-009.TC-168 | XC-30 | boundary | 320, 360, 412 and 800 dp with letters of 100, 130 and 200 %, and with 200 % the uneven way of Android 14 | 1. Type INE002Z08143. | all 12 characters show; Fetch stands beside the field, or below it where both do not fit; no overflow | widget | feature, regression · automated | critical |
 | FEAT-009.TC-169 | XC-32 | boundary | a bond that ends today, one that pays today, two known dates, and 400 random dates | 1. Work out the next interest date. | never a past date, never more than one cycle away; the newest known date counts | unit | feature, regression · automated | critical |
 
 ### Coverage per criterion
@@ -587,9 +587,9 @@ Known coverage gaps: none — every criterion has at least one case.
 
 | TC | Status | Environment | Date | Tester | Defect |
 |---|---|---|---|---|---|
-| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-147, TC-149 … TC-169 | pass | the commit of spec 0.43.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-25 | Claude (automated run) | — |
+| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-147, TC-149 … TC-169 | pass | the commit of spec 0.44.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-25 | Claude (automated run) | — |
 | TC-32, TC-46 | pass | Android 16 emulator, profile build; the still mark of TC-32 by the widget test of XC-11 | 2026-12-24 | Claude (by hand) | — |
-| tablet size, 200 % letters, back movement, 4 GB of memory | pass | Android 16 emulator with 4 GB, 1600 × 2560 at 320 dpi, test app: every fact shows; the letters at 200 % cut the last character of the ISIN, repaired (TC-168); 0 crashes, 187 MB | 2026-12-25 | Claude (by hand) | — |
+| tablet size, 200 % letters, back movement, 4 GB of memory | pass | Android 16 emulator with 4 GB, 1600 × 2560 at 320 dpi, test app: every fact shows; the letters at 200 % cut the ISIN, repaired and looked at again there (TC-168); 0 crashes, 187 MB | 2026-12-25 | Claude (by hand) | — |
 | line cut and app stopped during a Fetch | pass | phone 1dffcaf1 and the Android 16 emulator: "Offline" with its message, then a new Fetch finds the bond; after a stop the app opens and fetches again | 2026-12-25 | Claude (by hand) | — |
 | time of a real Fetch | pass | phone 1dffcaf1: five Fetches in 4.3 to 18.9 s, limit 30 s | 2026-12-25 | Claude (by hand) | — |
 | rules broken on purpose | pass | 155 small changes in the rules of the joined answer: the tests catch 151; the other 4 change no result | 2026-12-25 | Claude (by program) | — |
@@ -671,6 +671,7 @@ None blocking. No question stops this spec's approval.
 | 2026-12-25 | the Developer: "we have added a lot of new things that was not in the document … So we need to update all the things."; the tech lead (Claude) for the Developer, PROVISIONAL | The functions added after Stop 1 are product requirements now: WL-C15 to WL-C28 and DS-07 in the PRD, each with a test case and a row in the RTM. WL-C3, WL-C5, WL-C6, WL-C14, WL-X1 and DS-06 say what the Developer decided. The test plan has §9.1 for this feature. | the PRD, the test plan and the RTM knew only the first idea of the form |
 | 2026-12-25 | the Developer: "what if we don't have the clear PRD number … So for that we need to have the GitHub action"; the tech lead (Claude) for the Developer, PROVISIONAL | A check on every pull request (`config/scripts/check_tracking.py`, workflow `tracking-check`) refuses a function without its requirement, test case and test numbers. XC-24, XC-27 to XC-30, XC-35 and XC-37 have their requirement numbers now. | 15 functions were built before the PRD knew them |
 | 2026-12-25 | the Developer: "check fully. After that, auditor will start"; the tech lead (Claude) for the Developer, PROVISIONAL | Tests that waited for the full testing step ran. They found two faults, both repaired: a date that does not exist in a news feed stopped its reader, and 200 % letters cut the last character of the ISIN. Fetch stands below the ISIN field where both do not fit side by side; at normal letters on 360 dp and wider nothing moves. | the checklists named these tests as open |
+| 2026-12-25 | the tech lead (Claude) for the Developer, PROVISIONAL | The first repair of the cut ISIN did not work on Android 14 and newer, which enlarge small letters more than large ones. The width is now worked out from the size of the letters in the field. | seen on the Android 16 emulator; the first test used even letters |
 
 ### Assumptions
 
@@ -861,6 +862,7 @@ All three hold, so no deprecation window is needed.
   52. 0.41.0 · 2026-12-25 · The functions of this feature in the PRD, the RTM and the test plan (WL-C15 to WL-C28, DS-07); the counts of TC-38 and TC-39; lock record `docs/planning/locks/FEAT-009-v0.41.0.json`.
   53. 0.42.0 · 2026-12-25 · A check on every pull request for requirement, test case and test numbers; seven criteria got their requirement numbers; lock record `docs/planning/locks/FEAT-009-v0.42.0.json`.
   54. 0.43.0 · 2026-12-25 · Full testing round: XC-30 (3), TC-166 to TC-169, two faults repaired; lock record `docs/planning/locks/FEAT-009-v0.43.0.json`.
+  55. 0.44.0 · 2026-12-25 · TC-168 also with the letters of Android 14, the repair corrected; lock record `docs/planning/locks/FEAT-009-v0.44.0.json`.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 
