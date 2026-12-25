@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.28.0 |
+| Spec version | 0.29.0 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22 |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY from version 0.11.0; the Developer signs at step 6.2 |
-| Content hash | c8af5fe30399922ad06c19ae0126e8ae6c0c66173ee1e409c26e009d89bf0011 |
+| Content hash | 7bd083b3d6051698ca4e9fd20a4d9f8fe560cfcbad9cab72275029c16e143063 |
 
 ## 1. Goal and non-goals
 
@@ -548,7 +548,7 @@ Known coverage gaps: none — every criterion has at least one case.
 | memory with a real Fetch | pass | phone 1dffcaf1: highest 227 MB since the start of the app | 2026-12-24 | Claude (by hand) | — |
 | 16,000 requests in 25 s, 3 at once, saved answers | pass | computer, Python 3.13: 0 answers with a 5xx status; 95 of 100 under 11 ms; memory between 78 and 86 MB, no growth | 2026-12-24 | Claude (by program) | — |
 | XC-31, XC-32 against India Bond Info | pass | three real bonds: unrated; quarterly 28 Jan 2027; monthly 12 Jan 2027 | 2026-12-24 | Claude (by hand) | — |
-| TC-30 | unexecuted | on hold by the Developer, 2026-12-24; by hand on a device before Stop 2 | — | — | — |
+| TC-30 | unexecuted | coming soon, by the Developer, 2026-12-25: by hand on a device after this release, issue #504; not needed for Stop 2 | — | — | — |
 
 The traceability matrix row of FEAT-009 points to these cases; a run updates this table and the matrix in the same change. When a criterion changes, its cases are marked "reassess" here before the next sign-off.
 
@@ -598,6 +598,7 @@ None blocking. No question stops this spec's approval.
 | 2026-12-24 | the Developer: "We need to follow the checklist. We don't want to keep very vague detail or lengthy detail" | The message of a doubtful ISIN names the rule that is broken and both ways out. Red messages get an icon and the full width. One warning shows at a time, red first. | front-end checklist, Forms 3.3 (state the rule; icon and text) and Content 2.1; "App error" keeps its general text by the choice of the Developer (Content 6.1) and the check while typing stays by the choice of the Developer (Forms 3.13) |
 | 2026-12-24 | the tech lead (Claude) for the Developer, PROVISIONAL, after audit E21 (Kimi and AGY: PASS-WITH-MINORS, security PASS) | When websites disagree about a danger, the warning wins (XC-31 (7)). Before, the agency named by India Bond Info, NSDL or CDSL hid a newer "D" of another agency. Without a danger the first website in the fixed order still wins, also for the interest date. | a hidden danger costs money, a warning too much costs a second look |
 | 2026-12-24 | the tech lead (Claude) for the Developer, PROVISIONAL, after audits E22 and E23 (E23: Kimi and AGY PASS-WITH-MINORS, 0 real findings) | Of two ratings of the same day the weaker one shows, also when both are good ones. The final audit of the feature is closed. | both auditors searched more than 300,000 combinations; no danger was hidden |
+| 2026-12-25 | the Developer: "talkback add as comming soon" | The walk with TalkBack (TC-30) comes after this release and does not hold Stop 2. XC-9 stays in the spec; the automatic checks (TC-31, TC-32) stay. | the owner decides the order; until the walk is done nobody has proven by hand how the form sounds |
 
 ### Assumptions
 
@@ -773,6 +774,7 @@ All three hold, so no deprecation window is needed.
   37. 0.26.0 · 2026-12-24 · audit E21: a newer low rating of another agency and "Unsecured" of one website show; ratings CCC and CC; no next date at 0 % interest; a double slash gets 404 (XC-31, XC-32, TC-111, TC-131 to TC-134); lock record `docs/planning/locks/FEAT-009-v0.26.0.json`.
   38. 0.27.0 · 2026-12-24 · audit E22 (Kimi and AGY): two ratings of the same day and agencies stored as "Other" hide no warning (XC-31 (7), TC-131, TC-135); lock record `docs/planning/locks/FEAT-009-v0.27.0.json`.
   39. 0.28.0 · 2026-12-24 · audit E23 (Kimi and AGY, 0 real findings): the tie of two ratings is written down; a rating without a date of an agency stored as "Other" is never replaced (XC-31 (7), TC-131, TC-135); lock record `docs/planning/locks/FEAT-009-v0.28.0.json`.
+  40. 0.29.0 · 2026-12-25 · the walk with TalkBack (TC-30) comes after this release, by the Developer; lock record `docs/planning/locks/FEAT-009-v0.29.0.json`.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 
