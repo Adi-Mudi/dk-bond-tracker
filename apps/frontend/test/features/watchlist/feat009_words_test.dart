@@ -36,6 +36,7 @@ void main() {
           'A bond website asked us to wait. Try again in 45 seconds.',
       words.unratedNote:
           'No agency has rated this bond. Treat it as high risk.',
+      words.ratingUnknownNote: 'Rating not known. Tap Fetch again.',
       words.lowRatingNote: 'High risk: you may not get your money back.',
       words.unsecuredNote: 'No assets protect your money.',
       words.atMaturityNote('30 Sep 2028'):

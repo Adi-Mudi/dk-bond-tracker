@@ -213,12 +213,20 @@ class _DkBondAlertAppState extends State<DkBondAlertApp> {
                   }),
                 )
               : pages!;
-          if (noLock) return page;
-          return AppLock(
-            unlock: widget.unlock,
-            nothingPrivate: failed,
-            child: page,
-          );
+          final shown = noLock
+              ? page
+              : AppLock(
+                  unlock: widget.unlock,
+                  nothingPrivate: failed,
+                  child: page,
+                );
+          return kReleaseMode
+              ? shown
+              : Banner(
+                  message: 'TEST',
+                  location: BannerLocation.topStart,
+                  child: shown,
+                );
         },
       ),
     ),

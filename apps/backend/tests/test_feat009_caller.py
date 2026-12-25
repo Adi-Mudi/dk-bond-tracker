@@ -54,6 +54,30 @@ def test_FEAT009_a_website_that_is_down_is_a_server_error(status, calls):
     assert (failure.kind, len(site.calls)) == ("server_error", calls)
 
 
+def test_FEAT009_XC15_TC136_a_website_that_drops_the_line_for_two_seconds_still_answers(monkeypatch):
+    now = [100.0]
+    monkeypatch.setattr(client, "RETRY_S", 2.0)
+    monkeypatch.setattr(client.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(client.time, "sleep", lambda seconds: now.__setitem__(0, now[0] + seconds))
+
+    def drops_for_two_seconds(request):
+        if now[0] < 102.0:
+            raise httpx.ReadError("dropped", request=request)
+        return reply({})
+
+    for _ in range(50):
+        now[0] = 100.0
+        (status,), site = call(drops_for_two_seconds)
+        assert status == 200
+        assert now[0] <= 106.0
+        assert len(site.calls) in (2, 3)
+
+
+def test_FEAT009_XC37_TC137_a_start_leaves_no_certificate_file(tmp_path, monkeypatch):
+    monkeypatch.setattr("certifi.where", lambda: pytest.fail("this call writes a file at each start on the phone"))
+    assert Caller()
+
+
 def test_FEAT009_a_website_that_comes_back_answers():
     answers = iter([httpx.Response(503), httpx.Response(502), reply({})])
     (status,), site = call(lambda request: next(answers))

@@ -25,7 +25,7 @@ class FactBox extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FactLabel(label, auto: value != null),
+        FactLabel(label),
         const SizedBox(height: AppSpace.xs),
         Container(
           constraints: const BoxConstraints(minHeight: 36),
@@ -76,40 +76,19 @@ class FactValue extends StatelessWidget {
 }
 
 class FactLabel extends StatelessWidget {
-  const FactLabel(this.text, {required this.auto, this.risk, super.key});
+  const FactLabel(this.text, {this.risk, super.key});
 
   final String text;
-  final bool auto;
   final RiskSign? risk;
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(minHeight: AppSize.icon),
-    child: Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: AppSpace.xs,
-      children: [
-        Text(
-          text,
-          style: risk == null
-              ? AppText.micro.copyWith(color: AppColor.slate)
-              : AppText.button.copyWith(color: risk!.color),
-        ),
-        if (auto)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpace.xs),
-            decoration: BoxDecoration(
-              color: AppColor.canvas,
-              border: Border.all(color: AppColor.hairline),
-              borderRadius: BorderRadius.circular(AppSpace.xs),
-            ),
-            child: Text(
-              AppLocalizations.of(context).autoChip,
-              style: AppText.navCode.copyWith(color: AppColor.accent),
-            ),
-          ),
-      ],
+    child: Text(
+      text,
+      style: risk == null
+          ? AppText.micro.copyWith(color: AppColor.slate)
+          : AppText.button.copyWith(color: risk!.color),
     ),
   );
 }

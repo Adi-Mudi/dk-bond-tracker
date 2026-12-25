@@ -24,12 +24,6 @@ class BondFactsView extends StatelessWidget {
       ? words.cycleAtMaturity
       : (facts?.creditDay ?? facts?.nextInterest?.day)?.toString();
 
-  String _ratingNote(AppLocalizations words, RiskSign? risk) => switch (risk) {
-    RiskSign.unrated => words.unratedNote,
-    RiskSign.lowRating => words.lowRatingNote,
-    _ => '',
-  };
-
   @override
   Widget build(BuildContext context) {
     final words = AppLocalizations.of(context);
@@ -37,8 +31,6 @@ class BondFactsView extends StatelessWidget {
     final coupon = facts?.couponPercent;
     final maturity = facts?.maturityDate;
     final next = facts?.nextInterest;
-    final noRating = facts?.rating == null && (facts?.unrated ?? false);
-    final rating = facts == null ? null : ratingRisk(facts!);
     final payout = facts == null ? null : payoutRisk(facts!);
     const gap = SizedBox(height: AppSpace.s);
     return Column(
@@ -48,18 +40,7 @@ class BondFactsView extends StatelessWidget {
         _box(words.factCompany, facts?.company),
         gap,
         if (facts != null) ...[_LockedIsin(facts!.isin), gap],
-        FactPair(
-          _box(
-            words.factRating,
-            noRating ? words.unrated : facts?.rating,
-            risk: rating,
-          ),
-          _box(
-            words.factAgency,
-            noRating ? words.noAgency : words.agencyName(facts?.agency),
-          ),
-        ),
-        RiskNote(rating, _ratingNote(words, rating)),
+        _Ratings(facts),
         _GroupTitle(words.groupEconomics),
         FactPair(
           _box(words.factCoupon, coupon == null ? null : percent(coupon)),
@@ -107,6 +88,47 @@ class BondFactsView extends StatelessWidget {
         if (payout == null) Text(words.creditDayHelp, style: _help),
         gap,
         _Secured(facts),
+      ],
+    );
+  }
+}
+
+class _Ratings extends StatelessWidget {
+  const _Ratings(this.facts);
+
+  final BondFacts? facts;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = AppLocalizations.of(context);
+    final risk = facts == null ? null : ratingRisk(facts!);
+    final unrated = facts?.rating == null && (facts?.unrated ?? false);
+    final unknown = risk == RiskSign.unknownRating ? words.ratingUnknown : null;
+    final agency = unrated ? words.noAgency : words.agencyName(facts?.agency);
+    final markAgency =
+        risk == RiskSign.unrated || (unknown != null && agency == null);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FactPair(
+          FactBox(
+            label: words.factRating,
+            value: unrated ? words.unrated : facts?.rating ?? unknown,
+            fetched: facts != null,
+            risk: risk,
+          ),
+          FactBox(
+            label: words.factAgency,
+            value: agency ?? unknown,
+            fetched: facts != null,
+            risk: markAgency ? risk : null,
+          ),
+        ),
+        RiskNote(risk, switch (risk) {
+          RiskSign.unrated => words.unratedNote,
+          RiskSign.lowRating => words.lowRatingNote,
+          _ => words.ratingUnknownNote,
+        }),
       ],
     );
   }
@@ -223,7 +245,6 @@ class _Secured extends StatelessWidget {
               children: [
                 FactLabel(
                   risk == null ? words.factSecured : words.unsecured,
-                  auto: secured != null,
                   risk: risk,
                 ),
                 if (risk == null)

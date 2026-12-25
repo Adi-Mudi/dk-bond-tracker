@@ -26,6 +26,7 @@ To start again, tap the cross in the ISIN field. It clears the ISIN and the fact
 | Sign | Meaning |
 |---|---|
 | Unrated | No agency has rated this bond. Treat it as high risk. |
+| Not known | No website told the rating. Tap Fetch again before you decide. |
 | A rating of BB+ or lower | The agency sees a high risk that you lose money. |
 | Unsecured | No assets protect your money. |
 | At maturity | All interest comes when the bond ends. You get no early warning. |

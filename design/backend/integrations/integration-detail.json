@@ -2,7 +2,7 @@
   "id": "backend-integration-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 6 · Integrations — pass 2 detail (subtab 8 groups 3–14)",
-  "version": "1.4.7+twelve-websites",
+  "version": "1.4.8+longer-retry-waits",
   "stage": 6,
   "pass": 2,
   "status": "complete — all batches audited; gate PROVISIONAL (pass2-review.json); 14.2 minor re-checked in the Stage 7 round",
@@ -48,7 +48,7 @@
     "S8-L2-3.2": {
       "title": "Bounded retries",
       "status": "done",
-      "design": "At most 3 attempts per call; backoff 0.5 s × 2^(n−1) with full jitter, capped at 4 s, and never past the deadline. Retried only when the call is idempotent: GETs to sources and GitHub, the token refresh and the revoke. Gmail send is never retried inside the call — one call per outbox attempt; a failed send is left to the outbox job's own schedule (Stage 4 6.2, corrected to match under CX-S6-3), whose duplicate window is the recorded CX-S4-4 limit. Retry budget: a sync run stops calling a source after 3 failed calls to it in that run. The base and cap are interim like the timeouts of 3.1, until the SEC-20 numbers are copied in (TP3-P2).",
+      "design": "At most 3 attempts per call; backoff 2 s × 2^(n−1), capped at 4 s, of which a random part between half and all is waited, and never past the deadline (longer since 2026-12-25: a website cut the line for 2 s and three tries were over). Retried only when the call is idempotent: GETs to sources and GitHub, the token refresh and the revoke. Gmail send is never retried inside the call — one call per outbox attempt; a failed send is left to the outbox job's own schedule (Stage 4 6.2, corrected to match under CX-S6-3), whose duplicate window is the recorded CX-S4-4 limit. Retry budget: a sync run stops calling a source after 3 failed calls to it in that run. The base and cap are interim like the timeouts of 3.1, until the SEC-20 numbers are copied in (TP3-P2).",
       "evidence": [
         "layers-detail › S3-L3-6.10",
         "third-party 2_level_2.3_1_3_6_failure",

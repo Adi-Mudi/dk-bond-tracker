@@ -281,9 +281,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupTerms => 'C. STRUCTURE & TERMS';
 
   @override
-  String get autoChip => 'auto';
-
-  @override
   String get factMissing => 'not available';
 
   @override
@@ -342,6 +339,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noAgency => 'None';
+
+  @override
+  String get ratingUnknown => 'Not known';
+
+  @override
+  String get ratingUnknownNote => 'Rating not known. Tap Fetch again.';
 
   @override
   String get lowRatingNote => 'High risk: you may not get your money back.';

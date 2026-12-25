@@ -538,12 +538,6 @@ abstract class AppLocalizations {
   /// **'C. STRUCTURE & TERMS'**
   String get groupTerms;
 
-  /// Chip of a fetched fact
-  ///
-  /// In en, this message translates to:
-  /// **'auto'**
-  String get autoChip;
-
   /// Read aloud: the dash of a missing fact
   ///
   /// In en, this message translates to:
@@ -657,6 +651,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'None'**
   String get noAgency;
+
+  /// Rating and its agency, when no website gave them
+  ///
+  /// In en, this message translates to:
+  /// **'Not known'**
+  String get ratingUnknown;
+
+  /// Under Not known
+  ///
+  /// In en, this message translates to:
+  /// **'Rating not known. Tap Fetch again.'**
+  String get ratingUnknownNote;
 
   /// Under a rating of BB+ or lower
   ///

@@ -35,6 +35,14 @@ android {
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
         }
+        configureEach {
+            val isTest = name != "release"
+            manifestPlaceholders["appLabel"] = if (isTest) "TEST Bond Alert" else "DK Bond Alert"
+            if (isTest) {
+                applicationIdSuffix = ".test"
+                versionNameSuffix = "-test"
+            }
+        }
     }
 }
 

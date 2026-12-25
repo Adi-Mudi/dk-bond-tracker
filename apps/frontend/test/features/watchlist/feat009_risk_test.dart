@@ -48,6 +48,7 @@ void main() {
       final facts = BondFacts(isin: found, rating: rating, unrated: false);
       expect(ratingRisk(facts), sign, reason: rating);
     }
+    expect(ratingRisk(plain), RiskSign.unknownRating);
     expect(riskSigns(plain), isEmpty);
   });
 
@@ -81,6 +82,14 @@ void main() {
       expect(inBox('Rating', 'Unrated'), findsOne);
       expect(inBox('Rating Agency', 'None'), findsOne);
       expect(colorOf(tester, 'Unrated'), AppColor.error);
+      expect(colorOf(tester, 'None'), AppColor.error);
+      expect(
+        find.descendant(
+          of: box('Rating Agency'),
+          matching: find.byIcon(Icons.warning_amber_rounded),
+        ),
+        findsOne,
+      );
       expect(
         find.text('No agency has rated this bond. Treat it as high risk.'),
         findsOne,
@@ -106,9 +115,7 @@ void main() {
     expect(find.text('High risk: you may not get your money back.'), findsOne);
   });
 
-  testWidgets('FEAT009 XC31 TC115 a good or unknown bond has no mark', (
-    tester,
-  ) async {
+  testWidgets('FEAT009 XC31 TC115 a good bond has no mark', (tester) async {
     await show(tester, {
       'rating': 'AA',
       'unrated': false,
@@ -117,9 +124,54 @@ void main() {
     });
     expect(find.textContaining('risk'), findsNothing);
     expect(find.text('Secured bond'), findsOne);
+    expect(find.text('Not known'), findsNothing);
+  });
+
+  testWidgets('FEAT009 XC31 TC138 the agency of a rated bond has no mark', (
+    tester,
+  ) async {
+    final mark = find.descendant(
+      of: box('Rating Agency'),
+      matching: find.byIcon(Icons.warning_amber_rounded),
+    );
+    await show(tester, {'rating': 'D', 'agency': 'icra', 'unrated': false});
+    expect(inBox('Rating Agency', 'ICRA'), findsOne);
+    expect(mark, findsNothing);
+    await show(tester, {'unrated': true, 'issuerType': 'government'});
+    expect(inBox('Rating Agency', 'None'), findsOne);
+    expect(mark, findsNothing);
+  });
+
+  testWidgets('FEAT009 XC36 TC139 a silent website leaves the rating unknown', (
+    tester,
+  ) async {
+    const note = 'Rating not known. Tap Fetch again.';
     await show(tester, {});
-    expect(find.textContaining('risk'), findsNothing);
+    for (final label in ['Rating', 'Rating Agency']) {
+      expect(inBox(label, 'Not known'), findsOne, reason: label);
+      final icon = find.descendant(
+        of: box(label),
+        matching: find.byIcon(Icons.warning_amber_rounded),
+      );
+      expect(tester.widget<Icon>(icon).color, AppColor.warning);
+    }
+    expect(colorOf(tester, note), AppColor.warning);
+    expect(find.textContaining('risk sign'), findsNothing);
+    await show(tester, {'agency': 'icra'});
+    expect(inBox('Rating', 'Not known'), findsOne);
+    expect(inBox('Rating Agency', 'ICRA'), findsOne);
+    await show(tester, {'rating': 'AA', 'unrated': false});
+    expect(find.text(note), findsNothing);
+    expect(inBox('Rating Agency', '—'), findsOne);
+  });
+
+  testWidgets('FEAT009 XC36 TC140 a government bond needs no rating', (
+    tester,
+  ) async {
+    await show(tester, {'issuerType': 'government'});
     expect(inBox('Rating', '—'), findsOne);
+    expect(inBox('Rating Agency', '—'), findsOne);
+    expect(find.text('Not known'), findsNothing);
   });
 
   testWidgets('FEAT009 XC31 TC116 without an end date the words fit', (
@@ -163,6 +215,8 @@ void main() {
       'secured': false,
       'payoutCycle': 'atMaturity',
     });
+    expect(tester.takeException(), isNull);
+    await show(tester, {});
     expect(tester.takeException(), isNull);
   });
 }

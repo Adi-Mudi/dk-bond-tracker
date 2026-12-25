@@ -5,12 +5,14 @@ import email.utils
 import queue
 import re
 import secrets
+import ssl
 import threading
 import time
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
 from urllib.parse import quote
 
+import certifi
 import httpx
 
 from backend.src.features.sync.gateways.config import MAX_BYTES, Page, SourceConfig
@@ -39,6 +41,7 @@ APPROVED_HOSTS = frozenset(
 DEADLINE_S = 30.0
 CONNECT_S = 5.0
 ATTEMPTS = 3
+RETRY_S = 2.0
 REDIRECTS = 3
 COOLDOWN_S = 60
 BLOCK_S = 86_400
@@ -96,7 +99,8 @@ def is_wall(body: bytes) -> bool:
 
 class Caller:
     def __init__(self, transport: httpx.BaseTransport | None = None) -> None:
-        self._http = httpx.Client(transport=transport, follow_redirects=False, trust_env=False)
+        trusted = ssl.create_default_context(cadata=certifi.contents())
+        self._http = httpx.Client(transport=transport, verify=trusted, follow_redirects=False, trust_env=False)
         self._guard = threading.Lock()
         self._hosts: dict[str, threading.Lock] = {}
         self._calls: dict[str, collections.deque[float]] = {}
@@ -183,7 +187,8 @@ class Caller:
             self._pauses[config.code] = (time.monotonic() + seconds, refused)
 
     def _pause_before_retry(self, attempt: int, deadline: Deadline) -> None:
-        wait = secrets.SystemRandom().uniform(0, min(4.0, 0.5 * 2 ** (attempt - 1)))
+        longest = min(4.0, RETRY_S * 2 ** (attempt - 1))
+        wait = secrets.SystemRandom().uniform(longest / 2, longest)
         time.sleep(min(wait, deadline.need()))
 
     def _wait_as_told(self, config: SourceConfig, answer: Answer, waits: int, deadline: Deadline) -> None:

@@ -174,7 +174,7 @@ void main() {
     );
   });
 
-  testWidgets('FEAT009 AC1 TC1 found shows the facts with the auto chip', (
+  testWidgets('FEAT009 AC1 TC1 found shows the facts without a tag', (
     tester,
   ) async {
     await openAddForm(tester, engine);
@@ -193,8 +193,8 @@ void main() {
     expect(find.text('30 Sep 2028'), findsOneWidget);
     expect(find.text('₹\u00a0100'), findsOneWidget);
     expect(find.text('9.50'), findsOneWidget);
-    // company, face value, coupon, maturity date and issuer type came back: five auto chips
-    expect(find.text('auto'), findsNWidgets(5));
+    expect(find.text('—'), findsNWidgets(4));
+    expect(find.text('auto'), findsNothing);
   });
 
   testWidgets('FEAT009 AC1 TC2 spaces and small letters are cleaned', (
@@ -207,7 +207,7 @@ void main() {
     expect(find.text(foundLabel), findsOneWidget);
   });
 
-  testWidgets('FEAT009 AC1 TC3 a fact the source lacks shows a dash', (
+  testWidgets('FEAT009 AC1 TC3 a rating the source lacks is not known', (
     tester,
   ) async {
     await openAddForm(tester, engine);
@@ -218,12 +218,8 @@ void main() {
       matching: find.byType(FactBox),
     );
     expect(
-      find.descendant(of: rating, matching: find.text('—')),
+      find.descendant(of: rating, matching: find.text('Not known')),
       findsOneWidget,
-    );
-    expect(
-      find.descendant(of: rating, matching: find.text('auto')),
-      findsNothing,
     );
   });
 
@@ -234,7 +230,8 @@ void main() {
     await fetchIsin(tester, unknown);
     await tester.pumpAndSettle();
     expect(find.text('Not Found'), findsOneWidget);
-    expect(find.text('auto'), findsNothing);
+    expect(find.text('30 Sep 2028'), findsNothing);
+    expect(find.text('Not known'), findsNothing);
     await tester.enterText(isinField, 'INE601U07236');
     expect(find.text('INE601U07236'), findsOneWidget);
   });
@@ -661,7 +658,7 @@ void main() {
       expect(find.text(words), findsOneWidget, reason: words);
     }
     expect(find.byIcon(Icons.check_box), findsOneWidget);
-    expect(find.text('auto'), findsNWidgets(11));
+    expect(find.text('auto'), findsNothing);
     expect(find.text('—'), findsNothing);
   });
 
@@ -678,8 +675,7 @@ void main() {
     await openAddForm(tester, engine);
     await fetchIsin(tester, found);
     await tester.pumpAndSettle();
-    expect(find.text('auto'), findsNWidgets(4));
-    expect(find.text('—'), findsNWidgets(7));
+    expect(find.text('—'), findsNWidgets(5));
   });
 
   testWidgets('FEAT009 AC7 a wait without a time is 60 seconds', (
@@ -720,12 +716,10 @@ void main() {
     expect(order[4], 'A. IDENTITY');
     expect(
       order,
-      contains(
-        'Company Name auto WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED',
-      ),
+      contains('Company Name WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED'),
     );
-    expect(order, contains('Face Value (₹) auto ₹\u00a0100'));
-    expect(order, contains('Rating not available'));
+    expect(order, contains('Face Value (₹) ₹\u00a0100'));
+    expect(order, contains('Rating Not known'));
     expect(
       tester.getSemantics(find.text(foundLabel)),
       isSemantics(isLiveRegion: true),
