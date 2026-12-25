@@ -2,6 +2,7 @@
 
 | | |
 |---|---|
+| Agencies differ | Two rating agencies give one bond different ratings, both not older than two years. Shown as one line under Rating with the rating of each agency. | — | — | Agencies differ: CRISIL AA, CARE A+ | approved | user-facing | — | — | FEAT-009 XC-41 · the Developer 2026-12-25 |
 | Version | 1.4.1+bond-state-and-backup-terms · 2026-12-20 |
 | Owner | the Developer (domain expert and approver); Claude keeps it current |
 | Source | `docs/planning/glossary.csv` — edit the CSV, then run `python3 -B docs/reviews/requirements/gen_glossary.py`; this file is generated |
@@ -37,7 +38,7 @@ Status: **approved** = approved by the Developer (PROVISIONAL until the final si
 | Bond Instrument | The merged, trusted facts of one bond, identified by its ISIN; fetched, never typed by the user. | — | — | — | draft | internal | table bond_instrument | — | design/db/conceptual/glossary.json v0.2.6 (database conceptual model) |
 | Bond Position | The user's interest in one ISIN at one broker, from the day it is saved; a Watchlist Entry first, possibly a Holding later. | — | — | — | draft | internal | table bond_position | — | design/db/conceptual/glossary.json v0.2.6 (database conceptual model) |
 | Bond type | Characters 8 and 9 of a company ISIN; they stand for the kind of bond. | — | — | — | approved | user-facing | — | — | FEAT-009 XC-33 · the Developer 2026-12-24 |
-| Bond website | One of the 12 websites that Fetch asks for the facts of a bond. The database calls it Data Source. | — | — | — | approved | user-facing | — | — | FEAT-009 XC-33 · the Developer 2026-12-24 |
+| Bond website | One of the 17 websites that Fetch asks for the facts of a bond. The database calls it Data Source. | — | — | — | approved | user-facing | — | — | FEAT-009 XC-33 · the Developer 2026-12-24 |
 | BondMaster | Depository reference facts for an ISIN (coupon, rating, issuer type, payout cycle); fetched from NSDL/CDSL, never user-entered. | — | — | — | deprecated | internal | — | Bond Instrument | domain-model v1.1.0 |
 | Born-JSON | New truth documents are authored as JSON at birth; markdown survives only as loader docs (AGENTS.md, SKILL.md) and legacy migration sources. | — | — | — | draft | internal | — | — | Global Rule 17 |
 | Bounded context | A feature area of the engine that owns its own tables and rules; other areas change its data only through its service. | feature context | — | — | approved | internal | — | — | design/architecture/architecture-design.json · approved PROVISIONAL under the Developer's delegation 2026-12-17 (architecture lock) |

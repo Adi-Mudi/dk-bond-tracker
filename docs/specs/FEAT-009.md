@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.40.0 |
+| Spec version | 0.41.0 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22 |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY from version 0.11.0; the Developer signs at step 6.2 |
-| Content hash | c31d408f22d6811426ed6902a183ac2fc80ad2c7a9b32ce9c9c99e5dcb3e622f |
+| Content hash | 4e7bd3194bba55139825c661d672b3bf57e4375bc4317cb24465c092fa151ac7 |
 
 ## 1. Goal and non-goals
 
@@ -80,6 +80,8 @@ Each requirement is one behaviour, numbered inside this spec, and realised by th
 | FEAT-009.FR-026 | When rating agencies give one bond different ratings, the app shall show the rating of each agency in one line. | Must | the Developer, 2026-12-25 (FE-S-39) | no | the owner sees a weaker rating that the Rating box does not show | Draft | test | AC-1, XC-41 |
 
 Status moves Draft → Implemented → Partial → Verified only when the mapped test cases pass on a named build (§8 Results, traceability matrix). An edited requirement raises the spec version and marks its cases "reassess"; a split or merged requirement gets new numbers and the old ones are retired, never reused.
+
+**Product requirements** (PRD 1.5.2, RTM 1.5.1) of the functions added after Stop 1: FR-011 WL-C15 · FR-012 WL-C16 · FR-014 WL-C17 · FR-013 and FR-018 WL-C18 · FR-016 and FR-017 WL-C19 · FR-019 WL-C20 · FR-015 WL-C21 · FR-024 WL-C22 · FR-020 WL-C23 · FR-021 WL-C24 · FR-025 WL-C25 · FR-026 WL-C26 · FR-022 WL-C27 · FR-004 and FR-023 WL-C28 · XC-15 and XC-38 to XC-40 DS-07.
 
 ### Acceptance criteria
 
@@ -237,7 +239,7 @@ The owner types a valid ISIN that a source knows, taps Fetch, and sees "Found" w
   2. The owner taps Fetch.
   3. The app removes spaces, turns letters to capitals and checks the value against the ISIN form.
   4. The app shows "Checking" and sends one `lookupIsin` request with the nonce.
-  5. The engine asks the ten websites that give bond facts: the five bond websites at the same time, then the five rating agencies as soon as the company name is known; at most 3 attempts per source within the 30-second fetch deadline. It joins the answers into one (§9).
+  5. The engine asks the fifteen websites that give bond facts: the ten bond websites at the same time, then the five rating agencies as soon as the company name is known; at most 3 attempts per source within the 30-second fetch deadline. It joins the answers into one (§9).
   6. The app shows the answer.
 - **Finished when:** the state label reads "Found", the ISIN field shows the ISIN, and each fetched fact the source returned shows in its own box. Nothing is stored at this point; the bond is stored only when the owner saves it (FEAT-021).
 
@@ -398,8 +400,8 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | FEAT-009.TC-35 | XC-8 | negative | the fake engine answers 400 `validationError` to a lookup | 1. Type INE002Z08143. 2. Tap Fetch. | the app returns to the idle state; the field shows "The ISIN is not complete. Enter all 12 characters." | widget | feature · automated | scheduled |
 | FEAT-009.TC-36 | XC-7 | negative | the label reads "Found" for INE002Z08143 | 1. Tap the Coupon field. | Coupon stays read-only; no keyboard opens; the value is unchanged | widget | feature, regression · automated | critical |
 | FEAT-009.TC-37 | XC-1 | negative | a test copy of the source tree with one planted screen file that opens `bonds.db` | 1. Run the import-boundary check. | it reports exactly 1 violation, naming the planted file | static | regression · automated | critical |
-| FEAT-009.TC-38 | XC-15 | positive | the ten fake websites with bond facts know INE002Z08143 | 1. Look up INE002Z08143. | all ten are asked, RBI and SEBI are not; each fact is the one of the first website in the approved order; `factSources` names it | integration | feature, regression · automated | critical |
-| FEAT-009.TC-39 | XC-15 | negative | one of the ten fake websites fails; each website in turn with each of 8 faults | 1. Look up INE002Z08143. | the answer is "found" with the facts of the others, in 80 of 80 runs; the failed website is named for no fact | integration | feature, regression · automated | critical |
+| FEAT-009.TC-38 | XC-15 | positive | the fifteen fake websites with bond facts know INE002Z08143 | 1. Look up INE002Z08143. | all fifteen are asked, RBI and SEBI are not; each fact is the one of the first website in the approved order; `factSources` names it | integration | feature, regression · automated | critical |
+| FEAT-009.TC-39 | XC-15 | negative | one of the fifteen fake websites fails; each website in turn with each of 8 faults | 1. Look up INE002Z08143. | the answer is "found" with the facts of the others, in 120 of 120 runs; the failed website is named for no fact | integration | feature, regression · automated | critical |
 | FEAT-009.TC-40 | XC-15 | boundary | one fake website stays silent | 1. Look up INE002Z08143. | the answer arrives after the patience of 20 s without the silent website | integration | feature, regression · automated | critical |
 | FEAT-009.TC-41 | XC-16 | positive | the label reads "Found" for INE002Z08143 | 1. Tap the cross. 2. Type INE000A00006. 3. Tap Fetch. | after step 1 the ISIN, the facts and the label are gone and the cursor is in the field; one more lookup is sent only at step 3 | widget | feature, regression · automated | critical |
 | FEAT-009.TC-42 | XC-16 | positive | the field message shows for INE002Z08144 | 1. Tap the cross, without Fetch. | the message is gone; 0 lookups | widget | feature · automated | scheduled |
@@ -581,7 +583,7 @@ Known coverage gaps: none — every criterion has at least one case.
 
 | TC | Status | Environment | Date | Tester | Defect |
 |---|---|---|---|---|---|
-| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-147, TC-149 … TC-165 | pass | the commit of spec 0.40.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-25 | Claude (automated run) | — |
+| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-147, TC-149 … TC-165 | pass | the commit of spec 0.41.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-25 | Claude (automated run) | — |
 | TC-32, TC-46 | pass | Android 16 emulator, profile build; the still mark of TC-32 by the widget test of XC-11 | 2026-12-24 | Claude (by hand) | — |
 | TC-95 on a device | pass | phone 1dffcaf1, profile build, Wi-Fi off: "Offline" with its message | 2026-12-24 | Claude (by hand) | — |
 | drawing on a device | pass | phone 1dffcaf1, log 09:21:42.780: "Using the Impeller rendering backend (Vulkan)" | 2026-12-24 | Claude (by hand) | — |
@@ -658,6 +660,7 @@ None blocking. No question stops this spec's approval.
 | 2026-12-25 | the Developer: "we need an alternative for India bond info … because rating is most important thing"; "Yes, add." | Bond Central (bondcentral.in) is the 13th website and the backup of India Bond Info (XC-38, CR-025, ADR-0014, CR-API-21). The merge order is India Bond Info, Bond Central, NSDL, CDSL and then as before. | the Fetch no longer hangs on one website with a protection wall; Bond Central lacks part of the bonds and names one agency, so the rating agencies stay |
 | 2026-12-25 | the Developer: "Okay, add that one."; "Could you make it work India bonds"; "we need Grip, GoldenPi, EZBond … and also database contract"; the sign-in rule: the tech lead (Claude) for the Developer, PROVISIONAL | NSE gives its rating list (XC-39). India Bonds, Grip, EZBond and GoldenPi are the websites 14 to 17 (XC-40, CR-026, ADR-0015, CR-API-22). The Developer knows that the terms of India Bonds, Grip, EZBond and NSE forbid automatic reading. The login of India Bonds is respected: one bond is free, then the website is left alone. | rating is the most important fact; on 2026-12-25 the engine found a rating for 16 of 16 bonds chosen by chance without India Bonds, India Bond Info, NSDL, CDSL and CRISIL |
 | 2026-12-25 | the Developer, on the page with today and new: "that one is a good idea, add this one."; the two-year limit: the tech lead (Claude) for the Developer, PROVISIONAL | When the agencies differ, one amber line names the rating of each (FR-026, XC-41, FE-S-39, CR-API-23). A rating older than two years does not count. | the owner saw one rating and did not know of a weaker one; an old rating would give a false alarm: 20 real bonds gave none |
+| 2026-12-25 | the Developer: "we have added a lot of new things that was not in the document … So we need to update all the things."; the tech lead (Claude) for the Developer, PROVISIONAL | The functions added after Stop 1 are product requirements now: WL-C15 to WL-C28 and DS-07 in the PRD, each with a test case and a row in the RTM. WL-C3, WL-C5, WL-C6, WL-C14, WL-X1 and DS-06 say what the Developer decided. The test plan has §9.1 for this feature. | the PRD, the test plan and the RTM knew only the first idea of the form |
 
 ### Assumptions
 
@@ -845,6 +848,7 @@ All three hold, so no deprecation window is needed.
   49. 0.38.0 · 2026-12-25 · Bond Central, the 13th website and the backup of India Bond Info (XC-38, TC-150 to TC-153); lock record `docs/planning/locks/FEAT-009-v0.38.0.json`.
   50. 0.39.0 · 2026-12-25 · The rating list of NSE and four more websites, 17 in all (XC-39, XC-40, TC-154 to TC-161); lock record `docs/planning/locks/FEAT-009-v0.39.0.json`.
   51. 0.40.0 · 2026-12-25 · The line "Agencies differ" (FR-026, XC-41, TC-162 to TC-165, CR-API-23); lock record `docs/planning/locks/FEAT-009-v0.40.0.json`.
+  52. 0.41.0 · 2026-12-25 · The functions of this feature in the PRD, the RTM and the test plan (WL-C15 to WL-C28, DS-07); the counts of TC-38 and TC-39; lock record `docs/planning/locks/FEAT-009-v0.41.0.json`.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 

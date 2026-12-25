@@ -36,6 +36,8 @@ PRD = {
  "WL-F1": "-UI", "WL-F2": "CL:R ICH:R BP:U", "WL-F3": "CL:D WE:D BP:D", "WL-F4": "-UI",
  "WL-G1": "WE:R AL:R", "WL-G2": "-UI", "WL-G3": "-UI",
  "WL-H1": "-UI", "WL-H2": "-UI", "WL-H3": "-UI", "WL-H4": "BP:R", "WL-H5": "HO:R MP:R", "WL-H6": "-UI", "WL-H7": "FR:CR",
+ "WL-C15": "-UI", "WL-C16": "-UI", "WL-C17": "-UI", "WL-C18": "-UI", "WL-C19": "-UI", "WL-C20": "-UI", "WL-C21": "-UI",
+ "WL-C22": FETCH, "WL-C23": "-UI", "WL-C24": "BI:R", "WL-C25": "BI:R", "WL-C26": "BI:R", "WL-C27": "BI:R", "WL-C28": "-UI",
  "WL-X1": FETCH, "WL-X2": "BP:CU WE:CUD HO:C CL:CD", "WL-X3": "-PERF", "WL-X4": "HO:R BI:R", "WL-X5": "BP:C",
  "WL-X6": "-ASSUME", "WL-X7": "JR:CU AS:R WE:D BP:D CL:D",
  "PF-A1": TOPBAR, "PF-A2": "HO:R", "PF-A3": "-UI", "PF-A4": "FR:CR",
@@ -71,7 +73,7 @@ PRD = {
  "GL-X5": "GO:U", "GL-X6": "-ASSUME", "GL-X7": "-UI",
  "ES-1": "-UI", "ES-2": "-UI", "ES-3": "-UI", "ES-4": "-UI", "ES-5": "-UI", "AF-X1": "-UI",
  # Data Sources (CR-010): DS-01 seeded register · DS-02 excluded sites = absence · DS-03 merge by priority_rank · DS-04 cache_hours / retry · DS-05 minute_request_limit · DS-06 field_sources
- "DS-01": "DS:R", "DS-02": "-NOEXP", "DS-03": FETCH, "DS-04": "DS:RU FR:CU SS:C", "DS-05": "DS:R", "DS-06": "BI:CU SS:C",
+ "DS-01": "DS:R", "DS-02": "-NOEXP", "DS-03": FETCH, "DS-04": "DS:RU FR:CU SS:C", "DS-05": "DS:R", "DS-06": "BI:CU SS:C", "DS-07": "DS:R",
 }
 DBC = {
  "DBC-01": "IC:R BP:C WE:R HO:R", "DBC-02": "BP:RD MP:R", "DBC-03": "IC:R", "DBC-04": "AS:RU", "DBC-05": "AS:R", "DBC-06": "HO:C AS:R",

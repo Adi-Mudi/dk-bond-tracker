@@ -42,7 +42,7 @@ def engine(tmp_path_factory):
         process.wait(10)
 
 
-def test_FEAT009_the_engine_answers_generated_requests_as_the_contract_says(engine, tmp_path):
+def test_FEAT009_XC35_TC127_the_engine_answers_generated_requests_as_the_contract_says(engine, tmp_path):
     url, nonce = engine
     report = tmp_path / "report"
     chosen = [part for name in BUILT for part in ("--include-operation-id", name)]
@@ -80,7 +80,7 @@ def ask(engine, method, path, **headers):
 
 @pytest.mark.parametrize("path", [f"/watch/lookup?isin={KNOWN}", "/health"])
 @pytest.mark.parametrize("method", ["HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"])
-def test_FEAT009_a_method_outside_the_contract_is_refused(engine, method, path):
+def test_FEAT009_XC35_TC128_a_method_outside_the_contract_is_refused(engine, method, path):
     answer = ask(engine, method, path)
     assert (answer.status, answer.headers["Allow"]) == (405, "GET")
 
@@ -97,14 +97,14 @@ def test_FEAT009_a_method_outside_the_contract_is_refused(engine, method, path):
         ("application/json;q=0, text/html", 406),
     ],
 )
-def test_FEAT009_a_caller_that_takes_no_json_is_refused(engine, accept, status):
+def test_FEAT009_XC35_TC129_a_caller_that_takes_no_json_is_refused(engine, accept, status):
     answer = ask(engine, "GET", f"/watch/lookup?isin={KNOWN}", Accept=accept)
     assert answer.status == status
 
 
 @pytest.mark.parametrize("path", [f"/watch/lookup?isin={KNOWN}", "/health", "/watch/lookup?isin=x", "/unknown"])
 @pytest.mark.parametrize("key", ["right", "wrong"])
-def test_FEAT009_every_answer_has_the_safety_headers(engine, path, key):
+def test_FEAT009_XC35_TC130_every_answer_has_the_safety_headers(engine, path, key):
     answer = ask(engine, "GET", path, **({} if key == "right" else {"X-DKBT-Nonce": "wrong"}))
     safety = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY"}
     assert {name: answer.headers[name] for name in safety} == safety

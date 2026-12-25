@@ -56,14 +56,14 @@ def everyone(**changed):
     return {name: bond(name) for name in FACTS + RATERS} | changed
 
 
-def test_FEAT009_the_thirteen_websites_have_their_roles():
+def test_FEAT009_the_seventeen_websites_have_their_roles():
     first = ["indiabondinfo", "bondcentral", "indiabonds", "nsdl", "cdsl", "nse", "bse"]
     assert FACTS == [*first, "grip", "ezbond", "goldenpi"]
     assert RATERS == ["crisil", "acuite", "icra", "care", "indiaratings"]
     assert NEWS == ["rbi", "sebi"]
 
 
-def test_FEAT009_a_lookup_asks_the_ten_websites_with_bond_facts_and_gives_the_company_to_the_agencies():
+def test_FEAT009_XC15_TC38_a_lookup_asks_the_fifteen_websites_with_bond_facts_and_gives_the_company_to_the_agencies():
     service, asked = joined(everyone())
     assert service.look_up(ISIN).facts.company == "indiabondinfo Limited"
     assert sorted(asked) == sorted(FACTS + RATERS)
@@ -73,7 +73,7 @@ def test_FEAT009_a_lookup_asks_the_ten_websites_with_bond_facts_and_gives_the_co
 
 @pytest.mark.parametrize("name", FACTS + RATERS)
 @pytest.mark.parametrize("fault", [*KINDS, "bug"])
-def test_FEAT009_one_failing_website_never_stops_the_answer(name, fault):
+def test_FEAT009_XC15_TC39_one_failing_website_never_stops_the_answer(name, fault):
     failure = InvalidOperation() if fault == "bug" else SourceFailed(fault)
     service, asked = joined(everyone(**{name: failure}))
     found = service.look_up(ISIN)
@@ -112,7 +112,7 @@ def test_FEAT009_the_wait_of_the_register_is_passed_on():
     assert limited.value.retry_after == 42
 
 
-def test_FEAT009_a_silent_website_does_not_hold_the_answer(monkeypatch):
+def test_FEAT009_XC15_TC40_a_silent_website_does_not_hold_the_answer(monkeypatch):
     monkeypatch.setattr(sync, "PATIENCE_S", 0.3)
     release = threading.Event()
     service, _ = joined(everyone(crisil=lambda: release.wait(10) and None))
@@ -148,7 +148,7 @@ def test_FEAT009_websites_are_asked_at_the_same_time():
     assert service.look_up(ISIN).facts.company == "indiabondinfo Limited"
 
 
-def test_FEAT009_each_fact_comes_from_the_first_website_that_has_it():
+def test_FEAT009_XC15_TC38_each_fact_comes_from_the_first_website_that_has_it():
     found = merge(
         ISIN,
         [
