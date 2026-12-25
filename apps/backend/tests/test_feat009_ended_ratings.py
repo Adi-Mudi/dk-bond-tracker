@@ -204,3 +204,9 @@ def test_FEAT009_XC42_TC171_an_end_of_the_same_day_ends_the_rating():
 @pytest.mark.parametrize("remark", ["Not Withdrawn", "No withdrawal", "non-withdrawn"])
 def test_FEAT009_XC42_TC171_a_rating_that_is_not_withdrawn_stays(remark):
     assert grade(f"CRISIL AA+ ({remark})") == "AA+"
+
+
+def test_FEAT009_XC42_TC171_a_website_with_an_ended_rating_never_says_unrated():
+    over = SourceFacts("bondcentral", isin=ISIN, ended_ratings=(Rating("", "crisil", None, NEW),), unrated=True)
+    assert merge(ISIN, [over], TODAY).unrated is None
+    assert merge(ISIN, [SourceFacts("bondcentral", isin=ISIN, unrated=True)], TODAY).unrated is True

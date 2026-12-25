@@ -174,7 +174,7 @@ def merge(isin: str, answers: Sequence[SourceFacts], today: dt.date) -> BondFact
     if rating:
         given_by["rating"] = source
     facts = SourceFacts(source="merged", isin=isin, **values)
-    unrated = False if rating else True if any(one.unrated for one in of_bond) else None
+    unrated = False if rating else True if any(one.unrated and not one.ended_ratings for one in of_bond) else None
     differing = differing_ratings(of_bond, rating, today) if rating else ()
     return BondFacts(facts, rating, given_by, unrated, next_interest(facts, of_bond, today), differing)
 
