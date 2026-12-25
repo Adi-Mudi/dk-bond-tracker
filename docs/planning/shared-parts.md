@@ -12,7 +12,7 @@ A shared part is built once and used on two or more pages. This is the only list
 
 | # | Part | Used on | Variants | Built first | Old numbers (essentials · components · inventory) | Note |
 |---|---|---|---|---|---|---|
-| 1 | AppTopBar | every page | root | yes | E1 · – · E1, W12, G6 | built together with SyncStatus, CountBadge and InitialsAvatar, which sit inside it |
+| 1 | AppTopBar | every page | root | yes | E1 · – · E1, W12, G6 | built together with GlassTitle, SyncStatus and CountBadge, which sit inside it (FE-D-15) |
 | 2 | AppBottomBar | every page | — | yes | E2 · 34 · E2 |  |
 | 3 | AppButton | every page | primary, secondary, outline, text, destructive | yes | E8 · 10, 11, 12, 13 · E8, B6 |  |
 | 4 | AppIconButton | every page | — | yes | E15 · 14 · E15 |  |
@@ -23,7 +23,7 @@ A shared part is built once and used on two or more pages. This is the only list
 | 9 | MessageBanner | every page | info, warning, error with Try again | yes | E11 · 30, 31 · E11, KIT31, S9 |  |
 | 10 | EmptyState | every page with a list | — | yes | E12 · 32 · E12, Q9 |  |
 | 11 | BackBar | Alerts, Settings, Portfolio, Dashboard, Watchlist | with or without ⋮ menu |  | – · – · AL-SUB, D12 |  |
-| 12 | SyncStatus | every page (in AppTopBar) | idle, syncing, done, failed |  | – · – · FA1 |  |
+| 12 | SyncStatus | every page (in AppTopBar) | coming soon, never, syncing, fresh, old, very old, failed |  | – · – · FA1 |  |
 | 13 | AddButton | Dashboard, Portfolio, Watchlist, Goals | Add Bond, New goal |  | – · 15 · FAB |  |
 | 14 | DateField | Watchlist, Portfolio, Goals | — |  | – · 3 · F17 |  |
 | 15 | SelectField | Watchlist, Portfolio | — |  | – · 4 · F15 |  |
@@ -33,7 +33,7 @@ A shared part is built once and used on two or more pages. This is the only list
 | 19 | FilterChips | Dashboard, Portfolio, Alerts, Search | with counts |  | – · – · F1, D2, A1 |  |
 | 20 | TagChip | Watchlist, Portfolio, Search, Settings | tag, rating, auto / you enter, locked, coming soon |  | – · 17, 20, 21, 22 · W6, Q-YLD |  |
 | 21 | CountBadge | every page (bell, tabs) | hidden at zero |  | E20 · 24 · E20 |  |
-| 22 | InitialsAvatar | every page (in AppTopBar) | — |  | E22 · – · E22 |  |
+| 22 | InitialsAvatar | no page since 2026-12-25; the round DK sign is part of GlassTitle (FE-D-15) | — |  | E22 · – · E22 |  |
 | 23 | SettingRow | Settings, About | label, value, arrow or outside link |  | – · – · S1, B3 |  |
 | 24 | ActionStack | Dashboard (Holding Detail), Alerts (Advisory detail) | main action above a second one |  | – · – · D14, A4 |  |
 | 25 | StatCell | Dashboard, Watchlist, Goals, Portfolio | — |  | E4 · 28 · E4, D1 |  |

@@ -294,7 +294,7 @@ ID, requirement, preconditions, inputs, steps, expected result, priority (P1 to 
 | 9.13 | Faults on purpose | a source answers slowly, a source is down, the engine is stopped | the last data stays, a message with Retry, the engine restarts once; the matching local alert and log line appear (9.14) | L3, L5 |
 | 9.14 | Log lines, metrics, alerts | every new operation writes its log line and its local metric; every alert rule fires on a planted fault; no amounts, ISINs, e-mail addresses or keys in any line (NFR-OBS-003). No traces: one process on one phone. Which build's log can be read is still open (OD-OBS-1, TP-04) | 0 forbidden values; every rule fired once | L3, L5 |
 | 9.15 | Privacy | email alerts and the Google connection only after the owner turns them on, and off again; hidden amounts on every page; screenshots blocked as decided (FE-S-23); Remove leaves no trace in `bonds.db`; clearing the e-mail address and disconnecting Gmail remove them (security design, erasure). Data export and account deletion do not exist | as decided | L5 |
-| 9.16 | Phone resources | start time, memory (engine ≤ 150 MB), battery over the 30-minute soak, app size and whole-app memory (budgets still to be set, HO-NFR-05), frames while scrolling: p99 frame stall ≤ 100 ms with the full data set (NFR-CAP-003) | the numbers of the quality design; a missing budget is recorded, not invented | L5 |
+| 9.16 | Phone resources | start time, memory (engine ≤ 150 MB), battery over the 30-minute soak, processor use of the moving name (AF-A1: at most 3% of one core over a minute; measured 2.4% on 2026-12-25 with a round every 30 seconds), app size and whole-app memory (budgets still to be set, HO-NFR-05), frames while scrolling: p99 frame stall ≤ 100 ms with the full data set (NFR-CAP-003) | the numbers of the quality design; a missing budget is recorded, not invented | L5 |
 | 9.17 | Web speed | not applicable: no web pages | — | — |
 | 9.18 | Help tools tested | TalkBack, 200 % text, Switch Access, Voice Access | as 9.3 | L5 |
 | 9.19 | Usability score | no score for one person; the target is 5 of 5 journeys and the owner's yes | as 9.9 | L6 |
@@ -316,6 +316,16 @@ ID, requirement, preconditions, inputs, steps, expected result, priority (P1 to 
 | The phone | real bonds in the separate test app; then the newest real app is installed | before each hand-over |
 
 Test cases: TC-1 to TC-174 in `docs/specs/FEAT-009.md` §8. On hold by the Developer: the walk with TalkBack (TC-30, issue #504).
+
+### 9.2 The top bar of every page (FEAT-001, added 2026-12-25)
+
+| Test | How | When |
+|---|---|---|
+| Name, order, signs of sync, taps, danger | widget tests with the numbers of the spec (`glass_title_test.dart`, `app_frame_test.dart`, `app_router_test.dart`, `feat001_top_bar_rules_test.dart`) | every commit |
+| Safety | the bar uses no database, file or network and never syncs without a tap | every commit |
+| Processor use | the real app on the phone, one minute without a touch: at most 3 % of one core | by hand: before each release and after each change of the movement |
+
+Test cases: TC-1 to TC-30 in `docs/specs/FEAT-001.md` §8. On hold by the Developer: the walk with TalkBack (TC-28, issue #504).
 
 ## 10. What runs when
 

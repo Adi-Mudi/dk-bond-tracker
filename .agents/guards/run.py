@@ -176,9 +176,16 @@ def added_lines(diff: str) -> list[tuple[str, str]]:
     return out
 
 
-def change_event(root: Path, status: list[str], diff: str, message: str = "") -> dict:
+def list_texts(root: Path, paths: list[str], before: str, after: str) -> dict:
+    """The two lists of locked designs, before and after the change ("" = the staged version), for G-002."""
+    names = [p for p in paths if p.endswith(("confirmed/INDEX.json", "confirmed/STITCH_LOCK_REGISTRY.json"))]
+    return {p: {"before": git(root, "show", f"{before}:{p}", check=False), "after": git(root, "show", f"{after}:{p}", check=False)} for p in names}
+
+
+def change_event(root: Path, status: list[str], diff: str, message: str = "", before: str = "HEAD", after: str = "") -> dict:
     pick = lambda codes: [s.split("\t", 1)[1] for s in status if s[:1] in codes]  # noqa: E731
-    return {"kind": "change", "paths": pick("AM"), "new_files": pick("A"), "deleted": pick("D"), "added": added_lines(diff), "message": message}
+    return {"kind": "change", "paths": pick("AM"), "new_files": pick("A"), "deleted": pick("D"), "added": added_lines(diff), "message": message,
+            "lists": list_texts(root, pick("M"), before, after)}
 
 
 def staged(root: Path, message: str = "") -> dict:
@@ -192,7 +199,7 @@ def history(root: Path, base: str) -> list[dict]:
     for sha in git(root, "rev-list", "--no-merges", "--reverse", f"{base}..HEAD").split():
         status = git(root, "show", "--no-renames", "--name-status", "--format=", sha).splitlines()
         ev = change_event(root, status, git(root, "show", "--no-color", "--no-ext-diff", "-U0", "--format=", sha),
-                          git(root, "show", "-s", "--format=%B", sha))
+                          git(root, "show", "-s", "--format=%B", sha), f"{sha}^", sha)
         ev["commit"] = sha[:10]
         ev["author"] = git(root, "show", "-s", "--format=%an", sha).strip()
         events.append(ev)
@@ -200,7 +207,8 @@ def history(root: Path, base: str) -> list[dict]:
     if merges:   # a merge commit can carry its own lines: check the whole tree change once, with every message
         status = git(root, "diff", "--no-renames", "--name-status", f"{base}...HEAD").splitlines()
         msgs = "\n".join(git(root, "show", "-s", "--format=%B", s) for s in git(root, "rev-list", f"{base}..HEAD").split())
-        ev = change_event(root, status, git(root, "diff", "--no-color", "--no-ext-diff", "-U0", f"{base}...HEAD"), msgs)
+        ev = change_event(root, status, git(root, "diff", "--no-color", "--no-ext-diff", "-U0", f"{base}...HEAD"), msgs,
+                          git(root, "merge-base", base, "HEAD").strip(), "HEAD")
         ev["commit"] = "whole change (" + ", ".join(m[:10] for m in merges) + " merged)"
         events.append(ev)
     return events

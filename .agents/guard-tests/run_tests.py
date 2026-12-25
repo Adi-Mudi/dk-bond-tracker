@@ -20,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -110,7 +111,24 @@ def adapter_problems() -> list[str]:
     return out
 
 
+def case_problems(item: tuple[str, str, dict]) -> list[str]:
+    name, gid, case = item
+    out = []
+    rc, err = replay(case, None)
+    if case["kind"] == "fail":
+        if rc != 1 or gid not in err:
+            out.append(f"{name}: expected a block by {gid}, got exit {rc}: {err.strip()[:200]}")
+        elif case.get("expect_text") and case["expect_text"] not in err:
+            out.append(f"{name}: the reason lacks '{case['expect_text']}'")
+        if gid in replay(case, gid)[1]:
+            out.append(f"{name}: still blocked by {gid} with {gid} removed")
+    elif gid in err:
+        out.append(f"{name}: an allowed action was blocked: {err.strip()[:200]}")
+    return out
+
+
 def main() -> int:
+    todo: list[tuple[str, str, dict]] = []
     pin, failures, count, start = "--pin" in sys.argv, register_problems() + adapter_problems(), len(ADAPTER_CASES), time.monotonic()
     for f in sorted(HERE.glob("G-[0-9][0-9][0-9].json")):
         doc = json.loads(f.read_text(encoding="utf-8"))
@@ -126,19 +144,11 @@ def main() -> int:
             if case.get("sha256") != case_hash(case):
                 failures.append(f"{name}: the case changed without the AI owner's re-pin")
                 continue
-            rc, err = replay(case, None)
-            if case["kind"] == "fail":
-                if rc != 1 or gid not in err:
-                    failures.append(f"{name}: expected a block by {gid}, got exit {rc}: {err.strip()[:200]}")
-                elif case.get("expect_text") and case["expect_text"] not in err:
-                    failures.append(f"{name}: the reason lacks '{case['expect_text']}'")
-                rc2, err2 = replay(case, gid)
-                if gid in err2:
-                    failures.append(f"{name}: still blocked by {gid} with {gid} removed")
-            elif gid in err:
-                failures.append(f"{name}: an allowed action was blocked: {err.strip()[:200]}")
+            todo.append((name, gid, case))
         if pin:
             f.write_text(json.dumps(doc, indent=1, ensure_ascii=True).replace("ghp_", "gh\\u0070_") + "\n", encoding="utf-8")
+    with ThreadPoolExecutor(4) as pool:   # each case is its own process; four at once keep the suite under its limit
+        failures += [x for found in pool.map(case_problems, todo) for x in found]
     took = time.monotonic() - start
     for x in failures:
         print("FAIL", x)

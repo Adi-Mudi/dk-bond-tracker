@@ -87,17 +87,29 @@ void main() {
     expect(selected(tester), 0);
   });
 
-  testWidgets('the bell opens Alerts and the eye shows the amounts', (
+  testWidgets(
+    'FEAT-001 TC-20: the bell opens Alerts and the eye shows the amounts',
+    (tester) async {
+      await open(tester);
+      await tester.tap(find.byTooltip('Show amounts'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Hide amounts'), findsOneWidget);
+      await tester.tap(find.byTooltip('Alerts'));
+      await tester.pumpAndSettle();
+      expect(find.text('page /alerts'), findsOneWidget);
+      expect(find.byTooltip('Hide amounts'), findsOneWidget);
+    },
+  );
+
+  testWidgets('FEAT-001 TC-19: the search icon of the top bar opens Search', (
     tester,
   ) async {
     await open(tester);
-    await tester.tap(find.byTooltip('Show amounts'));
+    await tester.tap(find.byTooltip('Search'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Hide amounts'), findsOneWidget);
-    await tester.tap(find.byTooltip('Alerts'));
-    await tester.pumpAndSettle();
-    expect(find.text('page /alerts'), findsOneWidget);
-    expect(find.byTooltip('Hide amounts'), findsOneWidget);
+    expect(find.text('page /search'), findsOneWidget);
+    await back(tester);
+    expect(find.text('page /dashboard'), findsOneWidget);
   });
 
   testWidgets('every item remembers its pages; Back ends at Dashboard', (
