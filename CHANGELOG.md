@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.5.1] - 2026-12-25 — 2.5.1+feat-009-the-release-renews-its
+
+### Fixed
+
+- ci: FEAT-009 the release renews its generated lists (7c4cb471)
+
 ## [2.5.0] - 2026-12-25 — 2.5.0+feat-009-one-line-when-rating
 
 ### Added
