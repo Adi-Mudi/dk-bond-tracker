@@ -2,15 +2,15 @@
   "id": "backend_service_layer_plan",
   "kind": "backend_design_service_plan",
   "title": "Service layer plan — functions, own tables, projections, called services and gateways per service",
-  "version": "2.2.3+first-start-full-contract",
+  "version": "2.2.4+twelve-websites",
   "status": "draft",
   "stage": 1,
   "generated_by": "tools/be-design/gen_plans.py",
   "sources": [
-    "contracts/openapi.yaml v0.5.1",
+    "contracts/openapi.yaml v0.6.0",
     "design/db/coverage/crud-matrix.csv",
     "docs/planning/feature-inventory.html",
-    "design/backend/layers/layers.json 2.2.1+files-moved-to-the-new-folder-plan"
+    "design/backend/layers/layers.json 2.2.2+twelve-websites"
   ],
   "rules": [
     "A service is the only place for business rules; it never builds SQL and never opens a network connection itself.",
@@ -433,7 +433,7 @@
       "door": "app.py start-up (composition root) → MaintenanceService",
       "calls": [
         "legacy import (features/maintenance/legacy_import.py: the old app's file, one transaction, before the migrations; FEAT-236 FR-003…FR-012)",
-        "SyncService (seed the 11 Data Sources)",
+        "SyncService (seed the 17 Data Sources)",
         "SettingsService (default settings)",
         "AboutService (update_check row)"
       ],
@@ -459,7 +459,7 @@
       ],
       "transaction": "the import: one write transaction over bonds.new.db with the count and paise check before COMMIT; the starting rows: data_source seed by INSERT … ON CONFLICT (source_code) DO NOTHING, app_settings and update_check by INSERT … WHERE NOT EXISTS inside BEGIN IMMEDIATE; no outside call",
       "side_effects": [
-        "calls the legacy import, SyncService (seed the 11 Data Sources), SettingsService (default settings), AboutService (update_check row)",
+        "calls the legacy import, SyncService (seed the 17 Data Sources), SettingsService (default settings), AboutService (update_check row)",
         "files: deletes a left-over bonds.new.db, renames bonds.db to legacy-bonds.db and bonds.new.db to bonds.db (a second start finishes a half-done rename)",
         "removes every old Google key (gmail_*) from legacy-bonds.db with secure_delete and VACUUM",
         "writes one Alert per old row that does not fit (FR-006) and one per bought bond brought over as a Watchlist Entry for a missing detail (FR-007)",

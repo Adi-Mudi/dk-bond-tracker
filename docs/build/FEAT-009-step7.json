@@ -1,0 +1,245 @@
+{
+ "id": "FEAT-009-step7",
+ "title": "FEAT-009 ISIN lookup + Fetch — step 7, Make the feature ready",
+ "version": "0.1.0-dev.5+twelve-websites",
+ "status": "7.1 to 7.6 pass; 7.7 partial: the AI gates wait for the Developer's signature (as for FEAT-236)",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-23",
+ "updatedOn": "2026-12-23",
+ "flow": "tools/implementation-flow-checklist.json step 7 (part B, one copy per feature)",
+ "feature": "FEAT-009",
+ "spec": "docs/specs/FEAT-009.md",
+ "rtm_row": "FEAT-009",
+ "size": "M (PROVISIONAL, Claude for the Developer 2026-12-23): one engine route with one source behind the shared gateway, one form part with six states; the inventory keeps '—' until OQ-12",
+ "walkthrough": {
+  "date": "2026-12-23",
+  "by": "Claude (builder and tech lead), for the Developer",
+  "read": "spec 0.9.3 §1–§13 against contract 0.5.1, the locked watchlist board, the integration design (S8-L2-3.4, 3.10 to 3.13, 3.17), the event catalog and the old app's NSDL reader (legacy/src/bond_master/nsdl.py, reference only)",
+  "found": [
+   "contract: lookupIsin and createBond are unchanged since 0.4.3 (the spec named 0.4.3) — §12 now names 0.5.1",
+   "the example ISINs follow FE-D-14 already (spec 0.9.3)",
+   "only FEAT-009 and FEAT-236 have specs; the merge of several sources is FEAT-237's (feature inventory) — decision 1",
+   "the contract says isinLocked turns true on applyLookup (FEAT-012) — decision 2",
+   "createBond is FEAT-021's route — decision 3",
+   "the app's API client does not yet re-read the nonce after a 401 (FR-007) — a task of slice 2",
+   "the engine has no source gateway yet — slice 1 builds the shared one that later features reuse"
+  ],
+  "decisions": "spec §9, three rows of 2026-12-23 (PROVISIONAL)",
+  "open": "spec §13 readiness line: OQ-13 at the release; FE-S-01 and FE-D-01 at Stop 1"
+ },
+ "slices": [
+  {
+   "id": "S1",
+   "title": "the engine lookup",
+   "issue": "https://github.com/Adi-Mudi/dk-bond-tracker/issues/501",
+   "criteria": [
+    "AC-1",
+    "AC-2",
+    "AC-3",
+    "AC-4",
+    "AC-7",
+    "XC-3",
+    "XC-4",
+    "XC-5",
+    "XC-6",
+    "XC-7",
+    "XC-8",
+    "XC-13",
+    "XC-14"
+   ],
+   "tests": "apps/backend/tests/test_feat009_lookup.py — engine half of TC-1 … TC-9, TC-24 … TC-29, TC-33, TC-34; §3 rows 2, 4, 7, 12, 16",
+   "tasks": [
+    [
+     "contract check",
+     "lookupIsin as in contract 0.5.1; the request check of createBond refuses unknown body fields (TC-28, decision 3)"
+    ],
+    [
+     "migration",
+     "n/a — no schema change; the lookup stores nothing"
+    ],
+    [
+     "repository",
+     "the duplicate flag reads bond_instrument by ISIN (read only)"
+    ],
+    [
+     "service",
+     "features/sync/gateways/client.py (allow-list, HTTPS only, 2 MB cap, at most 3 attempts, 30 s deadline, token bucket 30 a minute, Retry-After) and gateways/nsdl.py; the watchlist service maps the facts to lookup.json"
+    ],
+    [
+     "controller",
+     "GET /watch/lookup (lookupIsin): 200 found or notFound, 400, 401, 429 with Retry-After, 502"
+    ],
+    [
+     "API tests",
+     "the tests above pass with the xfail mark removed; outbound_call and source_blocked join the log event list"
+    ],
+    [
+     "front-end data layer",
+     "slice 2"
+    ],
+    [
+     "components",
+     "slice 2"
+    ],
+    [
+     "page",
+     "slice 2"
+    ],
+    [
+     "end-to-end test",
+     "a real Fetch on the phone 1dffcaf1 (steps 13 and 17)"
+    ]
+   ]
+  },
+  {
+   "id": "S2",
+   "title": "the add form's Fetch",
+   "issue": "https://github.com/Adi-Mudi/dk-bond-tracker/issues/502",
+   "criteria": [
+    "AC-1",
+    "AC-2",
+    "AC-3",
+    "AC-4",
+    "AC-5",
+    "AC-6",
+    "AC-7",
+    "AC-8",
+    "XC-1",
+    "XC-2",
+    "XC-9",
+    "XC-10",
+    "XC-11"
+   ],
+   "tests": "apps/frontend/test/features/watchlist/feat009_fetch_test.dart — screen half of TC-1 … TC-21, TC-25, TC-31, TC-35, TC-36; §3 rows 9, 22; manual on the phone: TC-23, TC-30, TC-32; TC-22 and TC-37 hold already (config/scripts/check_flutter_imports.sh)",
+   "tasks": [
+    [
+     "contract check",
+     "the generated EngineApi.lookupIsin and IsinLookup, unchanged"
+    ],
+    [
+     "migration",
+     "n/a — slice 1"
+    ],
+    [
+     "repository",
+     "n/a — slice 1"
+    ],
+    [
+     "service",
+     "n/a — slice 1"
+    ],
+    [
+     "controller",
+     "n/a — slice 1"
+    ],
+    [
+     "API tests",
+     "slice 1"
+    ],
+    [
+     "front-end data layer",
+     "a lookup controller (Riverpod): one lookup at a time, the 30 s limit, the wait of a 429, the facts kept on Offline; ApiClient re-reads the nonce after a 401 and sends once more (FR-007)"
+    ],
+    [
+     "components",
+     "the ISIN field with its check and field message, Fetch, the state label, the Offline banner with Retry, the fact rows with the auto chip, the locked ISIN chip — as the locked board"
+    ],
+    [
+     "page",
+     "the Watchlist page's ADD FORM tab with the Fetch part of the form (the rest comes with FEAT-010 … FEAT-021)"
+    ],
+    [
+     "end-to-end test",
+     "built live on the phone 1dffcaf1; Stop 1: the Developer approves the screens"
+    ]
+   ]
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "7.1",
+   "title": "FEATURE IS NEXT IN ORDER",
+   "status": "pass",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "seq 2, depends on no feature; seq 1 FEAT-236 is merged (release 2.4.0+first-start-and-the-old-app)"
+  },
+  {
+   "id": "7.2",
+   "title": "SPEC APPROVED",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-009.md",
+    "docs/planning/locks/FEAT-009-v0.10.0.json"
+   ],
+   "note": "spec 0.10.0 Approved with conditions (PROVISIONAL); 0.10.0 adds the six step-7 decisions and the check digit in the term Valid ISIN (FE-D-14) to §9 and contract 0.5.1 to §12, no criterion, case or copy changed; the handoff lines 6.1, 6.3, 7.4, 8.4 and 9.2 are closed; still partial: 2.4 and 8.3 (adapted gate rule), 4.9 and 4.11 (OQ-13, at the release), 5.2 to 5.6 (front-end decisions, at Stop 1), 10.2"
+  },
+  {
+   "id": "7.3",
+   "title": "ISSUE CREATED",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-009.md",
+    "docs/planning/traceability-matrix.csv"
+   ],
+   "note": "two slices, two issues: 501 (the engine lookup) and 502 (the add form's Fetch), each with the spec link, the criteria and the RTM row FEAT-009"
+  },
+  {
+   "id": "7.4",
+   "title": "ACCEPTANCE TESTS FIRST",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_lookup.py",
+    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart",
+    "apps/frontend/dart_test.yaml"
+   ],
+   "note": "engine: 49 tests, all xfail(strict=True) for the right reason (build() takes no source transport; no lookupIsin route). Screen: 32 tests tagged not-built, skipped by dart_test.yaml; with --tags not-built --run-skipped all 32 fail for the right reason (no ADD FORM on the Watchlist page). After audit FEAT-009-S79 round 1: security cases (gzip cap, block page, redirects, wrong nonce), duplicate flag both ways, non-retried statuses, 429 headers and waits, engine restart, §3 rows 10, 11, 14, 19, 22. The normal runs stay green"
+  },
+  {
+   "id": "7.5",
+   "title": "TASK LIST PER SLICE",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "slices S1 and S2 above, tasks in the kit order; layers without work are n/a with the reason"
+  },
+  {
+   "id": "7.6",
+   "title": "FEATURE EVIDENCE LINKED",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "issues 501 and 502 hold the spec link, the criteria in Given / When / Then and the RTM row FEAT-009"
+  },
+  {
+   "id": "7.7",
+   "title": "BUILD RULES LOCKED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/FEAT-236-step7.json",
+    "docs/build/build-plan.json"
+   ],
+   "note": "as FEAT-236 7.7: the Overview, Source, Code Quality and Supply Chain gates are signed PROVISIONAL and the AI set-up is merged; the AI Build Gate and the Agents Lock wait for the Developer's signature at the end — the AI signs none of its own safety gates. Step 8 starts on the Developer's 'Okay, proceed.' of 2026-12-23 (FEAT-009 Step 1 Plan)"
+  }
+ ],
+ "changes_with_this_step": [
+  "docs/specs/FEAT-009.md 0.10.0 and docs/planning/locks/FEAT-009-v0.10.0.json",
+  "apps/frontend/dart_test.yaml: the tag not-built for tests written before their feature",
+  "docs/security/supply-chain.json: httpx leaves the not-imported-yet list (the FEAT-009 engine tests use it; the code follows in step 10)"
+ ],
+ "auditors": {
+  "AGY": "round 1 on 7b006733: FAIL (3 real, 6 minor): security cases missing (gzip cap after decoding, block page type, redirects, wrong nonce with WWW-Authenticate), the duplicate flag only on an empty file, non-retried statuses and 429 headers; minors: 9.4, 10.2, TC-29/TC-33, screen cases of §3 rows 10, 11, 14, 19, 22. All repaired; the header content hash is not a defect (it covers §1 to the end, the lock covers §1–§12, by design); round 2 on 1ebae146: FAIL (1 real, 2 minor): the test seed's issuer code broke the 4-character rule (repaired, the seed checked on a migrated file); lookup.json still describes the duplicate flag as same ISIN + same broker (open: aligned in the next contract change, step 8 record); 7.7 unsigned gates (known)",
+  "Kimi": "round 1 on 7b006733: PASS-WITH-MINORS (0 real, 6 minor): engine capitals-first order, the wait message seconds left, TC-20 engine side, a short source wait, the gzip cap, the duplicate flag true. All repaired"
+ },
+ "decision": "ready for the build on 2026-12-23 (spec §13 readiness line); steps 8 and 9 follow (no contract or database change), then one audit of steps 7 to 9",
+ "later_changes": [
+  {
+   "date": "2026-12-23",
+   "by": "Claude (tech lead), PROVISIONAL",
+   "what": "The Developer's order of 2026-12-23 puts all twelve websites into this feature. Slice 1 now has twelve engine folders under features/sync/gateways/, the joined answer in features/sync/service.py and rules.py, the watchlist feature, and the request check in shared/http/contract.py. Spec 0.11.0. The migration line of slice 1 is now database version 2 (CR-024)."
+  }
+ ]
+}

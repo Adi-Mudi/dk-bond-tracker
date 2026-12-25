@@ -341,7 +341,7 @@ def entity_rows(crud):
            "instrument_change": ("0", "~200", "fact changes found by fetch"), "goal": ("0", "~5", "goals created"), "bond_position": ("0", "~40", "bonds saved"),
            "watchlist_entry": ("0", "~40", "bonds saved"), "holding": ("0", "~25", "bonds bought"), "monthly_payment": ("0", "~300", "holdings × payout cycles"),
            "change_log": ("0", "~2,000", "user actions on positions"), "alert": ("0", "~540", "payout/rating/maturity events"),
-           "source_snapshot": ("0", "≤ 11 × fetches of one day", "fetches (cleared daily)"), "fetch_run": ("0", "~500", "manual fetches"),
+           "source_snapshot": ("0", "≤ 12 × fetches of one day", "fetches (cleared daily)"), "fetch_run": ("0", "~500", "manual fetches"),
            "job_run": ("0", "~365", "nights"), "app_settings": ("1", "1", "single row"), "feedback_outbox": ("0", "few", "feedback sent"),
            "update_check": ("1", "1", "single row")}
     hist = {"instrument_change": ("event log", "append-only change events of official facts (B11)"), "change_log": ("event log", "user actions + old/new values (DBC-24)"),
@@ -625,7 +625,7 @@ def rules_rows():
 
 # ------------------------------------------------------------------ 6. code lists (S4-8.4)
 MEANING = {"corporate_bond": "bond issued by a company", "ncd": "non-convertible debenture", "sdi": "securitised debt instrument", "government": "government security",
- "fd": "fixed deposit (corporate)", "nbfc": "NBFC-issued debt", "monthly": "pays every month", "quarterly": "pays every 3 months", "annual": "pays once a year",
+ "fd": "fixed deposit (corporate)", "nbfc": "NBFC-issued debt", "monthly": "pays every month", "quarterly": "pays every 3 months", "annual": "pays once a year", "halfYearly": "pays every 6 months", "atMaturity": "pays once, on the maturity date",
  "crisil": "CRISIL Ratings", "icra": "ICRA", "care": "CARE Ratings", "acuite": "Acuite Ratings", "indiaRatings": "India Ratings & Research", "other": "any other",
  "listed": "traded on an exchange", "unlisted": "not listed", "unknown": "not known yet", "liquid": "trades often (LIQ-01)", "active": "trades regularly (LIQ-02)",
  "thin": "trades rarely (LIQ-03)", "noTrades": "no trades seen (LIQ-04)", "achieved": "goal met (automatic)", "archived": "closed by the user",

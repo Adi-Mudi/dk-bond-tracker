@@ -29,7 +29,7 @@ workspace "DK Bond Tracker" "A personal, local-first Android app that tracks one
         }
 
         android = softwareSystem "Android OS" "Keystore, biometric / PIN prompt, Custom Tabs browser, app sandbox, ApplicationExitInfo." "External"
-        sources = softwareSystem "Public bond data sources" "11 public sources (NSDL, CDSL, exchanges, rating agencies, issuers): bond facts read by HTTPS GET; no SLA, no account." "External"
+        sources = softwareSystem "Public bond data sources" "17 public sources (NSDL India Bond Info, Bond Central, India Bonds, NSDL, CDSL, exchanges, rating agencies, issuers): bond facts read by HTTPS GET; no SLA, no account." "External"
         google = softwareSystem "Google (OAuth, Gmail, Drive)" "Optional: sign-in with PKCE; sends alert copies and feedback mail from the owner's Gmail; keeps the encrypted backups in the hidden app folder of the owner's Drive (off until its proofs pass)." "External"
         github = softwareSystem "GitHub" "Source, CI, Releases (signed APK); the app's daily update check reads the latest release." "External"
         developer = person "Developer" "Builds, signs and releases the APK; reads logs over USB; the same person as the owner." "Person"

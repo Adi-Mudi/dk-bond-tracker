@@ -28,7 +28,7 @@
 | Data role | Holder | Decides |
 |---|---|---|
 | Data owner | **Developer** | approves requirements, the inputs baseline, the freeze, the merge, and the retention rules |
-| Data steward | **Developer** | value lists and reference data (the 11 data sources, enums), data-quality targets (§15) |
+| Data steward | **Developer** | value lists and reference data (the 17 data sources, enums), data-quality targets (§15) |
 | Data modeller | **db-claude lane (Claude)**, under the owner's approval | the model, keys, types and rules; proposes, never self-approves |
 | DBA | **n/a as a person**: on-device SQLite has no server. DBA duties are automated: `tools/db-changelog/migrate.py` (versioned, atomic upgrades), startup `quick_check` / `foreign_key_check`, pragmas (P5) | the owner approves every new schema version |
 
@@ -86,7 +86,7 @@ Domain Model (2.1), feature data needs (2.2), NFR (2.3), security flags (2.4), g
   - the device clock gives the local date ("today" rule, P4 §3);
   - bonds are held in whole units (DBC-33).
 - **Dependencies:**
-  - the 11 public data websites (read-only);
+  - the 17 public data websites (read-only);
   - Google Drive (backup, user-owned);
   - Android Keystore and file-based encryption;
   - contract v0.2.9.
@@ -229,7 +229,7 @@ All 50 operations with their tables are listed in L5 §2 and the CRUD owner of e
 | Drive backup | encrypted, so deleting it or its key is a **cryptographic erase** |
 
 ## 10. Technical inputs (S3-9.1–9.3, 11.5, 11.6)
-- **Engine:** SQLite ≥ 3.37, STRICT tables (P0; Select tab). **Source systems:** the 11 data websites (fetch, read-only) and the retired legacy `bonds.db` (its code is reference only; the owner's data in it is imported at the first start after the update: DC-018, `design/db/operations/legacy-import.md`; corrected 2026-12-20, the earlier text said no data migration).
+- **Engine:** SQLite ≥ 3.37, STRICT tables (P0; Select tab). **Source systems:** the 12 data websites (fetch, read-only) and the retired legacy `bonds.db` (its code is reference only; the owner's data in it is imported at the first start after the update: DC-018, `design/db/operations/legacy-import.md`; corrected 2026-12-20, the earlier text said no data migration).
 - **Freshness:** official facts are as fresh as the last manual fetch, and their age is shown (`last_fetched_at`, top bar).
 - **Cost:** the app has **no running cost**. There is no server, and storage is ≤ 12.2 MB on the device plus the owner's own Drive.
 - **Languages and time:** English UI. Text is stored as UTF-8, because company names may contain non-ASCII. The user's time zone is India, Asia/Kolkata (IST): dates are shown as DD-MM-YYYY, instants are stored in UTC epoch-ms, dates as YYYY-MM-DD (DBC-19), and "today" is the device-local date.

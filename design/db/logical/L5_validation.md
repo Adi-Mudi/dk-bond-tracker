@@ -124,7 +124,7 @@ Owner of every table's data: Developer (data owner). Writer = who creates rows (
 
 | # | Table | Purpose (one line) | Source Conceptual entity | Writer |
 |---|---|---|---|---|
-| 1 | data_source | one of the 11 websites bond facts come from, with its priority | Data Source | install seed |
+| 1 | data_source | one of the 17 websites bond facts come from, with its priority | Data Source | install seed |
 | 2 | app_settings | the owner's preferences for this install (single row) | — System area (app-owned, Logical 2.16) | install, updatePrefs |
 | 3 | update_check | the last app-release check (single row) | — System area | install, checkUpdates |
 | 4 | issuer_company | one bond issuer (NSDL issuer code + name) | Issuer Company | createBond, fetch merge |

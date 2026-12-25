@@ -4,6 +4,7 @@ import json
 import logging
 import os
 import re
+import socket
 import sqlite3
 import stat
 import sys
@@ -54,7 +55,8 @@ def test_health_answers_as_the_contract_says(engine):
     client, headers, _ = engine
     r = client.get("/health", headers=headers)
     contract = yaml.safe_load((ROOT / "contracts/openapi.yaml").read_text(encoding="utf-8"))
-    assert (r.status_code, r.json) == (200, {"status": "ok", "version": contract["info"]["version"]})
+    released = re.sub(r"-dev\.\d+", "", contract["info"]["version"])
+    assert (r.status_code, r.json) == (200, {"status": "ok", "version": released})
     assert r.headers["Cache-Control"] == "no-store"
 
 
@@ -110,6 +112,10 @@ def test_every_error_has_the_contract_form(engine, error, status, code):
     check_problem(r, "/fail")
     assert "INE0007070001" not in r.text + log_text(folder)
     assert r.headers.get("Retry-After") == ("30" if status == 429 else None)
+    assert ("RateLimit" in r.headers, "RateLimit-Policy" in r.headers) == (status == 429, status == 429)
+    if status == 429:
+        assert r.headers["RateLimit"] == '"websites";r=0;t=30'
+        assert r.headers["RateLimit-Policy"].startswith('"websites";q=')
     assert ("errors" in r.json) == bool(getattr(error, "errors", None))
     lines = {row["event"]: row for row in map(json.loads, log_text(folder).splitlines())}
     assert lines["request_summary"]["code"] == code
@@ -127,6 +133,17 @@ def test_wrong_method_and_too_large_body_have_the_contract_form(engine):
     r = client.post("/body", headers=headers, data=b"x" * (64 * 1024 + 1))
     assert r.status_code == 413 and r.json["code"] == "validationError"
     check_problem(r, "/body")
+
+
+@pytest.mark.parametrize(
+    ("method", "sent", "status"),
+    [("HEAD", {}, 405), ("OPTIONS", {}, 405), ("GET", {"Accept": "text/xml"}, 406), ("GET", {"Accept": "*/*"}, 200)],
+)
+def test_the_edge_keeps_to_the_contract(engine, method, sent, status):
+    client, headers, _ = engine
+    r = client.open("/health", method=method, headers=headers | sent)
+    assert (r.status_code, r.headers["X-Frame-Options"]) == (status, "DENY")
+    assert r.headers.get("Allow") == ("GET" if status == 405 else None)
 
 
 @pytest.mark.parametrize("damage", ["gone", "other_version", "locked"])
@@ -324,3 +341,16 @@ def test_every_connection_has_the_settings_of_the_design(tmp_path):
     ]
     conn.close()
     assert got == [1, 1, 0, "wal", 1, 5000]
+
+
+def test_a_taken_port_stops_the_start_and_names_the_reason(tmp_path, monkeypatch):
+    with socket.socket() as other:
+        other.bind(("127.0.0.1", 0))
+        other.listen()
+        monkeypatch.setenv("DKBT_DATA_DIR", str(tmp_path))
+        monkeypatch.setenv("DKBT_PORT", str(other.getsockname()[1]))
+        assert main(CHANGELOG) == 4
+    last = json.loads(log_text(tmp_path).splitlines()[-1])
+    assert (last["event"], last["level"], last["key"]) == ("startup_failed", "CRITICAL", "DKBT_PORT")
+    assert (tmp_path / "run/stopped").exists()
+    log.stop()

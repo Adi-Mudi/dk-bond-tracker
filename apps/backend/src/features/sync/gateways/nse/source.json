@@ -1,0 +1,89 @@
+{
+  "code": "nse",
+  "name": "NSE",
+  "enabled": true,
+  "priority": 6,
+  "role": "facts",
+  "last_checked": "2026-12-25",
+  "base_url": "https://www.nseindia.in",
+  "headers": {
+    "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
+    "Accept": "application/json, text/csv, */*",
+    "Accept-Language": "en-IN,en;q=0.9",
+    "Referer": "https://www.nseindia.in/all-reports-debt"
+  },
+  "requests_per_minute": 30,
+  "pages": {
+    "reports": {
+      "kind": "json",
+      "path": "/api/daily-reports",
+      "query": {
+        "key": "WDM"
+      },
+      "keep_minutes": 60
+    },
+    "bonds": {
+      "kind": "file",
+      "base_url": "https://nsearchives.nseindia.in",
+      "path": "/{file_path}",
+      "keep_minutes": 720
+    },
+    "ratings": {
+      "kind": "json",
+      "path": "/api/corporate-credit-rating",
+      "query": {
+        "isin": "{isin}"
+      },
+      "read_timeout_s": 6
+    }
+  },
+  "fields": {
+    "exchange": "NSE",
+    "report_key": "fileKey",
+    "report_folder": "filePath",
+    "report_file": "fileActlName",
+    "report_date": "tradingDate",
+    "bond_report": "WDM-SEC-AVAILABLE-FOR-TRADE",
+    "isin": "ISIN NO.",
+    "kind": "SECTYPE",
+    "rate": "ISSUE_NAME",
+    "bond_name": "ISSUE_DESC",
+    "start_on": "ISSUE_DATE",
+    "maturity_on": "MAT_DATE",
+    "next_payment": "Next IP Dt",
+    "frequency": "Cpn Freq",
+    "status": "STATUS",
+    "ratings": "ratings",
+    "rated_isin": "ISIN",
+    "rated_company": "CompanyName",
+    "rating_agency": "NameOfCRAgency",
+    "rating_grade": "CreditRating",
+    "rating_action": "RatingAction",
+    "rating_outlook": "Outlook",
+    "rated_on": "DateofCR"
+  },
+  "tables": {
+    "kinds": {
+      "GS": "government",
+      "SG": "government",
+      "GZ": "government",
+      "GF": "government",
+      "TB": "government",
+      "SD": "sdi"
+    },
+    "listing": {
+      "Listed": "listed",
+      "Permitted": "unknown"
+    }
+  },
+  "check": {
+    "isin": "INE589A07045",
+    "gives": ["interest_on", "ratings", "company"], "expect": {
+      "coupon_percent": "7.36",
+      "payout_cycle": "annual",
+      "credit_day": 27,
+      "maturity_on": "2030-01-25",
+      "listing_status": "listed"
+    }
+  }
+}

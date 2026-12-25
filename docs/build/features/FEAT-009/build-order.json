@@ -1,0 +1,1694 @@
+{
+ "id": "FEAT-009-build-order",
+ "title": "FEAT-009 — build order checklist",
+ "version": "0.1.0-dev.23+final-audit-passed",
+ "status": "answered by Claude; audit S80 closed: Kimi and AGY round 2 PASS-WITH-MINORS, every minor repaired",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-23",
+ "updatedOn": "2026-12-25",
+ "feature": "FEAT-009",
+ "checklist": "tools/checklists/implementation/06_build-order.json",
+ "subtabs": [
+  "Vertical Slice",
+  "Seven Steps",
+  "Agent Tasks"
+ ],
+ "work_order_step": "7 (Plan)",
+ "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
+ "counts": {
+  "pass": 97,
+  "partial": 25,
+  "n/a": 22,
+  "pending": 6
+ },
+ "items": [
+  {
+   "subtab": "Vertical Slice",
+   "level": "Entry ticks",
+   "id": "1.1",
+   "title": "DESIGN STAGE DONE ONCE",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step1-gate.json"
+   ],
+   "note": "set once: the design stage and the Design Gate closed before the build (project answer, step 1 gate)"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Entry ticks",
+   "id": "1.2",
+   "title": "DESIGN LOCKED BY CHECKLISTS",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/locks/front-end-design-v1.1.0.json"
+   ],
+   "note": "set once: the front-end design is locked (board lock); FEAT-009 changes no design"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Entry ticks",
+   "id": "1.3",
+   "title": "ESSENTIALS GAP RULE",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/fe-design/developer-list.json"
+   ],
+   "note": "set once: gaps go through the Developer's list (FE-D-14 was one, decided 2026-12-22)"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Entry ticks",
+   "id": "1.4",
+   "title": "UNIVERSAL FOUNDATION BUILT ONCE",
+   "status": "pass",
+   "evidence": [
+    "docs/build/foundation.json"
+   ],
+   "note": "set once: theme, shell, API client and form basics are the foundation (step 4)"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Entry ticks",
+   "id": "1.5",
+   "title": "ESSENTIALS REUSED, NEVER REBUILT",
+   "status": "pass",
+   "evidence": [
+    "docs/build/foundation.json",
+    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+   ],
+   "note": "FEAT-009 reuses the app frame, router, generated client and theme; it rebuilds none"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Entry ticks",
+   "id": "1.6",
+   "title": "BUILD RULES LOCKED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "Overview, Source, Code Quality and Supply Chain gates signed PROVISIONAL; AI Build Gate waits for the Developer (step 7 record 7.7)"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Entry ticks",
+   "id": "1.7",
+   "title": "WALKING SKELETON DEPLOYED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-236-step17.json"
+   ],
+   "note": "the engine and app ran end to end on the phone with FEAT-236 (step 17); the phone is the staging place (no server)"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Entry ticks",
+   "id": "1.8",
+   "title": "FEATURE INVENTORY BASELINED",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/feature-inventory.csv",
+    "docs/planning/component-inventory.csv",
+    "docs/planning/feature-component-map.csv"
+   ],
+   "note": "set once: baselined in the requirements baseline"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Slicing",
+   "id": "2.1",
+   "title": "SLICE CUTS ALL THREE PARTS",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "slice S1 engine (route, service, gateway; no table, reads existing ones) and S2 screen; both ship together before the next feature"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Slicing",
+   "id": "2.2",
+   "title": "SLICE MEETS INVEST",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "each slice is small, testable and estimable; S1 alone shows facts through the API, S2 makes them visible"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Slicing",
+   "id": "2.3",
+   "title": "SPLIT PATTERN NAMED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "split by interfaces (SPIDR: engine interface, screen interface), named in the step 7 record slices"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Slicing",
+   "id": "2.4",
+   "title": "NO HORIZONTAL SLICES",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "no issue covers one layer for two features; 501 and 502 are FEAT-009 only"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Slicing",
+   "id": "2.5",
+   "title": "SLICE SIZE CAP",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json",
+    "docs/build/FEAT-009-step8.json"
+   ],
+   "note": "each slice ≤ 5 days, size M; contract change sets: 0"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Slicing",
+   "id": "2.6",
+   "title": "THINNEST SLICE FIRST",
+   "status": "partial",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "adapted: slice S1 holds the main path and all error paths of the engine, because the lookup is one call; the screen slice follows"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Slicing",
+   "id": "2.7",
+   "title": "STORY MAP COMMITTED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "no docs/build/story-map.json; the feature order with MVP parts stands in for it — issue 504"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Slicing",
+   "id": "2.8",
+   "title": "EACH SLICE SHOWS USER VALUE",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "S1: a Fetch answer the owner sees through the app; S2: the form; no enabler-only slice"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Slicing",
+   "id": "2.9",
+   "title": "SPIKES TIME-BOXED",
+   "status": "n/a",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "no spike in FEAT-009"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Slicing",
+   "id": "2.10",
+   "title": "NFR WORK INSIDE THE SLICE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_lookup.py",
+    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+   ],
+   "note": "security, deadline, accessibility (TC-31) and log cases are in the slice tests"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Slicing",
+   "id": "2.11",
+   "title": "TEST DATA PER SLICE",
+   "status": "pass",
+   "evidence": [
+    "design/integration/fixtures/nsdl/nsdl_web_api_ine002z08143.json",
+    "apps/backend/tests/test_feat009_lookup.py"
+   ],
+   "note": "synthetic fake source and the saved public NSDL answer; production data 0"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Feature order",
+   "id": "3.1",
+   "title": "FEATURE DEPENDENCY MAP",
+   "status": "pass",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "set once: each feature with its depends_on list"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Feature order",
+   "id": "3.2",
+   "title": "ORDER FROM THE FEATURE INVENTORY",
+   "status": "pass",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "set once: the checker matches it to the inventory, each feature once"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Feature order",
+   "id": "3.3",
+   "title": "ORDER RULE RECORDED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "no 1–5 risk and value scores per feature; the rule orders by MVP part and dependency — issue 504"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Feature order",
+   "id": "3.4",
+   "title": "RISKIEST FEATURE EARLY",
+   "status": "pass",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "the riskiest feature, the first start with the old-app import (FEAT-236), was built first"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Feature order",
+   "id": "3.5",
+   "title": "FIRST RELEASE MARKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "release_slice v1 per feature"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Feature order",
+   "id": "3.6",
+   "title": "ORDER CHANGES RECORDED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "changes carry date and reason in the file"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Feature order",
+   "id": "3.7",
+   "title": "CROSS-CUTTING ENABLERS FIRST",
+   "status": "pass",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "engine and shell features come first (rule)"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Feature order",
+   "id": "3.8",
+   "title": "THIRD-PARTY INTEGRATIONS EARLY",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_lookup.py"
+   ],
+   "note": "the source gateway is built in FEAT-009's first slice with a fake source"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Feature order",
+   "id": "3.9",
+   "title": "DEFECTS BEFORE NEW WORK",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-236-step17.json"
+   ],
+   "note": "0 open severity 1–2 defects after FEAT-236"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Flow limits",
+   "id": "4.1",
+   "title": "WIP LIMIT",
+   "status": "pass",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "one feature at a time (AGENTS.md Feature sequence)"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Flow limits",
+   "id": "4.2",
+   "title": "SHORT-LIVED BRANCH PER SLICE",
+   "status": "partial",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "adapted: one branch contract-upgrade, a PR per step merged into feat; a step can take more than 2 days"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Flow limits",
+   "id": "4.3",
+   "title": "UNFINISHED WORK BEHIND A FLAG",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "no flag (spec §11); the feature merges only when complete (Stop 2)"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Flow limits",
+   "id": "4.4",
+   "title": "FLAG REMOVAL DATE",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "no flag"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Flow limits",
+   "id": "4.5",
+   "title": "CYCLE TIME TRACKED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "start and merge dates are in the records; the monthly median review starts after 3 features (FEAT-009 is the second) — issue 504"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Flow limits",
+   "id": "4.6",
+   "title": "TOKEN USE PER SLICE",
+   "status": "partial",
+   "evidence": [
+    "docs/ai/tool-register.json"
+   ],
+   "note": "token use per slice is not recorded yet — issue 504"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Cadence and forecast",
+   "id": "5.1",
+   "title": "ITERATION LENGTH FIXED",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "no iterations: one feature at a time with two stops (AGENTS.md)"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Cadence and forecast",
+   "id": "5.2",
+   "title": "FORECAST FROM MEASURED THROUGHPUT",
+   "status": "partial",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "after 3 features the throughput forecast starts; FEAT-009 is the second"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Cadence and forecast",
+   "id": "5.3",
+   "title": "PROGRESS SHOWN",
+   "status": "partial",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "counts per status in the feature order; no weekly chart yet — issue 504"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Cadence and forecast",
+   "id": "5.4",
+   "title": "SCOPE CHANGE RECORDED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "scope changes are logged in the feature order and the inventory"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Release safety per slice",
+   "id": "6.1",
+   "title": "FLAG TYPE NAMED",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "no flag"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Release safety per slice",
+   "id": "6.2",
+   "title": "KILL SWITCH FOR RISKY FEATURES",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "risk class Normal"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Release safety per slice",
+   "id": "6.3",
+   "title": "OLD APP VERSIONS KEEP WORKING",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "app and engine ship in one APK (EX-8)"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Release safety per slice",
+   "id": "6.4",
+   "title": "SCHEMA CHANGE EXPAND-CONTRACT",
+   "status": "n/a",
+   "evidence": [
+    "docs/build/FEAT-009-step9.json"
+   ],
+   "note": "no table change"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Release safety per slice",
+   "id": "6.5",
+   "title": "ROLLOUT PLAN PER SLICE",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "the APK is installed by hand from GitHub Releases, all at once (ADR-0007)"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Release safety per slice",
+   "id": "6.6",
+   "title": "EXPIRED FLAG FAILS THE PULL REQUEST",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "the app has no feature flags, so no flag file"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Common slicing errors",
+   "id": "7.1",
+   "title": "LAYER-FIRST BUILD",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "avoided: vertical slices"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Common slicing errors",
+   "id": "7.2",
+   "title": "ESSENTIALS REBUILT PER FEATURE",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+   ],
+   "note": "avoided: reuses the foundation"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Common slicing errors",
+   "id": "7.3",
+   "title": "DESIGN CHANGED INSIDE THE LOOP",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "avoided: design gaps go to the Developer's list (FE-D-14)"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Common slicing errors",
+   "id": "7.4",
+   "title": "SLICE OPEN OVER 2 DAYS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "adapted: the branch stays open for the whole step (Vertical Slice 4.2, one branch per project)"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Common slicing errors",
+   "id": "7.5",
+   "title": "FLAG PAST ITS REMOVAL DATE",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "no flag"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Common slicing errors",
+   "id": "7.6",
+   "title": "SLICE WITH NO DEMO",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "each slice is shown: S1 by the API on the phone, S2 at Stop 1"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Common slicing errors",
+   "id": "7.7",
+   "title": "NFR LEFT FOR THE END",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_lookup.py",
+    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+   ],
+   "note": "avoided: NFR cases are inside the slice tests"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Common slicing errors",
+   "id": "7.8",
+   "title": "SPIKE CODE MERGED",
+   "status": "n/a",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "no spike"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Vertical slice exit",
+   "id": "8.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "groups 1–7 answered"
+  },
+  {
+   "subtab": "Vertical Slice",
+   "level": "Vertical slice exit",
+   "id": "8.2",
+   "title": "EXIT TICKS",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "slicing and order recorded"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Entry ticks",
+   "id": "1.1",
+   "title": "VERTICAL SLICE EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-009/build-order.json"
+   ],
+   "note": "this record, Vertical Slice part"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Entry ticks",
+   "id": "1.2",
+   "title": "FEATURE IS NEXT IN ORDER",
+   "status": "pass",
+   "evidence": [
+    "docs/build/feature-order.json",
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "seq 2; FEAT-236 merged"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Entry ticks",
+   "id": "1.3",
+   "title": "SPEC APPROVED",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "0.10.0 Approved with conditions; handoff checklist §13"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Entry ticks",
+   "id": "1.4",
+   "title": "ISSUE CREATED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "issues 501 and 502 with spec link and RTM row"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Ready and order",
+   "id": "2.1",
+   "title": "DEFINITION OF READY WRITTEN",
+   "status": "partial",
+   "evidence": [
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "no docs/build/definition-of-ready.json; the readiness line of the spec §13 holds it — issue 504"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Ready and order",
+   "id": "2.2",
+   "title": "ESTIMATE RECORDED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "size M; the slices are estimated in the step 7 record"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Ready and order",
+   "id": "2.3",
+   "title": "STEP ORDER FIXED",
+   "status": "pass",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the 5 steps run in order (AGENTS.md)"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Ready and order",
+   "id": "2.4",
+   "title": "LAYER BUILD ORDER DECIDED",
+   "status": "pass",
+   "evidence": [
+    "design/backend/layers/layers-detail.json"
+   ],
+   "note": "Repository → Service → Controller, set in the back-end design"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Ready and order",
+   "id": "2.5",
+   "title": "FRONT END MAY START ON THE MOCK",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "the screen starts after the engine (AGENTS.md); the Dart fake engine is ready"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Ready and order",
+   "id": "2.6",
+   "title": "ACCEPTANCE TESTS FIRST",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_lookup.py",
+    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+   ],
+   "note": "49 engine and 32 screen tests fail before the build"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Ready and order",
+   "id": "2.7",
+   "title": "TEST MIX SET",
+   "status": "partial",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "adapted: unit, widget, contract and whole-way tests; about half of the back-end tests are unit tests, not 70 %"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Ready and order",
+   "id": "2.8",
+   "title": "CHANGE REQUEST PATH",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step8.json"
+   ],
+   "note": "no change request needed; the open contract wording waits for the next change (step 8 open)"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Ready and order",
+   "id": "2.9",
+   "title": "PAIRING FOR HIGH RISK",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "risk class Normal"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "The seven steps",
+   "id": "3.1",
+   "title": "STEP 1 · REQUIREMENTS",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "spec §1–§3"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "The seven steps",
+   "id": "3.2",
+   "title": "STEP 2 · DESIGN",
+   "status": "pass",
+   "evidence": [
+    "design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html"
+   ],
+   "note": "locked board; whole-page states are FE-S-01, at Stop 1"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "The seven steps",
+   "id": "3.3",
+   "title": "STEP 3 · CONTRACT",
+   "status": "pass",
+   "evidence": [
+    "contracts/openapi.yaml",
+    "docs/build/FEAT-009-step8.json"
+   ],
+   "note": "lookupIsin frozen in 0.5.1"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "The seven steps",
+   "id": "3.4",
+   "title": "STEP 4 · DATABASE",
+   "status": "n/a",
+   "evidence": [
+    "docs/build/FEAT-009-step9.json"
+   ],
+   "note": "no table needed; reads existing tables"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "The seven steps",
+   "id": "3.5",
+   "title": "STEP 5 · BACK END",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-009/be-build.json"
+   ],
+   "note": "the engine is built and audited (E12 to E15, E21 to E23)"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "The seven steps",
+   "id": "3.6",
+   "title": "STEP 6 · FRONT END",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-009/fe-build.json"
+   ],
+   "note": "the form is built, approved at Stop 1 and audited (E16 to E21)"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "The seven steps",
+   "id": "3.7",
+   "title": "STEP 7 · TEST & COMMIT",
+   "status": "partial",
+   "evidence": [
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "tests per layer and the whole way are proven; the Developer verifies by hand at Stop 2"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Step evidence",
+   "id": "4.1",
+   "title": "STEP 1 EVIDENCE",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-009.md",
+    "docs/planning/traceability-matrix.csv"
+   ],
+   "note": "spec, Given / When / Then, RTM row FEAT-009"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Step evidence",
+   "id": "4.2",
+   "title": "STEP 2 EVIDENCE",
+   "status": "partial",
+   "evidence": [
+    "design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html"
+   ],
+   "note": "the board shows the Fetch states; page-level states FE-S-01 at Stop 1"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Step evidence",
+   "id": "4.3",
+   "title": "STEP 3 EVIDENCE",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step8.json"
+   ],
+   "note": "contract 0.5.1, lint 0, breaking 0"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Step evidence",
+   "id": "4.4",
+   "title": "STEP 4 EVIDENCE",
+   "status": "n/a",
+   "evidence": [
+    "docs/build/FEAT-009-step9.json"
+   ],
+   "note": "no changeset"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Step evidence",
+   "id": "4.5",
+   "title": "STEP 5 EVIDENCE",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-009/be-build.json",
+    "docs/verification/FEAT-009-report.json"
+   ],
+   "note": "1184 engine tests; the answers of the checklist"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Step evidence",
+   "id": "4.6",
+   "title": "STEP 6 EVIDENCE",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-009/fe-build.json",
+    "docs/verification/FEAT-009-report.json"
+   ],
+   "note": "329 app tests; the answers of the checklist"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Step evidence",
+   "id": "4.7",
+   "title": "STEP 7 EVIDENCE",
+   "status": "pending",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "Complete step"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Loop steps around the seven",
+   "id": "5.1",
+   "title": "REVIEW BEFORE MERGE",
+   "status": "pending",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "Kimi and AGY review every PR of FEAT-009; closes at each step's merge"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Loop steps around the seven",
+   "id": "5.2",
+   "title": "SECURITY DELTA CHECKED",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "no new trust boundary (spec §12 Security)"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Loop steps around the seven",
+   "id": "5.3",
+   "title": "TELEMETRY PER SLICE",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "outbound_call and request_summary are written and tested (TC-33)"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Loop steps around the seven",
+   "id": "5.4",
+   "title": "DOCS IN THE SAME PULL REQUEST",
+   "status": "pass",
+   "evidence": [
+    "docs/user/how-to/fetch-the-facts-of-one-isin.md"
+   ],
+   "note": "the how-to article is in docs/user/how-to/ and merges with the feature"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Loop steps around the seven",
+   "id": "5.5",
+   "title": "RTM ROW VERIFIED",
+   "status": "pending",
+   "evidence": [
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "Complete step"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Loop steps around the seven",
+   "id": "5.6",
+   "title": "PRODUCT OWNER ACCEPTANCE",
+   "status": "pending",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "Stop 2"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Loop steps around the seven",
+   "id": "5.7",
+   "title": "DEPLOYED TO STAGING",
+   "status": "pass",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the phone stands in for staging: the test app and the real app run there"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Quality inside the steps",
+   "id": "6.1",
+   "title": "ACCESS TESTS PER ENDPOINT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_lookup.py"
+   ],
+   "note": "one role: allowed with the nonce, denied without (TC-27) and with a wrong one"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Quality inside the steps",
+   "id": "6.2",
+   "title": "IDEMPOTENT WRITES",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "the lookup writes nothing"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Quality inside the steps",
+   "id": "6.3",
+   "title": "ERROR CODES CATALOGUED",
+   "status": "pass",
+   "evidence": [
+    "design/backend/errors-logs/errors-detail.json"
+   ],
+   "note": "no new error code"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Quality inside the steps",
+   "id": "6.4",
+   "title": "PRODUCT EVENTS FIRING",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "no analytics (ADR-OBS-0001)"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Quality inside the steps",
+   "id": "6.5",
+   "title": "EXPLORATORY SESSION HELD",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "risk Normal: the charter is not required; the walks on the phone and on Android 16 of 24 and 25 December stand in spec §8 Results"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Quality inside the steps",
+   "id": "6.6",
+   "title": "DEVICE AND BROWSER MATRIX RUN",
+   "status": "partial",
+   "evidence": [
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "adapted: Android 9 and 16 emulators and the phone 1dffcaf1; there is no web app"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Quality inside the steps",
+   "id": "6.7",
+   "title": "OFFLINE AND SLOW NETWORK CHECKED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+   ],
+   "note": "offline and late answers are screen tests (TC-6, TC-7, edge 19)"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Main stays releasable",
+   "id": "7.1",
+   "title": "MAIN GREEN",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/agent-guards.yml"
+   ],
+   "note": "feat is green; required checks"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Main stays releasable",
+   "id": "7.2",
+   "title": "ONE CHANGE PER COMMIT",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "one change per commit"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Main stays releasable",
+   "id": "7.3",
+   "title": "REBASED ON LATEST MAIN",
+   "status": "pending",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "checked before each step's merge into feat; closes in the Complete step"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Main stays releasable",
+   "id": "7.4",
+   "title": "TECH DEBT LOGGED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/step5-checklist-status.json"
+   ],
+   "note": "debt is issue 503"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Common step errors",
+   "id": "8.1",
+   "title": "CODE BEFORE CONTRACT",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step8.json"
+   ],
+   "note": "avoided: contract fixed before code"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Common step errors",
+   "id": "8.2",
+   "title": "ONE STATE ONLY",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+   ],
+   "note": "avoided: all states are tested"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Common step errors",
+   "id": "8.3",
+   "title": "UNTESTED LAYER",
+   "status": "pending",
+   "evidence": [
+    "apps/backend/tests/test_feat009_lookup.py",
+    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+   ],
+   "note": "no layer merged yet; every layer has its tests written first (Engine and Front end steps)"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Common step errors",
+   "id": "8.4",
+   "title": "HAND CHECK ONLY",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/watchlist/feat009_real_engine_test.dart"
+   ],
+   "note": "avoided: TC-124 to TC-126 run the whole way by program"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Common step errors",
+   "id": "8.5",
+   "title": "STEP SKIPPED ON A SHORT TASK",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "avoided: each step has its record and evidence"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Common step errors",
+   "id": "8.6",
+   "title": "LOCKED DESIGN CHANGED SILENTLY",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step8.json"
+   ],
+   "note": "avoided: no design or contract change in FEAT-009 (step 8)"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Common step errors",
+   "id": "8.7",
+   "title": "RED MAIN LEFT OPEN",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/agent-guards.yml"
+   ],
+   "note": "avoided: feat is green; a red feat blocks the next merge"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Seven steps exit",
+   "id": "9.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "groups 1–8 answered"
+  },
+  {
+   "subtab": "Seven Steps",
+   "level": "Seven steps exit",
+   "id": "9.2",
+   "title": "EXIT TICKS",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "seven steps in use"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Entry ticks",
+   "id": "1.1",
+   "title": "AI BUILD GATE LOCKED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "the AI Build Gate waits for the Developer's signature (step 7 record 7.7)"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Entry ticks",
+   "id": "1.2",
+   "title": "SEVEN STEPS EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-009/build-order.json"
+   ],
+   "note": "Seven Steps part of this record"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Task breakdown",
+   "id": "2.1",
+   "title": "TASK LIST PER SLICE",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "task lists of S1 and S2 in this order"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Task breakdown",
+   "id": "2.2",
+   "title": "TASK CARD FIELDS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "tasks name layer, files and done criteria; risk class and estimate are on the slice, not each task — issue 504"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Task breakdown",
+   "id": "2.3",
+   "title": "TASK SIZE CAP",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "each task ≤ 400 changed lines"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Task breakdown",
+   "id": "2.4",
+   "title": "HUMAN-LED TASKS MARKED",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "no High-risk task"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Task breakdown",
+   "id": "2.5",
+   "title": "TASK DEPENDENCIES LISTED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "the order of the task list"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Task breakdown",
+   "id": "2.6",
+   "title": "DONE PER TASK",
+   "status": "pass",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "tests, lint 0, one commit naming the issue (FEAT-009 label rule)"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Task breakdown",
+   "id": "2.7",
+   "title": "FAILING TEST FIRST",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_lookup.py",
+    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
+   ],
+   "note": "the tests first"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Task breakdown",
+   "id": "2.8",
+   "title": "GENERATED CODE FROM THE CONTRACT",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/network/generated/engine_api.dart"
+   ],
+   "note": "generated client and models"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Task breakdown",
+   "id": "2.9",
+   "title": "APPLIED CHANGESETS UNTOUCHED",
+   "status": "n/a",
+   "evidence": [
+    "docs/build/FEAT-009-step9.json"
+   ],
+   "note": "no changeset"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Task breakdown",
+   "id": "2.10",
+   "title": "HUMAN ACCEPTS BEFORE THE NEXT TASK",
+   "status": "partial",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "adapted: the auditors review each step, not each task; the Developer at the two stops"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Task breakdown",
+   "id": "2.11",
+   "title": "PARALLEL TASKS ONLY AFTER CONTRACT FREEZE",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the screen starts after the engine"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Task breakdown",
+   "id": "2.12",
+   "title": "EXISTING CODE SEARCHED FIRST",
+   "status": "partial",
+   "evidence": [
+    ".github/pull_request_template.md"
+   ],
+   "note": "the PR names reused code; the copy checker is issue 503"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Inputs per task type",
+   "id": "3.1",
+   "title": "MIGRATION TASK INPUTS",
+   "status": "n/a",
+   "evidence": [
+    "docs/build/FEAT-009-step9.json"
+   ],
+   "note": "no migration"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Inputs per task type",
+   "id": "3.2",
+   "title": "REPOSITORY TASK INPUTS",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step9.json"
+   ],
+   "note": "two reads, their indexes and row counts (step 9 9.4)"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Inputs per task type",
+   "id": "3.3",
+   "title": "SERVICE TASK INPUTS",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-009.md",
+    "design/backend/errors-logs/errors-detail.json"
+   ],
+   "note": "rules DBC-12, DBC-28, DS-05; errors; no transaction (read only)"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Inputs per task type",
+   "id": "3.4",
+   "title": "CONTROLLER TASK INPUTS",
+   "status": "pass",
+   "evidence": [
+    "contracts/openapi.yaml",
+    "contracts/layer_contract.json"
+   ],
+   "note": "lookupIsin, its checks and error mapping, the nonce guard"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Inputs per task type",
+   "id": "3.5",
+   "title": "COMPONENT TASK INPUTS",
+   "status": "pass",
+   "evidence": [
+    "design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "board, states, the proposed tokens, labels (XC-9)"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Inputs per task type",
+   "id": "3.6",
+   "title": "PAGE TASK INPUTS",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "Watchlist route, lookupIsin, no analytics"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Context pack and task log",
+   "id": "4.1",
+   "title": "CONTEXT PACK PER SLICE",
+   "status": "partial",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "no docs/build/slices/ context pack; the step 7 record and issues carry the inputs — issue 504"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Context pack and task log",
+   "id": "4.2",
+   "title": "NO REAL DATA IN THE PACK",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "0 real data"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Context pack and task log",
+   "id": "4.3",
+   "title": "TASK LOG KEPT",
+   "status": "partial",
+   "evidence": [
+    "docs/ai/tool-register.json"
+   ],
+   "note": "tool and model per task are known; tokens and retries per task are not logged — issue 504"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Context pack and task log",
+   "id": "4.4",
+   "title": "CI IS THE PROOF",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/agent-guards.yml"
+   ],
+   "note": "CI on the PR is the proof"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Context pack and task log",
+   "id": "4.5",
+   "title": "TWO FAILURES GO TO A HUMAN",
+   "status": "pass",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "at most 2 audit rounds, then the Developer"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Front end (Flutter)",
+   "id": "5.1",
+   "title": "ONE COMPONENT AT A TIME",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-009/fe-build.json"
+   ],
+   "note": "the form was built component by component, each with its test first"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Back end (selected framework)",
+   "id": "6.1",
+   "title": "ONE LAYER AT A TIME",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-009/be-build.json"
+   ],
+   "note": "the engine was built layer by layer, website by website"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Back end (selected framework)",
+   "id": "6.2",
+   "title": "THEN THE NEXT LAYER",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-009/be-build.json"
+   ],
+   "note": "the next layer started on green tests"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Key principle for AI agent cost",
+   "id": "7.1",
+   "title": "ONE NARROW TASK",
+   "status": "partial",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "adapted: one session builds a step, task by task"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Key principle for AI agent cost",
+   "id": "7.2",
+   "title": "FRESH SESSION PER TASK",
+   "status": "partial",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "adapted: one long session per step; auditors start fresh each round"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Key principle for AI agent cost",
+   "id": "7.3",
+   "title": "SHORT PROJECT NOTES FILE",
+   "status": "pass",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "AGENTS.md ≤ 200 lines (guard G-010)"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Key principle for AI agent cost",
+   "id": "7.4",
+   "title": "DESIGN SETTLED BEFORE AGENT TOKENS",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "design decided in the spec before code"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Key principle for AI agent cost",
+   "id": "7.5",
+   "title": "NO SESSION THAT RE-READS EVERYTHING",
+   "status": "partial",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "adapted: the session is compacted, not restarted (one long session per step)"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Common agent task errors",
+   "id": "8.1",
+   "title": "WHOLE FEATURE IN ONE TASK",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-009/be-build.json"
+   ],
+   "note": "avoided: Engine and Front end were separate steps, split by website and component"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Common agent task errors",
+   "id": "8.2",
+   "title": "LAYER SKIPPED",
+   "status": "pass",
+   "evidence": [
+    "contracts/layer_contract.json"
+   ],
+   "note": "avoided: the import rules of the layers pass in every run"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Common agent task errors",
+   "id": "8.3",
+   "title": "TASK WITHOUT A TEST",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-009.md"
+   ],
+   "note": "avoided: every requirement names its test cases, checked by program"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Common agent task errors",
+   "id": "8.4",
+   "title": "TASK WITHOUT DESIGN INPUT",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "avoided: the S2 tasks name the board and its states"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Common agent task errors",
+   "id": "8.5",
+   "title": "SESSION REUSED ACROSS TASKS",
+   "status": "partial",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "adapted: one session does many tasks (7.2)"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Common agent task errors",
+   "id": "8.6",
+   "title": "HAND-WRITTEN CLIENT",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/core/network/generated/engine_api.dart"
+   ],
+   "note": "avoided: the client and models are generated; make lint diffs them"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Common agent task errors",
+   "id": "8.7",
+   "title": "EDITED APPLIED CHANGESET",
+   "status": "n/a",
+   "evidence": [
+    "docs/build/FEAT-009-step9.json"
+   ],
+   "note": "no changeset"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Agent tasks exit",
+   "id": "9.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "groups 1–8 answered"
+  },
+  {
+   "subtab": "Agent Tasks",
+   "level": "Agent tasks exit",
+   "id": "9.2",
+   "title": "EXIT TICKS",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step7.json"
+   ],
+   "note": "agent task rules in use"
+  }
+ ]
+}

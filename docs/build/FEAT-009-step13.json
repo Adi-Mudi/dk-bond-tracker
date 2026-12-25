@@ -1,0 +1,68 @@
+{
+ "id": "FEAT-009-step13",
+ "title": "FEAT-009 ISIN lookup + Fetch — step 13, Test the API as one piece",
+ "version": "0.1.0-dev.2+twelve-websites-one-answer",
+ "status": "step 13 done; audit E15 closed on 2026-12-23: Kimi PASS, AGY PASS-WITH-MINORS, every minor repaired; signed PROVISIONAL by Claude for the Developer",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-23",
+ "updatedOn": "2026-12-23",
+ "flow": "tools/implementation-flow-checklist.json step 13 (one copy per feature)",
+ "feature": "FEAT-009",
+ "spec": "docs/specs/FEAT-009.md",
+ "rtm_row": "FEAT-009",
+ "commit": "f97e59e8",
+ "checkpoints": [
+  {
+   "id": "13.1",
+   "title": "CONTRACT TESTS PASS",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_feat009_lookup.py",
+    "apps/backend/tests/test_feat009_combine.py"
+   ],
+   "note": "every answer is checked against the contract schema; the Schemathesis run comes in the Full testing step"
+  },
+  {
+   "id": "13.2",
+   "title": "DENIAL TESTS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_lookup.py"
+   ],
+   "note": "no nonce and a wrong nonce give 401; roles and other owners do not exist"
+  },
+  {
+   "id": "13.3",
+   "title": "CHANGED-LINE COVERAGE",
+   "status": "pass",
+   "evidence": [
+    "Makefile",
+    "contracts/execution/FEAT-009-isin-lookup.execution.json"
+   ],
+   "note": "98 % of the changed lines are tested, 1377 of 1405, on 2026-12-23"
+  },
+  {
+   "id": "13.4",
+   "title": "ARCHITECTURE TEST",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_layer_rules.py"
+   ],
+   "note": "the import rules run in make lint, and their test plants wrong imports"
+  },
+  {
+   "id": "13.5",
+   "title": "ALL BACK-END TESTS PASS",
+   "status": "pass",
+   "evidence": [
+    "Makefile",
+    "contracts/execution/FEAT-009-isin-lookup.execution.json"
+   ],
+   "note": "783 back-end tests, the layer rules and the contract checks pass on 2026-12-23"
+  }
+ ],
+ "auditors": {
+  "AGY": "E13 FAIL (5 real, 9 minor), repaired; E14 PASS-WITH-MINORS (0 real, 3 minor), repaired; E15 PASS-WITH-MINORS, repaired",
+  "Kimi": "E13 FAIL (1 real, not accepted: run without the project settings; 4 minor), repaired; E14 PASS-WITH-MINORS (0 real, 1 minor), repaired; E15 PASS"
+ }
+}

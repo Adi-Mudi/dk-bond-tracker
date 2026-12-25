@@ -1,0 +1,72 @@
+{
+  "code": "cdsl",
+  "name": "CDSL",
+  "enabled": true,
+  "priority": 5,
+  "role": "facts",
+  "last_checked": "2026-12-23",
+  "base_url": "https://www.cdslindia.com",
+  "headers": {
+    "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
+    "Accept": "text/html, */*",
+    "Accept-Language": "en-IN,en;q=0.9",
+    "Referer": "https://www.cdslindia.com/"
+  },
+  "requests_per_minute": 20,
+  "pages": {
+    "summary": {
+      "kind": "html",
+      "path": "/investors/popup-isin.aspx",
+      "query": {
+        "isin_code": "{isin}"
+      }
+    },
+    "details": {
+      "kind": "html",
+      "path": "/CorporateBond/CorpBondDatabase.aspx",
+      "query": {
+        "ISIN": "{isin}"
+      }
+    }
+  },
+  "fields": {
+    "summary_isin": "lblISIN",
+    "summary_name": "lblISIN_Desc",
+    "summary_address": "lblAddress",
+    "listing": "lblList_Status",
+    "summary_face": "lblPaid_Up_Val",
+    "details_isin": "lblISINCode",
+    "company": "txtIssuerName",
+    "bond_name": "lblIntrmntDesc",
+    "kind": "lblIntrmntType",
+    "security": "lblSecuritytype",
+    "series": "lblSeries",
+    "face_value": "lblFaceValue",
+    "coupon": "lblCouponRate",
+    "cycle": "lblFrqInstrPay",
+    "start_on": "lblAlltmntDt",
+    "maturity_on": "lblRedmDate",
+    "perpetual": "lblDbntrBondsPerpetualNature"
+  },
+  "tables": {
+    "listing": {
+      "Listed": "listed",
+      "Unlisted": "unlisted"
+    },
+    "security": {
+      "Secured": "yes",
+      "Unsecured": "no"
+    }
+  },
+  "check": {
+    "isin": "INE053F09EO6",
+    "run_by": "a person only",
+    "gives": [], "expect": {
+      "company": "INDIAN RAILWAY FINANCE CORPORATION LIMITED",
+      "coupon_percent": "10.04",
+      "maturity_on": "2027-06-07",
+      "face_value_minor": 100000000,
+      "listing_status": "listed"
+    }
+  }
+}

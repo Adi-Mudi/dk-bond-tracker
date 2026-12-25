@@ -100,19 +100,13 @@ abstract class AppLocalizations {
   /// **'DK Bond Alert'**
   String get appName;
 
-  /// Read aloud while the app starts
-  ///
-  /// In en, this message translates to:
-  /// **'Syncing'**
-  String get starting;
-
   /// Fault page: the one sentence
   ///
   /// In en, this message translates to:
-  /// **'We could not open the app right now.'**
+  /// **'The app could not start. Tap Try again.'**
   String get faultMessage;
 
-  /// Fault page: button
+  /// Button of the fault page and of the red strip
   ///
   /// In en, this message translates to:
   /// **'Try again'**
@@ -121,7 +115,7 @@ abstract class AppLocalizations {
   /// Fault page: help line while no backup can exist (DRIVE_BACKUP is off)
   ///
   /// In en, this message translates to:
-  /// **'Do not remove the app: this deletes your saved data.'**
+  /// **'Do not uninstall the app. That deletes your saved data.'**
   String get faultHelp;
 
   /// Round sign at the right of the top bar
@@ -249,6 +243,606 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlock'**
   String get unlock;
+
+  /// Watchlist: tab
+  ///
+  /// In en, this message translates to:
+  /// **'ADD FORM'**
+  String get tabAddForm;
+
+  /// Watchlist: tab
+  ///
+  /// In en, this message translates to:
+  /// **'LEDGER'**
+  String get tabLedger;
+
+  /// Label of a part that is not built yet
+  ///
+  /// In en, this message translates to:
+  /// **'COMING SOON'**
+  String get comingSoon;
+
+  /// Ledger page until the list is built
+  ///
+  /// In en, this message translates to:
+  /// **'Your watched bonds will appear here.'**
+  String get ledgerSoon;
+
+  /// Read aloud: the cross of a sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// Add form: title
+  ///
+  /// In en, this message translates to:
+  /// **'Add Bond to Watchlist'**
+  String get addFormTitle;
+
+  /// Add form: step
+  ///
+  /// In en, this message translates to:
+  /// **'STEP 01'**
+  String get addFormStep;
+
+  /// Add form: above the ISIN field
+  ///
+  /// In en, this message translates to:
+  /// **'Quick ISIN Lookup'**
+  String get isinLookupLabel;
+
+  /// Read aloud: the ISIN field
+  ///
+  /// In en, this message translates to:
+  /// **'ISIN'**
+  String get isin;
+
+  /// Read aloud: the cross in the ISIN field; empties the ISIN and the fetched facts
+  ///
+  /// In en, this message translates to:
+  /// **'Clear ISIN'**
+  String get clearIsin;
+
+  /// Under the ISIN field when it is not a valid ISIN
+  ///
+  /// In en, this message translates to:
+  /// **'The ISIN is not complete. Enter all 12 characters.'**
+  String get isinInvalid;
+
+  /// Under the ISIN field when it has 12 characters and the last digit does not fit
+  ///
+  /// In en, this message translates to:
+  /// **'The last number does not fit. Check the ISIN, or tap Fetch.'**
+  String get isinMistyped;
+
+  /// While typing: the first or second character is wrong
+  ///
+  /// In en, this message translates to:
+  /// **'Indian ISINs start with IN. Change character {place} to {letter}.'**
+  String slipCountry(int place, String letter);
+
+  /// While typing: the third character is wrong
+  ///
+  /// In en, this message translates to:
+  /// **'Character 3 is wrong. Use E (company) or a number (government).'**
+  String get slipIssuerType;
+
+  /// While typing: a company ISIN whose fourth character is no number
+  ///
+  /// In en, this message translates to:
+  /// **'After INE comes a number. Change character 4.'**
+  String get slipCompany;
+
+  /// While typing: a character that is no letter and no number
+  ///
+  /// In en, this message translates to:
+  /// **'Character {place} must be a letter or a number.'**
+  String slipSign(int place);
+
+  /// While typing: the last character is not a number
+  ///
+  /// In en, this message translates to:
+  /// **'Character 12 must be a number.'**
+  String get slipLastDigit;
+
+  /// While typing: more than 12 characters
+  ///
+  /// In en, this message translates to:
+  /// **'Too long. An ISIN has 12 characters. Delete the extra ones.'**
+  String get slipLength;
+
+  /// Under the ISIN field: how many characters are typed
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total}'**
+  String isinCount(int count, int total);
+
+  /// Above the ISIN field: 12 or more characters with a mistake
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} · check'**
+  String isinCountWrong(int count, int total);
+
+  /// While typing: the company code is not in the list of the app
+  ///
+  /// In en, this message translates to:
+  /// **'Company code {code} is not in our list. Check it, or tap Fetch.'**
+  String unknownCompany(String code);
+
+  /// While typing: no Indian security has this type
+  ///
+  /// In en, this message translates to:
+  /// **'Bond type {type} is not in our list. Check it, or tap Fetch.'**
+  String unknownType(String type);
+
+  /// While typing: the company and how many of its bonds fit the typed characters
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{company} · 1 bond} other{{company} · {count} bonds}}'**
+  String companyBonds(String company, int count);
+
+  /// Under the first five bonds of a company
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count}'**
+  String showAllBonds(int count);
+
+  /// Under the bonds of a company
+  ///
+  /// In en, this message translates to:
+  /// **'Not in the list? Type the full ISIN.'**
+  String get bondNotInList;
+
+  /// Read aloud: the green tick when the check digit fits
+  ///
+  /// In en, this message translates to:
+  /// **'ISIN complete'**
+  String get isinFits;
+
+  /// Above the ISINs that differ from the typed one by one character that looks alike
+  ///
+  /// In en, this message translates to:
+  /// **'Did you mean? Tap the right one.'**
+  String get didYouMean;
+
+  /// Under a suggested ISIN: which character is different
+  ///
+  /// In en, this message translates to:
+  /// **'Character {place}: {meant}, not {typed}'**
+  String hintPlace(int place, String meant, String typed);
+
+  /// Under a suggested ISIN: two neighbours were swapped
+  ///
+  /// In en, this message translates to:
+  /// **'Swap characters {first} and {second}'**
+  String hintSwapped(int first, int second);
+
+  /// Under a suggested ISIN: one character was too many
+  ///
+  /// In en, this message translates to:
+  /// **'Remove character {place}: {typed}'**
+  String hintExtra(int place, String typed);
+
+  /// Under a suggested ISIN: one character was missing
+  ///
+  /// In en, this message translates to:
+  /// **'Add {meant} as character {place}'**
+  String hintMissing(int place, String meant);
+
+  /// Under a suggested ISIN: it stands inside the pasted text
+  ///
+  /// In en, this message translates to:
+  /// **'ISIN found in your text'**
+  String get hintInText;
+
+  /// Part of hintPlace: a letter
+  ///
+  /// In en, this message translates to:
+  /// **'letter {sign}'**
+  String signLetter(String sign);
+
+  /// Part of hintPlace: a digit
+  ///
+  /// In en, this message translates to:
+  /// **'number {sign}'**
+  String signNumber(String sign);
+
+  /// Add form: button
+  ///
+  /// In en, this message translates to:
+  /// **'Fetch'**
+  String get fetch;
+
+  /// Lookup state
+  ///
+  /// In en, this message translates to:
+  /// **'Checking'**
+  String get lookupChecking;
+
+  /// Lookup state
+  ///
+  /// In en, this message translates to:
+  /// **'Found'**
+  String get lookupFound;
+
+  /// Lookup state
+  ///
+  /// In en, this message translates to:
+  /// **'Not Found'**
+  String get lookupNotFound;
+
+  /// Under Not Found: what to do next
+  ///
+  /// In en, this message translates to:
+  /// **'No bond website knows this ISIN. Check each letter and number.'**
+  String get notFoundMessage;
+
+  /// Lookup state
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get lookupOffline;
+
+  /// Red strip: the phone has no connection
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. Turn on Wi-Fi or mobile data.'**
+  String get offlineMessage;
+
+  /// Lookup state
+  ///
+  /// In en, this message translates to:
+  /// **'No answer'**
+  String get lookupNoAnswer;
+
+  /// Red strip: no bond website answered
+  ///
+  /// In en, this message translates to:
+  /// **'Bond websites did not answer. Wait a minute.'**
+  String get noAnswerMessage;
+
+  /// Lookup state
+  ///
+  /// In en, this message translates to:
+  /// **'App error'**
+  String get lookupAppError;
+
+  /// Red strip: a fault inside the app
+  ///
+  /// In en, this message translates to:
+  /// **'The app had a problem. Please try again.'**
+  String get appErrorMessage;
+
+  /// Add form: group title
+  ///
+  /// In en, this message translates to:
+  /// **'A. IDENTITY'**
+  String get groupIdentity;
+
+  /// Add form: tag of group A
+  ///
+  /// In en, this message translates to:
+  /// **'Fetched facts'**
+  String get groupIdentityTag;
+
+  /// Add form: group title
+  ///
+  /// In en, this message translates to:
+  /// **'B. FINANCIAL ECONOMICS'**
+  String get groupEconomics;
+
+  /// Add form: group title
+  ///
+  /// In en, this message translates to:
+  /// **'C. STRUCTURE & TERMS'**
+  String get groupTerms;
+
+  /// Read aloud: the dash of a missing fact
+  ///
+  /// In en, this message translates to:
+  /// **'not available'**
+  String get factMissing;
+
+  /// Fact
+  ///
+  /// In en, this message translates to:
+  /// **'Company Name'**
+  String get factCompany;
+
+  /// Fact
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get factRating;
+
+  /// Fact
+  ///
+  /// In en, this message translates to:
+  /// **'Rating Agency'**
+  String get factAgency;
+
+  /// Fact
+  ///
+  /// In en, this message translates to:
+  /// **'Coupon (%)'**
+  String get factCoupon;
+
+  /// Fact
+  ///
+  /// In en, this message translates to:
+  /// **'Face Value (₹)'**
+  String get factFaceValue;
+
+  /// Fact
+  ///
+  /// In en, this message translates to:
+  /// **'Payout Cycle'**
+  String get factPayoutCycle;
+
+  /// Fact
+  ///
+  /// In en, this message translates to:
+  /// **'Issuer Type'**
+  String get factIssuerType;
+
+  /// Fact
+  ///
+  /// In en, this message translates to:
+  /// **'Listing Status'**
+  String get factListingStatus;
+
+  /// Fact
+  ///
+  /// In en, this message translates to:
+  /// **'Maturity Date'**
+  String get factMaturityDate;
+
+  /// Fact
+  ///
+  /// In en, this message translates to:
+  /// **'Interest Credit Day'**
+  String get factCreditDay;
+
+  /// Fact
+  ///
+  /// In en, this message translates to:
+  /// **'Secured bond'**
+  String get factSecured;
+
+  /// Under Interest Credit Day
+  ///
+  /// In en, this message translates to:
+  /// **'Day of the month when the interest is paid to your bank account.'**
+  String get creditDayHelp;
+
+  /// Under Secured bond
+  ///
+  /// In en, this message translates to:
+  /// **'Backed by assets of the issuer, which are used first to repay these bondholders.'**
+  String get securedHelp;
+
+  /// Rating of a bond that no agency rates
+  ///
+  /// In en, this message translates to:
+  /// **'Unrated'**
+  String get unrated;
+
+  /// Under Unrated
+  ///
+  /// In en, this message translates to:
+  /// **'No agency has rated this bond. Treat it as high risk.'**
+  String get unratedNote;
+
+  /// Under Rating, when agencies give one bond different ratings
+  ///
+  /// In en, this message translates to:
+  /// **'Agencies differ: {ratings}'**
+  String agenciesDiffer(String ratings);
+
+  /// Rating agency of an unrated bond
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get noAgency;
+
+  /// Rating and its agency, when no website gave them
+  ///
+  /// In en, this message translates to:
+  /// **'Not known'**
+  String get ratingUnknown;
+
+  /// Under Not known
+  ///
+  /// In en, this message translates to:
+  /// **'Rating not known. Tap Fetch again.'**
+  String get ratingUnknownNote;
+
+  /// Under a rating of BB+ or lower
+  ///
+  /// In en, this message translates to:
+  /// **'High risk: you may not get your money back.'**
+  String get lowRatingNote;
+
+  /// In place of Secured bond, when the bond is not secured
+  ///
+  /// In en, this message translates to:
+  /// **'Unsecured'**
+  String get unsecured;
+
+  /// Under Unsecured
+  ///
+  /// In en, this message translates to:
+  /// **'No assets protect your money.'**
+  String get unsecuredNote;
+
+  /// Under Payout Cycle: a missed payment shows only at the end
+  ///
+  /// In en, this message translates to:
+  /// **'All interest comes on {date}. No early warning.'**
+  String atMaturityNote(String date);
+
+  /// As atMaturityNote, when the date is not known
+  ///
+  /// In en, this message translates to:
+  /// **'All interest comes when the bond ends. No early warning.'**
+  String get atMaturityNoteNoDate;
+
+  /// Under Interest Credit Day; the date a website gave
+  ///
+  /// In en, this message translates to:
+  /// **'Next interest: {date}'**
+  String nextInterest(String date);
+
+  /// Under Interest Credit Day; the date the app worked out
+  ///
+  /// In en, this message translates to:
+  /// **'Next interest: {date} (estimated)'**
+  String nextInterestEstimated(String date);
+
+  /// Name of a rating in the line of risk signs
+  ///
+  /// In en, this message translates to:
+  /// **'Rating {rating}'**
+  String riskRating(String rating);
+
+  /// Under Found
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 risk sign: {signs}} other{{count} risk signs: {signs}}}'**
+  String riskSummary(int count, String signs);
+
+  /// Read aloud: secured
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yes;
+
+  /// Read aloud: not secured
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get no;
+
+  /// Issuer type
+  ///
+  /// In en, this message translates to:
+  /// **'Corporate bond'**
+  String get issuerCorporateBond;
+
+  /// Issuer type
+  ///
+  /// In en, this message translates to:
+  /// **'NCD'**
+  String get issuerNcd;
+
+  /// Issuer type
+  ///
+  /// In en, this message translates to:
+  /// **'SDI'**
+  String get issuerSdi;
+
+  /// Issuer type
+  ///
+  /// In en, this message translates to:
+  /// **'Government'**
+  String get issuerGovernment;
+
+  /// Issuer type
+  ///
+  /// In en, this message translates to:
+  /// **'FD'**
+  String get issuerFd;
+
+  /// Issuer type
+  ///
+  /// In en, this message translates to:
+  /// **'NBFC'**
+  String get issuerNbfc;
+
+  /// Payout cycle
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get cycleMonthly;
+
+  /// Payout cycle
+  ///
+  /// In en, this message translates to:
+  /// **'Quarterly'**
+  String get cycleQuarterly;
+
+  /// Payout cycle
+  ///
+  /// In en, this message translates to:
+  /// **'Half-yearly'**
+  String get cycleHalfYearly;
+
+  /// Payout cycle
+  ///
+  /// In en, this message translates to:
+  /// **'Annual'**
+  String get cycleAnnual;
+
+  /// Payout cycle
+  ///
+  /// In en, this message translates to:
+  /// **'At maturity'**
+  String get cycleAtMaturity;
+
+  /// Listing status
+  ///
+  /// In en, this message translates to:
+  /// **'Listed'**
+  String get listingListed;
+
+  /// Listing status
+  ///
+  /// In en, this message translates to:
+  /// **'Unlisted'**
+  String get listingUnlisted;
+
+  /// While a source's wait time runs
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, =1{A bond website asked us to wait. Try again in 1 second.} other{A bond website asked us to wait. Try again in {seconds} seconds.}}'**
+  String lookupWait(int seconds);
+
+  /// Rating agency
+  ///
+  /// In en, this message translates to:
+  /// **'CRISIL'**
+  String get agencyCrisil;
+
+  /// Rating agency
+  ///
+  /// In en, this message translates to:
+  /// **'ICRA'**
+  String get agencyIcra;
+
+  /// Rating agency
+  ///
+  /// In en, this message translates to:
+  /// **'CARE'**
+  String get agencyCare;
+
+  /// Rating agency
+  ///
+  /// In en, this message translates to:
+  /// **'Acuite'**
+  String get agencyAcuite;
+
+  /// Rating agency
+  ///
+  /// In en, this message translates to:
+  /// **'India Ratings'**
+  String get agencyIndiaRatings;
+
+  /// Rating agency
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get agencyOther;
 }
 
 class _AppLocalizationsDelegate

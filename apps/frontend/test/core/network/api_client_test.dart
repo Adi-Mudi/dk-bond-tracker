@@ -181,6 +181,60 @@ void main() {
     },
   );
 
+  test('after a 401 the key is read again, once', () async {
+    final keys = ['old', 'new', 'newer'].iterator;
+    final sent = <String?>[];
+    final e = await failure(
+      EngineApi(
+        ApiClient(
+          nonce: () => (keys..moveNext()).current,
+          client: MockClient((request) async {
+            sent.add(request.headers['X-DKBT-Nonce']);
+            return problem(401, 'authRequired');
+          }),
+        ),
+      ).triggerSync(),
+    );
+    expect((e.code, sent.join(',')), (ErrorCode.authRequired, 'old,new'));
+  });
+
+  test('a call waits until the engine is ready', () async {
+    final started = Completer<void>();
+    var calls = 0;
+    final early = EngineApi(
+      ApiClient(
+        nonce: () => 'key',
+        ready: () => started.future,
+        client: MockClient((_) async {
+          calls++;
+          return synced;
+        }),
+      ),
+    ).getSyncState();
+    await Future<void>.delayed(Duration.zero);
+    expect(calls, 0);
+    started.complete();
+    await early;
+    expect(calls, 1);
+  });
+
+  test('without an engine a call fails and asks nothing', () async {
+    var calls = 0;
+    final e = await failure(
+      EngineApi(
+        ApiClient(
+          nonce: () => 'key',
+          ready: () async => throw Exception('no engine'),
+          client: MockClient((_) async {
+            calls++;
+            return synced;
+          }),
+        ),
+      ).getSyncState(),
+    );
+    expect((e.problem, calls), (null, 0));
+  });
+
   test('an internal error is not asked again', () async {
     final failed = await failure(
       api([problem(500, 'internalError'), synced]).triggerSync(),

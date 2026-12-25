@@ -9,6 +9,7 @@ import logging.handlers
 import re
 import time
 import traceback
+from contextvars import ContextVar
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -33,13 +34,21 @@ NUMBERS = re.compile(r"\d[\d,.]*\d")
 # The events in use, with the level and the fields of the design (errors-detail.json event_catalog). A test compares them.
 EVENTS = {
     "engine_started": ("INFO", {"appVersion", "buildType", "schemaVersion", "buildCommit", "buildTime"}),
+    "startup_failed": ("CRITICAL", {"key", "excType", "stack"}),
     "db_open_failed": ("CRITICAL", {"excType"}),
     "request_summary": ("INFO", {"operationId", "status", "code", "durationMs"}),
     "validation_rejected": ("INFO", {"operationId", "fields"}),
     "internal_error": ("ERROR", {"operationId", "excType", "stack", "fingerprint"}),
     "auth_failed": ("WARNING", {"operationId", "reason"}),
+    "outbound_call": (
+        "INFO (WARNING on failure)",
+        {"source", "host", "pathTemplate", "status", "durationMs", "attempt", "breaker", "vendorRequestId"},
+    ),
+    "source_blocked": ("WARNING", {"source", "reason"}),
+    "source_drift": ("WARNING", {"source", "selector"}),
     "job_finished": ("INFO", {"jobId", "jobType", "durationMs", "counts"}),
 }
+request_id: ContextVar[str | None] = ContextVar("request_id", default=None)
 _log = logging.getLogger("engine")
 
 
@@ -64,6 +73,8 @@ class JsonLines(logging.Formatter):
             "service": "engine",
             "logSchema": 1,
         }
+        if request_id.get():
+            row["requestId"] = request_id.get()
         row.update(getattr(record, "fields", {}))
         return json.dumps(clean(row), ensure_ascii=False)
 
@@ -94,6 +105,7 @@ def stop() -> None:
 def event(name: str, **fields: object) -> None:
     """Writes one event. A field the design does not name is left out; an unknown event keeps only its name."""
     level, known = EVENTS.get(name, ("WARNING", set()))
+    level = "WARNING" if fields.get("failed") else level.split(" (")[0]
     allowed = {k: v for k, v in fields.items() if k in known or k == "requestId"}
     _log.log(logging.getLevelNamesMapping()[level], name, extra={"fields": allowed})
 

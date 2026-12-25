@@ -1,0 +1,68 @@
+{
+ "id": "FEAT-009-step12",
+ "title": "FEAT-009 ISIN lookup + Fetch — step 12, Build the controller",
+ "version": "0.1.0-dev.2+twelve-websites-one-answer",
+ "status": "step 12 done; audit E15 closed on 2026-12-23: Kimi PASS, AGY PASS-WITH-MINORS, every minor repaired; signed PROVISIONAL by Claude for the Developer",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-23",
+ "updatedOn": "2026-12-23",
+ "flow": "tools/implementation-flow-checklist.json step 12 (one copy per feature)",
+ "feature": "FEAT-009",
+ "spec": "docs/specs/FEAT-009.md",
+ "rtm_row": "FEAT-009",
+ "commit": "f97e59e8",
+ "checkpoints": [
+  {
+   "id": "12.1",
+   "title": "ROUTES MATCH THE SPEC",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_gate.py"
+   ],
+   "note": "a test compares the routes with the contract"
+  },
+  {
+   "id": "12.2",
+   "title": "VALIDATION FROM THE SCHEMA",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/contract.py",
+    "apps/backend/tests/test_feat009_lookup.py"
+   ],
+   "note": "rules made from the contract check the query before the service is called"
+  },
+  {
+   "id": "12.3",
+   "title": "UNKNOWN FIELDS REJECTED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_gate.py"
+   ],
+   "note": "an unknown or doubled query field is refused; the lookup has no body"
+  },
+  {
+   "id": "12.4",
+   "title": "ONE ERROR HANDLER",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/errors.py",
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": "one handler turns every error into problem+json with its code and correlationId"
+  },
+  {
+   "id": "12.5",
+   "title": "DENY BY DEFAULT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/__init__.py",
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": "every address needs the nonce, unknown ones too"
+  }
+ ],
+ "auditors": {
+  "AGY": "E13 FAIL (5 real, 9 minor), repaired; E14 PASS-WITH-MINORS (0 real, 3 minor), repaired; E15 PASS-WITH-MINORS, repaired",
+  "Kimi": "E13 FAIL (1 real, not accepted: run without the project settings; 4 minor), repaired; E14 PASS-WITH-MINORS (0 real, 1 minor), repaired; E15 PASS"
+ }
+}

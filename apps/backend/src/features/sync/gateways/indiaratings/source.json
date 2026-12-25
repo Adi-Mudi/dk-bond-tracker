@@ -1,0 +1,71 @@
+{
+  "code": "indiaRatings",
+  "name": "India Ratings",
+  "enabled": true,
+  "priority": 12,
+  "role": "ratings",
+  "last_checked": "2026-12-23",
+  "base_url": "https://www.indiaratings.co.in",
+  "headers": {
+    "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
+    "Accept": "application/json, text/html, */*",
+    "Accept-Language": "en-IN,en;q=0.9",
+    "Referer": "https://www.indiaratings.co.in/"
+  },
+  "requests_per_minute": 30,
+  "pages": {
+    "search": {
+      "kind": "json",
+      "path": "/home/GetSearch",
+      "query": {
+        "searchKey": "{company}"
+      }
+    },
+    "releases": {
+      "kind": "json",
+      "path": "/home/GetIssuerPressReleases",
+      "query": {
+        "issuerId": "{issuer}"
+      }
+    },
+    "release": {
+      "kind": "json",
+      "path": "/pressReleases/GetPressreleaseData",
+      "query": {
+        "pressReleaseId": "{release}"
+      },
+      "max_bytes": 8000000,
+      "read_timeout_s": 12
+    }
+  },
+  "fields": {
+    "issuers": "issuerList",
+    "issuer_id": "issuerID",
+    "issuer_name": "name",
+    "release_id": "pressReleaseID",
+    "release_date": "effectiveDate",
+    "bonds": "annexure",
+    "agency": "indiaRatings"
+  },
+  "tables": {
+    "columns": {
+      "isin": "isin",
+      "start_on": "date of",
+      "rate": "coupon",
+      "maturity_on": "maturity",
+      "rating": "rating"
+    },
+    "limits": {
+      "issuers": "3",
+      "releases": "4"
+    }
+  },
+  "check": {
+    "isin": "INE721A07NU1",
+    "company": "SHRIRAM FINANCE LIMITED",
+    "gives": ["ratings"], "expect": {
+      "coupon_percent": "9.03",
+      "maturity_on": "2028-07-12"
+    }
+  }
+}

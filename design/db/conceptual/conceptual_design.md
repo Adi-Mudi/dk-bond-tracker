@@ -47,7 +47,7 @@ Data category per DAMA: **reference** · **master** · **transaction** · **hist
 ### A · Bond reference
 
 #### 3.1 Data Source — reference
-- Purpose: one of the 11 websites the bond details are fetched from.
+- Purpose: one of the 17 websites the bond details are fetched from.
 - Identity: one per website.
 - Business attributes: source name, website address, priority rank (who wins when sources disagree), fields it supplies, active flag.
 - States: active / disabled.
@@ -155,7 +155,7 @@ Verbs read both ways: child *verb* parent / parent *verb* child.
 
 | ID | Rule |
 |---|---|
-| BR1 | New ISIN → fetch across all 11 Data Sources → merged Bond Instrument → shown → Save creates Bond Position + Watchlist Entry. |
+| BR1 | New ISIN → fetch across all 17 Data Sources → merged Bond Instrument → shown → Save creates Bond Position + Watchlist Entry. |
 | BR2 | One bought bond per Issuer Company (CR-016): while nothing of the company is bought, the Watchlist takes the same ISIN once per broker and blocks any other ISIN of the company; while a bought bond is not finished, every bond of the company is blocked at Watchlist entry. A Move keeps only the bought entry and removes the other brokers' entries. Re-buy of the same ISIN is on hold (coming soon). |
 | BR3 | Watchlist Entry is deleted ONLY by the human via the guarded Remove (WL-F1..F4). No automatic deletion in MVP; approval-based expiry is coming soon (DBC-H2). |
 | BR4 | Move is one-way: purchase details create a Holding; the Watchlist Entry closes as moved. No path back. |
@@ -182,7 +182,7 @@ Verbs read both ways: child *verb* parent / parent *verb* child.
 
 ## 7. Key flows
 
-1. **Add to Watchlist:** enter ISIN → fetch from 11 Data Sources → Bond Instrument created/updated → user picks broker (+ optional goal) → Save → Bond Position + Watchlist Entry (watching) + Change Log (saved).
+1. **Add to Watchlist:** enter ISIN → fetch from 17 Data Sources → Bond Instrument created/updated → user picks broker (+ optional goal) → Save → Bond Position + Watchlist Entry (watching) + Change Log (saved).
 2. **Move to Portfolio:** purchase details → Holding added to the Bond Position → Watchlist Entry = moved → Monthly Payment schedule generated → Change Log (moved).
 3. **Fill an empty field:** allowed only when empty → value saved → locks → Change Log (field filled).
 4. **Midnight:** Job Run (raw data clear) deletes the Source Snapshots older than today. The small Fetch Run log is kept, so the last-synced time and the failure state survive (DBC-14). Nothing else changes.

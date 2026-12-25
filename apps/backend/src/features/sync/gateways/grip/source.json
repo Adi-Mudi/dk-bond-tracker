@@ -1,0 +1,53 @@
+{
+  "code": "grip",
+  "name": "Grip",
+  "enabled": true,
+  "priority": 13,
+  "role": "facts",
+  "last_checked": "2026-12-25",
+  "base_url": "https://www.gripinvest.in",
+  "headers": {
+    "User-Agent": "DK Bond Alert (Android app)",
+    "Accept": "text/html, application/xml"
+  },
+  "requests_per_minute": 20,
+  "not_found": {
+    "status": 404,
+    "text": "Page Not Found"
+  },
+  "pages": {
+    "bond": {
+      "kind": "html",
+      "path": "/bond-directory/bonds/{isin}-x"
+    }
+  },
+  "fields": {
+    "isin": "ISIN",
+    "terms": "Key terms",
+    "facts": "Key facts",
+    "facts_end": "All bonds from this issuer →",
+    "company": "Issuer",
+    "coupon": "Coupon",
+    "cycle_start": "per annum",
+    "rating": "Rating",
+    "ends_on": "Maturity",
+    "face_value": "Face value",
+    "start_on": "Issue date",
+    "kind": "Instrument"
+  },
+  "tables": {},
+  "check": {
+    "isin": "INE148I07YC5",
+    "gives": [
+      "ratings"
+    ],
+    "expect": {
+      "company": "Sammaan Capital Limited",
+      "coupon_percent": "9.2",
+      "payout_cycle": "quarterly",
+      "face_value_minor": 10000000,
+      "maturity_on": "2028-08-04",
+      "start_on": "2025-08-04"
+    }
+  }
+}

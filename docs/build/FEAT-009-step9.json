@@ -1,0 +1,73 @@
+{
+ "id": "FEAT-009-step9",
+ "title": "FEAT-009 ISIN lookup + Fetch — step 9, Build the database change",
+ "version": "0.1.0-dev.5+twelve-websites-one-answer",
+ "status": "9.3, 9.4 and 9.5 pass; 9.1 and 9.2 partial, adapted: versions only go forward; audit E15 closed on 2026-12-23: Kimi PASS, AGY PASS-WITH-MINORS, every minor repaired; signed PROVISIONAL by Claude for the Developer",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-23",
+ "updatedOn": "2026-12-23",
+ "flow": "tools/implementation-flow-checklist.json step 9 (one copy per feature)",
+ "feature": "FEAT-009",
+ "spec": "docs/specs/FEAT-009.md",
+ "rtm_row": "FEAT-009",
+ "scope": "database version 2 (CR-024, ADR-0013): payment cycles halfYearly and atMaturity, and the twelfth website. The lookup itself stores nothing.",
+ "checkpoints": [
+  {
+   "id": "9.1",
+   "title": "EVERY CHANGESET HAS A ROLLBACK",
+   "status": "partial",
+   "evidence": [
+    "design/db/migration-plan.md"
+   ],
+   "note": "adapted: versions only go forward (migration plan S11-3.9); a failed version is undone as a whole and a checked copy of the old file is kept"
+  },
+  {
+   "id": "9.2",
+   "title": "ROLLBACK TESTED BEFORE MERGE",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_database_upgrade.py"
+   ],
+   "note": "adapted: no rollback step exists; a fault in the middle of version 2 leaves version 1 whole, tested"
+  },
+  {
+   "id": "9.3",
+   "title": "MIGRATION LINT IN CI",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_p9_lint.py"
+   ],
+   "note": "the name and type rules are tested on every run, and the changelog is compared with the design"
+  },
+  {
+   "id": "9.4",
+   "title": "QUERY PLANS FOR NEW QUERIES",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_gate.py"
+   ],
+   "note": "the saved-bond read uses the unique ISIN index; the plan is tested"
+  },
+  {
+   "id": "9.5",
+   "title": "APPLIED ON AN EMPTY AND A COPIED DATABASE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_database_upgrade.py",
+    "tests/integration/test_p15_cr024.py"
+   ],
+   "note": "applied on a new file and on ten years of rows: 57 310 rows in 0.33 s on 2026-12-23"
+  }
+ ],
+ "auditors": {
+  "AGY": "round 1 on 7b006733: FAIL (3 real, 6 minor): security cases missing (gzip cap after decoding, block page type, redirects, wrong nonce with WWW-Authenticate), the duplicate flag only on an empty file, non-retried statuses and 429 headers; minors: 9.4, 10.2, TC-29/TC-33, screen cases of §3 rows 10, 11, 14, 19, 22. All repaired; the header content hash is not a defect (it covers §1 to the end, the lock covers §1–§12, by design)",
+  "Kimi": "round 1 on 7b006733: PASS-WITH-MINORS (0 real, 6 minor): engine capitals-first order, the wait message seconds left, TC-20 engine side, a short source wait, the gzip cap, the duplicate flag true. All repaired"
+ },
+ "later_changes": [
+  {
+   "date": "2026-12-23",
+   "by": "Claude (tech lead), PROVISIONAL",
+   "what": "Database version 2 (CR-024, ADR-0013) replaces the statement that no changeset is needed: db/on-device/v002 adds the two payment cycles and the twelfth website. Version 1 is unchanged. A checked safety copy is made before the upgrade. Tests: tests/integration/test_p15_cr024.py and apps/backend/tests/test_database_upgrade.py."
+  }
+ ]
+}

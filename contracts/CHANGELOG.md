@@ -2,6 +2,26 @@
 
 Contract changes are recorded here per contract-lock.
 
+## 0.6.0 — 2026-12-25 (CR-API-23, breaking for a strict reader)
+
+CR-API-23 (2026-12-25, the Developer: "that one is a good idea, add this one."; FEAT-009): the lookup answer has one more field, agencyRatings: the rating of each agency when the agencies differ, the shown one first; an empty list when they agree. No path, bound or error code changed. Marked breaking: the field is required, and a strict reader with the old schema would refuse it. App and engine ship in one file, so no older reader exists.
+
+## 0.6.0 — 2026-12-25 (CR-API-22, breaking for a strict reader)
+
+CR-API-22 (2026-12-25, the Developer: "Could you make it work India bonds", "we need Grip, GoldenPi, EZBond"; FEAT-009): the shared type SourceCode has four more values, indiabonds, grip, ezbond and goldenpi (17 websites). They appear in factSources of the lookup answer. No path, field, bound or error code changed. Marked breaking: a strict reader with the old list would refuse a new value. App and engine ship in one file, so no older reader exists.
+
+## 0.6.0 — 2026-12-25 (CR-API-21, breaking for a strict reader)
+
+CR-API-21 (2026-12-25, the Developer: an alternative for NSDL India Bond Info, "yes, add"; FEAT-009): the shared type SourceCode has one more value, bondcentral (Bond Central, the 13th website). It appears in factSources of the lookup answer. No path, field, bound or error code changed. Marked breaking: a strict reader with the old list would refuse the new value. App and engine ship in one file, so no older reader exists.
+
+## 0.6.0 — 2026-12-24 (CR-API-20, breaking for a strict reader)
+
+CR-API-20 (2026-12-24, the Developer: an unrated bond must be easy to see, and the next interest date; FEAT-009): the lookup answer has three more fields. unrated is true when a website says that no agency rates the bond, nextInterestDate is the next interest payment, nextInterestEstimated tells whether the engine worked the date out. No path, request field, bound or error code changed. Marked breaking after the check of GitHub (2026-12-25): the answer has new required fields and refuses unknown ones, so an older strict reader would refuse it. App and engine ship in one file, so no older reader exists.
+
+## 0.6.0 — 2026-12-23 (CR-API-19, breaking for a strict reader)
+
+CR-API-19 (2026-12-23, the Developer: twelve websites, one engine each, one combined answer; FEAT-009): PayoutCycle has two more values, halfYearly and atMaturity, because many listed bonds pay twice a year or only at maturity. New shared type SourceCode (the 12 websites, NSDL India Bond Info added). The lookup answer has two more fields: factSources names the website that gave each fact and fetchedAt is the time of the answer (DS-06). Texts: duplicateInWatchlist says what lookupIsin can know (it has no broker input). No path, request field, bound or error code changed. Marked breaking after the check of GitHub (2026-12-25): the answer has new required fields and refuses unknown ones, so an older strict reader would refuse it. App and engine ship in one file, so no older reader exists.
+
 ## 0.5.0 — 2026-12-20 (CR-API-11, behaviour)
 
 CR-API-11 (2026-12-20, the Developer's company rule): createBond accepts the same ISIN once per broker while nothing of the company is bought (before: 409); the same broker again, another ISIN of the company, and any bond of a company with a bought bond that is not finished stay 409. moveBond records only the bought entry and removes the other brokers' entries of the same ISIN in the same transaction. Texts of createBond, moveBond, Conflict, lookup.duplicateInWatchlist, lookup.existingBroker and the 409 convention follow. No path, field, type, bound or error code changed; documents that name contract 0.4.3 stay valid.

@@ -17,7 +17,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 SEC = ROOT / "design/security"
 OUT = ROOT / "docs/planning/security-requirements.md"
-VERSION = "0.4.0-dev.2+own-security-check"
+VERSION = "0.4.0-dev.4+network-state-permission"
 DATE = "2026-12-20"
 AREAS = [  # checklist area -> SEC ids whose statement covers it, and the design part that details it
     ("4.1 Authentication", ["SEC-02", "SEC-11", "SEC-15"], "identity_access_2026_12; design/backend/auth-security/"),
@@ -141,7 +141,7 @@ MOBILE = [  # checklist groups 14 (logging and detection) and 15 (Android app, M
 VERIFY = {  # checklist 18.1: one method per SEC requirement (automated test, scan, code review, outside test) and where the test plan holds it
     "SEC-01": ("scan + code review", "import-boundary check in CI (no screen reads the database); review of every data path", "§7.3, §9.2"),
     "SEC-02": ("automated test + outside test", "device tests of the app lock (success, failure, timeout, background); own ASVS / MASVS check before the first public app release", "§9.2 (TR-13)"),
-    "SEC-03": ("automated test", "widget tests: every money value masked while hide amounts is on; stored values unchanged", "§9.15"),
+    "SEC-03": ("automated test", "widget tests: every amount of the owner's money masked while hide amounts is on, public bond facts still shown; stored values unchanged", "§9.15"),
     "SEC-04": ("automated test + code review", "route-vs-spec parity test (no export or share route exists); review of every outbound path", "§8.4, §9.15"),
     "SEC-05": ("automated test + scan", "provider contract tests with saved answers; bandit-class scan for string-built SQL", "§9.2, §9.20"),
     "SEC-06": ("scan", "static scan of the release APK (MobSF-class) and the SDK adoption review (CR-SEC-03)", "§9.2"),

@@ -1,0 +1,1953 @@
+{
+ "id": "FEAT-009-db-build",
+ "title": "FEAT-009 — db build checklist",
+ "version": "0.1.0-dev.7+data-kept-after-new-install",
+ "status": "audit S80 closed; rows answered again for database version 2, audit E15 closed on 2026-12-23: Kimi PASS, AGY PASS-WITH-MINORS, every minor repaired; signed PROVISIONAL by Claude for the Developer",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-23",
+ "updatedOn": "2026-12-25",
+ "feature": "FEAT-009",
+ "checklist": "tools/checklists/implementation/08_db-build.json",
+ "subtabs": [
+  "Migration Path",
+  "Build Rules"
+ ],
+ "work_order_step": "9 (Plan)",
+ "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
+ "counts": {
+  "pass": 62,
+  "partial": 18,
+  "n/a": 87,
+  "pending": 7
+ },
+ "items": [
+  {
+   "subtab": "Migration Path",
+   "level": "Entry ticks",
+   "id": "1.1",
+   "title": "SCHEMA LOCK RECORDED",
+   "status": "pass",
+   "evidence": [
+    "design/db/governance"
+   ],
+   "note": "set once: the schema lock signed PROVISIONAL, baseline db-baseline-1.1.0"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Entry ticks",
+   "id": "1.2",
+   "title": "ENGINE SELECTED AND PINNED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/standards-register.json"
+   ],
+   "note": "set once: SQLite with Python 3.13"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Entry ticks",
+   "id": "1.3",
+   "title": "LIQUIBASE VERSION PINNED",
+   "status": "partial",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "adapted: a Liquibase-style changelog run by our own migrate.py, pinned in the repository; no Liquibase CLI on the phone"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Entry ticks",
+   "id": "1.4",
+   "title": "DATABASE FOUNDATION LOCKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/foundation.json"
+   ],
+   "note": "set once (foundation)"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Entry ticks",
+   "id": "1.5",
+   "title": "BACKUP AND RESTORE DESIGNED",
+   "status": "pass",
+   "evidence": [
+    "docs/reviews/fe-design/developer-list.json"
+   ],
+   "note": "designed once: backup only to Google Drive (FE-S-06); built by its own feature"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Same engine everywhere",
+   "id": "2.1",
+   "title": "SAME ENGINE IN ALL ENVIRONMENTS",
+   "status": "pass",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "SQLite everywhere: tests, CI and the phone"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Same engine everywhere",
+   "id": "2.2",
+   "title": "LOCAL ENGINE FROM THE COMPOSE FILE",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "embedded engine, no compose file"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Same engine everywhere",
+   "id": "2.3",
+   "title": "EMBEDDED ENGINE ONLY WHEN SELECTED",
+   "status": "pass",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "SQLite everywhere: tests, CI and the phone"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Migration plan",
+   "id": "3.1",
+   "title": "CHANGELOG FORMAT RECORDED",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/db.changelog-master.yaml"
+   ],
+   "note": "set once: YAML changelog in db/on-device"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Migration plan",
+   "id": "3.2",
+   "title": "MIGRATIONS RUN AS A PIPELINE JOB",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Migration plan",
+   "id": "3.3",
+   "title": "SEPARATE MIGRATION USER",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Migration plan",
+   "id": "3.4",
+   "title": "SCHEMA WORKS WITH TWO APP VERSIONS",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "the app and engine ship in one APK, so one version reads the schema"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Migration plan",
+   "id": "3.5",
+   "title": "CONTRACT STEP TIMED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Migration plan",
+   "id": "3.6",
+   "title": "ROLLBACK OR ROLL-FORWARD PER CHANGESET",
+   "status": "partial",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "migrate.py runs each version in one transaction and rolls it back on error; no per-changeset rollback or roll-forward note is written — issue 504"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Migration plan",
+   "id": "3.7",
+   "title": "LOCK TIME BUDGET",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Migration plan",
+   "id": "3.8",
+   "title": "STAGING DATA LIKE PRODUCTION",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Migration plan",
+   "id": "3.9",
+   "title": "EXISTING DATABASE BASELINED",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-236.md"
+   ],
+   "note": "the old app's file is imported once (FEAT-236), not adopted as a baseline"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Migration plan",
+   "id": "3.10",
+   "title": "PARALLEL BRANCHES RE-APPLIED",
+   "status": "pass",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "one branch only"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Migration plan",
+   "id": "3.11",
+   "title": "RELEASE TAG NAMING",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Migration plan",
+   "id": "3.12",
+   "title": "APP ROLLBACK TESTED ON THE NEW SCHEMA",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Migration plan",
+   "id": "3.13",
+   "title": "NEW COLUMNS READ BEHIND A FLAG",
+   "status": "n/a",
+   "evidence": [
+    "design/db/migration-plan.md"
+   ],
+   "note": "the app and the engine ship in one APK; the upgrade runs before the engine answers, so no flag is needed"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Migration plan",
+   "id": "3.14",
+   "title": "ABORT CRITERIA SET",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Migration plan",
+   "id": "3.15",
+   "title": "DOWNTIME NOTICE WHEN UNAVOIDABLE",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Migration plan",
+   "id": "3.16",
+   "title": "CHANGE RECORD LINKED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Migration plan",
+   "id": "3.17",
+   "title": "ALL TENANT SCHEMAS APPLIED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Runner and checks",
+   "id": "4.1",
+   "title": "RUNNER PINNED",
+   "status": "pass",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "the runner is in the repository, pinned by the commit"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Runner and checks",
+   "id": "4.2",
+   "title": "CREDENTIALS FROM THE SECRET STORE",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Runner and checks",
+   "id": "4.3",
+   "title": "VALIDATE IN CI",
+   "status": "pass",
+   "evidence": [
+    "tests/integration"
+   ],
+   "note": "CI applies the full changelog to a fresh file on every PR (make test)"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Runner and checks",
+   "id": "4.4",
+   "title": "FRESH DATABASE PER PULL REQUEST",
+   "status": "pass",
+   "evidence": [
+    "tests/integration"
+   ],
+   "note": "CI applies the full changelog to a fresh file on every PR (make test)"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Runner and checks",
+   "id": "4.5",
+   "title": "DRIFT CHECK SCHEDULED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Runner and checks",
+   "id": "4.6",
+   "title": "HISTORY TABLES PROTECTED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Changelog structure",
+   "id": "5.1",
+   "title": "MASTER CHANGELOG FILE",
+   "status": "partial",
+   "evidence": [
+    "db/on-device/db.changelog-master.yaml"
+   ],
+   "note": "adapted: the master file is db/on-device/db.changelog-master.yaml"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Changelog structure",
+   "id": "5.2",
+   "title": "ONE CHANGESET PER CHANGE",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/v002/010_payment_cycles.sql",
+    "tests/integration/test_p15_cr024.py"
+   ],
+   "note": "set once; version 2 has one change per changeset, with its own id"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Changelog structure",
+   "id": "5.3",
+   "title": "CHECKSUMS NEVER EDITED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_database_upgrade.py"
+   ],
+   "note": "version 1 is unchanged; version 2 is a new folder"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Promotion order",
+   "id": "6.1",
+   "title": "SAME CHANGELOG IN EVERY ENVIRONMENT",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/db.changelog-master.yaml"
+   ],
+   "note": "the same changelog in tests and the APK"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Promotion order",
+   "id": "6.2",
+   "title": "STAGING BEFORE PRODUCTION",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users); the engine migrates at first start"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Promotion order",
+   "id": "6.3",
+   "title": "STATUS CHECKED BEFORE APPLY",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users); the engine migrates at first start"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Promotion order",
+   "id": "6.4",
+   "title": "LOCK TABLE WATCHED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users); the engine migrates at first start"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Promotion order",
+   "id": "6.5",
+   "title": "PRODUCTION APPLY APPROVED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users); the engine migrates at first start"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Promotion order",
+   "id": "6.6",
+   "title": "SQL PREVIEW ATTACHED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users); the engine migrates at first start"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Promotion order",
+   "id": "6.7",
+   "title": "RESTORE POINT BEFORE APPLY",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/__init__.py",
+    "apps/backend/tests/test_database_upgrade.py"
+   ],
+   "note": "a checked copy bonds.before-v2.db is made before the upgrade; without the copy there is no upgrade"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Promotion order",
+   "id": "6.8",
+   "title": "TAG BEFORE APPLY",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users); the engine migrates at first start"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Promotion order",
+   "id": "6.9",
+   "title": "APPLIED STATE VERIFIED",
+   "status": "pass",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "after each version: user_version set and foreign_key_check empty"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Promotion order",
+   "id": "6.10",
+   "title": "APPLY LOG KEPT",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users); the engine migrates at first start"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Promotion order",
+   "id": "6.11",
+   "title": "REPLICATION LAG WATCHED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users); the engine migrates at first start"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Promotion order",
+   "id": "6.12",
+   "title": "NO APPLY FROM A LAPTOP",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users); the engine migrates at first start"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Promotion order",
+   "id": "6.13",
+   "title": "PERFORMANCE CHECKED AFTER APPLY",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users); the engine migrates at first start"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Promotion order",
+   "id": "6.14",
+   "title": "FAILED MIGRATION RATE TRACKED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users); the engine migrates at first start"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "On-device database",
+   "id": "7.1",
+   "title": "LOCAL SCHEMA VERSIONED",
+   "status": "pass",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "schema version in PRAGMA user_version"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "On-device database",
+   "id": "7.2",
+   "title": "UPGRADE FROM EVERY SUPPORTED VERSION",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_database_upgrade.py",
+    "tests/integration/test_p15_cr024.py"
+   ],
+   "note": "version 1 is the only released version; ten years of rows stay the same after the upgrade; the phone proof is 12.8"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "On-device database",
+   "id": "7.3",
+   "title": "SENSITIVE LOCAL DATA ENCRYPTED",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0013-secure-storage.json"
+   ],
+   "note": "set once: secrets in the Android Keystore (ADR-0013); FEAT-009 stores no sensitive data"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "On-device database",
+   "id": "7.4",
+   "title": "LOCAL DATA CLEARED ON SIGN-OUT",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no sign-in or account"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Engine and tool lifecycle",
+   "id": "8.1",
+   "title": "ENGINE PATCHES APPLIED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "SQLite comes with Python in the APK; updated with the app"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Engine and tool lifecycle",
+   "id": "8.2",
+   "title": "MAJOR UPGRADE PLANNED BEFORE END OF SUPPORT",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "SQLite comes with Python in the APK; updated with the app"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Engine and tool lifecycle",
+   "id": "8.3",
+   "title": "LIQUIBASE UPGRADE TESTED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no Liquibase CLI"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Engine and tool lifecycle",
+   "id": "8.4",
+   "title": "COLLATION CHANGE CHECKED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "SQLite comes with Python in the APK; updated with the app"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Engine and tool lifecycle",
+   "id": "8.5",
+   "title": "ONLINE CHANGE METHOD FOR BIG TABLES",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "SQLite comes with Python in the APK; updated with the app"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Common migration-path errors",
+   "id": "9.1",
+   "title": "DIFFERENT ENGINE IN DEVELOPMENT",
+   "status": "pass",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "avoided: SQLite in tests, CI and the phone"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Common migration-path errors",
+   "id": "9.2",
+   "title": "HAND-EDITED DATABASE",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/db.changelog-master.yaml"
+   ],
+   "note": "avoided: every table comes from the changelog"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Common migration-path errors",
+   "id": "9.3",
+   "title": "EDITED APPLIED CHANGESET",
+   "status": "partial",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no edited changeset so far, but migrate.py has no checksum to catch one — issue 504"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Common migration-path errors",
+   "id": "9.4",
+   "title": "MIGRATIONS ON START-UP",
+   "status": "partial",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "adapted: one engine on the phone migrates at its start; there is no second instance to race"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Common migration-path errors",
+   "id": "9.5",
+   "title": "CONTRACT STEP TOO EARLY",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "one APK: no old app version reads the new schema"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Common migration-path errors",
+   "id": "9.6",
+   "title": "NO RESTORE POINT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/__init__.py",
+    "apps/backend/tests/test_database_upgrade.py"
+   ],
+   "note": "avoided: no upgrade starts without the checked copy"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Common migration-path errors",
+   "id": "9.7",
+   "title": "APPLY FROM A LAPTOP",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Common migration-path errors",
+   "id": "9.8",
+   "title": "BRANCH ORDER CLASH",
+   "status": "pass",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "avoided: one branch"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Common migration-path errors",
+   "id": "9.9",
+   "title": "END-OF-SUPPORT ENGINE",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Migration path exit",
+   "id": "10.1",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step9.json"
+   ],
+   "note": "groups answered"
+  },
+  {
+   "subtab": "Migration Path",
+   "level": "Migration path exit",
+   "id": "10.2",
+   "title": "EXIT TICKS",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step9.json"
+   ],
+   "note": "groups answered"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Entry ticks",
+   "id": "1.1",
+   "title": "MIGRATION PATH EXIT TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-009/db-build.json"
+   ],
+   "note": "Migration Path part of this record"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Entry ticks",
+   "id": "1.2",
+   "title": "FEATURE LEVEL 4 APPROVED",
+   "status": "pass",
+   "evidence": [
+    "design/db/adr/0013-twelve-websites-and-payment-cycles.md",
+    "db/on-device/v002/010_payment_cycles.sql"
+   ],
+   "note": "Level 4 answered again for version 2 (CR-024), approved PROVISIONAL"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Set-up",
+   "id": "2.1",
+   "title": "LIQUIBASE SET UP BEFORE THE FIRST TABLE",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/db.changelog-master.yaml"
+   ],
+   "note": "set once: the master changelog made the first table (v001)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Set-up",
+   "id": "2.2",
+   "title": "DATABASE URL IS AN ENVIRONMENT VARIABLE",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "the database is a file path inside the app; no URL or password"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Change classes and order",
+   "id": "3.1",
+   "title": "CHANGE CLASS RECORDED",
+   "status": "pass",
+   "evidence": [
+    "design/db/migration-plan.md",
+    "design/db/adr/0013-twelve-websites-and-payment-cycles.md"
+   ],
+   "note": "a table rebuild that only allows more values: backward-compatible, risk tier High"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Change classes and order",
+   "id": "3.2",
+   "title": "ORDER PER FEATURE",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_database_upgrade.py",
+    "tests/integration/test_p15_cr024.py"
+   ],
+   "note": "written, applied and tested on this computer; the review by pull request and the merge come at the Complete step"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Change classes and order",
+   "id": "3.3",
+   "title": "EXPAND-CONTRACT STEPS TRACKED",
+   "status": "n/a",
+   "evidence": [
+    "design/db/adr/0013-twelve-websites-and-payment-cycles.md"
+   ],
+   "note": "nothing is removed or renamed: two more words are allowed"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Change classes and order",
+   "id": "3.4",
+   "title": "DATA CHANGES APART FROM SCHEMA CHANGES",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/v002/010_payment_cycles.sql",
+    "db/on-device/v002/040_seed_reference.sql"
+   ],
+   "note": "the copy of the rows and the website rows are their own changesets, all inside one transaction of the version"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Change classes and order",
+   "id": "3.5",
+   "title": "DANGEROUS OPERATIONS LISTED",
+   "status": "pass",
+   "evidence": [
+    "design/db/migration-plan.md"
+   ],
+   "note": "the risk tiers of the migration plan list table rebuilds and stricter rules as High"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Every changeset",
+   "id": "4.1",
+   "title": "EVERY CHANGESET HAS A ROLLBACK",
+   "status": "partial",
+   "evidence": [
+    "design/db/migration-plan.md"
+   ],
+   "note": "adapted: versions only go forward (migration plan S11-3.9); a failed version is undone as a whole, and the old file is kept as a copy"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Every changeset",
+   "id": "4.2",
+   "title": "ROLLBACK TESTED BEFORE MERGE",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_database_upgrade.py"
+   ],
+   "note": "adapted: no rollback step exists (migration plan S11-3.9); a fault in the middle of version 2 leaves version 1 whole, tested"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Every changeset",
+   "id": "4.3",
+   "title": "GENERATED DIFF REVIEWED, NEVER APPLIED BLIND",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_p15_cr024.py"
+   ],
+   "note": "version 2 comes from build_changelog.py, was read before the commit, and an upgraded file equals a new file"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Every changeset",
+   "id": "4.4",
+   "title": "SCHEMA CHANGE MERGED WITH ITS CODE",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/v002/010_payment_cycles.sql",
+    "apps/backend/src/features/watchlist/repository.py"
+   ],
+   "note": "the change and its engine code are on the same branch and go into one pull request"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Every changeset",
+   "id": "4.5",
+   "title": "SEEDS NEVER RUN IN PRODUCTION",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/v002/040_seed_reference.sql"
+   ],
+   "note": "only the list of websites is loaded; no test row is in the changelog"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Every changeset",
+   "id": "4.6",
+   "title": "PORTABLE SQL UNLESS THE ENGINE IS FIXED",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/v002/010_payment_cycles.sql"
+   ],
+   "note": "SQLite is the one engine of this project; the SQL uses its STRICT tables"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Every changeset",
+   "id": "4.7",
+   "title": "MIGRATION LINT IN CI",
+   "status": "partial",
+   "evidence": [
+    "tests/integration/test_p9_lint.py"
+   ],
+   "note": "a test checks names and types on every run; dangerous operations have no own check — issue 504"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Every changeset",
+   "id": "4.8",
+   "title": "LOCK AND STATEMENT TIMEOUTS SET",
+   "status": "partial",
+   "evidence": [
+    "design/db/migration-plan.md"
+   ],
+   "note": "adapted: one engine owns the file and upgrades before it answers; a busy file is waited for 5 s; there is no statement limit"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Every changeset",
+   "id": "4.9",
+   "title": "NON-BLOCKING INDEX BUILDS",
+   "status": "n/a",
+   "evidence": [
+    "design/db/migration-plan.md"
+   ],
+   "note": "nobody reads the file during the upgrade"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Every changeset",
+   "id": "4.10",
+   "title": "NAMES FROM THE NAMING RULE",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_p9_lint.py"
+   ],
+   "note": "the name rules are tested on the database that both versions build"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Every changeset",
+   "id": "4.11",
+   "title": "FOREIGN KEYS INDEXED",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/v002/010_payment_cycles.sql",
+    "tests/integration/test_p3_indexes.py"
+   ],
+   "note": "the rebuild makes every index again; tested"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Every changeset",
+   "id": "4.12",
+   "title": "TYPES FROM THE DESIGN",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/v002/010_payment_cycles.sql",
+    "tests/integration/test_p9_lint.py"
+   ],
+   "note": "the column types did not change; tested"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Every changeset",
+   "id": "4.13",
+   "title": "COMMENTS ON TABLES AND COLUMNS",
+   "status": "n/a",
+   "evidence": [
+    "design/db/dictionary.md"
+   ],
+   "note": "no new table or column; the dictionary has the two new words"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Every changeset",
+   "id": "4.14",
+   "title": "PERSONAL DATA COLUMNS TAGGED",
+   "status": "n/a",
+   "evidence": [
+    "design/db/dictionary.md"
+   ],
+   "note": "no new column"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Every changeset",
+   "id": "4.15",
+   "title": "GRANTS IN CHANGESETS",
+   "status": "n/a",
+   "evidence": [
+    "design/db/migration-plan.md"
+   ],
+   "note": "SQLite has no database users"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Every changeset",
+   "id": "4.16",
+   "title": "VIEWS AND FUNCTIONS RE-RUN ON CHANGE",
+   "status": "partial",
+   "evidence": [
+    "design/db/migration-plan.md"
+   ],
+   "note": "adapted: a version removes the views and triggers and makes them again (migration plan S11-2.8)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Every changeset",
+   "id": "4.17",
+   "title": "PRECONDITIONS ON RISKY CHANGES",
+   "status": "partial",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "adapted: the runner refuses another app's file, a newer version and broken links; a check of the rows is not needed, because the new rule accepts every old value"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Every changeset",
+   "id": "4.18",
+   "title": "FEATURE LABEL",
+   "status": "partial",
+   "evidence": [
+    "db/on-device/v002/010_payment_cycles.sql"
+   ],
+   "note": "adapted: labels name the kind of change (migration plan S11-3.8); FEAT-009 is in each comment"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Every changeset",
+   "id": "4.19",
+   "title": "MIGRATION TIME MEASURED",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_p15_cr024.py"
+   ],
+   "note": "measured on 2026-12-23: 57 310 rows, 12 MB, ten years of data, upgraded in 0.33 s with its copy"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Every changeset",
+   "id": "4.20",
+   "title": "QUERY PLANS FOR NEW QUERIES",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_gate.py"
+   ],
+   "note": "the saved-bond read uses the unique ISIN index; the plan is tested"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Every changeset",
+   "id": "4.21",
+   "title": "TEST DATA SYNTHETIC",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_lookup.py"
+   ],
+   "note": "synthetic seed rows"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Every changeset",
+   "id": "4.22",
+   "title": "CHANGESET CITES REQUIREMENTS OR GAPS",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/v002/010_payment_cycles.sql",
+    "design/db/coverage/entities.csv"
+   ],
+   "note": "every comment names CR-024 and ADR-0013; the coverage files changed with it"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Data design in changesets",
+   "id": "5.1",
+   "title": "KEY TYPE SIZED",
+   "status": "pass",
+   "evidence": [
+    "design/db/dictionary.md"
+   ],
+   "note": "set once: text ULID keys"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Data design in changesets",
+   "id": "5.2",
+   "title": "SERVER TIME ZONE UTC",
+   "status": "pass",
+   "evidence": [
+    "design/db/dictionary.md"
+   ],
+   "note": "set once: times are UTC epoch milliseconds"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Data design in changesets",
+   "id": "5.3",
+   "title": "ENCODING AND COLLATION FIXED",
+   "status": "pass",
+   "evidence": [
+    "design/db/dictionary.md"
+   ],
+   "note": "set once: UTF-8"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Data design in changesets",
+   "id": "5.4",
+   "title": "CONSTRAINTS ADDED WITHOUT LONG LOCKS",
+   "status": "n/a",
+   "evidence": [
+    "design/db/migration-plan.md"
+   ],
+   "note": "the upgrade runs before the engine answers, so nobody waits for a lock"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Data design in changesets",
+   "id": "5.5",
+   "title": "PARTITIONING DECIDED FOR BIG TABLES",
+   "status": "n/a",
+   "evidence": [
+    "design/db/coverage/entities.csv"
+   ],
+   "note": "the biggest table stays far below that size: one owner's bonds"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Data design in changesets",
+   "id": "5.6",
+   "title": "JSON COLUMNS LIMITED",
+   "status": "n/a",
+   "evidence": [
+    "db/on-device/v002/010_payment_cycles.sql"
+   ],
+   "note": "no JSON column is new"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Data design in changesets",
+   "id": "5.7",
+   "title": "SOFT DELETE AND UNIQUE RULES AGREE",
+   "status": "n/a",
+   "evidence": [
+    "db/on-device/v002/010_payment_cycles.sql"
+   ],
+   "note": "no table with soft delete is touched"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Data design in changesets",
+   "id": "5.8",
+   "title": "STATISTICS REFRESHED AFTER BULK LOADS",
+   "status": "n/a",
+   "evidence": [
+    "tests/integration/test_p15_cr024.py"
+   ],
+   "note": "not a bulk load: the same rows are copied once; reads go through unique indexes"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Data design in changesets",
+   "id": "5.9",
+   "title": "NO SECRETS IN CHANGESETS",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/db.changelog-master.yaml"
+   ],
+   "note": "avoided: no database users or passwords exist"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Data design in changesets",
+   "id": "5.10",
+   "title": "DYNAMIC SQL PARAMETERISED",
+   "status": "n/a",
+   "evidence": [
+    "db/on-device/db.changelog-master.yaml"
+   ],
+   "note": "SQLite has no stored functions"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Testing the database",
+   "id": "6.1",
+   "title": "INTEGRATION TESTS ON THE REAL ENGINE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_lookup.py"
+   ],
+   "note": "tests run on a real SQLite file"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Testing the database",
+   "id": "6.2",
+   "title": "CONSTRAINTS AND FUNCTIONS TESTED",
+   "status": "pass",
+   "evidence": [
+    "tests/integration"
+   ],
+   "note": "set once: constraint tests exist"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Testing the database",
+   "id": "6.3",
+   "title": "GENERATED SQL VISIBLE IN TESTS",
+   "status": "partial",
+   "evidence": [
+    "docs/build/FEAT-009-step9.json"
+   ],
+   "note": "adapted: the SQL is hand-written and reviewed, not generated, so there is no library SQL to log"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Testing the database",
+   "id": "6.4",
+   "title": "ERASURE PATH TESTED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no user account to erase; deleting a bond is FEAT-0xx"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Testing the database",
+   "id": "6.5",
+   "title": "SCHEMA MATCHES THE COVERAGE FILES",
+   "status": "pass",
+   "evidence": [
+    "design/db/coverage"
+   ],
+   "note": "set once: coverage check"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Connections",
+   "id": "7.1",
+   "title": "POOL SIZE CALCULATED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Connections",
+   "id": "7.2",
+   "title": "POOL OR PROXY CONFIGURED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Connections",
+   "id": "7.3",
+   "title": "DEFAULT STATEMENT TIMEOUT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/__init__.py"
+   ],
+   "note": "busy timeout set on the connection"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Connections",
+   "id": "7.4",
+   "title": "TLS TO THE DATABASE",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Connections",
+   "id": "7.5",
+   "title": "TRANSIENT ERRORS RETRIED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/db/__init__.py"
+   ],
+   "note": "busy_timeout waits for a locked file, set once"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Connections",
+   "id": "7.6",
+   "title": "POOLER MODE FITS THE DRIVER",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Connections",
+   "id": "7.7",
+   "title": "CONNECTION LIMIT PER SERVICE",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Monitoring",
+   "id": "8.1",
+   "title": "SLOW-QUERY LOGGING ON",
+   "status": "partial",
+   "evidence": [
+    "design/backend/errors-logs/errors-detail.json"
+   ],
+   "note": "adapted: request_summary logs each call's duration; no per-query slow log on the phone"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Monitoring",
+   "id": "8.2",
+   "title": "CONNECTION COUNT ALERTED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users); no telemetry service (ADR-OBS-0001)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Monitoring",
+   "id": "8.3",
+   "title": "DISK USAGE ALERTED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users); no telemetry service (ADR-OBS-0001)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Monitoring",
+   "id": "8.4",
+   "title": "QUERY STATISTICS COLLECTED",
+   "status": "partial",
+   "evidence": [
+    "design/backend/errors-logs/errors-detail.json"
+   ],
+   "note": "adapted: no query statistics service on the phone; request_summary per call"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Monitoring",
+   "id": "8.5",
+   "title": "DATABASE SPANS RECORDED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users); no telemetry service (ADR-OBS-0001)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Monitoring",
+   "id": "8.6",
+   "title": "QUERIES TAGGED WITH TRACE ID",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users); no telemetry service (ADR-OBS-0001)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Security and recovery",
+   "id": "9.1",
+   "title": "NOT PUBLICLY REACHABLE",
+   "status": "pass",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "the file is inside the app's private folder"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Security and recovery",
+   "id": "9.2",
+   "title": "ENCRYPTION AT REST",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0013-secure-storage.json"
+   ],
+   "note": "Android file encryption; the Drive backup is the owner's"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Security and recovery",
+   "id": "9.3",
+   "title": "CREDENTIALS ROTATED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Security and recovery",
+   "id": "9.4",
+   "title": "PRIVILEGED ACTIONS AUDITED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Security and recovery",
+   "id": "9.5",
+   "title": "AUTOMATED BACKUPS",
+   "status": "pending",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "FEAT-163 Google Drive backup (FE-S-06) builds and tests this; not built yet"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Security and recovery",
+   "id": "9.6",
+   "title": "RESTORE TESTED EVERY 90 DAYS",
+   "status": "pending",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "FEAT-163 Google Drive backup (FE-S-06) builds and tests this; not built yet"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Security and recovery",
+   "id": "9.7",
+   "title": "READ-ONLY USER FOR REPORTING",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Security and recovery",
+   "id": "9.8",
+   "title": "NON-PRODUCTION REFRESH MASKED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Security and recovery",
+   "id": "9.9",
+   "title": "DATA REGION RECORDED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Security and recovery",
+   "id": "9.10",
+   "title": "BACKUP RETENTION MATCHES ERASURE POLICY",
+   "status": "pending",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "FEAT-163 Google Drive backup (FE-S-06) builds and tests this; not built yet"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "More monitoring",
+   "id": "10.1",
+   "title": "REPLICATION LAG ALERTED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "More monitoring",
+   "id": "10.2",
+   "title": "LONG TRANSACTIONS ALERTED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "More monitoring",
+   "id": "10.3",
+   "title": "DEADLOCKS AND LOCK WAITS COUNTED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "More monitoring",
+   "id": "10.4",
+   "title": "BACKUP RESULT ALERTED",
+   "status": "pending",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "FEAT-163 Google Drive backup (FE-S-06)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "More monitoring",
+   "id": "10.5",
+   "title": "MAINTENANCE HEALTH WATCHED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "More monitoring",
+   "id": "10.6",
+   "title": "DISK GROWTH FORECAST",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Proof",
+   "id": "11.1",
+   "title": "MISSING ROLLBACK BLOCKED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no Liquibase lint; changesets are roll-forward"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Proof",
+   "id": "11.2",
+   "title": "SEED WITHOUT CONTEXT BLOCKED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no Liquibase lint; changesets are roll-forward"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Proof",
+   "id": "11.3",
+   "title": "DANGEROUS OPERATION BLOCKED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no Liquibase lint; changesets are roll-forward"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Proof",
+   "id": "11.4",
+   "title": "EDITED CHANGESET BLOCKED",
+   "status": "partial",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "migrate.py applies by user_version; an edited applied changeset is not detected by a checksum — issue 504"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Proof",
+   "id": "11.5",
+   "title": "RESTORE DRILL PASSED",
+   "status": "pending",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "FEAT-163 Google Drive backup (FE-S-06)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Operations readiness",
+   "id": "12.1",
+   "title": "DATABASE RUNBOOKS",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Operations readiness",
+   "id": "12.2",
+   "title": "KILL-QUERY STEPS KNOWN",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Operations readiness",
+   "id": "12.3",
+   "title": "UNUSED INDEXES REVIEWED EVERY 30 DAYS",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Operations readiness",
+   "id": "12.4",
+   "title": "KEY EXHAUSTION WATCHED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Operations readiness",
+   "id": "12.5",
+   "title": "STORAGE COST TRACKED",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Operations readiness",
+   "id": "12.6",
+   "title": "SCHEMA VERSION MATCHES THE RELEASE",
+   "status": "pass",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "the schema version ships with the APK"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Operations readiness",
+   "id": "12.7",
+   "title": "PRODUCTION DRIFT CHECK EMPTY",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Operations readiness",
+   "id": "12.8",
+   "title": "APP UPGRADE PATH PROVEN",
+   "status": "pass",
+   "evidence": [
+    "docs/specs/FEAT-009.md",
+    "apps/backend/tests/test_database_upgrade.py"
+   ],
+   "note": "adapted: the phone holds a newer test build and is never emptied, so an emulator took the update; the release build over a build of 2.4.0 on an Android 9 emulator: 57,300 rows unchanged, the lock still asks (spec §8 results, 2026-12-25)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Operations readiness",
+   "id": "12.9",
+   "title": "ROLLBACK THRESHOLDS WIRED AT DEPLOY",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Operations readiness",
+   "id": "12.10",
+   "title": "ACCESS BASELINE CAPTURED AT GO-LIVE",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Operations readiness",
+   "id": "12.11",
+   "title": "HYPERCARE WINDOW RUN",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Operations readiness",
+   "id": "12.12",
+   "title": "POST-CUTOVER AUDIT HELD",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Operations readiness",
+   "id": "12.13",
+   "title": "DIAGRAM RE-SYNCED AFTER RELEASE",
+   "status": "pending",
+   "evidence": [
+    "design/db/erd/physical_erd.json"
+   ],
+   "note": "the diagram source has version 2; the comparison after the release comes at the Complete step"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Common DB build errors",
+   "id": "13.1",
+   "title": "CHANGESET WITHOUT ROLLBACK",
+   "status": "partial",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "a failed version rolls back by transaction; changesets have no rollback block — issue 504"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Common DB build errors",
+   "id": "13.2",
+   "title": "SEED DATA IN PRODUCTION",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/db.changelog-master.yaml"
+   ],
+   "note": "avoided: no seed changesets"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Common DB build errors",
+   "id": "13.3",
+   "title": "DEFAULT POOL SETTINGS",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Common DB build errors",
+   "id": "13.4",
+   "title": "UNMONITORED DATABASE",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Common DB build errors",
+   "id": "13.5",
+   "title": "BLOCKING INDEX BUILD",
+   "status": "n/a",
+   "evidence": [
+    "design/db/migration-plan.md"
+   ],
+   "note": "nobody reads the file during the upgrade"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Common DB build errors",
+   "id": "13.6",
+   "title": "SCHEMA AND DATA IN ONE CHANGESET",
+   "status": "pass",
+   "evidence": [
+    "db/on-device/v002/010_payment_cycles.sql",
+    "db/on-device/v002/040_seed_reference.sql"
+   ],
+   "note": "avoided: the copy and the website rows are their own changesets"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Common DB build errors",
+   "id": "13.7",
+   "title": "UNTESTED RESTORE",
+   "status": "pending",
+   "evidence": [
+    "docs/build/feature-order.json"
+   ],
+   "note": "FEAT-163 Google Drive backup, as 11.5"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Common DB build errors",
+   "id": "13.8",
+   "title": "DATABASE OPEN TO THE INTERNET",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Common DB build errors",
+   "id": "13.9",
+   "title": "32-BIT KEY OVERFLOW",
+   "status": "pass",
+   "evidence": [
+    "design/db/dictionary.md"
+   ],
+   "note": "avoided: text ULID keys"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Common DB build errors",
+   "id": "13.10",
+   "title": "UNMASKED PRODUCTION COPY",
+   "status": "n/a",
+   "evidence": [
+    "tools/db-changelog/migrate.py"
+   ],
+   "note": "no database server: one SQLite file inside the app on the owner's phone (no staging, production server, replica, pool, network or DB users)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Build rules exit",
+   "id": "14.1",
+   "title": "BUILD RULES SIGNED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step9.json"
+   ],
+   "note": "signed PROVISIONAL by Claude (delegation)"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Build rules exit",
+   "id": "14.2",
+   "title": "ALL GROUPS TICKED",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step9.json"
+   ],
+   "note": "groups answered"
+  },
+  {
+   "subtab": "Build Rules",
+   "level": "Build rules exit",
+   "id": "14.3",
+   "title": "EXIT TICKS",
+   "status": "pass",
+   "evidence": [
+    "docs/build/FEAT-009-step9.json"
+   ],
+   "note": "groups answered"
+  }
+ ]
+}

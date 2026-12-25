@@ -15,12 +15,12 @@ This is the one test plan of the product. There is no separate company test poli
 
 | Input | Where | State |
 |---|---|---|
-| Requirements and acceptance criteria | `docs/planning/` PRD 1.2.1 (260 requirements, 281 criteria), core data rules DBC (48 rules, 53 criteria) | draft, audited in step 4.2 |
-| Traceability | RTM 1.3.1: 308 rows, one test case each. **291 belong to version 1** (287 fully, 4 in part), 10 to a later version, 4 are on hold, 3 are replaced by newer rules | in use |
+| Requirements and acceptance criteria | `docs/planning/` PRD 1.5.2 (278 requirements, 320 criteria), core data rules DBC (48 rules, 53 criteria) | draft, audited in step 4.2 |
+| Traceability | RTM 1.5.1: 326 rows, one test case each. **308 belong to version 1**, the others to a later version, 4 are on hold, 3 are replaced by newer rules | in use |
 | Features | `docs/planning/feature-inventory.html` (226, and 4 proposed) | in use |
 | Quality targets | `design/nfr/nfr-design.json` (34 records with check and level) | locked, provisional |
 | Security requirements | `design/security/security-design.json` (SEC-01 to SEC-20), `threat-model.json`, `risks.json` | locked, provisional |
-| Contract | `contracts/openapi.yaml` 0.4.1 (48 paths, 58 operations) | locked, provisional |
+| Contract | `contracts/openapi.yaml` 0.6.0 (58 operations) | locked, provisional |
 | Screens | `design/frontend/stitch/confirmed/`; open points in `docs/planning/front-end-gaps-report.html` | locked by the Developer; 25 answers open |
 
 ## 2. Context
@@ -30,9 +30,9 @@ This is the one test plan of the product. There is no separate company test poli
 | Test item | Baseline | What is tested |
 |---|---|---|
 | Android app (Flutter shell) | screens in `design/frontend/stitch/confirmed/`, map in `app-navigation.yaml` | every page, sheet and dialog of version 1, app lock, hidden amounts, offline use |
-| Engine (Python, inside the app) | `design/backend/`, contract 0.4.1 | all 58 operations, business rules, jobs, errors; the two automatic-fetch operations only as "coming soon" (they answer, but nothing is fetched) |
+| Engine (Python, inside the app) | `design/backend/`, contract 0.6.0 | all 58 operations, business rules, jobs, errors; the two automatic-fetch operations only as "coming soon" (they answer, but nothing is fetched) |
 | Database (SQLite `bonds.db`) | physical model v0.9.0, migrations in `db/on-device/` | rules, triggers, migrations, recovery after a crash |
-| Outside connections | `design/integration/` (11 bond sources, Gmail, GitHub releases) | reading saved sample pages, timeouts, failures, blocked sources |
+| Outside connections | `design/integration/` (17 bond websites, Gmail, GitHub releases) | reading saved sample pages, timeouts, failures, blocked websites, sign-in pages; by hand, every real website (§9.1) |
 | Release package (APK) | `design/deployment/` | fresh install, update over an older version, signature, permissions |
 
 ### 2.2 Out of scope, with reason
@@ -52,9 +52,9 @@ This is the one test plan of the product. There is no separate company test poli
 
 ### 2.3 Assumptions and constraints
 
-- One developer. Builder, tester and approver are the same person; the auditors AGY and OpenCode check the high-risk results independently.
-- One reference phone, a mid-range Android phone. The model is not chosen yet (HO-NFR-04). Without it, no speed target can be proven.
-- No test calls a live website. Saved sample pages stand in for the sources; Gmail uses a test mailbox.
+- One developer. Builder, tester and approver are the same person; the auditors Kimi and AGY (AGY and OpenCode until 2026-12-22) check the high-risk results independently.
+- One reference phone. Since 2026-12-24 the spare phone 1dffcaf1 of the Developer is used for every test on a device.
+- No automatic test calls a live website. Saved sample pages stand in for the sources; Gmail uses a test mailbox. The one exception is `make live-test`, started by hand (§9.1).
 - The owner's real data is never copied into a test.
 - The release version cannot be read over USB. Which build is measured is open (OD-OBS-1).
 - No test budget except the phone; tools are free.
@@ -119,7 +119,8 @@ Impact 5 = money data lost or wrong for ever · 4 = app unusable or data seen by
 | TR-05 | The engine does not start, or starts too slowly | 3 | 4 | 12 medium | ARCH-R-02, NFR-PERF-004 | app start |
 | TR-06 | A rule is broken: two active bonds of one company, a limit exceeded, a holding deleted | 2 | 4 | 8 medium | DBC-01 to DBC-08, DBC-22, DBC-23 | Add Bond, Move, Remove |
 | TR-07 | Wrong facts are taken from a source page that changed (ARCH-R-05 scores the missing page, 8; this row the wrong value) | 4 | 3 | 12 medium | ARCH-R-05, DS-03, DS-06 | lookup, sync |
-| TR-08 | A missed payment or a lower rating is not shown | 2 | 4 | 8 medium | DBC-29, DBC-30, ARCH-R-10 | alerts, status |
+| TR-08 | A missed payment or a lower rating is not shown | 2 | 4 | 8 medium | DBC-29, DBC-30, ARCH-R-10, WL-C24 to WL-C26 | alerts, status, Add Bond |
+| TR-16 | A website goes silent, asks for a login or changes, and nobody sees it | 4 | 4 | **16 high** | DS-07, FEAT-009 XC-15, XC-38 to XC-40 | lookup |
 | TR-09 | Another app or a web page on the phone uses the engine | 1 | 4 | 4 low, **treated as medium** | T-02, T-03, HO-SEC-01, SEC-15 | engine access |
 | TR-10 | Pages become slow with 500 bonds and 10,000 payments | 2 | 3 | 6 low | NFR-CAP-001, NFR-CAP-003 | lists, totals |
 | TR-11 | The app cannot be used with a screen reader or with large text | 3 | 3 | 9 medium | AF-A12, AF-A13 | all pages |
@@ -300,6 +301,22 @@ ID, requirement, preconditions, inputs, steps, expected result, priority (P1 to 
 | 9.20 | Outside services | each source on its saved pages, including its errors and blocking; the Google sign-in and Gmail with a test account and test mailbox, including a refused, expired and revoked grant; GitHub releases with saved answers; a live check of every source by hand before a release | every failure case answered as designed | L3, L5 |
 | 9.21 | AI features | not applicable: the app has no AI feature | — | — |
 
+### 9.1 Bond websites and the Add Bond form (FEAT-009, added 2026-12-25)
+
+| Test | How | When |
+|---|---|---|
+| Each of the 17 engines alone | saved real answers: every kind of bond, an unknown bond, a changed page, a fault (`apps/backend/tests/test_feat009_*.py`, `test_feat237_*.py`) | every commit |
+| All engines together | one website after the other fails with 8 kinds of fault; the others still answer | every commit |
+| Ratings | newest rating, low rating wins, old rating of a seller never hides it, "Agencies differ", "Not known", "Unrated", a withdrawn or suspended rating never shows | every commit |
+| Random texts | 400 random texts for each reader of website texts | every commit |
+| Code broken on purpose | each new rule is broken once by a script; a test must fail | with each new rule |
+| Every real website | `make live-test`; one website: `make source-check SOURCE=<name>`. A website without data fails the run and names its repair guide | by hand: before each release and when a website fails |
+| CDSL and CRISIL | `make live-test PERSON=1`, started by a person, because both refuse AI assistants | as above |
+| The form | widget tests of WL-C15 to WL-C29; the app with the real engine and saved answers | every commit |
+| The phone | real bonds in the separate test app; then the newest real app is installed | before each hand-over |
+
+Test cases: TC-1 to TC-174 in `docs/specs/FEAT-009.md` §8. On hold by the Developer: the walk with TalkBack (TC-30, issue #504).
+
 ## 10. What runs when
 
 | When | What | Time limit |
@@ -323,7 +340,7 @@ ID, requirement, preconditions, inputs, steps, expected result, priority (P1 to 
 
 | Data | Where | Use |
 |---|---|---|
-| Reference data (the 11 sources) | `db/on-device`, `design/db/seed-data-plan.md` | every test with a database |
+| Reference data (the 17 sources) | `db/on-device`, `design/db/seed-data-plan.md` | every test with a database |
 | Rows made by each test | the test itself | L1, L3 |
 | Saved pages of the sources | `design/integration/fixtures/` | gateways, lookup, sync |
 | The 10-year heavy set (400 bonds, 30,000 monthly payments) | measured in `design/db/physical/P8_measured_baseline.md`, made by `tools/db-physical/p8_measure.py` | database speed |

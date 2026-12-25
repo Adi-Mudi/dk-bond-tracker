@@ -1,0 +1,182 @@
+{
+ "id": "FEAT-009-execution",
+ "title": "FEAT-009 ISIN lookup — execution record",
+ "version": "0.1.0-dev.31+final-audit-passed",
+ "status": "engine and screen built; tested together and against the contract",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-23",
+ "updatedOn": "2026-12-24",
+ "feature": "FEAT-009",
+ "spec": {
+  "file": "docs/specs/FEAT-009.md",
+  "version": "0.49.0"
+ },
+ "contract": {
+  "file": "contracts/openapi.yaml",
+  "version": "0.6.0",
+  "operations": [
+   "lookupIsin"
+  ],
+  "answer": "contracts/schemas/lookup.json"
+ },
+ "mock": "make mock (Prism, from contracts/openapi.yaml)",
+ "generators": [
+  {
+   "for": "app client",
+   "run": "config/scripts/gen_api_client.py",
+   "result": "apps/frontend/lib/core/network/generated/"
+  },
+  {
+   "for": "engine request checks",
+   "run": "config/scripts/gen_request_checks.py",
+   "result": "apps/backend/src/shared/http/operations.json"
+  }
+ ],
+ "test_runs": [
+  {
+   "date": "2026-12-23",
+   "what": "back-end tests",
+   "result": "783 passed"
+  },
+  {
+   "date": "2026-12-23",
+   "what": "app tests",
+   "result": "112 passed, 1 skipped"
+  },
+  {
+   "date": "2026-12-23",
+   "what": "changed lines tested",
+   "result": "1377 of 1405, 98 %"
+  },
+  {
+   "date": "2026-12-24",
+   "what": "back-end tests",
+   "result": "801 passed"
+  },
+  {
+   "date": "2026-12-24",
+   "what": "app tests",
+   "result": "247 passed"
+  },
+  {
+   "date": "2026-12-24",
+   "what": "app tests",
+   "result": "249 passed"
+  },
+  {
+   "date": "2026-12-24",
+   "what": "app tests",
+   "result": "251 passed"
+  },
+  {
+   "date": "2026-12-24",
+   "what": "app tests",
+   "result": "252 passed"
+  },
+  {
+   "date": "2026-12-24",
+   "what": "back-end tests",
+   "result": "805 passed"
+  },
+  {
+   "date": "2026-12-24",
+   "what": "app tests, three of them with the real engine",
+   "result": "255 passed"
+  },
+  {
+   "date": "2026-12-24",
+   "what": "contract tests (tests/contract): Schemathesis 4.36.1 with seed 9, methods, Accept, headers",
+   "result": "28 passed"
+  },
+  {
+   "date": "2026-12-24",
+   "what": "back-end tests",
+   "result": "819 passed"
+  },
+  {
+   "date": "2026-12-24",
+   "what": "app tests, three of them with the real engine",
+   "result": "255 passed"
+  },
+  {
+   "date": "2026-12-24",
+   "what": "contract tests",
+   "result": "32 passed"
+  },
+  {
+   "date": "2026-12-24",
+   "what": "back-end tests",
+   "result": "833 passed"
+  },
+  {
+   "date": "2026-12-24",
+   "what": "back-end tests",
+   "result": "834 passed"
+  },
+  {
+   "date": "2026-12-25",
+   "what": "30 minutes of use on the phone with the release build, app lock on",
+   "result": "0 crashes, memory between 106 and 119 MB"
+  },
+  {
+   "date": "2026-12-25",
+   "what": "back-end tests",
+   "result": "1184 passed"
+  },
+  {
+   "date": "2026-12-25",
+   "what": "app tests, three of them with the real engine",
+   "result": "329 passed"
+  },
+  {
+   "date": "2026-12-25",
+   "what": "contract tests",
+   "result": "32 passed"
+  },
+  {
+   "date": "2026-12-25",
+   "what": "a real Fetch on the phone in the test app without CDSL and CRISIL, twice",
+   "result": "Found, Unrated, None, Unsecured, At maturity"
+  }
+ ],
+ "errors_tested": [
+  "validationError 400",
+  "authRequired 401",
+  "rateLimited 429",
+  "internalError 500",
+  "fetchFailed 502"
+ ],
+ "open": [],
+ "differences_found": [
+  {
+   "date": "2026-12-24",
+   "contract": "shared rules of contracts/openapi.yaml",
+   "found": "Accept without JSON got 200, not 406",
+   "fix": "engine changed, contract unchanged"
+  },
+  {
+   "date": "2026-12-24",
+   "contract": "shared rules of contracts/openapi.yaml",
+   "found": "HEAD and OPTIONS got 200, not 405",
+   "fix": "engine changed, contract unchanged"
+  },
+  {
+   "date": "2026-12-24",
+   "contract": "shared rules of contracts/openapi.yaml",
+   "found": "X-Frame-Options was missing",
+   "fix": "engine changed, contract unchanged"
+  },
+  {
+   "date": "2026-12-24",
+   "contract": "only the listed addresses exist",
+   "found": "/watch//lookup got 200, not 404 (audit E21, Kimi)",
+   "fix": "engine changed, contract unchanged"
+  },
+  {
+   "date": "2026-12-25",
+   "contract": "a breaking change is marked in contracts/changelog.json",
+   "found": "CR-API-19 and CR-API-20 were marked additive (check of GitHub on pull request 505)",
+   "fix": "marked breaking, contract unchanged"
+  }
+ ]
+}

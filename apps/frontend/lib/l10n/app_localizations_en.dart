@@ -13,17 +13,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'DK Bond Alert';
 
   @override
-  String get starting => 'Syncing';
-
-  @override
-  String get faultMessage => 'We could not open the app right now.';
+  String get faultMessage => 'The app could not start. Tap Try again.';
 
   @override
   String get tryAgain => 'Try again';
 
   @override
   String get faultHelp =>
-      'Do not remove the app: this deletes your saved data.';
+      'Do not uninstall the app. That deletes your saved data.';
 
   @override
   String get ownerInitials => 'DK';
@@ -96,4 +93,373 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unlock => 'Unlock';
+
+  @override
+  String get tabAddForm => 'ADD FORM';
+
+  @override
+  String get tabLedger => 'LEDGER';
+
+  @override
+  String get comingSoon => 'COMING SOON';
+
+  @override
+  String get ledgerSoon => 'Your watched bonds will appear here.';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get addFormTitle => 'Add Bond to Watchlist';
+
+  @override
+  String get addFormStep => 'STEP 01';
+
+  @override
+  String get isinLookupLabel => 'Quick ISIN Lookup';
+
+  @override
+  String get isin => 'ISIN';
+
+  @override
+  String get clearIsin => 'Clear ISIN';
+
+  @override
+  String get isinInvalid =>
+      'The ISIN is not complete. Enter all 12 characters.';
+
+  @override
+  String get isinMistyped =>
+      'The last number does not fit. Check the ISIN, or tap Fetch.';
+
+  @override
+  String slipCountry(int place, String letter) {
+    return 'Indian ISINs start with IN. Change character $place to $letter.';
+  }
+
+  @override
+  String get slipIssuerType =>
+      'Character 3 is wrong. Use E (company) or a number (government).';
+
+  @override
+  String get slipCompany => 'After INE comes a number. Change character 4.';
+
+  @override
+  String slipSign(int place) {
+    return 'Character $place must be a letter or a number.';
+  }
+
+  @override
+  String get slipLastDigit => 'Character 12 must be a number.';
+
+  @override
+  String get slipLength =>
+      'Too long. An ISIN has 12 characters. Delete the extra ones.';
+
+  @override
+  String isinCount(int count, int total) {
+    return '$count of $total';
+  }
+
+  @override
+  String isinCountWrong(int count, int total) {
+    return '$count of $total · check';
+  }
+
+  @override
+  String unknownCompany(String code) {
+    return 'Company code $code is not in our list. Check it, or tap Fetch.';
+  }
+
+  @override
+  String unknownType(String type) {
+    return 'Bond type $type is not in our list. Check it, or tap Fetch.';
+  }
+
+  @override
+  String companyBonds(String company, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$company · $count bonds',
+      one: '$company · 1 bond',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String showAllBonds(int count) {
+    return 'Show all $count';
+  }
+
+  @override
+  String get bondNotInList => 'Not in the list? Type the full ISIN.';
+
+  @override
+  String get isinFits => 'ISIN complete';
+
+  @override
+  String get didYouMean => 'Did you mean? Tap the right one.';
+
+  @override
+  String hintPlace(int place, String meant, String typed) {
+    return 'Character $place: $meant, not $typed';
+  }
+
+  @override
+  String hintSwapped(int first, int second) {
+    return 'Swap characters $first and $second';
+  }
+
+  @override
+  String hintExtra(int place, String typed) {
+    return 'Remove character $place: $typed';
+  }
+
+  @override
+  String hintMissing(int place, String meant) {
+    return 'Add $meant as character $place';
+  }
+
+  @override
+  String get hintInText => 'ISIN found in your text';
+
+  @override
+  String signLetter(String sign) {
+    return 'letter $sign';
+  }
+
+  @override
+  String signNumber(String sign) {
+    return 'number $sign';
+  }
+
+  @override
+  String get fetch => 'Fetch';
+
+  @override
+  String get lookupChecking => 'Checking';
+
+  @override
+  String get lookupFound => 'Found';
+
+  @override
+  String get lookupNotFound => 'Not Found';
+
+  @override
+  String get notFoundMessage =>
+      'No bond website knows this ISIN. Check each letter and number.';
+
+  @override
+  String get lookupOffline => 'Offline';
+
+  @override
+  String get offlineMessage => 'No internet. Turn on Wi-Fi or mobile data.';
+
+  @override
+  String get lookupNoAnswer => 'No answer';
+
+  @override
+  String get noAnswerMessage => 'Bond websites did not answer. Wait a minute.';
+
+  @override
+  String get lookupAppError => 'App error';
+
+  @override
+  String get appErrorMessage => 'The app had a problem. Please try again.';
+
+  @override
+  String get groupIdentity => 'A. IDENTITY';
+
+  @override
+  String get groupIdentityTag => 'Fetched facts';
+
+  @override
+  String get groupEconomics => 'B. FINANCIAL ECONOMICS';
+
+  @override
+  String get groupTerms => 'C. STRUCTURE & TERMS';
+
+  @override
+  String get factMissing => 'not available';
+
+  @override
+  String get factCompany => 'Company Name';
+
+  @override
+  String get factRating => 'Rating';
+
+  @override
+  String get factAgency => 'Rating Agency';
+
+  @override
+  String get factCoupon => 'Coupon (%)';
+
+  @override
+  String get factFaceValue => 'Face Value (₹)';
+
+  @override
+  String get factPayoutCycle => 'Payout Cycle';
+
+  @override
+  String get factIssuerType => 'Issuer Type';
+
+  @override
+  String get factListingStatus => 'Listing Status';
+
+  @override
+  String get factMaturityDate => 'Maturity Date';
+
+  @override
+  String get factCreditDay => 'Interest Credit Day';
+
+  @override
+  String get factSecured => 'Secured bond';
+
+  @override
+  String get creditDayHelp =>
+      'Day of the month when the interest is paid to your bank account.';
+
+  @override
+  String get securedHelp =>
+      'Backed by assets of the issuer, which are used first to repay these bondholders.';
+
+  @override
+  String get unrated => 'Unrated';
+
+  @override
+  String get unratedNote =>
+      'No agency has rated this bond. Treat it as high risk.';
+
+  @override
+  String agenciesDiffer(String ratings) {
+    return 'Agencies differ: $ratings';
+  }
+
+  @override
+  String get noAgency => 'None';
+
+  @override
+  String get ratingUnknown => 'Not known';
+
+  @override
+  String get ratingUnknownNote => 'Rating not known. Tap Fetch again.';
+
+  @override
+  String get lowRatingNote => 'High risk: you may not get your money back.';
+
+  @override
+  String get unsecured => 'Unsecured';
+
+  @override
+  String get unsecuredNote => 'No assets protect your money.';
+
+  @override
+  String atMaturityNote(String date) {
+    return 'All interest comes on $date. No early warning.';
+  }
+
+  @override
+  String get atMaturityNoteNoDate =>
+      'All interest comes when the bond ends. No early warning.';
+
+  @override
+  String nextInterest(String date) {
+    return 'Next interest: $date';
+  }
+
+  @override
+  String nextInterestEstimated(String date) {
+    return 'Next interest: $date (estimated)';
+  }
+
+  @override
+  String riskRating(String rating) {
+    return 'Rating $rating';
+  }
+
+  @override
+  String riskSummary(int count, String signs) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count risk signs: $signs',
+      one: '1 risk sign: $signs',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get issuerCorporateBond => 'Corporate bond';
+
+  @override
+  String get issuerNcd => 'NCD';
+
+  @override
+  String get issuerSdi => 'SDI';
+
+  @override
+  String get issuerGovernment => 'Government';
+
+  @override
+  String get issuerFd => 'FD';
+
+  @override
+  String get issuerNbfc => 'NBFC';
+
+  @override
+  String get cycleMonthly => 'Monthly';
+
+  @override
+  String get cycleQuarterly => 'Quarterly';
+
+  @override
+  String get cycleHalfYearly => 'Half-yearly';
+
+  @override
+  String get cycleAnnual => 'Annual';
+
+  @override
+  String get cycleAtMaturity => 'At maturity';
+
+  @override
+  String get listingListed => 'Listed';
+
+  @override
+  String get listingUnlisted => 'Unlisted';
+
+  @override
+  String lookupWait(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'A bond website asked us to wait. Try again in $seconds seconds.',
+      one: 'A bond website asked us to wait. Try again in 1 second.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agencyCrisil => 'CRISIL';
+
+  @override
+  String get agencyIcra => 'ICRA';
+
+  @override
+  String get agencyCare => 'CARE';
+
+  @override
+  String get agencyAcuite => 'Acuite';
+
+  @override
+  String get agencyIndiaRatings => 'India Ratings';
+
+  @override
+  String get agencyOther => 'Other';
 }

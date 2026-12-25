@@ -2,7 +2,7 @@
   "id": "backend-integration-outline",
   "kind": "pass1_outline",
   "title": "Stage 6 · Integrations — pass 1 outline (subtab 8 group 1)",
-  "version": "1.0.4+files-moved-to-the-new-folder-plan",
+  "version": "1.0.5+twelve-websites",
   "status": "pass 1 outline — locked by design/backend/locks/s8-integrations-pass1-v0.2.0.json (PROVISIONAL)",
   "stage": 6,
   "pass": 1,
@@ -16,7 +16,7 @@
   ],
   "inventory": [
     {
-      "vendor": "NSDL",
+      "vendor": "NSDL India Bond Info",
       "purpose": "bond facts / ratings / regulatory notices (DS-01, merge order DS-03 position 1)",
       "direction": "out (pull)",
       "auth": "none — public GET with a browser User-Agent",
@@ -24,7 +24,7 @@
       "engine": "yes"
     },
     {
-      "vendor": "CDSL",
+      "vendor": "NSDL",
       "purpose": "bond facts / ratings / regulatory notices (DS-01, merge order DS-03 position 2)",
       "direction": "out (pull)",
       "auth": "none — public GET with a browser User-Agent",
@@ -32,15 +32,15 @@
       "engine": "yes"
     },
     {
-      "vendor": "NSE",
+      "vendor": "CDSL",
       "purpose": "bond facts / ratings / regulatory notices (DS-01, merge order DS-03 position 3)",
       "direction": "out (pull)",
       "auth": "none — public GET with a browser User-Agent",
-      "tier": 3,
+      "tier": 2,
       "engine": "yes"
     },
     {
-      "vendor": "BSE",
+      "vendor": "NSE",
       "purpose": "bond facts / ratings / regulatory notices (DS-01, merge order DS-03 position 4)",
       "direction": "out (pull)",
       "auth": "none — public GET with a browser User-Agent",
@@ -48,7 +48,7 @@
       "engine": "yes"
     },
     {
-      "vendor": "CRISIL",
+      "vendor": "BSE",
       "purpose": "bond facts / ratings / regulatory notices (DS-01, merge order DS-03 position 5)",
       "direction": "out (pull)",
       "auth": "none — public GET with a browser User-Agent",
@@ -56,7 +56,7 @@
       "engine": "yes"
     },
     {
-      "vendor": "Acuité",
+      "vendor": "CRISIL",
       "purpose": "bond facts / ratings / regulatory notices (DS-01, merge order DS-03 position 6)",
       "direction": "out (pull)",
       "auth": "none — public GET with a browser User-Agent",
@@ -64,7 +64,7 @@
       "engine": "yes"
     },
     {
-      "vendor": "ICRA",
+      "vendor": "Acuité",
       "purpose": "bond facts / ratings / regulatory notices (DS-01, merge order DS-03 position 7)",
       "direction": "out (pull)",
       "auth": "none — public GET with a browser User-Agent",
@@ -72,7 +72,7 @@
       "engine": "yes"
     },
     {
-      "vendor": "CARE",
+      "vendor": "ICRA",
       "purpose": "bond facts / ratings / regulatory notices (DS-01, merge order DS-03 position 8)",
       "direction": "out (pull)",
       "auth": "none — public GET with a browser User-Agent",
@@ -80,7 +80,7 @@
       "engine": "yes"
     },
     {
-      "vendor": "India Ratings",
+      "vendor": "CARE",
       "purpose": "bond facts / ratings / regulatory notices (DS-01, merge order DS-03 position 9)",
       "direction": "out (pull)",
       "auth": "none — public GET with a browser User-Agent",
@@ -88,7 +88,7 @@
       "engine": "yes"
     },
     {
-      "vendor": "RBI",
+      "vendor": "India Ratings",
       "purpose": "bond facts / ratings / regulatory notices (DS-01, merge order DS-03 position 10)",
       "direction": "out (pull)",
       "auth": "none — public GET with a browser User-Agent",
@@ -96,8 +96,16 @@
       "engine": "yes"
     },
     {
-      "vendor": "SEBI",
+      "vendor": "RBI",
       "purpose": "bond facts / ratings / regulatory notices (DS-01, merge order DS-03 position 11)",
+      "direction": "out (pull)",
+      "auth": "none — public GET with a browser User-Agent",
+      "tier": 3,
+      "engine": "yes"
+    },
+    {
+      "vendor": "SEBI",
+      "purpose": "bond facts / ratings / regulatory notices (DS-01, merge order DS-03 position 12)",
       "direction": "out (pull)",
       "auth": "none — public GET with a browser User-Agent",
       "tier": 3,
@@ -147,7 +155,7 @@
     },
     "S8-L1-1.3": {
       "title": "Vendor readiness",
-      "outline": "Public sources: no SLA, no status page, no sandbox, no deprecation policy — recorded as the risk that drives the design (last-known data kept, 11 sources merged, recorded fixtures as the sandbox, fixture contract tests). Google: no SLA for the consumer Gmail API; status page https://www.google.com/appsstatus/dashboard/; deprecation rules in the Google APIs Terms; sandbox = a test Google account (third-party open item TP3-P6: test date before GA). GitHub: status page https://www.githubstatus.com; REST API versioning by X-GitHub-Api-Version with a published support window; the public API is its own sandbox.",
+      "outline": "Public sources: no SLA, no status page, no sandbox, no deprecation policy — recorded as the risk that drives the design (last-known data kept, 17 sources merged, recorded fixtures as the sandbox, fixture contract tests). Google: no SLA for the consumer Gmail API; status page https://www.google.com/appsstatus/dashboard/; deprecation rules in the Google APIs Terms; sandbox = a test Google account (third-party open item TP3-P6: test date before GA). GitHub: status page https://www.githubstatus.com; REST API versioning by X-GitHub-Api-Version with a published support window; the public API is its own sandbox.",
       "evidence": [
         "contracts/third_party_contract.json (approved 2026-12-13) 1_level_1.1_2_vendor_table 1_7_sandbox_policy",
         "third-party 4_open_items TP3-P6"
@@ -162,7 +170,7 @@
     },
     "S8-L1-1.5": {
       "title": "Risk tier",
-      "outline": "Rule: Tier 1 = confidential data crosses the boundary; Tier 2 = a core feature or the app's integrity depends on it; Tier 3 = everything else. Tier 1: Google OAuth + Gmail (tokens, e-mail address, feedback text), Google Drive (off until its proofs pass). Tier 2: NSDL and CDSL (first two in the merge order, identity of a bond), GitHub Releases (update integrity, SEC-13). Tier 3: the other 9 sources. Review: Tier 1 at every release and when Google changes scopes or policy; Tier 2 each quarter (fixture refresh); Tier 3 when its contract test fails.",
+      "outline": "Rule: Tier 1 = confidential data crosses the boundary; Tier 2 = a core feature or the app's integrity depends on it; Tier 3 = everything else. Tier 1: Google OAuth + Gmail (tokens, e-mail address, feedback text), Google Drive (off until its proofs pass). Tier 2: NSDL India Bond Info, NSDL and CDSL (first three in the merge order, identity of a bond), GitHub Releases (update integrity, SEC-13). Tier 3: the other 9 sources. Review: Tier 1 at every release and when Google changes scopes or policy; Tier 2 each quarter (fixture refresh); Tier 3 when its contract test fails.",
       "evidence": [
         "Security Plan v1.1.0 (BE-IN-08) data classification"
       ]
@@ -237,7 +245,7 @@
     },
     "S8-L1-1.15": {
       "title": "Exit cost recorded",
-      "outline": "In ADR-BE-0007: data sources — low lock-in per source (the merge has 11; a lost source loses only its facts; NSDL loss is covered by the local CC0 ISIN snapshot seed); Google — medium (alert e-mail and feedback need a mail path; exit = turn e-mail off, feedback falls back to a prefilled mail draft opened by the app — a front-end change); GitHub — low (manual download link).",
+      "outline": "In ADR-BE-0007: data sources — low lock-in per source (the merge has 12; a lost source loses only its facts; NSDL loss is covered by the local CC0 ISIN snapshot seed); Google — medium (alert e-mail and feedback need a mail path; exit = turn e-mail off, feedback falls back to a prefilled mail draft opened by the app — a front-end change); GitHub — low (manual download link).",
       "evidence": [
         "adr/0007-integrations-wrappers-pull-gmail-api.json",
         "contracts/third_party_contract.json (approved 2026-12-13) 1_level_1.1_2_vendor_table exit_plan"

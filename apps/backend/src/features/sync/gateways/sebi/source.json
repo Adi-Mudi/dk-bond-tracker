@@ -1,0 +1,33 @@
+{
+  "code": "sebi",
+  "name": "SEBI",
+  "enabled": true,
+  "priority": 17,
+  "role": "news",
+  "last_checked": "2026-12-23",
+  "base_url": "https://www.sebi.gov.in",
+  "headers": {
+    "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
+    "Accept": "application/rss+xml, text/xml, */*",
+    "Accept-Language": "en-IN,en;q=0.9",
+    "Referer": "https://www.sebi.gov.in/"
+  },
+  "requests_per_minute": 10,
+  "pages": {
+    "news": {
+      "kind": "xml",
+      "path": "/sebirss.xml",
+      "keep_minutes": 60
+    }
+  },
+  "fields": {
+    "link_start": "https://www.sebi.gov.in/"
+  },
+  "tables": {},
+  "check": {
+    "isin": "INE053F09EO6",
+    "gives": ["news"], "expect": {
+      "source": "sebi"
+    }
+  }
+}

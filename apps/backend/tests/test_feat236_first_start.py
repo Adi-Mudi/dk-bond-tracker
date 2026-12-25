@@ -217,9 +217,9 @@ def digest(path):
 
 def test_FEAT236_AC1_TC1_fresh_install(tmp_path):
     app = start(tmp_path)
-    assert count(tmp_path, "data_source") == 11
+    assert count(tmp_path, "data_source") == 17
     assert [r[0] for r in rows(tmp_path, "SELECT priority_rank FROM data_source ORDER BY priority_rank")] == list(
-        range(1, 12)
+        range(1, 18)
     )
     assert count(tmp_path, "app_settings") == 1
     assert len(rows(tmp_path, "SELECT install_key FROM app_settings")[0][0]) == 26
@@ -256,7 +256,7 @@ def test_FEAT236_AC2_TC3_second_start_writes_nothing_twice(tmp_path):
     start(tmp_path)
     assert [rows(tmp_path, f"SELECT * FROM {t} ORDER BY 1") for t in ("holding", "monthly_payment")] == owned  # noqa: S608 - names from this file
     assert (count(tmp_path, "data_source"), count(tmp_path, "app_settings"), count(tmp_path, "update_check")) == (
-        11,
+        17,
         1,
         1,
     )
@@ -267,13 +267,15 @@ def test_FEAT236_AC2_TC4_missing_starting_rows_are_written_again(tmp_path):
     start(tmp_path)
     db = sqlite3.connect(tmp_path / "bonds.db")
     db.execute("DROP TRIGGER IF EXISTS tr_data_source_bd_never")  # the test only: reference rows are never deleted
-    kept = rows(tmp_path, "SELECT * FROM data_source WHERE priority_rank < 10 ORDER BY priority_rank")
-    db.execute("DELETE FROM data_source WHERE priority_rank IN (10, 11)")
+    kept = rows(tmp_path, "SELECT * FROM data_source WHERE priority_rank < 11 ORDER BY priority_rank")
+    order = rows(tmp_path, "SELECT source_code, priority_rank FROM data_source ORDER BY priority_rank")
+    db.execute("DELETE FROM data_source WHERE priority_rank IN (16, 17)")
     db.commit()
     db.close()
     start(tmp_path)
-    assert (count(tmp_path, "data_source"), count(tmp_path, "app_settings")) == (11, 1)
-    assert rows(tmp_path, "SELECT * FROM data_source WHERE priority_rank < 10 ORDER BY priority_rank") == kept
+    assert (count(tmp_path, "data_source"), count(tmp_path, "app_settings")) == (17, 1)
+    assert rows(tmp_path, "SELECT * FROM data_source WHERE priority_rank < 11 ORDER BY priority_rank") == kept
+    assert rows(tmp_path, "SELECT source_code, priority_rank FROM data_source ORDER BY priority_rank") == order
 
 
 # AC-3 Update over the old app

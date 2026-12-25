@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/app_lock.dart';
 import 'package:app/l10n/app_localizations.dart';
@@ -10,10 +12,13 @@ void main() {
   late int asked;
   late List<bool> taps;
   late DateTime clock;
+  Completer<bool>? waiting;
+  setUp(() => waiting = null);
 
   Future<bool> unlock(String reason, {required bool tapped}) async {
     asked++;
     taps.add(tapped);
+    if (waiting != null) return waiting!.future;
     if (answers.isEmpty) throw PlatformException(code: 'broken');
     return answers.removeAt(0);
   }
@@ -66,6 +71,19 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> closeAndOpen(WidgetTester tester) async {
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.detached,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+  }
+
   final page = find.byType(TextField), lock = find.byType(LockPage);
 
   testWidgets('the pages stay hidden until the phone says yes', (tester) async {
@@ -97,6 +115,47 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('my text'), findsOneWidget);
   });
+
+  testWidgets(
+    'FEAT009 XC43 TC174 a page closed by Android asks again when it opens',
+    (tester) async {
+      answers = [true, false];
+      await open(tester);
+      expect(lock, findsNothing);
+      await closeAndOpen(tester);
+      expect((asked, lock.evaluate().length), (2, 1));
+    },
+  );
+
+  testWidgets(
+    'FEAT009 XC43 TC174 a page closed below the unlock window asks again',
+    (tester) async {
+      answers = [true];
+      waiting = Completer<bool>();
+      await open(tester);
+      expect((asked, lock.evaluate().length), (1, 1));
+      waiting = null;
+      await closeAndOpen(tester);
+      expect((asked, lock.evaluate().length), (2, 0));
+    },
+  );
+
+  testWidgets(
+    'FEAT009 XC43 TC174 the yes of an old question never opens the app',
+    (tester) async {
+      answers = [];
+      final old = waiting = Completer<bool>();
+      await open(tester);
+      final next = waiting = Completer<bool>();
+      await closeAndOpen(tester);
+      old.complete(true);
+      await tester.pumpAndSettle();
+      expect((asked, lock.evaluate().length), (2, 1));
+      next.complete(true);
+      await tester.pumpAndSettle();
+      expect(lock, findsNothing);
+    },
+  );
 
   testWidgets('the unlock window itself does not ask again', (tester) async {
     answers = [false, true];

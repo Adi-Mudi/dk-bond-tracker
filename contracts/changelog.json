@@ -142,6 +142,41 @@
    "author": "contract-upgrade lane (CR-API-13; the Developer's answers of 2026-12-20, final signature at step 6.2)",
    "change": "CR-API-13 (2026-12-20, the Developer's answers FE-S-19): Google Drive backup. New operations startDriveConnect, disconnectDrive, listBackups, createBackup, restoreBackup, setExtraLock, removeExtraLock and checkExtraLock (58 operations, 48 paths, 13 tags); new schemas backup, backup-list, backup-result, restore-result and extra-lock-check; new read-only field prefs.extraLockOn. Restore is refused as soon as one bond or goal is saved. No operation deletes, exports or shares a backup. restoreBackup and the other backup operations have one error code per cause (driveNotConnected, appNotEmpty, appUpdateRequired, backupDamaged, backupPasswordWrong); prefs also gets driveEmailAddress and lastEmailSentAt, which the approved pages show. This change itself is additive; the entry is marked breaking because release 0.5.0 as a whole is breaking (CR-API-12 renames the state settled to matured).",
    "breaking": true
+  },
+  {
+   "version": "0.6.0",
+   "date": "2026-12-23",
+   "author": "contract-upgrade lane (CR-API-19; the Developer's order of 2026-12-23, final signature at the end)",
+   "change": "CR-API-19 (2026-12-23, the Developer: twelve websites, one engine each, one combined answer; FEAT-009): PayoutCycle has two more values, halfYearly and atMaturity, because many listed bonds pay twice a year or only at maturity. New shared type SourceCode (the 12 websites, NSDL India Bond Info added). The lookup answer has two more fields: factSources names the website that gave each fact and fetchedAt is the time of the answer (DS-06). Texts: duplicateInWatchlist says what lookupIsin can know (it has no broker input). No path, request field, bound or error code changed. Marked breaking after the check of GitHub (2026-12-25): the answer has new required fields and refuses unknown ones, so an older strict reader would refuse it. App and engine ship in one file, so no older reader exists.",
+   "breaking": true
+  },
+  {
+   "version": "0.6.0",
+   "date": "2026-12-24",
+   "author": "contract-upgrade lane (CR-API-20; the Developer's order of 2026-12-24, final signature at the end)",
+   "change": "CR-API-20 (2026-12-24, the Developer: an unrated bond must be easy to see, and the next interest date; FEAT-009): the lookup answer has three more fields. unrated is true when a website says that no agency rates the bond, nextInterestDate is the next interest payment, nextInterestEstimated tells whether the engine worked the date out. No path, request field, bound or error code changed. Marked breaking after the check of GitHub (2026-12-25): the answer has new required fields and refuses unknown ones, so an older strict reader would refuse it. App and engine ship in one file, so no older reader exists.",
+   "breaking": true
+  },
+  {
+   "version": "0.6.0",
+   "date": "2026-12-25",
+   "author": "contract-upgrade lane (CR-API-21; the Developer's order of 2026-12-25, final signature at the end)",
+   "change": "CR-API-21 (2026-12-25, the Developer: an alternative for NSDL India Bond Info, \"yes, add\"; FEAT-009): the shared type SourceCode has one more value, bondcentral (Bond Central, the 13th website). It appears in factSources of the lookup answer. No path, field, bound or error code changed. Marked breaking: a strict reader with the old list would refuse the new value. App and engine ship in one file, so no older reader exists.",
+   "breaking": true
+  },
+  {
+   "version": "0.6.0",
+   "date": "2026-12-25",
+   "author": "contract-upgrade lane (CR-API-22; the Developer's order of 2026-12-25, final signature at the end)",
+   "change": "CR-API-22 (2026-12-25, the Developer: \"Could you make it work India bonds\", \"we need Grip, GoldenPi, EZBond\"; FEAT-009): the shared type SourceCode has four more values, indiabonds, grip, ezbond and goldenpi (17 websites). They appear in factSources of the lookup answer. No path, field, bound or error code changed. Marked breaking: a strict reader with the old list would refuse a new value. App and engine ship in one file, so no older reader exists.",
+   "breaking": true
+  },
+  {
+   "version": "0.6.0",
+   "date": "2026-12-25",
+   "author": "contract-upgrade lane (CR-API-23; the Developer's yes of 2026-12-25, final signature at the end)",
+   "change": "CR-API-23 (2026-12-25, the Developer: \"that one is a good idea, add this one.\"; FEAT-009): the lookup answer has one more field, agencyRatings: the rating of each agency when the agencies differ, the shown one first; an empty list when they agree. No path, bound or error code changed. Marked breaking: the field is required, and a strict reader with the old schema would refuse it. App and engine ship in one file, so no older reader exists.",
+   "breaking": true
   }
  ],
  "rules": "Contract semver: additive = MINOR; breaking (remove/rename field, tighten type, change error shape) = MAJOR + deprecation window (IR.7 / NFR.9). Every entry re-opens its proving tests before release (NFR.9). Deprecation window = minimum 12 months before removal (AGY F-CHK-11). Pre-1.0 exception (SemVer §4, approved by the Developer 2026-12-17, HO-CT-12): while the contract is 0.y.z a breaking change may ship in a MINOR bump when its entry is marked breaking: true; CI (contract-lint oasdiff step) accepts it only on that condition."

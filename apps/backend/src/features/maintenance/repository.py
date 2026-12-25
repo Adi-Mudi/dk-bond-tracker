@@ -1,6 +1,6 @@
 """Writes of the first start: the starting rows that are still missing (FEAT-236 FR-001, FR-002; legacy import §2 step 7).
 
-Data operations only. The 11 Data Sources come from the seed file of the database steps (040_seed_reference.sql), so
+Data operations only. The 17 Data Sources come from the seed files of the database steps (040_seed_reference.sql), so
 the rows written again are the same rows, with the same ids, as the migration wrote."""
 
 import re
@@ -8,25 +8,25 @@ import sqlite3
 from pathlib import Path
 
 SEED = re.compile(r"^INSERT INTO data_source \([^)]*\) VALUES \(.*\);$", re.MULTILINE)
+RANK = re.compile(r"^UPDATE data_source SET priority_rank = (\d+) WHERE source_code = '\w+'(?=;$)", re.MULTILINE)
 
 
 def data_source_seed(changelog: Path) -> list[str]:
     """The seed statements of the Data Sources, each made safe to run again."""
     found: list[str] = []
     for file in sorted(changelog.rglob("*seed*.sql")):
-        found += [
-            line[:-1] + " ON CONFLICT (source_code) DO NOTHING"
-            for line in SEED.findall(file.read_text(encoding="utf-8"))
-        ]
+        text = file.read_text(encoding="utf-8")
+        found += [line[:-1] + " ON CONFLICT (source_code) DO NOTHING" for line in SEED.findall(text)]
+        found += [f"{m[0]} AND priority_rank <> {m[1]}" for m in RANK.finditer(text)]
     return found
 
 
 def add_data_sources(conn: sqlite3.Connection, statements: list[str]) -> int:
     """Writes the Data Sources that are missing; returns how many."""
-    before = conn.total_changes
+    before = table_counts(conn, ("data_source",))["data_source"]
     for sql in statements:
         conn.execute(sql)
-    return conn.total_changes - before
+    return table_counts(conn, ("data_source",))["data_source"] - before
 
 
 def add_app_settings(conn: sqlite3.Connection, row_id: str, install_key: str) -> int:

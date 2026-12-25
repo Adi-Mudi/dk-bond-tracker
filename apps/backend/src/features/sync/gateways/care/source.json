@@ -1,0 +1,42 @@
+{
+  "code": "care",
+  "name": "CARE",
+  "enabled": true,
+  "priority": 11,
+  "role": "ratings",
+  "last_checked": "2026-12-23",
+  "base_url": "https://www.careratings.com",
+  "headers": {
+    "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
+    "Accept": "application/json, text/html, */*",
+    "Accept-Language": "en-IN,en;q=0.9",
+    "Referer": "https://www.careratings.com/find-ratings"
+  },
+  "requests_per_minute": 30,
+  "pages": {
+    "ratings": {
+      "kind": "json",
+      "path": "/api/content/rating-list",
+      "query": {
+        "search": "{company}",
+        "page": "1",
+        "limit": "50"
+      }
+    }
+  },
+  "fields": {
+    "ratings": "ratings.items",
+    "company": "company_name",
+    "rating": "rating",
+    "rated_on": "rr_pr_published_date",
+    "agency": "care"
+  },
+  "tables": {},
+  "check": {
+    "isin": "INE053F09EO6",
+    "company": "INDIAN RAILWAY FINANCE CORPORATION LIMITED",
+    "gives": ["ratings"], "expect": {
+      "company": "Indian Railway Finance Corporation Limited"
+    }
+  }
+}

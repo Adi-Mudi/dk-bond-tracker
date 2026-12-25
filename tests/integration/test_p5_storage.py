@@ -10,7 +10,7 @@ from test_p2_rules import PHYS, TOOLS, TRIG, VIEWS, SRC  # also puts tools/db-ch
 
 PRAGMAS = os.path.join(os.path.dirname(__file__), "..", "..", "design", "db", "physical", "P5_pragmas.sql")
 APP_ID = 1145848404          # 'DKBT'
-SCHEMA_VERSION = 1           # set by the P6 migration runner (PRAGMA user_version)
+SCHEMA_VERSION = 2           # set by the P6 migration runner (PRAGMA user_version)
 
 def read_bytes(path):
     with open(path, "rb") as f:

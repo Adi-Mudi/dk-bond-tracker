@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.8.7+files-moved-to-the-new-folder-plan",
+ "version": "0.8.8-dev.3+seventeen-websites",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -1070,7 +1070,7 @@
    "db_query": "every hot query is measured on the 10-year heavy load: Q1–Q12 ≤ 12.7 ms (Q4 returns ledger 12.626 ms is a full scan by design; Q12 scans watchlist_entry; Q11 shows a scan only on the goal-less fixture — the planner uses ix_bond_position_goal_id once goals exist) (design/db/physical/P8_measured_baseline.md); database share of a screen ≤ 13 ms (design/db/operations/topology.md); per-endpoint query-count and time budgets in design/backend/data-access/data-access-detail.json S5-L3-5.6 (getDashboard ≤ 8 queries / ≤ 40 ms …); a hot query over 50 ms is logged as slow.",
    "throughput": "no throughput target beyond the peak (≈ 10 requests / s for under 1 s, one user); the latency budgets govern (design/db/inputs/inputs_baseline.md §7 \"Throughput\").",
    "tail": "p99 set for every call type (500 ms / 800 ms / 30 s) and hard maxima: app timeouts read 5 s, save 10 s, fetch 30 s; cold open as the worst of 3.",
-   "end_to_end": "screen open 2.0 s = app render + loopback call(s) p95 ≤ 200 ms each + database share ≤ 13 ms; fetch 30 s = loopback + engine + up to 11 sources (each connect 5 s / read 10 s, 2 at a time) inside the 30 s request deadline (ADR-BE-0004, integration S8-L2-3.10).",
+   "end_to_end": "screen open 2.0 s = app render + loopback call(s) p95 ≤ 200 ms each + database share ≤ 13 ms; fetch 30 s = loopback + engine + up to 17 sources (each connect 5 s / read 10 s, 2 at a time) inside the 30 s request deadline (ADR-BE-0004, integration S8-L2-3.10).",
    "async": "design/backend/async-jobs/async-detail.json S6-L2-3.5 job deadlines: midnight job 5 min, watchlist expiry 1 min (the job is OFF in version 1: DBC-11, CR-BE-A-01), alert rules 1 min, alert e-mail copy 30 s, auto-fetch 30 s per source / 5 min per run, update check 30 s, feedback send 30 s per message, first start 1 min; queue wait: one job thread, jobs due at app open run within the run."
   },
   "client_vitals": {
@@ -1355,7 +1355,7 @@
   },
   "availability": {
    "target": "no server uptime %: availability = 100 % clean local start after an abnormal exit (NFR-REL-006) and 100 % of tier-1 flows working offline (NFR-PERF-002) (design/db/operations/topology.md service levels). Not 100 % uptime of anything remote.",
-   "mtd": "maximum tolerable downtime of the app: 1 day (the owner records payments monthly and checks payouts a few times a week); of an outside source: indefinite (last-known data, 11 sources).",
+   "mtd": "maximum tolerable downtime of the app: 1 day (the owner records payments monthly and checks payouts a few times a week); of an outside source: indefinite (last-known data, 17 sources).",
    "rpo_rto": "RPO: zero committed writes lost on a crash (NFR-REL-001); on phone loss — the last Drive backup (NFR-REL-004), but the flag DRIVE_BACKUP is off, so today the off-device RPO is unbounded. RTO: restart ≤ 10 s (NFR-REL-005), full restore ≤ 5 min for ≤ 10k ledger rows (NFR-REL-007).",
    "available_defined": "\"available\" = the app starts and getHealth answers 200 (bonds.db opens, schema version matches, a write lock can be taken — design/backend/runtime-config/runtime-detail.json S10-L3-5.2) and tier-1 screens open within NFR-PERF-001; measured on the device in the L3 passes; there is no planned maintenance.",
    "mtbf_mttr": "MTBF: 0 crashes in a 30-minute soak (NFR-REL-003) and Android vitals crash rate below 1.09 % / ANR below 0.47 %; MTTR: restart ≤ 10 s (REL-005), restore ≤ 5 min (REL-007).",
@@ -1497,7 +1497,7 @@
   "inputs": {
    "usage_data": "no analytics (privacy) and one user: the support matrix is set from the product scope and the Android PSRS (Android 9+), not from usage data.",
    "store_policy": "No store binds the release: the APK is published on GitHub Releases and sideloaded (ADR-0007). The platform rules are still kept: target API level current (Play's yearly rule as good practice), 64-bit native code (arm64-v8a) and 16 KB memory-page support for native libraries (needed on Android 15+ devices with 16 KB pages). The engine ships native code (CPython via serious_python, SQLite) — 64-bit and 16 KB support must be confirmed at the first release build — HO-NFR-08.",
-   "integrations_formats": "design/integration/catalog.json (14 seams with versions: GitHub API 2022-11-28, Gmail API v1, OAuth 2.0, unversioned sources pinned by fixtures) + local formats: JSON over loopback (contracts/openapi.yaml OAS 3.1.1), SQLite 3 file format, encrypted backup file (off until its proofs pass). Owner: the Developer.",
+   "integrations_formats": "design/integration/catalog.json (20 seams with versions: GitHub API 2022-11-28, Gmail API v1, OAuth 2.0, unversioned sources pinned by fixtures) + local formats: JSON over loopback (contracts/openapi.yaml OAS 3.1.1), SQLite 3 file format, encrypted backup file (off until its proofs pass). Owner: the Developer.",
    "change_scenarios": [
     "a new data source: one gateway module + fixtures + vendor row (≈ 1–2 days; integration S8-L1-1.13)",
     "a source retired: is_enabled off + gateway removed (≈ ½ day; outline S8-L1-1.11)",

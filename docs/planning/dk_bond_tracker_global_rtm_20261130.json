@@ -2,20 +2,20 @@
  "id": "dk_bond_tracker_global_rtm_20261130",
  "kind": "global_rtm",
  "title": "DK Bond Tracker — Global RTM (single traceability matrix)",
- "version": "1.5.0+maturing-ninety-days-confirmed",
+ "version": "1.5.1-dev.4+ended-ratings",
  "status": "draft",
  "project": "dk-bond-tracker",
  "source": "docs/planning/dk_bond_tracker_global_prd_20261130.json (computed trace from test_bindings)",
  "derived_from": "Developer Q4: single global RTM after consolidation (2026-11-30); ISO/IEC/IEEE 29148 computed traceability — requirement ↔ test_case with area routing",
  "totals": {
-  "rows": 310,
+  "rows": 326,
   "areas": 12,
-  "requirements": 310,
-  "test_cases": 310,
-  "bindings": 310,
-  "covered_requirements": 310,
+  "requirements": 326,
+  "test_cases": 326,
+  "bindings": 326,
+  "covered_requirements": 326,
   "uncovered_requirements": 0,
-  "covered": 310,
+  "covered": 326,
   "uncovered": 0,
   "superseded": 3,
   "on_hold": 4
@@ -267,7 +267,7 @@
   {
    "requirement_id": "WL-C3",
    "area": "Watchlist",
-   "requirement_text": "The lookup SHALL indicate Found, Checking, Offline and Not Found states.",
+   "requirement_text": "The lookup SHALL show one of six states: Checking, Found, Not Found, Offline, No answer or App error.",
    "test_case_id": "TC-WL-C3",
    "covers": "full",
    "acceptance_count": 1,
@@ -294,7 +294,7 @@
   {
    "requirement_id": "WL-C5",
    "area": "Watchlist",
-   "requirement_text": "Identity fields SHALL auto-fill from fetch and the ISIN SHALL be a locked immutable chip.",
+   "requirement_text": "Identity fields SHALL auto-fill from fetch and SHALL be read-only; the ISIN SHALL show once, in the ISIN field.",
    "test_case_id": "TC-WL-C5",
    "covers": "full",
    "acceptance_count": 1,
@@ -307,7 +307,7 @@
   {
    "requirement_id": "WL-C6",
    "area": "Watchlist",
-   "requirement_text": "Economics fields SHALL mark auto versus user-entered sources.",
+   "requirement_text": "Fetched facts SHALL stand read-only under the title \"Fetched facts\", without an \"auto\" tag on each box; Expected Yield SHALL stay for the owner to type.",
    "test_case_id": "TC-WL-C6",
    "covers": "full",
    "acceptance_count": 1,
@@ -411,7 +411,7 @@
   {
    "requirement_id": "WL-C14",
    "area": "Watchlist",
-   "requirement_text": "Save SHALL persist the watch entry with auto/user chips; Source Note is optional (v1.1).",
+   "requirement_text": "Save SHALL persist the watch entry with the origin of each value (fetched or typed by the owner); Source Note is optional (v1.1).",
    "test_case_id": "TC-WL-C14",
    "covers": "full",
    "acceptance_count": 1,
@@ -420,6 +420,187 @@
    "contract_items": [
     "createBond",
     "moveBond"
+   ]
+  },
+  {
+   "requirement_id": "WL-C15",
+   "area": "Watchlist",
+   "requirement_text": "The ISIN field SHALL have a cross that empties the ISIN and every fetched fact without a lookup.",
+   "test_case_id": "TC-WL-C15",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": "none — the app does this without the engine (docs/specs/FEAT-009.md)"
+  },
+  {
+   "requirement_id": "WL-C16",
+   "area": "Watchlist",
+   "requirement_text": "The ISIN field SHALL turn small letters into capitals while the owner types.",
+   "test_case_id": "TC-WL-C16",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": "none — the app does this without the engine (docs/specs/FEAT-009.md)"
+  },
+  {
+   "requirement_id": "WL-C17",
+   "area": "Watchlist",
+   "requirement_text": "While the owner types, the form SHALL count the characters, mark the first wrong one and name the broken rule.",
+   "test_case_id": "TC-WL-C17",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": "none — the app does this without the engine (docs/specs/FEAT-009.md)"
+  },
+  {
+   "requirement_id": "WL-C18",
+   "area": "Watchlist",
+   "requirement_text": "For a wrong check digit, a Not Found or a pasted text, the form SHALL offer the likely right ISINs, at most four, each with its reason.",
+   "test_case_id": "TC-WL-C18",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin"
+   ]
+  },
+  {
+   "requirement_id": "WL-C19",
+   "area": "Watchlist",
+   "requirement_text": "The form SHALL name the company of the ISIN at the 7th character and SHALL warn, but not refuse, when the company code or the bond type is not in its list.",
+   "test_case_id": "TC-WL-C19",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": "none — the app does this without the engine (docs/specs/FEAT-009.md)"
+  },
+  {
+   "requirement_id": "WL-C20",
+   "area": "Watchlist",
+   "requirement_text": "From the 7th to the 11th character the form SHALL list the bonds of that company that fit and have not matured.",
+   "test_case_id": "TC-WL-C20",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": "none — the app does this without the engine (docs/specs/FEAT-009.md)"
+  },
+  {
+   "requirement_id": "WL-C21",
+   "area": "Watchlist",
+   "requirement_text": "When the ISIN changes after Fetch, the form SHALL remove the state and the fetched facts of the earlier ISIN.",
+   "test_case_id": "TC-WL-C21",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": "none — the app does this without the engine (docs/specs/FEAT-009.md)"
+  },
+  {
+   "requirement_id": "WL-C22",
+   "area": "Watchlist",
+   "requirement_text": "The form SHALL send a lookup for an ISIN of the right form whose check digit is wrong, together with a warning.",
+   "test_case_id": "TC-WL-C22",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin"
+   ]
+  },
+  {
+   "requirement_id": "WL-C23",
+   "area": "Watchlist",
+   "requirement_text": "A long press on a fetched fact SHALL offer Copy and SHALL offer no share.",
+   "test_case_id": "TC-WL-C23",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": "none — the app does this without the engine (docs/specs/FEAT-009.md)"
+  },
+  {
+   "requirement_id": "WL-C24",
+   "area": "Watchlist",
+   "requirement_text": "The form SHALL mark Unrated, a rating of BB+ or lower, Unsecured and interest only at maturity with colour, sign and words, and SHALL list them under Found.",
+   "test_case_id": "TC-WL-C24",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin"
+   ]
+  },
+  {
+   "requirement_id": "WL-C25",
+   "area": "Watchlist",
+   "requirement_text": "When no website tells the rating of a company bond, Rating and Rating Agency SHALL read \"Not known\" and ask for another Fetch.",
+   "test_case_id": "TC-WL-C25",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin"
+   ]
+  },
+  {
+   "requirement_id": "WL-C26",
+   "area": "Watchlist",
+   "requirement_text": "When agencies give one bond different ratings, the form SHALL name the rating of each agency in one line; beside the shown rating, a rating older than two years SHALL not count.",
+   "test_case_id": "TC-WL-C26",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin"
+   ]
+  },
+  {
+   "requirement_id": "WL-C27",
+   "area": "Watchlist",
+   "requirement_text": "For a bond that pays in a cycle the form SHALL show the next interest date and SHALL say when it is estimated.",
+   "test_case_id": "TC-WL-C27",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin"
+   ]
+  },
+  {
+   "requirement_id": "WL-C28",
+   "area": "Watchlist",
+   "requirement_text": "The messages of Fetch and of the start fault SHALL be exactly those the Developer approved; each names the cause and the next step.",
+   "test_case_id": "TC-WL-C28",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin"
+   ]
+  },
+  {
+   "requirement_id": "WL-C29",
+   "area": "Watchlist",
+   "requirement_text": "A rating that its agency has withdrawn, suspended or discontinued SHALL not show, also when another website still names it.",
+   "test_case_id": "TC-WL-C29",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin"
    ]
   },
   {
@@ -757,7 +938,7 @@
   {
    "requirement_id": "WL-X1",
    "area": "Watchlist",
-   "requirement_text": "ISIN lookup SHALL fetch external facts (NSDL/BSE) and, on failure, keep last-known data with an error state and retry.",
+   "requirement_text": "ISIN lookup SHALL fetch external facts from the bond websites of DS-01 and, on failure, keep last-known data with an error state and retry.",
    "test_case_id": "TC-WL-X1",
    "covers": "full",
    "acceptance_count": 1,
@@ -3196,7 +3377,7 @@
   {
    "requirement_id": "DS-01",
    "area": "Data Sources",
-   "requirement_text": "The system SHALL register exactly 11 bond data sources with their domain purposes: NSDL (nsdl.com — primary ISIN master, demat facts, participant JSON API, bulk ISIN_DETAILS CSV, CC0 snapshot), CDSL (cdslindia.com — secondary depository ISIN lookup for CDSL-held ISINs), BSE (bseindia.com / api.bseindia.com — debt segment listings, trades, corporate actions), NSE (nseindia.com / nsearchives.nseindia.com — debt segment listings, trades, UDiFF daily bhavcopy/security master), RBI (rbi.org.in — regulatory RSS feeds, G-sec/SDL/T-bill & FD guidelines), SEBI (sebi.gov.in — regulatory RSS feed and OBPP framework circulars, regulatory docs only), CRISIL (crisilratings.com — AEM JSON listing & RatingDocs rating rationales), ICRA (icra.in — ShowRationaleReport rating rationales), CARE (careratings.com — public /find-ratings rationales excluding OTP-gated portals), Acuite (acuite.in / connect.acuite.in — live ratings rationales), and India Ratings (indiaratings.co.in — Fitch group rating rationales).",
+   "requirement_text": "The system SHALL register exactly 17 bond data sources with their domain purposes: NSDL India Bond Info (indiabondinfo.nsdl.com — all public facts of one ISIN: issuer, coupon, payment dates, ratings, listing), Bond Central (bondcentral.in — its backup: the same facts, one rating or the word Unrated), India Bonds (indiabonds.com — public facts of one ISIN with the rating of each agency and its day), NSDL (nsdl.com — primary ISIN master, demat facts, participant JSON API, bulk ISIN_DETAILS CSV, CC0 snapshot), CDSL (cdslindia.com — secondary depository ISIN lookup for CDSL-held ISINs), BSE (bseindia.com / api.bseindia.com — debt segment listings, trades, corporate actions), NSE (nseindia.com / nsearchives.nseindia.com — debt segment listings, trades, UDiFF daily bhavcopy/security master), RBI (rbi.org.in — regulatory RSS feeds, G-sec/SDL/T-bill & FD guidelines), SEBI (sebi.gov.in — regulatory RSS feed and OBPP framework circulars, regulatory docs only), CRISIL (crisilratings.com — AEM JSON listing & RatingDocs rating rationales), ICRA (icra.in — ShowRationaleReport rating rationales), CARE (careratings.com — public /find-ratings rationales excluding OTP-gated portals), Acuite (acuite.in / connect.acuite.in — live ratings rationales), and India Ratings (indiaratings.co.in — Fitch group rating rationales).",
    "test_case_id": "TC-DS-01",
    "covers": "full",
    "acceptance_count": 1,
@@ -3222,7 +3403,7 @@
   {
    "requirement_id": "DS-03",
    "area": "Data Sources",
-   "requirement_text": "The system SHALL merge the 10 Bond Instrument facts (company, coupon_percent, payout_cycle, face_value, rating, rating_agency, issuer_type, secured, listing_status, maturity_date) using a deterministic cross-source priority order extending AF-06: core depository/instrument facts SHALL resolve in order NSDL (live API / bulk CSV / CC0 snapshot) -> CDSL -> NSE -> BSE (with RBI/SEBI supplying regulatory/G-sec context only), credit rating & rating_agency facts SHALL resolve in order NSDL -> CDSL -> rating agencies (CRISIL -> Acuite -> ICRA -> CARE -> India Ratings, preferring freshest verified rationale date), and user-edited values (fieldSources='user') SHALL never be overwritten by fetched facts.",
+   "requirement_text": "The system SHALL merge the 10 Bond Instrument facts (company, coupon_percent, payout_cycle, face_value, rating, rating_agency, issuer_type, secured, listing_status, maturity_date) using a deterministic cross-source priority order extending AF-06: core depository/instrument facts SHALL resolve in order NSDL India Bond Info -> Bond Central -> India Bonds -> NSDL (live API / bulk CSV / CC0 snapshot) -> CDSL -> NSE -> BSE (with RBI/SEBI supplying regulatory/G-sec context only), credit rating & rating_agency facts SHALL resolve in order NSDL India Bond Info -> Bond Central -> India Bonds -> NSDL -> CDSL -> rating agencies (CRISIL -> Acuite -> ICRA -> CARE -> India Ratings, then Grip -> EZBond -> GoldenPi, preferring freshest verified rationale date), and user-edited values (fieldSources='user') SHALL never be overwritten by fetched facts.",
    "test_case_id": "TC-DS-03",
    "covers": "full",
    "acceptance_count": 1,
@@ -3239,7 +3420,7 @@
   {
    "requirement_id": "DS-04",
    "area": "Data Sources",
-   "requirement_text": "Each of the 11 data sources SHALL enforce a source-appropriate cache TTL/refresh cadence (ISIN static facts 7–30 days, rating rationales 24 hours–7 days, regulatory RSS 1–6 hours, liquidity daily on-demand) and isolate failures per source (generalizing WL-X1/PF-X1/AF-02/AF-06): response validation SHALL classify WAF/HTML blocks, malformed payloads, timeouts, and HTTP 403/418/429/5xx errors without crashing or blocking bond entry, preserve last-known cached Bond Instrument data, expose per-source error state with manual retry, apply bounded exponential backoff with jitter honoring Retry-After, and never retry permanent 404/401/418 responses.",
+   "requirement_text": "Each of the 17 data sources SHALL enforce a source-appropriate cache TTL/refresh cadence (ISIN static facts 7–30 days, rating rationales 24 hours–7 days, regulatory RSS 1–6 hours, liquidity daily on-demand) and isolate failures per source (generalizing WL-X1/PF-X1/AF-02/AF-06): response validation SHALL classify WAF/HTML blocks, malformed payloads, timeouts, and HTTP 403/418/429/5xx errors without crashing or blocking bond entry, preserve last-known cached Bond Instrument data, expose per-source error state with manual retry, apply bounded exponential backoff with jitter honoring Retry-After, and never retry permanent 404/401/418 responses.",
    "test_case_id": "TC-DS-04",
    "covers": "full",
    "acceptance_count": 1,
@@ -3269,7 +3450,7 @@
   {
    "requirement_id": "DS-06",
    "area": "Data Sources",
-   "requirement_text": "Every fetched instrument fact stored in the Bond Instrument or surfaced to Bond prefill/detail SHALL carry per-value provenance naming its originating source identifier (nsdl, cdsl, bse, nse, rbi, sebi, crisil, icra, care, acuite, india_ratings, or snapshot) and UTC as-of date (fetched_at), extend fieldSources (fetch | user | default) across all 11 sources, and display both source badge and as-of date online and offline (extending WL-C6/WL-C14/AF-01/AF-14/PV-05).",
+   "requirement_text": "Every fetched instrument fact stored in the Bond Instrument or surfaced to Bond prefill/detail SHALL carry per-value provenance naming its originating source identifier (indiabondinfo, bondcentral, indiabonds, nsdl, cdsl, bse, nse, rbi, sebi, crisil, icra, care, acuite, india_ratings, or snapshot) and UTC as-of date (fetched_at), extend fieldSources (fetch | user | default) across all 17 sources, and display both source badge and as-of date online and offline (extending WL-C6/WL-C14/AF-01/AF-14/PV-05).",
    "test_case_id": "TC-DS-06",
    "covers": "full",
    "acceptance_count": 2,
@@ -3280,6 +3461,19 @@
     "lookupIsin",
     "refreshBondFacts",
     "triggerSync"
+   ]
+  },
+  {
+   "requirement_id": "DS-07",
+   "area": "Data Sources",
+   "requirement_text": "Each data website SHALL have its own engine with its own settings file and repair guide; a website that fails, is silent, asks for a login or changes SHALL be named in the log and SHALL never stop the others, and one command SHALL check every real website.",
+   "test_case_id": "TC-DS-07",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin"
    ]
   },
   {
@@ -3967,6 +4161,14 @@
   {
    "date": "2026-12-20",
    "note": "ST-D1, ST-D3 and DBC-44 point to the backup operations of contract 0.5.0 (CR-API-13)."
+  },
+  {
+   "date": "2026-12-25",
+   "note": "FEAT-009, the Developer's orders of 2026-12-24 and 2026-12-25 written into the product requirements: 15 new (WL-C15 to WL-C28, DS-07); WL-C3 (six states), WL-C5 (the ISIN shows once), WL-C6 (no auto tag), WL-C14, WL-X1 and DS-06 corrected. 325 rows."
+  },
+  {
+   "date": "2026-12-25",
+   "note": "FEAT-009, audit E26 (CR-028): WL-C29 added (a rating that has ended does not show); WL-C26 says that the two-year limit is for the ratings beside the shown one. 326 rows."
   }
  ],
  "traceability_note": "contract_items (2026-12-17, contract checklist S11-L2-4.1): each requirement links to its contract operations — from design/backend/inputs/coverage.csv for screen requirements and design/db/coverage/business-rules.csv for core data rules (DBC-*)."

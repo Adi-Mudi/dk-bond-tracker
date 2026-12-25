@@ -9,8 +9,9 @@ This folder **creates the real `bonds.db`**. Everything in `db/on-device/` is **
 | `on-device/v001/010_tables.sql` | 17 STRICT tables + 24 indexes (from `design/db/erd/physical_erd.json`) |
 | `on-device/v001/020_views.sql` | `v_bond_position`, `v_payment` (from `design/db/physical/P4_views.sql`) |
 | `on-device/v001/030_triggers.sql` | 62 rule triggers (from `tools/db-physical/gen_triggers.py`) |
-| `on-device/v001/040_seed_reference.sql` | the 11 data websites (reference rows) |
+| `on-device/v001/040_seed_reference.sql` | the first 11 data websites (reference rows) |
 | `on-device/v001/090_version.sql` | `PRAGMA user_version = 1` |
+| `on-device/v002/` | version 2 (CR-024): payment cycles `halfYearly` and `atMaturity`, the website NSDL India Bond Info, the new merge order |
 | `on-device/connection_pragmas.sql` | settings the engine runs on **every** connection (from P5) |
 | `../tools/db-changelog/build_changelog.py` | regenerates all of the above + `design/db/schema.sql`; `--check` fails on drift |
 | `../tools/db-changelog/migrate.py` | **phone-side runner**: applies the same SQL by `PRAGMA user_version`, one transaction per version |

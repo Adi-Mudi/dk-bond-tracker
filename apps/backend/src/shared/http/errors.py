@@ -64,11 +64,13 @@ def answer(error: Exception) -> Response:
         r = problem(error.code, error.status, error.title, error.detail, error.errors)
         if isinstance(error, RateLimited):
             r.headers["Retry-After"] = str(error.retry_after)
+            r.headers["RateLimit-Policy"] = '"websites";q=30;w=60'
+            r.headers["RateLimit"] = f'"websites";r=0;t={error.retry_after}'
         return r
     if isinstance(error, HTTPException) and error.code and 400 <= error.code < 500:
         r = problem(*EDGE.get(error.code, BAD_REQUEST))
         if isinstance(error, MethodNotAllowed) and error.valid_methods:
-            r.headers["Allow"] = ", ".join(sorted(error.valid_methods))
+            r.headers["Allow"] = ", ".join(sorted({*error.valid_methods} - {"HEAD"}))
         return r
     log.event(
         "internal_error",

@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-design",
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
- "version": "1.2.8+files-moved-to-the-new-folder-plan",
+ "version": "1.2.9-dev.3+network-state-permission",
  "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
  "date": "2026-12-17",
  "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
@@ -109,7 +109,7 @@
     },
     {
      "id": "SEC-03",
-     "text": "Hide amounts masks every money value on screen while it is on (off by default; the owner may start masked) and never changes a stored value.",
+     "text": "Hide amounts masks every amount of the owner's own money on screen (invested money, payouts, totals) while it is on (off by default; the owner may start masked) and never changes a stored value; public facts of a bond, such as its coupon and face value, always show.",
      "source": "V14 Data Protection; MASVS-PRIVACY"
     },
     {
@@ -1061,7 +1061,7 @@
    }
   ],
   "principles": {
-   "least privilege": "Google scope gmail.send only (drive.appdata only with SEC-P7); the engine reads and writes only bonds.db in app-private storage; Android permissions limited to INTERNET (needed even for the loopback socket) and USE_BIOMETRIC — the scaffold main manifest lacks both today (HO-SEC-04)",
+   "least privilege": "Google scope gmail.send only (drive.appdata only with SEC-P7); the engine reads and writes only bonds.db in app-private storage; Android permissions limited to INTERNET (needed even for the loopback socket), USE_BIOMETRIC and ACCESS_NETWORK_STATE (only whether the phone is connected; the Developer, 2026-12-24, FE-S-32) — all three stand in the main manifest since FEAT-236 and FEAT-009 (HO-SEC-04)",
    "defense in depth": "device lock → app lock → loopback-only bind → per-run nonce → schema check → service rules → SQLite constraints",
    "default-deny": "outbound allow-list of hosts; additionalProperties false on every request body; unknown routes 404",
    "fail closed": "missing or wrong nonce = 401; a validation error rejects the whole request; a failed health check makes the engine unready",
@@ -1235,7 +1235,7 @@
    "certificates": "none of our own: no server, no TLS certificate to renew; outbound trust uses the platform CA store.",
    "pinning": "not applicable with reason: outbound hosts are public websites and Google APIs that rotate certificates; Google advises against pinning its APIs; platform trust + no user-added CAs in release is the control.",
    "hsts": "not applicable: no web origin is served (the engine is loopback-only and serves no browser pages except the OAuth callback redirect on 127.0.0.1).",
-   "android_network_config": "Existing scaffold (inspected 2026-12-17): apps/frontend/android/app/src/main/AndroidManifest.xml sets allowBackup=\"false\" and networkSecurityConfig; apps/frontend/android/app/src/main/res/xml/network_security_config.xml has base-config cleartextTrafficPermitted=\"false\" and a domain-config allowing cleartext only for 127.0.0.1 and localhost (both are the loopback engine). No user-added CA trust is declared (release default = system CAs only). Release permissions (CR-SEC-04), exactly these, each with its purpose: INTERNET — the loopback engine socket and the outbound HTTPS calls (market sources, Gmail, update check); USE_BIOMETRIC — the app lock. No other permission in version 1 (no notifications — OD-AR-1; no storage, contacts, location, camera or microphone); a new permission needs a change request (devsecops_2026_12.pipeline.dependency_health). Gaps for the build: the main manifest has no INTERNET permission (only debug / profile do — a release build could not open even the loopback socket) and no USE_BIOMETRIC; whether to keep localhost or only 127.0.0.1 — handoff HO-SEC-04."
+   "android_network_config": "Existing scaffold (inspected 2026-12-17): apps/frontend/android/app/src/main/AndroidManifest.xml sets allowBackup=\"false\" and networkSecurityConfig; apps/frontend/android/app/src/main/res/xml/network_security_config.xml has base-config cleartextTrafficPermitted=\"false\" and a domain-config allowing cleartext only for 127.0.0.1 and localhost (both are the loopback engine). No user-added CA trust is declared (release default = system CAs only). Release permissions (CR-SEC-04), exactly these, each with its purpose: INTERNET — the loopback engine socket and the outbound HTTPS calls (market sources, Gmail, update check); USE_BIOMETRIC — the app lock; ACCESS_NETWORK_STATE — only whether the phone is connected, so that the app can say \"no internet\" (the Developer, 2026-12-24, FE-S-32). No other permission in version 1 (no notifications — OD-AR-1; no storage, contacts, location, camera or microphone); a new permission needs a change request (devsecops_2026_12.pipeline.dependency_health). The gaps of 2026-12-17 (no INTERNET and no USE_BIOMETRIC in the main manifest) are closed; open: whether to keep localhost or only 127.0.0.1 — handoff HO-SEC-04."
   },
   "rest_and_keys": {
    "secrets_in_git": "never: SEC-19 (.env.example names only; Actions secrets for CI); CI secret scan SEC-P10 designed, not wired (TP3-P10).",

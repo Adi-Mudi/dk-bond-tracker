@@ -1,0 +1,61 @@
+{
+  "code": "acuite",
+  "name": "Acuité",
+  "enabled": true,
+  "priority": 9,
+  "role": "ratings",
+  "last_checked": "2026-12-23",
+  "base_url": "https://connect.acuite.in",
+  "headers": {
+    "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
+    "Accept": "application/json, text/html, */*",
+    "Accept-Language": "en-IN,en;q=0.9",
+    "Referer": "https://connect.acuite.in/liveratings"
+  },
+  "requests_per_minute": 30,
+  "pages": {
+    "company": {
+      "kind": "json",
+      "path": "/company-search",
+      "query": {
+        "query": "{company}"
+      },
+      "read_timeout_s": 12
+    },
+    "instruments": {
+      "kind": "html",
+      "path": "/latest-intrument",
+      "query": {
+        "company_code": "{code}",
+        "rcm_master_id": ""
+      },
+      "read_timeout_s": 12
+    }
+  },
+  "fields": {
+    "company": "Company_Name",
+    "company_code": "Company_Code",
+    "agency": "acuite"
+  },
+  "tables": {
+    "columns": {
+      "isin": "isin",
+      "rated_on": "date of",
+      "name": "instrument name",
+      "rating": "rating",
+      "listing": "listed"
+    },
+    "listing": {
+      "Listed": "listed",
+      "Unlisted": "unlisted"
+    }
+  },
+  "check": {
+    "isin": "INE05F407EC8",
+    "company": "MUTHOOT MERCANTILE LIMITED",
+    "gives": ["ratings"], "expect": {
+      "company": "MUTHOOT MERCANTILE LIMITED",
+      "listing_status": "listed"
+    }
+  }
+}

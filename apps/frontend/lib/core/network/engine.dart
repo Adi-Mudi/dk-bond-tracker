@@ -31,7 +31,17 @@ class Engine {
   bool _running = false;
 
   /// The one-time key of the running engine; only the API client asks for it.
-  String get nonce => _nonce!;
+  String get nonce {
+    _readKey();
+    return _nonce!;
+  }
+
+  /// An engine that started again has left a new key.
+  void _readKey() {
+    if (!_keyFile.existsSync()) return;
+    _nonce = _keyFile.readAsStringSync();
+    _keyFile.deleteSync();
+  }
 
   File get _keyFile => File('${dataDir.path}/run/nonce');
   File get _stopped => File('${dataDir.path}/run/stopped');
@@ -79,11 +89,8 @@ class Engine {
   }
 
   Future<String?> _health() async {
-    if (_nonce == null) {
-      if (!_keyFile.existsSync()) return null;
-      _nonce = _keyFile.readAsStringSync();
-      _keyFile.deleteSync();
-    }
+    _readKey();
+    if (_nonce == null) return null;
     try {
       final answer = await _client
           .get(

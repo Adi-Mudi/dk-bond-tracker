@@ -2,12 +2,126 @@
  "id": "dk-bond-tracker-integration-catalog",
  "kind": "integration_catalog",
  "title": "Integration catalog — one row per seam",
- "version": "0.1.3+files-moved-to-the-new-folder-plan",
+ "version": "0.1.4-dev.2+seventeen-websites",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL",
  "source": "generated from contracts/third_party_contract.json vendor table + design/backend/integrations/integration-outline.json inventory; the vendor table stays the master — this file is the index",
  "seams": [
+  {
+   "interface_id": "IF-EXT-001",
+   "provider": "NSDL India Bond Info",
+   "purpose": "All public facts of one ISIN (first choice)",
+   "tier": "2",
+   "owner": "Developer (business: PM role held by the Developer; technical: back-end implementation)",
+   "data_class": "public (ISIN out, public bond facts in)",
+   "style": "remote procedure call (HTTPS request-reply, engine pulls)",
+   "wrapper": "apps/backend/src/features/sync/gateways/indiabondinfo/",
+   "contract": "contracts/third_party_contract.json 1_level_1.1_2_vendor_table[NSDL India Bond Info]",
+   "fixtures": "apps/backend/tests/fixtures/indiabondinfo/",
+   "status": "built (FEAT-009, contract 0.6.0)",
+   "raci": {
+    "R": "back-end implementation",
+    "A": "Developer",
+    "C": "AGY / OpenCode (review), security reviewer for tier 1",
+    "I": "owner (app user) through About / Settings copy"
+   }
+  },
+  {
+   "interface_id": "IF-EXT-001",
+   "provider": "Bond Central",
+   "purpose": "All public facts of one ISIN (backup of NSDL India Bond Info)",
+   "tier": "2",
+   "owner": "Developer (business: PM role held by the Developer; technical: back-end implementation)",
+   "data_class": "public (ISIN out, public bond facts in)",
+   "style": "remote procedure call (HTTPS request-reply, engine pulls)",
+   "wrapper": "apps/backend/src/features/sync/gateways/bondcentral/",
+   "contract": "contracts/third_party_contract.json 1_level_1.1_2_vendor_table[Bond Central]",
+   "fixtures": "apps/backend/tests/fixtures/bondcentral/",
+   "status": "built (FEAT-009, contract 0.6.0)",
+   "raci": {
+    "R": "back-end implementation",
+    "A": "Developer",
+    "C": "AGY / OpenCode (review), security reviewer for tier 1",
+    "I": "owner (app user) through About / Settings copy"
+   }
+  },
+  {
+   "interface_id": "IF-EXT-001",
+   "provider": "India Bonds",
+   "purpose": "Public facts of one ISIN: issuer, coupon, payment cycle, maturity, security, listing, the rating of each agency with its day",
+   "tier": "2",
+   "owner": "Developer (business: PM role held by the Developer; technical: back-end implementation)",
+   "data_class": "public (ISIN out, public bond facts in)",
+   "style": "remote procedure call (HTTPS request-reply, engine pulls)",
+   "wrapper": "apps/backend/src/features/sync/gateways/indiabonds/",
+   "contract": "contracts/third_party_contract.json 1_level_1.1_2_vendor_table[India Bonds]",
+   "fixtures": "apps/backend/tests/fixtures/indiabonds/",
+   "status": "built (FEAT-009, contract 0.6.0)",
+   "raci": {
+    "R": "back-end implementation",
+    "A": "Developer",
+    "C": "AGY / OpenCode (review), security reviewer for tier 1",
+    "I": "owner (app user) through About / Settings copy"
+   }
+  },
+  {
+   "interface_id": "IF-EXT-001",
+   "provider": "Grip",
+   "purpose": "Gap filler: issuer, coupon, payment cycle, maturity, ratings without a day (data of 2026-07-14)",
+   "tier": "3",
+   "owner": "Developer (business: PM role held by the Developer; technical: back-end implementation)",
+   "data_class": "public (ISIN out, public bond facts in)",
+   "style": "remote procedure call (HTTPS request-reply, engine pulls)",
+   "wrapper": "apps/backend/src/features/sync/gateways/grip/",
+   "contract": "contracts/third_party_contract.json 1_level_1.1_2_vendor_table[Grip]",
+   "fixtures": "apps/backend/tests/fixtures/grip/",
+   "status": "built (FEAT-009, contract 0.6.0)",
+   "raci": {
+    "R": "back-end implementation",
+    "A": "Developer",
+    "C": "AGY / OpenCode (review), security reviewer for tier 1",
+    "I": "owner (app user) through About / Settings copy"
+   }
+  },
+  {
+   "interface_id": "IF-EXT-001",
+   "provider": "EZBond",
+   "purpose": "Gap filler: issuer, coupon, payment cycle, maturity, one rating with its day, for about 1,700 bonds",
+   "tier": "3",
+   "owner": "Developer (business: PM role held by the Developer; technical: back-end implementation)",
+   "data_class": "public (ISIN out, public bond facts in)",
+   "style": "remote procedure call (HTTPS request-reply, engine pulls)",
+   "wrapper": "apps/backend/src/features/sync/gateways/ezbond/",
+   "contract": "contracts/third_party_contract.json 1_level_1.1_2_vendor_table[EZBond]",
+   "fixtures": "apps/backend/tests/fixtures/ezbond/",
+   "status": "built (FEAT-009, contract 0.6.0)",
+   "raci": {
+    "R": "back-end implementation",
+    "A": "Developer",
+    "C": "AGY / OpenCode (review), security reviewer for tier 1",
+    "I": "owner (app user) through About / Settings copy"
+   }
+  },
+  {
+   "interface_id": "IF-EXT-001",
+   "provider": "GoldenPi",
+   "purpose": "Gap filler: issuer, coupon, payment cycle, security, one rating without a day, for about 1,900 bonds",
+   "tier": "3",
+   "owner": "Developer (business: PM role held by the Developer; technical: back-end implementation)",
+   "data_class": "public (ISIN out, public bond facts in)",
+   "style": "remote procedure call (HTTPS request-reply, engine pulls)",
+   "wrapper": "apps/backend/src/features/sync/gateways/goldenpi/",
+   "contract": "contracts/third_party_contract.json 1_level_1.1_2_vendor_table[GoldenPi]",
+   "fixtures": "apps/backend/tests/fixtures/goldenpi/",
+   "status": "built (FEAT-009, contract 0.6.0)",
+   "raci": {
+    "R": "back-end implementation",
+    "A": "Developer",
+    "C": "AGY / OpenCode (review), security reviewer for tier 1",
+    "I": "owner (app user) through About / Settings copy"
+   }
+  },
   {
    "interface_id": "IF-EXT-001",
    "provider": "NSDL",
@@ -68,7 +182,7 @@
   {
    "interface_id": "IF-EXT-001",
    "provider": "NSE",
-   "purpose": "WDM securities master (daily report CSV)",
+   "purpose": "WDM securities master (daily report CSV); list of rating disclosures by ISIN",
    "tier": "3",
    "owner": "Developer (business: PM role held by the Developer; technical: back-end implementation)",
    "data_class": "public (ISIN out, public bond facts in)",

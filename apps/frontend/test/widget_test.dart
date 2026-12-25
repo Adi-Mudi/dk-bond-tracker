@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app/core/widgets/app_frame.dart';
+import 'package:app/core/widgets/app_lock.dart';
 import 'package:app/core/widgets/start_page.dart';
 import 'package:app/main.dart';
 import 'package:flutter/services.dart';
@@ -10,7 +11,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:local_auth_platform_interface/local_auth_platform_interface.dart';
 
 void main() {
-  testWidgets('shows starting, then the app frame', (tester) async {
+  testWidgets('the app opens at once, while the engine is still starting', (
+    tester,
+  ) async {
     final engine = Completer<String>();
     await tester.pumpWidget(
       ProviderScope(
@@ -21,11 +24,57 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.byType(StartPage), findsOneWidget);
-    expect(find.text('DK Bond Alert'), findsOneWidget);
+    expect(find.byType(AppFrame), findsOneWidget);
     engine.complete('0.5.1+any');
     await tester.pumpAndSettle();
     expect(find.byType(AppFrame), findsOneWidget);
+  });
+
+  testWidgets('the lock asks at once, while the engine is still starting', (
+    tester,
+  ) async {
+    final engine = Completer<String>();
+    final owner = Completer<bool>();
+    var asked = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        child: DkBondAlertApp(
+          startEngine: () => engine.future,
+          unlock: (_, {required tapped}) {
+            asked++;
+            return owner.future;
+          },
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(asked, 1);
+    expect(find.byType(LockPage), findsOneWidget);
+    engine.complete('1.0.0');
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(LockPage), findsOneWidget);
+    expect(find.byType(AppFrame), findsNothing);
+    owner.complete(true);
+    await tester.pumpAndSettle();
+    expect(asked, 1);
+    expect(find.byType(LockPage), findsNothing);
+    expect(find.byType(AppFrame), findsOneWidget);
+  });
+
+  testWidgets('a failed start is shown even when the app is locked', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        child: DkBondAlertApp(
+          startEngine: () async => throw Exception('no'),
+          unlock: (_, {required tapped}) async => false,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(FaultPage), findsOneWidget);
   });
 
   testWidgets('a failed start can be tried again', (tester) async {
@@ -40,10 +89,58 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('We could not open the app right now.'), findsOneWidget);
+    expect(
+      find.text('The app could not start. Tap Try again.'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
     expect(find.byType(AppFrame), findsOneWidget);
+  });
+
+  testWidgets('a second start does not ask an unlocked owner again', (
+    tester,
+  ) async {
+    final first = Completer<String>();
+    var calls = 0;
+    var asked = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        child: DkBondAlertApp(
+          startEngine: () => ++calls == 1 ? first.future : Future.value('1'),
+          unlock: (_, {required tapped}) async {
+            asked++;
+            return true;
+          },
+        ),
+      ),
+    );
+    await tester.pump();
+    first.completeError(Exception('no'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppFrame), findsOneWidget);
+    expect(asked, 1);
+  });
+
+  testWidgets('after a failed start the locked app is still locked', (
+    tester,
+  ) async {
+    var calls = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        child: DkBondAlertApp(
+          startEngine: () async => ++calls == 1 ? throw Exception('no') : '1',
+          unlock: (_, {required tapped}) async => false,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LockPage), findsOneWidget);
+    expect(find.byType(AppFrame), findsNothing);
   });
 
   testWidgets('a phone without a screen lock never opens the app', (

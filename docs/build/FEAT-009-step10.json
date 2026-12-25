@@ -1,0 +1,67 @@
+{
+ "id": "FEAT-009-step10",
+ "title": "FEAT-009 ISIN lookup + Fetch — step 10, Build the repository layer",
+ "version": "0.1.0-dev.2+twelve-websites-one-answer",
+ "status": "step 10 done; audit E15 closed on 2026-12-23: Kimi PASS, AGY PASS-WITH-MINORS, every minor repaired; signed PROVISIONAL by Claude for the Developer",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-23",
+ "updatedOn": "2026-12-23",
+ "flow": "tools/implementation-flow-checklist.json step 10 (one copy per feature)",
+ "feature": "FEAT-009",
+ "spec": "docs/specs/FEAT-009.md",
+ "rtm_row": "FEAT-009",
+ "commit": "f97e59e8",
+ "checkpoints": [
+  {
+   "id": "10.1",
+   "title": "THE REPOSITORY CONTAINS NO BUSINESS LOGIC OR VALIDATION",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/repository.py"
+   ],
+   "note": "one SELECT and no rule"
+  },
+  {
+   "id": "10.2",
+   "title": "PARAMETERISED QUERIES",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/repository.py"
+   ],
+   "note": "the ISIN is a ? parameter; no SQL text is built"
+  },
+  {
+   "id": "10.3",
+   "title": "TENANT AND OWNER SCOPE APPLIED",
+   "status": "n/a",
+   "evidence": [
+    "design/db/migration-plan.md"
+   ],
+   "note": "one owner on one phone, no accounts (DB ADR-0004)"
+  },
+  {
+   "id": "10.4",
+   "title": "NO N+1",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/repository.py",
+    "apps/backend/tests/test_feat009_gate.py"
+   ],
+   "note": "one query per lookup; its plan is tested"
+  },
+  {
+   "id": "10.5",
+   "title": "INTEGRATION ON THE REAL ENGINE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_lookup.py",
+    "apps/backend/tests/test_feat009_combine.py"
+   ],
+   "note": "the tests use a real SQLite file made by the changelog"
+  }
+ ],
+ "auditors": {
+  "AGY": "E13 FAIL (5 real, 9 minor), repaired; E14 PASS-WITH-MINORS (0 real, 3 minor), repaired; E15 PASS-WITH-MINORS, repaired",
+  "Kimi": "E13 FAIL (1 real, not accepted: run without the project settings; 4 minor), repaired; E14 PASS-WITH-MINORS (0 real, 1 minor), repaired; E15 PASS"
+ }
+}

@@ -4,21 +4,34 @@ import android.app.ActivityManager
 import android.app.ApplicationExitInfo
 import android.app.admin.DevicePolicyManager
 import android.content.Intent
+import android.net.ConnectivityManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import android.os.SystemClock
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.embedding.engine.FlutterEngineCache
+import io.flutter.embedding.engine.dart.DartExecutor
 import io.flutter.plugin.common.MethodChannel
 
 /** A fragment activity, because Android's unlock window needs one. */
 class MainActivity : FlutterFragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        keepOneEngine()
         super.onCreate(savedInstanceState)
         // SEC-12: no picture of the app in the recent-apps view. Android 12 and older have no such
         // switch; there only the lock page, drawn when the app is left, covers it (not proven on a device).
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(false)
+    }
+
+    override fun getCachedEngineId() = ENGINE
+
+    private fun keepOneEngine() {
+        if (FlutterEngineCache.getInstance().contains(ENGINE)) return
+        val engine = FlutterEngine(applicationContext)
+        FlutterEngineCache.getInstance().put(ENGINE, engine)
+        engine.dartExecutor.executeDartEntrypoint(DartExecutor.DartEntrypoint.createDefault())
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -29,11 +42,14 @@ class MainActivity : FlutterFragmentActivity() {
                     startActivity(Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD))
                     result.success(null)
                 }
+                "connected" -> result.success(connected())
                 "start" -> result.success(startFacts())
                 else -> result.notImplemented()
             }
         }
     }
+
+    private fun connected() = getSystemService(ConnectivityManager::class.java).activeNetwork != null
 
     /** Facts for the app's own log (HO-OBS-04). Nothing here leaves the phone. */
     private fun startFacts(): Map<String, Any?> {
@@ -77,5 +93,7 @@ class MainActivity : FlutterFragmentActivity() {
     private companion object {
         /** True after the first start in this process. */
         var seen = false
+
+        const val ENGINE = "app"
     }
 }

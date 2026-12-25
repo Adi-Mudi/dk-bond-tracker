@@ -4,6 +4,8 @@
 - `build_android.sh [release|debug]`: builds the app with the engine inside.
 - `gen_layer_rules.py [--check]`: writes the layer rules for the features that exist. Run it after adding a feature.
 - `check_flutter_imports.sh`: checks the import rules of the app.
+- `check_tracking.py [--base origin/feat]`: every function has its requirement, test case and test numbers, no number stands twice, and no two features or requirements say the same; part of `make check` and of the GitHub check `tracking-check`. Known old gaps: `docs/build/tracking-baseline.json`, which may only get shorter.
 - `check_structure.sh`: checks the folder plan without local files; part of `make check`.
 - `gen_theme.py [--check]`: writes the app theme from `design/frontend/tokens.json`.
 - `gen_api_client.py [--check]`: writes the app's API client and its test from `contracts/openapi.yaml`.
+- `gen_bond_companies.py <csv> <date>`: writes the two lists of the app: bond companies and their bonds. Before a release, download the newest `ISIN_DETAILS_….csv` from https://github.com/captn3m0/india-isin-data/releases (public data, CC0) and run it.

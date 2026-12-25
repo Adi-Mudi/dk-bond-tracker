@@ -6,7 +6,8 @@ import 'package:app/core/widgets/app_frame.dart';
 
 /// Addresses of the pages. The first four are the bottom menu, the others are behind "More".
 abstract final class AppRoute {
-  static const menu = ['/dashboard', '/portfolio', '/watchlist', '/goals'];
+  static const watchlist = '/watchlist';
+  static const menu = ['/dashboard', '/portfolio', watchlist, '/goals'];
   static const more = ['/alerts', '/search', '/settings', '/about'];
 }
 
@@ -28,13 +29,16 @@ final frameProvider = NotifierProvider<FrameController, FrameState>(
 );
 
 /// Every item of the bottom menu keeps its own pages. Back goes to Dashboard first, then closes the app.
-GoRouter createRouter(Map<String, WidgetBuilder> pages) => GoRouter(
+GoRouter createRouter(
+  Map<String, WidgetBuilder> pages, {
+  void Function(WidgetRef ref)? onAddBond,
+}) => GoRouter(
   initialLocation: AppRoute.menu.first,
   // An unknown address opens the first page instead of an error page.
   onException: (context, state, router) => router.go(AppRoute.menu.first),
   routes: [
     StatefulShellRoute.indexedStack(
-      builder: (context, state, shell) => _Frame(shell),
+      builder: (context, state, shell) => _Frame(shell, onAddBond),
       branches: [
         for (final path in AppRoute.menu)
           StatefulShellBranch(routes: [_page(path, pages)]),
@@ -50,9 +54,10 @@ GoRoute _page(String path, Map<String, WidgetBuilder> pages) =>
     GoRoute(path: path, builder: (context, state) => pages[path]!(context));
 
 class _Frame extends ConsumerWidget {
-  const _Frame(this.shell);
+  const _Frame(this.shell, this.onAddBond);
 
   final StatefulNavigationShell shell;
+  final void Function(WidgetRef ref)? onAddBond;
 
   Future<void> _select(BuildContext context, int item) async {
     if (item < AppRoute.menu.length) {
@@ -62,6 +67,14 @@ class _Frame extends ConsumerWidget {
     }
     final row = await showMoreSheet(context);
     if (row != null && context.mounted) context.go(AppRoute.more[row]);
+  }
+
+  /// "+" opens the add form of Watchlist; on Goals the goal form comes with its feature.
+  void _add(WidgetRef ref) {
+    final watchlist = AppRoute.menu.indexOf(AppRoute.watchlist);
+    if (shell.currentIndex > watchlist) return;
+    onAddBond?.call(ref);
+    shell.goBranch(watchlist);
   }
 
   @override
@@ -76,8 +89,7 @@ class _Frame extends ConsumerWidget {
       onSelect: (item) => _select(context, item),
       onToggleAmounts: ref.read(frameProvider.notifier).toggleAmounts,
       onAlerts: () => context.go(AppRoute.more.first),
-      // The Add Bond sheet and the Goal form come with their features.
-      onAdd: shell.currentIndex < AppRoute.menu.length ? () {} : null,
+      onAdd: shell.currentIndex < AppRoute.menu.length ? () => _add(ref) : null,
       child: shell,
     ),
   );

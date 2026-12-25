@@ -12,7 +12,7 @@ export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(git -C "$ROOT" log -1 --format=
 if [ -z "$ENGINE" ]; then   # the engine as it ships: main.py, the package backend.src, the database runner and its SQL files
   ENGINE="$ROOT/apps/frontend/build/engine"
   mkdir -p "$ENGINE/backend/src" "$ENGINE/on-device"
-  rsync -a --delete --prune-empty-dirs --exclude '__pycache__' --include '*/' --include '*.py' --exclude '*' "$ROOT/apps/backend/src/" "$ENGINE/backend/src/"
+  rsync -a --delete --prune-empty-dirs --exclude '__pycache__' --include '*/' --include '*.py' --include 'source.json' --include 'operations.json' --exclude '*' "$ROOT/apps/backend/src/" "$ENGINE/backend/src/"
   mv "$ENGINE/backend/src/main.py" "$ENGINE/main.py"
   cp "$ROOT/apps/backend/__init__.py" "$ENGINE/backend/__init__.py"
   cp "$ROOT/tools/db-changelog/migrate.py" "$ENGINE/migrate.py"

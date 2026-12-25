@@ -1,0 +1,53 @@
+{
+  "code": "bse",
+  "name": "BSE",
+  "enabled": true,
+  "priority": 7,
+  "role": "facts",
+  "last_checked": "2026-12-23",
+  "base_url": "https://api.bseindia.com",
+  "headers": {
+    "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
+    "Accept": "application/json",
+    "Accept-Language": "en-IN,en;q=0.9",
+    "Referer": "https://www.bseindia.com/"
+  },
+  "requests_per_minute": 30,
+  "pages": {
+    "bonds": {
+      "kind": "json",
+      "path": "/BseIndiaAPI/api/ListofScripData/w",
+      "query": {
+        "Group": "",
+        "Scripcode": "",
+        "industry": "",
+        "segment": "Debentures and Bonds",
+        "status": "Active"
+      },
+      "read_timeout_s": 12,
+      "max_bytes": 10000000,
+      "keep_minutes": 720
+    }
+  },
+  "fields": {
+    "exchange": "BSE",
+    "isin": "ISIN_NUMBER",
+    "company": "Issuer_Name",
+    "bond_name": "Scrip_Name",
+    "face_value": "FACE_VALUE",
+    "status": "Status"
+  },
+  "tables": {
+    "listing": {
+      "Active": "listed"
+    }
+  },
+  "check": {
+    "isin": "INE891K08166",
+    "gives": [], "expect": {
+      "company": "Axis Finance Limited",
+      "face_value_minor": 10000000,
+      "listing_status": "listed"
+    }
+  }
+}

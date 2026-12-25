@@ -112,4 +112,17 @@ void main() {
     expect(await e.start(release: true), '1.0.0');
     expect(runs, 2);
   });
+
+  test('an engine that started again by itself leaves a new key', () async {
+    final e = engine(
+      (_) => writeKey('first'),
+      (_) async => http.Response('{"status":"ok","version":"1.0.0"}', 200),
+    );
+    await e.start(release: true);
+    expect(e.nonce, 'first');
+    await writeKey('second');
+    expect(e.nonce, 'second');
+    expect(key().existsSync(), isFalse);
+    expect(e.nonce, 'second');
+  });
 }

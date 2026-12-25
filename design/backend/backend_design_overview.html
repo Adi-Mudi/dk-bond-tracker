@@ -99,7 +99,7 @@ svg{display:block;width:100%;height:auto;min-width:900px}
 <h2>1. The whole system · C4 level 2: container diagram</h2>
 <p class="mut">Scope: DK Bond Tracker on the phone and the outside systems it talks to. The engine box also shows its three layers, opened fully in card 2.</p>
 <div class="legend" id="lg1"></div>
-<div class="box"><svg id="c1" role="img" aria-label="Whole system: owner, Flutter app, the Python engine outlined with its three layers (communication, service, data access split into repositories and gateways), SQLite and Keystore inside the phone; 11 Data Sources and online services outside; one two-way arrow per connection with dots moving both ways"></svg></div>
+<div class="box"><svg id="c1" role="img" aria-label="Whole system: owner, Flutter app, the Python engine outlined with its three layers (communication, service, data access split into repositories and gateways), SQLite and Keystore inside the phone; 17 Data Sources and online services outside; one two-way arrow per connection with dots moving both ways"></svg></div>
 <ol class="key" id="key1"></ol>
 <p class="mut" style="margin-top:12px">Inside the engine a layer calls only the layer below it (filled dots going down) and the result comes back up (hollow dots). The bottom layer has two kinds of part, as in the industry-standard repository and gateway patterns: repositories talk only to the database; gateways talk only to the internet (Data Sources and online services). The service layer decides which one to call.</p>
 </div></section>
@@ -126,7 +126,7 @@ const C={red:'var(--red)',blue:'var(--blue)',amber:'var(--amber)',teal:'var(--te
 
 /* ---------- card 1: whole system ---------- */
 const M1={w:1200,h:730,c4:1,
-zones:[[180,100,592,600,"Android phone · local-first [boundary]"],[440,132,312,362,"Backend engine [Container: Python 3.13, Flask]","solid"],[785,15,400,415,"Data Sources (11) · DS-03 merge order in brackets"],[785,445,400,270,"Online services · only when the user opts in"]],
+zones:[[180,100,592,600,"Android phone · local-first [boundary]"],[440,132,312,362,"Backend engine [Container: Python 3.13, Flask]","solid"],[785,15,400,415,"Data Sources (12) · DS-03 merge order in brackets"],[785,445,400,270,"Online services · only when the user opts in"]],
 nodes:{
 owner:[20,240,135,120,"Owner",["[Person]","phone user","taps · reads","hides amounts"],1],
 app:[200,205,200,190,"Flutter app",["[Container: Flutter, Dart]","Dashboard · Watchlist","Portfolio · Goals","Alerts · Search","Settings · About","412dp · Nordic Mist"]],
@@ -136,10 +136,10 @@ rp:[455,395,136,84,"3 · Repositories",["[Components]","database only","17 table
 gw:[599,395,136,84,"3 · Gateways",["[Components]","internet only","HTTPS clients"]],
 db:[440,530,160,130,"SQLite database",["[Container: SQLite]","17 tables · 62 triggers","WAL · one writer","Liquibase migrations"]],
 ks:[610,530,150,130,"Android Keystore",["[Container: Android OS]","Google token","via the SecretStore","port only"]],
-dep:[800,35,370,84,"Depositories",["[External system]","NSDL (1) · CDSL (2)","ISIN master, demat facts · 7–30 days"]],
-exc:[800,127,370,84,"Exchanges",["[External system]","NSE (3) · BSE (4)","listings, trades · daily, on demand"]],
-rat:[800,219,370,84,"Rating agencies",["[External system]","CRISIL (5) · Acuité (6) · ICRA (7)","CARE (8) · India Ratings (9) · 24 h – 7 d"]],
-reg:[800,311,370,84,"Regulators",["[External system]","RBI (10) · SEBI (11)","circulars, RSS · 1–6 hours"]],
+dep:[800,35,370,84,"Depositories",["[External system]","India Bond Info (1) · NSDL (2) · CDSL (3)","ISIN master, demat facts · 7–30 days"]],
+exc:[800,127,370,84,"Exchanges",["[External system]","NSE (4) · BSE (5)","listings, trades · daily, on demand"]],
+rat:[800,219,370,84,"Rating agencies",["[External system]","CRISIL (6) · Acuité (7) · ICRA (8)","CARE (9) · India Ratings (10) · 24 h – 7 d"]],
+reg:[800,311,370,84,"Regulators",["[External system]","RBI (11) · SEBI (12)","circulars, RSS · 1–6 hours"]],
 goo:[800,458,370,76,"Google",["[External system]","Gmail send · OAuth PKCE","Drive backup off until its proofs pass (SEC-P7)"]],
 gh:[800,542,370,64,"GitHub Releases",["[External system]","Update Check · once a day"]],
 fb:[800,614,370,64,"Feedback desk",["[External system]","a mailbox · sent by the Gmail API · Outbox retries"]]},
@@ -181,7 +181,7 @@ cli:[749,620,145,118,"Service gateways",["internet only","Google · GitHub","Fee
 adp:[906,620,140,118,"Source gateways",["internet only","one per Data Source","→ Bond Instrument facts"]],
 policy:[1058,620,140,118,"Fetch policy",["robots.txt","token bucket","backoff · breaker"]],
 db:[268,890,320,105,"SQLite",["[Container: SQLite]","17 tables · 62 triggers","rules enforced in the database"]],
-src:[1262,575,225,170,"Data Sources (11)",["[External system]","NSDL · CDSL","NSE · BSE","CRISIL · Acuité · ICRA","CARE · India Ratings","RBI · SEBI"]],
+src:[1262,575,225,170,"Data Sources (12)",["[External system]","India Bond Info · NSDL · CDSL","NSE · BSE","CRISIL · Acuité · ICRA","CARE · India Ratings","RBI · SEBI"]],
 onl:[1262,790,225,110,"Online services",["[External system]","Google: Gmail (OAuth PKCE),","Drive backup off until proven","GitHub Releases · Feedback desk"]],
 ks:[1262,925,225,70,"Android Keystore",["[Container: Android OS]","Google token · SecretStore"]]},
 flows:[

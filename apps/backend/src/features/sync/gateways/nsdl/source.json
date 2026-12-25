@@ -1,0 +1,50 @@
+{
+  "code": "nsdl",
+  "name": "NSDL",
+  "enabled": true,
+  "priority": 4,
+  "role": "facts",
+  "last_checked": "2026-12-23",
+  "base_url": "https://nsdl.com",
+  "headers": {
+    "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
+    "Accept": "application/json",
+    "Accept-Language": "en-IN,en;q=0.9",
+    "Referer": "https://nsdl.com/"
+  },
+  "requests_per_minute": 30,
+  "pages": {
+    "search": {
+      "kind": "json",
+      "path": "/web/api/v1/participant/search",
+      "query": { "search_type": "DetailedSearch", "name": "", "isin": "{isin}", "page": "1", "per_page": "100" }
+    }
+  },
+  "fields": {
+    "records": "search.data",
+    "isin": "field_isin",
+    "company": "name",
+    "kind": "security_description",
+    "description": "isin_description__value"
+  },
+  "tables": {
+    "months": {
+      "JN": "1", "FB": "2", "MR": "3", "AP": "4", "MY": "5", "JU": "6",
+      "JL": "7", "AG": "8", "AU": "8", "SP": "9", "OT": "10", "NV": "11", "DC": "12",
+      "JAN": "1", "FEB": "2", "MAR": "3", "APR": "4", "MAY": "5", "JUN": "6",
+      "JUL": "7", "AUG": "8", "SEP": "9", "OCT": "10", "NOV": "11", "DEC": "12"
+    },
+    "amounts": { "": "1", "LAC": "100000", "LAKH": "100000", "CR": "10000000" },
+    "named_by_issue_date": { "15": "sdi", "18": "" },
+    "kinds": { "GOVERNMENT": "government", "DEBENTURE": "ncd", "BOND": "corporate_bond" }
+  },
+  "check": {
+    "isin": "INE053F09EO6",
+    "gives": ["issuer_type"], "expect": {
+      "company": "INDIAN RAILWAY FINANCE CORPORATION LIMITED",
+      "face_value_minor": 100000000,
+      "coupon_percent": "10.04",
+      "maturity_on": "2027-06-07"
+    }
+  }
+}

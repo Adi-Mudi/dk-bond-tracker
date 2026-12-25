@@ -153,8 +153,6 @@ def test_a_taken_port_stops_the_engine_after_a_safe_start(tmp_path, monkeypatch)
     """Spec §5 step 8: the import and the database are done and safe; the engine stops, the app shows the fault."""
     import socket
 
-    import pytest
-
     old = Old(tmp_path)
     old.bought("Port Ltd", "INE810N0701", 10000)
     old.close()
@@ -164,8 +162,7 @@ def test_a_taken_port_stops_the_engine_after_a_safe_start(tmp_path, monkeypatch)
         monkeypatch.setenv("DKBT_DATA_DIR", str(tmp_path))
         monkeypatch.setenv("DKBT_PORT", str(taken.getsockname()[1]))
         try:
-            with pytest.raises(OSError):
-                main(CHANGELOG)
+            assert main(CHANGELOG) == 4
         finally:
             log.stop()
     assert (tmp_path / "run/stopped").exists()

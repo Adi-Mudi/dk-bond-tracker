@@ -1,0 +1,68 @@
+{
+ "id": "FEAT-009-step11",
+ "title": "FEAT-009 ISIN lookup + Fetch — step 11, Build the service layer",
+ "version": "0.1.0-dev.2+twelve-websites-one-answer",
+ "status": "step 11 done; audit E15 closed on 2026-12-23: Kimi PASS, AGY PASS-WITH-MINORS, every minor repaired; signed PROVISIONAL by Claude for the Developer",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-23",
+ "updatedOn": "2026-12-23",
+ "flow": "tools/implementation-flow-checklist.json step 11 (one copy per feature)",
+ "feature": "FEAT-009",
+ "spec": "docs/specs/FEAT-009.md",
+ "rtm_row": "FEAT-009",
+ "commit": "f97e59e8",
+ "checkpoints": [
+  {
+   "id": "11.1",
+   "title": "THE SERVICE RAISES PLAIN DOMAIN ERRORS — NO HTTP STATUS CODES",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/service.py",
+    "tests/integration/test_layer_rules.py"
+   ],
+   "note": "the services raise RateLimited and UpstreamFailed; no HTTP status"
+  },
+  {
+   "id": "11.2",
+   "title": "TRANSACTIONS ARE MANAGED BY THE SERVICE — NEVER BY THE CONTROLLER OR REPOSITORY",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/service.py",
+    "apps/backend/src/shared/db/__init__.py"
+   ],
+   "note": "the service opens and closes the one read-only connection; nothing is written"
+  },
+  {
+   "id": "11.3",
+   "title": "OBJECT-LEVEL DECISION IN THE SERVICE",
+   "status": "n/a",
+   "evidence": [
+    "design/db/migration-plan.md"
+   ],
+   "note": "one owner on one phone, no accounts (DB ADR-0004)"
+  },
+  {
+   "id": "11.4",
+   "title": "SERVICE RULES TESTED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_combine.py"
+   ],
+   "note": "each joining rule has a test where it gives a fact and one where it leaves it out"
+  },
+  {
+   "id": "11.5",
+   "title": "ERROR PATHS TESTED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_lookup.py",
+    "apps/backend/tests/test_feat009_combine.py"
+   ],
+   "note": "blocked, rate limited, timeout, changed page and no network are tested"
+  }
+ ],
+ "auditors": {
+  "AGY": "E13 FAIL (5 real, 9 minor), repaired; E14 PASS-WITH-MINORS (0 real, 3 minor), repaired; E15 PASS-WITH-MINORS, repaired",
+  "Kimi": "E13 FAIL (1 real, not accepted: run without the project settings; 4 minor), repaired; E14 PASS-WITH-MINORS (0 real, 1 minor), repaired; E15 PASS"
+ }
+}

@@ -1,0 +1,69 @@
+{
+  "code": "indiabondinfo",
+  "name": "NSDL India Bond Info",
+  "enabled": true,
+  "priority": 1,
+  "role": "facts",
+  "last_checked": "2026-12-23",
+  "base_url": "https://www.indiabondinfo.nsdl.com",
+  "headers": {
+    "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
+    "Accept": "application/json",
+    "Accept-Language": "en-IN,en;q=0.9",
+    "Referer": "https://www.indiabondinfo.nsdl.com/"
+  },
+  "requests_per_minute": 60,
+  "cut_pause_minutes": 3,
+  "not_found": { "status": 400, "text": "No Record Found" },
+  "pages": {
+    "issuer": { "kind": "json", "path": "/bds-service/v1/public/isins", "query": { "isin": "{isin}" } },
+    "instrument": { "kind": "json", "path": "/bds-service/v1/public/bdsinfo/instruments", "query": { "isin": "{isin}" } },
+    "coupon": { "kind": "json", "path": "/bds-service/v1/public/bdsinfo/coupondetail", "query": { "isin": "{isin}" } },
+    "ratings": { "kind": "json", "path": "/bds-service/v1/public/bdsinfo/credit-ratings", "query": { "isin": "{isin}" } },
+    "listing": { "kind": "json", "path": "/bds-service/v1/public/bdsinfo/listings", "query": { "isin": "{isin}" } }
+  },
+  "fields": {
+    "isin": "issuer.isin",
+    "any_isin": "isin",
+    "company": "issuer.issuerName",
+    "bond_name": "issuer.secType",
+    "instrument_type": "issuer.instrumentType",
+    "description": "instrument.instrumentsVo.instruments.instrumentDesc",
+    "face_value": "instrument.instrumentsVo.instruments.faceValue",
+    "series": "instrument.instrumentsVo.instruments.series",
+    "secured": "instrument.instrumentsVo.instruments.secured",
+    "start_on": "instrument.instrumentsVo.instruments.allotmentDate",
+    "maturity_on": "instrument.instrumentsVo.instruments.redemptionDate",
+    "perpetual": "instrument.instrumentsVo.instruments.perpetualInNature",
+    "coupon_basis": "coupon.coupensVo.couponDetails.couponBasis",
+    "coupon_rate": "coupon.coupensVo.couponDetails.couponRate",
+    "frequency": "coupon.coupensVo.couponDetails.interestPaymentFrequency",
+    "cash_flows": "coupon.coupensVo.cashFlowScheduleDetails.cashFlowSchedule",
+    "cash_flow_event": "cashFlowsEvent",
+    "cash_flow_date": "dueDate",
+    "cash_flow_paid_on": "paymentDate",
+    "rated": "ratings.instrumentRateFlag",
+    "ratings": "ratings.currentRatings",
+    "rating_grade": "currentRating",
+    "rating_agency": "creditRatingAgencyName",
+    "rating_outlook": "outlook",
+    "rating_action": "ratingAction",
+    "rating_changed_on": "ratingChangeDate",
+    "rating_first_on": "creditRatingDate",
+    "listing_status": "listing.listingStatus",
+    "listings": "listing.listingDetails",
+    "listing_exchange": "exchangeName"
+  },
+  "check": {
+    "isin": "INE053F09EO6",
+    "gives": ["ratings", "credit_day", "interest_on", "issuer_type"], "expect": {
+      "company": "INDIAN RAILWAY FINANCE CORPORATION LIMITED",
+      "face_value_minor": 100000000,
+      "coupon_percent": "10.04",
+      "payout_cycle": "halfYearly",
+      "maturity_on": "2027-06-07",
+      "secured": true,
+      "listing_status": "listed"
+    }
+  }
+}

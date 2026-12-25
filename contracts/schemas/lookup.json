@@ -19,11 +19,17 @@
   "maturityDate",
   "creditDay",
   "listingStatus",
+  "unrated",
+  "agencyRatings",
+  "nextInterestDate",
+  "nextInterestEstimated",
   "duplicateInWatchlist",
   "existingBroker",
   "isinLocked",
   "identitySource",
-  "staleData"
+  "staleData",
+  "factSources",
+  "fetchedAt"
  ],
  "properties": {
   "isin": {
@@ -107,7 +113,7 @@
      "type": "null"
     }
    ],
-   "description": "Payout frequency fact: monthly | quarterly | annual (WL-C4)."
+   "description": "Payout frequency fact: monthly | quarterly | halfYearly | annual | atMaturity (WL-C4)."
   },
   "secured": {
    "type": [
@@ -147,12 +153,61 @@
    ],
    "description": "Listing status; null when offline/notFound (WL-C4)."
   },
+  "unrated": {
+   "type": [
+    "boolean",
+    "null"
+   ],
+   "description": "True when a website says that no agency rates this bond; false when rating is given; null when no website told it."
+  },
+  "agencyRatings": {
+   "type": "array",
+   "maxItems": 6,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "agency",
+     "rating"
+    ],
+    "properties": {
+     "agency": {
+      "$ref": "../shared-conventions.json#/$defs/RatingAgency",
+      "description": "Agency that gave this rating."
+     },
+     "rating": {
+      "type": "string",
+      "maxLength": 10,
+      "description": "Its rating text (e.g. AA-)."
+     }
+    }
+   },
+   "description": "The rating of each agency when the agencies differ, the one shown in rating first; empty when they agree or only one is known. Beside the shown rating, a rating older than two years is left out."
+  },
+  "nextInterestDate": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DateUtc"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Next interest payment, today or later in India; null when nothing is known, the bond has matured, or payoutCycle is atMaturity."
+  },
+  "nextInterestEstimated": {
+   "type": [
+    "boolean",
+    "null"
+   ],
+   "description": "True when the engine worked nextInterestDate out from payoutCycle, creditDay and maturityDate; false when a website gave it; null without a date."
+  },
   "duplicateInWatchlist": {
    "type": [
     "boolean",
     "null"
    ],
-   "description": "True when a bond with the SAME ISIN + SAME broker already exists (DBC-01: the same ISIN at a DIFFERENT broker is allowed while nothing of the company is bought). A missing/null broker matches only entries whose broker is also null."
+   "description": "True when this ISIN is already on the Watchlist or in the Portfolio, at any broker (lookupIsin has no broker input); null when notFound. The same-broker rule is checked by createBond (DBC-01)."
   },
   "existingBroker": {
    "type": [
@@ -160,7 +215,7 @@
     "null"
    ],
    "maxLength": 60,
-   "description": "Broker recorded on the matching existing entry (same-ISIN duplicate check, DBC-01)."
+   "description": "Broker recorded on the existing entry; null when there is no entry or it has no broker."
   },
   "isinLocked": {
    "type": "boolean",
@@ -177,6 +232,158 @@
   "staleData": {
    "type": "boolean",
    "description": "True when offline with last-known facts retained (failure expectation)."
+  },
+  "factSources": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "company",
+    "rating",
+    "agency",
+    "issuerType",
+    "couponPercent",
+    "faceValue",
+    "payoutCycle",
+    "secured",
+    "maturityDate",
+    "creditDay",
+    "listingStatus"
+   ],
+   "description": "Website that gave each fact of this answer; null when no website gave it (DS-06).",
+   "properties": {
+    "company": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/SourceCode"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Website that gave company."
+    },
+    "rating": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/SourceCode"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Website that gave rating."
+    },
+    "agency": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/SourceCode"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Website that gave agency."
+    },
+    "issuerType": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/SourceCode"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Website that gave issuerType."
+    },
+    "couponPercent": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/SourceCode"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Website that gave couponPercent."
+    },
+    "faceValue": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/SourceCode"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Website that gave faceValue."
+    },
+    "payoutCycle": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/SourceCode"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Website that gave payoutCycle."
+    },
+    "secured": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/SourceCode"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Website that gave secured."
+    },
+    "maturityDate": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/SourceCode"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Website that gave maturityDate."
+    },
+    "creditDay": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/SourceCode"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Website that gave creditDay."
+    },
+    "listingStatus": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/SourceCode"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Website that gave listingStatus."
+    }
+   }
+  },
+  "fetchedAt": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DateTimeUtc"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Time the websites answered; null when notFound (DS-06)."
   }
  }
 }

@@ -1,0 +1,62 @@
+{
+  "code": "ezbond",
+  "name": "EZBond",
+  "enabled": true,
+  "priority": 14,
+  "role": "facts",
+  "last_checked": "2026-12-25",
+  "base_url": "https://ezbond.in",
+  "headers": {
+    "User-Agent": "DK Bond Alert (Android app)",
+    "Accept": "text/html, application/xml"
+  },
+  "requests_per_minute": 6,
+  "pages": {
+    "list": {
+      "kind": "xml",
+      "path": "/sitemap.xml",
+      "keep_minutes": 1440
+    },
+    "bond": {
+      "kind": "html",
+      "path": "/bond/{name}"
+    }
+  },
+  "fields": {
+    "names": "/bond/([^<\\s]*?)<",
+    "company": "All",
+    "rating": "Current Rating",
+    "agency": "Rating Agency",
+    "rated_on": "Evaluation Date",
+    "coupon": "Coupon Rate",
+    "frequency": "Interest Frequency",
+    "ends_on": "Maturity",
+    "face_value": "Face Value",
+    "start_on": "Date of Allotment",
+    "kind": "Security Class",
+    "listing": "Listing",
+    "essentials": "Essentials",
+    "description_end": "DATE OF MATURITY"
+  },
+  "tables": {
+    "listing": {
+      "Listed": "listed",
+      "Unlisted": "unlisted"
+    }
+  },
+  "check": {
+    "isin": "INE296G07309",
+    "gives": [
+      "ratings"
+    ],
+    "expect": {
+      "company": "MUTHOOT CAPITAL SERVICES LIMITED",
+      "coupon_percent": "10.00",
+      "payout_cycle": "monthly",
+      "secured": true,
+      "face_value_minor": 10000000,
+      "maturity_on": "2027-07-29",
+      "start_on": "2025-07-29"
+    }
+  }
+}

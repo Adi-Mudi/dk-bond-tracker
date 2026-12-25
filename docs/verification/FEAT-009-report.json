@@ -1,0 +1,202 @@
+{
+ "id": "FEAT-009-verification-report",
+ "title": "FEAT-009 — contract verification report",
+ "version": "0.1.0-dev.25+final-audit-passed",
+ "status": "signed PROVISIONAL by Claude for the Developer; final audit closed: E21 and E23 to E25 of Kimi and AGY PASS-WITH-MINORS, security PASS, every minor repaired or answered",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-24",
+ "updatedOn": "2026-12-24",
+ "feature": "FEAT-009",
+ "build": {
+  "commit": "the commit of spec 0.49.0",
+  "contract": "0.6.0",
+  "database": "2",
+  "release_digest": "comes with the release build, Complete step"
+ },
+ "results": [
+  {
+   "what": "engine tests",
+   "result": "1184 passed"
+  },
+  {
+   "what": "app tests",
+   "result": "329 passed, 3 with the real engine"
+  },
+  {
+   "what": "contract tests",
+   "result": "32 passed; Schemathesis: 68 requests, 0 differences, seed 9"
+  },
+  {
+   "what": "load on the computer",
+   "result": "16,000 requests, 3 at once, in 25 s: 0 with 5xx; p50 3.8 ms, p95 9 to 11 ms, p99 12 to 25 ms; 78 to 86 MB"
+  },
+  {
+   "what": "unusual requests by hand",
+   "result": "24 kinds: other methods, letter case, slash, bytes not UTF-8, NUL, long header and address; no 5xx, no server name in the headers"
+  },
+  {
+   "what": "use on the phone, Wi-Fi off",
+   "result": "13 rounds of typing, clearing and scrolling in 50 s: 133 to 144 MB, no crash"
+  }
+ ],
+ "replaced": "the websites, by their saved answers; the real ones were asked by the Developer on the phone and by make source-check",
+ "defects": [
+  {
+   "id": "V-1",
+   "found": "Accept without JSON got 200",
+   "contract": "406 for a caller that accepts no JSON",
+   "severity": "minor",
+   "cause": "code",
+   "owner": "Claude",
+   "found_on": "2026-12-24",
+   "fixed_in": "4749ede6",
+   "retest": "tests/contract/test_feat009_contract.py",
+   "status": "closed"
+  },
+  {
+   "id": "V-2",
+   "found": "HEAD and OPTIONS got 200",
+   "contract": "405 for a method that is not listed",
+   "severity": "minor",
+   "cause": "code",
+   "owner": "Claude",
+   "found_on": "2026-12-24",
+   "fixed_in": "4749ede6",
+   "retest": "tests/contract/test_feat009_contract.py",
+   "status": "closed"
+  },
+  {
+   "id": "V-3",
+   "found": "X-Frame-Options was missing",
+   "contract": "X-Frame-Options: DENY on every answer",
+   "severity": "minor",
+   "cause": "code",
+   "owner": "Claude",
+   "found_on": "2026-12-24",
+   "fixed_in": "4749ede6",
+   "retest": "tests/contract/test_feat009_contract.py",
+   "status": "closed"
+  },
+  {
+   "id": "V-4",
+   "found": "the GitHub job db-migrate failed on 2026-12-23 and 2026-12-24: a design lock record held the old hashes of two coverage lists",
+   "contract": "gen_locks.py --check",
+   "severity": "minor",
+   "cause": "record not renewed; the local checks did not have this check",
+   "owner": "Claude",
+   "found_on": "2026-12-24",
+   "fixed_in": "change request CR-API-20 in the lock record",
+   "retest": "gen_locks.py --check",
+   "status": "closed"
+  },
+  {
+   "id": "V-9",
+   "found": "two ratings of the same day, and two agencies without a name of their own, hid a warning (audit E22, Kimi and AGY)",
+   "contract": "XC-31 (7)",
+   "severity": "major",
+   "cause": "code",
+   "owner": "Claude",
+   "found_on": "2026-12-24, audits E21 and E22",
+   "fixed_in": "the commits of spec 0.26.0 and 0.27.0",
+   "retest": "apps/backend/tests/test_feat009_combine.py",
+   "status": "closed"
+  },
+  {
+   "id": "V-5",
+   "found": "a newer rating of D of another agency was hidden",
+   "contract": "XC-31",
+   "severity": "major",
+   "cause": "code",
+   "owner": "Claude",
+   "found_on": "2026-12-24, audits E21 and E22",
+   "fixed_in": "the commits of spec 0.26.0 and 0.27.0",
+   "retest": "apps/backend/tests/test_feat009_combine.py",
+   "status": "closed"
+  },
+  {
+   "id": "V-6",
+   "found": "a next interest date at 0 % interest",
+   "contract": "XC-32",
+   "severity": "minor",
+   "cause": "code",
+   "owner": "Claude",
+   "found_on": "2026-12-24, audits E21 and E22",
+   "fixed_in": "the commits of spec 0.26.0 and 0.27.0",
+   "retest": "apps/backend/tests/test_feat009_combine.py",
+   "status": "closed"
+  },
+  {
+   "id": "V-7",
+   "found": "ratings CCC and CC were not read; Unsecured of a second website was hidden",
+   "contract": "XC-31",
+   "severity": "minor",
+   "cause": "code",
+   "owner": "Claude",
+   "found_on": "2026-12-24, audits E21 and E22",
+   "fixed_in": "the commits of spec 0.26.0 and 0.27.0",
+   "retest": "apps/backend/tests/test_feat009_combine.py; apps/backend/tests/test_feat009_sync_rules.py; apps/frontend/test/features/watchlist/feat009_risk_test.dart",
+   "status": "closed"
+  },
+  {
+   "id": "V-8",
+   "found": "/watch//lookup got 200",
+   "contract": "only the listed addresses exist",
+   "severity": "minor",
+   "cause": "code",
+   "owner": "Claude",
+   "found_on": "2026-12-24, audits E21 and E22",
+   "fixed_in": "the commits of spec 0.26.0 and 0.27.0",
+   "retest": "tests/contract/test_feat009_contract.py",
+   "status": "closed"
+  }
+ ],
+ "not_changed": [
+  "two different interest dates: the first website in the fixed order wins (XC-32)",
+  "slashes at the start of an address are removed by waitress: same operation, same key",
+  "small letters are turned into capitals, as the contract says (Isin)",
+  "the test helper answers for two websites; the joining of twelve is tested in test_feat009_combine.py"
+ ],
+ "coverage": {
+  "operations": "2 of 2 built",
+  "status_codes": "200, 400, 401, 404, 405, 406, 429, 500, 502",
+  "elements": "all rows of FEAT-009-elements.json"
+ },
+ "exit_values": [
+  {
+   "value": "0 differences from the contract",
+   "met": "yes, after the repairs"
+  },
+  {
+   "value": "0 answers with 5xx",
+   "met": "yes"
+  },
+  {
+   "value": "all tests pass",
+   "met": "yes"
+  },
+  {
+   "value": "0 open critical or major defects",
+   "met": "yes"
+  },
+  {
+   "value": "reads p95 200 ms or less",
+   "met": "yes on the computer; phone at the Complete step"
+  },
+  {
+   "value": "engine 150 MB or less",
+   "met": "yes on the computer: 86 MB"
+  }
+ ],
+ "open": [
+  "soak of 30 minutes (test plan 9.1): Complete step",
+  "ZAP scan (test plan 9.2), golden images, kept planted mistakes: issue #504",
+  "go / no-go: Stop 2"
+ ],
+ "remaining_risk": "a website can change its page at any time; the app then shows the facts of the other websites or a clear message",
+ "run_again": [
+  ".venv/bin/python -m pytest tests/contract",
+  "cd apps/frontend && flutter test test/features/watchlist/feat009_real_engine_test.dart",
+  "make test"
+ ],
+ "raw_logs": "tmp/test-logs/ on this computer"
+}

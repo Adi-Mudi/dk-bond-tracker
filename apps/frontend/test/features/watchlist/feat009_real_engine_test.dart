@@ -1,0 +1,170 @@
+@Tags(['feat009'])
+library;
+
+import 'dart:async';
+import 'dart:io';
+
+import 'package:app/core/network/api_client.dart';
+import 'package:app/core/network/connection.dart';
+import 'package:app/core/network/engine.dart';
+import 'package:app/core/network/generated/engine_api.dart';
+import 'package:app/main.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+
+const known = 'INE002Z08143';
+const unknown = 'INE000A00006';
+const busy = 'INE001A07017';
+const broken = 'INE001B07015';
+
+class RealEngine {
+  RealEngine(this.folder, this.port)
+    : engine = Engine(dataDir: folder, port: port, run: _noStart);
+
+  final Directory folder;
+  final int port;
+  Engine engine;
+  Process? process;
+
+  static Future<void> _noStart(Map<String, String> _) async {}
+
+  static Future<RealEngine> create() async {
+    final socket = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    final port = socket.port;
+    await socket.close();
+    final real = RealEngine(
+      Directory.systemTemp.createTempSync('feat009-engine-'),
+      port,
+    );
+    real.engine = Engine(
+      dataDir: real.folder,
+      port: port,
+      client: http.Client(),
+      run: real.launch,
+    );
+    return real;
+  }
+
+  Future<void> launch(Map<String, String> environment) async {
+    final started = process = await Process.start('../../.venv/bin/python', [
+      '-B',
+      '../../tests/helpers/engine_with_saved_answers.py',
+    ], environment: environment);
+    unawaited(started.stdout.drain<void>());
+    unawaited(started.stderr.drain<void>());
+  }
+
+  Future<void> stop() async {
+    process?.kill();
+    await process?.exitCode;
+  }
+}
+
+Finder get isinField => find.bySemanticsLabel(RegExp('^ISIN'));
+Finder get fetch => find.widgetWithText(FilledButton, 'Fetch');
+
+void main() {
+  late RealEngine real;
+  late String version;
+
+  Future<void> open(WidgetTester tester) async {
+    HttpOverrides.global = null;
+    await tester.runAsync(() async {
+      real = await RealEngine.create();
+      version = await real.engine.start(release: false);
+    });
+    addTearDown(() async {
+      await tester.runAsync(real.stop);
+      real.folder.deleteSync(recursive: true);
+    });
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          apiProvider.overrideWithValue(
+            EngineApi(
+              ApiClient(
+                nonce: () => real.engine.nonce,
+                port: real.port,
+                client: http.Client(),
+              ),
+            ),
+          ),
+          connectedProvider.overrideWithValue(() async => true),
+        ],
+        child: DkBondAlertApp(
+          startEngine: () async => version,
+          unlock: (_, {required tapped}) async => true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Watchlist').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ADD FORM'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> ask(WidgetTester tester, String isin, Finder answer) async {
+    await tester.enterText(isinField, isin);
+    await tester.ensureVisible(fetch);
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await tester.tap(fetch);
+      final clock = Stopwatch()..start();
+      while (answer.evaluate().isEmpty && clock.elapsed.inSeconds < 10) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        await tester.pump();
+      }
+    });
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(answer, findsWidgets);
+  }
+
+  testWidgets('FEAT-009 TC-124 the form shows what the real engine found', (
+    tester,
+  ) async {
+    await open(tester);
+    expect(version, startsWith('0.6.0'));
+    await ask(tester, known, find.text('Found'));
+    expect(
+      find.textContaining('WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED'),
+      findsWidgets,
+    );
+    for (final sign in ['Unrated', 'Unsecured', 'At maturity']) {
+      expect(find.textContaining(sign), findsWidgets, reason: sign);
+    }
+  });
+
+  testWidgets('FEAT-009 TC-125 every other answer of the real engine has its '
+      'message', (tester) async {
+    await open(tester);
+    await ask(tester, unknown, find.text('Not Found'));
+    await ask(
+      tester,
+      broken,
+      find.text('Bond websites did not answer. Wait a minute.'),
+    );
+    await ask(
+      tester,
+      busy,
+      find.textContaining('A bond website asked us to wait.'),
+    );
+  });
+
+  testWidgets('FEAT-009 TC-126 the form goes on after the engine started '
+      'again with a new key', (tester) async {
+    await open(tester);
+    await ask(tester, unknown, find.text('Not Found'));
+    await tester.runAsync(() async {
+      await real.stop();
+      await real.launch({
+        'DKBT_DATA_DIR': real.folder.path,
+        'DKBT_PORT': '${real.port}',
+        'DKBT_BUILD': 'debug',
+      });
+    });
+    await ask(tester, known, find.text('Found'));
+  });
+}

@@ -7,22 +7,27 @@ VENV ?= $(CURDIR)/.venv
 PY := $(VENV)/bin/python -B
 export PYTHONDONTWRITEBYTECODE := 1
 C := --config apps/backend/pyproject.toml
-.PHONY: setup run test coverage security lint format check guards build sync mock
+.PHONY: setup run test coverage security lint format check guards build sync mock source-check live-test
 
 setup:   ## check the tools and install the locked packages
 	bash config/scripts/setup.sh
 run:     ## run the engine on this computer
 	bash config/scripts/run.sh
-test:    ## all tests: engine, repository, app
-	$(PY) -m pytest -q tests apps/backend/tests
-	$(APP_TEST)
+test:    ## all tests: engine, repository, app; the full log stays in tmp/test-logs/
+	@bash config/scripts/with_log.sh engine $(PY) -m pytest -v tests apps/backend/tests
+	@bash config/scripts/with_log.sh app bash -c '$(APP_TEST) --reporter expanded'
 coverage: ## at least 80% of the lines changed since feat are tested
 	mkdir -p tmp
 	COVERAGE_FILE=tmp/.coverage $(PY) -m pytest -q apps/backend/tests --cov=apps/backend/src --cov-report=json:tmp/engine-coverage.json --cov-report=
 	$(APP_TEST) --coverage --coverage-path=../../tmp/app-coverage.info
 	$(PY) config/scripts/check_coverage.py $$(git merge-base origin/feat HEAD) tmp/engine-coverage.json tmp/app-coverage.info
+source-check:   ## ask the real websites: make source-check SOURCE=indiabondinfo (or all)
+	$(PY) config/scripts/source_check.py $(or $(SOURCE),all)
 security:   ## weak packages, forgotten keys, workflow files
 	bash config/scripts/security.sh
+
+live-test:      ## ask the real websites and FAIL when data is missing (PERSON=1 adds CDSL and CRISIL)
+	DKBT_LIVE=1 PERSON=$(PERSON) $(PY) -B -m pytest -p no:cacheprovider -q -rs --tb=short apps/backend/tests/live_feat009_websites.py
 
 lint:    ## code rules, layer rules and import rules
 	$(VENV)/bin/ruff check $(C) apps/backend config/scripts
@@ -35,6 +40,7 @@ lint:    ## code rules, layer rules and import rules
 	bash config/scripts/check_flutter_imports.sh
 	$(PY) config/scripts/gen_theme.py --check
 	$(PY) config/scripts/gen_api_client.py --check
+	$(PY) config/scripts/gen_request_checks.py --check
 	cd apps/frontend && dart format --output none --set-exit-if-changed lib test && flutter analyze --no-pub
 format:  ## write the standard code format
 	$(VENV)/bin/ruff check $(C) --fix apps/backend config/scripts
@@ -42,12 +48,17 @@ format:  ## write the standard code format
 	cd apps/frontend && dart format lib test
 	$(PY) config/scripts/gen_theme.py
 	$(PY) config/scripts/gen_api_client.py
+	$(PY) config/scripts/gen_request_checks.py
 check:   ## records, locks, versions and folders
 	$(PY) tools/versioning/check_versions.py --base origin/feat
 	$(PY) tools/versioning/check_locks.py
 	$(PY) tools/stack/check_stack.py --lock
 	$(PY) config/scripts/check_supply_chain.py
 	$(PY) tools/build-plan/check_build_records.py
+	$(PY) tools/build-plan/check_feature_checklists.py
+	$(PY) docs/reviews/requirements/check_feature_specs.py
+	$(PY) docs/reviews/requirements/gen_traceability.py --check
+	$(PY) config/scripts/check_tracking.py --base origin/feat
 	$(PY) tools/be-design/gen_settings.py --check
 	bash config/scripts/check_structure.sh
 	$(PY) .agents/settings/gen_tool_settings.py --check
