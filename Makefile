@@ -56,6 +56,9 @@ check:   ## records, locks, versions and folders
 	$(PY) config/scripts/check_supply_chain.py
 	$(PY) tools/build-plan/check_build_records.py
 	$(PY) tools/build-plan/check_feature_checklists.py
+	$(PY) docs/reviews/requirements/check_feature_specs.py
+	$(PY) docs/reviews/requirements/gen_traceability.py --check
+	$(PY) config/scripts/check_tracking.py --base origin/feat
 	$(PY) tools/be-design/gen_settings.py --check
 	bash config/scripts/check_structure.sh
 	$(PY) .agents/settings/gen_tool_settings.py --check

@@ -17,7 +17,7 @@ class AppImportRules(unittest.TestCase):
                 p.write_text(text, encoding="utf-8")
             return subprocess.run(["bash", str(SCRIPT), d], capture_output=True, text=True, check=False)
 
-    def test_allowed(self):
+    def test_FEAT009_XC1_TC22_allowed(self):
         r = self.check({
             "main.dart": "import 'package:app/features/goals/presentation/pages/goals_page.dart';",
             GOALS + "presentation/pages/goals_page.dart": "import 'package:app/core/router/app_router.dart';\nimport 'package:app/features/goals/data/repositories/r.dart';",
@@ -32,7 +32,7 @@ class AppImportRules(unittest.TestCase):
             GOALS + "domain/entities/goal.dart": "/* import '../x.dart'; */\npart 'goal.g.dart';"})
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
-    def test_forbidden(self):
+    def test_FEAT009_XC1_TC37_forbidden(self):
         app = "import 'package:app/"
         for name, line in {
             "core/router/a.dart": app + "features/goals/domain/x.dart';",

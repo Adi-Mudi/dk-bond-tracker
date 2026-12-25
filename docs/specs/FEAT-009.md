@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.41.0 |
+| Spec version | 0.42.0 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22 |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY from version 0.11.0; the Developer signs at step 6.2 |
-| Content hash | 4e7bd3194bba55139825c661d672b3bf57e4375bc4317cb24465c092fa151ac7 |
+| Content hash | 9a84ba74da0d307877aeb4fdd04fb05d442da07b0450803275c9e2f9265a8245 |
 
 ## 1. Goal and non-goals
 
@@ -81,7 +81,7 @@ Each requirement is one behaviour, numbered inside this spec, and realised by th
 
 Status moves Draft → Implemented → Partial → Verified only when the mapped test cases pass on a named build (§8 Results, traceability matrix). An edited requirement raises the spec version and marks its cases "reassess"; a split or merged requirement gets new numbers and the old ones are retired, never reused.
 
-**Product requirements** (PRD 1.5.2, RTM 1.5.1) of the functions added after Stop 1: FR-011 WL-C15 · FR-012 WL-C16 · FR-014 WL-C17 · FR-013 and FR-018 WL-C18 · FR-016 and FR-017 WL-C19 · FR-019 WL-C20 · FR-015 WL-C21 · FR-024 WL-C22 · FR-020 WL-C23 · FR-021 WL-C24 · FR-025 WL-C25 · FR-026 WL-C26 · FR-022 WL-C27 · FR-004 and FR-023 WL-C28 · XC-15 and XC-38 to XC-40 DS-07.
+**Product requirements** (PRD 1.5.2, RTM 1.5.1) of the functions added after Stop 1: FR-011 WL-C15 · FR-012 WL-C16 · FR-014 WL-C17 · FR-013 and FR-018 WL-C18 · FR-016 and FR-017 WL-C19 · FR-019 WL-C20 · FR-015 WL-C21 · FR-024 WL-C22 · FR-020 WL-C23 · FR-021 WL-C24 · FR-025 WL-C25 · FR-026 WL-C26 · FR-022 WL-C27 · FR-004 and FR-023 WL-C28 · XC-15 and XC-38 to XC-40 DS-07 · XC-24 AF-A6 and AF-A7 · XC-27 AF-A6 and WL-C20 · XC-28 WL-A2 · XC-29 WL-C5 · XC-30 AF-A1 and NFR-UX-004 · XC-35 IR-002 · XC-37 SEC-14.
 
 ### Acceptance criteria
 
@@ -583,7 +583,7 @@ Known coverage gaps: none — every criterion has at least one case.
 
 | TC | Status | Environment | Date | Tester | Defect |
 |---|---|---|---|---|---|
-| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-147, TC-149 … TC-165 | pass | the commit of spec 0.41.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-25 | Claude (automated run) | — |
+| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-147, TC-149 … TC-165 | pass | the commit of spec 0.42.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-25 | Claude (automated run) | — |
 | TC-32, TC-46 | pass | Android 16 emulator, profile build; the still mark of TC-32 by the widget test of XC-11 | 2026-12-24 | Claude (by hand) | — |
 | TC-95 on a device | pass | phone 1dffcaf1, profile build, Wi-Fi off: "Offline" with its message | 2026-12-24 | Claude (by hand) | — |
 | drawing on a device | pass | phone 1dffcaf1, log 09:21:42.780: "Using the Impeller rendering backend (Vulkan)" | 2026-12-24 | Claude (by hand) | — |
@@ -661,6 +661,7 @@ None blocking. No question stops this spec's approval.
 | 2026-12-25 | the Developer: "Okay, add that one."; "Could you make it work India bonds"; "we need Grip, GoldenPi, EZBond … and also database contract"; the sign-in rule: the tech lead (Claude) for the Developer, PROVISIONAL | NSE gives its rating list (XC-39). India Bonds, Grip, EZBond and GoldenPi are the websites 14 to 17 (XC-40, CR-026, ADR-0015, CR-API-22). The Developer knows that the terms of India Bonds, Grip, EZBond and NSE forbid automatic reading. The login of India Bonds is respected: one bond is free, then the website is left alone. | rating is the most important fact; on 2026-12-25 the engine found a rating for 16 of 16 bonds chosen by chance without India Bonds, India Bond Info, NSDL, CDSL and CRISIL |
 | 2026-12-25 | the Developer, on the page with today and new: "that one is a good idea, add this one."; the two-year limit: the tech lead (Claude) for the Developer, PROVISIONAL | When the agencies differ, one amber line names the rating of each (FR-026, XC-41, FE-S-39, CR-API-23). A rating older than two years does not count. | the owner saw one rating and did not know of a weaker one; an old rating would give a false alarm: 20 real bonds gave none |
 | 2026-12-25 | the Developer: "we have added a lot of new things that was not in the document … So we need to update all the things."; the tech lead (Claude) for the Developer, PROVISIONAL | The functions added after Stop 1 are product requirements now: WL-C15 to WL-C28 and DS-07 in the PRD, each with a test case and a row in the RTM. WL-C3, WL-C5, WL-C6, WL-C14, WL-X1 and DS-06 say what the Developer decided. The test plan has §9.1 for this feature. | the PRD, the test plan and the RTM knew only the first idea of the form |
+| 2026-12-25 | the Developer: "what if we don't have the clear PRD number … So for that we need to have the GitHub action"; the tech lead (Claude) for the Developer, PROVISIONAL | A check on every pull request (`config/scripts/check_tracking.py`, workflow `tracking-check`) refuses a function without its requirement, test case and test numbers. XC-24, XC-27 to XC-30, XC-35 and XC-37 have their requirement numbers now. | 15 functions were built before the PRD knew them |
 
 ### Assumptions
 
@@ -849,6 +850,7 @@ All three hold, so no deprecation window is needed.
   50. 0.39.0 · 2026-12-25 · The rating list of NSE and four more websites, 17 in all (XC-39, XC-40, TC-154 to TC-161); lock record `docs/planning/locks/FEAT-009-v0.39.0.json`.
   51. 0.40.0 · 2026-12-25 · The line "Agencies differ" (FR-026, XC-41, TC-162 to TC-165, CR-API-23); lock record `docs/planning/locks/FEAT-009-v0.40.0.json`.
   52. 0.41.0 · 2026-12-25 · The functions of this feature in the PRD, the RTM and the test plan (WL-C15 to WL-C28, DS-07); the counts of TC-38 and TC-39; lock record `docs/planning/locks/FEAT-009-v0.41.0.json`.
+  53. 0.42.0 · 2026-12-25 · A check on every pull request for requirement, test case and test numbers; seven criteria got their requirement numbers; lock record `docs/planning/locks/FEAT-009-v0.42.0.json`.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 

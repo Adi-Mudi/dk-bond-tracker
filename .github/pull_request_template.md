@@ -18,6 +18,7 @@ Feature ID: FEAT-
 ## Feature done (only for a feature pull request — every box ticked before merge)
 
 - [ ] Every acceptance criterion in the issue is ticked: happy path, error cases and edge cases
+- [ ] Numbers: every new function, also one added after the first plan, has its requirement in the PRD and the RTM, its criterion and test case in the spec, and its test (`tracking-check` green)
 - [ ] Front end: the feature's components pass the Front End checks (states, accessibility, tokens, page and component design questions)
 - [ ] Contract: each call's contract type chosen, the contract check run, an integration test for each call
 - [ ] Database: any table or column added or changed passed the per-table and per-column questions; a Liquibase changeset in `db/on-device/` is in this pull request
