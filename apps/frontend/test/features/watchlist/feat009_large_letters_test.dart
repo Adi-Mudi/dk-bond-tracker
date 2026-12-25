@@ -50,6 +50,11 @@ void main() {
     (360.0, TextScaler.linear(1.3), true),
     (412.0, TextScaler.linear(2), true),
     (360.0, TextScaler.linear(2), true),
+    (370.0, TextScaler.linear(2), true),
+    (350.0, TextScaler.noScaling, true),
+    (350.0, TextScaler.linear(1.8), true),
+    (350.0, TextScaler.linear(2), true),
+    (340.0, TextScaler.linear(2), true),
     (340.0, TextScaler.noScaling, true),
     (330.0, TextScaler.noScaling, true),
     (320.0, TextScaler.linear(1.8), true),
@@ -61,7 +66,7 @@ void main() {
     (320.0, Android14Letters(), true),
     (800.0, Android14Letters(), false),
   ]) {
-    for (final isin in ['INE002Z08143', 'INE00MW0WM08']) {
+    for (final isin in ['INE002Z08143', 'INE00MW0WM08', 'INE0WWW0WW00']) {
       testWidgets('FEAT009 XC30 TC168 the whole $isin at $width dp, $letters', (
         tester,
       ) async {

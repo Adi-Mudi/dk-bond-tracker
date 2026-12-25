@@ -61,6 +61,11 @@ class _AppLockState extends State<AppLock> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.detached) {
+      _asking = false;
+      _left ??= widget.now();
+      setState(() => _locked = true);
+    }
     if (state == AppLifecycleState.hidden && !_asking) {
       _left ??= widget.now();
       if (widget.timeout == Duration.zero) setState(() => _locked = true);

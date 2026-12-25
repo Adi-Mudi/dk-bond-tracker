@@ -52,7 +52,7 @@ AGENCIES = (
     ("india rating", "indiaRatings"),
     ("ind-ra", "indiaRatings"),
 )
-ENDED = re.compile(r"withdr|suspend|discontinu|\bWD\b", re.IGNORECASE)
+ENDED = re.compile(r"(?<!not )(?<!no )(?<!non-)(?:withdr|suspend|discontinu)|\bWD\b", re.IGNORECASE)
 LETTERS = r"(?:PP[-\s]MLD\s*)?(AAA|AA|A|BBB|BB|B|CCC|CC|C|D)([+-]?)(?![A-Z0-9])\s*(\((?:CE|SO)\))?"
 AGENCY_NAMES = (
     r"(?:\[ICRA\]|(?<![A-Z])(?:CRISIL|ICRA|CARE|ACUIT[EÉ]|IND(?:-RA)?|BWR|IVR|SMERA|FITCH)(?![A-Z]))[\s:]*"
@@ -338,9 +338,8 @@ def cycle_of(dates: Iterable[dt.date]) -> PayoutCycle | None:
 
 def agency(value: object) -> str | None:
     found = (text(value) or "").lower()
-    if re.search(r"\bind\b", found):
-        return "indiaRatings"
-    return next((name for word, name in AGENCIES if word in found), "other") if found else None
+    known = next((name for word, name in AGENCIES if word in found), None)
+    return known or ("indiaRatings" if re.match(r"ind\b", found) else "other" if found else None)
 
 
 def ended(*values: object) -> bool:

@@ -1,5 +1,5 @@
 import datetime as dt
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 from backend.src.features.sync.rules import Rating, ended, grade, outlook
 
@@ -18,6 +18,14 @@ def own_rating(written: object, who: str, on: dt.date | None) -> tuple[tuple[Rat
     letters = grade(written)
     rating = Rating(letters or "", who, outlook(written), on)
     return (rating,) if letters else (), (rating,) if ended(written) else ()
+
+
+def rating_of_rows(
+    rows: Sequence[Mapping[str, str]], who: str, on: dt.date | None
+) -> tuple[tuple[Rating, ...], tuple[Rating, ...]]:
+    over = next((row["rating"] for row in rows if ended(row["rating"])), None)
+    valid = next((row["rating"] for row in rows if grade(row["rating"])), None)
+    return own_rating(over if over is not None else valid, who, on)
 
 
 def later(rating: Rating, end: Rating) -> bool:

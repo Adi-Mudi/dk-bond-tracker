@@ -10,12 +10,13 @@ sys.path[:0] = [str(ROOT / "apps"), str(ROOT / "tools/db-changelog")]
 
 from backend.src.features.sync.gateways import FOLDER
 from backend.src.features.sync.gateways.bondcentral import read as bondcentral
+from backend.src.features.sync.gateways.care import read as care
 from backend.src.features.sync.gateways.config import load
 from backend.src.features.sync.gateways.grip import read as grip
 from backend.src.features.sync.gateways.indiabondinfo import read as indiabondinfo
 from backend.src.features.sync.gateways.indiabonds import read as indiabonds
-from backend.src.features.sync.gateways.rating_rows import own_rating
-from backend.src.features.sync.rules import Rating, SourceFacts, SourceFailed, agency, grade, merge
+from backend.src.features.sync.gateways.rating_rows import own_rating, rating_of_rows, split_ended
+from backend.src.features.sync.rules import Rating, SourceFacts, SourceFailed, Subject, agency, grade, merge
 
 ISIN = "INE002A07809"
 TODAY = dt.date(2026, 12, 25)
@@ -140,12 +141,66 @@ def test_FEAT009_XC42_TC172_india_bonds_never_gives_a_rating_to_another_agency()
         indiabonds.read_ratings(indiabonds.read_blocks(page), config)
     assert failure.value.kind == "layout_changed"
     whole = page.replace("<div>Rating Not Available</div>", second.replace("AA+", "A").partition(">")[2][:-6])
-    found = indiabonds.read_ratings(indiabonds.read_blocks(whole), config)
+    found, _ = indiabonds.read_ratings(indiabonds.read_blocks(whole), config)
     assert [(one.agency, one.grade) for one in found] == [("crisil", "A"), ("care", "AA+")]
 
 
 @pytest.mark.parametrize(
-    ("name", "code"), [("IND", "indiaRatings"), ("IND PP-MLD", "indiaRatings"), ("Indus", "other")]
+    ("name", "code"),
+    [
+        ("IND", "indiaRatings"),
+        ("IND PP-MLD", "indiaRatings"),
+        ("Indus", "other"),
+        ("First Ind Ratings", "other"),
+        ("IND/CRISIL", "crisil"),
+    ],
 )
 def test_FEAT009_XC42_TC172_the_short_name_of_india_ratings_is_known(name, code):
     assert agency(name) == code
+
+
+@pytest.mark.parametrize(("letters", "view"), [("AA+", "Withdrawn"), ("AA+", "Suspended"), ("AA+ (WD)", "Stable")])
+def test_FEAT009_XC42_TC170_india_bonds_ends_the_rating(letters, view):
+    config = load(FOLDER / "indiabonds")
+    words = (config.field("rating_label"), letters, "(01 Jun 2026)", config.field("outlook_label"), view)
+    page = f"<select id='{config.field('agencies')}'><option>CRISIL</option></select><div id='1-cre-div'>" + "".join(
+        f"<div>{word}</div>" for word in words
+    )
+    ratings, ended = indiabonds.read_ratings(indiabonds.read_blocks(page), config)
+    assert ratings == ()
+    assert [(one.agency, one.rated_on) for one in ended] == [("crisil", NEW)]
+
+
+@pytest.mark.parametrize("last", ["CARE AA+ (Withdrawn)", "Withdrawn"])
+def test_FEAT009_XC42_TC170_care_ends_its_older_rating(last):
+    config = load(FOLDER / "care")
+    names = [config.field(name) for name in ("rating", "rated_on", "company")]
+    rows = [(last, "2026-06-01", "A Limited"), ("CARE AA; Stable", "2025-03-01", "A Limited")]
+    pages = {"companies": [dict(zip(names, row, strict=True)) for row in rows]}
+    found = care.read(pages, Subject(ISIN), config)
+    assert found.ratings == ()
+    assert [(one.agency, one.rated_on) for one in found.ended_ratings] == [("care", NEW)]
+
+
+@pytest.mark.parametrize("rows", [["AA+ (Withdrawn)", "AA"], ["AA", "WD"], ["-", "Suspended"]])
+def test_FEAT009_XC42_TC170_one_ended_row_of_the_bond_ends_its_rating(rows):
+    found = rating_of_rows([{"rating": one} for one in rows], "crisil", NEW)
+    assert found[0] == ()
+    assert [(one.agency, one.rated_on) for one in found[1]] == [("crisil", NEW)]
+
+
+def test_FEAT009_XC42_TC170_the_row_with_letters_counts_when_none_has_ended():
+    found = rating_of_rows([{"rating": "-"}, {"rating": "Crisil AA/Stable"}], "crisil", NEW)
+    assert found == ((Rating("AA", "crisil", "Stable", NEW),), ())
+    assert rating_of_rows([{"rating": "-"}], "crisil", NEW) == ((), ())
+
+
+def test_FEAT009_XC42_TC171_an_end_of_the_same_day_ends_the_rating():
+    same, over = Rating("AA", "crisil", None, NEW), Rating("", "crisil", None, NEW)
+    assert split_ended([("crisil", True, over), ("crisil", False, same)]) == ((), (over,))
+    assert merge(ISIN, [said("bondcentral", [same]), said("nse", ended=[over])], TODAY).rating is None
+
+
+@pytest.mark.parametrize("remark", ["Not Withdrawn", "No withdrawal", "non-withdrawn"])
+def test_FEAT009_XC42_TC171_a_rating_that_is_not_withdrawn_stays(remark):
+    assert grade(f"CRISIL AA+ ({remark})") == "AA+"

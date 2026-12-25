@@ -110,6 +110,8 @@ class Tracking(unittest.TestCase):
         self.change(SPEC, "positive | manual only", "positive | automated")
         self.write(TESTS, FILES[TESTS] + "# FEAT-901 TC-2 comes later\n")
         self.assertIn("FEAT-901.TC-2", self.found("feat"))
+        self.write(TESTS, FILES[TESTS] + "x = 1  # FEAT-901 TC-2 comes later\n")
+        self.assertIn("FEAT-901.TC-2", self.found("feat"))
 
     def test_new_code_under_another_name_brings_its_test(self):
         self.git("checkout", "-q", "-b", "work")

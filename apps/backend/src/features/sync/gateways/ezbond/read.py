@@ -2,16 +2,15 @@ import re
 
 from backend.src.features.sync.gateways.config import SourceConfig, choose
 from backend.src.features.sync.gateways.engine import Pages, issuer_type
+from backend.src.features.sync.gateways.rating_rows import own_rating
 from backend.src.features.sync.gateways.tables import read_words, word_after
 from backend.src.features.sync.rules import (
-    Rating,
     SourceFacts,
     SourceFailed,
     Subject,
     agency,
     cycle,
     day,
-    grade,
     minor_units,
     percent,
     text,
@@ -30,7 +29,8 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
             raise SourceFailed("layout_changed", config.field(name))
     named = word_after(words, config.field("company"), words.index(subject.isin))
     described = next((one for one in words if config.field("description_end") in one.upper()), "").upper()
-    rate, letters, who = percent(found["coupon"]), grade(found["rating"]), agency(found["agency"])
+    rate, who = percent(found["coupon"]), agency(found["agency"])
+    ratings, ended_ratings = own_rating(found["rating"], who, day(found["rated_on"])) if who else ((), ())
     ends = words[words.index(config.field("ends_on"), start) + 1 :][:2]
     secured = {"UNSECURED": False, "SECURED": True}
     return SourceFacts(
@@ -45,5 +45,6 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
         start_on=day(found["start_on"]),
         maturity_on=next((on for one in ends if (on := day(one))), None),
         listing_status=choose(config.table("listing"), found["listing"]) or "unknown",
-        ratings=(Rating(letters, who, None, day(found["rated_on"])),) if letters and who else (),
+        ratings=ratings,
+        ended_ratings=ended_ratings,
     )

@@ -103,7 +103,7 @@ def test_gaps(fid: str, cases: dict[str, bool] | None, files: dict[str, str]) ->
                 out[f"{name}::{title}"] = "this test names no test case number (TC-n)"
             for number in sorted(numbers - set(cases or {})) if cases is not None else ():
                 out[f"{name}::{title}>{number}"] = f"names TC-{number}, which is not in the spec of {fid}"
-        told = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith(("#", "//")))
+        told = re.sub(r"(?m)(?:^|\s)(?:#|//).*$", "", text)
         if code.search(told):
             seen |= set(CASE.findall(told))
     for number, by_hand in (cases or {}).items():

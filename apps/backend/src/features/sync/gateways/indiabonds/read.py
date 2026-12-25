@@ -6,6 +6,7 @@ from html.parser import HTMLParser
 
 from backend.src.features.sync.gateways.config import SourceConfig
 from backend.src.features.sync.gateways.engine import Pages, issuer_type
+from backend.src.features.sync.gateways.rating_rows import split_ended
 from backend.src.features.sync.gateways.tables import SILENT
 from backend.src.features.sync.rules import (
     Rating,
@@ -15,6 +16,7 @@ from backend.src.features.sync.rules import (
     agency,
     cycle,
     day,
+    ended,
     grade,
     minor_units,
     outlook,
@@ -104,8 +106,8 @@ def read_agencies(blocks: Sequence[Block], config: SourceConfig) -> list[str]:
     return names
 
 
-def read_ratings(blocks: Sequence[Block], config: SourceConfig) -> tuple[Rating, ...]:
-    ratings = []
+def read_ratings(blocks: Sequence[Block], config: SourceConfig) -> tuple[tuple[Rating, ...], tuple[Rating, ...]]:
+    found = []
     agencies = read_agencies(blocks, config)
     names = [config.field("agency_block").replace("#", str(number + 1)) for number in range(len(agencies))]
     for wanted, name in zip(names, agencies, strict=True):
@@ -115,9 +117,11 @@ def read_ratings(blocks: Sequence[Block], config: SourceConfig) -> tuple[Rating,
         own = itertools.takewhile(lambda block: block.name not in names, blocks[starts[0] + 1 :])
         words = [block.words for block in own if block.words]
         letters, on, said = after(words, config, "rating_label", 2) + after(words, config, "outlook_label", 1)
-        if found := grade(letters):
-            ratings.append(Rating(found, agency(name) or "other", outlook(said), day(on.strip("()"))))
-    return tuple(ratings)
+        grade_now, over, who = grade(letters), ended(letters, said), agency(name) or "other"
+        if grade_now or over:
+            rating = Rating(grade_now or "", who, outlook(said), day(on.strip("()")))
+            found.append((name.lower() if who == "other" else who, over, rating))
+    return split_ended(found)
 
 
 def after(words: Sequence[str], config: SourceConfig, name: str, count: int) -> list[str]:
@@ -155,6 +159,7 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
     next_on = day(fact(facts, config, "next_interest_on").main) if pays not in (None, "atMaturity") else None
     exchanges = [name for name in ("NSE", "BSE") if name in fact(facts, config, "listing").main.split()]
     listed = bool(exchanges) or fact(facts, config, "listing").main == config.field("listed")
+    ratings, ended_ratings = read_ratings(blocks, config)
     return SourceFacts(
         source=config.code,
         isin=subject.isin,
@@ -170,5 +175,6 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
         start_on=day(fact(facts, config, "start_on").main),
         maturity_on=next((on for one in ends for words in (one.main, *one.small[:1]) if (on := day(words))), None),
         listing_status="listed" if listed else "unknown",
-        ratings=read_ratings(blocks, config),
+        ratings=ratings,
+        ended_ratings=ended_ratings,
     )

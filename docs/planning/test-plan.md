@@ -315,7 +315,7 @@ ID, requirement, preconditions, inputs, steps, expected result, priority (P1 to 
 | The form | widget tests of WL-C15 to WL-C29; the app with the real engine and saved answers | every commit |
 | The phone | real bonds in the separate test app; then the newest real app is installed | before each hand-over |
 
-Test cases: TC-1 to TC-172 in `docs/specs/FEAT-009.md` §8. On hold by the Developer: the walk with TalkBack (TC-30, issue #504).
+Test cases: TC-1 to TC-174 in `docs/specs/FEAT-009.md` §8. On hold by the Developer: the walk with TalkBack (TC-30, issue #504).
 
 ## 10. What runs when
 
