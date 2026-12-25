@@ -1,14 +1,13 @@
 from backend.src.features.sync.gateways.config import SourceConfig
 from backend.src.features.sync.gateways.engine import Pages, cell
+from backend.src.features.sync.gateways.rating_rows import own_rating
 from backend.src.features.sync.gateways.tables import named_rows, rows_of_bond
 from backend.src.features.sync.rules import (
-    Rating,
     SourceFacts,
     SourceFailed,
     Subject,
     day,
     grade,
-    outlook,
     percent,
     text,
 )
@@ -24,9 +23,9 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
     if not found:
         return None
     bond = next((one for one in found if grade(one["rating"])), found[0])
-    letters = grade(bond["rating"])
-    rated_on = day(cell(pages["row"], config, "rated_on"))
-    rating = Rating(letters, config.field("agency"), outlook(bond["rating"]), rated_on) if letters else None
+    ratings, ended_ratings = own_rating(
+        bond["rating"], config.field("agency"), day(cell(pages["row"], config, "rated_on"))
+    )
     return SourceFacts(
         source=config.code,
         isin=subject.isin,
@@ -34,5 +33,6 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
         coupon_percent=percent(bond["rate"]),
         start_on=day(bond["start_on"]),
         maturity_on=day(bond["maturity_on"]),
-        ratings=(rating,) if rating else (),
+        ratings=ratings,
+        ended_ratings=ended_ratings,
     )

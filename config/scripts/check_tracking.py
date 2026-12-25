@@ -103,8 +103,9 @@ def test_gaps(fid: str, cases: dict[str, bool] | None, files: dict[str, str]) ->
                 out[f"{name}::{title}"] = "this test names no test case number (TC-n)"
             for number in sorted(numbers - set(cases or {})) if cases is not None else ():
                 out[f"{name}::{title}>{number}"] = f"names TC-{number}, which is not in the spec of {fid}"
-        if code.search(text):
-            seen |= set(CASE.findall(text))
+        told = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith(("#", "//")))
+        if code.search(told):
+            seen |= set(CASE.findall(told))
     for number, by_hand in (cases or {}).items():
         if not by_hand and number not in seen:
             out[f"{fid}.TC-{number}"] = "no test in the code carries this test case number"
@@ -174,7 +175,7 @@ def double_numbers(root: Path) -> list[str]:
     out += twice("the traceability matrix", [r["ID"] for r in csv.DictReader(read(root, MATRIX).splitlines())])
     for path in sorted((root / "docs/specs").glob("FEAT-*.md")):
         text = path.read_text(encoding="utf-8")
-        out += twice(path.name, re.findall(rf"^\| ({path.stem}\.(?:FR|AC|XC|TC)-\d+) \|", text, re.M))
+        out += twice(path.name, re.findall(rf"^(?:\| |\d+\. \**)({path.stem}\.(?:FR|AC|XC|TC)-\d+)\b", text, re.M))
     return out
 
 
@@ -229,12 +230,16 @@ def commit_gaps(root: Path, base: str, since: str) -> dict[str, str]:
         subject = git(root, "log", "-1", "--format=%s", commit).strip()
         paths = git(root, "show", "--name-only", "--format=", commit).split()
         kind = re.match(r"(feat|fix)\b", subject)
-        if not kind or not any(p.startswith(APP_CODE) for p in paths):
+        added = git(root, "show", "--name-only", "--diff-filter=A", "--format=", commit).split()
+        if not any(p.startswith(APP_CODE) for p in (paths if kind else added)):
             continue
         where = f"{commit[:8]} {subject}"
         if not any(p.startswith(TEST_DIRS) for p in paths):
             out[f"{where}>test"] = "changes the app and no test"
-        for fid in re.findall(r"FEAT-\d{3}", subject) if kind[1] == "feat" else ():
+        named = re.findall(r"FEAT-\d{3}", subject)
+        if not named:
+            out[f"{where}>feature"] = "changes the app and names no feature number"
+        for fid in named if kind and kind[1] == "feat" else ():
             if f"docs/specs/{fid}.md" not in paths:
                 out[f"{where}>spec"] = f"adds to the app and does not change docs/specs/{fid}.md"
     return out

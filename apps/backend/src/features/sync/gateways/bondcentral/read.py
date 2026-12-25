@@ -5,6 +5,7 @@ from typing import Any
 
 from backend.src.features.sync.gateways.config import SourceConfig, choose
 from backend.src.features.sync.gateways.engine import Pages, cell, issuer_type, rows
+from backend.src.features.sync.gateways.rating_rows import split_ended
 from backend.src.features.sync.rules import (
     PayoutCycle,
     Rating,
@@ -14,6 +15,7 @@ from backend.src.features.sync.rules import (
     agency,
     cycle,
     day,
+    ended,
     grade,
     minor_units,
     outlook,
@@ -33,15 +35,16 @@ def inner_rows(row: Row, config: SourceConfig, name: str) -> list[Row]:
     return rows({config.field(name): cell(row, config, name)}, config, name)
 
 
-def read_ratings(facts: Row, config: SourceConfig) -> tuple[Rating, ...]:
+def read_ratings(facts: Row, config: SourceConfig) -> tuple[tuple[Rating, ...], tuple[Rating, ...]]:
     found = []
     for row in inner_rows(facts, config, "ratings"):
-        letters, who = grade(cell(row, config, "rating_grade")), agency(cell(row, config, "rating_agency"))
-        if letters and who:
-            found.append(
-                Rating(letters, who, outlook(cell(row, config, "rating_outlook")), date_in(row, config, "rated_on"))
-            )
-    return tuple(found)
+        written, named = cell(row, config, "rating_grade"), cell(row, config, "rating_agency")
+        letters, who, view = grade(written), agency(named), cell(row, config, "rating_outlook")
+        over = ended(written, view)
+        if who and (letters or over):
+            rating = Rating(letters or "", who, outlook(view), date_in(row, config, "rated_on"))
+            found.append((str(named).lower() if who == "other" else who, over, rating))
+    return split_ended(found)
 
 
 def read_coupon(facts: Row, config: SourceConfig) -> tuple[Decimal | None, PayoutCycle | None]:
@@ -77,7 +80,7 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
     paid = [] if pays in (None, "atMaturity") else paid
     listing_status, exchange = read_listing(facts, config, description)
     perpetual = (text(cell(facts, config, "perpetual")) or "").lower() == "yes"
-    ratings = read_ratings(facts, config)
+    ratings, ended_ratings = read_ratings(facts, config)
     rated = {"unrated": True, "rated": False}.get((text(cell(facts, config, "rated")) or "").lower())
     return SourceFacts(
         source=config.code,
@@ -97,5 +100,6 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
         maturity_on=None if perpetual else date_in(facts, config, "maturity_on"),
         listing_status=listing_status,
         ratings=ratings,
+        ended_ratings=ended_ratings,
         unrated=rated and not ratings,
     )

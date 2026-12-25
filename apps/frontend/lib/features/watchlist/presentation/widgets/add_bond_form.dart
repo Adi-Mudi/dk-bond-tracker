@@ -198,9 +198,9 @@ class _FormTitle extends StatelessWidget {
 class _FieldAndFetch extends StatelessWidget {
   const _FieldAndFetch({required this.field, required this.fetch});
 
-  static const _letters = 136.0;
+  static const _letters = 156.0;
   static const _around = 128.0;
-  static const _isinWidth = 100.0;
+  static const _isinWidth = 122.0;
   static const _paddingAndCross = 62.0;
 
   final Widget field;

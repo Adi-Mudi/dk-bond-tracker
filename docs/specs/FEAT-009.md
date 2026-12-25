@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.44.0 |
+| Spec version | 0.45.0 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22 |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY from version 0.11.0; the Developer signs at step 6.2 |
-| Content hash | 5faf7528ef8802369d21ab502d20ea9b458767affaf0442f5f4ddbdbc2098196 |
+| Content hash | 65817df18e1dd9701ad3d92c804f5710c3beaed35b988f24b8317c451864713f |
 
 ## 1. Goal and non-goals
 
@@ -81,7 +81,7 @@ Each requirement is one behaviour, numbered inside this spec, and realised by th
 
 Status moves Draft → Implemented → Partial → Verified only when the mapped test cases pass on a named build (§8 Results, traceability matrix). An edited requirement raises the spec version and marks its cases "reassess"; a split or merged requirement gets new numbers and the old ones are retired, never reused.
 
-**Product requirements** (PRD 1.5.2, RTM 1.5.1) of the functions added after Stop 1: FR-011 WL-C15 · FR-012 WL-C16 · FR-014 WL-C17 · FR-013 and FR-018 WL-C18 · FR-016 and FR-017 WL-C19 · FR-019 WL-C20 · FR-015 WL-C21 · FR-024 WL-C22 · FR-020 WL-C23 · FR-021 WL-C24 · FR-025 WL-C25 · FR-026 WL-C26 · FR-022 WL-C27 · FR-004 and FR-023 WL-C28 · XC-15 and XC-38 to XC-40 DS-07 · XC-24 AF-A6 and AF-A7 · XC-27 AF-A6 and WL-C20 · XC-28 WL-A2 · XC-29 WL-C5 · XC-30 AF-A1 and AF-A13 and NFR-UX-004 · XC-35 IR-002 · XC-37 SEC-14.
+**Product requirements** (PRD 1.5.2, RTM 1.5.1) of the functions added after Stop 1: FR-011 WL-C15 · FR-012 WL-C16 · FR-014 WL-C17 · FR-013 and FR-018 WL-C18 · FR-016 and FR-017 WL-C19 · FR-019 WL-C20 · FR-015 WL-C21 · FR-024 WL-C22 · FR-020 WL-C23 · FR-021 WL-C24 · FR-025 WL-C25 · FR-026 WL-C26 · FR-022 WL-C27 · FR-004 and FR-023 WL-C28 · XC-15 and XC-38 to XC-40 DS-07 · XC-24 AF-A6 and AF-A7 · XC-27 AF-A6 and WL-C20 · XC-28 WL-A2 · XC-29 WL-C5 · XC-30 AF-A1 and AF-A13 and NFR-UX-004 · XC-35 IR-002 · XC-37 SEC-14 · XC-42 WL-C29.
 
 ### Acceptance criteria
 
@@ -136,9 +136,10 @@ Status moves Draft → Implemented → Partial → Verified only when the mapped
 | FEAT-009.XC-36 | rating not known (FR-025) | Given the state reads "Found" and no website told a rating (an empty one counts as none) or said that the bond is unrated, when the facts show, then (1) Rating reads "Not known" in amber with a sign, (2) Rating Agency reads "Not known" in amber too, or the name of the agency when a website gave it, (3) "Rating not known. Tap Fetch again." stands under them, (4) the line of risk signs does not count it, and (5) a government bond shows "—" without a mark. |
 | FEAT-009.XC-37 | storage | Given the app starts, when the engine loads the certificates for the websites, then (1) it reads them without making a file, and (2) no copy of the certificate file is left in the data folder. |
 | FEAT-009.XC-38 | backup of India Bond Info | Given India Bond Info gives no answer, when Bond Central knows the bond, then (1) the rating with its agency and day, or "Unrated", comes from Bond Central, (2) secured or unsecured, coupon, payment cycle, maturity and face value come from it too, (3) both websites are asked at the same time, so the backup costs no wait, and (4) a bond unknown there (404) counts as not found, while a fault (500) or a changed page counts as a failure with its name in the log. |
-| FEAT-009.XC-39 | ratings told to NSE | Given NSE holds a list of ratings for the ISIN, when it is read, then (1) the newest row of each agency counts, (2) a withdrawn rating does not count, (3) on the same day the weaker grade counts, and (4) the daily file and the rating list can fail alone: the other one still gives its facts and the failure is in the log. |
+| FEAT-009.XC-39 | ratings told to NSE | Given NSE holds a list of ratings for the ISIN, when it is read, then (1) the newest row of each agency counts, (2) a withdrawn or suspended rating does not count, (3) on the same day the weaker grade counts, and (4) the daily file and the rating list can fail alone: the other one still gives its facts and the failure is in the log. |
 | FEAT-009.XC-40 | four more websites | Given India Bonds, Grip, EZBond and GoldenPi are asked together with the others, when their answers are joined, then (1) India Bonds stands third, after Bond Central, (2) Grip, EZBond and GoldenPi stand after the rating agencies and fill only what is missing, (3) an old rating of a seller never hides a newer or a low one (INE04UP07162: C, not BBB), (4) a missing rating there is never read as "Unrated", and (5) the sign-in page of India Bonds is named in the log, its sample data is not read, and the website is left alone for a day. |
-| FEAT-009.XC-41 | agencies differ (FR-026) | Given the state reads "Found", when the current ratings of two agencies are not the same, then (1) one amber line with a sign stands under Rating: "Agencies differ: CRISIL AA, CARE A+", (2) the rating in the Rating box is named first and the choice of that rating does not change, (3) each agency is named once with its newest rating, (4) a rating older than two years, a rating without a day from Grip, EZBond or GoldenPi, and a second agency without a known name do not count, (5) AA and AA(CE) are the same rating, and (6) no line shows when the agencies agree or one agency is known. |
+| FEAT-009.XC-41 | agencies differ (FR-026) | Given the state reads "Found", when the ratings of two agencies are not the same, then (1) one amber line with a sign stands under Rating: "Agencies differ: CRISIL AA, CARE A+", (2) the rating in the Rating box is named first and the choice of that rating does not change, (3) each agency is named once with its newest rating, (4) the shown rating is named at any age, but beside it a rating older than two years and a rating without a day from Grip, EZBond or GoldenPi do not count; an agency without a known name is compared with a known one, and two agencies without a known name are never compared with each other, (5) AA and AA(CE) are the same rating, and (6) no line shows when the agencies agree or one agency is known. |
+| FEAT-009.XC-42 | ended ratings (FR-025) | Given a website says that an agency withdrew, suspended or discontinued its rating, when the answers are joined, then (1) that rating does not show, (2) an older rating of the same agency does not show, whichever website names it, (3) an end without a day, or a rating without a day, is compared on its own website only, (4) a newer rating of the same agency and the ratings of the other agencies stay, (5) with no rating left, both boxes read "Not known" and never "Unrated", and (6) a rating always stands with the agency that gave it: India Bonds never gives it to the next agency, and the short name IND is India Ratings. |
 
 ### Criteria that do not apply
 
@@ -525,13 +526,16 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | FEAT-009.TC-160 | XC-40 | negative | the C of India Bonds and the older BBB of Grip and EZBond for INE04UP07162 | 1. Join the answers. | C; a seller fills only the empty fields | unit | feature, regression · automated | critical |
 | FEAT-009.TC-161 | XC-40 | negative | India Bonds answers with its sign-in page | 1. Look up twice. | a failure "blocked", named in the log; no third call; no sample data; cookies are kept | unit | feature, regression · automated | critical |
 | FEAT-009.TC-162 | XC-41 | positive | CRISIL says AA, CARE says A+; then a third agency that agrees; then a low grade | 1. Read the answer of the engine. | `agencyRatings` names each agency, the shown one first | unit | feature, regression · automated | critical |
-| FEAT-009.TC-163 | XC-41 | negative | the same rating; AA and AA(CE); a rating older than two years; one without a day from a seller; two agencies without a known name; exactly two years | 1. Read the answer of the engine. | `agencyRatings` is empty; at exactly two years the rating counts | unit | feature, regression · automated | critical |
+| FEAT-009.TC-163 | XC-41 | negative | the same rating; AA and AA(CE); a rating older than two years; one without a day from a seller; two agencies without a known name; exactly two years; a known agency beside one without a known name; an old shown rating beside a new one | 1. Read the answer of the engine. | `agencyRatings` is empty; in the last three cases both ratings are named | unit | feature, regression · automated | critical |
 | FEAT-009.TC-164 | XC-41 | positive | the engine answers with AA of CRISIL and A+ of CARE | 1. Tap Fetch. | the amber line "Agencies differ: CRISIL AA, CARE A+"; Rating and Rating Agency stay | widget | feature, regression · automated | critical |
 | FEAT-009.TC-165 | XC-41 | boundary | the agencies agree; then six different ratings with 200 % letters | 1. Tap Fetch. | no line; the line with six ratings fits | widget | feature, regression · automated | critical |
 | FEAT-009.TC-166 | XC-15 | negative | 400 random texts for each of the 11 readers of website texts, and every date form | 1. Read each text. | no reader breaks; each value is a possible one; each date form gives the same day | unit | feature, regression · automated | critical |
 | FEAT-009.TC-167 | XC-15 | boundary | a rate of 100 and 100.01 %; three dates with gaps at both ends of each payment cycle; 4 of 5 and 3 of 4 payments on one day | 1. Read each. | the value inside the limit counts, the one outside does not | unit | feature, regression · automated | critical |
-| FEAT-009.TC-168 | XC-30 | boundary | 320, 360, 412 and 800 dp with letters of 100, 130 and 200 %, and with 200 % the uneven way of Android 14 | 1. Type INE002Z08143. | all 12 characters show; Fetch stands beside the field, or below it where both do not fit; no overflow | widget | feature, regression · automated | critical |
+| FEAT-009.TC-168 | XC-30 | boundary | 320, 360, 412 and 800 dp with letters of 100, 130 and 200 %, and with 200 % the uneven way of Android 14 | 1. Type INE002Z08143, then an ISIN with the wide letters M and W, there also at 330 and 340 dp. | all 12 characters show; Fetch stands beside the field, or below it where both do not fit; no overflow | widget | feature, regression · automated | critical |
 | FEAT-009.TC-169 | XC-32 | boundary | a bond that ends today, one that pays today, two known dates, and 400 random dates | 1. Work out the next interest date. | never a past date, never more than one cycle away; the newest known date counts | unit | feature, regression · automated | critical |
+| FEAT-009.TC-170 | XC-42 | negative | "Withdrawn", "Suspended", "Rating Withdrawal", "Discontinued" and "WD" beside AA+; the saved real answer of India Bond Info with a withdrawn rating; a new rating after the end | 1. Read each. | no letters; the older rating of the same agency is gone; the new rating and the other agency stay | unit | feature, regression · automated | critical |
+| FEAT-009.TC-171 | XC-42 | boundary | NSE says that the rating of CRISIL ended; other websites name an older one, one of a day later, one without a day, and one of CARE | 1. Join the answers. | the older one is gone and "Not known" is told; the three others stay | unit | feature, regression · automated | critical |
+| FEAT-009.TC-172 | XC-42 | positive | a page of India Bonds with two agencies, whole and with the first rating missing; the names IND and Indus | 1. Read each. | each agency has its own rating; the broken page is refused as changed; IND is India Ratings, Indus is not | unit | feature, regression · automated | critical |
 
 ### Coverage per criterion
 
@@ -579,6 +583,7 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | XC-39 (ratings told to NSE) | TC-154 | TC-155, TC-156, TC-157 | TC-156 |
 | XC-40 (four more websites) | TC-158 | TC-159, TC-160, TC-161 | TC-160 |
 | XC-41 (agencies differ) | TC-162, TC-164 | TC-163 | TC-165 |
+| XC-42 (ended ratings) | TC-172 | TC-170 | TC-171 |
 | XC-12 | none — no personal data, nothing to test | — | — |
 
 Known coverage gaps: none — every criterion has at least one case.
@@ -587,7 +592,7 @@ Known coverage gaps: none — every criterion has at least one case.
 
 | TC | Status | Environment | Date | Tester | Defect |
 |---|---|---|---|---|---|
-| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-147, TC-149 … TC-169 | pass | the commit of spec 0.44.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-25 | Claude (automated run) | — |
+| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-147, TC-149 … TC-172 | pass | the commit of spec 0.45.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-25 | Claude (automated run) | — |
 | TC-32, TC-46 | pass | Android 16 emulator, profile build; the still mark of TC-32 by the widget test of XC-11 | 2026-12-24 | Claude (by hand) | — |
 | tablet size, 200 % letters, back movement, 4 GB of memory | pass | Android 16 emulator with 4 GB, 1600 × 2560 at 320 dpi, test app: every fact shows; the letters at 200 % cut the ISIN, repaired and looked at again there (TC-168); 0 crashes, 187 MB | 2026-12-25 | Claude (by hand) | — |
 | line cut and app stopped during a Fetch | pass | phone 1dffcaf1 and the Android 16 emulator: "Offline" with its message, then a new Fetch finds the bond; after a stop the app opens and fetches again | 2026-12-25 | Claude (by hand) | — |
@@ -672,6 +677,7 @@ None blocking. No question stops this spec's approval.
 | 2026-12-25 | the Developer: "what if we don't have the clear PRD number … So for that we need to have the GitHub action"; the tech lead (Claude) for the Developer, PROVISIONAL | A check on every pull request (`config/scripts/check_tracking.py`, workflow `tracking-check`) refuses a function without its requirement, test case and test numbers. XC-24, XC-27 to XC-30, XC-35 and XC-37 have their requirement numbers now. | 15 functions were built before the PRD knew them |
 | 2026-12-25 | the Developer: "check fully. After that, auditor will start"; the tech lead (Claude) for the Developer, PROVISIONAL | Tests that waited for the full testing step ran. They found two faults, both repaired: a date that does not exist in a news feed stopped its reader, and 200 % letters cut the last character of the ISIN. Fetch stands below the ISIN field where both do not fit side by side; at normal letters on 360 dp and wider nothing moves. | the checklists named these tests as open |
 | 2026-12-25 | the tech lead (Claude) for the Developer, PROVISIONAL | The first repair of the cut ISIN did not work on Android 14 and newer, which enlarge small letters more than large ones. The width is now worked out from the size of the letters in the field. | seen on the Android 16 emulator; the first test used even letters |
+| 2026-12-25 | the tech lead (Claude) for the Developer, PROVISIONAL, after audit E26 (Kimi: FAIL, 1 real finding; AGY: FAIL, 3 real findings) | A rating that has ended does not show (XC-42, WL-C29). India Bonds never gives a rating to the wrong agency. The line "Agencies differ" stays as built and its rule is written exactly (XC-41 (4), WL-C26): both auditors read the old text as "hide the line when the shown rating is old or an agency has no known name". | a withdrawn rating looked valid; hiding the line would hide a weaker rating from the owner |
 
 ### Assumptions
 
@@ -715,7 +721,7 @@ None open: this spec holds no clarification marker (README §12 rule 10), and no
 | Completeness | pass | every step has its error path; screen states, edges and limits written (§3, §5, §6) |
 | Consistency | pass | one 401 rule; labels as the board; fetched versus official bond facts; contract and business rules agree |
 | Correctness | pass | every number has its source (30 s ADR-BE-0004, 30 calls a minute DS-05, 12 characters Isin) |
-| Testability | pass | 169 cases, each for one criterion (§8) |
+| Testability | pass | 172 cases, each for one criterion (§8) |
 | Scope | pass | one problem; seven named non-goals |
 | Contracts and data | pass | contract 0.6.0 (CR-API-19, CR-API-20, CR-API-21, CR-API-22, CR-API-23: marked breaking, new required fields in the lookup answer; app and engine ship in one file) and database version 2 (CR-024, additive) (§12) |
 | Release safety | pass | roll forward, health signals, guardrails written (§12) |
@@ -863,6 +869,7 @@ All three hold, so no deprecation window is needed.
   53. 0.42.0 · 2026-12-25 · A check on every pull request for requirement, test case and test numbers; seven criteria got their requirement numbers; lock record `docs/planning/locks/FEAT-009-v0.42.0.json`.
   54. 0.43.0 · 2026-12-25 · Full testing round: XC-30 (3), TC-166 to TC-169, two faults repaired; lock record `docs/planning/locks/FEAT-009-v0.43.0.json`.
   55. 0.44.0 · 2026-12-25 · TC-168 also with the letters of Android 14, the repair corrected; lock record `docs/planning/locks/FEAT-009-v0.44.0.json`.
+  56. 0.45.0 · 2026-12-25 · audit E26 (Kimi and AGY): a rating that has ended does not show (XC-42, TC-170 to TC-172, WL-C29, CR-028); the rule of "Agencies differ" exact (XC-41 (4), TC-163); wide letters in the ISIN (TC-168); lock record `docs/planning/locks/FEAT-009-v0.45.0.json`.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 

@@ -5,7 +5,7 @@ import re
 import statistics
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal, InvalidOperation
 from typing import Literal
 
@@ -52,6 +52,7 @@ AGENCIES = (
     ("india rating", "indiaRatings"),
     ("ind-ra", "indiaRatings"),
 )
+ENDED = re.compile(r"withdr|suspend|discontinu|\bWD\b", re.IGNORECASE)
 LETTERS = r"(?:PP[-\s]MLD\s*)?(AAA|AA|A|BBB|BB|B|CCC|CC|C|D)([+-]?)(?![A-Z0-9])\s*(\((?:CE|SO)\))?"
 AGENCY_NAMES = (
     r"(?:\[ICRA\]|(?<![A-Z])(?:CRISIL|ICRA|CARE|ACUIT[EÉ]|IND(?:-RA)?|BWR|IVR|SMERA|FITCH)(?![A-Z]))[\s:]*"
@@ -130,6 +131,7 @@ class SourceFacts:
     maturity_on: dt.date | None = None
     listing_status: str | None = None
     ratings: tuple[Rating, ...] = ()
+    ended_ratings: tuple[Rating, ...] = ()
     unrated: bool | None = None
     news: tuple[NewsItem, ...] = ()
 
@@ -151,7 +153,7 @@ class BondFacts:
 
 
 def merge(isin: str, answers: Sequence[SourceFacts], today: dt.date) -> BondFacts:
-    of_bond = [one for one in answers if one.isin == isin]
+    of_bond = without_ended([one for one in answers if one.isin == isin])
     given: dict[str, SourceFacts] = {}
     for name in MERGED:
         having = [one for one in of_bond if getattr(one, name) is not None]
@@ -201,6 +203,23 @@ def next_in_cycle(known: dt.date, months: int, day_of_month: int, today: dt.date
 def day_in_month(count: int, day_of_month: int) -> dt.date:
     year, month = count // 12, count % 12 + 1
     return dt.date(year, month, min(day_of_month, calendar.monthrange(year, month)[1]))
+
+
+def without_ended(answers: Sequence[SourceFacts]) -> list[SourceFacts]:
+    ended = [(one.source, rating) for one in answers for rating in one.ended_ratings]
+    return [
+        replace(one, ratings=tuple(r for r in one.ratings if not any(ends(last, (one.source, r)) for last in ended)))
+        for one in answers
+    ]
+
+
+def ends(last: tuple[str, Rating], pair: tuple[str, Rating]) -> bool:
+    end, rating = last[1], pair[1]
+    if end.agency != rating.agency or end.agency == "other":
+        return False
+    if end.rated_on is None or rating.rated_on is None:
+        return last[0] == pair[0]
+    return end.rated_on >= rating.rated_on
 
 
 def newest_rating(answers: Sequence[SourceFacts]) -> tuple[str, Rating | None]:
@@ -319,11 +338,19 @@ def cycle_of(dates: Iterable[dt.date]) -> PayoutCycle | None:
 
 def agency(value: object) -> str | None:
     found = (text(value) or "").lower()
+    if re.search(r"\bind\b", found):
+        return "indiaRatings"
     return next((name for word, name in AGENCIES if word in found), "other") if found else None
+
+
+def ended(*values: object) -> bool:
+    return any(ENDED.search(text(value) or "") for value in values)
 
 
 def grade(value: object) -> str | None:
     found = (text(value) or "").upper()
+    if ended(found):
+        return None
     match = GRADE_AFTER_AGENCY.search(found) or GRADE_ALONE.match(found)
     return "".join(part or "" for part in match.groups()) if match else None
 

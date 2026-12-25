@@ -2,20 +2,20 @@
  "id": "dk_bond_tracker_global_rtm_20261130",
  "kind": "global_rtm",
  "title": "DK Bond Tracker — Global RTM (single traceability matrix)",
- "version": "1.5.1-dev.3+requirements-in-all-documents",
+ "version": "1.5.1-dev.4+ended-ratings",
  "status": "draft",
  "project": "dk-bond-tracker",
  "source": "docs/planning/dk_bond_tracker_global_prd_20261130.json (computed trace from test_bindings)",
  "derived_from": "Developer Q4: single global RTM after consolidation (2026-11-30); ISO/IEC/IEEE 29148 computed traceability — requirement ↔ test_case with area routing",
  "totals": {
-  "rows": 325,
+  "rows": 326,
   "areas": 12,
-  "requirements": 325,
-  "test_cases": 325,
-  "bindings": 325,
-  "covered_requirements": 325,
+  "requirements": 326,
+  "test_cases": 326,
+  "bindings": 326,
+  "covered_requirements": 326,
   "uncovered_requirements": 0,
-  "covered": 325,
+  "covered": 326,
   "uncovered": 0,
   "superseded": 3,
   "on_hold": 4
@@ -554,7 +554,7 @@
   {
    "requirement_id": "WL-C26",
    "area": "Watchlist",
-   "requirement_text": "When agencies give one bond different ratings, the form SHALL name the rating of each agency in one line; a rating older than two years SHALL not count.",
+   "requirement_text": "When agencies give one bond different ratings, the form SHALL name the rating of each agency in one line; beside the shown rating, a rating older than two years SHALL not count.",
    "test_case_id": "TC-WL-C26",
    "covers": "full",
    "acceptance_count": 1,
@@ -582,6 +582,19 @@
    "area": "Watchlist",
    "requirement_text": "The messages of Fetch and of the start fault SHALL be exactly those the Developer approved; each names the cause and the next step.",
    "test_case_id": "TC-WL-C28",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin"
+   ]
+  },
+  {
+   "requirement_id": "WL-C29",
+   "area": "Watchlist",
+   "requirement_text": "A rating that its agency has withdrawn, suspended or discontinued SHALL not show, also when another website still names it.",
+   "test_case_id": "TC-WL-C29",
    "covers": "full",
    "acceptance_count": 1,
    "phase": "MVP",
@@ -4152,6 +4165,10 @@
   {
    "date": "2026-12-25",
    "note": "FEAT-009, the Developer's orders of 2026-12-24 and 2026-12-25 written into the product requirements: 15 new (WL-C15 to WL-C28, DS-07); WL-C3 (six states), WL-C5 (the ISIN shows once), WL-C6 (no auto tag), WL-C14, WL-X1 and DS-06 corrected. 325 rows."
+  },
+  {
+   "date": "2026-12-25",
+   "note": "FEAT-009, audit E26 (CR-028): WL-C29 added (a rating that has ended does not show); WL-C26 says that the two-year limit is for the ratings beside the shown one. 326 rows."
   }
  ],
  "traceability_note": "contract_items (2026-12-17, contract checklist S11-L2-4.1): each requirement links to its contract operations — from design/backend/inputs/coverage.csv for screen requirements and design/db/coverage/business-rules.csv for core data rules (DBC-*)."

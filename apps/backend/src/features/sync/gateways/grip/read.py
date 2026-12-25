@@ -9,6 +9,7 @@ from backend.src.features.sync.rules import (
     agency,
     cycle,
     day,
+    ended,
     grade,
     minor_units,
     outlook,
@@ -22,7 +23,7 @@ def read_ratings(line: str) -> tuple[Rating, ...]:
     for one in line.split("·"):
         name, _, letters = one.partition("(")[0].strip().rpartition(" ")
         found, who = grade(letters), agency(name)
-        if found and who:
+        if found and who and not ended(one):
             ratings.append(Rating(found, who, outlook(one)))
     return tuple(ratings)
 

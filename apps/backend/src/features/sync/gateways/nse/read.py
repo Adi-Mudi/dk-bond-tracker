@@ -7,6 +7,7 @@ from typing import Any
 
 from backend.src.features.sync.gateways.config import SourceConfig, choose
 from backend.src.features.sync.gateways.engine import Pages, cell, rows
+from backend.src.features.sync.gateways.rating_rows import split_ended
 from backend.src.features.sync.rules import (
     Rating,
     SourceFacts,
@@ -15,6 +16,7 @@ from backend.src.features.sync.rules import (
     agency,
     cycle,
     day,
+    ended,
     grade,
     outlook,
     percent,
@@ -57,7 +59,7 @@ def read_rating(row: Mapping[str, Any], config: SourceConfig) -> tuple[str, bool
     name = text(cell(row, config, "rating_agency"))
     who, words = agency(name), text(cell(row, config, "rating_grade")) or ""
     remarks = [words, cell(row, config, "rating_action"), cell(row, config, "rating_outlook")]
-    withdrawn = any(config.field("withdrawn") in str(one).lower() for one in remarks)
+    withdrawn = ended(*remarks)
     letters = grade(words)
     if name is None or who is None or not (letters or withdrawn):
         return None
@@ -74,9 +76,11 @@ def read_ratings(pages: Pages, subject: Subject, config: SourceConfig) -> Source
     for found in (read_rating(row, config) for row in of_bond):
         if found and (found[0] not in last or age(found[1:]) > age(last[found[0]])):
             last[found[0]] = found[1:]
-    ratings = tuple(rating for withdrawn, rating in last.values() if not withdrawn)
+    ratings, ended_ratings = split_ended([(name, *found) for name, found in last.items()])
     company = text(cell(of_bond[0], config, "rated_company"))
-    return SourceFacts(source=config.code, isin=subject.isin, company=company, ratings=ratings)
+    return SourceFacts(
+        source=config.code, isin=subject.isin, company=company, ratings=ratings, ended_ratings=ended_ratings
+    )
 
 
 def age(found: tuple[bool, Rating]) -> tuple[dt.date, bool, tuple[int, int]]:
@@ -108,5 +112,5 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
         else:
             log.event("source_blocked", source=config.code, reason=str(failure))
     if isinstance(bond, SourceFacts) and isinstance(rated, SourceFacts):
-        return replace(bond, company=rated.company, ratings=rated.ratings)
+        return replace(bond, company=rated.company, ratings=rated.ratings, ended_ratings=rated.ended_ratings)
     return next((one for one in (bond, rated) if isinstance(one, SourceFacts)), None)

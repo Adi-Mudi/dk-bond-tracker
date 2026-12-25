@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "1.5.2-dev.4+requirements-in-all-documents",
+ "version": "1.5.2-dev.5+ended-ratings",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -39,10 +39,10 @@
  },
  "totals": {
   "areas": 11,
-  "requirements": 277,
-  "acceptance_criteria": 319,
-  "test_cases": 277,
-  "bindings": 277,
+  "requirements": 278,
+  "acceptance_criteria": 320,
+  "test_cases": 278,
+  "bindings": 278,
   "prd_items": 19
  },
  "area_index": [
@@ -108,6 +108,7 @@
     "WL-C26",
     "WL-C27",
     "WL-C28",
+    "WL-C29",
     "WL-D1",
     "WL-D2",
     "WL-D3",
@@ -143,7 +144,7 @@
     "WL-X6",
     "WL-X7"
    ],
-   "count": 69
+   "count": 70
   },
   {
    "area": "Portfolio",
@@ -1515,7 +1516,7 @@
   },
   {
    "id": "WL-C26",
-   "text": "When agencies give one bond different ratings, the form SHALL name the rating of each agency in one line; a rating older than two years SHALL not count.",
+   "text": "When agencies give one bond different ratings, the form SHALL name the rating of each agency in one line; beside the shown rating, a rating older than two years SHALL not count.",
    "category": "form",
    "check_method": "test",
    "status": "accepted",
@@ -1576,6 +1577,28 @@
      "given": "any of the 24 messages of FEAT-009 XC-33",
      "when": "it shows",
      "then": "its words are the approved words"
+    }
+   ]
+  },
+  {
+   "id": "WL-C29",
+   "text": "A rating that its agency has withdrawn, suspended or discontinued SHALL not show, also when another website still names it.",
+   "category": "form",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "docs/specs/FEAT-009.md FR-025 · XC-42 · audit E26, 2026-12-25 (PROVISIONAL)",
+   "rationale": "a rating that has ended must not look valid",
+   "rationale_status": "PROVISIONAL, recorded by Claude for the Developer",
+   "verification_method": "test",
+   "changed": "2026-12-25",
+   "acceptance_criteria": [
+    {
+     "given": "one website says that CRISIL withdrew its rating on 1 June 2026 and another website still names the CRISIL rating of March 2025",
+     "when": "the facts show",
+     "then": "the CRISIL rating does not show; without another rating both boxes read \"Not known\""
     }
    ]
   },
@@ -7176,6 +7199,15 @@
    "status": "planned"
   },
   {
+   "id": "TC-WL-C29",
+   "title": "Ended rating (WL-C29)",
+   "type": "ui",
+   "steps": "1. Given one website says that CRISIL withdrew its rating on 1 June 2026 and another website still names the CRISIL rating of March 2025. 2. When the facts show. Automated in FEAT-009: TC-170, TC-171, TC-172.",
+   "expected": "the CRISIL rating does not show; without another rating both boxes read \"Not known\"",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
    "id": "TC-WL-D1",
    "title": "Company-first grouping (WL-D1)",
    "type": "ui",
@@ -9487,6 +9519,11 @@
    "covers": "full"
   },
   {
+   "requirement_id": "WL-C29",
+   "test_case_id": "TC-WL-C29",
+   "covers": "full"
+  },
+  {
    "requirement_id": "WL-D1",
    "test_case_id": "TC-WL-D1",
    "covers": "full"
@@ -10718,6 +10755,10 @@
   {
    "date": "2026-12-25",
    "note": "FEAT-009, the Developer's orders of 2026-12-24 and 2026-12-25 written into the product requirements: 15 new (WL-C15 to WL-C28, DS-07); WL-C3 (six states), WL-C5 (the ISIN shows once), WL-C6 (no auto tag), WL-C14, WL-X1 and DS-06 corrected."
+  },
+  {
+   "date": "2026-12-25",
+   "note": "FEAT-009, audit E26 (CR-028): WL-C29 added (a rating that has ended does not show); WL-C26 says that the two-year limit is for the ratings beside the shown one."
   }
  ],
  "attribute_rules": {

@@ -102,6 +102,21 @@ class Tracking(unittest.TestCase):
                 self.assertIn(wanted, self.found())
                 self.write(name, before)
 
+    def test_a_criterion_of_the_numbered_list_used_twice_is_refused(self):
+        self.write(SPEC, FILES[SPEC] + "1. **FEAT-901.AC-1** Given a.\n2. **FEAT-901.AC-1** Given b.\n")
+        self.assertIn("FEAT-901.AC-1: stands 2 times", self.found("feat"))
+
+    def test_a_comment_is_no_test(self):
+        self.change(SPEC, "positive | manual only", "positive | automated")
+        self.write(TESTS, FILES[TESTS] + "# FEAT-901 TC-2 comes later\n")
+        self.assertIn("FEAT-901.TC-2", self.found("feat"))
+
+    def test_new_code_under_another_name_brings_its_test(self):
+        self.git("checkout", "-q", "-b", "work")
+        self.write("apps/backend/src/new.py", "x = 1\n")
+        self.commit("refactor(sync): FEAT-901 new file")
+        self.assertIn("changes the app and no test", self.found("feat"))
+
     def test_the_same_words_under_two_numbers_are_refused(self):
         self.change(tracking.INVENTORY, "FEAT-901,Lookup,Draft\n", "FEAT-901,Lookup,Draft\nFEAT-902,LOOKUP,Draft\n")
         self.assertIn("FEAT-901=FEAT-902: two features have the same name", self.found())
@@ -148,6 +163,14 @@ class Tracking(unittest.TestCase):
         found = self.found(start)
         self.assertIn("does not change docs/specs/FEAT-901.md", found)
         self.assertIn("changes the app and no test", found)
+
+    def test_a_commit_that_changes_the_app_names_its_feature(self):
+        start = self.git("rev-parse", "HEAD")
+        for kind in ("feat", "fix", "refactor"):
+            self.write(f"apps/backend/src/{kind}.py", "A = 1\n")
+            self.write(f"apps/backend/tests/test_{kind}.py", "A = 1\n")
+            self.commit(f"{kind}(watchlist): one more thing")
+        self.assertEqual(self.found(start).count("names no feature number"), 3)
 
     def test_code_with_its_spec_and_test_passes(self):
         start = self.git("rev-parse", "HEAD")

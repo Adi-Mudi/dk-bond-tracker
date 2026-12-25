@@ -1,7 +1,8 @@
 from backend.src.features.sync.gateways.config import SourceConfig, choose
 from backend.src.features.sync.gateways.engine import Pages, cell
+from backend.src.features.sync.gateways.rating_rows import own_rating
 from backend.src.features.sync.gateways.tables import named_rows
-from backend.src.features.sync.rules import Rating, SourceFacts, SourceFailed, Subject, day, grade, outlook, text
+from backend.src.features.sync.rules import SourceFacts, SourceFailed, Subject, day, text
 
 
 def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | None:
@@ -11,10 +12,7 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
     bond = next((one for one in bonds if one["isin"] == subject.isin), None)
     if bond is None:
         return None
-    letters = grade(bond["rating"])
-    rating = (
-        Rating(letters, config.field("agency"), outlook(bond["rating"]), day(bond["rated_on"])) if letters else None
-    )
+    ratings, ended_ratings = own_rating(bond["rating"], config.field("agency"), day(bond["rated_on"]))
     return SourceFacts(
         source=config.code,
         isin=subject.isin,
@@ -22,5 +20,6 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
         bond_name=text(bond["name"]),
         issuer_type="ncd" if "non-convertible deb" in bond["name"].lower() else None,
         listing_status=choose(config.table("listing"), bond["listing"]) or "unknown",
-        ratings=(rating,) if rating else (),
+        ratings=ratings,
+        ended_ratings=ended_ratings,
     )

@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from backend.src.features.sync.gateways.config import SourceConfig
 from backend.src.features.sync.gateways.engine import Pages, cell, issuer_type, pick, rows
+from backend.src.features.sync.gateways.rating_rows import split_ended
 from backend.src.features.sync.rules import (
     PayoutCycle,
     Rating,
@@ -14,6 +15,7 @@ from backend.src.features.sync.rules import (
     cycle,
     cycle_of,
     day,
+    ended,
     grade,
     minor_units,
     percent,
@@ -34,14 +36,17 @@ def isins_in(found: object, name: str) -> Iterator[object]:
             yield from isins_in(value, name)
 
 
-def read_ratings(pages: Pages, config: SourceConfig) -> tuple[Rating, ...]:
+def read_ratings(pages: Pages, config: SourceConfig) -> tuple[tuple[Rating, ...], tuple[Rating, ...]]:
     found = []
     for row in rows(pages, config, "ratings"):
-        letters, who = grade(cell(row, config, "rating_grade")), agency(cell(row, config, "rating_agency"))
-        if letters and who:
+        written, named = cell(row, config, "rating_grade"), cell(row, config, "rating_agency")
+        letters, who = grade(written), agency(named)
+        over = ended(written, cell(row, config, "rating_action"), cell(row, config, "rating_outlook"))
+        if who and (letters or over):
             changed = day(cell(row, config, "rating_changed_on")) or day(cell(row, config, "rating_first_on"))
-            found.append(Rating(letters, who, text(cell(row, config, "rating_outlook")), changed))
-    return tuple(sorted(found, key=lambda one: one.rated_on or dt.date.min, reverse=True))
+            rating = Rating(letters or "", who, text(cell(row, config, "rating_outlook")), changed)
+            found.append((str(named).lower() if who == "other" else who, over, rating))
+    return split_ended(sorted(found, key=lambda one: one[2].rated_on or dt.date.min, reverse=True))
 
 
 def read_coupon(pages: Pages, config: SourceConfig) -> tuple[Decimal | None, PayoutCycle | None, int | None]:
@@ -88,6 +93,7 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts:
     perpetual = (text(pick(pages, config, "perpetual")) or "").lower() == "yes"
     rate, pays, credit_day = read_coupon(pages, config)
     listing_status, exchange = read_listing(pages, config, description)
+    ratings, ended_ratings = read_ratings(pages, config)
     return SourceFacts(
         source=config.code,
         isin=subject.isin,
@@ -105,6 +111,7 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts:
         start_on=day(pick(pages, config, "start_on")),
         maturity_on=None if perpetual else day(pick(pages, config, "maturity_on")),
         listing_status=listing_status,
-        ratings=read_ratings(pages, config),
+        ratings=ratings,
+        ended_ratings=ended_ratings,
         unrated={"unrated": True, "rated": False}.get((text(pick(pages, config, "rated")) or "").lower()),
     )

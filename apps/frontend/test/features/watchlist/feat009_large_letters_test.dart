@@ -50,6 +50,9 @@ void main() {
     (360.0, TextScaler.linear(1.3), true),
     (412.0, TextScaler.linear(2), true),
     (360.0, TextScaler.linear(2), true),
+    (340.0, TextScaler.noScaling, true),
+    (330.0, TextScaler.noScaling, true),
+    (320.0, TextScaler.linear(1.8), true),
     (320.0, TextScaler.noScaling, true),
     (320.0, TextScaler.linear(2), true),
     (800.0, TextScaler.linear(2), false),
@@ -58,27 +61,29 @@ void main() {
     (320.0, Android14Letters(), true),
     (800.0, Android14Letters(), false),
   ]) {
-    testWidgets('FEAT009 XC30 TC168 the whole ISIN at $width dp, $letters', (
-      tester,
-    ) async {
-      tester.view.physicalSize = Size(width, 915);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await openAddForm(tester, engine, letters: letters);
-      await tester.enterText(isinField, 'INE002Z08143');
-      await tester.pumpAndSettle();
-      final line = tester.state<ScrollableState>(
-        find.descendant(
-          of: find.byType(TextField),
-          matching: find.byType(Scrollable),
-        ),
-      );
-      expect(line.position.maxScrollExtent, 0);
-      final field = tester.getRect(find.byType(TextField));
-      final button = tester.getRect(fetch);
-      expect(button.top >= field.bottom, below);
-      expect(button.left >= field.right, !below);
-      expect(tester.takeException(), isNull);
-    });
+    for (final isin in ['INE002Z08143', 'INE00MW0WM08']) {
+      testWidgets('FEAT009 XC30 TC168 the whole $isin at $width dp, $letters', (
+        tester,
+      ) async {
+        tester.view.physicalSize = Size(width, 915);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await openAddForm(tester, engine, letters: letters);
+        await tester.enterText(isinField, isin);
+        await tester.pumpAndSettle();
+        final line = tester.state<ScrollableState>(
+          find.descendant(
+            of: find.byType(TextField),
+            matching: find.byType(Scrollable),
+          ),
+        );
+        expect(line.position.maxScrollExtent, 0);
+        final field = tester.getRect(find.byType(TextField));
+        final button = tester.getRect(fetch);
+        expect(button.top >= field.bottom, below);
+        expect(button.left >= field.right, !below);
+        expect(tester.takeException(), isNull);
+      });
+    }
   }
 }

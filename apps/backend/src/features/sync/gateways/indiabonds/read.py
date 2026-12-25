@@ -1,3 +1,4 @@
+import itertools
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -105,12 +106,14 @@ def read_agencies(blocks: Sequence[Block], config: SourceConfig) -> list[str]:
 
 def read_ratings(blocks: Sequence[Block], config: SourceConfig) -> tuple[Rating, ...]:
     ratings = []
-    for number, name in enumerate(read_agencies(blocks, config), start=1):
-        wanted = config.field("agency_block").replace("#", str(number))
+    agencies = read_agencies(blocks, config)
+    names = [config.field("agency_block").replace("#", str(number + 1)) for number in range(len(agencies))]
+    for wanted, name in zip(names, agencies, strict=True):
         starts = [place for place, block in enumerate(blocks) if block.name == wanted]
         if not starts:
             raise SourceFailed("layout_changed", wanted)
-        words = [block.words for block in blocks[starts[0] + 1 :] if block.words]
+        own = itertools.takewhile(lambda block: block.name not in names, blocks[starts[0] + 1 :])
+        words = [block.words for block in own if block.words]
         letters, on, said = after(words, config, "rating_label", 2) + after(words, config, "outlook_label", 1)
         if found := grade(letters):
             ratings.append(Rating(found, agency(name) or "other", outlook(said), day(on.strip("()"))))

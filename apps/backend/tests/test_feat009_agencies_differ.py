@@ -81,3 +81,15 @@ def test_FEAT009_XC41_TC162_the_answer_of_the_engine_holds_both_ratings():
     body = lookup_body(Lookup(ISIN, found, fetched_at=dt.datetime(2026, 12, 25, tzinfo=dt.UTC)))
     assert (body["rating"], body["agency"]) == ("AA", "crisil")
     assert body["agencyRatings"] == [{"agency": "crisil", "rating": "AA"}, {"agency": "care", "rating": "A+"}]
+
+
+def test_FEAT009_XC41_TC163_an_unnamed_agency_is_compared_with_a_named_one():
+    assert shown(said("bondcentral", "crisil", "AA"), said("nse", "other", "BBB")) == [
+        ("crisil", "AA"),
+        ("other", "BBB"),
+    ]
+
+
+def test_FEAT009_XC41_TC163_an_old_shown_rating_is_named_beside_a_new_one():
+    old = said("bondcentral", "crisil", "AAA", TOO_OLD)
+    assert shown(old, said("nse", "care", "AA")) == [("crisil", "AAA"), ("care", "AA")]

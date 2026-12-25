@@ -15,8 +15,8 @@ This is the one test plan of the product. There is no separate company test poli
 
 | Input | Where | State |
 |---|---|---|
-| Requirements and acceptance criteria | `docs/planning/` PRD 1.5.2 (277 requirements, 319 criteria), core data rules DBC (48 rules, 53 criteria) | draft, audited in step 4.2 |
-| Traceability | RTM 1.5.1: 325 rows, one test case each. **307 belong to version 1**, the others to a later version, 4 are on hold, 3 are replaced by newer rules | in use |
+| Requirements and acceptance criteria | `docs/planning/` PRD 1.5.2 (278 requirements, 320 criteria), core data rules DBC (48 rules, 53 criteria) | draft, audited in step 4.2 |
+| Traceability | RTM 1.5.1: 326 rows, one test case each. **308 belong to version 1**, the others to a later version, 4 are on hold, 3 are replaced by newer rules | in use |
 | Features | `docs/planning/feature-inventory.html` (226, and 4 proposed) | in use |
 | Quality targets | `design/nfr/nfr-design.json` (34 records with check and level) | locked, provisional |
 | Security requirements | `design/security/security-design.json` (SEC-01 to SEC-20), `threat-model.json`, `risks.json` | locked, provisional |
@@ -307,15 +307,15 @@ ID, requirement, preconditions, inputs, steps, expected result, priority (P1 to 
 |---|---|---|
 | Each of the 17 engines alone | saved real answers: every kind of bond, an unknown bond, a changed page, a fault (`apps/backend/tests/test_feat009_*.py`, `test_feat237_*.py`) | every commit |
 | All engines together | one website after the other fails with 8 kinds of fault; the others still answer | every commit |
-| Ratings | newest rating, low rating wins, old rating of a seller never hides it, "Agencies differ", "Not known", "Unrated" | every commit |
+| Ratings | newest rating, low rating wins, old rating of a seller never hides it, "Agencies differ", "Not known", "Unrated", a withdrawn or suspended rating never shows | every commit |
 | Random texts | 400 random texts for each reader of website texts | every commit |
 | Code broken on purpose | each new rule is broken once by a script; a test must fail | with each new rule |
 | Every real website | `make live-test`; one website: `make source-check SOURCE=<name>`. A website without data fails the run and names its repair guide | by hand: before each release and when a website fails |
 | CDSL and CRISIL | `make live-test PERSON=1`, started by a person, because both refuse AI assistants | as above |
-| The form | widget tests of WL-C15 to WL-C28; the app with the real engine and saved answers | every commit |
+| The form | widget tests of WL-C15 to WL-C29; the app with the real engine and saved answers | every commit |
 | The phone | real bonds in the separate test app; then the newest real app is installed | before each hand-over |
 
-Test cases: TC-1 to TC-169 in `docs/specs/FEAT-009.md` §8. On hold by the Developer: the walk with TalkBack (TC-30, issue #504).
+Test cases: TC-1 to TC-172 in `docs/specs/FEAT-009.md` §8. On hold by the Developer: the walk with TalkBack (TC-30, issue #504).
 
 ## 10. What runs when
 

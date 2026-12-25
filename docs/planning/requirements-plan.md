@@ -8,7 +8,7 @@
 
 ## 1. Scope
 
-All requirements of version 1 of the Android app with its embedded engine: 277 product requirements in `docs/planning/dk_bond_tracker_global_prd_20261130.json` (PRD 1.5.2) and 48 core data rules in `docs/planning/db_claude_core_rules_psrs_20261209.json`. Together they are the 325 rows of the traceability list (RTM 1.5.1; WL-D9 and PF-E10 added 2026-12-19 from the Developer's front-end answers FE-S-10 and FE-S-15; WL-C15 to WL-C28 and DS-07 added 2026-12-25 from FEAT-009). Not in scope: a server, a web app, other users (`problem.md`).
+All requirements of version 1 of the Android app with its embedded engine: 278 product requirements in `docs/planning/dk_bond_tracker_global_prd_20261130.json` (PRD 1.5.2) and 48 core data rules in `docs/planning/db_claude_core_rules_psrs_20261209.json`. Together they are the 326 rows of the traceability list (RTM 1.5.1; WL-D9 and PF-E10 added 2026-12-19 from the Developer's front-end answers FE-S-10 and FE-S-15; WL-C15 to WL-C28 and DS-07 added 2026-12-25 from FEAT-009). Not in scope: a server, a web app, other users (`problem.md`).
 
 ## 2. Order of the work
 
@@ -75,7 +75,7 @@ System requirements use the word SHALL with one obligation each (EARS style: "Wh
 
 MoSCoW, set from the phase and status in the RTM. Version 1 (phase MVP, or the version-1 part of a split requirement) = **Must**; v1.1 = **Could**; on hold or coming soon = **Won't this time**; a replaced requirement (status superseded) has no priority (`none (superseded)`) because it is not built.
 
-**Difference from the checklist:** it caps Must at about 60 % of the effort. Here 307 of 325 requirements are version 1. Version 1 is the owner's smallest useful app, so the cap is not met. Whether some version-1 requirements should become Should is a question for the owner (open-questions OQ-02).
+**Difference from the checklist:** it caps Must at about 60 % of the effort. Here 308 of 326 requirements are version 1. Version 1 is the owner's smallest useful app, so the cap is not met. Whether some version-1 requirements should become Should is a question for the owner (open-questions OQ-02).
 
 ## 8. Verification methods
 

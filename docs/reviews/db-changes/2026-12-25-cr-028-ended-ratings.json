@@ -1,0 +1,22 @@
+{
+ "id": "CR-028",
+ "title": "A rating that has ended does not show (WL-C29), in the requirement map",
+ "date": "2026-12-25",
+ "by": "Claude, for the Developer (PROVISIONAL)",
+ "feature": "FEAT-009",
+ "decision": "docs/specs/FEAT-009.md §13, spec 0.45.0",
+ "contract_change": "none",
+ "risk": "low: a coverage list only; no table, column, rule or row of the database changes",
+ "changes": [
+  {
+   "what": "requirement WL-C29 added; WL-C26 says that the two-year limit is for the ratings beside the shown one",
+   "where": "design/db/coverage/requirement_map.py, design/db/coverage/requirement-extraction.csv, docs/planning/"
+  }
+ ],
+ "why_no_new_version": "the database itself is unchanged",
+ "proof": [
+  "tools/db-design/gen_coverage.py --check",
+  "tools/be-design/gen_coverage.py --check"
+ ],
+ "open": []
+}

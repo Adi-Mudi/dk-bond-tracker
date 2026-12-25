@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Agencies differ | Two rating agencies give one bond different ratings, both not older than two years. Shown as one line under Rating with the rating of each agency. | — | — | Agencies differ: CRISIL AA, CARE A+ | approved | user-facing | — | — | FEAT-009 XC-41 · the Developer 2026-12-25 |
+| Agencies differ | Two rating agencies give one bond different ratings. Beside the shown rating, a rating older than two years does not count. Shown as one line under Rating with the rating of each agency. | — | — | Agencies differ: CRISIL AA, CARE A+ | approved | user-facing | — | — | FEAT-009 XC-41 · the Developer 2026-12-25 |
 | Version | 1.4.1+bond-state-and-backup-terms · 2026-12-20 |
 | Owner | the Developer (domain expert and approver); Claude keeps it current |
 | Source | `docs/planning/glossary.csv` — edit the CSV, then run `python3 -B docs/reviews/requirements/gen_glossary.py`; this file is generated |

@@ -24,6 +24,7 @@ Gives by ISIN: coupon, payment cycle, payment day, start, maturity, listing, kin
 - `Permitted` means traded on NSE but not listed there: the listing is `unknown`.
 - The website moved from `nseindia.com` to `nseindia.in`.
 - The rating list (`/api/corporate-credit-rating`) names every rating told to NSE for the ISIN. The newest row of each
-  agency counts; a withdrawn rating does not count; on the same day the weaker grade counts.
+  agency counts; on the same day the weaker grade counts. A withdrawn or suspended rating does not count, and it ends
+  the older ratings of the same agency on every website.
 - The daily file and the rating list may fail alone: the other one still gives its facts, and the failure is logged.
 - The terms of use of NSE forbid automatic reading. The Developer knows this and ordered it on 2026-12-25.
