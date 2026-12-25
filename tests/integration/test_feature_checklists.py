@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -108,6 +109,16 @@ class FeatureChecklistCheck(unittest.TestCase):
                 out = self.run_on(change)
                 self.assertEqual(out.returncode, 1)
                 self.assertIn(message, out.stdout)
+
+    def test_kit_agent_file_names_our_checklists(self):
+        with open(os.path.join(ROOT, "tools", "AGENTS.md"), encoding="utf-8") as f:
+            kit, own = f.read().split("## This project's own checklists")
+        self.assertIn("## For auditors", own)
+        self.assertNotIn("docs/build/", kit)
+        paths = re.findall(r"`(?:python3 -B )?((?:docs|design|tools)/[^`]+)`", own)
+        self.assertGreaterEqual(len(paths), 10)
+        for path in paths:
+            self.assertTrue(os.path.exists(os.path.join(ROOT, path)), path)
 
     def test_a_new_feature_uses_the_new_kit(self):
         out = self.run_on(lambda d: None, "FEAT-010")

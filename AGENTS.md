@@ -8,7 +8,9 @@ The 18 canonical global sections live in `~/.agents/AGENTS.md` and apply in full
 
 ## Tools kit (Developer 2026-12-26)
 
-Before any phase, feature, release or maintenance work, read `tools/AGENTS.md` and follow it. It stays in `tools/`, is replaced together with the kit, and is never edited or copied into this file. Where the two differ, this file wins.
+Before any phase, feature, release or maintenance work, read `tools/AGENTS.md` and follow it. It stays in `tools/` and is never copied into this file. Its kit text is replaced with the kit and never edited; its last parts, our own checklists and the rule for auditors, are ours and are put back after each import. Where the two differ, this file wins.
+
+Every auditor reads `tools/AGENTS.md` first, before each audit and each batch, and only then the brief. Every brief says so in its first line.
 
 ## Mobile Layout Standard (developer ruling 2026-11-25)
 
