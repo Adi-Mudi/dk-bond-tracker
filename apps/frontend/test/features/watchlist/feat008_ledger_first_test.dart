@@ -50,14 +50,17 @@ void main() {
   setUp(() => engine = FakeEngine((_) async => ok(answer(found))));
   Finder menu(String name) => find.text(name).last;
 
-  test('FEAT-008 TC-1: a fresh start of the app begins with the ledger', () {
-    final app = ProviderContainer();
-    addTearDown(app.dispose);
-    expect(app.read(watchlistViewProvider), WatchlistView.first);
-  });
+  test(
+    'FEAT-008 TC-1 a: after a fresh start Watchlist shows the ledger first',
+    () {
+      final app = ProviderContainer();
+      addTearDown(app.dispose);
+      expect(app.read(watchlistViewProvider), WatchlistView.first);
+    },
+  );
 
   testWidgets(
-    'FEAT-008 TC-1 TC-2: only the ledger shows first; plus opens the form with both tabs',
+    'FEAT-008 TC-1 b TC-2: only the ledger shows first; plus opens the form with both tabs',
     (tester) async {
       await openAddForm(tester, engine, beforeAdd: expectFirstPage);
       expectForm();
