@@ -1,7 +1,7 @@
 {
  "id": "source-policy",
  "title": "Source policy: how the source is protected",
- "version": "0.1.8+immutable-releases",
+ "version": "0.1.9-dev.1+agent-guard-checks-required",
  "owner": "the Developer",
  "status": "signed (PROVISIONAL); the Developer signs at the end",
  "access": [
@@ -16,7 +16,7 @@
   "The team's work branch moves to the new feat after each merge by fast-forward only (make sync), before any new work; no merge commit is made for it. New commits wait until then, so the graph stays a clean line."
  ],
  "merge": [
-  "The checks test, layer-guard, structure-check, version-check, code, android-build, security, codeql (python) and codeql (actions) are green, and CodeQL has no open finding of medium weight or higher. The checks of the contract and the database run only when their files change, so they are looked at by hand and are not required by GitHub.",
+  "The checks test, layer-guard, structure-check, version-check, code, android-build, security, codeql (python), codeql (actions), agent-guards and agent-guard-tests are green, and CodeQL has no open finding of medium weight or higher. The checks of the contract and the database run only when their files change, so they are looked at by hand and are not required by GitHub.",
   "Method: merge commit.",
   "No second approval is asked by GitHub, because there is one maintainer and nobody can approve an own pull request; two AI auditors check every batch instead. This is an accepted difference from the checklist.",
   "AI agents merge code only when the Developer says so for that pull request.",
@@ -108,6 +108,14 @@
         },
         {
          "context": "code",
+         "integration_id": 15368
+        },
+        {
+         "context": "agent-guard-tests",
+         "integration_id": 15368
+        },
+        {
+         "context": "agent-guards",
          "integration_id": 15368
         },
         {

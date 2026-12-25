@@ -2,13 +2,13 @@
 
 Contract changes are recorded here per contract-lock.
 
-## 0.6.0 — 2026-12-24 (CR-API-20, additive)
+## 0.6.0 — 2026-12-24 (CR-API-20, breaking for a strict reader)
 
-CR-API-20 (2026-12-24, the Developer: an unrated bond must be easy to see, and the next interest date; FEAT-009): the lookup answer has three more fields. unrated is true when a website says that no agency rates the bond, nextInterestDate is the next interest payment, nextInterestEstimated tells whether the engine worked the date out. No path, request field, bound or error code changed.
+CR-API-20 (2026-12-24, the Developer: an unrated bond must be easy to see, and the next interest date; FEAT-009): the lookup answer has three more fields. unrated is true when a website says that no agency rates the bond, nextInterestDate is the next interest payment, nextInterestEstimated tells whether the engine worked the date out. No path, request field, bound or error code changed. Marked breaking after the check of GitHub (2026-12-25): the answer has new required fields and refuses unknown ones, so an older strict reader would refuse it. App and engine ship in one file, so no older reader exists.
 
-## 0.6.0 — 2026-12-23 (CR-API-19, additive)
+## 0.6.0 — 2026-12-23 (CR-API-19, breaking for a strict reader)
 
-CR-API-19 (2026-12-23, the Developer: twelve websites, one engine each, one combined answer; FEAT-009): PayoutCycle has two more values, halfYearly and atMaturity, because many listed bonds pay twice a year or only at maturity. New shared type SourceCode (the 12 websites, NSDL India Bond Info added). The lookup answer has two more fields: factSources names the website that gave each fact and fetchedAt is the time of the answer (DS-06). Texts: duplicateInWatchlist says what lookupIsin can know (it has no broker input). No path, request field, bound or error code changed.
+CR-API-19 (2026-12-23, the Developer: twelve websites, one engine each, one combined answer; FEAT-009): PayoutCycle has two more values, halfYearly and atMaturity, because many listed bonds pay twice a year or only at maturity. New shared type SourceCode (the 12 websites, NSDL India Bond Info added). The lookup answer has two more fields: factSources names the website that gave each fact and fetchedAt is the time of the answer (DS-06). Texts: duplicateInWatchlist says what lookupIsin can know (it has no broker input). No path, request field, bound or error code changed. Marked breaking after the check of GitHub (2026-12-25): the answer has new required fields and refuses unknown ones, so an older strict reader would refuse it. App and engine ship in one file, so no older reader exists.
 
 ## 0.5.0 — 2026-12-20 (CR-API-11, behaviour)
 
