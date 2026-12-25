@@ -25,10 +25,10 @@
 | `db/on-device/v002/040_seed_reference.sql` | `68625c279c3d092af9b562d28b135996c9b8b0180258efec3c384dbae34d1521` |
 | `db/on-device/v002/090_version.sql` | `d17fa6a98ae34e71a48b32e287ed1b258eb9a4ce2f6f7e25111fad4503f3579b` |
 | `design/db/dictionary.md` | `eb9306e9d2f418073f1b2d54bfa0daade8152f446f7ef91db652bc8f41732b1c` |
-| `design/db/erd/conceptual_erd.json` | `ae46da02a982c5e9fea4be0f196718793f555a102cd47c926dfabd8e57ab7e7a` |
+| `design/db/erd/conceptual_erd.json` | `3861b079e1c1857ddffe1915f25c74c90390cb8b6c537f6051c4eb9285b9b3e9` |
 | `design/db/erd/conceptual_erd.svg` | `800486577710f529eea3c5d2183f833cc06e8f802caa91a3b48b883be265cff2` |
-| `design/db/erd/logical_erd.json` | `26426651ba0b02c5c95222bde87312a610508cd3cd9ccfea806f5d2c5fadaa63` |
+| `design/db/erd/logical_erd.json` | `eed17e98d64270fa12f2841bcf58d56d06bf9d4522de7b1914d186c21e053567` |
 | `design/db/erd/logical_erd.svg` | `5173d47d850c358932523978becb55e19c92525064a76767fdd7e951207052fa` |
-| `design/db/erd/physical_erd.json` | `4bbbdeada7267538d53fd184f9e38a1a850437fa08f5877e275845e2c9e30fc6` |
+| `design/db/erd/physical_erd.json` | `30a089c89a87d24fed84da5b767983790d7b35bb420e0110abab8fc60255161a` |
 | `design/db/erd/physical_erd.svg` | `79aed0123139d2236561a517da1bbb598c207433a0293be557a619d911b9dda0` |
 | `design/db/schema.sql` | `8e9501640264eb197487c6b69a6befc38d3d06784f315af5e83928f964bf43b4` |

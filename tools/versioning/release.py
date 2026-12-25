@@ -42,6 +42,8 @@ CC_RX = re.compile(r"^(?P<type>[a-z]+)(?:\((?P<scope>[^)]+)\))?(?P<bang>!)?: (?P
 TYPES = {"feat", "fix", "docs", "style", "refactor", "perf", "test", "build", "ci", "chore", "revert"}
 SECTION = {"feat": "Added", "fix": "Fixed", "perf": "Changed", "refactor": "Changed", "revert": "Removed"}
 CHANGELOG = "CHANGELOG.md"
+CONTRACT = "contracts/openapi.yaml"
+API_CLIENT = "apps/frontend/lib/core/network/generated/engine_api.dart"
 RELEASE_PREFIX = "chore(release):"
 SUBJECT_MAX = 72
 
@@ -225,6 +227,21 @@ def finalize(before):
     return done
 
 
+def refresh_client(old, new):
+    text = open(API_CLIENT, encoding="utf-8").read()
+    line = "const contractVersion = '{}';"
+    if text.count(line.format(old)) != 1:
+        sys.exit(f"finalize: {API_CLIENT} does not hold the contract version {old}")
+    open(API_CLIENT, "w", encoding="utf-8").write(text.replace(line.format(old), line.format(new)))
+    git("add", "-u", "--", API_CLIENT)
+
+
+def refresh_lists():
+    for tool in ("gen_docs", "config_audit"):
+        subprocess.run([sys.executable, "-B", f"tools/db-design/{tool}.py"], check=True, stdout=subprocess.DEVNULL)
+    git("add", "-u", "--", "design/db")
+
+
 def self_test():
     bad = 0
     def eq(a, b, what):
@@ -290,6 +307,10 @@ def main():
         for path, old, new in finalized:
             print(f"finalized {path}: {old} -> {new}")
             git("add", "-u", "--", path)  # -u: these are tracked; plain add exits 1 for files under an ignored folder (docs/)
+            if path == CONTRACT:
+                refresh_client(old, new)
+        if finalized:
+            refresh_lists()
     tag, current = last_version()
     commits = commits_since(tag)
     pl = plan(commits, current)
