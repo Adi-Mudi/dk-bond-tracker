@@ -317,6 +317,16 @@ ID, requirement, preconditions, inputs, steps, expected result, priority (P1 to 
 
 Test cases: TC-1 to TC-174 in `docs/specs/FEAT-009.md` §8. On hold by the Developer: the walk with TalkBack (TC-30, issue #504).
 
+### 9.2 The top bar of every page (FEAT-001, added 2026-12-25)
+
+| Test | How | When |
+|---|---|---|
+| Name, order, signs of sync, taps, danger | widget tests with the numbers of the spec (`glass_title_test.dart`, `app_frame_test.dart`, `app_router_test.dart`, `feat001_top_bar_rules_test.dart`) | every commit |
+| Safety | the bar uses no database, file or network and never syncs without a tap | every commit |
+| Processor use | the real app on the phone, one minute without a touch: at most 3 % of one core | by hand: before each release and after each change of the movement |
+
+Test cases: TC-1 to TC-30 in `docs/specs/FEAT-001.md` §8. On hold by the Developer: the walk with TalkBack (TC-28, issue #504).
+
 ## 10. What runs when
 
 | When | What | Time limit |
