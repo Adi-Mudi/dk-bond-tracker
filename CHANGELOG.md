@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-25 — 2.6.0+feat-001-glass-top-bar
+
+### Added
+
+- shell: FEAT-001 glass top bar with a moving name (9baf9247)
+
 ## [2.5.1] - 2026-12-25 — 2.5.1+feat-009-the-release-renews-its
 
 ### Fixed
