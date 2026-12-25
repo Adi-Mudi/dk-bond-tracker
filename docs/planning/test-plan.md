@@ -323,7 +323,7 @@ ID, requirement, preconditions, inputs, steps, expected result, priority (P1 to 
 
 | Data | Where | Use |
 |---|---|---|
-| Reference data (the 12 sources) | `db/on-device`, `design/db/seed-data-plan.md` | every test with a database |
+| Reference data (the 13 sources) | `db/on-device`, `design/db/seed-data-plan.md` | every test with a database |
 | Rows made by each test | the test itself | L1, L3 |
 | Saved pages of the sources | `design/integration/fixtures/` | gateways, lookup, sync |
 | The 10-year heavy set (400 bonds, 30,000 monthly payments) | measured in `design/db/physical/P8_measured_baseline.md`, made by `tools/db-physical/p8_measure.py` | database speed |

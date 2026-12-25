@@ -9,7 +9,21 @@ from sources import problems
 
 FOUND = load_engines()
 WEBSITES = sorted(
-    ("acuite", "bse", "care", "cdsl", "crisil", "icra", "indiabondinfo", "indiaratings", "nsdl", "nse", "rbi", "sebi")
+    (
+        "acuite",
+        "bondcentral",
+        "bse",
+        "care",
+        "cdsl",
+        "crisil",
+        "icra",
+        "indiabondinfo",
+        "indiaratings",
+        "nsdl",
+        "nse",
+        "rbi",
+        "sebi",
+    )
 )
 
 

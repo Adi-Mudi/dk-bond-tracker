@@ -99,4 +99,4 @@ def test_the_engines_and_the_database_name_the_same_websites_in_the_same_order(t
     with closing(database.connect()) as conn:
         rows = conn.execute("SELECT source_code, priority_rank FROM data_source ORDER BY priority_rank").fetchall()
     assert rows == [(e.config.code, e.config.priority) for e in load_engines().ready.values()]
-    assert len(data_source_seed(CHANGELOG)) == 23
+    assert len(data_source_seed(CHANGELOG)) == 24

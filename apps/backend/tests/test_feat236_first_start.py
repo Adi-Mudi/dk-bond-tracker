@@ -217,9 +217,9 @@ def digest(path):
 
 def test_FEAT236_AC1_TC1_fresh_install(tmp_path):
     app = start(tmp_path)
-    assert count(tmp_path, "data_source") == 12
+    assert count(tmp_path, "data_source") == 13
     assert [r[0] for r in rows(tmp_path, "SELECT priority_rank FROM data_source ORDER BY priority_rank")] == list(
-        range(1, 13)
+        range(1, 14)
     )
     assert count(tmp_path, "app_settings") == 1
     assert len(rows(tmp_path, "SELECT install_key FROM app_settings")[0][0]) == 26
@@ -256,7 +256,7 @@ def test_FEAT236_AC2_TC3_second_start_writes_nothing_twice(tmp_path):
     start(tmp_path)
     assert [rows(tmp_path, f"SELECT * FROM {t} ORDER BY 1") for t in ("holding", "monthly_payment")] == owned  # noqa: S608 - names from this file
     assert (count(tmp_path, "data_source"), count(tmp_path, "app_settings"), count(tmp_path, "update_check")) == (
-        12,
+        13,
         1,
         1,
     )
@@ -269,11 +269,11 @@ def test_FEAT236_AC2_TC4_missing_starting_rows_are_written_again(tmp_path):
     db.execute("DROP TRIGGER IF EXISTS tr_data_source_bd_never")  # the test only: reference rows are never deleted
     kept = rows(tmp_path, "SELECT * FROM data_source WHERE priority_rank < 11 ORDER BY priority_rank")
     order = rows(tmp_path, "SELECT source_code, priority_rank FROM data_source ORDER BY priority_rank")
-    db.execute("DELETE FROM data_source WHERE priority_rank IN (11, 12)")
+    db.execute("DELETE FROM data_source WHERE priority_rank IN (12, 13)")
     db.commit()
     db.close()
     start(tmp_path)
-    assert (count(tmp_path, "data_source"), count(tmp_path, "app_settings")) == (12, 1)
+    assert (count(tmp_path, "data_source"), count(tmp_path, "app_settings")) == (13, 1)
     assert rows(tmp_path, "SELECT * FROM data_source WHERE priority_rank < 11 ORDER BY priority_rank") == kept
     assert rows(tmp_path, "SELECT source_code, priority_rank FROM data_source ORDER BY priority_rank") == order
 

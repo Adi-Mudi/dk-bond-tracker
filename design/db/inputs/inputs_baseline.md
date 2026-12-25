@@ -28,7 +28,7 @@
 | Data role | Holder | Decides |
 |---|---|---|
 | Data owner | **Developer** | approves requirements, the inputs baseline, the freeze, the merge, and the retention rules |
-| Data steward | **Developer** | value lists and reference data (the 12 data sources, enums), data-quality targets (§15) |
+| Data steward | **Developer** | value lists and reference data (the 13 data sources, enums), data-quality targets (§15) |
 | Data modeller | **db-claude lane (Claude)**, under the owner's approval | the model, keys, types and rules; proposes, never self-approves |
 | DBA | **n/a as a person**: on-device SQLite has no server. DBA duties are automated: `tools/db-changelog/migrate.py` (versioned, atomic upgrades), startup `quick_check` / `foreign_key_check`, pragmas (P5) | the owner approves every new schema version |
 
@@ -86,7 +86,7 @@ Domain Model (2.1), feature data needs (2.2), NFR (2.3), security flags (2.4), g
   - the device clock gives the local date ("today" rule, P4 §3);
   - bonds are held in whole units (DBC-33).
 - **Dependencies:**
-  - the 12 public data websites (read-only);
+  - the 13 public data websites (read-only);
   - Google Drive (backup, user-owned);
   - Android Keystore and file-based encryption;
   - contract v0.2.9.

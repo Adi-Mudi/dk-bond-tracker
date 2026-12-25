@@ -1,0 +1,63 @@
+{
+  "code": "bondcentral",
+  "name": "Bond Central",
+  "enabled": true,
+  "priority": 2,
+  "role": "facts",
+  "last_checked": "2026-12-25",
+  "base_url": "https://api.bondcentral.in",
+  "headers": {
+    "User-Agent": "DK Bond Alert (Android app)",
+    "Accept": "application/json"
+  },
+  "requests_per_minute": 30,
+  "not_found": { "status": 404, "text": "No securities found" },
+  "pages": {
+    "security": { "kind": "json", "path": "/securities/", "query": { "isin": "{isin}" } }
+  },
+  "fields": {
+    "securities": "security.data",
+    "isin": "isin",
+    "facts": "data",
+    "company": "issuer",
+    "bond_name": "security_name",
+    "series": "series_of_issue",
+    "kind": "security_class",
+    "description": "isin_description",
+    "secured": "secured_unsecured",
+    "face_value": "face_value",
+    "coupon_rate": "coupon_rate",
+    "interest_type": "interest_type",
+    "frequency": "frequency",
+    "first_interest_on": "first_interest_payment_date",
+    "next_interest_on": "next_scheduled_date",
+    "start_on": "allotment_date",
+    "maturity_on": "maturity_date",
+    "perpetual": "whether_bonds_are_perpetual_in_nature",
+    "rated": "rated_unrated",
+    "ratings": "ratings",
+    "rating_grade": "cra_rating",
+    "rating_agency": "credit_rating_agency_name",
+    "rating_outlook": "ratings_outlook",
+    "rated_on": "date_of_credit_rating",
+    "exchanges": "stock_exchanges",
+    "exchange": "stock_exchange",
+    "listing": "listing_status"
+  },
+  "tables": {
+    "exchanges": { "NATIONAL STOCK EXCHANGE": "NSE", "BOMBAY STOCK EXCHANGE": "BSE" }
+  },
+  "check": {
+    "isin": "INE053F09EO6",
+    "gives": ["ratings", "credit_day", "interest_on", "issuer_type"], "expect": {
+      "company": "INDIAN RAILWAY FINANCE CORPORATION LIMITED",
+      "face_value_minor": 100000000,
+      "coupon_percent": "10.04",
+      "payout_cycle": "halfYearly",
+      "maturity_on": "2027-06-07",
+      "secured": true,
+      "listing_status": "listed",
+      "unrated": false
+    }
+  }
+}

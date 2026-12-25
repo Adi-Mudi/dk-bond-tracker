@@ -2,6 +2,10 @@
 
 Contract changes are recorded here per contract-lock.
 
+## 0.6.0 — 2026-12-25 (CR-API-21, breaking for a strict reader)
+
+CR-API-21 (2026-12-25, the Developer: an alternative for NSDL India Bond Info, "yes, add"; FEAT-009): the shared type SourceCode has one more value, bondcentral (Bond Central, the 13th website). It appears in factSources of the lookup answer. No path, field, bound or error code changed. Marked breaking: a strict reader with the old list would refuse the new value. App and engine ship in one file, so no older reader exists.
+
 ## 0.6.0 — 2026-12-24 (CR-API-20, breaking for a strict reader)
 
 CR-API-20 (2026-12-24, the Developer: an unrated bond must be easy to see, and the next interest date; FEAT-009): the lookup answer has three more fields. unrated is true when a website says that no agency rates the bond, nextInterestDate is the next interest payment, nextInterestEstimated tells whether the engine worked the date out. No path, request field, bound or error code changed. Marked breaking after the check of GitHub (2026-12-25): the answer has new required fields and refuses unknown ones, so an older strict reader would refuse it. App and engine ship in one file, so no older reader exists.

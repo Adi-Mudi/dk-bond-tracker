@@ -105,3 +105,12 @@ def find_companies(
         if same:
             return sorted(same, key=lambda row: len(str(cell(row, config, name))))
     return []
+
+
+def issuer_type(kind: str, description: str) -> str | None:
+    words = f"{kind} {description}".upper().replace("-", " ")
+    if "SECURITISED" in words or "PASS THROUGH" in words:
+        return "sdi"
+    if "NON CONVERTIBLE" in words and "DEBENTURE" in words:
+        return "ncd"
+    return "corporate_bond" if "BOND" in words or "DEBENTURE" in words else None

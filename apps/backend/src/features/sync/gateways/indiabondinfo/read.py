@@ -3,7 +3,7 @@ from collections.abc import Iterator, Mapping
 from decimal import Decimal
 
 from backend.src.features.sync.gateways.config import SourceConfig
-from backend.src.features.sync.gateways.engine import Pages, cell, pick, rows
+from backend.src.features.sync.gateways.engine import Pages, cell, issuer_type, pick, rows
 from backend.src.features.sync.rules import (
     PayoutCycle,
     Rating,
@@ -75,15 +75,6 @@ def read_listing(pages: Pages, config: SourceConfig, description: str) -> tuple[
     names = {text(cell(row, config, "listing_exchange")) for row in rows(pages, config, "listings")}
     exchange = ", ".join(sorted(name for name in names if name)) or None
     return (status if status in ("listed", "unlisted") else "unknown"), exchange
-
-
-def issuer_type(kind: str, description: str) -> str | None:
-    words = f"{kind} {description}".upper().replace("-", " ")
-    if "SECURITISED" in words or "PASS THROUGH" in words:
-        return "sdi"
-    if "NON CONVERTIBLE" in words and "DEBENTURE" in words:
-        return "ncd"
-    return "corporate_bond" if "BOND" in words or "DEBENTURE" in words else None
 
 
 def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts:

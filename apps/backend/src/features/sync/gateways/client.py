@@ -24,6 +24,7 @@ __all__ = ["DEADLINE_S", "MAX_BYTES", "Answer", "Caller", "Deadline"]
 APPROVED_HOSTS = frozenset(
     {
         "www.indiabondinfo.nsdl.com",
+        "api.bondcentral.in",
         "nsdl.com",
         "www.nseindia.in",
         "nsearchives.nseindia.in",

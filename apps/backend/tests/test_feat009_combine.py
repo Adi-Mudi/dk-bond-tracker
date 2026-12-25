@@ -56,8 +56,8 @@ def everyone(**changed):
     return {name: bond(name) for name in FACTS + RATERS} | changed
 
 
-def test_FEAT009_the_twelve_websites_have_their_roles():
-    assert FACTS == ["indiabondinfo", "nsdl", "cdsl", "nse", "bse"]
+def test_FEAT009_the_thirteen_websites_have_their_roles():
+    assert FACTS == ["indiabondinfo", "bondcentral", "nsdl", "cdsl", "nse", "bse"]
     assert RATERS == ["crisil", "acuite", "icra", "care", "indiaratings"]
     assert NEWS == ["rbi", "sebi"]
 
@@ -67,7 +67,7 @@ def test_FEAT009_a_lookup_asks_the_ten_websites_with_bond_facts_and_gives_the_co
     assert service.look_up(ISIN).facts.company == "indiabondinfo Limited"
     assert sorted(asked) == sorted(FACTS + RATERS)
     assert {asked[name].company for name in FACTS} == {None}
-    assert {asked[name].company for name in RATERS} <= {"indiabondinfo Limited", "nsdl Limited"}
+    assert {asked[name].company for name in RATERS} <= {"indiabondinfo Limited", "bondcentral Limited", "nsdl Limited"}
 
 
 @pytest.mark.parametrize("name", FACTS + RATERS)
@@ -209,15 +209,15 @@ def test_FEAT009_a_page_of_another_bond_is_left_out_and_names_no_company():
     wrong = bond("indiabondinfo", isin="INE999X99999", company="Wrong Company Limited", secured=True)
     service, asked = joined(everyone(indiabondinfo=wrong))
     found = service.look_up(ISIN)
-    assert (found.facts.company, found.facts.secured) == ("nsdl Limited", None)
-    assert {asked[name].company for name in RATERS} == {"nsdl Limited"}
+    assert (found.facts.company, found.facts.secured) == ("bondcentral Limited", None)
+    assert {asked[name].company for name in RATERS} == {"bondcentral Limited"}
 
 
 def test_FEAT009_agencies_are_asked_while_the_naming_websites_hang(monkeypatch):
     monkeypatch.setattr(sync, "PATIENCE_S", 1.0)
     monkeypatch.setattr(sync, "NAMING_WAIT_S", 0.1)
     release = threading.Event()
-    hanging = dict.fromkeys(("indiabondinfo", "nsdl"), lambda: release.wait(10) and None)
+    hanging = dict.fromkeys(("indiabondinfo", "bondcentral", "nsdl"), lambda: release.wait(10) and None)
     service, asked = joined(everyone(**hanging))
     try:
         assert service.look_up(ISIN).facts.company == "cdsl Limited"
@@ -244,7 +244,7 @@ def test_FEAT009_between_agencies_the_newest_rating_wins():
 
 
 def test_FEAT009_agencies_get_the_name_from_another_website_when_the_naming_ones_have_none():
-    service, asked = joined(everyone(indiabondinfo=None, nsdl=None))
+    service, asked = joined(everyone(indiabondinfo=None, bondcentral=None, nsdl=None))
     found = service.look_up(ISIN)
     assert found.facts.company == "cdsl Limited"
     assert {asked[name].company for name in RATERS} == {"cdsl Limited"}

@@ -13,7 +13,7 @@ from backend.src.shared.errors import RateLimited, UpstreamFailed
 
 INDIA = dt.timezone(dt.timedelta(hours=5, minutes=30))
 REGISTER = "nsdl"
-NAMING = ("indiabondinfo", REGISTER)
+NAMING = ("indiabondinfo", "bondcentral", REGISTER)
 PATIENCE_S = 20.0
 NAMING_WAIT_S = 5.0
 

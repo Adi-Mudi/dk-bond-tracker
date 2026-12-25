@@ -39,7 +39,7 @@ Identifier strategy: every entity has a generated identifier, a ULID stored as 2
 | Entity | Table | Context | Kind | Definition (what it is) | Identifier · other unique keys |
 |---|---|---|---|---|---|
 | Issuer Company | `issuer_company` | A | entity | The company that issued a bond, identified by its NSDL issuer code (ISIN characters 4-7); at most one of its ISINs may be active at a time, and investment in it is capped by the company limit. | {id} · {issuer_code} |
-| Data Source | `data_source` | A | entity | One of the 12 websites bond details are fetched from; has a priority rank used when sources disagree. | {id} · {source_code} |
+| Data Source | `data_source` | A | entity | One of the 13 websites bond details are fetched from; has a priority rank used when sources disagree. | {id} · {source_code} |
 | Bond Instrument | `bond_instrument` | A | entity | The merged, trusted facts of one bond, identified by its ISIN; fetched, never typed by the user. | {id} · {isin} |
 | Instrument Change | `instrument_change` | A | history | One value of a Bond Instrument that changed at a refresh, with old value, new value and the reporting source. | {id} · {bond_instrument_id, changed_field, changed_at} |
 | Goal | `goal` | B | entity | A savings target over a date window that Bond Positions can be assigned to. | {id} · {goal_name, start_on, end_on} |

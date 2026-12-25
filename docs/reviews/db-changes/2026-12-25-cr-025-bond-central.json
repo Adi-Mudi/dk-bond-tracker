@@ -1,0 +1,28 @@
+{
+ "id": "CR-025",
+ "title": "Bond Central, the thirteenth website — database version 2",
+ "date": "2026-12-25",
+ "by": "Claude, for the Developer (PROVISIONAL)",
+ "feature": "FEAT-009",
+ "decision": "design/db/adr/0014-bond-central-backup-website.md",
+ "contract_change": "CR-API-21 (contract 0.6.0)",
+ "risk": "low: one more reference row; no table changes",
+ "changes": [
+  {
+   "what": "website bondcentral added as second choice; the order of the others moves by one",
+   "where": "db/on-device/v002/040_seed_reference.sql, tools/db-changelog/build_changelog.py"
+  },
+  {
+   "what": "requirements DS-01, DS-03, DS-04, DS-06 and DBC-13 name 13 websites",
+   "where": "docs/planning/"
+  }
+ ],
+ "why_no_new_version": "database version 2 is not released (feat holds version 1 only); a phone that has version 2 gets the row at the next start, because the first-start step writes missing websites",
+ "proof": [
+  "apps/backend/tests/test_database_upgrade.py",
+  "apps/backend/tests/test_feat236_first_start.py",
+  "tests/integration/test_p6_migrations.py",
+  "tools/db-changelog/build_changelog.py --check"
+ ],
+ "open": []
+}

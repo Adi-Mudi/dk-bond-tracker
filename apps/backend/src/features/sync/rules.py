@@ -14,7 +14,7 @@ FailureKind = Literal[
     "unreachable", "timeout", "server_error", "rate_limited", "blocked", "layout_changed", "config_error"
 ]
 
-RATES_ISSUES = ("indiabondinfo", "nsdl", "cdsl")
+RATES_ISSUES = ("indiabondinfo", "bondcentral", "nsdl", "cdsl")
 MERGED = (
     "company",
     "issuer_type",

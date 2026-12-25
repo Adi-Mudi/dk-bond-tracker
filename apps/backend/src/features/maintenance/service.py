@@ -58,7 +58,7 @@ def first_start(database: Database, clock: Callable[[], dt.datetime] | None = No
 
 
 def starting_rows(database: Database, now_ms: int) -> dict[str, int]:
-    """FR-001, FR-002: the 12 Data Sources, one App Settings row and one Update Check row, each only when missing."""
+    """FR-001, FR-002: the 13 Data Sources, one App Settings row and one Update Check row, each only when missing."""
     seed = repository.data_source_seed(database.changelog)
     with closing(database.connect()) as conn:
         conn.execute("BEGIN IMMEDIATE")

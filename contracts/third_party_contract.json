@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-third-party-contract-v1",
  "kind": "third_party_contract",
  "title": "DK Bond Tracker — Third-Party Contract (Stage 5)",
- "version": "1.1.0-dev.1+twelve-websites-one-folder-each",
+ "version": "1.1.0-dev.2+bond-central-added",
  "status": "revision 1.0.2 in progress (contract-upgrade batch 8) — 1.0.x SIGNED 2026-12-13; revision approval PROVISIONAL",
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
@@ -14,7 +14,7 @@
   "One-source rule (IR.2): POINTERS only to Security Plan SEC-03/05/11/13/14/15/18/19/20, IF-EXT-001..004 failure expectations, design/integration/fixtures (28 samples) — never restate those controls here",
   "This document OWNS only Stage-5 vendor tables that exist nowhere else (F-TP3-01..14)"
  ],
- "covers": "Single third-party contract document for all 14 vendors: rows (capability/owner/wrapper), per-vendor buy-vs-build, auth, version pins, data-sent field lists, sandbox policy, failure/monitor pointers, exit plans, wrapper-isolation rule, Level-1 output line. Provider-response JSON Schemas live in schemas/provider/ (F-TP3-11).",
+ "covers": "Single third-party contract document for all 16 vendors: rows (capability/owner/wrapper), per-vendor buy-vs-build, auth, version pins, data-sent field lists, sandbox policy, failure/monitor pointers, exit plans, wrapper-isolation rule, Level-1 output line. Provider-response JSON Schemas live in schemas/provider/ (F-TP3-11).",
  "sections": {
   "1_level_1": {
    "1_1_gate": "Stage 5 = YES (stage_selection.json stage_5_third_party, signed 2026-12-03; output line includes 'Stage 5 (Third-party)').",
@@ -41,9 +41,32 @@
      "criticality": "critical (Tier 2, core identity / update integrity)",
      "fallback": "degrade: last-known data kept, the other sources still merge, 502 fetchFailed with Retry in the app; breaker per host",
      "legal_basis": "no personal data sent (public ISIN / issuer query + browser headers only); no DPA needed; no storage at the vendor; no cross-border transfer of personal data",
-     "sla_support": "no SLA, no status page, no support desk for API users; contact = the site's published contact / grievance page, used only for persistent blocking; escalation: Developer; mitigation = 12 merged sources + last-known data (integration-outline S8-L1-1.3, 1.4)",
+     "sla_support": "no SLA, no status page, no support desk for API users; contact = the site's published contact / grievance page, used only for persistent blocking; escalation: Developer; mitigation = 13 merged sources + last-known data (integration-outline S8-L1-1.3, 1.4)",
      "supplier_assessment": "not applicable — receives no data beyond a public query and browser headers (integration-outline S8-L1-1.8)",
      "quota": "cost 0; no published limit — our own limit 60 calls per minute (source.json requests_per_minute, DS-05) and one call in flight per host",
+     "vendor_references": "public sources return no request id; fetch_run / source_snapshot keep data_source_id and fetched_at per value set (provenance, DS-06)"
+    },
+    {
+     "vendor": "Bond Central",
+     "domain": "https://bondcentral.in",
+     "capability": "Backup of NSDL India Bond Info: issuer, coupon, payment cycle, maturity, security, one rating or the word Unrated, listing of one ISIN",
+     "wrapper": "apps/backend/src/features/sync/gateways/bondcentral/ (source.json = addresses and limits, fetch.py, read.py, README.md = repair guide)",
+     "buy_vs_build": "Capability not a differentiator (public reference data) -> consume; our wrapper+normalize+cache is the build.",
+     "auth": "None — public GET + the real name of the app as User-Agent (SEC-05/transport)",
+     "version_pin": "Unversioned pages -> saved answers in apps/backend/tests/fixtures/bondcentral/ pin the layout; upgrade owner PM; re-verify on layout_changed (make source-check SOURCE=bondcentral)",
+     "data_sent": "ISIN query parameter + the name of the app as User-Agent. Nothing else leaves the system (SEC-05: ISIN query only).",
+     "exit_plan": "NSDL India Bond Info gives the same facts, the rating agencies the rating; the engine is switched off in its source.json.",
+     "docs_access": "https://bondcentral.in — live-verified 2026-12-25; run by the Online Bond Platform Providers Association, started by SEBI on 2025-02-27; no terms of use, no robots.txt and no permission found on the website",
+     "owner": "PM",
+     "operations_used": [
+      "https://api.bondcentral.in/securities/?isin={isin} (GET, json)"
+     ],
+     "criticality": "critical (Tier 2, core identity / update integrity)",
+     "fallback": "degrade: last-known data kept, the other sources still merge, 502 fetchFailed with Retry in the app; breaker per host",
+     "legal_basis": "no personal data sent (public ISIN / issuer query + browser headers only); no DPA needed; no storage at the vendor; no cross-border transfer of personal data",
+     "sla_support": "no SLA, no status page, no support desk for API users; contact = the site's published contact / grievance page, used only for persistent blocking; escalation: Developer; mitigation = 13 merged sources + last-known data (integration-outline S8-L1-1.3, 1.4)",
+     "supplier_assessment": "not applicable — receives no data beyond a public query and browser headers (integration-outline S8-L1-1.8)",
+     "quota": "cost 0; no published limit — our own limit 30 calls per minute (source.json requests_per_minute, DS-05) and one call in flight per host",
      "vendor_references": "public sources return no request id; fetch_run / source_snapshot keep data_source_id and fetched_at per value set (provenance, DS-06)"
     },
     {
@@ -65,7 +88,7 @@
      "criticality": "critical (Tier 2, core identity / update integrity)",
      "fallback": "degrade: last-known data kept, the other sources still merge, 502 fetchFailed with Retry in the app; breaker per host",
      "legal_basis": "no personal data sent (public ISIN / issuer query + browser headers only); no DPA needed; no storage at the vendor; no cross-border transfer of personal data",
-     "sla_support": "no SLA, no status page, no support desk for API users; contact = the site's published contact / grievance page, used only for persistent blocking; escalation: Developer; mitigation = 12 merged sources + last-known data (integration-outline S8-L1-1.3, 1.4)",
+     "sla_support": "no SLA, no status page, no support desk for API users; contact = the site's published contact / grievance page, used only for persistent blocking; escalation: Developer; mitigation = 13 merged sources + last-known data (integration-outline S8-L1-1.3, 1.4)",
      "supplier_assessment": "not applicable — receives no data beyond a public query and browser headers (integration-outline S8-L1-1.8)",
      "quota": "cost 0; no published limit — our own limit 30 calls per minute (source.json requests_per_minute, DS-05) and one call in flight per host",
      "vendor_references": "public sources return no request id; fetch_run / source_snapshot keep data_source_id and fetched_at per value set (provenance, DS-06)"
@@ -90,7 +113,7 @@
      "criticality": "critical (Tier 2, core identity / update integrity)",
      "fallback": "degrade: last-known data kept, the other sources still merge, 502 fetchFailed with Retry in the app; breaker per host",
      "legal_basis": "no personal data sent (public ISIN / issuer query + browser headers only); no DPA needed; no storage at the vendor; no cross-border transfer of personal data",
-     "sla_support": "no SLA, no status page, no support desk for API users; contact = the site's published contact / grievance page, used only for persistent blocking; escalation: Developer; mitigation = 12 merged sources + last-known data (integration-outline S8-L1-1.3, 1.4)",
+     "sla_support": "no SLA, no status page, no support desk for API users; contact = the site's published contact / grievance page, used only for persistent blocking; escalation: Developer; mitigation = 13 merged sources + last-known data (integration-outline S8-L1-1.3, 1.4)",
      "supplier_assessment": "not applicable — receives no data beyond a public query and browser headers (integration-outline S8-L1-1.8)",
      "quota": "cost 0; no published limit — our own limit 20 calls per minute (source.json requests_per_minute, DS-05) and one call in flight per host",
      "vendor_references": "public sources return no request id; fetch_run / source_snapshot keep data_source_id and fetched_at per value set (provenance, DS-06)"
@@ -114,7 +137,7 @@
      "criticality": "not critical (Tier 3)",
      "fallback": "degrade: last-known data kept, the other sources still merge, 502 fetchFailed with Retry in the app; breaker per host",
      "legal_basis": "no personal data sent (public ISIN / issuer query + browser headers only); no DPA needed; no storage at the vendor; no cross-border transfer of personal data",
-     "sla_support": "no SLA, no status page, no support desk for API users; contact = the site's published contact / grievance page, used only for persistent blocking; escalation: Developer; mitigation = 12 merged sources + last-known data (integration-outline S8-L1-1.3, 1.4)",
+     "sla_support": "no SLA, no status page, no support desk for API users; contact = the site's published contact / grievance page, used only for persistent blocking; escalation: Developer; mitigation = 13 merged sources + last-known data (integration-outline S8-L1-1.3, 1.4)",
      "supplier_assessment": "not applicable — receives no data beyond a public query and browser headers (integration-outline S8-L1-1.8)",
      "quota": "cost 0; no published limit — our own limit 30 calls per minute (source.json requests_per_minute, DS-05) and one call in flight per host",
      "vendor_references": "public sources return no request id; fetch_run / source_snapshot keep data_source_id and fetched_at per value set (provenance, DS-06)"
@@ -139,7 +162,7 @@
      "criticality": "not critical (Tier 3)",
      "fallback": "degrade: last-known data kept, the other sources still merge, 502 fetchFailed with Retry in the app; breaker per host",
      "legal_basis": "no personal data sent (public ISIN / issuer query + browser headers only); no DPA needed; no storage at the vendor; no cross-border transfer of personal data",
-     "sla_support": "no SLA, no status page, no support desk for API users; contact = the site's published contact / grievance page, used only for persistent blocking; escalation: Developer; mitigation = 12 merged sources + last-known data (integration-outline S8-L1-1.3, 1.4)",
+     "sla_support": "no SLA, no status page, no support desk for API users; contact = the site's published contact / grievance page, used only for persistent blocking; escalation: Developer; mitigation = 13 merged sources + last-known data (integration-outline S8-L1-1.3, 1.4)",
      "supplier_assessment": "not applicable — receives no data beyond a public query and browser headers (integration-outline S8-L1-1.8)",
      "quota": "cost 0; no published limit — our own limit 30 calls per minute (source.json requests_per_minute, DS-05) and one call in flight per host",
      "vendor_references": "public sources return no request id; fetch_run / source_snapshot keep data_source_id and fetched_at per value set (provenance, DS-06)"
@@ -164,7 +187,7 @@
      "criticality": "not critical (Tier 3)",
      "fallback": "degrade: last-known data kept, the other sources still merge, 502 fetchFailed with Retry in the app; breaker per host",
      "legal_basis": "no personal data sent (public ISIN / issuer query + browser headers only); no DPA needed; no storage at the vendor; no cross-border transfer of personal data",
-     "sla_support": "no SLA, no status page, no support desk for API users; contact = the site's published contact / grievance page, used only for persistent blocking; escalation: Developer; mitigation = 12 merged sources + last-known data (integration-outline S8-L1-1.3, 1.4)",
+     "sla_support": "no SLA, no status page, no support desk for API users; contact = the site's published contact / grievance page, used only for persistent blocking; escalation: Developer; mitigation = 13 merged sources + last-known data (integration-outline S8-L1-1.3, 1.4)",
      "supplier_assessment": "not applicable — receives no data beyond a public query and browser headers (integration-outline S8-L1-1.8)",
      "quota": "cost 0; no published limit — our own limit 30 calls per minute (source.json requests_per_minute, DS-05) and one call in flight per host",
      "vendor_references": "public sources return no request id; fetch_run / source_snapshot keep data_source_id and fetched_at per value set (provenance, DS-06)"
@@ -189,7 +212,7 @@
      "criticality": "not critical (Tier 3)",
      "fallback": "degrade: last-known data kept, the other sources still merge, 502 fetchFailed with Retry in the app; breaker per host",
      "legal_basis": "no personal data sent (public ISIN / issuer query + browser headers only); no DPA needed; no storage at the vendor; no cross-border transfer of personal data",
-     "sla_support": "no SLA, no status page, no support desk for API users; contact = the site's published contact / grievance page, used only for persistent blocking; escalation: Developer; mitigation = 12 merged sources + last-known data (integration-outline S8-L1-1.3, 1.4)",
+     "sla_support": "no SLA, no status page, no support desk for API users; contact = the site's published contact / grievance page, used only for persistent blocking; escalation: Developer; mitigation = 13 merged sources + last-known data (integration-outline S8-L1-1.3, 1.4)",
      "supplier_assessment": "not applicable — receives no data beyond a public query and browser headers (integration-outline S8-L1-1.8)",
      "quota": "cost 0; no published limit — our own limit 30 calls per minute (source.json requests_per_minute, DS-05) and one call in flight per host",
      "vendor_references": "public sources return no request id; fetch_run / source_snapshot keep data_source_id and fetched_at per value set (provenance, DS-06)"
@@ -213,7 +236,7 @@
      "criticality": "not critical (Tier 3)",
      "fallback": "degrade: last-known data kept, the other sources still merge, 502 fetchFailed with Retry in the app; breaker per host",
      "legal_basis": "no personal data sent (public ISIN / issuer query + browser headers only); no DPA needed; no storage at the vendor; no cross-border transfer of personal data",
-     "sla_support": "no SLA, no status page, no support desk for API users; contact = the site's published contact / grievance page, used only for persistent blocking; escalation: Developer; mitigation = 12 merged sources + last-known data (integration-outline S8-L1-1.3, 1.4)",
+     "sla_support": "no SLA, no status page, no support desk for API users; contact = the site's published contact / grievance page, used only for persistent blocking; escalation: Developer; mitigation = 13 merged sources + last-known data (integration-outline S8-L1-1.3, 1.4)",
      "supplier_assessment": "not applicable — receives no data beyond a public query and browser headers (integration-outline S8-L1-1.8)",
      "quota": "cost 0; no published limit — our own limit 30 calls per minute (source.json requests_per_minute, DS-05) and one call in flight per host",
      "vendor_references": "public sources return no request id; fetch_run / source_snapshot keep data_source_id and fetched_at per value set (provenance, DS-06)"
@@ -238,7 +261,7 @@
      "criticality": "not critical (Tier 3)",
      "fallback": "degrade: last-known data kept, the other sources still merge, 502 fetchFailed with Retry in the app; breaker per host",
      "legal_basis": "no personal data sent (public ISIN / issuer query + browser headers only); no DPA needed; no storage at the vendor; no cross-border transfer of personal data",
-     "sla_support": "no SLA, no status page, no support desk for API users; contact = the site's published contact / grievance page, used only for persistent blocking; escalation: Developer; mitigation = 12 merged sources + last-known data (integration-outline S8-L1-1.3, 1.4)",
+     "sla_support": "no SLA, no status page, no support desk for API users; contact = the site's published contact / grievance page, used only for persistent blocking; escalation: Developer; mitigation = 13 merged sources + last-known data (integration-outline S8-L1-1.3, 1.4)",
      "supplier_assessment": "not applicable — receives no data beyond a public query and browser headers (integration-outline S8-L1-1.8)",
      "quota": "cost 0; no published limit — our own limit 30 calls per minute (source.json requests_per_minute, DS-05) and one call in flight per host",
      "vendor_references": "public sources return no request id; fetch_run / source_snapshot keep data_source_id and fetched_at per value set (provenance, DS-06)"
@@ -264,7 +287,7 @@
      "criticality": "not critical (Tier 3)",
      "fallback": "degrade: last-known data kept, the other sources still merge, 502 fetchFailed with Retry in the app; breaker per host",
      "legal_basis": "no personal data sent (public ISIN / issuer query + browser headers only); no DPA needed; no storage at the vendor; no cross-border transfer of personal data",
-     "sla_support": "no SLA, no status page, no support desk for API users; contact = the site's published contact / grievance page, used only for persistent blocking; escalation: Developer; mitigation = 12 merged sources + last-known data (integration-outline S8-L1-1.3, 1.4)",
+     "sla_support": "no SLA, no status page, no support desk for API users; contact = the site's published contact / grievance page, used only for persistent blocking; escalation: Developer; mitigation = 13 merged sources + last-known data (integration-outline S8-L1-1.3, 1.4)",
      "supplier_assessment": "not applicable — receives no data beyond a public query and browser headers (integration-outline S8-L1-1.8)",
      "quota": "cost 0; no published limit — our own limit 30 calls per minute (source.json requests_per_minute, DS-05) and one call in flight per host",
      "vendor_references": "public sources return no request id; fetch_run / source_snapshot keep data_source_id and fetched_at per value set (provenance, DS-06)"
@@ -289,7 +312,7 @@
      "criticality": "not critical (Tier 3)",
      "fallback": "degrade: last-known data kept, the other sources still merge, 502 fetchFailed with Retry in the app; breaker per host",
      "legal_basis": "no personal data sent (public ISIN / issuer query + browser headers only); no DPA needed; no storage at the vendor; no cross-border transfer of personal data",
-     "sla_support": "no SLA, no status page, no support desk for API users; contact = the site's published contact / grievance page, used only for persistent blocking; escalation: Developer; mitigation = 12 merged sources + last-known data (integration-outline S8-L1-1.3, 1.4)",
+     "sla_support": "no SLA, no status page, no support desk for API users; contact = the site's published contact / grievance page, used only for persistent blocking; escalation: Developer; mitigation = 13 merged sources + last-known data (integration-outline S8-L1-1.3, 1.4)",
      "supplier_assessment": "not applicable — receives no data beyond a public query and browser headers (integration-outline S8-L1-1.8)",
      "quota": "cost 0; no published limit — our own limit 10 calls per minute (source.json requests_per_minute, DS-05) and one call in flight per host",
      "vendor_references": "public sources return no request id; fetch_run / source_snapshot keep data_source_id and fetched_at per value set (provenance, DS-06)"
@@ -313,7 +336,7 @@
      "criticality": "not critical (Tier 3)",
      "fallback": "degrade: last-known data kept, the other sources still merge, 502 fetchFailed with Retry in the app; breaker per host",
      "legal_basis": "no personal data sent (public ISIN / issuer query + browser headers only); no DPA needed; no storage at the vendor; no cross-border transfer of personal data",
-     "sla_support": "no SLA, no status page, no support desk for API users; contact = the site's published contact / grievance page, used only for persistent blocking; escalation: Developer; mitigation = 12 merged sources + last-known data (integration-outline S8-L1-1.3, 1.4)",
+     "sla_support": "no SLA, no status page, no support desk for API users; contact = the site's published contact / grievance page, used only for persistent blocking; escalation: Developer; mitigation = 13 merged sources + last-known data (integration-outline S8-L1-1.3, 1.4)",
      "supplier_assessment": "not applicable — receives no data beyond a public query and browser headers (integration-outline S8-L1-1.8)",
      "quota": "cost 0; no published limit — our own limit 10 calls per minute (source.json requests_per_minute, DS-05) and one call in flight per host",
      "vendor_references": "public sources return no request id; fetch_run / source_snapshot keep data_source_id and fetched_at per value set (provenance, DS-06)"
@@ -404,7 +427,7 @@
    "1_6_compliance_scope": "No payments (no card data, PCI DSS out of scope) and no SMS (no OTP, no DLT registration) exist in version 1; the only send path is the owner's own Gmail (gmail.send scope). Re-open if a payment or SMS vendor is added.",
    "1_7_criticality_rule": "Each row has criticality (tier rule of integration-outline S8-L1-1.5: Tier 1 confidential data crosses, Tier 2 core feature or integrity depends on it, Tier 3 the rest) and fallback (degrade / queue for later; no secondary vendor needed because 11 sources are merged). Circuit breaker ON per host (integration-detail S8-L2-3.3).",
    "2_6_operations_rule": "operations_used in each row is the complete list of vendor endpoints the engine calls; the shared outbound client refuses any other host (allow-list, integration-detail S8-L2-3.17). A new endpoint or host needs a change to this contract first. Engine-scoped: calls made by the app shell are listed only where the shell makes them — the Google consent page (system browser) and the APK download URL that updateCheck returns (GitHub release asset, opened by the shell / browser, never fetched by the engine).",
-   "1_11_output_line_2026_12": "Vendors: 15 (12 data sources + GitHub Releases + Google OAuth / Gmail API; Google Drive recorded, off until the proofs of SEC-P7 pass), auth: none for public GETs / OAuth 2.0 + PKCE for Google, wrapper: one gateway per vendor in apps/backend/src (shared RSS adapter, one Google wrapper), exit: per row, fallback: degrade (last-known data) / queue (feedback outbox), DPA: not needed (owner's own Google account; no personal data to other vendors)",
+   "1_11_output_line_2026_12": "Vendors: 16 (13 data sources + GitHub Releases + Google OAuth / Gmail API; Google Drive recorded, off until the proofs of SEC-P7 pass), auth: none for public GETs / OAuth 2.0 + PKCE for Google, wrapper: one gateway per vendor in apps/backend/src (shared RSS adapter, one Google wrapper), exit: per row, fallback: degrade (last-known data) / queue (feedback outbox), DPA: not needed (owner's own Google account; no personal data to other vendors)",
    "1_11_output_line_current_note": "Superseded by 1_11_output_line_2026_12 (the signed line names the legacy wrappers; kept as the signed record)."
   },
   "2_level_2": {
