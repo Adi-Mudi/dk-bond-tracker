@@ -88,6 +88,10 @@ class Round:
                 if company:
                     self._send(self._raters, Subject(self._isin, company))
                     self._raters = []
+            for name in self._waiting.values():
+                log.event(
+                    "source_blocked", source=self._engines[name].config.code, reason="no answer in time, left out"
+                )
             return self._outcomes
         finally:
             self._deadline.closed = True

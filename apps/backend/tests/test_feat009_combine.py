@@ -123,6 +123,20 @@ def test_FEAT009_a_silent_website_does_not_hold_the_answer(monkeypatch):
         release.set()
 
 
+def test_FEAT009_XC15_TC149_a_website_that_is_left_out_is_named_in_the_log(monkeypatch, log_lines):
+    monkeypatch.setattr(sync, "PATIENCE_S", 0.3)
+    silent = threading.Event()
+    service, _ = joined(everyone(acuite=lambda: silent.wait(5) and None))
+    try:
+        assert service.look_up(ISIN)
+    finally:
+        silent.set()
+    warnings = [json.loads(line) for line in log_lines().splitlines() if "source_blocked" in line]
+    assert [(row["level"], row["source"], row["reason"]) for row in warnings] == [
+        ("WARNING", "acuite", "no answer in time, left out")
+    ]
+
+
 def test_FEAT009_websites_are_asked_at_the_same_time():
     together = threading.Barrier(len(FACTS), timeout=5)
 
