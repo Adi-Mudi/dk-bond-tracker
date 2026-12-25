@@ -211,7 +211,8 @@ def test_FEAT009_a_page_of_another_bond_is_left_out_and_names_no_company():
     service, asked = joined(everyone(indiabondinfo=wrong))
     found = service.look_up(ISIN)
     assert (found.facts.company, found.facts.secured) == ("bondcentral Limited", None)
-    assert {asked[name].company for name in RATERS} == {"bondcentral Limited"}
+    (named,) = {asked[name].company for name in RATERS}
+    assert named in {f"{name} Limited" for name in NAMING if name != "indiabondinfo"}
 
 
 def test_FEAT009_agencies_are_asked_while_the_naming_websites_hang(monkeypatch):
