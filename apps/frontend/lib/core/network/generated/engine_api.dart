@@ -2,7 +2,7 @@
 // dart format off
 import 'package:app/core/network/api_client.dart';
 
-const contractVersion = '0.6.0-dev.3+agencies-differ';
+const contractVersion = '0.6.0+agencies-differ';
 
 /// All operations of the engine.
 class EngineApi {
