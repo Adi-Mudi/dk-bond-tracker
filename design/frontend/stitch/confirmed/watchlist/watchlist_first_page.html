@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Watchlist: ledger first, form after +</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px;background:#e3e8ee;color:#18212C;font:15px/1.45 Inter,system-ui,sans-serif}
+h1{font-size:23px;margin:0 0 4px}h2{font-size:18px;margin:0}p{margin:3px 0 12px;color:#525F70}
+.g{display:grid;grid-template-columns:repeat(auto-fit,340px);gap:26px;justify-content:center}
+section>p{min-height:66px}
+.ph{position:relative;height:640px;background:#EFF2F5;border:7px solid #18212C;border-radius:30px;overflow:hidden;display:flex;flex-direction:column}
+.bar{height:54px;background:#fff;border-bottom:1px solid #CFD7E2;display:flex;align-items:center;padding:0 14px;font-weight:600;font-size:18px;color:#28595B}
+.bar i{margin-left:auto;font-style:normal;letter-spacing:9px;color:#525F70;font-size:16px}
+.tabs{display:flex;padding:5px 14px;border-bottom:1px solid #CFD7E2}.tabs button{flex:1;height:46px;border:0;border-radius:10px;background:none;font:600 13px inherit;font-family:inherit;color:#525F70;cursor:pointer}.tabs .on{background:#28595B;color:#fff}
+.pg{flex:1;overflow:auto;padding:14px}
+.card{background:#fff;border:1px solid #CFD7E2;border-radius:12px;padding:12px;margin-bottom:10px}.card b{display:block}.card small{color:#525F70}
+.pill{float:right;font-size:12px;font-weight:600;color:#28614E;background:#E6F4EA;border-radius:20px;padding:2px 9px}
+.f label{display:block;font-size:12px;color:#525F70;margin:9px 0 3px}.in{height:44px;border:1px solid #CFD7E2;border-radius:10px;background:#F8FAFC;display:flex;align-items:center;padding:0 11px}
+input.in{width:0;font:inherit;color:inherit;text-transform:uppercase}[data-s]{pointer-events:none}.row{display:flex;gap:8px}.row .in{flex:1}.row span{background:#28595B;color:#fff;border-radius:10px;padding:0 16px;display:flex;align-items:center;font-weight:600}
+.nav{height:58px;background:#fff;border-top:1px solid #CFD7E2;display:flex}.nav button{flex:1;border:0;background:none;font:600 11px inherit;font-family:inherit;color:#525F70;cursor:pointer}.nav .on{color:#28595B;box-shadow:inset 0 3px #28595B}
+.fab{position:absolute;right:14px;bottom:74px;width:56px;height:56px;border-radius:50%;border:0;background:#28595B;color:#fff;font-size:30px;line-height:1;cursor:pointer;box-shadow:0 3px 9px #18212c55;z-index:3}
+.menu{position:absolute;right:14px;bottom:140px;display:flex;flex-direction:column;gap:9px;align-items:flex-end;z-index:3}.menu button{border:0;border-radius:24px;height:48px;padding:0 20px;background:#fff;color:#28595B;font:600 15px inherit;font-family:inherit;box-shadow:0 3px 9px #18212c44;cursor:pointer}
+.dim{position:absolute;inset:0;background:#18212c55;z-index:2}
+.back{border:0;background:none;font:600 14px inherit;font-family:inherit;color:#28595B;padding:8px 0;cursor:pointer;min-height:44px}
+.other{color:#525F70;text-align:center;padding-top:150px}
+button:focus-visible{outline:3px solid #FFC233}
+</style></head><body>
+<h1>Watchlist: the ledger first, the form after +</h1>
+<p>The first phone works: tap <b>+</b>, the tabs, and the menu at the bottom. The three others show each step. The bonds are examples only.</p>
+<div class="g">
+<section><h2>Try it here</h2><p>Type something in the ISIN field, tap LEDGER, then ADD FORM: your text is still there.</p><div class="ph" data-live></div></section>
+<section><h2>1 · Watchlist opens</h2><p>Only the ledger. No tabs, no form. Every time you come to Watchlist it starts here.</p><div class="ph" data-s="000"></div></section>
+<section><h2>2 · You tap +</h2><p>The form opens. ADD FORM and LEDGER are on top.</p><div class="ph" data-s="110"></div></section>
+<section><h2>3 · You tap LEDGER</h2><p>The ledger shows, and both tabs stay. Tap ADD FORM to go back to the form and search again.</p><div class="ph" data-s="100"></div></section>
+</div>
+<script>
+const L=`<div class="card"><span class="pill">Watching</span><b>Example Finance Limited</b><small>9.60 % · matures 12 Mar 2029</small></div><div class="card"><span class="pill">Watching</span><b>Example Power Limited</b><small>8.90 % · matures 4 Aug 2028</small></div><div class="card"><span class="pill">Watching</span><b>Example Housing Limited</b><small>9.15 % · matures 21 Jan 2030</small></div>`;
+const F=v=>`<div class="card f"><b>Add Bond to Watchlist</b><label>ISIN</label><div class="row"><input class="in" value="${v}" placeholder="INE…" aria-label="ISIN"><span>Fetch</span></div><label>Company</label><div class="in">—</div><label>Rating</label><div class="in">—</div><label>Interest rate</label><div class="in">—</div><label>Maturity date</label><div class="in">—</div></div>`;
+const N=["Dashboard","Portfolio","Watchlist","Goals","More"];
+document.querySelectorAll(".ph").forEach(p=>{const q=p.dataset.s||"000",s={page:"Watchlist",tabs:q[0]=="1",form:q[1]=="1",isin:""};
+const draw=()=>{const w=s.page=="Watchlist",tabs=w&&s.tabs;
+p.innerHTML=`<div class="bar">DK Bond Alert<i>⌕↻♤</i></div>`+(tabs?`<div class="tabs"><button data-a="form" class="${s.form?"on":""}">ADD FORM</button><button data-a="ledger" class="${s.form?"":"on"}">LEDGER</button></div>`:"")+
+`<div class="pg">${!w?`<div class="other">${s.page}<br>Tap Watchlist to go back</div>`:s.form?F(s.isin):L}</div>`+
+(tabs||s.page=="More"||s.page=="Goals"?"":`<button class="fab" data-a="plus" aria-label="Add bond">+</button>`)+
+`<div class="nav">${N.map(n=>`<button data-n="${n}" class="${n==s.page?"on":""}">${n}</button>`).join("")}</div>`;
+if(p.dataset.s)p.inert=true};
+p.oninput=e=>{s.isin=e.target.value.replace(/[^a-z0-9]/gi,"").toUpperCase()};
+p.onclick=e=>{const t=e.target.closest("[data-a],[data-n]");if(!t)return;
+if(t.dataset.n){s.page=t.dataset.n;s.form=s.tabs=false}else{s.page="Watchlist";s.tabs=true;s.form=t.dataset.a!="ledger"}draw()};draw()});
+</script></body></html>

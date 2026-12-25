@@ -126,6 +126,7 @@ Future<void> openAddForm(
   Future<bool> Function()? connected,
   TextScaler? letters,
   bool? still,
+  VoidCallback? beforeAdd,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -150,7 +151,8 @@ Future<void> openAddForm(
   await tester.pumpAndSettle();
   await tester.tap(find.text('Watchlist').last);
   await tester.pumpAndSettle();
-  await tester.tap(find.text('ADD FORM'));
+  beforeAdd?.call();
+  await tester.tap(find.byType(FloatingActionButton));
   await tester.pumpAndSettle();
 }
 
@@ -631,6 +633,8 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Watchlist').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
     expect(find.text(foundLabel), findsOneWidget);
     expect(engine.lookups, 1);

@@ -141,14 +141,3 @@ class IsinLookupController extends Notifier<LookupView> {
 final isinLookupProvider = NotifierProvider<IsinLookupController, LookupView>(
   IsinLookupController.new,
 );
-
-class AddFormController extends Notifier<bool> {
-  @override
-  bool build() => false;
-
-  void show({required bool form}) => state = form;
-}
-
-final addFormProvider = NotifierProvider<AddFormController, bool>(
-  AddFormController.new,
-);

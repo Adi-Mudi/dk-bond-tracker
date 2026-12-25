@@ -26,7 +26,9 @@ def spec_cases(fid):
     """The test cases of the feature's spec (docs/specs/FEAT-NNN.md §8), or the note that the spec comes in the feature loop."""
     p = Path(__file__).resolve().parents[3] / "docs/specs" / f"{fid}.md"
     if not p.exists():
-        return "— (written with the feature spec)"
+        own = "".join(t.read_text(encoding="utf-8") for t in (P("apps/frontend/test")).rglob(f"{fid.replace('-', '').lower()}_*.dart"))
+        ids = [int(n) for n in re.findall(r"\bTC-(\d+)", own)]
+        return f"{fid}.TC-{min(ids)} … TC-{max(ids)} (size S: in the tests)" if ids else "— (written with the feature spec)"
     ids = [int(n) for n in re.findall(r"^\| " + re.escape(fid) + r"\.TC-(\d+) \|", p.read_text(encoding="utf-8"), re.M)]
     return f"{fid}.TC-{min(ids)} … TC-{max(ids)} (docs/specs/{fid}.md §8)" if ids else "— (written with the feature spec)"
 
