@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude); the look and the movement were chosen by the Developer step by step |
 | Outline approval | the Developer, 2026-12-25 (final design 6 locked; specification asked for the same day) |
 | Reviewer | pending |
-| Content hash | f8a6da0377673eb6313e9d1f84d5e18fed05d5426ede174a4f9323f83b59b28f |
+| Content hash | 03ef072ca3476eab163b8d8948000f98ee608cd385afe0f5ca4d32eaf3863265 |
 
 ## 1. Goal and non-goals
 
@@ -275,7 +275,7 @@ Every automated case carries its number in the name of the test. The test data i
 | FEAT-001.TC-28 | XC-4 | positive | a phone with TalkBack on | 1. Move through the bar from left to right | each icon is read with its name and state | manual | regression · manual only | scheduled |
 | FEAT-001.TC-29 | XC-5 | boundary | the app is open | 1. Count the pictures of 30 seconds | at most 42 | widget | feature · automated | critical |
 | FEAT-001.TC-30 | XC-5 | boundary | the real app on the phone | 1. Measure the processor for one minute without a touch | at most 3 % of one core | manual | regression · manual only | scheduled |
-| FEAT-001.TC-31 | XC-5 | negative | a round runs on a busy phone | 1. Skip steps past the last one | the round ends and the rest starts | unit | feature · automated | critical |
+| FEAT-001.TC-31 | XC-5 | negative | a round runs on a busy phone | 1. Skip steps past the last one | the round ends and the rest starts | widget | feature · automated | critical |
 
 ### Coverage per criterion
 

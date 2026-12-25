@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/glass_title.dart';
 import 'package:app/l10n/app_localizations.dart';
@@ -266,12 +268,51 @@ void main() {
     },
   );
 
-  test(
+  testWidgets(
     'FEAT-001 TC-31: a busy phone that skips ticks still ends the round',
-    () {
-      expect(TitleMove.stepAt(39), 39);
-      expect(TitleMove.stepAt(40), TitleMove.steps);
-      expect(TitleMove.stepAt(57), TitleMove.steps);
+    (tester) async {
+      await runZoned(
+        () async {
+          await show(tester);
+          await tester.pump();
+          for (var i = 0; i < 14; i++) {
+            await after(tester, 70);
+          }
+          expect(letters(tester), open);
+          await tester.binding.delayed(const Duration(milliseconds: 700));
+          expect(tester.binding.hasScheduledFrame, isFalse);
+          await after(tester, 26500);
+          await after(tester, 600);
+          expect(letters(tester), isNot(open));
+        },
+        zoneSpecification: ZoneSpecification(
+          createPeriodicTimer: (self, parent, zone, period, call) =>
+              _BusyTimer(parent, zone, period, call),
+        ),
+      );
     },
   );
+}
+
+/// Counts three ticks for each one that comes, so step 40 is never hit exactly.
+class _BusyTimer implements Timer {
+  _BusyTimer(
+    ZoneDelegate parent,
+    Zone zone,
+    Duration period,
+    void Function(Timer) call,
+  ) {
+    _timer = parent.createPeriodicTimer(zone, period, (_) => call(this));
+  }
+
+  late final Timer _timer;
+
+  @override
+  int get tick => _timer.tick * 3;
+
+  @override
+  bool get isActive => _timer.isActive;
+
+  @override
+  void cancel() => _timer.cancel();
 }

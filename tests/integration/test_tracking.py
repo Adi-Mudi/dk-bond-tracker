@@ -186,8 +186,11 @@ class Tracking(unittest.TestCase):
         self.assertIn("FEAT-902 has size S: its criterion belongs in its row", self.found(start))
 
     def test_a_contract_or_database_change_is_never_small(self):
-        for name in ("contracts/openapi.yaml", "db/on-device/2.sql"):
-            self.assertIn("give it size M or L", tracking.record_gap("FEAT-902", [name, tracking.MATRIX], {"FEAT-902"}))
+        for name in ("contracts/openapi.yaml", "contracts/schemas/a.json", "db/on-device/2.sql"):
+            for new in (True, False):
+                found = tracking.record_gap("FEAT-902", [name, tracking.MATRIX], {"FEAT-902"}, new)
+                self.assertIn("give it size M or L", found)
+        self.assertEqual(tracking.record_gap("FEAT-901", ["contracts/openapi.yaml"], {"FEAT-902"}, False), "")
         start = self.small_feature("db/on-device/2.sql")
         self.commit("feat(watchlist): FEAT-902 the ledger opens first")
         self.assertIn("give it size M or L and a spec", self.found(start))
