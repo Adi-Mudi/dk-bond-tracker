@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-layer-contract-v1",
  "kind": "layer_contract",
  "title": "DK Bond Tracker — Level 2: Internal Layer Contract",
- "version": "1.2.5-dev.2+bond-central-added",
+ "version": "1.2.5-dev.3+seventeen-websites",
  "status": "frozen — SIGNED 2026-12-13",
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
@@ -1447,7 +1447,7 @@
       ],
       "transaction": "the import: one write transaction over bonds.new.db with the count and paise check before COMMIT; the starting rows: data_source seed by INSERT … ON CONFLICT (source_code) DO NOTHING, app_settings and update_check by INSERT … WHERE NOT EXISTS inside BEGIN IMMEDIATE; no outside call",
       "side_effects": [
-       "calls the legacy import, SyncService (seed the 13 Data Sources), SettingsService (default settings), AboutService (update_check row)",
+       "calls the legacy import, SyncService (seed the 17 Data Sources), SettingsService (default settings), AboutService (update_check row)",
        "files: deletes a left-over bonds.new.db, renames bonds.db to legacy-bonds.db and bonds.new.db to bonds.db (a second start finishes a half-done rename)",
        "removes every old Google key (gmail_*) from legacy-bonds.db with secure_delete and VACUUM",
        "writes one Alert per old row that does not fit (FR-006) and one per bought bond brought over as a Watchlist Entry for a missing detail (FR-007)",

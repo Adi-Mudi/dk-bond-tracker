@@ -1,0 +1,65 @@
+{
+  "code": "indiabonds",
+  "name": "India Bonds",
+  "enabled": true,
+  "priority": 3,
+  "role": "facts",
+  "last_checked": "2026-12-25",
+  "base_url": "https://www.indiabonds.com",
+  "headers": {
+    "User-Agent": "DK Bond Alert (Android app)",
+    "Accept": "application/json, text/html"
+  },
+  "requests_per_minute": 30,
+  "pages": {
+    "search": {
+      "kind": "json",
+      "path": "/matching-securities/",
+      "query": {
+        "search": "{isin}",
+        "is_issuer": "false"
+      }
+    },
+    "bond": {
+      "kind": "html",
+      "path": "/bond-directory/{name}/"
+    }
+  },
+  "fields": {
+    "found": "search.object_list",
+    "page_name": "slug",
+    "sign_in": "To see more details about the bond",
+    "isin": "isin-number",
+    "title_class": "info-title-bd",
+    "value_class": "info-value-bd",
+    "small_class": "info-sub-value-bd",
+    "description_class": "bond-isin-description",
+    "essentials": "Essentials",
+    "company": "Issuer Details",
+    "coupon": "Coupon Rate (Returns)",
+    "frequency": "Interest Payment Frequency",
+    "ends_in": "Maturity after",
+    "ends_on": "Maturity Date",
+    "next_interest_on": "Next Interest Payment Date",
+    "start_on": "Allotment Date",
+    "face_value": "Face Value",
+    "kind": "Security class",
+    "listing": "Listing details",
+    "listed": "Yes",
+    "agencies": "rating_change",
+    "agency_block": "#-cre-div",
+    "rating_label": "Credit Rating",
+    "outlook_label": "Credit Outlook"
+  },
+  "tables": {},
+  "check": {
+    "isin": "INE05F407EC8",
+    "gives": ["ratings", "company"], "expect": {
+      "coupon_percent": "10.25",
+      "payout_cycle": "monthly",
+      "secured": true,
+      "face_value_minor": 1000000,
+      "maturity_on": "2029-03-25"
+    }
+  }
+}

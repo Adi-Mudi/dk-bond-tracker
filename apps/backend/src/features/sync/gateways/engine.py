@@ -37,6 +37,9 @@ class Session:
         answer = self.get(page, **values)
         return None if answer is None else answer.body.decode("utf-8-sig", "replace")
 
+    def block(self, reason: str) -> None:
+        self._caller.block(self.config, reason)
+
 
 Fetch = Callable[[Subject, Session], Pages | None]
 Read = Callable[[Pages, Subject, SourceConfig], SourceFacts | None]

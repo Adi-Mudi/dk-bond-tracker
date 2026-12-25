@@ -18,3 +18,4 @@ Format: context → options → decision → consequences. Numbered `NNNN-topic.
 Other decisions are recorded with date and decider in the stage records (L0 D1–D5, C1–C7; P0–P7).
 - [ADR-0013](0013-twelve-websites-and-payment-cycles.md) — Twelve websites, two more payment cycles, database version 2 (CR-024)
 - [ADR-0014](0014-bond-central-backup-website.md) — Bond Central, the backup of NSDL India Bond Info (CR-025)
+- [ADR-0015](0015-four-more-websites.md) — India Bonds, Grip, EZBond and GoldenPi (CR-026)

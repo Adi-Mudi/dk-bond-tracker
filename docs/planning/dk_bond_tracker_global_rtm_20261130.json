@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_rtm_20261130",
  "kind": "global_rtm",
  "title": "DK Bond Tracker — Global RTM (single traceability matrix)",
- "version": "1.5.1-dev.1+twelve-websites",
+ "version": "1.5.1-dev.2+seventeen-websites",
  "status": "draft",
  "project": "dk-bond-tracker",
  "source": "docs/planning/dk_bond_tracker_global_prd_20261130.json (computed trace from test_bindings)",
@@ -3196,7 +3196,7 @@
   {
    "requirement_id": "DS-01",
    "area": "Data Sources",
-   "requirement_text": "The system SHALL register exactly 12 bond data sources with their domain purposes: NSDL India Bond Info (indiabondinfo.nsdl.com — all public facts of one ISIN: issuer, coupon, payment dates, ratings, listing), NSDL (nsdl.com — primary ISIN master, demat facts, participant JSON API, bulk ISIN_DETAILS CSV, CC0 snapshot), CDSL (cdslindia.com — secondary depository ISIN lookup for CDSL-held ISINs), BSE (bseindia.com / api.bseindia.com — debt segment listings, trades, corporate actions), NSE (nseindia.com / nsearchives.nseindia.com — debt segment listings, trades, UDiFF daily bhavcopy/security master), RBI (rbi.org.in — regulatory RSS feeds, G-sec/SDL/T-bill & FD guidelines), SEBI (sebi.gov.in — regulatory RSS feed and OBPP framework circulars, regulatory docs only), CRISIL (crisilratings.com — AEM JSON listing & RatingDocs rating rationales), ICRA (icra.in — ShowRationaleReport rating rationales), CARE (careratings.com — public /find-ratings rationales excluding OTP-gated portals), Acuite (acuite.in / connect.acuite.in — live ratings rationales), and India Ratings (indiaratings.co.in — Fitch group rating rationales).",
+   "requirement_text": "The system SHALL register exactly 17 bond data sources with their domain purposes: NSDL India Bond Info (indiabondinfo.nsdl.com — all public facts of one ISIN: issuer, coupon, payment dates, ratings, listing), Bond Central (bondcentral.in — its backup: the same facts, one rating or the word Unrated), India Bonds (indiabonds.com — public facts of one ISIN with the rating of each agency and its day), NSDL (nsdl.com — primary ISIN master, demat facts, participant JSON API, bulk ISIN_DETAILS CSV, CC0 snapshot), CDSL (cdslindia.com — secondary depository ISIN lookup for CDSL-held ISINs), BSE (bseindia.com / api.bseindia.com — debt segment listings, trades, corporate actions), NSE (nseindia.com / nsearchives.nseindia.com — debt segment listings, trades, UDiFF daily bhavcopy/security master), RBI (rbi.org.in — regulatory RSS feeds, G-sec/SDL/T-bill & FD guidelines), SEBI (sebi.gov.in — regulatory RSS feed and OBPP framework circulars, regulatory docs only), CRISIL (crisilratings.com — AEM JSON listing & RatingDocs rating rationales), ICRA (icra.in — ShowRationaleReport rating rationales), CARE (careratings.com — public /find-ratings rationales excluding OTP-gated portals), Acuite (acuite.in / connect.acuite.in — live ratings rationales), and India Ratings (indiaratings.co.in — Fitch group rating rationales).",
    "test_case_id": "TC-DS-01",
    "covers": "full",
    "acceptance_count": 1,
@@ -3222,7 +3222,7 @@
   {
    "requirement_id": "DS-03",
    "area": "Data Sources",
-   "requirement_text": "The system SHALL merge the 10 Bond Instrument facts (company, coupon_percent, payout_cycle, face_value, rating, rating_agency, issuer_type, secured, listing_status, maturity_date) using a deterministic cross-source priority order extending AF-06: core depository/instrument facts SHALL resolve in order NSDL India Bond Info -> NSDL (live API / bulk CSV / CC0 snapshot) -> CDSL -> NSE -> BSE (with RBI/SEBI supplying regulatory/G-sec context only), credit rating & rating_agency facts SHALL resolve in order NSDL India Bond Info -> NSDL -> CDSL -> rating agencies (CRISIL -> Acuite -> ICRA -> CARE -> India Ratings, preferring freshest verified rationale date), and user-edited values (fieldSources='user') SHALL never be overwritten by fetched facts.",
+   "requirement_text": "The system SHALL merge the 10 Bond Instrument facts (company, coupon_percent, payout_cycle, face_value, rating, rating_agency, issuer_type, secured, listing_status, maturity_date) using a deterministic cross-source priority order extending AF-06: core depository/instrument facts SHALL resolve in order NSDL India Bond Info -> Bond Central -> India Bonds -> NSDL (live API / bulk CSV / CC0 snapshot) -> CDSL -> NSE -> BSE (with RBI/SEBI supplying regulatory/G-sec context only), credit rating & rating_agency facts SHALL resolve in order NSDL India Bond Info -> Bond Central -> India Bonds -> NSDL -> CDSL -> rating agencies (CRISIL -> Acuite -> ICRA -> CARE -> India Ratings, then Grip -> EZBond -> GoldenPi, preferring freshest verified rationale date), and user-edited values (fieldSources='user') SHALL never be overwritten by fetched facts.",
    "test_case_id": "TC-DS-03",
    "covers": "full",
    "acceptance_count": 1,
@@ -3239,7 +3239,7 @@
   {
    "requirement_id": "DS-04",
    "area": "Data Sources",
-   "requirement_text": "Each of the 12 data sources SHALL enforce a source-appropriate cache TTL/refresh cadence (ISIN static facts 7–30 days, rating rationales 24 hours–7 days, regulatory RSS 1–6 hours, liquidity daily on-demand) and isolate failures per source (generalizing WL-X1/PF-X1/AF-02/AF-06): response validation SHALL classify WAF/HTML blocks, malformed payloads, timeouts, and HTTP 403/418/429/5xx errors without crashing or blocking bond entry, preserve last-known cached Bond Instrument data, expose per-source error state with manual retry, apply bounded exponential backoff with jitter honoring Retry-After, and never retry permanent 404/401/418 responses.",
+   "requirement_text": "Each of the 17 data sources SHALL enforce a source-appropriate cache TTL/refresh cadence (ISIN static facts 7–30 days, rating rationales 24 hours–7 days, regulatory RSS 1–6 hours, liquidity daily on-demand) and isolate failures per source (generalizing WL-X1/PF-X1/AF-02/AF-06): response validation SHALL classify WAF/HTML blocks, malformed payloads, timeouts, and HTTP 403/418/429/5xx errors without crashing or blocking bond entry, preserve last-known cached Bond Instrument data, expose per-source error state with manual retry, apply bounded exponential backoff with jitter honoring Retry-After, and never retry permanent 404/401/418 responses.",
    "test_case_id": "TC-DS-04",
    "covers": "full",
    "acceptance_count": 1,
@@ -3269,7 +3269,7 @@
   {
    "requirement_id": "DS-06",
    "area": "Data Sources",
-   "requirement_text": "Every fetched instrument fact stored in the Bond Instrument or surfaced to Bond prefill/detail SHALL carry per-value provenance naming its originating source identifier (indiabondinfo, nsdl, cdsl, bse, nse, rbi, sebi, crisil, icra, care, acuite, india_ratings, or snapshot) and UTC as-of date (fetched_at), extend fieldSources (fetch | user | default) across all 12 sources, and display both source badge and as-of date online and offline (extending WL-C6/WL-C14/AF-01/AF-14/PV-05).",
+   "requirement_text": "Every fetched instrument fact stored in the Bond Instrument or surfaced to Bond prefill/detail SHALL carry per-value provenance naming its originating source identifier (indiabondinfo, bondcentral, indiabonds, nsdl, cdsl, bse, nse, rbi, sebi, crisil, icra, care, acuite, india_ratings, or snapshot) and UTC as-of date (fetched_at), extend fieldSources (fetch | user | default) across all 17 sources, and display both source badge and as-of date online and offline (extending WL-C6/WL-C14/AF-01/AF-14/PV-05).",
    "test_case_id": "TC-DS-06",
    "covers": "full",
    "acceptance_count": 2,

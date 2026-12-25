@@ -1,0 +1,49 @@
+{
+  "code": "goldenpi",
+  "name": "GoldenPi",
+  "enabled": true,
+  "priority": 15,
+  "role": "facts",
+  "last_checked": "2026-12-25",
+  "base_url": "https://goldenpi.com",
+  "headers": {
+    "User-Agent": "DK Bond Alert (Android app)",
+    "Accept": "text/html, application/xml"
+  },
+  "requests_per_minute": 20,
+  "pages": {
+    "bond": {
+      "kind": "html",
+      "path": "/bonds/x/{isin}"
+    }
+  },
+  "fields": {
+    "unknown": "This bond is Invalid",
+    "title_coupon": "Coupon ",
+    "agency": "Rating Agency",
+    "rating": "Credit Rating",
+    "security": "Instrument Type",
+    "payout": "Payout Mechanism"
+  },
+  "tables": {
+    "agencies": {
+      "IND": "indiaRatings"
+    },
+    "security": {
+      "Secured": "yes",
+      "Unsecured": "no"
+    }
+  },
+  "check": {
+    "isin": "INE774D07UG8",
+    "gives": [
+      "ratings"
+    ],
+    "expect": {
+      "company": "MAHINDRA AND MAHINDRA FINANCIAL SERVICES LIMITED",
+      "coupon_percent": "7.45",
+      "payout_cycle": "annual",
+      "secured": true
+    }
+  }
+}

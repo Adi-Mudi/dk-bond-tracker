@@ -24,6 +24,10 @@ __all__ = ["DEADLINE_S", "MAX_BYTES", "Answer", "Caller", "Deadline"]
 APPROVED_HOSTS = frozenset(
     {
         "www.indiabondinfo.nsdl.com",
+        "www.indiabonds.com",
+        "www.gripinvest.in",
+        "ezbond.in",
+        "goldenpi.com",
         "api.bondcentral.in",
         "nsdl.com",
         "www.nseindia.in",
@@ -202,14 +206,14 @@ class Caller:
 
     def _wait_as_told(self, config: SourceConfig, answer: Answer, waits: int, deadline: Deadline) -> None:
         if waits == ATTEMPTS:
-            self._block(config, "third 429")
+            self.block(config, "third 429")
         wait = retry_seconds(answer.headers.get("Retry-After"))
         if wait >= deadline.left():
             self._pause(config, wait, refused=False)
             raise SourceFailed("rate_limited", retry_after=wait)
         time.sleep(wait)
 
-    def _block(self, config: SourceConfig, reason: str) -> None:
+    def block(self, config: SourceConfig, reason: str) -> None:
         self._pause(config, BLOCK_S, refused=True)
         log.event("source_blocked", source=config.code, reason=reason)
         raise SourceFailed("blocked", reason)
@@ -218,7 +222,7 @@ class Caller:
         if self._is_not_found(config, answer):
             return answer
         if answer.status in REFUSED:
-            self._block(config, f"status {answer.status}")
+            self.block(config, f"status {answer.status}")
         if 300 <= answer.status < 500:
             raise SourceFailed("layout_changed", f"status {answer.status}")
         if answer.status >= 500:
@@ -226,15 +230,15 @@ class Caller:
         kind = answer.headers.get("Content-Type", "").lower()
         if not any(word in kind for word in CONTENT[page.kind]):
             if is_wall(answer.body):
-                self._block(config, "block page")
+                self.block(config, "block page")
             raise SourceFailed("layout_changed", "content type")
         if page.kind == "file" and answer.body.lstrip()[:1] == b"<":
             if is_wall(answer.body):
-                self._block(config, "block page")
+                self.block(config, "block page")
             raise SourceFailed("layout_changed", "content type")
         is_data = page.kind == "json" and answer.body.lstrip()[:1] in (b"{", b"[")
         if page.kind in ("html", "json") and not is_data and is_wall(answer.body):
-            self._block(config, "block page")
+            self.block(config, "block page")
         return answer
 
     def _follow(

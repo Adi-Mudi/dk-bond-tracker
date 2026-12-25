@@ -3,6 +3,7 @@ from collections.abc import Iterator, Mapping
 from html.parser import HTMLParser
 
 CELLS = {"td", "th"}
+SILENT = {"script", "style"}
 
 
 class TableReader(HTMLParser):
@@ -102,3 +103,33 @@ def read_labels(page: str, tag: str = "span") -> dict[str, str]:
         name: "\n".join(" ".join(line.split()) for line in value.split("\n") if line.strip())
         for name, value in reader.values.items()
     }
+
+
+class WordReader(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.words: list[str] = []
+        self._silent = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self._silent = tag in SILENT
+
+    def handle_endtag(self, tag: str) -> None:
+        self._silent = False
+
+    def handle_data(self, data: str) -> None:
+        if not self._silent and data.strip():
+            self.words.append(" ".join(data.split()))
+
+
+def read_words(page: str) -> list[str]:
+    reader = WordReader()
+    reader.feed(page)
+    reader.close()
+    return reader.words
+
+
+def word_after(words: list[str], label: str, start: int = 0) -> str | None:
+    if label not in words[start:-1]:
+        return None
+    return words[words.index(label, start) + 1]

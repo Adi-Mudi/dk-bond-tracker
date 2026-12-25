@@ -27,25 +27,29 @@ import migrate  # noqa: E402
 AUTHOR = "db-claude"
 BASE_FILES = ("000_on_create_notx.sql", "010_tables.sql", "020_views.sql", "030_triggers.sql", "040_seed_reference.sql", "090_version.sql")
 
-# Reference data: the 13 data websites (contract third_party_contract.json 1.2 vendor table).
-# priority_rank = merge priority when sources disagree, DS-03 (CR-024, ADR-0013): NSDL India Bond Info > Bond Central > NSDL > CDSL > NSE > BSE, then the rating
-# agencies CRISIL > Acuite > ICRA > CARE > India Ratings, then RBI and SEBI (regulatory / G-sec context only).
+# Reference data: the 17 data websites (contract third_party_contract.json 1.2 vendor table).
+# priority_rank = merge priority when sources disagree, DS-03 (CR-024, ADR-0013): NSDL India Bond Info > Bond Central > India Bonds > NSDL > CDSL > NSE > BSE, then the rating
+# agencies CRISIL > Acuite > ICRA > CARE > India Ratings, then the sellers Grip > EZBond > GoldenPi, then RBI and SEBI (regulatory / G-sec context only).
 # The AF-06 fallback order when a source is down (NSDL - RBI - NSE - BSE) is an engine read order by source_code.
 # The id stays tied to the list position, so the reference ids never move.
 SEED = [  # (source_code, source_name, website_url, priority_rank)
-    ("nsdl", "NSDL", "https://www.nsdl.com", 3),
-    ("rbi", "RBI", "https://www.rbi.org.in", 12),
-    ("nse", "NSE", "https://www.nseindia.com", 5),
-    ("bse", "BSE", "https://www.bseindia.com", 6),
-    ("cdsl", "CDSL", "https://www.cdslindia.com", 4),
-    ("crisil", "CRISIL Ratings", "https://www.crisilratings.com", 7),
-    ("icra", "ICRA", "https://www.icra.in", 9),
-    ("care", "CARE Ratings", "https://www.careratings.com", 10),
-    ("indiaRatings", "India Ratings", "https://www.indiaratings.co.in", 11),
-    ("acuite", "Acuite Ratings", "https://connect.acuite.in", 8),
-    ("sebi", "SEBI", "https://www.sebi.gov.in", 13),
+    ("nsdl", "NSDL", "https://www.nsdl.com", 4),
+    ("rbi", "RBI", "https://www.rbi.org.in", 16),
+    ("nse", "NSE", "https://www.nseindia.com", 6),
+    ("bse", "BSE", "https://www.bseindia.com", 7),
+    ("cdsl", "CDSL", "https://www.cdslindia.com", 5),
+    ("crisil", "CRISIL Ratings", "https://www.crisilratings.com", 8),
+    ("icra", "ICRA", "https://www.icra.in", 10),
+    ("care", "CARE Ratings", "https://www.careratings.com", 11),
+    ("indiaRatings", "India Ratings", "https://www.indiaratings.co.in", 12),
+    ("acuite", "Acuite Ratings", "https://connect.acuite.in", 9),
+    ("sebi", "SEBI", "https://www.sebi.gov.in", 17),
     ("indiabondinfo", "NSDL India Bond Info", "https://www.indiabondinfo.nsdl.com", 1),
     ("bondcentral", "Bond Central", "https://bondcentral.in", 2),
+    ("indiabonds", "India Bonds", "https://www.indiabonds.com", 3),
+    ("grip", "Grip", "https://www.gripinvest.in", 13),
+    ("ezbond", "EZBond", "https://ezbond.in", 14),
+    ("goldenpi", "GoldenPi", "https://goldenpi.com", 15),
 ]
 def seed_id(n):  # fixed, valid 26-char ULID-style ids for reference rows (Crockford base32, no I/L/O/U)
     return f"01JFDKBTSRC{n:015d}"

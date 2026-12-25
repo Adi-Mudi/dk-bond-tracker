@@ -28,6 +28,8 @@ BONDS = {
 
 def website(file=FILE, reports=REPORTS):
     def answer(request):
+        if request.url.path == "/api/corporate-credit-rating":
+            return reply([])
         if request.url.host == "www.nseindia.in":
             return reply(reports)
         return httpx.Response(200, content=file.encode(), headers={"Content-Type": "text/csv"})
@@ -57,7 +59,7 @@ def test_FEAT237_two_lookups_download_the_file_once():
     caller = Caller(httpx.MockTransport(site))
     for isin in ("INE053F09EO6", "INE091D11147"):
         assert engine(NAME).look_up(Subject(isin), caller)
-    assert len(site.calls) == 2
+    assert len([call for call in site.calls if "isin" not in call.url.params]) == 2
 
 
 def test_FEAT237_a_bond_that_is_not_in_the_file_is_not_found():

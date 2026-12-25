@@ -15,7 +15,7 @@ FP = "a" * 64  # a well-formed SHA-256 hex digest
 class SeedDefaults(Base):
     def test_seeded_sources_get_fetch_limit_defaults(self):
         rows = self.c.execute("SELECT cache_hours, minute_request_limit, last_error_code, next_retry_at FROM data_source").fetchall()
-        self.assertEqual(len(rows), 13)
+        self.assertEqual(len(rows), 17)
         self.assertEqual(set(rows), {(168, 30, None, None)})
 
 

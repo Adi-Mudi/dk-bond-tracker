@@ -2,7 +2,7 @@
  "id": "system-architecture-design",
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
- "version": "0.6.4-dev.2+bond-central-added",
+ "version": "0.6.4-dev.3+seventeen-websites",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
@@ -470,7 +470,7 @@
    ],
    "externals": [
     {
-     "system": "public bond data sources (13): NSDL India Bond Info, Bond Central, NSDL, CDSL, BSE, NSE, CRISIL, ICRA, CARE, Acuite, India Ratings, RBI, SEBI",
+     "system": "public bond data sources (17): NSDL India Bond Info, Bond Central, India Bonds, NSDL, CDSL, BSE, NSE, CRISIL, ICRA, CARE, Acuite, India Ratings, Grip, EZBond, GoldenPi, RBI, SEBI",
      "purpose": "bond facts: ISIN identity (NSDL, CDSL), listings (BSE, NSE), ratings (CRISIL, ICRA, CARE, Acuite, India Ratings), notices (RBI, SEBI)",
      "criticality": "soft: a lookup or sync degrades (last good facts shown with their age; a clear 502 on a user lookup); identity sources NSDL + CDSL are the hardest — without them a new ISIN cannot be identified",
      "sla": "none — public websites, no contract (integration outline 1.3)",
@@ -897,7 +897,7 @@
     "identity": "owner → shell: device lock + app lock (biometric / PIN); shell → engine: per-start nonce header on every call (ADR-BE-0006); engine → Google: OAuth access token for the owner's account (audience Google APIs); engine → sources / GitHub: no identity (public). No mTLS (loopback only).",
     "journeys": "three core journeys drawn across containers: save a payment, open the portfolio, look up a bond — plus start-up (dynamic-views.dsl).",
     "dynamic": "design/architecture/dynamic-views.dsl (extends workspace.dsl): SaveOnePayment, OpenPortfolio, LookUpABond, AppStart — numbered calls in order.",
-    "evidence": "every solid edge has its source: shell → engine = contracts/ (OpenAPI 0.4.0) + api-route-plan.json; engine → bonds.db = db/on-device + data-access design; engine → sources / Google / GitHub = integration catalog IF-EXT-001…004 + gateway wrappers; shell ↔ Keystore = SEC-15; engine → shell SecretStore = ADR-BE-0008. Fan-in: the engine has one caller (the shell) plus its own job door; the shell is called back only by the engine's SecretStore request. Fan-out: engine → bonds.db, log folder, App shell (SecretStore), 13 sources, Google, GitHub; shell → engine, log folder, Keystore, Android OS. Longest sync chain: App shell → Engine → public sources (lookup, 30 s deadline) — two hops."
+    "evidence": "every solid edge has its source: shell → engine = contracts/ (OpenAPI 0.4.0) + api-route-plan.json; engine → bonds.db = db/on-device + data-access design; engine → sources / Google / GitHub = integration catalog IF-EXT-001…004 + gateway wrappers; shell ↔ Keystore = SEC-15; engine → shell SecretStore = ADR-BE-0008. Fan-in: the engine has one caller (the shell) plus its own job door; the shell is called back only by the engine's SecretStore request. Fan-out: engine → bonds.db, log folder, App shell (SecretStore), 17 sources, Google, GitHub; shell → engine, log folder, Keystore, Android OS. Longest sync chain: App shell → Engine → public sources (lookup, 30 s deadline) — two hops."
    },
    "network": {
     "allow_list": "default deny: the engine binds 127.0.0.1:5000 only (BIND_HOST, never 0.0.0.0) and refuses calls without the nonce; outbound only to the allow-listed source, Google and GitHub hosts (integration host allow-list, SSRF guard — malicious_host_refused); the shell calls only the engine and platform APIs; no inbound internet connection exists. Owner: the Developer.",

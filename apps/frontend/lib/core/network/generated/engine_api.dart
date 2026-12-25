@@ -2965,6 +2965,10 @@ class SetListingStatusRequest {
 enum SourceCode {
   indiabondinfo('indiabondinfo'),
   bondcentral('bondcentral'),
+  indiabonds('indiabonds'),
+  grip('grip'),
+  ezbond('ezbond'),
+  goldenpi('goldenpi'),
   nsdl('nsdl'),
   cdsl('cdsl'),
   nse('nse'),

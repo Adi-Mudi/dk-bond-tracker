@@ -14,7 +14,7 @@ FailureKind = Literal[
     "unreachable", "timeout", "server_error", "rate_limited", "blocked", "layout_changed", "config_error"
 ]
 
-RATES_ISSUES = ("indiabondinfo", "bondcentral", "nsdl", "cdsl")
+RATES_ISSUES = ("indiabondinfo", "bondcentral", "indiabonds", "nsdl", "cdsl")
 MERGED = (
     "company",
     "issuer_type",
@@ -50,7 +50,7 @@ AGENCIES = (
     ("india rating", "indiaRatings"),
     ("ind-ra", "indiaRatings"),
 )
-LETTERS = r"(?:PP-MLD\s*)?(AAA|AA|A|BBB|BB|B|CCC|CC|C|D)([+-]?)(?![A-Z0-9])\s*(\((?:CE|SO)\))?"
+LETTERS = r"(?:PP[-\s]MLD\s*)?(AAA|AA|A|BBB|BB|B|CCC|CC|C|D)([+-]?)(?![A-Z0-9])\s*(\((?:CE|SO)\))?"
 AGENCY_NAMES = (
     r"(?:\[ICRA\]|(?<![A-Z])(?:CRISIL|ICRA|CARE|ACUIT[EÉ]|IND(?:-RA)?|BWR|IVR|SMERA|FITCH)(?![A-Z]))[\s:]*"
     r"(?:(?:PROVISIONAL|LONG[\s-]TERM|RATING|RATED)[\s:]*)*"

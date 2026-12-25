@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.38.0 |
+| Spec version | 0.39.0 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22 |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY from version 0.11.0; the Developer signs at step 6.2 |
-| Content hash | ea22b3c213e68af99d6c151836ab47bc39b66c04c27897cfa5403c58f2cf4f6c |
+| Content hash | a321745c9eb121bca016d4a5cfe1a1f86ec01f295d3065f1a3758f1039c428ad |
 
 ## 1. Goal and non-goals
 
@@ -109,7 +109,7 @@ Status moves Draft → Implemented → Partial → Verified only when the mapped
 | FEAT-009.XC-12 | privacy | none — the lookup handles no personal data (no PII in §11); it asks for no consent and keeps nothing to delete. |
 | FEAT-009.XC-13 | audit (NFR-OBS-003) | Given any lookup, when it ends, then (1) the engine writes one `request_summary` line (operationId, status, code, durationMs), (2) it writes one `outbound_call` line per source call, and (3) the ISIN appears in neither (query values are scrubbed); the app has no analytics event (ADR-OBS-0001). |
 | FEAT-009.XC-14 | performance (NFR-PERF-003) | Given any Fetch, when it is measured, then (1) its answer — Found, Not Found or a failure — arrives within the 30-second fetch deadline, in 100 % of runs. |
-| FEAT-009.XC-15 | reliability (NFR-REL-001) | Given the thirteen data websites are separate engines, when one of the eleven that give bond facts fails, is silent or changes its layout, then (1) the answer still holds every fact the other websites gave, (2) each fact names the website that gave it (`factSources`), (3) nothing already saved is changed, and (4) a website that drops the line is asked at most three times, with 1 to 2 s before the second try and 2 to 4 s before the third, no wait begins after the answer is given, and (5) after a cut line India Bond Info, which has a protection wall, is asked no second time and gets no call for 3 minutes, while the other websites go on, and (6) no failure is silent: a cut line, a refusal, a website that is left alone and a website without an answer in time write a warning with its name in the log, and `make live-test` fails for each website that does not give its data, the rating of an agency and the news included. |
+| FEAT-009.XC-15 | reliability (NFR-REL-001) | Given the seventeen data websites are separate engines, when one of the fifteen that give bond facts fails, is silent or changes its layout, then (1) the answer still holds every fact the other websites gave, (2) each fact names the website that gave it (`factSources`), (3) nothing already saved is changed, and (4) a website that drops the line is asked at most three times, with 1 to 2 s before the second try and 2 to 4 s before the third, no wait begins after the answer is given, and (5) after a cut line India Bond Info, which has a protection wall, is asked no second time and gets no call for 3 minutes, while the other websites go on, and (6) no failure is silent: a cut line, a refusal, a website that is left alone and a website without an answer in time write a warning with its name in the log, and `make live-test` fails for each website that does not give its data, the rating of an agency and the news included. |
 | FEAT-009.XC-16 | clear (FR-011) | Given the ISIN field holds text or the form shows fetched facts, when the owner taps the cross, then (1) the ISIN and every fetched fact are empty, (2) the state text and the field message are gone, (3) the cursor stands in the ISIN field, and (4) no lookup is sent. The cross is absent while the state reads "Checking", and it does not end a wait time. |
 | FEAT-009.XC-17 | capitals (FR-012) | Given the ISIN field is open, when the owner types "ine002z", then (1) the field reads "INE002Z" at once, and (2) the cursor stays where it was. |
 | FEAT-009.XC-18 | corrections (FR-013, FR-018) | Given the ISIN field holds INE015X07125 (number 1 in place of the letter I), when the 12th character is typed, then (1) no lookup is sent before a tap and the field reads "The last number does not fit. Check the ISIN, or tap Fetch.", (2) the likely right ISINs show as buttons with the changed characters marked, the reason and the company: one or two look-alikes (1 I L, 0 O, 5 S, 8 B, 2 Z, 6 G) "Character 5: letter I, not number 1", two neighbours "Swap characters 5 and 6", one too much "Remove character 8: letter X", one missing (only at Fetch, and only with at most three choices) "Add letter I as character 5", and inside a pasted text "ISIN found in your text"; each has a valid check digit and, except inside a text, a known company or the digits-only form of a government bond, (3) a tap on it puts it in the field and starts one lookup (during a wait time it only puts it in the field), and (4) the ISIN field draws I with bars and 0 with a slash. The app never changes the ISIN by itself. |
@@ -133,6 +133,8 @@ Status moves Draft → Implemented → Partial → Verified only when the mapped
 | FEAT-009.XC-36 | rating not known (FR-025) | Given the state reads "Found" and no website told a rating (an empty one counts as none) or said that the bond is unrated, when the facts show, then (1) Rating reads "Not known" in amber with a sign, (2) Rating Agency reads "Not known" in amber too, or the name of the agency when a website gave it, (3) "Rating not known. Tap Fetch again." stands under them, (4) the line of risk signs does not count it, and (5) a government bond shows "—" without a mark. |
 | FEAT-009.XC-37 | storage | Given the app starts, when the engine loads the certificates for the websites, then (1) it reads them without making a file, and (2) no copy of the certificate file is left in the data folder. |
 | FEAT-009.XC-38 | backup of India Bond Info | Given India Bond Info gives no answer, when Bond Central knows the bond, then (1) the rating with its agency and day, or "Unrated", comes from Bond Central, (2) secured or unsecured, coupon, payment cycle, maturity and face value come from it too, (3) both websites are asked at the same time, so the backup costs no wait, and (4) a bond unknown there (404) counts as not found, while a fault (500) or a changed page counts as a failure with its name in the log. |
+| FEAT-009.XC-39 | ratings told to NSE | Given NSE holds a list of ratings for the ISIN, when it is read, then (1) the newest row of each agency counts, (2) a withdrawn rating does not count, (3) on the same day the weaker grade counts, and (4) the daily file and the rating list can fail alone: the other one still gives its facts and the failure is in the log. |
+| FEAT-009.XC-40 | four more websites | Given India Bonds, Grip, EZBond and GoldenPi are asked together with the others, when their answers are joined, then (1) India Bonds stands third, after Bond Central, (2) Grip, EZBond and GoldenPi stand after the rating agencies and fill only what is missing, (3) an old rating of a seller never hides a newer or a low one (INE04UP07162: C, not BBB), (4) a missing rating there is never read as "Unrated", and (5) the sign-in page of India Bonds is named in the log, its sample data is not read, and the website is left alone for a day. |
 
 ### Criteria that do not apply
 
@@ -502,7 +504,7 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | FEAT-009.TC-143 | XC-20 | negative | the engine answers with the facts of another ISIN | 1. Tap Fetch. | no facts; "The app had a problem. Please try again." | widget | feature, regression · automated | critical |
 | FEAT-009.TC-144 | XC-15 | negative | fake India Bond Info cuts the line, in three ways | 1. Ask it. 2. Ask it again after 179 s and after 181 s. 3. Ask NSDL in between. | one call and no wait; no call after 179 s; an answer after 181 s; NSDL answers in between | unit | feature, regression · automated | critical |
 | FEAT-009.TC-145 | XC-15 | boundary | fake India Bond Info is not reached, or is silent, without a cut | 1. Ask it. | three tries | unit | feature, regression · automated | scheduled |
-| FEAT-009.TC-146 | XC-15 | negative | for each of the thirteen websites, an answer without one of its facts | 1. Run the check of the website test. | each missing fact is named, also a missing rating or missing news | unit | feature, regression · automated | critical |
+| FEAT-009.TC-146 | XC-15 | negative | for each of the seventeen websites, an answer without one of its facts | 1. Run the check of the website test. | each missing fact is named, also a missing rating or missing news | unit | feature, regression · automated | critical |
 | FEAT-009.TC-147 | XC-15 | negative | fake India Bond Info cuts the line | 1. Ask it twice. | two warnings in the log with its name: "line cut" and "left alone, not asked" | unit | feature, regression · automated | critical |
 | FEAT-009.TC-148 | XC-15 | positive | the real websites; CDSL and CRISIL only by a person | 1. Run `make live-test`. | each website gives its data; a website that does not is a failed test with its name, the reason and the repair guide | manual | feature · manual only | critical |
 | FEAT-009.TC-149 | XC-15 | negative | one fake website stays silent | 1. Look up INE002Z08143. | the answer comes without it; one warning in the log with its name: "no answer in time, left out" | unit | feature, regression · automated | critical |
@@ -510,6 +512,14 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | FEAT-009.TC-151 | XC-38 | positive | the saved answers of both websites for the same five bonds | 1. Read both and compare. | both say the same | unit | feature, regression · automated | critical |
 | FEAT-009.TC-152 | XC-38 | positive | only Bond Central answers for INE002Z08143 | 1. Join the answers. | "Unrated" and "Unsecured" are there and name Bond Central | unit | feature, regression · automated | critical |
 | FEAT-009.TC-153 | XC-38 | negative | an unknown bond; a fault 500; six changed pages; "Unrated" together with a rating | 1. Read each. | not found; a failure; a failure for each changed page; the rating counts | unit | feature, regression · automated | critical |
+| FEAT-009.TC-154 | XC-39 | positive | the saved rating lists of NSE for eleven bonds | 1. Read each. | the newest rating of each agency with its day | unit | feature, regression · automated | critical |
+| FEAT-009.TC-155 | XC-39 | negative | the list of NSE beside a newer rating of the same agency, beside India Bond Info, beside a low grade, and alone | 1. Join the answers. | the newer rating wins; the first websites keep the choice; the low grade wins; alone, the list gives the rating | unit | feature, regression · automated | critical |
+| FEAT-009.TC-156 | XC-39 | negative | a withdrawn rating; two grades on one day; two agencies without a known name; a row of another bond | 1. Read each. | it does not count; the weaker grade counts; both stay apart; it is left out | unit | feature, regression · automated | critical |
+| FEAT-009.TC-157 | XC-39 | negative | the rating list or the daily file fails, is silent or has changed | 1. Read the other one. | its facts are there; the failure is in the log; the bond is never called unknown | unit | feature, regression · automated | critical |
+| FEAT-009.TC-158 | XC-40 | positive | 13 saved pages of the four websites | 1. Read each. | coupon, payment cycle, maturity, security and all ratings are right for each | unit | feature, regression · automated | critical |
+| FEAT-009.TC-159 | XC-40 | negative | an unknown bond; a changed page; the page of another bond; a fault 503 | 1. Read each. | not found; a failure for each of the others | unit | feature, regression · automated | critical |
+| FEAT-009.TC-160 | XC-40 | negative | the C of India Bonds and the older BBB of Grip and EZBond for INE04UP07162 | 1. Join the answers. | C; a seller fills only the empty fields | unit | feature, regression · automated | critical |
+| FEAT-009.TC-161 | XC-40 | negative | India Bonds answers with its sign-in page | 1. Look up twice. | a failure "blocked", named in the log; no third call; no sample data; cookies are kept | unit | feature, regression · automated | critical |
 
 ### Coverage per criterion
 
@@ -554,6 +564,8 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | XC-36 (rating not known) | TC-139 | TC-140 | TC-118 |
 | XC-37 (storage) | TC-137 | not applicable — no input to reject | not applicable |
 | XC-38 (backup of India Bond Info) | TC-150, TC-151, TC-152 | TC-153 | TC-150 |
+| XC-39 (ratings told to NSE) | TC-154 | TC-155, TC-156, TC-157 | TC-156 |
+| XC-40 (four more websites) | TC-158 | TC-159, TC-160, TC-161 | TC-160 |
 | XC-12 | none — no personal data, nothing to test | — | — |
 
 Known coverage gaps: none — every criterion has at least one case.
@@ -562,7 +574,7 @@ Known coverage gaps: none — every criterion has at least one case.
 
 | TC | Status | Environment | Date | Tester | Defect |
 |---|---|---|---|---|---|
-| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-147, TC-149 … TC-153 | pass | the commit of spec 0.38.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-25 | Claude (automated run) | — |
+| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-147, TC-149 … TC-161 | pass | the commit of spec 0.39.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-25 | Claude (automated run) | — |
 | TC-32, TC-46 | pass | Android 16 emulator, profile build; the still mark of TC-32 by the widget test of XC-11 | 2026-12-24 | Claude (by hand) | — |
 | TC-95 on a device | pass | phone 1dffcaf1, profile build, Wi-Fi off: "Offline" with its message | 2026-12-24 | Claude (by hand) | — |
 | drawing on a device | pass | phone 1dffcaf1, log 09:21:42.780: "Using the Impeller rendering backend (Vulkan)" | 2026-12-24 | Claude (by hand) | — |
@@ -637,6 +649,7 @@ None blocking. No question stops this spec's approval.
 | 2026-12-25 | the Developer: "first fix this engine", saving "is as a different feature number"; "identify and fail and throw the error"; the tech lead (Claude) for the Developer, PROVISIONAL | After a cut line India Bond Info is left alone for 3 minutes (XC-15 (5)). The engine stays; no framework. Saving the answers of the websites (DBC-13, DBC-14, DBC-32) and the clearing at midnight get their own feature; until then a lookup saves nothing. A test file asks the real websites and fails without data (XC-15 (6)). | India Bond Info has a protection wall; Scrapy was cut at the same moments as the engine (3 of 3 each); in both cuts on the phone all three tries failed |
 | 2026-12-25 | the tech lead (Claude) for the Developer, PROVISIONAL, after the Developer ran `make live-test PERSON=1` | Eleven of the twelve websites gave their data, CDSL, CRISIL and India Bond Info included. Acuité gave no answer within 30 s and its test failed, as intended. The waiting time of a Fetch stays at 20 s; a website left out for that reason is named in the log (XC-15 (6)). | the same page of Acuité took 7, 24 and 27 s; a longer wait would hold every Fetch |
 | 2026-12-25 | the Developer: "we need an alternative for India bond info … because rating is most important thing"; "Yes, add." | Bond Central (bondcentral.in) is the 13th website and the backup of India Bond Info (XC-38, CR-025, ADR-0014, CR-API-21). The merge order is India Bond Info, Bond Central, NSDL, CDSL and then as before. | the Fetch no longer hangs on one website with a protection wall; Bond Central lacks part of the bonds and names one agency, so the rating agencies stay |
+| 2026-12-25 | the Developer: "Okay, add that one."; "Could you make it work India bonds"; "we need Grip, GoldenPi, EZBond … and also database contract"; the sign-in rule: the tech lead (Claude) for the Developer, PROVISIONAL | NSE gives its rating list (XC-39). India Bonds, Grip, EZBond and GoldenPi are the websites 14 to 17 (XC-40, CR-026, ADR-0015, CR-API-22). The Developer knows that the terms of India Bonds, Grip, EZBond and NSE forbid automatic reading. The login of India Bonds is respected: one bond is free, then the website is left alone. | rating is the most important fact; on 2026-12-25 the engine found a rating for 16 of 16 bonds chosen by chance without India Bonds, India Bond Info, NSDL, CDSL and CRISIL |
 
 ### Assumptions
 
@@ -650,7 +663,7 @@ None open: this spec holds no clarification marker (README §12 rule 10), and no
 ### Boundaries for the builder
 
 1. Do not change `lookupIsin`, `createBond` or any contract file beyond CR-API-19 — the contract is locked; a needed change is a contract change request first.
-2. Do not add a table, column or migration beyond CR-024 and CR-025 — the schema is locked.
+2. Do not add a table, column or migration beyond CR-024, CR-025 and CR-026 — the schema is locked.
 3. Do not touch the locked board or another feature's screens (DC-014).
 4. Do not add a package without the adoption rule (security design, CR-SEC-03).
 5. Do not let the shell read `bonds.db` (SEC-01).
@@ -680,9 +693,9 @@ None open: this spec holds no clarification marker (README §12 rule 10), and no
 | Completeness | pass | every step has its error path; screen states, edges and limits written (§3, §5, §6) |
 | Consistency | pass | one 401 rule; labels as the board; fetched versus official bond facts; contract and business rules agree |
 | Correctness | pass | every number has its source (30 s ADR-BE-0004, 30 calls a minute DS-05, 12 characters Isin) |
-| Testability | pass | 153 cases, each for one criterion (§8) |
+| Testability | pass | 161 cases, each for one criterion (§8) |
 | Scope | pass | one problem; seven named non-goals |
-| Contracts and data | pass | contract 0.6.0 (CR-API-19, CR-API-20, CR-API-21: marked breaking, new required fields in the lookup answer; app and engine ship in one file) and database version 2 (CR-024, additive) (§12) |
+| Contracts and data | pass | contract 0.6.0 (CR-API-19, CR-API-20, CR-API-21, CR-API-22: marked breaking, new required fields in the lookup answer; app and engine ship in one file) and database version 2 (CR-024, additive) (§12) |
 | Release safety | pass | roll forward, health signals, guardrails written (§12) |
 | Dependencies | pass | the sources (owner the Developer; fallback: a failure message with Try again and the facts kept); FEAT-200 unaffected (§4) |
 
@@ -720,7 +733,7 @@ Not applicable — no breaking change. There is one client, the app, and it ship
 
 ### Data migration
 
-Database version 2 (CR-024, ADR-0013): the payment cycles quarterly and half-yearly and the twelfth website, NSDL India Bond Info; and the thirteenth, Bond Central (CR-025, ADR-0014). No table or column is added. The upgrade keeps every row, runs in one transaction, and makes a checked safety copy of the old file first; without the copy there is no upgrade. Version 1 of the database scripts is unchanged. Tested by `tests/integration/test_p15_cr024.py` and `apps/backend/tests/test_database_upgrade.py`.
+Database version 2 (CR-024, ADR-0013): the payment cycles quarterly and half-yearly and the twelfth website, NSDL India Bond Info; the thirteenth, Bond Central (CR-025, ADR-0014); and four more, India Bonds, Grip, EZBond and GoldenPi (CR-026, ADR-0015). No table or column is added. The upgrade keeps every row, runs in one transaction, and makes a checked safety copy of the old file first; without the copy there is no upgrade. Version 1 of the database scripts is unchanged. Tested by `tests/integration/test_p15_cr024.py` and `apps/backend/tests/test_database_upgrade.py`.
 
 ### Downstream impact
 
@@ -822,6 +835,7 @@ All three hold, so no deprecation window is needed.
   47. 0.36.0 · 2026-12-25 · India Bond Info is left alone for 3 minutes after a cut line and no failure is silent (XC-15 (5) and (6), TC-144 to TC-148); saving gets its own feature; lock record `docs/planning/locks/FEAT-009-v0.36.0.json`.
   48. 0.37.0 · 2026-12-25 · a website without an answer in time is named in the log (XC-15 (6), TC-149); result of the first run on all twelve websites; lock record `docs/planning/locks/FEAT-009-v0.37.0.json`.
   49. 0.38.0 · 2026-12-25 · Bond Central, the 13th website and the backup of India Bond Info (XC-38, TC-150 to TC-153); lock record `docs/planning/locks/FEAT-009-v0.38.0.json`.
+  50. 0.39.0 · 2026-12-25 · The rating list of NSE and four more websites, 17 in all (XC-39, XC-40, TC-154 to TC-161); lock record `docs/planning/locks/FEAT-009-v0.39.0.json`.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 

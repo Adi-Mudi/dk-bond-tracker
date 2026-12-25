@@ -1,6 +1,6 @@
 # NSE engine
 
-Gives by ISIN: coupon, payment cycle, payment day, start, maturity, listing, kind.
+Gives by ISIN: coupon, payment cycle, payment day, start, maturity, listing, kind, the rating of each agency with its day.
 
 | File | Holds | Change it when |
 |---|---|---|
@@ -23,3 +23,7 @@ Gives by ISIN: coupon, payment cycle, payment day, start, maturity, listing, kin
 - `RESET` as the rate means a changing coupon: the coupon stays empty.
 - `Permitted` means traded on NSE but not listed there: the listing is `unknown`.
 - The website moved from `nseindia.com` to `nseindia.in`.
+- The rating list (`/api/corporate-credit-rating`) names every rating told to NSE for the ISIN. The newest row of each
+  agency counts; a withdrawn rating does not count; on the same day the weaker grade counts.
+- The daily file and the rating list may fail alone: the other one still gives its facts, and the failure is logged.
+- The terms of use of NSE forbid automatic reading. The Developer knows this and ordered it on 2026-12-25.

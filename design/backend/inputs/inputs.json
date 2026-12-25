@@ -160,7 +160,7 @@
     },
     {
       "id": "BE-IN-14",
-      "input": "Third-party contract (IF-EXT-001..004, 16 vendors: 13 Data Sources + Google Drive, GitHub Releases, Google Sign-In/Gmail)",
+      "input": "Third-party contract (IF-EXT-001..004, 20 vendors: 17 Data Sources + Google Drive, GitHub Releases, Google Sign-In/Gmail)",
       "version": "1.0.0 frozen, signed 2026-12-13 (approval_record; open item closed)",
       "date": "2026-12-03",
       "source": "contracts/third_party_contract.json",
@@ -240,7 +240,7 @@
     "in": [
       "The local engine API for the Flutter app: 50 operations of contract 0.2.9",
       "Business rules per feature, transactions, the single DB writer",
-      "Fetching bond facts from the 13 Data Sources (DS-01..06) with merge and provenance",
+      "Fetching bond facts from the 17 Data Sources (DS-01..06) with merge and provenance",
       "Background work: Sync, alert rules, midnight job, update check, feedback retry, first start",
       "Opt-in Google sign-in / Gmail alerts, GitHub update check, feedback send"
     ],
@@ -337,7 +337,7 @@
   },
   "integrations": [
     {
-      "system": "13 Data Sources (NSDL India Bond Info, Bond Central, NSDL, CDSL, NSE, BSE, CRISIL, Acuité, ICRA, CARE, India Ratings, RBI, SEBI)",
+      "system": "17 Data Sources (NSDL India Bond Info, Bond Central, India Bonds, NSDL, CDSL, NSE, BSE, CRISIL, Acuité, ICRA, CARE, India Ratings, Grip, EZBond, GoldenPi, RBI, SEBI)",
       "owner": "PM / Developer (third-party contract vendor table)",
       "failure_expectation": "502 fetchFailed; last-known data kept; retry offered (IF-EXT-001); backoff + jitter, Retry-After, never retry 401/404/418 (DS-04)"
     },
@@ -395,7 +395,7 @@
     },
     {
       "id": "A6",
-      "assumption": "The 13 public data sites stay reachable without sign-in; a format change is handled by the source gateway, not the service.",
+      "assumption": "The 17 public data sites stay reachable without sign-in; a format change is handled by the source gateway, not the service.",
       "owner": "backend lane",
       "confirm_by": "2026-12-20",
       "source": "DS-01..05, third-party contract"
@@ -431,7 +431,7 @@
       "control": "Loopback nonce, schema check, Idempotency-Key, rate group"
     },
     {
-      "boundary": "engine → 13 Data Sources (internet)",
+      "boundary": "engine → 17 Data Sources (internet)",
       "untrusted_input": "every fetched page/JSON",
       "control": "source gateway validates and maps; robots.txt; token bucket; timeouts (SEC-20); provenance kept"
     },
@@ -566,7 +566,7 @@
     }
   ],
   "data_source_rules": {
-    "DS-01": "Exactly 13 Data Sources: NSDL India Bond Info, Bond Central, NSDL, CDSL, NSE, BSE, CRISIL, Acuité, ICRA, CARE, India Ratings, RBI, SEBI.",
+    "DS-01": "Exactly 17 Data Sources: NSDL India Bond Info, Bond Central, India Bonds, NSDL, CDSL, NSE, BSE, CRISIL, Acuité, ICRA, CARE, India Ratings, Grip, EZBond, GoldenPi, RBI, SEBI.",
     "DS-02": "SEBI SCORES and SmartODR are excluded (sign-in services).",
     "DS-03": "Merge order NSDL India Bond Info 1 · NSDL 2 · CDSL 3 · NSE 4 · BSE 5 · CRISIL 6 · Acuité 7 · ICRA 8 · CARE 9 · India Ratings 10 · RBI 11 · SEBI 12.",
     "DS-04": "Refresh per kind of fact (static 7–30 days, ratings 24 h–7 days, regulatory RSS 1–6 hours, liquidity daily or on demand); backoff with jitter; obey Retry-After; never retry 401/404/418.",
@@ -674,7 +674,7 @@
       "id": "S2-L1-1.11",
       "title": "INTERFACE REQUIREMENTS RECEIVED",
       "status": "received",
-      "answer": "External interfaces defined: 16 vendors with owner, auth, data sent, failure expectation and exit plan in the signed third-party contract (IF-EXT-001..004; 13 Data Sources + Google Drive, GitHub Releases, Google Sign-In/Gmail); Data Source behaviour in the approved requirements DS-01..06 (PRD v1.1). The app-facing API shows a fetch failure as 502 fetchFailed; DS-01..06 are engine-internal and are designed in Stage 6 (Integrations).",
+      "answer": "External interfaces defined: 20 vendors with owner, auth, data sent, failure expectation and exit plan in the signed third-party contract (IF-EXT-001..004; 17 Data Sources + Google Drive, GitHub Releases, Google Sign-In/Gmail); Data Source behaviour in the approved requirements DS-01..06 (PRD v1.1). The app-facing API shows a fetch failure as 502 fetchFailed; DS-01..06 are engine-internal and are designed in Stage 6 (Integrations).",
       "evidence": [
         "BE-IN-14 (signed 2026-12-13)",
         "BE-IN-01 DS-01..06",
@@ -818,7 +818,7 @@
       "id": "S2-L2-3.5",
       "title": "DEPENDENCIES NOTED",
       "status": "received",
-      "answer": "Feature dependencies in the feature list 'Depends On' column; system dependencies: 13 public data sites, Google, GitHub Releases, Android Keystore, contract 0.2.9.",
+      "answer": "Feature dependencies in the feature list 'Depends On' column; system dependencies: 17 public data sites, Google, GitHub Releases, Android Keystore, contract 0.2.9.",
       "evidence": [
         "BE-IN-05",
         "design/db/inputs/inputs_baseline.md §5"
@@ -1110,7 +1110,7 @@
       "id": "S2-L4-6.7",
       "title": "INPUT REGISTER",
       "status": "written",
-      "answer": "One table: register (id, input, version, date, source, status, owner, received by/on), corrected after audit batch 2 (dates of BE-IN-01/02/11/15/18, PSRS files named, 16 vendors).",
+      "answer": "One table: register (id, input, version, date, source, status, owner, received by/on), corrected after audit batch 2 (dates of BE-IN-01/02/11/15/18, PSRS files named, 20 vendors).",
       "evidence": [
         "register"
       ]
@@ -1218,7 +1218,7 @@
       "typical read": "2–20 KB JSON",
       "largest read (500-bond list or 12-month matrix)": "≈ 150 KB",
       "write body": "< 2 KB",
-      "fetch result": "≈ 5 KB to the app; ≤ 13 source pages read by the engine"
+      "fetch result": "≈ 5 KB to the app; ≤ 17 source pages read by the engine"
     },
     "concurrency": "one client, one engine writer; background fetch serialised with UI reads (NFR-CAP-002)"
   },

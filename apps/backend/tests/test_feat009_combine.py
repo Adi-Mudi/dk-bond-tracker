@@ -13,7 +13,7 @@ from backend.src.features.sync.gateways import load_engines
 from backend.src.features.sync.gateways.client import Caller
 from backend.src.features.sync.rules import NextInterest, Rating, SourceFacts, SourceFailed
 from backend.src.features.sync.rules import merge as merge_on
-from backend.src.features.sync.service import SyncService
+from backend.src.features.sync.service import NAMING, SyncService
 from backend.src.shared.errors import RateLimited, UpstreamFailed
 from sources import SAMPLES, reply
 
@@ -57,7 +57,8 @@ def everyone(**changed):
 
 
 def test_FEAT009_the_thirteen_websites_have_their_roles():
-    assert FACTS == ["indiabondinfo", "bondcentral", "nsdl", "cdsl", "nse", "bse"]
+    first = ["indiabondinfo", "bondcentral", "indiabonds", "nsdl", "cdsl", "nse", "bse"]
+    assert FACTS == [*first, "grip", "ezbond", "goldenpi"]
     assert RATERS == ["crisil", "acuite", "icra", "care", "indiaratings"]
     assert NEWS == ["rbi", "sebi"]
 
@@ -67,7 +68,7 @@ def test_FEAT009_a_lookup_asks_the_ten_websites_with_bond_facts_and_gives_the_co
     assert service.look_up(ISIN).facts.company == "indiabondinfo Limited"
     assert sorted(asked) == sorted(FACTS + RATERS)
     assert {asked[name].company for name in FACTS} == {None}
-    assert {asked[name].company for name in RATERS} <= {"indiabondinfo Limited", "bondcentral Limited", "nsdl Limited"}
+    assert {asked[name].company for name in RATERS} <= {f"{name} Limited" for name in NAMING}
 
 
 @pytest.mark.parametrize("name", FACTS + RATERS)
@@ -217,7 +218,7 @@ def test_FEAT009_agencies_are_asked_while_the_naming_websites_hang(monkeypatch):
     monkeypatch.setattr(sync, "PATIENCE_S", 1.0)
     monkeypatch.setattr(sync, "NAMING_WAIT_S", 0.1)
     release = threading.Event()
-    hanging = dict.fromkeys(("indiabondinfo", "bondcentral", "nsdl"), lambda: release.wait(10) and None)
+    hanging = dict.fromkeys(NAMING, lambda: release.wait(10) and None)
     service, asked = joined(everyone(**hanging))
     try:
         assert service.look_up(ISIN).facts.company == "cdsl Limited"
@@ -244,7 +245,7 @@ def test_FEAT009_between_agencies_the_newest_rating_wins():
 
 
 def test_FEAT009_agencies_get_the_name_from_another_website_when_the_naming_ones_have_none():
-    service, asked = joined(everyone(indiabondinfo=None, bondcentral=None, nsdl=None))
+    service, asked = joined(everyone(**dict.fromkeys(NAMING)))
     found = service.look_up(ISIN)
     assert found.facts.company == "cdsl Limited"
     assert {asked[name].company for name in RATERS} == {"cdsl Limited"}

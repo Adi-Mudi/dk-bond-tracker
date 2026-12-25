@@ -20,14 +20,14 @@ class Migrations(unittest.TestCase):
         self.assertEqual((q("PRAGMA user_version"), q("PRAGMA application_id"), q("PRAGMA auto_vacuum")), (2, migrate.APP_ID, 2))
         self.assertEqual((q("PRAGMA journal_mode"), q("PRAGMA foreign_keys"), q("PRAGMA secure_delete"), q("PRAGMA trusted_schema")), ("wal", 1, 1, 0))
         self.assertEqual([r[0] for r in c.execute("SELECT source_code FROM data_source ORDER BY priority_rank")],
-                         ["indiabondinfo", "bondcentral", "nsdl", "cdsl", "nse", "bse", "crisil", "acuite", "icra", "care", "indiaRatings", "rbi", "sebi"])   # DS-03 merge priority (CR-024)
+                         ["indiabondinfo", "bondcentral", "indiabonds", "nsdl", "cdsl", "nse", "bse", "crisil", "acuite", "icra", "care", "indiaRatings", "grip", "ezbond", "goldenpi", "rbi", "sebi"])   # DS-03 merge priority (CR-024)
         self.assertEqual(q("SELECT count(*) FROM sqlite_schema WHERE name LIKE 'DATABASECHANGELOG%'"), 0)   # no Liquibase tables on the phone
 
     def test_reopen_is_idempotent(self):
         migrate.open_db(self.path).close()
         c = migrate.open_db(self.path); self.addCleanup(c.close)
         self.assertEqual(migrate.migrate(c), (2, 2))
-        self.assertEqual(c.execute("SELECT count(*) FROM data_source").fetchone()[0], 13)
+        self.assertEqual(c.execute("SELECT count(*) FROM data_source").fetchone()[0], 17)
 
     def test_refuses_foreign_and_newer_files(self):
         o = sqlite3.connect(self.path); o.execute("CREATE TABLE x(a)"); o.commit(); o.close()
