@@ -48,6 +48,7 @@ BLOCK_S = 86_400
 KEPT_ANSWERS = 32
 KEPT_BYTES = 60_000_000
 RETRIED = frozenset({502, 503, 504})
+CUTS = frozenset({"ReadError", "WriteError", "RemoteProtocolError"})
 REFUSED = frozenset({401, 403, 418})
 WALL_MARKS = (b"access denied", b"just a moment", b"cf-chl", b"request rejected", b"unauthorised access")
 HEADINGS = re.compile(rb"<(?:title|h1|h2)[^>]*>(.*?)</(?:title|h1|h2)", re.DOTALL)
@@ -162,6 +163,10 @@ class Caller:
             try:
                 answer = self._follow(config, page, request, deadline, attempt)
             except SourceFailed as failure:
+                if config.cut_pause_minutes and failure.field in CUTS:
+                    self._pause(config, config.cut_pause_minutes * 60, refused=False)
+                    log.event("source_blocked", source=config.code, reason="line cut")
+                    raise
                 if failure.kind not in ("timeout", "unreachable") or attempt == ATTEMPTS or deadline.left() <= 0:
                     raise
                 self._pause_before_retry(attempt, deadline)
@@ -180,6 +185,7 @@ class Caller:
             until, refused = self._pauses.get(config.code, (0.0, False))
         left = until - time.monotonic()
         if left > 0:
+            log.event("source_blocked", source=config.code, reason="left alone, not asked")
             raise SourceFailed("blocked" if refused else "rate_limited", retry_after=max(1, round(left)))
 
     def _pause(self, config: SourceConfig, seconds: float, refused: bool) -> None:

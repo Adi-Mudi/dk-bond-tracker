@@ -11,6 +11,7 @@ ROLES = ("facts", "ratings", "news")
 MAX_BYTES = 2_000_000
 MAX_READ_S = 12
 MAX_FILE_BYTES = 25_000_000
+MAX_CUT_PAUSE_MINUTES = 60
 
 
 @dataclass(frozen=True)
@@ -34,6 +35,7 @@ class SourceConfig:
     last_checked: str
     headers: Mapping[str, str]
     requests_per_minute: int
+    cut_pause_minutes: int
     not_found_status: int
     not_found_text: str
     pages: Mapping[str, Page]
@@ -89,6 +91,9 @@ def parse(row: Mapping[str, Any]) -> SourceConfig:
     limit = need(row, "requests_per_minute", int)
     if not 1 <= limit <= 600:
         raise SourceFailed("config_error", "requests_per_minute")
+    cut_pause = need({"cut_pause_minutes": 0, **row}, "cut_pause_minutes", int)
+    if not 0 <= cut_pause <= MAX_CUT_PAUSE_MINUTES:
+        raise SourceFailed("config_error", "cut_pause_minutes")
     role = need(row, "role", str)
     if role not in ROLES:
         raise SourceFailed("config_error", "role")
@@ -103,6 +108,7 @@ def parse(row: Mapping[str, Any]) -> SourceConfig:
         last_checked=need(row, "last_checked", str),
         headers={str(k): str(v) for k, v in need(row, "headers", dict).items()},
         requests_per_minute=limit,
+        cut_pause_minutes=cut_pause,
         not_found_status=int(not_found.get("status", 0)),
         not_found_text=str(not_found.get("text", "")),
         pages={name: page(name, one, base_url) for name, one in need(row, "pages", dict).items()},

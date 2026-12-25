@@ -7,7 +7,7 @@ VENV ?= $(CURDIR)/.venv
 PY := $(VENV)/bin/python -B
 export PYTHONDONTWRITEBYTECODE := 1
 C := --config apps/backend/pyproject.toml
-.PHONY: setup run test coverage security lint format check guards build sync mock source-check
+.PHONY: setup run test coverage security lint format check guards build sync mock source-check live-test
 
 setup:   ## check the tools and install the locked packages
 	bash config/scripts/setup.sh
@@ -25,6 +25,9 @@ source-check:   ## ask the real websites: make source-check SOURCE=indiabondinfo
 	$(PY) config/scripts/source_check.py $(or $(SOURCE),all)
 security:   ## weak packages, forgotten keys, workflow files
 	bash config/scripts/security.sh
+
+live-test:      ## ask the real websites and FAIL when data is missing (PERSON=1 adds CDSL and CRISIL)
+	DKBT_LIVE=1 PERSON=$(PERSON) $(PY) -B -m pytest -p no:cacheprovider -q -rs --tb=short apps/backend/tests/live_feat009_websites.py
 
 lint:    ## code rules, layer rules and import rules
 	$(VENV)/bin/ruff check $(C) apps/backend config/scripts

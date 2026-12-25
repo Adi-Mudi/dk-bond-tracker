@@ -1,5 +1,6 @@
 import dataclasses
 import gzip
+import json
 import threading
 import time
 
@@ -11,7 +12,8 @@ from backend.src.features.sync.gateways.config import page
 from backend.src.features.sync.rules import SourceFailed
 from sources import JSON, Website, engine, reply
 
-CONFIG = engine("indiabondinfo").config
+WALLED = engine("indiabondinfo").config
+CONFIG = dataclasses.replace(WALLED, cut_pause_minutes=0)
 PAGE = CONFIG.pages["issuer"]
 
 
@@ -70,6 +72,48 @@ def test_FEAT009_XC15_TC136_a_website_that_drops_the_line_for_two_seconds_still_
         assert status == 200
         assert now[0] <= 106.0
         assert len(site.calls) in (2, 3)
+
+
+@pytest.mark.parametrize("error", [httpx.ReadError, httpx.WriteError, httpx.RemoteProtocolError])
+def test_FEAT009_XC15_TC144_after_a_cut_the_walled_website_is_left_alone_for_three_minutes(monkeypatch, error):
+    now, cut, waits = [100.0], [True], []
+    monkeypatch.setattr(client.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(client.time, "sleep", waits.append)
+    site = Website(lambda request: fail(error)(request) if cut[0] else reply({}))
+    caller = Caller(httpx.MockTransport(site))
+
+    def ask(config=WALLED):
+        return caller.get(config, PAGE, {"isin": "INE053F09EO6"}, Deadline(30.0)).status
+
+    with pytest.raises(SourceFailed) as first:
+        ask()
+    assert (first.value.kind, len(site.calls)) == ("unreachable", 1)
+    cut[0] = False
+    now[0] = 279.0
+    with pytest.raises(SourceFailed) as early:
+        ask()
+    assert (early.value.kind, early.value.retry_after, len(site.calls)) == ("rate_limited", 1, 1)
+    assert ask(engine("nsdl").config) == 200
+    now[0] = 281.0
+    assert (ask(), sum(waits)) == (200, 0)
+
+
+def test_FEAT009_XC15_TC147_a_cut_and_the_time_after_it_are_never_silent(log_lines):
+    caller = Caller(httpx.MockTransport(Website(fail(httpx.ReadError))))
+    for _ in range(2):
+        with pytest.raises(SourceFailed):
+            caller.get(WALLED, PAGE, {"isin": "INE053F09EO6"}, Deadline(30.0))
+    warnings = [row for row in map(json.loads, log_lines().splitlines()) if row["event"] == "source_blocked"]
+    assert [row["reason"] for row in warnings] == ["line cut", "left alone, not asked"]
+    assert {(row["level"], row["source"]) for row in warnings} == {("WARNING", "indiabondinfo")}
+
+
+@pytest.mark.parametrize("error", [httpx.ConnectError, httpx.ReadTimeout])
+def test_FEAT009_XC15_TC145_a_website_that_was_not_reached_is_still_asked_again(quick_waits, error):
+    site = Website(fail(error))
+    with pytest.raises(SourceFailed):
+        Caller(httpx.MockTransport(site)).get(WALLED, PAGE, {"isin": "INE053F09EO6"}, Deadline(30.0))
+    assert len(site.calls) == 3
 
 
 def test_FEAT009_XC37_TC137_a_start_leaves_no_certificate_file(tmp_path, monkeypatch):

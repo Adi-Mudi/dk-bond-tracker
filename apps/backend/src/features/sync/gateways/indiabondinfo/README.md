@@ -22,4 +22,7 @@ Gives by ISIN: company, face value, coupon, payment cycle, payment day, start, m
 
 - An unknown bond: the issuer page answers 200 with empty values, the other pages 400 "No Record Found".
 - A government bond has no detail pages here.
-- The website drops the connection when it is asked too fast.
+- The website has a protection wall. It cuts the connection, or answers "Request Rejected", when it is asked too often.
+- After a cut the engine does not ask again for 3 minutes (`cut_pause_minutes` in `source.json`). The other websites go on.
+- After "Request Rejected" the engine does not ask again for a day, or until the app starts again.
+- Do not test in a loop: each call can keep the wall closed. A framework (Scrapy, 2026-12-25) was cut in the same way.

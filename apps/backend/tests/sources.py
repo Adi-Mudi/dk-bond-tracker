@@ -1,4 +1,5 @@
 import json
+import runpy
 import sys
 from pathlib import Path
 
@@ -11,6 +12,7 @@ from backend.src.features.sync.gateways import FOLDER, load_engine
 from backend.src.features.sync.gateways.client import Caller
 
 SAMPLES = Path(__file__).parent / "fixtures"
+problems = runpy.run_path(str(ROOT / "config/scripts/source_check.py"))["problems"]
 JSON = {"Content-Type": "application/json"}
 
 

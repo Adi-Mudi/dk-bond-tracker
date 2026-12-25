@@ -34,6 +34,18 @@ class CallTimes(logging.Handler):
             print(f"  call {call['pathTemplate']}: try {call['attempt']}, status {call['status']}, {seconds:.1f}s")
 
 
+def problems(check, facts):
+    if facts is None:
+        return [f"the bond {check['isin']} was not found"]
+    empty = [f"{key} is missing" for key in check["gives"] if getattr(facts, key) in (None, ())]
+    other = [
+        f"{key} is {getattr(facts, key)}, not {want}"
+        for key, want in check["expect"].items()
+        if str(getattr(facts, key)) != str(want)
+    ]
+    return empty + other
+
+
 def main():
     from backend.src.features.sync.gateways import load_engines
     from backend.src.features.sync.gateways.client import Caller
@@ -82,10 +94,12 @@ def main():
             print(f"FOUND {name} {subject.isin} {seconds:.1f}s")
             for key, value in values.items():
                 print(f"  {key}: {value}")
-            for key, want in () if given.isin else check["expect"].items():
-                same = str(getattr(facts, key)) == str(want)
-                bad += not same
-                print(f"  {'pass' if same else 'FAIL'} {key}")
+            wrong = [] if given.isin else problems(check, facts)
+            bad += len(wrong)
+            for line in wrong:
+                print(f"  FAIL {line}")
+            if not wrong and not given.isin:
+                print(f"  pass {', '.join([*check['expect'], *check['gives']])}")
     return 1 if bad else 0
 
 

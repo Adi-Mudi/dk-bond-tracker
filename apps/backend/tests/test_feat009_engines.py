@@ -5,8 +5,8 @@ import pytest
 from backend.src.features.sync.gateways import FOLDER, load_engines
 from backend.src.features.sync.gateways.client import APPROVED_HOSTS
 from backend.src.features.sync.gateways.config import load
-from backend.src.features.sync.rules import SourceFailed
-from sources import SAMPLES, engine
+from backend.src.features.sync.rules import SourceFacts, SourceFailed
+from sources import SAMPLES, engine, problems
 
 NAMES = sorted(file.parent.name for file in FOLDER.glob("*/source.json"))
 
@@ -70,7 +70,15 @@ def test_FEAT009_a_fault_in_one_engine_leaves_the_others_working(folders, name, 
 
 @pytest.mark.parametrize(
     ("key", "value"),
-    [("requests_per_minute", 0), ("requests_per_minute", True), ("enabled", "yes"), ("code", ""), ("priority", "1")],
+    [
+        ("requests_per_minute", 0),
+        ("requests_per_minute", True),
+        ("cut_pause_minutes", -1),
+        ("cut_pause_minutes", 61),
+        ("enabled", "yes"),
+        ("code", ""),
+        ("priority", "1"),
+    ],
 )
 def test_FEAT009_a_wrong_value_in_a_configuration_file_is_named(folders, key, value):
     folder = folders / NAMES[0]
@@ -78,6 +86,19 @@ def test_FEAT009_a_wrong_value_in_a_configuration_file_is_named(folders, key, va
     with pytest.raises(SourceFailed) as failed:
         load(folder)
     assert (failed.value.kind, failed.value.field) == ("config_error", key)
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_FEAT009_XC15_TC146_the_website_test_fails_when_one_fact_is_missing(name):
+    check = engine(name).config.check
+    lists = ("ratings", "news", "interest_on")
+    full = {key: ("one",) if key in lists else "one" for key in check["gives"]} | check["expect"]
+    assert engine(name).config.role == "facts" or {"ratings", "news"} & set(check["gives"])
+    assert problems(check, SourceFacts(**{"source": name, **full})) == []
+    assert problems(check, None)
+    for key in full:
+        lost = {**full, key: () if key in lists else None}
+        assert len(problems(check, SourceFacts(**{"source": name, **lost}))) == 1
 
 
 def test_FEAT009_a_missing_field_name_is_a_configuration_error():

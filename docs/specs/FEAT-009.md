@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.35.0 |
+| Spec version | 0.36.0 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22 |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY from version 0.11.0; the Developer signs at step 6.2 |
-| Content hash | daa11942b81d4995d96a6db47e9ea2e859b26f5b2b1bbee5911a3f30f9d0a435 |
+| Content hash | 09a23cc26f1ad650a7ff93d803288b260624e7f8a4df4a876b84eaf6bb3bba29 |
 
 ## 1. Goal and non-goals
 
@@ -109,7 +109,7 @@ Status moves Draft → Implemented → Partial → Verified only when the mapped
 | FEAT-009.XC-12 | privacy | none — the lookup handles no personal data (no PII in §11); it asks for no consent and keeps nothing to delete. |
 | FEAT-009.XC-13 | audit (NFR-OBS-003) | Given any lookup, when it ends, then (1) the engine writes one `request_summary` line (operationId, status, code, durationMs), (2) it writes one `outbound_call` line per source call, and (3) the ISIN appears in neither (query values are scrubbed); the app has no analytics event (ADR-OBS-0001). |
 | FEAT-009.XC-14 | performance (NFR-PERF-003) | Given any Fetch, when it is measured, then (1) its answer — Found, Not Found or a failure — arrives within the 30-second fetch deadline, in 100 % of runs. |
-| FEAT-009.XC-15 | reliability (NFR-REL-001) | Given the twelve data websites are separate engines, when one of the ten that give bond facts fails, is silent or changes its layout, then (1) the answer still holds every fact the other websites gave, (2) each fact names the website that gave it (`factSources`), (3) nothing already saved is changed, and (4) a website that drops the line is asked at most three times, with 1 to 2 s before the second try and 2 to 4 s before the third, and no wait begins after the answer is given. |
+| FEAT-009.XC-15 | reliability (NFR-REL-001) | Given the twelve data websites are separate engines, when one of the ten that give bond facts fails, is silent or changes its layout, then (1) the answer still holds every fact the other websites gave, (2) each fact names the website that gave it (`factSources`), (3) nothing already saved is changed, and (4) a website that drops the line is asked at most three times, with 1 to 2 s before the second try and 2 to 4 s before the third, no wait begins after the answer is given, and (5) after a cut line India Bond Info, which has a protection wall, is asked no second time and gets no call for 3 minutes, while the other websites go on, and (6) no failure is silent: a cut line, a refusal and each time a website is left alone write a warning with its name in the log, and `make live-test` fails for each website that does not give its data, the rating of an agency and the news included. |
 | FEAT-009.XC-16 | clear (FR-011) | Given the ISIN field holds text or the form shows fetched facts, when the owner taps the cross, then (1) the ISIN and every fetched fact are empty, (2) the state text and the field message are gone, (3) the cursor stands in the ISIN field, and (4) no lookup is sent. The cross is absent while the state reads "Checking", and it does not end a wait time. |
 | FEAT-009.XC-17 | capitals (FR-012) | Given the ISIN field is open, when the owner types "ine002z", then (1) the field reads "INE002Z" at once, and (2) the cursor stays where it was. |
 | FEAT-009.XC-18 | corrections (FR-013, FR-018) | Given the ISIN field holds INE015X07125 (number 1 in place of the letter I), when the 12th character is typed, then (1) no lookup is sent before a tap and the field reads "The last number does not fit. Check the ISIN, or tap Fetch.", (2) the likely right ISINs show as buttons with the changed characters marked, the reason and the company: one or two look-alikes (1 I L, 0 O, 5 S, 8 B, 2 Z, 6 G) "Character 5: letter I, not number 1", two neighbours "Swap characters 5 and 6", one too much "Remove character 8: letter X", one missing (only at Fetch, and only with at most three choices) "Add letter I as character 5", and inside a pasted text "ISIN found in your text"; each has a valid check digit and, except inside a text, a known company or the digits-only form of a government bond, (3) a tap on it puts it in the field and starts one lookup (during a wait time it only puts it in the field), and (4) the ISIN field draws I with bars and 0 with a slash. The app never changes the ISIN by itself. |
@@ -499,6 +499,11 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | FEAT-009.TC-141 | XC-15 | boundary | the line drops at the moment the answer is given | 1. Ask the website. | no wait and no second try | unit | feature, regression · automated | scheduled |
 | FEAT-009.TC-142 | XC-20 | negative | the facts of a doubtful ISIN show and a wait time of 5 s runs | 1. Tap the look-alike. 2. Wait 6 s. | the facts are gone at once and stay away; the wait goes on | widget | feature, regression · automated | critical |
 | FEAT-009.TC-143 | XC-20 | negative | the engine answers with the facts of another ISIN | 1. Tap Fetch. | no facts; "The app had a problem. Please try again." | widget | feature, regression · automated | critical |
+| FEAT-009.TC-144 | XC-15 | negative | fake India Bond Info cuts the line, in three ways | 1. Ask it. 2. Ask it again after 179 s and after 181 s. 3. Ask NSDL in between. | one call and no wait; no call after 179 s; an answer after 181 s; NSDL answers in between | unit | feature, regression · automated | critical |
+| FEAT-009.TC-145 | XC-15 | boundary | fake India Bond Info is not reached, or is silent, without a cut | 1. Ask it. | three tries | unit | feature, regression · automated | scheduled |
+| FEAT-009.TC-146 | XC-15 | negative | for each of the twelve websites, an answer without one of its facts | 1. Run the check of the website test. | each missing fact is named, also a missing rating or missing news | unit | feature, regression · automated | critical |
+| FEAT-009.TC-147 | XC-15 | negative | fake India Bond Info cuts the line | 1. Ask it twice. | two warnings in the log with its name: "line cut" and "left alone, not asked" | unit | feature, regression · automated | critical |
+| FEAT-009.TC-148 | XC-15 | positive | the real websites; CDSL and CRISIL only by a person | 1. Run `make live-test`. | each website gives its data; a website that does not is a failed test with its name, the reason and the repair guide | manual | feature · manual only | critical |
 
 ### Coverage per criterion
 
@@ -523,7 +528,7 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | XC-9, XC-10, XC-11 (accessibility) | TC-30, TC-31, TC-32 | not applicable — no input to reject | not applicable |
 | XC-13 (audit) | TC-33 | not applicable | not applicable |
 | XC-14 (performance) | — | — | TC-34 |
-| XC-15 (reliability) | TC-38 | TC-39, TC-136 | TC-40, TC-141 |
+| XC-15 (reliability) | TC-38, TC-148 | TC-39, TC-136, TC-144, TC-146, TC-147 | TC-40, TC-141, TC-145 |
 | XC-16 (clear) | TC-41, TC-42 | TC-43 | TC-44 |
 | XC-17 (capitals) | TC-45 | not applicable — other characters stay as typed and AC-5 refuses them | TC-76 |
 | XC-18 (corrections) | TC-48, TC-53, TC-54, TC-66, TC-67, TC-71, TC-81, TC-82 | TC-49, TC-50, TC-62, TC-72, TC-85 | TC-51, TC-52, TC-68, TC-69, TC-70, TC-83 |
@@ -550,7 +555,7 @@ Known coverage gaps: none — every criterion has at least one case.
 
 | TC | Status | Environment | Date | Tester | Defect |
 |---|---|---|---|---|---|
-| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-143 | pass | the commit of spec 0.35.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-25 | Claude (automated run) | — |
+| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-147 | pass | the commit of spec 0.36.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-25 | Claude (automated run) | — |
 | TC-32, TC-46 | pass | Android 16 emulator, profile build; the still mark of TC-32 by the widget test of XC-11 | 2026-12-24 | Claude (by hand) | — |
 | TC-95 on a device | pass | phone 1dffcaf1, profile build, Wi-Fi off: "Offline" with its message | 2026-12-24 | Claude (by hand) | — |
 | drawing on a device | pass | phone 1dffcaf1, log 09:21:42.780: "Using the Impeller rendering backend (Vulkan)" | 2026-12-24 | Claude (by hand) | — |
@@ -622,6 +627,7 @@ None blocking. No question stops this spec's approval.
 | 2026-12-25 | the tech lead (Claude) for the Developer, PROVISIONAL, after audit E24 (Kimi and AGY: PASS-WITH-MINORS, 0 real findings) | The repairs at Stop 2 are closed: no wait after the answer, an empty rating reads "Not known", TC-136 checks the shipped waiting time. | both auditors tried every combination of rating, agency, issuer type and ISIN and found no unmarked danger |
 | 2026-12-25 | the Developer: "we don't need this one because we already know what ISN they are typing", then "remove" | The line "ISIN (Locked)" and "Cannot be changed" are gone. The facts go as soon as the ISIN changes, so facts always belong to the ISIN in the field. The features that save the bond (FEAT-012, FEAT-021) take the ISIN of the answer. | the ISIN stood twice; the line was the only sign of whose facts stayed after a change. A change by mistake costs one more Fetch |
 | 2026-12-25 | the tech lead (Claude) for the Developer, PROVISIONAL, after audit E25 (Kimi: PASS, 0 findings; AGY: PASS-WITH-MINORS, 0 real findings) | An answer for another ISIN than the one asked for is refused (XC-20 (4)). The audit of the repairs at Stop 2 is closed. | the engine does not do it today; without the locked line nobody would see it |
+| 2026-12-25 | the Developer: "first fix this engine", saving "is as a different feature number"; "identify and fail and throw the error"; the tech lead (Claude) for the Developer, PROVISIONAL | After a cut line India Bond Info is left alone for 3 minutes (XC-15 (5)). The engine stays; no framework. Saving the answers of the websites (DBC-13, DBC-14, DBC-32) and the clearing at midnight get their own feature; until then a lookup saves nothing. A test file asks the real websites and fails without data (XC-15 (6)). | India Bond Info has a protection wall; Scrapy was cut at the same moments as the engine (3 of 3 each); in both cuts on the phone all three tries failed |
 
 ### Assumptions
 
@@ -665,7 +671,7 @@ None open: this spec holds no clarification marker (README §12 rule 10), and no
 | Completeness | pass | every step has its error path; screen states, edges and limits written (§3, §5, §6) |
 | Consistency | pass | one 401 rule; labels as the board; fetched versus official bond facts; contract and business rules agree |
 | Correctness | pass | every number has its source (30 s ADR-BE-0004, 30 calls a minute DS-05, 12 characters Isin) |
-| Testability | pass | 143 cases, each for one criterion (§8) |
+| Testability | pass | 148 cases, each for one criterion (§8) |
 | Scope | pass | one problem; seven named non-goals |
 | Contracts and data | pass | contract 0.6.0 (CR-API-19, CR-API-20: marked breaking, new required fields in the lookup answer; app and engine ship in one file) and database version 2 (CR-024, additive) (§12) |
 | Release safety | pass | roll forward, health signals, guardrails written (§12) |
@@ -804,6 +810,7 @@ All three hold, so no deprecation window is needed.
   44. 0.33.0 · 2026-12-25 · audit E24 (Kimi and AGY, 0 real findings): four minors repaired (XC-15 (4), XC-36, TC-136, TC-139, TC-141, test numbers in the records); lock record `docs/planning/locks/FEAT-009-v0.33.0.json`.
   45. 0.34.0 · 2026-12-25 · the Developer: no locked ISIN line, the facts go with a changed ISIN (FR-008, FR-015, XC-20, XC-29, TC-60, TC-61, TC-104, TC-108, TC-142, FE-S-38); lock record `docs/planning/locks/FEAT-009-v0.34.0.json`.
   46. 0.35.0 · 2026-12-25 · audit E25 (Kimi and AGY, 0 real findings): an answer for another ISIN is refused (XC-20 (4), TC-143), TC-60 starts with facts; lock record `docs/planning/locks/FEAT-009-v0.35.0.json`.
+  47. 0.36.0 · 2026-12-25 · India Bond Info is left alone for 3 minutes after a cut line and no failure is silent (XC-15 (5) and (6), TC-144 to TC-148); saving gets its own feature; lock record `docs/planning/locks/FEAT-009-v0.36.0.json`.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 
