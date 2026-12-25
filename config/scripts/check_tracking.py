@@ -16,8 +16,9 @@ MATRIX = "docs/planning/traceability-matrix.csv"
 INVENTORY = "docs/planning/feature-inventory.csv"
 ALIKE = 0.9
 TEST_DIRS = ("apps/backend/tests", "apps/frontend/test", "apps/frontend/integration_test", "tests")
-APP_CODE = ("apps/backend/src/", "apps/frontend/lib/", "db/on-device/", "contracts/openapi")
-NOT_SMALL = ("contracts/", "db/on-device/")
+CONTRACT = ("contracts/openapi", "contracts/schemas/", "contracts/paths/", "contracts/shared")
+NOT_SMALL = (*CONTRACT, "db/on-device/")
+APP_CODE = ("apps/backend/src/", "apps/frontend/lib/", *NOT_SMALL)
 TEST_NAME = re.compile(
     r"^\s*(?:async\s+)?def (test_\w+)|\btest(?:Widgets)?\(\s*(?:'((?:[^'\\]|\\.)*)'|\"((?:[^\"\\]|\\.)*)\")", re.M
 )
