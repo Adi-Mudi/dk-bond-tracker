@@ -213,6 +213,8 @@ for f in order["features"]:
     x = src.get(f["feature"])
     if x and (x["Status"] == "Deferred") != (f["status"] == "deferred"):
         P.append(f"feature-order {f['feature']}: deferred here and in the inventory do not agree")
+    if x and (x["Status"] == "Retired") != (f["status"] == "retired"):
+        P.append(f"feature-order {f['feature']}: retired here and in the inventory do not agree")
     for k, col in (("depends_on", "Depends On"), ("name", "Feature Name"), ("page", "Page"), ("release_slice", "Release slice")):
         if x and f[k] != x[col]:
             P.append(f"feature-order {f['feature']}: {k} differs from the inventory")
