@@ -23,7 +23,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Do not uninstall the app. That deletes your saved data.';
 
   @override
-  String get ownerInitials => 'DK';
+  String get appNameDanger => 'DK Bond Alert, danger alert';
+
+  @override
+  String get appNameSign => 'DK';
+
+  @override
+  String get appNameRest => 'Bond Alert';
 
   @override
   String get navDashboard => 'Dashboard';
@@ -53,16 +59,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pageAbout => 'About';
 
   @override
-  String get syncNever => 'Never synced';
+  String get syncNothing => 'Sync, nothing to update yet';
 
   @override
   String get syncRunning => 'Syncing…';
 
   @override
-  String get syncNow => 'Sync now';
+  String get timeNow => 'just now';
 
   @override
-  String get syncFailed => 'Sync failed';
+  String timeMinutes(int count) {
+    return '$count min ago';
+  }
+
+  @override
+  String timeHours(int count) {
+    return '${count}h ago';
+  }
+
+  @override
+  String timeDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shortHours(int count) {
+    return '${count}h';
+  }
+
+  @override
+  String shortDays(int count) {
+    return '${count}d';
+  }
+
+  @override
+  String get syncSoon => 'Sync, coming soon';
+
+  @override
+  String syncDone(String time) {
+    return 'Sync now, updated $time';
+  }
+
+  @override
+  String get syncFailed => 'Sync failed, try again';
+
+  @override
+  String syncFailedLast(String time) {
+    return 'Sync failed, last updated $time';
+  }
 
   @override
   String get showAmounts => 'Show amounts';

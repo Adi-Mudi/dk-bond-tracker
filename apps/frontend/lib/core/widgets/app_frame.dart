@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/frame_state.dart';
+import 'package:app/core/widgets/glass_title.dart';
 import 'package:app/core/widgets/sheet_header.dart';
-import 'package:app/core/widgets/sync_pill.dart';
+import 'package:app/core/widgets/sync_button.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 export 'package:app/core/widgets/frame_state.dart';
@@ -16,6 +17,7 @@ class AppFrame extends StatelessWidget {
     required this.onSelect,
     required this.onToggleAmounts,
     required this.onAlerts,
+    required this.onSearch,
     required this.child,
     this.onSync,
     this.onAdd,
@@ -29,6 +31,7 @@ class AppFrame extends StatelessWidget {
   final ValueChanged<int> onSelect;
   final VoidCallback onToggleAmounts;
   final VoidCallback onAlerts;
+  final VoidCallback onSearch;
   final VoidCallback? onSync;
 
   /// Null on pages without the round button (WL-A5).
@@ -98,24 +101,25 @@ class _TopBar extends StatelessWidget {
     return _bar(
       border: const Border(bottom: _line),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
+        padding: const EdgeInsets.only(
+          left: AppSpace.s + AppSpace.xs,
+          right: AppSpace.xs,
+        ),
         child: Row(
           children: [
             Expanded(
-              // On a small phone the name and the pill shrink; nothing is cut off.
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(words.appName, style: AppText.bar),
+                child: GlassTitle(danger: state.danger),
               ),
             ),
-            const SizedBox(width: AppSpace.s),
-            Flexible(
-              child: Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: SyncPill(state: state, onTap: frame.onSync),
-              ),
+            _BarButton(
+              tooltip: words.pageSearch,
+              onTap: frame.onSearch,
+              child: const Icon(Icons.search),
             ),
+            SyncButton(state: state, onTap: frame.onSync),
             _BarButton(
               tooltip: state.amountsHidden
                   ? words.showAmounts
@@ -133,16 +137,8 @@ class _TopBar extends StatelessWidget {
               child: Badge.count(
                 count: state.unreadAlerts,
                 isLabelVisible: state.unreadAlerts > 0,
+                backgroundColor: AppColor.alarm,
                 child: const Icon(Icons.notifications_outlined),
-              ),
-            ),
-            const SizedBox(width: AppSpace.xs),
-            ExcludeSemantics(
-              child: CircleAvatar(
-                radius: AppSize.avatar / 2,
-                backgroundColor: AppColor.accent,
-                foregroundColor: AppColor.onAccent,
-                child: Text(words.ownerInitials, style: AppText.navActive),
               ),
             ),
           ],

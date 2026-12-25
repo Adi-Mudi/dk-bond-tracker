@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_rtm_20261130",
  "kind": "global_rtm",
  "title": "DK Bond Tracker — Global RTM (single traceability matrix)",
- "version": "1.5.1+ended-ratings",
+ "version": "1.5.2-dev.1+top-bar-upgrade",
  "status": "draft",
  "project": "dk-bond-tracker",
  "source": "docs/planning/dk_bond_tracker_global_prd_20261130.json (computed trace from test_bindings)",
@@ -24,7 +24,7 @@
   {
    "requirement_id": "AF-A1",
    "area": "App frame",
-   "requirement_text": "The static top app bar SHALL be 56px with brand DK Bond Alert (bold 16px) left-aligned; page names NEVER appear in the bar.",
+   "requirement_text": "The static top app bar SHALL be 56px with the name on the left: the round DK sign and \"Bond Alert\" together in one light glass capsule. The letters SHALL play one round when the app opens or is unlocked, then one round every 30 seconds, using at most 3% of one processor core over a minute; page names NEVER appear in the bar.",
    "test_case_id": "TC-AF-A1",
    "covers": "full",
    "acceptance_count": 1,
@@ -35,7 +35,7 @@
   {
    "requirement_id": "AF-A2",
    "area": "App frame",
-   "requirement_text": "The top bar SHALL be the one global bar of the final layout (design/frontend/stitch/confirmed/app_frame) on every page: app name DK Bond Alert on the left; Sync (status, FIRST) → eye-off (Toggle Hide Amounts) → Bell (badge) → Avatar (DK) on the right.",
+   "requirement_text": "The top bar SHALL be the one global bar of the final layout (design/frontend/stitch/confirmed/app_frame/top_bar.html) on every page: the name DK Bond Alert on the left; Search → Sync → eye-off (Toggle Hide Amounts) → Bell (badge) on the right. DK shows once: there is no avatar.",
    "test_case_id": "TC-AF-A2",
    "covers": "full",
    "acceptance_count": 1,
@@ -49,7 +49,7 @@
   {
    "requirement_id": "AF-A3",
    "area": "App frame",
-   "requirement_text": "Sync SHALL be a web-fetch control with an always-visible relative last-fetched time label (day words: just now / 2h ago / yesterday / 24h ago — never bare 'today').",
+   "requirement_text": "Sync SHALL show the age of the last successful sync as a sign on its icon, never as words in the bar: green tick under 1 hour, yellow with hours (\"3h\") from 1 hour, red with hours or days (\"14h\", \"2d\") from 12 hours.",
    "test_case_id": "TC-AF-A3",
    "covers": "full",
    "acceptance_count": 1,
@@ -62,7 +62,7 @@
   {
    "requirement_id": "AF-A4",
    "area": "App frame",
-   "requirement_text": "Sync SHALL show states: Synced/Idle (accent #28595B + time), Syncing (rotating icon + 'Syncing…'), Success (accent + 'just now').",
+   "requirement_text": "Sync SHALL show its work by the icon: it turns while syncing; after success it shows the green tick. Until syncing is built, the button SHALL be grey, do nothing and say \"Sync, coming soon\".",
    "test_case_id": "TC-AF-A4",
    "covers": "full",
    "acceptance_count": 1,
@@ -75,7 +75,7 @@
   {
    "requirement_id": "AF-A5",
    "area": "App frame",
-   "requirement_text": "Sync SHALL turn RED (#9C3B44) on failure/stale — icon AND label with warning dot — and stay red until the next successful fetch (developer: if it crashed, red until user fetch succeeds).",
+   "requirement_text": "Sync SHALL turn red (#C62828) with a cross when a sync fails, and stay so until the next successful sync.",
    "test_case_id": "TC-AF-A5",
    "covers": "full",
    "acceptance_count": 1,
@@ -110,7 +110,7 @@
   {
    "requirement_id": "AF-A8",
    "area": "App frame",
-   "requirement_text": "Search and filter inputs SHALL live strictly inside the Dynamic Content Zone (16px padding, 8px grid) — never in the static top bar; content scrolls beneath the bar and above the nav.",
+   "requirement_text": "Search and filter inputs SHALL live strictly inside the Dynamic Content Zone (16px padding, 8px grid) — never in the static top bar, which has only the search icon that opens the Search page; content scrolls beneath the bar and above the nav.",
    "test_case_id": "TC-AF-A8",
    "covers": "full",
    "acceptance_count": 1,
@@ -132,7 +132,7 @@
   {
    "requirement_id": "AF-A10",
    "area": "App frame",
-   "requirement_text": "The shell SHALL enforce the prohibited list: no navigation drawer, no duplicate tab bars, no second FAB style, no page titles in bar, no search in static bar, no web sidebar.",
+   "requirement_text": "The shell SHALL enforce the prohibited list: no navigation drawer, no duplicate tab bars, no second FAB style, no page titles in bar, no search field in static bar (the search icon is allowed), no web sidebar.",
    "test_case_id": "TC-AF-A10",
    "covers": "full",
    "acceptance_count": 1,
@@ -154,7 +154,7 @@
   {
    "requirement_id": "WL-A1",
    "area": "Watchlist",
-   "requirement_text": "The global top bar (AF-A2) SHALL be shown on every Watchlist screen: app name, sync, eye-off, bell with badge, and avatar.",
+   "requirement_text": "The global top bar (AF-A2) SHALL be shown on every Watchlist screen: app name, search, sync, eye-off, and bell with badge.",
    "test_case_id": "TC-WL-A1",
    "covers": "full",
    "acceptance_count": 1,
@@ -1019,7 +1019,7 @@
   {
    "requirement_id": "PF-A1",
    "area": "Portfolio",
-   "requirement_text": "The global top bar (AF-A2) SHALL be shown on every Portfolio screen: app name, sync, eye-off, bell with badge, and avatar.",
+   "requirement_text": "The global top bar (AF-A2) SHALL be shown on every Portfolio screen: app name, search, sync, eye-off, and bell with badge.",
    "test_case_id": "TC-PF-A1",
    "covers": "full",
    "acceptance_count": 1,
@@ -1492,7 +1492,7 @@
   {
    "requirement_id": "DB-A1",
    "area": "Dashboard",
-   "requirement_text": "The dashboard app shell SHALL show the global top bar (AF-A2): app name, sync, eye-off, notifications with badge, and avatar on every dashboard screen.",
+   "requirement_text": "The dashboard app shell SHALL show the global top bar (AF-A2): app name, search, sync, eye-off, and notifications with badge on every dashboard screen.",
    "test_case_id": "TC-DB-A1",
    "covers": "full",
    "acceptance_count": 1,
@@ -2129,7 +2129,7 @@
   {
    "requirement_id": "AL-A1",
    "area": "Alerts",
-   "requirement_text": "The global top bar (AF-A2) SHALL be shown on every Alerts screen: app name, sync, eye-off, bell with badge, and avatar.",
+   "requirement_text": "The global top bar (AF-A2) SHALL be shown on every Alerts screen: app name, search, sync, eye-off, and bell with badge.",
    "test_case_id": "TC-AL-A1",
    "covers": "full",
    "acceptance_count": 1,
@@ -2332,7 +2332,7 @@
   {
    "requirement_id": "SE-A1",
    "area": "Search",
-   "requirement_text": "The global top bar (AF-A2) SHALL be shown on the Search screen: app name, sync, eye-off, bell with badge, and avatar.",
+   "requirement_text": "The global top bar (AF-A2) SHALL be shown on the Search screen: app name, search, sync, eye-off, and bell with badge.",
    "test_case_id": "TC-SE-A1",
    "covers": "full",
    "acceptance_count": 1,
@@ -2568,7 +2568,7 @@
   {
    "requirement_id": "AB-A1",
    "area": "About",
-   "requirement_text": "The global top bar (AF-A2) SHALL be shown on the About screen: app name, sync, eye-off, bell with badge, and avatar.",
+   "requirement_text": "The global top bar (AF-A2) SHALL be shown on the About screen: app name, search, sync, eye-off, and bell with badge.",
    "test_case_id": "TC-AB-A1",
    "covers": "full",
    "acceptance_count": 1,
@@ -2763,7 +2763,7 @@
   {
    "requirement_id": "GL-04",
    "area": "Goals",
-   "requirement_text": "The Goals screens SHALL use the global top bar (AF-A2) with the app name, sync, eye-off, bell and avatar; the page name is not shown in the bar (AF-A1) and there is no theme control (Q12).",
+   "requirement_text": "The Goals screens SHALL use the global top bar (AF-A2) with the app name, search, sync, eye-off and bell; the page name is not shown in the bar (AF-A1) and there is no theme control (Q12).",
    "test_case_id": "TC-GL-04",
    "covers": "full",
    "acceptance_count": 1,
@@ -4169,6 +4169,10 @@
   {
    "date": "2026-12-25",
    "note": "FEAT-009, audit E26 (CR-028): WL-C29 added (a rating that has ended does not show); WL-C26 says that the two-year limit is for the ratings beside the shown one. 326 rows."
+  },
+  {
+   "date": "2026-12-25",
+   "note": "The top bar upgrade (final design 6, locked by the Developer): AF-A1 to AF-A5, AF-A8 and AF-A10 rewritten; the pages name the new order search, sync, eye, bell. The red name for an alert that is not read comes with the alerts (FEAT-232)."
   }
  ],
  "traceability_note": "contract_items (2026-12-17, contract checklist S11-L2-4.1): each requirement links to its contract operations — from design/backend/inputs/coverage.csv for screen requirements and design/db/coverage/business-rules.csv for core data rules (DBC-*)."

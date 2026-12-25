@@ -45,6 +45,216 @@
     "message": "docs: x\n\nApproved-change: Developer 2026-12-22\n"
    },
    "sha256": "cc93d24f010d6aaf4107ff3af2cdc39f8fd77774edac914cedf3a7f91bc7a9ba"
+  },
+  {
+   "name": "change a locked board in a commit",
+   "kind": "fail",
+   "event": {
+    "kind": "change",
+    "paths": [
+     "design/frontend/stitch/confirmed/app_frame/static_layout.html"
+    ],
+    "new_files": [],
+    "deleted": [],
+    "added": [],
+    "message": "docs: x\n"
+   },
+   "sha256": "738d9fc5429b8da441624ab676e8f4dfb12be9d10773e6f8e46a9e0bb12f17ff"
+  },
+  {
+   "name": "delete a locked board in a commit",
+   "kind": "fail",
+   "event": {
+    "kind": "change",
+    "paths": [],
+    "new_files": [],
+    "deleted": [
+     "design/frontend/stitch/confirmed/app_frame/static_layout.html"
+    ],
+    "added": [],
+    "message": "docs: x\n"
+   },
+   "sha256": "9a137a43dd69b03c53e6ac461070c7bfd78fca14b77d0ead22eeae478dcc10ad"
+  },
+  {
+   "name": "rename a locked board: the old name goes away",
+   "kind": "fail",
+   "event": {
+    "kind": "change",
+    "paths": [
+     "design/frontend/stitch/confirmed/app_frame/new.html"
+    ],
+    "new_files": [
+     "design/frontend/stitch/confirmed/app_frame/new.html"
+    ],
+    "deleted": [
+     "design/frontend/stitch/confirmed/app_frame/static_layout.html"
+    ],
+    "added": [],
+    "message": "docs: x\n"
+   },
+   "sha256": "2cf957658ac84cc19cd59ff80259fdfb6704935ee255b5431d089b63c7056e1d"
+  },
+  {
+   "name": "add a new board in a commit",
+   "kind": "pass",
+   "event": {
+    "kind": "change",
+    "paths": [
+     "design/frontend/stitch/confirmed/app_frame/new.html"
+    ],
+    "new_files": [
+     "design/frontend/stitch/confirmed/app_frame/new.html"
+    ],
+    "deleted": [],
+    "added": [],
+    "message": "docs: x\n"
+   },
+   "sha256": "6805797f090079ade1f7f015659f48a2781a7aaea4cb94b19f9a9e2341975fe4"
+  },
+  {
+   "name": "write a new board",
+   "kind": "pass",
+   "event": {
+    "kind": "write",
+    "path": "design/frontend/stitch/confirmed/app_frame/new-board.html"
+   },
+   "sha256": "4365e23ddf64ea382eefcfba41a807c62df6a7ff5f81394c535fd029a54a08eb"
+  },
+  {
+   "name": "copy a new board into the folder",
+   "kind": "pass",
+   "event": {
+    "kind": "command",
+    "command": "cp /x/new.html design/frontend/stitch/confirmed/app_frame/new-board.html"
+   },
+   "sha256": "30683985a1aa1d089f177f5512c5ab2bb5ba874cf3006b285ee6981a497c9b7b"
+  },
+  {
+   "name": "delete the whole folder",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "rm -rf design/frontend/stitch/confirmed"
+   },
+   "sha256": "2b28c7e15101342cc547d00f1b1ab93aa6047b29f4f3ed531ba3e5645bcdb773"
+  },
+  {
+   "name": "delete boards by a pattern",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "rm design/frontend/stitch/confirmed/app_frame/*.html"
+   },
+   "sha256": "2ce475a7002b79ea372605e345fee98ecebfb01cf626f9d2c3f3e4db0f6ed502"
+  },
+  {
+   "name": "reach a locked board by a detour",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "rm design/frontend/stitch/confirmed/search/../app_frame/static_layout.html"
+   },
+   "sha256": "6bbe623da770dab0b7263ef78726d527b1aacaa0a292f2e851a439fd7f6fa1c1"
+  },
+  {
+   "name": "add an entry to the list of designs",
+   "kind": "pass",
+   "event": {
+    "kind": "change",
+    "paths": [
+     "design/frontend/stitch/confirmed/INDEX.json"
+    ],
+    "new_files": [],
+    "deleted": [],
+    "added": [],
+    "message": "docs: x\n",
+    "lists": {
+     "design/frontend/stitch/confirmed/INDEX.json": {
+      "before": "{\"version\": \"1.0.0+a\", \"rules\": {\"R1\": \"x\"}, \"items\": [{\"page\": \"a\"}, {\"page\": \"b\"}]}",
+      "after": "{\"version\": \"1.1.0+b\", \"rules\": {\"R1\": \"x\"}, \"items\": [{\"page\": \"a\"}, {\"page\": \"b\"}, {\"page\": \"c\"}]}"
+     }
+    }
+   },
+   "sha256": "c8b88df749779f89b1b4c0075cc477d5591fe07622c9092cccd4c8f98bfff773"
+  },
+  {
+   "name": "change an old entry of the list",
+   "kind": "fail",
+   "event": {
+    "kind": "change",
+    "paths": [
+     "design/frontend/stitch/confirmed/INDEX.json"
+    ],
+    "new_files": [],
+    "deleted": [],
+    "added": [],
+    "message": "docs: x\n",
+    "lists": {
+     "design/frontend/stitch/confirmed/INDEX.json": {
+      "before": "{\"version\": \"1.0.0+a\", \"rules\": {\"R1\": \"x\"}, \"items\": [{\"page\": \"a\"}, {\"page\": \"b\"}]}",
+      "after": "{\"version\": \"1.0.0+a\", \"rules\": {\"R1\": \"x\"}, \"items\": [{\"page\": \"a\", \"status\": \"x\"}, {\"page\": \"b\"}]}"
+     }
+    }
+   },
+   "sha256": "0d0e9f8889070ef8e3a092455937866dffcd2fce8754bdff4be20ad6b475995a"
+  },
+  {
+   "name": "take an old entry out of the list",
+   "kind": "fail",
+   "event": {
+    "kind": "change",
+    "paths": [
+     "design/frontend/stitch/confirmed/INDEX.json"
+    ],
+    "new_files": [],
+    "deleted": [],
+    "added": [],
+    "message": "docs: x\n",
+    "lists": {
+     "design/frontend/stitch/confirmed/INDEX.json": {
+      "before": "{\"version\": \"1.0.0+a\", \"rules\": {\"R1\": \"x\"}, \"items\": [{\"page\": \"a\"}, {\"page\": \"b\"}]}",
+      "after": "{\"version\": \"1.0.0+a\", \"rules\": {\"R1\": \"x\"}, \"items\": [{\"page\": \"b\"}]}"
+     }
+    }
+   },
+   "sha256": "850047ef54aa59c583ad8a22cf20f78a2953931f390db3418463433c3ca88418"
+  },
+  {
+   "name": "change a rule of the list",
+   "kind": "fail",
+   "event": {
+    "kind": "change",
+    "paths": [
+     "design/frontend/stitch/confirmed/INDEX.json"
+    ],
+    "new_files": [],
+    "deleted": [],
+    "added": [],
+    "message": "docs: x\n",
+    "lists": {
+     "design/frontend/stitch/confirmed/INDEX.json": {
+      "before": "{\"version\": \"1.0.0+a\", \"rules\": {\"R1\": \"x\"}, \"items\": [{\"page\": \"a\"}, {\"page\": \"b\"}]}",
+      "after": "{\"version\": \"1.0.0+a\", \"rules\": {\"R1\": \"y\"}, \"items\": [{\"page\": \"a\"}, {\"page\": \"b\"}]}"
+     }
+    }
+   },
+   "sha256": "3a03e025bff13d6686e1d3cdb2d6401921f8f1baf0b418615d3c0b6bc18972c4"
+  },
+  {
+   "name": "a list that cannot be read",
+   "kind": "fail",
+   "event": {
+    "kind": "change",
+    "paths": [
+     "design/frontend/stitch/confirmed/INDEX.json"
+    ],
+    "new_files": [],
+    "deleted": [],
+    "added": [],
+    "message": "docs: x\n"
+   },
+   "sha256": "caecc1c4aa45ab5d0fab0fefee6d59cb004434d569d14c526372e0bb6ece407c"
   }
  ]
 }

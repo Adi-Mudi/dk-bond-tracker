@@ -2,7 +2,7 @@
  "id": "design_confirmed_index",
  "kind": "design_index",
  "title": "Confirmed designs registry — the ONLY source of truth for what is developer-confirmed",
- "version": "2.1.0+app-icon-start-and-schedule-added",
+ "version": "2.2.0-dev.1+top-bar-upgrade-added",
  "project": "dk-bond-tracker",
  "rules": {
   "R1": "frontend/confirmed/ contains ONLY confirmed designs, organized per page in its own subfolder (dashboard/, portfolio/, mobile/...). Anything not confirmed stays in the track worktrees and MUST NOT appear here.",
@@ -439,6 +439,25 @@
    "confirmed_by": "Developer, 2026-12-20 (FE-S-19)",
    "status": "confirmed",
    "rework_items": []
+  },
+  {
+   "page": "app_frame_top_bar",
+   "folder": "frontend/confirmed/app_frame/",
+   "files": [
+    "top_bar.html",
+    "top_bar.png"
+   ],
+   "kind": "upgrade of the top bar of the static layout; every page inherits it",
+   "confirmed_by": "Developer, 2026-12-25 (\"Top bar: final design 6 - locked, all good\")",
+   "status": "confirmed",
+   "note": "adds to static_layout.html, which stays unchanged; the top bar of this board wins over the top bar on every older board",
+   "contract": {
+    "top_bar": "56px: glass name DK Bond Alert left; Search → Sync → eye-off → Bell right; no avatar",
+    "sync": "sign on the icon: green tick under 1 hour, yellow with hours from 1 hour, red with hours or days from 12 hours, red cross after a failure, grey before the first sync",
+    "name": "letters close from the last, DK goes to the middle, letters open from the first; 2.8 seconds, once at the start and every 30 seconds, about 14 pictures a second",
+    "danger": "one round green, one round red until the alert is read; comes with FEAT-232"
+   },
+   "rework_items": []
   }
  ],
  "changelog": [
@@ -605,6 +624,10 @@
   {
    "date": "2026-12-20",
    "entry": "backup and email-alerts added: 16 pages (FE-S-19)"
+  },
+  {
+   "date": "2026-12-25",
+   "entry": "app_frame/top_bar.html added: the upgrade of the top bar (final design 6); static_layout.html unchanged"
   }
  ],
  "stitch_lock_registry": "frontend/confirmed/STITCH_LOCK_REGISTRY.json — authoritative list of locked Stitch screens; work ONLY with these",

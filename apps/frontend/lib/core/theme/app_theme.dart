@@ -17,6 +17,8 @@ abstract final class AppColor {
   static const successSoft = Color(0xFFE6F4EA);
   static const warning = Color(0xFF8C5409);
   static const warningSoft = Color(0xFFFEF3D6);
+  static const notice = Color(0xFFFFC233);
+  static const alarm = Color(0xFFC62828);
 }
 
 /// Text styles; pages never set a size themselves.
@@ -139,6 +141,7 @@ abstract final class AppSize {
   static const double iconSmall = 16;
   static const double iconAdd = 26;
   static const double dot = 6;
+  static const double sign = 10;
   static const double avatar = 28;
   static const double fabBottom = 104;
 }

@@ -20,7 +20,7 @@ def card(x):
         rows.append(("Where", x["file"]))
     pic = ""
     if x.get("picture"):
-        data = base64.b64encode((HERE / "pictures" / x["picture"]).read_bytes()).decode()
+        data = base64.b64encode((HERE / x["picture"]).read_bytes()).decode()
         pic = f'<figure><img alt="{e(x["caption"])}" src="data:image/png;base64,{data}"><figcaption>{e(x["caption"])}</figcaption></figure>'
     tags = "".join(f'<span class="tag {c}">{e(t)}</span>' for c, t in (
         ("mis", "misleading text" if x.get("kind") == "misleading" else ""), ("sev", x.get("severity", "")), ("page", x.get("page", ""))) if t)

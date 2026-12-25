@@ -125,6 +125,7 @@ Future<void> openAddForm(
   CompanyBonds? bonds = CompanyBonds.none,
   Future<bool> Function()? connected,
   TextScaler? letters,
+  bool? still,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -136,7 +137,8 @@ Future<void> openAddForm(
       ],
       child: Builder(
         builder: (context) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: letters),
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: letters, disableAnimations: still),
           child: DkBondAlertApp(
             startEngine: () async => '0.5.1',
             unlock: (_, {required tapped}) async => true,
@@ -390,7 +392,7 @@ void main() {
   ]) {
     testWidgets('FEAT009 AC7 $tc', (tester) async {
       engine.reply = (_) async => problem(429, 'rateLimited', wait: 45);
-      await openAddForm(tester, engine);
+      await openAddForm(tester, engine, still: true);
       await fetchIsin(tester, found);
       await tester.pumpAndSettle();
       expect(
@@ -686,7 +688,7 @@ void main() {
     tester,
   ) async {
     engine.reply = (_) async => problem(429, 'rateLimited');
-    await openAddForm(tester, engine);
+    await openAddForm(tester, engine, still: true);
     await fetchIsin(tester, found);
     await tester.pumpAndSettle();
     expect(find.textContaining('Try again in 60 seconds.'), findsOneWidget);

@@ -8,7 +8,8 @@ import 'package:app/core/widgets/app_frame.dart';
 abstract final class AppRoute {
   static const watchlist = '/watchlist';
   static const menu = ['/dashboard', '/portfolio', watchlist, '/goals'];
-  static const more = ['/alerts', '/search', '/settings', '/about'];
+  static const search = '/search';
+  static const more = ['/alerts', search, '/settings', '/about'];
 }
 
 /// What the top bar shows. Amounts are hidden at every start until the eye is tapped.
@@ -18,8 +19,9 @@ class FrameController extends Notifier<FrameState> {
 
   void toggleAmounts() => state = FrameState(
     sync: state.sync,
-    lastFetched: state.lastFetched,
+    sinceSync: state.sinceSync,
     unreadAlerts: state.unreadAlerts,
+    danger: state.danger,
     amountsHidden: !state.amountsHidden,
   );
 }
@@ -89,6 +91,7 @@ class _Frame extends ConsumerWidget {
       onSelect: (item) => _select(context, item),
       onToggleAmounts: ref.read(frameProvider.notifier).toggleAmounts,
       onAlerts: () => context.go(AppRoute.more.first),
+      onSearch: () => context.go(AppRoute.search),
       onAdd: shell.currentIndex < AppRoute.menu.length ? () => _add(ref) : null,
       child: shell,
     ),

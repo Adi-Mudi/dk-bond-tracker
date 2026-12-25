@@ -118,11 +118,23 @@ abstract class AppLocalizations {
   /// **'Do not uninstall the app. That deletes your saved data.'**
   String get faultHelp;
 
-  /// Round sign at the right of the top bar
+  /// Read aloud: the name while a danger alert is not read
+  ///
+  /// In en, this message translates to:
+  /// **'DK Bond Alert, danger alert'**
+  String get appNameDanger;
+
+  /// Top bar: the round sign, first part of the name of the app
   ///
   /// In en, this message translates to:
   /// **'DK'**
-  String get ownerInitials;
+  String get appNameSign;
+
+  /// Top bar: the second part of the name of the app
+  ///
+  /// In en, this message translates to:
+  /// **'Bond Alert'**
+  String get appNameRest;
 
   /// Bottom menu
   ///
@@ -178,29 +190,77 @@ abstract class AppLocalizations {
   /// **'About'**
   String get pageAbout;
 
-  /// Sync pill before the first fetch
+  /// Read aloud: the grey sync button before the first sync
   ///
   /// In en, this message translates to:
-  /// **'Never synced'**
-  String get syncNever;
+  /// **'Sync, nothing to update yet'**
+  String get syncNothing;
 
-  /// Sync pill while fetching
+  /// Read aloud: the turning sync button
   ///
   /// In en, this message translates to:
   /// **'Syncing…'**
   String get syncRunning;
 
-  /// Read aloud: the sync button
+  /// Time since the last sync: less than a minute
   ///
   /// In en, this message translates to:
-  /// **'Sync now'**
-  String get syncNow;
+  /// **'just now'**
+  String get timeNow;
+
+  /// Time since the last sync, less than an hour
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min ago'**
+  String timeMinutes(int count);
+
+  /// Time since the last sync, less than a day
+  ///
+  /// In en, this message translates to:
+  /// **'{count}h ago'**
+  String timeHours(int count);
+
+  /// Time since the last sync, a day or more
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day ago} other{{count} days ago}}'**
+  String timeDays(int count);
+
+  /// Sign on the sync button, less than a day
+  ///
+  /// In en, this message translates to:
+  /// **'{count}h'**
+  String shortHours(int count);
+
+  /// Sign on the sync button, a day or more
+  ///
+  /// In en, this message translates to:
+  /// **'{count}d'**
+  String shortDays(int count);
+
+  /// Sync button while syncing is not built yet
+  ///
+  /// In en, this message translates to:
+  /// **'Sync, coming soon'**
+  String get syncSoon;
+
+  /// Read aloud: the sync button with the green tick
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now, updated {time}'**
+  String syncDone(String time);
+
+  /// Read aloud: the red sync button, never updated before
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed, try again'**
+  String get syncFailed;
 
   /// Read aloud: the red sync button
   ///
   /// In en, this message translates to:
-  /// **'Sync failed'**
-  String get syncFailed;
+  /// **'Sync failed, last updated {time}'**
+  String syncFailedLast(String time);
 
   /// Read aloud: the eye button while amounts are hidden
   ///
