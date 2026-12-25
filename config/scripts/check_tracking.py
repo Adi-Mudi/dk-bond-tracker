@@ -1,15 +1,20 @@
 import argparse
 import csv
+import difflib
+import itertools
 import json
 import re
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 BASELINE = "docs/build/tracking-baseline.json"
 PRD = "docs/planning/dk_bond_tracker_global_prd_20261130.json"
 RTM = "docs/planning/dk_bond_tracker_global_rtm_20261130.json"
 MATRIX = "docs/planning/traceability-matrix.csv"
+INVENTORY = "docs/planning/feature-inventory.csv"
+ALIKE = 0.9
 TEST_DIRS = ("apps/backend/tests", "apps/frontend/test", "apps/frontend/integration_test", "tests")
 APP_CODE = ("apps/backend/src/", "apps/frontend/lib/", "db/on-device/", "contracts/openapi")
 TEST_NAME = re.compile(
@@ -136,6 +141,71 @@ def product_gaps(root: Path, known: set[str]) -> dict[str, str]:
     return out
 
 
+def words(text: str) -> str:
+    return " ".join(re.findall(r"[a-z0-9]+", text.lower()))
+
+
+def alike(first: str, second: str) -> bool:
+    match = difflib.SequenceMatcher(None, first, second)
+    return match.real_quick_ratio() >= ALIKE and match.quick_ratio() >= ALIKE and match.ratio() >= ALIKE
+
+
+def twice(place: str, numbers: list[str]) -> list[str]:
+    return [
+        f"{n}: stands {count} times in {place}; a number belongs to one thing only"
+        for n, count in Counter(numbers).items()
+        if count > 1
+    ]
+
+
+def features(root: Path) -> list[dict[str, str]]:
+    return list(csv.DictReader(read(root, INVENTORY).splitlines()))
+
+
+def double_numbers(root: Path) -> list[str]:
+    prd, rtm = json.loads(read(root, PRD)), json.loads(read(root, RTM))
+    out = twice("the PRD", [r["id"] for r in prd["requirements"]]) + twice(
+        "the PRD", [c["id"] for c in prd["test_cases"]]
+    )
+    out += twice("the RTM", [r["requirement_id"] for r in rtm["rows"]]) + twice(
+        "the RTM", [r["test_case_id"] for r in rtm["rows"]]
+    )
+    out += twice("the feature inventory", [r["Feature ID"] for r in features(root)])
+    out += twice("the traceability matrix", [r["ID"] for r in csv.DictReader(read(root, MATRIX).splitlines())])
+    for path in sorted((root / "docs/specs").glob("FEAT-*.md")):
+        text = path.read_text(encoding="utf-8")
+        out += twice(path.name, re.findall(rf"^\| ({path.stem}\.(?:FR|AC|XC|TC)-\d+) \|", text, re.M))
+    return out
+
+
+def double_words(root: Path) -> dict[str, str]:
+    out = {}
+    names = [(r["Feature ID"], words(r["Feature Name"])) for r in features(root) if r["Status"] != "Retired"]
+    for (a, first), (b, second) in itertools.combinations(sorted(names), 2):
+        if first == second:
+            out[f"{a}={b}"] = "two features have the same name: use the first one, or give the new one its own name"
+    rows = [r for r in json.loads(read(root, PRD))["requirements"] if r.get("status") != "superseded"]
+    for one, two in itertools.combinations(sorted(rows, key=lambda r: r["id"]), 2):
+        named = {one["id"], two["id"]} & {*one.get("same_as", []), *two.get("same_as", [])}
+        if not named and alike(words(one["text"]), words(two["text"])):
+            out[f"{one['id']}={two['id']}"] = (
+                'two requirements say almost the same: keep one, or name the other in "same_as" with the reason'
+            )
+    return out
+
+
+def lost_numbers(root: Path, base: str) -> list[str]:
+    shown = subprocess.run(["git", "show", f"{base}:{PRD}"], cwd=root, capture_output=True, text=True, check=False)
+    if shown.returncode:
+        return []
+    now = {r["id"] for r in json.loads(read(root, PRD))["requirements"]}
+    old = {r["id"] for r in json.loads(shown.stdout)["requirements"]}
+    return [
+        f"{n}: was taken out of the PRD; keep it with the status superseded, so nobody uses the number again"
+        for n in sorted(old - now)
+    ]
+
+
 def commit_gaps(root: Path, base: str, since: str) -> dict[str, str]:
     out = {}
     shown = subprocess.run(["git", "rev-list", since], cwd=root, capture_output=True, text=True, check=False)
@@ -159,7 +229,7 @@ def commit_gaps(root: Path, base: str, since: str) -> dict[str, str]:
 
 def standing_gaps(root: Path) -> dict[str, str]:
     rows, files = matrix_rows(root), test_files(root)
-    out = product_gaps(root, set(rows))
+    out = product_gaps(root, set(rows)) | double_words(root)
     texts = {p.stem: p.read_text(encoding="utf-8") for p in (root / "docs/specs").glob("FEAT-*.md")}
     for fid in sorted(
         {f"FEAT-{n}" for name in files for n in re.findall(r"feat(\d{3})", Path(name).name)} | set(texts)
@@ -180,9 +250,11 @@ def problems(root: Path, base: str | None) -> list[str]:
     baseline = json.loads(read(root, BASELINE))
     accepted = set(baseline["accepted"])
     gaps = standing_gaps(root)
-    out = [f"{key}: {why}" for key, why in gaps.items() if key not in accepted]
+    out = double_numbers(root)
+    out += [f"{key}: {why}" for key, why in gaps.items() if key not in accepted]
     out += [f"{key}: the gap is closed, take it out of {BASELINE}" for key in sorted(accepted - set(gaps))]
     if base:
+        out += lost_numbers(root, base)
         out += [f"{key}: {why}" for key, why in commit_gaps(root, base, baseline["since"]).items()]
         out += [f"{key}: {BASELINE} may only get shorter" for key in sorted(grown(root, base, accepted))]
     return out

@@ -18,12 +18,13 @@ FILES = {
     "| FEAT-901.TC-2 | XC-1 | positive | manual only |\n",
     TESTS: "def test_FEAT901_AC1_TC1_found():\n    pass\n",
     tracking.MATRIX: f"ID,Test file\nFEAT-901,{TESTS}\nWL-C1,—\n",
+    tracking.INVENTORY: "Feature ID,Feature Name,Status\nFEAT-901,Lookup,Draft\n",
     tracking.PRD: json.dumps({
         "requirements": [{"id": "WL-C1", "text": "one"}],
         "test_cases": [{"id": "TC-WL-C1"}],
         "test_bindings": [{"requirement_id": "WL-C1", "test_case_id": "TC-WL-C1"}],
     }),
-    tracking.RTM: json.dumps({"rows": [{"requirement_id": "WL-C1", "requirement_text": "one"}]}),
+    tracking.RTM: json.dumps({"rows": [{"requirement_id": "WL-C1", "requirement_text": "one", "test_case_id": "TC-WL-C1"}]}),
 }
 
 
@@ -86,6 +87,34 @@ class Tracking(unittest.TestCase):
                 self.change(name, old, new)
                 self.assertIn(wanted, self.found())
                 self.write(name, before)
+
+    def test_a_number_used_twice_is_refused(self):
+        for name, old, new, wanted in (
+            (tracking.INVENTORY, "FEAT-901,Lookup,Draft\n", "FEAT-901,Lookup,Draft\nFEAT-901,Other,Draft\n", "FEAT-901: stands 2 times in the feature inventory"),
+            (tracking.MATRIX, "WL-C1,—\n", "WL-C1,—\nWL-C1,x\n", "WL-C1: stands 2 times in the traceability matrix"),
+            (tracking.PRD, '{"id": "WL-C1", "text": "one"}', '{"id": "WL-C1", "text": "one"}, {"id": "WL-C1", "text": "far"}', "WL-C1: stands 2 times in the PRD"),
+            (tracking.RTM, '"rows": [', '"rows": [{"requirement_id": "WL-C1", "requirement_text": "one", "test_case_id": "T"}, ', "WL-C1: stands 2 times in the RTM"),
+            (SPEC, "| FEAT-901.TC-2 |", "| FEAT-901.TC-1 |", "FEAT-901.TC-1: stands 2 times in FEAT-901.md"),
+        ):
+            with self.subTest(wanted):
+                before = (self.root / name).read_text(encoding="utf-8")
+                self.change(name, old, new)
+                self.assertIn(wanted, self.found())
+                self.write(name, before)
+
+    def test_the_same_words_under_two_numbers_are_refused(self):
+        self.change(tracking.INVENTORY, "FEAT-901,Lookup,Draft\n", "FEAT-901,Lookup,Draft\nFEAT-902,LOOKUP,Draft\n")
+        self.assertIn("FEAT-901=FEAT-902: two features have the same name", self.found())
+        text = "The form SHALL show the rating of the bond"
+        self.change(tracking.PRD, '"text": "one"}', f'"text": "{text}."}}, {{"id": "WL-C2", "text": "{text}"}}')
+        self.assertIn("WL-C1=WL-C2: two requirements say almost the same", self.found())
+        self.change(tracking.PRD, '"id": "WL-C2",', '"id": "WL-C2", "same_as": ["WL-C1"],')
+        self.assertNotIn("WL-C1=WL-C2", self.found())
+
+    def test_a_number_never_goes_away(self):
+        start = self.git("rev-parse", "HEAD")
+        self.change(tracking.PRD, '"id": "WL-C1"', '"id": "WL-C3"')
+        self.assertIn("WL-C1: was taken out of the PRD", self.found(start))
 
     def test_a_link_line_counts_and_its_numbers_must_exist(self):
         self.change(SPEC, "WL-C1", "the Developer")
