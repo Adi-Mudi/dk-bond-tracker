@@ -1,4 +1,6 @@
+import 'package:app/features/watchlist/presentation/state/watchlist_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'feat009_fetch_test.dart'
@@ -48,6 +50,12 @@ void main() {
   setUp(() => engine = FakeEngine((_) async => ok(answer(found))));
   Finder menu(String name) => find.text(name).last;
 
+  test('FEAT-008 TC-1: a fresh start of the app begins with the ledger', () {
+    final app = ProviderContainer();
+    addTearDown(app.dispose);
+    expect(app.read(watchlistViewProvider), WatchlistView.first);
+  });
+
   testWidgets(
     'FEAT-008 TC-1 TC-2: only the ledger shows first; plus opens the form with both tabs',
     (tester) async {
@@ -78,6 +86,19 @@ void main() {
       await tap(tester, menu('Dashboard'));
       await tap(tester, menu('Watchlist'));
       expectFirstPage();
+      for (final page in ['Portfolio', 'Goals']) {
+        await tap(tester, plus);
+        await tap(tester, menu(page));
+        await tap(tester, menu('Watchlist'));
+        expectFirstPage();
+      }
+      for (final page in ['Search', 'Settings', 'About']) {
+        await tap(tester, plus);
+        await tap(tester, menu('More'));
+        await tap(tester, menu(page));
+        await tap(tester, menu('Watchlist'));
+        expectFirstPage();
+      }
       await tap(tester, plus);
       await tap(tester, find.byTooltip('Alerts'));
       await tap(tester, menu('Watchlist'));
