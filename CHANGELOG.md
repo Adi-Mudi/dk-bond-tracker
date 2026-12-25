@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.6.1] - 2026-12-25 — 2.6.1+the-size-s-check-looks-at
+
+### Fixed
+
+- tools: the size S check looks at every contract file (d9312f3c)
+- tools: repairs from audit E30, second report (fce24106)
+- guards: repairs from audit E30, first report (bba54a04)
+- tools: repairs from the second report of audit E29 (ba8ad57c)
+- shell: FEAT-001 repairs from audit E29 (3085bbe4)
+
 ## [2.6.0] - 2026-12-25 — 2.6.0+feat-001-glass-top-bar
 
 ### Added
