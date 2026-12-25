@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Print one audit batch of the non-functional design checklist (read-only).
 
-Plan: 6 batches, one per subtab of tools/checklists/design/09_non-functional.json (non-functional design).
+Plan: 6 batches, one per subtab of tools/checklists/05_design/09_non-functional.json (non-functional design).
 Ids are printed as S<subtab>-L<level>-<id>, unique across the checklist.
 Usage: python3 -B docs/reviews/nfr-design/show_batch.py <batch 1-N>   (no argument: the plan)
 """
 import json, sys, hashlib
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
-CL = ROOT / 'tools/checklists/design/09_non-functional.json'
+CL = ROOT / 'tools/checklists/05_design/09_non-functional.json'
 d = json.loads(CL.read_text())
 def items(sub):
     for lv in sub['levels']:

@@ -48,13 +48,17 @@ def bad_section(d):
 
 
 def wrong_checklist(d):
-    d["checklist"] = "tools/checklists/implementation/08_db-build.json"
+    d["checklist"] = "tools/checklists/06_implementation/08_db-build.json"
+
+
+def no_kit(d):
+    del d["kit"]
 
 
 class FeatureChecklistCheck(unittest.TestCase):
-    def run_on(self, change):
+    def run_on(self, change, feature="FEAT-009"):
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as tmp:
-            for part in ("tools/checklists/implementation", "docs/build/features"):
+            for part in ("tools/checklists/06_implementation", "docs/build/features"):
                 shutil.copytree(os.path.join(ROOT, part), os.path.join(tmp, part))
             records = [os.path.join(dp, n) for dp, _, ns in os.walk(os.path.join(ROOT, "docs/build/features")) for n in ns]
             for f in {e.split("#")[0] for rec in records for r in json.load(open(rec, encoding="utf-8"))["items"] for e in r["evidence"]}:
@@ -67,6 +71,10 @@ class FeatureChecklistCheck(unittest.TestCase):
                 p = os.path.join(tmp, RECORD)
                 d = json.load(open(p, encoding="utf-8"))
                 change(d)
+                if feature != "FEAT-009":
+                    d.update(feature=feature, id=f"{feature}-contract-build")
+                    p = p.replace("FEAT-009", feature)
+                    os.makedirs(os.path.dirname(p))
                 json.dump(d, open(p, "w", encoding="utf-8"))
             return subprocess.run([sys.executable, CHECK, "--root", tmp], capture_output=True, text=True)
 
@@ -79,7 +87,7 @@ class FeatureChecklistCheck(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stdout)
 
     def test_planted_mistakes_fail(self):
-        plants = {drop_row: "rows are not the points", cut_reason: "without a reason", bad_status: "unknown status",
+        plants = {drop_row: "the rows of a finished feature changed", no_kit: "a finished record names its kit", cut_reason: "without a reason", bad_status: "unknown status",
                   lost_evidence: "does not exist", wrong_counts: "counts are", wrong_checklist: "do not match",
                   no_subtabs: "no subtabs named", empty_pass_note: "pass without a reason",
                   pending_without_closer: "does not name the step", bad_section: "has no 'no-such-section'"}
@@ -88,6 +96,14 @@ class FeatureChecklistCheck(unittest.TestCase):
                 out = self.run_on(change)
                 self.assertEqual(out.returncode, 1)
                 self.assertIn(message, out.stdout)
+
+    def test_a_new_feature_uses_the_new_kit(self):
+        out = self.run_on(lambda d: None, "FEAT-010")
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("may stay on an old kit", out.stdout)
+        out = self.run_on(no_kit, "FEAT-010")
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("rows are not the points", out.stdout)
 
 
 if __name__ == "__main__":

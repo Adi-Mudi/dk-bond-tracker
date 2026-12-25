@@ -66,7 +66,7 @@ def main():
                 errs.append(f"{r['ID']}: {k} is empty")
     if len(ids) != len(set(ids)):
         errs.append("duplicate DC ids")
-    cl = json.loads((ROOT / "tools/checklists/requirements/05_design-constraints.json").read_text(encoding="utf-8"))
+    cl = json.loads((ROOT / "tools/checklists/04_requirements/05_design-constraints.json").read_text(encoding="utf-8"))
     want = [c["id"] for L in cl["subtabs"][0]["levels"] for g in L["groups"] if g["group"] in (4, 5) for c in g["checkpoints"]]
     _, src = table(t, "## 4. Source checklist")
     _, src2 = table(t, "## 4b. Source checklist")

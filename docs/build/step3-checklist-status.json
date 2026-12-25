@@ -1,18 +1,18 @@
 {
  "id": "implementation-step3-checklist-status",
  "title": "Protect the source: answers to the checklist",
- "version": "0.3.0+kit-2-5-682-points",
+ "version": "0.3.1-dev.1+tools-kit-2-5-788",
  "status": "signed (PROVISIONAL)",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-21",
- "updatedOn": "2026-12-23",
- "checklist": "tools/checklists/implementation/04_source-branching.json",
+ "updatedOn": "2026-12-26",
+ "checklist": "tools/checklists/06_implementation/04_source-branching.json",
  "counts": {
-  "pass": 101,
-  "partial": 54,
-  "n/a": 56
+  "n/a": 57,
+  "pass": 98,
+  "partial": 60
  },
- "rule": "pass = answered at the evidence; partial = owned, the note names what closes it and when (step numbers of tools/implementation-flow-checklist.json, M2 = the test on the Developer's phone); pending = waits for the reviewers, the merge or the signature; n/a = does not apply, with the reason",
+ "rule": "pass = answered at the evidence; partial = owned, the note names what closes it and when (step numbers of tools/sequence/implementation-flow-checklist.json, M2 = the test on the Developer's phone); pending = waits for the reviewers, the merge or the signature; n/a = does not apply, with the reason",
  "items": [
   {
    "subtab": "Repository & access",
@@ -237,6 +237,17 @@
   },
   {
    "subtab": "Repository & access",
+   "level": "Level 2 — Plan & order",
+   "id": "3.11",
+   "title": "HOOKS PATH SET BY SET-UP",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/setup.sh"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Repository & access",
    "level": "Level 3 — Repository baseline",
    "id": "4.1",
    "title": "README WITH RUN STEPS",
@@ -330,11 +341,11 @@
    "level": "Level 3 — Repository baseline",
    "id": "4.9",
    "title": "SECRET SCANNING WITH PUSH PROTECTION",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/source-policy.json"
    ],
-   "note": "a push with a made-up GitHub key was refused on 2026-12-21"
+   "note": "a push with a made-up GitHub key was refused on 2026-12-21; own patterns are not added; issue 503"
   },
   {
    "subtab": "Repository & access",
@@ -368,6 +379,17 @@
     "docs/source-policy.json"
    ],
    "note": "second copy on the Developer's computer; a daily mirror and a tried restore are decided in step 6"
+  },
+  {
+   "subtab": "Repository & access",
+   "level": "Level 3 — Repository baseline",
+   "id": "4.13",
+   "title": "LARGE-FILE POINTERS VERIFIED",
+   "status": "n/a",
+   "evidence": [
+    "docs/source-policy.json"
+   ],
+   "note": "Git LFS is not used"
   },
   {
    "subtab": "Repository & access",
@@ -1133,12 +1155,12 @@
    "subtab": "Branching & commits",
    "level": "Level 4 — Commits",
    "id": "4.17",
-   "title": "LEAKED SECRET REVOKED FIRST",
-   "status": "pass",
+   "title": "STRAY BINARIES REFUSED",
+   "status": "partial",
    "evidence": [
-    "docs/source-policy.json"
+    "tools/structure/check_structure.py"
    ],
-   "note": "the rule is written; never needed so far"
+   "note": "the folder check refuses files outside the plan; the kind of file is not checked; issue 503"
   },
   {
    "subtab": "Branching & commits",
@@ -1156,11 +1178,11 @@
    "level": "Level 4 — Commits",
    "id": "5.2",
    "title": "TAGS PROTECTED",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/source-policy.json"
    ],
-   "note": ""
+   "note": "a tag cannot be moved or deleted; who may make one is not limited on GitHub; issue 503"
   },
   {
    "subtab": "Branching & commits",
@@ -1224,6 +1246,18 @@
    "title": "RELEASE JOBS RUN ONE AT A TIME",
    "status": "pass",
    "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": ""
+  },
+  {
+   "subtab": "Branching & commits",
+   "level": "Level 4 — Commits",
+   "id": "5.9",
+   "title": "FULL HISTORY WHERE VERSIONS ARE DERIVED",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/version-check.yml",
     ".github/workflows/release.yml"
    ],
    "note": ""
@@ -1582,6 +1616,28 @@
   },
   {
    "subtab": "Pull requests & merge",
+   "level": "Level 3 — Pull request",
+   "id": "3.11",
+   "title": "ISSUE LINK REQUIRED",
+   "status": "partial",
+   "evidence": [
+    ".github/pull_request_template.md"
+   ],
+   "note": "the pull request form asks for it, no check fails without it; issue 503"
+  },
+  {
+   "subtab": "Pull requests & merge",
+   "level": "Level 3 — Pull request",
+   "id": "3.12",
+   "title": "CHANGED-PATHS CHECK REQUIRED",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/check_tracking.py"
+   ],
+   "note": "app code without its specification and test fails; other records have no such check; issue 503"
+  },
+  {
+   "subtab": "Pull requests & merge",
    "level": "Level 4 — Protected merge",
    "id": "4.1",
    "title": "MAIN PROTECTED",
@@ -1870,17 +1926,6 @@
    "subtab": "Pull requests & merge",
    "level": "Level 4 — Protected merge",
    "id": "6.4",
-   "title": "REVERT BEFORE FIX-FORWARD",
-   "status": "pass",
-   "evidence": [
-    "docs/source-policy.json"
-   ],
-   "note": "the rule is written"
-  },
-  {
-   "subtab": "Pull requests & merge",
-   "level": "Level 4 — Protected merge",
-   "id": "6.5",
    "title": "REVIEW FLOW MEASURED",
    "status": "n/a",
    "evidence": [
@@ -2201,11 +2246,11 @@
    "level": "Level 2 — Baseline & records",
    "id": "3.1",
    "title": "SOURCE POLICY COMMITTED",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/source-policy.json"
    ],
-   "note": "PROVISIONAL: signed by the tech lead on 2026-12-21; the Developer signs at the end"
+   "note": "committed and signed PROVISIONAL; its form is not the one of the new kit schema; issue 503"
   },
   {
    "subtab": "Source Lock",

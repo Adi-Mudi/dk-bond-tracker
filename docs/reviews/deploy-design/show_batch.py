@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Print one audit batch of the deployment design checklist (read-only).
 
-Plan: 6 batches, one per subtab of tools/checklists/design/10_deployment.json (deployment design).
+Plan: 6 batches, one per subtab of tools/checklists/05_design/10_deployment.json (deployment design).
 Ids are printed as S<subtab>-L<level>-<id>, unique across the checklist.
 Usage: python3 -B docs/reviews/deploy-design/show_batch.py <batch 1-N>   (no argument: the plan)
 """
 import json, sys, hashlib
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
-CL = ROOT / 'tools/checklists/design/10_deployment.json'
+CL = ROOT / 'tools/checklists/05_design/10_deployment.json'
 d = json.loads(CL.read_text())
 def items(sub):
     for lv in sub['levels']:

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that the documented checkpoint totals match the checklist and the records (checklist S11 2.5).
 
-Per subtab: the count in tools/checklists/design/06_back-end.json, the count stages.json documents,
+Per subtab: the count in tools/checklists/05_design/06_back-end.json, the count stages.json documents,
 and the number of checkpoint ids answered by id in design/backend records. Ids answered without
 their own key (pass 1 records written by topic; the lock-discipline ids x.3 / x.4 that
 tools/check_locks.py verifies) are listed with where they are answered.

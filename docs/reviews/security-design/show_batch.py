@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Print one audit batch of the security design checklist (read-only).
 
-Plan: 6 batches, one per subtab of tools/checklists/design/07_security.json (security design).
+Plan: 6 batches, one per subtab of tools/checklists/05_design/07_security.json (security design).
 Ids are printed as S<subtab>-L<level>-<id>, unique across the checklist.
 Usage: python3 -B docs/reviews/security-design/show_batch.py <batch 1-6>   (no argument: the plan)
 """
 import json, sys, hashlib
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
-CL = ROOT / 'tools/checklists/design/07_security.json'
+CL = ROOT / 'tools/checklists/05_design/07_security.json'
 d = json.loads(CL.read_text())
 def items(sub):
     for lv in sub['levels']:

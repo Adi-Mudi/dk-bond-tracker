@@ -1,6 +1,6 @@
 """Standards register of the implementation checklists (build plan §12; checklist 01_overview, Roles & standards 5.1-5.9).
 
-Reads every `citation` of tools/checklists/implementation/*.json and writes docs/build/standards-register.json:
+Reads every `citation` of tools/checklists/06_implementation/*.json and writes docs/build/standards-register.json:
 one entry per cited standard family, its citation strings, the edition named in them, whether it is a draft,
 and the checklist files that cite it. --check exits 1 when the file is stale (so the register always covers
 every tab, and every entry is cited by at least one checkpoint)."""
@@ -8,7 +8,7 @@ import glob, json, os, re, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "docs", "build", "standards-register.json")
-VERSION = "0.1.2+kit-2-5-557-read"
+VERSION = "0.1.3+tools-kit-2-5-788"
 DRAFT = re.compile(r"draft|SSDF|ENISA", re.I)          # SSDF v1.2 is a public draft (NIST SP 800-218 Rev. 1)
 EDITION = re.compile(r"(:\d{4}|\b\d{4}\b|\bv?\d+\.\d+(\.\d+)?\b|Rev\.? ?\d+)")
 
@@ -39,7 +39,7 @@ def family(c, prev=None):
 def build():
     reg = {}
     KEYS = {}                                          # case-insensitive key -> first spelling seen
-    for f in sorted(glob.glob(os.path.join(ROOT, "tools", "checklists", "implementation", "*.json"))):
+    for f in sorted(glob.glob(os.path.join(ROOT, "tools", "checklists", "06_implementation", "*.json"))):
         if f.endswith("schema.json"):
             continue
         rel = os.path.relpath(f, ROOT)

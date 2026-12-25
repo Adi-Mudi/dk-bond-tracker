@@ -4,7 +4,7 @@
 |---|---|
 | Template version | 1.0.0 · 2026-12-19 · PROVISIONAL (approved with the requirements baseline at step 4.3; final signature at step 6.2) |
 | Owner | the PM (Claude) keeps the template; the Developer approves every change to it |
-| Checklist | `tools/checklists/requirements/08_feature-spec.json` (once per project; this file is its output) |
+| Checklist | `tools/checklists/04_requirements/08_feature-spec.json` (once per project; this file is its output) |
 | Scaffold | `python3 -B docs/reviews/requirements/gen_feature_spec.py FEAT-NNN` writes a new spec with the header and §11 filled from the locked sources |
 | Lint | `python3 -B docs/reviews/requirements/check_feature_specs.py` — 0 errors before any review |
 
@@ -162,6 +162,6 @@ This section is the **review checklist** (template 1.0.0); every review record n
 11. **Boundaries:** §9 names what the builder must not touch, change or add.
 12. **Living document:** one owner keeps the spec current; it changes in the same pull request as the code; a divergence is fixed where it arose; a known-stale section carries `STALE since YYYY-MM-DD, owner NAME` until updated; a release, contract change, deprecation or screen rewrite triggers a review; before sign-off the spec is compared with the finished code.
 13. **Definition of Ready:** lint 0 errors; approved and locked; readiness Ready, or Conditionally ready with no condition that changes a criterion; open questions empty or deferred; the handoff checklist (requirements checklist 09) run for the feature with every item ticked or not applicable with a reason. The feature issue is then created from the approved version and names its lock record; AI agents build only from that locked version.
-14. **Measures:** defects traced to a spec gap are counted per release in the release record and fed back into this template; a defect that escaped because a handoff-checklist line was missing adds that line to `tools/checklists/requirements/09_handoff-checklist.json` with a new checklist version; time in review comes from the §10 dates, and the share of specs that pass review the first time is reported per release.
+14. **Measures:** defects traced to a spec gap are counted per release in the release record and fed back into this template; a defect that escaped because a handoff-checklist line was missing adds that line to `tools/checklists/04_requirements/09_handoff-checklist.json` with a new checklist version; time in review comes from the §10 dates, and the share of specs that pass review the first time is reported per release.
 
 The lint checks the status words, the §10 parts, the readiness line, no NEEDS CLARIFICATION marker in an In review, Approved or Verified spec, and every STALE marker's date and owner.

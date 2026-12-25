@@ -67,13 +67,13 @@ Every checklist audit runs in SMALL batches (about 20–30 checkpoints: one or t
 
 ## Pre-implementation Sequence (developer ruling 2026-12-16 — followed in this order, one track at a time per Q11)
 
-Plan: `docs/planning/pre-implementation-sequence.html` · flowchart: `docs/planning/pre-implementation-flowchart.html` · order source: `tools/work-order.json`. Implementation starts only when Design Gate 13.3 and Requirements Handoff 10.2 are ticked.
-- [ ] 1 Contract design (`tools/checklists/design/04_contract.json`): 1.1 batch 4 External API · 1.2 batch 5 Internal layers · 1.3 batches 6–7 Stage 3/4 (N/A) · 1.4 batch 8 Third-party · 1.5 Developer decisions OD-1…OD-4 · 1.6 batches 10–11 Governance + Contract Lock 9.5
+Plan: `docs/planning/pre-implementation-sequence.html` · flowchart: `docs/planning/pre-implementation-flowchart.html` · order source: `tools/sequence/work-order.json`. Implementation starts only when Design Gate 13.3 and Requirements Handoff 10.2 are ticked.
+- [ ] 1 Contract design (`tools/checklists/05_design/04_contract.json`): 1.1 batch 4 External API · 1.2 batch 5 Internal layers · 1.3 batches 6–7 Stage 3/4 (N/A) · 1.4 batch 8 Third-party · 1.5 Developer decisions OD-1…OD-4 · 1.6 batches 10–11 Governance + Contract Lock 9.5
 - [ ] 2 Document sync: 2.1 RTM + DBC-01…48, superseded WL-C4 / WL-X7 / ST-X5 · 2.2 feature map → operationIds · 2.3 back-end hand-offs HO-CT-01 / 04 / 05
-- [ ] 3 Design tabs (`tools/checklists/design/`): 3.1 front end (03) + contract batch 9 · 3.2 overview + system architecture (01, 02) · 3.3 security (07) · 3.4 integration (08) · 3.5 non-functional (09) · 3.6 deployment (10) · 3.7 observability (11)
-- [ ] 4 Requirements hand-off (`tools/checklists/requirements/`): 4.1 test plan (07) · 4.2 requirements audit (01–06, 08) · 4.3 handoff checklist exit 10.2 (09)
-- [ ] 5 Early-phase locks: 5.1 overview (`tools/checklists/overview/`) · 5.2 folder lock · 5.3 agents lock (`tools/checklists/agents/`)
-- [ ] 6 Design Gate 13.3 (`tools/checklists/design/12_design-gate.json`) + Developer final signatures → implementation (work-order step 6)
+- [ ] 3 Design tabs (`tools/checklists/05_design/`): 3.1 front end (03) + contract batch 9 · 3.2 overview + system architecture (01, 02) · 3.3 security (07) · 3.4 integration (08) · 3.5 non-functional (09) · 3.6 deployment (10) · 3.7 observability (11)
+- [ ] 4 Requirements hand-off (`tools/checklists/04_requirements/`): 4.1 test plan (07) · 4.2 requirements audit (01–06, 08) · 4.3 handoff checklist exit 10.2 (09)
+- [ ] 5 Early-phase locks: 5.1 overview (`tools/checklists/01_overview/`) · 5.2 folder lock · 5.3 agents lock (`tools/checklists/03_agents/`)
+- [ ] 6 Design Gate 13.3 (`tools/checklists/05_design/12_design-gate.json`) + Developer final signatures → implementation (work-order step 6)
 
 ## DrawDB MCP-Only Rule (developer ruling 2026-12-05 — STRICT, reaffirmed 2026-12-05)
 
@@ -122,7 +122,7 @@ Review of these rules: every 90 days, next 2027-03-20.
 
 ## Feature sequence (developer ruling 2026-12-22 — STRICT)
 
-One feature at a time, in the order of `docs/build/feature-order.json`. Each feature runs these 5 steps (kit steps 7–18 of `tools/implementation-flow-checklist.json`); each step also passes its full kit checklists of `tools/checklists/implementation/` (kit work order 7–14, Developer ruling 2026-12-23), one record per checklist per feature in `docs/build/features/FEAT-NNN/`:
+One feature at a time, in the order of `docs/build/feature-order.json`. Each feature runs these 5 steps (kit steps 7–18 of `tools/sequence/implementation-flow-checklist.json`); each step also passes its full kit checklists of `tools/checklists/06_implementation/` (kit work order 7–14, Developer ruling 2026-12-23), one record per checklist per feature in `docs/build/features/FEAT-NNN/`:
 1. **Plan** (kit 7–9): spec, issue, tests first, contract, database change. Checklists: Build Order › Agent Tasks, Contract Build, DB Build. Checked by Kimi and AGY; pushed on the current branch, not merged (Developer 2026-12-23: one merge into `feat`, at the Stop 2 yes). No stop.
 2. **Engine** (kit 10–13): all engine code until every engine test is green. Checklist: BE Build. No stop.
 3. **Front end** (kit 14–16): built live on the Developer's phone. Checklist: FE Build. **Stop 1:** the Developer approves the screens; changes are fixed and shown again. A feature with no screen skips this step.
@@ -135,7 +135,7 @@ Only these 2 stops per feature; questions wait for the next stop. While the Deve
 
 ## Workflow Rules (Q1–Q5, user-defined 2026-11-06)
 
-Q1. One branch at a time, the current one (corrected by the Developer 2026-12-20; before that: a new worktree for each issue).
+Q1. One branch for each feature, made from the newest `feat` and named after it (`feat-010-fetch-states`); one branch at a time (Developer 2026-12-26).
 
 Q2. Fix only one issue at a time. Test the changes, push the branch, open a pull request, complete the review process, and then merge it.
 
