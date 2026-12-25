@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "1.5.3-dev.1+top-bar-upgrade",
+ "version": "1.5.3-dev.2+top-bar-upgrade",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -416,7 +416,7 @@
  "prd_items": [
   {
    "id": "PRD-AF-1",
-   "text": "Design-only shell contract: one 56px top bar with sync-first status control (last-fetched time + red failure), 5-destination bottom nav, teal FAB, dynamic content zone, 48px targets, six prohibited patterns — every page inherits this frame unchanged.",
+   "text": "Design-only shell contract: one 56px top bar with the glass name, search, sync (its age as a sign, red after a failure), eye and bell, 5-destination bottom nav, teal FAB, dynamic content zone, 48px targets, six prohibited patterns — every page inherits this frame unchanged.",
    "area": "App frame"
   },
   {
@@ -6792,45 +6792,45 @@
  "test_cases": [
   {
    "id": "TC-AF-A1",
-   "title": "AF-A1 check",
+   "title": "The name of the app in the glass capsule (AF-A1)",
    "type": "uat",
-   "steps": "1. Prepare the state described by AF-A1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "steps": "1. Open and unlock the app. 2. Look at the bar for one minute and touch nothing. 3. Read the processor use of the app over that minute. 4. Switch on \"Remove animations\" on the phone and open the app again. Automated in: apps/frontend/test/core/widgets/glass_title_test.dart (all tests), apps/frontend/test/core/widgets/app_frame_test.dart (sizes, small phone, read aloud); the processor use is measured on the phone: 2.4% on 2026-12-25.",
    "expected": "the bar is 56px with the glass name on the left and no page title; the letters close from the last, DK goes to the middle, the letters open again and the glass keeps its size; the app uses at most 3% of one core; with \"Remove animations\" on the phone nothing moves",
    "level": "LOCAL",
    "status": "planned"
   },
   {
    "id": "TC-AF-A2",
-   "title": "AF-A2 check",
+   "title": "One top bar on every page (AF-A2)",
    "type": "uat",
-   "steps": "1. Prepare the state described by AF-A2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "steps": "1. Open Dashboard, Portfolio, Watchlist, Goals and the four pages under More. 2. Read the icons from left to right. Automated in: apps/frontend/test/core/widgets/app_frame_test.dart (places and sizes), apps/frontend/test/core/router/app_router_test.dart.",
    "expected": "the right cluster is Search → Sync → eye-off → Bell, with the name DK Bond Alert on the left — identical on every page; no avatar",
    "level": "LOCAL",
    "status": "planned"
   },
   {
    "id": "TC-AF-A3",
-   "title": "AF-A3 check",
+   "title": "Age of the last sync as a sign (AF-A3)",
    "type": "uat",
-   "steps": "1. Prepare the state described by AF-A3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "steps": "1. Set the last sync to just now, 59 minutes, 1 hour, 11 hours 59 minutes, 12 hours, 24 hours and 30 days ago. 2. Look at the sign. 3. Press the icon long. 4. Start without any sync. Automated in: apps/frontend/test/core/widgets/app_frame_test.dart (sync shows its state by the icon).",
    "expected": "the sign is a green tick, a yellow \"3h\", a red \"14h\" or a red \"2d\"; the full words are read aloud and show on a long press; before the first sync the icon is grey without a sign",
    "level": "LOCAL",
    "status": "planned"
   },
   {
    "id": "TC-AF-A4",
-   "title": "AF-A4 check",
+   "title": "Sync at work, and before it is built (AF-A4)",
    "type": "uat",
-   "steps": "1. Prepare the state described by AF-A4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "steps": "1. Tap Sync while syncing is not built. 2. Later: tap Sync and look at the icon until it ends. Automated in: apps/frontend/test/core/widgets/app_frame_test.dart (sync shows its state by the icon; a tap on search and on sync); the real sync is tested with its own feature.",
    "expected": "the icon turns and cannot be tapped again; on success the green tick shows",
    "level": "LOCAL",
    "status": "planned"
   },
   {
    "id": "TC-AF-A5",
-   "title": "AF-A5 check",
+   "title": "Failed sync (AF-A5)",
    "type": "uat",
-   "steps": "1. Prepare the state described by AF-A5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "steps": "1. Let a sync fail, once with and once without an earlier success. 2. Look at the icon and press it long. 3. Let the next sync succeed. Automated in: apps/frontend/test/core/widgets/app_frame_test.dart (sync shows its state by the icon); the real sync is tested with its own feature.",
    "expected": "the icon is red with a red cross; the words read aloud say that it failed and when the last success was; it stays until a sync succeeds",
    "level": "LOCAL",
    "status": "planned"
@@ -6855,9 +6855,9 @@
   },
   {
    "id": "TC-AF-A8",
-   "title": "AF-A8 check",
+   "title": "Search only by its icon in the bar (AF-A8)",
    "type": "uat",
-   "steps": "1. Prepare the state described by AF-A8. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "steps": "1. Tap the search icon on any page. 2. Look for a text field in the bar. Automated in: apps/frontend/test/core/router/app_router_test.dart (the search icon of the top bar opens Search), apps/frontend/test/core/widgets/app_frame_test.dart (no text field).",
    "expected": "search and filter rows sit in page content and scroll with data; a tap on the search icon opens the Search page",
    "level": "LOCAL",
    "status": "planned"
@@ -6873,9 +6873,9 @@
   },
   {
    "id": "TC-AF-A10",
-   "title": "AF-A10 check",
+   "title": "Forbidden parts of the frame (AF-A10)",
    "type": "uat",
-   "steps": "1. Prepare the state described by AF-A10. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "steps": "1. Open every page. 2. Look for a drawer, a second tab bar, a second plus button, a page title or a search field in the bar, and a side bar. Automated in: apps/frontend/test/core/widgets/app_frame_test.dart (places and sizes).",
    "expected": "none of the six prohibited patterns appear in the shell spec or any locked page",
    "level": "LOCAL",
    "status": "planned"
