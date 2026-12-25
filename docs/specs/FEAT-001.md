@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-001 Top app bar |
-| Spec version | 0.5.0 |
+| Spec version | 0.6.0 |
 | Status | In review |
 | Template | 1.0.0 |
 | User story | As the owner, I want one bar on every page that shows the name of the app, search, sync, hidden amounts and alerts, so that I reach them from anywhere and see at once when my data is old or something is wrong. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude); the look and the movement were chosen by the Developer step by step |
 | Outline approval | the Developer, 2026-12-25 (final design 6 locked; specification asked for the same day) |
 | Reviewer | pending |
-| Content hash | 39bc237449fa0b22311cbc1f52f19487d6aae6650f35dd7ab8b8940cee35e1b6 |
+| Content hash | 03ef072ca3476eab163b8d8948000f98ee608cd385afe0f5ca4d32eaf3863265 |
 
 ## 1. Goal and non-goals
 
@@ -98,7 +98,7 @@ Partial means: the look is built and tested; the real state comes with FEAT-219,
 | 5 | Concurrency | a round runs while the state changes: the new colour waits until DK stands alone (AC-4) | Blocker |
 | 6 | Boundary values | 59 minutes, 1 hour, 11 hours 59 minutes, 12 hours, 24 hours (AC-5) | Blocker |
 | 7 | Malformed data | none — the state is typed; no text comes from outside | Not applicable (typed state) |
-| 8 | Timing and interruption | the app goes away during a round: it stops, and a new round starts on return (AC-3) | Blocker |
+| 8 | Timing and interruption | the app goes away during a round: it stops, also when a danger alert comes meanwhile, and a new round starts on return; a busy phone that skips steps still ends the round (AC-3, XC-5) | Blocker |
 | 9 | Special characters | none — fixed words only | Not applicable (fixed words) |
 | 10 | Three kinds of empty | never synced is grey; it is not an error and not old (AC-6) | Blocker |
 | 11 | Time | the sign follows the elapsed time, so a time zone does not matter | Not applicable (elapsed time) |
@@ -129,7 +129,7 @@ No rule of the core data rules (DBC) is decided in the bar: it only draws. The p
 
 | Operation | Features that use it |
 |---|---|
-| `getDashboard` | FEAT-001, FEAT-002, FEAT-003, FEAT-120, FEAT-123, FEAT-124, FEAT-125, FEAT-126, FEAT-127, FEAT-128, FEAT-129, FEAT-132, FEAT-133, FEAT-134, FEAT-135, FEAT-136, FEAT-137, FEAT-138, FEAT-139, FEAT-140, FEAT-141, FEAT-143, FEAT-144, FEAT-145, FEAT-218 |
+| `getDashboard` | FEAT-001, FEAT-002, FEAT-003, FEAT-123, FEAT-124, FEAT-125, FEAT-126, FEAT-127, FEAT-128, FEAT-129, FEAT-132, FEAT-133, FEAT-134, FEAT-135, FEAT-136, FEAT-137, FEAT-138, FEAT-139, FEAT-140, FEAT-141, FEAT-143, FEAT-144, FEAT-145, FEAT-218 |
 
 | Table (this feature's CRUD) | Other operations that read or write it |
 |---|---|
@@ -269,12 +269,13 @@ Every automated case carries its number in the name of the test. The test data i
 | FEAT-001.TC-22 | XC-1 | negative | the source files of the bar | 1. Read their imports | no database, file or network package | static | feature · automated | critical |
 | FEAT-001.TC-23 | XC-2 | negative | a failed sync | 1. Read every word and name in the bar | only the fixed words; no code, address or path | widget | feature · automated | critical |
 | FEAT-001.TC-24 | XC-3 | negative | the bar with a connected sync | 1. Wait one minute without a tap | 0 calls | widget | feature · automated | critical |
-| FEAT-001.TC-25 | XC-4 | positive | every sync state | 1. Check touch areas, names and contrast | 48 dp, a name each, 4.5 to 1 | widget | feature · automated | critical |
+| FEAT-001.TC-25 | XC-4 | positive | every sync state | 1. Check touch areas, names and contrast | 48 dp, a name each, words 4.5 to 1, the sync icon 3 to 1 in every state | widget | feature · automated | critical |
 | FEAT-001.TC-26 | XC-4 | boundary | 320 dp, 200 % text, 120 alerts | 1. Open the bar | nothing is cut off | widget | feature · automated | critical |
 | FEAT-001.TC-27 | XC-4 | positive | a screen reader | 1. Read the name | read once as "DK Bond Alert" | widget | feature · automated | critical |
 | FEAT-001.TC-28 | XC-4 | positive | a phone with TalkBack on | 1. Move through the bar from left to right | each icon is read with its name and state | manual | regression · manual only | scheduled |
 | FEAT-001.TC-29 | XC-5 | boundary | the app is open | 1. Count the pictures of 30 seconds | at most 42 | widget | feature · automated | critical |
 | FEAT-001.TC-30 | XC-5 | boundary | the real app on the phone | 1. Measure the processor for one minute without a touch | at most 3 % of one core | manual | regression · manual only | scheduled |
+| FEAT-001.TC-31 | XC-5 | negative | a round runs on a busy phone | 1. Skip steps past the last one | the round ends and the rest starts | widget | feature · automated | critical |
 
 ### Coverage per criterion
 
@@ -291,7 +292,7 @@ Every automated case carries its number in the name of the test. The test data i
 | XC-2 | not applicable — covered by the other kinds | TC-23 | not applicable — covered by the other kinds |
 | XC-3 | not applicable — covered by the other kinds | TC-24 | not applicable — covered by the other kinds |
 | XC-4 | TC-25, TC-27, TC-28 | not applicable — covered by the other kinds | TC-26 |
-| XC-5 | not applicable — covered by the other kinds | not applicable — covered by the other kinds | TC-29, TC-30 |
+| XC-5 | not applicable — covered by the other kinds | TC-31 | TC-29, TC-30 |
 | XC-6, XC-7 | none — nothing to test | — | — |
 
 ### Results
@@ -328,6 +329,7 @@ Every automated case carries its number in the name of the test. The test data i
 | TC-28 | unexecuted | phone | — | — | on hold by the Developer, issue #504 |
 | TC-29 | passed | `glass_title_test.dart` | 2026-12-25 | Claude | — |
 | TC-30 | passed (2.4 %) | the Developer's phone, real app | 2026-12-25 | Claude | — |
+| TC-31 | passed | `glass_title_test.dart` | 2026-12-26 | Claude | found by audit E29 |
 
 ### Exploratory charter
 
@@ -453,3 +455,4 @@ Decided by Claude for the Developer, 2026-12-25, PROVISIONAL.
 - **Version history:**
   1. 0.1.0 · 2026-12-25 · scaffold from the locked sources.
   2. 0.5.0 · 2026-12-25 · all sections written after the code; 30 test cases with their results; in review.
+  3. 0.6.0 · 2026-12-26 · audit E29: the movement ends on a busy phone (TC-31) and stays still while the app is hidden (TC-7); the grey of "never synced" is darker, 3 to 1 or more (TC-25); more proof in TC-12 and TC-18; retired copies left out of §4.

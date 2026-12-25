@@ -3,39 +3,50 @@
 **New project:** copy this one `tools/` folder into the project's root. Nothing to rename.
 **Project that already has `tools/`:** delete the old folder and copy this one in. Filled results and any files of your own inside the old folder go with it, so move out what you want to keep first.
 
-Everything here comes from the Architecture Map: the checklists, structure and work order are generated from its pages. Inside a project, change only two things: `structure/structure.json` (the real folder names) and the answers in the checklists (status, evidence, reason).
+Everything here comes from the Architecture Map: the checklists, structure and work order are generated from its pages. Inside a project, change only two things: `structure/structure.json` (the real folder names) and the answers (status, evidence, reason) in your filled checklist copies, kept outside tools/.
+
+**AI coding agents:** `AGENTS.md` in this folder tells an agent when to open which file, how to tick a checkpoint, where gates stop the work and how small items are grouped. Agents read it only when told to, so add this one line to the project's root `AGENTS.md` (the file your agent tools already read):
+
+```
+Before any phase, feature, release or maintenance work, read tools/AGENTS.md and follow it.
+```
+
+Never edit `tools/AGENTS.md`: it is replaced with the kit. Project rules go in the root `AGENTS.md`, which wins when the two differ. Tools that read another file name (Example: CLAUDE.md, GEMINI.md) point that file to the root `AGENTS.md`; no copy goes inside tools/.
 
 ```
 tools/
-├── work-order.json           where to start: every work-order card (map → phase → tab), + work-order.schema.json
-├── implementation-flow-checklist.json   the implementation flow: 19 steps in order, each with its own checkpoint, + implementation-flow-checklist.schema.json
+├── AGENTS.md                 how an AI coding agent uses this kit (generated, never edited)
+├── sequence/                 the order to follow:
+│   ├── work-order.json       where to start: every work-order card (map → phase → tab), + work-order.schema.json
+│   └── implementation-flow-checklist.json   the implementation flow: 19 steps in order, each with its own checkpoint, + its schema
 ├── structure/                folder standard: structure.json + structure.schema.json
 ├── drawdb/                   DrawDB level schemas: conceptual · logical · physical .schema.json, engine-types.json
 │                             (types per domain for every DrawDB engine), check_levels.py, examples/ (good + bad)
 ├── master-files/             schemas for the project's own files: record (header of every document) · build-plan · feature-order ·
 │                             stack-register (also the lock record) · decision-matrix · audit-result · decision · sdk-inventory · caches · settings · access · live-parts · conventions · master-index · nodes · arrows · diagrams · icons ·
-│                             contracts · end-of-life · formats · retention-and-erasure .schema.json
-├── templates/                copy and fill: audit-result · decision · build-plan · feature-order · stack-register · decision-matrix
+│                             contracts · end-of-life · formats · retention-and-erasure · scraping-sources .schema.json
+├── templates/                copy and fill: audit-result · decision · build-plan · feature-order · stack-register · decision-matrix · scraping-sources
 │                             .template.json, each with its schema and size limits in master-files/
-└── checklists/               one folder per phase, each with its own checklist.schema.json
-    ├── overview/             2 tab files (overall flow incl. adding a library, app architecture)
-    ├── agents/               9 tab files
-    ├── requirements/         9 tab files
-    ├── design/               12 tab files
-    ├── implementation/       13 tab files
-    ├── testing/              13 tab files
-    ├── review/               7 tab files
-    ├── release/              11 tab files
-    └── maintenance/          11 tab files
+└── checklists/               one folder per phase, numbered in map order (02 = Folders, in structure/), each with its own checklist.schema.json
+    ├── 01_overview/          2 tab files (overall flow incl. adding a library, app architecture)
+    ├── 03_agents/            9 tab files
+    ├── 04_requirements/      9 tab files
+    ├── 05_design/            12 tab files
+    ├── 06_implementation/    13 tab files
+    ├── 07_testing/           13 tab files
+    ├── 08_review/            7 tab files
+    ├── 09_release/           11 tab files
+    └── 10_maintenance/       12 tab files
 ```
 
 This folder is complete on its own: the checklists hold complete checkpoints, no web links. They name the records and folders of your project and the schemas, templates and scripts of this folder. A template passes the schema of the same name in `master-files/`.
 
-Start at `work-order.json` → `startHere`; each step names its cadence, entry and exit gate.
+Start at `sequence/work-order.json` → `startHere`; each step names its cadence, entry and exit gate.
 
-While building, follow `implementation-flow-checklist.json`: implement one step → pass its checkpoint → start the next step.
+While building, follow `sequence/implementation-flow-checklist.json`: implement one step → pass its checkpoint → start the next step.
 
 - Start at step 1, checkpoint 1.1; the numbers run in file order from 1.1 to 20.8.
+- Every feature or small item gets size tier S, M or L before work starts (`sizeTiers` in both sequence files): tier S and M items of one area are children of 1 parent issue, built one at a time; children of one user-visible change are released together.
 - Stage `once`: steps 1–6, before the first feature. Stage `feature` is the loop: steps 7–18 for one feature, then back to step 7 with the next feature. Stage `release`: step 19, after every feature of the release has passed step 18.
 - A step starts when every step in `startsAfter` has passed. A `fail` is fixed inside the same step and checked again.
 - `everyPullRequest` (group 20) is checked before every merge.

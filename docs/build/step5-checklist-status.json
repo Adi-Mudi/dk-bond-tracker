@@ -1,18 +1,18 @@
 {
  "id": "implementation-step5-checklist-status",
  "title": "Code rules: answers to the checklist",
- "version": "0.2.0+kit-2-5-682-points",
+ "version": "0.2.1-dev.2+tools-kit-2-5-790",
  "status": "signed (PROVISIONAL)",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-21",
- "updatedOn": "2026-12-23",
- "checklist": "tools/checklists/implementation/05_coding-review.json",
+ "updatedOn": "2026-12-26",
+ "checklist": "tools/checklists/06_implementation/05_coding-review.json",
  "counts": {
-  "pass": 151,
-  "partial": 95,
-  "n/a": 35
+  "pass": 148,
+  "partial": 106,
+  "n/a": 36
  },
- "rule": "pass = answered at the evidence; partial = owned, the note names what closes it and when (step numbers of tools/implementation-flow-checklist.json, M2 = the test on the Developer's phone); pending = waits for the reviewers, the merge or the signature; n/a = does not apply, with the reason",
+ "rule": "pass = answered at the evidence; partial = owned, the note names what closes it and when (step numbers of tools/sequence/implementation-flow-checklist.json, M2 = the test on the Developer's phone); pending = waits for the reviewers, the merge or the signature; n/a = does not apply, with the reason",
  "items": [
   {
    "subtab": "Coding standards",
@@ -340,7 +340,7 @@
    "subtab": "Coding standards",
    "level": "Level 4 — Design rules in code",
    "id": "5.5",
-   "title": "COMMENTS EXPLAIN WHY",
+   "title": "NO COMMENTS IN CODE",
    "status": "partial",
    "evidence": [
     "docs/review-checklist.json"
@@ -385,7 +385,7 @@
    "subtab": "Coding standards",
    "level": "Level 4 — Design rules in code",
    "id": "5.9",
-   "title": "PUBLIC API DOCUMENTED",
+   "title": "PUBLIC API SAYS WHAT IT DOES",
    "status": "partial",
    "evidence": [
     "docs/review-checklist.json"
@@ -396,7 +396,7 @@
    "subtab": "Coding standards",
    "level": "Level 4 — Design rules in code",
    "id": "5.10",
-   "title": "TODO LINKED TO AN ISSUE",
+   "title": "NO TODO IN CODE",
    "status": "partial",
    "evidence": [
     "apps/backend/pyproject.toml",
@@ -441,7 +441,7 @@
    "subtab": "Coding standards",
    "level": "Level 4 — Design rules in code",
    "id": "5.14",
-   "title": "LICENCE HEADER PER FILE",
+   "title": "LICENCE STATED FOR EVERY FILE",
    "status": "partial",
    "evidence": [
     "LICENSE"
@@ -469,6 +469,17 @@
     "CODEOWNERS"
    ],
    "note": "shared code stands in apps/backend/src/shared and apps/frontend/lib/core; owners per shared folder, the component catalogue and code search are issue 503 (kit 2.5.682 code rules)"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "5.17",
+   "title": "TEXT LENGTH COUNTED IN GRAPHEMES",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/core/widgets/glass_title.dart"
+   ],
+   "note": "the moving name counts whole characters; free text fields come with their features, step 15"
   },
   {
    "subtab": "Coding standards",
@@ -543,17 +554,6 @@
    "subtab": "Coding standards",
    "level": "Level 4 — Design rules in code",
    "id": "6.7",
-   "title": "NO UNAWAITED ASYNC WORK",
-   "status": "pass",
-   "evidence": [
-    "apps/frontend/analysis_options.yaml"
-   ],
-   "note": "unawaited_futures, discarded_futures"
-  },
-  {
-   "subtab": "Coding standards",
-   "level": "Level 4 — Design rules in code",
-   "id": "6.8",
    "title": "TIMEOUTS ON EVERY I/O CALL",
    "status": "partial",
    "evidence": [
@@ -565,7 +565,7 @@
   {
    "subtab": "Coding standards",
    "level": "Level 4 — Design rules in code",
-   "id": "6.9",
+   "id": "6.8",
    "title": "RESOURCES RELEASED",
    "status": "partial",
    "evidence": [
@@ -576,7 +576,7 @@
   {
    "subtab": "Coding standards",
    "level": "Level 4 — Design rules in code",
-   "id": "6.10",
+   "id": "6.9",
    "title": "SHARED STATE GUARDED",
    "status": "partial",
    "evidence": [
@@ -587,7 +587,7 @@
   {
    "subtab": "Coding standards",
    "level": "Level 4 — Design rules in code",
-   "id": "6.11",
+   "id": "6.10",
    "title": "NO LOGGING BY PRINT",
    "status": "pass",
    "evidence": [
@@ -599,7 +599,7 @@
   {
    "subtab": "Coding standards",
    "level": "Level 4 — Design rules in code",
-   "id": "6.12",
+   "id": "6.11",
    "title": "DATES IN UTC, MONEY EXACT",
    "status": "partial",
    "evidence": [
@@ -610,7 +610,7 @@
   {
    "subtab": "Coding standards",
    "level": "Level 4 — Design rules in code",
-   "id": "6.13",
+   "id": "6.12",
    "title": "NO BLOCKING WORK ON THE UI THREAD",
    "status": "partial",
    "evidence": [
@@ -621,7 +621,7 @@
   {
    "subtab": "Coding standards",
    "level": "Level 4 — Design rules in code",
-   "id": "6.14",
+   "id": "6.13",
    "title": "NO MUTABLE GLOBAL STATE",
    "status": "partial",
    "evidence": [
@@ -632,7 +632,7 @@
   {
    "subtab": "Coding standards",
    "level": "Level 4 — Design rules in code",
-   "id": "6.15",
+   "id": "6.14",
    "title": "STRUCTURED LOGS WITH TRACE ID",
    "status": "pass",
    "evidence": [
@@ -643,13 +643,24 @@
   {
    "subtab": "Coding standards",
    "level": "Level 4 — Design rules in code",
-   "id": "6.16",
+   "id": "6.15",
    "title": "ANDROID BACKGROUND WORK BATCHED",
    "status": "partial",
    "evidence": [
     "docs/review-checklist.json"
    ],
    "note": "no background work yet; with the feature that needs it, step 7"
+  },
+  {
+   "subtab": "Coding standards",
+   "level": "Level 4 — Design rules in code",
+   "id": "6.16",
+   "title": "CANCELLATION PASSED DOWN",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways/client.py"
+   ],
+   "note": "the engine stops at its time limit; leaving a page does not stop the call yet; issue 503"
   },
   {
    "subtab": "Coding standards",
@@ -754,7 +765,7 @@
    "subtab": "Coding standards",
    "level": "Level 5 — Common errors & exit",
    "id": "8.2",
-   "title": "LINT DISABLED INLINE",
+   "title": "LINT DISABLED IN THE CODE",
    "status": "partial",
    "evidence": [
     "tests/integration/test_code_rules.py"
@@ -973,6 +984,17 @@
   },
   {
    "subtab": "Static analysis",
+   "level": "Level 2 — Plan & order",
+   "id": "3.5",
+   "title": "BASELINE MAY ONLY SHRINK",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/check_tracking.py"
+   ],
+   "note": "the list of known number gaps may only shrink; the other checks keep no such list or have no rule; issue 503"
+  },
+  {
+   "subtab": "Static analysis",
    "level": "Level 3 — Tools",
    "id": "4.1",
    "title": "LINTER AND FORMATTER",
@@ -1182,6 +1204,17 @@
   },
   {
    "subtab": "Static analysis",
+   "level": "Level 3 — Tools",
+   "id": "4.20",
+   "title": "FINDINGS KEEP STABLE FINGERPRINTS",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/codeql.yml"
+   ],
+   "note": "CodeQL reports only; the other tools write no SARIF; issue 503"
+  },
+  {
+   "subtab": "Static analysis",
    "level": "Level 4 — Quality gate",
    "id": "5.1",
    "title": "NEW ISSUES BLOCK MERGE",
@@ -1206,7 +1239,7 @@
    "subtab": "Static analysis",
    "level": "Level 4 — Quality gate",
    "id": "5.3",
-   "title": "DUPLICATION AND COMPLEXITY THRESHOLDS",
+   "title": "COMPLEXITY THRESHOLD",
    "status": "partial",
    "evidence": [
     "apps/backend/pyproject.toml"
@@ -1718,6 +1751,39 @@
     "contracts/openapi.yaml"
    ],
    "note": "no webhooks"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 3 — Input and output",
+   "id": "3.21",
+   "title": "CONFUSABLE AND INVISIBLE CHARACTERS HANDLED",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/lib/l10n/app_en.arb"
+   ],
+   "note": "the ISIN takes A to Z and 0 to 9 only; free text fields come with their features, step 13"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 3 — Input and output",
+   "id": "3.22",
+   "title": "HEADER INJECTION BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/shared/http/errors.py"
+   ],
+   "note": "answer headers hold fixed words and numbers of the engine, never text of a caller"
+  },
+  {
+   "subtab": "Secure coding",
+   "level": "Level 3 — Input and output",
+   "id": "3.23",
+   "title": "PROTOTYPE KEYS BLOCKED",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no JavaScript in the app or the engine"
   },
   {
    "subtab": "Secure coding",
@@ -2439,11 +2505,11 @@
    "level": "Level 3 — Review criteria",
    "id": "3.10",
    "title": "PERFORMANCE REVIEWED",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/review-checklist.json"
    ],
-   "note": ""
+   "note": "in the review; the limit of 16 ms is not in the review list; issue 503"
   },
   {
    "subtab": "Code review",
@@ -2494,22 +2560,22 @@
    "level": "Level 3 — Review criteria",
    "id": "3.15",
    "title": "TEST QUALITY",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/review-checklist.json"
    ],
-   "note": ""
+   "note": "in the review; the new words (no empty test, one failure path) join the review list; issue 503"
   },
   {
    "subtab": "Code review",
    "level": "Level 3 — Review criteria",
    "id": "3.16",
    "title": "DOCS UPDATED",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/review-checklist.json"
    ],
-   "note": ""
+   "note": "in the review; the check for changed paths covers specification and test only; issue 503"
   },
   {
    "subtab": "Code review",
@@ -2554,6 +2620,39 @@
     "docs/review-checklist.json"
    ],
    "note": ""
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 3 — Review criteria",
+   "id": "3.21",
+   "title": "GENERATED FILES REVIEWED BY SOURCE",
+   "status": "pass",
+   "evidence": [
+    "Makefile"
+   ],
+   "note": "the check makes each generated file again and compares it"
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 3 — Review criteria",
+   "id": "3.22",
+   "title": "CLEAN-UP ON ERROR PATHS REVIEWED",
+   "status": "partial",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "joins the review list; issue 503"
+  },
+  {
+   "subtab": "Code review",
+   "level": "Level 3 — Review criteria",
+   "id": "3.23",
+   "title": "STORED STATE READABLE ACROSS VERSIONS",
+   "status": "partial",
+   "evidence": [
+    "docs/review-checklist.json"
+   ],
+   "note": "joins the review list; issue 503"
   },
   {
    "subtab": "Code review",
@@ -3089,11 +3188,11 @@
    "level": "Level 3 — Lock",
    "id": "5.1",
    "title": "LOCK SIGNED BY OWNERS",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/build/step5-gate.json"
    ],
-   "note": "PROVISIONAL: signed by the tech lead on 2026-12-21; the Developer signs at the end"
+   "note": "PROVISIONAL: signed by the tech lead on 2026-12-21; the Developer signs at the end; the record names no two independent reviewers; issue 503"
   },
   {
    "subtab": "Code Quality Gate",

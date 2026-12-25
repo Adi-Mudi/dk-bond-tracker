@@ -3,12 +3,12 @@
     python3 -B docs/reviews/db-design/show_batch.py 1        (from the worktree root)
     python3 -B docs/reviews/db-design/show_batch.py --plan   (all batches and their sizes)
 
-Checklist: tools/checklists/design/05_database.json (v1.0.0, 1,001 checkpoints, 13 subtabs) in the main worktree.
+Checklist: tools/checklists/05_design/05_database.json (v1.0.0, 1,001 checkpoints, 13 subtabs) in the main worktree.
 Checkpoint ids repeat between subtabs, so every id is printed as S<subtab>-<id>, e.g. S1-2.4.
 """
 import json, os, sys
 
-CHECKLIST = "/mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_excel_dashboard/tools/checklists/design/05_database.json"
+CHECKLIST = "/mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_excel_dashboard/tools/checklists/05_design/05_database.json"
 # batch → subtab orders. Subtab 2 (Inputs · Path A) is not audited: this design took Path B (with requirements).
 BATCHES = {1: [1, 3], 2: [4], 3: [5], 4: [6], 5: [7], 6: [8], 7: [9], 8: [10], 9: [11], 10: [12], 11: [13]}
 

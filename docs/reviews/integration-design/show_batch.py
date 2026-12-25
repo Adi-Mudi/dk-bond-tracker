@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Print one audit batch of the integration design checklist (read-only).
 
-Plan: 6 batches, one per subtab of tools/checklists/design/08_integration.json (integration design).
+Plan: 6 batches, one per subtab of tools/checklists/05_design/08_integration.json (integration design).
 Ids are printed as S<subtab>-L<level>-<id>, unique across the checklist.
 Usage: python3 -B docs/reviews/integration-design/show_batch.py <batch 1-N>   (no argument: the plan)
 """
 import json, sys, hashlib
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
-CL = ROOT / 'tools/checklists/design/08_integration.json'
+CL = ROOT / 'tools/checklists/05_design/08_integration.json'
 d = json.loads(CL.read_text())
 def items(sub):
     for lv in sub['levels']:

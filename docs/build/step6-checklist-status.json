@@ -1,18 +1,18 @@
 {
  "id": "implementation-step6-checklist-status",
  "title": "Secure the pipeline: answers to the checklist",
- "version": "0.1.6+licence-check-named-right",
+ "version": "0.1.7-dev.3+tools-kit-2-5-790",
  "status": "in progress",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-22",
- "updatedOn": "2026-12-22",
- "checklist": "tools/checklists/implementation/11_secure-build.json",
+ "updatedOn": "2026-12-26",
+ "checklist": "tools/checklists/06_implementation/11_secure-build.json",
  "counts": {
-  "pass": 116,
-  "partial": 62,
-  "n/a": 30
+  "pass": 110,
+  "n/a": 33,
+  "partial": 71
  },
- "rule": "pass = answered at the evidence; partial = owned, the note names what closes it and when (step numbers of tools/implementation-flow-checklist.json); pending = waits for the reviewers, the merge or the signature; n/a = does not apply, with the reason",
+ "rule": "pass = answered at the evidence; partial = owned, the note names what closes it and when (step numbers of tools/sequence/implementation-flow-checklist.json); pending = waits for the reviewers, the merge or the signature; n/a = does not apply, with the reason",
  "items": [
   {
    "subtab": "Dependencies",
@@ -158,12 +158,12 @@
    "level": "Level 2 — Plan & order",
    "id": "2.8",
    "title": "WAIVER REGISTER",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/security/supply-chain.json",
     "config/scripts/check_supply_chain.py"
    ],
-   "note": "waivers.list with finding, reason, protection, owner and expiry; empty on 2026-12-22 (0 findings); check_supply_chain.py fails a waiver longer than 90 days"
+   "note": "the register and its 90 days are checked; no warning 14 days before the end; issue 503"
   },
   {
    "subtab": "Dependencies",
@@ -544,6 +544,30 @@
   {
    "subtab": "Dependencies",
    "level": "Level 4 — Pinning and scanning",
+   "id": "4.19",
+   "title": "REGISTRY PROXY FAILS CLOSED",
+   "status": "n/a",
+   "evidence": [
+    "docs/security/supply-chain.json"
+   ],
+   "note": "no registry proxy: packages come from the public registries by checksum"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
+   "id": "4.20",
+   "title": "LOCK FILE HASHES STRONG",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/requirements-dev.lock",
+    "apps/frontend/pubspec.lock",
+    "apps/frontend/android/gradle/verification-metadata.xml"
+   ],
+   "note": "SHA-256 in the Python, Flutter and Gradle lists"
+  },
+  {
+   "subtab": "Dependencies",
+   "level": "Level 4 — Pinning and scanning",
    "id": "5.1",
    "title": "VULNERABILITY SCAN PER BUILD",
    "status": "pass",
@@ -908,11 +932,11 @@
    "level": "Level 2 — Plan & order",
    "id": "2.3",
    "title": "SECRET INVENTORY",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/security/secrets.json"
    ],
-   "note": "names only, no value"
+   "note": "names, use, owner and rotation are there; scope and end date are not there for each secret; issue 503"
   },
   {
    "subtab": "Secrets",
@@ -962,24 +986,13 @@
    "subtab": "Secrets",
    "level": "Level 2 — Plan & order",
    "id": "2.8",
-   "title": "SECRET INVENTORY",
-   "status": "pass",
-   "evidence": [
-    "docs/security/secrets.json"
-   ],
-   "note": ""
-  },
-  {
-   "subtab": "Secrets",
-   "level": "Level 2 — Plan & order",
-   "id": "2.9",
    "title": "UNLISTED SECRET FAILS THE PULL REQUEST",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "config/scripts/check_supply_chain.py",
     "docs/security/secrets.json"
    ],
-   "note": "check_supply_chain.py compares the secret names of the workflows, .env.example and design/backend/settings.json (the code reads secrets only through it) with secrets.json, which needs an owner and a rotation rule each; one missing fails the pull request"
+   "note": "the check compares the names and asks for owner and rotation; it does not ask for an end date; issue 503"
   },
   {
    "subtab": "Secrets",
@@ -1151,6 +1164,17 @@
   },
   {
    "subtab": "Secrets",
+   "level": "Level 3 — Storage",
+   "id": "3.16",
+   "title": "SECRET FILES LOCKED DOWN",
+   "status": "n/a",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "no mounted secret files: the app keeps secrets in the safe storage of Android"
+  },
+  {
+   "subtab": "Secrets",
    "level": "Level 4 — Detection and rotation",
    "id": "4.1",
    "title": "PRE-COMMIT SECRET SCAN",
@@ -1199,25 +1223,25 @@
    "level": "Level 4 — Detection and rotation",
    "id": "4.5",
    "title": "FULL HISTORY SCANNED",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "config/settings/security/gitleaks-ignore.txt",
     "config/scripts/security.sh"
    ],
-   "note": "all commits scanned 2026-12-21; the 46 marked places were read: no key"
+   "note": "all commits scanned 2026-12-21 and in the weekly run; every branch and tag each month is not proven; issue 503"
   },
   {
    "subtab": "Secrets",
    "level": "Level 4 — Detection and rotation",
    "id": "4.6",
    "title": "ARTIFACTS SCANNED FOR SECRETS",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     ".github/workflows/app-release.yml",
     "config/scripts/security.sh",
     "config/settings/security/gitleaks-apk.toml"
    ],
-   "note": "security.sh apk unpacks each app, its Python archives and the readable text of its programs and scans them with Gitleaks before publishing; release 2.2.7 clean, a planted key found (2026-12-22)"
+   "note": "each app file is scanned before publishing; build logs and symbol files are not; issue 503"
   },
   {
    "subtab": "Secrets",
@@ -1306,6 +1330,28 @@
     "docs/security/secrets.json"
    ],
    "note": "runbooks for a leaked key, a harmful package and a critical weakness are written before the first release, step 19"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 4 — Detection and rotation",
+   "id": "4.15",
+   "title": "SECRET SCANNER FINDS MULTI-LINE SECRETS",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/security.sh"
+   ],
+   "note": "a planted key was found; PEM, base64 and JSON forms are not planted yet; issue 503"
+  },
+  {
+   "subtab": "Secrets",
+   "level": "Level 4 — Detection and rotation",
+   "id": "4.16",
+   "title": "ROTATED SECRETS PICKED UP LIVE",
+   "status": "n/a",
+   "evidence": [
+    "docs/security/secrets.json"
+   ],
+   "note": "no servers that keep a secret in memory"
   },
   {
    "subtab": "Secrets",
@@ -1686,14 +1732,25 @@
   },
   {
    "subtab": "Build integrity & SBOM",
+   "level": "Level 3 — Build",
+   "id": "3.19",
+   "title": "ARCHIVE EXTRACTION GUARDED",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/security.sh"
+   ],
+   "note": "only our own app file and tools with a checksum are unpacked; paths inside are not checked; issue 503"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
    "level": "Level 4 — Evidence",
    "id": "4.1",
    "title": "SBOM PER BUILD",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     ".github/workflows/app-release.yml"
    ],
-   "note": "CycloneDX from Syft for each release; release 2.2.7, run 51022519103, 2026-12-22"
+   "note": "made for each release; its form and a sudden drop in size are not checked; issue 503"
   },
   {
    "subtab": "Build integrity & SBOM",
@@ -1898,6 +1955,17 @@
     "apps/frontend/android/gradle/verification-metadata.xml"
    ],
    "note": "every part has its purl and exact version; 200 of 205 carry SHA-256 (lock files, Gradle verification, python-android.sha256); the 5 parts of the Flutter SDK carry version 3.47.9 and the SDK commit instead; a file hash for those 5 is looked at again at step 19"
+  },
+  {
+   "subtab": "Build integrity & SBOM",
+   "level": "Level 4 — Evidence",
+   "id": "4.20",
+   "title": "SBOM COMPARED WITH THE LAST RELEASE",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/app-release.yml"
+   ],
+   "note": "each release has its parts list; it is not compared with the one before; issue 503"
   },
   {
    "subtab": "Build integrity & SBOM",

@@ -8,7 +8,8 @@ result as the computer that signed. Any other change is reported.
 
 A lock record that a newer record of the same name supersedes (…-v0.1.0.json, …-v0.2.0.json) is history and is skipped,
 but the newer record must still cover every file and section of the one before it. A record whose files_scope says
-"every file under <folder>" must list every file in that folder. A lock record without any checksum is reported.
+"every file under <folder>" must list every file in that folder. A lock record without any checksum is reported,
+and so is an entry that names another version than the one of its file.
 
 A part of a Markdown file is locked with {"path": FILE, "from": "## 1. First", "to": "## 6. Last", "sha256_of_text": HASH}:
 the text from the first heading to the end of the last chapter (both included; a chapter ends at the next "# " or "## " heading); later chapters may be added freely.
@@ -117,6 +118,29 @@ def unlisted(rec, record):
     return [f for f in inside if f != rec and f not in listed and (ROOT / f).exists()]
 
 
+def version_rows(node):
+    """Every entry that names a file, its version and its checksum."""
+    if isinstance(node, dict):
+        if {"path", "version", "sha256"} <= node.keys():
+            yield node["path"], str(node["version"])
+        for v in node.values():
+            yield from version_rows(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from version_rows(v)
+
+
+def stale_versions(record):
+    """Entries whose version is not the one of the file; "(via openapi info.version)" means the version of the contract."""
+    for path, told in version_rows(record):
+        source = "contracts/openapi.yaml" if "via openapi" in told else path
+        if not source.endswith((".json", ".yaml", ".yml")) or not (ROOT / source).exists():
+            continue
+        now = read_version((ROOT / source).read_text(encoding="utf-8"), source)
+        if now and DEV.sub("+", now) != DEV.sub("+", told.split(" ")[0]):
+            yield f"OLD VERSION {path}: the record says {told}, the file {now}"
+
+
 def main():
     bad = total = 0
     records = current_records()
@@ -124,6 +148,7 @@ def main():
         record = load(rec)
         have = {(p, s) for p, s, _ in entries(record)}
         notes = [f"NOT LISTED {f}" for f in unlisted(rec, record)]
+        notes += stale_versions(record)
         if not have:
             notes.append("NO CHECKSUM")
         if earlier:

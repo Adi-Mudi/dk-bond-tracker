@@ -1,11 +1,11 @@
 {
  "id": "build-plan",
  "title": "Build plan — DK Bond Tracker (implementation step 1, Plan the build)",
- "version": "0.2.5+ended-ratings",
+ "version": "0.2.6-dev.2+tools-kit-2-5-790",
  "date": "2026-12-21",
  "author": "Claude (PM, tech lead)",
  "status": "PROVISIONAL until the Developer signs",
- "checklist": "tools/checklists/implementation/01_overview.json",
+ "checklist": "tools/checklists/06_implementation/01_overview.json",
  "checklist_status": "docs/build/step1-checklist-status.json",
  "gate": "docs/build/step1-gate.json",
  "checker": "tools/build-plan/check_build_records.py",
@@ -206,7 +206,7 @@
  "raci": [
   {
    "tab": "Overview",
-   "checklist": "tools/checklists/implementation/01_overview.json",
+   "checklist": "tools/checklists/06_implementation/01_overview.json",
    "responsible": [
     "Claude"
    ],
@@ -221,7 +221,7 @@
   },
   {
    "tab": "Stack",
-   "checklist": "tools/checklists/implementation/02_stack.json",
+   "checklist": "tools/checklists/06_implementation/02_stack.json",
    "responsible": [
     "Claude"
    ],
@@ -236,7 +236,7 @@
   },
   {
    "tab": "Foundation",
-   "checklist": "tools/checklists/implementation/03_foundation.json",
+   "checklist": "tools/checklists/06_implementation/03_foundation.json",
    "responsible": [
     "Claude"
    ],
@@ -251,7 +251,7 @@
   },
   {
    "tab": "Source & Branching",
-   "checklist": "tools/checklists/implementation/04_source-branching.json",
+   "checklist": "tools/checklists/06_implementation/04_source-branching.json",
    "responsible": [
     "Claude"
    ],
@@ -265,7 +265,7 @@
   },
   {
    "tab": "Coding Standards & Review",
-   "checklist": "tools/checklists/implementation/05_coding-review.json",
+   "checklist": "tools/checklists/06_implementation/05_coding-review.json",
    "responsible": [
     "Claude"
    ],
@@ -279,7 +279,7 @@
   },
   {
    "tab": "Build Order",
-   "checklist": "tools/checklists/implementation/06_build-order.json",
+   "checklist": "tools/checklists/06_implementation/06_build-order.json",
    "responsible": [
     "Claude"
    ],
@@ -294,7 +294,7 @@
   },
   {
    "tab": "Contract Build",
-   "checklist": "tools/checklists/implementation/07_contract-build.json",
+   "checklist": "tools/checklists/06_implementation/07_contract-build.json",
    "responsible": [
     "Claude"
    ],
@@ -309,7 +309,7 @@
   },
   {
    "tab": "DB Build",
-   "checklist": "tools/checklists/implementation/08_db-build.json",
+   "checklist": "tools/checklists/06_implementation/08_db-build.json",
    "responsible": [
     "Claude"
    ],
@@ -324,7 +324,7 @@
   },
   {
    "tab": "BE Build",
-   "checklist": "tools/checklists/implementation/09_be-build.json",
+   "checklist": "tools/checklists/06_implementation/09_be-build.json",
    "responsible": [
     "Claude"
    ],
@@ -339,7 +339,7 @@
   },
   {
    "tab": "FE Build",
-   "checklist": "tools/checklists/implementation/10_fe-build.json",
+   "checklist": "tools/checklists/06_implementation/10_fe-build.json",
    "responsible": [
     "Claude"
    ],
@@ -354,7 +354,7 @@
   },
   {
    "tab": "Secure Build & Supply Chain",
-   "checklist": "tools/checklists/implementation/11_secure-build.json",
+   "checklist": "tools/checklists/06_implementation/11_secure-build.json",
    "responsible": [
     "Claude"
    ],
@@ -368,7 +368,7 @@
   },
   {
    "tab": "Contract Verification",
-   "checklist": "tools/checklists/implementation/12_contract-verification.json",
+   "checklist": "tools/checklists/06_implementation/12_contract-verification.json",
    "responsible": [
     "Claude"
    ],
@@ -383,7 +383,7 @@
   },
   {
    "tab": "Build Gate",
-   "checklist": "tools/checklists/implementation/13_build-gate.json",
+   "checklist": "tools/checklists/06_implementation/13_build-gate.json",
    "responsible": [
     "Claude"
    ],
@@ -423,8 +423,8 @@
     "accessibility checks"
    ],
    "material": [
-    "tools/checklists/implementation/05_coding-review.json",
-    "tools/checklists/implementation/11_secure-build.json"
+    "tools/checklists/06_implementation/05_coding-review.json",
+    "tools/checklists/06_implementation/11_secure-build.json"
    ],
    "when": "with the first code review brief",
    "status": "open"
@@ -438,7 +438,7 @@
     "secure coding"
    ],
    "material": [
-    "tools/checklists/implementation/05_coding-review.json",
+    "tools/checklists/06_implementation/05_coding-review.json",
     "AGENTS.md"
    ],
    "when": "with the first code review brief",
@@ -1148,7 +1148,7 @@
     },
     {
      "id": "S10.10",
-     "text": "Errors follow the contract shape; text is outside the code (ARB files); the empty, loading and error states are built."
+     "text": "Errors follow the contract shape; text is outside the code (ARB files); each changed screen shows every state its spec names: loading, empty, error, partial, success, conflict, offline, no permission, session expired, as they apply."
     },
     {
      "id": "S10.11",
@@ -1397,7 +1397,7 @@
     {
      "id": "S12.02",
      "title": "The register",
-     "text": "is `docs/build/standards-register.json`, generated from every citation of `tools/checklists/implementation/*.json` by `tools/standards-register/gen_register.py` (`--check` fails when it is stale). It names each standard with the edition written in its citations, marks drafts (NIST SSDF v1.2, the IETF Idempotency-Key and RateLimit drafts, the ENISA AI advisory) to be re-checked when final, and lists the checklist files that cite it, so it covers every tab and every entry is cited."
+     "text": "is `docs/build/standards-register.json`, generated from every citation of `tools/checklists/06_implementation/*.json` by `tools/standards-register/gen_register.py` (`--check` fails when it is stale). It names each standard with the edition written in its citations, marks drafts (NIST SSDF v1.2, the IETF Idempotency-Key and RateLimit drafts, the ENISA AI advisory) to be re-checked when final, and lists the checklist files that cite it, so it covers every tab and every entry is cited."
     },
     {
      "id": "S12.03",

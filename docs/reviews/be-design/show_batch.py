@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Print one audit batch of the back-end design checklist (read-only).
 
-Plan: 11 batches, one per subtab of tools/checklists/design/06_back-end.json.
+Plan: 11 batches, one per subtab of tools/checklists/05_design/06_back-end.json.
 Ids are printed as S<subtab>-L<level>-<id>, unique across the checklist.
 Usage: python3 -B docs/reviews/be-design/show_batch.py <batch 1-11>   (no argument: the plan)
 """
 import json, sys, hashlib
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
-CL = ROOT / 'tools/checklists/design/06_back-end.json'
+CL = ROOT / 'tools/checklists/05_design/06_back-end.json'
 d = json.loads(CL.read_text())
 def items(sub):
     for lv in sub['levels']:

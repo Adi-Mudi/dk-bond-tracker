@@ -166,6 +166,51 @@ class Tracking(unittest.TestCase):
         self.assertIn("does not change docs/specs/FEAT-901.md", found)
         self.assertIn("changes the app and no test", found)
 
+    def small_feature(self, *files):
+        self.write(tracking.INVENTORY, "Feature ID,Feature Name,Status,Size\nFEAT-902,Ledger first,Draft,S\n")
+        start = self.commit("docs: a small feature")
+        self.write("apps/frontend/test/feat902_test.dart", "test('FEAT-902 TC-1: opens', () {});\n")
+        for name in ("apps/frontend/lib/a.dart", *files):
+            self.write(name, "x\n")
+        return start
+
+    def test_a_small_feature_has_its_row_and_no_spec(self):
+        start = self.small_feature()
+        self.change(tracking.MATRIX, "WL-C1,", "FEAT-902,apps/frontend/test/feat902_test.dart\nWL-C1,")
+        self.commit("feat(watchlist): FEAT-902 the ledger opens first")
+        self.assertEqual(self.found(start), "")
+
+    def test_a_small_feature_without_its_row_is_refused(self):
+        start = self.small_feature()
+        self.commit("feat(watchlist): FEAT-902 the ledger opens first")
+        self.assertIn("FEAT-902 has size S: its criterion belongs in its row", self.found(start))
+
+    def test_a_contract_or_database_change_is_never_small(self):
+        for name in ("contracts/openapi.yaml", "contracts/schemas/a.json", "db/on-device/2.sql"):
+            for new in (True, False):
+                found = tracking.record_gap("FEAT-902", [name, tracking.MATRIX], {"FEAT-902"}, new)
+                self.assertIn("give it size M or L", found)
+        self.assertEqual(tracking.record_gap("FEAT-901", ["contracts/openapi.yaml"], {"FEAT-902"}, False), "")
+        start = self.small_feature("db/on-device/2.sql")
+        self.commit("feat(watchlist): FEAT-902 the ledger opens first")
+        self.assertIn("give it size M or L and a spec", self.found(start))
+
+    def test_a_commit_of_only_a_contract_file_is_looked_at(self):
+        start = self.small_feature()
+        self.change(tracking.MATRIX, "WL-C1,", "FEAT-902,apps/frontend/test/feat902_test.dart\nWL-C1,")
+        self.commit("feat(watchlist): FEAT-902 the ledger opens first")
+        for kind in ("feat", "fix"):
+            for name in ("contracts/schemas/a.json", "contracts/shared-conventions.json"):
+                before = self.git("rev-parse", "HEAD")
+                self.write(name, f"{kind}\n")
+                self.commit(f"{kind}(watchlist): FEAT-902 one more field")
+                self.assertIn("give it size M or L and a spec", self.found(before))
+        self.assertIn("changes the app and no test", self.found(start))
+        before = self.git("rev-parse", "HEAD")
+        self.write("contracts/locks/a.json", "x\n")
+        self.commit("fix(tools): a lock record")
+        self.assertEqual(self.found(before), "")
+
     def test_a_commit_that_changes_the_app_names_its_feature(self):
         start = self.git("rev-parse", "HEAD")
         for kind in ("feat", "fix", "refactor"):

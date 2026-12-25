@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/glass_title.dart';
 import 'package:app/l10n/app_localizations.dart';
@@ -104,7 +106,7 @@ void main() {
     },
   );
 
-  testWidgets('FEAT-001 TC-29: one round draws at most 41 pictures', (
+  testWidgets('FEAT-001 TC-29: one round draws at most 42 pictures', (
     tester,
   ) async {
     await show(tester);
@@ -203,8 +205,15 @@ void main() {
         AppLifecycleState.hidden,
         AppLifecycleState.paused,
       ]);
+      final name = tester.element(find.byType(GlassTitle));
       await after(tester, round * 3);
       expect(tester.binding.hasScheduledFrame, isFalse);
+      expect(name.dirty, isFalse);
+      tester.binding.scheduleForcedFrame();
+      await show(tester, danger: true);
+      expect(tester.widget<GlassTitle>(find.byType(GlassTitle)).danger, isTrue);
+      await after(tester, 1700);
+      expect(name.dirty, isFalse);
       go([
         AppLifecycleState.hidden,
         AppLifecycleState.inactive,
@@ -258,4 +267,52 @@ void main() {
       handle.dispose();
     },
   );
+
+  testWidgets(
+    'FEAT-001 TC-31: a busy phone that skips ticks still ends the round',
+    (tester) async {
+      await runZoned(
+        () async {
+          await show(tester);
+          await tester.pump();
+          for (var i = 0; i < 14; i++) {
+            await after(tester, 70);
+          }
+          expect(letters(tester), open);
+          await tester.binding.delayed(const Duration(milliseconds: 700));
+          expect(tester.binding.hasScheduledFrame, isFalse);
+          await after(tester, 26500);
+          await after(tester, 600);
+          expect(letters(tester), isNot(open));
+        },
+        zoneSpecification: ZoneSpecification(
+          createPeriodicTimer: (self, parent, zone, period, call) =>
+              _BusyTimer(parent, zone, period, call),
+        ),
+      );
+    },
+  );
+}
+
+/// Counts three ticks for each one that comes, so step 40 is never hit exactly.
+class _BusyTimer implements Timer {
+  _BusyTimer(
+    ZoneDelegate parent,
+    Zone zone,
+    Duration period,
+    void Function(Timer) call,
+  ) {
+    _timer = parent.createPeriodicTimer(zone, period, (_) => call(this));
+  }
+
+  late final Timer _timer;
+
+  @override
+  int get tick => _timer.tick * 3;
+
+  @override
+  bool get isActive => _timer.isActive;
+
+  @override
+  void cancel() => _timer.cancel();
 }

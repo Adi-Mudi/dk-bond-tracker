@@ -1,12 +1,12 @@
 {
  "id": "implementation-step2-checklist-status",
- "version": "0.1.3+kit-2-5-557-numbers",
+ "version": "0.1.4-dev.3+tools-kit-2-5-790",
  "date": "2026-12-21",
- "checklist": "tools/checklists/implementation/02_stack.json",
+ "checklist": "tools/checklists/06_implementation/02_stack.json",
  "counts": {
-  "pass": 135,
-  "partial": 74,
-  "n/a": 31
+  "pass": 131,
+  "partial": 76,
+  "n/a": 32
  },
  "rule": "pass = answered at the evidence; partial = owned, with what closes it; pending = waits for the reviewers or the signature; n/a = does not apply, with the reason",
  "items": [
@@ -499,11 +499,11 @@
    "level": "Level 3 — Selection criteria",
    "id": "7.1",
    "title": "WEIGHTS WRITTEN",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/stack/decision-matrix.json"
    ],
-   "note": ""
+   "note": "weights are written; a lowest passing score and a rule for a tie are not; issue 503"
   },
   {
    "subtab": "Selection & fit",
@@ -1113,12 +1113,12 @@
    "level": "Level 1 — Pinned versions",
    "id": "2.12",
    "title": "ANDROID BUILD TOOLCHAIN PINNED",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "apps/frontend/android/gradle/wrapper/gradle-wrapper.properties",
     "docs/stack/stack-register.json"
    ],
-   "note": ""
+   "note": "versions and the checksum of the Gradle download are fixed; the pipeline does not check the wrapper JAR or compare the JDK of Flutter; issue 503"
   },
   {
    "subtab": "Versions & support",
@@ -1130,6 +1130,17 @@
     "docs/stack/stack-register.json"
    ],
    "note": "7 days"
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 1 — Pinned versions",
+   "id": "2.14",
+   "title": "SYSTEM LIBRARIES IN THE IMAGE PINNED",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no base image: the engine runs inside the app"
   },
   {
    "subtab": "Versions & support",
@@ -1201,17 +1212,6 @@
    "subtab": "Versions & support",
    "level": "Level 1 — Pinned versions",
    "id": "3.7",
-   "title": "BROWSER LIST FROM BASELINE",
-   "status": "n/a",
-   "evidence": [
-    "docs/stack/stack-register.json"
-   ],
-   "note": "Android only: no web version (AGENTS.md)"
-  },
-  {
-   "subtab": "Versions & support",
-   "level": "Level 1 — Pinned versions",
-   "id": "3.8",
    "title": "PLATFORMS OUT OF SCOPE RECORDED",
    "status": "pass",
    "evidence": [
@@ -1334,29 +1334,18 @@
    "subtab": "Versions & support",
    "level": "Level 2 — Support dates",
    "id": "5.6",
-   "title": "KEV-LISTED FIX ≤ 7 DAYS",
+   "title": "UPGRADE PASSES FULL VERIFICATION",
    "status": "partial",
    "evidence": [
-    "docs/build/build-plan.json#S13"
+    "docs/adr/0005-fixed-tools.json",
+    "CONTRIBUTING.md"
    ],
-   "note": "the rule starts with the first release; the scans start at step 6"
+   "note": "engine, contract and app tests with the real engine run on every upgrade; the walk through the whole app on a phone is by hand; issue 503"
   },
   {
    "subtab": "Versions & support",
    "level": "Level 2 — Support dates",
    "id": "5.7",
-   "title": "UPGRADE PASSES FULL VERIFICATION",
-   "status": "pass",
-   "evidence": [
-    "docs/adr/0005-fixed-tools.json",
-    "CONTRIBUTING.md"
-   ],
-   "note": ""
-  },
-  {
-   "subtab": "Versions & support",
-   "level": "Level 2 — Support dates",
-   "id": "5.8",
    "title": "DEPRECATION WARNINGS TRACKED",
    "status": "partial",
    "evidence": [
@@ -1367,7 +1356,7 @@
   {
    "subtab": "Versions & support",
    "level": "Level 2 — Support dates",
-   "id": "5.9",
+   "id": "5.8",
    "title": "DEPENDENCY AGE BUDGET",
    "status": "partial",
    "evidence": [
@@ -1407,6 +1396,17 @@
     "docs/stack/compatibility.json"
    ],
    "note": ""
+  },
+  {
+   "subtab": "Versions & support",
+   "level": "Level 2 — Support dates",
+   "id": "6.4",
+   "title": "ARCHITECTURES IN THE COMPATIBILITY MATRIX",
+   "status": "partial",
+   "evidence": [
+    "docs/stack/compatibility.json"
+   ],
+   "note": "the processor types of the computer, GitHub and the phone are not yet in the compatibility list; issue 503"
   },
   {
    "subtab": "Versions & support",
@@ -1537,11 +1537,11 @@
    "level": "Level 1 — Licences",
    "id": "3.1",
    "title": "ALLOWED-LICENCE LIST WRITTEN",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/stack/licences.json"
    ],
-   "note": ""
+   "note": "the allowed list is written; the version of the SPDX list and a list of refused licences are not; issue 503"
   },
   {
    "subtab": "Licences & suppliers",
@@ -2164,23 +2164,23 @@
    "subtab": "Toolchain & environment",
    "level": "Level 1 — Toolchain files",
    "id": "2.11",
-   "title": "SECRET SCAN IN PRE-COMMIT",
-   "status": "partial",
-   "evidence": [
-    ".pre-commit-config.yaml"
-   ],
-   "note": "private-key check runs today; format, lint and secret scan join at step 5"
-  },
-  {
-   "subtab": "Toolchain & environment",
-   "level": "Level 1 — Toolchain files",
-   "id": "2.12",
    "title": "DEV CONTAINER PINNED",
    "status": "n/a",
    "evidence": [
     "docs/stack/stack-register.json"
    ],
    "note": "no dev container: one Linux machine; the version files and lock files do that job"
+  },
+  {
+   "subtab": "Toolchain & environment",
+   "level": "Level 1 — Toolchain files",
+   "id": "2.12",
+   "title": "LOCAL HTTPS SET UP",
+   "status": "n/a",
+   "evidence": [
+    "docs/stack/stack-register.json"
+   ],
+   "note": "no web server and no browser: the engine answers only inside the phone"
   },
   {
    "subtab": "Toolchain & environment",
@@ -2219,23 +2219,12 @@
    "subtab": "Toolchain & environment",
    "level": "Level 1 — Toolchain files",
    "id": "3.4",
-   "title": "AI AGENT RULES POINT TO THE COMMANDS",
+   "title": "AI AGENT RULES FILE POINTS TO THE COMMANDS",
    "status": "partial",
    "evidence": [
-    "AGENTS.md"
+    "Makefile"
    ],
-   "note": "the commands are named when the task file exists, step 4"
-  },
-  {
-   "subtab": "Toolchain & environment",
-   "level": "Level 1 — Toolchain files",
-   "id": "3.5",
-   "title": "AGENT RULES FILE",
-   "status": "partial",
-   "evidence": [
-    "AGENTS.md"
-   ],
-   "note": "the commands are named when the task file exists, step 4"
+   "note": "the task file exists, AGENTS.md does not name its commands yet; issue 503"
   },
   {
    "subtab": "Toolchain & environment",
@@ -2465,12 +2454,12 @@
    "subtab": "Stack Lock",
    "level": "Level 1 — Lock checks",
    "id": "2.3",
-   "title": "WALKING SKELETON RUNS ON THE STACK",
-   "status": "partial",
+   "title": "SPIKE RUNS ON THE PINNED STACK",
+   "status": "pass",
    "evidence": [
-    "docs/stack/compatibility.json"
+    "docs/build/step4-gate.json"
    ],
-   "note": "closes at step 4"
+   "note": "the app, the engine and the database ran together on the pinned versions in step 4"
   },
   {
    "subtab": "Stack Lock",
@@ -2533,11 +2522,11 @@
    "level": "Level 1 — Lock checks",
    "id": "2.9",
    "title": "LOCK RECORD FILE",
-   "status": "pass",
+   "status": "partial",
    "evidence": [
     "docs/stack/lock-record.json"
    ],
-   "note": ""
+   "note": "parts, versions, licences, decisions, dates, checksums and signatures are there; end of support, exceptions, open risks and the next review date are not; issue 503"
   },
   {
    "subtab": "Stack Lock",
@@ -2708,5 +2697,6 @@
    ],
    "note": "PROVISIONAL 2026-12-21: AGY passed 7df07182, OpenCode passed 81efff24; signed by the tech lead under the delegation of 2026-12-17; the Developer signs at the end"
   }
- ]
+ ],
+ "updatedOn": "2026-12-26"
 }

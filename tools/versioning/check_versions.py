@@ -39,8 +39,8 @@ EXCLUDE_PREFIX = (
     "tools/drawdb/",
     "tools/master-files/",
     "tools/structure/structure",
-    "tools/implementation-flow-checklist",
-    "tools/work-order",
+    "tools/sequence/implementation-flow-checklist",
+    "tools/sequence/work-order",
     "tools/templates/",
 )
 EXCLUDE_FILES = set()  # files owned by another tool; none at present

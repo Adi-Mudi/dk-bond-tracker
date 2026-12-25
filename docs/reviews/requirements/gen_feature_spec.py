@@ -236,7 +236,8 @@ def dependencies(fid, src):
     by_op, op_tables = {}, {}
     for r in src["cov"].values():
         for o in r["operations"].split():
-            by_op.setdefault(o, set()).add(r["id"])
+            if src["inv"].get(r["id"], {}).get("Status") != "Retired":
+                by_op.setdefault(o, set()).add(r["id"])
             for t, _ in tables(r):
                 op_tables.setdefault(t, set()).add(o)
     L = ["| Operation | Features that use it |", "|---|---|"]

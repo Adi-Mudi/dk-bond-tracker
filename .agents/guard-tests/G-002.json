@@ -242,6 +242,90 @@
    "sha256": "3a03e025bff13d6686e1d3cdb2d6401921f8f1baf0b418615d3c0b6bc18972c4"
   },
   {
+   "name": "add an entry before the old ones",
+   "kind": "fail",
+   "event": {
+    "kind": "change",
+    "paths": [
+     "design/frontend/stitch/confirmed/INDEX.json"
+    ],
+    "new_files": [],
+    "deleted": [],
+    "added": [],
+    "message": "docs: x\n",
+    "lists": {
+     "design/frontend/stitch/confirmed/INDEX.json": {
+      "before": "{\"version\": \"1.1.0+a\", \"items\": [{\"page\": \"a\"}, {\"page\": \"b\"}]}",
+      "after": "{\"version\": \"1.2.0+b\", \"items\": [{\"page\": \"c\"}, {\"page\": \"a\"}, {\"page\": \"b\"}]}"
+     }
+    }
+   },
+   "sha256": "de187178a78fce5ac6fc91d945607beb36762500f6f29347a12f250fdf633211"
+  },
+  {
+   "name": "lower the version of the list",
+   "kind": "fail",
+   "event": {
+    "kind": "change",
+    "paths": [
+     "design/frontend/stitch/confirmed/INDEX.json"
+    ],
+    "new_files": [],
+    "deleted": [],
+    "added": [],
+    "message": "docs: x\n",
+    "lists": {
+     "design/frontend/stitch/confirmed/INDEX.json": {
+      "before": "{\"version\": \"1.1.0+a\", \"items\": [{\"page\": \"a\"}, {\"page\": \"b\"}]}",
+      "after": "{\"version\": \"1.0.0+b\", \"items\": [{\"page\": \"a\"}, {\"page\": \"b\"}, {\"page\": \"c\"}]}"
+     }
+    }
+   },
+   "sha256": "b81e5b68e77597a4bfec2a6faef0b38976db62c8f4feac0c295243f82cedac01"
+  },
+  {
+   "name": "the release takes -dev.N away",
+   "kind": "pass",
+   "event": {
+    "kind": "change",
+    "paths": [
+     "design/frontend/stitch/confirmed/INDEX.json"
+    ],
+    "new_files": [],
+    "deleted": [],
+    "added": [],
+    "message": "docs: x\n",
+    "lists": {
+     "design/frontend/stitch/confirmed/INDEX.json": {
+      "before": "{\"version\": \"2.3.0-dev.1+ledger-9\", \"items\": [1]}",
+      "after": "{\"version\": \"2.3.0+ledger\", \"items\": [1]}"
+     }
+    }
+   },
+   "sha256": "cb700405a0922c5b7859a82df3ee81cc711a118aae01e630a0328eb36b2405b6"
+  },
+  {
+   "name": "a released version goes back to -dev.N",
+   "kind": "fail",
+   "event": {
+    "kind": "change",
+    "paths": [
+     "design/frontend/stitch/confirmed/INDEX.json"
+    ],
+    "new_files": [],
+    "deleted": [],
+    "added": [],
+    "message": "docs: x\n",
+    "lists": {
+     "design/frontend/stitch/confirmed/INDEX.json": {
+      "before": "{\"version\": \"2.3.0+a\", \"items\": [1]}",
+      "after": "{\"version\": \"2.3.0-dev.2+a\", \"items\": [1]}"
+     }
+    }
+   },
+   "sha256": "83c5acd44a26308ca3c82fb6085a2001eefe07cb39b121c3d034a01653a828ee"
+  },
+  {
    "name": "a list that cannot be read",
    "kind": "fail",
    "event": {

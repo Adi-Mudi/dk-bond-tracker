@@ -140,7 +140,7 @@ for r in plan["risks"]:
         P.append(f"{r['id']}: likelihood and impact must be whole numbers from 1 to 5"); continue
     if r["score"] != r["likelihood"] * r["impact"]:
         P.append(f"{r['id']}: score {r['score']} is not {r['likelihood']} x {r['impact']}")
-tabs = {os.path.relpath(f, ROOT) for f in glob.glob(os.path.join(ROOT, "tools/checklists/implementation/[0-9]*.json"))}
+tabs = {os.path.relpath(f, ROOT) for f in glob.glob(os.path.join(ROOT, "tools/checklists/06_implementation/[0-9]*.json"))}
 for f in tabs ^ {r["checklist"] for r in plan["raci"]}:
     P.append(f"raci: tab {f} missing or unknown")
 
@@ -167,9 +167,9 @@ for sf in sorted(glob.glob(os.path.join(ROOT, "docs/build/step*-checklist-status
         state[g["title"]] = g["status"]
         for e in g["evidence"]:
             ref_ok(e, f"step{n}-gate {g['id']}")
-    step = next(s for s in flow_steps(load("tools/implementation-flow-checklist.json")) if s["step"] == int(n))
+    step = next(s for s in flow_steps(load("tools/sequence/implementation-flow-checklist.json")) if s["step"] == int(n))
     if [(g["id"], g["title"]) for g in gate["checkpoints"]] != [(g["id"], g["title"]) for g in step["checkpoints"]]:
-        P.append(f"step{n}-gate: checkpoints are not those of tools/implementation-flow-checklist.json step {n}")
+        P.append(f"step{n}-gate: checkpoints are not those of tools/sequence/implementation-flow-checklist.json step {n}")
     signed = any(s["status"].startswith("signed") for s in plan["signatures"])
     waiting = any("pending" in v.lower() for v in gate["auditors"].values())
     if n == "1" and waiting and signed:
@@ -213,6 +213,8 @@ for f in order["features"]:
     x = src.get(f["feature"])
     if x and (x["Status"] == "Deferred") != (f["status"] == "deferred"):
         P.append(f"feature-order {f['feature']}: deferred here and in the inventory do not agree")
+    if x and (x["Status"] == "Retired") != (f["status"] == "retired"):
+        P.append(f"feature-order {f['feature']}: retired here and in the inventory do not agree")
     for k, col in (("depends_on", "Depends On"), ("name", "Feature Name"), ("page", "Page"), ("release_slice", "Release slice")):
         if x and f[k] != x[col]:
             P.append(f"feature-order {f['feature']}: {k} differs from the inventory")

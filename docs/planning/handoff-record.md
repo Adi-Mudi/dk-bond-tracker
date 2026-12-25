@@ -5,7 +5,7 @@
 | Version | 0.11.2-dev.2+constraint-rows-count · 2026-12-19 |
 | State | **planned, not run.** The outputs below exist as drafts (built 2026-12-02 from the locked boards); the formal handoff runs after the Design Gate (step 6.1) |
 | Owner | the Developer signs; Claude keeps this record current |
-| Checklist | `tools/checklists/requirements/02_documentation.json` › Handoff |
+| Checklist | `tools/checklists/04_requirements/02_documentation.json` › Handoff |
 
 ## 1. When the handoff runs
 
@@ -77,7 +77,7 @@ Screen features total 226 (FEAT-001 to FEAT-226). The 9 engine features without 
 
 ## 5. Feature Spec status
 
-draft → in-review → approved → verified; a retired version is deprecated or superseded. A change after approval raises the version and needs approval again. The spec template is fixed with the Feature Spec checklist (`tools/checklists/requirements/08_feature-spec.json`); the first example is `design/frontend/stitch/confirmed/goals/goals_feature_spec.html`.
+draft → in-review → approved → verified; a retired version is deprecated or superseded. A change after approval raises the version and needs approval again. The spec template is fixed with the Feature Spec checklist (`tools/checklists/04_requirements/08_feature-spec.json`); the first example is `design/frontend/stitch/confirmed/goals/goals_feature_spec.html`.
 
 ## 6. Walkthrough, time-box, sign-off
 

@@ -6,6 +6,12 @@ This file is the project rules loader. It supplements (does not replace) the glo
 
 The 18 canonical global sections live in `~/.agents/AGENTS.md` and apply in full; this loader points to them: 1. COMMUNICATION · 2. CLARITY & STOP PROTOCOL · 3. DIRECT CLI COORDINATION · 4. INTENT & TASK DETECTION · 5. PLAN LIFECYCLE · 6. EXECUTION & VALIDATION · 7. SAFETY GATES · 8. FILE HANDLING · 9. EFFICIENCY · 10. OUTPUT STANDARDS · 11. TASK TRACKING · 12. PLAN VERIFICATION · 13. PARALLEL EXECUTION · 14. WORKTREE MERGE & SEQUENCE · 15. REVIEW LOOP · 16. PM & CLI CONTROL SKILLS · 17. CONTENT & DOC STORE · 18. CONTEXT MANAGEMENT
 
+## Tools kit (Developer 2026-12-26)
+
+Before any phase, feature, release or maintenance work, read `tools/AGENTS.md` and follow it. It stays in `tools/` and is never copied into this file. Its kit text is replaced with the kit and never edited; its last parts, our own checklists and the rule for auditors, are ours and are put back after each import. Where the two differ, this file wins.
+
+Every auditor reads `tools/AGENTS.md` first, before each audit and each batch, and only then the brief. Every brief says so in its first line.
+
 ## Mobile Layout Standard (developer ruling 2026-11-25)
 
 EVERY page ships as a proper mobile design at the 412dp reference viewport with the SAME layout language — no page may look like a different kind of UI. The standard = `design/frontend/stitch/confirmed/app_frame/` chrome (56px bar: glass name left, search/sync/eye/bell right (`app_frame/top_bar.html`); sticky section tabs; content one-column; FAB 56px right:16/bottom:104; 5-item bottom nav; 16px padding; Midnight Ledger tokens). One row, one column per screen — consistent mobile density, cards/lists only (no desktop tables or wide grids on mobile). This is the acceptance bar for every design review. STITCH SCOPE (developer 2026-11-25): the Stitch project holds FRONTEND DESIGN ONLY — no documents, specs, notes, or other agents' material (shared account; other agents may work there). Locked screens are listed in `design/frontend/stitch/confirmed/STITCH_LOCK_REGISTRY.json` — work ONLY with those as references; redesign only pending/approved screens. EMPTY-STATE-FIRST (developer 2026-11-25, EVERY TIME): every page design STARTS from the EMPTY page — first-open state (zeroed stats, empty lists, form hidden until +, no mock content) — and content is added on top of that foundation. Never design the populated state first. REVIEW PRESENTATION FORMAT (developer 2026-11-25, ALWAYS): every design deliverable IS the ALL-SECTIONS LAYOUT — one row, multiple columns (one 412dp phone frame per section, side by side, 48px gaps) showing the full flow at a glance. This is the standing focus for every page: design it, present it, and review it in all-sections multi-column form — never a single-column mockup and never a partial single-section view.
@@ -67,13 +73,13 @@ Every checklist audit runs in SMALL batches (about 20–30 checkpoints: one or t
 
 ## Pre-implementation Sequence (developer ruling 2026-12-16 — followed in this order, one track at a time per Q11)
 
-Plan: `docs/planning/pre-implementation-sequence.html` · flowchart: `docs/planning/pre-implementation-flowchart.html` · order source: `tools/work-order.json`. Implementation starts only when Design Gate 13.3 and Requirements Handoff 10.2 are ticked.
-- [ ] 1 Contract design (`tools/checklists/design/04_contract.json`): 1.1 batch 4 External API · 1.2 batch 5 Internal layers · 1.3 batches 6–7 Stage 3/4 (N/A) · 1.4 batch 8 Third-party · 1.5 Developer decisions OD-1…OD-4 · 1.6 batches 10–11 Governance + Contract Lock 9.5
+Plan: `docs/planning/pre-implementation-sequence.html` · flowchart: `docs/planning/pre-implementation-flowchart.html` · order source: `tools/sequence/work-order.json`. Implementation starts only when Design Gate 13.3 and Requirements Handoff 10.2 are ticked.
+- [ ] 1 Contract design (`tools/checklists/05_design/04_contract.json`): 1.1 batch 4 External API · 1.2 batch 5 Internal layers · 1.3 batches 6–7 Stage 3/4 (N/A) · 1.4 batch 8 Third-party · 1.5 Developer decisions OD-1…OD-4 · 1.6 batches 10–11 Governance + Contract Lock 9.5
 - [ ] 2 Document sync: 2.1 RTM + DBC-01…48, superseded WL-C4 / WL-X7 / ST-X5 · 2.2 feature map → operationIds · 2.3 back-end hand-offs HO-CT-01 / 04 / 05
-- [ ] 3 Design tabs (`tools/checklists/design/`): 3.1 front end (03) + contract batch 9 · 3.2 overview + system architecture (01, 02) · 3.3 security (07) · 3.4 integration (08) · 3.5 non-functional (09) · 3.6 deployment (10) · 3.7 observability (11)
-- [ ] 4 Requirements hand-off (`tools/checklists/requirements/`): 4.1 test plan (07) · 4.2 requirements audit (01–06, 08) · 4.3 handoff checklist exit 10.2 (09)
-- [ ] 5 Early-phase locks: 5.1 overview (`tools/checklists/overview/`) · 5.2 folder lock · 5.3 agents lock (`tools/checklists/agents/`)
-- [ ] 6 Design Gate 13.3 (`tools/checklists/design/12_design-gate.json`) + Developer final signatures → implementation (work-order step 6)
+- [ ] 3 Design tabs (`tools/checklists/05_design/`): 3.1 front end (03) + contract batch 9 · 3.2 overview + system architecture (01, 02) · 3.3 security (07) · 3.4 integration (08) · 3.5 non-functional (09) · 3.6 deployment (10) · 3.7 observability (11)
+- [ ] 4 Requirements hand-off (`tools/checklists/04_requirements/`): 4.1 test plan (07) · 4.2 requirements audit (01–06, 08) · 4.3 handoff checklist exit 10.2 (09)
+- [ ] 5 Early-phase locks: 5.1 overview (`tools/checklists/01_overview/`) · 5.2 folder lock · 5.3 agents lock (`tools/checklists/03_agents/`)
+- [ ] 6 Design Gate 13.3 (`tools/checklists/05_design/12_design-gate.json`) + Developer final signatures → implementation (work-order step 6)
 
 ## DrawDB MCP-Only Rule (developer ruling 2026-12-05 — STRICT, reaffirmed 2026-12-05)
 
@@ -122,7 +128,7 @@ Review of these rules: every 90 days, next 2027-03-20.
 
 ## Feature sequence (developer ruling 2026-12-22 — STRICT)
 
-One feature at a time, in the order of `docs/build/feature-order.json`. Each feature runs these 5 steps (kit steps 7–18 of `tools/implementation-flow-checklist.json`); each step also passes its full kit checklists of `tools/checklists/implementation/` (kit work order 7–14, Developer ruling 2026-12-23), one record per checklist per feature in `docs/build/features/FEAT-NNN/`:
+One feature at a time, in the order of `docs/build/feature-order.json`. Each feature runs these 5 steps (kit steps 7–18 of `tools/sequence/implementation-flow-checklist.json`); each step also passes its full kit checklists of `tools/checklists/06_implementation/` (kit work order 7–14, Developer ruling 2026-12-23), one record per checklist per feature in `docs/build/features/FEAT-NNN/`:
 1. **Plan** (kit 7–9): spec, issue, tests first, contract, database change. Checklists: Build Order › Agent Tasks, Contract Build, DB Build. Checked by Kimi and AGY; pushed on the current branch, not merged (Developer 2026-12-23: one merge into `feat`, at the Stop 2 yes). No stop.
 2. **Engine** (kit 10–13): all engine code until every engine test is green. Checklist: BE Build. No stop.
 3. **Front end** (kit 14–16): built live on the Developer's phone. Checklist: FE Build. **Stop 1:** the Developer approves the screens; changes are fixed and shown again. A feature with no screen skips this step.
@@ -135,7 +141,7 @@ Only these 2 stops per feature; questions wait for the next stop. While the Deve
 
 ## Workflow Rules (Q1–Q5, user-defined 2026-11-06)
 
-Q1. One branch at a time, the current one (corrected by the Developer 2026-12-20; before that: a new worktree for each issue).
+Q1. One branch for each feature, made from the newest `feat` and named after it (`feat-010-fetch-states`); one branch at a time (Developer 2026-12-26). While the audit of an open branch runs, the next feature may start on a sub-branch made from it; it is merged after that branch (Developer 2026-12-26).
 
 Q2. Fix only one issue at a time. Test the changes, push the branch, open a pull request, complete the review process, and then merge it.
 

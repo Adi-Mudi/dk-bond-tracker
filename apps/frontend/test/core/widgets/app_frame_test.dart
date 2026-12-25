@@ -79,7 +79,7 @@ void main() {
   );
 
   testWidgets(
-    'FEAT-001 TC-25: touch areas, names and contrast are good enough',
+    'FEAT-001 TC-25 a: touch areas, names and contrast are good enough',
     (tester) async {
       final handle = tester.ensureSemantics();
       for (final sync in SyncStatus.values) {
@@ -95,6 +95,30 @@ void main() {
       handle.dispose();
     },
   );
+
+  testWidgets('FEAT-001 TC-25 b: the sync icon stands out in every state', (
+    tester,
+  ) async {
+    for (final sync in SyncStatus.values) {
+      for (final hours in [null, 1, 2, 12, 48]) {
+        final since = hours == null ? null : Duration(hours: hours);
+        await show(
+          tester,
+          state: FrameState(sync: sync, sinceSync: since),
+          still: true,
+        );
+        final icon = tester.widget<IconButton>(
+          find.descendant(
+            of: find.byType(SyncButton),
+            matching: find.byType(IconButton),
+          ),
+        );
+        final color = Color.alphaBlend(icon.color!, AppColor.surface);
+        final contrast = 1.05 / (color.computeLuminance() + 0.05);
+        expect(contrast, greaterThanOrEqualTo(3), reason: '$sync $hours');
+      }
+    }
+  });
 
   testWidgets(
     'FEAT-001 TC-26: nothing is cut off on a small phone with large text',
@@ -188,7 +212,7 @@ void main() {
 
       await show(tester, onSync: () {}, state: const FrameState());
       expect(button().tooltip, 'Sync, nothing to update yet');
-      expect(button().color, AppColor.slate.withValues(alpha: 0.55));
+      expect(button().color, AppColor.slate.withValues(alpha: 0.7));
       expect(sign(Icons.check), findsNothing);
       expect(sign(Icons.close), findsNothing);
       noWords();
@@ -228,6 +252,7 @@ void main() {
         (Duration.zero, 'just now', null, AppColor.success),
         (Duration(minutes: 59), '59 min ago', null, AppColor.success),
         (Duration(hours: 1), '1h ago', '1h', AppColor.notice),
+        (Duration(hours: 2), '2h ago', '2h', AppColor.notice),
         (Duration(hours: 11, minutes: 59), '11h ago', '11h', AppColor.notice),
         (Duration(hours: 12), '12h ago', '12h', AppColor.alarm),
         (Duration(hours: 23, minutes: 59), '23h ago', '23h', AppColor.alarm),
@@ -264,6 +289,8 @@ void main() {
         state: const FrameState(sync: SyncStatus.failed),
       );
       expect(button().tooltip, 'Sync failed, try again');
+      expect(button().color, AppColor.alarm);
+      expect(sign(Icons.close), findsOneWidget);
     },
   );
 }

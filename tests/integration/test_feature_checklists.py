@@ -1,5 +1,7 @@
+import csv
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -48,13 +50,28 @@ def bad_section(d):
 
 
 def wrong_checklist(d):
-    d["checklist"] = "tools/checklists/implementation/08_db-build.json"
+    d["checklist"] = "tools/checklists/06_implementation/08_db-build.json"
+
+
+def better_answer(d):
+    r = next(r for r in d["items"] if r["status"] == "partial")
+    r["status"] = "pass"
+    d["counts"]["partial"] -= 1
+    d["counts"]["pass"] += 1
+
+
+def empty_adapted(d):
+    next(r for r in d["items"] if r["status"] == "partial")["note"] = "adapted: "
+
+
+def no_kit(d):
+    del d["kit"]
 
 
 class FeatureChecklistCheck(unittest.TestCase):
-    def run_on(self, change):
+    def run_on(self, change, feature="FEAT-009", lists=None):
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as tmp:
-            for part in ("tools/checklists/implementation", "docs/build/features"):
+            for part in ("tools/checklists/06_implementation", "docs/build/features"):
                 shutil.copytree(os.path.join(ROOT, part), os.path.join(tmp, part))
             records = [os.path.join(dp, n) for dp, _, ns in os.walk(os.path.join(ROOT, "docs/build/features")) for n in ns]
             for f in {e.split("#")[0] for rec in records for r in json.load(open(rec, encoding="utf-8"))["items"] for e in r["evidence"]}:
@@ -63,10 +80,19 @@ class FeatureChecklistCheck(unittest.TestCase):
                     continue
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
                 (shutil.copytree if os.path.isdir(src) else shutil.copy)(src, dst)
+            for name in ("docs/build/feature-order.json", "docs/planning/feature-inventory.csv"):
+                os.makedirs(os.path.dirname(os.path.join(tmp, name)), exist_ok=True)
+                shutil.copy(os.path.join(ROOT, name), os.path.join(tmp, name))
+            if lists:
+                lists(tmp)
             if change:
                 p = os.path.join(tmp, RECORD)
                 d = json.load(open(p, encoding="utf-8"))
                 change(d)
+                if feature != "FEAT-009":
+                    d.update(feature=feature, id=f"{feature}-contract-build")
+                    p = p.replace("FEAT-009", feature)
+                    os.makedirs(os.path.dirname(p))
                 json.dump(d, open(p, "w", encoding="utf-8"))
             return subprocess.run([sys.executable, CHECK, "--root", tmp], capture_output=True, text=True)
 
@@ -79,7 +105,8 @@ class FeatureChecklistCheck(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stdout)
 
     def test_planted_mistakes_fail(self):
-        plants = {drop_row: "rows are not the points", cut_reason: "without a reason", bad_status: "unknown status",
+        plants = {drop_row: "the rows of a finished feature changed", no_kit: "a finished record names its kit",
+                  better_answer: "the rows of a finished feature changed", empty_adapted: "does not name the step", cut_reason: "without a reason", bad_status: "unknown status",
                   lost_evidence: "does not exist", wrong_counts: "counts are", wrong_checklist: "do not match",
                   no_subtabs: "no subtabs named", empty_pass_note: "pass without a reason",
                   pending_without_closer: "does not name the step", bad_section: "has no 'no-such-section'"}
@@ -88,6 +115,44 @@ class FeatureChecklistCheck(unittest.TestCase):
                 out = self.run_on(change)
                 self.assertEqual(out.returncode, 1)
                 self.assertIn(message, out.stdout)
+
+    def test_kit_agent_file_names_our_checklists(self):
+        with open(os.path.join(ROOT, "tools", "AGENTS.md"), encoding="utf-8") as f:
+            kit, own = f.read().split("## This project's own checklists")
+        self.assertIn("## For auditors", own)
+        self.assertNotIn("docs/build/", kit)
+        paths = re.findall(r"`(?:python3 -B )?((?:docs|design|tools)/[^`]+)`", own)
+        self.assertGreaterEqual(len(paths), 10)
+        for path in paths:
+            self.assertTrue(os.path.exists(os.path.join(ROOT, path)), path)
+
+    def test_a_done_feature_has_all_records(self):
+        def done(size):
+            def change(tmp):
+                p = os.path.join(tmp, "docs/build/feature-order.json")
+                d = json.load(open(p, encoding="utf-8"))
+                next(x for x in d["features"] if x["feature"] == "FEAT-010")["status"] = "done"
+                json.dump(d, open(p, "w", encoding="utf-8"))
+                p = os.path.join(tmp, "docs/planning/feature-inventory.csv")
+                rows = list(csv.DictReader(open(p, encoding="utf-8")))
+                next(r for r in rows if r["Feature ID"] == "FEAT-010")["Size"] = size
+                with open(p, "w", encoding="utf-8", newline="") as f:
+                    out = csv.DictWriter(f, rows[0])
+                    out.writeheader()
+                    out.writerows(rows)
+            return change
+        out = self.run_on(None, lists=done("M"))
+        self.assertEqual(out.returncode, 1)
+        self.assertEqual(out.stdout.count("missing, but the feature is done"), 7)
+        self.assertEqual(self.run_on(None, lists=done("S")).returncode, 0)
+
+    def test_a_new_feature_uses_the_new_kit(self):
+        out = self.run_on(lambda d: None, "FEAT-010")
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("may stay on an old kit", out.stdout)
+        out = self.run_on(no_kit, "FEAT-010")
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("rows are not the points", out.stdout)
 
 
 if __name__ == "__main__":
