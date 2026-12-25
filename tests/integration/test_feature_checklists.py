@@ -1,3 +1,4 @@
+import csv
 import json
 import os
 import re
@@ -68,7 +69,7 @@ def no_kit(d):
 
 
 class FeatureChecklistCheck(unittest.TestCase):
-    def run_on(self, change, feature="FEAT-009"):
+    def run_on(self, change, feature="FEAT-009", lists=None):
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as tmp:
             for part in ("tools/checklists/06_implementation", "docs/build/features"):
                 shutil.copytree(os.path.join(ROOT, part), os.path.join(tmp, part))
@@ -79,6 +80,11 @@ class FeatureChecklistCheck(unittest.TestCase):
                     continue
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
                 (shutil.copytree if os.path.isdir(src) else shutil.copy)(src, dst)
+            for name in ("docs/build/feature-order.json", "docs/planning/feature-inventory.csv"):
+                os.makedirs(os.path.dirname(os.path.join(tmp, name)), exist_ok=True)
+                shutil.copy(os.path.join(ROOT, name), os.path.join(tmp, name))
+            if lists:
+                lists(tmp)
             if change:
                 p = os.path.join(tmp, RECORD)
                 d = json.load(open(p, encoding="utf-8"))
@@ -119,6 +125,26 @@ class FeatureChecklistCheck(unittest.TestCase):
         self.assertGreaterEqual(len(paths), 10)
         for path in paths:
             self.assertTrue(os.path.exists(os.path.join(ROOT, path)), path)
+
+    def test_a_done_feature_has_all_records(self):
+        def done(size):
+            def change(tmp):
+                p = os.path.join(tmp, "docs/build/feature-order.json")
+                d = json.load(open(p, encoding="utf-8"))
+                next(x for x in d["features"] if x["feature"] == "FEAT-010")["status"] = "done"
+                json.dump(d, open(p, "w", encoding="utf-8"))
+                p = os.path.join(tmp, "docs/planning/feature-inventory.csv")
+                rows = list(csv.DictReader(open(p, encoding="utf-8")))
+                next(r for r in rows if r["Feature ID"] == "FEAT-010")["Size"] = size
+                with open(p, "w", encoding="utf-8", newline="") as f:
+                    out = csv.DictWriter(f, rows[0])
+                    out.writeheader()
+                    out.writerows(rows)
+            return change
+        out = self.run_on(None, lists=done("M"))
+        self.assertEqual(out.returncode, 1)
+        self.assertEqual(out.stdout.count("missing, but the feature is done"), 7)
+        self.assertEqual(self.run_on(None, lists=done("S")).returncode, 0)
 
     def test_a_new_feature_uses_the_new_kit(self):
         out = self.run_on(lambda d: None, "FEAT-010")

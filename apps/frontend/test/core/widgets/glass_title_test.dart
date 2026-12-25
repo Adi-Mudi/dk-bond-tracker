@@ -104,7 +104,7 @@ void main() {
     },
   );
 
-  testWidgets('FEAT-001 TC-29: one round draws at most 41 pictures', (
+  testWidgets('FEAT-001 TC-29: one round draws at most 42 pictures', (
     tester,
   ) async {
     await show(tester);

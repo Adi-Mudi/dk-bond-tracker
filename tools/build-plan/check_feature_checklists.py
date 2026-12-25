@@ -1,4 +1,4 @@
-import glob, hashlib, json, os, re, sys
+import csv, glob, hashlib, json, os, re, sys
 
 ROOT = os.path.abspath(sys.argv[sys.argv.index("--root") + 1] if "--root" in sys.argv else os.path.join(os.path.dirname(__file__), "..", ".."))
 STATUSES = {"pass", "partial", "pending", "n/a"}
@@ -20,6 +20,10 @@ FINISHED = {
     "FEAT-009": "3afd599bcbfb801fe04003457605b4869035ff964cf44ef67a9916317def0d7b",
     "FEAT-236": "eb3b07e512827545aa8381775aa7e9b491aec473ebe33b8e4cad5e8756e2e743",
 }
+
+# Done before one record for each checklist was asked for (2026-12-23), or part of the frame of all pages.
+DONE_WITHOUT_ALL_RECORDS = {"FEAT-001", "FEAT-218", "FEAT-236"}
+MODEL = "FEAT-009"
 
 
 def points(path):
@@ -121,12 +125,34 @@ def finished(problems):
             problems.append(f"docs/build/features/{feature}: the rows of a finished feature changed")
 
 
+def read_json(path):
+    with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def complete(problems):
+    """A feature that is done has all seven records, each with at least the parts that FEAT-009 answered. Size S has none."""
+    with open(os.path.join(ROOT, "docs/planning/feature-inventory.csv"), encoding="utf-8") as f:
+        small = {r["Feature ID"] for r in csv.DictReader(f) if r["Size"] == "S"}
+    done = {x["feature"] for x in read_json("docs/build/feature-order.json")["features"] if x["status"] == "done"}
+    for feature in sorted(done - small - DONE_WITHOUT_ALL_RECORDS):
+        for name, checklist in NAMES.items():
+            rel = f"docs/build/features/{feature}/{name}.json"
+            if not os.path.exists(os.path.join(ROOT, rel)):
+                problems.append(f"{rel}: missing, but the feature is done")
+                continue
+            asked = set(read_json(f"docs/build/features/{MODEL}/{name}.json")["subtabs"]) & {p[0] for p in points(checklist)}
+            for part in sorted(asked - set(read_json(rel)["subtabs"])):
+                problems.append(f"{rel}: the part {part} is not answered, but the feature is done")
+
+
 def main():
     problems = []
     files = sorted(glob.glob(os.path.join(ROOT, "docs/build/features/FEAT-[0-9][0-9][0-9]/*.json")))
     for f in files:
         check(os.path.relpath(f, ROOT), problems)
     finished(problems)
+    complete(problems)
     for p in problems:
         print(p)
     print(f"feature checklists: {len(files)} records, {len(problems)} problems")
