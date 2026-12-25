@@ -17,6 +17,7 @@ INVENTORY = "docs/planning/feature-inventory.csv"
 ALIKE = 0.9
 TEST_DIRS = ("apps/backend/tests", "apps/frontend/test", "apps/frontend/integration_test", "tests")
 APP_CODE = ("apps/backend/src/", "apps/frontend/lib/", "db/on-device/", "contracts/openapi")
+NOT_SMALL = ("contracts/openapi", "db/on-device/")
 TEST_NAME = re.compile(
     r"^\s*(?:async\s+)?def (test_\w+)|\btest(?:Widgets)?\(\s*(?:'((?:[^'\\]|\\.)*)'|\"((?:[^\"\\]|\\.)*)\")", re.M
 )
@@ -220,10 +221,20 @@ def lost_numbers(root: Path, base: str) -> list[str]:
     ]
 
 
+def record_gap(fid: str, paths: list[str], small: set[str]) -> str:
+    if fid not in small:
+        spec = f"docs/specs/{fid}.md"
+        return "" if spec in paths else f"adds to the app and does not change {spec}"
+    if any(p.startswith(NOT_SMALL) for p in paths):
+        return f"{fid} has size S and changes the contract or the database: give it size M or L and a spec"
+    return "" if MATRIX in paths else f"{fid} has size S: its criterion belongs in its row of {MATRIX}"
+
+
 def commit_gaps(root: Path, base: str, since: str) -> dict[str, str]:
     out = {}
     shown = subprocess.run(["git", "rev-list", since], cwd=root, capture_output=True, text=True, check=False)
     old = set(shown.stdout.split())
+    small = {r["Feature ID"] for r in features(root) if r.get("Size") == "S"}
     for commit in git(root, "rev-list", "--no-merges", f"{base}..HEAD").split():
         if commit in old:
             continue
@@ -240,8 +251,8 @@ def commit_gaps(root: Path, base: str, since: str) -> dict[str, str]:
         if not named:
             out[f"{where}>feature"] = "changes the app and names no feature number"
         for fid in named if kind and kind[1] == "feat" else ():
-            if f"docs/specs/{fid}.md" not in paths:
-                out[f"{where}>spec"] = f"adds to the app and does not change docs/specs/{fid}.md"
+            if gap := record_gap(fid, paths, small):
+                out[f"{where}>spec"] = gap
     return out
 
 

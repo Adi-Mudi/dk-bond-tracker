@@ -1,6 +1,7 @@
 """G-002: a locked front-end design file (design/frontend/stitch/confirmed/) is never changed, deleted or renamed by an agent.
 A file is locked from the commit that brings it, so a new design may be added beside the old ones; check_locks.py
-asks for it in the lock record. The two lists of designs may only grow: every old entry stays as it is.
+asks for it in the lock record. The two lists of designs may only grow at the end: every old entry
+stays as it is, and the version never goes down.
 Limit: the trailer 'Approved-change:' is written by the committer; the real stop is CODEOWNERS and the Developer's
 yes on the pull request."""
 
@@ -34,14 +35,19 @@ def locked(path: str, root: Path) -> bool:
     return r.returncode != 0 or bool(r.stdout.strip())
 
 
+def later(old: str, new: str) -> bool:
+    """A version or a date only goes up."""
+    numbers = lambda text: [int(n) for n in re.findall(r"\d+", text)]  # noqa: E731
+    return bool(numbers(new)) and numbers(new) >= numbers(str(old))
+
+
 def grown(before: dict, after: dict) -> bool:
     for key, old in before.items():
         new = after.get(key)
         if isinstance(old, list) and isinstance(new, list):
-            rest = iter(new)
-            if not all(any(x == y for y in rest) for x in old):
+            if new[: len(old)] != old:
                 return False
-        elif new != old and not (key in MAY_CHANGE and isinstance(new, str)):
+        elif new != old and not (key in MAY_CHANGE and isinstance(new, str) and later(old, new)):
             return False
     return True
 

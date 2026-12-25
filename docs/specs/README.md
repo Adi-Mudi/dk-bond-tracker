@@ -8,6 +8,8 @@
 | Scaffold | `python3 -B docs/reviews/requirements/gen_feature_spec.py FEAT-NNN` writes a new spec with the header and §11 filled from the locked sources |
 | Lint | `python3 -B docs/reviews/requirements/check_feature_specs.py` — 0 errors before any review |
 
+A feature of size S (column Size in `docs/planning/feature-inventory.csv`; limits in `tools/sequence/implementation-flow-checklist.json`, `sizeTiers`) has no spec: its criterion and its test stand in its issue and in its row of the traceability matrix (Developer 2026-12-26).
+
 This folder holds one feature spec per feature, `docs/specs/FEAT-NNN.md`, read by people and by AI agents. A spec is written in the feature loop: after the Design Gate, before the feature's handoff checklist (requirements checklist 09) and before any code. A template change follows the same rule as any baseline change: a change request, a new template version, approval by the Developer.
 
 ## 1. Rules
