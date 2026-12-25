@@ -208,11 +208,11 @@ def test_FEAT009_the_real_engines_answer_together_when_only_one_website_is_up():
 
 def test_FEAT009_a_page_of_another_bond_is_left_out_and_names_no_company():
     wrong = bond("indiabondinfo", isin="INE999X99999", company="Wrong Company Limited", secured=True)
-    service, asked = joined(everyone(indiabondinfo=wrong))
+    unnamed = {name: bond(name, company=None) for name in NAMING if name not in ("indiabondinfo", "bondcentral")}
+    service, asked = joined(everyone(indiabondinfo=wrong, **unnamed))
     found = service.look_up(ISIN)
     assert (found.facts.company, found.facts.secured) == ("bondcentral Limited", None)
-    (named,) = {asked[name].company for name in RATERS}
-    assert named in {f"{name} Limited" for name in NAMING if name != "indiabondinfo"}
+    assert {asked[name].company for name in RATERS} == {"bondcentral Limited"}
 
 
 def test_FEAT009_agencies_are_asked_while_the_naming_websites_hang(monkeypatch):
