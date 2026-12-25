@@ -56,7 +56,6 @@ def test_FEAT009_a_website_that_is_down_is_a_server_error(status, calls):
 
 def test_FEAT009_XC15_TC136_a_website_that_drops_the_line_for_two_seconds_still_answers(monkeypatch):
     now = [100.0]
-    monkeypatch.setattr(client, "RETRY_S", 2.0)
     monkeypatch.setattr(client.time, "monotonic", lambda: now[0])
     monkeypatch.setattr(client.time, "sleep", lambda seconds: now.__setitem__(0, now[0] + seconds))
 
@@ -346,6 +345,19 @@ def test_FEAT009_after_the_answer_no_new_call_begins():
         Caller(httpx.MockTransport(site)).get(CONFIG, PAGE, {"isin": "1"}, deadline)
     assert failed.value.kind == "timeout"
     assert not site.calls
+
+
+def test_FEAT009_XC15_TC141_after_the_answer_no_new_wait_begins(quick_waits):
+    deadline = Deadline(30.0)
+
+    def drops_as_the_answer_goes_out(request):
+        deadline.closed = True
+        raise httpx.ReadError("dropped", request=request)
+
+    site = Website(drops_as_the_answer_goes_out)
+    with pytest.raises(SourceFailed):
+        Caller(httpx.MockTransport(site)).get(CONFIG, PAGE, {"isin": "INE053F09EO6"}, deadline)
+    assert (sum(quick_waits), len(site.calls)) == (0, 1)
 
 
 def test_FEAT009_a_redirect_to_another_website_does_not_say_where_it_came_from():

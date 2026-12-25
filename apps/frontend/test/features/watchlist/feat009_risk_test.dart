@@ -157,6 +157,8 @@ void main() {
     }
     expect(colorOf(tester, note), AppColor.warning);
     expect(find.textContaining('risk sign'), findsNothing);
+    await show(tester, {'rating': ' '});
+    expect(inBox('Rating', 'Not known'), findsOne);
     await show(tester, {'agency': 'icra'});
     expect(inBox('Rating', 'Not known'), findsOne);
     expect(inBox('Rating Agency', 'ICRA'), findsOne);

@@ -187,6 +187,8 @@ class Caller:
             self._pauses[config.code] = (time.monotonic() + seconds, refused)
 
     def _pause_before_retry(self, attempt: int, deadline: Deadline) -> None:
+        if deadline.closed:
+            raise SourceFailed("timeout", "answer already given")
         longest = min(4.0, RETRY_S * 2 ** (attempt - 1))
         wait = secrets.SystemRandom().uniform(longest / 2, longest)
         time.sleep(min(wait, deadline.need()))

@@ -57,7 +57,7 @@ class IsinLookupRepository {
   static BondFacts _facts(IsinLookup answer) => BondFacts(
     isin: answer.isin,
     company: answer.company,
-    rating: answer.rating,
+    rating: (answer.rating ?? '').trim().isEmpty ? null : answer.rating,
     agency: answer.agency?.wire,
     issuerType: answer.issuerType?.wire,
     couponPercent: answer.couponPercent,
