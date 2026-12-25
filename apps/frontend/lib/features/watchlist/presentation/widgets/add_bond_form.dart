@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -117,31 +119,25 @@ class AddBondForm extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: AppSpace.xs),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: AppTextField(
-                  controller: isin,
-                  focus: isinFocus,
-                  spokenName: words.isin,
-                  wrong: error != null,
-                  capitals: true,
-                  action: TextInputAction.search,
-                  onChanged: ref.read(isinLookupProvider.notifier).edited,
-                  onSubmitted: () => _fetch(ref),
-                  clearName: words.clearIsin,
-                  onClear: view.canClear(isin.text)
-                      ? ref.read(isinLookupProvider.notifier).cleared
-                      : null,
-                ),
-              ),
-              const SizedBox(width: AppSpace.s),
-              FilledButton(
-                onPressed: view.canFetch ? () => _fetch(ref) : null,
-                child: Text(words.fetch),
-              ),
-            ],
+          _FieldAndFetch(
+            field: AppTextField(
+              controller: isin,
+              focus: isinFocus,
+              spokenName: words.isin,
+              wrong: error != null,
+              capitals: true,
+              action: TextInputAction.search,
+              onChanged: ref.read(isinLookupProvider.notifier).edited,
+              onSubmitted: () => _fetch(ref),
+              clearName: words.clearIsin,
+              onClear: view.canClear(isin.text)
+                  ? ref.read(isinLookupProvider.notifier).cleared
+                  : null,
+            ),
+            fetch: FilledButton(
+              onPressed: view.canFetch ? () => _fetch(ref) : null,
+              child: Text(words.fetch),
+            ),
           ),
           if (error != null)
             IsinNote(error, icon: Icons.error_outline, color: AppColor.error),
@@ -196,5 +192,48 @@ class _FormTitle extends StatelessWidget {
       ),
       Text(step, style: AppText.navCode.copyWith(color: AppColor.slate)),
     ],
+  );
+}
+
+class _FieldAndFetch extends StatelessWidget {
+  const _FieldAndFetch({required this.field, required this.fetch});
+
+  static const _letters = 136.0;
+  static const _around = 128.0;
+  static const _isinWidth = 100.0;
+  static const _paddingAndCross = 62.0;
+
+  final Widget field;
+  final Widget fetch;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final needed = MediaQuery.textScalerOf(context).scale(_letters) + _around;
+      if (box.maxWidth < needed) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpace.s,
+          children: [
+            MediaQuery.withClampedTextScaling(
+              maxScaleFactor: math.max(
+                1,
+                (box.maxWidth - _paddingAndCross) / _isinWidth,
+              ),
+              child: field,
+            ),
+            fetch,
+          ],
+        );
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpace.s,
+        children: [
+          Expanded(child: field),
+          fetch,
+        ],
+      );
+    },
   );
 }

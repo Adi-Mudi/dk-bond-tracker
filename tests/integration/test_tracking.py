@@ -111,6 +111,20 @@ class Tracking(unittest.TestCase):
         self.change(tracking.PRD, '"id": "WL-C2",', '"id": "WL-C2", "same_as": ["WL-C1"],')
         self.assertNotIn("WL-C1=WL-C2", self.found())
 
+    def test_an_old_double_is_due_when_its_feature_is_built(self):
+        names = "FEAT-901,Lookup,Draft\n"
+        self.change(tracking.INVENTORY, names, names + "FEAT-902,Lookup,Draft\nFEAT-903,Bar,Draft\nFEAT-904,Bar,Draft\n")
+        self.accept(["FEAT-901=FEAT-902", "FEAT-903=FEAT-904"])
+        found = self.found()
+        self.assertIn("FEAT-901=FEAT-902: FEAT-901 is being built", found)
+        self.assertNotIn("FEAT-903", found)
+
+    def test_an_old_double_requirement_is_due_when_a_spec_names_it(self):
+        text = "The form SHALL show the rating of the bond"
+        self.change(tracking.PRD, '"text": "one"}', f'"text": "{text}."}}, {{"id": "WL-C2", "text": "{text}"}}')
+        self.accept(["WL-C1=WL-C2"])
+        self.assertIn("WL-C1=WL-C2: FEAT-901 is being built", self.found())
+
     def test_a_number_never_goes_away(self):
         start = self.git("rev-parse", "HEAD")
         self.change(tracking.PRD, '"id": "WL-C1"', '"id": "WL-C3"')

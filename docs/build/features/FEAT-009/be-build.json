@@ -1,7 +1,7 @@
 {
  "id": "FEAT-009-be-build",
  "title": "FEAT-009 — be build checklist",
- "version": "0.1.0-dev.12+tracking-check",
+ "version": "0.1.0-dev.13+full-testing-round",
  "status": "answered by Claude; audits E13 and E14 closed: Kimi and AGY PASS-WITH-MINORS, every minor repaired; signed PROVISIONAL by Claude for the Developer on 2026-12-23",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-23",
@@ -22,8 +22,8 @@
  "work_order_step": "10 (Engine)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 188,
-  "partial": 60,
+  "pass": 198,
+  "partial": 50,
   "n/a": 113
  },
  "items": [
@@ -2131,11 +2131,11 @@
    "subtab": "Async & integrations",
    "id": "3.9",
    "title": "GRACEFUL STOP FOR WORKERS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "apps/backend/src/features/sync/service.py"
    ],
-   "note": "late website calls run in short-lived threads that end within the deadline; the stop of the engine during a lookup is tried on the phone in the Full testing step"
+   "note": "late calls run in short-lived threads that end within the deadline; the app was stopped during a Fetch on the phone and on Android 16 on 2026-12-25 and fetched again after the new start"
   },
   {
    "subtab": "Async & integrations",
@@ -2155,7 +2155,7 @@
    "evidence": [
     "apps/backend/src/features/sync/gateways/client.py"
    ],
-   "note": "one call per host and at most ten websites at once"
+   "note": "one call per host and at most fifteen websites at once"
   },
   {
    "subtab": "Async & integrations",
@@ -2491,11 +2491,11 @@
    "subtab": "Observability & runtime",
    "id": "2.3",
    "title": "RUNTIME TARGET CONFIRMED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "config/scripts/build_android.sh"
    ],
-   "note": "the target is the phone; the joined lookup runs there in the Full testing step"
+   "note": "the joined lookup runs on the phone 1dffcaf1 (spec §8 Results)"
   },
   {
    "subtab": "Observability & runtime",
@@ -2671,11 +2671,11 @@
    "subtab": "Observability & runtime",
    "id": "5.3",
    "title": "GRACEFUL SHUTDOWN",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "apps/backend/src/app.py"
    ],
-   "note": "the app stops the engine with its process; a lookup writes nothing, so a cut request loses nothing - tried on the phone in the Full testing step"
+   "note": "the app stops the engine with its process; a lookup writes nothing; tried on the phone on 2026-12-25 (spec §8 Results)"
   },
   {
    "subtab": "Observability & runtime",
@@ -2691,11 +2691,11 @@
    "subtab": "Observability & runtime",
    "id": "5.5",
    "title": "MEMORY SIZED TO THE LIMIT",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "apps/backend/src/features/sync/gateways/client.py"
    ],
-   "note": "answers are at most 2 MB, files at most the size in the code; memory on the phone is measured in the Full testing step"
+   "note": "answers are at most 2 MB; the app used at most 227 MB on the phone during real Fetches (spec §8 Results)"
   },
   {
    "subtab": "Observability & runtime",
@@ -2895,7 +2895,7 @@
    "evidence": [
     "apps/backend/tests/test_feat009_combine.py"
    ],
-   "note": "759 back-end tests; those of one website or one rule run without the whole engine; the 70 % share is counted in the Full testing step"
+   "note": "adapted: 1,118 back-end tests; by files about half run without engine or database, not 70 %, because an engine is proven best with whole saved website answers"
   },
   {
    "subtab": "Testing & performance",
@@ -3001,11 +3001,11 @@
    "subtab": "Testing & performance",
    "id": "3.5",
    "title": "MUTATION SCORE ON HIGH-RISK MODULES",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "apps/backend/tests/test_feat009_sync_rules.py"
    ],
-   "note": "no mutation run yet - Full testing step"
+   "note": "2026-12-25: 155 small changes in the rules of the joined answer, 151 caught, the other 4 change no result"
   },
   {
    "subtab": "Testing & performance",
@@ -3031,11 +3031,11 @@
    "subtab": "Testing & performance",
    "id": "3.8",
    "title": "PROPERTY-BASED TESTS ON RULES",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "apps/backend/tests/test_feat009_gate.py"
    ],
-   "note": "300 random requests test the ISIN check; the date and rating readers use fixed lists of real texts, random ones - Full testing step"
+   "note": "random texts for all 11 readers, random dates for the next interest date (TC-166, TC-169); they found one fault, repaired"
   },
   {
    "subtab": "Testing & performance",
@@ -3095,7 +3095,7 @@
    "evidence": [
     "tests/contract/test_feat009_contract.py"
    ],
-   "note": "wrong methods, keys, characters, sizes and addresses were sent to the running engine, no 5xx; no scan with ZAP - Full testing step"
+   "note": "wrong methods, keys, characters, sizes and addresses were sent to the running engine, no 5xx; no scan with ZAP: the engine answers only on the phone itself, issue #504"
   },
   {
    "subtab": "Testing & performance",
@@ -3131,21 +3131,21 @@
    "subtab": "Testing & performance",
    "id": "5.3",
    "title": "SOAK TEST",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "docs/specs/FEAT-009.md"
    ],
-   "note": "16,000 requests on the computer: 0 with 5xx, memory 78 to 86 MB without growth; a long run on the phone - Full testing step"
+   "note": "16,000 requests on the computer without growth of the memory, and 30 minutes on the phone, 106 to 119 MB, 0 crashes (spec §8 Results)"
   },
   {
    "subtab": "Testing & performance",
    "id": "5.4",
    "title": "RESULTS KEPT AS BASELINE",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "config/scripts/source_check.py"
    ],
-   "note": "a real lookup took 1.4 to 2.8 s on this computer; the phone's numbers are kept in the Full testing step"
+   "note": "the times on the phone stand in spec §8 Results: five Fetches in 4.3 to 18.9 s, limit 30 s"
   },
   {
    "subtab": "Testing & performance",
@@ -3175,7 +3175,7 @@
    "evidence": [
     "apps/backend/tests/test_feat009_combine.py"
    ],
-   "note": "10 websites, 8 faults each, and a silent website"
+   "note": "15 websites, 8 faults each, and a silent website"
   },
   {
    "subtab": "Testing & performance",
@@ -3185,7 +3185,7 @@
    "evidence": [
     "apps/backend/src/features/sync/gateways/client.py"
    ],
-   "note": "no profile on the phone yet - Full testing step"
+   "note": "frames, memory and Fetch time are measured on the phone; no profile inside the engine, because the time goes to the websites, issue #504"
   },
   {
    "subtab": "Testing & performance",
@@ -3211,11 +3211,11 @@
    "subtab": "Testing & performance",
    "id": "7.3",
    "title": "LOAD TEST ON A LAPTOP",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "config/scripts/source_check.py"
    ],
-   "note": "the 1.4 to 2.8 s were measured on a computer; the judgement is made on the phone in the Full testing step"
+   "note": "judged on the phone: 4.3 to 18.9 s, limit 30 s"
   },
   {
    "subtab": "Testing & performance",
@@ -3231,11 +3231,11 @@
    "subtab": "Testing & performance",
    "id": "8.2",
    "title": "EXIT TICKS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "docs/build/features/FEAT-009/be-build.json"
    ],
-   "note": "the tests are proven and audits E13 and E14 are closed; the speed on the phone is measured in the Full testing step"
+   "note": "the tests are proven, audits E13 and E14 are closed and the phone is measured"
   },
   {
    "subtab": "BE Build Gate",

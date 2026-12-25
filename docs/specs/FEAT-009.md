@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.42.0 |
+| Spec version | 0.43.0 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22 |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY from version 0.11.0; the Developer signs at step 6.2 |
-| Content hash | 9a84ba74da0d307877aeb4fdd04fb05d442da07b0450803275c9e2f9265a8245 |
+| Content hash | c2dadfef7e8f41ac5badbec4d886d84e431e692f583136f2394806dadbcbe5e5 |
 
 ## 1. Goal and non-goals
 
@@ -81,7 +81,7 @@ Each requirement is one behaviour, numbered inside this spec, and realised by th
 
 Status moves Draft → Implemented → Partial → Verified only when the mapped test cases pass on a named build (§8 Results, traceability matrix). An edited requirement raises the spec version and marks its cases "reassess"; a split or merged requirement gets new numbers and the old ones are retired, never reused.
 
-**Product requirements** (PRD 1.5.2, RTM 1.5.1) of the functions added after Stop 1: FR-011 WL-C15 · FR-012 WL-C16 · FR-014 WL-C17 · FR-013 and FR-018 WL-C18 · FR-016 and FR-017 WL-C19 · FR-019 WL-C20 · FR-015 WL-C21 · FR-024 WL-C22 · FR-020 WL-C23 · FR-021 WL-C24 · FR-025 WL-C25 · FR-026 WL-C26 · FR-022 WL-C27 · FR-004 and FR-023 WL-C28 · XC-15 and XC-38 to XC-40 DS-07 · XC-24 AF-A6 and AF-A7 · XC-27 AF-A6 and WL-C20 · XC-28 WL-A2 · XC-29 WL-C5 · XC-30 AF-A1 and NFR-UX-004 · XC-35 IR-002 · XC-37 SEC-14.
+**Product requirements** (PRD 1.5.2, RTM 1.5.1) of the functions added after Stop 1: FR-011 WL-C15 · FR-012 WL-C16 · FR-014 WL-C17 · FR-013 and FR-018 WL-C18 · FR-016 and FR-017 WL-C19 · FR-019 WL-C20 · FR-015 WL-C21 · FR-024 WL-C22 · FR-020 WL-C23 · FR-021 WL-C24 · FR-025 WL-C25 · FR-026 WL-C26 · FR-022 WL-C27 · FR-004 and FR-023 WL-C28 · XC-15 and XC-38 to XC-40 DS-07 · XC-24 AF-A6 and AF-A7 · XC-27 AF-A6 and WL-C20 · XC-28 WL-A2 · XC-29 WL-C5 · XC-30 AF-A1 and AF-A13 and NFR-UX-004 · XC-35 IR-002 · XC-37 SEC-14.
 
 ### Acceptance criteria
 
@@ -127,7 +127,7 @@ Status moves Draft → Implemented → Partial → Verified only when the mapped
 | FEAT-009.XC-27 | sheets | Given the More menu or the list of all bonds is open, when the owner taps Close, then (1) the sheet closes and nothing is chosen. |
 | FEAT-009.XC-28 | ledger page | Given the list of watched bonds is not built, when the owner opens LEDGER, then (1) the page reads "COMING SOON" and "Your watched bonds will appear here." |
 | FEAT-009.XC-29 | ISIN once, clear signs | Given the state reads "Found", when the facts show, then (1) the ISIN shows once, in the ISIN field, with bars on the I and a slash in the 0, and (2) TalkBack reads it once. |
-| FEAT-009.XC-30 | wide screen | Given a screen of 360 to 1280 dp, when the page shows, then (1) the top bar fills the width with its buttons at the right edge, and (2) the ISIN stays when the size changes. |
+| FEAT-009.XC-30 | wide screen | Given a screen of 320 to 1280 dp and letters up to 200 %, when the page shows, then (1) the top bar fills the width with its buttons at the right edge, (2) the ISIN stays when the size changes, and (3) all 12 characters of the ISIN show; where the ISIN field and Fetch do not fit side by side, Fetch stands below the field. |
 | FEAT-009.XC-31 | risk signs (FR-021) | Given the state reads "Found", when the facts hold a risk sign, then (1) red marks "Unrated" with "No agency has rated this bond. Treat it as high risk.", a rating of BB+ or lower with the low-rating message of TC-119 (it starts with "High risk:"), and "Unsecured" with "No assets protect your money.", (2) amber marks the payout cycle "At maturity" with "All interest comes on 30 Sep 2028. No early warning.", (3) a line under "Found" counts and names them, in red as soon as one is red: "3 risk signs: Unrated, Unsecured, At maturity", (4) "Unrated" needs the word of a website and no rating from another one, else XC-36 applies, and the agency of an unrated bond reads "None" with the same red mark, (5) a government bond gets no mark for a missing rating or missing security, (6) a rating of BBB- or higher gets no mark, and (7) when websites disagree, the warning wins: a rating of BB+ or lower (CCC and CC included) from any website shows when it is as new as the shown one or one of the two has no date, also for two ratings of the same day and for agencies the app stores as "Other"; only a later rating of the same named agency replaces it; between two ratings of the same day, or both without a date, the weaker one shows; and "Unsecured" shows when one website says so. |
 | FEAT-009.XC-32 | next interest (FR-022) | Given a bond that pays monthly, quarterly, half-yearly or once a year, when the facts show, then (1) "Next interest: 14 Jan 2027" is the first day of payment from today on in the list of a website, (2) without such a day the engine works it out from the payout cycle, the interest credit day and the last known date or the maturity date, never after maturity, and the text ends with "(estimated)", (3) without an interest credit day the box shows the day of that date, and (4) a bond that pays at maturity shows "At maturity" there and no next date; a matured bond and a bond with 0 % interest show no next date. |
 | FEAT-009.XC-33 | locked words (FR-023) | Given any of the 24 messages of this feature and of the start fault, when it shows, then (1) its words are exactly those the Developer approved on 2026-12-24 and 2026-12-25 (the "does not fit" message by the order to follow the checklist), as listed in the lock test TC-119, and (2) a changed word makes that test fail. A change needs the yes of the Developer first. |
@@ -528,6 +528,10 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | FEAT-009.TC-163 | XC-41 | negative | the same rating; AA and AA(CE); a rating older than two years; one without a day from a seller; two agencies without a known name; exactly two years | 1. Read the answer of the engine. | `agencyRatings` is empty; at exactly two years the rating counts | unit | feature, regression · automated | critical |
 | FEAT-009.TC-164 | XC-41 | positive | the engine answers with AA of CRISIL and A+ of CARE | 1. Tap Fetch. | the amber line "Agencies differ: CRISIL AA, CARE A+"; Rating and Rating Agency stay | widget | feature, regression · automated | critical |
 | FEAT-009.TC-165 | XC-41 | boundary | the agencies agree; then six different ratings with 200 % letters | 1. Tap Fetch. | no line; the line with six ratings fits | widget | feature, regression · automated | critical |
+| FEAT-009.TC-166 | XC-15 | negative | 400 random texts for each of the 11 readers of website texts, and every date form | 1. Read each text. | no reader breaks; each value is a possible one; each date form gives the same day | unit | feature, regression · automated | critical |
+| FEAT-009.TC-167 | XC-15 | boundary | a rate of 100 and 100.01 %; three dates with gaps at both ends of each payment cycle; 4 of 5 and 3 of 4 payments on one day | 1. Read each. | the value inside the limit counts, the one outside does not | unit | feature, regression · automated | critical |
+| FEAT-009.TC-168 | XC-30 | boundary | 320, 360, 412 and 800 dp with letters of 100, 130 and 200 % | 1. Type INE002Z08143. | all 12 characters show; Fetch stands beside the field, or below it where both do not fit; no overflow | widget | feature, regression · automated | critical |
+| FEAT-009.TC-169 | XC-32 | boundary | a bond that ends today, one that pays today, two known dates, and 400 random dates | 1. Work out the next interest date. | never a past date, never more than one cycle away; the newest known date counts | unit | feature, regression · automated | critical |
 
 ### Coverage per criterion
 
@@ -552,7 +556,7 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | XC-9, XC-10, XC-11 (accessibility) | TC-30, TC-31, TC-32 | not applicable — no input to reject | not applicable |
 | XC-13 (audit) | TC-33 | not applicable | not applicable |
 | XC-14 (performance) | — | — | TC-34 |
-| XC-15 (reliability) | TC-38, TC-148 | TC-39, TC-136, TC-144, TC-146, TC-147, TC-149 | TC-40, TC-141, TC-145 |
+| XC-15 (reliability) | TC-38, TC-148 | TC-39, TC-136, TC-144, TC-146, TC-147, TC-149, TC-166 | TC-40, TC-141, TC-145, TC-167 |
 | XC-16 (clear) | TC-41, TC-42 | TC-43 | TC-44 |
 | XC-17 (capitals) | TC-45 | not applicable — other characters stay as typed and AC-5 refuses them | TC-76 |
 | XC-18 (corrections) | TC-48, TC-53, TC-54, TC-66, TC-67, TC-71, TC-81, TC-82 | TC-49, TC-50, TC-62, TC-72, TC-85 | TC-51, TC-52, TC-68, TC-69, TC-70, TC-83 |
@@ -562,10 +566,10 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | XC-22 (bond list) | TC-87, TC-88, TC-89, TC-94 | TC-90, TC-92 | TC-86, TC-91, TC-93 |
 | XC-23 (failures) | TC-9 | TC-95, TC-96, TC-97, TC-125 | TC-98, TC-106 |
 | XC-24, XC-27, XC-28, XC-29 (screen) | TC-88, TC-99, TC-102, TC-103, TC-104, TC-108 | not applicable — no input to reject | not applicable |
-| XC-25, XC-30 (keyboard, wide screen) | TC-32, TC-100 | not applicable — no input to reject | TC-105, TC-107 |
+| XC-25, XC-30 (keyboard, wide screen) | TC-32, TC-100 | not applicable — no input to reject | TC-105, TC-107, TC-168 |
 | XC-26 (copy) | TC-101 | TC-101 | not applicable |
 | XC-31 (risk signs) | TC-109, TC-113 | TC-112, TC-115, TC-131, TC-133, TC-135, TC-138 | TC-111, TC-114, TC-116, TC-118 |
-| XC-32 (next interest) | TC-117 | TC-132 | TC-110 |
+| XC-32 (next interest) | TC-117 | TC-132 | TC-110, TC-169 |
 | XC-33 (locked words) | TC-119 | not applicable — no input to reject | not applicable |
 | XC-34 (doubtful ISIN) | TC-121 | TC-122 | TC-12, TC-14 |
 | XC-35 (contract kept) | TC-127, TC-130 | TC-128, TC-134 | TC-129 |
@@ -583,8 +587,12 @@ Known coverage gaps: none — every criterion has at least one case.
 
 | TC | Status | Environment | Date | Tester | Defect |
 |---|---|---|---|---|---|
-| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-147, TC-149 … TC-165 | pass | the commit of spec 0.42.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-25 | Claude (automated run) | — |
+| TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-147, TC-149 … TC-169 | pass | the commit of spec 0.43.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-25 | Claude (automated run) | — |
 | TC-32, TC-46 | pass | Android 16 emulator, profile build; the still mark of TC-32 by the widget test of XC-11 | 2026-12-24 | Claude (by hand) | — |
+| tablet size, 200 % letters, back movement, 4 GB of memory | pass | Android 16 emulator with 4 GB, 1600 × 2560 at 320 dpi, test app: every fact shows; the letters at 200 % cut the last character of the ISIN, repaired (TC-168); 0 crashes, 187 MB | 2026-12-25 | Claude (by hand) | — |
+| line cut and app stopped during a Fetch | pass | phone 1dffcaf1 and the Android 16 emulator: "Offline" with its message, then a new Fetch finds the bond; after a stop the app opens and fetches again | 2026-12-25 | Claude (by hand) | — |
+| time of a real Fetch | pass | phone 1dffcaf1: five Fetches in 4.3 to 18.9 s, limit 30 s | 2026-12-25 | Claude (by hand) | — |
+| rules broken on purpose | pass | 155 small changes in the rules of the joined answer: the tests catch 151; the other 4 change no result | 2026-12-25 | Claude (by program) | — |
 | TC-95 on a device | pass | phone 1dffcaf1, profile build, Wi-Fi off: "Offline" with its message | 2026-12-24 | Claude (by hand) | — |
 | drawing on a device | pass | phone 1dffcaf1, log 09:21:42.780: "Using the Impeller rendering backend (Vulkan)" | 2026-12-24 | Claude (by hand) | — |
 | process stopped by Android (§3 row 22), size changes (XC-30) | pass | Android 16 emulator, profile build | 2026-12-24 | Claude (by hand) | — |
@@ -662,6 +670,7 @@ None blocking. No question stops this spec's approval.
 | 2026-12-25 | the Developer, on the page with today and new: "that one is a good idea, add this one."; the two-year limit: the tech lead (Claude) for the Developer, PROVISIONAL | When the agencies differ, one amber line names the rating of each (FR-026, XC-41, FE-S-39, CR-API-23). A rating older than two years does not count. | the owner saw one rating and did not know of a weaker one; an old rating would give a false alarm: 20 real bonds gave none |
 | 2026-12-25 | the Developer: "we have added a lot of new things that was not in the document … So we need to update all the things."; the tech lead (Claude) for the Developer, PROVISIONAL | The functions added after Stop 1 are product requirements now: WL-C15 to WL-C28 and DS-07 in the PRD, each with a test case and a row in the RTM. WL-C3, WL-C5, WL-C6, WL-C14, WL-X1 and DS-06 say what the Developer decided. The test plan has §9.1 for this feature. | the PRD, the test plan and the RTM knew only the first idea of the form |
 | 2026-12-25 | the Developer: "what if we don't have the clear PRD number … So for that we need to have the GitHub action"; the tech lead (Claude) for the Developer, PROVISIONAL | A check on every pull request (`config/scripts/check_tracking.py`, workflow `tracking-check`) refuses a function without its requirement, test case and test numbers. XC-24, XC-27 to XC-30, XC-35 and XC-37 have their requirement numbers now. | 15 functions were built before the PRD knew them |
+| 2026-12-25 | the Developer: "check fully. After that, auditor will start"; the tech lead (Claude) for the Developer, PROVISIONAL | Tests that waited for the full testing step ran. They found two faults, both repaired: a date that does not exist in a news feed stopped its reader, and 200 % letters cut the last character of the ISIN. Fetch stands below the ISIN field where both do not fit side by side; at normal letters on 360 dp and wider nothing moves. | the checklists named these tests as open |
 
 ### Assumptions
 
@@ -705,7 +714,7 @@ None open: this spec holds no clarification marker (README §12 rule 10), and no
 | Completeness | pass | every step has its error path; screen states, edges and limits written (§3, §5, §6) |
 | Consistency | pass | one 401 rule; labels as the board; fetched versus official bond facts; contract and business rules agree |
 | Correctness | pass | every number has its source (30 s ADR-BE-0004, 30 calls a minute DS-05, 12 characters Isin) |
-| Testability | pass | 165 cases, each for one criterion (§8) |
+| Testability | pass | 169 cases, each for one criterion (§8) |
 | Scope | pass | one problem; seven named non-goals |
 | Contracts and data | pass | contract 0.6.0 (CR-API-19, CR-API-20, CR-API-21, CR-API-22, CR-API-23: marked breaking, new required fields in the lookup answer; app and engine ship in one file) and database version 2 (CR-024, additive) (§12) |
 | Release safety | pass | roll forward, health signals, guardrails written (§12) |
@@ -851,6 +860,7 @@ All three hold, so no deprecation window is needed.
   51. 0.40.0 · 2026-12-25 · The line "Agencies differ" (FR-026, XC-41, TC-162 to TC-165, CR-API-23); lock record `docs/planning/locks/FEAT-009-v0.40.0.json`.
   52. 0.41.0 · 2026-12-25 · The functions of this feature in the PRD, the RTM and the test plan (WL-C15 to WL-C28, DS-07); the counts of TC-38 and TC-39; lock record `docs/planning/locks/FEAT-009-v0.41.0.json`.
   53. 0.42.0 · 2026-12-25 · A check on every pull request for requirement, test case and test numbers; seven criteria got their requirement numbers; lock record `docs/planning/locks/FEAT-009-v0.42.0.json`.
+  54. 0.43.0 · 2026-12-25 · Full testing round: XC-30 (3), TC-166 to TC-169, two faults repaired; lock record `docs/planning/locks/FEAT-009-v0.43.0.json`.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 

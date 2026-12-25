@@ -298,7 +298,10 @@ def moment(value: object) -> dt.datetime | dt.date | None:
     if clock is None:
         return day(date)
     zone = "+0000" if zone == "GMT" else zone or "+0530"
-    return dt.datetime.strptime(f"{date} {clock} {zone}", "%d %b %Y %H:%M:%S %z").astimezone(dt.UTC)
+    try:
+        return dt.datetime.strptime(f"{date} {clock} {zone}", "%d %b %Y %H:%M:%S %z").astimezone(dt.UTC)
+    except (ValueError, OverflowError):
+        return None
 
 
 def cycle(value: object) -> PayoutCycle | None:

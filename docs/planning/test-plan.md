@@ -308,13 +308,14 @@ ID, requirement, preconditions, inputs, steps, expected result, priority (P1 to 
 | Each of the 17 engines alone | saved real answers: every kind of bond, an unknown bond, a changed page, a fault (`apps/backend/tests/test_feat009_*.py`, `test_feat237_*.py`) | every commit |
 | All engines together | one website after the other fails with 8 kinds of fault; the others still answer | every commit |
 | Ratings | newest rating, low rating wins, old rating of a seller never hides it, "Agencies differ", "Not known", "Unrated" | every commit |
+| Random texts | 400 random texts for each reader of website texts | every commit |
 | Code broken on purpose | each new rule is broken once by a script; a test must fail | with each new rule |
 | Every real website | `make live-test`; one website: `make source-check SOURCE=<name>`. A website without data fails the run and names its repair guide | by hand: before each release and when a website fails |
 | CDSL and CRISIL | `make live-test PERSON=1`, started by a person, because both refuse AI assistants | as above |
 | The form | widget tests of WL-C15 to WL-C28; the app with the real engine and saved answers | every commit |
 | The phone | real bonds in the separate test app; then the newest real app is installed | before each hand-over |
 
-Test cases: TC-1 to TC-165 in `docs/specs/FEAT-009.md` §8. On hold by the Developer: the walk with TalkBack (TC-30, issue #504).
+Test cases: TC-1 to TC-169 in `docs/specs/FEAT-009.md` §8. On hold by the Developer: the walk with TalkBack (TC-30, issue #504).
 
 ## 10. What runs when
 

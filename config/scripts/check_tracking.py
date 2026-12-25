@@ -194,6 +194,19 @@ def double_words(root: Path) -> dict[str, str]:
     return out
 
 
+def due_now(root: Path, accepted: set[str]) -> list[str]:
+    pairs = [key for key in sorted(accepted) if re.fullmatch(r"[A-Z0-9-]+=[A-Z0-9-]+", key)]
+    out = []
+    for path in sorted((root / "docs/specs").glob("FEAT-*.md")):
+        numbers = expand(path.read_text(encoding="utf-8")) | {path.stem}
+        out += [
+            f"{key}: {path.stem} is being built, so this double is solved now: build it once, and close the copy as the same thing"
+            for key in pairs
+            if path.stem in key.split("=") or (not key.startswith("FEAT-") and numbers & set(key.split("=")))
+        ]
+    return out
+
+
 def lost_numbers(root: Path, base: str) -> list[str]:
     shown = subprocess.run(["git", "show", f"{base}:{PRD}"], cwd=root, capture_output=True, text=True, check=False)
     if shown.returncode:
@@ -250,7 +263,7 @@ def problems(root: Path, base: str | None) -> list[str]:
     baseline = json.loads(read(root, BASELINE))
     accepted = set(baseline["accepted"])
     gaps = standing_gaps(root)
-    out = double_numbers(root)
+    out = double_numbers(root) + due_now(root, accepted)
     out += [f"{key}: {why}" for key, why in gaps.items() if key not in accepted]
     out += [f"{key}: the gap is closed, take it out of {BASELINE}" for key in sorted(accepted - set(gaps))]
     if base:
