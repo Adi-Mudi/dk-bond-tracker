@@ -284,12 +284,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get factMissing => 'not available';
 
   @override
-  String get isinLocked => 'ISIN (Locked):';
-
-  @override
-  String get isinImmutable => 'Cannot be changed';
-
-  @override
   String get factCompany => 'Company Name';
 
   @override

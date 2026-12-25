@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/formats.dart';
-import 'package:app/core/widgets/app_text_field.dart';
-import 'package:app/core/widgets/copy_text.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/usecases/bond_risk.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
@@ -39,7 +37,6 @@ class BondFactsView extends StatelessWidget {
         _GroupTitle(words.groupIdentity, tag: words.groupIdentityTag),
         _box(words.factCompany, facts?.company),
         gap,
-        if (facts != null) ...[_LockedIsin(facts!.isin), gap],
         _Ratings(facts),
         _GroupTitle(words.groupEconomics),
         FactPair(
@@ -172,43 +169,6 @@ class _GroupTitle extends StatelessWidget {
                 ...beside,
               ],
             ),
-    );
-  }
-}
-
-class _LockedIsin extends StatelessWidget {
-  const _LockedIsin(this.isin);
-
-  final String isin;
-
-  @override
-  Widget build(BuildContext context) {
-    final words = AppLocalizations.of(context);
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: AppSpace.s,
-      children: [
-        Chip(
-          avatar: const Icon(Icons.lock, color: AppColor.slate),
-          backgroundColor: AppColor.canvas,
-          side: const BorderSide(color: AppColor.hairline),
-          label: Wrap(
-            spacing: AppSpace.xs,
-            children: [
-              Text(
-                words.isinLocked,
-                style: AppText.navCode.copyWith(color: AppColor.slate),
-              ),
-              CopyText(
-                isin,
-                style: AppText.help.copyWith(fontFeatures: clearSigns),
-              ),
-            ],
-          ),
-        ),
-        Text(words.isinImmutable, style: _help),
-      ],
     );
   }
 }

@@ -59,19 +59,23 @@ class IsinLookupController extends Notifier<LookupView> {
     switch (state.stage) {
       case LookupStage.checking:
         _changed = true;
-      case LookupStage.idle || LookupStage.waiting:
-        break;
+        state = const LookupView(stage: LookupStage.checking);
+      case LookupStage.waiting:
+        state = _withoutFacts;
       case _:
-        _show(LookupStage.idle);
+        state = const LookupView();
     }
   }
 
   void cleared() {
     if (state.stage == LookupStage.checking) return;
     state = state.stage == LookupStage.waiting
-        ? LookupView(stage: state.stage, wait: state.wait, left: state.left)
+        ? _withoutFacts
         : const LookupView();
   }
+
+  LookupView get _withoutFacts =>
+      LookupView(stage: state.stage, wait: state.wait, left: state.left);
 
   Future<void> fetch(String typed) async {
     if (!state.canFetch) return;
@@ -85,10 +89,9 @@ class IsinLookupController extends Notifier<LookupView> {
     if (!ref.mounted) return;
     switch (outcome) {
       case BondFound(:final facts):
-        state = LookupView(
-          stage: _changed ? LookupStage.idle : LookupStage.found,
-          facts: facts,
-        );
+        state = _changed
+            ? const LookupView()
+            : LookupView(stage: LookupStage.found, facts: facts);
       case BondUnknown():
         state = _changed
             ? const LookupView()

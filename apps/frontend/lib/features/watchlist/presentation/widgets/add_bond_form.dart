@@ -38,7 +38,10 @@ class AddBondForm extends ConsumerWidget {
   }
 
   void _use(WidgetRef ref, String chosen) {
-    isin.text = chosen;
+    if (chosen != cleanIsin(isin.text)) {
+      isin.text = chosen;
+      ref.read(isinLookupProvider.notifier).edited();
+    }
     _fetch(ref);
   }
 

@@ -544,18 +544,6 @@ abstract class AppLocalizations {
   /// **'not available'**
   String get factMissing;
 
-  /// Chip of the fetched ISIN
-  ///
-  /// In en, this message translates to:
-  /// **'ISIN (Locked):'**
-  String get isinLocked;
-
-  /// Beside the locked ISIN
-  ///
-  /// In en, this message translates to:
-  /// **'Cannot be changed'**
-  String get isinImmutable;
-
   /// Fact
   ///
   /// In en, this message translates to:

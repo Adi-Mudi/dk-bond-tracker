@@ -149,8 +149,8 @@ Finder get isinField => find.bySemanticsLabel(RegExp('^ISIN'));
 Finder get fetch => find.widgetWithText(FilledButton, 'Fetch');
 Finder get clear => find.byTooltip('Clear ISIN');
 Finder get retry => find.widgetWithText(FilledButton, 'Try again');
-Finder get lockedIsin =>
-    find.descendant(of: find.byType(Chip), matching: find.text(found));
+Finder get company =>
+    find.text('WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED');
 
 Future<void> fetchIsin(WidgetTester tester, String typed) async {
   await tester.enterText(isinField, typed);
@@ -181,11 +181,8 @@ void main() {
     await fetchIsin(tester, found);
     await tester.pumpAndSettle();
     expect(find.text(foundLabel), findsOneWidget);
-    expect(lockedIsin, findsOneWidget);
-    expect(
-      find.descendant(of: find.byType(Chip), matching: find.byIcon(Icons.lock)),
-      findsOneWidget,
-    );
+    expect(find.text(found), findsOneWidget);
+    expect(find.byIcon(Icons.lock), findsNothing);
     expect(
       find.text('WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED'),
       findsOneWidget,
@@ -590,7 +587,7 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     await tester.pumpAndSettle();
-    expect(lockedIsin, findsOneWidget);
+    expect(company, findsOneWidget);
     expect(
       find.text('WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED'),
       findsOneWidget,
@@ -762,7 +759,7 @@ void main() {
     await fetchIsin(tester, found);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(lockedIsin, findsOneWidget);
+    expect(company, findsOneWidget);
   });
 
   testWidgets('FEAT009 field and message stay above the keyboard', (
@@ -857,7 +854,7 @@ void main() {
     expect(field.controller.text, isEmpty);
     expect(field.focusNode.hasFocus, isTrue);
     expect(clear, findsNothing);
-    expect(lockedIsin, findsNothing);
+    expect(company, findsNothing);
     expect(find.text(foundLabel), findsNothing);
     expect(find.text('₹\u00a0100'), findsNothing);
     expect(engine.lookups, 1);
@@ -902,12 +899,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(clear);
     await tester.pump();
-    expect(lockedIsin, findsNothing);
+    expect(company, findsNothing);
     expect(find.textContaining('Try again in 5 seconds.'), findsOneWidget);
     expect(tester.widget<FilledButton>(fetch).onPressed, isNull);
     await tester.pump(const Duration(seconds: 2));
     expect(find.textContaining('Try again in 3 seconds.'), findsOneWidget);
-    expect(lockedIsin, findsNothing);
+    expect(company, findsNothing);
     await tester.pump(const Duration(seconds: 4));
     expect(tester.widget<FilledButton>(fetch).onPressed, isNotNull);
   });
@@ -1120,7 +1117,7 @@ void main() {
     await tester.enterText(isinField, 'INE015X07125');
     await tester.pump(const Duration(seconds: 3));
     expect(find.text(foundLabel), findsNothing);
-    expect(lockedIsin, findsOneWidget);
+    expect(company, findsNothing);
     expect(find.text(mistyped), findsOneWidget);
     engine.reply = (_) => Future.delayed(
       const Duration(seconds: 2),
@@ -1142,7 +1139,30 @@ void main() {
     await tester.enterText(isinField, 'INE0');
     await tester.pump();
     expect(find.text(foundLabel), findsNothing);
-    expect(lockedIsin, findsOneWidget);
+    expect(company, findsNothing);
+    expect(find.text('30 Sep 2028'), findsNothing);
+  });
+
+  testWidgets('FEAT009 XC20 TC142 a look-alike in a wait drops the old facts', (
+    tester,
+  ) async {
+    const doubtful = 'INE015X07125';
+    engine.reply = (_) async => ok(answer(doubtful));
+    await openAddForm(tester, engine);
+    await fetchIsin(tester, doubtful);
+    await tester.pumpAndSettle();
+    expect(company, findsOneWidget);
+    engine.reply = (_) async => problem(429, 'rateLimited', wait: 5);
+    await fetchIsin(tester, doubtful);
+    await tester.pump();
+    expect(company, findsOneWidget);
+    await tester.ensureVisible(find.text('INE0I5X07125'));
+    await tester.tap(find.text('INE0I5X07125'));
+    await tester.pump();
+    expect(company, findsNothing);
+    expect(find.textContaining('Try again in'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+    expect(company, findsNothing);
   });
 
   testWidgets('FEAT009 XC18 TC62 a look-alike during a wait', (tester) async {

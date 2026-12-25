@@ -259,36 +259,31 @@ void main() {
     expect(find.text('Your watched bonds will appear here.'), findsOne);
   });
 
-  testWidgets('FEAT009 XC29 TC104 the locked ISIN has the clear signs', (
+  testWidgets('FEAT009 XC29 TC104 the ISIN shows once, with clear signs', (
     tester,
   ) async {
     await openAddForm(tester, engine);
     await fetchIsin(tester, found);
     await tester.pumpAndSettle();
     expect(find.text(foundLabel), findsOne);
-    final locked = tester.widget<CopyText>(
-      find.descendant(of: find.byType(Chip), matching: find.byType(CopyText)),
-    );
-    expect(locked.style.fontFeatures, clearSigns);
+    expect(find.text(found), findsOne);
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.controller.text, found);
+    expect(field.style.fontFeatures, clearSigns);
   });
 
-  testWidgets('FEAT009 XC29 TC108 the ISIN is read before its note', (
+  testWidgets('FEAT009 XC29 TC108 a screen reader reads the ISIN once', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();
     await openAddForm(tester, engine);
     await fetchIsin(tester, found);
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byType(Chip));
-    await tester.pumpAndSettle();
-    final read = tester.semantics
-        .simulatedAccessibilityTraversal()
-        .map((node) => node.label)
-        .toList();
-    final isin = read.indexWhere((label) => label.contains(found));
-    final note = read.indexWhere((l) => l.contains('Cannot be changed'));
-    expect(isin, greaterThanOrEqualTo(0));
-    expect(note, greaterThan(isin));
+    final read = [
+      for (final node in tester.semantics.simulatedAccessibilityTraversal())
+        '${node.label} ${node.value}',
+    ];
+    expect(read.where((text) => text.contains(found)), hasLength(1));
     handle.dispose();
   });
 
