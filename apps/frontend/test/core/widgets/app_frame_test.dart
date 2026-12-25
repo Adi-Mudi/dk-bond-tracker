@@ -79,7 +79,7 @@ void main() {
   );
 
   testWidgets(
-    'FEAT-001 TC-25: touch areas, names and contrast are good enough',
+    'FEAT-001 TC-25 a: touch areas, names and contrast are good enough',
     (tester) async {
       final handle = tester.ensureSemantics();
       for (final sync in SyncStatus.values) {
@@ -96,7 +96,7 @@ void main() {
     },
   );
 
-  testWidgets('FEAT-001 TC-25: the sync icon stands out in every state', (
+  testWidgets('FEAT-001 TC-25 b: the sync icon stands out in every state', (
     tester,
   ) async {
     for (final sync in SyncStatus.values) {
