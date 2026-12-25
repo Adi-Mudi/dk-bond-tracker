@@ -47,6 +47,7 @@ Map<String, Object?> answer(String isin, {bool known = true, Object? rating}) =>
       'creditDay': null,
       'listingStatus': null,
       'unrated': null,
+      'agencyRatings': <Object?>[],
       'nextInterestDate': null,
       'nextInterestEstimated': null,
       'duplicateInWatchlist': known ? false : null,

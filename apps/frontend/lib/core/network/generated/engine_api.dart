@@ -2,7 +2,7 @@
 // dart format off
 import 'package:app/core/network/api_client.dart';
 
-const contractVersion = '0.6.0-dev.2+unrated-and-next-interest';
+const contractVersion = '0.6.0-dev.3+agencies-differ';
 
 /// All operations of the engine.
 class EngineApi {
@@ -1974,7 +1974,7 @@ enum GoalStatus {
 }
 
 class IsinLookup {
-  const IsinLookup({required this.isin, required this.state, required this.company, required this.rating, required this.agency, required this.issuerType, required this.couponPercent, required this.faceValue, required this.payoutCycle, required this.secured, required this.maturityDate, required this.creditDay, required this.listingStatus, required this.unrated, required this.nextInterestDate, required this.nextInterestEstimated, required this.duplicateInWatchlist, required this.existingBroker, required this.isinLocked, required this.identitySource, required this.staleData, required this.factSources, required this.fetchedAt});
+  const IsinLookup({required this.isin, required this.state, required this.company, required this.rating, required this.agency, required this.issuerType, required this.couponPercent, required this.faceValue, required this.payoutCycle, required this.secured, required this.maturityDate, required this.creditDay, required this.listingStatus, required this.unrated, required this.agencyRatings, required this.nextInterestDate, required this.nextInterestEstimated, required this.duplicateInWatchlist, required this.existingBroker, required this.isinLocked, required this.identitySource, required this.staleData, required this.factSources, required this.fetchedAt});
 
   factory IsinLookup.fromJson(Map<String, dynamic> json) => IsinLookup(
         isin: json['isin'] as String,
@@ -1991,6 +1991,7 @@ class IsinLookup {
         creditDay: json['creditDay'] == null ? null : json['creditDay'] as int,
         listingStatus: json['listingStatus'] == null ? null : ListingStatus.parse(json['listingStatus']),
         unrated: json['unrated'] == null ? null : json['unrated'] as bool,
+        agencyRatings: [for (final x in json['agencyRatings'] as List<dynamic>) IsinLookupAgencyRatingsItem.fromJson(x as Map<String, dynamic>)],
         nextInterestDate: json['nextInterestDate'] == null ? null : json['nextInterestDate'] as String,
         nextInterestEstimated: json['nextInterestEstimated'] == null ? null : json['nextInterestEstimated'] as bool,
         duplicateInWatchlist: json['duplicateInWatchlist'] == null ? null : json['duplicateInWatchlist'] as bool,
@@ -2016,6 +2017,7 @@ class IsinLookup {
   final int? creditDay;
   final ListingStatus? listingStatus;
   final bool? unrated;
+  final List<IsinLookupAgencyRatingsItem> agencyRatings;
   final String? nextInterestDate;
   final bool? nextInterestEstimated;
   final bool? duplicateInWatchlist;
@@ -2041,6 +2043,7 @@ class IsinLookup {
         'creditDay': creditDay,
         'listingStatus': listingStatus == null ? null : listingStatus!.wire,
         'unrated': unrated,
+        'agencyRatings': [for (final x in agencyRatings) x.toJson()],
         'nextInterestDate': nextInterestDate,
         'nextInterestEstimated': nextInterestEstimated,
         'duplicateInWatchlist': duplicateInWatchlist,
@@ -2050,6 +2053,23 @@ class IsinLookup {
         'staleData': staleData,
         'factSources': factSources.toJson(),
         'fetchedAt': fetchedAt,
+      };
+}
+
+class IsinLookupAgencyRatingsItem {
+  const IsinLookupAgencyRatingsItem({required this.agency, required this.rating});
+
+  factory IsinLookupAgencyRatingsItem.fromJson(Map<String, dynamic> json) => IsinLookupAgencyRatingsItem(
+        agency: RatingAgency.parse(json['agency']),
+        rating: json['rating'] as String,
+      );
+
+  final RatingAgency agency;
+  final String rating;
+
+  Map<String, dynamic> toJson() => {
+        'agency': agency.wire,
+        'rating': rating,
       };
 }
 

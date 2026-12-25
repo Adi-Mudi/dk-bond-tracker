@@ -69,6 +69,10 @@ class IsinLookupRepository {
     creditDay: answer.creditDay,
     listingStatus: answer.listingStatus?.wire,
     unrated: answer.unrated,
+    agencyRatings: [
+      for (final one in answer.agencyRatings)
+        AgencyRating(agency: one.agency.wire, rating: one.rating),
+    ],
     nextInterest: DateTime.tryParse(answer.nextInterestDate ?? ''),
     nextInterestEstimated: answer.nextInterestEstimated ?? false,
   );

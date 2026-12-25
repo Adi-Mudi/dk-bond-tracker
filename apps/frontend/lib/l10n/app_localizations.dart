@@ -634,6 +634,12 @@ abstract class AppLocalizations {
   /// **'No agency has rated this bond. Treat it as high risk.'**
   String get unratedNote;
 
+  /// Under Rating, when agencies give one bond different ratings
+  ///
+  /// In en, this message translates to:
+  /// **'Agencies differ: {ratings}'**
+  String agenciesDiffer(String ratings);
+
   /// Rating agency of an unrated bond
   ///
   /// In en, this message translates to:

@@ -321,6 +321,7 @@ FIELDS = {
    "isinLocked": ("not-stored", "UI form state", "FEAT-012"), "identitySource": ("stored", f"{BI}.field_sources", "auto vs user chips"),
    "staleData": ("derived", "latest fetch_run.run_outcome + last_fetched_at", ""),
    "unrated": ("not-stored", "what a website says of the rating in this one answer; a saved rating stays in credit_rating", "FEAT-009"),
+   "agencyRatings": ("not-stored", "the rating of each agency in this one answer, only when they differ; the saved rating stays in credit_rating", "FEAT-009"),
    "nextInterestDate": ("not-stored", "worked out for this one answer; the saved schedule comes from payout_cycle, credit_day and maturity_on", "FEAT-009"),
    "nextInterestEstimated": ("not-stored", "tells how sure nextInterestDate of this one answer is", "FEAT-009"),
    "factSources": ("not-stored", "the website that gave each fact of this one answer; saving the bond writes field_sources", "FEAT-009"),

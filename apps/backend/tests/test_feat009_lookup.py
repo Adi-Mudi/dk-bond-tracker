@@ -1,7 +1,7 @@
 """FEAT-009 ISIN lookup + Fetch — the engine half of the acceptance tests (docs/specs/FEAT-009.md §8).
 
 Written first (kit step 7.4), before the engine had the lookupIsin route. These cases follow ONE website, NSDL, from the
-request to the answer: the other twelve are switched off here. test_feat009_combine.py tests the seventeen together.
+request to the answer: the other sixteen are switched off here. test_feat009_combine.py tests the seventeen together.
 
 The fake sources are an httpx.MockTransport handed to build(); nothing leaves the computer. The screen half of the
 cases (the app's states, chips, field message, wait message, one lookup at a time, the 401 resend) is in
@@ -46,6 +46,7 @@ FACTS = (
     "creditDay",
     "listingStatus",
     "unrated",
+    "agencyRatings",
     "nextInterestDate",
     "nextInterestEstimated",
 )
@@ -164,7 +165,8 @@ def test_FEAT009_AC2_TC4_not_found(engine):
     assert answer.status_code == 200
     assert_contract(body)
     assert (body["isin"], body["state"], body["isinLocked"]) == (UNKNOWN, "notFound", False)
-    assert all(body[name] is None for name in FACTS)
+    assert body["agencyRatings"] == []
+    assert all(body[name] is None for name in FACTS if name != "agencyRatings")
 
 
 def test_FEAT009_AC3_TC6_no_network_is_502(engine):

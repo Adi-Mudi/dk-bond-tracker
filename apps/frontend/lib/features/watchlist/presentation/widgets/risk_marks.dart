@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/usecases/bond_risk.dart';
+import 'package:app/features/watchlist/presentation/widgets/fact_words.dart';
 import 'package:app/features/watchlist/presentation/widgets/state_pill.dart';
 import 'package:app/l10n/app_localizations.dart';
 
@@ -68,6 +69,48 @@ class RiskSummary extends StatelessWidget {
         color: worst.color,
         background: worst.background,
         mark: RiskIcon(worst),
+      ),
+    );
+  }
+}
+
+class AgenciesDiffer extends StatelessWidget {
+  const AgenciesDiffer(this.ratings, {super.key});
+
+  final List<AgencyRating> ratings;
+
+  @override
+  Widget build(BuildContext context) {
+    if (ratings.isEmpty) return const SizedBox.shrink();
+    final words = AppLocalizations.of(context);
+    final named = [
+      for (final one in ratings)
+        '${words.agencyName(one.agency) ?? words.agencyOther} ${one.rating}',
+    ];
+    return Container(
+      margin: const EdgeInsets.only(top: AppSpace.s),
+      padding: const EdgeInsets.all(AppSpace.s),
+      decoration: BoxDecoration(
+        color: AppColor.warningSoft,
+        border: Border.all(color: AppColor.warning.withValues(alpha: 0.3)),
+        borderRadius: BorderRadius.circular(AppSpace.s),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.info_outline,
+            size: AppSize.iconSmall,
+            color: AppColor.warning,
+          ),
+          const SizedBox(width: AppSpace.xs),
+          Expanded(
+            child: Text(
+              words.agenciesDiffer(named.join(', ')),
+              style: AppText.caption.copyWith(color: AppColor.warning),
+            ),
+          ),
+        ],
       ),
     );
   }

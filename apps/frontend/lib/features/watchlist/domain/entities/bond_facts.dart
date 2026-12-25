@@ -1,3 +1,10 @@
+class AgencyRating {
+  const AgencyRating({required this.agency, required this.rating});
+
+  final String agency;
+  final String rating;
+}
+
 class BondFacts {
   const BondFacts({
     required this.isin,
@@ -13,6 +20,7 @@ class BondFacts {
     this.creditDay,
     this.listingStatus,
     this.unrated,
+    this.agencyRatings = const [],
     this.nextInterest,
     this.nextInterestEstimated = false,
   });
@@ -30,6 +38,7 @@ class BondFacts {
   final int? creditDay;
   final String? listingStatus;
   final bool? unrated;
+  final List<AgencyRating> agencyRatings;
   final DateTime? nextInterest;
   final bool nextInterestEstimated;
 }

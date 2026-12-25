@@ -126,6 +126,7 @@ class _Ratings extends StatelessWidget {
           RiskSign.lowRating => words.lowRatingNote,
           _ => words.ratingUnknownNote,
         }),
+        AgenciesDiffer(facts?.agencyRatings ?? const []),
       ],
     );
   }

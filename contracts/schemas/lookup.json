@@ -20,6 +20,7 @@
   "creditDay",
   "listingStatus",
   "unrated",
+  "agencyRatings",
   "nextInterestDate",
   "nextInterestEstimated",
   "duplicateInWatchlist",
@@ -158,6 +159,30 @@
     "null"
    ],
    "description": "True when a website says that no agency rates this bond; false when rating is given; null when no website told it."
+  },
+  "agencyRatings": {
+   "type": "array",
+   "maxItems": 6,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "agency",
+     "rating"
+    ],
+    "properties": {
+     "agency": {
+      "$ref": "../shared-conventions.json#/$defs/RatingAgency",
+      "description": "Agency that gave this rating."
+     },
+     "rating": {
+      "type": "string",
+      "maxLength": 10,
+      "description": "Its rating text (e.g. AA-)."
+     }
+    }
+   },
+   "description": "The rating of each agency when the agencies differ, the one shown in rating first; empty when they agree or only one is known. A rating older than two years is left out."
   },
   "nextInterestDate": {
    "oneOf": [

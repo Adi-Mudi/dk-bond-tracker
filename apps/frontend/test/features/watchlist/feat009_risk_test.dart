@@ -221,4 +221,55 @@ void main() {
     await show(tester, {});
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('FEAT009 XC41 TC164 different ratings show in one amber line', (
+    tester,
+  ) async {
+    await show(tester, {
+      'rating': 'AA',
+      'agency': 'crisil',
+      'unrated': false,
+      'agencyRatings': [
+        {'agency': 'crisil', 'rating': 'AA'},
+        {'agency': 'care', 'rating': 'A+'},
+      ],
+    });
+    const line = 'Agencies differ: CRISIL AA, CARE A+';
+    expect(colorOf(tester, line), AppColor.warning);
+    expect(inBox('Rating', 'AA'), findsOne);
+    expect(inBox('Rating Agency', 'CRISIL'), findsOne);
+    expect(find.textContaining('risk'), findsNothing);
+  });
+
+  testWidgets('FEAT009 XC41 TC165 no line when the agencies agree', (
+    tester,
+  ) async {
+    await show(tester, {'rating': 'AA', 'agency': 'crisil', 'unrated': false});
+    expect(find.textContaining('Agencies differ'), findsNothing);
+  });
+
+  testWidgets('FEAT009 XC41 TC165 six ratings fit with large letters', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await show(tester, {
+      'rating': 'AAA(CE)',
+      'agency': 'crisil',
+      'unrated': false,
+      'agencyRatings': [
+        for (final name in [
+          'crisil',
+          'icra',
+          'care',
+          'acuite',
+          'indiaRatings',
+          'other',
+        ])
+          {'agency': name, 'rating': name == 'care' ? 'AA-(CE)' : 'AAA(CE)'},
+      ],
+    });
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('CARE AA-(CE)'), findsOne);
+  });
 }

@@ -2,6 +2,10 @@
 
 Contract changes are recorded here per contract-lock.
 
+## 0.6.0 — 2026-12-25 (CR-API-23, breaking for a strict reader)
+
+CR-API-23 (2026-12-25, the Developer: "that one is a good idea, add this one."; FEAT-009): the lookup answer has one more field, agencyRatings: the rating of each agency when the agencies differ, the shown one first; an empty list when they agree. No path, bound or error code changed. Marked breaking: the field is required, and a strict reader with the old schema would refuse it. App and engine ship in one file, so no older reader exists.
+
 ## 0.6.0 — 2026-12-25 (CR-API-22, breaking for a strict reader)
 
 CR-API-22 (2026-12-25, the Developer: "Could you make it work India bonds", "we need Grip, GoldenPi, EZBond"; FEAT-009): the shared type SourceCode has four more values, indiabonds, grip, ezbond and goldenpi (17 websites). They appear in factSources of the lookup answer. No path, field, bound or error code changed. Marked breaking: a strict reader with the old list would refuse a new value. App and engine ship in one file, so no older reader exists.

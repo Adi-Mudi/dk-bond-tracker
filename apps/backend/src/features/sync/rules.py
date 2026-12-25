@@ -14,6 +14,8 @@ FailureKind = Literal[
     "unreachable", "timeout", "server_error", "rate_limited", "blocked", "layout_changed", "config_error"
 ]
 
+SELLERS = ("grip", "ezbond", "goldenpi")
+CURRENT_DAYS = 730
 RATES_ISSUES = ("indiabondinfo", "bondcentral", "indiabonds", "nsdl", "cdsl")
 MERGED = (
     "company",
@@ -145,6 +147,7 @@ class BondFacts:
     given_by: Mapping[str, str]
     unrated: bool | None = None
     next_interest: NextInterest | None = None
+    differing: tuple[Rating, ...] = ()
 
 
 def merge(isin: str, answers: Sequence[SourceFacts], today: dt.date) -> BondFacts:
@@ -170,7 +173,8 @@ def merge(isin: str, answers: Sequence[SourceFacts], today: dt.date) -> BondFact
         given_by["rating"] = source
     facts = SourceFacts(source="merged", isin=isin, **values)
     unrated = False if rating else True if any(one.unrated for one in of_bond) else None
-    return BondFacts(facts, rating, given_by, unrated, next_interest(facts, of_bond, today))
+    differing = differing_ratings(of_bond, rating, today) if rating else ()
+    return BondFacts(facts, rating, given_by, unrated, next_interest(facts, of_bond, today), differing)
 
 
 def next_interest(facts: SourceFacts, answers: Sequence[SourceFacts], today: dt.date) -> NextInterest | None:
@@ -207,6 +211,22 @@ def newest_rating(answers: Sequence[SourceFacts]) -> tuple[str, Rating | None]:
     first, official = found[0][1].agency, found[0][0] in RATES_ISSUES
     chosen = newest([pair for pair in valid if pair[1].agency == first or not official])
     return newest([pair for pair in valid if warns(pair[1], chosen[1])] or [chosen])
+
+
+def differing_ratings(answers: Sequence[SourceFacts], shown: Rating, today: dt.date) -> tuple[Rating, ...]:
+    by_agency: dict[str, list[tuple[str, Rating]]] = {}
+    for one in answers:
+        for rating in one.ratings:
+            if rating.agency != shown.agency and is_current(one.source, rating, today):
+                by_agency.setdefault(rating.agency, []).append((one.source, rating))
+    ratings = (shown, *(newest(pairs)[1] for pairs in by_agency.values()))
+    return ratings if len({weakness(rating.grade) for rating in ratings}) > 1 else ()
+
+
+def is_current(source: str, rating: Rating, today: dt.date) -> bool:
+    if rating.rated_on is None:
+        return source not in SELLERS
+    return (today - rating.rated_on).days <= CURRENT_DAYS
 
 
 def replaces(other: tuple[str, Rating], pair: tuple[str, Rating]) -> bool:

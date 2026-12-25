@@ -36,6 +36,8 @@ void main() {
           'A bond website asked us to wait. Try again in 45 seconds.',
       words.unratedNote:
           'No agency has rated this bond. Treat it as high risk.',
+      words.agenciesDiffer('CRISIL AA, CARE A+'):
+          'Agencies differ: CRISIL AA, CARE A+',
       words.ratingUnknownNote: 'Rating not known. Tap Fetch again.',
       words.lowRatingNote: 'High risk: you may not get your money back.',
       words.unsecuredNote: 'No assets protect your money.',

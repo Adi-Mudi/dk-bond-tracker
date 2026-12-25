@@ -332,6 +332,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'No agency has rated this bond. Treat it as high risk.';
 
   @override
+  String agenciesDiffer(String ratings) {
+    return 'Agencies differ: $ratings';
+  }
+
+  @override
   String get noAgency => 'None';
 
   @override
