@@ -12,6 +12,7 @@ class FactBox extends StatelessWidget {
     required this.fetched,
     this.value,
     this.risk,
+    this.fill = false,
     super.key,
   });
 
@@ -20,27 +21,33 @@ class FactBox extends StatelessWidget {
   final String? value;
   final RiskSign? risk;
 
+  /// As tall as its neighbour in a [FactPair].
+  final bool fill;
+
   @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        FactLabel(label),
-        const SizedBox(height: AppSpace.xs),
-        Container(
-          constraints: const BoxConstraints(minHeight: 36),
-          alignment: AlignmentDirectional.centerStart,
-          padding: const EdgeInsets.all(AppSpace.s),
-          decoration: BoxDecoration(
-            color: risk?.background ?? AppColor.canvas,
-            border: Border.all(color: risk?.color ?? AppColor.hairline),
-            borderRadius: BorderRadius.circular(AppRadius.button),
-          ),
-          child: FactValue(value: value, fetched: fetched, risk: risk),
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final box = Container(
+      constraints: const BoxConstraints(minHeight: 36),
+      alignment: AlignmentDirectional.centerStart,
+      padding: const EdgeInsets.all(AppSpace.s),
+      decoration: BoxDecoration(
+        color: risk?.background ?? AppColor.canvas,
+        border: Border.all(color: risk?.color ?? AppColor.hairline),
+        borderRadius: BorderRadius.circular(AppRadius.button),
+      ),
+      child: FactValue(value: value, fetched: fetched, risk: risk),
+    );
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FactLabel(label),
+          const SizedBox(height: AppSpace.xs),
+          if (fill && !largeLetters(context)) Expanded(child: box) else box,
+        ],
+      ),
+    );
+  }
 }
 
 class FactValue extends StatelessWidget {
@@ -97,10 +104,18 @@ bool largeLetters(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(1) > 1.3;
 
 class FactPair extends StatelessWidget {
-  const FactPair(this.first, this.second, {super.key});
+  const FactPair(
+    this.first,
+    this.second, {
+    this.firstNote,
+    this.secondNote,
+    super.key,
+  });
 
   final Widget first;
   final Widget second;
+  final Widget? firstNote;
+  final Widget? secondNote;
 
   @override
   Widget build(BuildContext context) {
@@ -109,18 +124,26 @@ class FactPair extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           first,
+          ?firstNote,
           const SizedBox(height: AppSpace.s),
           second,
+          ?secondNote,
         ],
       );
     }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(child: first),
-        const SizedBox(width: AppSpace.s),
-        Expanded(child: second),
-      ],
+    final pair = IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: first),
+          const SizedBox(width: AppSpace.s),
+          Expanded(child: second),
+        ],
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [pair, ?firstNote, ?secondNote],
     );
   }
 }

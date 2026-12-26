@@ -1,3 +1,5 @@
+import 'package:app/core/widgets/app_text_field.dart';
+import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -27,7 +29,22 @@ void main() {
         findsNothing,
       );
     }
-    expect(find.byType(EditableText), findsOne);
+    expect(
+      find.descendant(
+        of: find.byType(FactBox),
+        matching: find.byType(EditableText),
+      ),
+      findsNothing,
+    );
+    final fields = tester.widgetList<AppTextField>(find.byType(AppTextField));
+    expect(fields.map((field) => field.spokenName), [
+      'ISIN',
+      'Expected Yield (%)',
+      'Target Invested (₹)',
+      'Planned Quantity',
+      'Broker Platform',
+    ]);
+    expect(find.byType(EditableText), findsNWidgets(fields.length));
     expect(find.text(found), findsOne);
   });
 }

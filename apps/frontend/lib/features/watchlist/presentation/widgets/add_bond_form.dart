@@ -12,6 +12,7 @@ import 'package:app/features/watchlist/domain/usecases/isin.dart';
 import 'package:app/features/watchlist/domain/usecases/isin_fixes.dart';
 import 'package:app/features/watchlist/presentation/state/isin_lookup.dart';
 import 'package:app/features/watchlist/presentation/state/live_isin.dart';
+import 'package:app/features/watchlist/presentation/state/typed_fields.dart';
 import 'package:app/features/watchlist/presentation/widgets/bond_facts.dart';
 import 'package:app/features/watchlist/presentation/widgets/company_bond_list.dart';
 import 'package:app/features/watchlist/presentation/widgets/isin_company.dart';
@@ -19,24 +20,32 @@ import 'package:app/features/watchlist/presentation/widgets/isin_counter.dart';
 import 'package:app/features/watchlist/presentation/widgets/isin_hints.dart';
 import 'package:app/features/watchlist/presentation/widgets/lookup_status.dart';
 import 'package:app/features/watchlist/presentation/widgets/risk_marks.dart';
+import 'package:app/features/watchlist/presentation/widgets/target_fields.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 class AddBondForm extends ConsumerWidget {
-  const AddBondForm({required this.isin, required this.isinFocus, super.key});
+  const AddBondForm({
+    required this.isin,
+    required this.isinFocus,
+    required this.typed,
+    super.key,
+  });
 
   final TextEditingController isin;
   final FocusNode isinFocus;
+  final TypedFields typed;
 
   void _fetch(WidgetRef ref) {
     if (!ref.read(isinLookupProvider).canFetch) return;
-    final typed = cleanIsin(isin.text);
-    if (hasIsinForm(typed)) {
-      isin.text = typed;
+    final wanted = cleanIsin(isin.text);
+    if (hasIsinForm(wanted)) {
+      isin.text = wanted;
+      typed.fetching(wanted);
       FocusManager.instance.primaryFocus?.unfocus();
     } else {
       isinFocus.requestFocus();
     }
-    ref.read(isinLookupProvider.notifier).fetch(typed).ignore();
+    ref.read(isinLookupProvider.notifier).fetch(wanted).ignore();
   }
 
   void _use(WidgetRef ref, String chosen) {
@@ -165,7 +174,8 @@ class AddBondForm extends ConsumerWidget {
             companies: companies,
             onUse: (hint) => _use(ref, hint),
           ),
-          BondFactsView(facts: view.facts),
+          BondFactsView(facts: view.facts, typed: typed),
+          TargetFields(typed),
         ],
       ),
     );

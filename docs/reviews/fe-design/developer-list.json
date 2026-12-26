@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.21+ended-bond",
+ "version": "0.2.21-dev.3+newest-feat-merged",
  "date": "2026-12-26",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -383,8 +383,8 @@
    "file": "design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
    "suggestion": "never hide public facts",
    "status": "decided",
-   "decision": "Hide amounts does not touch the add form. It hides the amounts of the owner, which come with the purchase forms. FEAT-009 XC-2, SEC-03.",
-   "decision_by": "Developer, 2026-12-24"
+   "decision": "Hide amounts hides the owner's own amounts, also in the add form: Target Invested while the cursor is not in it, and Value per unit. Coupon, Face value and Planned Quantity stay readable. This replaces the decision of 2026-12-24, which left the whole add form open. FEAT-018, FEAT-019, SEC-03.",
+   "decision_by": "Developer, 2026-12-26 (first decided 2026-12-24)"
   },
   {
    "id": "FE-S-28",
@@ -755,6 +755,17 @@
    "decision_by": "Developer, 2026-12-26"
   },
   {
+   "id": "FE-D-19",
+   "type": "design",
+   "title": "The suggested broker is named Zerodha-Kite",
+   "point": "The locked board suggests the broker name Zerodha. The owner knows the same broker also as Kite, the name of its app, and typing kite suggested nothing.",
+   "why": "One broker under two names would look like two brokers.",
+   "suggestion": "one suggested name with both words; the locked boards stay as they are",
+   "status": "decided",
+   "decision": "The suggested name is Zerodha-Kite, so that typing zerodha or kite suggests it. FEAT-020, WL-C13.",
+   "decision_by": "Developer, 2026-12-26"
+  },
+  {
    "id": "FE-D-20",
    "type": "design",
    "title": "A warning for a bond that already ended",
@@ -763,6 +774,28 @@
    "suggestion": "one added board, design/frontend/stitch/confirmed/watchlist/watchlist_ended_bond.html; the older boards stay as they are",
    "status": "decided",
    "decision": "The risk sign \"Already ended\" and the message \"This bond already ended on 14 Mar 2024. You cannot buy it any more.\" both show at the top under Found, and the Maturity Date box is red. Built with FEAT-240.",
+   "decision_by": "Developer, 2026-12-26"
+  },
+  {
+   "id": "FE-D-21",
+   "type": "design",
+   "title": "No help text under Interest Credit Day",
+   "point": "The locked board shows \"Day of the month when the interest is paid to your bank account.\" under Interest Credit Day.",
+   "why": "The form gets longer and the label already says it.",
+   "suggestion": "the text goes away; the locked boards stay as they are",
+   "status": "decided",
+   "decision": "\"Remove this one. We should keep clean.\" The text shows nowhere, before and after Fetch, also not for a screen reader. The line with the next interest date stays. FEAT-015.",
+   "decision_by": "Developer, 2026-12-26"
+  },
+  {
+   "id": "FE-D-22",
+   "type": "design",
+   "title": "Suggested broker names only after the first letter",
+   "point": "The names showed as soon as the cursor came into the field, with the line \"Or type any other name.\" under them.",
+   "why": "All names \"consumes a lot of space\", in the Developer's words.",
+   "suggestion": "names only while the owner types; the locked boards stay as they are",
+   "status": "decided",
+   "decision": "No names on a tap and none for an empty field. After the first typed letter only the names that fit show. The line \"Or type any other name.\" goes away. FEAT-020, WL-C13.",
    "decision_by": "Developer, 2026-12-26"
   },
   {
