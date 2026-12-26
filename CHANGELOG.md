@@ -4,6 +4,25 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-26 — 2.8.0+feat-020-a-cleaner-form-after
+
+### Added
+
+- watchlist: FEAT-020 a cleaner form after the Developer's try (b3b44f06)
+- watchlist: FEAT-020 broker with suggested names (f4bbb647)
+- watchlist: FEAT-018 commas by themselves, hidden target amount (5cfff335)
+- watchlist: FEAT-019 value per unit (e77c2819)
+- watchlist: FEAT-018 target amount and planned quantity (d6eff7e5)
+- watchlist: FEAT-016 Default History, switched off, coming soon (accf71e3)
+- watchlist: FEAT-013 the owner types the Expected Yield (e52c3b34)
+
+### Fixed
+
+- watchlist: FEAT-018 only a found bond owns the typed numbers (0875ef71)
+- watchlist: FEAT-020 Zerodha-Kite and the repairs of audit E36 (3e8c3bfa)
+- watchlist: FEAT-018 amounts and quantities take right commas (071de241)
+- watchlist: FEAT-013 Coupon is as tall as Expected Yield (59e3e3fe)
+
 ## [2.7.6] - 2026-12-26 — 2.7.6+feat-240-a-warning
 
 ### Changed
