@@ -628,6 +628,36 @@ abstract class AppLocalizations {
   /// **'Coupon (%)'**
   String get factCoupon;
 
+  /// Field the owner types
+  ///
+  /// In en, this message translates to:
+  /// **'Expected Yield (%)'**
+  String get expectedYield;
+
+  /// Example in the empty Expected Yield field
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 9.65'**
+  String get expectedYieldHint;
+
+  /// Message under a typed percent that is not a number
+  ///
+  /// In en, this message translates to:
+  /// **'Use only numbers and a point, for example 9.65.'**
+  String get percentNotNumber;
+
+  /// Message under a typed percent below 0 or above 100
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from 0 to 100.'**
+  String get percentOutOfRange;
+
+  /// Message under a typed percent with 3 or more decimals
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most 2 decimals, for example 9.65.'**
+  String get percentTooManyDecimals;
+
   /// Fact
   ///
   /// In en, this message translates to:

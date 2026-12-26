@@ -1,3 +1,4 @@
+import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -26,6 +27,12 @@ void main() {
         findsNothing,
       );
     }
-    expect(find.byType(EditableText), findsOne);
+    expect(
+      find.descendant(
+        of: find.byType(FactBox),
+        matching: find.byType(EditableText),
+      ),
+      findsNothing,
+    );
   });
 }

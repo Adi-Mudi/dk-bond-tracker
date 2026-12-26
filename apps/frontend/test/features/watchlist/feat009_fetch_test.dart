@@ -157,6 +157,7 @@ Future<void> openAddForm(
 }
 
 Finder get isinField => find.bySemanticsLabel(RegExp('^ISIN'));
+Finder get isinInput => find.byType(EditableText).first;
 Finder get fetch => find.widgetWithText(FilledButton, 'Fetch');
 Finder get clear => find.byTooltip('Clear ISIN');
 Finder get retry => find.widgetWithText(FilledButton, 'Try again');
@@ -352,7 +353,7 @@ void main() {
     tester,
   ) async {
     await openAddForm(tester, engine);
-    final field = tester.widget<EditableText>(find.byType(EditableText));
+    final field = tester.widget<EditableText>(isinInput);
     expect(field.focusNode.hasFocus, isFalse);
     await tester.tap(fetch);
     await tester.pump();
@@ -804,7 +805,7 @@ void main() {
         ),
       );
       await tester.pump();
-      final field = tester.widget<EditableText>(find.byType(EditableText));
+      final field = tester.widget<EditableText>(isinInput);
       expect(field.controller.text, 'INE0Z');
       expect(field.controller.selection.baseOffset, 4);
       expect(engine.lookups, 0);
@@ -863,7 +864,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(clear);
     await tester.pumpAndSettle();
-    final field = tester.widget<EditableText>(find.byType(EditableText));
+    final field = tester.widget<EditableText>(isinInput);
     expect(field.controller.text, isEmpty);
     expect(field.focusNode.hasFocus, isTrue);
     expect(clear, findsNothing);
@@ -956,7 +957,7 @@ void main() {
     await tester.tap(find.text('INE0I5X07125'));
     await tester.pumpAndSettle();
     expect(engine.seen.single.url.queryParameters['isin'], 'INE0I5X07125');
-    final field = tester.widget<EditableText>(find.byType(EditableText));
+    final field = tester.widget<EditableText>(isinInput);
     expect(field.controller.text, 'INE0I5X07125');
     expect(find.byType(OutlinedButton), findsNothing);
   });
@@ -1079,7 +1080,7 @@ void main() {
     await openAddForm(tester, engine);
     await tester.enterText(isinField, 'INX0');
     await tester.pump();
-    final field = tester.state<EditableTextState>(find.byType(EditableText));
+    final field = tester.state<EditableTextState>(isinInput);
     final marked = <String>[];
     field.buildTextSpan().visitChildren((span) {
       if (span.style?.backgroundColor != null) marked.add(span.toPlainText());
@@ -1203,7 +1204,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('INE0I5X07125'));
     await tester.pump();
-    final field = tester.widget<EditableText>(find.byType(EditableText));
+    final field = tester.widget<EditableText>(isinInput);
     expect(field.controller.text, 'INE0I5X07125');
     expect(find.textContaining('Try again in'), findsOneWidget);
     expect(engine.lookups, 1);
@@ -1218,7 +1219,7 @@ void main() {
     await openAddForm(tester, engine);
     await tester.enterText(isinField, 'INE0$family');
     await tester.pump();
-    final field = tester.state<EditableTextState>(find.byType(EditableText));
+    final field = tester.state<EditableTextState>(isinInput);
     final marked = <String>[];
     field.buildTextSpan().visitChildren((span) {
       if (span.style?.backgroundColor != null) marked.add(span.toPlainText());

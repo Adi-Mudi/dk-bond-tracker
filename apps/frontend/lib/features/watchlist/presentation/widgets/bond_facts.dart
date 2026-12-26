@@ -4,15 +4,18 @@ import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/formats.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/usecases/bond_risk.dart';
+import 'package:app/features/watchlist/presentation/state/typed_fields.dart';
+import 'package:app/features/watchlist/presentation/widgets/coupon_and_yield.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_words.dart';
 import 'package:app/features/watchlist/presentation/widgets/risk_marks.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 class BondFactsView extends StatelessWidget {
-  const BondFactsView({required this.facts, super.key});
+  const BondFactsView({required this.facts, required this.typed, super.key});
 
   final BondFacts? facts;
+  final TypedFields typed;
 
   FactBox _box(String label, String? value, {RiskSign? risk}) =>
       FactBox(label: label, value: value, fetched: facts != null, risk: risk);
@@ -39,9 +42,12 @@ class BondFactsView extends StatelessWidget {
         gap,
         _Ratings(facts),
         _GroupTitle(words.groupEconomics),
-        FactPair(
-          _box(words.factCoupon, coupon == null ? null : percent(coupon)),
-          const SizedBox.shrink(),
+        CouponAndYield(
+          coupon: _box(
+            words.factCoupon,
+            coupon == null ? null : percent(coupon),
+          ),
+          expectedYield: typed.expectedYield,
         ),
         gap,
         FactPair(

@@ -13,6 +13,9 @@ class AppTextField extends StatelessWidget {
     required this.spokenName,
     this.wrong = false,
     this.capitals = false,
+    this.fill = AppColor.canvas,
+    this.hint,
+    this.keyboard,
     this.action,
     this.onChanged,
     this.onSubmitted,
@@ -26,6 +29,9 @@ class AppTextField extends StatelessWidget {
   final String spokenName;
   final bool wrong;
   final bool capitals;
+  final Color fill;
+  final String? hint;
+  final TextInputType? keyboard;
   final TextInputAction? action;
   final VoidCallback? onChanged;
   final VoidCallback? onSubmitted;
@@ -58,6 +64,7 @@ class AppTextField extends StatelessWidget {
       focusNode: focus,
       onChanged: (_) => onChanged?.call(),
       onSubmitted: (_) => onSubmitted?.call(),
+      keyboardType: keyboard,
       autocorrect: false,
       enableSuggestions: false,
       textCapitalization: capitals
@@ -71,7 +78,9 @@ class AppTextField extends StatelessWidget {
           : AppText.help,
       decoration: InputDecoration(
         filled: true,
-        fillColor: AppColor.canvas,
+        fillColor: fill,
+        hintText: hint,
+        hintStyle: AppText.help.copyWith(color: AppColor.slate),
         constraints: const BoxConstraints(minHeight: AppSize.touch),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 12,

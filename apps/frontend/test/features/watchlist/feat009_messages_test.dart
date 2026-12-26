@@ -26,6 +26,7 @@ import 'feat009_fetch_test.dart'
         found,
         foundLabel,
         isinField,
+        isinInput,
         noAnswer,
         noInternet,
         ok,
@@ -141,10 +142,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(FloatingActionButton), findsNothing);
     expect(find.text('Dashboard'), findsNothing);
-    expect(
-      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
-      isTrue,
-    );
+    expect(tester.widget<EditableText>(isinInput).focusNode.hasFocus, isTrue);
     tester.view.viewInsets = FakeViewPadding.zero;
     await tester.pumpAndSettle();
     expect(find.text('Dashboard'), findsOne);
@@ -270,7 +268,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(foundLabel), findsOne);
     expect(find.text(found), findsOne);
-    final field = tester.widget<EditableText>(find.byType(EditableText));
+    final field = tester.widget<EditableText>(isinInput);
     expect(field.controller.text, found);
     expect(field.style.fontFeatures, clearSigns);
   });

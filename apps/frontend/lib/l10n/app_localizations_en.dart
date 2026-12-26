@@ -346,6 +346,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get factCoupon => 'Coupon (%)';
 
   @override
+  String get expectedYield => 'Expected Yield (%)';
+
+  @override
+  String get expectedYieldHint => 'e.g. 9.65';
+
+  @override
+  String get percentNotNumber =>
+      'Use only numbers and a point, for example 9.65.';
+
+  @override
+  String get percentOutOfRange => 'Enter a number from 0 to 100.';
+
+  @override
+  String get percentTooManyDecimals =>
+      'Use at most 2 decimals, for example 9.65.';
+
+  @override
   String get factFaceValue => 'Face Value (₹)';
 
   @override
