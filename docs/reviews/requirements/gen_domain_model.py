@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
 OUT = "docs/planning/domain-model.md"
-VERSION = "0.3.2-dev.3+company-rule-states-and-backup"
+VERSION = "0.3.3-dev.1+seventeen-websites"
 
 AREA_OF_COLOUR = {"#175e7a": "A · Bond reference", "#2f7d4f": "B · Investor positions", "#7a5a17": "C · Notifications",
                   "#5b5b7a": "D · System (app operation)"}
@@ -42,8 +42,10 @@ REL = {
 AGGREGATE = {"watchlist_entry": "bond_position", "holding": "bond_position", "monthly_payment": "bond_position",
              "change_log": "bond_position", "instrument_change": "bond_instrument", "source_snapshot": "fetch_run"}
 FACTS_FROM_OUTSIDE = {"issuer_company", "bond_instrument", "instrument_change", "source_snapshot"}
+VENDORS = [v["vendor"] for v in json.loads(P("contracts/third_party_contract.json").read_text(encoding="utf-8"))["sections"]["1_level_1"]["1_2_vendor_table"]]
+WEBSITES = [v for v in VENDORS if not v.startswith(("Google", "GitHub"))]
 EXTERNAL = [
-    ("Bond facts on the data websites", "the 11 data websites in `data_source` (the depositories NSDL and CDSL, the regulators RBI and SEBI, the exchanges NSE and BSE, and the rating agencies)", "explicit fetch by the owner (triggerSync); scheduled auto-fetch is coming soon (DBC-H3)", "the app keeps its own merged copy as Bond Instrument; raw replies are kept 1 day as Source Snapshot"),
+    ("Bond facts on the data websites", f"the {len(WEBSITES)} data websites in `data_source` ({', '.join(WEBSITES)})", "explicit fetch by the owner (triggerSync); scheduled auto-fetch is coming soon (DBC-H3)", "the app keeps its own merged copy as Bond Instrument; raw replies are kept 1 day as Source Snapshot"),
     ("App releases", "GitHub Releases", "API call by the daily update check (checkUpdates)", "the app keeps only the last check result (Update Check)"),
     ("Google account and Gmail", "Google, under the owner's own account", "OAuth sign-in and Gmail API calls (alert e-mail copy, feedback)", "the app keeps the e-mail address and grant state in App Settings; the mails live in Gmail"),
     ("Google Drive backup file", "Google Drive (appDataFolder)", "designed (design/security/backup-encryption.md)", "in version 1, switched off until its proofs pass"),
@@ -115,7 +117,7 @@ def build():
     names = [t for t, _, _ in T]
     lines = [f"# Domain model — DK Bond Tracker", "",
              "| | |", "|---|---|",
-             f"| Version | {VERSION} · 2026-12-18 |",
+             f"| Version | {VERSION} · 2026-12-26 |",
              "| State | pass 1 (§1–§6) locked 2026-12-18 (PROVISIONAL, `docs/planning/locks/domain-model-pass1-v0.2.0.json`); pass 2 (§7 onward) in progress |",
              "| Owner | the Developer (data owner); Claude keeps it generated and current |",
              "| Reviewers | the Developer as product owner, database designer and back-end lead (one person), with AGY and OpenCode |",
@@ -338,6 +340,7 @@ def pass2_rules(T, E):
             "| 0.2.0 | 2026-12-18 | pass 1 locked; pass 2 §7 entity details, §8 attributes | — (pass 2 addition; §1–§6 unchanged) |",
             "| 0.3.0 | 2026-12-18 | pass 2 §9 invariants, §10 events, §11 boundaries, §12 retention and delete style, §13 change log | — (pass 2 addition; §1–§6 unchanged) |",
             "| 0.3.1 | 2026-12-18 | §12: the e-mail address is kept until cleared or uninstall; alerts off only stops sending (audit round 1) | — (pass 2 wording) |",
+            "| 0.3.3 | 2026-12-26 | §5 names all 17 data websites; §7 has their number and the limit of raw replies | CR-034 |",
             "",
             "A change to §1–§6 needs a change request and a new pass 1 lock record; a database change request that changes the generated sections is named here.",
             ""]
