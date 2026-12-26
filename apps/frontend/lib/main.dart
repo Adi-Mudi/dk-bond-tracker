@@ -19,7 +19,7 @@ import 'package:app/core/widgets/app_lock.dart';
 import 'package:app/core/widgets/focus_ring.dart';
 import 'package:app/core/widgets/start_page.dart';
 import 'package:app/features/watchlist/presentation/pages/watchlist_page.dart';
-import 'package:app/features/watchlist/presentation/state/isin_lookup.dart';
+import 'package:app/features/watchlist/presentation/state/watchlist_view.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 final ShellLog _log = ShellLog();
@@ -171,7 +171,7 @@ class _DkBondAlertAppState extends State<DkBondAlertApp> {
     for (final path in [...AppRoute.menu, ...AppRoute.more])
       path: (context) => const SizedBox.expand(),
     AppRoute.watchlist: (context) => const WatchlistPage(),
-  }, onAddBond: (ref) => ref.read(addFormProvider.notifier).show(form: true));
+  }, addBond: const WatchlistAddBond());
 
   @override
   void initState() {

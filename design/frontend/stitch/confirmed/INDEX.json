@@ -2,7 +2,7 @@
  "id": "design_confirmed_index",
  "kind": "design_index",
  "title": "Confirmed designs registry — the ONLY source of truth for what is developer-confirmed",
- "version": "2.2.0+top-bar-upgrade-added",
+ "version": "2.3.0-dev.1+watchlist-ledger-first",
  "project": "dk-bond-tracker",
  "rules": {
   "R1": "frontend/confirmed/ contains ONLY confirmed designs, organized per page in its own subfolder (dashboard/, portfolio/, mobile/...). Anything not confirmed stays in the track worktrees and MUST NOT appear here.",
@@ -458,6 +458,25 @@
     "danger": "one round green, one round red until the alert is read; comes with FEAT-232"
    },
    "rework_items": []
+  },
+  {
+   "page": "watchlist_first_page",
+   "folder": "frontend/confirmed/watchlist/",
+   "files": [
+    "watchlist_first_page.html",
+    "watchlist_first_page.png"
+   ],
+   "kind": "how Watchlist opens",
+   "confirmed_by": "Developer, 2026-12-26 (picture approved: \"yes, Try it here\")",
+   "status": "confirmed",
+   "note": "adds to watchlist_all_sections.html, which stays unchanged; for the tabs and the plus button this board wins. Its bonds and form are examples only",
+   "contract": {
+    "first_page": "only the ledger and the plus button, on every opening and every return; no tabs, no form",
+    "plus": "opens the form with ADD FORM and LEDGER on top; the plus button is hidden while the tabs show",
+    "ledger_tab": "keeps both tabs; ADD FORM shows the typed ISIN again",
+    "back": "form, LEDGER, first page, Dashboard"
+   },
+   "rework_items": []
   }
  ],
  "changelog": [
@@ -628,6 +647,10 @@
   {
    "date": "2026-12-25",
    "entry": "app_frame/top_bar.html added: the upgrade of the top bar (final design 6); static_layout.html unchanged"
+  },
+  {
+   "date": "2026-12-26",
+   "entry": "watchlist/watchlist_first_page.html added: the ledger opens first, the tabs come with the plus button; watchlist_all_sections.html unchanged"
   }
  ],
  "stitch_lock_registry": "frontend/confirmed/STITCH_LOCK_REGISTRY.json — authoritative list of locked Stitch screens; work ONLY with these",

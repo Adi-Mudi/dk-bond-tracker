@@ -30,39 +30,50 @@ final frameProvider = NotifierProvider<FrameController, FrameState>(
   FrameController.new,
 );
 
+/// The add form of Watchlist, as the menu, "+" and Back see it.
+abstract interface class AddBond {
+  void open(WidgetRef ref);
+  void close(WidgetRef ref);
+
+  /// One step back; false when only the first page is left.
+  bool back(WidgetRef ref);
+  bool isOpen(WidgetRef ref);
+}
+
 /// Every item of the bottom menu keeps its own pages. Back goes to Dashboard first, then closes the app.
-GoRouter createRouter(
-  Map<String, WidgetBuilder> pages, {
-  void Function(WidgetRef ref)? onAddBond,
-}) => GoRouter(
-  initialLocation: AppRoute.menu.first,
-  // An unknown address opens the first page instead of an error page.
-  onException: (context, state, router) => router.go(AppRoute.menu.first),
-  routes: [
-    StatefulShellRoute.indexedStack(
-      builder: (context, state, shell) => _Frame(shell, onAddBond),
-      branches: [
-        for (final path in AppRoute.menu)
-          StatefulShellBranch(routes: [_page(path, pages)]),
-        StatefulShellBranch(
-          routes: [for (final path in AppRoute.more) _page(path, pages)],
+GoRouter createRouter(Map<String, WidgetBuilder> pages, {AddBond? addBond}) =>
+    GoRouter(
+      initialLocation: AppRoute.menu.first,
+      // An unknown address opens the first page instead of an error page.
+      onException: (context, state, router) => router.go(AppRoute.menu.first),
+      routes: [
+        StatefulShellRoute.indexedStack(
+          builder: (context, state, shell) => _Frame(shell, addBond),
+          branches: [
+            for (final path in AppRoute.menu)
+              StatefulShellBranch(routes: [_page(path, pages)]),
+            StatefulShellBranch(
+              routes: [for (final path in AppRoute.more) _page(path, pages)],
+            ),
+          ],
         ),
       ],
-    ),
-  ],
-);
+    );
 
 GoRoute _page(String path, Map<String, WidgetBuilder> pages) =>
     GoRoute(path: path, builder: (context, state) => pages[path]!(context));
 
 class _Frame extends ConsumerWidget {
-  const _Frame(this.shell, this.onAddBond);
+  const _Frame(this.shell, this.addBond);
+
+  static final _watchlist = AppRoute.menu.indexOf(AppRoute.watchlist);
 
   final StatefulNavigationShell shell;
-  final void Function(WidgetRef ref)? onAddBond;
+  final AddBond? addBond;
 
-  Future<void> _select(BuildContext context, int item) async {
+  Future<void> _select(BuildContext context, WidgetRef ref, int item) async {
     if (item < AppRoute.menu.length) {
+      if (item == _watchlist) addBond?.close(ref);
       // A tap on the open item goes back to its first page.
       shell.goBranch(item, initialLocation: item == shell.currentIndex);
       return;
@@ -73,26 +84,36 @@ class _Frame extends ConsumerWidget {
 
   /// "+" opens the add form of Watchlist; on Goals the goal form comes with its feature.
   void _add(WidgetRef ref) {
-    final watchlist = AppRoute.menu.indexOf(AppRoute.watchlist);
-    if (shell.currentIndex > watchlist) return;
-    onAddBond?.call(ref);
-    shell.goBranch(watchlist);
+    if (shell.currentIndex > _watchlist) return;
+    addBond?.open(ref);
+    shell.goBranch(_watchlist);
   }
+
+  void _back(WidgetRef ref) {
+    if (shell.currentIndex == _watchlist && (addBond?.back(ref) ?? false)) {
+      return;
+    }
+    shell.goBranch(0);
+  }
+
+  bool _hasAdd(WidgetRef ref) =>
+      shell.currentIndex < AppRoute.menu.length &&
+      !(shell.currentIndex == _watchlist && (addBond?.isOpen(ref) ?? false));
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => PopScope(
     canPop: shell.currentIndex == 0,
     onPopInvokedWithResult: (didPop, _) {
-      if (!didPop) shell.goBranch(0);
+      if (!didPop) _back(ref);
     },
     child: AppFrame(
       state: ref.watch(frameProvider),
       selected: shell.currentIndex,
-      onSelect: (item) => _select(context, item),
+      onSelect: (item) => _select(context, ref, item),
       onToggleAmounts: ref.read(frameProvider.notifier).toggleAmounts,
       onAlerts: () => context.go(AppRoute.more.first),
       onSearch: () => context.go(AppRoute.search),
-      onAdd: shell.currentIndex < AppRoute.menu.length ? () => _add(ref) : null,
+      onAdd: _hasAdd(ref) ? () => _add(ref) : null,
       child: shell,
     ),
   );

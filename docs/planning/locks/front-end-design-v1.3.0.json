@@ -1,0 +1,907 @@
+{
+ "id": "front-end-design",
+ "kind": "lock_record",
+ "title": "Front-end design — lock record (fe-lock)",
+ "version": "1.3.0-dev.1+watchlist-ledger-first",
+ "date": "2026-12-26",
+ "standard": "IEEE 828-2012 · EIA-649C",
+ "design_version": "Stitch active project 16804812002355326779, screens as design/frontend/stitch/confirmed/STITCH_LOCK_REGISTRY.json (18 locked screens, updated 2026-11-30); boards exported to design/frontend/stitch/confirmed/",
+ "tag": "pending — tags are made only by release.yml when this branch lands on feat (AGENTS.md versioning rule); that release tag is the front-end baseline tag",
+ "files_scope": "every file under design/frontend/stitch/confirmed/ is listed; design/frontend/ and the five baseline lists are listed too",
+ "baseline_items": {
+  "design screens": "design/frontend/stitch/confirmed/ (boards, sources, manifests) + STITCH_LOCK_REGISTRY.json",
+  "tokens": "docs/reviews/fe-design/tokens.proposed.json (measured from the locked boards; check_tokens.py)",
+  "specs": "design/frontend/ (components contract, foundations, guidelines, pages, patterns)",
+  "copy deck": "docs/reviews/fe-design/screen-texts.proposed.json",
+  "flows": "docs/planning/app-navigation.yaml",
+  "annotations": "docs/reviews/fe-design/fe-design-record.json, shared-components.proposed.json"
+ },
+ "files": [
+  {
+   "path": "design/frontend/CHANGELOG.md",
+   "sha256": "a695152691a3ebe78d5c9d1bc1fcca3af8ea534f892327f4710d5fe483f6b9cf"
+  },
+  {
+   "path": "design/frontend/README.md",
+   "sha256": "e8884a46d87e4a9ab3125146629273c0a6ca37ff50b37935859e93385496b25b"
+  },
+  {
+   "path": "design/frontend/components_contract.json",
+   "sha256": "ec28e197cd1ede628e69c31b233092824a661bd9cccf65e9c601b6ba8ba9d008"
+  },
+  {
+   "path": "design/frontend/themes.md",
+   "sha256": "81ab4963044a565816137e90ba6b60f11bf6d2bdb32b4b49637fc6eb0582cb9d"
+  },
+  {
+   "path": "design/frontend/guidelines.md",
+   "sha256": "0814002a579eaf0d7cecdd4496c0d6154692df608b41cbee34f6b73797a316d2"
+  },
+  {
+   "path": "design/frontend/pages/README.md",
+   "sha256": "5aad42049279a4659c11da4ac97fac728cab5f4be71aed5d06b89f1d1354ebfb"
+  },
+  {
+   "path": "design/frontend/patterns.md",
+   "sha256": "8b58ed36fdab850b65370931486083be763912dd088846304d7f709b67d67f17"
+  },
+  {
+   "path": "design/frontend/stitch/README.md",
+   "sha256": "c5a4e0b0a45d3a88c9d5432651f268edb30a7cce965b0ea5032998aabc16784e"
+  },
+  {
+   "path": "docs/planning/app-navigation.yaml",
+   "sha256": "5207a38e05cbd33a30d80fda9ac9af34f4b2c1bae6bf9e9dbbf69e47781c429f"
+  },
+  {
+   "path": "docs/reviews/fe-design/fe-design-record.json",
+   "sha256": "503278266cbe3d1f2caa994aa15cce28292ef87ef005c44d7782926e6491b448"
+  },
+  {
+   "path": "docs/reviews/fe-design/screen-texts.proposed.json",
+   "sha256": "3c79b68e5d52eadd2839192ee46da9aee9707711cc5adf9795b22a81f9230a81"
+  },
+  {
+   "path": "docs/reviews/fe-design/shared-components.proposed.json",
+   "sha256": "27f9e3548fcb5dc0dac378485febd6443403aea22abf8a199b74de05b6a70dd1"
+  },
+  {
+   "path": "docs/reviews/fe-design/tokens.proposed.json",
+   "sha256": "fd94120352c9c743f903ec95cd943068bb629b1036060a676467a7a890bbdcc8"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/INDEX.json",
+   "sha256": "98ac640f5aed697495fa2e229c34c5c189b8376fccee38d5b40f20fd7b1af7fa"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/STITCH_LOCK_REGISTRY.json",
+   "sha256": "f2e0138f654fe2d1f18a69922d04e32bf9b37e4fd326f20f9723e148e645293c"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/about/about_all_sections.html",
+   "sha256": "4e11ed4540fc8a0b6f57fafa5c2ce2fdba8c0d46d814c7ca62450a0eaba06e7e"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/about/about_design_notes.md",
+   "sha256": "5e1a6b94b35657c7b149acdcd80498d020a217b9b11f3607a18a51a49777f73d"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/about/about_manifest.csv",
+   "sha256": "38fcf690239463c8a8ac9ccceb0838dccae3f3d2c49aec93cebf55614dd930ae"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/about/about_stitch_source.json",
+   "sha256": "ef03047bb68078c33cead276e1ebb984058115e8d8329a09f59a8e3962f402f5"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/alerts/alerts_all_sections.html",
+   "sha256": "fe88b14bf6b5fd6d554aa4c1e991d58fab52f01852b63cc390e7b04eb55467d1"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/alerts/alerts_design_notes.md",
+   "sha256": "ab7588bec222b56c6a61e9bba9a2ff2e792f737140f9b8c02976c62ef6ca695e"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/alerts/alerts_manifest.csv",
+   "sha256": "0fab7d23d956d578b5e7165cf4062c639b87860abee2be87b881683586d516c8"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/alerts/alerts_stitch_source.json",
+   "sha256": "09719b736da119b082842911759f2e0e551aafb781d1c7ae0da007bb75609e4f"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app-icon/_launcher_preview.html",
+   "sha256": "228c19a17ce9fc027315a1cf61aea1e8aedf5d48cef79cb92123c97c079c0920"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app-icon/_launcher_preview.png",
+   "sha256": "c57ab492f00ba4b9dd4f9cdf32af52d61c899d00c5f033f1d453de691f411cb2"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app-icon/_verify_preview.png",
+   "sha256": "77f27c6c841727eba0ce15178f88c71a146f5d9b1381997ab200619c17fde9b9"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app-icon/dk_bond_alert_icon.svg",
+   "sha256": "829a8b8a099bd5db081391a969c8e0859b07576175a6b7aa105263878bb492a9"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app-icon/icon-1024.png",
+   "sha256": "a0deb559410d753e83ab1da298e69e109688c675e62ec2de7dc4ac278f221e68"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app-icon/icon-fg-1024.png",
+   "sha256": "1c05d7bf69ca463c1b5be3fd6dae537f4933c7f9c7e3cf3c25a9421b233ed011"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app-icon/icon-fg.svg",
+   "sha256": "2500a5eb1ed3b4377a28593dd721a13284815bcdb41a1e905ec5f9207ce79054"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app-icon/mask-circle.png",
+   "sha256": "0e554b69851dbf404e8103ddd7486e5a8ca0dcc02553899b1eb8f58a8188e4db"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app-icon/mask-rounded.png",
+   "sha256": "3415223376e146ee18f66aeb8f7f2e4714a3720dd7da26ce38a207d59984142e"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app-icon/mask-squircle.png",
+   "sha256": "12990c63e026645c7a9cff676aea88c7f2ad7b70610affd5c6a655aa11a5bd67"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app-icon/s144.png",
+   "sha256": "c5e8cc20fdf87c001b502f381b8b2a8c30f34a110d81a1b33ba1e46c78731c8b"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app-icon/s192.png",
+   "sha256": "f00a70c5aac6adb33d73dbb088d13a311b0f2f2541b0c58f49214b8cc84704e6"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app-icon/s48.png",
+   "sha256": "fa4b4b86f4b7663a6b00926cf638083b07e00531ddee57c9f725373801249325"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app-icon/s512.png",
+   "sha256": "76470fee79903d352026a3a7c83f2fe59a8cba3ea2d5f90f73207736edd6957f"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app-icon/s72.png",
+   "sha256": "6c4e1698420bb545b2bc4d0390a476f06c204a08400cf385bc187ae389f713e8"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app-icon/s96.png",
+   "sha256": "2956453da5ae317ae9b668c3974351269ae614cebf729c5a94ab7782974dfc24"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app-icon/verify.html",
+   "sha256": "bffadb7397281c2bef294e808f6d8e66bd51d5b7d7add1c25e91eab7945a34e2"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app-start/app_start_all_sections.html",
+   "sha256": "0e8bad066f65e0a9d98096399948c05ebc45151a1ece5fb420635bc0f30f10dd"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app-start/app_start_design_notes.md",
+   "sha256": "dc667f36247ab88e7e0e0bb9b03c260b5c1c5f1dde83934f1f48dd09baa962ad"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app-start/app_start_stitch_source.json",
+   "sha256": "e9e29d17ffe03b9afe6357152c572a391e8b40fe4245570ef8f549ec20b60dcc"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app-start/fault.html",
+   "sha256": "4c683f9f6380a51235721314591aa60407afd6a3d393d9d1db59600268ff7c30"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app-start/fault.png",
+   "sha256": "ffb5a63c4b4cedd5d1d58966950dfcec478215491c9e6fdc43ce2b0180534a6f"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app-start/locked.html",
+   "sha256": "3d511f86d48835c1a02dc0ae79528e8c5c234a20bae478801e74b2579d9c2b8c"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app-start/locked.png",
+   "sha256": "e8c9d61f93419398353a9e34dc9945e1654a472bae87a71086773ab68ba858da"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app-start/start.html",
+   "sha256": "e4602bb550fadfb80330efab09dae22d716e3495897ffe7f0eaa0ffb20dc0989"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app-start/start.png",
+   "sha256": "ee94262351d3a45210fddfb3bd7e8177e4b9ad9dd572611c164b8147444fdabf"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app_frame/app_frame_manifest.csv",
+   "sha256": "3dc3b570e5ac2444ae03241d1fc0baf1fe3fe5e14366e30cf55347213b0334fd"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app_frame/app_frame_notes.md",
+   "sha256": "3da2b5e770da861a17b5b1578fe53b925cb7612daf0922e0846ce2c842b9f5c6"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app_frame/static_layout.html",
+   "sha256": "cf8761e6a13f0b9ce837cc5b2e61d56205ea154f8a249c30da05506e9fecafaf"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app_frame/static_layout_stitch_source.json",
+   "sha256": "86cdf1f52257ec652af40affddaa39c73791438b4dfdc9268cf8391e0c0baa00"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app_frame/top_bar.html",
+   "sha256": "d6224759518ee6444e1a90d057828c8233544b7a4b939ebca88fc33f303e115f"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/app_frame/top_bar.png",
+   "sha256": "f34763a4319ce332db5907283b35ee8d5f02edb52b48357283d8568ff319a06b"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/backup_all_sections.html",
+   "sha256": "fd003bd6efa6e043ed35e4cb58f2caed46e161547ed7ab6754ee5baefcb000c3"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/backup_design_notes.md",
+   "sha256": "9717a052fff48cf4af509d2dd6f7192576720ffd235a3d2f698e3811488cf2e2"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/backup_failed.html",
+   "sha256": "6a8ee2c0d249202d77dc78da901cd85ee2ba3055da282b41ffe756681349d9be"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/backup_failed.png",
+   "sha256": "915e1a8852985e58576229f8017d2baf6f0375b189af57619a2540e01bdc6c01"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/backup_on.html",
+   "sha256": "c487d3450b9a5707c884faeeacc23e7fdef44819a6ab3ffe1b66688692e390b6"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/backup_on.png",
+   "sha256": "a0442509cb88771dab1de6ebc64bb62a28c0804ccaf2809692a7cd549d710a42"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/backup_on_extra_lock.html",
+   "sha256": "43216678a06fae584899ca58808220766dedb95487991f137ba486ecd1ad553a"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/backup_on_extra_lock.png",
+   "sha256": "7c3443d12e3ea74547f0eb3f357545e0663a2c0b3426186f712b58adde9882f2"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/backup_running.html",
+   "sha256": "e25a4b650c6c9b36fcb229f39ca0478309ec724bffa079873eeff28490fddad3"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/backup_running.png",
+   "sha256": "58b6c9c3fd98fdbf18290f45b48032f3322d919c25771a637ec326a2455f0235"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/backup_stitch_source.json",
+   "sha256": "2fd630e141e301926698dad6927686164ad38fa686e879b75de5dc00f69882b8"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/extra_lock_reminder.html",
+   "sha256": "7b9e3d992be4752aac836b5facd94ea25b4cbb2df1568d561a8de8d5d8638d09"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/extra_lock_reminder.png",
+   "sha256": "1f567f8400071c39a55dbd9fb3f45b7d37f8ce8dc333e106add32e16e2882667"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/extra_lock_setup.html",
+   "sha256": "ce5e34c193f336dc9c6f664bd877cf41897932d7e5895580965c6e4a7dc1c46f"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/extra_lock_setup.png",
+   "sha256": "dd02bc63bf2a12111039a38afde2c6a72a62f0cd187beacf3c656564b87eb91c"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/restore_choose.html",
+   "sha256": "7724cfa1c0b3f0f0330de0ab460623084c241c487f36d16cad7059fff9ed5feb"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/restore_choose.png",
+   "sha256": "ff8dee5ac2ee9fb62f5fdafde09644a881439d4ab919e39da45884204414a90a"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/restore_done.html",
+   "sha256": "a7e8f9f3346885fc6c37861d3153f113d449624e990dc7667fda4bf0973bfa3d"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/restore_done.png",
+   "sha256": "899329dbfb1df29a0eba13fbf4dd8b215280b6174f15ec41b4214e163d033804"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/restore_none.html",
+   "sha256": "3c714b23abf7233c5d619cc63daf59839478c98c73e94ffbaed3ca849b11630e"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/restore_none.png",
+   "sha256": "45623a61db6efca10d81ca1bd41844f8f25b044afc9e35b50f736f52565e2d01"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/restore_password.html",
+   "sha256": "40004f1738a5ec39a03320017ca2bb31b43bf6acea09b95081af5fdd654f283c"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/restore_password.png",
+   "sha256": "e23f447d75a4bf7d2e95637b0ce89440aabd6948bd9fcbb2928397f0a981e84e"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/restore_question.html",
+   "sha256": "39644de7b4a418a65685e33d5a690cd11597c8222f0d21deb26956a35fb1fff5"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/restore_question.png",
+   "sha256": "3426dd1f0f79ba700d4e7b59fdf0d7f59d7891f42fab9328d9895ac5b68c25b2"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/restore_running.html",
+   "sha256": "ee67f639c13bbc4eae3e04bb4a3df4ff68dc241efeee2a53ef88f3d7056ea309"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/backup/restore_running.png",
+   "sha256": "cea4e1b1791ada4d95738138795bb862f17475cebd3cdca3a3797cca44802e16"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/dashboard/DESIGN.md",
+   "sha256": "62cb2b3ece22a41f2930325fd5065fe7a12037209310f0bbf2c56167db4f7759"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/dashboard/dashboard_all_sections.html",
+   "sha256": "b4830c39e9b413dbe4ff0ed2aa4624159279416822ca3debd911a441b2f36ba1"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/dashboard/dashboard_cashflow_tab.html",
+   "sha256": "8feec0a3bfdaa4dfbf99485c8b18913e85fb28a5451b7251df9a96c5191c080e"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/dashboard/dashboard_cashflow_tab_stitch_source.json",
+   "sha256": "e48166405a137bd7e3334e0f146f0ec0dee9808ceb536a892ca29391503821bf"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/dashboard/dashboard_manifest.csv",
+   "sha256": "12fe6023c624ca298242a4a0c9874910782cafced5537641d5a2507b301e81ed"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/dashboard/dashboard_mobile.html",
+   "sha256": "636901755ff7f2a232ec3158dc0f18bebfaec758a6cbff2fb158ad240a2c5eae"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/dashboard/dashboard_mobile_stitch_source.json",
+   "sha256": "8986f02d517516e3aa5ec5e4aa19e9786ce198c74fa59c31e012bda891cdfbff"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/dashboard/dashboard_returns_mobile.html",
+   "sha256": "a7068d33c7477526394c008523cb8b119d7b62a42fdee59bac5e8412b64058c5"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/dashboard/dashboard_returns_mobile_stitch_source.json",
+   "sha256": "8b625c90d950bfd3412397d7356997c66f375e846223360db48f7112c7c5b650"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/dashboard/dashboard_review_board_stitch_source.json",
+   "sha256": "5fc63657f03e6a3fc340ef037e0b4e57977b9b9932d9bcc3201e40778265852c"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/dashboard/feedback_fix_log.md",
+   "sha256": "c6d4ff779133e6792967faca03ed56817dbcaf67ad179807241b465261dbd37f"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/dashboard/navigation_flow.md",
+   "sha256": "f302185295a4d0c92cc02f1b4221f677fb2cb0584a3a48501c0552b50f3f98d9"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/dashboard/research_references.md",
+   "sha256": "c70520b8b0caa72bd06f3b8652acadaeaef5e2e27cc829bfdec92fa77b3a0d01"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/email-alerts/email_alerts_all_sections.html",
+   "sha256": "ce4131d7973af72022a29df075c15158177e135bd4c65af43e458d2fd063af27"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/email-alerts/email_alerts_design_notes.md",
+   "sha256": "5a4b4583f0c428fe133cf0134f728311dcb3b2c5aa285d807228da983d7fc0eb"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/email-alerts/email_alerts_stitch_source.json",
+   "sha256": "08d7109ff1a0fa43df232d6d84ccac5ff1e9c6f485133cd8a6497621f00e55da"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/email-alerts/email_connect.html",
+   "sha256": "b91028a35de4509c71151dad0358fee74655f580b9a3aad30d1ef7a551fe1be4"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/email-alerts/email_connect.png",
+   "sha256": "132def76d7ae71bf88ebc69264f65b82afef9203936f127812eb1bffd4546e06"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/email-alerts/email_failed.html",
+   "sha256": "e63842e3db35588cf9adbce10adf9a7a67db05f018b9bb1f133dc012c0f305ab"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/email-alerts/email_failed.png",
+   "sha256": "eac8ba3eaf49eaeaee6e6b77d30c6b15b3d3b75533f2f7515bcc4829a1b20397"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/email-alerts/email_on.html",
+   "sha256": "9ecf8dcd253be59067c7061521c886f396fe831b2025f76812d393fc1eb14641"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/email-alerts/email_on.png",
+   "sha256": "169ea6b546bd1603d9600e66891225d9db62945acca3798ee35601f06c9f4bc6"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/email-alerts/email_test_sent.html",
+   "sha256": "d2676e5816538c723dc11400076ccf90fc3c6591434ed7161d950f06a713210c"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/email-alerts/email_test_sent.png",
+   "sha256": "57f4edd124091431ee431b41ba8e6f4a994cf20b9af40ea07c9b1a73790704d3"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/essentials/app_components.html",
+   "sha256": "d90668f39bf0ecb62e1914ac100cad0a870575cb07d3cd9cf826ced7223e5b80"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/essentials/app_essentials.html",
+   "sha256": "527d8e9fc4f0d58081a4e845d59936e7a542851c7b9777d4a12d44a28430b77e"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/essentials/app_features.html",
+   "sha256": "ccabda7f5b4de99a4418aaa599094dca562177b8c70a81ce14ed2f671a5f2243"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/essentials/app_structure.html",
+   "sha256": "32c6d98cbf59e0147d95642552e5d86dcb541a886479533827442a1b055d9a73"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/essentials/build_fix_components.html",
+   "sha256": "3c15c6619a78042db70bb7a53000fecf536522b2f2bb59b304695cb467264092"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/essentials/component_audit.html",
+   "sha256": "5718fd26c6b2a6e615526d3fe047a7008815fdd2fcb987a09ea7e6a82b027a3a"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/essentials/components_reuse_map.html",
+   "sha256": "398e806f3f68bc8ccca23b3454c53fe08dfe19fd3fbd1c34bc006e6857d31189"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/essentials/elements_gallery.html",
+   "sha256": "920b6eaa9fc15bde11f7acc5793f852c6f7ada45fd6547cb3e592255b1bdda9c"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/essentials/mandatory_bar_visual.html",
+   "sha256": "4fe07e29c7d98cf47d9315b95e7298bd958cbdea5121e32324eaa05ea1881a6f"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/essentials/stitch_design_md_draft.md",
+   "sha256": "6ca21e4b1398ab6071283e5255618f034c250f82aa57fe8c96fafd535311af87"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/goals/goals_component_designs.html",
+   "sha256": "fe8fe536e05ef83b8d646912716745522685d479d2e06b51d11bc96fda98505a"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/goals/goals_components.html",
+   "sha256": "72f032c73a4b32fa028c89c320d6029e08d25782543fde983ac1ed573ffee917"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/goals/goals_design_notes.md",
+   "sha256": "e0eb153c991ea6902c8305e83103f6dbd92a64bd566de8eb24310b14fb03623a"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/goals/goals_feature_spec.html",
+   "sha256": "881a4acc312e996cf1197037943db74fa0ad3da912beb06cb02ef66c9bc23da3"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/goals/goals_features.html",
+   "sha256": "ff62fb52f9919da778c9f62b55b44e1980c915ee37367cf203b06e6ca6e1f5f0"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/goals/goals_manifest.csv",
+   "sha256": "9537cd8159eb6620ed1c677075937575886a55b0a78d62e98563ca4fce340dad"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/goals/goals_seven_questions.html",
+   "sha256": "68d8dc62c9673c9cd4c82b9becb5e79d930a3a9a5ba95f779754471fb6f956b6"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/goals/goals_single_page_base.html",
+   "sha256": "405f2dd6fdf4a8cc8bdf453096307d97600889868b97b4b5ea8d08ad27dda9c3"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/goals/goals_single_page_stitch_source.json",
+   "sha256": "003b18c11ee0a383f63719d09ee18b09480a65dd26c021b2385b4fa4b64fe618"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/goals/goals_stitch_source.json",
+   "sha256": "9be0a56e2a2dad9fd2bbe1ccd72da63cc656640552d0d19f9bbfefff0cddffee"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/goals/goals_theme_fjord.html",
+   "sha256": "998c07a01b7a4e1c09375cbba5a3a0ad8153c3a540a732a01deee33b86bfb32d"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/goals/goals_theme_harbor.html",
+   "sha256": "866fb436d72fa6a0191f6326b7d99d806f0ba1e4b86808dd2d742783dcc7b4f5"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/goals/goals_theme_nordic.html",
+   "sha256": "a4714d256e36208f89a241336deff8187d410c860701bf25320fd727d54bc8a7"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/goals/goals_theme_warm.html",
+   "sha256": "44f4ed785373fd2ada76c39b7d2b9eb68e6bdeb6848f2fe13bead5c8c94a34d7"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/goals/goals_traceability.html",
+   "sha256": "100e367fd36763820f75aa5bec24f59814175c7246174424f415998c89152fa3"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/page-states/dashboard_empty.html",
+   "sha256": "3d41884ff9098f7fc2984ebda2bc5de2a9d0642ed9b8e3306061f7dfd9194a73"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/page-states/dashboard_empty.png",
+   "sha256": "166626fba326390bb3ac52d15ddafa6cd5decb1e8901e065aad1b17561a7f2bf"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/page-states/dashboard_loading.html",
+   "sha256": "23e78403bbe45b45c8dd7da00c7248ab8047ddb0335c2969ac4a081348160d52"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/page-states/dashboard_loading.png",
+   "sha256": "0558bf4eeada475c0b73222d84a83710cc3de6207d3454708ebc5dd9b17b6496"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/page-states/error_strip_form.html",
+   "sha256": "5c1ca01d78dd2a923dd4a57362545183527f76da5da6b3b7ad82416ffd4d4298"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/page-states/error_strip_form.png",
+   "sha256": "8f0ca58e761516f4ffbbeb159f0c4cb86d7ce4676b7e16e54551ea3b48f4db59"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/page-states/error_strip_list.html",
+   "sha256": "f6264523eecc1a0adcee343032449e3c6ab3d44c4b57627609fcc873aa4ac81f"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/page-states/error_strip_list.png",
+   "sha256": "e2b8d99cfc43bcefbd28c2b2f0cee46eec0bde588abab6757e4f5bbf8dccd0d1"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/page-states/goal_detail_no_linked_bonds.html",
+   "sha256": "6e182887c3e68212bfe12ea2a4e9c19a17aa1effe2b2007c953280b99d708525"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/page-states/goal_detail_no_linked_bonds.png",
+   "sha256": "80260269bc9628b6153699fde32e1655279247b649aacc6fd21f1d1f6ed56970"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/page-states/goals_empty.html",
+   "sha256": "ec951321f1a8ec5bd048f579bb1678540eaf51cc0b4eb2286b3c4a8e245e52d0"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/page-states/goals_empty.png",
+   "sha256": "b08c090485a0806bd25d1a8427532be9dc34b32bcd161c6f2be6971e4a937e97"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/page-states/goals_loading.html",
+   "sha256": "13baeac0ea79c15a241da198ed7098ec953d7dfa97313b637682b2d2b718a0dc"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/page-states/goals_loading.png",
+   "sha256": "86aee6a82917e56d7bcce7cabb6169dbc6be30772ec6cf7095d1a151ea7eb6e4"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/page-states/page_states_all_sections.html",
+   "sha256": "4e6c99f7b95dc7acbbf2c681af933e5e30b04467dfe8fe66a39273da644672c4"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/page-states/page_states_design_notes.md",
+   "sha256": "ae75956b1b80682da31128a3bdcf6cff06a3b139bc7e81e4932da951f20157c1"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/page-states/page_states_stitch_source.json",
+   "sha256": "4b35699f4bca19d01bbf4d839040c7312dc404ba4d36eb7c0b43e768b09e1826"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/page-states/portfolio_empty.html",
+   "sha256": "b476b7da9a023304f66915bfcdbb3da6f77cf4a3096ace184c6bc2ca1d3c1fca"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/page-states/portfolio_empty.png",
+   "sha256": "b21ac49f93305587d20e8af80eed0bbb5753ae1a96d831b73bda5720f987b736"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/page-states/portfolio_loading.html",
+   "sha256": "0f648d328597a0afa37da7c17a5c4f026638ff164f2089650fb13120ecd430e7"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/page-states/portfolio_loading.png",
+   "sha256": "6650d89908e1d9b566f99776a079a78f6470af2a5bfb4046a3c81962a3e3dd73"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/page-states/watchlist_loading.html",
+   "sha256": "59c1caeece46ce2a910febdde6f74c59246084f17b6f96ce11a8c44ea58b1835"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/page-states/watchlist_loading.png",
+   "sha256": "15d5e382bee7a2eb7c8289b47ab0f6fef155d30e08d9f3f24d028db58fabf35e"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/payout-schedule/payout_schedule_all_sections.html",
+   "sha256": "038c3f41781332bea164a03fdece66e1cd9f030ff920c2ee9f2f49a0eed23af3"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/payout-schedule/payout_schedule_design_notes.md",
+   "sha256": "f32f05ba81321700765e68a40b1d936378ec4ca49eb6b715e0fddf9b19682f1b"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/payout-schedule/payout_schedule_stitch_source.json",
+   "sha256": "d9a5c07d2c85e7a252bffd31e0d1de319f30b79ed603b24dcc19d1798b5e7098"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/payout-schedule/schedule.html",
+   "sha256": "2ce0fd765b96902824b73a2df280289e9f0ba1b0544be694b80e8ba57ea85cf4"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/payout-schedule/schedule.png",
+   "sha256": "efdd1080673e858b64e747b3b006a37bd66f3ea817d45cc15d837bed8547fb3f"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/payout-schedule/schedule_empty.html",
+   "sha256": "7f6e0352f302b5ea0fc0170405124428f36e3f8af74e0bf56df2887d23a290d4"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/payout-schedule/schedule_empty.png",
+   "sha256": "c62034ae9844646fcda41fe2b96042dadb5e73fcf7f35e040674b778027f111f"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/payout-schedule/schedule_hidden.html",
+   "sha256": "cca048ed6e9b62b0b4162be80e82604f7b86a6935ac007b6335eedbda5643957"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/payout-schedule/schedule_hidden.png",
+   "sha256": "501a3d61308fd00048b5827345674ba7172156345e80e310d8bfb44b32c34fc0"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/portfolio/portfolio_all_sections.html",
+   "sha256": "7efd4d47e1bc7a386a307f681fcbd9b897706869fb305a4a3fec6182d320b038"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/portfolio/portfolio_components.html",
+   "sha256": "7f3bd96a9787515f68f20b68a1bcc1fb5a9d924e423e5131dd4b8a85c42ea6ba"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/portfolio/portfolio_design_notes.md",
+   "sha256": "b396243cd0ef87cf318b81af6ecd7bd38011b373abd1b8c9f2b371cb3004ead4"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/portfolio/portfolio_features.html",
+   "sha256": "8bd5646ca6decfffe1bf77c94284a0f30e1fd86f70aa80ad6b4a206cdfd9cfac"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/portfolio/portfolio_manifest.csv",
+   "sha256": "334d9fa0ed5d7af8dadc3d58be94b3423653f0eb536899a9e94c82c0b33326b2"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/portfolio/portfolio_navigation_flow.md",
+   "sha256": "05f18fa48fa0e75e10bf27831053880ec2c0e5e568af9636798f7f0be65e9661"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/portfolio/portfolio_research_references.md",
+   "sha256": "e9bca153a4da6c1fb1a339098e0dbe7d501eed869cf6b9bcaceb5d2198f241f7"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/portfolio/portfolio_review_board_stitch_source.json",
+   "sha256": "5adcf41c9f962e35c23096798140505cbddd0cceadf8d032ac303e28dd2aca56"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/search/search_all_sections.html",
+   "sha256": "9df25952358d6fe43236213b428bafd12e37c320bf7452321660c64bac6fd6b0"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/search/search_design_notes.md",
+   "sha256": "5dcd43dbdd9923d1310bd3895db876de9bfe680a30d1b7c68ba5274ff5142984"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/search/search_manifest.csv",
+   "sha256": "0150021e07fd55ebdc252b5b7b22c8797d6ddee6d9634052c656550224b9ce43"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/search/search_stitch_source.json",
+   "sha256": "5845d805112612b55026defd943a75259c69f586fff0c95639733afb366587d9"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/settings/settings_all_sections.html",
+   "sha256": "f40c312ee37b9b91f39134152b03fa38bea9359c649a943243cc142562ae3671"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/settings/settings_design_notes.md",
+   "sha256": "7cb04cfeefd1212cfdc84a64f02800047f128d2b64bc0e2e6948c4acdea9871f"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/settings/settings_manifest.csv",
+   "sha256": "484599bc607d6cccbb7001b5c95a428b215e198f19a0a0a189476b31a56938ed"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/settings/settings_stitch_source.json",
+   "sha256": "5efd2d76fd328807871462eebd6be6bc9c65970816963878467363d4688a1fc0"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/themes/theme_proposals.html",
+   "sha256": "8a84962650b27d040d4efea733d5c91b71a1ce18e476078db54c78a3abc0f46b"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/themes/theme_showcase.html",
+   "sha256": "81aecd66d10a75d0377e96f988fa7d1099c97059b00d3a275ed37865191dd01c"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/themes/theme_showcase_stitch_source.json",
+   "sha256": "2efd2fd7b2c76788c3525c49f6c63ed5dbb86ab4bcc6f831c850215088f49f25"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
+   "sha256": "dd934c7613b098bdfd1b88eaf7387908dcac0b16a76fb82896d81dc55af954ee"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/watchlist/watchlist_component_designs.html",
+   "sha256": "7f189311b81de4e036d5894080407b843563acd40836e478535817483ef50df4"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/watchlist/watchlist_components.html",
+   "sha256": "0d651721e15847c91b808222885fb9a4a26fc36c12df9173e8581251d5937cd1"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/watchlist/watchlist_components_board.html",
+   "sha256": "0a74f9fc4045464a96f2bd5a8023b03afd5231bbec6286550a7714e38a82ec8f"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/watchlist/watchlist_components_board_stitch_source.json",
+   "sha256": "d62162cbe284b847a9818dcf16c498acab12eb83993419aba8ac8c2d15ddb435"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/watchlist/watchlist_design_notes.md",
+   "sha256": "41431064f88b84c024cb484c1956159cd02dc65003bf4c80d354bb0781237049"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/watchlist/watchlist_features.html",
+   "sha256": "9fd16ca0a8207fd3b5efc1ce2f872be364d6e90ecd09806968f156a2d81e94b3"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/watchlist/watchlist_features_board.html",
+   "sha256": "fe3111af28a159b7d3af63ecbaa1f5cd12ef509e18e0b696f13d5f640dd1076b"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/watchlist/watchlist_features_board_stitch_source.json",
+   "sha256": "c5a6cc397bc340e14949b622bccce2f7e7353f86c33f3cd1ef63962367d3d481"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/watchlist/watchlist_manifest.csv",
+   "sha256": "75f23210dfde5eddbb25b446304a6f382464b72eb4739d6c124a7d512eb560fd"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/watchlist/watchlist_navigation_flow.md",
+   "sha256": "ce0e65b8e42fcff3016513a1522c28052505a66b58743986a3592e8ddf047f84"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/watchlist/watchlist_research_references.md",
+   "sha256": "2fca107fdbf9a31f05e2db35f0b1b52e734a779f640a0f6882c03f652b9e5b21"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/watchlist/watchlist_rtm.html",
+   "sha256": "8bc52320575f44f44b2280ed4a51ceff0c89d32ed5c6ca7175ee603fad7b48e4"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/watchlist/watchlist_seven_questions.html",
+   "sha256": "518af079fcf5195701498bc3d10f4e64c2825fff591a3a5d917353017bf2ad22"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/watchlist/watchlist_stitch_source.json",
+   "sha256": "7cfd074b76e278f1cff5d2c61f4ea065a8c975721a4428ec908f3017420be5ed"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/watchlist/watchlist_themes_board.html",
+   "sha256": "21d01cc11e22bd1e953df677c506fefa97a905c9a5417785a953b33280607fdc"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/watchlist/watchlist_themes_board_stitch_source.json",
+   "sha256": "627d4753e2972246cc2cb96ac9cdd1fa10354d6d732aa568611784de1570c770"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/watchlist/watchlist_first_page.html",
+   "sha256": "858b4c80dc8f45698d0314683c04f0e87776361219061c776d8a95ed22e1c041"
+  },
+  {
+   "path": "design/frontend/stitch/confirmed/watchlist/watchlist_first_page.png",
+   "sha256": "7aa518cacc3bcb3a2646b6372996cec4155e8c947eb3ffed8e03f4586d18f1b7"
+  }
+ ],
+ "waivers": [
+  {
+   "item": "open Developer answers in docs/planning/front-end-gaps-report.html (FE-S-01, 11, 12, 13, 17–23; FE-D-01, 07, 10–13)",
+   "owner": "the Developer",
+   "reason": "each needs the Developer's decision; the build follows the written rules until then",
+   "expiry": "before step 6.2"
+  },
+  {
+   "item": "before implementation: FE-D-06 a seal on the locked files (waiting)",
+   "owner": "the Developer",
+   "reason": "the Developer seals the files after the checks",
+   "expiry": "before implementation"
+  },
+  {
+   "item": "on hold: FE-S-07 two Watchlist menu items that lead nowhere yet; FE-B-01 larger touch areas for small buttons",
+   "owner": "the Developer",
+   "reason": "held by the Developer's decision",
+   "expiry": "before step 6.2"
+  },
+  {
+   "item": "open builder notes FE-B-03 … FE-B-11 (process death in the background, own icons and shades, one error message, detail of every part, small behaviour rules, board notes, inside-app rules incl. immutable models, dependency injection and the generated client, page speed rules, help tools)",
+   "owner": "the Developer (decides); the builder follows the proposals",
+   "reason": "rules for the builder, no screen change; proposals written in the gaps report",
+   "expiry": "before step 6.2"
+  },
+  {
+   "item": "no clickable prototype; the owner reviewed the static boards (S3-L2-4.2)",
+   "owner": "the Developer",
+   "reason": "one user who approved every board; the first hands-on round is owner acceptance L6",
+   "expiry": "at owner acceptance of the first release"
+  },
+  {
+   "item": "board words that differ from the glossary (S2-L1-1.7, for example '12-digit ISIN' on Search)",
+   "owner": "the Developer",
+   "reason": "the boards are locked; the build uses the glossary words in screen-texts.proposed.json (CR-API-06)",
+   "expiry": "next design version"
+  },
+  {
+   "item": "design tokens are a proposal (FE-D-01): docs/reviews/fe-design/tokens.proposed.json is not in force until the Developer says yes; two values are chosen and drawn nowhere (FE-S-11 smallest text 11, FE-S-12 field border)",
+   "owner": "the Developer",
+   "reason": "no design/frontend/tokens.json exists yet",
+   "expiry": "before step 6.2"
+  }
+ ],
+ "open_risks": "the 14 gaps of the front-end checklist batches 1–12 (gap verdicts), each with its proposal in the gaps report",
+ "change_control": {
+  "path": "a change after the lock is a written request in the gaps report or a decision record, with its impact and the Developer's approval",
+  "classes": "copy and token changes: both auditors check the changed items, then the Developer approves; a new page, pattern or flow: both auditors re-audit the affected checklist subtabs, then the Developer approves (AGENTS.md dual-auditor rule)",
+  "new_version": "each approved change re-exports the board, raises this record's version and gets a new release tag",
+  "drift_check": "built screens are compared with the locked boards during the build (golden files, Test Plan §9.11)",
+  "reopen": "a failed owner usability round, a new platform, a legal change, or a new Android design requirement"
+ },
+ "signers": {
+  "design lead, front-end lead, content designer, accessibility reviewer, product owner": "Adi-Mudi, the Developer (one person) — PROVISIONAL, recorded by Claude under the Developer's delegation; final signature at step 6.2",
+  "reviewers": "AGY and OpenCode (front-end batches 1–13)"
+ },
+ "rules": [
+  "design/frontend/stitch/confirmed/ and design/frontend/ are read-only; any change without a new record fails tools/versioning/check_locks.py."
+ ],
+ "changes": [
+  {
+   "version": "1.1.0",
+   "date": "2026-12-20",
+   "change": "added: the app icon (design/frontend/stitch/confirmed/app-icon/), the start, locked and fault screens (app-start/) and the complete payout schedule (payout-schedule/) and the empty, loading and error pages (page-states/), the Google Drive backup pages (backup/) and the email alert pages (email-alerts/). INDEX.json got six entries. The small label above the Goals board now says that the Developer confirmed it (FE-D-07); the Goals screens are the same. The shared parts list is approved (FE-D-11). Old folder links in design/frontend corrected (FE-D-13) and ten texts of the copy deck marked as removed (FE-S-13). The navigation list says when Add Bond refuses a bond (company rule DBC-01); no page or route changed. No other file of version 1.0.0 changed. The app name is \"DK Bond Alert\"; the older boards still show the old name and are not edited. Waivers FE-D-08, FE-S-08 and FE-S-09 are closed.",
+   "request": "FE-D-07, FE-D-08, FE-D-11, FE-D-13, FE-S-01, FE-S-08, FE-S-09 and FE-S-13, FE-S-19 and FE-S-24 in docs/reviews/fe-design/developer-list.json",
+   "approved_by": "the Developer, 2026-12-20; the audit by AGY and OpenCode is still to be done"
+  },
+  {
+   "version": "1.2.0",
+   "date": "2026-12-25",
+   "change": "added: the upgrade of the top bar of every page (app_frame/top_bar.html and its picture): glass name with moving letters, search icon, signs on the sync icon, no avatar. INDEX.json, STITCH_LOCK_REGISTRY.json and design/frontend/CHANGELOG.md got one entry each. From this version guard G-002 protects the files, not the folder: a new design may be added beside the old ones and must be listed here. The shared parts list names the new parts and takes the avatar out. No older board changed; for the top bar the new board wins.",
+   "request": "FE-D-15 in docs/reviews/fe-design/developer-list.json",
+   "approved_by": "the Developer, 2026-12-25: \"Top bar: final design 6 - locked, all good\""
+  },
+  {
+   "version": "1.3.0",
+   "date": "2026-12-26",
+   "change": "added: how Watchlist opens (watchlist/watchlist_first_page.html and its picture): the ledger first, without form and tabs; the plus button opens the form with both tabs, which stay. INDEX.json, STITCH_LOCK_REGISTRY.json and design/frontend/CHANGELOG.md got one entry each. No older board changed; for the tabs and the plus button of Watchlist the new board wins.",
+   "request": "FE-D-16 in docs/reviews/fe-design/developer-list.json",
+   "approved_by": "the Developer, 2026-12-26: \"yes\" to the picture \"Try it here\""
+  }
+ ]
+}
