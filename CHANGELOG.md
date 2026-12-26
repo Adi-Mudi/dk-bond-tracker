@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.7.1] - 2026-12-26 — 2.7.1+feat-008-is-done-approved
+
+### Changed
+
+- watchlist: FEAT-008 is done, approved on the phone (75d254e0)
+- tools: tools kit 2.5.806, helper agents in visible terminals (d8d9ef31)
+
 ## [2.7.0] - 2026-12-26 — 2.7.0+feat-008-ledger-first-the-form
 
 ### Added
