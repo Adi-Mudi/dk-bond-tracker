@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.7.6] - 2026-12-26 — 2.7.6+feat-240-a-warning
+
+### Changed
+
+- design: FEAT-240 a warning for a bond that already ended (b5877063)
+
 ## [2.7.5] - 2026-12-26 — 2.7.5+the-folder-check-leaves-the-real
 
 ### Fixed
