@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'feat009_fetch_test.dart' show found;
 import 'feat009_risk_test.dart' show box, inBox, show;
 
 /// A fact is shown, never typed: no field to type in stands inside its box.
@@ -27,5 +28,6 @@ void main() {
       );
     }
     expect(find.byType(EditableText), findsOne);
+    expect(find.text(found), findsOne);
   });
 }
