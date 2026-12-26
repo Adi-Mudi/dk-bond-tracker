@@ -14,3 +14,4 @@ Append-only · newest last.
 | 2026-12-26 | Watchlist first page added as design/frontend/stitch/confirmed/watchlist/watchlist_first_page.html: the ledger opens first, the tabs come with the plus button; no older board changed | FE-D-16 · the Developer 2026-12-26 |
 | 2026-12-26 | Edit icon added as design/frontend/stitch/confirmed/watchlist/watchlist_edit_icon.html: a pencil on every box with a fetched fact; no older board changed | FE-D-17 · the Developer 2026-12-26 |
 | 2026-12-26 | Final add form added as design/frontend/stitch/confirmed/watchlist/watchlist_final_add_form.html: the lines under Rating (lowered, raised, differ, agree) and No end date; no older board changed | FE-D-18 · the Developer 2026-12-26 |
+| 2026-12-26 | Ended bond added as design/frontend/stitch/confirmed/watchlist/watchlist_ended_bond.html: a risk sign and a message at the top, the date in red; no older board changed | FE-D-20 · the Developer 2026-12-26 |
