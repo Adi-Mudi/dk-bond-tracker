@@ -50,23 +50,27 @@ class _OwnerFieldState extends State<OwnerField> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.typed.focus.addListener(_stay);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _leaving?.cancel();
+    widget.typed.focus.removeListener(_stay);
+    _stay();
     super.dispose();
   }
+
+  void _stay() => _leaving?.cancel();
 
   @override
   void didChangeMetrics() {
     final open = View.of(context).viewInsets.bottom > 0;
     final closed = _keyboardOpen && !open;
     _keyboardOpen = open;
-    if (open) _leaving?.cancel();
+    if (open) _stay();
     if (closed && widget.typed.focus.hasFocus) {
-      _leaving?.cancel();
+      _stay();
       _leaving = Timer(_turning, widget.typed.focus.unfocus);
     }
   }
@@ -89,6 +93,7 @@ class _OwnerFieldState extends State<OwnerField> with WidgetsBindingObserver {
         commas: widget.commas,
         masked: widget.masked,
         roomBelow: widget.roomBelow,
+        onTap: _stay,
       ),
     ],
   );

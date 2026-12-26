@@ -22,6 +22,7 @@ class AppTextField extends StatelessWidget {
     this.hint,
     this.keyboard,
     this.action,
+    this.onTap,
     this.onChanged,
     this.onSubmitted,
     this.onClear,
@@ -45,6 +46,7 @@ class AppTextField extends StatelessWidget {
   final String? hint;
   final TextInputType? keyboard;
   final TextInputAction? action;
+  final VoidCallback? onTap;
   final VoidCallback? onChanged;
   final VoidCallback? onSubmitted;
   final VoidCallback? onClear;
@@ -103,6 +105,7 @@ class AppTextField extends StatelessWidget {
     controller: controller,
     cursorColor: _line,
     focusNode: focus,
+    onTap: onTap,
     onChanged: (_) => onChanged?.call(),
     onSubmitted: (_) => onSubmitted?.call(),
     keyboardType: keyboard,
