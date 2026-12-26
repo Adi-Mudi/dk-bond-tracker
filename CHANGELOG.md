@@ -4,6 +4,24 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.8.2] - 2026-12-26 — 2.8.2+feat-240-plans-wait-for-their
+
+### Changed
+
+- watchlist: FEAT-240 plans wait for their code, CR-030 (9f496e9e)
+- specs: FEAT-237 and FEAT-240 plans, new build order (d72c512f)
+- watchlist: FEAT-237 and FEAT-240 repairs of audit E35 (d97c0741)
+- watchlist: FEAT-237 and FEAT-240 pass 2 of the plans (0febbe2d)
+- watchlist: FEAT-240 first plan, FEAT-237 plan 0.3.0 (3427e844)
+- sync: FEAT-237 plan 0.2.0, review 1 repaired (0fe7a9e0)
+- sync: FEAT-237 first plan of the fetch merge (c3a7986f)
+
+## [2.8.1] - 2026-12-26 — 2.8.1+agy-audits-first-kimi-last
+
+### Changed
+
+- agents: AGY audits first, Kimi last and in a new session (07a26a2d)
+
 ## [2.8.0] - 2026-12-26 — 2.8.0+feat-020-a-cleaner-form-after
 
 ### Added

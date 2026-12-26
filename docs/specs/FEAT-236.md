@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-236 First start |
-| Spec version | 0.11.0 |
+| Spec version | 0.11.1 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the engine, when the app starts and finds no database of its own (trigger: the first start after an install or after the update over the old app), I want to create the starting rows and bring over every row of the old app, so that the owner opens the new app with the bonds, payments and goals the old app held. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; OpenCode, Kimi and AGY review |
 | Outline approval | PROVISIONAL — Claude for the Developer (delegation of 2026-12-17), 2026-12-22; the Developer signs at the end |
 | Reviewer | pending — OpenCode, Kimi and AGY (independent auditors, not the author), step 7 audit |
-| Content hash | 509f197d7de123ccba70c4b5809a7ca090cc0560e5ad3eeff1203dd0ec16c5e1 |
+| Content hash | 64dd09b2c06baa30b70dc94058b0f5c929057559af269c7cd2dc9a6d0c3c0d13 |
 
 ## 1. Goal and non-goals
 
@@ -167,7 +167,7 @@ The rules live once in the global catalog (`design/db/coverage/business-rules.cs
 | `app_settings` C | `autoFetchConsent`, `autoFetchSync`, `checkExtraLock`, `createBackup`, `disconnectDrive`, `disconnectGmail`, `dismissAlert`, `getAbout`, `getAlerts`, `getBond`, `getDashboard`, `getGoals`, `getPrefs`, `listBackups`, `oauthCallback`, `removeExtraLock`, `restoreBackup`, `setExtraLock`, `startDriveConnect`, `startGmailConnect`, `testEmailAlert`, `triggerSync`, `updatePrefs` |
 | `update_check` C | `checkUpdates`, `disconnectGmail`, `dismissUpdate`, `getAbout`, `oauthCallback`, `retryFeedback`, `sendFeedback`, `startGmailConnect` |
 | `issuer_company` C | `applyLookup`, `createBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getWatchMonths`, `lookupIsin`, `moveBond`, `searchEntities` |
-| `bond_instrument` C | `applyLookup`, `createBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getWatchMonths`, `lookupIsin`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync`, `updateBond` |
+| `bond_instrument` C | `applyLookup`, `createBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getWatchMonths`, `lookupIsin`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync` |
 | `goal` C | `archiveGoal`, `createGoal`, `getBondFacts`, `getGoalDetail`, `getGoals`, `moveBond`, `searchEntities`, `updateGoal` |
 | `bond_position` C | `createBond`, `deleteWatchBond`, `getBondFacts`, `getBondHistory`, `getBonds`, `getDashboard`, `getGoalDetail`, `getGoals`, `getWatchMonths`, `lookupIsin`, `moveBond`, `searchEntities`, `updateBond` |
 | `watchlist_entry` C | `createBond`, `deleteWatchBond`, `getBondFacts`, `getBonds`, `getDashboard`, `getWatchMonths`, `lookupIsin`, `moveBond`, `searchEntities` |
@@ -548,6 +548,7 @@ All three hold, so no deprecation window is needed.
   7. 0.9.0 · 2026-12-22 · approved with conditions (§10), PROVISIONAL; handoff lines closed with the verdict; readiness line; lock record v0.9.0.
   8. 0.10.0 · 2026-12-23 · code audit S1013 (AGY, Kimi): every number the import reads is checked (face value, coupon, expected yield, a goal's monthly amount, a paid payment), so an unreadable value leaves only its row with an Alert and never stops the start; the Alert copy gains those reasons and a goal's own reasons (§2); the new file is made at the newest schema of the release, which is the v001 of legacy import §2 step 3 while v001 is the only version; approved PROVISIONAL again after the round 2 review of the changed line; lock record v0.10.0.
   9. 0.11.0 · 2026-12-26 · FEAT-240 Edit a fetched value is in the feature inventory: only the dependency table of §4 changes; no criterion and no test case changes; lock record `docs/planning/locks/FEAT-236-v0.11.0.json`.
+  10. 0.11.1 · 2026-12-26 · FEAT-240 has no contract link until it is built: only the dependency table of §4 changes; no criterion and no test case changes; lock record `docs/planning/locks/FEAT-236-v0.11.1.json`.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 
