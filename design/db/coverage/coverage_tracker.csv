@@ -22,24 +22,24 @@ DBC-20,"Value lists (status, payout type, payout cycle and every other enum of t
 DBC-21,"Database names SHALL follow the industry standard: lowercase snake_case, singular tables, ",all tables (naming),n/a,done,done,done,Developer (data owner),2026-12-10
 DBC-22,"Watchlist entries SHALL be deleted only by the human, through the confirmed guarded Remove","bond_position, watchlist_entry, change_log",done,done,done,done,Developer (data owner),2026-12-10
 DBC-23,Holdings SHALL be permanent; a holding ends only by maturity redemption or early exit.,holding,done,done,done,done,Developer (data owner),2026-12-10
-DBC-24,Entered data SHALL never be edited; an empty field (e.g. goal) MAY be filled once and then,"bond_position, holding, change_log",done,done,done,done,Developer (data owner),2026-12-10
+DBC-24,"Everything the owner entered on the Watchlist CAN be changed and deleted by the owner, als","bond_position, holding, change_log",done,done,done,done,Developer (data owner),2026-12-10
 DBC-25,A monthly payment SHALL store only what the user CONFIRMS in the Payment Edit sheet (PF-E1,monthly_payment,done,done,done,done,Developer (data owner),2026-12-10
 DBC-26,The 'TDS applied' flag SHALL NOT be stored: the 10%/0% toggle is shown ON exactly when the,monthly_payment / v_payment,done,done,done,done,Developer (data owner),2026-12-10
 DBC-27,The suggested payout per cycle (Scheduled Gross / Expected Net hint) SHALL be calculated f,bond_instrument (engine calc),done,done,done,done,Developer (data owner),2026-12-10
-DBC-28,"Official bond facts (face value, coupon rate, interest frequency, maturity date, rating, l",bond_instrument,done,done,done,done,Developer (data owner),2026-12-10
+DBC-28,"The website's value of a bond fact (company, face value, coupon rate, interest frequency, ",bond_instrument,done,done,done,done,Developer (data owner),2026-12-10
 DBC-29,"Holding status SHALL be one of four states on every page: Danger, Maturing, On-going, Matu","holding, monthly_payment (engine calc)",done,done,done,done,Developer (data owner),2026-12-10
 DBC-30,Alert severity SHALL be recorded when the alert is raised and never rewritten later (histo,alert.severity,done,done,done,done,Developer (data owner),2026-12-10
 DBC-31,"Calculated values SHALL NOT be stored: goal target amount, total months, saved amount, hea","v_payment, v_bond_position (nothing stored)",done,done,done,done,Developer (data owner),2026-12-10
 DBC-32,A merged bond record (Bond Instrument) SHALL be kept permanently for every ISIN that has b,bond_instrument,done,done,done,done,Developer (data owner),2026-12-10
 DBC-33,Purchased quantity SHALL be a whole number of units (Indian bonds/NCDs are held and traded,"holding.quantity, bond_position.planned_quantity",done,done,done,done,Developer (data owner),2026-12-10
-DBC-34,Interest credit day SHALL have two sources: (1) the OFFICIAL credit day scraped from the w,"bond_instrument.credit_day, holding.credit_day",done,done,done,done,Developer (data owner),2026-12-10
+DBC-34,Interest credit day SHALL have three sources: (1) the OFFICIAL credit day scraped from the,"bond_instrument.credit_day, holding.credit_day",done,done,done,done,Developer (data owner),2026-12-10
 DBC-35,Watchlist Target Parameters SHALL store Target Invested and Planned Quantity (whole units),"bond_position.planned_amount_minor, planned_quantity",done,done,done,done,Developer (data owner),2026-12-10
 DBC-36,Clear all alerts SHALL keep the alert rows and store one cleared-at time in App Settings; ,"app_settings.alerts_cleared_at, alert",done,done,done,done,Developer (data owner),2026-12-10
 DBC-37,A FINAL EXIT SHALL count only when a payment row of type Maturity redemption or Early exit,"monthly_payment, v_bond_position",done,done,done,done,Developer (data owner),2026-12-10
 DBC-38,"When an Early exit is recorded, the remaining UNRECORDED schedule rows after the exit mont",monthly_payment (B16),done,done,done,done,Developer (data owner),2026-12-10
 DBC-39,A failed or empty fetch (Offline / Not Found) SHALL NEVER block Save to Watchlist: the bon,"issuer_company, bond_instrument",done,done,done,done,Developer (data owner),2026-12-10
 DBC-40,"A recorded payment SHALL be one of two complete sets: a REGULAR payment (received amount, ",monthly_payment (B8),done,done,done,done,Developer (data owner),2026-12-10
-DBC-41,"When sources disagree on a bond's rating, the disagreeing rating SHALL be stored with the ","bond_instrument.dissenting_rating, alert UNIQUE",done,done,done,done,Developer (data owner),2026-12-10
+DBC-41,"The latest rating of every agency SHALL be stored with the bond at fetch merge, with its d","bond_instrument.dissenting_rating, alert UNIQUE",done,done,done,done,Developer (data owner),2026-12-10
 DBC-42,"The database SHALL be one file, bonds.db, in the app's private internal storage (never sha",file bonds.db (P5),n/a,done,done,done,Developer (data owner),2026-12-10
 DBC-43,"Deleting data SHALL physically overwrite it (SQLite secure_delete ON), and the engine SHAL",PRAGMA secure_delete / WAL checkpoint (P5),n/a,done,done,done,Developer (data owner),2026-12-10
 DBC-44,A Google Drive backup SHALL be a consistent snapshot (SQLite online backup) with a SHA-256,backup / restore (P5 §6),n/a,done,done,done,Developer (data owner),2026-12-10

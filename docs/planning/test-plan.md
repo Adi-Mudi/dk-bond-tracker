@@ -15,8 +15,8 @@ This is the one test plan of the product. There is no separate company test poli
 
 | Input | Where | State |
 |---|---|---|
-| Requirements and acceptance criteria | `docs/planning/` PRD 1.6.0 (283 requirements, 325 criteria), core data rules DBC (48 rules, 53 criteria) | draft, audited in step 4.2 |
-| Traceability | RTM 1.6.0: 331 rows, one test case each. **313 belong to version 1**, the others to a later version, 4 are on hold, 3 are replaced by newer rules | in use |
+| Requirements and acceptance criteria | `docs/planning/` PRD 1.6.0 (287 requirements, 354 criteria), core data rules DBC (48 rules, 71 criteria) | draft, audited in step 4.2 |
+| Traceability | RTM 1.6.0: 335 rows, one test case each. **321 belong to version 1**, the others to a later version, 4 are on hold, 3 are replaced by newer rules | in use |
 | Features | `docs/planning/feature-inventory.html` (226, and 4 proposed) | in use |
 | Quality targets | `design/nfr/nfr-design.json` (34 records with check and level) | locked, provisional |
 | Security requirements | `design/security/security-design.json` (SEC-01 to SEC-20), `threat-model.json`, `risks.json` | locked, provisional |
@@ -65,7 +65,7 @@ This is the one test plan of the product. There is no separate company test poli
 |---|---|---|
 | Developer | result of every automated run | on every pull request |
 | Developer | one-page test report | before every release |
-| AGY, OpenCode | results of high-risk areas | before every release that changes them |
+| AGY, then Kimi | results of high-risk areas | before every release that changes them |
 
 ## 3. Objectives
 
@@ -121,6 +121,7 @@ Impact 5 = money data lost or wrong for ever · 4 = app unusable or data seen by
 | TR-07 | Wrong facts are taken from a source page that changed (ARCH-R-05 scores the missing page, 8; this row the wrong value) | 4 | 3 | 12 medium | ARCH-R-05, DS-03, DS-06 | lookup, sync |
 | TR-08 | A missed payment or a lower rating is not shown | 2 | 4 | 8 medium | DBC-29, DBC-30, ARCH-R-10, WL-C24 to WL-C26 | alerts, status, Add Bond |
 | TR-16 | A website goes silent, asks for a login or changes, and nobody sees it | 4 | 4 | **16 high** | DS-07, FEAT-009 XC-15, XC-38 to XC-40 | lookup |
+| TR-17 | An own value of the owner hides a danger, or an old value looks new | 3 | 4 | 12 medium | DBC-28, WL-C24, WL-C30, WL-C32 | Add Bond, Edit target |
 | TR-09 | Another app or a web page on the phone uses the engine | 1 | 4 | 4 low, **treated as medium** | T-02, T-03, HO-SEC-01, SEC-15 | engine access |
 | TR-10 | Pages become slow with 500 bonds and 10,000 payments | 2 | 3 | 6 low | NFR-CAP-001, NFR-CAP-003 | lists, totals |
 | TR-11 | The app cannot be used with a screen reader or with large text | 3 | 3 | 9 medium | AF-A12, AF-A13 | all pages |
@@ -135,7 +136,7 @@ TR-02 and TR-03 are treated as high although their score is lower: their result 
 
 | ID | Risk | L | I | Score | What is done |
 |---|---|---|---|---|---|
-| TP-01 | One person builds, tests and approves (ARCH-R-08) | 2 | 4 | 8 medium, **treated as high** | AGY and OpenCode check high-risk results; the Developer signs |
+| TP-01 | One person builds, tests and approves (ARCH-R-08) | 2 | 4 | 8 medium, **treated as high** | AGY and then Kimi check high-risk results; the Developer signs |
 | TP-02 | The reference phone is not chosen | 3 | 3 | 9 medium | choose it before the first engine test on a phone (HO-NFR-04) |
 | TP-03 | Screens are missing or not decided when their tests are written | 3 | 3 | 9 medium | close the front-end gaps report before the build |
 | TP-04 | The measured build cannot be read | 3 | 2 | 6 low | decide OD-OBS-1 at the final signature |
@@ -214,7 +215,7 @@ One tool per level, decided in `docs/adr/0003-test-tools.md`: pytest and flutter
 
 | Check | Pass rule |
 |---|---|
-| Code review | every pull request is read once before it is merged; high-risk areas also by AGY or OpenCode |
+| Code review | every pull request is read once before it is merged; high-risk areas also by AGY or Kimi |
 | ruff, flutter analyze | 0 errors, 0 warnings |
 | import-linter and layer guard | 0 forbidden imports between layers or features |
 | Contract lint (Spectral, oasdiff) | 0 errors; no breaking change without a changelog line |
@@ -225,7 +226,7 @@ Before a tool's result counts, it runs once on a planted fault and must fail: a 
 
 ### 7.5 Who checks high-risk work
 
-Every test of a high-risk area (TR-01, TR-02, TR-03, TP-01) is read by AGY or OpenCode before its feature is closed. The writer of a test never closes its review.
+Every test of a high-risk area (TR-01, TR-02, TR-03, TP-01) is read by AGY or Kimi before its feature is closed. The writer of a test never closes its review.
 
 ## 8. Coverage and how tests are designed
 
@@ -307,15 +308,30 @@ ID, requirement, preconditions, inputs, steps, expected result, priority (P1 to 
 |---|---|---|
 | Each of the 17 engines alone | saved real answers: every kind of bond, an unknown bond, a changed page, a fault (`apps/backend/tests/test_feat009_*.py`, `test_feat237_*.py`) | every commit |
 | All engines together | one website after the other fails with 8 kinds of fault; the others still answer | every commit |
-| Ratings | newest rating, low rating wins, old rating of a seller never hides it, "Agencies differ", "Not known", "Unrated", a withdrawn or suspended rating never shows | every commit |
+| Ratings | newest rating, low rating wins, old rating of a seller never hides it, "Agencies differ", "Not known", "Unrated", a withdrawn or suspended rating never shows; each agency only against itself: raised, lowered by any step, ended and rated again (WL-C26, WL-C31, DBC-29) | every commit |
 | Random texts | 400 random texts for each reader of website texts | every commit |
 | Code broken on purpose | each new rule is broken once by a script; a test must fail | with each new rule |
 | Every real website | `make live-test`; one website: `make source-check SOURCE=<name>`. A website without data fails the run and names its repair guide | by hand: before each release and when a website fails |
 | CDSL and CRISIL | `make live-test PERSON=1`, started by a person, because both refuse AI assistants | as above |
-| The form | widget tests of WL-C15 to WL-C29; the app with the real engine and saved answers | every commit |
+| The form | widget tests of WL-C5 to WL-C32: own values, "No end date", "Already ended", limits, commas, broker names, Hide amounts; the app with the real engine and saved answers | every commit |
 | The phone | real bonds in the separate test app; then the newest real app is installed | before each hand-over |
 
 Test cases: TC-1 to TC-174 in `docs/specs/FEAT-009.md` §8. On hold by the Developer: the walk with TalkBack (TC-30, issue #504).
+
+### 9.1a Own values and stored facts (FEAT-237, FEAT-240, added 2026-12-26)
+
+| Test | How | When |
+|---|---|---|
+| The owner's values are safe | a Fetch with other values for every fact changes no own value (DS-10, DBC-28) | every commit |
+| Warnings stay | a better own value never removes a sign, in every combination of website and own value (WL-C24) | every commit |
+| Old data is named | a Fetch without some values: the line names each shown saved value in the order of the form, and no other (WL-C32) | every commit |
+| Watched and bought | every field can be changed and emptied while the bond is watched, and is refused after the Move (DBC-24, DBC-35, WL-F2) | every commit |
+| One broker, three names | old entries at "Zerodha" and "Kite" keep their names; the same ISIN at another writing is refused (DBC-01) | every commit |
+| The day a bond ends | Save on the day before, on the day and on the day after the maturity date, by the day in India (WL-C14) | every commit |
+| Upgrade to database version 3 | every row and value kept; the safety copy still exists after a Remove and a restart (DBC-22) | every commit |
+| Time to store a Fetch | 500 bonds on the phone: at most 300 ms at p95 (DS-12) | by hand: before each release |
+
+These tests come with the code of FEAT-237, FEAT-240, FEAT-021 and FEAT-035.
 
 ### 9.2 The top bar of every page (FEAT-001, added 2026-12-25)
 
@@ -385,7 +401,7 @@ The feature has approved requirements with numbered criteria, its screens are de
 |---|---|
 | Writes tests | the builder (Claude), from the criteria |
 | Runs tests | CI; on the phone, the Developer |
-| Reviews high-risk tests | AGY and OpenCode |
+| Reviews high-risk tests | AGY first, Kimi last |
 | Approves the release gate | the Developer, with date |
 
 One person holds several roles; each role is named and nobody approves their own gate silently. Skills needed: pytest, Flutter tests, TalkBack and Schemathesis. No hiring; the builder learns what is missing.

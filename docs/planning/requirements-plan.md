@@ -8,7 +8,7 @@
 
 ## 1. Scope
 
-All requirements of version 1 of the Android app with its embedded engine: 283 product requirements in `docs/planning/dk_bond_tracker_global_prd_20261130.json` (PRD 1.6.0) and 48 core data rules in `docs/planning/db_claude_core_rules_psrs_20261209.json`. Together they are the 331 rows of the traceability list (RTM 1.6.0; WL-D9 and PF-E10 added 2026-12-19 from the Developer's front-end answers FE-S-10 and FE-S-15; WL-C15 to WL-C28 and DS-07 added 2026-12-25 from FEAT-009). Not in scope: a server, a web app, other users (`problem.md`).
+All requirements of version 1 of the Android app with its embedded engine: 287 product requirements in `docs/planning/dk_bond_tracker_global_prd_20261130.json` (PRD 1.6.0) and 48 core data rules in `docs/planning/db_claude_core_rules_psrs_20261209.json`. Together they are the 335 rows of the traceability list (RTM 1.6.0; WL-D9 and PF-E10 added 2026-12-19 from the Developer's front-end answers FE-S-10 and FE-S-15; WL-C15 to WL-C28 and DS-07 added 2026-12-25 from FEAT-009). Not in scope: a server, a web app, other users (`problem.md`).
 
 ## 2. Order of the work
 
@@ -75,7 +75,7 @@ System requirements use the word SHALL with one obligation each (EARS style: "Wh
 
 MoSCoW, set from the phase and status in the RTM. Version 1 (phase MVP, or the version-1 part of a split requirement) = **Must**; v1.1 = **Could**; on hold or coming soon = **Won't this time**; a replaced requirement (status superseded) has no priority (`none (superseded)`) because it is not built.
 
-**Difference from the checklist:** it caps Must at about 60 % of the effort. Here 313 of 331 requirements are version 1. Version 1 is the owner's smallest useful app, so the cap is not met. Whether some version-1 requirements should become Should is a question for the owner (open-questions OQ-02).
+**Difference from the checklist:** it caps Must at about 60 % of the effort. Here 321 of 335 requirements are version 1. Version 1 is the owner's smallest useful app, so the cap is not met. Whether some version-1 requirements should become Should is a question for the owner (open-questions OQ-02).
 
 ## 8. Verification methods
 
@@ -103,11 +103,11 @@ Besides its method, every requirement has its test case (TC-…) in the PRD, run
 
 | Kind | Writes | Reviews | Approves | Informed |
 |---|---|---|---|---|
-| Business needs, product requirements | Claude, from the owner's rulings and the locked boards | AGY and OpenCode | the Developer | — (one person) |
-| Business rules (DBC) | Claude (database lane) | AGY and OpenCode | the Developer as data owner | back-end and front-end designs through change requests |
-| Non-functional, security, interface | Claude (their design stage) | AGY and OpenCode; AGY also as security reviewer | the Developer | the Test Plan and the RTM |
-| Design constraints | Claude (checklist 05) | AGY and OpenCode | the Developer | all designs |
-| Features, components, outside interfaces | Claude (feature inventory, component inventory, third-party contract) | AGY and OpenCode | the Developer | the RTM and the feature map |
+| Business needs, product requirements | Claude, from the owner's rulings and the locked boards | AGY, then Kimi | the Developer | — (one person) |
+| Business rules (DBC) | Claude (database lane) | AGY, then Kimi | the Developer as data owner | back-end and front-end designs through change requests |
+| Non-functional, security, interface | Claude (their design stage) | AGY, then Kimi; AGY also as security reviewer | the Developer | the Test Plan and the RTM |
+| Design constraints | Claude (checklist 05) | AGY, then Kimi | the Developer | all designs |
+| Features, components, outside interfaces | Claude (feature inventory, component inventory, third-party contract) | AGY, then Kimi | the Developer | the RTM and the feature map |
 
 **Reviews by area.** Security, non-functional (performance, accessibility, legal), observability (operations) and integration were each written and audited by AGY and OpenCode in their own design stage. Privacy, legal and support are self-assessed by the Developer: there is no other person, and no support desk (the Developer is builder, operator and only user; `design/backend/output-gate/output-gate.json`, support handover). The product requirements that touch these areas (hidden amounts, consent, accessibility of each page) are reviewed now, in step 4.2, and through the open front-end points (open-questions OQ-03).
 
@@ -117,7 +117,7 @@ Besides its method, every requirement has its test case (TC-…) in the PRD, run
 ## 11. Tools, reviews, baseline, time-box
 
 - **Tools:** JSON documents in this repository, with GitHub pull requests and issues (`docs/adr/0004-requirements-tool.md`).
-- **Reviews:** every change is audited by AGY and OpenCode in batches; the owner rules on findings that change scope.
+- **Reviews:** every change is audited by AGY first and by Kimi last, in a new session each time (OpenCode until 2026-12-22); the owner rules on findings that change scope.
 - **AI-written requirements:** the existing 308 were drafted with AI help and approved by the owner document by document (status accepted; `approval_record` of the core data rules). They are **not yet marked one by one**. From now on, a requirement that Claude writes or changes gets `drafted_by: Claude` and stays unconfirmed until the owner has checked it against its source; marking the existing ones is done before the baseline (step 4.3).
 - **Baseline:** at step 4.3 the approved set is tagged (`requirements-v1.0.0`), with a file list and SHA-256 in `docs/planning/requirements-baseline.md`. After that, every change needs a change request with its effect on design, tests, cost and date.
 - **Time-box:** requirements steps 1–2 end at the handoff (step 4.3). An item still open then goes to `open-questions.md` with an owner and a date before the Design Gate, never into an open-ended extension.

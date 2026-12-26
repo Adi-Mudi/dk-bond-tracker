@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-design",
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
- "version": "1.2.9+network-state-permission",
+ "version": "1.3.0-dev.1+own-values",
  "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
  "date": "2026-12-17",
  "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
@@ -174,7 +174,7 @@
     },
     {
      "id": "SEC-16",
-     "text": "Business guards hold in the engine, not only on screen: a held bond or a goal cannot be hard-deleted, and official bond facts and derived values cannot be written by any caller.",
+     "text": "Business guards hold in the engine, not only on screen: a held bond or a goal cannot be hard-deleted, the websites' values of the bond facts and derived values cannot be written by any caller, and the owner's own values are accepted only in their own field, each one checked.",
      "source": "V8 Authorization; V2 Validation and Business Logic"
     },
     {
@@ -1294,7 +1294,7 @@
   },
   "authorization": {
    "object": "one owner: every object belongs to the owner, so id swap cannot reach another user's data; ids are ULIDs (26 characters, 80 random bits — shared/ids, DB ADR-0002) and every lookup still checks existence and state (404 / 409).",
-   "function": "one role; dangerous functions are guarded by business rules in the services (held-bond and goal deletes refused, official facts read-only, Move limit) — SEC-16.",
+   "function": "one role; dangerous functions are guarded by business rules in the services (held-bond and goal deletes refused, the websites' facts read-only, own values only while a bond is watched, Move limit) — SEC-16.",
    "mass_assignment": "request schemas list only bindable fields; ids, timestamps, official facts and derived values are never accepted (CR-API-05: official facts in createBond / updateBond = 400).",
    "tenant": "not applicable: single tenant (one owner, one phone).",
    "fail_closed": "the nonce guard denies before routing; an exception inside a guard or service ends in 500 with a safe body — never a default allow.",

@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.8.8+seventeen-websites",
+ "version": "0.8.9-dev.1+own-values",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -1391,7 +1391,7 @@
   },
   "client": {
    "process_death": "saved data survives (every save is committed); unsaved form input and screen position after Android kills the app in the background are not designed yet (Flutter state restoration) — HO-NFR-06.",
-   "offline_sync": "not applicable as sync: there is no server copy — every write goes to the one local file, so there are no offline queues or edit conflicts; entered data is never overwritten (fill-once, DBC-24 / B7), and fetched official facts merge by the DS-03 order with provenance under DBC-28 / B10."
+   "offline_sync": "not applicable as sync: there is no server copy — every write goes to the one local file, so there are no offline queues or edit conflicts; entered data is never overwritten by a Sync (DS-10; from the Move on it is fill-once, DBC-24 / B7), and fetched official facts merge by the DS-03 order with provenance under DBC-28 / B10."
   },
   "slo": {
    "objective": "SLOs on what the owner feels, measured on the device per release (no rolling server window): 100 % clean starts after abnormal exit (REL-006); warm screen open ≤ 2.0 s p95 (PERF-001); user lookup returns facts or a clear 502 within 30 s in 99 % of attempts (integration S8-L6-14.5).",
@@ -1462,7 +1462,7 @@
   "principles": {
    "recognisability": "first screen = Dashboard with the totals and next payouts (app_frame); a first-run guide and \"why bonds\" overlay (DESIGN.md global overlays); store listing text written at release.",
    "learnability": "NFR-UX-007: the core journeys need no training or documentation.",
-   "error_protection": "inputs validated with clear messages; destructive actions confirmed — remove needs the ISIN typed (app_essentials \"type-ISIN guard\"), long-press destructive → confirm first (component_audit); entered data is fill-once and history is append-only, so mistakes are visible, not silent.",
+   "error_protection": "inputs validated with clear messages; destructive actions confirmed — remove needs the ISIN typed (app_essentials \"type-ISIN guard\"), long-press destructive → confirm first (component_audit); on the Watchlist every entry can be corrected, from the Move on entered data is fill-once (DBC-24); history is append-only, so mistakes are visible, not silent.",
    "assistance": "labels, hints, empty states and loading / error states on every component (component_audit ③ states: idle / loading / empty / error) and the guide overlay.",
    "consistency": "Material on Android; one chrome for every page (NFR-UX-005); the same action looks the same everywhere (component catalogue, one dialog pattern).",
    "inclusivity": "plain language, offline / low-bandwidth use (NFR-PERF-002), large text and TalkBack — covered by the owner persona and the device passes; low-end device performance by the reference device (HO-NFR-04).",

@@ -151,7 +151,7 @@ The lint checks that §4 holds the scaffold's dependency lines and that §12 has
 
 This section is the **review checklist** (template 1.0.0); every review record names it.
 
-1. **Reviewers by role:** the product owner, a developer and a tester review every spec; a security reviewer joins for high-risk features and a designer when the feature changes a screen. In this project the Developer is the product owner and approves; AGY reviews as tester and security reviewer and OpenCode as developer — the author never approves alone (README rule 13; header Reviewer ≠ Owner).
+1. **Reviewers by role:** the product owner, a developer and a tester review every spec; a security reviewer joins for high-risk features and a designer when the feature changes a screen. In this project the Developer is the product owner and approves; AGY reviews first, as tester and security reviewer, and Kimi last, as developer (OpenCode until 2026-12-22) — the author never approves alone (README rule 13; header Reviewer ≠ Owner).
 2. **Time limit:** a spec in review gets its verdict within 2 working days.
 3. **In the repository:** comments and the verdict are recorded on the pull request that changes the spec, and in §10.
 4. **A gate:** no build starts before an approval is recorded; a review run beside the coding is not a review.

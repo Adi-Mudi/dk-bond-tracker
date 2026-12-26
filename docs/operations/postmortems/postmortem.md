@@ -18,4 +18,4 @@ Owner is the Developer; every item gets a due date and is checked at the next qu
 - repeat incident? → open a problem record (docs/operations/problems/problem-record.md)
 
 ## Review
-Reviewed by AGY / OpenCode at the next release review; kept with the release record.
+Reviewed by AGY / Kimi at the next release review; kept with the release record.

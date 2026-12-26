@@ -17,8 +17,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 SEC = ROOT / "design/security"
 OUT = ROOT / "docs/planning/security-requirements.md"
-VERSION = "0.4.0-dev.4+network-state-permission"
-DATE = "2026-12-20"
+VERSION = "0.5.0-dev.1+own-values"
+DATE = "2026-12-26"
 AREAS = [  # checklist area -> SEC ids whose statement covers it, and the design part that details it
     ("4.1 Authentication", ["SEC-02", "SEC-11", "SEC-15"], "identity_access_2026_12; design/backend/auth-security/"),
     ("4.2 Session management", ["SEC-02", "SEC-15"], "identity_access_2026_12 (app lock timeout; loopback nonce per engine start)"),
@@ -154,7 +154,7 @@ VERIFY = {  # checklist 18.1: one method per SEC requirement (automated test, sc
     "SEC-13": ("scan", "manifest and network-config check of the release APK (allowBackup false, cleartext only to loopback)", "§9.2"),
     "SEC-14": ("scan + automated test", "APK network hand check and ZAP; device test: no plain-text traffic leaves the phone", "§9.2"),
     "SEC-15": ("automated test + outside test", "nonce tests on every operation (missing or wrong → 401); Google grant tests (expired, revoked, disconnect revokes)", "§9.2, §9.20"),
-    "SEC-16": ("automated test", "one test per core data rule in the engine (held-bond and goal delete refused, official facts read-only)", "§9.2"),
+    "SEC-16": ("automated test", "one test per core data rule in the engine (held-bond and goal delete refused, the websites' facts read-only, an own value outside its field refused)", "§9.2"),
     "SEC-17": ("code review + scan", "review that bonds.db stays in app-private storage; MASTG storage hand check of the release APK", "§9.2"),
     "SEC-18": ("automated test", "generated requests against every operation (bounds, closed fields) and rate-group 429 tests", "§8.6, §9.2"),
     "SEC-19": ("scan", "secret scan of the repository on every pull request (SEC-P10)", "§9.2"),

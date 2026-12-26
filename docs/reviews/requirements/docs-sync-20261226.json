@@ -1,0 +1,691 @@
+{
+ "id": "docs-sync-20261226",
+ "kind": "review_record",
+ "title": "All requirement documents brought to the decisions of 2026-12-25 and 2026-12-26",
+ "version": "0.1.0-dev.1+decisions-of-december",
+ "date": "2026-12-26",
+ "by": "Claude (Builder 2), for the Developer",
+ "approval": "PROVISIONAL, under the delegation of 2026-12-17; the Developer signs once at the end",
+ "change_requests": [
+  "CR-032",
+  "CR-033"
+ ],
+ "rule": "Requirement documents change now. Texts that describe the running engine change with its code, so that the contract never says something the engine does not do.",
+ "decisions": [
+  {
+   "no": 1,
+   "decision": "A pencil on every fetched box, also after Not Found and Offline, none on the ISIN; the value of the website stays visible; Use it; the same ISIN keeps own values, another one clears them",
+   "rules": [
+    "WL-C30",
+    "WL-C5",
+    "WL-C6",
+    "WL-C7",
+    "WL-C8",
+    "WL-C10",
+    "WL-C15",
+    "WL-C23",
+    "DBC-28",
+    "DBC-34",
+    "DBC-39",
+    "DS-10"
+   ],
+   "test_cases": [
+    "TC-WL-C30",
+    "TC-WL-C5",
+    "TC-WL-C6",
+    "TC-WL-C7",
+    "TC-WL-C8",
+    "TC-WL-C10",
+    "TC-WL-C15",
+    "TC-WL-C23",
+    "TC-DBC-28",
+    "TC-DBC-34",
+    "TC-DBC-39",
+    "TC-DS-10"
+   ],
+   "features": [
+    "FEAT-012",
+    "FEAT-013",
+    "FEAT-014",
+    "FEAT-015",
+    "FEAT-017",
+    "FEAT-240"
+   ],
+   "also_changed": [
+    "SEC-16 in design/security/security-design.json and docs/planning/security-requirements.md",
+    "docs/planning/glossary.csv (Own value, Website's value, Bond Instrument)",
+    "docs/planning/test-plan.md §9.1a, TR-17"
+   ],
+   "source": "FE-D-17"
+  },
+  {
+   "no": 2,
+   "decision": "A better own value never switches off a warning; the worse of the two counts",
+   "rules": [
+    "WL-C24",
+    "WL-C10",
+    "DBC-28"
+   ],
+   "test_cases": [
+    "TC-WL-C24",
+    "TC-WL-C10",
+    "TC-DBC-28"
+   ],
+   "features": [
+    "FEAT-017",
+    "FEAT-240"
+   ],
+   "also_changed": [
+    "docs/planning/test-plan.md TR-17"
+   ],
+   "source": "FE-D-17"
+  },
+  {
+   "no": 3,
+   "decision": "All ratings in one line; raised green, lowered by any step Danger in red; each agency only against itself; ends only with a later upgrade of that agency",
+   "rules": [
+    "WL-C26",
+    "WL-C31",
+    "DBC-29",
+    "DBC-41",
+    "DS-08",
+    "DS-11"
+   ],
+   "test_cases": [
+    "TC-WL-C26",
+    "TC-WL-C31",
+    "TC-DBC-29",
+    "TC-DBC-41",
+    "TC-DS-08",
+    "TC-DS-11"
+   ],
+   "features": [
+    "FEAT-237"
+   ],
+   "also_changed": [
+    "docs/planning/glossary.csv (Agencies differ, Rating lowered)",
+    "docs/planning/test-plan.md §9.1"
+   ],
+   "source": "FE-D-18, issue 525"
+  },
+  {
+   "no": 4,
+   "decision": "\"No end date\"; 31 Dec 9999 never shows",
+   "rules": [
+    "WL-C7",
+    "DS-09"
+   ],
+   "test_cases": [
+    "TC-WL-C7",
+    "TC-DS-09"
+   ],
+   "features": [
+    "FEAT-014"
+   ],
+   "also_changed": [
+    "docs/planning/glossary.csv (No end date)"
+   ],
+   "source": "issue 523, FE-D-18"
+  },
+  {
+   "no": 5,
+   "decision": "A bond that already ended: sign and message at the top, date in red; Save refuses it when the date that counts is past",
+   "rules": [
+    "WL-C24",
+    "WL-C28",
+    "WL-C14"
+   ],
+   "test_cases": [
+    "TC-WL-C24",
+    "TC-WL-C28",
+    "TC-WL-C14"
+   ],
+   "features": [
+    "FEAT-021",
+    "FEAT-240"
+   ],
+   "also_changed": [
+    "docs/planning/glossary.csv (Already ended)",
+    "docs/planning/test-plan.md §9.1a"
+   ],
+   "source": "FE-D-20; decision of the main terminal"
+  },
+  {
+   "no": 6,
+   "decision": "Everything on the Watchlist can be edited, changed and deleted, also after Save; outside it never; Edit target works",
+   "rules": [
+    "WL-F2",
+    "DBC-24",
+    "DBC-27",
+    "DBC-35"
+   ],
+   "test_cases": [
+    "TC-WL-F2",
+    "TC-DBC-24",
+    "TC-DBC-27",
+    "TC-DBC-35"
+   ],
+   "features": [
+    "FEAT-035"
+   ],
+   "also_changed": [
+    "docs/planning/app-navigation.yaml",
+    "docs/planning/user-docs-plan.md",
+    "docs/planning/v1-change-batch.md row 6",
+    "FE-S-07 in docs/reviews/fe-design/developer-list.json",
+    "design/nfr/nfr-design.json (offline_sync, error_protection)"
+   ],
+   "source": "the Developer, 2026-12-26"
+  },
+  {
+   "no": 7,
+   "decision": "Commas come by themselves in every amount field of the app",
+   "rules": [
+    "AF-X2"
+   ],
+   "test_cases": [
+    "TC-AF-X2"
+   ],
+   "features": [
+    "FEAT-018"
+   ],
+   "also_changed": [
+    "docs/planning/test-plan.md §9.1"
+   ],
+   "source": "the Developer, 2026-12-26"
+  },
+  {
+   "no": 8,
+   "decision": "Hide amounts also hides Target Invested and Value per unit",
+   "rules": [
+    "WL-C11",
+    "WL-C12"
+   ],
+   "test_cases": [
+    "TC-WL-C11",
+    "TC-WL-C12"
+   ],
+   "features": [
+    "FEAT-018",
+    "FEAT-019"
+   ],
+   "also_changed": [
+    "docs/planning/glossary.csv (Hide amounts)",
+    "SEC-03 needs no change: it names every amount of the owner's own money"
+   ],
+   "source": "FE-S-27"
+  },
+  {
+   "no": 9,
+   "decision": "Expected Yield 0 to 100 with at most 2 decimals; quantity 1 to 1,00,00,000; broker at most 60 characters",
+   "rules": [
+    "WL-C6",
+    "WL-C11",
+    "WL-C13"
+   ],
+   "test_cases": [
+    "TC-WL-C6",
+    "TC-WL-C11",
+    "TC-WL-C13"
+   ],
+   "features": [
+    "FEAT-013",
+    "FEAT-018",
+    "FEAT-020"
+   ],
+   "also_changed": [
+    "docs/planning/user-docs-plan.md"
+   ],
+   "source": "built in 2.8.0"
+  },
+  {
+   "no": 10,
+   "decision": "Broker names only after the first typed letter, only those that fit; Zerodha-Kite is one broker, also with old rows",
+   "rules": [
+    "WL-C13",
+    "DBC-01"
+   ],
+   "test_cases": [
+    "TC-WL-C13",
+    "TC-DBC-01"
+   ],
+   "features": [
+    "FEAT-020",
+    "FEAT-011"
+   ],
+   "also_changed": [
+    "docs/planning/glossary.csv (Broker)",
+    "WL-C4 needs no change: superseded by DBC-01"
+   ],
+   "source": "FE-D-19, FE-D-22"
+  },
+  {
+   "no": 11,
+   "decision": "No help text under Interest Credit Day",
+   "rules": [
+    "WL-C8"
+   ],
+   "test_cases": [
+    "TC-WL-C8"
+   ],
+   "features": [
+    "FEAT-015"
+   ],
+   "also_changed": [],
+   "source": "FE-D-21"
+  },
+  {
+   "no": 12,
+   "decision": "Another ISIN empties yield, amount and quantity after a found bond; the broker stays",
+   "rules": [
+    "WL-C21"
+   ],
+   "test_cases": [
+    "TC-WL-C21"
+   ],
+   "features": [
+    "FEAT-013",
+    "FEAT-018"
+   ],
+   "also_changed": [
+    "docs/user/how-to/fetch-the-facts-of-one-isin.md"
+   ],
+   "source": "decision of Claude, PROVISIONAL"
+  },
+  {
+   "no": 13,
+   "decision": "Facts are stored at Fetch, database version 3, no safety copy is deleted",
+   "rules": [
+    "WL-C2",
+    "DBC-22",
+    "DBC-41",
+    "DS-08",
+    "DS-09",
+    "DS-10",
+    "DS-11",
+    "DS-12"
+   ],
+   "test_cases": [
+    "TC-WL-C2",
+    "TC-DBC-22",
+    "TC-DBC-41",
+    "TC-DS-08",
+    "TC-DS-09",
+    "TC-DS-10",
+    "TC-DS-11",
+    "TC-DS-12"
+   ],
+   "features": [
+    "FEAT-237"
+   ],
+   "also_changed": [
+    "docs/planning/test-plan.md §9.1a"
+   ],
+   "source": "FEAT-237"
+  },
+  {
+   "no": 14,
+   "decision": "Order of work: ADD FORM, LEDGER with the purchase details inside, then Portfolio",
+   "rules": [],
+   "test_cases": [],
+   "features": [],
+   "also_changed": [
+    "docs/build/feature-order.json and docs/build/build-plan.json, done in pull request 531; proof docs/reviews/watchlist-order/order-proof.json"
+   ],
+   "source": "the Developer, 2026-12-26"
+  },
+  {
+   "no": 15,
+   "decision": "Audit order: AGY first, Kimi last, a new session each time",
+   "rules": [],
+   "test_cases": [],
+   "features": [],
+   "also_changed": [
+    "AGENTS.md (pull request 529)",
+    "docs/planning/requirements-plan.md",
+    "docs/planning/test-plan.md",
+    "docs/planning/handoff-record.md",
+    "docs/specs/README.md",
+    "docs/review-checklist.json",
+    "docs/build/build-plan.json",
+    "docs/operations/postmortems/postmortem.md"
+   ],
+   "source": "the Developer, 2026-12-26"
+  },
+  {
+   "no": 16,
+   "decision": "\"Bond website down. This is old data: Rating.\" names every shown saved value that did not come in the latest Fetch",
+   "rules": [
+    "WL-C32"
+   ],
+   "test_cases": [
+    "TC-WL-C32"
+   ],
+   "features": [
+    "FEAT-237"
+   ],
+   "also_changed": [
+    "docs/planning/glossary.csv (Old data)",
+    "docs/planning/test-plan.md §9.1a, TR-17"
+   ],
+   "source": "the Developer, 2026-12-26: \"A is good\""
+  }
+ ],
+ "with_the_code": [
+  {
+   "place": "contracts/openapi.yaml lookupIsin; docs/specs/FEAT-009.md non-goals, destructive actions and edge case 8",
+   "today": "nothing is saved by this call",
+   "change": "the facts of the websites are stored; no Watchlist Entry is made",
+   "with": "FEAT-237",
+   "done": false
+  },
+  {
+   "place": "contracts/schemas/lookup.json agencyRatings; docs/specs/FEAT-009.md XC-41 (4) and TC-163",
+   "today": "a rating older than two years is left out",
+   "change": "it is named with its year (WL-C26)",
+   "with": "FEAT-237",
+   "done": false
+  },
+  {
+   "place": "contracts/schemas/lookup.json staleData, and how the form learns which values are old",
+   "today": "true when offline with old facts",
+   "change": "the names of the shown values that no website sent (WL-C32)",
+   "with": "FEAT-237",
+   "done": false
+  },
+  {
+   "place": "contracts/shared-conventions.json dangerReason and its copies in openapi.yaml and schemas; design/db/coverage/definitions.py",
+   "today": "the newest rating change since the purchase is a downgrade",
+   "change": "for at least one agency; ends with a later upgrade by the same agency (DBC-29)",
+   "with": "FEAT-237",
+   "done": false
+  },
+  {
+   "place": "design/db/coverage/business-rules.csv B1, X-MERGE; L4_integrity_rules.md; P2_constraints_triggers.md; docs/planning/domain-model.md (generated)",
+   "today": "names compared letter by letter; dissenting rating kept",
+   "change": "one broker under three names; latest rating of every agency kept",
+   "with": "FEAT-237",
+   "done": false
+  },
+  {
+   "place": "design/db/migration-plan.md; design/db/governance/retention-and-erasure.md",
+   "today": "nothing says how long the safety copy stays",
+   "change": "the copy stays; the app never deletes it (DBC-22)",
+   "with": "FEAT-237",
+   "done": false
+  },
+  {
+   "place": "contracts/openapi.yaml createBond and updateBond; contracts/schemas/bond.json, bond-master.json; contracts/catalog.json line 541 to 543",
+   "today": "official facts read-only; five fields fill-once",
+   "change": "own values in ownValues; changes allowed while watched, 409 after the Move",
+   "with": "FEAT-240",
+   "done": false
+  },
+  {
+   "place": "design/db/coverage/business-rules.csv B7, B10, C-SCHED, C-CREDITDAY; the triggers of bond_position; L4_integrity_rules.md; P2_constraints_triggers.md; conventions.md; docs/planning/domain-model.md (generated)",
+   "today": "entered values fill-once; official facts only",
+   "change": "changes while watched, fill-once from the Move on; the value that counts",
+   "with": "FEAT-240",
+   "done": false
+  },
+  {
+   "place": "docs/specs/FEAT-009.md goal, non-goal 6, term Official bond facts, XC-7, XC-26, TC-36 with apps/frontend/test/features/watchlist/feat009_fetch_test.dart, edge cases 11 and 12, the row DBC-28 in §4",
+   "today": "the owner cannot edit the facts",
+   "change": "the words of FEAT-240 §11",
+   "with": "FEAT-240",
+   "done": false
+  },
+  {
+   "place": "design/security/security-design.json mass_assignment and threat T-11",
+   "today": "official facts in a request are a 400; fill-once 409",
+   "change": "stays true outside ownValues; add ownValues",
+   "with": "FEAT-240",
+   "done": false
+  },
+  {
+   "place": "contracts/openapi.yaml updateBond, summary \"Edit target parameters\"",
+   "today": "send only empty fields",
+   "change": "the saved values can be changed (WL-F2)",
+   "with": "FEAT-035 or FEAT-240, whichever is built first",
+   "done": false
+  },
+  {
+   "place": "design/backend/layers/layers-detail.json, design/backend/data-access/data-access-detail.json, design/backend/api/api-outline.json, design/backend/inputs/inputs.json",
+   "today": "fill-once checked before every update; official facts",
+   "change": "fill-once only from the Move on; own values beside the facts",
+   "with": "FEAT-240",
+   "done": false
+  },
+  {
+   "place": "design/architecture/architecture-design.json, the item on what a lookup saves",
+   "today": "align inputs.json to \"the lookup saves nothing\"",
+   "change": "the lookup stores the facts; inputs.json was right",
+   "with": "FEAT-237",
+   "done": false
+  },
+  {
+   "place": "design/db/schema.sql, design/db/dictionary.md, design/db/erd/logical_erd.json and physical_erd.json, design/db/conceptual/conceptual_design.md, design/db/conceptual/glossary.json, design/db/logical/L3_normalisation.md, design/db/logical/L5_validation.md, design/db/physical/P2_triggers.sql, P4_views.sql and P4_derived_data_views.md, design/db/governance/quality-rules.md, design/db/coverage/entities.csv, field-mapping.csv, field_register.csv, code-lists.csv, history-and-audit.md; tools/db-design/gen_coverage.py and gen_docs.py; tools/db-physical/gen_triggers.py",
+   "today": "fill-once, official facts and dissenting_rating of version 2",
+   "change": "the words of database version 3; the released files under db/on-device/v001 and v002 are never edited",
+   "with": "FEAT-237 and FEAT-240",
+   "done": false
+  },
+  {
+   "place": "design/db/coverage/coverage_tracker.csv, rows DBC-01, DBC-22, DBC-24, DBC-28, DBC-29, DBC-34, DBC-35, DBC-41",
+   "today": "columns say done for the old words",
+   "change": "check again when the database follows the new words",
+   "with": "FEAT-237 and FEAT-240",
+   "done": false
+  }
+ ],
+ "old_words": {
+  "searched": [
+   "read-only / readonly AUTO",
+   "fill-once / filled once",
+   "never edited",
+   "two years",
+   "Edit target disabled",
+   "nothing is saved by this call",
+   "disagreeing / dissenting rating",
+   "newest rating change since",
+   "never user-entered",
+   "OpenCode as a reviewer of today"
+  ],
+  "where": "all tracked files except legacy/, docs/reviews/, locked boards, lock records, change logs and generated copies",
+  "result": "every line that is left is one of: a place in with_the_code; a dated history line; a rule for goals or payments, which stays; the glossary terms BondMaster (deprecated) and Depository, which speak of the websites' own data; design/db/inputs, design/db/adr, design/db/DESIGN_JOURNEY.md and L0, which are dated records"
+ },
+ "checklist": [
+  {
+   "checklist": "01",
+   "id": "7.1",
+   "point": "Necessary",
+   "verdict": "pass",
+   "evidence": "every new or changed rule names its decision in source"
+  },
+  {
+   "checklist": "01",
+   "id": "7.2",
+   "point": "Singular",
+   "verdict": "partial",
+   "evidence": "the screen counts the rules with more than one SHALL and marks them pass-with-note, as before; each clause has its own acceptance row"
+  },
+  {
+   "checklist": "01",
+   "id": "7.3",
+   "point": "Unambiguous",
+   "verdict": "pass",
+   "evidence": "tools/be-design/screen_requirements.py: 0 fail; limits are numbers"
+  },
+  {
+   "checklist": "01",
+   "id": "7.4",
+   "point": "Verifiable",
+   "verdict": "pass",
+   "evidence": "each rule has acceptance rows and one test case"
+  },
+  {
+   "checklist": "01",
+   "id": "7.6",
+   "point": "Rationale recorded",
+   "verdict": "pass",
+   "evidence": "the new rules hold rationale and rationale_status"
+  },
+  {
+   "checklist": "01",
+   "id": "8.1",
+   "point": "Success and error criterion",
+   "verdict": "pass",
+   "evidence": "each new or changed rule with a limit has rows for the allowed and for the refused value"
+  },
+  {
+   "checklist": "01",
+   "id": "8.2",
+   "point": "Hidden states",
+   "verdict": "pass",
+   "evidence": "Not Found and Offline in WL-C30, a silent website in WL-C32, no known date in WL-C7"
+  },
+  {
+   "checklist": "01",
+   "id": "8.4",
+   "point": "Consistent",
+   "verdict": "pass",
+   "evidence": "PRD, data rules and RTM compared by script: 0 different texts; search for old words below"
+  },
+  {
+   "checklist": "01",
+   "id": "8.5",
+   "point": "Complete set",
+   "verdict": "pass",
+   "evidence": "no open wording: decision 16 has its final words"
+  },
+  {
+   "checklist": "01",
+   "id": "10.2",
+   "point": "Change request rule",
+   "verdict": "pass",
+   "evidence": "CR-032 and CR-033; approver the Developer, PROVISIONAL"
+  },
+  {
+   "checklist": "01",
+   "id": "10.3",
+   "point": "Version per requirement",
+   "verdict": "pass",
+   "evidence": "changed date in each rule; versions 1.6.0 (PRD, RTM) and 1.11.0 (data rules)"
+  },
+  {
+   "checklist": "01",
+   "id": "10.5",
+   "point": "Traceability row exists",
+   "verdict": "pass",
+   "evidence": "gen_traceability.py --check: 0 errors"
+  },
+  {
+   "checklist": "01",
+   "id": "10.8",
+   "point": "Baseline contents",
+   "verdict": "pass",
+   "evidence": "docs/planning/locks/requirements-baseline-v0.2.0.json renewed"
+  },
+  {
+   "checklist": "01",
+   "id": "12.7",
+   "point": "Requirements after the code",
+   "verdict": "pass",
+   "evidence": "decisions 8 to 12 were built first after the Developer's try; their rules follow now; all others come before their code"
+  },
+  {
+   "checklist": "02",
+   "id": "Feature inventory 3.8",
+   "point": "One sentence per feature",
+   "verdict": "pass",
+   "evidence": "9 sentences changed; ids unchanged"
+  },
+  {
+   "checklist": "02",
+   "id": "Glossary 3.2",
+   "point": "No term in its own definition",
+   "verdict": "repaired",
+   "evidence": "Sync and Broker used their own term; reworded; gen_glossary.py: 0 errors"
+  },
+  {
+   "checklist": "02",
+   "id": "Glossary 4.1 and 4.3",
+   "point": "New words have a term",
+   "verdict": "pass",
+   "evidence": "Own value, Website's value, No end date, Already ended, Old data"
+  },
+  {
+   "checklist": "03",
+   "id": "16.7",
+   "point": "NFR rows",
+   "verdict": "pass",
+   "evidence": "34 rows unchanged"
+  },
+  {
+   "checklist": "03",
+   "id": "17.2",
+   "point": "A target change bumps a version",
+   "verdict": "pass",
+   "evidence": "no target of the register changed. The 300 ms of DS-12 stands in the PRD, as WL-X3 does: the register holds only targets that the Developer approved one by one"
+  },
+  {
+   "checklist": "04",
+   "id": "14.6 and 16.3",
+   "point": "Interface change log and contract tests",
+   "verdict": "n/a",
+   "evidence": "the contract does not change here; its places are listed below for FEAT-237 and FEAT-240"
+  },
+  {
+   "checklist": "05",
+   "id": "9.5",
+   "point": "Constraint rows",
+   "verdict": "pass",
+   "evidence": "no constraint touched; 27 rows unchanged"
+  },
+  {
+   "checklist": "06",
+   "id": "2.3",
+   "point": "Requirement attributes",
+   "verdict": "pass",
+   "evidence": "SEC-16 keeps id, source and method; new words"
+  },
+  {
+   "checklist": "06",
+   "id": "10.8",
+   "point": "Mass assignment",
+   "verdict": "pass",
+   "evidence": "SEC-16: nobody writes the values of the websites; own values only in their own field, each one checked"
+  },
+  {
+   "checklist": "07",
+   "id": "Risks",
+   "point": "New risk",
+   "verdict": "repaired",
+   "evidence": "TR-17 added"
+  },
+  {
+   "checklist": "07",
+   "id": "Techniques",
+   "point": "Boundaries",
+   "verdict": "pass",
+   "evidence": "limits of WL-C6, WL-C11, WL-C13 and the day of WL-C14 have both sides"
+  },
+  {
+   "checklist": "08",
+   "id": "Spec per feature",
+   "point": "Specs of touched features",
+   "verdict": "pass",
+   "evidence": "FEAT-009 describes the running app and changes with the code; FEAT-240 waits on branch feat-240-plan; FEAT-237 is with Builder 1"
+  },
+  {
+   "checklist": "09",
+   "id": "Traceability",
+   "point": "Every rule has feature and test",
+   "verdict": "pass",
+   "evidence": "667 rows, 0 errors"
+  }
+ ],
+ "not_done": [
+  "docs/planning/domain-model.md says 11 websites and docs/planning/interface-requirements.md is older than the third-party contract; both were so before this change and are not touched here"
+ ]
+}
