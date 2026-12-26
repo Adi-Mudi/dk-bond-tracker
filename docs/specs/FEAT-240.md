@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-240 Edit a fetched value |
-| Spec version | 0.2.0 |
+| Spec version | 0.3.0 |
 | Status | Draft |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | 36ae35c5d55ddfd8cc53cb2f7f3849bfc84b233e4d5e4f12bc7a277afe01de85 |
+| Content hash | 4c2e683ff2668e0b3db3b3b9461d551865af78c213634ce8c3db3fce80208ddc |
 
 ## 1. Goal and non-goals
 
@@ -42,7 +42,8 @@
 - **Boxes of fetched facts, 11:** Company Name, Rating, Rating Agency, Coupon, Face Value, Payout Cycle, Issuer Type, Listing Status, Maturity Date, Interest Credit Day, Secured bond.
 - **Own value:** the value that the owner entered for one of these boxes. **Website's value:** what the fetch merge gives for it.
 - **Value that counts:** the own value, or else the website's value. Pages and calculations use it.
-- **Risk sign:** the signs of FEAT-009 XC-31: Unrated, BB+ or lower, Unsecured (high) and At maturity, rating not known (amber).
+- **Risk sign:** the signs of FEAT-009 XC-31: Unrated, BB+ or lower, Unsecured (high) and At maturity, rating not known (amber); and the new sign Already ended (high).
+- **Ended:** the maturity date is before today. **Today** is the date in India (UTC+5:30) by the clock of the phone, as for the next interest date.
 - **Watched:** the bond has a Watchlist Entry and no Holding. **Bought:** it has a Holding.
 - **Bond A, the example:** ISIN INE000X01234, synthetic: Example Finance Limited, CARE AA-, coupon 9.50 percent, face value 1,00,000 rupees, monthly, secured, 19 Jan 2032.
 - **Limits:** the table "Limits of every field" in §11.
@@ -65,6 +66,9 @@ Each requirement is one behaviour, numbered inside this spec.
 | FEAT-240.FR-010 | While the owner types a Face Value, the app shall set the commas of the Indian system by itself. | Should | the Developer, 2026-12-26 | no | 1,00,00,000 is read without counting zeros | Draft | test | XC-11 and AC-1 |
 | FEAT-240.FR-011 | Where a website says that a bond has no end date, the app shall show "No end date", and the owner shall be able to choose it. | Must | issue 523, FE-D-18 | no | "—" would mean not known | Draft | test | XC-10 and AC-2 |
 | FEAT-240.FR-012 | When an own value is stored, changed or removed, the engine shall write one Change Log row. | Must | DBC-24 | no | the owner can see later what was changed | Draft | test | XC-9 and AC-8 |
+| FEAT-240.FR-013 | The engine shall give every page the value that counts, the website's value and whose value counts from one view. | Must | audit E35, AGY MINOR 1 | no | no page can forget an own value | Draft | test | XC-12 and AC-8 |
+| FEAT-240.FR-014 | The app shall offer the same 26 grades that the engine compares, and Unrated. | Must | audit E35, AGY REAL 3 | no | a grade that a website can name can also be chosen by the owner | Draft | test | XC-13 and AC-5 |
+| FEAT-240.FR-015 | When the maturity date of the website or the own one is before today, the app shall show the risk sign "Already ended" and directly under it a message with that date. | Must | FE-D-20; the Developer, 2026-12-26 | no | nobody can buy a bond that has ended | Draft | test | XC-14 and AC-7 |
 
 ### Acceptance criteria
 
@@ -72,10 +76,10 @@ Each requirement is one behaviour, numbered inside this spec.
 2. **FEAT-240.AC-2 Empty box** (FR-001, FR-002, FR-011) — Given a Fetch ended with "Found" without a maturity date, with "Not Found", with "Offline" or with "No answer", when the owner enters a value in an empty box, then (1) the box shows it as the owner's own, (2) under it stands "Website: nothing found" without a button, and (3) after "App error", before any Fetch and while "Checking" the boxes have no pencil. Data: none — nothing is stored before Save.
 3. **FEAT-240.AC-3 Back to the website** (FR-003) — Given Coupon has the own value 9.60 and the website says 9.50, when the owner taps "Use it", empties the box or enters 9.5, then (1) the box shows 9.50 as the website's, and (2) the line and the button are gone. Data: R E-bond_instrument.coupon_percent; no own value is left.
 4. **FEAT-240.AC-4 Fetch again** (FR-004) — Given Coupon has the own value 9.60 and the website said 9.50, when the owner fetches again, then (1) for the same ISIN the box shows 9.60 and the line "Website: 9.55" when the website now says 9.55, (2) after a failed Fetch of the same ISIN the own value stays, and (3) after a Fetch of another ISIN, or the cross in the ISIN field, no own value is left. Data: U E-bond_instrument.coupon_percent (by FEAT-237); the own value stays in the form.
-5. **FEAT-240.AC-5 Wrong input** (FR-005) — Given a box is open, when the owner enters a value outside the limits and presses Enter, then (1) the message of the limits table stands under the box, (2) the typed text stays in the box, and (3) the value that counts is the last valid one. Data: none — a wrong value is never stored.
+5. **FEAT-240.AC-5 Wrong input** (FR-005, FR-014) — Given a box is open, when the owner enters a value outside the limits and presses Enter, then (1) the message of the limits table stands under the box, (2) the typed text stays in the box, and (3) the value that counts is the last valid one. Data: none — a wrong value is never stored.
 6. **FEAT-240.AC-6 Rating pair** (FR-006) — Given the boxes show CARE AA-, when the owner chooses the rating AA, then (1) Rating shows AA and Rating Agency shows CARE, both as the owner's, (2) after a Fetch whose weakest rating is ICRA A+ the boxes still show AA and CARE with "Website: A+" and "Website: ICRA", (3) "Use it" at either box brings both back, and (4) the line with the ratings of all agencies names only the websites' ratings. Data: R instrument_rating.grade (new), R instrument_rating.rating_agency (new).
-7. **FEAT-240.AC-7 Warnings** (FR-007) — Given the website's value and the own value of a row below, when the form shows the bond, then (1) the sign of that row shows, and (2) the line that counts the risk signs counts it once. Data: R E-bond_instrument.is_secured, R E-bond_instrument.payout_cycle, R instrument_rating.grade (new); FEAT-009 XC-31.
-8. **FEAT-240.AC-8 Watched and bought** (FR-008, FR-009, FR-012) — Given bond A is watched at two brokers with the own coupon 9.60, when the engine is asked to change it, then (1) while the bond is watched the new value 9.70 is stored for both entries, (2) an emptied value is removed from both, (3) after the Move the engine refuses any change with the error `conflict` and the stored value stays, and (4) Remove of an entry leaves no own value of that entry behind. Data: C bond_position.own_values (new), U bond_position.own_values (new), D bond_position.own_values (new), C E-change_log.new_value; DBC-22, DBC-24.
+7. **FEAT-240.AC-7 Warnings** (FR-007, FR-015) — Given the website's value and the own value of a row below, when the form shows the bond, then (1) the sign of that row shows, and (2) the line that counts the risk signs counts it once. Data: R E-bond_instrument.is_secured, R E-bond_instrument.payout_cycle, R instrument_rating.grade (new); FEAT-009 XC-31.
+8. **FEAT-240.AC-8 Watched and bought** (FR-008, FR-009, FR-012, FR-013) — Given bond A is watched at two brokers with the own coupon 9.60, when the engine is asked to change it, then (1) while the bond is watched the new value 9.70 is stored for both entries, (2) an emptied value is removed from both, (3) after the Move the engine refuses any change with the error `conflict` and the stored value stays, and (4) Remove of an entry leaves no own value of that entry behind. Data: C bond_position.own_values (new), U bond_position.own_values (new), D bond_position.own_values (new), C E-change_log.new_value; DBC-22, DBC-24.
 
 The rows of AC-7:
 
@@ -89,6 +93,10 @@ The rows of AC-7:
 | f | no rating known | AA | the amber sign, and "No website confirms this rating." |
 | g | CARE lowered it from AA to AA- | AA | the red line "Danger: CARE lowered it from AA to AA-" stays |
 | h | AA | AA+ | no sign, and "Better than the website says. Alerts still use AA." |
+| i | maturity 14 Mar 2024 | 14 Mar 2030 | the red sign "Already ended" and the message with 14 Mar 2024 |
+| j | maturity 14 Mar 2030, or none known | 14 Mar 2024 | the red sign "Already ended" and the message with 14 Mar 2024 |
+| k | maturity 14 Mar 2024 | "No end date" | as row i |
+| l | maturity 14 Mar 2024 | 10 Jan 2023 | the message names the website's date, 14 Mar 2024 |
 
 ### Cross-cutting criteria (security, accessibility, privacy, audit, performance)
 
@@ -102,9 +110,12 @@ The rows of AC-7:
 | FEAT-240.XC-6 | accessibility: TalkBack and touch | Given TalkBack is on, when the owner moves over the boxes, then (1) a box reads label, value, whose it is and "Edit", for example "Coupon, 9.60 percent, your value. Website: 9.50. Edit.", (2) after Enter the focus is on the same box and the new value is read, (3) a wrong input is read at once, (4) after "Use it" the focus is on the box, and (5) every box, pencil and button is at least 48 dp high and wide. |
 | FEAT-240.XC-7 | accessibility: letters and contrast | Given letters at 200 percent and a width of 320 dp, when a box is closed, open, wrong or has an own value, then (1) no text is cut or covered, (2) the open box and its message stand above the keyboard, and (3) text has a contrast of at least 4.5:1 and the pencil of at least 3:1. |
 | FEAT-240.XC-8 | performance (NFR-PERF-002) | Given the phone is offline after a Fetch, when the owner edits all 11 boxes, then (1) each edit shows within 100 ms on the reference phone, and (2) no call to the engine is made before Save. |
-| FEAT-240.XC-9 | audit (DBC-24, NFR-OBS-003) | Given own values are saved, changed and removed while the bond is watched, when the Change Log is read, then (1) each entry of the bond has one row for each change with the fact, the earlier value and the new one, and (2) no log line of the engine holds one of the values. |
+| FEAT-240.XC-9 | audit (DBC-24, NFR-OBS-003) | Given own values are saved, changed and removed while the bond is watched, when the Change Log is read, then (1) each entry of the bond has one row for each change with the fact, the earlier value and the new one, (2) no log line of the engine holds one of the values, and (3) two changes of one fact in the same millisecond, or after the clock was set back, are both stored, the later one with the later time. |
 | FEAT-240.XC-10 | no end date (issue 523) | Given a website says that the bond has no end date, or the owner chooses it, when the form shows the bond, then (1) Maturity Date reads "No end date", (2) "—" stands only when nobody knows a date, and (3) no next interest date is worked out from a year such as 2099 of a perpetual bond. |
 | FEAT-240.XC-11 | typing a Face Value | Given the Face Value box is open, when the owner types 10000000, then (1) the box shows 1,00,00,000 while typing, (2) the cursor stays behind the digit typed last, also in the middle of the number, and (3) the stored value is 1000000000 paise. |
+| FEAT-240.XC-12 | one place to read | Given a bond watched at two brokers, with own values at none, one and all facts, with an own "No end date", with an own payout cycle "At maturity", and a bond of the old app, when a page reads `v_bond_fact`, then (1) each entry has one row, (2) each fact gives the value that counts and beside it the website's value, (3) `fact_sources` says "user" for exactly the own values, (4) the maturity date is empty when no end date counts, and the credit day is empty when "At maturity" counts, and (5) no page reads a fact column of `bond_instrument` directly. |
+| FEAT-240.XC-13 | one list of grades | Given the word list of the grades in the contract, when it is compared with the engine's table and the app's list, then (1) all three hold the same 26 grades in the same order, (2) the app adds Unrated at the end, (3) CCC+, CCC-, CC+, CC-, C+ and C- are accepted as own ratings and give the red sign, and (4) AAA+, D- and AAAA are refused with `validationError`. |
+| FEAT-240.XC-14 | a bond that already ended (FE-D-20) | Given bond A with the maturity date 14 Mar 2024, when the form shows it after "Found", then (1) the line under "Found" reads "1 risk sign: Already ended" in red, with other signs it names "Already ended" first, (2) directly under that line, above "A. IDENTITY", stands "This bond already ended on 14 Mar 2024. You cannot buy it any more.", (3) neither of them can be closed, and TalkBack reads them once after "Found", (4) the Maturity Date box is red, (5) a bond that ends today, or has no end date, or whose date nobody knows shows none of it, (6) today changes at 00:00 in India, whatever time zone the phone has, also while the form is open, and (7) a government bond shows it too. |
 
 ### Criteria that do not apply
 
@@ -131,7 +142,7 @@ Each scene is testable; its mark is **Blocker**, **Accepted risk** (with its own
 | 8 | Timing and interruption | Android ends the app while a box is open and nothing is saved. | The form starts empty, as today; nothing half-saved exists. | Blocker |
 | 9 | Special characters | A company name with an emoji, a Hindi word, two spaces and a line break pasted into it. | Emoji and Hindi stay; two spaces and a line break become one space. | Blocker |
 | 10 | Three kinds of empty | The website said nothing, the owner emptied the box, the owner typed only spaces. | All three: no own value. | Blocker |
-| 11 | Time | An own maturity date of 29 Feb 2032, of yesterday, and of today. | All three are allowed; a past date is a matured bond and the owner's word. | Blocker |
+| 11 | Time | An own maturity date of 29 Feb 2032, of yesterday, and of today. | All three are allowed. The one of yesterday gives the sign "Already ended" and its message; the one of today gives nothing (XC-14). | Blocker |
 | 12 | Must-not rules | — | An own value must not change a website's value, must not be sent to a website, must not remove a risk sign, must not write a row in the websites' history, must not change after the Move, must not make a Fetch by itself. Each one has a case in §8. | Blocker |
 | 13 | Blockers versus accepted risks | The owner types 83.4 for 8.34. | It is inside the limits and is taken; "Website: 8.34" stands under it. | Accepted risk — owner: the Developer; the line under the box shows the mistake |
 | 14 | State check | Each of: before a Fetch, "Checking", "Found", "Not Found", "Offline", "No answer", "App error", waiting time. | Pencils after "Found", "Not Found", "Offline" and "No answer". While a new Fetch of the same ISIN runs or waits, own values stay visible and boxes stay closed. | Blocker |
@@ -379,6 +390,17 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-240.TC-35 | XC-10 | positive | a perpetual bond of the saved answers with the year 2099; then the choice "No end date" | 1. Show each. | "No end date"; no next interest date from 2099 | widget | feature, regression · automated | critical |
 | FEAT-240.TC-36 | XC-10 | negative | a bond whose end date nobody knows | 1. Show it. | "—" | widget | feature · automated | critical |
 | FEAT-240.TC-37 | XC-11 | positive | the Face Value box | 1. Type 10000000. 2. Put a digit in the middle. 3. Delete one. | the commas are right after each key; the cursor stays behind the digit | widget | feature, regression · automated | critical |
+| FEAT-240.TC-38 | XC-12 | positive | the entries of XC-12 | 1. Read the view for each entry. 2. Compare every column. | the values, website's values and sources of XC-12 | integration | feature, regression · automated | critical |
+| FEAT-240.TC-39 | XC-12 | negative | a planted query that reads `coupon_percent` of `bond_instrument` for a page | 1. Run the check of the readers. | 1 violation with its file; the merge and the rating Alerts are allowed | static | regression · automated | critical |
+| FEAT-240.TC-40 | XC-13 | positive | the word list of the contract, the engine's table and the app's list | 1. Compare them. 2. Store each of the 26 grades and Unrated. | equal in words and order; 27 stored | contract | feature, regression · automated | critical |
+| FEAT-240.TC-41 | XC-13 | negative | AAA+, D-, AAAA, and AA with an ending that does not exist | 1. Send each as an own rating. | 400 with the field name; nothing stored | contract | feature · automated | critical |
+| FEAT-240.TC-42 | XC-9 | boundary | a clock that stands still, then one that goes back 1 hour | 1. Store 9.60 and 9.70 at each clock. | 4 rows, each later than the one before; no error | integration | feature, regression · automated | critical |
+| FEAT-240.TC-43 | AC-8 | boundary | all 11 facts with their longest values; the company name of 120 emoji | 1. Store them. 2. Read them. | stored inside the 1,000 characters and read back the same | integration | feature · automated | critical |
+| FEAT-240.TC-44 | XC-14 | positive | bond A with 14 Mar 2024; then the same bond that is also Unsecured | 1. Show the form. | "1 risk sign: Already ended", then "2 risk signs: Already ended, Unsecured"; the message directly under the line; the box red; no button to close it | widget | feature, regression · automated | critical |
+| FEAT-240.TC-45 | XC-14 | boundary | the maturity dates yesterday, today and tomorrow; the clock at 18:29:59 and 18:30:00 UTC; the phone in the zone of New York | 1. Ask for the sign. 2. Let the clock pass 18:30:00 UTC with the form open. | yes, no, no by the day in India; the sign of a bond that ended today comes at 18:30:00 UTC | unit | feature, regression · automated | critical |
+| FEAT-240.TC-46 | XC-14 | negative | "No end date"; no date known; a government bond with 14 Mar 2024 | 1. Show each. | nothing for the first two; sign and message for the third | widget | feature · automated | critical |
+| FEAT-240.TC-47 | AC-7 | negative | rows i, k and l of AC-7 | 1. Show each bond. 2. Fetch it again. | sign, message with 14 Mar 2024 and red box stay beside the own value | widget | feature, regression · automated | critical |
+| FEAT-240.TC-48 | AC-7 | positive | row j of AC-7, also after "Not Found" and "Offline" | 1. Enter 14 Mar 2024. 2. Tap "Use it" or empty the box. | sign and message come under the state line; after 2 they are gone | widget | feature, regression · automated | critical |
 
 ### Coverage per criterion
 
@@ -390,8 +412,8 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | AC-4 | TC-9 | TC-10 | TC-11 |
 | AC-5 | TC-13 | TC-12 | TC-14 |
 | AC-6 | TC-15 | TC-16 | TC-17 |
-| AC-7 | TC-19 | TC-18 | TC-20 |
-| AC-8 | TC-21, TC-24 | TC-22 | TC-23 |
+| AC-7 | TC-19, TC-48 | TC-18, TC-47 | TC-20 |
+| AC-8 | TC-21, TC-24 | TC-22 | TC-23, TC-43 |
 | XC-1 | not applicable — the case of the other kind proves the criterion | TC-25 | not applicable — the case of the other kind proves the criterion |
 | XC-2 | not applicable — the case of the other kind proves the criterion | TC-26 | not applicable — the case of the other kind proves the criterion |
 | XC-3 | not applicable — the case of the other kind proves the criterion | TC-27 | not applicable — the case of the other kind proves the criterion |
@@ -400,9 +422,12 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | XC-6 | TC-30, TC-31 | not applicable — the case of the other kind proves the criterion | not applicable — the case of the other kind proves the criterion |
 | XC-7 | not applicable — the case of the other kind proves the criterion | not applicable — the case of the other kind proves the criterion | TC-32 |
 | XC-8 | TC-33 | not applicable — the case of the other kind proves the criterion | not applicable — the case of the other kind proves the criterion |
-| XC-9 | TC-34 | not applicable — the case of the other kind proves the criterion | not applicable — the case of the other kind proves the criterion |
+| XC-9 | TC-34 | not applicable — the case of the other kind proves the criterion | TC-42 |
 | XC-10 | TC-35 | TC-36 | not applicable — the case of the other kind proves the criterion |
 | XC-11 | TC-37 | not applicable — the case of the other kind proves the criterion | not applicable — the case of the other kind proves the criterion |
+| XC-12 | TC-38 | TC-39 | not applicable — the case of the other kind proves the criterion |
+| XC-13 | TC-40 | TC-41 | not applicable — the case of the other kind proves the criterion |
+| XC-14 | TC-44 | TC-46 | TC-45 |
 
 Known coverage gaps: none — every criterion has at least one case.
 
@@ -410,7 +435,7 @@ Known coverage gaps: none — every criterion has at least one case.
 
 | TC | Status | Environment | Date | Tester | Defect |
 |---|---|---|---|---|---|
-| TC-1 … TC-37 | unexecuted | — | — | — | — |
+| TC-1 … TC-48 | unexecuted | — | — | — | — |
 
 A run updates this table and the traceability matrix in the same change. A changed criterion marks its cases "reassess".
 
@@ -422,7 +447,9 @@ Not required while the risk class is Normal (Test Plan §9.10). The Developer tr
 
 ### Open questions
 
-None blocking. The four questions of the outline are answered (§13).
+None blocking for this feature. The four questions of the outline are answered (§13).
+
+1. **For FEAT-021:** does Save refuse a bond that already ended? Not decided. Planned as allowed, with the sign and the message in view. Owner: the Developer; to be answered before FEAT-021 is built.
 
 ### Decision log
 
@@ -431,6 +458,8 @@ None blocking. The four questions of the outline are answered (§13).
 | 2026-12-26 | the Developer | Pencil on every fetched box; own values stay on a new Fetch; "Use it"; "No end date". | FE-D-17, FE-D-18 |
 | 2026-12-26 | the Developer | Everything on the Watchlist can be edited, changed and deleted, also after Save; from the Portfolio on nothing. | question 3 of the plans |
 | 2026-12-26 | the Developer | The worse of website's and own value counts for every warning. | a danger is never hidden |
+| 2026-12-26 | the Developer | A bond that already ended shows the sign "Already ended" and a message at the top, always; an own date never switches it off; a bond that ends today shows nothing. | FE-D-20 |
+| 2026-12-26 | Claude for the Developer, PROVISIONAL | "Already ended" stands first in the line of the signs, and the message names the website's date when both dates are past. | the message belongs directly under it; the website's date is the confirmed one |
 | 2026-12-26 | the Developer | Pencils also after "Not Found" and "Offline"; no call date now. | the bond can be saved then |
 | 2026-12-26 | Claude for the Developer, PROVISIONAL | "No answer" is treated like "Offline"; "App error" has no pencils. | the question named it; after an app error the engine could not save |
 | 2026-12-26 | Claude for the Developer, PROVISIONAL | Own values stand on the entry (`bond_position`), not on the bond as version 0.1.0 said. | the Move locks an entry and Remove deletes it; §11 |
@@ -481,7 +510,7 @@ The author's own check; the reviewers decide.
 | Completeness | pass | every step has its error path; 27 edge kinds |
 | Consistency | accepted risk | the places of §11 say "read-only" until the change request; owner: the Developer |
 | Correctness | pass | limits from `design/db/schema.sql` and the locked boards |
-| Testability | pass | 37 cases, each for one criterion |
+| Testability | pass | 48 cases, each for one criterion |
 | Scope | pass | 6 named non-goals |
 | Contracts and data | accepted risk | contract and database version 3 wait for the yes; owner: the Developer |
 | Release safety | pass | one empty column; forward only |
@@ -517,12 +546,14 @@ The author's own check; the reviewers decide.
 | Own value | white with a green line; under it "Website: 8.34" and the button "Use it"; "Website: nothing found" without the button when there is none |
 | Own rating better than the website's | the red or amber sign of the website stays, and under it stands "Better than the website says. Alerts still use BBB." |
 | Own rating although no website knows one | the own rating with the line "No website confirms this rating." |
+| The bond already ended | the red box Maturity Date; at the top, under the state, the line of the risk signs with "Already ended" and directly under it "This bond already ended on 14 Mar 2024. You cannot buy it any more." (board FE-D-20, `watchlist_ended_bond.html`) |
 
 - "Website: …" under Rating and Rating Agency names the rating the boxes would show without the own one: the weakest, with equal grades the newest. The line with the ratings of all agencies stays below and names only what the websites say.
 - Enter, a tap outside and a chosen list entry keep the value. Android Back closes the box and keeps the earlier value.
 - An emptied box, or the same value as the website's, removes the own value.
 - One box is open at a time. A long press on a closed box still offers Copy (FEAT-009 FR-020).
 - A risk sign shows when the website's value or the own value gives it: the worse of the two counts. So the line that counts the signs never gets shorter through an own value, and an own value can add a sign.
+- "Already ended" is worked out in the app, from both dates and the day in India, because own values change without a call to the engine. No field of the contract is needed. The engine already gives no next interest date for such a bond.
 - Interest Credit Day of a bond that pays at maturity reads "At maturity". Its pencil opens no field but the message "This bond pays at maturity. Change the Payout Cycle first."
 - The line with the next interest date goes away while an own Payout Cycle, Interest Credit Day or Maturity Date stands, because the engine worked it out from the website's values. After Save the engine works it out from the own values.
 
@@ -548,7 +579,7 @@ Several agencies can rate one bond, and the boxes show one of these ratings.
 | Field | How it is entered | Allowed | Message for a wrong input |
 |---|---|---|---|
 | Company Name | text | 1 to 120 characters after outer and double spaces are removed; no line break | "Use at most 120 characters." |
-| Rating | list | AAA; AA, A, BBB, BB, B and C each with +, plain and −; D; Unrated. A website's rating outside the list, such as "AA (CE)", stands first | — |
+| Rating | list | the 26 grades of the engine and Unrated: `AAA`; `AA`, `A`, `BBB`, `BB`, `B`, `CCC`, `CC` and `C`, each with `+`, plain and with `-` (the hyphen, not the minus sign); `D`. A website's grade with an ending, such as "AA(CE)", stands first; the engine accepts a grade with the ending (CE) or (SO) | — |
 | Rating Agency | list | CRISIL, ICRA, CARE, Acuité, India Ratings, Other; with Rating "Unrated" it reads "None" and is closed | — |
 | Coupon (%) | number keyboard with a point | 0 to 100, at most 4 decimals | "Enter a number from 0 to 100, for example 8.34." |
 | Face Value (₹) | number keyboard | more than 0, at most ₹1,00,00,00,000, at most 2 decimals; the commas of the Indian system come by themselves while typing (the shared formatter for amounts of Builder 1); pasted ₹ and commas are accepted | "Enter an amount from ₹0.01 to ₹1,00,00,00,000." |
@@ -563,6 +594,8 @@ Several agencies can rate one bond, and the boxes show one of these ratings.
 - Other digits than 0 to 9, a minus sign and letters cannot be typed in a number box; pasted text is checked by the same rule.
 - The engine checks the same limits again, with the function that FEAT-237 builds for the values of the websites. A value outside the limits is a 400 `validationError` that names the field.
 - "Government" typed as Issuer Type does not remove a risk sign: whether a bond counts as a government bond for the signs follows the website and the ISIN.
+- **The boards show only a part.** The list in `watchlist_edit_icon.html` is an example with 15 grades: `BB-`, `B+`, `B-` and the signs and grades from `CCC+` to `C-` are missing there. The list of this table counts; the board is not edited.
+- **`watchlist_final_add_form.html` has no box "Secured bond".** It wins over the older boards for the lines under Rating only (its entry in `STITCH_LOCK_REGISTRY.json`). The box stays in the form, as `watchlist_edit_icon.html` shows it, with a pencil.
 - An own company name never switches off the company rule (DBC-03): the rule uses the issuer code and the website's name, and the own name only when no website gave one.
 
 ### Screen reader, touch and large letters
@@ -604,12 +637,35 @@ Several agencies can rate one bond, and the boxes show one of these ratings.
 
 **Recommendation: C, changed from A in version 0.2.0.** The answer that own values can change until the Move decides it: lock and Remove work on the entry, and the bond row is shared and permanent. Stored as text in the units of the columns, for example `{"coupon_percent": 83400, "maturity_on": "noEndDate", "rating": {"grade": "AA", "agency": "icra"}}`. No key means no own value, and an empty column means none at all.
 
-- **One place to read:** a view `v_bond_fact` in the same version gives, for each Bond Position, the value that counts for each fact and says whether it is the owner's. The shown rating is worked out by one function of the engine beside it, because the two-year limit depends on today. Every page and calculation reads these two; signs, Alerts and the merge read the website's columns. So no reader can forget the own value.
+- **The keys of `own_values`** are the names of the columns, 10 for the 11 boxes: `company_name`, `rating` (an object with `grade` and `agency`; for Unrated `{"grade": "unrated", "agency": null}`), `coupon_percent`, `face_value_minor`, `payout_cycle`, `issuer_type`, `listing_status`, `maturity_on`, `credit_day`, `is_secured` (0 or 1).
+- **Stored without escapes:** the longest set of all 11 facts, with a company name of 120 emoji written as `\u…`, takes 1,737 characters and breaks the limit of 1,000. As plain letters the longest set takes 537 at most (measured), so the engine writes plain letters (`ensure_ascii=False`).
+- **One place to read:** a view `v_bond_fact` in the same version gives, for each Bond Position, the value that counts for each fact and says whether it is the owner's (columns below). The shown rating is worked out by one function of the engine beside it, because the two-year limit depends on today. Every page and calculation reads these two, the risk signs with both values; the rating Alerts and the merge read the tables. So no reader can forget the own value.
 - **The lock:** the trigger B7 of `bond_position` is replaced. Target amount, planned quantity, broker, expected yield, note and own values can change while the entry has no Holding. With a Holding a filled value never changes, and own values not at all.
 - **"No end date"** needs a place too: an empty `maturity_on` means "not known". Version 3 adds `has_no_end_date` to `bond_instrument` and `source_snapshot`. The first website in the fixed order that names a date or says "no end date" wins.
 - **Database version 3 together with FEAT-237:** `is_unrated`, `has_no_end_date`, `bond_position.own_values`, the table `instrument_rating`, an empty `last_fetched_at`, and the view. One change request. Existing rows get no own values and keep every value.
+- **Two edits in one millisecond:** `uq_change_log_1` allows one row for each entry, action, field and time. The engine writes `logged_at` = the later of now and 1 ms after the newest row of the same entry, action and field, the rule of FEAT-237 for two runs. So the order also stays right when the clock goes back.
 - **History: not in `instrument_change`.** That table is the history of what the websites said; each row needs a website, a row is never deleted, and DBC-29 reads "Rating lowered" from it. A typed "AAA" would count there as an upgrade and end a real Danger. Instead the engine writes one row of `change_log` for each own value that is stored, changed or removed: action `fieldFilled`, the fact, the value that counted before, the new one, actor `user`. The table allows this today; the word list says from now on "filled or changed". Remove deletes the rows with the entry.
 - **Privacy of own values:** they are the owner's entries. They stay on the phone and in the owner's backup, and the log never holds them.
+
+### The view `v_bond_fact`
+
+One row for each Bond Position, joined with its bond and its company. Tried on `design/db/schema.sql` in memory. `json_extract` is used, because the operator `->>` needs a newer SQLite than the 3.37 the app asks for.
+
+| Column | Value |
+|---|---|
+| `bond_position_id`, `bond_instrument_id` | the entry and its bond |
+| `company_name` | own value, else `issuer_company.company_name` |
+| `issuer_type`, `listing_status`, `is_secured`, `face_value_minor`, `coupon_percent`, `payout_cycle` | own value, else the column of `bond_instrument` |
+| `credit_day` | empty when the payout cycle that counts is `atMaturity`; else own value, else the column |
+| `maturity_on` | empty when the own value is `noEndDate`; else own value, else the column |
+| `has_no_end_date` | without an own maturity: the column; with one: 1 for `noEndDate`, 0 for a date |
+| `website_` + each of the ten names above from `company_name` on | the website's value, unchanged |
+| `fact_sources` | the JSON of `field_sources`, with "user" for each key of `own_values` |
+
+- The keys of `fact_sources` are the column names, as in `field_sources`. A bond of the old app has the one key `all` with "oldApp": a reader takes the key of the fact first and `all` second.
+- **The rating is not in the view.** One engine function gives it: the own pair, or the shown rating from `instrument_rating`, and the website's one beside it.
+- **Who reads what:** pages, sums and dates read the view. The merge and the rating Alerts read the tables. The risk signs read both values from the view and take the worse.
+- **In the contract** the column names become the names of today (`couponPercent`, `maturityDate` …), and `fact_sources` becomes `fieldSources`.
 
 ### Changes of the contract
 
@@ -619,6 +675,7 @@ One change set, together with the ones of FEAT-237 and issue 525 (date of each r
 3. `Bond`, `BondMaster` and the bond detail give the value that counts, `noEndDate`, and for each own value the website's value. `fieldSources` has the word `user` already.
 4. `createBond` and `updateBond` have a field `company` today. With `ownValues.company` there are two ways to say the same, so `company` leaves both requests. No version of the app sends it yet.
 5. `updateBond` gets `ownValues` too: a key that is sent changes, `null` removes the own value, a key that is not sent stays. For a bought bond the answer is 409. The other fields lose the words "fill-once" for a watched bond, and `null` empties them.
+6. **A word list for the grades** (26, in the order of the engine) stands once in `contracts/shared-conventions.json`. The engine's table and the app's list are compared with it by a test (XC-13).
 
 ### Changing after Save
 
@@ -670,6 +727,7 @@ To be changed after the review, in one commit with the code; nothing outside the
 | WL-C10 | the secured flag with help text | add: "and MAY get an own value, which never removes the sign "Unsecured"." |
 | WL-C5 to WL-C10 in `watchlist_psrs_20261126.json` | older words of the same rules | the same new words |
 | B10 in `business-rules.csv`, `domain-model.md`, `L4_integrity_rules.md`, `P2_constraints_triggers.md` | official facts written only by the fetch merge | "the website's facts are written only by the fetch merge; own values stand in `bond_position` and never change a fact; ISIN and issuer link never change". The database triggers of B10 stay |
+| `design/db/conventions.md`, the JSON use rule and rule S8 | the one JSON column is `field_sources` | "`field_sources`, `bond_position.own_values` (keys differ from entry to entry; the engine checks them) and `source_snapshot.all_ratings` (a raw copy of one day)" |
 | `quality-rules.md`, `history-and-audit.md` | official facts only from fetch; kept as fetched | add: "own values are kept apart, in `bond_position.own_values`" |
 | Contract `createBond`, also its 400 text | facts come only from the sync and are read-only; sending one is a 400 | "The website's facts come only from the sync. The owner's own values go in `ownValues`; a fact outside it is a 400." |
 | Contract `updateBond` | official bond facts are read-only and not in this body | "The website's facts are not in this body; own values go in `ownValues` while the bond is watched; for a bought bond a change is a 409." |
@@ -767,8 +825,9 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
 - **Approval of the whole spec:** pending; an audit comes first.
 - **Readiness:** not ready — waits for the audit, the change request and FEAT-237.
 - **Version history:**
-  1. 0.2.0 · 2026-12-26 · pass 2: 12 requirements, 8 criteria, 11 cross-cutting criteria, 27 edge cases, 37 test cases; the four questions answered; own values move from the bond to the entry (way C); new words for DBC-24, DBC-35, WL-F2 and the contract; Face Value with commas while typing.
-  2. 0.1.0 · 2026-12-26 · first plan: header, §1 and §11.
+  1. 0.3.0 · 2026-12-26 · audit E35: the 26 grades of the engine as one list; the view `v_bond_fact` column by column; the keys of `own_values`; two edits in one millisecond; what the two boards do not show. Also the sign "Already ended" (FE-D-20). 15 requirements, 14 cross-cutting criteria, 48 test cases.
+  2. 0.2.0 · 2026-12-26 · pass 2: 12 requirements, 8 criteria, 11 cross-cutting criteria, 27 edge cases, 37 test cases; the four questions answered; own values move from the bond to the entry (way C); new words for DBC-24, DBC-35, WL-F2 and the contract; Face Value with commas while typing.
+  3. 0.1.0 · 2026-12-26 · first plan: header, §1 and §11.
 
 ### Decided by the Developer, 2026-12-26
 

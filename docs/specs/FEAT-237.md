@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-237 Fetch merge |
-| Spec version | 0.4.0 |
+| Spec version | 0.5.0 |
 | Status | Draft |
 | Template | 1.0.0 |
 | User story | As the engine, started by an answered Fetch (trigger `isinEntry`) and later by a Sync (trigger `refreshIcon`), I want to store what the websites said and the winning value of each fact, so that the owner's saved bonds keep their facts, their history and the rating of every agency. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | 9aa53a69af2b39cb6f139933877b8138ec1107bcf7fa5710b892614b186c7c9d |
+| Content hash | c1ae831e031af7888c38aa5906f0d5e42b1b33568171fec7b51488da898f2072 |
 
 ## 1. Goal and non-goals
 
@@ -60,10 +60,13 @@
 - **Fetch that finds the bond:** at least one website answers with facts for the exact ISIN, as built in FEAT-009.
 - **Stored facts:** the columns of `bond_instrument` that hold values of websites, the company name in `issuer_company`, and the rows of `instrument_rating`.
 - **Version 3:** the database version that §11 describes; version 2 is the one of today.
-- **Step:** the grades in order AAA, AA+, AA, AA-, A+, A, A-, BBB+, BBB, BBB-, BB+, BB, BB-, B+, B, B-, CCC, CC, C, D, with + and - also for CCC, CC and C. The ending "(CE)" does not count. One place down is a downgrade, one place up an upgrade.
+- **Step:** the 26 grades in order AAA, AA+, AA, AA-, A+, A, A-, BBB+, BBB, BBB-, BB+, BB, BB-, B+, B, B-, CCC+, CCC, CCC-, CC+, CC, CC-, C+, C, C-, D. The endings "(CE)" and "(SO)" and the words "PP-MLD" before a grade do not count, and a sign after AAA or D is dropped. One place or more down is a downgrade, up an upgrade.
+- **Unnamed agency:** the agency "Other". Two of them are one agency only when the same website names them.
+- **Last grade of an agency:** the grade in its row of `instrument_rating`; without a row the new grade of its newest history row, or, when that row is an end, the old grade there.
 - **Bond A, the example:** ISIN INE000X01234, synthetic. At the first Fetch: Example Finance Limited, coupon 9.50 percent, face value 1,00,000 rupees, payout cycle monthly, maturity date 19 Jan 2032, CRISIL AA of 1 Dec 2026, CARE AA of 10 Nov 2026.
 - **Newest step:** the change between two ratings of one agency that follow each other by their days, with the latest day.
 - **Lowered:** the newest step of an agency is a downgrade.
+- **Confirmed rating:** in this Fetch a website named the stored grade for the same agency, not with an earlier day, or it gave the rating that is now stored.
 
 ### Functional requirements
 
@@ -73,7 +76,7 @@ Each requirement is one behaviour, numbered inside this spec.
 |---|---|---|---|---|---|---|---|---|
 | FEAT-237.FR-001 | When the websites have answered a Fetch that found the bond, the engine shall store the Fetch Run, the Source Snapshots, the merged facts and the ratings in one transaction and only then answer. | Must | DBC-13, DBC-15, DBC-32; NFR-CAP-002 | no | a bond can be saved with its facts and the form never shows more than is stored | Draft | test | AC-1, AC-7 |
 | FEAT-237.FR-002 | When the stored value of a fact changes, the engine shall write one Instrument Change row with old value, new value and website. | Must | DBC-28, B11 | no | the owner can see later what changed | Draft | test | AC-2 |
-| FEAT-237.FR-003 | If no website sends a fact that is stored, then the engine shall keep the stored value and mark the answer as holding older facts. | Must | DBC-28; the Developer, 2026-12-26 (question 1) | no | a silent website never erases a fact and an old fact never looks new | Draft | test | AC-3 |
+| FEAT-237.FR-003 | If no website sends a fact that is stored or confirms a rating that is stored, then the engine shall keep the stored value and mark the answer as holding older facts. | Must | DBC-28; the Developer, 2026-12-26 (question 1) | no | a silent website never erases a fact and an old fact never looks new | Draft | test | AC-3 |
 | FEAT-237.FR-004 | If a value of a website breaks a limit of the tables, then the engine shall treat it as not sent and use the next website. | Must | SEC-18 | no | one wrong value never blocks the Fetch and never reaches the form | Draft | test | AC-4 |
 | FEAT-237.FR-005 | The engine shall keep the latest rating of every agency for each bond, with its day and its website. | Must | DBC-41; the Developer, 2026-12-26 (issue 525) | no | nothing is hidden, whichever website answers | Draft | test | AC-5 |
 | FEAT-237.FR-006 | When an agency gives a lower rating than its own earlier one, the engine shall record a downgrade, and when it gives a higher one an upgrade. | Must | DBC-29; the Developer, 2026-12-26 (question 3) | no | any step down is a danger | Draft | test | AC-6 |
@@ -84,17 +87,22 @@ Each requirement is one behaviour, numbered inside this spec.
 | FEAT-237.FR-011 | When a website says that a bond has no end date, the engine shall store that word and no date. | Must | issue 523 | no | no end date and not known are two different things | Draft | test | AC-1 |
 | FEAT-237.FR-012 | After each stored Fetch the engine shall delete the Source Snapshots of earlier days. | Should | DBC-14 | no | raw answers live one day although the midnight job comes later | Draft | test | XC-6 and AC-1 |
 | FEAT-237.FR-013 | The merge shall never write an own value of the owner. | Must | FEAT-240; the Developer, 2026-12-26 | no | only the owner changes what the owner typed | Draft | test | XC-3 and AC-2 |
+| FEAT-237.FR-014 | When ratings of two unnamed agencies change on one day, or one agency gives two lower grades on one day, the engine shall store each step as its own row. | Must | audit E35, AGY REAL 1 | no | two true steps never stop a Fetch | Draft | test | AC-6 |
+| FEAT-237.FR-015 | When a website says that a rating ended, the engine shall write the end with the last grade and compare a later rating of that agency with that grade. | Must | DBC-29; audit E35, AGY REAL 2 | no | an end never hides a step down | Draft | test | AC-6 |
+| FEAT-237.FR-016 | If the phone has less free space than 3 times the size of the file, then the engine shall not start the upgrade and shall leave the file as it is. | Must | NFR-REL-001; audit E35, AGY MINOR 5 | no | a full disk never stops an upgrade in the middle | Draft | test | AC-8 |
+| FEAT-237.FR-017 | The engine shall count a rating step for Danger when its day is the day of the purchase or later. | Must | DBC-29; audit E35, AGY MINOR 2 | no | the doubtful day counts as a danger | Draft | test | XC-12 and AC-6 |
+| FEAT-237.FR-018 | The engine shall treat the broker names "Zerodha", "Kite" and "Zerodha-Kite" as one broker and keep each name as the owner saved it. | Must | DBC-01, FE-D-19; the Developer, 2026-12-26 | no | one bond at one broker is never on the Watchlist twice under two names | Draft | test | XC-13 and AC-8 |
 
 ### Acceptance criteria
 
 1. **FEAT-237.AC-1 First Fetch** (FR-001, FR-011, FR-012) — Given bond A is not in the database, when a Fetch by 17 websites finds it and 15 of them answer with facts, 1 does not know the bond and 1 comes too late, then (1) exactly one Bond Instrument holds the facts of the example with the website of each fact, (2) one Fetch Run with the trigger `isinEntry` is finished with the outcome `partial`, (3) 17 Source Snapshots exist, 15 `ok`, 1 `notFound` and 1 `timeout`, all with the same columns, (4) no Instrument Change row exists for a fact, and (5) a second bond that a website calls perpetual holds the mark for no end date and an empty maturity date. Data: C E-bond_instrument.isin, C E-bond_instrument.coupon_percent, C E-bond_instrument.field_sources, C E-fetch_run.run_outcome, C E-source_snapshot.fetch_outcome, C bond_instrument.has_no_end_date (new); DBC-13, DBC-32.
 2. **FEAT-237.AC-2 Second Fetch** (FR-002, FR-013) — Given bond A is stored, when a Fetch brings the coupon 9.60 percent from NSDL and every other fact as before, then (1) the stored coupon is 9.60 percent with the website NSDL, (2) exactly one Instrument Change row holds 9.50, 9.60 and NSDL, and (3) a third Fetch with the same answers adds no Instrument Change row. Data: U E-bond_instrument.coupon_percent, C E-instrument_change.old_value, C E-instrument_change.new_value; B10, B11.
-3. **FEAT-237.AC-3 Silent website** (FR-003) — Given bond A is stored with its maturity date, when a Fetch finds the bond and no website sends a maturity date, then (1) the stored maturity date stays 19 Jan 2032, (2) the answer holds that date and `staleData` true, and (3) the form shows it with the line "Not all facts are from today." Data: R E-bond_instrument.maturity_on; DBC-28.
+3. **FEAT-237.AC-3 Silent website** (FR-003) — Given bond A is stored with its maturity date and the ratings CRISIL AA and CARE AA, when a Fetch finds the bond and no website sends a maturity date, or no website confirms the rating of CARE, then (1) the stored maturity date stays 19 Jan 2032 and the stored CARE AA stays, (2) the answer holds them and `staleData` true, also when only one of the ratings is not confirmed, (3) the form shows the line "Not all facts are from today.", and (4) `staleData` is false only when every stored fact was sent and every stored rating was confirmed. Data: R E-bond_instrument.maturity_on, R instrument_rating.grade (new); DBC-28.
 4. **FEAT-237.AC-4 Value outside the limits** (FR-004) — Given Bond Central sends a coupon of 950 percent and India Bonds sends 9.50 percent, when the Fetch ends, then (1) the stored coupon and the coupon in the answer are both 9.50 percent, (2) the log holds one `data_rejected` event with the website, the fact and the rule and without the value, and (3) a coupon that no website sends inside the limits shows as "—" for a bond that has none stored. Data: C E-bond_instrument.coupon_percent; SEC-18, R-PERCENT.
-5. **FEAT-237.AC-5 Ratings of all agencies** (FR-005) — Given bond A is stored with CRISIL AA and CARE AA, when a Fetch brings ICRA AA+ of 5 Dec 2026, CARE A+ of 12 Dec 2026, a CRISIL rating of 2024 and no other rating, then (1) three rows exist: CRISIL AA of 1 Dec 2026, CARE A+ and ICRA AA+, (2) the older CRISIL rating changes nothing, and (3) after a website says that the rating of ICRA is withdrawn, the row of ICRA is gone and the other two stay. Data: C instrument_rating.grade (new), U instrument_rating.rated_on (new), D instrument_rating.grade (new); DBC-41.
-6. **FEAT-237.AC-6 Lowered rating** (FR-006, FR-007) — Given the rating rules, when the case of a row below happens, then (1) the engine records the result of that row, compares each agency only with itself, and the answer names agency, old grade and new grade. Data: C E-instrument_change.rating_direction, C instrument_change.rating_agency (new), C instrument_change.rated_on (new); DBC-29.
+5. **FEAT-237.AC-5 Ratings of all agencies** (FR-005) — Given bond A is stored with CRISIL AA and CARE AA, when a Fetch brings ICRA AA+ of 5 Dec 2026, CARE A+ of 12 Dec 2026, a CRISIL rating of 2024 and no other rating, then (1) three rows exist: CRISIL AA of 1 Dec 2026, CARE A+ and ICRA AA+, (2) the older CRISIL rating changes nothing, and (3) after a website says that the rating of ICRA is withdrawn, the row of ICRA is gone and the other two stay, and (4) an unnamed agency has at most one row for each website, and at most one without a website. Data: C instrument_rating.grade (new), U instrument_rating.rated_on (new), D instrument_rating.grade (new); DBC-41.
+6. **FEAT-237.AC-6 Lowered rating** (FR-006, FR-007, FR-014, FR-015, FR-017) — Given the rating rules, when the case of a row below happens, then (1) the engine records the result of that row, compares each agency only with itself, and the answer names agency, old grade and new grade. Data: C E-instrument_change.rating_direction, C instrument_change.rating_agency (new), C instrument_change.rated_on (new); DBC-29.
 7. **FEAT-237.AC-7 Failed Fetch** (FR-001, FR-008, FR-009) — Given bond A is stored, when a Fetch ends without an answer of any website, with "not found", or with a full disk, then (1) every stored fact, rating and own entry is unchanged, value for value, (2) the run is recorded as `failed` with `fetchFailed`, as `succeeded` with 0 websites that had the bond, or, for the full disk, only in the log, and (3) the owner sees the message of FEAT-009 for that case and never "Found". Data: C E-fetch_run.run_outcome, C E-fetch_run.error_code; NFR-REL-001.
-8. **FEAT-237.AC-8 Upgrade of the database** (FR-010) — Given a database of version 2 with 40 bonds of which 10 come from the old app, 5 bought bonds, 30 payments and one row in every other table, when the engine starts, then (1) the version is 3, (2) every table has its earlier number of rows and every value of an earlier column is unchanged, (3) each bond with a rating has one row in `instrument_rating`, (4) no link is broken, and (5) a copy of the file of version 2 lies beside it. Data: R E-bond_instrument.credit_rating, C instrument_rating.grade (new), U E-bond_instrument.last_fetched_at; NFR-FLX-001, ADR-0005.
+8. **FEAT-237.AC-8 Upgrade of the database** (FR-010, FR-016, FR-018) — Given a database of version 2 with 40 bonds of which 10 come from the old app, 5 bought bonds, 30 payments and one row in every other table, when the engine starts, then (1) the version is 3, (2) every table has its earlier number of rows and every value of an earlier column is unchanged, (3) each bond with a rating has one row in `instrument_rating`, (4) no link is broken, (5) a copy of the file of version 2 lies beside it, (6) no later start and no Remove deletes or changes that copy, an older one or `legacy-bonds.db`, and (7) with free space below 3 times the size of the file nothing is changed and the fault screen shows the words of the runbook for a full disk (`design/db/operations/runbooks.md`). Data: R E-bond_instrument.credit_rating, C instrument_rating.grade (new), U E-bond_instrument.last_fetched_at; NFR-FLX-001, ADR-0005.
 
 The rows of AC-6:
 
@@ -106,10 +114,17 @@ The rows of AC-6:
 | d | CARE lowered from AA to AA- | CARE AA of a later day | upgrade by CARE; CARE is lowered no longer |
 | e | CRISIL AA stored | ICRA A+ for the first time | no step; ICRA has its row in `instrument_rating` |
 | f | the bond is not stored | NSE names ICRA AA of 2025 and ICRA AA- of 2026 | downgrade by ICRA, from AA to AA-, with the day of 2026 and the website NSE |
-| g | CARE lowered from AA to AA- | CARE is withdrawn | the row of CARE goes; the step stays in the history |
-| h | CARE AA- was withdrawn | CARE A+ of a later day | downgrade by CARE, from AA- to A+ |
+| g | CARE lowered from AA to AA- | CARE is withdrawn | the row of CARE goes; the step stays in the history; one history row for the end: old value AA-, new value empty, agency CARE, day of the end, the website that said it, no direction |
+| h | CARE AA- stored at the first Fetch without a history row, then withdrawn as in row g | CARE A+ of a later day | downgrade by CARE, from AA- to A+; CARE has its row again |
 | i | the bond is not stored | NSE gives one rating by ICRA with the action Downgrade and no earlier grade | downgrade by ICRA without an old grade |
-| j | CARE AA stored | CARE AA(CE) of a later day | no step |
+| j | CARE AA stored | CARE AA(CE), AA(SO) or PP-MLD AA of a later day | no step |
+| k | an unnamed agency AA from India Bonds and an unnamed agency AA from Bond Central stored | AA- from both, of the same day | two downgrades, one for each website, and "Found" |
+| l | CARE lowered from AA to AA- on 12 Dec 2026 | CARE A+ of the same 12 Dec 2026 in a later Fetch | a second downgrade, from AA- to A+; both rows stay; "Found" |
+| m | CARE AA- was withdrawn | CARE AA- of a later day | no step; CARE has its row again, with one history row from AA- to AA- without a direction |
+| n | CARE AA- of 10 Nov 2026 was withdrawn on 5 Dec 2026 | a website that still names CARE AA- of 10 Nov 2026 | nothing; the row of CARE does not come back |
+| o | the last grade of CARE is AA and the bond is not looked up for a year | CARE AA+ of March and CARE AA of June in one answer | downgrade by CARE, from AA+ to AA: the newest step of the list counts, although the stored grade is equal |
+| p | CARE AA- of 12 Dec 2026 stored | CARE AA of the same 12 Dec 2026, from another website | nothing; the weaker CARE AA- stays, as inside one answer; no upgrade |
+| q | CARE AA from the old app, without a day and without a website | CARE AA- with a day, from any website | downgrade by CARE, from AA to AA-; the rating of the old app is replaced |
 
 ### Cross-cutting criteria (security, accessibility, privacy, audit, performance)
 
@@ -126,6 +141,8 @@ The rows of AC-6:
 | FEAT-237.XC-9 | reliability (NFR-REL-001) | Given a Fetch is storing, when the process is killed at a random moment, 20 times, then (1) after each next start the bond is either wholly as before or wholly as after the Fetch, and (2) no Fetch Run has the outcome `running`. |
 | FEAT-237.XC-10 | concurrency (NFR-CAP-002) | Given two Fetches of the same ISIN end at the same moment, when both store, then (1) one Bond Instrument exists, (2) two Fetch Runs exist with different start times, and (3) a changed fact has one history row. |
 | FEAT-237.XC-11 | accessibility of the one new line | Given the form shows "Not all facts are from today.", when TalkBack reads the form at 200 percent letter size, then (1) the line is read once after the state "Found", and (2) it wraps and nothing is cut at 320 dp. |
+| FEAT-237.XC-12 | since the purchase (DBC-29) | Given a bond bought on 10 Dec 2026, when the function for Danger reads its rating history, then (1) a downgrade of 9 Dec does not count, (2) one of 10 Dec and one of 11 Dec count, (3) a downgrade without a day counts by the Indian day on which it was found, (4) a history row without an agency, written before version 3, forms a group of its own and neither ends nor starts the lowering of a named agency, and (5) rows without a direction are passed over. |
+| FEAT-237.XC-13 | one broker, three names (DBC-01, B1) | Given a file of version 2 whose bonds of the old app are watched at "Zerodha", at "Kite" and at both, when it is upgraded and used, then (1) every saved name, time and row version is unchanged, also of two entries that are now the same broker, (2) a new entry of the same ISIN at any writing of the three names is refused, with capitals, spaces or without the hyphen, (3) an entry at another broker, also "Kite Bonds", is taken, (4) the one entry at "Kite" can get the name "Zerodha-Kite" while it is watched, (5) a Move keeps the bought entry with its saved name and drops the others, and (6) the ledger shows each name as saved and counts the three as one broker. |
 
 ### Criteria that do not apply
 
@@ -186,6 +203,7 @@ The rules live once in `design/db/coverage/business-rules.csv` and `docs/plannin
 | DBC-29 | Danger, reason Rating lowered. | AC-6; new words in §11 |
 | DBC-03 (B1) | A company is known by its issuer code or its name. | XC-5 |
 | DBC-12 | A Fetch runs only when the owner asks for it. | no job starts this merge |
+| DBC-01 (B1) | The same ISIN stands once per broker on the Watchlist. | XC-13: three names of one broker |
 | B11, B12 | History and raw answers are never edited. | AC-2; only deleting raw answers by day is allowed |
 
 **Words that change with this feature**, in one change request with FEAT-240:
@@ -196,7 +214,9 @@ The rules live once in `design/db/coverage/business-rules.csv` and `docs/plannin
 | DBC-29 (3), its acceptance row 2, `dangerReason` in four contract files, `definitions.py` | "the newest rating change since the purchase is a downgrade" | the words of §11, "A lowered rating" |
 | `lookupIsin` in the contract | "nothing is saved by this call" | "the facts of the websites are stored; no Watchlist Entry is made" |
 | FEAT-009: the sentence that a lookup saves nothing, edge case 8, and XC-3 where it says it | the lookup saves nothing | "the lookup stores the websites' facts and no Watchlist Entry" |
-| `staleData` in `contracts/schemas/lookup.json` | "True when offline with last-known facts retained" | add: "or when a fact comes from an earlier Fetch" |
+| `staleData` in `contracts/schemas/lookup.json` | "True when offline with last-known facts retained" | add: "or when a fact comes from an earlier Fetch, or a rating that no website confirmed in this one" |
+| migration plan M1 (`design/db/migration-plan.md`) and `design/db/governance/retention-and-erasure.md` | a copy `bonds.before-vN.db` exists before the upgrade; nothing says how long it stays | "the copy stays, the engine never deletes it; it can hold bonds that were removed later; an upgrade needs free space of 3 times the file" |
+| B1 in `business-rules.csv`, `L4_integrity_rules.md`, `P2_constraints_triggers.md` | "the same ISIN once per broker"; names are compared without capitals and outer spaces | add: ""Zerodha", "Kite" and "Zerodha-Kite" are one broker (`broker_key`)" |
 | `rating` in the design (`bond_instrument.credit_rating`, `rating_agency`, `dissenting_rating`) | columns that are read | "no longer read since version 3; the ratings stand in `instrument_rating`" |
 
 ### Dependencies
@@ -220,7 +240,7 @@ The rules live once in `design/db/coverage/business-rules.csv` and `docs/plannin
 
 What crosses each link, and whether this feature's change crosses it:
 
-- **`lookupIsin` (FEAT-009, FEAT-010, FEAT-012, FEAT-022, FEAT-199):** the answer keeps its fields. Its facts can now be older than today, which `staleData` says. Crossed.
+- **`lookupIsin` (FEAT-009, FEAT-010, FEAT-012, FEAT-022, FEAT-199):** the answer keeps its fields. Its facts and ratings can now be older than today, which `staleData` says. Crossed.
 - **`createBond` (FEAT-021):** finds the bond already stored and links to it. Crossed, planned in §11.
 - **Every reader of a rating:** reads the shown rating from one engine function instead of `credit_rating`. No such reader is built yet except the lookup. Crossed on paper only.
 - **`refreshBondFacts`, `refreshWatchlist`, `triggerSync`:** not built; they call the same function later.
@@ -250,7 +270,7 @@ The owner fetches an ISIN, the engine stores what the websites said, and the for
 |---|---|---|---|
 | A1 Known bond, nothing new | all facts equal | as above; step 5 makes no row | a new run and new snapshots; the time of the last Fetch is new |
 | A2 Known bond, changed facts | at least one fact differs | as above | new values and one history row for each |
-| A3 Fact missing today | a stored fact was not sent | as above; the stored value stays | `staleData` true, and the line on the form |
+| A3 Fact missing today | a stored fact was not sent, or a stored rating was not confirmed | as above; the stored value stays | `staleData` true, and the line on the form |
 | A4 Bond not found | the websites answered and none knows it | 1, then the run is written | "Not Found"; no bond is stored |
 | A5 Bond saved before without a Fetch | the bond exists with an empty time of the last Fetch | as above | facts filled, no history rows |
 
@@ -337,7 +357,7 @@ stateDiagram-v2
 |---|---|
 | AC-1 | C E-bond_instrument.isin, C E-bond_instrument.coupon_percent, C E-bond_instrument.field_sources, C E-fetch_run.run_outcome, C E-source_snapshot.fetch_outcome, C bond_instrument.has_no_end_date (new); DBC-13, DBC-32. |
 | AC-2 | U E-bond_instrument.coupon_percent, C E-instrument_change.old_value, C E-instrument_change.new_value; B10, B11. |
-| AC-3 | R E-bond_instrument.maturity_on; DBC-28. |
+| AC-3 | R E-bond_instrument.maturity_on, R instrument_rating.grade (new); DBC-28. |
 | AC-4 | C E-bond_instrument.coupon_percent; SEC-18, R-PERCENT. |
 | AC-5 | C instrument_rating.grade (new), U instrument_rating.rated_on (new), D instrument_rating.grade (new); DBC-41. |
 | AC-6 | C E-instrument_change.rating_direction, C instrument_change.rating_agency (new), C instrument_change.rated_on (new); DBC-29. |
@@ -360,16 +380,17 @@ All of version 3; the owner is the Developer, the class is public (facts of the 
 | `instrument_rating.grade` | the grade as shown, such as "AA(CE)" | 1 to 10 characters | yes |
 | `instrument_rating.rated_on` | the day of the rating | date | no |
 | `instrument_rating.last_seen_at` | when a website said it last | milliseconds above 0 | yes |
-| `instrument_change.rating_agency` | whose rating changed | the six words; only when the fact is the rating | no |
-| `instrument_change.rated_on` | the day of the new rating | date; only when the fact is the rating | no |
+| `instrument_change.rating_agency` | whose rating changed | the six words; only when the fact is the rating; empty only in rows written before version 3 | no |
+| `instrument_change.rated_on` | the day of the new rating; in the row of an end the day of the end | date; only when the fact is the rating; empty when the website names no day | no |
 | `source_snapshot.all_ratings` | the ratings as this website sent them | JSON list, one day | no |
 | `source_snapshot.has_no_end_date` | as above, for one website | 0, 1 or empty | no |
+| `bond_position.broker_key` | the broker for comparing, worked out from `broker_name` by the database; class internal, as the name | text; never written by the engine | — |
 
-One row for each bond and agency; for the agency "Other" one row for each bond, agency and website.
+One row for each bond and agency; for the agency "Other" one row for each bond, agency and website. The two unique keys stand in §11, "Keys that let two true ratings pass".
 
 ### History and deletion
 
-Facts, runs and history stay for good (DBC-15, DBC-32). Raw answers are deleted after one day. The row of a rating is deleted when a website says that it ended; its history stays. Remove of a Watchlist Entry deletes nothing of this feature.
+Facts, runs and history stay for good (DBC-15, DBC-32). Raw answers are deleted after one day. The row of a rating is deleted when a website says that it ended; its history stays, with one row for the end. The copy `bonds.before-v3.db` stays and can hold bonds that the owner removes later (§12). Remove of a Watchlist Entry deletes nothing of this feature.
 
 ### Error paths, their tests and safe answers
 
@@ -390,7 +411,7 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-237.TC-5 | AC-2 | negative | bond A stored; the name comes as "Example Finance Ltd" | 1. Look the ISIN up. | no history row and the stored name stays | integration | feature · automated | scheduled |
 | FEAT-237.TC-6 | AC-2 | boundary | bond A stored; the coupon comes as 9.50004 percent | 1. Look the ISIN up. | rounded to 9.5000: no history row | unit | feature · automated | scheduled |
 | FEAT-237.TC-7 | AC-3 | positive | bond A stored; no website sends a maturity date | 1. Look the ISIN up. | 19 Jan 2032 in database and answer; `staleData` true | integration | feature, regression · automated | critical |
-| FEAT-237.TC-8 | AC-3 | negative | bond A stored; all facts come again | 1. Look the ISIN up. | `staleData` false | integration | feature · automated | critical |
+| FEAT-237.TC-8 | AC-3 | negative | bond A stored with CRISIL AA and CARE AA; all facts and both ratings come again, CARE with a later day | 1. Look the ISIN up. | `staleData` false | integration | feature · automated | critical |
 | FEAT-237.TC-9 | AC-3 | positive | the engine answers with `staleData` true | 1. Tap Fetch. | the line "Not all facts are from today." stands once under "Found"; without `staleData` it is absent | widget | feature, regression · automated | critical |
 | FEAT-237.TC-10 | AC-4 | positive | Bond Central sends 950 percent, India Bonds 9.50 | 1. Look the ISIN up. | 9.50 stored and answered; one `data_rejected` event without the number 950 | integration | feature, regression · automated | critical |
 | FEAT-237.TC-11 | AC-4 | negative | the only coupon is 950 percent; the bond is unknown | 1. Look the ISIN up. | the coupon is empty in database and answer | integration | feature · automated | critical |
@@ -398,8 +419,8 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-237.TC-13 | AC-5 | positive | CRISIL AA and CARE AA stored; ICRA AA+, CARE A+ and an old CRISIL rating come | 1. Look the ISIN up. | three rows as in AC-5 | integration | feature, regression · automated | critical |
 | FEAT-237.TC-14 | AC-5 | negative | a website says that the rating of ICRA is withdrawn; another website still names the older one | 1. Look the ISIN up. | the row of ICRA is gone and does not come back; the others stay | integration | feature · automated | critical |
 | FEAT-237.TC-15 | AC-5 | boundary | two grades of one agency on one day; two agencies without a known name from two websites | 1. Look the ISIN up. | the weaker grade stands; two rows "Other" | integration | feature · automated | critical |
-| FEAT-237.TC-16 | AC-6 | positive | rows a, b, d, f and h of AC-6 | 1. Run each row. | the result of each row | integration | feature, regression · automated | critical |
-| FEAT-237.TC-17 | AC-6 | negative | rows c, e, g and j of AC-6 | 1. Run each row. | no new step; an earlier lowering stays | integration | feature, regression · automated | critical |
+| FEAT-237.TC-16 | AC-6 | positive | rows a, b, d, f and o of AC-6 | 1. Run each row. | the result of each row | integration | feature, regression · automated | critical |
+| FEAT-237.TC-17 | AC-6 | negative | rows c, e and j of AC-6 | 1. Run each row. | no new step; an earlier lowering stays | integration | feature, regression · automated | critical |
 | FEAT-237.TC-18 | AC-6 | boundary | row i; short-term grades A2+ and A3+ beside A-; the same list of NSE read twice | 1. Run each case. | a downgrade without an old grade; short-term grades make no step; one history row and not two | integration | feature · automated | critical |
 | FEAT-237.TC-19 | AC-7 | positive | bond A stored; no website answers | 1. Look the ISIN up. | every table but `fetch_run` unchanged; one run `failed`, `fetchFailed`; the answer 502 | integration | feature, regression · automated | critical |
 | FEAT-237.TC-20 | AC-7 | negative | a test makes the third write of the transaction fail | 1. Look the ISIN up. | 0 changes in all tables but `fetch_run`; the answer 500; the app shows "App error" | integration | feature, regression · automated | critical |
@@ -419,6 +440,22 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-237.TC-34 | XC-9 | negative | a kill at a random moment while storing, 20 runs | 1. Look up and kill. 2. Start again. | each time wholly before or wholly after; no run is `running` | integration | regression · automated | scheduled |
 | FEAT-237.TC-35 | XC-10 | boundary | two lookups of one new ISIN at the same moment, with the same start time | 1. Send both. | 1 bond, 2 runs, 0 errors | integration | regression · automated | critical |
 | FEAT-237.TC-36 | XC-11 | positive | the line on the form at 100 and 200 percent letters, width 320 dp | 1. Read the semantics. 2. Look for cut text. | read once after "Found"; nothing is cut | widget | feature · automated | critical |
+| FEAT-237.TC-37 | AC-5 | boundary | an unnamed agency without a website from the old app; then unnamed agencies from two websites, one of them with two ratings | 1. Look the ISIN up. 2. Look it up again. 3. Insert a second row without a website directly. | after 1 and after 2 two rows "Other", one for each website, the weaker grade of the website with two; the row without a website is gone; the database refuses 3 | integration | feature, regression · automated | critical |
+| FEAT-237.TC-38 | AC-6 | positive | saved answers for 3 Fetches of one bond that is not stored: CARE AA-; CARE withdrawn; CARE A+ of a later day. Between Fetch 1 and 2 the bond is bought. No row is written by the test itself. | 1. Fetch 1; count the rows of `instrument_change`. 2. Fetch 2; read the new row column by column. 3. Fetch 3. 4. Ask the function for Danger. | 0 rows and one rating after 1; the row of the end as in g and no rating after 2; the downgrade from AA- to A+ after 3; Danger by CARE, which was not there after 2 | integration | feature, regression · automated | critical |
+| FEAT-237.TC-39 | AC-6 | negative | rows m and n of AC-6 | 1. Run each row. | no downgrade and no upgrade; n writes nothing | integration | feature, regression · automated | critical |
+| FEAT-237.TC-40 | AC-6 | boundary | rows k and l of AC-6; then the answers of l once more | 1. Run each. | the answer 200 each time; 2 rows for k, 2 rows for l, 0 more for the repeat | integration | feature, regression · automated | critical |
+| FEAT-237.TC-41 | AC-8 | boundary | a file of version 3 with `bonds.before-v2.db`, `bonds.before-v3.db` and `legacy-bonds.db`; the clock 1 year after the upgrade | 1. Start the engine twice. 2. Remove a bond that the copies hold. 3. Start again. | all three files are the same byte for byte | integration | feature · automated | critical |
+| FEAT-237.TC-42 | AC-8 | negative | a file of version 2; free space of 2.9 times its size, then of 3 times | 1. Start the engine for each. | first: version 2, no copy left, the words for full storage; then: version 3 | integration | feature · automated | critical |
+| FEAT-237.TC-43 | XC-12 | boundary | downgrades of 9, 10 and 11 Dec and one without a day found on 10 Dec; the purchase of 10 Dec | 1. Ask the function for each. | no, yes, yes, yes | unit | feature, regression · automated | critical |
+| FEAT-237.TC-44 | XC-12 | negative | CARE lowered after the purchase; an upgrade row without an agency; the row of an end and one from AA- to AA- after it | 1. Ask the function. | CARE stays lowered | unit | feature, regression · automated | critical |
+| FEAT-237.TC-45 | XC-13 | positive | the file of version 2 of XC-13 | 1. Start the engine. 2. Compare `bond_position` with the copy of version 2. 3. Count the brokers of the bond with both names. | equal in every earlier column; 2 entries, 1 broker | integration | feature, regression · automated | critical |
+| FEAT-237.TC-46 | XC-13 | negative | an old entry at "Kite" | 1. Save the same ISIN at "Zerodha-Kite", " zerodha kite ", "ZERODHA" and "Zerodha- Kite". 2. Add one at "Groww" and rename it to "Zerodha". | rule B1 refuses all four and the renaming; "Kite" stays | integration | feature, regression · automated | critical |
+| FEAT-237.TC-47 | XC-13 | boundary | an old entry at "Kite"; entries without a broker | 1. Save at "Kite Bonds". 2. Save without a broker, then with two spaces. 3. Rename "Kite" to "Zerodha-Kite". | taken; the second without a broker is refused, as today; renamed | integration | feature · automated | critical |
+| FEAT-237.TC-48 | XC-13 | positive | an ISIN watched at "Zerodha", "Kite" and "Grip" since version 2 | 1. Change the note of "Kite". 2. Move "Kite" to the Portfolio. | the note is stored; one entry is left, bought, with the name "Kite" | integration | feature, regression · automated | critical |
+| FEAT-237.TC-49 | XC-13 | negative | a file of the old app with one ISIN at "Zerodha" and at "Kite", imported straight into version 3 | 1. Start the engine. | the first entry is imported; the second stays in `legacy-bonds.db` and an alert names it with the rule | integration | feature · automated | critical |
+| FEAT-237.TC-50 | XC-13 | boundary | a table of 12 writings of broker names | 1. Work out the key in the engine and in the database. | equal for each | unit | feature, regression · automated | critical |
+| FEAT-237.TC-51 | AC-6 | boundary | rows l, p and q of AC-6; for q once a website with a day and once one without a day | 1. Run each row through the engine. | l: AA- to A+; p: AA- stays, no new row; q: one downgrade each time, and only one row for CARE | integration | feature, regression · automated | critical |
+| FEAT-237.TC-52 | AC-3 | positive | bond A stored with CRISIL AA and CARE AA; every fact and CRISIL come again; CARE is not named, then named with a day of 2024 | 1. Look the ISIN up for each. | both ratings stay; `staleData` true both times | integration | feature, regression · automated | critical |
 
 ### Coverage per criterion
 
@@ -426,12 +463,12 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 |---|---|---|---|
 | AC-1 | TC-1, TC-2 | TC-3 | not applicable — the criterion has no range |
 | AC-2 | TC-4 | TC-5 | TC-6 |
-| AC-3 | TC-7, TC-9 | TC-8 | not applicable — the criterion has no range |
+| AC-3 | TC-7, TC-9, TC-52 | TC-8 | not applicable — the criterion has no range |
 | AC-4 | TC-10 | TC-11 | TC-12 |
-| AC-5 | TC-13 | TC-14 | TC-15 |
-| AC-6 | TC-16 | TC-17 | TC-18 |
+| AC-5 | TC-13 | TC-14 | TC-15, TC-37 |
+| AC-6 | TC-16, TC-38 | TC-17, TC-39 | TC-18, TC-40, TC-51 |
 | AC-7 | TC-19 | TC-20 | TC-21 |
-| AC-8 | TC-22 | TC-23 | TC-24 |
+| AC-8 | TC-22 | TC-23, TC-42 | TC-24, TC-41 |
 | XC-1 | not applicable — the case of the other kind proves the criterion | TC-25 | not applicable — the case of the other kind proves the criterion |
 | XC-2 | not applicable — the case of the other kind proves the criterion | TC-26 | not applicable — the case of the other kind proves the criterion |
 | XC-3 | not applicable — the case of the other kind proves the criterion | TC-27 | not applicable — the case of the other kind proves the criterion |
@@ -443,6 +480,8 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | XC-9 | not applicable — the case of the other kind proves the criterion | TC-34 | not applicable — the case of the other kind proves the criterion |
 | XC-10 | not applicable — the case of the other kind proves the criterion | not applicable — the case of the other kind proves the criterion | TC-35 |
 | XC-11 | TC-36 | not applicable — the case of the other kind proves the criterion | not applicable — the case of the other kind proves the criterion |
+| XC-12 | not applicable — the case of the other kind proves the criterion | TC-44 | TC-43 |
+| XC-13 | TC-45, TC-48 | TC-46, TC-49 | TC-47, TC-50 |
 
 Known coverage gaps: none — every criterion has at least one case.
 
@@ -450,7 +489,7 @@ Known coverage gaps: none — every criterion has at least one case.
 
 | TC | Status | Environment | Date | Tester | Defect |
 |---|---|---|---|---|---|
-| TC-1 … TC-36 | unexecuted | — | — | — | — |
+| TC-1 … TC-52 | unexecuted | — | — | — | — |
 
 A run updates this table and the traceability matrix in the same change. A changed criterion marks its cases "reassess".
 
@@ -474,12 +513,15 @@ None blocking. The five questions of the outline are answered (§13).
 | 2026-12-26 | Claude for the Developer, PROVISIONAL | Ratings get a table of their own, one row for each bond and agency. | §11, way A |
 | 2026-12-26 | Claude for the Developer, PROVISIONAL | A step is counted from the day of the rating, not from the day the app found it. | a downgrade from before the purchase is no Danger |
 | 2026-12-26 | Claude for the Developer, PROVISIONAL | An ended rating keeps an earlier Danger. | Danger ends only with a later upgrade of the same agency |
+| 2026-12-26 | Claude for the Developer, PROVISIONAL | A step dated on the day of the purchase counts for Danger. | the hour is not known, and a danger is never hidden |
+| 2026-12-26 | main terminal t2cx, from the documents | The engine deletes no copy of the database. | `docs/build/features/FEAT-009/build-gate.json` 6.5 and `design/db/operations/legacy-import.md`; deleting data of the owner needs the yes of the Developer |
+| 2026-12-26 | Claude for the Developer, PROVISIONAL | "Zerodha", "Kite" and "Zerodha-Kite" are one broker by a calculated column; saved names stay. | FE-D-19; no row of the owner is rewritten |
 
 ### Assumptions
 
 1. We assume NSE sends the older ratings with their days, because in 6 of the 12 saved bonds one agency has ratings of two or more days. If that is not true, the first Fetch cannot say "lowered" and AC-6 rows f and i must be revisited.
 2. We assume the word of NSE for a lowered rating holds "downgrad", because "Upgrade" and "Reaffirm" are the words in the saved answers and none is a downgrade. If that is not true, only row i of AC-6 must be revisited; the other rows compare grades.
-3. We assume that a rating of the old app belongs to the agency stored with it. If the agency is empty, the rating is stored as "Other" without a website and is never compared.
+3. We assume that a rating of the old app belongs to the agency stored with it. If the agency is empty, the rating is stored as "Other" without a website and is never compared; the first Fetch that finds a rating deletes that row without a history row, and the value stays in the old column `credit_rating`.
 
 ### Unknowns
 
@@ -521,7 +563,7 @@ The author's own check; the reviewers decide.
 | Completeness | pass | every step has its error path; 27 edge kinds |
 | Consistency | accepted risk | DBC-29, DBC-41, the contract and FEAT-009 say other words until the change request; owner: the Developer |
 | Correctness | pass | limits from `design/db/schema.sql`; 300 ms from the approved latency budget |
-| Testability | pass | 36 cases, each for one criterion |
+| Testability | pass | 52 cases, each for one criterion |
 | Scope | pass | 9 named non-goals |
 | Contracts and data | accepted risk | contract words and database version 3 wait for the yes; owner: the Developer |
 | Release safety | pass | forward only, with a copy of version 2 |
@@ -567,7 +609,7 @@ The websites are asked first, with no transaction open (S5-L2-3.1), and their va
 2. **A refused value counts as not sent by that website.** The next website that has a valid value wins. The log says `data_rejected` with website, fact and rule, without the value.
 3. **One result for both.** Inside the transaction the stored facts are read and joined with the valid facts of today. That one result is stored, and after COMMIT the same result is the answer to the form. The form no longer gets the facts by a second way.
 4. **What the owner sees for a refused value:** the value of the next website; without one, the value stored earlier; without that, "—", and "Not known" for the rating and its agency, the words the form uses today.
-5. **A fact from an earlier Fetch is marked.** The answer sets `staleData`, a field that exists, and the form shows one line: "Not all facts are from today." Without it, an old rating would look confirmed today. The line is new on the form; the Developer sees it at Stop 1.
+5. **A fact or a rating from an earlier Fetch is marked.** When a stored fact was not sent, or a stored rating of any agency was not confirmed (§2), the answer sets `staleData`, a field that exists, and the form shows one line: "Not all facts are from today." Without it, an old rating would look confirmed today. The line is new on the form; the Developer sees it at Stop 1.
 6. **The company name (rule B1)** is checked in the same transaction, before it is written. A name that belongs to another company with an active bond is not stored; the form shows the stored name, or "—".
 7. If the database still refuses a write, that is a fault in the check: nothing is stored and the form shows "App error". This replaces, for one ISIN, the design rule S5-L2-4.1 that skips a refused record and goes on.
 
@@ -583,25 +625,57 @@ The Developer, 2026-12-26 (issue 525): nothing is hidden. The two boxes show the
 
 **Recommendation: A.**
 
-- **Columns:** the bond, the agency, the grade, the date of the rating (can be empty), the website (empty = from the old app), the time it was last seen. Two agencies without a known name ("Other") are told apart by their website, as the engine does today.
-- **Which one stays:** a stored rating is replaced only by a later one of the same agency, with the rules the engine has (`replaces`, the weaker of two on one day). An older answer never replaces it. A website that is silent changes nothing, so the shown rating no longer depends on who answered.
+- **Columns:** the bond, the agency, the grade, the date of the rating (can be empty), the website (empty = from the old app), the time it was last seen. Two agencies without a known name ("Other") are told apart by their website. When one website names two of them, its row holds the newest, on one day the weaker one, and that Fetch records no step for them, because they can be two agencies.
+- **Which one stays**, for a stored and a new rating of the same agency; the first line that fits decides:
+  1. The stored one is from the old app (no website): the new one replaces it, from any website, also without a day. This goes before the rule of the same website in `replaces`, which would never let go of a rating without a day.
+  2. Both have a day: the later one stays; an older answer never replaces it. **On the same day the weaker grade stays**, whichever was stored first, as inside one answer.
+  3. Only one has a day: the one with the day stays, unless the new one without a day comes from the website that gave the stored one.
+  4. Neither has a day: the new one replaces the stored one of the same website; from another website the weaker grade stays.
+
+  Rules 1 and 2 for the same day are new code beside `replaces`, which compares only answers of one Fetch.
+- **A silent website** changes nothing, so the shown rating no longer depends on who answered.
 - **Which one shows** is worked out when it is read, because the two-year limit depends on today. It is not stored a second time. The rules for the boxes and the line are those of issue 525.
 - **`is_unrated`** is true only when a website says so and no agency has a row.
-- **The columns of today:** version 3 copies `credit_rating` and `rating_agency` into the new table and then nothing reads them; they are dropped in a later version, as the migration plan asks. The import of the old app writes the new table from then on. A rating from the old app has no date; the first Fetch that finds a rating replaces it, with a history row. `dissenting_rating` was never written and is not used.
+- **The columns of today:** version 3 copies `credit_rating` and `rating_agency` into the new table and then nothing reads them; they are dropped in a later version, as the migration plan asks. The import of the old app writes the new table from then on. A rating from the old app has no date; the first Fetch that finds a rating replaces it (rule 1 above), with a history row. `dissenting_rating` was never written and is not used.
 - **Raw answers:** one website can name two agencies, but `source_snapshot` has one place. It gets the column `all_ratings` (JSON), which is right for a raw copy that lives one day.
-- **History:** `instrument_change` gets the columns `rating_agency` and `rated_on` (the day of the new rating). Its unique key of today (bond, fact, time) refuses the second of two agencies that change in the same Fetch, so ratings get a key of their own: bond, agency and `rated_on`, and the time when the day is not known.
+- **History:** `instrument_change` gets the columns `rating_agency` and `rated_on` (the day of the new rating). Its unique key of today (bond, fact, time) refuses the second of two agencies that change in the same Fetch, so ratings get a key of their own, as described next.
 - **The rating audit** (DBC-41, `ratingAudit`) reads "mismatch" from the rows instead of from `dissenting_rating`.
+
+**Keys that let two true ratings pass.** Tried on `design/db/schema.sql` in memory: all cases of AC-6 rows k and l are stored, and the same step a second time is refused.
+
+```sql
+CREATE UNIQUE INDEX uq_instrument_rating_1 ON instrument_rating (
+  bond_instrument_id, rating_agency,
+  CASE WHEN rating_agency = 'other' THEN coalesce(data_source_id, '') ELSE '' END);
+
+DROP INDEX uq_instrument_change_1;
+CREATE UNIQUE INDEX uq_instrument_change_1 ON instrument_change (
+  bond_instrument_id, changed_field, changed_at) WHERE changed_field <> 'credit_rating';
+CREATE UNIQUE INDEX uq_instrument_change_2 ON instrument_change (
+  bond_instrument_id, coalesce(rating_agency, ''),
+  CASE WHEN rating_agency = 'other' THEN data_source_id ELSE '' END,
+  coalesce(rated_on, changed_at), coalesce(new_value, '')) WHERE changed_field = 'credit_rating';
+```
+
+- SQLite treats two empty values as different; `coalesce` closes that gap for a rating without a website.
+- On one day only a weaker grade replaces a grade, so the new grade tells two steps of one day apart.
+- The engine writes at most one rating row for each agency in one Fetch. A row that the key knows already is the same step: it is passed over (`ON CONFLICT DO NOTHING` for this key only) and never fails the Fetch.
+- **Rows written before version 3** have neither agency nor day. The upgrade leaves them as they are, because history is never edited. No code of version 2 writes this table, so none is expected. A reader puts them in a group of their own and takes the Indian day of `changed_at` (XC-12).
 
 ### A lowered rating
 
 Decided by the Developer, 2026-12-26: the same rating is no issue, a higher one is good, and a lower one is Danger, in red, in the label itself, even by the smallest step (AA to AA-). There is no softer level.
 
-1. **Each agency is compared only with its own earlier rating**, in the order of the rating dates. One step down is a `downgrade`, one step up an `upgrade`, at any grade. AA and AA(CE) are the same step, as today; a new outlook is no change. On one day the weaker grade counts.
+1. **Each agency is compared only with its own earlier rating**, in the order of the rating dates. One step down is a `downgrade`, one step up an `upgrade`, at any grade. AA, AA(CE), AA(SO) and PP-MLD AA are the same step, as today: the reader drops "PP-MLD", and the endings stay in the shown grade and are not compared. A new outlook is no change. On one day the weaker grade counts.
 2. **An agency seen for the first time is no change.** If it is weaker than the others, the amber line names it; BB+ or lower keeps its red risk sign.
 3. **A silent website changes nothing.** A rating that another website tells for the same agency is compared in the same way.
-4. **A rating that ended is no upgrade.** Its row in `instrument_rating` goes, its history stays, and a Danger stays too. When the agency rates the bond again, the new rating is compared with the last one before the end.
+4. **A rating that ended is no upgrade.** Its row in `instrument_rating` goes, its history stays, and a Danger stays too. When the agency rates the bond again, the new rating is compared with the last one before the end:
+   - **The row of the end** in `instrument_change`: `changed_field` = `credit_rating`; `old_value` = the grade that stood in `instrument_rating`; `new_value` empty; `data_source_id` = the website that said it; `rating_agency` = the agency; `rated_on` = the day of the end, or empty; `rating_direction` empty; `changed_at` = the time of the Fetch.
+   - **The grade to compare with** is the last grade of §2: first the row in `instrument_rating`, else the newest history row of that agency, and there the new value, or the old value when the new one is empty. So the grade is known also when the first Fetch wrote no history row.
+   - **After an end** the same grade of a later day brings the row back, with a history row without a direction. A rating that is not later than the day of the end does not come back; the rule is `ends` of the engine, which also reads the row of the end. When one of the two days is missing, only the website that said the end is held back, and only in that same answer.
+   - One Fetch that brings an end and a later rating of the same agency writes one row, from the last grade to the new one.
 5. **When Danger ends:** only with a later upgrade by the same agency. A confirmed rating (Reaffirm) does not end it. Any step up ends it, also when the rating is then still below the one at the purchase; DBC-29 says "a later upgrade" and nothing more.
-6. **Since the purchase** is counted from `rated_on`; without a day, from the day the change was found. So a downgrade from before the purchase that is found later is no Danger, and one from after the purchase counts also when the app finds it late.
+6. **Since the purchase** is counted from `rated_on`; without a day, from the day the change was found. So a downgrade from before the purchase that is found later is no Danger, and one from after the purchase counts also when the app finds it late. **The day of the purchase itself counts**, because the hour is not known. The newest row with a direction decides for each agency; rows without one are passed over.
 
 **DBC-29 (3) today:** "the newest rating change since the purchase is a downgrade; it ends with a later upgrade". With two agencies this is wrong: an upgrade by CRISIL would end the Danger that CARE caused. **New words, for the change request:** "Danger, reason Rating lowered: for at least one agency, its newest rating change since the purchase is a downgrade; it ends with a later upgrade by the same agency". The same words go to `dangerReason` in the contract and to `definitions.py` of the database design. The states, their order and the reasons stay.
 
@@ -610,9 +684,10 @@ Decided by the Developer, 2026-12-26: the same rating is no issue, a higher one 
 - NSE sends older ratings of each agency with their days. In the saved answers one bond has 7 ratings by CRISIL and another goes back to June 2024 by ICRA. `gateways/nse/read.py` keeps only the newest one of each agency and drops the rest.
 - **Plan:** the reader also hands on the earlier ratings (new field `earlier_ratings` of `SourceFacts`). One function of `rules.py` puts the ratings of one agency from all websites in the order of their days and finds the newest step. The answer of the lookup gives each agency its `loweredFrom` and the day. This needs no database, so it can be built with issue 525.
 - **On the form** (locked board `watchlist_final_add_form.html`, FE-D-18, built with issue 525): a red line "Danger: CARE lowered it from AA to AA-", and red Rating boxes when the lowered rating is the shown one. It stays until that agency gives an upgrade. A raised rating gets a green line "ICRA raised it from AA to AA+".
+- **The newest step** comes from one list for each agency: its last grade and every rating the websites sent, in the order of the days. So a step between two Fetches is not missed when the grade is back at the stored one (AC-6 row o).
 - **At the first store** the newest step of each agency is written to `instrument_change` with its `rated_on` and the website NSE. So a bond that was bought before its first Fetch gets the right status at once. A step that is stored already is not written again.
 - **Limits:** the list of NSE can begin after the earlier grade: one saved bond has the action "Upgrade" by Acuité, and no earlier grade stands in the list. For a downgrade the form then says "Danger: CARE lowered it" without the grades, and the history row has no old value. No saved answer holds a lowered rating, so the word NSE uses for it is not proven; the comparison of the grades does not need the word. NSE did not answer or does not know the bond: the app compares from its own first stored rating on.
-- **Tests first:** AA to AA- by one agency; the same with an upgrade by another; a Reaffirm after it; an upgrade after it; an end and a new rating after it; a silent website; a downgrade before the purchase; a list without the earlier grade; short-term grades such as A2+, which are not compared.
+- **Tests first:** AA to AA- by one agency; the same with an upgrade by another; a Reaffirm after it; an upgrade after it; an end and a new rating after it, also when the first Fetch wrote no history row; two steps on one day; two unnamed agencies on one day; a silent website; a downgrade before the purchase; a list without the earlier grade; short-term grades such as A2+, which are not compared.
 
 ### Own values of the owner (FEAT-240)
 
@@ -621,6 +696,32 @@ Decided by the Developer, 2026-12-26: the same rating is no issue, a higher one 
 3. `instrument_change` holds only changes of the websites' values. An own value never makes a row there, and `rating_direction` never compares with one.
 4. The rule "the form and the database hold the same" is about the websites' values. For a bond that is watched, the answer of the lookup carries the stored own values in a field of their own.
 5. The first Fetch of a bond that was saved without one fills the websites' columns and leaves the own values as they are.
+
+### One broker, three names
+
+The suggested broker is now "Zerodha-Kite" (FE-D-19). Bonds of the old app can hold "Zerodha" or "Kite". Two triggers compare names without capitals and outer spaces only, so one broker counts as three.
+
+| Way | Good | Weak |
+|---|---|---|
+| **A. A calculated column `broker_key`** on `bond_position` (`GENERATED … VIRTUAL`) | the rule stands once in the database; it is added without rebuilding the table; no saved row is written; the same way as `issuer_company.normalised_name` | a further broker with two names needs a new database version |
+| B. The three names inside each trigger | no column | the same list in four places; the engine needs a fifth |
+| C. A table of broker names | a new name is one row | a new table with its own rules, for one broker |
+| D. Rewriting the old names | nothing to compare | changes what the owner saved; ruled out |
+
+**Recommendation: A.** Tried on `design/db/schema.sql` in memory with rows of version 2: rows unchanged, the cases of XC-13 (1) to (5) as written.
+
+```sql
+ALTER TABLE bond_position ADD COLUMN broker_key TEXT GENERATED ALWAYS AS (
+  CASE WHEN replace(replace(lower(trim(coalesce(broker_name, ''))), ' ', ''), '-', '')
+            IN ('zerodha', 'kite', 'zerodhakite') THEN 'zerodha-kite'
+       ELSE lower(trim(coalesce(broker_name, ''))) END) VIRTUAL;
+```
+
+- **Who uses it:** the triggers `tr_bond_position_bi_b1_one_active` and `tr_bond_position_bu_b1_same_broker` compare `broker_key`, and `v_bond_position` gets the column. Every other name is compared as today.
+- **Old twins stay:** a trigger looks only at new and changed rows, so an ISIN saved at "Zerodha" and at "Kite" keeps both entries. The owner can edit each and remove one; the engine removes none.
+- **At the Move** nothing compares broker names: rule B18 drops all other entries of the ISIN. `holding.broker_ref` is the reference of the order and no broker name, so it stays as it is.
+- **The banner of FEAT-011** has to look for the entry with the same `broker_key` and to show its name as saved. Today `saved_entry` returns only the newest entry of the ISIN.
+- **A first import of the old app into version 3** refuses the second of two such entries, as today for "Zerodha" and "ZERODHA": it stays in `legacy-bonds.db` with an alert.
 
 ### A bond without an end date
 
@@ -643,8 +744,8 @@ FEAT-021 stores a bond with only its ISIN when the Fetch failed (AF-02), but `la
 | Failure | Stored | The owner sees |
 |---|---|---|
 | One website fails or is late | everything of the others; its snapshot says `error` or `timeout`; the run is `partial` | the facts, as today |
-| No website sends a fact that is stored | the stored value stays; a missing answer never erases a fact | the stored value, with the line "Not all facts are from today." |
-| A website says that a rating ended | the row of that agency is removed, with a history row; the ratings of the other agencies stay | the ratings that are left; "Not known" when none is left, as today |
+| No website sends a fact that is stored, or confirms a rating that is stored | the stored value stays; a missing answer never erases a fact | the stored value, with the line "Not all facts are from today." |
+| A website says that a rating ended | the row of that agency is removed, with the history row of an end; the ratings of the other agencies stay | the ratings that are left; "Not known" when none is left, as today |
 | No website answers | the facts stay; a `failed` run with `fetchFailed` or `rateLimited`; snapshots only when the bond is already stored, because the table needs the bond | the failure message with Try again, as today |
 | The bond is not found | a run without error, because the websites answered; no bond and no snapshot | "Not Found", as today |
 | A value breaks a limit of the database | it is refused before the choice, as described above; the log says `data_rejected` | the same as is stored: the next website's value, the stored value, "—" or "Not known" |
@@ -658,7 +759,7 @@ No step deletes or changes `bond_position`, `watchlist_entry`, `holding`, `month
 | Feature | Needs | From this feature |
 |---|---|---|
 | FEAT-021 Source Note + Save + chips | the stored bond of the ISIN, to link the Bond Position to it in its own transaction | the `bond_instrument` row, the shared transaction helper and a function that creates a bond with only its ISIN and an empty `last_fetched_at` when the Fetch failed (AF-02) |
-| FEAT-011 Duplicate-ISIN error banner | the issuer code and the company name, for both ways of DBC-03 | the `issuer_company` row; a company that was only looked up blocks nothing, because no Bond Position exists |
+| FEAT-011 Duplicate-ISIN error banner | the issuer code and the company name, for both ways of DBC-03, and the broker for comparing | the `issuer_company` row; a company that was only looked up blocks nothing, because no Bond Position exists; `bond_position.broker_key` |
 | FEAT-022 Company-first merged card | company, rating, agency, coupon, maturity, secured, "Unrated" | the `bond_instrument` row and its rows of `instrument_rating` |
 
 **Shared with the Add Bond form work (#521):** no table and no contract field. The engine part can be built beside it. The line "Not all facts are from today." touches two of its files (`add_bond_form.dart`, `app_en.arb`), so it is built after the last child of #521 has landed. Shared are also the records that every feature updates (`docs/build/feature-order.json`, the traceability matrix, `CHANGELOG.md`): the later branch brings itself up to date before it lands.
@@ -693,8 +794,11 @@ Not applicable — no field goes away, and engine and app are always the same ve
 
 | Point | Answer |
 |---|---|
-| What it does | version 3: rebuilds `bond_instrument`; makes `instrument_rating` and fills it from the old columns; adds columns to `instrument_change` and `source_snapshot`; adds `own_values` to `bond_position` and changes its trigger B7 (FEAT-240); makes the view `v_bond_fact`; one unique key of `instrument_change` is replaced |
+| What it does | version 3: rebuilds `bond_instrument`; makes `instrument_rating` and fills it from the old columns; adds columns to `instrument_change` and `source_snapshot`; adds `own_values` to `bond_position` and changes its trigger B7 (FEAT-240); makes the view `v_bond_fact`; adds `bond_position.broker_key` and changes the two triggers of rule B1 and the view `v_bond_position`; the unique key of `instrument_change` becomes two (§11) |
 | Reversible | no, forward only (ADR-0005); the copy `bonds.before-v3.db` is the way back |
+| How long the copy stays | for good, like `bonds.before-v2.db` and `legacy-bonds.db`; the engine deletes none of them, and uninstalling the app removes them with all its data |
+| What the copy means for privacy | it can hold bonds that the owner removes later, although DBC-22 says that no trace is kept. It lies in the private folder of the app, beside `bonds.db`. Android copies nothing of the app to a cloud or a new phone (`allowBackup` is false and `data_extraction_rules.xml` excludes every folder). The Drive backup holds one snapshot of `bonds.db` only (`design/db/operations/backup-and-restore.md`); it is not built yet, so its own feature has to test this. |
+| Free space needed | 3 times the size of the file: the copy, the write-ahead log of the rebuild and the growth. The file is at most 12.2 MB after 10 years, so at most 37 MB. The engine checks it before the copy; with less, nothing starts and nothing is changed. |
 | Existing rows | every row and value stays; new marks start with 0; a bond with a rating gets one row in the new table |
 | Run on production-size data | 500 bonds and 10,000 payments, and a copy of a 12-month database (`design/db/migration-plan.md`) |
 | Backup checked | the copy is opened and its version read, as in `test_database_upgrade.py` |
@@ -754,12 +858,13 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
 
 - **Outline approval:** PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2.
 - **Approval of the whole spec:** pending; an audit comes first.
-- **Readiness:** not ready — waits for the audit and for the change request (schema, contract, DBC-29, DBC-41).
+- **Readiness:** not ready — waits for the end of audit E35 and for the change request (schema, contract, DBC-29, DBC-41).
 - **Version history:**
-  1. 0.4.0 · 2026-12-26 · pass 2: 13 requirements, 8 criteria, 11 cross-cutting criteria, 27 edge cases, 36 test cases; questions 1 and 2 answered; own values stand on the entry and not on the bond; the words of the locked board FE-D-18.
-  2. 0.3.0 · 2026-12-26 · FEAT-240 approved by the Developer: the merge never touches an own value; "no end date" is stored; the ratings of all agencies get a table (issue 525), so the size is tier L; question 3 is answered: any step down is Danger, each agency compared with itself; all in one database version 3. Questions 1 and 2 are still open.
-  3. 0.2.0 · 2026-12-26 · review 1 (t2cx): values are checked before the choice and the form shows what is stored; a bond never fetched is marked in version 3; a weaker rating of another agency is always seen; questions 4 and 5 accepted; questions 1 to 3 wait for the Developer.
-  4. 0.1.0 · 2026-12-26 · first plan: header, §1 and §11 with the tables, the failures, the size and five questions. Pass 2 waits for the outline approval.
+  1. 0.5.0 · 2026-12-26 · audit E35 (AGY and Kimi): two steps or two unnamed agencies on one day; the row of an end and the comparison after it; 26 grades; keys without a gap for empty values; the day of the purchase; old history rows; the copy of the old version stays; the free space an upgrade needs. Which of two ratings stays, line by line; `staleData` also for a rating that nobody confirmed. Also three names of one broker (FE-D-19). 18 requirements, 13 cross-cutting criteria, 52 test cases.
+  2. 0.4.0 · 2026-12-26 · pass 2: 13 requirements, 8 criteria, 11 cross-cutting criteria, 27 edge cases, 36 test cases; questions 1 and 2 answered; own values stand on the entry and not on the bond; the words of the locked board FE-D-18.
+  3. 0.3.0 · 2026-12-26 · FEAT-240 approved by the Developer: the merge never touches an own value; "no end date" is stored; the ratings of all agencies get a table (issue 525), so the size is tier L; question 3 is answered: any step down is Danger, each agency compared with itself; all in one database version 3. Questions 1 and 2 are still open.
+  4. 0.2.0 · 2026-12-26 · review 1 (t2cx): values are checked before the choice and the form shows what is stored; a bond never fetched is marked in version 3; a weaker rating of another agency is always seen; questions 4 and 5 accepted; questions 1 to 3 wait for the Developer.
+  5. 0.1.0 · 2026-12-26 · first plan: header, §1 and §11 with the tables, the failures, the size and five questions. Pass 2 waits for the outline approval.
 
 ### Questions for the outline approval
 
