@@ -1,0 +1,29 @@
+{
+ "id": "CR-034",
+ "title": "The number of data websites in the database coverage: 17",
+ "date": "2026-12-26",
+ "by": "Claude, for the Developer (PROVISIONAL)",
+ "feature": "FEAT-009",
+ "decision": "DS-01 and CR-API-22: 17 websites (the Developer, 2026-12-25)",
+ "contract_change": "none",
+ "risk": "low: two estimates in a generated list; no table, column, rule or row of the database changes",
+ "changes": [
+  {
+   "what": "data_source 17 rows instead of 11; source_snapshot at most 17 replies for each fetch instead of 12",
+   "where": "tools/db-design/gen_coverage.py, design/db/coverage/entities.csv"
+  },
+  {
+   "what": "the documents made from it follow",
+   "where": "docs/planning/domain-model.md, docs/planning/interface-requirements.md"
+  }
+ ],
+ "why_no_new_version": "the seed of the 17 websites is already in database version 2",
+ "proof": [
+  "tools/db-design/gen_coverage.py --check",
+  "docs/reviews/requirements/gen_domain_model.py --check",
+  "docs/reviews/requirements/gen_interface_sections.py --check"
+ ],
+ "open": [
+  "design/integration/integration-design.json and the open item HO-INT-03 still count 10 other sources; 16 is right (not changed here: another lock)"
+ ]
+}

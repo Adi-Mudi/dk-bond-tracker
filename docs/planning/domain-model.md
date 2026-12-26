@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Version | 0.3.2-dev.3+company-rule-states-and-backup · 2026-12-18 |
+| Version | 0.3.3-dev.1+seventeen-websites · 2026-12-26 |
 | State | pass 1 (§1–§6) locked 2026-12-18 (PROVISIONAL, `docs/planning/locks/domain-model-pass1-v0.2.0.json`); pass 2 (§7 onward) in progress |
 | Owner | the Developer (data owner); Claude keeps it generated and current |
-| Reviewers | the Developer as product owner, database designer and back-end lead (one person), with AGY and OpenCode |
+| Reviewers | the Developer as product owner, database designer and back-end lead (one person), with AGY (first) and Kimi (last); AGY and OpenCode until 2026-12-22 |
 | Generated | by `docs/reviews/requirements/gen_domain_model.py` from the locked database design — do not edit by hand |
 
 ## 1. Sources and precedence
@@ -99,7 +99,7 @@ All 17 entities are **owned**: the app creates, reads, updates or deletes them o
 
 | Outside thing | Owned by | How the app gets it | What the app keeps |
 |---|---|---|---|
-| Bond facts on the data websites | the 11 data websites in `data_source` (the depositories NSDL and CDSL, the regulators RBI and SEBI, the exchanges NSE and BSE, and the rating agencies) | explicit fetch by the owner (triggerSync); scheduled auto-fetch is coming soon (DBC-H3) | the app keeps its own merged copy as Bond Instrument; raw replies are kept 1 day as Source Snapshot |
+| Bond facts on the data websites | the 17 data websites in `data_source` (NSDL India Bond Info, Bond Central, India Bonds, Grip, EZBond, GoldenPi, NSDL, CDSL, BSE, NSE, CRISIL, ICRA, CARE, Acuite, India Ratings, RBI, SEBI) | explicit fetch by the owner (triggerSync); scheduled auto-fetch is coming soon (DBC-H3) | the app keeps its own merged copy as Bond Instrument; raw replies are kept 1 day as Source Snapshot |
 | App releases | GitHub Releases | API call by the daily update check (checkUpdates) | the app keeps only the last check result (Update Check) |
 | Google account and Gmail | Google, under the owner's own account | OAuth sign-in and Gmail API calls (alert e-mail copy, feedback) | the app keeps the e-mail address and grant state in App Settings; the mails live in Gmail |
 | Google Drive backup file | Google Drive (appDataFolder) | designed (design/security/backup-encryption.md) | in version 1, switched off until its proofs pass |
@@ -195,7 +195,7 @@ Lifecycle states and their allowed transitions are in `design/db/coverage/state-
 | Entity | Lifecycle states | Rows at launch → after 12 months (growth driver) | History rule | Optimistic locking | Reference data owner |
 |---|---|---|---|---|---|
 | Issuer Company | — (permanent) | 0 → ~50 (new issuers looked up) | audit columns: created_at / updated_at; single user, so who = the owner | `row_version` (raised by 1 on every change; ADR-0008) | — |
-| Data Source | active / disabled | 11 → 11 (fixed list) | audit columns: created_at / updated_at; single user, so who = the owner | `row_version` (raised by 1 on every change; ADR-0008) | the Developer; seeded at install, changed only by a database change request |
+| Data Source | active / disabled | 17 → 17 (fixed list) | audit columns: created_at / updated_at; single user, so who = the owner | `row_version` (raised by 1 on every change; ADR-0008) | the Developer; seeded at install, changed only by a database change request |
 | Bond Instrument | listing / liquidity values (no lifecycle) | 0 → ~50 (ISINs looked up) | full row history (via instrument_change): every fact change kept with source and time (DBC-28, B11) | `row_version` (raised by 1 on every change; ADR-0008) | — |
 | Instrument Change | — (append-only) | 0 → ~200 (fact changes found by fetch) | event log: append-only change events of official facts (B11) | none: append-only or written once, never edited | — |
 | Goal | active → achieved / archived | 0 → ~5 (goals created) | audit columns: created_at / updated_at; single user, so who = the owner | `row_version` (raised by 1 on every change; ADR-0008) | — |
@@ -205,7 +205,7 @@ Lifecycle states and their allowed transitions are in `design/db/coverage/state-
 | Monthly Payment | scheduled → recorded | 0 → ~300 (holdings × payout cycles) | audit columns: recorded rows never change (B7); recorded_at = the event time | `row_version` (raised by 1 on every change; ADR-0008) | — |
 | Change Log | — (append-only) | 0 → ~2,000 (user actions on positions) | event log: user actions + old/new values (DBC-24) | none: append-only or written once, never edited | — |
 | Alert | raised → read → dismissed | 0 → ~540 (payout/rating/maturity events) | audit columns: created_at / updated_at; single user, so who = the owner | `row_version` (raised by 1 on every change; ADR-0008) | — |
-| Source Snapshot | — (written by a fetch, cleared after 1 day) | 0 → ≤ 11 × fetches of one day (fetches (cleared daily)) | none: raw, 1 day, never edited | none: append-only or written once, never edited | — |
+| Source Snapshot | — (written by a fetch, cleared after 1 day) | 0 → ≤ 17 × fetches of one day (fetches (cleared daily)) | none: raw, 1 day, never edited | none: append-only or written once, never edited | — |
 | Fetch Run | running · succeeded · partial · failed (`run_outcome`) | 0 → ~500 (manual fetches) | event log: one row per fetch | `row_version` (raised by 1 on every change; ADR-0008) | — |
 | Job Run | running · done · failed (`run_outcome`) | 0 → ~365 (nights) | event log: one row per job per date | `row_version` (raised by 1 on every change; ADR-0008) | — |
 | App Settings | — (one row, changed in place) | 1 → 1 (single row) | audit columns: created_at / updated_at; single user, so who = the owner | `row_version` (raised by 1 on every change; ADR-0008) | — |
@@ -348,5 +348,6 @@ Personal data (`design/db/governance/retention-and-erasure.md`): the e-mail addr
 | 0.2.0 | 2026-12-18 | pass 1 locked; pass 2 §7 entity details, §8 attributes | — (pass 2 addition; §1–§6 unchanged) |
 | 0.3.0 | 2026-12-18 | pass 2 §9 invariants, §10 events, §11 boundaries, §12 retention and delete style, §13 change log | — (pass 2 addition; §1–§6 unchanged) |
 | 0.3.1 | 2026-12-18 | §12: the e-mail address is kept until cleared or uninstall; alerts off only stops sending (audit round 1) | — (pass 2 wording) |
+| 0.3.3 | 2026-12-26 | §5 names all 17 data websites; §7 has their number and the limit of raw replies | CR-034 |
 
 A change to §1–§6 needs a change request and a new pass 1 lock record; a database change request that changes the generated sections is named here.

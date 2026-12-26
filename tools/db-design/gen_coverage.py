@@ -337,11 +337,11 @@ MULTI_CREATOR = {
 }
 
 def entity_rows(crud):
-    vol = {"data_source": ("11", "11", "fixed list"), "issuer_company": ("0", "~50", "new issuers looked up"), "bond_instrument": ("0", "~50", "ISINs looked up"),
+    vol = {"data_source": ("17", "17", "fixed list"), "issuer_company": ("0", "~50", "new issuers looked up"), "bond_instrument": ("0", "~50", "ISINs looked up"),
            "instrument_change": ("0", "~200", "fact changes found by fetch"), "goal": ("0", "~5", "goals created"), "bond_position": ("0", "~40", "bonds saved"),
            "watchlist_entry": ("0", "~40", "bonds saved"), "holding": ("0", "~25", "bonds bought"), "monthly_payment": ("0", "~300", "holdings × payout cycles"),
            "change_log": ("0", "~2,000", "user actions on positions"), "alert": ("0", "~540", "payout/rating/maturity events"),
-           "source_snapshot": ("0", "≤ 12 × fetches of one day", "fetches (cleared daily)"), "fetch_run": ("0", "~500", "manual fetches"),
+           "source_snapshot": ("0", "≤ 17 × fetches of one day", "fetches (cleared daily)"), "fetch_run": ("0", "~500", "manual fetches"),
            "job_run": ("0", "~365", "nights"), "app_settings": ("1", "1", "single row"), "feedback_outbox": ("0", "few", "feedback sent"),
            "update_check": ("1", "1", "single row")}
     hist = {"instrument_change": ("event log", "append-only change events of official facts (B11)"), "change_log": ("event log", "user actions + old/new values (DBC-24)"),
