@@ -2,7 +2,7 @@
  "id": "design_confirmed_index",
  "kind": "design_index",
  "title": "Confirmed designs registry — the ONLY source of truth for what is developer-confirmed",
- "version": "2.3.0+watchlist-ledger-first",
+ "version": "2.4.0+final-add-form",
  "project": "dk-bond-tracker",
  "rules": {
   "R1": "frontend/confirmed/ contains ONLY confirmed designs, organized per page in its own subfolder (dashboard/, portfolio/, mobile/...). Anything not confirmed stays in the track worktrees and MUST NOT appear here.",
@@ -477,6 +477,49 @@
     "back": "form, LEDGER, first page, Dashboard"
    },
    "rework_items": []
+  },
+  {
+   "page": "watchlist_edit_icon",
+   "folder": "frontend/confirmed/watchlist/",
+   "files": [
+    "watchlist_edit_icon.html",
+    "watchlist_edit_icon.png"
+   ],
+   "kind": "editing a fetched value in the add form",
+   "confirmed_by": "Developer, 2026-12-26 (picture approved: \"Yeah, I think this design is okay\")",
+   "status": "confirmed",
+   "note": "adds to watchlist_all_sections.html, which stays unchanged; for the boxes of fetched facts in the add form this board wins. Its bond and values are examples only",
+   "contract": {
+    "pencil": "on every box with a fetched fact, also on an empty one; not on the ISIN, which is typed and needs a new Fetch",
+    "edit": "a tap opens the box for typing, or a list where the answers are fixed (rating, agency, payout cycle, issuer type, listing status, secured); Maturity Date also offers No end date",
+    "own_value": "white with a green line; under it the value of the website and Use it, which brings that value back",
+    "fetch_again": "the same ISIN keeps the own value and only the website line changes; another ISIN clears the own values",
+    "warnings": "a rating typed by the owner that is better than the one of the website never switches off a warning; alerts use the one of the website"
+   },
+   "rework_items": []
+  },
+  {
+   "page": "watchlist_final_add_form",
+   "folder": "frontend/confirmed/watchlist/",
+   "files": [
+    "watchlist_final_add_form.html",
+    "watchlist_final_add_form.png"
+   ],
+   "kind": "the add form after Fetch, with the lines under Rating",
+   "confirmed_by": "Developer, 2026-12-26: \"final-add-form.html, edit-icon.html, design locked\"",
+   "status": "confirmed",
+   "note": "adds to watchlist_all_sections.html and watchlist_edit_icon.html, which stay unchanged; for the lines under Rating this board wins. Its bond and values are examples only. Fields that it does not show (Default History, Secured bond, targets, broker, note, Save) stay as they are",
+   "contract": {
+    "boxes": "one Rating and one Rating Agency box: the weakest rating, with equal grades the newest one, whichever website answered",
+    "lowered": "red boxes and a red line \"Danger: CARE lowered it from AA to AA-\", for any step down; each agency is compared only with its own earlier rating; only a later upgrade of that agency ends it",
+    "raised": "a green line \"ICRA raised it from AA to AA+\"",
+    "differ": "an amber line \"Agencies differ: CARE A+, CRISIL AA\"",
+    "agree": "a grey line \"All ratings: ICRA AA+, CRISIL AA+\"",
+    "old": "a rating older than two years stands with its year, \"CARE AA+ (2023)\", and never makes the line amber",
+    "one_agency": "one agency and no change: no line",
+    "maturity": "a bond without an end date reads No end date"
+   },
+   "rework_items": []
   }
  ],
  "changelog": [
@@ -651,6 +694,14 @@
   {
    "date": "2026-12-26",
    "entry": "watchlist/watchlist_first_page.html added: the ledger opens first, the tabs come with the plus button; watchlist_all_sections.html unchanged"
+  },
+  {
+   "date": "2026-12-26",
+   "entry": "watchlist/watchlist_edit_icon.html added: a pencil on every box with a fetched fact; watchlist_all_sections.html unchanged"
+  },
+  {
+   "date": "2026-12-26",
+   "entry": "watchlist/watchlist_final_add_form.html added: the lines under Rating and No end date; no older board changed"
   }
  ],
  "stitch_lock_registry": "frontend/confirmed/STITCH_LOCK_REGISTRY.json — authoritative list of locked Stitch screens; work ONLY with these",
