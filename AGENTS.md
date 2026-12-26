@@ -51,24 +51,27 @@ Flutter ↔ Python engine bridge = **HTTP loopback** (`http://127.0.0.1:5000` + 
 
 Design changes happen ONLY via `stitch edit screen` on the SAME screen chain — the exported HTML file is never hand-edited (post-download duplication check catches Stitch multi-run corruption; recovery per the backend-design skill). New features are designed as NEW pages; existing-feature rework happens on the SAME design page — duplicate designs for rework are forbidden. Design-ready cycle: once a Stitch design is ready, remove the local design file, then import fresh from Stitch (same-filename rule). The local export only ever exists as a fresh Stitch download.
 
-## Dual-Auditor Dispatch Rule (developer ruling 2026-12-06 — STRICT)
+## Dual-Auditor Dispatch Rule (developer ruling 2026-12-06, changed 2026-12-26 — STRICT)
 
-EVERY audit checkpoint / brief the developer gives the PM MUST be sent to BOTH auditors, independently, with the SAME brief text:
-1. **Kimi** — terminal name `kimi-audit`
-2. **AGY** — terminal name `agy-audit`
+Two independent auditors check every feature: **AGY** (fast) and **Kimi** (slow, finds what AGY misses). OpenCode is not dispatched (Developer 2026-12-22). Order, one step after the other:
+1. The builder is finished with all tests, and the phone tester is finished; the repairs are in.
+2. **AGY** audits everything. Repairs.
+3. The Developer's stop, where the feature has one. Repairs.
+4. **Kimi** audits once, last, the final commit; the next feature is built meanwhile. A normal feature gets one Kimi. Save, Move to Portfolio, Remove and every database change get the same task split into four parts for four Kimi.
+5. Repairs after an audit are checked again by AGY alone, only the changed places. A repair of a REAL finding by Kimi is also read by one Kimi.
 
-(Developer 2026-12-22: OpenCode is no longer dispatched.)
+A plan of tier L or with a database change follows steps 2, 4 and 5 before its code.
 
-Rules: identical brief; READ-ONLY; separate verdict tags (e.g. `TAG-KIMI: …` and `TAG-AGY: …`); harvest both reports; combine findings for the developer. Do not run one auditor only. New checkpoints and re-audits after fixes follow the same dual-dispatch rule.
+Every audit starts in a **new session without memory**: the auditor judges only the documents, the design, the checklists and the code. The terminal tab stays open. What an earlier audit found stands in the brief. Rules: READ-ONLY; separate verdict tags (`TAG-KIMI: …`, `TAG-AGY: …`); only one agent runs tests on this computer at a time; the PM reads both reports and decides.
 
 ## Checklist Audit Loop (developer ruling 2026-12-16 — STRICT, overrides the Q11 efficiency addendum for checklist audits)
 
 Every checklist audit runs in SMALL batches (about 20–30 checkpoints: one or two groups of a checklist tab; a whole tab only when it is N/A by an earlier decision). Per batch, in this order — never start the next batch before step 6:
 1. Self-audit every checkpoint of the batch (verdict + evidence in `docs/reviews/<area>/batchNN-*.json`).
 2. Fix every gap found.
-3. Send the identical brief to BOTH auditors (Dual-Auditor Dispatch Rule).
+3. Send the brief to the auditors in the order of the Dual-Auditor Dispatch Rule.
 4. Fix EVERY finding (REAL and MINOR).
-5. Re-audit with both auditors (only the changed rows).
+5. Re-audit only the changed rows, by the Dual-Auditor Dispatch Rule.
 6. Fix again; repeat 5–6 until both verdicts are PASS. Then, and only then, the next batch.
 
 ## Pre-implementation Sequence (developer ruling 2026-12-16 — followed in this order, one track at a time per Q11)
