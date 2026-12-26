@@ -11,5 +11,7 @@ ONLY="$(git ls-files -oi --exclude-standard --directory | { grep -vE '^(legacy|t
 if [ -n "$ONLY" ]; then printf 'folders with only ignored files:\n%s\n' "$ONLY"; exit 1; fi
 mkdir -p tmp; COPY="$(mktemp -d -p "$PWD/tmp")"; trap 'rm -rf "$COPY"' EXIT
 git ls-files -z -co --exclude-standard | while IFS= read -r -d '' f; do if [ -e "$f" ]; then printf '%s\0' "$f"; fi; done | tar --null -T - -cf - | tar -x -C "$COPY"
+# In a commit from a second working folder Git names the real repository in GIT_DIR: without this line, init and add change that one.
+while IFS= read -r name; do unset "$name"; done < <(git rev-parse --local-env-vars)
 git -C "$COPY" init -q; git -C "$COPY" -c core.safecrlf=false add -Af
 python3 -B tools/structure/check_structure.py --root "$COPY" --stages overview,requirements,design,implementation --exclude legacy
