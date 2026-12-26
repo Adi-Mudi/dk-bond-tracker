@@ -3,6 +3,8 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/widgets/indian_commas.dart';
+import 'package:app/l10n/app_localizations.dart';
 
 const clearSigns = [FontFeature('ss02'), FontFeature.slashedZero()];
 
@@ -13,6 +15,12 @@ class AppTextField extends StatelessWidget {
     required this.spokenName,
     this.wrong = false,
     this.capitals = false,
+    this.commas = false,
+    this.masked = false,
+    this.roomBelow = AppSize.fabBottom,
+    this.fill = AppColor.canvas,
+    this.hint,
+    this.keyboard,
     this.action,
     this.onChanged,
     this.onSubmitted,
@@ -26,6 +34,16 @@ class AppTextField extends StatelessWidget {
   final String spokenName;
   final bool wrong;
   final bool capitals;
+  final bool commas;
+
+  /// Dots stand in place of the text, for the eye and for a screen reader.
+  final bool masked;
+
+  /// What must stay in sight under the field while the keyboard is open.
+  final double roomBelow;
+  final Color fill;
+  final String? hint;
+  final TextInputType? keyboard;
   final TextInputAction? action;
   final VoidCallback? onChanged;
   final VoidCallback? onSubmitted;
@@ -47,46 +65,79 @@ class AppTextField extends StatelessWidget {
       );
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: spokenName,
-    validationResult: wrong
-        ? SemanticsValidationResult.invalid
-        : SemanticsValidationResult.none,
-    child: TextField(
-      controller: controller,
-      cursorColor: _line,
-      focusNode: focus,
-      onChanged: (_) => onChanged?.call(),
-      onSubmitted: (_) => onSubmitted?.call(),
-      autocorrect: false,
-      enableSuggestions: false,
-      textCapitalization: capitals
-          ? TextCapitalization.characters
-          : TextCapitalization.none,
-      inputFormatters: [if (capitals) const CapitalLetters()],
-      textInputAction: action,
-      scrollPadding: const EdgeInsets.all(AppSize.fabBottom),
-      style: capitals
-          ? AppText.help.copyWith(fontFeatures: clearSigns)
-          : AppText.help,
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: AppColor.canvas,
-        constraints: const BoxConstraints(minHeight: AppSize.touch),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 14,
-        ),
-        enabledBorder: _border(_line),
-        focusedBorder: _border(_line, 2),
-        suffixIcon: onClear == null
-            ? null
-            : IconButton(
-                onPressed: _clear,
-                tooltip: clearName,
-                icon: const Icon(Icons.close, color: AppColor.slate),
+  Widget build(BuildContext context) {
+    final words = AppLocalizations.of(context);
+    return Semantics(
+      label: spokenName,
+      textField: masked ? true : null,
+      value: masked ? words.amountHidden : null,
+      onTap: masked ? focus.requestFocus : null,
+      validationResult: wrong
+          ? SemanticsValidationResult.invalid
+          : SemanticsValidationResult.none,
+      child: ExcludeSemantics(
+        excluding: masked,
+        child: Stack(
+          fit: StackFit.passthrough,
+          children: [
+            _field(),
+            if (masked)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(words.amountDots, style: AppText.help),
+                    ),
+                  ),
+                ),
               ),
+          ],
+        ),
       ),
+    );
+  }
+
+  Widget _field() => TextField(
+    controller: controller,
+    cursorColor: _line,
+    focusNode: focus,
+    onChanged: (_) => onChanged?.call(),
+    onSubmitted: (_) => onSubmitted?.call(),
+    keyboardType: keyboard,
+    autocorrect: false,
+    enableSuggestions: false,
+    textCapitalization: capitals
+        ? TextCapitalization.characters
+        : TextCapitalization.none,
+    inputFormatters: [
+      if (capitals) const CapitalLetters(),
+      if (commas) const IndianCommas(),
+    ],
+    textInputAction: action,
+    scrollPadding: const EdgeInsets.all(AppSize.fabBottom)
+        .copyWith(bottom: roomBelow),
+    style: AppText.help.copyWith(
+      fontFeatures: capitals ? clearSigns : null,
+      color: masked ? Colors.transparent : null,
+    ),
+    decoration: InputDecoration(
+      filled: true,
+      fillColor: fill,
+      hintText: hint,
+      hintStyle: AppText.help.copyWith(color: AppColor.slate),
+      constraints: const BoxConstraints(minHeight: AppSize.touch),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      enabledBorder: _border(_line),
+      focusedBorder: _border(_line, 2),
+      suffixIcon: onClear == null
+          ? null
+          : IconButton(
+              onPressed: _clear,
+              tooltip: clearName,
+              icon: const Icon(Icons.close, color: AppColor.slate),
+            ),
     ),
   );
 }

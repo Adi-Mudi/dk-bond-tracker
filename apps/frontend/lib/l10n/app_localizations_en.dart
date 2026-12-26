@@ -346,6 +346,85 @@ class AppLocalizationsEn extends AppLocalizations {
   String get factCoupon => 'Coupon (%)';
 
   @override
+  String get expectedYield => 'Expected Yield (%)';
+
+  @override
+  String get expectedYieldHint => 'e.g. 9.65';
+
+  @override
+  String get percentNotNumber =>
+      'Use only numbers and a point, for example 9.65.';
+
+  @override
+  String get percentOutOfRange => 'Enter a number from 0 to 100.';
+
+  @override
+  String get percentTooManyDecimals =>
+      'Use at most 2 decimals, for example 9.65.';
+
+  @override
+  String get groupTarget => 'D. TARGET PARAMETERS';
+
+  @override
+  String get targetInvested => 'Target Invested (₹)';
+
+  @override
+  String get targetInvestedHint => 'e.g. 2,00,000';
+
+  @override
+  String get plannedQuantity => 'Planned Quantity';
+
+  @override
+  String get plannedQuantityHint => 'e.g. 200';
+
+  @override
+  String get amountNotNumber =>
+      'Amount: use only numbers and a point, for example 2,00,000.';
+
+  @override
+  String get amountNotAboveZero => 'Amount: enter more than 0.';
+
+  @override
+  String get amountTooManyDecimals =>
+      'Amount: use at most 2 decimals, for example 1,500.50.';
+
+  @override
+  String get amountTooLarge => 'Amount: too large. Check it.';
+
+  @override
+  String get quantityNotWhole =>
+      'Quantity: enter a whole number, for example 200.';
+
+  @override
+  String get quantityOutOfRange => 'Quantity: enter 1 to 1,00,00,000 units.';
+
+  @override
+  String get valuePerUnit => 'Value per unit';
+
+  @override
+  String get valuePerUnitHow => '= Target Invested ÷ Planned Quantity';
+
+  @override
+  String valueBelow(String value) {
+    return 'Below $value';
+  }
+
+  @override
+  String get amountDots => '₹ ••••';
+
+  @override
+  String get amountHidden => 'hidden';
+
+  @override
+  String get broker => 'Broker Platform';
+
+  @override
+  String get brokerHint => 'Type or select a broker';
+
+  @override
+  String get brokerTooLong => 'Broker: use at most 60 characters.';
+
+  @override
   String get factFaceValue => 'Face Value (₹)';
 
   @override
@@ -367,8 +446,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get factSecured => 'Secured bond';
 
   @override
-  String get creditDayHelp =>
-      'Day of the month when the interest is paid to your bank account.';
+  String get defaultHistory => 'Default History';
+
+  @override
+  String get defaultHistoryOff => 'Not checked yet';
+
+  @override
+  String get defaultHistoryHelp =>
+      'Later, the app will check if this company ever missed a payment on any of its bonds.';
 
   @override
   String get securedHelp =>
