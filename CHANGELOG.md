@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.7.4] - 2026-12-26 — 2.7.4+feat-009-a-rating-release-dated
+
+### Fixed
+
+- sync: FEAT-009 a rating release dated 9999 is left out (0bc64a1b)
+- sync: FEAT-009 no end date instead of 31 Dec 9999 (ece9aaaa)
+
 ## [2.7.3] - 2026-12-26 — 2.7.3+feat-240-the-final-add-form
 
 ### Changed
