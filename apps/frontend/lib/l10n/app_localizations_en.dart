@@ -416,6 +416,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get amountHidden => 'hidden';
 
   @override
+  String get broker => 'Broker Platform';
+
+  @override
+  String get brokerHint => 'Type or select a broker';
+
+  @override
+  String get brokerOther => 'Or type any other name.';
+
+  @override
+  String get brokerTooLong => 'Broker: use at most 60 characters.';
+
+  @override
   String get factFaceValue => 'Face Value (₹)';
 
   @override

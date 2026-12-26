@@ -7,6 +7,7 @@ import 'package:app/features/watchlist/domain/usecases/money_slip.dart';
 import 'package:app/features/watchlist/domain/usecases/quantity_slip.dart';
 import 'package:app/features/watchlist/domain/usecases/value_per_unit.dart';
 import 'package:app/features/watchlist/presentation/state/typed_fields.dart';
+import 'package:app/features/watchlist/presentation/widgets/broker_field.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/group_title.dart';
 import 'package:app/features/watchlist/presentation/widgets/owner_field.dart';
@@ -67,6 +68,8 @@ class TargetFields extends ConsumerWidget {
             ],
           ),
         ),
+        const SizedBox(height: AppSpace.s),
+        BrokerField(typed.broker),
       ],
     );
   }
@@ -91,6 +94,7 @@ class TargetFields extends ConsumerWidget {
         label: words.plannedQuantity,
         hint: words.plannedQuantityHint,
         keyboard: TextInputType.number,
+        action: TextInputAction.next,
         wrong: quantityError != null,
         commas: true,
       ),

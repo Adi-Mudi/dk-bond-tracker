@@ -1,0 +1,14 @@
+const _names = ['GoldenPi', 'Grip Invest', 'IndiaBonds', 'Zerodha'];
+const _most = 60;
+
+/// The known names that fit; none when the owner has typed one in full.
+List<String> brokerSuggestions(String typed) {
+  final part = typed.trim().toLowerCase();
+  if (_names.any((name) => name.toLowerCase() == part)) return const [];
+  return [
+    for (final name in _names)
+      if (name.toLowerCase().contains(part)) name,
+  ];
+}
+
+bool brokerTooLong(String typed) => typed.trim().runes.length > _most;

@@ -17,6 +17,7 @@ class OwnerField extends StatelessWidget {
     this.action = TextInputAction.done,
     this.commas = false,
     this.masked = false,
+    this.roomBelow = AppSize.fabBottom,
     super.key,
   });
 
@@ -28,6 +29,7 @@ class OwnerField extends StatelessWidget {
   final TextInputAction action;
   final bool commas;
   final bool masked;
+  final double roomBelow;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -46,6 +48,7 @@ class OwnerField extends StatelessWidget {
         wrong: wrong,
         commas: commas,
         masked: masked,
+        roomBelow: roomBelow,
       ),
     ],
   );

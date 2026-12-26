@@ -17,9 +17,15 @@ class TypedFields {
   final expectedYield = TypedField();
   final targetInvested = TypedField();
   final plannedQuantity = TypedField();
+  final broker = TypedField();
 
   void dispose() {
-    for (final field in [expectedYield, targetInvested, plannedQuantity]) {
+    for (final field in [
+      expectedYield,
+      targetInvested,
+      plannedQuantity,
+      broker,
+    ]) {
       field.dispose();
     }
   }

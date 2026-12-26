@@ -754,6 +754,30 @@ abstract class AppLocalizations {
   /// **'hidden'**
   String get amountHidden;
 
+  /// Field the owner types
+  ///
+  /// In en, this message translates to:
+  /// **'Broker Platform'**
+  String get broker;
+
+  /// In the empty Broker Platform field
+  ///
+  /// In en, this message translates to:
+  /// **'Type or select a broker'**
+  String get brokerHint;
+
+  /// Under the suggested broker names
+  ///
+  /// In en, this message translates to:
+  /// **'Or type any other name.'**
+  String get brokerOther;
+
+  /// Message under a broker name that is too long
+  ///
+  /// In en, this message translates to:
+  /// **'Broker: use at most 60 characters.'**
+  String get brokerTooLong;
+
   /// Fact
   ///
   /// In en, this message translates to:

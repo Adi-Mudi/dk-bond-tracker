@@ -17,6 +17,7 @@ class AppTextField extends StatelessWidget {
     this.capitals = false,
     this.commas = false,
     this.masked = false,
+    this.roomBelow = AppSize.fabBottom,
     this.fill = AppColor.canvas,
     this.hint,
     this.keyboard,
@@ -37,6 +38,9 @@ class AppTextField extends StatelessWidget {
 
   /// Dots stand in place of the text, for the eye and for a screen reader.
   final bool masked;
+
+  /// What must stay in sight under the field while the keyboard is open.
+  final double roomBelow;
   final Color fill;
   final String? hint;
   final TextInputType? keyboard;
@@ -112,7 +116,8 @@ class AppTextField extends StatelessWidget {
       if (commas) const IndianCommas(),
     ],
     textInputAction: action,
-    scrollPadding: const EdgeInsets.all(AppSize.fabBottom),
+    scrollPadding: const EdgeInsets.all(AppSize.fabBottom)
+        .copyWith(bottom: roomBelow),
     style: AppText.help.copyWith(
       fontFeatures: capitals ? clearSigns : null,
       color: masked ? Colors.transparent : null,
