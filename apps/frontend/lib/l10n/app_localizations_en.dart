@@ -363,6 +363,42 @@ class AppLocalizationsEn extends AppLocalizations {
       'Use at most 2 decimals, for example 9.65.';
 
   @override
+  String get groupTarget => 'D. TARGET PARAMETERS';
+
+  @override
+  String get targetInvested => 'Target Invested (₹)';
+
+  @override
+  String get targetInvestedHint => 'e.g. 200000';
+
+  @override
+  String get plannedQuantity => 'Planned Quantity';
+
+  @override
+  String get plannedQuantityHint => 'e.g. 200';
+
+  @override
+  String get amountNotNumber =>
+      'Amount: use only numbers and a point, for example 200000.';
+
+  @override
+  String get amountNotAboveZero => 'Enter an amount above 0.';
+
+  @override
+  String get amountTooManyDecimals =>
+      'Amount: use at most 2 decimals, for example 1500.50.';
+
+  @override
+  String get amountTooLarge => 'This amount is too large. Check it.';
+
+  @override
+  String get quantityNotWhole =>
+      'Enter a whole number of units, for example 200.';
+
+  @override
+  String get quantityOutOfRange => 'Enter 1 to 1,00,00,000 units.';
+
+  @override
   String get factFaceValue => 'Face Value (₹)';
 
   @override

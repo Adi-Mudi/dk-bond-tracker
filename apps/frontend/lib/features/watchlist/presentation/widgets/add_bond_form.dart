@@ -20,6 +20,7 @@ import 'package:app/features/watchlist/presentation/widgets/isin_counter.dart';
 import 'package:app/features/watchlist/presentation/widgets/isin_hints.dart';
 import 'package:app/features/watchlist/presentation/widgets/lookup_status.dart';
 import 'package:app/features/watchlist/presentation/widgets/risk_marks.dart';
+import 'package:app/features/watchlist/presentation/widgets/target_fields.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 class AddBondForm extends ConsumerWidget {
@@ -173,6 +174,7 @@ class AddBondForm extends ConsumerWidget {
             onUse: (hint) => _use(ref, hint),
           ),
           BondFactsView(facts: view.facts, typed: typed),
+          TargetFields(typed),
         ],
       ),
     );

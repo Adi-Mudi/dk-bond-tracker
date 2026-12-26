@@ -4,6 +4,8 @@ class TypedField {
   final text = TextEditingController();
   final focus = FocusNode();
 
+  late final Listenable changes = Listenable.merge([text, focus]);
+
   void dispose() {
     focus.dispose();
     text.dispose();
@@ -13,6 +15,12 @@ class TypedField {
 /// What the owner types into the add form besides the ISIN; Fetch never writes here.
 class TypedFields {
   final expectedYield = TypedField();
+  final targetInvested = TypedField();
+  final plannedQuantity = TypedField();
 
-  void dispose() => expectedYield.dispose();
+  void dispose() {
+    for (final field in [expectedYield, targetInvested, plannedQuantity]) {
+      field.dispose();
+    }
+  }
 }

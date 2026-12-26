@@ -658,6 +658,72 @@ abstract class AppLocalizations {
   /// **'Use at most 2 decimals, for example 9.65.'**
   String get percentTooManyDecimals;
 
+  /// Title of the group the owner types
+  ///
+  /// In en, this message translates to:
+  /// **'D. TARGET PARAMETERS'**
+  String get groupTarget;
+
+  /// Field the owner types
+  ///
+  /// In en, this message translates to:
+  /// **'Target Invested (₹)'**
+  String get targetInvested;
+
+  /// Example in the empty Target Invested field
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 200000'**
+  String get targetInvestedHint;
+
+  /// Field the owner types
+  ///
+  /// In en, this message translates to:
+  /// **'Planned Quantity'**
+  String get plannedQuantity;
+
+  /// Example in the empty Planned Quantity field
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 200'**
+  String get plannedQuantityHint;
+
+  /// Message under a typed amount that is not a number
+  ///
+  /// In en, this message translates to:
+  /// **'Amount: use only numbers and a point, for example 200000.'**
+  String get amountNotNumber;
+
+  /// Message under a typed amount of 0 or less
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount above 0.'**
+  String get amountNotAboveZero;
+
+  /// Message under a typed amount with 3 or more decimals
+  ///
+  /// In en, this message translates to:
+  /// **'Amount: use at most 2 decimals, for example 1500.50.'**
+  String get amountTooManyDecimals;
+
+  /// Message under a typed amount above the limit of the contract
+  ///
+  /// In en, this message translates to:
+  /// **'This amount is too large. Check it.'**
+  String get amountTooLarge;
+
+  /// Message under a typed quantity that is not a whole number
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number of units, for example 200.'**
+  String get quantityNotWhole;
+
+  /// Message under a typed quantity below 1 or above the limit
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1 to 1,00,00,000 units.'**
+  String get quantityOutOfRange;
+
   /// Fact
   ///
   /// In en, this message translates to:

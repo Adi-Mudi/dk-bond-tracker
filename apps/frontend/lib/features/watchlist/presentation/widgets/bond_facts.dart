@@ -9,6 +9,7 @@ import 'package:app/features/watchlist/presentation/widgets/coupon_and_yield.dar
 import 'package:app/features/watchlist/presentation/widgets/default_history.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_words.dart';
+import 'package:app/features/watchlist/presentation/widgets/group_title.dart';
 import 'package:app/features/watchlist/presentation/widgets/risk_marks.dart';
 import 'package:app/l10n/app_localizations.dart';
 
@@ -48,11 +49,11 @@ class BondFactsView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _GroupTitle(words.groupIdentity, tag: words.groupIdentityTag),
+        GroupTitle(words.groupIdentity, tag: words.groupIdentityTag),
         _box(words.factCompany, facts?.company),
         gap,
         _Ratings(facts),
-        _GroupTitle(words.groupEconomics),
+        GroupTitle(words.groupEconomics),
         CouponAndYield(
           coupon: _box(
             words.factCoupon,
@@ -76,7 +77,7 @@ class BondFactsView extends StatelessWidget {
               ? words.atMaturityNoteNoDate
               : words.atMaturityNote(dayWords(maturity)),
         ),
-        _GroupTitle(words.groupTerms),
+        GroupTitle(words.groupTerms),
         FactPair(
           _box(words.factIssuerType, words.issuerTypeName(facts?.issuerType)),
           _box(
@@ -153,46 +154,6 @@ class _Ratings extends StatelessWidget {
 }
 
 final _help = AppText.micro.copyWith(color: AppColor.slate);
-
-class _GroupTitle extends StatelessWidget {
-  const _GroupTitle(this.text, {this.tag});
-
-  final String text;
-  final String? tag;
-
-  @override
-  Widget build(BuildContext context) {
-    final title = Semantics(
-      header: true,
-      child: Text(
-        text,
-        style: AppText.navCode.copyWith(color: AppColor.accent),
-      ),
-    );
-    final beside = [
-      if (tag != null)
-        Text(tag!, style: AppText.navCode.copyWith(color: AppColor.slate)),
-    ];
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpace.m, bottom: AppSpace.s),
-      child: largeLetters(context)
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [title, ...beside],
-            )
-          : Row(
-              spacing: AppSpace.s,
-              children: [
-                title,
-                const Expanded(
-                  child: Divider(height: 1, color: AppColor.hairline),
-                ),
-                ...beside,
-              ],
-            ),
-    );
-  }
-}
 
 class _Secured extends StatelessWidget {
   const _Secured(this.facts);

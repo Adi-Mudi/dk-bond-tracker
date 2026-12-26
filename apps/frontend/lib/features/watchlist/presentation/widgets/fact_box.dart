@@ -104,10 +104,18 @@ bool largeLetters(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(1) > 1.3;
 
 class FactPair extends StatelessWidget {
-  const FactPair(this.first, this.second, {super.key});
+  const FactPair(
+    this.first,
+    this.second, {
+    this.firstNote,
+    this.secondNote,
+    super.key,
+  });
 
   final Widget first;
   final Widget second;
+  final Widget? firstNote;
+  final Widget? secondNote;
 
   @override
   Widget build(BuildContext context) {
@@ -116,12 +124,14 @@ class FactPair extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           first,
+          ?firstNote,
           const SizedBox(height: AppSpace.s),
           second,
+          ?secondNote,
         ],
       );
     }
-    return IntrinsicHeight(
+    final pair = IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -130,6 +140,10 @@ class FactPair extends StatelessWidget {
           Expanded(child: second),
         ],
       ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [pair, ?firstNote, ?secondNote],
     );
   }
 }
