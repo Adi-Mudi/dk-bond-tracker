@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.51.0 |
+| Spec version | 0.52.0 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22 |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY from version 0.11.0; the Developer signs at step 6.2 |
-| Content hash | bdc6c4f9fbd12a5ea95b7e0ce9ddc71094a21cd11e39e13b2028a3cee39c9f8f |
+| Content hash | be70c3ec2f4bdcdd56646b328ff93c629237115bc3c7f14338225b169d5fca7e |
 
 ## 1. Goal and non-goals
 
@@ -167,7 +167,7 @@ Each scene is testable; its mark is **Blocker** (must pass before release), **Ac
 | 8 | Timing and interruption | The owner leaves the form while the state reads "Checking". | The lookup ends at the deadline; nothing is stored (the lookup saves nothing); on return the ledger shows, and the plus button opens the form with what was typed and its answer. | Blocker |
 | 9 | Special characters | The owner pastes "INE601U07236 " with a trailing space, or "ine601u07236", or an emoji. | Capitals applied while typing (XC-17), spaces and dashes removed at Fetch; the emoji is marked as the wrong character (XC-19). | Blocker |
 | 10 | Three kinds of empty | The source returns the bond with Rating null and no word on it, Agency absent and Coupon an empty string. | Rating and Rating Agency show "Not known" (XC-36), Coupon shows "—"; the other facts show their values. | Blocker |
-| 11 | Time | The source's maturity date is 29 Feb 2028, and a Fetch runs at 23:59:59 IST. | The date shows "29 Feb 2028" (DD Mon YYYY, WL-X4); the time of day changes nothing. | Blocker |
+| 11 | Time | The source's maturity date is 29 Feb 2028, and a Fetch runs at 23:59:59 IST. Or a source writes the year 9999, its sign for a bond without an end date. | The date shows "29 Feb 2028" (DD Mon YYYY, WL-X4); the time of day changes nothing. The year 9999 counts as no date: the maturity date shows "—", and no next interest date is worked out from it. | Blocker |
 | 12 | Must-not rules | — | The app must not resend a request answered 400; after a 401 it re-reads the nonce from the start channel and sends exactly once more, never with the old nonce and never a third time (contract client action); it must not send a second lookup while "Checking"; must not fetch at engine start (DBC-12); must not let the owner edit an official bond fact (DBC-28). Each "must not" is tested by counting the requests the engine receives. | Blocker |
 | 13 | Blockers versus accepted risks | A source changes its page layout. | The lookup fails as malformed (row 7) until the gateway is updated. | Accepted risk — owner: the Developer; a changed layout is not retried (integration-detail S8-L2-3.11) and the gateway is fixed in a new release |
 | 14 | State check | Each of: before Fetch, "Checking", "Found", "Not Found", "Offline", "No answer", "App error", wait time. | Each state has its text from §2 and its Fetch button state: enabled, disabled, enabled, enabled, three times enabled with Try again, disabled until the wait ends. | Blocker |
@@ -539,6 +539,7 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | FEAT-009.TC-172 | XC-42 | positive | a page of India Bonds with two agencies, whole and with the first rating missing; the names IND and Indus | 1. Read each. | each agency has its own rating; the broken page is refused as changed; IND is India Ratings, Indus is not | unit | feature, regression · automated | critical |
 | FEAT-009.TC-173 | XC-43 | positive | a phone with Android 9, 10 or 11; the app is installed | 1. Open the app. 2. Press Back after 0.7, 1.5 and 2.5 s, and when the engine runs. 3. Open it again. 4. Fetch a bond. | each time the pages show, no start fault, no crash; the bond is found | manual | feature · manual only | critical |
 | FEAT-009.TC-174 | XC-43 | negative | the app was unlocked and Android closed its page; then the same below the unlock window; then the old question is answered with yes | 1. Open the app again. | the lock page shows and asks again; the old answer opens nothing | widget | feature, regression · automated | critical |
+| FEAT-009.TC-175 | XC-32 | boundary | the end date 31 Dec 9999 in six ways of writing, and the same with 2099; a yearly bond that ends in 9999 | 1. Read the date. 2. Join the answers. | 9999 is no date, 2099 is one; no maturity date and no next interest date | unit | feature, regression · automated | critical |
 
 ### Coverage per criterion
 
@@ -576,7 +577,7 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | XC-25, XC-30 (keyboard, wide screen) | TC-32, TC-100 | not applicable — no input to reject | TC-105, TC-107, TC-168 |
 | XC-26 (copy) | TC-101 | TC-101 | not applicable |
 | XC-31 (risk signs) | TC-109, TC-113 | TC-112, TC-115, TC-131, TC-133, TC-135, TC-138 | TC-111, TC-114, TC-116, TC-118 |
-| XC-32 (next interest) | TC-117 | TC-132 | TC-110, TC-169 |
+| XC-32 (next interest) | TC-117 | TC-132 | TC-110, TC-169, TC-175 |
 | XC-33 (locked words) | TC-119 | not applicable — no input to reject | not applicable |
 | XC-34 (doubtful ISIN) | TC-121 | TC-122 | TC-12, TC-14 |
 | XC-35 (contract kept) | TC-127, TC-130 | TC-128, TC-134 | TC-129 |
@@ -597,6 +598,7 @@ Known coverage gaps: none — every criterion has at least one case.
 | TC | Status | Environment | Date | Tester | Defect |
 |---|---|---|---|---|---|
 | TC-1 … TC-29, TC-31, TC-33 … TC-45, TC-47 … TC-147, TC-149 … TC-172, TC-174 | pass | the commit of spec 0.50.0 · engine tests on Python 3.13, app tests with flutter test | 2026-12-25 | Claude (automated run) | — |
+| TC-175 | pass | the commit of spec 0.52.0 · engine test on Python 3.13; before the repair it failed | 2026-12-26 | Claude (automated run) | issue 523, repaired |
 | TC-32, TC-46 | pass | Android 16 emulator, profile build; the still mark of TC-32 by the widget test of XC-11 | 2026-12-24 | Claude (by hand) | — |
 | tablet size, 200 % letters, back movement, 4 GB of memory | pass | Android 16 emulator with 4 GB, 1600 × 2560 at 320 dpi, test app: every fact shows; the letters at 200 % cut the ISIN, repaired and looked at again there (TC-168); 0 crashes, 187 MB | 2026-12-25 | Claude (by hand) | — |
 | line cut and app stopped during a Fetch | pass | phone 1dffcaf1 and the Android 16 emulator: "Offline" with its message, then a new Fetch finds the bond; after a stop the app opens and fetches again | 2026-12-25 | Claude (by hand) | — |
@@ -886,6 +888,7 @@ All three hold, so no deprecation window is needed.
   60. 0.49.0 · 2026-12-25 · audit E28 closed (Kimi and AGY, 0 real findings): two more wordings of a rating that still holds (TC-171); lock record `docs/planning/locks/FEAT-009-v0.49.0.json`.
   61. 0.50.0 · 2026-12-25 · the top bar upgrade of every page (final design 6, locked by the Developer): only TC-105 changes; lock record `docs/planning/locks/FEAT-009-v0.50.0.json`.
   62. 0.51.0 · 2026-12-26 · Watchlist opens with the ledger (FEAT-008, locked by the Developer): XC-24, edge case 8, TC-99 and two sentences follow it; lock record `docs/planning/locks/FEAT-009-v0.51.0.json`.
+  63. 0.52.0 · 2026-12-26 · a bond without an end date shows no "31 Dec 9999" (issue 523, found on the phone): edge case 11, TC-175; lock record `docs/planning/locks/FEAT-009-v0.52.0.json`.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 

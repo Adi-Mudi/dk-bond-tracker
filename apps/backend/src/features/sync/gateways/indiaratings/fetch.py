@@ -5,15 +5,16 @@ from typing import Any
 from backend.src.features.sync.gateways.config import SourceConfig
 from backend.src.features.sync.gateways.engine import Pages, Session, cell, find_companies, pick
 from backend.src.features.sync.gateways.tables import named_rows, rows_of_bond
-from backend.src.features.sync.rules import SourceFailed, Subject, without_legal_words
+from backend.src.features.sync.rules import NO_END_YEAR, SourceFailed, Subject, without_legal_words
 
 
 def released_on(release: Mapping[str, Any], config: SourceConfig) -> dt.date | None:
     written = str(cell(release, config, "release_date") or "").split(" ")[0]
     try:
-        return dt.datetime.strptime(written, "%m/%d/%Y").replace(tzinfo=dt.UTC).date()
+        on = dt.datetime.strptime(written, "%m/%d/%Y").replace(tzinfo=dt.UTC).date()
     except ValueError:
         return None
+    return None if on.year == NO_END_YEAR else on
 
 
 def fetch(subject: Subject, session: Session) -> Pages | None:
