@@ -1,5 +1,6 @@
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/features/watchlist/domain/usecases/money_slip.dart';
+import 'package:app/features/watchlist/domain/usecases/percent_slip.dart';
 import 'package:app/features/watchlist/domain/usecases/quantity_slip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -79,7 +80,7 @@ void main() {
         '000200', '90071992547409.91',
       ],
       MoneySlip.notNumber: [
-        '.', '-', 'abc', '2,00,000', '₹200', '1e5', '1.2.3', '+5', '२००', //
+        '.', '-', 'abc', '₹200', '1e5', '1.2.3', '+5', '२००', //
       ],
       MoneySlip.notAboveZero: ['0', '0.00', '0.000', '-1', '-0.001', '-0'],
       MoneySlip.tooManyDecimals: ['0.001', '1.000', '1500.505'],
@@ -96,7 +97,7 @@ void main() {
     const cases = {
       null: ['', ' ', '1', ' 200 ', '007', '10000000'],
       QuantitySlip.notWhole: [
-        '1.5', '1.0', '1.', '.', '-', 'abc', '1,000', '1e3', '+1', '२', //
+        '1.5', '1.0', '1.', '.', '-', 'abc', '1e3', '+1', '२', //
       ],
       QuantitySlip.outOfRange: [
         '0', '00', '-1', '10000001', '99999999999999999999999999', //
@@ -106,6 +107,59 @@ void main() {
       for (final text in texts) {
         expect(quantitySlip(text), slip, reason: '"$text"');
       }
+    }
+  });
+
+  test('FEAT-018 TC-10: commas count when they stand right', () {
+    const right = [
+      '2,00,000', '200,000', '1,000', '10,000', '1,00,000', '12,34,567', //
+      '1,234,567', '1,00,00,000', '10,000,000',
+    ];
+    const wrong = [
+      '2,0,00', '2,', ',200', '2,00', '2,00,00', '2,,000', '2000,000', //
+      '1,234,56', '1,00,000,000', '123,45,678', '0,500', '2,00,000,', '9,65',
+    ];
+    for (final text in right) {
+      expect(moneySlip(text), isNull, reason: text);
+      expect(moneySlip('$text.50'), isNull, reason: '$text.50');
+      expect(quantitySlip(text), isNull, reason: text);
+    }
+    for (final text in wrong) {
+      expect(moneySlip(text), MoneySlip.notNumber, reason: text);
+      expect(quantitySlip(text), QuantitySlip.notWhole, reason: text);
+    }
+    expect(moneySlip('1,000.5,0'), MoneySlip.notNumber);
+    expect(moneySlip('1,000.505'), MoneySlip.tooManyDecimals);
+    expect(quantitySlip('1,00,00,001'), QuantitySlip.outOfRange);
+    expect(percentSlip('9,65'), PercentSlip.notNumber);
+    expect(percentSlip('1,000'), PercentSlip.notNumber);
+  });
+
+  testWidgets('FEAT-018 TC-11: no message while the commas can still fit', (
+    tester,
+  ) async {
+    await openAddForm(tester, engine);
+    for (final (field, message) in [
+      (amount, amountMessages['abc']!),
+      (quantity, quantityMessages['1.5']!),
+    ]) {
+      for (final whole in ['2,00,000', '1,200,000']) {
+        for (var end = 1; end <= whole.length; end++) {
+          await type(tester, field, whole.substring(0, end));
+          expect(
+            find.text(message),
+            findsNothing,
+            reason: typed(tester, field),
+          );
+        }
+      }
+      await type(tester, field, '2,0,00');
+      expect(find.text(message), findsOne);
+      await type(tester, field, '2,00');
+      expect(find.text(message), findsNothing);
+      FocusManager.instance.primaryFocus!.unfocus();
+      await tester.pumpAndSettle();
+      expect(find.text(message), findsOne);
     }
   });
 

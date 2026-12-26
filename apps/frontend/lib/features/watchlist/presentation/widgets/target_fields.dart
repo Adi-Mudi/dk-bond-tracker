@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:app/features/watchlist/domain/usecases/commas.dart';
 import 'package:app/features/watchlist/domain/usecases/money_slip.dart';
 import 'package:app/features/watchlist/domain/usecases/quantity_slip.dart';
 import 'package:app/features/watchlist/presentation/state/typed_fields.dart';
@@ -25,12 +26,15 @@ class TargetFields extends StatelessWidget {
     };
   }
 
-  String? _quantityError(AppLocalizations words) =>
-      switch (quantitySlip(typed.plannedQuantity.text.text)) {
-        QuantitySlip.notWhole => words.quantityNotWhole,
-        QuantitySlip.outOfRange => words.quantityOutOfRange,
-        null => null,
-      };
+  String? _quantityError(AppLocalizations words) {
+    final TypedField(:text, :focus) = typed.plannedQuantity;
+    if (commasUnfinished(text.text) && focus.hasFocus) return null;
+    return switch (quantitySlip(text.text)) {
+      QuantitySlip.notWhole => words.quantityNotWhole,
+      QuantitySlip.outOfRange => words.quantityOutOfRange,
+      null => null,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -1,3 +1,4 @@
+import 'package:app/features/watchlist/domain/usecases/commas.dart';
 import 'package:app/features/watchlist/domain/usecases/typed_number.dart';
 
 enum MoneySlip { notNumber, notAboveZero, tooManyDecimals, tooLarge }
@@ -7,7 +8,7 @@ final _mostPaise = BigInt.from(9007199254740991);
 
 MoneySlip? moneySlip(String typed) {
   if (typed.trim().isEmpty) return null;
-  final number = TypedNumber.parse(typed);
+  final number = TypedNumber.parse(withoutCommas(typed));
   if (number == null) return MoneySlip.notNumber;
   if (number.minus || number.isZero) return MoneySlip.notAboveZero;
   if (number.decimals.length > 2) return MoneySlip.tooManyDecimals;
@@ -17,8 +18,8 @@ MoneySlip? moneySlip(String typed) {
 
 /// "0.0" can still become "0.05".
 bool moneyUnfinished(String typed) {
-  if (typed.trim() == '.') return true;
-  final number = TypedNumber.parse(typed);
+  if (typed.trim() == '.' || commasUnfinished(typed)) return true;
+  final number = TypedNumber.parse(withoutCommas(typed));
   return number != null &&
       !number.minus &&
       number.isZero &&
