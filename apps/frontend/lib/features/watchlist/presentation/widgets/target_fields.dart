@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
+import 'package:app/core/theme/app_theme.dart';
 import 'package:app/features/watchlist/domain/usecases/commas.dart';
 import 'package:app/features/watchlist/domain/usecases/money_slip.dart';
 import 'package:app/features/watchlist/domain/usecases/quantity_slip.dart';
+import 'package:app/features/watchlist/domain/usecases/value_per_unit.dart';
 import 'package:app/features/watchlist/presentation/state/typed_fields.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/group_title.dart';
 import 'package:app/features/watchlist/presentation/widgets/owner_field.dart';
+import 'package:app/features/watchlist/presentation/widgets/value_per_unit_row.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 class TargetFields extends StatelessWidget {
@@ -48,7 +51,19 @@ class TargetFields extends StatelessWidget {
             typed.targetInvested.changes,
             typed.plannedQuantity.changes,
           ]),
-          builder: (context, _) => _pair(words),
+          builder: (context, _) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpace.s,
+            children: [
+              _pair(words),
+              ValuePerUnitRow(
+                valuePerUnit(
+                  typed.targetInvested.text.text,
+                  typed.plannedQuantity.text.text,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );

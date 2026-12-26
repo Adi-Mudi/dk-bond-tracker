@@ -12,3 +12,8 @@ QuantitySlip? quantitySlip(String typed) {
   final units = BigInt.parse(text);
   return units < BigInt.one || units > _most ? QuantitySlip.outOfRange : null;
 }
+
+int? typedUnits(String typed) =>
+    typed.trim().isEmpty || quantitySlip(typed) != null
+    ? null
+    : int.parse(withoutCommas(typed));

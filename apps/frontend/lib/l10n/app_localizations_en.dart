@@ -399,6 +399,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quantityOutOfRange => 'Enter 1 to 1,00,00,000 units.';
 
   @override
+  String get valuePerUnit => 'Value per unit';
+
+  @override
+  String get valuePerUnitHow => '= Target Invested ÷ Planned Quantity';
+
+  @override
+  String valueBelow(String value) {
+    return 'Below $value';
+  }
+
+  @override
   String get factFaceValue => 'Face Value (₹)';
 
   @override

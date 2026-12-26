@@ -266,7 +266,7 @@ void main() {
     ]) {
       final read = [
         for (final node in tester.semantics.simulatedAccessibilityTraversal())
-          if (node.label.contains(name)) node,
+          if (node.label.startsWith(name)) node,
       ];
       expect(read.single.value, value);
       expect(read.single.validationResult, SemanticsValidationResult.invalid);

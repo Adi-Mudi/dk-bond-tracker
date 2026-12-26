@@ -724,6 +724,24 @@ abstract class AppLocalizations {
   /// **'Enter 1 to 1,00,00,000 units.'**
   String get quantityOutOfRange;
 
+  /// Worked out from the two fields of group D
+  ///
+  /// In en, this message translates to:
+  /// **'Value per unit'**
+  String get valuePerUnit;
+
+  /// Under Value per unit
+  ///
+  /// In en, this message translates to:
+  /// **'= Target Invested ÷ Planned Quantity'**
+  String get valuePerUnitHow;
+
+  /// Value per unit of less than half a paisa
+  ///
+  /// In en, this message translates to:
+  /// **'Below {value}'**
+  String valueBelow(String value);
+
   /// Fact
   ///
   /// In en, this message translates to:

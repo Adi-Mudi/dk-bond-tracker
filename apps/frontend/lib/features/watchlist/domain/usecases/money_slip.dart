@@ -12,9 +12,16 @@ MoneySlip? moneySlip(String typed) {
   if (number == null) return MoneySlip.notNumber;
   if (number.minus || number.isZero) return MoneySlip.notAboveZero;
   if (number.decimals.length > 2) return MoneySlip.tooManyDecimals;
-  final paise = BigInt.parse(number.whole + number.decimals.padRight(2, '0'));
-  return paise > _mostPaise ? MoneySlip.tooLarge : null;
+  return _paise(number) > _mostPaise ? MoneySlip.tooLarge : null;
 }
+
+int? typedPaise(String typed) =>
+    typed.trim().isEmpty || moneySlip(typed) != null
+    ? null
+    : _paise(TypedNumber.parse(withoutCommas(typed))!).toInt();
+
+BigInt _paise(TypedNumber number) =>
+    BigInt.parse(number.whole + number.decimals.padRight(2, '0'));
 
 /// "0.0" can still become "0.05".
 bool moneyUnfinished(String typed) {
