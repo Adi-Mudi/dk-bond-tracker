@@ -12,21 +12,22 @@ import 'feat009_fetch_test.dart'
 import 'feat009_large_letters_test.dart' show Android14Letters, loadFonts;
 
 const amountMessages = {
-  'abc': 'Amount: use only numbers and a point, for example 200000.',
-  '-5': 'Enter an amount above 0.',
-  '1500.505': 'Amount: use at most 2 decimals, for example 1500.50.',
-  '90071992547409.92': 'This amount is too large. Check it.',
+  'abc': 'Amount: use only numbers and a point, for example 2,00,000.',
+  '-5': 'Amount: enter more than 0.',
+  '1,500.505': 'Amount: use at most 2 decimals, for example 1,500.50.',
+  '9,00,71,99,25,47,409.92': 'Amount: too large. Check it.',
 };
 const quantityMessages = {
-  '1.5': 'Enter a whole number of units, for example 200.',
-  '10000001': 'Enter 1 to 1,00,00,000 units.',
+  '1.5': 'Quantity: enter a whole number, for example 200.',
+  '1,00,00,001': 'Quantity: enter 1 to 1,00,00,000 units.',
 };
 
 Finder input(String hint) => find.byWidgetPredicate(
   (part) => part is TextField && part.decoration?.hintText == hint,
 );
-final amount = input('e.g. 200000');
+final amount = input('e.g. 2,00,000');
 final quantity = input('e.g. 200');
+final eye = find.byTooltip('Show amounts');
 
 String typed(WidgetTester tester, Finder field) =>
     tester.widget<TextField>(field).controller!.text;
@@ -110,7 +111,7 @@ void main() {
     }
   });
 
-  test('FEAT-018 TC-10: commas count when they stand right', () {
+  test('FEAT-018 TC-13: commas count when they stand right', () {
     const right = [
       '2,00,000', '200,000', '1,000', '10,000', '1,00,000', '12,34,567', //
       '1,234,567', '1,00,00,000', '10,000,000',
@@ -133,34 +134,6 @@ void main() {
     expect(quantitySlip('1,00,00,001'), QuantitySlip.outOfRange);
     expect(percentSlip('9,65'), PercentSlip.notNumber);
     expect(percentSlip('1,000'), PercentSlip.notNumber);
-  });
-
-  testWidgets('FEAT-018 TC-11: no message while the commas can still fit', (
-    tester,
-  ) async {
-    await openAddForm(tester, engine);
-    for (final (field, message) in [
-      (amount, amountMessages['abc']!),
-      (quantity, quantityMessages['1.5']!),
-    ]) {
-      for (final whole in ['2,00,000', '1,200,000']) {
-        for (var end = 1; end <= whole.length; end++) {
-          await type(tester, field, whole.substring(0, end));
-          expect(
-            find.text(message),
-            findsNothing,
-            reason: typed(tester, field),
-          );
-        }
-      }
-      await type(tester, field, '2,0,00');
-      expect(find.text(message), findsOne);
-      await type(tester, field, '2,00');
-      expect(find.text(message), findsNothing);
-      FocusManager.instance.primaryFocus!.unfocus();
-      await tester.pumpAndSettle();
-      expect(find.text(message), findsOne);
-    }
   });
 
   testWidgets('FEAT-018 TC-4: each wrong value gets its own message', (
@@ -195,7 +168,7 @@ void main() {
     tester,
   ) async {
     await openAddForm(tester, engine);
-    final message = find.text('Enter an amount above 0.');
+    final message = find.text('Amount: enter more than 0.');
     for (final text in ['0', '0.', '0.0', '.0']) {
       await type(tester, amount, text);
       expect(message, findsNothing, reason: text);
@@ -216,20 +189,20 @@ void main() {
     for (final isin in [found, unknown]) {
       await fetchIsin(tester, isin);
       await tester.pumpAndSettle();
-      expectTyped(tester, '200000', '200', 'Fetch $isin');
+      expectTyped(tester, '2,00,000', '200', 'Fetch $isin');
     }
     await tester.ensureVisible(clear);
     await tester.tap(clear);
     await tester.pumpAndSettle();
-    expectTyped(tester, '200000', '200', 'the cross of the ISIN');
+    expectTyped(tester, '2,00,000', '200', 'the cross of the ISIN');
     await tap(tester, ledgerTab);
     expect(amount, findsNothing);
     await tap(tester, addTab);
-    expectTyped(tester, '200000', '200', 'LEDGER and back');
+    expectTyped(tester, '2,00,000', '200', 'LEDGER and back');
     await back(tester);
     expect(amount, findsNothing);
     await tap(tester, addTab);
-    expectTyped(tester, '200000', '200', 'Back and ADD FORM');
+    expectTyped(tester, '2,00,000', '200', 'Back and ADD FORM');
   });
 
   testWidgets('FEAT-018 TC-7: Next goes from the amount to the quantity', (
@@ -258,6 +231,7 @@ void main() {
   ) async {
     final handle = tester.ensureSemantics();
     await openAddForm(tester, engine);
+    await tester.tap(eye);
     await type(tester, amount, '-5');
     await type(tester, quantity, '1.5');
     for (final (name, value, message) in [

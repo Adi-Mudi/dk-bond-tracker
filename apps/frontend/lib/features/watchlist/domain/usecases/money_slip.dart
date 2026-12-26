@@ -1,4 +1,4 @@
-import 'package:app/features/watchlist/domain/usecases/commas.dart';
+import 'package:app/core/utils/commas.dart';
 import 'package:app/features/watchlist/domain/usecases/typed_number.dart';
 
 enum MoneySlip { notNumber, notAboveZero, tooManyDecimals, tooLarge }
@@ -25,7 +25,7 @@ BigInt _paise(TypedNumber number) =>
 
 /// "0.0" can still become "0.05".
 bool moneyUnfinished(String typed) {
-  if (typed.trim() == '.' || commasUnfinished(typed)) return true;
+  if (typed.trim() == '.') return true;
   final number = TypedNumber.parse(withoutCommas(typed));
   return number != null &&
       !number.minus &&

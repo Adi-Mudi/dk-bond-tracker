@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:app/core/router/app_router.dart';
 import 'package:app/core/theme/app_theme.dart';
-import 'package:app/features/watchlist/domain/usecases/commas.dart';
 import 'package:app/features/watchlist/domain/usecases/money_slip.dart';
 import 'package:app/features/watchlist/domain/usecases/quantity_slip.dart';
 import 'package:app/features/watchlist/domain/usecases/value_per_unit.dart';
@@ -12,7 +13,7 @@ import 'package:app/features/watchlist/presentation/widgets/owner_field.dart';
 import 'package:app/features/watchlist/presentation/widgets/value_per_unit_row.dart';
 import 'package:app/l10n/app_localizations.dart';
 
-class TargetFields extends StatelessWidget {
+class TargetFields extends ConsumerWidget {
   const TargetFields(this.typed, {super.key});
 
   final TypedFields typed;
@@ -29,19 +30,19 @@ class TargetFields extends StatelessWidget {
     };
   }
 
-  String? _quantityError(AppLocalizations words) {
-    final TypedField(:text, :focus) = typed.plannedQuantity;
-    if (commasUnfinished(text.text) && focus.hasFocus) return null;
-    return switch (quantitySlip(text.text)) {
-      QuantitySlip.notWhole => words.quantityNotWhole,
-      QuantitySlip.outOfRange => words.quantityOutOfRange,
-      null => null,
-    };
-  }
+  String? _quantityError(AppLocalizations words) =>
+      switch (quantitySlip(typed.plannedQuantity.text.text)) {
+        QuantitySlip.notWhole => words.quantityNotWhole,
+        QuantitySlip.outOfRange => words.quantityOutOfRange,
+        null => null,
+      };
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final words = AppLocalizations.of(context);
+    final hidden = ref.watch(
+      frameProvider.select((frame) => frame.amountsHidden),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -55,12 +56,13 @@ class TargetFields extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AppSpace.s,
             children: [
-              _pair(words),
+              _pair(words, hidden: hidden),
               ValuePerUnitRow(
                 valuePerUnit(
                   typed.targetInvested.text.text,
                   typed.plannedQuantity.text.text,
                 ),
+                hidden: hidden,
               ),
             ],
           ),
@@ -69,7 +71,8 @@ class TargetFields extends StatelessWidget {
     );
   }
 
-  Widget _pair(AppLocalizations words) {
+  Widget _pair(AppLocalizations words, {required bool hidden}) {
+    final TypedField(:text, :focus) = typed.targetInvested;
     final amountError = _amountError(words);
     final quantityError = _quantityError(words);
     return FactPair(
@@ -80,6 +83,8 @@ class TargetFields extends StatelessWidget {
         keyboard: const TextInputType.numberWithOptions(decimal: true),
         action: TextInputAction.next,
         wrong: amountError != null,
+        commas: true,
+        masked: hidden && !focus.hasFocus && text.text.isNotEmpty,
       ),
       OwnerField(
         typed.plannedQuantity,
@@ -87,6 +92,7 @@ class TargetFields extends StatelessWidget {
         hint: words.plannedQuantityHint,
         keyboard: TextInputType.number,
         wrong: quantityError != null,
+        commas: true,
       ),
       firstNote: OwnerError(amountError),
       secondNote: OwnerError(quantityError),

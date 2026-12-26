@@ -673,7 +673,7 @@ abstract class AppLocalizations {
   /// Example in the empty Target Invested field
   ///
   /// In en, this message translates to:
-  /// **'e.g. 200000'**
+  /// **'e.g. 2,00,000'**
   String get targetInvestedHint;
 
   /// Field the owner types
@@ -691,37 +691,37 @@ abstract class AppLocalizations {
   /// Message under a typed amount that is not a number
   ///
   /// In en, this message translates to:
-  /// **'Amount: use only numbers and a point, for example 200000.'**
+  /// **'Amount: use only numbers and a point, for example 2,00,000.'**
   String get amountNotNumber;
 
   /// Message under a typed amount of 0 or less
   ///
   /// In en, this message translates to:
-  /// **'Enter an amount above 0.'**
+  /// **'Amount: enter more than 0.'**
   String get amountNotAboveZero;
 
   /// Message under a typed amount with 3 or more decimals
   ///
   /// In en, this message translates to:
-  /// **'Amount: use at most 2 decimals, for example 1500.50.'**
+  /// **'Amount: use at most 2 decimals, for example 1,500.50.'**
   String get amountTooManyDecimals;
 
   /// Message under a typed amount above the limit of the contract
   ///
   /// In en, this message translates to:
-  /// **'This amount is too large. Check it.'**
+  /// **'Amount: too large. Check it.'**
   String get amountTooLarge;
 
   /// Message under a typed quantity that is not a whole number
   ///
   /// In en, this message translates to:
-  /// **'Enter a whole number of units, for example 200.'**
+  /// **'Quantity: enter a whole number, for example 200.'**
   String get quantityNotWhole;
 
   /// Message under a typed quantity below 1 or above the limit
   ///
   /// In en, this message translates to:
-  /// **'Enter 1 to 1,00,00,000 units.'**
+  /// **'Quantity: enter 1 to 1,00,00,000 units.'**
   String get quantityOutOfRange;
 
   /// Worked out from the two fields of group D
@@ -741,6 +741,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Below {value}'**
   String valueBelow(String value);
+
+  /// In place of an amount of the owner while Hide amounts is on
+  ///
+  /// In en, this message translates to:
+  /// **'₹ ••••'**
+  String get amountDots;
+
+  /// What a screen reader says in place of a hidden amount
+  ///
+  /// In en, this message translates to:
+  /// **'hidden'**
+  String get amountHidden;
 
   /// Fact
   ///

@@ -15,6 +15,8 @@ class OwnerField extends StatelessWidget {
     required this.keyboard,
     required this.wrong,
     this.action = TextInputAction.done,
+    this.commas = false,
+    this.masked = false,
     super.key,
   });
 
@@ -24,6 +26,8 @@ class OwnerField extends StatelessWidget {
   final TextInputType keyboard;
   final bool wrong;
   final TextInputAction action;
+  final bool commas;
+  final bool masked;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -40,6 +44,8 @@ class OwnerField extends StatelessWidget {
         keyboard: keyboard,
         action: action,
         wrong: wrong,
+        commas: commas,
+        masked: masked,
       ),
     ],
   );

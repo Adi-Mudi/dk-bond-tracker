@@ -8,7 +8,7 @@ import 'feat008_ledger_first_test.dart' show addTab, ledgerTab, tap;
 import 'feat009_fetch_test.dart'
     show FakeEngine, answer, fetchIsin, found, ok, openAddForm;
 import 'feat009_large_letters_test.dart' show Android14Letters, loadFonts;
-import 'feat018_target_fields_test.dart' show amount, quantity, type;
+import 'feat018_target_fields_test.dart' show amount, eye, quantity, type;
 
 final row = find.byType(ValuePerUnitRow);
 
@@ -66,6 +66,7 @@ void main() {
     tester,
   ) async {
     await openAddForm(tester, engine);
+    await tester.tap(eye);
     expect(find.text('Value per unit'), findsOne);
     expect(find.text('= Target Invested ÷ Planned Quantity'), findsOne);
     expectShown('—', reason: 'both empty');
@@ -98,6 +99,7 @@ void main() {
   ) async {
     final handle = tester.ensureSemantics();
     await openAddForm(tester, engine);
+    await tester.tap(eye);
     await tester.ensureVisible(row);
     await tester.pumpAndSettle();
     for (final part in [EditableText, InkWell, SelectionArea]) {
@@ -133,6 +135,7 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         await openAddForm(tester, engine, letters: letters);
+        await tester.tap(eye);
         await type(tester, amount, '90071992547409.91');
         await type(tester, quantity, '1');
         expect(tester.takeException(), isNull);

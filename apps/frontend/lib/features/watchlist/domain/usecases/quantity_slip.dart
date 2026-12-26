@@ -1,4 +1,4 @@
-import 'package:app/features/watchlist/domain/usecases/commas.dart';
+import 'package:app/core/utils/commas.dart';
 
 enum QuantitySlip { notWhole, outOfRange }
 

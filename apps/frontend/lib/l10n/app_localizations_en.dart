@@ -369,7 +369,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get targetInvested => 'Target Invested (₹)';
 
   @override
-  String get targetInvestedHint => 'e.g. 200000';
+  String get targetInvestedHint => 'e.g. 2,00,000';
 
   @override
   String get plannedQuantity => 'Planned Quantity';
@@ -379,24 +379,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get amountNotNumber =>
-      'Amount: use only numbers and a point, for example 200000.';
+      'Amount: use only numbers and a point, for example 2,00,000.';
 
   @override
-  String get amountNotAboveZero => 'Enter an amount above 0.';
+  String get amountNotAboveZero => 'Amount: enter more than 0.';
 
   @override
   String get amountTooManyDecimals =>
-      'Amount: use at most 2 decimals, for example 1500.50.';
+      'Amount: use at most 2 decimals, for example 1,500.50.';
 
   @override
-  String get amountTooLarge => 'This amount is too large. Check it.';
+  String get amountTooLarge => 'Amount: too large. Check it.';
 
   @override
   String get quantityNotWhole =>
-      'Enter a whole number of units, for example 200.';
+      'Quantity: enter a whole number, for example 200.';
 
   @override
-  String get quantityOutOfRange => 'Enter 1 to 1,00,00,000 units.';
+  String get quantityOutOfRange => 'Quantity: enter 1 to 1,00,00,000 units.';
 
   @override
   String get valuePerUnit => 'Value per unit';
@@ -408,6 +408,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String valueBelow(String value) {
     return 'Below $value';
   }
+
+  @override
+  String get amountDots => '₹ ••••';
+
+  @override
+  String get amountHidden => 'hidden';
 
   @override
   String get factFaceValue => 'Face Value (₹)';

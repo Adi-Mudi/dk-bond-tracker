@@ -5,9 +5,10 @@ import 'package:app/core/utils/formats.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 class ValuePerUnitRow extends StatelessWidget {
-  const ValuePerUnitRow(this.paise, {super.key});
+  const ValuePerUnitRow(this.paise, {required this.hidden, super.key});
 
   final int? paise;
+  final bool hidden;
 
   @override
   Widget build(BuildContext context) {
@@ -39,10 +40,15 @@ class ValuePerUnitRow extends StatelessWidget {
             Text(
               switch (paise) {
                 null => '—',
+                _ when hidden => words.amountDots,
                 0 => words.valueBelow(rupees(1)),
                 final value => rupees(value),
               },
-              semanticsLabel: paise == null ? words.factMissing : null,
+              semanticsLabel: paise == null
+                  ? words.factMissing
+                  : hidden
+                  ? words.amountHidden
+                  : null,
               style: AppText.button,
             ),
           ],
