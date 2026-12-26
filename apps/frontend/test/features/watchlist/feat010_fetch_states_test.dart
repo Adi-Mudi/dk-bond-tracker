@@ -1,11 +1,22 @@
 import 'dart:async';
 
 import 'package:app/features/watchlist/presentation/widgets/state_pill.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
 import 'feat009_fetch_test.dart'
-    show FakeEngine, answer, fetchIsin, found, ok, openAddForm, problem;
+    show
+        FakeEngine,
+        answer,
+        appError,
+        fetchIsin,
+        found,
+        noAnswer,
+        noInternet,
+        ok,
+        openAddForm,
+        problem;
 
 void main() {
   const labels = [
@@ -26,6 +37,12 @@ void main() {
       );
     }
   }
+
+  const messages = {
+    'Offline': noInternet,
+    'No answer': noAnswer,
+    'App error': appError,
+  };
 
   final outcomes = <String, (http.Response Function(), bool)>{
     'Found': (() => ok(answer(found)), true),
@@ -48,6 +65,13 @@ void main() {
       gate.complete(reply());
       await tester.pumpAndSettle();
       expectOnly(label);
+      for (final MapEntry(key: state, value: message) in messages.entries) {
+        expect(find.text(message), state == label ? findsOne : findsNothing);
+      }
+      expect(
+        find.widgetWithText(FilledButton, 'Try again'),
+        messages.containsKey(label) ? findsOne : findsNothing,
+      );
     });
   }
 }

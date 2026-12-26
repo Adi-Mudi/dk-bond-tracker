@@ -12,3 +12,5 @@ Append-only · newest last.
 | 2026-12-20 | Old folder links corrected in components_contract.json and guidelines/overview.md (folders renamed 2026-12-08); no design text changed | FE-D-13, the Developer 2026-12-20 |
 | 2026-12-25 | Top bar upgrade 1 added as design/frontend/stitch/confirmed/app_frame/top_bar.html: glass name, search icon, sync signs, no avatar; no older board changed | FE-D-15 · the Developer 2026-12-25 |
 | 2026-12-26 | Watchlist first page added as design/frontend/stitch/confirmed/watchlist/watchlist_first_page.html: the ledger opens first, the tabs come with the plus button; no older board changed | FE-D-16 · the Developer 2026-12-26 |
+| 2026-12-26 | Edit icon added as design/frontend/stitch/confirmed/watchlist/watchlist_edit_icon.html: a pencil on every box with a fetched fact; no older board changed | FE-D-17 · the Developer 2026-12-26 |
+| 2026-12-26 | Final add form added as design/frontend/stitch/confirmed/watchlist/watchlist_final_add_form.html: the lines under Rating (lowered, raised, differ, agree) and No end date; no older board changed | FE-D-18 · the Developer 2026-12-26 |

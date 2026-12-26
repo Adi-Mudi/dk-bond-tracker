@@ -66,6 +66,7 @@ LOW_GRADE = re.compile(r"BB?(?!B)|C|D")
 GRADE_ALONE = re.compile(r"(?:PROVISIONAL\s+)?" + LETTERS)
 OTHER_NAMES = re.compile(r"\((?:erstwhile|formerly|previously|earlier)\b.*?\)", re.IGNORECASE)
 LEGAL_WORDS = re.compile(r"\b(?:(?:private|pvt)\b\.?\s+)?(?:limited|ltd)\b.*$", re.IGNORECASE)
+NO_END_YEAR = 9999
 DATE_FORMS = (
     "%d-%m-%Y",
     "%d/%m/%Y",
@@ -305,9 +306,10 @@ def day(value: object) -> dt.date | None:
     found = re.sub(r"(?<=\d)(?:st|nd|rd|th)\b", "", text(value) or "")
     for form in DATE_FORMS:
         try:
-            return dt.datetime.strptime(found, form).replace(tzinfo=dt.UTC).date()
+            on = dt.datetime.strptime(found, form).replace(tzinfo=dt.UTC).date()
         except ValueError:
             continue
+        return None if on.year == NO_END_YEAR else on
     return None
 
 

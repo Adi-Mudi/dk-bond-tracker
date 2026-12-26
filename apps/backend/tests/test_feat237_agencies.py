@@ -187,10 +187,11 @@ def test_FEAT237_a_release_without_a_date_does_not_stop_the_others():
     assert facts.ratings[0].rated_on == dt.date(2026, 4, 10)
 
 
-def test_FEAT237_releases_without_any_date_are_layout_changed():
+@pytest.mark.parametrize("written", [None, "12/31/9999 12:00:00 AM"])
+def test_FEAT237_releases_without_any_date_are_layout_changed(written):
     def undated(file, content):
         rows = json.loads(content) if file == "releases.json" else []
-        return json.dumps([{**row, "effectiveDate": None} for row in rows]).encode() if rows else content
+        return json.dumps([{**row, "effectiveDate": written} for row in rows]).encode() if rows else content
 
     found = failure("indiaratings", website("indiaratings", undated))
     assert (found.kind, found.field) == ("layout_changed", "effectiveDate")

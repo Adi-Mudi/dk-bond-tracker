@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Edit icon on every fetched box</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px;background:#e3e8ee;color:#18212C;font:15px/1.45 Inter,system-ui,sans-serif}
+h1{font-size:23px;margin:0 0 4px}h2{font-size:18px;margin:0}p{margin:3px 0 12px;color:#525F70}
+.g{display:grid;grid-template-columns:repeat(auto-fit,360px);gap:26px;justify-content:center}section>p{min-height:66px}
+.ph{height:720px;background:#EFF2F5;border:7px solid #18212C;border-radius:30px;overflow:hidden;display:flex;flex-direction:column}
+.bar{height:50px;background:#fff;border-bottom:1px solid #CFD7E2;display:flex;align-items:center;padding:0 14px;font-weight:600;font-size:18px;color:#28595B;flex:none}
+.pg{flex:1;overflow:auto;scrollbar-width:none;padding:12px}.card{background:#fff;border:1px solid #CFD7E2;border-radius:12px;padding:12px}
+.t{font:600 12px ui-monospace,monospace;color:#28595B;margin:14px 0 4px;letter-spacing:.5px}
+.r{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}.w{grid-column:1/3}
+.l{font-size:12px;color:#525F70;margin:5px 0 3px}
+.b{width:100%;min-height:48px;border:1px solid #CFD7E2;border-radius:10px;background:#EFF2F5;display:flex;align-items:center;gap:3px;padding:0 0 0 9px;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.b span{flex:1;overflow-wrap:anywhere}.b svg{flex:none;margin:9px 5px 9px 0;color:#28595B}
+.own{background:#fff;border-color:#28595B}.typ{background:#fff;border:2px solid #28595B;cursor:text;outline:0;padding-right:8px}
+.src{font-size:12px;color:#525F70;display:flex;align-items:center;justify-content:space-between;min-height:40px}
+.lk{border:0;background:none;color:#28595B;font:600 12px inherit;font-family:inherit;min-height:40px;padding:0 4px;cursor:pointer}
+.risk{color:#9C3B44;font-size:13px;margin-top:3px}
+button:focus-visible{outline:3px solid #FFC233}
+</style></head><body>
+<h1>An edit icon on every fetched box</h1>
+<p>The first phone works: tap a pencil, change the value, press Enter. The other phones show each step. The bond is an example only.</p>
+<div class="g">
+<section><h2>Try it here</h2><p>Tap any box with a pencil.</p><div class="ph" data-live></div></section>
+<section><h2>1 · After Fetch</h2><p>Grey = from the website. If everything is right, you change nothing.</p><div class="ph" data-s="{}"></div></section>
+<section><h2>2 · You tap a pencil</h2><p>The box opens for typing. Boxes with fixed answers open a list.</p><div class="ph" data-s='{"edit":"coupon"}'></div></section>
+<section><h2>3 · Your own value</h2><p>White with a green line = yours. The website's value stays under it, and one tap brings it back.</p><div class="ph" data-s='{"own":{"coupon":"8.50","end":"No end date","rating":"AAA"}}'></div></section>
+</div>
+<script>
+const I='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
+const G=["AAA","AA+","AA","AA-","A+","A","A-","BBB+","BBB","BBB-","BB+","BB","B","C","D","Unrated"];
+const F=[["A. IDENTITY"],["company","Company Name","Example Bank Limited",0,1],["rating","Rating","AA+",G],["agency","Rating Agency","ICRA",["CRISIL","ICRA","CARE","Acuité","India Ratings","Other"]],
+["B. FINANCIAL ECONOMICS"],["coupon","Coupon (%)","8.34"],["yield","Expected Yield (%)",null],["face","Face Value (₹)","1,00,00,000"],["cycle","Payout Cycle","Annual",["Monthly","Quarterly","Half-yearly","Annual","At maturity"]],
+["C. STRUCTURE & TERMS"],["type","Issuer Type","Corporate bond",["Corporate bond","NCD","SDI","Government","FD","NBFC"]],["list","Listing Status","Listed",["Listed","Unlisted"]],["end","Maturity Date","—",["No end date","19 Jan 2032","19 Jan 2037"]],["day","Interest Credit Day","19"],["sec","Secured bond","No",["Yes","No"],1]];
+document.querySelectorAll(".ph").forEach(p=>{const s=Object.assign({own:{},edit:null},JSON.parse(p.dataset.s||"{}"));
+const draw=()=>{const top=p.querySelector(".pg")?.scrollTop||0;let h="",open=false;
+for(const [k,l,v,o,w] of F){if(!l){h+=(open?"</div>":"")+`<div class="t">${k}</div><div class="r">`;open=true;continue}
+const mine=k in s.own,now=mine?s.own[k]:v;
+h+=`<div class="${w?"w":""}"><div class="l">${l}</div>`;
+if(s.edit==k)h+=o?`<select class="b typ" aria-label="${l}">${(o.includes(now)?"":"<option>—</option>")+o.map(x=>`<option ${x==now?"selected":""}>${x}</option>`).join("")}</select>`:`<input class="b typ" aria-label="${l}" value="${now=="—"||now==null?"":now}">`;
+else h+=`<button class="b ${mine||v==null?"own":""}" data-k="${k}" aria-label="Edit ${l}"><span>${now??"<i style='color:#525F70;font-style:normal'>e.g. 9.65</i>"}</span>${v==null?"":I}</button>`;
+if(mine&&v!=null)h+=`<div class="src"><span>Website: ${v=="—"?"nothing found":v}</span><button class="lk" data-u="${k}">Use it</button></div>`;
+if(mine&&k=="rating"&&G.indexOf(now)<G.indexOf(v))h+=`<div class="risk">Better than the website says. Alerts still use ${v}.</div>`;
+h+="</div>"}
+p.innerHTML=`<div class="bar">DK Bond Alert</div><div class="pg"><div class="card"><b>Add Bond to Watchlist</b><div class="l">ISIN · no pencil: a changed ISIN needs a new Fetch</div><div class="b" style="cursor:default"><span>INE000X01234</span></div>${h}</div></div></div>`;
+const g=p.querySelector(".pg");g.scrollTop=top;
+if(p.dataset.s){p.inert=true;return}
+const e=p.querySelector(".typ");if(e){e.focus({preventScroll:true});let done=false;const save=()=>{if(done)return;done=true;const f=F.find(x=>x[0]==s.edit),v=e.value.trim();if(!v||v=="—"||v==f[2])delete s.own[s.edit];else s.own[s.edit]=v;s.edit=null;setTimeout(draw)};
+e.onkeydown=x=>{if(x.key=="Enter")save()};e.onblur=save;if(e.tagName=="SELECT")e.onchange=save}};
+p.onclick=e=>{const u=e.target.closest("[data-u]"),k=e.target.closest("[data-k]");if(u){delete s.own[u.dataset.u];draw()}else if(k){s.edit=k.dataset.k;draw()}};draw()});
+</script></body></html>

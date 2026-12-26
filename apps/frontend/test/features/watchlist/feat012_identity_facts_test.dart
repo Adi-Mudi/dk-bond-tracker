@@ -1,7 +1,9 @@
+import 'package:app/core/widgets/app_text_field.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'feat009_fetch_test.dart' show found;
 import 'feat009_risk_test.dart' show box, inBox, show;
 
 /// A fact is shown, never typed: no field to type in stands inside its box.
@@ -34,5 +36,15 @@ void main() {
       ),
       findsNothing,
     );
+    final fields = tester.widgetList<AppTextField>(find.byType(AppTextField));
+    expect(fields.map((field) => field.spokenName), [
+      'ISIN',
+      'Expected Yield (%)',
+      'Target Invested (₹)',
+      'Planned Quantity',
+      'Broker Platform',
+    ]);
+    expect(find.byType(EditableText), findsNWidgets(fields.length));
+    expect(find.text(found), findsOne);
   });
 }
