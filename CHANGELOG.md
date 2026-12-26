@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.8.1] - 2026-12-26 — 2.8.1+agy-audits-first-kimi-last
+
+### Changed
+
+- agents: AGY audits first, Kimi last and in a new session (07a26a2d)
+
 ## [2.8.0] - 2026-12-26 — 2.8.0+feat-020-a-cleaner-form-after
 
 ### Added
