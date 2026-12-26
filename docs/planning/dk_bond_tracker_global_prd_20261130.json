@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "1.6.0-dev.2+decisions-of-december",
+ "version": "1.6.0-dev.3+fetch-countdown",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -39,10 +39,10 @@
  },
  "totals": {
   "areas": 11,
-  "requirements": 287,
-  "acceptance_criteria": 354,
-  "test_cases": 287,
-  "bindings": 287,
+  "requirements": 288,
+  "acceptance_criteria": 359,
+  "test_cases": 288,
+  "bindings": 288,
   "prd_items": 19
  },
  "area_index": [
@@ -113,6 +113,7 @@
     "WL-C30",
     "WL-C31",
     "WL-C32",
+    "WL-C33",
     "WL-D1",
     "WL-D2",
     "WL-D3",
@@ -148,7 +149,7 @@
     "WL-X6",
     "WL-X7"
    ],
-   "count": 73
+   "count": 74
   },
   {
    "area": "Portfolio",
@@ -1034,16 +1035,16 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · docs/specs/FEAT-009.md (the Developer, 2026-12-25)",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · docs/specs/FEAT-009.md (the Developer, 2026-12-25) · the Developer, 2026-12-26 (docs-sync decision 17: \"Yeah, design is good\")",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-25",
+   "changed": "2026-12-26",
    "acceptance_criteria": [
     {
      "given": "each fetch outcome",
      "when": "it occurs",
-     "then": "the matching one of the six states shows; every failure has a message and Try again"
+     "then": "the matching one of the six states shows; every failure has a message and a way to fetch again (Try again, or Fetch after its countdown, WL-C33)"
     }
    ]
   },
@@ -1657,7 +1658,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-009.md FR-004, FR-023 · XC-23, XC-33 · FE-S-34, FE-S-36 · FE-D-20 (the Developer, 2026-12-26)",
+   "source": "docs/specs/FEAT-009.md FR-004, FR-023 · XC-23, XC-33 · FE-S-34, FE-S-36 · FE-D-20 (the Developer, 2026-12-26) · the Developer, 2026-12-26 (docs-sync decision 17: \"Yeah, design is good\")",
    "rationale": "the owner reads the same clear words every time",
    "rationale_status": "confirmed by the owner (FE-S-34, FE-S-36)",
    "verification_method": "test",
@@ -1672,6 +1673,11 @@
      "given": "a bond ended on 14 Mar 2024",
      "when": "the form shows it",
      "then": "the message reads \"This bond already ended on 14 Mar 2024. You cannot buy it any more.\""
+    },
+    {
+     "given": "no bond website answers",
+     "when": "the message shows",
+     "then": "it reads \"Bond websites down. Tap Fetch again in 45 seconds.\" with the seconds left, and at the end \"Bond websites down. Tap Fetch again.\"; the old words \"Bond websites did not answer. Wait a minute.\" show nowhere"
     }
    ]
   },
@@ -1795,6 +1801,43 @@
      "given": "every shown value was sent in the latest Fetch",
      "when": "the facts show",
      "then": "the line does not show"
+    }
+   ]
+  },
+  {
+   "id": "WL-C33",
+   "text": "When no bond website answers, Fetch SHALL wait 60 seconds, and when a website asks the app to wait, as long as it asks; the Fetch button SHALL show a ring with the seconds left, and no lookup SHALL be sent before the time is over.",
+   "category": "state",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "the Developer, 2026-12-26 (docs-sync decision 17: \"Yeah, design is good\") · FEAT-009, FEAT-010",
+   "rationale": "the owner sees when a new Fetch makes sense, and the websites get no needless calls",
+   "rationale_status": "confirmed by the owner (the Developer, 2026-12-26)",
+   "verification_method": "test",
+   "changed": "2026-12-26",
+   "acceptance_criteria": [
+    {
+     "given": "no bond website answered",
+     "when": "15 seconds have passed",
+     "then": "the ring in the Fetch button shows 45 and the message shows the same second: \"Bond websites down. Tap Fetch again in 45 seconds.\""
+    },
+    {
+     "given": "no bond website answered",
+     "when": "60 seconds have passed",
+     "then": "the button reads Fetch again, the message reads \"Bond websites down. Tap Fetch again.\" and a tap sends one lookup"
+    },
+    {
+     "given": "a website asked the app to wait 20 seconds",
+     "when": "the owner looks at the button and taps it",
+     "then": "the ring counts down from 20 and the tap sends no lookup"
+    },
+    {
+     "given": "the lookup ended with Offline, App error or Not Found, or old data shows",
+     "when": "the state shows",
+     "then": "no ring and no seconds show"
     }
    ]
   },
@@ -7307,7 +7350,7 @@
    "title": "Fetch states (WL-C3)",
    "type": "ui",
    "steps": "1. Trigger Checking, Found, Not Found, Offline, No answer and App error.",
-   "expected": "the matching one of the six states shows; every failure has a message and Try again",
+   "expected": "the matching one of the six states shows; every failure has a message and a way to fetch again (Try again, or Fetch after its countdown, WL-C33)",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7531,8 +7574,8 @@
    "id": "TC-WL-C28",
    "title": "Fixed messages (WL-C28)",
    "type": "ui",
-   "steps": "(1) Given any of the 24 messages of FEAT-009 XC-33; when it shows. (2) Given a bond ended on 14 Mar 2024; when the form shows it.",
-   "expected": "(1) its words are the approved words. (2) the message reads \"This bond already ended on 14 Mar 2024. You cannot buy it any more.\".",
+   "steps": "(1) Given any of the 24 messages of FEAT-009 XC-33; when it shows. (2) Given a bond ended on 14 Mar 2024; when the form shows it. (3) Given no bond website answers; when the message shows.",
+   "expected": "(1) its words are the approved words. (2) the message reads \"This bond already ended on 14 Mar 2024. You cannot buy it any more.\" (3) it reads \"Bond websites down. Tap Fetch again in 45 seconds.\" with the seconds left, and at the end \"Bond websites down. Tap Fetch again.\"; the old words \"Bond websites did not answer. Wait a minute.\" show nowhere.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7569,6 +7612,15 @@
    "type": "ui",
    "steps": "(1) Given Rating is stored from an earlier Fetch; when the latest Fetch finds the bond but no website sends a rating. (2) Given Coupon, Maturity Date and Rating are stored from an earlier Fetch; when the latest Fetch brings none of the three. (3) Given every shown value was sent in the latest Fetch; when the facts show.",
    "expected": "(1) the form shows the saved rating and says \"Bond website down. This is old data: Rating.\". (2) one line names all three in the order of the form. (3) the line does not show.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-WL-C33",
+   "title": "Fetch counts down (WL-C33)",
+   "type": "ui",
+   "steps": "(1) Given no bond website answered; when 15 seconds have passed. (2) Given no bond website answered; when 60 seconds have passed. (3) Given a website asked the app to wait 20 seconds; when the owner looks at the button and taps it. (4) Given the lookup ended with Offline, App error or Not Found, or old data shows; when the state shows.",
+   "expected": "(1) the ring in the Fetch button shows 45 and the message shows the same second: \"Bond websites down. Tap Fetch again in 45 seconds.\" (2) the button reads Fetch again, the message reads \"Bond websites down. Tap Fetch again.\" and a tap sends one lookup. (3) the ring counts down from 20 and the tap sends no lookup. (4) no ring and no seconds show.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9958,6 +10010,11 @@
    "covers": "full"
   },
   {
+   "requirement_id": "WL-C33",
+   "test_case_id": "TC-WL-C33",
+   "covers": "full"
+  },
+  {
    "requirement_id": "WL-D1",
    "test_case_id": "TC-WL-D1",
    "covers": "full"
@@ -11235,6 +11292,10 @@
   {
    "date": "2026-12-26",
    "note": "The Developer's decisions of 2026-12-25 and 2026-12-26 (docs/reviews/requirements/docs-sync-20261226.json). New: WL-C30, WL-C31, WL-C32, AF-X2. Changed: WL-C2, WL-C5, WL-C6, WL-C7, WL-C8, WL-C10, WL-C11, WL-C12, WL-C13, WL-C14, WL-C15, WL-C21, WL-C23, WL-C24, WL-C26, WL-C28, WL-F2."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "Decision 17 of the Developer: WL-C33 added (Fetch counts down after no answer), WL-C28 with the new words, WL-C3 names the way to fetch again."
   }
  ],
  "attribute_rules": {

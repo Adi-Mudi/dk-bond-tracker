@@ -2,20 +2,20 @@
  "id": "dk_bond_tracker_global_rtm_20261130",
  "kind": "global_rtm",
  "title": "DK Bond Tracker — Global RTM (single traceability matrix)",
- "version": "1.6.0-dev.2+decisions-of-december",
+ "version": "1.6.0-dev.3+fetch-countdown",
  "status": "draft",
  "project": "dk-bond-tracker",
  "source": "docs/planning/dk_bond_tracker_global_prd_20261130.json (computed trace from test_bindings)",
  "derived_from": "Developer Q4: single global RTM after consolidation (2026-11-30); ISO/IEC/IEEE 29148 computed traceability — requirement ↔ test_case with area routing",
  "totals": {
-  "rows": 335,
+  "rows": 336,
   "areas": 12,
-  "requirements": 335,
-  "test_cases": 335,
-  "bindings": 335,
-  "covered_requirements": 335,
+  "requirements": 336,
+  "test_cases": 336,
+  "bindings": 336,
+  "covered_requirements": 336,
   "uncovered_requirements": 0,
-  "covered": 335,
+  "covered": 336,
   "uncovered": 0,
   "superseded": 3,
   "on_hold": 4
@@ -583,7 +583,7 @@
    "requirement_text": "The messages of Fetch and of the start fault SHALL be exactly those the Developer approved; each names the cause and the next step.",
    "test_case_id": "TC-WL-C28",
    "covers": "full",
-   "acceptance_count": 2,
+   "acceptance_count": 3,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -638,6 +638,19 @@
    "test_case_id": "TC-WL-C32",
    "covers": "full",
    "acceptance_count": 3,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin"
+   ]
+  },
+  {
+   "requirement_id": "WL-C33",
+   "area": "Watchlist",
+   "requirement_text": "When no bond website answers, Fetch SHALL wait 60 seconds, and when a website asks the app to wait, as long as it asks; the Fetch button SHALL show a ring with the seconds left, and no lookup SHALL be sent before the time is over.",
+   "test_case_id": "TC-WL-C33",
+   "covers": "full",
+   "acceptance_count": 4,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -4308,6 +4321,10 @@
   {
    "date": "2026-12-26",
    "note": "The Developer's decisions of 2026-12-25 and 2026-12-26 (docs/reviews/requirements/docs-sync-20261226.json). New rows WL-C30, WL-C31, WL-C32, AF-X2; changed texts: WL-C2, WL-C5, WL-C6, WL-C7, WL-C8, WL-C10, WL-C11, WL-C12, WL-C13, WL-C14, WL-C15, WL-C21, WL-C23, WL-C24, WL-C26, WL-C28, WL-F2, DBC-01, DBC-22, DBC-24, DBC-27, DBC-28, DBC-29, DBC-34, DBC-35, DBC-39, DBC-41."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "Decision 17 of the Developer: WL-C33 added (Fetch counts down after no answer), WL-C28 with the new words, WL-C3 names the way to fetch again."
   }
  ],
  "traceability_note": "contract_items (2026-12-17, contract checklist S11-L2-4.1): each requirement links to its contract operations — from design/backend/inputs/coverage.csv for screen requirements and design/db/coverage/business-rules.csv for core data rules (DBC-*)."

@@ -15,8 +15,8 @@ This is the one test plan of the product. There is no separate company test poli
 
 | Input | Where | State |
 |---|---|---|
-| Requirements and acceptance criteria | `docs/planning/` PRD 1.6.0 (287 requirements, 354 criteria), core data rules DBC (48 rules, 71 criteria) | draft, audited in step 4.2 |
-| Traceability | RTM 1.6.0: 335 rows, one test case each. **321 belong to version 1**, the others to a later version, 4 are on hold, 3 are replaced by newer rules | in use |
+| Requirements and acceptance criteria | `docs/planning/` PRD 1.6.0 (288 requirements, 359 criteria), core data rules DBC (48 rules, 71 criteria) | draft, audited in step 4.2 |
+| Traceability | RTM 1.6.0: 336 rows, one test case each. **322 belong to version 1**, the others to a later version, 4 are on hold, 3 are replaced by newer rules | in use |
 | Features | `docs/planning/feature-inventory.html` (226, and 4 proposed) | in use |
 | Quality targets | `design/nfr/nfr-design.json` (34 records with check and level) | locked, provisional |
 | Security requirements | `design/security/security-design.json` (SEC-01 to SEC-20), `threat-model.json`, `risks.json` | locked, provisional |
@@ -313,7 +313,7 @@ ID, requirement, preconditions, inputs, steps, expected result, priority (P1 to 
 | Code broken on purpose | each new rule is broken once by a script; a test must fail | with each new rule |
 | Every real website | `make live-test`; one website: `make source-check SOURCE=<name>`. A website without data fails the run and names its repair guide | by hand: before each release and when a website fails |
 | CDSL and CRISIL | `make live-test PERSON=1`, started by a person, because both refuse AI assistants | as above |
-| The form | widget tests of WL-C5 to WL-C32: own values, "No end date", "Already ended", limits, commas, broker names, Hide amounts; the app with the real engine and saved answers | every commit |
+| The form | widget tests of WL-C5 to WL-C33: own values, "No end date", "Already ended", limits, commas, broker names, Hide amounts; the app with the real engine and saved answers | every commit |
 | The phone | real bonds in the separate test app; then the newest real app is installed | before each hand-over |
 
 Test cases: TC-1 to TC-174 in `docs/specs/FEAT-009.md` §8. On hold by the Developer: the walk with TalkBack (TC-30, issue #504).
@@ -325,13 +325,14 @@ Test cases: TC-1 to TC-174 in `docs/specs/FEAT-009.md` §8. On hold by the Devel
 | The owner's values are safe | a Fetch with other values for every fact changes no own value (DS-10, DBC-28) | every commit |
 | Warnings stay | a better own value never removes a sign, in every combination of website and own value (WL-C24) | every commit |
 | Old data is named | a Fetch without some values: the line names each shown saved value in the order of the form, and no other (WL-C32) | every commit |
+| Fetch counts down | a fixed clock at 60, 45, 1 and 0 seconds: the ring and the message show the same second; no lookup before the end; a website that asks to wait gives its own seconds; no ring for Offline, App error, Not Found and old data; a screen reader is not told every second (WL-C33) | every commit |
 | Watched and bought | every field can be changed and emptied while the bond is watched, and is refused after the Move (DBC-24, DBC-35, WL-F2) | every commit |
 | One broker, three names | old entries at "Zerodha" and "Kite" keep their names; the same ISIN at another writing is refused (DBC-01) | every commit |
 | The day a bond ends | Save on the day before, on the day and on the day after the maturity date, by the day in India (WL-C14) | every commit |
 | Upgrade to database version 3 | every row and value kept; the safety copy still exists after a Remove and a restart (DBC-22) | every commit |
 | Time to store a Fetch | 500 bonds on the phone: at most 300 ms at p95 (DS-12) | by hand: before each release |
 
-These tests come with the code of FEAT-237, FEAT-240, FEAT-021 and FEAT-035.
+These tests come with the code of FEAT-009 (countdown), FEAT-237, FEAT-240, FEAT-021 and FEAT-035.
 
 ### 9.2 The top bar of every page (FEAT-001, added 2026-12-25)
 
