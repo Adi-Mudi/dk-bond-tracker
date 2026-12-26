@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.7.3] - 2026-12-26 — 2.7.3+feat-240-the-final-add-form
+
+### Changed
+
+- design: FEAT-240 the final add form is locked (46accb4c)
+- design: FEAT-240 a pencil on every fetched box (aef93bd1)
+
+## [2.7.2] - 2026-12-26 — 2.7.2+feat-010-and-feat-012-tests
+
+### Changed
+
+- watchlist: FEAT-010 and FEAT-012 tests are stricter (2e2e289f)
+- watchlist: FEAT-010, 012, 014, 015, 017 proven and closed (41ef52bd)
+
 ## [2.7.1] - 2026-12-26 — 2.7.1+feat-008-is-done-approved
 
 ### Changed
