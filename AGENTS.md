@@ -67,9 +67,12 @@ A plan of tier L or with a database change follows steps 2, 4 and 5 before its c
 2. AGY reads the design, and one Kimi too, before any code is written.
 3. The builder is closed and a new one builds from the design.
 
-New sessions with `hc` (`hc --skill`): an auditor gets `hc keys <t> / n e w`, then `hc keys <t> enter`, in its own tab, which stays open. A builder is replaced: its work is saved as a proven patch, its report is read, its tab is closed; the new one starts in a visible tab with its task in the start command, and the PM checks that the task arrived.
+New sessions with `hc` (`hc --skill`):
+- **AGY** gets `hc keys <t> / n e w`, then `hc keys <t> enter`, in its own tab, which stays open.
+- **Kimi** (Developer 2026-12-26): quality and speed count, tokens do not. The work is split over several Kimi at once. When their reports are read, their tabs are closed; at most one Kimi stays idle; new ones are opened when they are needed.
+- **A builder** is replaced, never doubled: its work is saved as a proven patch, its report is read, its tab is closed; the new one starts in a visible tab with its task in the start command, and the PM checks that the task arrived.
 
-Every audit starts in a **new session without memory**: the auditor judges only the documents, the design, the checklists and the code. The terminal tab stays open. What an earlier audit found stands in the brief. Rules: READ-ONLY; separate verdict tags (`TAG-KIMI: …`, `TAG-AGY: …`); only one agent runs tests on this computer at a time; the PM reads both reports and decides.
+Every audit starts in a **new session without memory**: the auditor judges only the documents, the design, the checklists and the code. What an earlier audit found stands in the brief. Rules: READ-ONLY; separate verdict tags (`TAG-KIMI: …`, `TAG-AGY: …`); only one agent runs tests on this computer at a time; the PM reads both reports and decides.
 
 ## Checklist Audit Loop (developer ruling 2026-12-16 — STRICT, overrides the Q11 efficiency addendum for checklist audits)
 
