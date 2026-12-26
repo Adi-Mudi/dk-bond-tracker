@@ -20,6 +20,13 @@ final yieldInput = find.byWidgetPredicate(
   (part) => part is TextField && part.decoration?.hintText == example,
 );
 
+final couponBox = find.descendant(
+  of: box('Coupon (%)'),
+  matching: find.byWidgetPredicate(
+    (part) => part is Container && part.decoration != null,
+  ),
+);
+
 String typed(WidgetTester tester) =>
     tester.widget<TextField>(yieldInput).controller!.text;
 
@@ -145,14 +152,7 @@ void main() {
     expect(look.fillColor, AppColor.surface);
     expect(look.enabledBorder!.borderSide.color, AppColor.accent);
     expect(look.hintText, example);
-    final fact = tester.widget<Container>(
-      find.descendant(
-        of: box('Coupon (%)'),
-        matching: find.byWidgetPredicate(
-          (part) => part is Container && part.decoration != null,
-        ),
-      ),
-    );
+    final fact = tester.widget<Container>(couponBox);
     expect((fact.decoration! as BoxDecoration).color, AppColor.canvas);
     expect(find.text('auto'), findsNothing);
     expect(find.text('you enter'), findsNothing);
@@ -222,6 +222,35 @@ void main() {
           expect(tester.takeException(), isNull, reason: text);
         }
       });
+    }
+
+    for (final (width, letters) in const [
+      (412.0, TextScaler.noScaling),
+      (412.0, TextScaler.linear(1.15)),
+      (412.0, TextScaler.linear(1.3)),
+      (320.0, TextScaler.noScaling),
+    ]) {
+      testWidgets(
+        'FEAT-013 TC-10: Coupon is as tall as its neighbour at $width dp, $letters',
+        (tester) async {
+          setScreen(tester, Size(width, 915));
+          await openAddForm(tester, engine, letters: letters);
+          void expectLevel(String when) {
+            final coupon = tester.getRect(couponBox);
+            final field = tester.getRect(yieldInput);
+            expect(coupon.top, moreOrLessEquals(field.top), reason: when);
+            expect(coupon.bottom, moreOrLessEquals(field.bottom), reason: when);
+            expect(field.height, greaterThanOrEqualTo(48), reason: when);
+          }
+
+          expectLevel('empty');
+          await fetchIsin(tester, found);
+          await tester.pumpAndSettle();
+          expectLevel('found');
+          await type(tester, '101');
+          expectLevel('wrong');
+        },
+      );
     }
   });
 }

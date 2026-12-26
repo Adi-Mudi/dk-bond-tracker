@@ -90,7 +90,9 @@ void main() {
           find.descendant(of: isinInput, matching: find.byType(Scrollable)),
         );
         expect(line.position.maxScrollExtent, 0);
-        final field = tester.getRect(find.byType(TextField).first);
+        final field = tester.getRect(
+          find.ancestor(of: isinInput, matching: find.byType(TextField)),
+        );
         final button = tester.getRect(fetch);
         expect(button.top >= field.bottom, below);
         expect(button.left >= field.right, !below);

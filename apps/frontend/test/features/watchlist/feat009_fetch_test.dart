@@ -10,6 +10,7 @@ import 'dart:convert';
 import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/connection.dart';
 import 'package:app/core/network/generated/engine_api.dart';
+import 'package:app/core/widgets/app_text_field.dart';
 import 'package:app/features/watchlist/data/repositories/bond_companies_repository.dart';
 import 'package:app/features/watchlist/domain/entities/company_bonds.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
@@ -157,7 +158,12 @@ Future<void> openAddForm(
 }
 
 Finder get isinField => find.bySemanticsLabel(RegExp('^ISIN'));
-Finder get isinInput => find.byType(EditableText).first;
+Finder get isinInput => find.descendant(
+  of: find.byWidgetPredicate(
+    (part) => part is AppTextField && part.spokenName == 'ISIN',
+  ),
+  matching: find.byType(EditableText),
+);
 Finder get fetch => find.widgetWithText(FilledButton, 'Fetch');
 Finder get clear => find.byTooltip('Clear ISIN');
 Finder get retry => find.widgetWithText(FilledButton, 'Try again');

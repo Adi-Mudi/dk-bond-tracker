@@ -18,8 +18,18 @@ class BondFactsView extends StatelessWidget {
   final BondFacts? facts;
   final TypedFields typed;
 
-  FactBox _box(String label, String? value, {RiskSign? risk}) =>
-      FactBox(label: label, value: value, fetched: facts != null, risk: risk);
+  FactBox _box(
+    String label,
+    String? value, {
+    RiskSign? risk,
+    bool fill = false,
+  }) => FactBox(
+    label: label,
+    value: value,
+    fetched: facts != null,
+    risk: risk,
+    fill: fill,
+  );
 
   String? _creditDay(AppLocalizations words) =>
       facts?.payoutCycle == 'atMaturity'
@@ -47,6 +57,7 @@ class BondFactsView extends StatelessWidget {
           coupon: _box(
             words.factCoupon,
             coupon == null ? null : percent(coupon),
+            fill: true,
           ),
           expectedYield: typed.expectedYield,
         ),

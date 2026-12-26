@@ -35,8 +35,11 @@ void main() {
     'App error': (() => problem(500, 'internalError'), true),
   };
 
-  for (final MapEntry(key: label, value: (reply, online)) in outcomes.entries) {
-    testWidgets('FEAT-010 TC-1: Checking, then only $label', (tester) async {
+  for (final (at, MapEntry(key: label, value: (reply, online)))
+      in outcomes.entries.indexed) {
+    testWidgets('FEAT-010 TC-1 ${'abcde'[at]}: Checking, then only $label', (
+      tester,
+    ) async {
       final gate = Completer<http.Response>();
       final engine = FakeEngine((_) => gate.future);
       await openAddForm(tester, engine, connected: () async => online);
