@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-240 Edit a fetched value |
-| Spec version | 0.3.1 |
+| Spec version | 0.4.0 |
 | Status | Draft |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
@@ -21,12 +21,12 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | 41ed50417c5c634a9731138623f2ce2babcf20a9d2b036945b32ca4b3fee4864 |
+| Content hash | 61110444f6e8497821f53d3c31a437eb9b55940ebf7f0eec73f308c4146ca6e9 |
 
 ## 1. Goal and non-goals
 
 - **Problem:** The owner sees a wrong or missing fact in the Add Bond form and cannot repair it, so a bond is saved with a fact the owner knows to be wrong, or with an empty one.
-- **Goal:** Each box with a fetched fact has a pencil. The owner types an own value, sees the value of the website under it, and gets it back with one tap; no Fetch or Sync replaces the own value, and no own value switches off a warning.
+- **Goal:** Each box with a fetched fact has a pencil. The owner types an own value, sees the value of the website under it, and gets it back with one tap; no Fetch or Sync replaces the own value, and no own value switches off a warning. The box Security says how much of the money the pledged assets cover.
 - **Non-goals:**
   1. Changing the ISIN with a pencil — a changed ISIN needs a new Fetch.
   2. The screen for changing a saved bond — FEAT-035 Overflow bottom-sheet actions opens this form for it; the engine function stands here.
@@ -34,12 +34,13 @@
   4. The line with the ratings of all agencies and the choice of the shown one — issue 525 (FEAT-009), built by the main terminal; storing them — FEAT-237.
   5. Saving the bond — FEAT-021 Source Note + Save + chips; storing the values of the websites — FEAT-237 Fetch merge.
   6. Sending an own value to a website, or sharing it (DC-011).
+  7. The asset cover from another website than India Bond Info — GoldenPi names one too ("1.1x Security Cover"), but it is a seller; no field of Bond Central holds one.
 
 ## 2. Acceptance criteria
 
 ### Terms used in the criteria
 
-- **Boxes of fetched facts, 11:** Company Name, Rating, Rating Agency, Coupon, Face Value, Payout Cycle, Issuer Type, Listing Status, Maturity Date, Interest Credit Day, Secured bond.
+- **Boxes of fetched facts, 11:** Company Name, Rating, Rating Agency, Coupon, Face Value, Payout Cycle, Issuer Type, Listing Status, Maturity Date, Interest Credit Day, Security.
 - **Own value:** the value that the owner entered for one of these boxes. **Website's value:** what the fetch merge gives for it.
 - **Value that counts:** the own value, or else the website's value. Pages and calculations use it.
 - **Risk sign:** the signs of FEAT-009 XC-31: Unrated, BB+ or lower, Unsecured (high) and At maturity, rating not known (amber); and the new sign Already ended (high).
@@ -47,6 +48,11 @@
 - **Watched:** the bond has a Watchlist Entry and no Holding. **Bought:** it has a Holding.
 - **Bond A, the example:** ISIN INE000X01234, synthetic: Example Finance Limited, CARE AA-, coupon 9.50 percent, face value 1,00,000 rupees, monthly, secured, 19 Jan 2032.
 - **Limits:** the table "Limits of every field" in §11.
+- **Security:** the box that says whether the bond is secured: "Secured" or "Unsecured". Until now it was the tick "Secured bond".
+- **Pledged assets:** things of value that the company set aside for the bond. If the company cannot pay, they can be sold to pay the owner back.
+- **Asset cover:** how much the pledged assets are worth, as a percentage of the principal, or of principal and interest. **Principal:** the money the owner lends, without interest.
+- **Cover facts:** the asset cover (percentage and what it covers) and the text of the website about the pledged assets. They come from one website together.
+- **Remark:** the one line under the box Security.
 
 ### Functional requirements
 
@@ -69,6 +75,9 @@ Each requirement is one behaviour, numbered inside this spec.
 | FEAT-240.FR-013 | The engine shall give every page the value that counts, the website's value and whose value counts from one view. | Must | audit E35, AGY MINOR 1 | no | no page can forget an own value | Draft | test | XC-12 and AC-8 |
 | FEAT-240.FR-014 | The app shall offer the same 26 grades that the engine compares, and Unrated. | Must | audit E35, AGY REAL 3 | no | a grade that a website can name can also be chosen by the owner | Draft | test | XC-13 and AC-5 |
 | FEAT-240.FR-015 | When the maturity date of the website or the own one is before today, the app shall show the risk sign "Already ended" and directly under it a message with that date. | Must | FE-D-20; the Developer, 2026-12-26 | no | nobody can buy a bond that has ended | Draft | test | XC-14 and AC-7 |
+| FEAT-240.FR-016 | When a Fetch has ended with "Found", the app shall show the box Security with "Secured" or "Unsecured" and one remark under it. | Must | FE-D-26; the Developer, 2026-12-26 (issue 535) | no | the owner sees at a glance what stands behind the bond | Draft | test | XC-15 and AC-7 |
+| FEAT-240.FR-017 | When the owner taps More under the box Security, the app shall open a window that explains the pledged assets and shows the text of the website. | Must | FE-D-26; the Developer, 2026-12-26 (issue 535) | no | the form stays short and the detail is one tap away | Draft | test | XC-16 and AC-7 |
+| FEAT-240.FR-018 | When India Bond Info answers, the engine shall read, check, store and send the cover facts of the bond. | Must | issue 535 | no | the remark shows only what a website said | Draft | test | XC-17 and AC-7 |
 
 ### Acceptance criteria
 
@@ -87,8 +96,8 @@ The rows of AC-7:
 |---|---|---|---|
 | a | BB+ | AAA | the red sign of BB+, and "Better than the website says. Alerts still use BB+." |
 | b | AA | D | the red sign of D |
-| c | Unsecured | Secured: Yes | the red sign "Unsecured" |
-| d | Secured | Secured: No | the red sign "Unsecured" |
+| c | Unsecured | Secured | the red sign "Unsecured"; under the box "Website: Unsecured" and in red "No assets protect your money." |
+| d | Secured | Unsecured | the red sign "Unsecured"; the box is red with "No assets protect your money."; no More |
 | e | At maturity | Annual | the amber sign "At maturity" |
 | f | no rating known | AA | the amber sign, and "No website confirms this rating." |
 | g | CARE lowered it from AA to AA- | AA | the red line "Danger: CARE lowered it from AA to AA-" stays |
@@ -97,6 +106,25 @@ The rows of AC-7:
 | j | maturity 14 Mar 2030, or none known | 14 Mar 2024 | the red sign "Already ended" and the message with 14 Mar 2024 |
 | k | maturity 14 Mar 2024 | "No end date" | as row i |
 | l | maturity 14 Mar 2024 | 10 Jan 2023 | the message names the website's date, 14 Mar 2024 |
+
+The rows of XC-15. Rows 1, 2, 3 and 6 stand on the locked board; the words of the others are a proposal (§9).
+
+| Row | What is known | Own value | Box | Remark | More |
+|---|---|---|---|---|---|
+| 1 | Secured, 110 percent of principal | — | Secured | "Assets cover 110% of principal." | yes |
+| 2 | Secured, 100 percent of principal and interest | — | Secured | "Assets cover 100% of principal and interest." | yes |
+| 3 | Secured, no cover fact | — | Secured | "Asset details not known." | no |
+| 4 | Secured, only the text | — | Secured | "Asset cover not known." | yes, with the text |
+| 5 | Secured, the asset cover without a text | — | Secured | as row 1 or 2 | yes, without the part "Text of the website:" |
+| 6 | Unsecured, also with cover facts in the answer | — | Unsecured, red with the sign | "No assets protect your money." in red | no |
+| 7 | one website says Secured with cover facts, another one Unsecured | — | as row 6 | as row 6 | no |
+| 8 | a government bond that a website calls Unsecured | — | Unsecured, without colour and sign | none, because the State stands behind it (FEAT-009 XC-31) | no |
+| 9 | nobody knows whether it is secured | — | "—" with a pencil | none | no |
+| 10 | row 1 | Unsecured | Unsecured, own and red | "Website: Secured" with "Use it", then "No assets protect your money." | no |
+| 11 | row 6 | Secured | Secured, own | "Website: Unsecured" with "Use it", then "No assets protect your money." in red | no |
+| 12 | row 9, or a Fetch without "Found" | Secured | Secured, own | "Website: nothing found" | no |
+| 13 | a bond of row 1 that already ended, or that pays no interest or only at maturity | — | as row 1 | as row 1; its other signs stay | yes |
+| 14 | Secured, 99.999 percent of principal | — | Secured | "Assets cover 99.99% of principal.": rounded down, never up | yes |
 
 ### Cross-cutting criteria (security, accessibility, privacy, audit, performance)
 
@@ -116,6 +144,10 @@ The rows of AC-7:
 | FEAT-240.XC-12 | one place to read | Given a bond watched at two brokers, with own values at none, one and all facts, with an own "No end date", with an own payout cycle "At maturity", and a bond of the old app, when a page reads `v_bond_fact`, then (1) each entry has one row, (2) each fact gives the value that counts and beside it the website's value, (3) `fact_sources` says "user" for exactly the own values, the key `rating` of an own rating pair included, (4) the maturity date is empty when no end date counts, and the credit day is empty when "At maturity" counts, and (5) no page reads a fact column of `bond_instrument` directly. |
 | FEAT-240.XC-13 | one list of grades | Given the word list of the grades in the contract, when it is compared with the engine's table and the app's list, then (1) all three hold the same 26 grades in the same order, (2) the app adds Unrated at the end, (3) CCC+, CCC-, CC+, CC-, C+ and C- are accepted as own ratings and give the red sign, and (4) AAA+, D- and AAAA are refused with `validationError`. |
 | FEAT-240.XC-14 | a bond that already ended (FE-D-20) | Given bond A with the maturity date 14 Mar 2024, when the form shows it after "Found", then (1) the line under "Found" reads "1 risk sign: Already ended" in red, with other signs it names "Already ended" first, (2) directly under that line, above "A. IDENTITY", stands "This bond already ended on 14 Mar 2024. You cannot buy it any more.", (3) neither of them can be closed, and TalkBack reads them once after "Found", (4) the Maturity Date box is red, (5) a bond that ends today, or has no end date, or whose date nobody knows shows none of it, (6) today changes at 00:00 in India, whatever time zone the phone has, also while the form is open, and (7) a government bond shows it too. |
+| FEAT-240.XC-15 | the box Security (FE-D-26) | Given a bond of a row of the table "The rows of XC-15", when the form shows it, then (1) the box has the label "Security" and the value of the row, with a pencil, (2) under it stands exactly the remark of the row, (3) "More" stands beside the remark only where the row says so, and (4) neither a tick nor the old text "Backed by assets of the issuer, which are used first to repay these bondholders." is left. |
+| FEAT-240.XC-16 | the window "How is it secured?" (FE-D-26) | Given a bond with "More", when the owner taps it, then (1) the window has the title "How is it secured?" and the text "The company pledged assets for this bond. If it cannot pay, these assets can be sold to pay you back.", (2) below it stands "Text of the website:" with the stored text, word for word, and neither of the two when no text is known, (3) a long text scrolls inside the window while title and Close stay in view, (4) Close, Android Back and a tap beside the window close it and change nothing, (5) it opens within 100 ms without a call to the engine or a website, and (6) a web address in the text is plain text and opens nothing. |
+| FEAT-240.XC-17 | SEC-09, SEC-18: reading and keeping the cover facts | Given an answer of India Bond Info, when the engine reads it, then (1) the percentage, what it covers and the text go through the rules of "The cover facts" in §11, (2) a cover fact outside its rule counts as not sent, one log line names the field and the rule but not the value, and every other fact of the answer stays, (3) the bond has no cover facts when the result is Unsecured or not known, also when a website sent them, (4) a Fetch without cover facts keeps the stored ones, and the line for old data then names "Security", and (5) the three operations of §11 send them in `assetCover`, or null when nothing is known. |
+| FEAT-240.XC-18 | accessibility of Security and its window | Given TalkBack is on, or letters at 200 percent and a width of 320 dp, when the owner uses the box and the window, then (1) the box reads "Security, Secured, from the website. Edit." and the remark is read after it, (2) the button reads "More. How is it secured?", (3) an open window reads its title first and keeps the focus inside, (4) after closing the focus is on "More", (5) "More" goes under the remark when both do not fit in one line, and nothing is cut, (6) "More", the pencil and Close are at least 48 dp high and wide, and (7) Unsecured differs by its sign and words, not by red alone. |
 
 ### Criteria that do not apply
 
@@ -137,10 +169,10 @@ Each scene is testable; its mark is **Blocker**, **Accepted risk** (with its own
 | 3 | Permission | — | No permission of Android is used. | Not applicable — no permission |
 | 4 | Outside-call failure | The Fetch ends with "Offline" and the owner fills 5 boxes. | The 5 own values show; "Website: nothing found" under each. | Blocker |
 | 5 | Concurrency | The owner has a box open while the answer of a Fetch arrives. | The box stays open with the typed text; the line under it shows the new website value. | Blocker |
-| 6 | Boundary values | Coupon 0, 100, 100.0001; credit day 1, 31, 32; Face Value 0.01 and 1,00,00,00,000.01; name of 120 and 121 characters; the days 1 Jan 1990 and 31 Dec 2199. | The last of the first three lists and the longer name are refused with their messages; both days are allowed. | Blocker |
-| 7 | Malformed data | "9.5.5", "9,5", "abc" pasted into Coupon; "₹ 1,00,000" pasted into Face Value. | The first three show the message; the last is taken as 1,00,000. | Blocker |
+| 6 | Boundary values | Coupon 0, 100, 100.0001; credit day 1, 31, 32; Face Value 0.01 and 1,00,00,00,000.01; name of 120 and 121 characters; the days 1 Jan 1990 and 31 Dec 2199. An asset cover of 9.9999, 10, 1,000 and 1,000.0001 percent; a website text of 1,000 and 1,001 characters. | The last of the first three lists and the longer name are refused with their messages; both days are allowed. The first and the last asset cover count as not known; the longer text is cut as §11 says. | Blocker |
+| 7 | Malformed data | "9.5.5", "9,5", "abc" pasted into Coupon; "₹ 1,00,000" pasted into Face Value. A website sends the asset cover "abc", -5, 1.1, or "Interest" as what it covers. | The first three show the message; the last is taken as 1,00,000. Each of the four asset covers counts as not known; the text and the other facts stay. | Blocker |
 | 8 | Timing and interruption | Android ends the app while a box is open and nothing is saved. | The form starts empty, as today; nothing half-saved exists. | Blocker |
-| 9 | Special characters | A company name with an emoji, a Hindi word, two spaces and a line break pasted into it. | Emoji and Hindi stay; two spaces and a line break become one space. | Blocker |
+| 9 | Special characters | A company name with an emoji, a Hindi word, two spaces and a line break pasted into it. A website text all in capitals with typing errors, with `<b>` and `&amp;`, a control character and a web address. | Emoji and Hindi stay; two spaces and a line break become one space. The website text keeps its capitals and errors; marks and control characters are gone, `&amp;` reads "&", the address is plain text. | Blocker |
 | 10 | Three kinds of empty | The website said nothing, the owner emptied the box, the owner typed only spaces. | All three: no own value. | Blocker |
 | 11 | Time | An own maturity date of 29 Feb 2032, of yesterday, and of today. | All three are allowed. The one of yesterday gives the sign "Already ended" and its message; the one of today gives nothing (XC-14). | Blocker |
 | 12 | Must-not rules | — | An own value must not change a website's value, must not be sent to a website, must not remove a risk sign, must not write a row in the websites' history, must not change after the Move, must not make a Fetch by itself. Each one has a case in §8. | Blocker |
@@ -158,7 +190,7 @@ Each scene is testable; its mark is **Blocker**, **Accepted risk** (with its own
 | 24 | Edit conflict | The bond is bought in one view while an older view sends a change. | `conflict`; the stored value stays; the message for a bought bond shows. | Blocker |
 | 25 | Other user's data | — | One owner on one phone. | Not applicable — one owner |
 | 26 | Deep link into the feature | — | No link opens the form. | Not applicable — no deep links |
-| 27 | Old app version | An app without this feature opens the database of version 3. | It refuses the newer file, as planned in FEAT-237. | Accepted risk — owner: the Developer; Android installs no older version over a newer one |
+| 27 | Old app version | An app without this feature opens the database of version 4. | It refuses the newer file, as planned in FEAT-237. | Accepted risk — owner: the Developer; Android installs no older version over a newer one |
 
 ## 4. Business rules and dependencies
 
@@ -173,6 +205,7 @@ The rules live once in `design/db/coverage/business-rules.csv` and `docs/plannin
 | DBC-22 (B6) | Remove leaves no trace. | AC-8 (4) |
 | DBC-10 (B18) | The Move removes the entries at other brokers. | their own values go with them; those of the bought entry stay |
 | DBC-29 | Danger, reason Rating lowered, follows each agency. | AC-7 row g |
+| DBC-28 (B10): never invents a fact | The remark says only what the website said; nothing is worked out or guessed. | XC-15, XC-17 |
 | DBC-34 | Credit day: Move form, else own value, else the website. | new words in §11 |
 | DBC-39 | A failed Fetch never blocks Save. | AC-2 |
 | DBC-03 (B1) | A company is known by its issuer code or its name. | an own name counts for this rule only when no website gave one |
@@ -202,7 +235,7 @@ The rules live once in `design/db/coverage/business-rules.csv` and `docs/plannin
 
 What crosses each link, and whether this feature's change crosses it:
 
-- **FEAT-237 Fetch merge:** gives the websites' values and database version 3. It must be built first. Crossed.
+- **FEAT-237 Fetch merge:** gives the websites' values, the check of their limits, the line for old data and database version 3. It must be built first. This feature adds the cover facts to its merge and makes database version 4. Crossed.
 - **Issue 525 (FEAT-009):** builds the lines under Rating on the same boxes. This feature starts after it. Crossed.
 - **FEAT-021 Source Note + Save + chips:** builds `createBond` and sends `ownValues` with it. It calls the storing function of this feature.
 - **FEAT-035 Overflow bottom-sheet actions:** builds the change after Save (see §11 "Changing after Save") through `updateBond`.
@@ -229,12 +262,13 @@ The owner sees a wrong coupon after a Fetch, types the right one, and the form s
 
 | Route | What decides it | Steps | End state |
 |---|---|---|---|
-| A1 Fixed answers | the box is Rating, Rating Agency, Payout Cycle, Issuer Type, Listing Status or Secured bond | the pencil opens the list; a choice closes it | the choice is the own value |
+| A1 Fixed answers | the box is Rating, Rating Agency, Payout Cycle, Issuer Type, Listing Status or Security | the pencil opens the list; a choice closes it | the choice is the own value |
 | A2 Date | the box is Maturity Date | the calendar opens, with the button "No end date" | a day, or "No end date" |
 | A3 Empty box | no website has the fact | as the happy path | "Website: nothing found" |
 | A4 Back | "Use it", an emptied box or the same value | one tap or Enter | the website's value |
 | A5 No change | Android Back while a box is open | the box closes | the earlier value |
 | A6 Without a Fetch that found the bond | "Not Found", "Offline" or "No answer" | the owner fills the boxes that are known | own values only |
+| A7 How is it secured? | the bond has cover facts | "More" opens the window; Close, Android Back or a tap beside it closes it | the form, unchanged |
 
 ### Error path for every step
 
@@ -335,6 +369,9 @@ stateDiagram-v2
 | Element | Meaning | Type and limits | Required | Owner and class |
 |---|---|---|---|---|
 | `bond_position.own_values` | the own values of this entry, one key for each fact | a JSON object of at most 1,000 characters, checked by the database; keys and values checked by the engine; empty = none | no | the Developer; internal, the owner's entry |
+| `bond_instrument.cover_percent`, `source_snapshot.cover_percent` | the asset cover in percent | whole number in ten-thousandths of a percent, 100,000 to 10,000,000 (10 to 1,000 percent); only together with `cover_kind`; empty = not known | no | the Developer; public fact of a website |
+| `bond_instrument.cover_kind`, `source_snapshot.cover_kind` | what the asset cover refers to | `principal` or `principalAndInterest` | no | the same |
+| `bond_instrument.cover_text`, `source_snapshot.cover_text` | the text of the website about the pledged assets | 1 to 1,000 characters | no | the same |
 | `v_bond_fact` | a view: for each Bond Position the value that counts and whose it is, for each fact but the rating | worked out when read | — | the Developer |
 
 The change request adds the row to `design/db/coverage/data-requirements-inventory.csv` and to `design/db/governance/classification.csv`.
@@ -349,7 +386,7 @@ Each row of the §5 error table has a case in §8. An answer names the field and
 
 ## 8. Test cases
 
-Every case verifies one criterion. Common to all unless a row says otherwise: **owner** the Developer; **test data** the synthetic bond A, never a real entry; **setup** the form with a stand-in for the engine, or an empty database of version 3; **after** the folder is deleted. Automated cases live in `apps/frontend/test/features/watchlist/feat240_*_test.dart` and `apps/backend/tests/test_feat240_*.py` and carry their IDs in their names. Each case is written before its code and fails first.
+Every case verifies one criterion. Common to all unless a row says otherwise: **owner** the Developer; **test data** the synthetic bond A, never a real entry; **setup** the form with a stand-in for the engine, or an empty database of version 4; **after** the folder is deleted. Automated cases live in `apps/frontend/test/features/watchlist/feat240_*_test.dart` and `apps/backend/tests/test_feat240_*.py` and carry their IDs in their names. Each case is written before its code and fails first.
 
 ### Test cases
 
@@ -403,6 +440,20 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-240.TC-46 | XC-14 | negative | "No end date"; no date known; a government bond with 14 Mar 2024 | 1. Show each. | nothing for the first two; sign and message for the third | widget | feature · automated | critical |
 | FEAT-240.TC-47 | AC-7 | negative | rows i, k and l of AC-7 | 1. Show each bond. 2. Fetch it again. | sign, message with 14 Mar 2024 and red box stay beside the own value | widget | feature, regression · automated | critical |
 | FEAT-240.TC-48 | AC-7 | positive | row j of AC-7, also after "Not Found" and "Offline" | 1. Enter 14 Mar 2024. 2. Tap "Use it" or empty the box. | sign and message come under the state line; after 2 they are gone | widget | feature, regression · automated | critical |
+| FEAT-240.TC-49 | XC-15 | positive | rows 1, 2, 5, 13 and 14 of XC-15 | 1. Show each bond. | box, remark and "More" of the row, word for word; no tick | widget | feature, regression · automated | critical |
+| FEAT-240.TC-50 | XC-15 | negative | rows 3, 6, 7, 8 and 9 of XC-15 | 1. Show each bond. 2. Look for "More". | box and remark of the row; no "More"; the red sign at rows 6 and 7 only | widget | feature, regression · automated | critical |
+| FEAT-240.TC-51 | XC-15 | negative | rows 10, 11 and 12 of XC-15 | 1. Enter the own value. 2. Tap "Use it". | the line of the asset cover and "More" are gone; after 2 they are as before | widget | feature, regression · automated | critical |
+| FEAT-240.TC-52 | XC-15 | boundary | row 4 of XC-15; a cover of 110, 99.999 and 133.3333 percent | 1. Show each bond. | "Asset cover not known." with "More"; then 110%, 99.99% and 133.33% | widget | feature, regression · automated | critical |
+| FEAT-240.TC-53 | XC-16 | positive | the saved answer with 110 percent of principal and its text | 1. Tap "More". 2. Read the window. 3. Close it with Close, with Android Back and with a tap beside it. | title, sentence and text of the website; the form unchanged each time; 0 calls | widget | feature, regression · automated | critical |
+| FEAT-240.TC-54 | XC-16 | boundary | a text of 1,000 characters at 200 percent letters and 320 dp; then a bond without a text | 1. Open the window. 2. Scroll to the end. | title and Close stay in view, the last word can be read; without a text no "Text of the website:" | widget | feature, regression · automated | critical |
+| FEAT-240.TC-55 | XC-16 | negative | a text with a web address and `<a href>` | 1. Open the window. 2. Tap the address. | plain text; nothing opens | widget | regression · automated | critical |
+| FEAT-240.TC-56 | XC-17 | positive | the 9 saved answers of India Bond Info in `apps/backend/tests/fixtures/indiabondinfo/` that hold a bond | 1. Read, store and send each. | 4 bonds Secured with percentage, what it covers and text, as in the file; 5 bonds Unsecured with null | integration | feature, regression · automated | critical |
+| FEAT-240.TC-57 | XC-17 | negative | answers with the wrong covers of edge case 7; Unsecured with cover facts; one website Secured with cover facts, another one Unsecured | 1. Read each. 2. Read the log. | no asset cover, the other facts are there; null for the last two; a log line with field and rule, without the value | unit | feature, regression · automated | critical |
+| FEAT-240.TC-58 | XC-17 | boundary | the covers and texts of edge case 6 and the text of edge case 9 | 1. Read each. 2. Write each into the database. | 10 and 1,000 percent are stored; the text of 1,001 characters is cut between two words and ends with "…"; the database refuses what the engine refuses | unit | feature, regression · automated | critical |
+| FEAT-240.TC-59 | XC-17 | positive | stored cover facts; then a Fetch where the website is down, one where it sends another cover, one where it says Unsecured | 1. Fetch three times. | first the old facts and "Security" in the line for old data; then the new ones and one history row for each changed value; then none | integration | feature, regression · automated | critical |
+| FEAT-240.TC-60 | XC-17 | positive | a database of version 3 with a secured, an unsecured and an unknown bond, two entries and own values | 1. Upgrade it to version 4. 2. Compare every row. | every row and value kept, the 6 new columns empty, the view answers | integration | regression · automated | critical |
+| FEAT-240.TC-61 | XC-18 | positive | the semantics of the box, the remark, "More" and the window; 200 percent letters at 320 dp | 1. Read them. 2. Open and close the window. | the words and the focus of XC-18; targets at least 48 dp; nothing cut | widget | feature, regression · automated | critical |
+| FEAT-240.TC-62 | XC-18 | positive | TalkBack on the Developer's phone, test app | 1. Read the box, open "More" and close it by ear. | each step is spoken; no step needs sight | manual | feature · manual only | scheduled |
 
 ### Coverage per criterion
 
@@ -430,6 +481,10 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | XC-12 | TC-38 | TC-39 | not applicable — the case of the other kind proves the criterion |
 | XC-13 | TC-40 | TC-41 | not applicable — the case of the other kind proves the criterion |
 | XC-14 | TC-44 | TC-46 | TC-45 |
+| XC-15 | TC-49 | TC-50, TC-51 | TC-52 |
+| XC-16 | TC-53 | TC-55 | TC-54 |
+| XC-17 | TC-56, TC-59, TC-60 | TC-57 | TC-58 |
+| XC-18 | TC-61, TC-62 | not applicable — the case of the other kind proves the criterion | not applicable — the case of the other kind proves the criterion |
 
 Known coverage gaps: none — every criterion has at least one case.
 
@@ -437,7 +492,7 @@ Known coverage gaps: none — every criterion has at least one case.
 
 | TC | Status | Environment | Date | Tester | Defect |
 |---|---|---|---|---|---|
-| TC-1 … TC-48 | unexecuted | — | — | — | — |
+| TC-1 … TC-62 | unexecuted | — | — | — | — |
 
 A run updates this table and the traceability matrix in the same change. A changed criterion marks its cases "reassess".
 
@@ -449,9 +504,18 @@ Not required while the risk class is Normal (Test Plan §9.10). The Developer tr
 
 ### Open questions
 
-None blocking for this feature. The four questions of the outline are answered (§13).
+None blocking for this feature. The four questions of the outline are answered (§13). The board of the box Security leaves these points open; each has a proposal that is built unless the Developer says otherwise. They are shown at Stop 1:
 
-1. **For FEAT-021, answered on 2026-12-26:** Save refuses a bond whose maturity date that counts is before today. The rule is in the decision log below.
+1. **Only the text is known, no percentage:** "Asset cover not known." with "More". Otherwise the text would be lost, and "Asset details not known." would be untrue.
+2. **A website says Unsecured and sends cover facts too, or two websites disagree:** Unsecured wins; the cover facts are not stored and not shown. The worse of the two counts, as for every warning.
+3. **An own value:** the line of the asset cover and "More" go, because they explain the word of the website. "Website: …" and "Use it" stand there. "No assets protect your money." stands whenever the website or the own value says Unsecured.
+4. **A long or broken text:** marks, control characters and double spaces are removed; at most 1,000 characters, cut between two words with "…". Capitals and typing errors stay, because it is the text of the website. The longest of the saved answers has 404 characters.
+5. **Zero coupon and matured bonds:** nothing special; the box says what the website said, and the signs "At maturity" and "Already ended" stand beside it.
+6. **A cover below 100 percent:** the same grey line, for example "Assets cover 60% of principal.", and no new risk sign. The question for the Developer: is a warning wanted there?
+7. **A percentage below 10** counts as not known: a website can mean "1.1 times" with 1.1, and the app never guesses.
+8. **A government bond:** "Unsecured" without red and without the remark, as its signs today.
+
+9. **For FEAT-021, answered on 2026-12-26:** Save refuses a bond whose maturity date that counts is before today. The rule is in the decision log below.
 
 ### Decision log
 
@@ -467,6 +531,9 @@ None blocking for this feature. The four questions of the outline are answered (
 | 2026-12-26 | Claude for the Developer, PROVISIONAL | "No answer" is treated like "Offline"; "App error" has no pencils. | the question named it; after an app error the engine could not save |
 | 2026-12-26 | Claude for the Developer, PROVISIONAL | Own values stand on the entry (`bond_position`), not on the bond as version 0.1.0 said. | the Move locks an entry and Remove deletes it; §11 |
 | 2026-12-26 | Claude for the Developer, PROVISIONAL | The change after Save is built by FEAT-035, whose Edit target opens this form. | one form for both, as the note of FE-S-07 proposed |
+| 2026-12-26 | the Developer | The box Security with one remark, "More" and the window "How is it secured?" with Close: "security-final.html - Design, locked and update all the documents, including glossary." | FE-D-26, issue 535; board `watchlist_security_box.html` |
+| 2026-12-26 | Claude for the Developer, PROVISIONAL | The proposals 1 to 5, 7 and 8 above, and the rows 4 to 14 of XC-15. | the board shows three states; the rest follows its words and the rules of the risk signs |
+| 2026-12-26 | Claude for the Developer, PROVISIONAL | The cover facts get columns of their own in a new database version 4, not in version 3. | version 3 belongs to FEAT-237, which is built and audited without them |
 
 ### Assumptions
 
@@ -485,6 +552,8 @@ None that changes the design.
 4. Do not build Save (FEAT-021) or the change after Save (FEAT-035) here; build the function they call.
 5. Do not change the older locked boards.
 6. Do not start before the change request for the rules, the contract and the schema has the Developer's yes.
+7. Do not work out or guess an asset cover, and do not correct the text of a website.
+8. Do not leave the texts "Secured bond" and "Backed by assets of the issuer …" in the app, its text file or a test.
 
 ## 10. Review record
 
@@ -513,10 +582,10 @@ The author's own check; the reviewers decide.
 | Completeness | pass | every step has its error path; 27 edge kinds |
 | Consistency | accepted risk | the places of §11 say "read-only" until the change request; owner: the Developer |
 | Correctness | pass | limits from `design/db/schema.sql` and the locked boards |
-| Testability | pass | 48 cases, each for one criterion |
-| Scope | pass | 6 named non-goals |
-| Contracts and data | accepted risk | contract and database version 3 wait for the yes; owner: the Developer |
-| Release safety | pass | one empty column; forward only |
+| Testability | pass | 62 cases, each for one criterion |
+| Scope | pass | 7 named non-goals |
+| Contracts and data | accepted risk | contract and the database versions 3 and 4 wait for the yes; owner: the Developer |
+| Release safety | pass | empty columns only; forward only; version 4 tried in memory on version 3 |
 | Dependencies | pass | after FEAT-237, issue 525 and #521; before FEAT-021 |
 
 ## 11. Four-layer outline
@@ -532,10 +601,10 @@ The author's own check; the reviewers decide.
 - **Domain entities:** Bond Instrument, Bond Position, Change Log.
 - **Observability:** `request_summary` per operation; no metrics leave the phone (ADR-OBS-0001).
 - **Feature flag:** no.
-- **Tables, more exactly:** `bond_position` gets one new column in database version 3 (see "How both values are stored" and §12).
+- **Tables, more exactly:** `bond_position` gets one new column in database version 3 (see "How both values are stored" and §12); `bond_instrument` and `source_snapshot` get three each in version 4 (see "The cover facts"). The merge of FEAT-237 writes them at a Fetch, so the operation of this feature on `bond_instrument` stays R.
 - **Size:** tier L of `sizeTiers` (`tools/sequence/work-order.json`). The amount of work is that of tier M, but the feature changes a security control, which is a tier L trigger: SEC-16 says today that no caller can write an official bond fact. It also reopens four locks: contract, schema, rule DBC-28 and the board of the form. So this spec gets all 13 sections.
 - **Build order:** after FEAT-237 (it stores the values of the websites) and after the last child of #521 (same form files), before FEAT-021 (its Save carries the own values). The line of issue 525 under Rating is built first.
-- **What this feature builds:** the pencils and boxes of the form, the check of an own value in app and engine, the function that stores, changes and removes own values, the lock at the Move, and the view. FEAT-021 and FEAT-035 call the function.
+- **What this feature builds:** the pencils and boxes of the form, the check of an own value in app and engine, the function that stores, changes and removes own values, the lock at the Move, and the view; the box Security with its window, and the cover facts from the website to the form. FEAT-021 and FEAT-035 call the function.
 
 ### What the owner sees
 
@@ -550,6 +619,7 @@ The author's own check; the reviewers decide.
 | Own rating better than the website's | the red or amber sign of the website stays, and under it stands "Better than the website says. Alerts still use BBB." |
 | Own rating although no website knows one | the own rating with the line "No website confirms this rating." |
 | The bond already ended | the red box Maturity Date; at the top, under the state, the line of the risk signs with "Already ended" and directly under it "This bond already ended on 14 Mar 2024. You cannot buy it any more." (board FE-D-20, `watchlist_ended_bond.html`) |
+| Security | in place of the tick "Secured bond": the box "Security" with "Secured" or "Unsecured", the remark and "More" (board FE-D-26, `watchlist_security_box.html`; every case in the rows of XC-15) |
 
 - "Website: …" under Rating and Rating Agency names the rating the boxes would show without the own one: the weakest, with equal grades the newest. The line with the ratings of all agencies stays below and names only what the websites say.
 - Enter, a tap outside and a chosen list entry keep the value. Android Back closes the box and keeps the earlier value.
@@ -591,14 +661,14 @@ Several agencies can rate one bond, and the boxes show one of these ratings.
 | Listing Status | list | Listed, Unlisted | — |
 | Maturity Date | calendar, or "No end date" | 1 Jan 1990 to 31 Dec 2199, and not before the start date when a website gave one | the calendar offers only allowed days |
 | Interest Credit Day | number keyboard | 1 to 31, whole; 31 means the last day of a month | "Enter a day from 1 to 31." |
-| Secured bond | list | Yes, No | — |
+| Security | list | Secured, Unsecured | — |
 
 - A wrong input stays in the box with its message, a sign and a red line; it is never cut or rounded without a word. It does not become the own value, and Save (FEAT-021) goes to that box first.
 - Other digits than 0 to 9, a minus sign and letters cannot be typed in a number box; pasted text is checked by the same rule.
 - The engine checks the same limits again, with the function that FEAT-237 builds for the values of the websites. A value outside the limits is a 400 `validationError` that names the field.
 - "Government" typed as Issuer Type does not remove a risk sign: whether a bond counts as a government bond for the signs follows the website and the ISIN.
 - **The boards show only a part.** The list in `watchlist_edit_icon.html` is an example with 15 grades: `BB-`, `B+`, `B-` and the signs and grades from `CCC+` to `C-` are missing there. The list of this table counts; the board is not edited.
-- **`watchlist_final_add_form.html` has no box "Secured bond".** It wins over the older boards for the lines under Rating only (its entry in `STITCH_LOCK_REGISTRY.json`). The box stays in the form, as `watchlist_edit_icon.html` shows it, with a pencil.
+- **`watchlist_final_add_form.html` has no box for it, and `watchlist_edit_icon.html` calls it "Secured bond".** It wins over the older boards for the lines under Rating only (its entry in `STITCH_LOCK_REGISTRY.json`). For this box `watchlist_security_box.html` wins over every older board: label "Security", the words "Secured" and "Unsecured", the remark and "More".
 - An own company name never switches off the company rule (DBC-03): the rule uses the issuer code and the website's name, and the own name only when no website gave one.
 
 ### Screen reader, touch and large letters
@@ -670,6 +740,43 @@ One row for each Bond Position, joined with its bond and its company. Tried on `
 - **Who reads what:** pages, sums and dates read the view. The merge and the rating Alerts read the tables. The risk signs read both values from the view and take the worse.
 - **In the contract** the column names become the names of today (`couponPercent`, `maturityDate` …), and `fact_sources` becomes `fieldSources`.
 
+### The cover facts
+
+Only India Bond Info sends them, in the answer `instruments` that the engine reads today. `securedDetails` and `assetCover` stand beside `secured`.
+
+| Fact | From | Rule | Else |
+|---|---|---|---|
+| percentage | `assetCover.assetCvrPercent` | a number from 10 to 1,000; at most 4 decimals are kept, the rest is cut off | the asset cover is not known |
+| what it covers | `assetCover.assetCvge` | "Principal" → `principal`; "Principal + Interest" → `principalAndInterest`; capitals and spaces do not count | the asset cover is not known, also with a percentage |
+| text | `securedDetails`; when that is empty the first filled `assetCover.assetList[].securityDetails` | see below | no text |
+
+- **The text** is data, never code: marks such as `<b>` are removed, `&amp;` becomes "&", control characters and signs that could not be read become a space, and spaces in a row become one. The words that mean "nothing" for the engine today ("N.A.", "-", "Not Applicable" …) count as no text. More than 1,000 characters are cut after the last whole word that leaves room for " …".
+- **One set:** percentage, what it covers and text come from one website and replace the stored set together, so a new percentage never stands beside an old text. A website that sends none of them changes nothing.
+- **Only when Secured:** when the result of the merge is Unsecured or not known, the three columns are empty. The database refuses anything else.
+- **What the app shows:** the percentage with at most 2 decimals, rounded down, without zeros at the end.
+- **History:** a changed percentage and a changed `cover_kind` write a row in `instrument_change`, like every fact. The text writes none: a value there has at most 200 characters.
+- **Old data:** the name `secured` in `olderFacts` also stands for the cover facts, and its word in the line is "Security".
+- **Checked for 9 saved answers of a bond:** 4 Secured, each with a percentage (100, 100, 100, 110) and a text of 104 to 404 characters; 5 Unsecured, each with null. Whether more bonds send the text without a percentage is not known; row 4 of XC-15 is ready for it.
+
+**Database version 4**, tried in memory on version 3 of FEAT-237 with a secured, an unsecured and an unknown bond: rows kept, 14 allowed and forbidden values answered as planned.
+
+```sql
+-- the same three for source_snapshot, with its name in the constraints
+ALTER TABLE bond_instrument ADD COLUMN cover_percent INTEGER
+  CONSTRAINT ck_bond_instrument_cover_percent CHECK (cover_percent IS NULL
+    OR (cover_percent BETWEEN 100000 AND 10000000 AND is_secured IS 1));
+ALTER TABLE bond_instrument ADD COLUMN cover_kind TEXT
+  CONSTRAINT ck_bond_instrument_cover_kind CHECK ((cover_kind IS NULL) = (cover_percent IS NULL)
+    AND (cover_kind IS NULL OR cover_kind IN ('principal', 'principalAndInterest')));
+ALTER TABLE bond_instrument ADD COLUMN cover_text TEXT
+  CONSTRAINT ck_bond_instrument_cover_text CHECK (cover_text IS NULL
+    OR (length(trim(cover_text)) > 0 AND length(cover_text) <= 1000 AND is_secured IS 1));
+```
+
+- `cover_percent IS NULL OR` is needed: without it every unsecured bond breaks the change.
+- The merge writes `is_secured` and the three columns in one statement, because the checks look at the whole row.
+- The view `v_bond_fact` is made again with `cover_percent`, `cover_kind` and `cover_text`, empty while an own value of Security stands, and the same three with `website_` in front, unchanged.
+
 ### Changes of the contract
 
 One change set, together with the ones of FEAT-237 and issue 525 (date of each rating, sign that the agencies differ):
@@ -679,6 +786,15 @@ One change set, together with the ones of FEAT-237 and issue 525 (date of each r
 4. `createBond` and `updateBond` have a field `company` today. With `ownValues.company` there are two ways to say the same, so `company` leaves both requests. No version of the app sends it yet.
 5. `updateBond` gets `ownValues` too: a key that is sent changes, `null` removes the own value, a key that is not sent stays. For a bought bond the answer is 409. The other fields lose the words "fill-once" for a watched bond, and `null` empties them.
 6. **A word list for the grades** (26, in the order of the engine) stands once in `contracts/shared-conventions.json`. The engine's table and the app's list are compared with it by a test (XC-13).
+7. **`assetCover`** in the answers of `lookupIsin`, `getBondDetail` and `getBondFacts` (`lookup.json`, `bond.json`, `bond-master.json`), required, an object or null:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `percent` | number from 10 to 1000, or null | the asset cover |
+| `covers` | `principal`, `principalAndInterest`, or null | what it refers to; null exactly when `percent` is null |
+| `text` | string of 1 to 1000 characters, or null | the text of the website |
+
+   It is null when the bond is not Secured, when nothing is known, and in `Bond` and `BondMaster` while an own value of Security stands. `fieldSources` gets the key `assetCover`. No request takes it: sent to `createBond` or `updateBond` it is a 400, like every official fact.
 
 ### Changing after Save
 
@@ -727,7 +843,7 @@ To be changed after the review, in one commit with the code; nothing outside the
 | WL-C7 | issuer type, listing status and maturity date auto-fill | add: "and MAY get an own value; a bond without an end date SHALL read "No end date"." |
 | WL-C8 | credit day read-only AUTO, never user-entered | "… SHALL show Interest Credit Day from fetch; the owner MAY enter an own value; the Move credit day stays a Move-form field." |
 | WL-C9 | Default History is disabled, COMING SOON | no change: it is no fetched fact |
-| WL-C10 | the secured flag with help text | add: "and MAY get an own value, which never removes the sign "Unsecured"." |
+| WL-C10 | the secured flag with help text | "The form SHALL show the box "Security" with "Secured" or "Unsecured": for a secured bond the asset cover in one line and "More" with the text of the website, or "Asset details not known."; for an unsecured bond "No assets protect your money." in red. It MAY get an own value, which never removes the sign "Unsecured"." |
 | WL-C5 to WL-C10 in `watchlist_psrs_20261126.json` | older words of the same rules | the same new words |
 | B10 in `business-rules.csv`, `domain-model.md`, `L4_integrity_rules.md`, `P2_constraints_triggers.md` | official facts written only by the fetch merge | "the website's facts are written only by the fetch merge; own values stand in `bond_position` and never change a fact; ISIN and issuer link never change". The database triggers of B10 stay |
 | `design/db/conventions.md`, the JSON use rule and rule S8 | the one JSON column is `field_sources` | "`field_sources`, `bond_position.own_values` (keys differ from entry to entry; the engine checks them) and `source_snapshot.all_ratings` (a raw copy of one day)" |
@@ -741,7 +857,12 @@ To be changed after the review, in one commit with the code; nothing outside the
 | Inventory FEAT-012 | company, rating and agency are filled and read-only | "… are filled; each can get an own value; the ISIN cannot" |
 | Inventory FEAT-014 | issuer type, listing status and maturity date are filled and read-only | "… are filled; each can get an own value; without an end date it reads "No end date"" |
 | Inventory FEAT-015, and its widget test TC-1 | credit day is filled and read-only, with help text | "… is filled, with its help text, and can get an own value" |
-| Inventory FEAT-017 | the secured value shows; an unknown value never shows as secured | add: "an own value never removes the sign "Unsecured"" |
+| Inventory FEAT-017, its name and its widget test | Secured NCD + helper: a tick with a help text | "Security box"; the words of WL-C10; the test looks for the box, the remark and "More" |
+| `app_en.arb` `factSecured`, `securedHelp` and the notes of `unsecured`; `feat009_risk_test.dart`, `feat017_secured_test.dart`, `feat018_target_fields_test.dart` | "Secured bond", "Backed by assets of the issuer, which are used first to repay these bondholders." | "Security"; the help text goes; the new words of XC-15 and XC-16 come |
+| `glossary.csv` | Coupon only | new terms Security, Secured, Unsecured, Asset cover, Principal, Pledged assets |
+| `design/db/coverage/definitions.py` and `design/db/conceptual/glossary.json`: `is_secured` | backed by security (secured NCD) | "whether the company pledged assets for the bond" |
+| README of the gateway `indiabondinfo`, and its `source.json` | gives: secured | "secured, asset cover, text about the pledged assets"; two new fields |
+| `docs/user/how-to/fetch-the-facts-of-one-isin.md` | names only Unsecured | a part "What stands behind the bond" with the remark and "More", when this feature is built |
 
 **New rows for FEAT-240 itself:** feature inventory, feature-component map, back-end coverage, CRUD matrix, build order, RTM, and `watchlist_edit_icon.html` with FE-D-17. Until the first three exist, the spec lint reports one error for this file: the code is not in the inventory.
 
@@ -751,6 +872,8 @@ To be changed after the review, in one commit with the code; nothing outside the
 2. **A wrong own value stays for good** and hides a later correction of the website. The line "Website: …" is the only sign of it on the form; each page that shows an own value has to show it too.
 3. **Calculated money.** An own coupon, face value or cycle changes the expected payouts. A typing mistake such as 83.4 for 8.34 is inside the limits.
 4. **Form files:** #521 and the issues 523 and 525 change the same ones; building starts after they have landed.
+5. **One website.** When India Bond Info is down for a new bond, Bond Central still says "Secured", and the remark is "Asset details not known." until the next Fetch.
+6. **A high cover can calm too much.** It is what the company promised, not what a sale will bring. The window says "can be sold to pay you back", not "will".
 
 ## 12. Impact and launch
 
@@ -759,7 +882,7 @@ To be changed after the review, in one commit with the code; nothing outside the
 | Condition | This feature |
 |---|---|
 | Removes or renames a field, endpoint or parameter | yes: `company` leaves the requests of `createBond` and `updateBond`; `ownValues` takes its place |
-| Adds a required input | no — `ownValues` is optional |
+| Adds a required input | no — `ownValues` is optional, and `assetCover` stands only in answers |
 | Tightens validation | no |
 | Changes a field's type or meaning | yes: a fact of a bond is the value that counts, and `fieldSources` says whose it is |
 | Alters status codes, error shapes or event behaviour | no — 400, 409 and 412 exist; 409 comes now only for a bought bond |
@@ -775,6 +898,7 @@ Not applicable — no client of the removed field exists, and engine and app shi
 | Point | Answer |
 |---|---|
 | What it does | part of version 3 (FEAT-237 §12): adds the empty column `own_values` to `bond_position`, replaces the trigger B7 of that table, makes the view `v_bond_fact` |
+| Version 4 | adds three empty columns to `bond_instrument` and three to `source_snapshot`, makes the view `v_bond_fact` again; no table is rebuilt. The next Fetch of a bond fills them |
 | Existing rows | unchanged; no own values |
 | Trigger B7 | target amount, planned quantity, broker, expected yield, note and own values can change while the entry has no Holding; with a Holding a filled one never changes, as today; ISIN link, saved time, goal and limit override stay as they are |
 | Reversible, backup, rehearsal, lock time | as FEAT-237 §12 |
@@ -785,7 +909,7 @@ Not applicable — no client of the removed field exists, and engine and app shi
 |---|---|---|
 | Tests to change | FEAT-009 TC-36, FEAT-012, FEAT-014, FEAT-015 and FEAT-017 widget tests that say read-only; the database test of B7 | do — in the feature branch |
 | Criteria to rewrite | the list "Every place" in §11 | do — with the change request |
-| Stored-data volume | at most 1,000 characters for each entry | accept |
+| Stored-data volume | at most 1,000 characters for each entry, and at most 1,000 for each secured bond | accept |
 | Security | SEC-16 gets new words; one new checked object in two requests | mitigate — XC-3, XC-4 |
 | Privacy | the owner's typed values, on the phone and in the backup | accept |
 | Store and legal | none | accept |
@@ -817,7 +941,7 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
 | Rollout stages | not applicable — installed by hand from GitHub Releases |
 | Kill switch tested | not applicable — no flag |
 | Store review lead time | not applicable — no store |
-| User communication | one release-note line: "Tap the pencil to correct a fetched value. The website's value stays visible." |
+| User communication | one release-note line: "Tap the pencil to correct a fetched value. The website's value stays visible. The box Security says what stands behind the bond." |
 | Support briefed | the Developer is the only support |
 | Localised before launch | English only |
 | Sunset plan | not applicable — stays |
@@ -828,10 +952,11 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
 - **Approval of the whole spec:** pending; an audit comes first.
 - **Readiness:** not ready — waits for the audit, the change request and FEAT-237.
 - **Version history:**
-  1. 0.3.1 · 2026-12-26 · audit E37 (AGY): the key `rating` in `fact_sources`. Also: Save refuses a bond whose date that counts has passed (for FEAT-021), and the feature is in the inventory.
-  2. 0.3.0 · 2026-12-26 · audit E35: the 26 grades of the engine as one list; the view `v_bond_fact` column by column; the keys of `own_values`; two edits in one millisecond; what the two boards do not show. Also the sign "Already ended" (FE-D-20). 15 requirements, 14 cross-cutting criteria, 48 test cases.
-  3. 0.2.0 · 2026-12-26 · pass 2: 12 requirements, 8 criteria, 11 cross-cutting criteria, 27 edge cases, 37 test cases; the four questions answered; own values move from the bond to the entry (way C); new words for DBC-24, DBC-35, WL-F2 and the contract; Face Value with commas while typing.
-  4. 0.1.0 · 2026-12-26 · first plan: header, §1 and §11.
+  1. 0.4.0 · 2026-12-26 · the box Security (FE-D-26, issue 535): 3 requirements, 4 cross-cutting criteria and 14 test cases more; the cover facts in contract and database version 4; proposals for the points that the board leaves open.
+  2. 0.3.1 · 2026-12-26 · audit E37 (AGY): the key `rating` in `fact_sources`. Also: Save refuses a bond whose date that counts has passed (for FEAT-021), and the feature is in the inventory.
+  3. 0.3.0 · 2026-12-26 · audit E35: the 26 grades of the engine as one list; the view `v_bond_fact` column by column; the keys of `own_values`; two edits in one millisecond; what the two boards do not show. Also the sign "Already ended" (FE-D-20). 15 requirements, 14 cross-cutting criteria, 48 test cases.
+  4. 0.2.0 · 2026-12-26 · pass 2: 12 requirements, 8 criteria, 11 cross-cutting criteria, 27 edge cases, 37 test cases; the four questions answered; own values move from the bond to the entry (way C); new words for DBC-24, DBC-35, WL-F2 and the contract; Face Value with commas while typing.
+  5. 0.1.0 · 2026-12-26 · first plan: header, §1 and §11.
 
 ### Decided by the Developer, 2026-12-26
 
