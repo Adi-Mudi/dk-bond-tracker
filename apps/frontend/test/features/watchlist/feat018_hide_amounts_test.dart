@@ -1,6 +1,8 @@
+import 'package:app/features/watchlist/presentation/widgets/owner_field.dart';
 import 'package:app/features/watchlist/presentation/widgets/value_per_unit_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'feat009_fetch_test.dart'
@@ -60,6 +62,57 @@ void main() {
     await tester.pumpAndSettle();
     expect(amountDots, findsOne);
     expect(typed(tester, amount), '2,00,000');
+  });
+
+  testWidgets('FEAT-018 TC-22: the cursor goes away with the keyboard', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    void keyboard(double height) =>
+        tester.view.viewInsets = FakeViewPadding(bottom: height);
+    await openAddForm(tester, engine);
+    await type(tester, amount, '200000');
+    keyboard(800);
+    await tester.pumpAndSettle();
+    keyboard(300);
+    await tester.pumpAndSettle();
+    expect(amountDots, findsNothing, reason: 'the keyboard still moves');
+    keyboard(0);
+    await tester.pumpAndSettle();
+    expect(amountDots, findsOne);
+    expect(typed(tester, amount), '2,00,000');
+    final fields = find.descendant(
+      of: find.byType(OwnerField),
+      matching: find.byType(TextField),
+    );
+    expect(fields, findsNWidgets(4));
+    for (var at = 0; at < 4; at++) {
+      final focus = tester.widget<TextField>(fields.at(at)).focusNode!;
+      await tester.ensureVisible(fields.at(at));
+      await tester.tap(fields.at(at));
+      keyboard(800);
+      await tester.pumpAndSettle();
+      expect(focus.hasFocus, isTrue, reason: 'field $at');
+      keyboard(0);
+      await tester.pumpAndSettle();
+      expect(focus.hasFocus, isFalse, reason: 'field $at');
+    }
+  });
+
+  testWidgets('FEAT-018 TC-23: a hardware keyboard keeps the cursor', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    await openAddForm(tester, engine);
+    await type(tester, amount, '200000');
+    tester.view.padding = const FakeViewPadding(top: 40);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(amount).focusNode!.hasFocus, isTrue);
+    expect(amountDots, findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(quantity).focusNode!.hasFocus, isTrue);
+    expect(amountDots, findsOne);
   });
 
   testWidgets('FEAT-018 TC-15: the closed eye hides the value per unit', (

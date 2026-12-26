@@ -1,4 +1,4 @@
-const _names = ['GoldenPi', 'Grip Invest', 'IndiaBonds', 'Zerodha'];
+const _names = ['GoldenPi', 'Grip Invest', 'IndiaBonds', 'Zerodha-Kite'];
 const _most = 60;
 
 /// The known names that fit; none when the owner has typed one in full.

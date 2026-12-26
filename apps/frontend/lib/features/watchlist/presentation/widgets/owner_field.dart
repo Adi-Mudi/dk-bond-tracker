@@ -7,7 +7,7 @@ import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/isin_company.dart';
 
 /// A field the owner types: white with a green line, where a fetched fact is grey.
-class OwnerField extends StatelessWidget {
+class OwnerField extends StatefulWidget {
   const OwnerField(
     this.typed, {
     required this.label,
@@ -32,23 +32,51 @@ class OwnerField extends StatelessWidget {
   final double roomBelow;
 
   @override
+  State<OwnerField> createState() => _OwnerFieldState();
+}
+
+/// The cursor goes when the keyboard on the screen goes, so that a hidden
+/// amount hides again. A hardware keyboard takes no room: the cursor stays.
+class _OwnerFieldState extends State<OwnerField> with WidgetsBindingObserver {
+  var _keyboardOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeMetrics() {
+    final open = View.of(context).viewInsets.bottom > 0;
+    if (_keyboardOpen && !open) widget.typed.focus.unfocus();
+    _keyboardOpen = open;
+  }
+
+  @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      ExcludeSemantics(child: FactLabel(label)),
+      ExcludeSemantics(child: FactLabel(widget.label)),
       const SizedBox(height: AppSpace.xs),
       AppTextField(
-        controller: typed.text,
-        focus: typed.focus,
-        spokenName: label,
-        hint: hint,
+        controller: widget.typed.text,
+        focus: widget.typed.focus,
+        spokenName: widget.label,
+        hint: widget.hint,
         fill: AppColor.surface,
-        keyboard: keyboard,
-        action: action,
-        wrong: wrong,
-        commas: commas,
-        masked: masked,
-        roomBelow: roomBelow,
+        keyboard: widget.keyboard,
+        action: widget.action,
+        wrong: widget.wrong,
+        commas: widget.commas,
+        masked: widget.masked,
+        roomBelow: widget.roomBelow,
       ),
     ],
   );

@@ -9,7 +9,7 @@ import 'feat009_fetch_test.dart'
 import 'feat009_large_letters_test.dart' show Android14Letters, loadFonts;
 import 'feat018_target_fields_test.dart' show input, quantity, type, typed;
 
-const names = ['GoldenPi', 'Grip Invest', 'IndiaBonds', 'Zerodha'];
+const names = ['GoldenPi', 'Grip Invest', 'IndiaBonds', 'Zerodha-Kite'];
 const tooLong = 'Broker: use at most 60 characters.';
 final broker = input('Type or select a broker');
 
@@ -62,8 +62,10 @@ void main() {
       (' GRIP', ['Grip Invest']),
       ('bond', ['IndiaBonds']),
       ('My bank', <String>[]),
-      ('Zerodha', <String>[]),
-      (' zerodha ', <String>[]),
+      ('zerodha', ['Zerodha-Kite']),
+      ('Kite', ['Zerodha-Kite']),
+      ('Zerodha-Kite', <String>[]),
+      (' zerodha-kite ', <String>[]),
     ]) {
       expect(brokerSuggestions(typed), want, reason: '"$typed"');
     }
@@ -138,6 +140,32 @@ void main() {
     expect(typed(tester, broker), 'My bank', reason: 'Back and ADD FORM');
   });
 
+  testWidgets('FEAT-020 TC-10: a tap shows all names, typing narrows them', (
+    tester,
+  ) async {
+    await openAddForm(tester, engine);
+    for (final name in ['My bank', 'Kite', 'Zerodha-Kite']) {
+      await type(tester, broker, name);
+      FocusManager.instance.primaryFocus!.unfocus();
+      await tester.pumpAndSettle();
+      await enter(tester);
+      expectSuggested(names);
+      expect(typed(tester, broker), name);
+    }
+    await tester.enterText(broker, 'gr');
+    await tester.pumpAndSettle();
+    expectSuggested(['Grip Invest']);
+    await tester.enterText(broker, 'g');
+    await tester.pumpAndSettle();
+    expectSuggested(['GoldenPi', 'Grip Invest']);
+    await tester.enterText(broker, 'Kite');
+    await tester.pumpAndSettle();
+    expectSuggested(['Zerodha-Kite']);
+    await tester.enterText(broker, 'My bank');
+    await tester.pumpAndSettle();
+    expectSuggested([]);
+  });
+
   testWidgets('FEAT-020 TC-8: a screen reader hears field, names and mistake', (
     tester,
   ) async {
@@ -169,41 +197,62 @@ void main() {
   group('real fonts', () {
     setUpAll(loadFonts);
 
-    testWidgets('FEAT-020 TC-7: the keyboard leaves room for the suggestions', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(360, 640);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await openAddForm(tester, engine);
-      await tester.ensureVisible(quantity);
-      await tester.showKeyboard(quantity);
-      tester.view.viewInsets = const FakeViewPadding(bottom: 260);
-      await tester.pumpAndSettle();
-      await tester.testTextInput.receiveAction(TextInputAction.next);
-      await tester.pumpAndSettle();
-      expect(tester.widget<TextField>(broker).focusNode!.hasFocus, isTrue);
-      for (final name in names) {
-        expect(
-          tester.getRect(suggestion(name)).bottom,
-          lessThanOrEqualTo(380),
-          reason: name,
-        );
-      }
-      expect(tester.getRect(broker).top, greaterThan(112));
-      await tester.tap(suggestion('Zerodha'));
-      await tester.pumpAndSettle();
-      expect(typed(tester, broker), 'Zerodha');
-    });
+    for (final (at, (size, letters)) in const [
+      (Size(360, 640), TextScaler.noScaling),
+      (Size(412, 915), TextScaler.linear(2)),
+      (Size(360, 800), TextScaler.linear(2)),
+      (Size(320, 640), TextScaler.linear(2)),
+    ].indexed) {
+      testWidgets(
+        'FEAT-020 TC-7 ${'abcd'[at]}: names above the keyboard, $size, $letters',
+        (tester) async {
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          await openAddForm(tester, engine, letters: letters);
+          await tester.ensureVisible(quantity);
+          await tester.showKeyboard(quantity);
+          tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+          await tester.pumpAndSettle();
+          await tester.testTextInput.receiveAction(TextInputAction.next);
+          await tester.pumpAndSettle();
+          expect(tester.widget<TextField>(broker).focusNode!.hasFocus, isTrue);
+          final page = tester.getRect(
+            find.ancestor(of: broker, matching: find.byType(Scrollable)).first,
+          );
+          final fits = size.height > 640 || letters == TextScaler.noScaling;
+          for (final name in fits ? names : names.take(1)) {
+            expect(
+              tester.getRect(suggestion(name)).bottom,
+              lessThanOrEqualTo(size.height - 260),
+              reason: name,
+            );
+          }
+          expect(tester.getRect(broker).top, greaterThanOrEqualTo(page.top));
+          if (!fits) {
+            await tester.dragFrom(page.center, const Offset(0, -140));
+            await tester.pumpAndSettle();
+          }
+          expect(
+            tester.getRect(suggestion('Zerodha-Kite')).bottom,
+            lessThanOrEqualTo(size.height - 260),
+          );
+          await tester.tap(suggestion('Zerodha-Kite'));
+          await tester.pumpAndSettle();
+          expect(typed(tester, broker), 'Zerodha-Kite');
+        },
+      );
+    }
 
     for (final (at, (width, letters)) in const [
       (320.0, TextScaler.linear(2)),
+      (360.0, TextScaler.linear(2)),
       (320.0, Android14Letters()),
       (320.0, TextScaler.noScaling),
       (412.0, TextScaler.noScaling),
     ].indexed) {
       testWidgets(
-        'FEAT-020 TC-9 ${'abcd'[at]}: all fits at $width dp, $letters',
+        'FEAT-020 TC-9 ${'abcde'[at]}: all fits at $width dp, $letters',
         (tester) async {
           tester.view.physicalSize = Size(width, 915);
           tester.view.devicePixelRatio = 1;

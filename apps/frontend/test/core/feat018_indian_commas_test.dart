@@ -1,4 +1,6 @@
 import 'package:app/core/widgets/indian_commas.dart';
+import 'package:app/features/watchlist/domain/usecases/money_slip.dart';
+import 'package:app/features/watchlist/domain/usecases/quantity_slip.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -116,12 +118,58 @@ void main() {
       ('5|', '1,000', '51,000|'),
       ('2,00|,000', '11', '2,00,11|,000'),
       ('|', '-2000', '-2,000|'),
-      ('|', '0005000', '0005000|'),
+      ('|', '0005000', '0005,000|'),
     ]) {
       expect(put(before, text), want, reason: '$before + $text');
     }
     for (final wrong in ['2,0,00', '1500,50', 'abc', '₹ 2,00,000', '1.2.3']) {
       expect(put('|', wrong), '$wrong|');
     }
+  });
+
+  test('FEAT-018 TC-19: outer spaces of a pasted number go away', () {
+    for (final (before, text, want) in [
+      ('|', ' 2,00,000 ', '2,00,000|'),
+      ('|', '\u00a0200,000\n', '2,00,000|'),
+      ('5|', ' 1,000 ', '51,000|'),
+      ('|2,000', ' 1 ', '1|2,000'),
+      ('2,000|', ' ', '2,000|'),
+      ('|', '  ', '|'),
+      ('|', ' 1500,50 ', '1500,50|'),
+      ('|', ' abc ', 'abc|'),
+      ('|', '1 500', '1 500|'),
+    ]) {
+      expect(put(before, text), want, reason: '"$before" + "$text"');
+    }
+    expect(erase('1| 500'), '|500');
+  });
+
+  test('FEAT-018 TC-20: zeros in front leave the commas alone', () {
+    for (final (before, sign, want) in [
+      ('|1,00,000', '0', '0|1,00,000'),
+      ('0|1,00,000', '0', '00|1,00,000'),
+      ('|1,00,000.50', '0', '0|1,00,000.50'),
+      ('0|', '0', '00|'),
+      ('|', '01,00,000', '01,00,000|'),
+    ]) {
+      expect(put(before, sign), want, reason: '$before + $sign');
+    }
+    expect(erase('0|1,00,000'), '|1,00,000');
+    expect(moneySlip('01,00,000'), isNull);
+    expect(typedPaise('01,00,000'), 10000000);
+    expect(typedUnits('01,000'), 1000);
+    expect(moneySlip('0,100'), MoneySlip.notNumber);
+  });
+
+  test('FEAT-018 TC-21: the keyboard keeps its open word, if still true', () {
+    TextRange open(String before, String now) => const IndianCommas()
+        .formatEditUpdate(
+          at(before),
+          at(now).copyWith(composing: TextRange(start: 0, end: now.length - 1)),
+        )
+        .composing;
+    expect(open('20|', '200|'), const TextRange(start: 0, end: 3));
+    expect(open('200|', '2000|'), TextRange.empty);
+    expect(open('20|', '20 |'), TextRange.empty);
   });
 }

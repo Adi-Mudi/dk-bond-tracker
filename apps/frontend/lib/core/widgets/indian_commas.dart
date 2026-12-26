@@ -15,10 +15,18 @@ class IndianCommas extends TextInputFormatter {
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    if (_pastedWrongCommas(oldValue, newValue)) return newValue;
-    final edited = _digitBesideComma(oldValue, newValue);
+    final now = _withoutOuterSpaces(oldValue, newValue);
+    final result = _pastedWrongCommas(oldValue, now)
+        ? now
+        : _grouped(_digitBesideComma(oldValue, now)) ?? now;
+    return result.text == newValue.text
+        ? newValue
+        : result.copyWith(composing: TextRange.empty);
+  }
+
+  TextEditingValue? _grouped(TextEditingValue edited) {
     final parts = _number.firstMatch(edited.text.replaceAll(',', ''));
-    if (parts == null) return newValue;
+    if (parts == null) return null;
     final text = '${parts[1]}${indianGroups(parts[2]!)}${parts[3]}';
     int moved(int offset) => offset < 0
         ? offset
@@ -46,6 +54,12 @@ class IndianCommas extends TextInputFormatter {
   /// "1500,50" and "2,0,00" stay as they are: the field tells the owner.
   bool _pastedWrongCommas(TextEditingValue old, TextEditingValue now) {
     if (_onlyDeleted(old.text, now.text)) return false;
+    final pasted = _added(old, now).textInside(now.text);
+    return pasted.length > 1 && withoutCommas(pasted).contains(',');
+  }
+
+  /// The place of the new signs; the whole text when that is not clear.
+  TextRange _added(TextEditingValue old, TextEditingValue now) {
     final place = old.selection;
     final before = place.isValid ? place.textBefore(old.text) : '';
     final after = place.isValid ? place.textAfter(old.text) : '';
@@ -53,10 +67,29 @@ class IndianCommas extends TextInputFormatter {
         now.text.length >= before.length + after.length &&
         now.text.startsWith(before) &&
         now.text.endsWith(after);
-    final pasted = inPlace
-        ? now.text.substring(before.length, now.text.length - after.length)
-        : now.text;
-    return pasted.length > 1 && withoutCommas(pasted).contains(',');
+    return inPlace
+        ? TextRange(start: before.length, end: now.text.length - after.length)
+        : TextRange(start: 0, end: now.text.length);
+  }
+
+  TextEditingValue _withoutOuterSpaces(
+    TextEditingValue old,
+    TextEditingValue now,
+  ) {
+    final clean = _onlyDeleted(old.text, now.text)
+        ? now
+        : _trimmed(now, _added(old, now));
+    return _trimmed(clean, TextRange(start: 0, end: clean.text.length));
+  }
+
+  TextEditingValue _trimmed(TextEditingValue value, TextRange part) {
+    final text = part.textInside(value.text);
+    final end = part.start + text.trimRight().length;
+    final start = part.end - text.trimLeft().length;
+    final tail = value.replaced(TextRange(start: end, end: part.end), '');
+    return start < end
+        ? tail.replaced(TextRange(start: part.start, end: start), '')
+        : tail;
   }
 
   bool _onlyDeleted(String old, String now) {
@@ -68,7 +101,7 @@ class IndianCommas extends TextInputFormatter {
     return old.endsWith(now.substring(same));
   }
 
-  /// Deleting only a comma deletes the digit beside it.
+  /// Deleting only a comma of a number deletes the digit beside it.
   TextEditingValue _digitBesideComma(
     TextEditingValue old,
     TextEditingValue now,
