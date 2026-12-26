@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-240 Edit a fetched value |
-| Spec version | 0.6.0 |
+| Spec version | 0.6.1 |
 | Status | Draft |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | dfbf21343dad1a8a2ff9576aa34a7d81bf472fb9184ebde70c0cc960aa064a41 |
+| Content hash | 58379073199d6ad1cb3a87aca81dd8b39a9614230bdd980a7812359ce0c19113 |
 
 ## 1. Goal and non-goals
 
@@ -99,7 +99,7 @@ The rows of AC-7:
 |---|---|---|---|
 | a | BB+ | AAA | the red sign of BB+, and "Better than the website says. Alerts still use BB+." |
 | b | AA | D | the red sign of D |
-| c | Unsecured | Secured | the red sign "Unsecured"; under the box "Website: Unsecured" and in red "No assets protect your money." |
+| c | Unsecured | Secured | under "Found" the red line "1 risk sign: Unsecured" stays; no tag; under the box "Website: Unsecured" and in red "No assets protect your money." |
 | d | Secured | Unsecured | the red sign "Unsecured"; the box is red with "No assets protect your money."; no More |
 | e | At maturity | Annual | the amber sign "At maturity" |
 | f | no rating known | AA | the amber sign, and "No website confirms this rating." |
@@ -419,7 +419,7 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-240.TC-15 | AC-6 | positive | CARE AA- shown; then a Fetch with ICRA A+ as the weakest | 1. Choose AA. 2. Fetch again. 3. Tap "Use it" at Rating Agency. | AA and CARE as own; the same after the Fetch, with "Website: A+" and "Website: ICRA"; then A+ and ICRA | widget | feature, regression · automated | critical |
 | FEAT-240.TC-16 | AC-6 | negative | own rating AA by CARE | 1. Read the line with all ratings. | it names no own rating | widget | feature · automated | critical |
 | FEAT-240.TC-17 | AC-6 | boundary | the owner chooses Unrated | 1. Look at Rating Agency. | "None", closed; the red sign of Unrated | widget | feature · automated | scheduled |
-| FEAT-240.TC-18 | AC-7 | negative | rows a, c, e, f and g of AC-7 | 1. Show each bond. | the sign or line of the website stays, with the words of the row | widget | feature, regression · automated | critical |
+| FEAT-240.TC-18 | AC-7 | negative | rows a, c, e, f and g of AC-7 | 1. Show each bond. | the sign or line of the website stays, with the words of the row; at row c "1 risk sign: Unsecured" stands under "Found" before and after the own value "Secured" | widget | feature, regression · automated | critical |
 | FEAT-240.TC-19 | AC-7 | positive | rows b and d of AC-7 | 1. Show each bond. | the sign of the own value shows, counted once | widget | feature, regression · automated | critical |
 | FEAT-240.TC-20 | AC-7 | boundary | row h; BBB- against BB+ | 1. Show each bond. | no sign at BBB-, the red sign at BB+ | unit | feature · automated | critical |
 | FEAT-240.TC-21 | AC-8 | positive | bond A watched at two brokers, own coupon 9.60 | 1. Store 9.70. 2. Store an emptied coupon. | 9.70 in both entries; then no own coupon in both | integration | feature, regression · automated | critical |
@@ -553,6 +553,7 @@ None blocking for this feature. The four questions of the outline are answered (
 | 2026-12-26 | Claude for the Developer, PROVISIONAL | The change after Save is built by FEAT-035, whose Edit target opens this form. | one form for both, as the note of FE-S-07 proposed |
 | 2026-12-26 | the Developer | The box Security with one remark, "More" and the window "How is it secured?" with Close: "security-final.html - Design, locked and update all the documents, including glossary." | FE-D-26, issue 535; board `watchlist_security_box.html` |
 | 2026-12-26 | the Developer | The cover tag in the box Security, green from 100 percent, orange from 75 to below 100 and when the cover is not known, red below 75 with the risk sign "Low asset cover": "design locked asset-cover-final.html". Earlier pictures with coloured lines and strips are dropped. | FE-D-27; board `watchlist_asset_cover.html` |
+| 2026-12-26 | the main terminal | Confirmed as technical points: no tag for an own "Secured", and the sign "Unsecured" of the website stays under "Found"; an own "Unsecured" takes the place of "Low asset cover"; a government bond has neither tag nor that sign. | the worse of the website's value and the own value counts (AC-7) |
 | 2026-12-26 | Claude for the Developer, PROVISIONAL | The proposals 1 to 5, 7 and 8 above, and the rows 5, 7 and 9 to 14 of XC-15. | the boards show six states; the rest follows its words and the rules of the risk signs |
 | 2026-12-26 | Claude for the Developer, PROVISIONAL | The cover facts get columns of their own in a new database version 4, not in version 3. | version 3 belongs to FEAT-237, which is built and audited without them |
 
@@ -974,14 +975,15 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
 - **Approval of the whole spec:** pending; an audit comes first.
 - **Readiness:** not ready — waits for the audit, the change request and FEAT-237.
 - **Version history:**
-  1. 0.6.0 · 2026-12-26 · the locked cover tag and the risk sign "Low asset cover" (FE-D-27): 20 requirements, 20 cross-cutting criteria, 70 test cases; no point about the look is open any more.
-  2. 0.5.1 · 2026-12-26 · the asset cover has the steps full, low and very low; how they look, and whether very low is a risk sign, is open.
-  3. 0.5.0 · 2026-12-26 · the limits 75 and 100 percent of the asset cover (FE-D-27): 1 requirement, 1 cross-cutting criterion and 3 test cases more.
-  4. 0.4.0 · 2026-12-26 · the box Security (FE-D-26, issue 535): 3 requirements, 4 cross-cutting criteria and 14 test cases more; the cover facts in contract and database version 4; proposals for the points that the board leaves open.
-  5. 0.3.1 · 2026-12-26 · audit E37 (AGY): the key `rating` in `fact_sources`. Also: Save refuses a bond whose date that counts has passed (for FEAT-021), and the feature is in the inventory.
-  6. 0.3.0 · 2026-12-26 · audit E35: the 26 grades of the engine as one list; the view `v_bond_fact` column by column; the keys of `own_values`; two edits in one millisecond; what the two boards do not show. Also the sign "Already ended" (FE-D-20). 15 requirements, 14 cross-cutting criteria, 48 test cases.
-  7. 0.2.0 · 2026-12-26 · pass 2: 12 requirements, 8 criteria, 11 cross-cutting criteria, 27 edge cases, 37 test cases; the four questions answered; own values move from the bond to the entry (way C); new words for DBC-24, DBC-35, WL-F2 and the contract; Face Value with commas while typing.
-  8. 0.1.0 · 2026-12-26 · first plan: header, §1 and §11.
+  1. 0.6.1 · 2026-12-26 · AC-7 row c and TC-18 name the line under "Found"; three points about the cover tag are confirmed.
+  2. 0.6.0 · 2026-12-26 · the locked cover tag and the risk sign "Low asset cover" (FE-D-27): 20 requirements, 20 cross-cutting criteria, 70 test cases; no point about the look is open any more.
+  3. 0.5.1 · 2026-12-26 · the asset cover has the steps full, low and very low; how they look, and whether very low is a risk sign, is open.
+  4. 0.5.0 · 2026-12-26 · the limits 75 and 100 percent of the asset cover (FE-D-27): 1 requirement, 1 cross-cutting criterion and 3 test cases more.
+  5. 0.4.0 · 2026-12-26 · the box Security (FE-D-26, issue 535): 3 requirements, 4 cross-cutting criteria and 14 test cases more; the cover facts in contract and database version 4; proposals for the points that the board leaves open.
+  6. 0.3.1 · 2026-12-26 · audit E37 (AGY): the key `rating` in `fact_sources`. Also: Save refuses a bond whose date that counts has passed (for FEAT-021), and the feature is in the inventory.
+  7. 0.3.0 · 2026-12-26 · audit E35: the 26 grades of the engine as one list; the view `v_bond_fact` column by column; the keys of `own_values`; two edits in one millisecond; what the two boards do not show. Also the sign "Already ended" (FE-D-20). 15 requirements, 14 cross-cutting criteria, 48 test cases.
+  8. 0.2.0 · 2026-12-26 · pass 2: 12 requirements, 8 criteria, 11 cross-cutting criteria, 27 edge cases, 37 test cases; the four questions answered; own values move from the bond to the entry (way C); new words for DBC-24, DBC-35, WL-F2 and the contract; Face Value with commas while typing.
+  9. 0.1.0 · 2026-12-26 · first plan: header, §1 and §11.
 
 ### Decided by the Developer, 2026-12-26
 
