@@ -62,6 +62,13 @@ Two independent auditors check every feature: **AGY** (fast) and **Kimi** (slow,
 
 A plan of tier L or with a database change follows steps 2, 4 and 5 before its code.
 
+**Three rounds in one part (Developer 2026-12-26).** Findings in the same part of the code or of a document: rounds 1 and 2 are repaired and audited again in a new session. The third time, repairs stop:
+1. The builder writes a new, simpler design of at most two pages, without code; every case found so far stands in it with its answer.
+2. AGY reads the design, and one Kimi too, before any code is written.
+3. The builder is closed and a new one builds from the design.
+
+New sessions with `hc` (`hc --skill`): an auditor gets `hc keys <t> / n e w`, then `hc keys <t> enter`, in its own tab, which stays open. A builder is replaced: its work is saved as a proven patch, its report is read, its tab is closed; the new one starts in a visible tab with its task in the start command, and the PM checks that the task arrived.
+
 Every audit starts in a **new session without memory**: the auditor judges only the documents, the design, the checklists and the code. The terminal tab stays open. What an earlier audit found stands in the brief. Rules: READ-ONLY; separate verdict tags (`TAG-KIMI: …`, `TAG-AGY: …`); only one agent runs tests on this computer at a time; the PM reads both reports and decides.
 
 ## Checklist Audit Loop (developer ruling 2026-12-16 — STRICT, overrides the Q11 efficiency addendum for checklist audits)
