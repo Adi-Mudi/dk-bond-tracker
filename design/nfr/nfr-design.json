@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.8.8+seventeen-websites",
+ "version": "0.8.9-dev.2+audit-e40",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -1050,7 +1050,7 @@
   {
    "id": "HO-NFR-09",
    "to": "Developer (final sign-off)",
-   "item": "At final sign-off, approve a register cleanup: split NFR-FLX-002, NFR-CAP-002 and NFR-MNT-003 into singular records; reword NFR-MNT-003 to the two-auditor gate (AGY + OpenCode); close NFR-UX-002's \"AA vs AAA\" choice as AA; rewrite solution-free the records whose statement names the solution or a design element — NFR-CAP-002 (keep no corruption and no deadlock; the SQLite single writer with WAL belongs to the design), NFR-REL-006 (drop 'WAL recovery'), NFR-MNT-002 (a coding rule, kept as an engineering practice rather than a quality target), NFR-UX-005 (one navigation pattern on every page; the 5-item bar is the design), NFR-UX-006 (an accessible name on every interactive element), NFR-FLX-001 (data preserved across schema changes); and update the condition of NFR-FLX-002, which still names android-release.yml (retired 2026-12-13), to the release workflow that builds the APK once it is wired.",
+   "item": "At final sign-off, approve a register cleanup: split NFR-FLX-002, NFR-CAP-002 and NFR-MNT-003 into singular records; reword NFR-MNT-003 to the two-auditor gate (AGY (first) and Kimi (last)); close NFR-UX-002's \"AA vs AAA\" choice as AA; rewrite solution-free the records whose statement names the solution or a design element — NFR-CAP-002 (keep no corruption and no deadlock; the SQLite single writer with WAL belongs to the design), NFR-REL-006 (drop 'WAL recovery'), NFR-MNT-002 (a coding rule, kept as an engineering practice rather than a quality target), NFR-UX-005 (one navigation pattern on every page; the 5-item bar is the design), NFR-UX-006 (an accessible name on every interactive element), NFR-FLX-001 (data preserved across schema changes); and update the condition of NFR-FLX-002, which still names android-release.yml (retired 2026-12-13), to the release workflow that builds the APK once it is wired.",
    "status": "open",
    "raised": "2026-12-17"
   }
@@ -1391,7 +1391,7 @@
   },
   "client": {
    "process_death": "saved data survives (every save is committed); unsaved form input and screen position after Android kills the app in the background are not designed yet (Flutter state restoration) — HO-NFR-06.",
-   "offline_sync": "not applicable as sync: there is no server copy — every write goes to the one local file, so there are no offline queues or edit conflicts; entered data is never overwritten (fill-once, DBC-24 / B7), and fetched official facts merge by the DS-03 order with provenance under DBC-28 / B10."
+   "offline_sync": "not applicable as sync: there is no server copy — every write goes to the one local file, so there are no offline queues or edit conflicts; entered data is never overwritten by a Sync (DS-10; from the Move on it is fill-once, DBC-24 / B7), and fetched official facts merge by the DS-03 order with provenance under DBC-28 / B10."
   },
   "slo": {
    "objective": "SLOs on what the owner feels, measured on the device per release (no rolling server window): 100 % clean starts after abnormal exit (REL-006); warm screen open ≤ 2.0 s p95 (PERF-001); user lookup returns facts or a clear 502 within 30 s in 99 % of attempts (integration S8-L6-14.5).",
@@ -1462,7 +1462,7 @@
   "principles": {
    "recognisability": "first screen = Dashboard with the totals and next payouts (app_frame); a first-run guide and \"why bonds\" overlay (DESIGN.md global overlays); store listing text written at release.",
    "learnability": "NFR-UX-007: the core journeys need no training or documentation.",
-   "error_protection": "inputs validated with clear messages; destructive actions confirmed — remove needs the ISIN typed (app_essentials \"type-ISIN guard\"), long-press destructive → confirm first (component_audit); entered data is fill-once and history is append-only, so mistakes are visible, not silent.",
+   "error_protection": "inputs validated with clear messages; destructive actions confirmed — remove needs the ISIN typed (app_essentials \"type-ISIN guard\"), long-press destructive → confirm first (component_audit); on the Watchlist every entry can be corrected, from the Move on entered data is fill-once (DBC-24); history is append-only, so mistakes are visible, not silent.",
    "assistance": "labels, hints, empty states and loading / error states on every component (component_audit ③ states: idle / loading / empty / error) and the guide overlay.",
    "consistency": "Material on Android; one chrome for every page (NFR-UX-005); the same action looks the same everywhere (component catalogue, one dialog pattern).",
    "inclusivity": "plain language, offline / low-bandwidth use (NFR-PERF-002), large text and TalkBack — covered by the owner persona and the device passes; low-end device performance by the reference device (HO-NFR-04).",
@@ -1507,7 +1507,7 @@
     "new contract MAJOR (OD-1 bundle): version 1.0.0 with deprecation window (contract governance)"
    ],
    "lifetime": "the product is maintained while the owner uses it; only the latest release is supported (SECURITY.md) — a stated per-version period is HO-SEC-06.",
-   "ownership": "the Developer maintains everything (app, engine, database) with the PM (Claude) drafting changes and AGY / OpenCode reviewing; skills match the stack (Flutter / Dart, Python, SQLite); upkeep budget: zero money, time only."
+   "ownership": "the Developer maintains everything (app, engine, database) with the PM (Claude) drafting changes and AGY (first) and Kimi (last) reviewing; skills match the stack (Flutter / Dart, Python, SQLite); upkeep budget: zero money, time only."
   },
   "support_matrix": {
    "devices": "Android phones, Android 9+ (minSdk 28, NFR-CMP-001, decided 2026-12-20): the build pins it (HO-NFR-01); floor device = the mid-range reference phone (HO-NFR-04); low-end floor (RAM) not set yet.",
@@ -1553,7 +1553,7 @@
    "debt": "technical debt register: the open handoffs and risks (HO-*, R-*, IR-*) plus back-end TD items (design/backend/output-gate TD-n), reviewed with each release plan.",
    "maintenance_types": "each release reserves time for corrective (Issues & Gate defects), adaptive (Android platform changes, HO-NFR-08), perfective (owner requests) and preventive (dependency and runtime upgrades) work; the quarterly NFR review checks the balance.",
    "eol": "end-of-support dates are not tracked yet: Python 3.13 (security fixes to 2029-10), Flutter / Dart stable channel, SQLite, Android minSdk / targetSdk — HO-NFR-08 adds a dated runtime list reviewed each quarter.",
-   "review": "adapted for one developer: every change is reviewed before merge by someone other than its author — AGY and OpenCode audit every design change against the checklists, and every code PR gets the review verdict against the coding standard (code_quality.standard: ruff / dart format / Flutter lints, no comments in delivered source NFR-MNT-002) before the Developer approves the merge into dev (AGENTS.md Q9) and the landing on feat.",
+   "review": "adapted for one developer: every change is reviewed before merge by someone other than its author — AGY (first) and Kimi (last) audit every design change against the checklists, and every code PR gets the review verdict against the coding standard (code_quality.standard: ruff / dart format / Flutter lints, no comments in delivered source NFR-MNT-002) before the Developer approves the merge into dev (AGENTS.md Q9) and the landing on feat.",
    "knowledge": "single-person areas: everything (one developer) — mitigated by the design files, ADRs and runbooks in the repository and by the AI reviewers who read them; listed as accepted.",
    "delivery": "targets: deployment frequency — a release when a change is ready (no fixed cadence); change lead time ≤ 1 day for small changes; change failure rate: any release that loses data or fails a Must NFR = failure, target 0; failed-release recovery: a fix (roll-forward) release within 1 day — the previous APK cannot be reinstalled over a newer one without deleting the app data. Measured from the GitHub release history."
   },
@@ -1574,7 +1574,7 @@
    "risk": "order follows overview_2026_12.quality_risks: data integrity (REL-001/006) first, then privacy (OBS-003), cold start (PERF-004), update safety (CMP-002, FLX-001), offline (PERF-002), accessibility.",
    "integrity_levels": "integrity levels by consequence: level 3 — ledger writes, migrations, restore, signature check (data loss or a wrong tax record): automated tests at L1 + L2 and an L3 device pass, reviewed by both auditors; level 2 — screens, fetch, alerts: L1 / L2 + release pass; level 1 — cosmetic: design review.",
    "environment_data": "test environment = debug / staging builds on the reference device and CI runners; data = the seeded synthetic max-volume set (NFR-CAP-001) and recorded public fixtures — never the owner's real ledger.",
-   "independence": "the builder (back-end / app implementation) does not sign its own critical checks: level-3 results are reviewed by AGY and OpenCode, and the Developer accepts the release."
+   "independence": "the builder (back-end / app implementation) does not sign its own critical checks: level-3 results are reviewed by AGY (first) and Kimi (last), and the Developer accepts the release."
   },
   "measurement": {
    "tools": "performance — Flutter DevTools timeline / Android Macrobenchmark for start-up and frames (tool choice NFR-P3), engine request timings in the local metrics; reliability — pytest kill / restore tests; accessibility — Flutter accessibility guideline tests + manual TalkBack + a contrast checker; maintainability — pytest, ruff, flutter analyze, import-linter; no APM or uptime pings (no server).",
@@ -1625,7 +1625,7 @@
    "breaches": "every missed target becomes an Issues & Gate record with owner and priority.",
    "continuous": "adapted: no live telemetry; the owner sees in-app signals (sync failures, backup age, update) and the local daily metrics; Android vitals only if the app is ever published on Play (not in version 1, ADR-0007).",
    "retention": "evidence kept in the repository with the release (test reports, review records, CI logs linked) for the life of the product.",
-   "audit": "every 12 months an independent review of NFRs, evidence and gates by the AI reviewers (AGY, OpenCode) — not the builder."
+   "audit": "every 12 months an independent review of NFRs, evidence and gates by the AI reviewers (AGY first, Kimi last) — not the builder."
   },
   "errors_avoided": {
    "no_pass_lines": "every load, soak and usability run has its pass line written here or in the register before it runs",
@@ -1690,7 +1690,7 @@
    "changes": "a target change after lock = Issues & Gate record with impact analysis → Developer approval → new register version and a lock-record entry.",
    "review_dates": "quarterly target review next 2027-02-28 (NFR.10); SLO report = per release record (no live service); accessibility re-audit yearly at the first release of the year.",
    "relock": "a new platform (iOS, web), a new market or law (EU placement → EAA / CRA), a major architecture change (server, sync) or repeated misses of a Must NFR reopen the lock.",
-   "ccb": "change approver: the Developer; the PM drafts the impact analysis (cost, schedule, other targets); AGY and OpenCode review.",
+   "ccb": "change approver: the Developer; the PM drafts the impact analysis (cost, schedule, other targets); AGY (first) and Kimi (last) review.",
    "retrospective": "what helped: one register carried verbatim, alignment notes instead of edits, two auditors per batch; what slowed: the register lived only in legacy/, signature-gated rows needed a shared convention, claims about other files needed verification before dispatch — fed into the next lock (deployment, observability)."
   },
   "errors_avoided": {

@@ -47,6 +47,7 @@ When websites disagree, the app shows the warning. A bond without a sign can sti
 ## Good to know
 
 - Fetch does not save the bond. Saving a bond to the Watchlist is COMING SOON.
+- After "Found", a Fetch of another ISIN empties Expected Yield, Target Invested and Planned Quantity. The broker stays.
 - A date with "estimated" is worked out by the app. Check it with your broker.
 
 Feedback in the app is COMING SOON.

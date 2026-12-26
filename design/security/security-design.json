@@ -2,11 +2,11 @@
  "id": "dk-bond-tracker-security-design",
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
- "version": "1.2.9+network-state-permission",
+ "version": "1.3.0-dev.3+audit-e41",
  "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
  "date": "2026-12-17",
  "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
- "reviewer": "AGY + OpenCode (security checklist batches)",
+ "reviewer": "AGY (first) and Kimi (last) (security checklist batches)",
  "approver": "Developer (pending re-approval)",
  "purpose": "The one security design home (pre-implementation Stage 3.3). The approved Security Plan v1.1.0 (doc version 1.0.3, Developer 2026-12-06) lived only under legacy/, which is frozen reference. This file carries that plan forward unchanged (baseline_security_plan, verbatim copy) and records every alignment made necessary by the later designs (current_alignment_2026_12). Where the two disagree, current_alignment_2026_12 wins and says which baseline text it replaces.",
  "sources": {
@@ -174,7 +174,7 @@
     },
     {
      "id": "SEC-16",
-     "text": "Business guards hold in the engine, not only on screen: a held bond or a goal cannot be hard-deleted, and official bond facts and derived values cannot be written by any caller.",
+     "text": "Business guards hold in the engine, not only on screen: a held bond or a goal cannot be hard-deleted, the websites' values of the bond facts and derived values cannot be written by any caller, and the owner's own values are accepted only in their own field, each one checked.",
      "source": "V8 Authorization; V2 Validation and Business Logic"
     },
     {
@@ -1010,12 +1010,12 @@
   "asset_owners": "baseline 3_assets_and_threat_model.assets + threat-model.json DFD elements: ledger (bonds, payments, goals), prefs and alerts, Google OAuth refresh token (Keystore), loopback nonce (memory), Drive backup snapshot (off until its proofs pass), market cache (public), app binary and signing key (CI secret, SEC-19), availability of the app offline. Owner of every asset: the Developer (data owner and release owner); the signing key: the Developer via GitHub Actions secrets.",
   "stakeholders": {
    "engineering": "PM (Claude) writes the design; the back-end and front-end lanes build it",
-   "security": "AGY + OpenCode audit with the same brief; the Developer approves",
+   "security": "AGY (first) and Kimi (last) audit with the same brief; the Developer approves",
    "operations": "the Developer (releases, signing key, GitHub settings)",
    "privacy / DPO-legal": "the Developer as data owner (no DPO is required — see regulation_check)",
    "management": "the Developer (product owner)"
   },
-  "owner_and_approver": "Owner: the PM (Claude) keeps this design current (baseline 2_roles_and_responsibilities). Independent approver: the Developer — not the author. Independent reviewers: AGY and OpenCode.",
+  "owner_and_approver": "Owner: the PM (Claude) keeps this design current (baseline 2_roles_and_responsibilities). Independent approver: the Developer — not the author. Independent reviewers: AGY (first) and Kimi (last).",
   "policy_and_cia": {
    "policy": "This file is the information-security policy for the project (no separate ISMS policy exists); repository rules in AGENTS.md apply.",
    "confidentiality": "the ledger, tokens and e-mail address never leave the phone except the owner's own alert e-mails (Gmail) and, later, the encrypted Drive backup",
@@ -1039,7 +1039,7 @@
      "A.5.15 access control": "nonce + app lock; roles.json",
      "A.5.24 incident management": "baseline breach_response runbook",
      "A.5.34 privacy and PII": "LINDDUN pass P-01…05 in threat-model.json; data stays on the phone",
-     "A.5.35 independent review": "AGY + OpenCode audits of every design subtab",
+     "A.5.35 independent review": "AGY (first) and Kimi (last) audits of every design subtab",
      "A.8.5 secure authentication": "app lock (SEC-02), nonce (SEC-15), OAuth PKCE",
      "A.8.8 vulnerabilities": "CVE gate + Dependabot (SEC-P1, SEC-07)",
      "A.8.11 data masking": "hide amounts (SEC-03, ST-P1)",
@@ -1107,9 +1107,9 @@
   "roles_and_review": {
    "security_champion": "the PM (Claude) keeps this design current and re-runs it on every boundary change (baseline 3_assets_and_threat_model.method)",
    "privacy_owner": "the Developer reviews every personal-data decision; DPIA not required (no high-risk processing, exempt purpose) — the LINDDUN pass in threat-model.json is the privacy review",
-   "independent_review": "AGY and OpenCode audit every subtab with the same brief before lock (docs/reviews/security-design/)",
+   "independent_review": "AGY (first) and Kimi (last) audit every subtab with the same brief before lock (docs/reviews/security-design/)",
    "raci": {
-    "1 Security Design": "R PM · A Developer · C AGY, OpenCode · I back-end lane",
+    "1 Security Design": "R PM · A Developer · C AGY first, Kimi last · I back-end lane",
     "2 Identity & access": "R PM · A Developer · C auditors, back-end auth (design/backend/auth-security/) · I front-end owner",
     "3 Data & transport": "R PM · A Developer · C auditors, DB lane (design/db/) · I back-end lane",
     "4 Application & API": "R PM · A Developer · C auditors, contract lane · I back-end lane",
@@ -1294,7 +1294,7 @@
   },
   "authorization": {
    "object": "one owner: every object belongs to the owner, so id swap cannot reach another user's data; ids are ULIDs (26 characters, 80 random bits — shared/ids, DB ADR-0002) and every lookup still checks existence and state (404 / 409).",
-   "function": "one role; dangerous functions are guarded by business rules in the services (held-bond and goal deletes refused, official facts read-only, Move limit) — SEC-16.",
+   "function": "one role; dangerous functions are guarded by business rules in the services (held-bond and goal deletes refused, the websites' facts read-only, own values only while a bond is watched, Move limit) — SEC-16.",
    "mass_assignment": "request schemas list only bindable fields; ids, timestamps, official facts and derived values are never accepted (CR-API-05: official facts in createBond / updateBond = 400).",
    "tenant": "not applicable: single tenant (one owner, one phone).",
    "fail_closed": "the nonce guard denies before routing; an exception inside a guard or service ends in 500 with a safe body — never a default allow.",
@@ -1346,7 +1346,7 @@
   },
   "dynamic": {
    "dast": "designed (adapted — no staging server): CI starts the engine on loopback 127.0.0.1:5000 with a test nonce and runs Schemathesis plus an OWASP ZAP API scan against contracts/openapi.yaml (auth-detail S7-L4-6.13, S7-L5-7.3; api-detail S4-L6-8.6) — added with the first backend code; plus the official Flutter device tests per release candidate.",
-   "external_check": "before the first public app release and after a major architecture change: our own ASVS / MASVS check of app lock, backup and fetch, reviewed by AGY and OpenCode; no paid outside check (Developer 2026-12-20, OQ-10). The outside reviewer of the baseline (6_verification_and_testing_plan) is dropped; a volunteer from the open source project is welcome.",
+   "external_check": "before the first public app release and after a major architecture change: our own ASVS / MASVS check of app lock, backup and fetch, reviewed by AGY (first) and Kimi (last); no paid outside check (Developer 2026-12-20, OQ-10). The outside reviewer of the baseline (6_verification_and_testing_plan) is dropped; a volunteer from the open source project is welcome.",
    "containers": "not applicable: nothing is containerised (one APK).",
    "iac": "not applicable: no infrastructure — only GitHub workflows, which are reviewed in pull requests.",
    "mobile_scan": "per release: MASTG-based checks of the release APK (MobSF-class static scan + manual MASTG tests for STORAGE, NETWORK, PLATFORM) — planned in the test plan."

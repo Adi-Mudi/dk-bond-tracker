@@ -4,7 +4,7 @@ Risk class: <!-- Normal or High, as the feature spec header -->
 
 ## AI use
 
-AI tools: <!-- which AI tools took part and their roles, for example: Claude Code (claude-opus-5-5) builder; Kimi and AGY auditors — or: none -->
+AI tools: <!-- which AI tools took part and their roles, for example: Claude Code (claude-opus-5-5) builder; AGY and Kimi auditors — or: none -->
 
 ## Existing code
 

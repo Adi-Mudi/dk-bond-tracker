@@ -39,9 +39,9 @@ lanes:
       - {id: addbond, name: Add Bond, kind: sheet, req: WL-C1, opens: [{to: watch, by: Save}]}
       - {id: move, name: Move to Portfolio, kind: page, req: WL-E1, opens: [{to: goals, by: Update goals (and back), req: WL-E3}, {to: port, by: Confirm Move, req: WL-E4}]}
       - {id: wdetail, name: Watched bond, kind: page, req: WL-D5, state: only its header is drawn (FE-S-07), opens: [{to: wmenu, by: ⋮ menu}]}
-      - {id: wmenu, name: Bond menu, kind: sheet, req: WL-F2, opens: [{to: history, by: View history}, {to: edittarget, by: Edit target}, {outside: the browser, by: prospectus (FE-S-06)}, {to: remove, by: Remove}]}
+      - {id: wmenu, name: Bond menu, kind: sheet, req: WL-F2, opens: [{to: history, by: View history}, {to: edittarget, by: Edit target}, {to: remove, by: Remove}]}
       - {id: history, name: Change history, kind: page, req: WL-F2, state: not drawn yet (FE-S-07)}
-      - {id: edittarget, name: Edit target, kind: page, req: WL-F2, state: not drawn yet (FE-S-07)}
+      - {id: edittarget, name: Edit target, kind: page, req: WL-F2, state: "opens the Add Bond form with the saved values (WL-F2, the Developer 2026-12-26); shown to the Developer with FEAT-035"}
       - {id: remove, name: Remove, kind: dialog, req: WL-F3, opens: [{to: watch, by: type the ISIN and hold 2 seconds}]}
       - {id: nsdl, name: NSDL depository list, kind: page, req: WL-D8, state: "later version, not drawn (FE-S-10)"}
   - id: goals
@@ -89,9 +89,9 @@ flows:
     path: [watch, addbond, watch]
     end: the bond is in the Watchlist
     fail: "Not Found, or the company rule refuses it (same broker again, another ISIN, or a bond of the company is in the Portfolio): nothing is saved (DBC-01)"
-    slow: "Checking always ends, after 30 seconds at the latest, with Offline or Not Found and Retry"
+    slow: "Checking always ends, after 30 seconds at the latest, with Found, Not Found, Offline, No answer or App error (WL-C3); after No answer the Fetch button counts down 60 seconds (WL-C33)"
     cancel: Back keeps the typed values (WL-H6)
-    offline: the lookup shows Offline; saving needs the official facts first
+    offline: "the lookup shows Offline; the bond can still be saved with its ISIN and the own values of the owner (DBC-39)"
   - task: Move a watched bond to the portfolio
     path: [watch, move, port]
     end: the bond is a holding

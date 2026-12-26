@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.54.0 |
+| Spec version | 0.54.1 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22 |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY from version 0.11.0; the Developer signs at step 6.2 |
-| Content hash | 429722ce3459d6b4d22d8a5fe60ba62dcf582870da570e5f7bfc01a2795277f2 |
+| Content hash | 436cda50d11bcab2c377ece5a7341473644e7570f5aaad20a6faf2e0883c6054 |
 
 ## 1. Goal and non-goals
 
@@ -201,14 +201,14 @@ The rules live once in the global catalog (`design/db/coverage/business-rules.cs
 
 | Operation | Features that use it |
 |---|---|
-| `createBond` | FEAT-009, FEAT-011, FEAT-012, FEAT-013, FEAT-014, FEAT-020, FEAT-021, FEAT-118, FEAT-240 |
+| `createBond` | FEAT-009, FEAT-011, FEAT-012, FEAT-013, FEAT-014, FEAT-020, FEAT-021, FEAT-118 |
 | `lookupIsin` | FEAT-009, FEAT-010, FEAT-012, FEAT-022, FEAT-199, FEAT-240 |
 
 | Table (this feature's CRUD) | Other operations that read or write it |
 |---|---|
 | `data_source` R | `searchEntities` |
 | `issuer_company` CU | `applyLookup`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getWatchMonths`, `moveBond`, `searchEntities` |
-| `bond_instrument` CU | `applyLookup`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getWatchMonths`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync`, `updateBond` |
+| `bond_instrument` CU | `applyLookup`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getWatchMonths`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync` |
 | `fetch_run` C | `getAbout`, `getAlerts`, `getBond`, `getBondDetail`, `getBondFacts`, `getDashboard`, `getGoals`, `getSyncState`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync` |
 | `source_snapshot` C | `getBondDetail`, `getBondFacts`, `getDashboard`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync` |
 | `instrument_change` C | `getBondDetail`, `getBondFacts`, `getBondHistory`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync`, `updateBond` |
@@ -895,6 +895,7 @@ All three hold, so no deprecation window is needed.
   63. 0.52.0 · 2026-12-26 · a bond without an end date shows no "31 Dec 9999" (issue 523, found on the phone): edge case 11, TC-175; lock record `docs/planning/locks/FEAT-009-v0.52.0.json`.
   64. 0.53.0 · 2026-12-26 · Hide amounts also hides Target Invested and Value per unit (the Developer): two rows of the decision log in §9; no criterion and no test case of this feature changes; lock record `docs/planning/locks/FEAT-009-v0.53.0.json`.
   65. 0.54.0 · 2026-12-26 · FEAT-240 Edit a fetched value is in the feature inventory: only the dependency table of §4 changes; no criterion and no test case changes; lock record `docs/planning/locks/FEAT-009-v0.54.0.json`.
+  66. 0.54.1 · 2026-12-26 · FEAT-240 has no contract link until it is built: only the dependency table of §4 changes; no criterion and no test case changes; lock record `docs/planning/locks/FEAT-009-v0.54.1.json`.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 

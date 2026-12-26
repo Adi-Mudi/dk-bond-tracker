@@ -2,7 +2,7 @@
  "id": "system-architecture-design",
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
- "version": "0.6.4+seventeen-websites",
+ "version": "0.6.5-dev.1+audit-e40",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
@@ -56,7 +56,7 @@
     "reads": "Context, Containers, Quality & risks"
    },
    {
-    "who": "Auditors (AGY, OpenCode)",
+    "who": "Auditors (AGY first, Kimi last)",
     "expects": "every checkpoint evidenced",
     "reads": "all subtabs"
    }
@@ -153,7 +153,7 @@
    }
   ],
   "landscape": "greenfield implementation with a legacy prototype kept as reference only (legacy/, never edited or reused as code); reused: the locked front-end designs (design/frontend/stitch/confirmed), the Android scaffold (apps/frontend/android), the DB changelog v001 (db/on-device), the repository tooling (tools/, .github/workflows). Technical debt carried: none in code; open handoffs listed in each sibling lock.",
-  "team": "one person (the Developer) owns every container, plus two AI auditors (AGY, OpenCode) as reviewers; the architecture is shaped for that: one deployable APK, one repository, no services to operate (Conway: one team → one deployable).",
+  "team": "one person (the Developer) owns every container, plus two AI auditors (AGY first, Kimi last) as reviewers; the architecture is shaped for that: one deployable APK, one repository, no services to operate (Conway: one team → one deployable).",
   "load": "now: one owner, < 1 request / min on average, ≈ 10 requests / s for under 1 s when a screen opens (back-end inputs capacity); data bounds 500 bonds, 10,000 ledger rows, 1,000 alerts, 5,000 bond_master cache rows (NFR-CAP-001); 12–36 months: the same single user — growth only in rows (≈ 12 ledger rows per bond per year), inside the CAP-001 bounds for the expected holding size.",
   "budget": "run cost ceiling 0 per month: no servers, no paid APIs, GitHub free tier for CI and Releases (deployment design).",
   "register": [
@@ -422,7 +422,7 @@
  },
  "governance": {
   "owner": "the Developer is the accountable architect.",
-  "forum": "adapted advice process: the Developer decides; AGY and OpenCode give advice on every batch before it is accepted (the audit loop); cadence: per batch now, per release later.",
+  "forum": "adapted advice process: the Developer decides; AGY (first) and Kimi (last) give advice on every batch before it is accepted (the audit loop); cadence: per batch now, per release later.",
   "conformance": "by design (built in Implementation): import-linter rules for the engine's closed layers and feature folders (layers design; the layer-guard CI job exists) and the structure-check job; dependency rules for the shell are set with the Flutter code.",
   "radar": "adopt: Flutter, Dart, Python 3.13, serious_python, SQLite (WAL), Liquibase-style changelog, OpenAPI 3.1, GitHub Actions, Structurizr DSL (diagrams as code); trial: none; assess: SQLCipher (SEC-P9), Google Drive backup (SEC-P7); hold: OpenTelemetry SDK (ADR-OBS-0001), any server or cloud service.",
   "review": "per release (release checklist) and quarterly with the observability review; reviews run after implementation starts."
