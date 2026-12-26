@@ -1,0 +1,26 @@
+{
+ "id": "CR-030",
+ "title": "FEAT-240 and the true table letters of the fetch merge, in the requirement map",
+ "date": "2026-12-26",
+ "by": "Claude, for the Developer (PROVISIONAL)",
+ "feature": "FEAT-240 Edit a fetched value · FEAT-237 Fetch merge",
+ "decision": "the main terminal for the Developer, 2026-12-26: \"yes: CR-030 and the lock\"",
+ "contract_change": "none",
+ "risk": "low: coverage lists only; no table, column, rule or row of the database changes",
+ "changes": [
+  {
+   "what": "FEAT-240 is a new feature: bond_instrument R, bond_position RU, change_log C",
+   "where": "design/db/coverage/requirement_map.py, design/db/coverage/crud-matrix.csv, design/db/coverage/entities.csv, design/db/dictionary.md"
+  },
+  {
+   "what": "SYS-FETCH-MERGE: source_snapshot CRD instead of R; fetch_run, bond_instrument and issuer_company CU instead of U",
+   "where": "design/db/coverage/requirement_map.py, design/db/coverage/crud-matrix.csv, design/db/coverage/entities.csv, design/db/coverage/role-access.csv, design/db/dictionary.md"
+  }
+ ],
+ "why_no_new_version": "the database itself is unchanged; database version 3 comes with its own change request",
+ "proof": [
+  "tools/db-design/gen_coverage.py --check",
+  "tools/db-design/gen_locks.py --check"
+ ],
+ "open": []
+}
