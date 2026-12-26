@@ -23,10 +23,7 @@ void expectSuggested(List<String> some) {
       reason: name,
     );
   }
-  expect(
-    find.text('Or type any other name.'),
-    some.isEmpty ? findsNothing : findsOne,
-  );
+  expect(find.text('Or type any other name.'), findsNothing);
 }
 
 Future<void> enter(WidgetTester tester) async {
@@ -56,8 +53,9 @@ void main() {
 
   test('FEAT-020 TC-2: names that fit, capitals and spaces do not count', () {
     for (final (typed, want) in [
-      ('', names),
-      ('  ', names),
+      ('', <String>[]),
+      ('  ', <String>[]),
+      ('i', names),
       ('g', ['GoldenPi', 'Grip Invest']),
       (' GRIP', ['Grip Invest']),
       ('bond', ['IndiaBonds']),
@@ -84,7 +82,7 @@ void main() {
   ) async {
     await openAddForm(tester, engine);
     await enter(tester);
-    expectSuggested(names);
+    expectSuggested([]);
     await tester.enterText(broker, 'gr');
     await tester.pumpAndSettle();
     expectSuggested(['Grip Invest']);
@@ -140,30 +138,53 @@ void main() {
     expect(typed(tester, broker), 'My bank', reason: 'Back and ADD FORM');
   });
 
-  testWidgets('FEAT-020 TC-10: a tap shows all names, typing narrows them', (
+  testWidgets(
+    'FEAT-020 TC-10: names only after a typed letter, never on a tap',
+    (tester) async {
+      await openAddForm(tester, engine);
+      for (final name in ['My bank', 'Kite', 'Zerodha-Kite']) {
+        await type(tester, broker, name);
+        FocusManager.instance.primaryFocus!.unfocus();
+        await tester.pumpAndSettle();
+        await enter(tester);
+        expectSuggested([]);
+        expect(typed(tester, broker), name);
+      }
+      await tester.enterText(broker, '');
+      await tester.pumpAndSettle();
+      expectSuggested([]);
+      await tester.enterText(broker, 'i');
+      await tester.pumpAndSettle();
+      expectSuggested(names);
+      await tester.enterText(broker, 'gr');
+      await tester.pumpAndSettle();
+      expectSuggested(['Grip Invest']);
+      await tester.enterText(broker, 'g');
+      await tester.pumpAndSettle();
+      expectSuggested(['GoldenPi', 'Grip Invest']);
+      await tester.enterText(broker, 'Kite');
+      await tester.pumpAndSettle();
+      expectSuggested(['Zerodha-Kite']);
+      await tester.enterText(broker, 'My bank');
+      await tester.pumpAndSettle();
+      expectSuggested([]);
+    },
+  );
+
+  testWidgets('FEAT-020 TC-11: room under the field only for shown names', (
     tester,
   ) async {
     await openAddForm(tester, engine);
-    for (final name in ['My bank', 'Kite', 'Zerodha-Kite']) {
-      await type(tester, broker, name);
-      FocusManager.instance.primaryFocus!.unfocus();
-      await tester.pumpAndSettle();
-      await enter(tester);
-      expectSuggested(names);
-      expect(typed(tester, broker), name);
-    }
-    await tester.enterText(broker, 'gr');
-    await tester.pumpAndSettle();
-    expectSuggested(['Grip Invest']);
-    await tester.enterText(broker, 'g');
-    await tester.pumpAndSettle();
-    expectSuggested(['GoldenPi', 'Grip Invest']);
-    await tester.enterText(broker, 'Kite');
-    await tester.pumpAndSettle();
-    expectSuggested(['Zerodha-Kite']);
-    await tester.enterText(broker, 'My bank');
-    await tester.pumpAndSettle();
-    expectSuggested([]);
+    double room(Finder field) =>
+        tester.widget<TextField>(field).scrollPadding.bottom;
+    await enter(tester);
+    expect(room(broker), room(quantity), reason: 'a tap');
+    await type(tester, broker, 'gr');
+    final one = room(broker);
+    await type(tester, broker, 'i');
+    expect(room(broker), greaterThan(one), reason: 'four names');
+    await type(tester, broker, 'My bank');
+    expect(room(broker), room(quantity), reason: 'no name fits');
   });
 
   testWidgets('FEAT-020 TC-8: a screen reader hears field, names and mistake', (
@@ -171,7 +192,7 @@ void main() {
   ) async {
     final handle = tester.ensureSemantics();
     await openAddForm(tester, engine);
-    await enter(tester);
+    await type(tester, broker, 'i');
     List<SemanticsNode> named(String name) => [
       for (final node in tester.semantics.simulatedAccessibilityTraversal())
         if (node.label.startsWith(name)) node,
@@ -217,6 +238,9 @@ void main() {
           await tester.testTextInput.receiveAction(TextInputAction.next);
           await tester.pumpAndSettle();
           expect(tester.widget<TextField>(broker).focusNode!.hasFocus, isTrue);
+          expectSuggested([]);
+          await tester.enterText(broker, 'i');
+          await tester.pumpAndSettle();
           final page = tester.getRect(
             find.ancestor(of: broker, matching: find.byType(Scrollable)).first,
           );
@@ -258,7 +282,7 @@ void main() {
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.reset);
           await openAddForm(tester, engine, letters: letters);
-          await enter(tester);
+          await type(tester, broker, 'i');
           expect(tester.takeException(), isNull);
           for (final name in names) {
             final place = tester.getRect(suggestion(name));

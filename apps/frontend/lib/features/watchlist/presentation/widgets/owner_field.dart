@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
@@ -38,7 +40,11 @@ class OwnerField extends StatefulWidget {
 /// The cursor goes when the keyboard on the screen goes, so that a hidden
 /// amount hides again. A hardware keyboard takes no room: the cursor stays.
 class _OwnerFieldState extends State<OwnerField> with WidgetsBindingObserver {
+  /// Turning the phone closes the keyboard only for a moment.
+  static const _turning = Duration(milliseconds: 500);
+
   var _keyboardOpen = false;
+  Timer? _leaving;
 
   @override
   void initState() {
@@ -49,14 +55,20 @@ class _OwnerFieldState extends State<OwnerField> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _leaving?.cancel();
     super.dispose();
   }
 
   @override
   void didChangeMetrics() {
     final open = View.of(context).viewInsets.bottom > 0;
-    if (_keyboardOpen && !open) widget.typed.focus.unfocus();
+    final closed = _keyboardOpen && !open;
     _keyboardOpen = open;
+    if (open) _leaving?.cancel();
+    if (closed && widget.typed.focus.hasFocus) {
+      _leaving?.cancel();
+      _leaving = Timer(_turning, widget.typed.focus.unfocus);
+    }
   }
 
   @override

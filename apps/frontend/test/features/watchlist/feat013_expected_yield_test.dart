@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'feat008_ledger_first_test.dart' show addTab, back, ledgerTab, tap;
 import 'feat009_fetch_test.dart'
-    show FakeEngine, answer, clear, fetchIsin, found, ok, openAddForm, unknown;
+    show FakeEngine, answer, clear, fetchIsin, found, ok, openAddForm;
 import 'feat009_large_letters_test.dart' show Android14Letters, loadFonts;
 import 'feat009_risk_test.dart' show box, inBox;
 
@@ -126,10 +126,10 @@ void main() {
   testWidgets('FEAT-013 TC-5: the typed value stays', (tester) async {
     await openAddForm(tester, engine);
     await type(tester, '9.65');
-    for (final isin in [found, unknown]) {
-      await fetchIsin(tester, isin);
+    for (final time in ['first', 'second']) {
+      await fetchIsin(tester, found);
       await tester.pumpAndSettle();
-      expect(typed(tester), '9.65', reason: 'Fetch $isin');
+      expect(typed(tester), '9.65', reason: '$time Fetch');
     }
     await tester.tap(clear);
     await tester.pumpAndSettle();

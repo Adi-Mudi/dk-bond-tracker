@@ -70,6 +70,11 @@ void main() {
     addTearDown(tester.view.reset);
     void keyboard(double height) =>
         tester.view.viewInsets = FakeViewPadding(bottom: height);
+    Future<void> closed() async {
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pumpAndSettle();
+    }
+
     await openAddForm(tester, engine);
     await type(tester, amount, '200000');
     keyboard(800);
@@ -78,7 +83,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(amountDots, findsNothing, reason: 'the keyboard still moves');
     keyboard(0);
-    await tester.pumpAndSettle();
+    await closed();
     expect(amountDots, findsOne);
     expect(typed(tester, amount), '2,00,000');
     final fields = find.descendant(
@@ -94,9 +99,33 @@ void main() {
       await tester.pumpAndSettle();
       expect(focus.hasFocus, isTrue, reason: 'field $at');
       keyboard(0);
-      await tester.pumpAndSettle();
+      await closed();
       expect(focus.hasFocus, isFalse, reason: 'field $at');
     }
+  });
+
+  testWidgets('FEAT-018 TC-25: turning the phone keeps the cursor', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(412, 915);
+    await openAddForm(tester, engine);
+    await type(tester, amount, '200000');
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.pumpAndSettle();
+    tester.view.viewInsets = FakeViewPadding.zero;
+    tester.view.physicalSize = const Size(915, 412);
+    await tester.pump(const Duration(milliseconds: 300));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 200);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(amount).focusNode!.hasFocus, isTrue);
+    expect(typed(tester, amount), '2,00,000');
+    tester.view.viewInsets = FakeViewPadding.zero;
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(amountDots, findsOne);
   });
 
   testWidgets('FEAT-018 TC-23: a hardware keyboard keeps the cursor', (

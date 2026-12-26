@@ -37,14 +37,15 @@ class AddBondForm extends ConsumerWidget {
 
   void _fetch(WidgetRef ref) {
     if (!ref.read(isinLookupProvider).canFetch) return;
-    final typed = cleanIsin(isin.text);
-    if (hasIsinForm(typed)) {
-      isin.text = typed;
+    final wanted = cleanIsin(isin.text);
+    if (hasIsinForm(wanted)) {
+      isin.text = wanted;
+      typed.fetching(wanted);
       FocusManager.instance.primaryFocus?.unfocus();
     } else {
       isinFocus.requestFocus();
     }
-    ref.read(isinLookupProvider.notifier).fetch(typed).ignore();
+    ref.read(isinLookupProvider.notifier).fetch(wanted).ignore();
   }
 
   void _use(WidgetRef ref, String chosen) {

@@ -8,7 +8,16 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'feat008_ledger_first_test.dart' show addTab, back, ledgerTab, tap;
 import 'feat009_fetch_test.dart'
-    show FakeEngine, answer, clear, fetchIsin, found, ok, openAddForm, unknown;
+    show
+        FakeEngine,
+        answer,
+        clear,
+        fetchIsin,
+        found,
+        isinInput,
+        ok,
+        openAddForm,
+        unknown;
 import 'feat009_large_letters_test.dart' show Android14Letters, loadFonts;
 
 const amountMessages = {
@@ -72,6 +81,49 @@ void main() {
       expect(look.fillColor, AppColor.surface);
       expect(look.enabledBorder!.borderSide.color, AppColor.accent);
     }
+  });
+
+  testWidgets('FEAT-018 TC-24: another ISIN empties the numbers', (
+    tester,
+  ) async {
+    final expected = input('e.g. 9.65'),
+        broker = input('Type or select a broker');
+    await openAddForm(tester, engine);
+    Future<void> fill() async {
+      await type(tester, expected, '9.65');
+      await type(tester, amount, '200000');
+      await type(tester, quantity, '200');
+      await type(tester, broker, 'My bank');
+    }
+
+    void expectNumbers(String percent, String money, String units, String at) {
+      expect(typed(tester, expected), percent, reason: at);
+      expectTyped(tester, money, units, at);
+      expect(typed(tester, broker), 'My bank', reason: at);
+    }
+
+    Future<void> fetch(String isin) async {
+      await fetchIsin(tester, isin);
+      await tester.pumpAndSettle();
+    }
+
+    await fill();
+    await fetch(found);
+    expectNumbers('9.65', '2,00,000', '200', 'typed before the first Fetch');
+    await fetch(found);
+    expectNumbers('9.65', '2,00,000', '200', 'the same ISIN');
+    await tester.enterText(isinInput, unknown);
+    await tester.pumpAndSettle();
+    expectNumbers('9.65', '2,00,000', '200', 'no Fetch yet');
+    await fetch('INE');
+    expectNumbers('9.65', '2,00,000', '200', 'not an ISIN: nothing is sent');
+    await tap(tester, ledgerTab);
+    await tap(tester, addTab);
+    await fetch(unknown);
+    expectNumbers('', '', '', 'another ISIN');
+    await fill();
+    await fetch(unknown);
+    expectNumbers('9.65', '2,00,000', '200', 'the new ISIN again');
   });
 
   test('FEAT-018 TC-2: money above 0 with at most 2 decimals', () {
@@ -186,10 +238,10 @@ void main() {
     await openAddForm(tester, engine);
     await type(tester, amount, '200000');
     await type(tester, quantity, '200');
-    for (final isin in [found, unknown]) {
-      await fetchIsin(tester, isin);
+    for (final time in ['first', 'second']) {
+      await fetchIsin(tester, found);
       await tester.pumpAndSettle();
-      expectTyped(tester, '2,00,000', '200', 'Fetch $isin');
+      expectTyped(tester, '2,00,000', '200', '$time Fetch');
     }
     await tester.ensureVisible(clear);
     await tester.tap(clear);

@@ -766,12 +766,6 @@ abstract class AppLocalizations {
   /// **'Type or select a broker'**
   String get brokerHint;
 
-  /// Under the suggested broker names
-  ///
-  /// In en, this message translates to:
-  /// **'Or type any other name.'**
-  String get brokerOther;
-
   /// Message under a broker name that is too long
   ///
   /// In en, this message translates to:
@@ -819,12 +813,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Secured bond'**
   String get factSecured;
-
-  /// Under Interest Credit Day
-  ///
-  /// In en, this message translates to:
-  /// **'Day of the month when the interest is paid to your bank account.'**
-  String get creditDayHelp;
 
   /// Switched-off field, COMING SOON
   ///

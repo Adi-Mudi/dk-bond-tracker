@@ -93,15 +93,15 @@ class BondFactsView extends StatelessWidget {
           ),
           _box(words.factCreditDay, _creditDay(words)),
         ),
-        const SizedBox(height: AppSpace.xs),
-        if (next != null)
+        if (next != null) ...[
+          const SizedBox(height: AppSpace.xs),
           Text(
             facts!.nextInterestEstimated
                 ? words.nextInterestEstimated(dayWords(next))
                 : words.nextInterest(dayWords(next)),
             style: AppText.caption,
           ),
-        if (payout == null) Text(words.creditDayHelp, style: _help),
+        ],
         gap,
         const DefaultHistory(),
         gap,

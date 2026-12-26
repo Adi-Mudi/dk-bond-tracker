@@ -18,6 +18,17 @@ class TypedFields {
   final targetInvested = TypedField();
   final plannedQuantity = TypedField();
   final broker = TypedField();
+  String? _isin;
+
+  /// The numbers belong to one bond: a Fetch of another ISIN empties them. The broker stays.
+  void fetching(String isin) {
+    if (_isin != null && _isin != isin) {
+      for (final field in [expectedYield, targetInvested, plannedQuantity]) {
+        field.text.clear();
+      }
+    }
+    _isin = isin;
+  }
 
   void dispose() {
     for (final field in [

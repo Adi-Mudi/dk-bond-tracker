@@ -422,9 +422,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get brokerHint => 'Type or select a broker';
 
   @override
-  String get brokerOther => 'Or type any other name.';
-
-  @override
   String get brokerTooLong => 'Broker: use at most 60 characters.';
 
   @override
@@ -447,10 +444,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get factSecured => 'Secured bond';
-
-  @override
-  String get creditDayHelp =>
-      'Day of the month when the interest is paid to your bank account.';
 
   @override
   String get defaultHistory => 'Default History';
