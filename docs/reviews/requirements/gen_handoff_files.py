@@ -14,6 +14,8 @@ Sources, nothing typed twice:
   * docs/planning/asset-inventory.csv — icons, fonts and images with source and licence (checked for blanks).
   * design/backend/inputs/coverage.csv (locked back-end coverage) -> the "API Endpoint" and "DB Table(s)"
     columns of docs/planning/feature-component-map.csv (every other column of the map is kept as it is).
+    A feature that no contract operation names yet (status "inferred") keeps the operations of the Feature Inventory
+    and the vendor of the map: the coverage only guesses them. A new feature starts with the guess.
 
     python3 -B docs/reviews/requirements/gen_handoff_files.py          # write
     python3 -B docs/reviews/requirements/gen_handoff_files.py --check  # fail when stale or invalid
@@ -23,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
-VERSION = "1.4.0+map-dependencies"
+VERSION = "1.5.0+operations-from-the-list"
 
 SOURCE = {
     "Watchlist": ("design/frontend/stitch/confirmed/watchlist/", "docs/planning/watchlist_psrs_20261126.json"),
@@ -107,7 +109,15 @@ def to_csv(header, rows):
 
 
 def coverage():
-    return {r["id"]: r for r in csv.DictReader(P("design/backend/inputs/coverage.csv").open(encoding="utf-8")) if r["kind"] == "feature"}
+    cov = {r["id"]: r for r in csv.DictReader(P("design/backend/inputs/coverage.csv").open(encoding="utf-8")) if r["kind"] == "feature"}
+    vendor = {r["Feature ID"]: r["Vendor"] for r in csv.DictReader(P("docs/planning/feature-component-map.csv").open(encoding="utf-8"))}
+    for r in csv.DictReader(P("docs/planning/feature-inventory.csv").open(encoding="utf-8")):
+        c = cov.get(r["Feature ID"])
+        if c and c["status"] == "inferred" and r["Requirement links"].startswith("interface: "):
+            c["operations"] = r["Requirement links"].removeprefix("interface: ").replace(",", "")
+            told = vendor.get(r["Feature ID"], "")
+            c["gateways"] = "" if told == "none" else told or c["gateways"]
+    return cov
 
 
 def derive(r, cov):

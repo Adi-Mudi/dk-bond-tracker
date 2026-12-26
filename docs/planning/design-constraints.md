@@ -145,7 +145,7 @@ For each outside source, the clause as the design that read it recorded it, with
 | Security lead | the Developer (AGY reviews as security reviewer) | approved — PROVISIONAL, as above | 2026-12-19 |
 | Legal and privacy contact | the Developer (self-assessed, `docs/planning/stakeholders.md`) | approved — PROVISIONAL, as above | 2026-12-19 |
 
-- **Open before the baseline:** DC-002 (Android floor, NFR-P1 / NFR-P2), DC-003 (16 KB pages, HO-NFR-08), DC-007 (release manifest, HO-SEC-04), DC-010 (terms of 10 sources, HO-INT-03), DC-025 (licence step in CI, TP3-P10); the conflicts of §7 waiting for the Developer (the Android floor; OQ-10).
+- **Open before the baseline:** DC-002 (Android floor, NFR-P1 / NFR-P2), DC-003 (16 KB pages, HO-NFR-08), DC-007 (release manifest, HO-SEC-04), DC-010 (terms of 16 sources, HO-INT-03), DC-025 (licence step in CI, TP3-P10); the conflicts of §7 waiting for the Developer (the Android floor; OQ-10).
 - **Lock:** `docs/planning/locks/design-constraints-v0.2.0.json` (the whole registry, PROVISIONAL).
 - **Baseline:** with the requirements at step 4.3; the baseline tag is the release tag of the landing that carries it. Design works within these limits.
 

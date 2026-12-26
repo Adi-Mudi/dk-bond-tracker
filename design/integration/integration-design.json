@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-integration-design",
  "kind": "integration_design",
  "title": "Integration design — DK Bond Tracker",
- "version": "0.6.3+seventeen-websites",
+ "version": "0.6.4-dev.1+sixteen-other-sources",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -275,7 +275,7 @@
    "auth_flow": "sources and GitHub: anonymous. Google: authorization code + PKCE (S256), public client, scope gmail.send, and drive.appdata as a separate grant when the owner turns the backup on; access token ≈ 1 h kept in memory, refresh token in the Keystore (SEC-11), refreshed on expiry (auth-detail S7-L2-4.1 access token lifetime; S7-L2-4.2 refresh rotation), revoked by disconnectGmail (S7-L2-4.4).",
    "data_mapping": "field rules exist per source: selectors per field with fallbacks (S8-L5-10.2, 10.3), field cleaners and units (S8-L5-10.4: Indian grouping, rupees → integer paise *_minor, percentages → decimals, ISO dates), validation (S8-L5-11.1), merge order and provenance (DS-03, DS-06); a single per-seam table \"provider field → internal column, type, unit, transform, unmapped fields\" is not written yet — HO-INT-02.",
    "limits": "per vendor row quota (sources: none published — our token bucket 30 / min / source, DS-05; Gmail per-user send quota; GitHub 60 unauthenticated calls / hour) + payload caps S8-L2-3.13 (2 MB, 25 MB bulk) + page cap S8-L2-3.14. Expected peak: a user lookup ≤ 17 source calls (+ ≤ 22 retries); the midnight sync: the bulk catalogs (BSE, NSE) and the RSS feeds (RBI, SEBI) once per sync, the per-ISIN sources ≤ 1 call per held / watched bond inside the 30 / min bucket; Gmail ≤ a few sends a day (local warning above 50, S8-L6-14.6); GitHub 1 call a day.",
-   "terms_of_use": "recorded so far: CDSL robots.txt allows (vendor row version_pin); retirement trigger \"terms forbid automated access\" (outline S8-L1-1.11); public facts are used for the owner's own records only, not redistributed, with the source shown on every fact (DS-06 provenance). Not yet recorded for the other 10 sources: allowed use, caching and attribution from each site's terms / robots.txt — HO-INT-03."
+   "terms_of_use": "recorded so far: CDSL robots.txt allows (vendor row version_pin); retirement trigger \"terms forbid automated access\" (outline S8-L1-1.11); public facts are used for the owner's own records only, not redistributed, with the source shown on every fact (DS-06 provenance). Not yet recorded in full for the other 16 sources: allowed use, caching and attribution from each site's terms / robots.txt — HO-INT-03. Looked at on 2026-12-25 (vendor rows, docs_access): Bond Central has no terms and no robots.txt; the terms of India Bonds, Grip and EZBond forbid robots or scraping, their robots.txt allows the pages; the terms of GoldenPi could not be read; India Bonds, Grip, EZBond and GoldenPi are used by order of the Developer."
   },
   "failure": {
    "downtime_mode": "design/backend/integrations/integration-detail.json S8-L2-3.8 per vendor: sources → last-known data shown with its fetched date (DS-06) and a 502 fetchFailed with Retry; Google → alert stays in the app, feedback waits in the outbox, connect / test e-mail 502; GitHub → check skipped, About keeps the last result.",
