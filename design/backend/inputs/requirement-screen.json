@@ -6,9 +6,9 @@
   "standard": "ISO/IEC/IEEE 29148:2018 §5.2.5 (individual) and §5.2.6 (set)",
   "inputs": {
     "prd": "docs/planning/dk_bond_tracker_global_prd_20261130.json",
-    "prd_version": "1.5.2+ended-ratings",
+    "prd_version": "1.6.0+storing-a-fetch",
     "coverage": "design/backend/inputs/coverage.csv",
-    "prd_md5": "dbbeb2fd1d8f03cda074ecab32821647"
+    "prd_md5": "785d92eabcdfe7023228387338f7c97d"
   },
   "scope": "requirements with coverage status linked or inferred (used by the backend); no-backend and deferred rows are front-end or held",
   "method": {
@@ -27,9 +27,9 @@
     "affordable": "no running cost; single device (inputs.json S2-L3-4.6)"
   },
   "totals": {
-    "screened": 174,
-    "pass": 154,
-    "pass-with-note": 20,
+    "screened": 178,
+    "pass": 157,
+    "pass-with-note": 21,
     "fail": 0
   },
   "items": [
@@ -73,7 +73,7 @@
       "coverage": "inferred",
       "operations": "getDashboard",
       "checks": {
-        "singular": true,
+        "singular": false,
         "unambiguous": true,
         "verifiable": true,
         "traceable": true,
@@ -81,8 +81,8 @@
         "feasible": true,
         "accepted": true
       },
-      "result": "pass",
-      "note": ""
+      "result": "pass-with-note",
+      "note": "compound: 2 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
     },
     {
       "id": "AF-A5",
@@ -2990,6 +2990,74 @@
       },
       "result": "pass-with-note",
       "note": "compound: 4 SHALL clauses in one item (not singular); each clause is clear and testable on its own, so the backend tests each clause separately (id.a, id.b, ...); split proposed to the requirements owner at the next PRD revision"
+    },
+    {
+      "id": "DS-08",
+      "area": "Data Sources",
+      "coverage": "inferred",
+      "operations": "lookupIsin refreshBondFacts triggerSync",
+      "checks": {
+        "singular": true,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass",
+      "note": ""
+    },
+    {
+      "id": "DS-09",
+      "area": "Data Sources",
+      "coverage": "inferred",
+      "operations": "lookupIsin refreshBondFacts triggerSync",
+      "checks": {
+        "singular": true,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass",
+      "note": ""
+    },
+    {
+      "id": "DS-10",
+      "area": "Data Sources",
+      "coverage": "inferred",
+      "operations": "lookupIsin refreshBondFacts triggerSync",
+      "checks": {
+        "singular": true,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass",
+      "note": ""
+    },
+    {
+      "id": "DS-11",
+      "area": "Data Sources",
+      "coverage": "inferred",
+      "operations": "lookupIsin refreshBondFacts triggerSync",
+      "checks": {
+        "singular": true,
+        "unambiguous": true,
+        "verifiable": true,
+        "traceable": true,
+        "conforming": true,
+        "feasible": true,
+        "accepted": true
+      },
+      "result": "pass",
+      "note": ""
     }
   ]
 }

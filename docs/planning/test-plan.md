@@ -15,8 +15,8 @@ This is the one test plan of the product. There is no separate company test poli
 
 | Input | Where | State |
 |---|---|---|
-| Requirements and acceptance criteria | `docs/planning/` PRD 1.5.2 (278 requirements, 320 criteria), core data rules DBC (48 rules, 53 criteria) | draft, audited in step 4.2 |
-| Traceability | RTM 1.5.1: 326 rows, one test case each. **308 belong to version 1**, the others to a later version, 4 are on hold, 3 are replaced by newer rules | in use |
+| Requirements and acceptance criteria | `docs/planning/` PRD 1.6.0 (283 requirements, 325 criteria), core data rules DBC (48 rules, 53 criteria) | draft, audited in step 4.2 |
+| Traceability | RTM 1.6.0: 331 rows, one test case each. **313 belong to version 1**, the others to a later version, 4 are on hold, 3 are replaced by newer rules | in use |
 | Features | `docs/planning/feature-inventory.html` (226, and 4 proposed) | in use |
 | Quality targets | `design/nfr/nfr-design.json` (34 records with check and level) | locked, provisional |
 | Security requirements | `design/security/security-design.json` (SEC-01 to SEC-20), `threat-model.json`, `risks.json` | locked, provisional |

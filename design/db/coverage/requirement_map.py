@@ -74,6 +74,7 @@ PRD = {
  "ES-1": "-UI", "ES-2": "-UI", "ES-3": "-UI", "ES-4": "-UI", "ES-5": "-UI", "AF-X1": "-UI",
  # Data Sources (CR-010): DS-01 seeded register · DS-02 excluded sites = absence · DS-03 merge by priority_rank · DS-04 cache_hours / retry · DS-05 minute_request_limit · DS-06 field_sources
  "DS-01": "DS:R", "DS-02": "-NOEXP", "DS-03": FETCH, "DS-04": "DS:RU FR:CU SS:C", "DS-05": "DS:R", "DS-06": "BI:CU SS:C", "DS-07": "DS:R",
+ "DS-08": "BI:R ICH:C", "DS-09": "BI:CU SS:C", "DS-10": "BI:CU BP:R WE:R", "DS-11": "ICH:C", "DS-12": "-PERF",
 }
 DBC = {
  "DBC-01": "IC:R BP:C WE:R HO:R", "DBC-02": "BP:RD MP:R", "DBC-03": "IC:R", "DBC-04": "AS:RU", "DBC-05": "AS:R", "DBC-06": "HO:C AS:R",

@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "1.5.3+top-bar-upgrade",
+ "version": "1.6.0-dev.1+storing-a-fetch",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -39,10 +39,10 @@
  },
  "totals": {
   "areas": 11,
-  "requirements": 278,
-  "acceptance_criteria": 320,
-  "test_cases": 278,
-  "bindings": 278,
+  "requirements": 283,
+  "acceptance_criteria": 325,
+  "test_cases": 283,
+  "bindings": 283,
   "prd_items": 19
  },
  "area_index": [
@@ -408,9 +408,14 @@
     "DS-04",
     "DS-05",
     "DS-06",
-    "DS-07"
+    "DS-07",
+    "DS-08",
+    "DS-09",
+    "DS-10",
+    "DS-11",
+    "DS-12"
    ],
-   "count": 7
+   "count": 12
   }
  ],
  "prd_items": [
@@ -6700,6 +6705,116 @@
    ]
   },
   {
+   "id": "DS-08",
+   "text": "When a website sends older ratings of an agency, the engine SHALL use them at the first Fetch to find the newest rating step of that agency.",
+   "category": "logic",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "docs/specs/FEAT-237.md FR-007 · AC-6 · the Developer, 2026-12-26",
+   "rationale": "a bond that was lowered before the first Fetch is seen as lowered",
+   "rationale_status": "confirmed by the owner (the Developer, 2026-12-26)",
+   "verification_method": "test",
+   "changed": "2026-12-26",
+   "acceptance_criteria": [
+    {
+     "given": "a bond that is not stored; a website sends CARE AA of 10 Mar 2026 and CARE A+ of 1 Dec 2026",
+     "when": "the first Fetch is stored",
+     "then": "the newest step of CARE is a downgrade from AA to A+, with the day 1 Dec 2026"
+    }
+   ]
+  },
+  {
+   "id": "DS-09",
+   "text": "When a website says that a bond has no end date, the engine SHALL store this apart from a maturity date that nobody knows.",
+   "category": "logic",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "docs/specs/FEAT-237.md FR-011 · AC-1 · the Developer, 2026-12-26, issue 523",
+   "rationale": "no end date and not known are two different things",
+   "rationale_status": "confirmed by the owner (the Developer, 2026-12-26)",
+   "verification_method": "test",
+   "changed": "2026-12-26",
+   "acceptance_criteria": [
+    {
+     "given": "one bond that a website calls perpetual and one bond without any maturity date in the answers",
+     "when": "both are fetched and stored",
+     "then": "the first holds the mark for no end date, the second does not, and both have an empty maturity date"
+    }
+   ]
+  },
+  {
+   "id": "DS-10",
+   "text": "A Fetch or a Sync SHALL never change, replace or remove a value that the owner typed.",
+   "category": "logic",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "docs/specs/FEAT-237.md FR-013 · AC-2, XC-3 · the Developer, 2026-12-26",
+   "rationale": "only the owner changes what the owner typed",
+   "rationale_status": "confirmed by the owner (the Developer, 2026-12-26)",
+   "verification_method": "test",
+   "changed": "2026-12-26",
+   "acceptance_criteria": [
+    {
+     "given": "a stored bond with own values, amounts, a broker and a note, and websites that send other values",
+     "when": "a Fetch or a Sync is stored",
+     "then": "every value the owner typed is the same as before, and the values of the websites are stored beside the own ones"
+    }
+   ]
+  },
+  {
+   "id": "DS-11",
+   "text": "When the rating of one agency changes two times on one day, the engine SHALL store each step as its own history row.",
+   "category": "logic",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "docs/specs/FEAT-237.md FR-014 · AC-6 · audit E35, 2026-12-26 (PROVISIONAL)",
+   "rationale": "two true steps never stop a Fetch and none is lost",
+   "rationale_status": "derived from the source",
+   "verification_method": "test",
+   "changed": "2026-12-26",
+   "acceptance_criteria": [
+    {
+     "given": "CARE AA is stored; two answers of one day name CARE AA- and then CARE A+",
+     "when": "the Fetch is stored, and then the same Fetch once more",
+     "then": "the history holds AA to AA- and AA- to A+ for that day, and the second time adds no row"
+    }
+   ]
+  },
+  {
+   "id": "DS-12",
+   "text": "Storing a Fetch SHALL take at most 300 ms at p95 with 500 bonds in the database.",
+   "category": "performance",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "docs/specs/FEAT-237.md XC-8 · the write budget of design/backend/inputs/inputs.json latency_budget",
+   "rationale": "the owner does not wait for the database",
+   "rationale_status": "derived from the source",
+   "verification_method": "test",
+   "changed": "2026-12-26",
+   "acceptance_criteria": [
+    {
+     "given": "500 bonds and 10,000 history rows on the reference phone",
+     "when": "20 Fetches with saved answers are stored",
+     "then": "the time from the last answer to the end of the transaction is at most 300 ms at p95"
+    }
+   ]
+  },
+  {
    "id": "AF-A12",
    "text": "Every button, icon button, field and switch SHALL have a spoken name for the screen reader (TalkBack), and the reading order SHALL follow the screen from top to bottom. The look does not change.",
    "category": "accessibility",
@@ -9257,6 +9372,51 @@
    "status": "planned"
   },
   {
+   "id": "TC-DS-08",
+   "title": "Older ratings count at the first Fetch (DS-08)",
+   "type": "logic",
+   "steps": "1. Given a bond that is not stored; a website sends CARE AA of 10 Mar 2026 and CARE A+ of 1 Dec 2026. 2. When the first Fetch is stored. Planned in FEAT-237 AC-6.",
+   "expected": "the newest step of CARE is a downgrade from AA to A+, with the day 1 Dec 2026",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DS-09",
+   "title": "No end date is not \"not known\" (DS-09)",
+   "type": "logic",
+   "steps": "1. Given one bond that a website calls perpetual and one bond without any maturity date in the answers. 2. When both are fetched and stored. Planned in FEAT-237 AC-1.",
+   "expected": "the first holds the mark for no end date, the second does not, and both have an empty maturity date",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DS-10",
+   "title": "A Fetch keeps what the owner typed (DS-10)",
+   "type": "logic",
+   "steps": "1. Given a stored bond with own values, amounts, a broker and a note, and websites that send other values. 2. When a Fetch or a Sync is stored. Planned in FEAT-237 AC-2, XC-3.",
+   "expected": "every value the owner typed is the same as before, and the values of the websites are stored beside the own ones",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DS-11",
+   "title": "Two steps on one day (DS-11)",
+   "type": "logic",
+   "steps": "1. Given CARE AA is stored; two answers of one day name CARE AA- and then CARE A+. 2. When the Fetch is stored, and then the same Fetch once more. Planned in FEAT-237 AC-6.",
+   "expected": "the history holds AA to AA- and AA- to A+ for that day, and the second time adds no row",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DS-12",
+   "title": "Time to store a Fetch (DS-12)",
+   "type": "performance",
+   "steps": "1. Given 500 bonds and 10,000 history rows on the reference phone. 2. When 20 Fetches with saved answers are stored. Planned in FEAT-237 XC-8.",
+   "expected": "the time from the last answer to the end of the transaction is at most 300 ms at p95",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
    "id": "TC-AF-A12",
    "title": "AF-A12 check",
    "type": "uat",
@@ -10665,6 +10825,31 @@
    "covers": "full"
   },
   {
+   "requirement_id": "DS-08",
+   "test_case_id": "TC-DS-08",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DS-09",
+   "test_case_id": "TC-DS-09",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DS-10",
+   "test_case_id": "TC-DS-10",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DS-11",
+   "test_case_id": "TC-DS-11",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DS-12",
+   "test_case_id": "TC-DS-12",
+   "covers": "full"
+  },
+  {
    "requirement_id": "AF-A12",
    "test_case_id": "TC-AF-A12",
    "covers": "full"
@@ -10769,6 +10954,10 @@
   {
    "date": "2026-12-25",
    "note": "The top bar upgrade (final design 6, locked by the Developer): AF-A1 to AF-A5, AF-A8 and AF-A10 rewritten; the pages name the new order search, sync, eye, bell. The red name for an alert that is not read comes with the alerts (FEAT-232)."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "FEAT-237 Fetch merge: DS-08 to DS-12 added (older ratings at the first Fetch, no end date, own values stay, two rating steps on one day, time to store a Fetch)."
   }
  ],
  "attribute_rules": {
