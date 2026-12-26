@@ -25,8 +25,9 @@ def put(*path):
 
 def swap(d):
     f = d["features"]
-    f[49], f[50] = f[50], f[49]
-    f[49]["seq"], f[50]["seq"] = 50, 51
+    i = next(n for n, x in enumerate(f) if not x["group"].startswith("MVP"))
+    f[i - 1], f[i] = f[i], f[i - 1]
+    f[i - 1]["seq"], f[i]["seq"] = i, i + 1
 
 
 def drop_row(d):

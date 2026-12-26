@@ -31,6 +31,7 @@ TODO = "✎"
 STATUSES = ["Draft-outline", "Draft", "In review", "Approved", "Verified", "Deprecated", "Superseded", "Retired"]
 MONEY_PAGES = {"Dashboard", "Portfolio", "Watchlist", "Goals"}
 SCREENLESS = {"Engine (no screen)", "App frame (contract)"}
+MIGRATES = {"FEAT-237", "FEAT-240"}
 
 
 def rows(path):
@@ -202,7 +203,7 @@ def outline(fid, src):
     else:
         L.append(f"- **Contract:** {NO_OP(c)}.")
     if tbs:
-        L.append("- **Database:** " + ", ".join(f"`{t}` {x}" for t, x in tbs) + "; all existing tables of the locked schema (`design/db/schema.sql`); migration: no.")
+        L.append("- **Database:** " + ", ".join(f"`{t}` {x}" for t, x in tbs) + "; all existing tables of the locked schema (`design/db/schema.sql`); migration: " + ("yes, §12." if fid in MIGRATES else "no."))
     else:
         L.append("- **Database:** none — the feature reads and writes no table.")
     if c and c.get("engine_job"):

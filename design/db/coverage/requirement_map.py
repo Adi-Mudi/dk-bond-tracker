@@ -86,7 +86,7 @@ DBC = {
  "DBC-43": "BP:D", "DBC-44": "AS:U",
  "DBC-H1": "-V11", "DBC-H2": "-V11", "DBC-H3": "-V11", "DBC-H4": "-V11",
 }
-# Features (docs/planning/feature-component-map.csv, FEAT-001..226; build order = feature order) → CRUD.
+# Features (docs/planning/feature-component-map.csv, FEAT-001..226 and FEAT-240; build order = feature order) → CRUD.
 FEAT = {
  1: TOPBAR, 2: "BP:R WE:R", 3: "WE:R AL:R", 6: "AL:R", 7: "AL:U", 9: FETCH, 10: "FR:R SS:R", 11: "BP:R WE:R HO:R BI:R IC:R",
  12: "BI:R IC:R", 13: "BI:R BP:C", 14: "BI:R", 15: "BI:R", 17: "BI:R", 18: "BP:C", 19: "BP:R", 20: "BP:C",
@@ -111,6 +111,7 @@ FEAT = {
  186: TOPBAR, 189: "BP:R HO:R GO:R", 192: "BP:R HO:R GO:R", 193: "BP:R HO:R GO:R", 194: "HO:R BI:R IC:R MP:R", 195: "BP:R BI:R",
  196: "GO:R BP:R", 197: "AS:R", 198: "BI:R", 199: "BI:R IC:R", 200: FETCH + " BP:C WE:C CL:C",
  205: TOPBAR, 208: "UC:RU", 209: "UC:R", 210: "UC:R FO:C", 212: "UC:R", 213: "UC:R", 214: "UC:U", 218: TOPBAR, 219: "FR:R", 220: "FR:R",
+ 240: "BI:R BP:RU CL:C",
 }
 # System and contract paths that are not page features (so every entity has a creator, S4-5.2).
 SYSTEM = {
@@ -119,7 +120,7 @@ SYSTEM = {
                        "AS:C IC:C BI:C GO:C BP:C WE:C HO:C MP:C AL:C"),
  "SYS-MIDNIGHT": ("midnight job: raw data clear + alert retention (DBC-14, DBC-36)", "JR:CRU SS:D AL:D FR:R"),
  "SYS-ALERT-RULES": ("engine alert rules: payout due/delayed, rating change, maturity, fetch failed", "AL:C HO:R MP:R BI:R FR:R"),
- "SYS-FETCH-MERGE": ("fetch merge: winner per field, history, dissenting rating (B10, DBC-41)", "SS:R BI:U IC:U ICH:C DS:R FR:U"),
+ "SYS-FETCH-MERGE": ("fetch merge: winner per field, history, dissenting rating (B10, DBC-41)", "SS:CRD BI:CU IC:CU ICH:C DS:R FR:CU"),
  "CON-sendFeedback": ("contract sendFeedback / retryFeedback (About › Feedback row)", "FO:CRUD"),
  "CON-checkUpdates": ("contract checkUpdates / dismissUpdate", "UC:RU"),
 }

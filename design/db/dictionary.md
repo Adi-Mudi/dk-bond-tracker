@@ -109,7 +109,7 @@ entity: Issuer Company
 - **Candidate keys:** {id} · {issuer_code}
 - **Functional dependencies** (from the keys and business rules in L3/L4; no other column determines another): {id} → every other column; {issuer_code} → every other column; company_name → normalised_name (generated column; register D1 in L3 §8)
 - **Retention:** permanent · end of retention: none (permanent) · deletion: never (trigger)
-- **Lineage:** created by FEAT-009 FEAT-021 FEAT-200 SYS-LEGACY-IMPORT; history level: audit columns (`coverage/entities.csv`, `crud-matrix.csv`)
+- **Lineage:** created by FEAT-009 FEAT-021 FEAT-200 SYS-LEGACY-IMPORT SYS-FETCH-MERGE; history level: audit columns (`coverage/entities.csv`, `crud-matrix.csv`)
 - **Indexes:** `ix_issuer_company_normalised_name` (normalised_name) · `pk_issuer_company (automatic)` (id, unique) · `uq_issuer_company_issuer_code` (issuer_code, unique)
 
 | Column | Meaning | Domain (logical) | Type (physical) | Required | NULL means | Key role | FK → parent (on delete / on update) | Default | Rule (CHECK) | Privacy | Normal form | Source element |
@@ -130,7 +130,7 @@ entity: Bond Instrument
 - **Candidate keys:** {id} · {isin}
 - **Functional dependencies** (from the keys and business rules in L3/L4; no other column determines another): {id} → every other column; {isin} → every other column
 - **Retention:** permanent · end of retention: none (permanent) · deletion: never (trigger)
-- **Lineage:** created by FEAT-009 FEAT-021 FEAT-200 SYS-LEGACY-IMPORT; history level: full row history (via instrument_change) (`coverage/entities.csv`, `crud-matrix.csv`)
+- **Lineage:** created by FEAT-009 FEAT-021 FEAT-200 SYS-LEGACY-IMPORT SYS-FETCH-MERGE; history level: full row history (via instrument_change) (`coverage/entities.csv`, `crud-matrix.csv`)
 - **Indexes:** `ix_bond_instrument_issuer_company_id` (issuer_company_id) · `pk_bond_instrument (automatic)` (id, unique) · `uq_bond_instrument_isin` (isin, unique)
 
 | Column | Meaning | Domain (logical) | Type (physical) | Required | NULL means | Key role | FK → parent (on delete / on update) | Default | Rule (CHECK) | Privacy | Normal form | Source element |
@@ -440,7 +440,7 @@ history: Change Log
 - **Candidate keys:** {id} · {bond_position_id, action_code, changed_field, logged_at}
 - **Functional dependencies** (from the keys and business rules in L3/L4; no other column determines another): {id} → every other column; {bond_position_id, action_code, changed_field, logged_at} → every other column
 - **Retention:** with its position · end of retention: delete — with its position (Remove) · deletion: hard delete only with its watching position (B6)
-- **Lineage:** created by FEAT-021 FEAT-033 FEAT-200; history level: event log (`coverage/entities.csv`, `crud-matrix.csv`)
+- **Lineage:** created by FEAT-021 FEAT-033 FEAT-200 FEAT-240; history level: event log (`coverage/entities.csv`, `crud-matrix.csv`)
 - **Indexes:** `pk_change_log (automatic)` (id, unique) · `uq_change_log_1` (bond_position_id, action_code, changed_field, logged_at, unique)
 
 | Column | Meaning | Domain (logical) | Type (physical) | Required | NULL means | Key role | FK → parent (on delete / on update) | Default | Rule (CHECK) | Privacy | Normal form | Source element |

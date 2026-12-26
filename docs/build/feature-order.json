@@ -1,8 +1,8 @@
 {
  "id": "feature-order",
- "version": "0.1.8+broker-with-suggested-names",
+ "version": "0.1.9-dev.1+watchlist-before-portfolio",
  "date": "2026-12-21",
- "rule": "MVP parts 1–10 first, in the approved order; then page by page; inside a page by Build Order of docs/planning/feature-component-map.csv. The next feature is the first one not done whose dependencies are done. Engine and shell features come before the pages, and are pulled earlier when an MVP part needs them. A feature marked Deferred in the inventory is deferred here and is skipped.",
+ "rule": "MVP parts 1–10 first, in the approved order; then page by page; inside a page by Build Order of docs/planning/feature-component-map.csv. The Watchlist is built before the Portfolio page: the Add Bond form (MVP-02 and MVP-03), then the ledger with its list, Remove and Move (MVP-04 to MVP-06); the Developer, 2026-12-26; proof in docs/reviews/watchlist-order/order-proof.json. Its features that need the Goals page, and the two of a later version, follow after Goals. The next feature is the first one not done whose dependencies are done. Engine and shell features come before the pages, and are pulled earlier when an MVP part needs them. A feature marked Deferred in the inventory is deferred here and is skipped.",
  "status_values": [
   "not started",
   "in build",
@@ -53,8 +53,8 @@
   }
  ],
  "counts": {
-  "mvp": 50,
-  "all": 235
+  "mvp": 78,
+  "all": 236
  },
  "features": [
   {
@@ -89,6 +89,16 @@
   },
   {
    "seq": 4,
+   "feature": "FEAT-008",
+   "name": "Hidden-on-open form",
+   "page": "Watchlist",
+   "group": "MVP-02",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "done"
+  },
+  {
+   "seq": 5,
    "feature": "FEAT-012",
    "name": "Identity fields (auto + locked ISIN)",
    "page": "Watchlist",
@@ -98,17 +108,17 @@
    "status": "done"
   },
   {
-   "seq": 5,
+   "seq": 6,
    "feature": "FEAT-013",
    "name": "Economics fields (auto / you enter)",
    "page": "Watchlist",
    "group": "MVP-02",
    "depends_on": "—",
    "release_slice": "v1",
-   "status": "in build"
+   "status": "done"
   },
   {
-   "seq": 6,
+   "seq": 7,
    "feature": "FEAT-014",
    "name": "Terms fields (auto)",
    "page": "Watchlist",
@@ -118,7 +128,7 @@
    "status": "done"
   },
   {
-   "seq": 7,
+   "seq": 8,
    "feature": "FEAT-015",
    "name": "Interest Credit Day",
    "page": "Watchlist",
@@ -128,7 +138,57 @@
    "status": "done"
   },
   {
-   "seq": 8,
+   "seq": 9,
+   "feature": "FEAT-016",
+   "name": "Default History (COMING SOON)",
+   "page": "Watchlist",
+   "group": "MVP-02",
+   "depends_on": "—",
+   "release_slice": "v1 (shown disabled as COMING SOON; the function comes later)",
+   "status": "done"
+  },
+  {
+   "seq": 10,
+   "feature": "FEAT-017",
+   "name": "Secured NCD + helper",
+   "page": "Watchlist",
+   "group": "MVP-02",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "done"
+  },
+  {
+   "seq": 11,
+   "feature": "FEAT-018",
+   "name": "Target fields (user)",
+   "page": "Watchlist",
+   "group": "MVP-02",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "done"
+  },
+  {
+   "seq": 12,
+   "feature": "FEAT-019",
+   "name": "Value per unit math",
+   "page": "Watchlist",
+   "group": "MVP-02",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "done"
+  },
+  {
+   "seq": 13,
+   "feature": "FEAT-020",
+   "name": "Broker typeahead",
+   "page": "Watchlist",
+   "group": "MVP-02",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "done"
+  },
+  {
+   "seq": 14,
    "feature": "FEAT-237",
    "name": "Fetch merge",
    "page": "Engine (no screen)",
@@ -138,7 +198,27 @@
    "status": "not started"
   },
   {
-   "seq": 9,
+   "seq": 15,
+   "feature": "FEAT-240",
+   "name": "Edit a fetched value",
+   "page": "Watchlist",
+   "group": "MVP-02",
+   "depends_on": "FEAT-009, FEAT-020, FEAT-237",
+   "release_slice": "v1",
+   "status": "not started"
+  },
+  {
+   "seq": 16,
+   "feature": "FEAT-021",
+   "name": "Source Note + Save + chips",
+   "page": "Watchlist",
+   "group": "MVP-02",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "not started"
+  },
+  {
+   "seq": 17,
    "feature": "FEAT-011",
    "name": "Duplicate-ISIN error banner",
    "page": "Watchlist",
@@ -148,9 +228,69 @@
    "status": "not started"
   },
   {
-   "seq": 10,
-   "feature": "FEAT-021",
-   "name": "Source Note + Save + chips",
+   "seq": 18,
+   "feature": "FEAT-042",
+   "name": "Error/offline + Retry (save/move/load)",
+   "page": "Watchlist",
+   "group": "MVP-03",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "not started"
+  },
+  {
+   "seq": 19,
+   "feature": "FEAT-046",
+   "name": "Back/Cancel with entry preservation",
+   "page": "Watchlist",
+   "group": "MVP-03",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "not started"
+  },
+  {
+   "seq": 20,
+   "feature": "FEAT-002",
+   "name": "Sticky tabs (ADD FORM  |  LEDGER)",
+   "page": "App shell (all pages)",
+   "group": "MVP-04",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "not started"
+  },
+  {
+   "seq": 21,
+   "feature": "FEAT-003",
+   "name": "Stat strip (WATCHING + ALERTS)",
+   "page": "App shell (all pages)",
+   "group": "MVP-04",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "not started"
+  },
+  {
+   "seq": 22,
+   "feature": "FEAT-004",
+   "name": "Bottom navigation (5 tabs)",
+   "page": "App shell (all pages)",
+   "group": "MVP-04",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "not started"
+  },
+  {
+   "seq": 23,
+   "feature": "FEAT-005",
+   "name": "FAB + (page-specific)",
+   "page": "App shell (all pages)",
+   "group": "MVP-04",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "not started"
+  },
+  {
+   "seq": 24,
+   "feature": "FEAT-038",
+   "name": "First-open defaults (LEDGER, zeros)",
    "page": "Watchlist",
    "group": "MVP-04",
    "depends_on": "—",
@@ -158,7 +298,17 @@
    "status": "not started"
   },
   {
-   "seq": 11,
+   "seq": 25,
+   "feature": "FEAT-039",
+   "name": "Empty state + Add first bond CTA",
+   "page": "Watchlist",
+   "group": "MVP-04",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "not started"
+  },
+  {
+   "seq": 26,
    "feature": "FEAT-022",
    "name": "Company-first merged card",
    "page": "Watchlist",
@@ -168,9 +318,9 @@
    "status": "not started"
   },
   {
-   "seq": 12,
-   "feature": "FEAT-024",
-   "name": "Header invested + counts",
+   "seq": 27,
+   "feature": "FEAT-023",
+   "name": "4-tier status pill",
    "page": "Watchlist",
    "group": "MVP-04",
    "depends_on": "—",
@@ -178,7 +328,7 @@
    "status": "not started"
   },
   {
-   "seq": 13,
+   "seq": 28,
    "feature": "FEAT-026",
    "name": "[WATCH] rows (Move + Details)",
    "page": "Watchlist",
@@ -188,9 +338,129 @@
    "status": "not started"
   },
   {
-   "seq": 14,
-   "feature": "FEAT-034",
-   "name": "4-step buried Remove",
+   "seq": 29,
+   "feature": "FEAT-025",
+   "name": "[HELD] rows",
+   "page": "Watchlist",
+   "group": "MVP-04",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "not started"
+  },
+  {
+   "seq": 30,
+   "feature": "FEAT-024",
+   "name": "Header invested + counts",
+   "page": "Watchlist",
+   "group": "MVP-04",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "not started"
+  },
+  {
+   "seq": 31,
+   "feature": "FEAT-045",
+   "name": "List ordering (4-tier sort)",
+   "page": "Watchlist",
+   "group": "MVP-04",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "not started"
+  },
+  {
+   "seq": 32,
+   "feature": "FEAT-041",
+   "name": "Ledger skeleton loading",
+   "page": "Watchlist",
+   "group": "MVP-04",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "not started"
+  },
+  {
+   "seq": 33,
+   "feature": "FEAT-044",
+   "name": "Load More (>100 rows)",
+   "page": "Watchlist",
+   "group": "MVP-04",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "not started"
+  },
+  {
+   "seq": 34,
+   "feature": "FEAT-043",
+   "name": "Scroll-to-top (TOP button)",
+   "page": "Watchlist",
+   "group": "MVP-04",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "not started"
+  },
+  {
+   "seq": 35,
+   "feature": "FEAT-029",
+   "name": "Browse NSDL Depository List",
+   "page": "Watchlist",
+   "group": "MVP-04",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "not started"
+  },
+  {
+   "seq": 36,
+   "feature": "FEAT-047",
+   "name": "Manual Sync",
+   "page": "Watchlist",
+   "group": "MVP-04",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "not started"
+  },
+  {
+   "seq": 37,
+   "feature": "FEAT-231",
+   "name": "Midnight job",
+   "page": "Engine (no screen)",
+   "group": "MVP-04",
+   "depends_on": "FEAT-236",
+   "release_slice": "v1",
+   "status": "not started"
+  },
+  {
+   "seq": 38,
+   "feature": "FEAT-232",
+   "name": "Alert rules",
+   "page": "Engine (no screen)",
+   "group": "MVP-04",
+   "depends_on": "FEAT-231, FEAT-237",
+   "release_slice": "v1",
+   "status": "not started"
+  },
+  {
+   "seq": 39,
+   "feature": "FEAT-006",
+   "name": "Rating Mismatch alert card",
+   "page": "Watchlist",
+   "group": "MVP-04",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "not started"
+  },
+  {
+   "seq": 40,
+   "feature": "FEAT-007",
+   "name": "Alert actions (Read / Dismiss)",
+   "page": "Watchlist",
+   "group": "MVP-04",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "not started"
+  },
+  {
+   "seq": 41,
+   "feature": "FEAT-035",
+   "name": "Overflow bottom-sheet actions",
    "page": "Watchlist",
    "group": "MVP-05",
    "depends_on": "—",
@@ -198,7 +468,7 @@
    "status": "not started"
   },
   {
-   "seq": 15,
+   "seq": 42,
    "feature": "FEAT-036",
    "name": "Type-ISIN + hold-2s guard",
    "page": "Watchlist",
@@ -208,7 +478,7 @@
    "status": "not started"
   },
   {
-   "seq": 16,
+   "seq": 43,
    "feature": "FEAT-037",
    "name": "Guarded note (held never deleted)",
    "page": "Watchlist",
@@ -218,7 +488,17 @@
    "status": "not started"
   },
   {
-   "seq": 17,
+   "seq": 44,
+   "feature": "FEAT-034",
+   "name": "4-step buried Remove",
+   "page": "Watchlist",
+   "group": "MVP-05",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "not started"
+  },
+  {
+   "seq": 45,
    "feature": "FEAT-030",
    "name": "Conversion form (4 inputs)",
    "page": "Watchlist",
@@ -228,7 +508,7 @@
    "status": "not started"
   },
   {
-   "seq": 18,
+   "seq": 46,
    "feature": "FEAT-033",
    "name": "Move to Portfolio question + broker note",
    "page": "Watchlist",
@@ -238,7 +518,7 @@
    "status": "not started"
   },
   {
-   "seq": 19,
+   "seq": 47,
    "feature": "FEAT-088",
    "name": "Filter chips + Showing caption",
    "page": "Portfolio",
@@ -248,7 +528,7 @@
    "status": "not started"
   },
   {
-   "seq": 20,
+   "seq": 48,
    "feature": "FEAT-089",
    "name": "Holding card anatomy",
    "page": "Portfolio",
@@ -258,7 +538,7 @@
    "status": "not started"
   },
   {
-   "seq": 21,
+   "seq": 49,
    "feature": "FEAT-090",
    "name": "Payout-block label logic",
    "page": "Portfolio",
@@ -268,7 +548,7 @@
    "status": "not started"
   },
   {
-   "seq": 22,
+   "seq": 50,
    "feature": "FEAT-091",
    "name": "Status pills (4 states)",
    "page": "Portfolio",
@@ -278,7 +558,7 @@
    "status": "not started"
   },
   {
-   "seq": 23,
+   "seq": 51,
    "feature": "FEAT-092",
    "name": "Card row order + date format",
    "page": "Portfolio",
@@ -288,7 +568,7 @@
    "status": "not started"
   },
   {
-   "seq": 24,
+   "seq": 52,
    "feature": "FEAT-093",
    "name": "Row tap → Bond Detail",
    "page": "Portfolio",
@@ -298,7 +578,7 @@
    "status": "not started"
   },
   {
-   "seq": 25,
+   "seq": 53,
    "feature": "FEAT-100",
    "name": "Push-nav to Bond Detail",
    "page": "Portfolio",
@@ -308,7 +588,7 @@
    "status": "not started"
   },
   {
-   "seq": 26,
+   "seq": 54,
    "feature": "FEAT-101",
    "name": "Returns overview",
    "page": "Portfolio",
@@ -318,7 +598,7 @@
    "status": "not started"
   },
   {
-   "seq": 27,
+   "seq": 55,
    "feature": "FEAT-102",
    "name": "Rating audit",
    "page": "Portfolio",
@@ -328,7 +608,7 @@
    "status": "not started"
   },
   {
-   "seq": 28,
+   "seq": 56,
    "feature": "FEAT-103",
    "name": "Instrument facts + Sync this bond",
    "page": "Portfolio",
@@ -338,7 +618,7 @@
    "status": "not started"
   },
   {
-   "seq": 29,
+   "seq": 57,
    "feature": "FEAT-104",
    "name": "Payments mini-ledger",
    "page": "Portfolio",
@@ -348,7 +628,7 @@
    "status": "not started"
   },
   {
-   "seq": 30,
+   "seq": 58,
    "feature": "FEAT-095",
    "name": "Cashflow matrix + CY selector",
    "page": "Portfolio",
@@ -358,7 +638,7 @@
    "status": "not started"
   },
   {
-   "seq": 31,
+   "seq": 59,
    "feature": "FEAT-096",
    "name": "Matrix cell states",
    "page": "Portfolio",
@@ -368,7 +648,7 @@
    "status": "not started"
   },
   {
-   "seq": 32,
+   "seq": 60,
    "feature": "FEAT-097",
    "name": "TOTAL INFLOW row",
    "page": "Portfolio",
@@ -378,7 +658,7 @@
    "status": "not started"
   },
   {
-   "seq": 33,
+   "seq": 61,
    "feature": "FEAT-098",
    "name": "Cell tap → Payment Edit",
    "page": "Portfolio",
@@ -388,7 +668,7 @@
    "status": "not started"
   },
   {
-   "seq": 34,
+   "seq": 62,
    "feature": "FEAT-099",
    "name": "Current-month-first columns",
    "page": "Portfolio",
@@ -398,7 +678,7 @@
    "status": "not started"
   },
   {
-   "seq": 35,
+   "seq": 63,
    "feature": "FEAT-105",
    "name": "Sheet open + cycle context",
    "page": "Portfolio",
@@ -408,7 +688,7 @@
    "status": "not started"
   },
   {
-   "seq": 36,
+   "seq": 64,
    "feature": "FEAT-106",
    "name": "Amount input",
    "page": "Portfolio",
@@ -418,7 +698,7 @@
    "status": "not started"
   },
   {
-   "seq": 37,
+   "seq": 65,
    "feature": "FEAT-107",
    "name": "TDS toggle (interest only)",
    "page": "Portfolio",
@@ -428,7 +708,7 @@
    "status": "not started"
   },
   {
-   "seq": 38,
+   "seq": 66,
    "feature": "FEAT-108",
    "name": "Payment type select",
    "page": "Portfolio",
@@ -438,7 +718,7 @@
    "status": "not started"
   },
   {
-   "seq": 39,
+   "seq": 67,
    "feature": "FEAT-109",
    "name": "Breakdown equation",
    "page": "Portfolio",
@@ -448,7 +728,7 @@
    "status": "not started"
   },
   {
-   "seq": 40,
+   "seq": 68,
    "feature": "FEAT-110",
    "name": "Credit date",
    "page": "Portfolio",
@@ -458,7 +738,7 @@
    "status": "not started"
   },
   {
-   "seq": 41,
+   "seq": 69,
    "feature": "FEAT-111",
    "name": "Remarks chips (required)",
    "page": "Portfolio",
@@ -468,7 +748,7 @@
    "status": "not started"
   },
   {
-   "seq": 42,
+   "seq": 70,
    "feature": "FEAT-112",
    "name": "Save payment question / Go back / Cancel",
    "page": "Portfolio",
@@ -478,7 +758,7 @@
    "status": "not started"
   },
   {
-   "seq": 43,
+   "seq": 71,
    "feature": "FEAT-113",
    "name": "Exit handling",
    "page": "Portfolio",
@@ -488,7 +768,7 @@
    "status": "not started"
   },
   {
-   "seq": 44,
+   "seq": 72,
    "feature": "FEAT-124",
    "name": "KPI pair (Outstanding + Next Payout)",
    "page": "Dashboard",
@@ -498,7 +778,7 @@
    "status": "not started"
   },
   {
-   "seq": 45,
+   "seq": 73,
    "feature": "FEAT-125",
    "name": "Status filter chips with counts",
    "page": "Dashboard",
@@ -508,7 +788,7 @@
    "status": "not started"
   },
   {
-   "seq": 46,
+   "seq": 74,
    "feature": "FEAT-126",
    "name": "On-going summary bar",
    "page": "Dashboard",
@@ -518,7 +798,7 @@
    "status": "not started"
   },
   {
-   "seq": 47,
+   "seq": 75,
    "feature": "FEAT-127",
    "name": "Holding card anatomy",
    "page": "Dashboard",
@@ -528,7 +808,7 @@
    "status": "not started"
   },
   {
-   "seq": 48,
+   "seq": 76,
    "feature": "FEAT-128",
    "name": "4-tier status pill states",
    "page": "Dashboard",
@@ -538,7 +818,7 @@
    "status": "not started"
   },
   {
-   "seq": 49,
+   "seq": 77,
    "feature": "FEAT-129",
    "name": "Status priority ordering",
    "page": "Dashboard",
@@ -548,7 +828,7 @@
    "status": "not started"
   },
   {
-   "seq": 50,
+   "seq": 78,
    "feature": "FEAT-130",
    "name": "Card tap → Holding Detail",
    "page": "Dashboard",
@@ -558,7 +838,7 @@
    "status": "not started"
   },
   {
-   "seq": 51,
+   "seq": 79,
    "feature": "FEAT-001",
    "name": "Top app bar",
    "page": "App shell (all pages)",
@@ -568,47 +848,7 @@
    "status": "done"
   },
   {
-   "seq": 52,
-   "feature": "FEAT-002",
-   "name": "Sticky tabs (ADD FORM  |  LEDGER)",
-   "page": "App shell (all pages)",
-   "group": "App shell (all pages)",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "not started"
-  },
-  {
-   "seq": 53,
-   "feature": "FEAT-003",
-   "name": "Stat strip (WATCHING + ALERTS)",
-   "page": "App shell (all pages)",
-   "group": "App shell (all pages)",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "not started"
-  },
-  {
-   "seq": 54,
-   "feature": "FEAT-004",
-   "name": "Bottom navigation (5 tabs)",
-   "page": "App shell (all pages)",
-   "group": "App shell (all pages)",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "not started"
-  },
-  {
-   "seq": 55,
-   "feature": "FEAT-005",
-   "name": "FAB + (page-specific)",
-   "page": "App shell (all pages)",
-   "group": "App shell (all pages)",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "not started"
-  },
-  {
-   "seq": 56,
+   "seq": 80,
    "feature": "FEAT-218",
    "name": "Top-bar order (Search → Sync → eye → bell)",
    "page": "App frame (contract)",
@@ -618,7 +858,7 @@
    "status": "done"
   },
   {
-   "seq": 57,
+   "seq": 81,
    "feature": "FEAT-219",
    "name": "Sync age as a sign on the icon",
    "page": "App frame (contract)",
@@ -628,7 +868,7 @@
    "status": "not started"
   },
   {
-   "seq": 58,
+   "seq": 82,
    "feature": "FEAT-220",
    "name": "Sync failure red state (until next success)",
    "page": "App frame (contract)",
@@ -638,7 +878,7 @@
    "status": "not started"
   },
   {
-   "seq": 59,
+   "seq": 83,
    "feature": "FEAT-221",
    "name": "Nordic FAB accent #28595B (was #2456E6)",
    "page": "App frame (contract)",
@@ -648,27 +888,7 @@
    "status": "not started"
   },
   {
-   "seq": 60,
-   "feature": "FEAT-231",
-   "name": "Midnight job",
-   "page": "Engine (no screen)",
-   "group": "Engine (no screen)",
-   "depends_on": "FEAT-236",
-   "release_slice": "v1",
-   "status": "not started"
-  },
-  {
-   "seq": 61,
-   "feature": "FEAT-232",
-   "name": "Alert rules",
-   "page": "Engine (no screen)",
-   "group": "Engine (no screen)",
-   "depends_on": "FEAT-231, FEAT-237",
-   "release_slice": "v1",
-   "status": "not started"
-  },
-  {
-   "seq": 62,
+   "seq": 84,
    "feature": "FEAT-233",
    "name": "Alert e-mail copy",
    "page": "Engine (no screen)",
@@ -678,7 +898,7 @@
    "status": "not started"
   },
   {
-   "seq": 63,
+   "seq": 85,
    "feature": "FEAT-234",
    "name": "Daily update check",
    "page": "Engine (no screen)",
@@ -688,7 +908,7 @@
    "status": "not started"
   },
   {
-   "seq": 64,
+   "seq": 86,
    "feature": "FEAT-235",
    "name": "Feedback resend",
    "page": "Engine (no screen)",
@@ -698,7 +918,7 @@
    "status": "not started"
   },
   {
-   "seq": 65,
+   "seq": 87,
    "feature": "FEAT-238",
    "name": "Auto-fetch on the owner's setting",
    "page": "Engine (no screen)",
@@ -708,7 +928,7 @@
    "status": "deferred"
   },
   {
-   "seq": 66,
+   "seq": 88,
    "feature": "FEAT-239",
    "name": "Watchlist auto-expiry",
    "page": "Engine (no screen)",
@@ -718,7 +938,7 @@
    "status": "deferred"
   },
   {
-   "seq": 67,
+   "seq": 89,
    "feature": "FEAT-222",
    "name": "Universal elements contract (E1–E22)",
    "page": "Essentials",
@@ -728,7 +948,7 @@
    "status": "not started"
   },
   {
-   "seq": 68,
+   "seq": 90,
    "feature": "FEAT-223",
    "name": "Shared component kit (40-type registry)",
    "page": "Essentials",
@@ -738,7 +958,7 @@
    "status": "not started"
   },
   {
-   "seq": 69,
+   "seq": 91,
    "feature": "FEAT-224",
    "name": "Elements gallery specimens",
    "page": "Essentials",
@@ -748,7 +968,7 @@
    "status": "not started"
   },
   {
-   "seq": 70,
+   "seq": 92,
    "feature": "FEAT-225",
    "name": "Components reuse map (shared vs page-specific)",
    "page": "Essentials",
@@ -758,7 +978,7 @@
    "status": "not started"
   },
   {
-   "seq": 71,
+   "seq": 93,
    "feature": "FEAT-226",
    "name": "Design-system attachment (DS binding)",
    "page": "Essentials",
@@ -768,267 +988,7 @@
    "status": "not started"
   },
   {
-   "seq": 72,
-   "feature": "FEAT-006",
-   "name": "Rating Mismatch alert card",
-   "page": "Watchlist",
-   "group": "Watchlist",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "not started"
-  },
-  {
-   "seq": 73,
-   "feature": "FEAT-007",
-   "name": "Alert actions (Read / Dismiss)",
-   "page": "Watchlist",
-   "group": "Watchlist",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "not started"
-  },
-  {
-   "seq": 74,
-   "feature": "FEAT-008",
-   "name": "Hidden-on-open form",
-   "page": "Watchlist",
-   "group": "Watchlist",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "done"
-  },
-  {
-   "seq": 75,
-   "feature": "FEAT-016",
-   "name": "Default History (COMING SOON)",
-   "page": "Watchlist",
-   "group": "Watchlist",
-   "depends_on": "—",
-   "release_slice": "v1 (shown disabled as COMING SOON; the function comes later)",
-   "status": "in build"
-  },
-  {
-   "seq": 76,
-   "feature": "FEAT-017",
-   "name": "Secured NCD + helper",
-   "page": "Watchlist",
-   "group": "Watchlist",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "done"
-  },
-  {
-   "seq": 77,
-   "feature": "FEAT-018",
-   "name": "Target fields (user)",
-   "page": "Watchlist",
-   "group": "Watchlist",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "in build"
-  },
-  {
-   "seq": 78,
-   "feature": "FEAT-019",
-   "name": "Value per unit math",
-   "page": "Watchlist",
-   "group": "Watchlist",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "in build"
-  },
-  {
-   "seq": 79,
-   "feature": "FEAT-020",
-   "name": "Broker typeahead",
-   "page": "Watchlist",
-   "group": "Watchlist",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "in build"
-  },
-  {
-   "seq": 80,
-   "feature": "FEAT-023",
-   "name": "4-tier status pill",
-   "page": "Watchlist",
-   "group": "Watchlist",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "not started"
-  },
-  {
-   "seq": 81,
-   "feature": "FEAT-025",
-   "name": "[HELD] rows",
-   "page": "Watchlist",
-   "group": "Watchlist",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "not started"
-  },
-  {
-   "seq": 82,
-   "feature": "FEAT-027",
-   "name": "Multi-broker compare card",
-   "page": "Watchlist",
-   "group": "Watchlist",
-   "depends_on": "—",
-   "release_slice": "later version (WL-D6, WL-D7; FE-S-17)",
-   "status": "not started"
-  },
-  {
-   "seq": 83,
-   "feature": "FEAT-028",
-   "name": "Buy-step line",
-   "page": "Watchlist",
-   "group": "Watchlist",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "not started"
-  },
-  {
-   "seq": 84,
-   "feature": "FEAT-029",
-   "name": "Browse NSDL Depository List",
-   "page": "Watchlist",
-   "group": "Watchlist",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "not started"
-  },
-  {
-   "seq": 85,
-   "feature": "FEAT-031",
-   "name": "Link to Goal",
-   "page": "Watchlist",
-   "group": "Watchlist",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "not started"
-  },
-  {
-   "seq": 86,
-   "feature": "FEAT-032",
-   "name": "Update-goals detour",
-   "page": "Watchlist",
-   "group": "Watchlist",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "not started"
-  },
-  {
-   "seq": 87,
-   "feature": "FEAT-035",
-   "name": "Overflow bottom-sheet actions",
-   "page": "Watchlist",
-   "group": "Watchlist",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "not started"
-  },
-  {
-   "seq": 88,
-   "feature": "FEAT-038",
-   "name": "First-open defaults (LEDGER, zeros)",
-   "page": "Watchlist",
-   "group": "Watchlist",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "not started"
-  },
-  {
-   "seq": 89,
-   "feature": "FEAT-039",
-   "name": "Empty state + Add first bond CTA",
-   "page": "Watchlist",
-   "group": "Watchlist",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "not started"
-  },
-  {
-   "seq": 90,
-   "feature": "FEAT-040",
-   "name": "FAB page semantics",
-   "page": "Watchlist",
-   "group": "Watchlist",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "not started"
-  },
-  {
-   "seq": 91,
-   "feature": "FEAT-041",
-   "name": "Ledger skeleton loading",
-   "page": "Watchlist",
-   "group": "Watchlist",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "not started"
-  },
-  {
-   "seq": 92,
-   "feature": "FEAT-042",
-   "name": "Error/offline + Retry (save/move/load)",
-   "page": "Watchlist",
-   "group": "Watchlist",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "not started"
-  },
-  {
-   "seq": 93,
-   "feature": "FEAT-043",
-   "name": "Scroll-to-top (TOP button)",
-   "page": "Watchlist",
-   "group": "Watchlist",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "not started"
-  },
-  {
    "seq": 94,
-   "feature": "FEAT-044",
-   "name": "Load More (>100 rows)",
-   "page": "Watchlist",
-   "group": "Watchlist",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "not started"
-  },
-  {
-   "seq": 95,
-   "feature": "FEAT-045",
-   "name": "List ordering (4-tier sort)",
-   "page": "Watchlist",
-   "group": "Watchlist",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "not started"
-  },
-  {
-   "seq": 96,
-   "feature": "FEAT-046",
-   "name": "Back/Cancel with entry preservation",
-   "page": "Watchlist",
-   "group": "Watchlist",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "not started"
-  },
-  {
-   "seq": 97,
-   "feature": "FEAT-047",
-   "name": "Manual Sync",
-   "page": "Watchlist",
-   "group": "Watchlist",
-   "depends_on": "—",
-   "release_slice": "v1",
-   "status": "not started"
-  },
-  {
-   "seq": 98,
    "feature": "FEAT-084",
    "name": "Top app bar",
    "page": "Portfolio",
@@ -1038,7 +998,7 @@
    "status": "retired"
   },
   {
-   "seq": 99,
+   "seq": 95,
    "feature": "FEAT-085",
    "name": "HOLDINGS  |  PAYOUT DETAILS tabs",
    "page": "Portfolio",
@@ -1048,7 +1008,7 @@
    "status": "not started"
   },
   {
-   "seq": 100,
+   "seq": 96,
    "feature": "FEAT-086",
    "name": "Bottom nav + FAB + board scroll buttons",
    "page": "Portfolio",
@@ -1058,7 +1018,7 @@
    "status": "not started"
   },
   {
-   "seq": 101,
+   "seq": 97,
    "feature": "FEAT-087",
    "name": "Manual Sync",
    "page": "Portfolio",
@@ -1068,7 +1028,7 @@
    "status": "not started"
   },
   {
-   "seq": 102,
+   "seq": 98,
    "feature": "FEAT-094",
    "name": "Locked roster (8 cards)",
    "page": "Portfolio",
@@ -1078,7 +1038,7 @@
    "status": "not started"
   },
   {
-   "seq": 103,
+   "seq": 99,
    "feature": "FEAT-114",
    "name": "Depository fetch interface",
    "page": "Portfolio",
@@ -1088,7 +1048,7 @@
    "status": "not started"
   },
   {
-   "seq": 104,
+   "seq": 100,
    "feature": "FEAT-115",
    "name": "Repository write path",
    "page": "Portfolio",
@@ -1098,7 +1058,7 @@
    "status": "not started"
   },
   {
-   "seq": 105,
+   "seq": 101,
    "feature": "FEAT-116",
    "name": "Response time ≤1s",
    "page": "Portfolio",
@@ -1108,7 +1068,7 @@
    "status": "not started"
   },
   {
-   "seq": 106,
+   "seq": 102,
    "feature": "FEAT-117",
    "name": "₹ / date / grouping rules",
    "page": "Portfolio",
@@ -1118,7 +1078,7 @@
    "status": "not started"
   },
   {
-   "seq": 107,
+   "seq": 103,
    "feature": "FEAT-118",
    "name": "Local-first + no double-post",
    "page": "Portfolio",
@@ -1128,7 +1088,7 @@
    "status": "not started"
   },
   {
-   "seq": 108,
+   "seq": 104,
    "feature": "FEAT-119",
    "name": "Scope assumptions",
    "page": "Portfolio",
@@ -1138,7 +1098,7 @@
    "status": "not started"
   },
   {
-   "seq": 109,
+   "seq": 105,
    "feature": "FEAT-120",
    "name": "Top app bar",
    "page": "Dashboard",
@@ -1148,7 +1108,7 @@
    "status": "retired"
   },
   {
-   "seq": 110,
+   "seq": 106,
    "feature": "FEAT-121",
    "name": "Two top tabs (Dashboard  |  Returns History)",
    "page": "Dashboard",
@@ -1158,7 +1118,7 @@
    "status": "not started"
   },
   {
-   "seq": 111,
+   "seq": 107,
    "feature": "FEAT-122",
    "name": "Bottom nav (5 tabs) + FAB",
    "page": "Dashboard",
@@ -1168,7 +1128,7 @@
    "status": "not started"
   },
   {
-   "seq": 112,
+   "seq": 108,
    "feature": "FEAT-123",
    "name": "Manual Sync",
    "page": "Dashboard",
@@ -1178,7 +1138,7 @@
    "status": "not started"
   },
   {
-   "seq": 113,
+   "seq": 109,
    "feature": "FEAT-131",
    "name": "Ledger  |  Cashflow sub-tabs",
    "page": "Dashboard",
@@ -1188,7 +1148,7 @@
    "status": "not started"
   },
   {
-   "seq": 114,
+   "seq": 110,
    "feature": "FEAT-132",
    "name": "Returns KPI pair (Total Received + TDS Deducted)",
    "page": "Dashboard",
@@ -1198,7 +1158,7 @@
    "status": "not started"
   },
   {
-   "seq": 115,
+   "seq": 111,
    "feature": "FEAT-133",
    "name": "FY ledger header + Filter (no export — NO-EXPORT ruling)",
    "page": "Dashboard",
@@ -1208,7 +1168,7 @@
    "status": "not started"
   },
   {
-   "seq": 116,
+   "seq": 112,
    "feature": "FEAT-134",
    "name": "Monthly consolidated ledger row (no company names)",
    "page": "Dashboard",
@@ -1218,7 +1178,7 @@
    "status": "not started"
   },
   {
-   "seq": 117,
+   "seq": 113,
    "feature": "FEAT-135",
    "name": "Due/Paid month status chip",
    "page": "Dashboard",
@@ -1228,7 +1188,7 @@
    "status": "not started"
   },
   {
-   "seq": 118,
+   "seq": 114,
    "feature": "FEAT-136",
    "name": "Chronological month ordering",
    "page": "Dashboard",
@@ -1238,7 +1198,7 @@
    "status": "not started"
   },
   {
-   "seq": 119,
+   "seq": 115,
    "feature": "FEAT-137",
    "name": "Cashflow Rhythm card",
    "page": "Dashboard",
@@ -1248,7 +1208,7 @@
    "status": "not started"
   },
   {
-   "seq": 120,
+   "seq": 116,
    "feature": "FEAT-138",
    "name": "Month chip selector",
    "page": "Dashboard",
@@ -1258,7 +1218,7 @@
    "status": "not started"
   },
   {
-   "seq": 121,
+   "seq": 117,
    "feature": "FEAT-139",
    "name": "Month summary row (payouts, inflow, TDS)",
    "page": "Dashboard",
@@ -1268,7 +1228,7 @@
    "status": "not started"
   },
   {
-   "seq": 122,
+   "seq": 118,
    "feature": "FEAT-140",
    "name": "Payout row (date + company + status + amount)",
    "page": "Dashboard",
@@ -1278,7 +1238,7 @@
    "status": "not started"
   },
   {
-   "seq": 123,
+   "seq": 119,
    "feature": "FEAT-141",
    "name": "View Complete Schedule link",
    "page": "Dashboard",
@@ -1288,7 +1248,7 @@
    "status": "not started"
   },
   {
-   "seq": 124,
+   "seq": 120,
    "feature": "FEAT-142",
    "name": "Detail top bar (back + title + overflow)",
    "page": "Dashboard",
@@ -1298,7 +1258,7 @@
    "status": "not started"
   },
   {
-   "seq": 125,
+   "seq": 121,
    "feature": "FEAT-143",
    "name": "Holding header (name + pill + ISIN/type/rating)",
    "page": "Dashboard",
@@ -1308,7 +1268,7 @@
    "status": "not started"
   },
   {
-   "seq": 126,
+   "seq": 122,
    "feature": "FEAT-144",
    "name": "Detail KPI pair (Invested + Next Payout)",
    "page": "Dashboard",
@@ -1318,7 +1278,7 @@
    "status": "not started"
   },
   {
-   "seq": 127,
+   "seq": 123,
    "feature": "FEAT-145",
    "name": "Interest received section (total + last 3 months)",
    "page": "Dashboard",
@@ -1328,7 +1288,7 @@
    "status": "not started"
   },
   {
-   "seq": 128,
+   "seq": 124,
    "feature": "FEAT-146",
    "name": "Detail actions (View Returns History / Back to Dashboard)",
    "page": "Dashboard",
@@ -1338,7 +1298,7 @@
    "status": "not started"
   },
   {
-   "seq": 129,
+   "seq": 125,
    "feature": "FEAT-147",
    "name": "Back navigation semantics",
    "page": "Dashboard",
@@ -1348,7 +1308,7 @@
    "status": "not started"
   },
   {
-   "seq": 130,
+   "seq": 126,
    "feature": "FEAT-148",
    "name": "Nordic Mist Light theme only",
    "page": "Dashboard",
@@ -1358,7 +1318,7 @@
    "status": "not started"
   },
   {
-   "seq": 131,
+   "seq": 127,
    "feature": "FEAT-149",
    "name": "412dp single-column layout standard",
    "page": "Dashboard",
@@ -1368,7 +1328,7 @@
    "status": "not started"
   },
   {
-   "seq": 132,
+   "seq": 128,
    "feature": "FEAT-150",
    "name": "Constant card placement across windows",
    "page": "Dashboard",
@@ -1378,7 +1338,7 @@
    "status": "not started"
   },
   {
-   "seq": 133,
+   "seq": 129,
    "feature": "FEAT-048",
    "name": "Bottom-nav destination",
    "page": "Goals",
@@ -1388,7 +1348,7 @@
    "status": "not started"
   },
   {
-   "seq": 134,
+   "seq": 130,
    "feature": "FEAT-049",
    "name": "GOALS / FORM segmented tabs",
    "page": "Goals",
@@ -1398,7 +1358,7 @@
    "status": "not started"
   },
   {
-   "seq": 135,
+   "seq": 131,
    "feature": "FEAT-050",
    "name": "FAB + (create)",
    "page": "Goals",
@@ -1408,7 +1368,7 @@
    "status": "not started"
   },
   {
-   "seq": 136,
+   "seq": 132,
    "feature": "FEAT-051",
    "name": "App bar",
    "page": "Goals",
@@ -1418,7 +1378,7 @@
    "status": "not started"
   },
   {
-   "seq": 137,
+   "seq": 133,
    "feature": "FEAT-052",
    "name": "Empty-first state",
    "page": "Goals",
@@ -1428,7 +1388,7 @@
    "status": "not started"
   },
   {
-   "seq": 138,
+   "seq": 134,
    "feature": "FEAT-053",
    "name": "Goal detail navigation",
    "page": "Goals",
@@ -1438,7 +1398,7 @@
    "status": "not started"
   },
   {
-   "seq": 139,
+   "seq": 135,
    "feature": "FEAT-054",
    "name": "Goal card",
    "page": "Goals",
@@ -1448,7 +1408,7 @@
    "status": "not started"
   },
   {
-   "seq": 140,
+   "seq": 136,
    "feature": "FEAT-055",
    "name": "Months signal (one only)",
    "page": "Goals",
@@ -1458,7 +1418,7 @@
    "status": "not started"
   },
   {
-   "seq": 141,
+   "seq": 137,
    "feature": "FEAT-056",
    "name": "Status pill (4-tier)",
    "page": "Goals",
@@ -1468,7 +1428,7 @@
    "status": "not started"
   },
   {
-   "seq": 142,
+   "seq": 138,
    "feature": "FEAT-057",
    "name": "Progress rail",
    "page": "Goals",
@@ -1478,7 +1438,7 @@
    "status": "not started"
   },
   {
-   "seq": 143,
+   "seq": 139,
    "feature": "FEAT-058",
    "name": "Pace line",
    "page": "Goals",
@@ -1488,7 +1448,7 @@
    "status": "not started"
   },
   {
-   "seq": 144,
+   "seq": 140,
    "feature": "FEAT-059",
    "name": "Skeleton loading",
    "page": "Goals",
@@ -1498,7 +1458,7 @@
    "status": "not started"
   },
   {
-   "seq": 145,
+   "seq": 141,
    "feature": "FEAT-060",
    "name": "Four inputs only",
    "page": "Goals",
@@ -1508,7 +1468,7 @@
    "status": "not started"
   },
   {
-   "seq": 146,
+   "seq": 142,
    "feature": "FEAT-061",
    "name": "Auto total months",
    "page": "Goals",
@@ -1518,7 +1478,7 @@
    "status": "not started"
   },
   {
-   "seq": 147,
+   "seq": 143,
    "feature": "FEAT-062",
    "name": "Auto target amount",
    "page": "Goals",
@@ -1528,7 +1488,7 @@
    "status": "not started"
   },
   {
-   "seq": 148,
+   "seq": 144,
    "feature": "FEAT-063",
    "name": "Save goal",
    "page": "Goals",
@@ -1538,7 +1498,7 @@
    "status": "not started"
   },
   {
-   "seq": 149,
+   "seq": 145,
    "feature": "FEAT-064",
    "name": "Overflow menu",
    "page": "Goals",
@@ -1548,7 +1508,7 @@
    "status": "not started"
   },
   {
-   "seq": 150,
+   "seq": 146,
    "feature": "FEAT-065",
    "name": "Saved so far + rail",
    "page": "Goals",
@@ -1558,7 +1518,7 @@
    "status": "not started"
   },
   {
-   "seq": 151,
+   "seq": 147,
    "feature": "FEAT-066",
    "name": "Month by month rows",
    "page": "Goals",
@@ -1568,7 +1528,7 @@
    "status": "not started"
   },
   {
-   "seq": 152,
+   "seq": 148,
    "feature": "FEAT-067",
    "name": "Auto invested column",
    "page": "Goals",
@@ -1578,7 +1538,7 @@
    "status": "not started"
   },
   {
-   "seq": 153,
+   "seq": 149,
    "feature": "FEAT-068",
    "name": "Auto returns column",
    "page": "Goals",
@@ -1588,7 +1548,7 @@
    "status": "not started"
   },
   {
-   "seq": 154,
+   "seq": 150,
    "feature": "FEAT-069",
    "name": "Linked bonds (with links)",
    "page": "Goals",
@@ -1598,7 +1558,7 @@
    "status": "not started"
   },
   {
-   "seq": 155,
+   "seq": 151,
    "feature": "FEAT-070",
    "name": "Archive only lifecycle",
    "page": "Goals",
@@ -1608,7 +1568,7 @@
    "status": "not started"
   },
   {
-   "seq": 156,
+   "seq": 152,
    "feature": "FEAT-071",
    "name": "Auto tracking source (rule)",
    "page": "Goals",
@@ -1618,7 +1578,7 @@
    "status": "not started"
   },
   {
-   "seq": 157,
+   "seq": 153,
    "feature": "FEAT-072",
    "name": "Monthly → target exclusivity (rule)",
    "page": "Goals",
@@ -1628,7 +1588,7 @@
    "status": "not started"
   },
   {
-   "seq": 158,
+   "seq": 154,
    "feature": "FEAT-073",
    "name": "Psychology rules (rule)",
    "page": "Goals",
@@ -1638,7 +1598,7 @@
    "status": "not started"
   },
   {
-   "seq": 159,
+   "seq": 155,
    "feature": "FEAT-074",
    "name": "Edit goal",
    "page": "Goals",
@@ -1648,7 +1608,7 @@
    "status": "not started"
   },
   {
-   "seq": 160,
+   "seq": 156,
    "feature": "FEAT-075",
    "name": "Detail missed-signal banner",
    "page": "Goals",
@@ -1658,7 +1618,7 @@
    "status": "not started"
   },
   {
-   "seq": 161,
+   "seq": 157,
    "feature": "FEAT-076",
    "name": "Back navigation (form & detail)",
    "page": "Goals",
@@ -1668,7 +1628,7 @@
    "status": "not started"
   },
   {
-   "seq": 162,
+   "seq": 158,
    "feature": "FEAT-077",
    "name": "Static accent totals row",
    "page": "Goals",
@@ -1678,7 +1638,7 @@
    "status": "not started"
   },
   {
-   "seq": 163,
+   "seq": 159,
    "feature": "FEAT-078",
    "name": "Error / offline / save-failure + retry",
    "page": "Goals",
@@ -1688,7 +1648,7 @@
    "status": "not started"
   },
   {
-   "seq": 164,
+   "seq": 160,
    "feature": "FEAT-079",
    "name": "Empty linked-bonds state",
    "page": "Goals",
@@ -1698,7 +1658,7 @@
    "status": "not started"
   },
   {
-   "seq": 165,
+   "seq": 161,
    "feature": "FEAT-080",
    "name": "Manual Sync",
    "page": "Goals",
@@ -1708,7 +1668,7 @@
    "status": "not started"
   },
   {
-   "seq": 166,
+   "seq": 162,
    "feature": "FEAT-081",
    "name": "List ordering (status sort)",
    "page": "Goals",
@@ -1718,7 +1678,7 @@
    "status": "not started"
   },
   {
-   "seq": 167,
+   "seq": 163,
    "feature": "FEAT-082",
    "name": "Scroll-to-top",
    "page": "Goals",
@@ -1728,7 +1688,7 @@
    "status": "not started"
   },
   {
-   "seq": 168,
+   "seq": 164,
    "feature": "FEAT-083",
    "name": "Archived / Completed visibility",
    "page": "Goals",
@@ -1738,7 +1698,57 @@
    "status": "not started"
   },
   {
+   "seq": 165,
+   "feature": "FEAT-031",
+   "name": "Link to Goal",
+   "page": "Watchlist",
+   "group": "Watchlist",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "not started"
+  },
+  {
+   "seq": 166,
+   "feature": "FEAT-032",
+   "name": "Update-goals detour",
+   "page": "Watchlist",
+   "group": "Watchlist",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "not started"
+  },
+  {
+   "seq": 167,
+   "feature": "FEAT-040",
+   "name": "FAB page semantics",
+   "page": "Watchlist",
+   "group": "Watchlist",
+   "depends_on": "—",
+   "release_slice": "v1",
+   "status": "not started"
+  },
+  {
+   "seq": 168,
+   "feature": "FEAT-027",
+   "name": "Multi-broker compare card",
+   "page": "Watchlist",
+   "group": "Watchlist",
+   "depends_on": "—",
+   "release_slice": "later version (WL-D6, WL-D7; FE-S-17)",
+   "status": "not started"
+  },
+  {
    "seq": 169,
+   "feature": "FEAT-028",
+   "name": "Buy-step line",
+   "page": "Watchlist",
+   "group": "Watchlist",
+   "depends_on": "—",
+   "release_slice": "later version (WL-D6, WL-D7; FE-S-17)",
+   "status": "not started"
+  },
+  {
+   "seq": 170,
    "feature": "FEAT-170",
    "name": "Top bar (search + sync + eye + bell badge)",
    "page": "Alerts",
@@ -1748,7 +1758,7 @@
    "status": "not started"
   },
   {
-   "seq": 170,
+   "seq": 171,
    "feature": "FEAT-171",
    "name": "Bottom nav destination + detail back bar",
    "page": "Alerts",
@@ -1758,7 +1768,7 @@
    "status": "not started"
   },
   {
-   "seq": 171,
+   "seq": 172,
    "feature": "FEAT-183",
    "name": "Nordic Mist Light only (no theme picker)",
    "page": "Alerts",
@@ -1768,7 +1778,7 @@
    "status": "not started"
   },
   {
-   "seq": 172,
+   "seq": 173,
    "feature": "FEAT-184",
    "name": "Rating Mismatch rename + upgrade=good/downgrade=danger",
    "page": "Alerts",
@@ -1778,7 +1788,7 @@
    "status": "not started"
   },
   {
-   "seq": 173,
+   "seq": 174,
    "feature": "FEAT-185",
    "name": "No factory reset (zero destructive purge)",
    "page": "Alerts",
@@ -1788,7 +1798,7 @@
    "status": "not started"
   },
   {
-   "seq": 174,
+   "seq": 175,
    "feature": "FEAT-172",
    "name": "Severity filter chips with counts",
    "page": "Alerts",
@@ -1798,7 +1808,7 @@
    "status": "not started"
   },
   {
-   "seq": 175,
+   "seq": 176,
    "feature": "FEAT-173",
    "name": "Quiet zero state (No alerts)",
    "page": "Alerts",
@@ -1808,7 +1818,7 @@
    "status": "not started"
   },
   {
-   "seq": 176,
+   "seq": 177,
    "feature": "FEAT-174",
    "name": "One-line severity cards",
    "page": "Alerts",
@@ -1818,7 +1828,7 @@
    "status": "not started"
   },
   {
-   "seq": 177,
+   "seq": 178,
    "feature": "FEAT-175",
    "name": "Severity order (Danger > Mismatch > reminders)",
    "page": "Alerts",
@@ -1828,7 +1838,7 @@
    "status": "not started"
   },
   {
-   "seq": 178,
+   "seq": 179,
    "feature": "FEAT-176",
    "name": "Danger-level red outline (downgrade = danger)",
    "page": "Alerts",
@@ -1838,7 +1848,7 @@
    "status": "not started"
   },
   {
-   "seq": 179,
+   "seq": 180,
    "feature": "FEAT-177",
    "name": "Day-word timestamps",
    "page": "Alerts",
@@ -1848,7 +1858,7 @@
    "status": "not started"
   },
   {
-   "seq": 180,
+   "seq": 181,
    "feature": "FEAT-178",
    "name": "Per-card actions (Dismiss / Open)",
    "page": "Alerts",
@@ -1858,7 +1868,7 @@
    "status": "not started"
   },
   {
-   "seq": 181,
+   "seq": 182,
    "feature": "FEAT-179",
    "name": "Positive payout reminders (plain hairline)",
    "page": "Alerts",
@@ -1868,7 +1878,7 @@
    "status": "not started"
   },
   {
-   "seq": 182,
+   "seq": 183,
    "feature": "FEAT-180",
    "name": "Advisory back bar (Back to Alerts)",
    "page": "Alerts",
@@ -1878,7 +1888,7 @@
    "status": "not started"
   },
   {
-   "seq": 183,
+   "seq": 184,
    "feature": "FEAT-181",
    "name": "Advisory card (red outline + pill + body)",
    "page": "Alerts",
@@ -1888,7 +1898,7 @@
    "status": "not started"
   },
   {
-   "seq": 184,
+   "seq": 185,
    "feature": "FEAT-182",
    "name": "Detail actions (Open bond / Dismiss)",
    "page": "Alerts",
@@ -1898,7 +1908,7 @@
    "status": "not started"
   },
   {
-   "seq": 185,
+   "seq": 186,
    "feature": "FEAT-186",
    "name": "Top bar (search + sync + eye + bell badge)",
    "page": "Search",
@@ -1908,7 +1918,7 @@
    "status": "not started"
   },
   {
-   "seq": 186,
+   "seq": 187,
    "feature": "FEAT-187",
    "name": "Bottom nav + content-mounted search (app-bar invariance)",
    "page": "Search",
@@ -1918,7 +1928,7 @@
    "status": "not started"
   },
   {
-   "seq": 187,
+   "seq": 188,
    "feature": "FEAT-188",
    "name": "Search field with clear X + Cancel",
    "page": "Search",
@@ -1928,7 +1938,7 @@
    "status": "not started"
   },
   {
-   "seq": 188,
+   "seq": 189,
    "feature": "FEAT-189",
    "name": "Scope pills with counts",
    "page": "Search",
@@ -1938,7 +1948,7 @@
    "status": "not started"
   },
   {
-   "seq": 189,
+   "seq": 190,
    "feature": "FEAT-190",
    "name": "No-recent zero state + helper",
    "page": "Search",
@@ -1948,7 +1958,7 @@
    "status": "not started"
   },
   {
-   "seq": 190,
+   "seq": 191,
    "feature": "FEAT-191",
    "name": "Discovery Capabilities list",
    "page": "Search",
@@ -1958,7 +1968,7 @@
    "status": "not started"
   },
   {
-   "seq": 191,
+   "seq": 192,
    "feature": "FEAT-203",
    "name": "Nordic Mist Light only (no theme picker)",
    "page": "Search",
@@ -1968,7 +1978,7 @@
    "status": "not started"
   },
   {
-   "seq": 192,
+   "seq": 193,
    "feature": "FEAT-204",
    "name": "No factory reset (zero destructive purge)",
    "page": "Search",
@@ -1978,7 +1988,7 @@
    "status": "not started"
   },
   {
-   "seq": 193,
+   "seq": 194,
    "feature": "FEAT-192",
    "name": "Match status line (N matches)",
    "page": "Search",
@@ -1988,7 +1998,7 @@
    "status": "not started"
   },
   {
-   "seq": 194,
+   "seq": 195,
    "feature": "FEAT-193",
    "name": "Grouped sections with counts",
    "page": "Search",
@@ -1998,7 +2008,7 @@
    "status": "not started"
   },
   {
-   "seq": 195,
+   "seq": 196,
    "feature": "FEAT-197",
    "name": "Masked amounts by privacy toggle",
    "page": "Search",
@@ -2008,7 +2018,7 @@
    "status": "not started"
   },
   {
-   "seq": 196,
+   "seq": 197,
    "feature": "FEAT-198",
    "name": "Exact ISIN Detected + Direct Fetch badges",
    "page": "Search",
@@ -2018,7 +2028,7 @@
    "status": "not started"
   },
   {
-   "seq": 197,
+   "seq": 198,
    "feature": "FEAT-201",
    "name": "Zero-match block + Register New ISIN",
    "page": "Search",
@@ -2028,7 +2038,7 @@
    "status": "not started"
   },
   {
-   "seq": 198,
+   "seq": 199,
    "feature": "FEAT-194",
    "name": "Portfolio result cards",
    "page": "Search",
@@ -2038,7 +2048,7 @@
    "status": "not started"
   },
   {
-   "seq": 199,
+   "seq": 200,
    "feature": "FEAT-195",
    "name": "Watchlist card",
    "page": "Search",
@@ -2048,7 +2058,7 @@
    "status": "not started"
   },
   {
-   "seq": 200,
+   "seq": 201,
    "feature": "FEAT-196",
    "name": "Linked goals card (progress + masked Saved so far)",
    "page": "Search",
@@ -2058,7 +2068,7 @@
    "status": "not started"
   },
   {
-   "seq": 201,
+   "seq": 202,
    "feature": "FEAT-199",
    "name": "ISIN result card",
    "page": "Search",
@@ -2068,7 +2078,7 @@
    "status": "not started"
   },
   {
-   "seq": 202,
+   "seq": 203,
    "feature": "FEAT-200",
    "name": "Fetch from Depository & Add to Watchlist",
    "page": "Search",
@@ -2078,7 +2088,7 @@
    "status": "not started"
   },
   {
-   "seq": 203,
+   "seq": 204,
    "feature": "FEAT-202",
    "name": "No technical text on no result",
    "page": "Search",
@@ -2088,7 +2098,7 @@
    "status": "not started"
   },
   {
-   "seq": 204,
+   "seq": 205,
    "feature": "FEAT-152",
    "name": "Settings destination + subscreen back bars",
    "page": "Settings",
@@ -2098,7 +2108,7 @@
    "status": "not started"
   },
   {
-   "seq": 205,
+   "seq": 206,
    "feature": "FEAT-166",
    "name": "Nordic Mist Light only (no theme picker)",
    "page": "Settings",
@@ -2108,7 +2118,7 @@
    "status": "not started"
   },
   {
-   "seq": 206,
+   "seq": 207,
    "feature": "FEAT-167",
    "name": "No export/share formats (non-sharing ruling)",
    "page": "Settings",
@@ -2118,7 +2128,7 @@
    "status": "not started"
   },
   {
-   "seq": 207,
+   "seq": 208,
    "feature": "FEAT-168",
    "name": "No factory reset (existing Remove flows only)",
    "page": "Settings",
@@ -2128,7 +2138,7 @@
    "status": "not started"
   },
   {
-   "seq": 208,
+   "seq": 209,
    "feature": "FEAT-169",
    "name": "Documented defaults (alerts + biometric ON, others OFF)",
    "page": "Settings",
@@ -2138,7 +2148,7 @@
    "status": "not started"
   },
   {
-   "seq": 209,
+   "seq": 210,
    "feature": "FEAT-153",
    "name": "Settings overview landing (current-value rows)",
    "page": "Settings",
@@ -2148,7 +2158,7 @@
    "status": "not started"
   },
   {
-   "seq": 210,
+   "seq": 211,
    "feature": "FEAT-154",
    "name": "Privacy & Display group rows",
    "page": "Settings",
@@ -2158,7 +2168,7 @@
    "status": "not started"
   },
   {
-   "seq": 211,
+   "seq": 212,
    "feature": "FEAT-155",
    "name": "Alerts + Vault + System group rows",
    "page": "Settings",
@@ -2168,7 +2178,7 @@
    "status": "not started"
   },
   {
-   "seq": 212,
+   "seq": 213,
    "feature": "FEAT-156",
    "name": "Hide amounts on startup switch",
    "page": "Settings",
@@ -2178,7 +2188,7 @@
    "status": "not started"
   },
   {
-   "seq": 213,
+   "seq": 214,
    "feature": "FEAT-157",
    "name": "Biometric authentication switch",
    "page": "Settings",
@@ -2188,7 +2198,7 @@
    "status": "not started"
   },
   {
-   "seq": 214,
+   "seq": 215,
    "feature": "FEAT-158",
    "name": "App lock timeout (segmented)",
    "page": "Settings",
@@ -2198,7 +2208,7 @@
    "status": "not started"
   },
   {
-   "seq": 215,
+   "seq": 216,
    "feature": "FEAT-159",
    "name": "App version row",
    "page": "Settings",
@@ -2208,7 +2218,7 @@
    "status": "not started"
   },
   {
-   "seq": 216,
+   "seq": 217,
    "feature": "FEAT-160",
    "name": "Email alert master switch (OFF default)",
    "page": "Settings",
@@ -2218,7 +2228,7 @@
    "status": "not started"
   },
   {
-   "seq": 217,
+   "seq": 218,
    "feature": "FEAT-163",
    "name": "Google Drive backup (connect flow, no local files)",
    "page": "Settings",
@@ -2228,7 +2238,7 @@
    "status": "not started"
   },
   {
-   "seq": 218,
+   "seq": 219,
    "feature": "FEAT-151",
    "name": "Top-bar hide-amounts eye (next to sync)",
    "page": "Settings",
@@ -2238,7 +2248,7 @@
    "status": "not started"
   },
   {
-   "seq": 219,
+   "seq": 220,
    "feature": "FEAT-161",
    "name": "Alert preference toggles (all default ON)",
    "page": "Settings",
@@ -2248,7 +2258,7 @@
    "status": "not started"
   },
   {
-   "seq": 220,
+   "seq": 221,
    "feature": "FEAT-164",
    "name": "Auto-fetch COMING SOON (disabled controls)",
    "page": "Settings",
@@ -2258,7 +2268,7 @@
    "status": "not started"
   },
   {
-   "seq": 221,
+   "seq": 222,
    "feature": "FEAT-165",
    "name": "Last backup time",
    "page": "Settings",
@@ -2268,7 +2278,7 @@
    "status": "not started"
   },
   {
-   "seq": 222,
+   "seq": 223,
    "feature": "FEAT-162",
    "name": "Notification history + local-only footer",
    "page": "Settings",
@@ -2278,7 +2288,7 @@
    "status": "not started"
   },
   {
-   "seq": 223,
+   "seq": 224,
    "feature": "FEAT-205",
    "name": "Top bar (search + sync + eye + bell badge)",
    "page": "About",
@@ -2288,7 +2298,7 @@
    "status": "not started"
   },
   {
-   "seq": 224,
+   "seq": 225,
    "feature": "FEAT-206",
    "name": "Bottom nav destination (About active)",
    "page": "About",
@@ -2298,7 +2308,7 @@
    "status": "not started"
   },
   {
-   "seq": 225,
+   "seq": 226,
    "feature": "FEAT-207",
    "name": "Identity block (icon + name + version)",
    "page": "About",
@@ -2308,7 +2318,7 @@
    "status": "not started"
   },
   {
-   "seq": 226,
+   "seq": 227,
    "feature": "FEAT-208",
    "name": "Check for updates + Update status row",
    "page": "About",
@@ -2318,7 +2328,7 @@
    "status": "not started"
   },
   {
-   "seq": 227,
+   "seq": 228,
    "feature": "FEAT-209",
    "name": "Version header",
    "page": "About",
@@ -2328,7 +2338,7 @@
    "status": "not started"
   },
   {
-   "seq": 228,
+   "seq": 229,
    "feature": "FEAT-210",
    "name": "Provenance hairline rows (notes/source/feedback/license)",
    "page": "About",
@@ -2338,7 +2348,7 @@
    "status": "not started"
   },
   {
-   "seq": 229,
+   "seq": 230,
    "feature": "FEAT-211",
    "name": "No offline statement on About",
    "page": "About",
@@ -2348,7 +2358,7 @@
    "status": "not started"
   },
   {
-   "seq": 230,
+   "seq": 231,
    "feature": "FEAT-212",
    "name": "Update modal trigger (only on newer version)",
    "page": "About",
@@ -2358,7 +2368,7 @@
    "status": "not started"
   },
   {
-   "seq": 231,
+   "seq": 232,
    "feature": "FEAT-213",
    "name": "Update modal content (version bump + release notes)",
    "page": "About",
@@ -2368,7 +2378,7 @@
    "status": "not started"
   },
   {
-   "seq": 232,
+   "seq": 233,
    "feature": "FEAT-214",
    "name": "Update modal actions (Update now / Later / Remind)",
    "page": "About",
@@ -2378,7 +2388,7 @@
    "status": "not started"
   },
   {
-   "seq": 233,
+   "seq": 234,
    "feature": "FEAT-215",
    "name": "Nordic Mist Light only (no theme picker)",
    "page": "About",
@@ -2388,7 +2398,7 @@
    "status": "not started"
   },
   {
-   "seq": 234,
+   "seq": 235,
    "feature": "FEAT-216",
    "name": "No factory reset (zero destructive purge)",
    "page": "About",
@@ -2398,7 +2408,7 @@
    "status": "not started"
   },
   {
-   "seq": 235,
+   "seq": 236,
    "feature": "FEAT-217",
    "name": "No export/CSV (no-export ruling)",
    "page": "About",
