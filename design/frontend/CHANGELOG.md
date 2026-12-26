@@ -11,3 +11,4 @@ Append-only · newest last.
 | 2026-11-29 | docs/design/ structure created (README · foundations · guidelines · patterns · governance) | ADR-004 · `03fb19da` |
 | 2026-12-20 | Old folder links corrected in components_contract.json and guidelines/overview.md (folders renamed 2026-12-08); no design text changed | FE-D-13, the Developer 2026-12-20 |
 | 2026-12-25 | Top bar upgrade 1 added as design/frontend/stitch/confirmed/app_frame/top_bar.html: glass name, search icon, sync signs, no avatar; no older board changed | FE-D-15 · the Developer 2026-12-25 |
+| 2026-12-26 | Watchlist first page added as design/frontend/stitch/confirmed/watchlist/watchlist_first_page.html: the ledger opens first, the tabs come with the plus button; no older board changed | FE-D-16 · the Developer 2026-12-26 |

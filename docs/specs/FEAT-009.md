@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.50.0 |
+| Spec version | 0.51.0 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22 |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY from version 0.11.0; the Developer signs at step 6.2 |
-| Content hash | 1e0e1ce9eeb4f90173ed978a88c74eb62ed7a9d2494339a25e7878ae1f6c7691 |
+| Content hash | bdc6c4f9fbd12a5ea95b7e0ce9ddc71094a21cd11e39e13b2028a3cee39c9f8f |
 
 ## 1. Goal and non-goals
 
@@ -121,7 +121,7 @@ Status moves Draft → Implemented → Partial → Verified only when the mapped
 | FEAT-009.XC-21 | company (FR-016, FR-017) | Given the ISIN field is open, when the owner types a company ISIN, then (1) at the 7th character the name of the company shows, or in orange "Company code 000A is not in our list. Check it, or tap Fetch.", (2) at the 9th character an unknown security type shows in orange "Bond type Z8 is not in our list. Check it, or tap Fetch.", (3) Fetch sends the lookup of a valid or a doubtful ISIN in both cases, (4) without the list the form works as before, and (5) while a red message shows, the orange ones wait, so one warning shows at a time. The list holds public company names only and is part of the app; no website is asked. |
 | FEAT-009.XC-22 | bond list (FR-019) | Given the ISIN field holds 7 to 11 characters of a known company, when bonds of the list fit them, then (1) the company line reads "RELIANCE INDUSTRIES LIMITED · 6 bonds", (2) at most five bonds show under the field, the soonest maturity first, each with its ISIN and, when the list has them, its interest rate and maturity date, (3) "Show all 6" opens the whole list, (4) one tap on a bond puts its ISIN in the field and starts one lookup (during a wait time it only puts it in the field), and (5) "Not in the list? Type the full ISIN." stands below; a bond outside the list is fetched as before. The rate and the date of the list only help to choose; the facts of the form come from the websites. |
 | FEAT-009.XC-23 | failure messages (FR-004, FR-015) | Given a valid or a doubtful ISIN and a tap on Fetch, when the lookup fails, then (1) without a connection of the phone the state reads "Offline" with "No internet. Turn on Wi-Fi or mobile data." and the engine is not asked (the app asks the phone twice, 1 second apart, so a change from Wi-Fi to mobile data does not count), (2) when the bond websites are silent it reads "No answer" with "Bond websites did not answer. Wait a minute.", (3) for a fault inside the app it reads "App error" with "The app had a problem. Please try again.", (4) each has the button "Try again", and (5) the state and its message go as soon as the owner changes the ISIN. A connection without internet counts as (2), because Android reports a connection. |
-| FEAT-009.XC-24 | typing space | Given the on-screen keyboard is open, when the page shows, then (1) the bottom menu and the plus button are hidden, and (2) both are back when the keyboard closes. |
+| FEAT-009.XC-24 | typing space | Given the on-screen keyboard is open, when the page shows, then (1) the bottom menu and the plus button are hidden, and (2) the menu is back when the keyboard closes; inside Watchlist the plus button is on its first page only (FEAT-008). |
 | FEAT-009.XC-25 | visible focus (NFR-UX-006) | Given a hardware keyboard, when Tab moves to a button, a tab, a menu item or a list line, then (1) a dark frame of 3 dp stands around its visible part and never over the bars, and (2) the frame goes at the next touch. |
 | FEAT-009.XC-26 | copy (FR-020) | Given fetched facts, when the owner presses long on one, then (1) "Copy" and "Select all" show and no way to share, and (2) the fact stays read-only. |
 | FEAT-009.XC-27 | sheets | Given the More menu or the list of all bonds is open, when the owner taps Close, then (1) the sheet closes and nothing is chosen. |
@@ -164,7 +164,7 @@ Each scene is testable; its mark is **Blocker** (must pass before release), **Ac
 | 5 | Concurrency | The owner double-taps Fetch within 200 ms. | One lookup is sent (AC-6). | Blocker |
 | 6 | Boundary values | The owner types 11, 12 and 13 characters, or a government bond such as IN0020200294 (the third character is not always E). | 11: the AC-5 field message at Fetch, 13: "Too long. An ISIN has 12 characters. Delete the extra ones." while typing, no lookup; 12 valid: lookup sent, whatever the third character is; 12 with a wrong check digit: the "does not fit" message and the look-alikes (XC-18), and Fetch sends the lookup (XC-34). | Blocker |
 | 7 | Malformed data | The source answers a page without the expected fields. | Nothing from it is shown; state "No answer" (XC-3). | Blocker |
-| 8 | Timing and interruption | The owner leaves the form while the state reads "Checking". | The lookup ends at the deadline; nothing is stored (the lookup saves nothing); on return the form shows what was typed. | Blocker |
+| 8 | Timing and interruption | The owner leaves the form while the state reads "Checking". | The lookup ends at the deadline; nothing is stored (the lookup saves nothing); on return the ledger shows, and the plus button opens the form with what was typed and its answer. | Blocker |
 | 9 | Special characters | The owner pastes "INE601U07236 " with a trailing space, or "ine601u07236", or an emoji. | Capitals applied while typing (XC-17), spaces and dashes removed at Fetch; the emoji is marked as the wrong character (XC-19). | Blocker |
 | 10 | Three kinds of empty | The source returns the bond with Rating null and no word on it, Agency absent and Coupon an empty string. | Rating and Rating Agency show "Not known" (XC-36), Coupon shows "—"; the other facts show their values. | Blocker |
 | 11 | Time | The source's maturity date is 29 Feb 2028, and a Fetch runs at 23:59:59 IST. | The date shows "29 Feb 2028" (DD Mon YYYY, WL-X4); the time of day changes nothing. | Blocker |
@@ -235,7 +235,7 @@ Result: no dependent is affected. FEAT-198 Exact ISIN Detected + Direct Fetch ba
 
 The owner types a valid ISIN that a source knows, taps Fetch, and sees "Found" with the fetched facts.
 
-- **Starting state:** the app is unlocked (app lock passed); the engine is ready and holds this run's nonce; the Watchlist page shows the add form (opened by the add button or the ADD FORM tab); the ISIN field is empty; the phone is online; no source wait time is running.
+- **Starting state:** the app is unlocked (app lock passed); the engine is ready and holds this run's nonce; the Watchlist page shows the add form (opened by the add button; FEAT-008); the ISIN field is empty; the phone is online; no source wait time is running.
 - **Steps:**
   1. The owner types the ISIN into the ISIN field.
   2. The owner taps Fetch.
@@ -311,7 +311,7 @@ stateDiagram-v2
 
 | Edge | Answer |
 |---|---|
-| Abandonment and return | The owner leaves the form while "Checking" or after a result: nothing is stored. While the app stays in memory, the typed ISIN and the shown facts are still there on return; after Android stops the app, the form opens empty. |
+| Abandonment and return | The owner leaves the form while "Checking" or after a result: nothing is stored. While the app stays in memory, the typed ISIN and the shown facts are still there when the form is opened again; after Android stops the app, the form opens empty. |
 | Prerequisites | Fetch is reachable only on the open add form, and the app lock comes before every page. The page opens while the engine is still starting; a lookup waits until the engine is ready (ADR-0036). A value without the form of an ISIN blocks the request with the field message (step 1); a doubtful ISIN does not. |
 | Multi-actor steps | Three actors: the owner (types, taps), the engine (checks, asks the sources), the public sources (answer). A source that does not answer within the 30-second deadline ends in "No answer" with Try again. |
 | Timing and expiry | The fetch deadline is 30 seconds from the tap; a wait time lasts the Retry-After seconds. A shown preview does not expire while the form stays open. |
@@ -463,7 +463,7 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | FEAT-009.TC-96 | XC-23 | negative | in turn: 502, 500, an answer that cannot be read, no engine | 1. Tap Fetch. 2. Change the ISIN. | "No answer" for the first, "App error" for the others, each with its message; both gone after step 2 | widget | feature, regression · automated | critical |
 | FEAT-009.TC-97 | XC-23 | negative | the lookup is on its way | 1. Change the ISIN. 2. The engine answers 502. | no failure shows | widget | feature, regression · automated | scheduled |
 | FEAT-009.TC-98 | XC-23 | boundary | the phone says connected, not connected, nothing or an error | 1. Ask the phone. | only "not connected" counts as offline | unit | feature, regression · automated | scheduled |
-| FEAT-009.TC-99 | XC-24 | positive | a 360 × 640 dp screen | 1. Open the keyboard. 2. Close it. | menu and plus button are gone, then back; the cursor stays | widget | feature, regression · automated | critical |
+| FEAT-009.TC-99 | XC-24 | positive | a 360 × 640 dp screen | 1. Open the keyboard. 2. Close it. | menu and plus button are gone, then the menu is back; the cursor stays; the first page of Watchlist has the plus button | widget | feature, regression · automated | critical |
 | FEAT-009.TC-100 | XC-25 | positive | the form with an ISIN | 1. Press Tab twice. 2. Touch the screen. | the frame stands around the cross, then around Fetch; after step 2 it is gone | widget | feature, regression · automated | scheduled |
 | FEAT-009.TC-101 | XC-26 | positive | facts are shown | 1. Press long on the maturity date. 2. Tap Select all, then Copy. | the text is in the clipboard; no Share | widget | feature, regression · automated | scheduled |
 | FEAT-009.TC-102 | XC-27 | positive | the More menu is open | 1. Tap Close. | the sheet is gone; the list of all bonds is proven in TC-88 | widget | feature, regression · automated | scheduled |
@@ -885,6 +885,7 @@ All three hold, so no deprecation window is needed.
   59. 0.48.0 · 2026-12-25 · audit E28 (AGY, 0 real findings): four minors repaired (XC-42 (5), XC-43 (2), TC-170, TC-171, TC-174); lock record `docs/planning/locks/FEAT-009-v0.48.0.json`.
   60. 0.49.0 · 2026-12-25 · audit E28 closed (Kimi and AGY, 0 real findings): two more wordings of a rating that still holds (TC-171); lock record `docs/planning/locks/FEAT-009-v0.49.0.json`.
   61. 0.50.0 · 2026-12-25 · the top bar upgrade of every page (final design 6, locked by the Developer): only TC-105 changes; lock record `docs/planning/locks/FEAT-009-v0.50.0.json`.
+  62. 0.51.0 · 2026-12-26 · Watchlist opens with the ledger (FEAT-008, locked by the Developer): XC-24, edge case 8, TC-99 and two sentences follow it; lock record `docs/planning/locks/FEAT-009-v0.51.0.json`.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 

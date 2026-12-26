@@ -147,8 +147,10 @@ void main() {
     );
     tester.view.viewInsets = FakeViewPadding.zero;
     await tester.pumpAndSettle();
-    expect(find.byType(FloatingActionButton), findsOne);
     expect(find.text('Dashboard'), findsOne);
+    await tester.tap(find.text('Watchlist').last);
+    await tester.pumpAndSettle();
+    expect(find.byType(FloatingActionButton), findsOne);
   });
 
   testWidgets('FEAT009 XC25 TC100 the selected control has a dark frame', (

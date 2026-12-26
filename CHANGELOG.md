@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-26 — 2.7.0+feat-008-ledger-first-the-form
+
+### Added
+
+- watchlist: FEAT-008 ledger first, the form comes with plus (e06c2cdd)
+
+### Fixed
+
+- watchlist: FEAT-008 repairs from audit E30 (5b7d4f51)
+
 ## [2.6.1] - 2026-12-25 — 2.6.1+the-size-s-check-looks-at
 
 ### Fixed

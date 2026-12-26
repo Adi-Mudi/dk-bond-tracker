@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/marked_text_controller.dart';
 import 'package:app/features/watchlist/domain/usecases/isin.dart';
-import 'package:app/features/watchlist/presentation/state/isin_lookup.dart';
+import 'package:app/features/watchlist/presentation/state/watchlist_view.dart';
 import 'package:app/features/watchlist/presentation/widgets/add_bond_form.dart';
 import 'package:app/l10n/app_localizations.dart';
 
@@ -32,12 +32,13 @@ class _WatchlistPageState extends ConsumerState<WatchlistPage> {
 
   @override
   Widget build(BuildContext context) {
-    final form = ref.watch(addFormProvider);
+    final view = ref.watch(watchlistViewProvider);
     return Column(
       children: [
-        _Tabs(form: form, onSelect: ref.read(addFormProvider.notifier).show),
+        if (view != WatchlistView.first)
+          _Tabs(view, onSelect: ref.read(watchlistViewProvider.notifier).show),
         Expanded(
-          child: form
+          child: view == WatchlistView.form
               ? SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(
                     AppSpace.m,
@@ -88,10 +89,10 @@ class _LedgerSoon extends StatelessWidget {
 }
 
 class _Tabs extends StatelessWidget {
-  const _Tabs({required this.form, required this.onSelect});
+  const _Tabs(this.view, {required this.onSelect});
 
-  final bool form;
-  final void Function({required bool form}) onSelect;
+  final WatchlistView view;
+  final ValueChanged<WatchlistView> onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -109,13 +110,13 @@ class _Tabs extends StatelessWidget {
         children: [
           _Tab(
             words.tabAddForm,
-            selected: form,
-            onTap: () => onSelect(form: true),
+            selected: view == WatchlistView.form,
+            onTap: () => onSelect(WatchlistView.form),
           ),
           _Tab(
             words.tabLedger,
-            selected: !form,
-            onTap: () => onSelect(form: false),
+            selected: view == WatchlistView.ledger,
+            onTap: () => onSelect(WatchlistView.ledger),
           ),
         ],
       ),
