@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.52.0 |
+| Spec version | 0.53.0 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22 |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY from version 0.11.0; the Developer signs at step 6.2 |
-| Content hash | be70c3ec2f4bdcdd56646b328ff93c629237115bc3c7f14338225b169d5fca7e |
+| Content hash | 618f115c4df7cbd80bf3e293c85b65df7fb6031201667665f4ab5679fe9cb2d2 |
 
 ## 1. Goal and non-goals
 
@@ -654,7 +654,7 @@ None blocking. No question stops this spec's approval.
 | 2026-12-23 | the tech lead (Claude) for the Developer, PROVISIONAL | TC-28 checks the engine's request check of `createBond` directly (an official bond fact in the body is a 400 `validationError`); the full POST /bonds call is tested again when FEAT-021 adds the route. | `createBond` is built by FEAT-021 Source Note + Save + chips; the refusal rule (additionalProperties false) is the contract's |
 | 2026-12-24 | the Developer, trying the form at Stop 1 | The ISIN is in capitals while it is typed. | an ISIN has no small letters |
 | 2026-12-24 | the Developer, trying the form at Stop 1 | The form gets a way to clear it. Built as a cross in the ISIN field; it is absent while a lookup runs, because one lookup runs at a time (AC-6). The locked board has no cross and is not edited (FE-S-25). | the owner can change their mind |
-| 2026-12-24 | the Developer, trying the form at Stop 1 | Hide amounts does not touch the add form: Coupon and Face value are public facts. It hides the amounts of the owner, which come with the purchase forms (FE-S-27, SEC-03). | the real value of the bond is no secret |
+| 2026-12-24 | the Developer, trying the form at Stop 1 | Replaced in part on 2026-12-26 by the last row of this table: Target Invested is hidden. Hide amounts does not touch the add form: Coupon and Face value are public facts. It hides the amounts of the owner, which come with the purchase forms (FE-S-27, SEC-03). | the real value of the bond is no secret |
 | 2026-12-24 | the tech lead (Claude) for the Developer, PROVISIONAL | The app accepts every valid ISIN and not only those that start with INE: companies have INE, bonds of the central government IN0, bonds of the states IN1 to IN4 (examples from the lists of RBI). | the check digit already refuses a typing error |
 | 2026-12-24 | the Developer, 2026-12-20 (FE-S-23), written into this spec now | The owner can take screenshots; only the recent-apps preview is hidden (XC-2). | the earlier text of XC-2 said Android blocks them |
 | 2026-12-24 | the Developer, after trying INE015X07125 more than six times at Stop 1 | The app names the wrong character. It offers the ISINs that differ by one look-alike; the owner taps the right one. Measured with 137 real ISINs and 714 slips: the right one was always offered, among at most four. | the bond is INE0I5X07125: a letter I that looks like a number 1 |
@@ -690,6 +690,7 @@ None blocking. No question stops this spec's approval.
 | 2026-12-25 | the tech lead (Claude) for the Developer, PROVISIONAL, after audit E27 (Kimi: FAIL, 1 real finding) | A website that says "unrated" and also names a rating that has ended gives "Not known", not "Unrated" (XC-42 (5)). | "Unrated" tells the owner that no agency ever rated the bond |
 | 2026-12-25 | the tech lead (Claude) for the Developer, PROVISIONAL, after audit E28 (AGY: PASS-WITH-MINORS, 0 real findings) | An ended rating on one website stops the "Unrated" of every website (XC-42 (5)); only the newest question of the lock can open the app (XC-43 (2)). | one website can say "unrated" while another one tells that the rating ended |
 | 2026-12-25 | the Developer: "Then check our feet 009 are fully completed. If yes, then we will merge"; the tech lead (Claude) for the Developer, PROVISIONAL, after audit E28 (Kimi and AGY: PASS-WITH-MINORS, 0 real findings) | The feature is complete and goes into `feat`. Not changed: the Unlock button waits as long as the unlock window of Android gives no answer (Kimi, minor). | a second question beside an open one would throw away the right password of the first one; closing the app and opening it again asks anew |
+| 2026-12-26 | the Developer: the personal amounts of the investor are hidden (exact words in the lock record of 0.53.0) | Hide amounts also hides the owner's own amounts in the add form: Target Invested shows ₹ •••• while the cursor is not in it, and Value per unit is hidden too; a screen reader says "hidden". Planned Quantity, Coupon and Face value stay readable (FE-S-27, SEC-03; built with FEAT-018 and FEAT-019, tests FEAT-018 TC-14 to TC-17). | the target is the money of the owner; Coupon and Face value are public facts |
 
 ### Assumptions
 
@@ -889,6 +890,7 @@ All three hold, so no deprecation window is needed.
   61. 0.50.0 · 2026-12-25 · the top bar upgrade of every page (final design 6, locked by the Developer): only TC-105 changes; lock record `docs/planning/locks/FEAT-009-v0.50.0.json`.
   62. 0.51.0 · 2026-12-26 · Watchlist opens with the ledger (FEAT-008, locked by the Developer): XC-24, edge case 8, TC-99 and two sentences follow it; lock record `docs/planning/locks/FEAT-009-v0.51.0.json`.
   63. 0.52.0 · 2026-12-26 · a bond without an end date shows no "31 Dec 9999" (issue 523, found on the phone): edge case 11, TC-175; lock record `docs/planning/locks/FEAT-009-v0.52.0.json`.
+  64. 0.53.0 · 2026-12-26 · Hide amounts also hides Target Invested and Value per unit (the Developer): two rows of the decision log in §9; no criterion and no test case of this feature changes; lock record `docs/planning/locks/FEAT-009-v0.53.0.json`.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 
