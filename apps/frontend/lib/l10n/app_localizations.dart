@@ -706,6 +706,24 @@ abstract class AppLocalizations {
   /// **'Day of the month when the interest is paid to your bank account.'**
   String get creditDayHelp;
 
+  /// Switched-off field, COMING SOON
+  ///
+  /// In en, this message translates to:
+  /// **'Default History'**
+  String get defaultHistory;
+
+  /// In the switched-off Default History box; must never sound like a good result
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked yet'**
+  String get defaultHistoryOff;
+
+  /// Under Default History
+  ///
+  /// In en, this message translates to:
+  /// **'Later, the app will check if this company ever missed a payment on any of its bonds.'**
+  String get defaultHistoryHelp;
+
   /// Under Secured bond
   ///
   /// In en, this message translates to:

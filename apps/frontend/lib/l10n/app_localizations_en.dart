@@ -388,6 +388,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Day of the month when the interest is paid to your bank account.';
 
   @override
+  String get defaultHistory => 'Default History';
+
+  @override
+  String get defaultHistoryOff => 'Not checked yet';
+
+  @override
+  String get defaultHistoryHelp =>
+      'Later, the app will check if this company ever missed a payment on any of its bonds.';
+
+  @override
   String get securedHelp =>
       'Backed by assets of the issuer, which are used first to repay these bondholders.';
 

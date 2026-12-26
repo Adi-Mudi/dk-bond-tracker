@@ -6,6 +6,7 @@ import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/usecases/bond_risk.dart';
 import 'package:app/features/watchlist/presentation/state/typed_fields.dart';
 import 'package:app/features/watchlist/presentation/widgets/coupon_and_yield.dart';
+import 'package:app/features/watchlist/presentation/widgets/default_history.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_words.dart';
 import 'package:app/features/watchlist/presentation/widgets/risk_marks.dart';
@@ -89,6 +90,8 @@ class BondFactsView extends StatelessWidget {
             style: AppText.caption,
           ),
         if (payout == null) Text(words.creditDayHelp, style: _help),
+        gap,
+        const DefaultHistory(),
         gap,
         _Secured(facts),
       ],
