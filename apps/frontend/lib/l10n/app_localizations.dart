@@ -628,6 +628,156 @@ abstract class AppLocalizations {
   /// **'Coupon (%)'**
   String get factCoupon;
 
+  /// Field the owner types
+  ///
+  /// In en, this message translates to:
+  /// **'Expected Yield (%)'**
+  String get expectedYield;
+
+  /// Example in the empty Expected Yield field
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 9.65'**
+  String get expectedYieldHint;
+
+  /// Message under a typed percent that is not a number
+  ///
+  /// In en, this message translates to:
+  /// **'Use only numbers and a point, for example 9.65.'**
+  String get percentNotNumber;
+
+  /// Message under a typed percent below 0 or above 100
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from 0 to 100.'**
+  String get percentOutOfRange;
+
+  /// Message under a typed percent with 3 or more decimals
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most 2 decimals, for example 9.65.'**
+  String get percentTooManyDecimals;
+
+  /// Title of the group the owner types
+  ///
+  /// In en, this message translates to:
+  /// **'D. TARGET PARAMETERS'**
+  String get groupTarget;
+
+  /// Field the owner types
+  ///
+  /// In en, this message translates to:
+  /// **'Target Invested (₹)'**
+  String get targetInvested;
+
+  /// Example in the empty Target Invested field
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 2,00,000'**
+  String get targetInvestedHint;
+
+  /// Field the owner types
+  ///
+  /// In en, this message translates to:
+  /// **'Planned Quantity'**
+  String get plannedQuantity;
+
+  /// Example in the empty Planned Quantity field
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 200'**
+  String get plannedQuantityHint;
+
+  /// Message under a typed amount that is not a number
+  ///
+  /// In en, this message translates to:
+  /// **'Amount: use only numbers and a point, for example 2,00,000.'**
+  String get amountNotNumber;
+
+  /// Message under a typed amount of 0 or less
+  ///
+  /// In en, this message translates to:
+  /// **'Amount: enter more than 0.'**
+  String get amountNotAboveZero;
+
+  /// Message under a typed amount with 3 or more decimals
+  ///
+  /// In en, this message translates to:
+  /// **'Amount: use at most 2 decimals, for example 1,500.50.'**
+  String get amountTooManyDecimals;
+
+  /// Message under a typed amount above the limit of the contract
+  ///
+  /// In en, this message translates to:
+  /// **'Amount: too large. Check it.'**
+  String get amountTooLarge;
+
+  /// Message under a typed quantity that is not a whole number
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity: enter a whole number, for example 200.'**
+  String get quantityNotWhole;
+
+  /// Message under a typed quantity below 1 or above the limit
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity: enter 1 to 1,00,00,000 units.'**
+  String get quantityOutOfRange;
+
+  /// Worked out from the two fields of group D
+  ///
+  /// In en, this message translates to:
+  /// **'Value per unit'**
+  String get valuePerUnit;
+
+  /// Under Value per unit
+  ///
+  /// In en, this message translates to:
+  /// **'= Target Invested ÷ Planned Quantity'**
+  String get valuePerUnitHow;
+
+  /// Value per unit of less than half a paisa
+  ///
+  /// In en, this message translates to:
+  /// **'Below {value}'**
+  String valueBelow(String value);
+
+  /// In place of an amount of the owner while Hide amounts is on
+  ///
+  /// In en, this message translates to:
+  /// **'₹ ••••'**
+  String get amountDots;
+
+  /// What a screen reader says in place of a hidden amount
+  ///
+  /// In en, this message translates to:
+  /// **'hidden'**
+  String get amountHidden;
+
+  /// Field the owner types
+  ///
+  /// In en, this message translates to:
+  /// **'Broker Platform'**
+  String get broker;
+
+  /// In the empty Broker Platform field
+  ///
+  /// In en, this message translates to:
+  /// **'Type or select a broker'**
+  String get brokerHint;
+
+  /// Under the suggested broker names
+  ///
+  /// In en, this message translates to:
+  /// **'Or type any other name.'**
+  String get brokerOther;
+
+  /// Message under a broker name that is too long
+  ///
+  /// In en, this message translates to:
+  /// **'Broker: use at most 60 characters.'**
+  String get brokerTooLong;
+
   /// Fact
   ///
   /// In en, this message translates to:
@@ -675,6 +825,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Day of the month when the interest is paid to your bank account.'**
   String get creditDayHelp;
+
+  /// Switched-off field, COMING SOON
+  ///
+  /// In en, this message translates to:
+  /// **'Default History'**
+  String get defaultHistory;
+
+  /// In the switched-off Default History box; must never sound like a good result
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked yet'**
+  String get defaultHistoryOff;
+
+  /// Under Default History
+  ///
+  /// In en, this message translates to:
+  /// **'Later, the app will check if this company ever missed a payment on any of its bonds.'**
+  String get defaultHistoryHelp;
 
   /// Under Secured bond
   ///

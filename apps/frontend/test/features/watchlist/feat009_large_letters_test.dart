@@ -7,7 +7,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'feat009_fetch_test.dart'
-    show FakeEngine, answer, fetch, found, isinField, ok, openAddForm;
+    show
+        FakeEngine,
+        answer,
+        fetch,
+        found,
+        isinField,
+        isinInput,
+        ok,
+        openAddForm;
 
 class Android14Letters extends TextScaler {
   const Android14Letters();
@@ -29,18 +37,20 @@ class Android14Letters extends TextScaler {
   }
 }
 
+Future<void> loadFonts() async {
+  for (final (family, file) in [
+    (AppText.body.fontFamily!, 'Inter'),
+    (AppText.codeFont, 'JetBrainsMono'),
+  ]) {
+    final font = FontLoader(family)
+      ..addFont(rootBundle.load('assets/fonts/$file.ttf'));
+    await font.load();
+  }
+}
+
 void main() {
   late FakeEngine engine;
-  setUpAll(() async {
-    for (final (family, file) in [
-      (AppText.body.fontFamily!, 'Inter'),
-      (AppText.codeFont, 'JetBrainsMono'),
-    ]) {
-      final font = FontLoader(family)
-        ..addFont(rootBundle.load('assets/fonts/$file.ttf'));
-      await font.load();
-    }
-  });
+  setUpAll(loadFonts);
   setUp(() => engine = FakeEngine((_) async => ok(answer(found))));
 
   for (final (width, letters, below) in const [
@@ -77,13 +87,12 @@ void main() {
         await tester.enterText(isinField, isin);
         await tester.pumpAndSettle();
         final line = tester.state<ScrollableState>(
-          find.descendant(
-            of: find.byType(TextField),
-            matching: find.byType(Scrollable),
-          ),
+          find.descendant(of: isinInput, matching: find.byType(Scrollable)),
         );
         expect(line.position.maxScrollExtent, 0);
-        final field = tester.getRect(find.byType(TextField));
+        final field = tester.getRect(
+          find.ancestor(of: isinInput, matching: find.byType(TextField)),
+        );
         final button = tester.getRect(fetch);
         expect(button.top >= field.bottom, below);
         expect(button.left >= field.right, !below);

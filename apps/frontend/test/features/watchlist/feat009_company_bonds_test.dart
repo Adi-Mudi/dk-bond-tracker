@@ -109,7 +109,7 @@ void main() {
     expect(find.textContaining('Show all'), findsNothing);
     await tester.tap(isin('INE814O07667'));
     await tester.pumpAndSettle();
-    final field = tester.widget<EditableText>(find.byType(EditableText));
+    final field = tester.widget<EditableText>(isinInput);
     expect(field.controller.text, 'INE814O07667');
     expect(engine.lookups, 1);
   });
@@ -157,7 +157,7 @@ void main() {
     await tester.pump();
     await tester.tap(isin('INE814O07667'));
     await tester.pump();
-    final field = tester.widget<EditableText>(find.byType(EditableText));
+    final field = tester.widget<EditableText>(isinInput);
     expect(field.controller.text, 'INE814O07667');
     expect(engine.lookups, 1);
     await tester.pump(const Duration(seconds: 6));
