@@ -122,30 +122,31 @@ void main() {
 
   group('real fonts', () {
     setUpAll(loadFonts);
-    for (final (width, letters) in const [
+    for (final (at, (width, letters)) in const [
       (320.0, TextScaler.linear(2)),
       (320.0, Android14Letters()),
       (320.0, TextScaler.noScaling),
       (360.0, TextScaler.linear(1.3)),
-    ]) {
-      testWidgets('FEAT-019 TC-6: the longest value fits $width dp, $letters', (
-        tester,
-      ) async {
-        tester.view.physicalSize = Size(width, 915);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        await openAddForm(tester, engine, letters: letters);
-        await tester.tap(eye);
-        await type(tester, amount, '90071992547409.91');
-        await type(tester, quantity, '1');
-        expect(tester.takeException(), isNull);
-        final value = find.descendant(
-          of: row,
-          matching: find.textContaining('₹'),
-        );
-        final place = tester.getRect(row);
-        expect(place.expandToInclude(tester.getRect(value)), place);
-      });
+    ].indexed) {
+      testWidgets(
+        'FEAT-019 TC-6 ${'abcd'[at]}: the longest value fits $width dp, $letters',
+        (tester) async {
+          tester.view.physicalSize = Size(width, 915);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          await openAddForm(tester, engine, letters: letters);
+          await tester.tap(eye);
+          await type(tester, amount, '90071992547409.91');
+          await type(tester, quantity, '1');
+          expect(tester.takeException(), isNull);
+          final value = find.descendant(
+            of: row,
+            matching: find.textContaining('₹'),
+          );
+          final place = tester.getRect(row);
+          expect(place.expandToInclude(tester.getRect(value)), place);
+        },
+      );
     }
   });
 }

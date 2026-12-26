@@ -202,36 +202,40 @@ void main() {
 
   group('real fonts', () {
     setUpAll(loadFonts);
-    for (final (width, letters) in const [
+    for (final (at, (width, letters)) in const [
       (320.0, TextScaler.linear(2)),
       (320.0, TextScaler.noScaling),
       (320.0, Android14Letters()),
       (360.0, TextScaler.linear(1.3)),
-    ]) {
-      testWidgets('FEAT-013 TC-9: all fits at $width dp, $letters', (
-        tester,
-      ) async {
-        setScreen(tester, Size(width, 915));
-        await openAddForm(tester, engine, letters: letters);
-        for (final text in ['', '100.00', 'abc', '101', '100.555']) {
-          await type(tester, text);
-          final line = tester.state<ScrollableState>(
-            find.descendant(of: yieldInput, matching: find.byType(Scrollable)),
-          );
-          expect(line.position.maxScrollExtent, 0, reason: text);
-          expect(tester.takeException(), isNull, reason: text);
-        }
-      });
+    ].indexed) {
+      testWidgets(
+        'FEAT-013 TC-9 ${'abcd'[at]}: all fits at $width dp, $letters',
+        (tester) async {
+          setScreen(tester, Size(width, 915));
+          await openAddForm(tester, engine, letters: letters);
+          for (final text in ['', '100.00', 'abc', '101', '100.555']) {
+            await type(tester, text);
+            final line = tester.state<ScrollableState>(
+              find.descendant(
+                of: yieldInput,
+                matching: find.byType(Scrollable),
+              ),
+            );
+            expect(line.position.maxScrollExtent, 0, reason: text);
+            expect(tester.takeException(), isNull, reason: text);
+          }
+        },
+      );
     }
 
-    for (final (width, letters) in const [
+    for (final (at, (width, letters)) in const [
       (412.0, TextScaler.noScaling),
       (412.0, TextScaler.linear(1.15)),
       (412.0, TextScaler.linear(1.3)),
       (320.0, TextScaler.noScaling),
-    ]) {
+    ].indexed) {
       testWidgets(
-        'FEAT-013 TC-10: Coupon is as tall as its neighbour at $width dp, $letters',
+        'FEAT-013 TC-10 ${'abcd'[at]}: Coupon is as tall as its neighbour at $width dp, $letters',
         (tester) async {
           setScreen(tester, Size(width, 915));
           await openAddForm(tester, engine, letters: letters);

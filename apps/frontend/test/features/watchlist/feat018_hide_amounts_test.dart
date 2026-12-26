@@ -117,31 +117,32 @@ void main() {
 
   group('real fonts', () {
     setUpAll(loadFonts);
-    for (final (width, letters) in const [
+    for (final (at, (width, letters)) in const [
       (320.0, TextScaler.linear(2)),
       (320.0, Android14Letters()),
       (412.0, TextScaler.noScaling),
-    ]) {
-      testWidgets('FEAT-018 TC-17: the dots stand in place, $width $letters', (
-        tester,
-      ) async {
-        tester.view.physicalSize = Size(width, 915);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        await openAddForm(tester, engine, letters: letters);
-        await type(tester, amount, '200000');
-        final open = tester.getRect(amount);
-        final text = tester.getRect(
-          find.descendant(of: amount, matching: find.byType(EditableText)),
-        );
-        await leave(tester);
-        expect(tester.takeException(), isNull);
-        expect(tester.getSize(amount), open.size);
-        final shown = tester.getRect(amountDots);
-        final field = tester.getRect(amount);
-        expect(shown.left - field.left, closeTo(text.left - open.left, 1));
-        expect(shown.center.dy, closeTo(field.center.dy, 1));
-      });
+    ].indexed) {
+      testWidgets(
+        'FEAT-018 TC-17 ${'abcd'[at]}: the dots stand in place, $width $letters',
+        (tester) async {
+          tester.view.physicalSize = Size(width, 915);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          await openAddForm(tester, engine, letters: letters);
+          await type(tester, amount, '200000');
+          final open = tester.getRect(amount);
+          final text = tester.getRect(
+            find.descendant(of: amount, matching: find.byType(EditableText)),
+          );
+          await leave(tester);
+          expect(tester.takeException(), isNull);
+          expect(tester.getSize(amount), open.size);
+          final shown = tester.getRect(amountDots);
+          final field = tester.getRect(amount);
+          expect(shown.left - field.left, closeTo(text.left - open.left, 1));
+          expect(shown.center.dy, closeTo(field.center.dy, 1));
+        },
+      );
     }
   });
 }

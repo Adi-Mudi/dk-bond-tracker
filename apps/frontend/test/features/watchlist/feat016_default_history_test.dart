@@ -99,26 +99,27 @@ void main() {
 
   group('real fonts', () {
     setUpAll(loadFonts);
-    for (final (width, letters) in const [
+    for (final (at, (width, letters)) in const [
       (320.0, TextScaler.linear(2)),
       (320.0, Android14Letters()),
       (320.0, TextScaler.noScaling),
       (360.0, TextScaler.linear(1.3)),
-    ]) {
-      testWidgets('FEAT-016 TC-4: all fits at $width dp, $letters', (
-        tester,
-      ) async {
-        tester.view.physicalSize = Size(width, 915);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        await openAddForm(tester, engine, letters: letters);
-        expect(tester.takeException(), isNull);
-        final place = tester.getRect(history);
-        for (final text in texts) {
-          final one = tester.getRect(find.text(text));
-          expect(place.expandToInclude(one), place, reason: text);
-        }
-      });
+    ].indexed) {
+      testWidgets(
+        'FEAT-016 TC-4 ${'abcd'[at]}: all fits at $width dp, $letters',
+        (tester) async {
+          tester.view.physicalSize = Size(width, 915);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          await openAddForm(tester, engine, letters: letters);
+          expect(tester.takeException(), isNull);
+          final place = tester.getRect(history);
+          for (final text in texts) {
+            final one = tester.getRect(find.text(text));
+            expect(place.expandToInclude(one), place, reason: text);
+          }
+        },
+      );
     }
   });
 }

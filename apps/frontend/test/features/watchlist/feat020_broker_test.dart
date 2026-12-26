@@ -196,29 +196,30 @@ void main() {
       expect(typed(tester, broker), 'Zerodha');
     });
 
-    for (final (width, letters) in const [
+    for (final (at, (width, letters)) in const [
       (320.0, TextScaler.linear(2)),
       (320.0, Android14Letters()),
       (320.0, TextScaler.noScaling),
       (412.0, TextScaler.noScaling),
-    ]) {
-      testWidgets('FEAT-020 TC-9: all fits at $width dp, $letters', (
-        tester,
-      ) async {
-        tester.view.physicalSize = Size(width, 915);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        await openAddForm(tester, engine, letters: letters);
-        await enter(tester);
-        expect(tester.takeException(), isNull);
-        for (final name in names) {
-          final place = tester.getRect(suggestion(name));
-          expect(place.right, lessThanOrEqualTo(width - 16), reason: name);
-          expect(place.height, greaterThanOrEqualTo(48), reason: name);
-        }
-        await type(tester, broker, 'a' * 61);
-        expect(tester.takeException(), isNull);
-      });
+    ].indexed) {
+      testWidgets(
+        'FEAT-020 TC-9 ${'abcd'[at]}: all fits at $width dp, $letters',
+        (tester) async {
+          tester.view.physicalSize = Size(width, 915);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          await openAddForm(tester, engine, letters: letters);
+          await enter(tester);
+          expect(tester.takeException(), isNull);
+          for (final name in names) {
+            final place = tester.getRect(suggestion(name));
+            expect(place.right, lessThanOrEqualTo(width - 16), reason: name);
+            expect(place.height, greaterThanOrEqualTo(48), reason: name);
+          }
+          await type(tester, broker, 'a' * 61);
+          expect(tester.takeException(), isNull);
+        },
+      );
     }
   });
 }

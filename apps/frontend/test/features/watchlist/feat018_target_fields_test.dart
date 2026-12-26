@@ -264,42 +264,43 @@ void main() {
 
   group('real fonts', () {
     setUpAll(loadFonts);
-    for (final (width, letters) in const [
+    for (final (at, (width, letters)) in const [
       (320.0, TextScaler.linear(2)),
       (320.0, Android14Letters()),
       (320.0, TextScaler.noScaling),
       (360.0, TextScaler.linear(1.3)),
-    ]) {
-      testWidgets('FEAT-018 TC-9: all fits at $width dp, $letters', (
-        tester,
-      ) async {
-        tester.view.physicalSize = Size(width, 915);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        await openAddForm(tester, engine, letters: letters);
-        for (final (money, units) in [
-          ('', ''),
-          ('200000.50', '10000000'),
-          ('abc', '1.5'),
-        ]) {
-          await type(tester, amount, money);
-          await type(tester, quantity, units);
-          for (final field in [amount, quantity]) {
-            final line = tester.state<ScrollableState>(
-              find.descendant(of: field, matching: find.byType(Scrollable)),
-            );
-            expect(line.position.maxScrollExtent, 0, reason: '$money $units');
+    ].indexed) {
+      testWidgets(
+        'FEAT-018 TC-9 ${'abcd'[at]}: all fits at $width dp, $letters',
+        (tester) async {
+          tester.view.physicalSize = Size(width, 915);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          await openAddForm(tester, engine, letters: letters);
+          for (final (money, units) in [
+            ('', ''),
+            ('200000.50', '10000000'),
+            ('abc', '1.5'),
+          ]) {
+            await type(tester, amount, money);
+            await type(tester, quantity, units);
+            for (final field in [amount, quantity]) {
+              final line = tester.state<ScrollableState>(
+                find.descendant(of: field, matching: find.byType(Scrollable)),
+              );
+              expect(line.position.maxScrollExtent, 0, reason: '$money $units');
+            }
+            expect(tester.takeException(), isNull, reason: '$money $units');
           }
-          expect(tester.takeException(), isNull, reason: '$money $units');
-        }
-        final first = tester.getRect(find.text(amountMessages['abc']!));
-        final stacked =
-            tester.getRect(quantity).top > tester.getRect(amount).bottom;
-        expect(first.top, greaterThan(tester.getRect(amount).bottom));
-        if (stacked) {
-          expect(first.bottom, lessThan(tester.getRect(quantity).top));
-        }
-      });
+          final first = tester.getRect(find.text(amountMessages['abc']!));
+          final stacked =
+              tester.getRect(quantity).top > tester.getRect(amount).bottom;
+          expect(first.top, greaterThan(tester.getRect(amount).bottom));
+          if (stacked) {
+            expect(first.bottom, lessThan(tester.getRect(quantity).top));
+          }
+        },
+      );
     }
   });
 }
