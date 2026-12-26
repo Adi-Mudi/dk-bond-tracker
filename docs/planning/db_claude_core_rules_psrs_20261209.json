@@ -2,7 +2,7 @@
  "id": "db_claude_core_rules_psrs_20261209",
  "kind": "srs_rtm",
  "title": "Core business rules for the database design (db-claude lane) — requirements & RTM",
- "version": "1.11.0-dev.1+decisions-of-december",
+ "version": "1.11.0-dev.2+audit-e40",
  "status": "approved",
  "project": "dk-bond-tracker",
  "lane": "db-claude (worktree 01_excel_dashboard-db-claude, branch db-claude)",
@@ -107,7 +107,9 @@
      "when": "the user saves ISIN A at \"Zerodha-Kite\" or \"zerodha\"",
      "then": "save is refused, naming the existing broker; the saved name stays as it was"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-02",
@@ -610,7 +612,9 @@
      "when": "a watching entry is removed and the app is started again",
      "then": "the entry is gone from the database and the safety copy still exists"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-23",
@@ -664,7 +668,9 @@
      "when": "the owner tries the same change",
      "then": "it is refused and the stored value stays"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-25",
@@ -735,7 +741,9 @@
      "when": "the Payment Edit sheet opens",
      "then": "the hint shows Rs 400.00 gross per month"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-28",
@@ -762,7 +770,9 @@
      "when": "a Fetch brings another value of the website",
      "then": "only the website's value changes; the own value stays"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-29",
@@ -809,7 +819,9 @@
      "when": "the portfolio opens",
      "then": "only one label shows, Danger with the reason Missed payout, and the Danger filter lists it; after the payout is recorded it shows Maturing"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-30",
@@ -929,7 +941,9 @@
      "when": "holding status is calculated",
      "then": "credit day 16 is used"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-35",
@@ -951,7 +965,9 @@
      "when": "the user opens Edit target, fills both, saves, and later changes one and empties the other",
      "then": "each step is saved; value per unit is shown while both are present, else an em-dash"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-36",
@@ -1029,7 +1045,7 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "L6 dual audit 2026-12-10 (design/db/logical/L6_audit/, L4 §8); AF-02, AF-03, AF-11, WL-X5; contract createBond requires only isin + watchState · FE-D-17; FEAT-240 (the Developer, 2026-12-26)",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "drafted by Claude; to be confirmed by the owner (step 6.2)",
    "verification_method": "inspection",
    "changed": "2026-12-26",
    "acceptance_criteria": [
@@ -1037,8 +1053,21 @@
      "given": "the device is offline",
      "when": "the user enters ISIN INE601U07238, a target amount, and taps Save",
      "then": "the entry is saved; the one-company rule still checks issuer code 601U; facts appear after the next successful fetch"
+    },
+    {
+     "given": "the lookup ended with Offline or Not Found",
+     "when": "the owner types an own rating and an own maturity date and taps Save",
+     "then": "the entry is saved with both own values, each marked as typed by the owner"
+    },
+    {
+     "given": "that entry",
+     "when": "a later Fetch finds the bond",
+     "then": "the own values stay, and the values of the website are stored beside them"
     }
-   ]
+   ],
+   "rationale": "a bond can be watched although no website knows it or the phone is offline",
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-40",
@@ -1071,7 +1100,7 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "L6 dual audit 2026-12-10 (design/db/logical/L6_audit/, L4 §8); PF-D3, contract getBondDetail.ratingAudit, AL-D3 · issue 525; FEAT-237 (the Developer, 2026-12-26)",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "drafted by Claude; to be confirmed by the owner (step 6.2)",
    "verification_method": "inspection",
    "changed": "2026-12-26",
    "acceptance_criteria": [
@@ -1079,8 +1108,21 @@
      "given": "NSDL says AAA and another source says AA",
      "when": "the next day the bond detail opens",
      "then": "the Rating Audit still shows the mismatch"
+    },
+    {
+     "given": "CARE says AA- on 3 Dec 2026 and CRISIL says AA on 10 Nov 2026, each on its own website",
+     "when": "the raw data was cleared at midnight and the bond detail opens",
+     "then": "the latest rating of both agencies stands there, each with its day and its website"
+    },
+    {
+     "given": "a payment reminder of a holding exists for December 2026",
+     "when": "the reminders are made again in the same month",
+     "then": "no second reminder of this type exists for this holding and month"
     }
-   ]
+   ],
+   "rationale": "a lowered rating of one agency must not be lost behind the rating of another",
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-42",
@@ -1577,8 +1619,8 @@
    "id": "TC-DBC-39",
    "title": "A failed or empty fetch (Offline / Not Found) SHALL NEVER block Save to Watchlist: the bon",
    "type": "db_review",
-   "steps": "Given the device is offline; when the user enters ISIN INE601U07238, a target amount, and taps Save.",
-   "expected": "the entry is saved; the one-company rule still checks issuer code 601U; facts appear after the next successful fetch",
+   "steps": "(1) Given the device is offline; when the user enters ISIN INE601U07238, a target amount, and taps Save. (2) Given the lookup ended with Offline or Not Found; when the owner types an own rating and an own maturity date and taps Save. (3) Given that entry; when a later Fetch finds the bond.",
+   "expected": "(1) the entry is saved; the one-company rule still checks issuer code 601U; facts appear after the next successful fetch. (2) the entry is saved with both own values, each marked as typed by the owner. (3) the own values stay, and the values of the website are stored beside them.",
    "status": "planned"
   },
   {
@@ -1593,8 +1635,8 @@
    "id": "TC-DBC-41",
    "title": "The latest rating of every agency SHALL be stored with the bond at fetch merge, with its",
    "type": "db_review",
-   "steps": "Given NSDL says AAA and another source says AA; when the next day the bond detail opens.",
-   "expected": "the Rating Audit still shows the mismatch",
+   "steps": "(1) Given NSDL says AAA and another source says AA; when the next day the bond detail opens. (2) Given CARE says AA- on 3 Dec 2026 and CRISIL says AA on 10 Nov 2026, each on its own website; when the raw data was cleared at midnight and the bond detail opens. (3) Given a payment reminder of a holding exists for December 2026; when the reminders are made again in the same month.",
+   "expected": "(1) the Rating Audit still shows the mismatch. (2) the latest rating of both agencies stands there, each with its day and its website. (3) no second reminder of this type exists for this holding and month.",
    "status": "planned"
   },
   {
@@ -1932,6 +1974,10 @@
   {
    "date": "2026-12-26",
    "note": "The Developer's decisions of 2026-12-25 and 2026-12-26 (docs/reviews/requirements/docs-sync-20261226.json). Changed: DBC-01, DBC-22, DBC-24, DBC-27, DBC-28, DBC-29, DBC-34, DBC-35, DBC-39, DBC-41. Own values of the owner stand beside the facts of the websites; the engine follows with FEAT-237 and FEAT-240."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "Repairs of audit E40: limits with their exact messages (WL-C6, WL-C11, WL-C13), the end of a Danger in WL-C31, the exact line of WL-C32, own values offline (DBC-39), every agency with day and website (DBC-41); drafted_by on all rules changed on 2026-12-26."
   }
  ],
  "approval_record": {

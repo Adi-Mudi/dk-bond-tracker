@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "1.6.0-dev.3+fetch-countdown",
+ "version": "1.6.0-dev.4+audit-e40",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -40,7 +40,7 @@
  "totals": {
   "areas": 11,
   "requirements": 288,
-  "acceptance_criteria": 359,
+  "acceptance_criteria": 362,
   "test_cases": 288,
   "bindings": 288,
   "prd_items": 19
@@ -1024,7 +1024,9 @@
      "when": "the owner leaves the form without saving",
      "then": "the facts stay stored for the next Fetch and the Watchlist has no new entry"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C3",
@@ -1046,7 +1048,9 @@
      "when": "it occurs",
      "then": "the matching one of the six states shows; every failure has a message and a way to fetch again (Try again, or Fetch after its countdown, WL-C33)"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C4",
@@ -1090,7 +1094,9 @@
      "when": "the form renders",
      "then": "company, rating and agency are filled, each with a pencil, and the ISIN stands only in its field, without a pencil"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C6",
@@ -1115,9 +1121,11 @@
     {
      "given": "Expected Yield",
      "when": "0, 9.65, 100, 100.01, -1 and 9.655 are typed one after the other",
-     "then": "the first three are accepted and the other three get a message at the field"
+     "then": "the first three are accepted; 100.01 and -1 get \"Enter a number from 0 to 100.\"; 9.655 gets \"Use at most 2 decimals, for example 9.65.\""
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C7",
@@ -1149,7 +1157,9 @@
      "when": "terms render",
      "then": "Maturity Date shows an em-dash, not \"No end date\""
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C8",
@@ -1171,7 +1181,9 @@
      "when": "the Interest Credit Day field renders",
      "then": "the day shows with a pencil and no help text stands under it, also not for a screen reader; the next interest date stays when it is known"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C9",
@@ -1219,7 +1231,9 @@
      "when": "the owner enters Secured as an own value",
      "then": "the box shows the own value and the red sign \"Unsecured\" stays"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C11",
@@ -1242,16 +1256,28 @@
      "then": "both fields are empty and accept typed values"
     },
     {
+     "given": "Target Invested",
+     "when": "0.01, 100.12, 0, -1 and 100.123 are typed one after the other",
+     "then": "the first two are accepted; 0 and -1 get \"Amount: enter more than 0.\"; 100.123 gets \"Amount: use at most 2 decimals, for example 1,500.50.\""
+    },
+    {
+     "given": "Target Invested",
+     "when": "9,00,71,99,25,47,409.91 and then 9,00,71,99,25,47,409.92 are typed",
+     "then": "the first is accepted, because it is the largest amount the app can store; the second gets \"Amount: too large. Check it.\""
+    },
+    {
      "given": "Planned Quantity",
      "when": "1, 1,00,00,000, 0, 1,00,00,001 and 2.5 are typed one after the other",
-     "then": "the first two are accepted and the other three get a message at the field"
+     "then": "the first two are accepted; 0 and 1,00,00,001 get \"Quantity: enter 1 to 1,00,00,000 units.\"; 2.5 gets \"Quantity: enter a whole number, for example 200.\""
     },
     {
      "given": "Hide amounts is on and Target Invested holds an amount",
      "when": "the cursor is not in the field",
      "then": "the amount is hidden and Planned Quantity stays readable"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C12",
@@ -1278,7 +1304,9 @@
      "when": "the readout shows",
      "then": "the value per unit is hidden, also for a screen reader"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C13",
@@ -1300,6 +1328,11 @@
      "then": "it is accepted and saved"
     },
     {
+     "given": "the broker field",
+     "when": "a name of 60 characters and then one of 61 characters is typed",
+     "then": "the first is accepted; the second gets \"Broker: use at most 60 characters.\""
+    },
+    {
      "given": "the broker field is empty",
      "when": "the owner taps it, and then types \"k\"",
      "then": "no name shows on the tap; after the letter only the names that fit show, among them Zerodha-Kite"
@@ -1309,7 +1342,10 @@
      "when": "the owner taps it",
      "then": "the field is filled with it and can still be changed before saving"
     }
-   ]
+   ],
+   "rationale": "the owner types any broker, and a name to tap saves typing",
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C14",
@@ -1336,7 +1372,9 @@
      "when": "Save to Watchlist is tapped",
      "then": "yesterday is refused with the reason; today and tomorrow are saved"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C15",
@@ -1358,7 +1396,9 @@
      "when": "the cross is tapped",
      "then": "the ISIN, all fetched facts and all own values are empty and no lookup is sent"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C16",
@@ -1500,7 +1540,9 @@
      "when": "another ISIN is fetched",
      "then": "all four keep what was typed"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C22",
@@ -1544,7 +1586,9 @@
      "when": "a fact is pressed long",
      "then": "\"Copy\" and \"Select all\" show, no way to share, the fact is unchanged and its box stays closed"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C24",
@@ -1576,7 +1620,9 @@
      "when": "the facts show",
      "then": "the red sign stays in both cases and is counted once"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C25",
@@ -1625,7 +1671,9 @@
      "when": "the facts show",
      "then": "it is named in the same line with its year"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C27",
@@ -1679,7 +1727,9 @@
      "when": "the message shows",
      "then": "it reads \"Bond websites down. Tap Fetch again in 45 seconds.\" with the seconds left, and at the end \"Bond websites down. Tap Fetch again.\"; the old words \"Bond websites did not answer. Wait a minute.\" show nowhere"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C29",
@@ -1733,11 +1783,13 @@
      "when": "the same ISIN is fetched again, and then another ISIN",
      "then": "the own value stays for the same ISIN and is gone after the other one"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C31",
-   "text": "The form SHALL show a rating that its agency raised in green and one that it lowered, by any step, as Danger in red in the label itself; each agency is compared only with itself.",
+   "text": "The form SHALL show a rating that its agency raised in green and one that it lowered, by any step, as Danger in red in the label itself; each agency is compared only with itself, and a Danger ends only with a later upgrade by the same agency.",
    "category": "form",
    "check_method": "test",
    "status": "accepted",
@@ -1770,7 +1822,9 @@
      "when": "CRISIL raises its own rating, and CARE raises its own one later",
      "then": "the Danger stays after the first and ends with the second"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C32",
@@ -1793,16 +1847,18 @@
      "then": "the form shows the saved rating and says \"Bond website down. This is old data: Rating.\""
     },
     {
-     "given": "Coupon, Maturity Date and Rating are stored from an earlier Fetch",
+     "given": "Rating, Coupon (%) and Maturity Date are stored from an earlier Fetch",
      "when": "the latest Fetch brings none of the three",
-     "then": "one line names all three in the order of the form"
+     "then": "the form says \"Bond website down. This is old data: Rating, Coupon (%), Maturity Date.\""
     },
     {
      "given": "every shown value was sent in the latest Fetch",
      "when": "the facts show",
      "then": "the line does not show"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-C33",
@@ -1839,7 +1895,9 @@
      "when": "the state shows",
      "then": "no ring and no seconds show"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-D1",
@@ -2188,7 +2246,10 @@
      "when": "Edit target is tapped, a value is changed and saved",
      "then": "the form opens with the saved values, the ISIN is closed, and the changed value is saved"
     }
-   ]
+   ],
+   "rationale": "everything on the Watchlist can be changed by the owner; nothing is ever shared from the app",
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-F3",
@@ -6758,7 +6819,9 @@
      "when": "a digit is put in or deleted in the middle",
      "then": "the commas are right again and the cursor stays at its digit"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "WL-X7",
@@ -6984,7 +7047,9 @@
      "when": "the first Fetch is stored",
      "then": "the newest step of CARE is a downgrade from AA to A+, with the day 1 Dec 2026"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DS-09",
@@ -7006,7 +7071,9 @@
      "when": "both are fetched and stored",
      "then": "the first holds the mark for no end date, the second does not, and both have an empty maturity date"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DS-10",
@@ -7028,7 +7095,9 @@
      "when": "a Fetch or a Sync is stored",
      "then": "every value the owner typed is the same as before, and the values of the websites are stored beside the own ones"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DS-11",
@@ -7050,7 +7119,9 @@
      "when": "the Fetch is stored, and then the same Fetch once more",
      "then": "the history holds AA to AA- and AA- to A+ for that day, and the second time adds no row"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DS-12",
@@ -7072,7 +7143,9 @@
      "when": "20 Fetches with saved answers are stored",
      "then": "the time from the last answer to the end of the transaction is at most 300 ms at p95"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "AF-A12",
@@ -7377,7 +7450,7 @@
    "title": "Economics source chips (WL-C6)",
    "type": "ui",
    "steps": "(1) Given the economics section after Found; when it renders. (2) Given Expected Yield; when 0, 9.65, 100, 100.01, -1 and 9.655 are typed one after the other.",
-   "expected": "(1) each fetched fact has a pencil, no box carries an \"auto\" tag, and Expected Yield is empty without a pencil. (2) the first three are accepted and the other three get a message at the field.",
+   "expected": "(1) each fetched fact has a pencil, no box carries an \"auto\" tag, and Expected Yield is empty without a pencil. (2) the first three are accepted; 100.01 and -1 get \"Enter a number from 0 to 100.\"; 9.655 gets \"Use at most 2 decimals, for example 9.65.\"",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7421,8 +7494,8 @@
    "id": "TC-WL-C11",
    "title": "Targets empty default (WL-C11)",
    "type": "ui",
-   "steps": "(1) Given a fresh form; when section D renders. (2) Given Planned Quantity; when 1, 1,00,00,000, 0, 1,00,00,001 and 2.5 are typed one after the other. (3) Given Hide amounts is on and Target Invested holds an amount; when the cursor is not in the field.",
-   "expected": "(1) both fields are empty and accept typed values. (2) the first two are accepted and the other three get a message at the field. (3) the amount is hidden and Planned Quantity stays readable.",
+   "steps": "(1) Given a fresh form; when section D renders. (2) Given Target Invested; when 0.01, 100.12, 0, -1 and 100.123 are typed one after the other. (3) Given Target Invested; when 9,00,71,99,25,47,409.91 and then 9,00,71,99,25,47,409.92 are typed. (4) Given Planned Quantity; when 1, 1,00,00,000, 0, 1,00,00,001 and 2.5 are typed one after the other. (5) Given Hide amounts is on and Target Invested holds an amount; when the cursor is not in the field.",
+   "expected": "(1) both fields are empty and accept typed values. (2) the first two are accepted; 0 and -1 get \"Amount: enter more than 0.\"; 100.123 gets \"Amount: use at most 2 decimals, for example 1,500.50.\" (3) the first is accepted, because it is the largest amount the app can store; the second gets \"Amount: too large. Check it.\" (4) the first two are accepted; 0 and 1,00,00,001 get \"Quantity: enter 1 to 1,00,00,000 units.\"; 2.5 gets \"Quantity: enter a whole number, for example 200.\" (5) the amount is hidden and Planned Quantity stays readable.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7439,8 +7512,8 @@
    "id": "TC-WL-C13",
    "title": "Broker free text (WL-C13)",
    "type": "ui",
-   "steps": "(1) Given the broker field; when any broker name of at most 60 characters is typed. (2) Given the broker field is empty; when the owner taps it, and then types \"k\". (3) Given a suggested name shows; when the owner taps it.",
-   "expected": "(1) it is accepted and saved. (2) no name shows on the tap; after the letter only the names that fit show, among them Zerodha-Kite. (3) the field is filled with it and can still be changed before saving.",
+   "steps": "(1) Given the broker field; when any broker name of at most 60 characters is typed. (2) Given the broker field; when a name of 60 characters and then one of 61 characters is typed. (3) Given the broker field is empty; when the owner taps it, and then types \"k\". (4) Given a suggested name shows; when the owner taps it.",
+   "expected": "(1) it is accepted and saved. (2) the first is accepted; the second gets \"Broker: use at most 60 characters.\" (3) no name shows on the tap; after the letter only the names that fit show, among them Zerodha-Kite. (4) the field is filled with it and can still be changed before saving.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7610,8 +7683,8 @@
    "id": "TC-WL-C32",
    "title": "Old data is named (WL-C32)",
    "type": "ui",
-   "steps": "(1) Given Rating is stored from an earlier Fetch; when the latest Fetch finds the bond but no website sends a rating. (2) Given Coupon, Maturity Date and Rating are stored from an earlier Fetch; when the latest Fetch brings none of the three. (3) Given every shown value was sent in the latest Fetch; when the facts show.",
-   "expected": "(1) the form shows the saved rating and says \"Bond website down. This is old data: Rating.\". (2) one line names all three in the order of the form. (3) the line does not show.",
+   "steps": "(1) Given Rating is stored from an earlier Fetch; when the latest Fetch finds the bond but no website sends a rating. (2) Given Rating, Coupon (%) and Maturity Date are stored from an earlier Fetch; when the latest Fetch brings none of the three. (3) Given every shown value was sent in the latest Fetch; when the facts show.",
+   "expected": "(1) the form shows the saved rating and says \"Bond website down. This is old data: Rating.\" (2) the form says \"Bond website down. This is old data: Rating, Coupon (%), Maturity Date.\" (3) the line does not show.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -11296,6 +11369,10 @@
   {
    "date": "2026-12-26",
    "note": "Decision 17 of the Developer: WL-C33 added (Fetch counts down after no answer), WL-C28 with the new words, WL-C3 names the way to fetch again."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "Repairs of audit E40: limits with their exact messages (WL-C6, WL-C11, WL-C13), the end of a Danger in WL-C31, the exact line of WL-C32, own values offline (DBC-39), every agency with day and website (DBC-41); drafted_by on all rules changed on 2026-12-26."
   }
  ],
  "attribute_rules": {

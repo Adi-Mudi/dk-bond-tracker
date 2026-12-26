@@ -2,7 +2,7 @@
  "id": "docs-sync-20261226",
  "kind": "review_record",
  "title": "All requirement documents brought to the decisions of 2026-12-25 and 2026-12-26",
- "version": "0.1.0-dev.2+fetch-countdown",
+ "version": "0.1.0-dev.3+audit-e40",
  "date": "2026-12-26",
  "by": "Claude (Builder 2), for the Developer",
  "approval": "PROVISIONAL, under the delegation of 2026-12-17; the Developer signs once at the end",
@@ -52,6 +52,7 @@
     "FEAT-240"
    ],
    "also_changed": [
+    "docs/planning/component-inventory.csv W6 (no auto chip)",
     "SEC-16 in design/security/security-design.json and docs/planning/security-requirements.md",
     "docs/planning/glossary.csv (Own value, Website's value, Bond Instrument)",
     "docs/planning/test-plan.md §9.1a, TR-17"
@@ -342,6 +343,19 @@
    "features": [],
    "also_changed": [
     "AGENTS.md (pull request 529)",
+    "docs/planning/design-constraints.md (DC-027)",
+    "docs/planning/stakeholders.md",
+    "docs/planning/problem.md",
+    "docs/reviews/requirements/gen_traceability.py, 26 rows of the matrix",
+    "docs/reviews/requirements/gen_security_requirements.py",
+    "design/security/security-design.json, design/security/risks.json, design/security/backup-encryption.md",
+    "design/nfr/nfr-design.json",
+    "design/architecture/architecture-design.json",
+    "design/deployment/deployment-design.json",
+    "design/integration/catalog.json",
+    "observability/observability-design.json, observability/error-budget-policy.md",
+    "contracts/catalog.json",
+    "CONTRIBUTING.md and the template of pull requests",
     "docs/planning/requirements-plan.md",
     "docs/planning/test-plan.md",
     "docs/planning/handoff-record.md",
@@ -372,7 +386,7 @@
   },
   {
    "no": 17,
-   "decision": "When no bond website answers, Fetch waits 60 seconds with a ring in the button and the same second in the message; also when a website asks to wait; no countdown for Offline, App error, Not Found and old data",
+   "decision": "When no bond website answers, Fetch waits 60 seconds with a ring in the button and the same second in the message; also when a website asks to wait; no countdown for Offline, App error, Not Found and old data. WL-C33 holds both waits: 60 seconds after no answer (new) and the time a website asks for (Retry-After, before only in FEAT-009 XC-7)",
    "rules": [
     "WL-C33",
     "WL-C28",
@@ -390,6 +404,7 @@
     "docs/planning/test-plan.md §9.1a",
     "docs/planning/feature-component-map.csv",
     "docs/planning/component-inventory.csv (E8)",
+    "docs/planning/app-navigation.yaml",
     "docs/planning/user-docs-plan.md"
    ],
    "source": "the Developer, 2026-12-26: \"Yeah, design is good\""
@@ -509,6 +524,13 @@
    "done": false
   },
   {
+   "place": "design/db/conceptual/conceptual_design.md, broker is an attribute",
+   "today": "suggestion chips come in v1.1",
+   "change": "broker names are suggested in version 1; the broker stays an attribute",
+   "with": "FEAT-237",
+   "done": false
+  },
+  {
    "place": "design/db/coverage/coverage_tracker.csv, rows DBC-01, DBC-22, DBC-24, DBC-28, DBC-29, DBC-34, DBC-35, DBC-41",
    "today": "columns say done for the old words",
    "change": "check again when the database follows the new words",
@@ -565,8 +587,8 @@
    "checklist": "01",
    "id": "7.6",
    "point": "Rationale recorded",
-   "verdict": "pass",
-   "evidence": "the new rules hold rationale and rationale_status"
+   "verdict": "repaired",
+   "evidence": "every changed rule holds a rationale; WL-C13, WL-F2, DBC-39 and DBC-41 got theirs after audit E40"
   },
   {
    "checklist": "01",
@@ -588,6 +610,13 @@
    "point": "Consistent",
    "verdict": "pass",
    "evidence": "PRD, data rules and RTM compared by script: 0 different texts; search for old words below"
+  },
+  {
+   "checklist": "01",
+   "id": "2.13",
+   "point": "AI-drafted requirements checked",
+   "verdict": "repaired",
+   "evidence": "drafted_by and owner_check on all 38 rules changed on 2026-12-26 (requirements-plan.md section 11)"
   },
   {
    "checklist": "01",
@@ -621,8 +650,8 @@
    "checklist": "01",
    "id": "10.8",
    "point": "Baseline contents",
-   "verdict": "pass",
-   "evidence": "docs/planning/locks/requirements-baseline-v0.2.0.json renewed"
+   "verdict": "repaired",
+   "evidence": "docs/planning/locks/requirements-baseline-v0.2.0.json renewed; its scope text has the counts of today"
   },
   {
    "checklist": "01",
@@ -633,21 +662,21 @@
   },
   {
    "checklist": "02",
-   "id": "Feature inventory 3.8",
+   "id": "FI 3.8",
    "point": "One sentence per feature",
    "verdict": "pass",
    "evidence": "10 sentences changed; ids unchanged"
   },
   {
    "checklist": "02",
-   "id": "Glossary 3.2",
+   "id": "GL 3.2",
    "point": "No term in its own definition",
    "verdict": "repaired",
    "evidence": "Sync and Broker used their own term; reworded; gen_glossary.py: 0 errors"
   },
   {
    "checklist": "02",
-   "id": "Glossary 4.1 and 4.3",
+   "id": "GL 4.1, 4.3",
    "point": "New words have a term",
    "verdict": "pass",
    "evidence": "Own value, Website's value, No end date, Already ended, Old data"
@@ -677,8 +706,8 @@
    "checklist": "05",
    "id": "9.5",
    "point": "Constraint rows",
-   "verdict": "pass",
-   "evidence": "no constraint touched; 27 rows unchanged"
+   "verdict": "repaired",
+   "evidence": "DC-027 named the old auditors; now AGY first and Kimi last; the other 26 rows are unchanged"
   },
   {
    "checklist": "06",
@@ -696,17 +725,24 @@
   },
   {
    "checklist": "07",
-   "id": "Risks",
+   "id": "5.1, 5.4",
    "point": "New risk",
    "verdict": "repaired",
    "evidence": "TR-17 added"
   },
   {
    "checklist": "07",
-   "id": "Techniques",
-   "point": "Boundaries",
-   "verdict": "pass",
-   "evidence": "limits of WL-C6, WL-C11, WL-C13 and the day of WL-C14 have both sides"
+   "id": "9.4, 12.5",
+   "point": "Boundaries and refusals",
+   "verdict": "repaired",
+   "evidence": "after audit E40: WL-C6, WL-C11 (amount and quantity) and WL-C13 name the last allowed and the first refused value with the exact message of the app; WL-C14 has the day before, the day and the day after"
+  },
+  {
+   "checklist": "07",
+   "id": "2.1",
+   "point": "Counts and facts of the plan",
+   "verdict": "repaired",
+   "evidence": "227 screen features, TC-1 to TC-175, 362 criteria; broker names are no later part any more"
   },
   {
    "checklist": "08",
@@ -723,7 +759,24 @@
    "evidence": "668 rows, 0 errors"
   }
  ],
+ "history_kept": {
+  "rule": "R1 of the main terminal, 2026-12-26: a text that says who DID review a finished document or feature stays",
+  "places": [
+   "docs/specs/FEAT-009.md and docs/specs/FEAT-236.md: header, section 10, change logs and checklist rows (signed records)",
+   "docs/build/FEAT-009-step8.json, docs/build/FEAT-236-step7.json, docs/build/FEAT-236-step8.json, docs/build/step1-gate.json, docs/build/step2-gate.json and docs/build/build-plan.json (the row closed on 2026-12-21)",
+   "docs/planning/test-plan.md, row Status; docs/planning/requirements-plan.md, Reviews by area; docs/planning/security-requirements.md, last chapter, and its line in gen_security_requirements.py",
+   "docs/planning/design-status.html, docs/planning/implementation-readiness.html, docs/planning/pre-implementation-sequence.html, docs/planning/pre-implementation-flowchart.html (plans of a finished phase)",
+   "design/security/security-design.json: the reviews of batches 1 to 6 and of 2026-12-06; design/security/risks.json: its audit; design/nfr/nfr-design.json: the check of 2026-12-17, the package and the reviewers of the lock",
+   "design/architecture/adr/ and docs/adr/: who was consulted; tools/stack/gen_decisions.py writes these dated records; docs/adr/0035-ai-tools.json is the decision itself",
+   "design/backend/ (all stages closed with their gate, output-gate.json included) and tools/be-design/gen_stage_tracker.py; design/db/ (locked); design/integration/integration-design.json; design/deployment/deployment-design.json: the reviews of batches 1 to 7; observability/observability-design.json: the workshop",
+   "contracts/changelog.json, contracts/CHANGELOG.md, contracts/layer_contract.json, contracts/stage_selection.json and the sources in contracts/catalog.json: findings of past rounds",
+   "all lock records"
+  ]
+ },
  "not_done": [
+  ".agents/guards/g_015_ai_use_disclosed.py and .agents/guard-tests/G-015.json: the example line says \"Kimi and AGY auditors\"; a change there needs a yes of the Developer",
+  "docs/planning/domain-model.md, row Reviewers: comes with the branch docs-old-documents",
+  "NFR-MNT-003 names AGY only: its words are changed at the final signature (HO-NFR-09)",
   "docs/planning/domain-model.md says 11 websites and docs/planning/interface-requirements.md is older than the third-party contract; both were so before this change and are not touched here"
  ]
 }

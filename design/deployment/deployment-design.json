@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-deployment-design",
  "kind": "deployment_design",
  "title": "Deployment design — DK Bond Tracker",
- "version": "0.7.3+files-moved-to-the-new-folder-plan",
+ "version": "0.7.4-dev.1+audit-e40",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -57,7 +57,7 @@
   "cm_plan": {
    "items": "source code, the contract and its locks, design files, database changelog, workflows, tools, the release keystore (outside git, in Actions secrets), the APK artifacts (GitHub Releases)",
    "baselines": "the lock records above + the release tags on feat",
-   "roles": "change authority, release manager, deployer, operator = the Developer; PM drafts; AGY + OpenCode review",
+   "roles": "change authority, release manager, deployer, operator = the Developer; PM drafts; AGY (first) and Kimi (last) review",
    "tools": "git + GitHub, GitHub Actions, release.py, check_versions.py, check_contract_lock.py",
    "change_process": "branch contract-upgrade → PR into feat → CI (tests, layer guard, contract lint, version check, structure check) → merge → release.yml tags and publishes"
   },
@@ -68,11 +68,11 @@
    "deployer": "the Developer (runs the release, installs the APK)",
    "operator": "the Developer (the owner of the phone)",
    "drafting": "PM (Claude)",
-   "reviewers": "AGY, OpenCode",
+   "reviewers": "AGY first, Kimi last",
    "raci": {
     "R": "PM drafts, CI builds",
     "A": "Developer",
-    "C": "AGY, OpenCode",
+    "C": "AGY first, Kimi last",
     "I": "the owner (same person) through release notes"
    }
   },
@@ -345,7 +345,7 @@
      "backout": "revert in a patch release"
     }
    ],
-   "authority": "standard: the automated checks + PR merge by the Developer; normal: the Developer after AGY + OpenCode pass (contract approval_by_class: additive / behaviour / breaking-or-security); emergency: the Developer alone, reviewed after.",
+   "authority": "standard: the automated checks + PR merge by the Developer; normal: the Developer after AGY (first) and Kimi (last) pass (contract approval_by_class: additive / behaviour / breaking-or-security); emergency: the Developer alone, reviewed after.",
    "scope": "changes that need a record: application code, contract, database changelog, design files, workflows and repository settings, release signing material, Android manifest / Gradle config, feature flags, vendor allow-list, store listing (if published). No DNS or infrastructure exists.",
    "major_impact": "a full design and risk review (re-run the stage gate, contracts/catalog.json governance.change_control.rerun_stage_gate) when a change adds a trust boundary, a data class, a provider, a permission, a breaking contract change, a schema change that removes or rewrites data, or a platform change.",
    "risk_scoring": "likelihood (1–5) × impact (1–5), the same scale as design/security/risks.json scoring: score ≤ 6 → standard (if catalogued) or normal; 7–12 → normal with both auditors; ≥ 13 → normal + major-impact review; any data-destroying migration is treated as ≥ 13.",
@@ -356,7 +356,7 @@
    "impact": "security and privacy impact checked before approval: the PR names touched trust boundaries, data classes and NFRs; security-relevant changes re-run the security checkpoints (contracts/catalog.json governance.change_control.impact_analysis).",
    "backout_checked": "no approval without a workable backout: for code, revert + a patch release (roll forward — no APK downgrade, deployment overview transition_constraints); for a migration, the migration must keep data (forward-only, atomic per version) and the release notes tell the owner to back up first.",
    "evidence": "the change PR links its CI run (tests, checks) and the auditor verdicts; for an app release, the release PR (template HO-DEP-06) links the device-pass results — not in place yet.",
-   "security_rep": "the security reviewer role (the AGY / OpenCode security checkpoints) is part of the authority for changes touching security, as in the contract rule.",
+   "security_rep": "the security reviewer role (the AGY (first) and Kimi (last) security checkpoints) is part of the authority for changes touching security, as in the contract rule.",
    "version_changelog": "every landing on feat gets a VERSION+suffix tag and a CHANGELOG.md entry written by release.py (Keep a Changelog sections), readable without being there.",
    "approver": "the Developer owns the Go decision for an app release; self-approval is unavoidable for a one-person team — compensated by the two AI reviewers and CI, recorded as an accepted control gap (overview_2026_12.segregation).",
    "dual": "high-risk changes (schema drop, signing-key rotation, permission change) need two approvals: the Developer and both AI auditors passing the change; a second human approver does not exist — recorded as accepted.",

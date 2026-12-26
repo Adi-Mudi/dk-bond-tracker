@@ -149,7 +149,7 @@ def build():
         rows.append({"ID": f["Feature ID"], "Kind": "feature", "Requirement version": fp(f["Feature Name"], f["One-sentence description"], f["Page"], f["Depends On"]),
                      "Description": f"{f['Feature Name']} — {f['One-sentence description']}", "Source": f["Source"],
                      "Design element": design,
-                     "Verification method": "test (widget or integration test per the Test Plan levels L2 / L3)" + (" and review (AGY and OpenCode, high risk)" if f["Risk class"] == "High" else ""),
+                     "Verification method": "test (widget or integration test per the Test Plan levels L2 / L3)" + (" and review (AGY first, Kimi last, high risk)" if f["Risk class"] == "High" else ""),
                      "Test case": spec_cases(f["Feature ID"]), "Status": f["Status"], "Owner": f["Owner"],
                      "Note": f"risk {f['Risk class']}; priority {f['Priority']}"})
     # requirements (RTM) with attributes from the PRD and the core data rules

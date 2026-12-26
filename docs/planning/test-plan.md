@@ -15,9 +15,9 @@ This is the one test plan of the product. There is no separate company test poli
 
 | Input | Where | State |
 |---|---|---|
-| Requirements and acceptance criteria | `docs/planning/` PRD 1.6.0 (288 requirements, 359 criteria), core data rules DBC (48 rules, 71 criteria) | draft, audited in step 4.2 |
+| Requirements and acceptance criteria | `docs/planning/` PRD 1.6.0 (288 requirements, 362 criteria), core data rules DBC (48 rules, 75 criteria) | draft, audited in step 4.2 |
 | Traceability | RTM 1.6.0: 336 rows, one test case each. **322 belong to version 1**, the others to a later version, 4 are on hold, 3 are replaced by newer rules | in use |
-| Features | `docs/planning/feature-inventory.html` (226, and 4 proposed) | in use |
+| Features | `docs/planning/feature-inventory.html` (227 screen features) | in use |
 | Quality targets | `design/nfr/nfr-design.json` (34 records with check and level) | locked, provisional |
 | Security requirements | `design/security/security-design.json` (SEC-01 to SEC-20), `threat-model.json`, `risks.json` | locked, provisional |
 | Contract | `contracts/openapi.yaml` 0.6.0 (58 operations) | locked, provisional |
@@ -42,7 +42,7 @@ This is the one test plan of the product. There is no separate company test poli
 | Web app, iOS, tablets, foldables | not part of version 1 (phone only) |
 | Google Play tracks and store checks | the app is installed directly, not through Play |
 | Later versions: WL-B1, WL-B2 (rating card), WL-C9 (default history), WL-D6, WL-D7 (broker comparison), WL-D8 (NSDL list), WL-E2, WL-E3 (link to goal), ST-X7 (text size option), ST-X8 (themes), phone notifications (OD-AR-1) | not in version 1. **WL-E2 and WL-E3 move into scope if the Developer says yes to FE-S-18** |
-| Later parts of WL-C13, WL-C14, DBC-04, DBC-07 (broker names to tap, source note, editable limit, limit exception) | only their version 1 part is tested |
+| Later parts of WL-C14, DBC-04, DBC-07 (source note, editable limit, limit exception) | only their version 1 part is tested |
 | On hold: DBC-H1 to DBC-H4 (with real automatic fetch) | no design yet |
 | Replaced: WL-C4, WL-X7, ST-X5 | the newer rules DBC-01 and DBC-11 are tested instead |
 | Google Drive backup and restore | part of version 1; designed in `design/security/backup-encryption.md`; its tests are section 8 there and run before the flag DRIVE_BACKUP is switched on |
@@ -52,7 +52,7 @@ This is the one test plan of the product. There is no separate company test poli
 
 ### 2.3 Assumptions and constraints
 
-- One developer. Builder, tester and approver are the same person; the auditors Kimi and AGY (AGY and OpenCode until 2026-12-22) check the high-risk results independently.
+- One developer. Builder, tester and approver are the same person; the auditors AGY (first) and Kimi (last) (AGY and OpenCode until 2026-12-22) check the high-risk results independently.
 - One reference phone. Since 2026-12-24 the spare phone 1dffcaf1 of the Developer is used for every test on a device.
 - No automatic test calls a live website. Saved sample pages stand in for the sources; Gmail uses a test mailbox. The one exception is `make live-test`, started by hand (§9.1).
 - The owner's real data is never copied into a test.
@@ -188,7 +188,7 @@ A slow test never blocks a small change; it moves to a later row.
 
 ## 6. Order of the work
 
-Understand the context (2) → find and score the risks (4) → choose how deep to test (4.4) → choose levels and tools (5) → staffing and schedule (pass 2) → write the plan → check by AGY and OpenCode → approval by the Developer → publish on `feat`.
+Understand the context (2) → find and score the risks (4) → choose how deep to test (4.4) → choose levels and tools (5) → staffing and schedule (pass 2) → write the plan → check by AGY first and Kimi last, in a new session each time → approval by the Developer → publish on `feat`.
 
 Pass 2 adds: coverage targets, test types, data, environments, defects, reports, release gate, estimates and schedule.
 
@@ -281,7 +281,7 @@ ID, requirement, preconditions, inputs, steps, expected result, priority (P1 to 
 | # | Type | What | Pass value | Level |
 |---|---|---|---|---|
 | 9.1 | Speed and volume | 3 × the one-user peak for 60 s with the full data set (500 bonds, 10,000 payments, 1,000 alerts, 5,000 cached facts); a soak of 30 minutes. A stress test is not done: one user cannot overload the app | reads p95 ≤ 200 ms and p99 ≤ 500 ms, writes p95 ≤ 300 ms and p99 ≤ 800 ms (back-end latency budget); dashboard open ≤ 2.0 s (NFR-PERF-001); every page open ≤ 3.0 s p95 with the full data set (NFR-CAP-001); start ≤ 3.5 s (NFR-PERF-004); engine ≤ 150 MB; 0 damaged rows or deadlocks while a sync runs during scrolling and editing (NFR-CAP-002); 0 crashes | L3, L5 |
-| 9.2 | Security | ruff and a bandit-class static check of the engine, flutter analyze, pip-audit and osv-scanner on every pull request (blocking high findings) and weekly; secret scan; a dynamic scan: CI starts the engine on 127.0.0.1 with a test key and runs an OWASP ZAP API scan beside Schemathesis (security design, dast); nonce tests on every operation (missing or wrong key → 401); one test per core data rule; misuse cases from the threat model (T-01 to T-03). **App lock (SEC-02, TR-13):** fingerprint and phone PIN, success and failure, the fallback message, the timeout, locked again after the app was in the background or force-stopped, the lock screen usable with TalkBack, never a silent way past. **Google connection (SEC-14, SEC-15, TR-14):** connect and disconnect, PKCE sign-in, no plain-text traffic, a lost or broken connection is noticed and shown to the owner with a message, disconnect revokes the key at Google and clears it from the Keystore, keys never in the log. A static check of the release APK (MobSF-class) and hand checks for storage, network and platform. Before the first public app release: our own ASVS / MASVS check of app lock, backup and fetch, reviewed by AGY and OpenCode; no paid outside check (Developer 2026-12-20, OQ-10) (security design, external_check) | 0 high or critical findings | L1, L3, L4, L5 |
+| 9.2 | Security | ruff and a bandit-class static check of the engine, flutter analyze, pip-audit and osv-scanner on every pull request (blocking high findings) and weekly; secret scan; a dynamic scan: CI starts the engine on 127.0.0.1 with a test key and runs an OWASP ZAP API scan beside Schemathesis (security design, dast); nonce tests on every operation (missing or wrong key → 401); one test per core data rule; misuse cases from the threat model (T-01 to T-03). **App lock (SEC-02, TR-13):** fingerprint and phone PIN, success and failure, the fallback message, the timeout, locked again after the app was in the background or force-stopped, the lock screen usable with TalkBack, never a silent way past. **Google connection (SEC-14, SEC-15, TR-14):** connect and disconnect, PKCE sign-in, no plain-text traffic, a lost or broken connection is noticed and shown to the owner with a message, disconnect revokes the key at Google and clears it from the Keystore, keys never in the log. A static check of the release APK (MobSF-class) and hand checks for storage, network and platform. Before the first public app release: our own ASVS / MASVS check of app lock, backup and fetch, reviewed by AGY (first) and Kimi (last); no paid outside check (Developer 2026-12-20, OQ-10) (security design, external_check) | 0 high or critical findings | L1, L3, L4, L5 |
 | 9.3 | Accessibility | automatic: touch area, spoken name, contrast in every widget test; by hand on the phone, following a written list of steps per journey: the five journeys (NFR-UX-007) with TalkBack, at 200 % text, and once with Switch Access and Voice Access (FE-B-11). No web app, so no web screen reader | 0 failures of WCAG 2.2 A or AA on the main journeys | L2, L5 |
 | 9.4 | Compatibility | the oldest supported Android (API 28, Android 9) on an emulator with at most 4 GB of memory, the newest Android on the emulator and the Developer's phone; 360 and 412 dp wide (NFR-CMP-001). No browsers: there is no web app | every journey works | L5 |
 | 9.5 | Language | English only, so no right-to-left layout; a pseudo-locale (every text 40 % longer, with accents) in the widget tests; 200 % text on every page (NFR-UX-003) | nothing cut off or overlapping | L2, L5 |
@@ -313,10 +313,10 @@ ID, requirement, preconditions, inputs, steps, expected result, priority (P1 to 
 | Code broken on purpose | each new rule is broken once by a script; a test must fail | with each new rule |
 | Every real website | `make live-test`; one website: `make source-check SOURCE=<name>`. A website without data fails the run and names its repair guide | by hand: before each release and when a website fails |
 | CDSL and CRISIL | `make live-test PERSON=1`, started by a person, because both refuse AI assistants | as above |
-| The form | widget tests of WL-C5 to WL-C33: own values, "No end date", "Already ended", limits, commas, broker names, Hide amounts; the app with the real engine and saved answers | every commit |
+| The form | widget tests of WL-C5 to WL-C33: own values, "No end date", "Already ended", limits with their exact messages, commas, broker names, Hide amounts; the app with the real engine and saved answers | every commit |
 | The phone | real bonds in the separate test app; then the newest real app is installed | before each hand-over |
 
-Test cases: TC-1 to TC-174 in `docs/specs/FEAT-009.md` §8. On hold by the Developer: the walk with TalkBack (TC-30, issue #504).
+Test cases: TC-1 to TC-175 in `docs/specs/FEAT-009.md` §8. On hold by the Developer: the walk with TalkBack (TC-30, issue #504).
 
 ### 9.1a Own values and stored facts (FEAT-237, FEAT-240, added 2026-12-26)
 

@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_rtm_20261130",
  "kind": "global_rtm",
  "title": "DK Bond Tracker — Global RTM (single traceability matrix)",
- "version": "1.6.0-dev.3+fetch-countdown",
+ "version": "1.6.0-dev.4+audit-e40",
  "status": "draft",
  "project": "dk-bond-tracker",
  "source": "docs/planning/dk_bond_tracker_global_prd_20261130.json (computed trace from test_bindings)",
@@ -375,7 +375,7 @@
    "requirement_text": "Target Invested and Planned Quantity SHALL start empty and accept an amount above 0 with at most 2 decimals and a whole quantity from 1 to 1,00,00,000; Hide amounts SHALL hide Target Invested.",
    "test_case_id": "TC-WL-C11",
    "covers": "full",
-   "acceptance_count": 3,
+   "acceptance_count": 5,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -401,7 +401,7 @@
    "requirement_text": "The broker field SHALL accept free text of at most 60 characters and SHALL suggest broker names only after the first typed letter, and only those that fit.",
    "test_case_id": "TC-WL-C13",
    "covers": "full",
-   "acceptance_count": 3,
+   "acceptance_count": 4,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -621,7 +621,7 @@
   {
    "requirement_id": "WL-C31",
    "area": "Watchlist",
-   "requirement_text": "The form SHALL show a rating that its agency raised in green and one that it lowered, by any step, as Danger in red in the label itself; each agency is compared only with itself.",
+   "requirement_text": "The form SHALL show a rating that its agency raised in green and one that it lowered, by any step, as Danger in red in the label itself; each agency is compared only with itself, and a Danger ends only with a later upgrade by the same agency.",
    "test_case_id": "TC-WL-C31",
    "covers": "full",
    "acceptance_count": 4,
@@ -4078,7 +4078,7 @@
    "requirement_text": "A failed or empty fetch (Offline / Not Found) SHALL NEVER block Save to Watchlist: the bond is saved with its ISIN and the user's entries; the company is identified by the issuer code inside the ISIN, and the company name and official facts are filled by the owner's own values, a later successful fetch or the bundled CC0 snapshot. Broker is optional (contract).",
    "test_case_id": "TC-DBC-39",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 3,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -4103,7 +4103,7 @@
    "requirement_text": "The latest rating of every agency SHALL be stored with the bond at fetch merge, with its day and its website, so the Rating Audit (\"AAA · provider shows AA\") survives the midnight raw-data clear. At most one payment / maturity reminder SHALL exist per holding, month and type.",
    "test_case_id": "TC-DBC-41",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 3,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": "engine / database rule B14 X-MERGE — no own operation; enforced inside the write operations (design/db/coverage/business-rules.csv)"
@@ -4325,6 +4325,10 @@
   {
    "date": "2026-12-26",
    "note": "Decision 17 of the Developer: WL-C33 added (Fetch counts down after no answer), WL-C28 with the new words, WL-C3 names the way to fetch again."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "Repairs of audit E40: limits with their exact messages (WL-C6, WL-C11, WL-C13), the end of a Danger in WL-C31, the exact line of WL-C32, own values offline (DBC-39), every agency with day and website (DBC-41); drafted_by on all rules changed on 2026-12-26."
   }
  ],
  "traceability_note": "contract_items (2026-12-17, contract checklist S11-L2-4.1): each requirement links to its contract operations — from design/backend/inputs/coverage.csv for screen requirements and design/db/coverage/business-rules.csv for core data rules (DBC-*)."
