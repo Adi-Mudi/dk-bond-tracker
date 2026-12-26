@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/features/watchlist/domain/usecases/money_slip.dart';
 import 'package:app/features/watchlist/domain/usecases/percent_slip.dart';
@@ -5,10 +7,20 @@ import 'package:app/features/watchlist/domain/usecases/quantity_slip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 
 import 'feat008_ledger_first_test.dart' show addTab, back, ledgerTab, tap;
 import 'feat009_fetch_test.dart'
-    show FakeEngine, answer, clear, fetchIsin, found, ok, openAddForm, unknown;
+    show
+        FakeEngine,
+        answer,
+        clear,
+        fetchIsin,
+        found,
+        isinInput,
+        ok,
+        openAddForm,
+        unknown;
 import 'feat009_large_letters_test.dart' show Android14Letters, loadFonts;
 
 const amountMessages = {
@@ -73,6 +85,82 @@ void main() {
       expect(look.enabledBorder!.borderSide.color, AppColor.accent);
     }
   });
+
+  testWidgets(
+    'FEAT-018 TC-24: another ISIN after a found bond empties the numbers',
+    (tester) async {
+      final expected = input('e.g. 9.65'),
+          broker = input('Type or select a broker');
+      await openAddForm(tester, engine);
+      Future<void> fill() async {
+        await type(tester, expected, '9.65');
+        await type(tester, amount, '200000');
+        await type(tester, quantity, '200');
+        await type(tester, broker, 'My bank');
+      }
+
+      void expectNumbers(
+        String percent,
+        String money,
+        String units,
+        String at,
+      ) {
+        expect(typed(tester, expected), percent, reason: at);
+        expectTyped(tester, money, units, at);
+        expect(typed(tester, broker), 'My bank', reason: at);
+      }
+
+      Future<void> fetch(String isin) async {
+        await fetchIsin(tester, isin);
+        await tester.pumpAndSettle();
+      }
+
+      void expectKept(String at) =>
+          expectNumbers('9.65', '2,00,000', '200', at);
+
+      const other = 'INE601U07236';
+      Future<http.Response> answers(http.Request request) async {
+        final isin = request.url.queryParameters['isin']!;
+        return ok(answer(isin, known: isin != unknown));
+      }
+
+      engine.reply = answers;
+      await fill();
+      await fetch(unknown);
+      expect(find.text('Not Found'), findsOne);
+      expectKept('typed before the first Fetch, Not Found');
+      await fetch(found);
+      expectKept('the wrong ISIN corrected');
+      await fetch(found);
+      expectKept('the same ISIN');
+      await tester.enterText(isinInput, other);
+      await tester.pumpAndSettle();
+      expectKept('no Fetch yet');
+      await fetch('INE');
+      expectKept('not an ISIN: nothing is sent');
+      engine.reply = (_) async => throw http.ClientException('no answer');
+      await fetch(found);
+      expectKept('the found ISIN again, without an answer');
+      await tap(tester, ledgerTab);
+      await tap(tester, addTab);
+      final gate = Completer<void>();
+      engine.reply = (request) => gate.future.then((_) => answers(request));
+      await fetchIsin(tester, unknown);
+      await tester.pump();
+      expectNumbers('', '', '', 'another ISIN, already when it is sent');
+      gate.complete();
+      await tester.pumpAndSettle();
+      engine.reply = (_) async => throw http.ClientException('no answer');
+      await fill();
+      await fetch(other);
+      expectKept('after Not Found');
+      engine.reply = answers;
+      await fetch(found);
+      expectKept('after No answer');
+      await fetch(other);
+      expectNumbers('', '', '', 'after Found');
+    },
+  );
 
   test('FEAT-018 TC-2: money above 0 with at most 2 decimals', () {
     const cases = {
@@ -186,10 +274,10 @@ void main() {
     await openAddForm(tester, engine);
     await type(tester, amount, '200000');
     await type(tester, quantity, '200');
-    for (final isin in [found, unknown]) {
-      await fetchIsin(tester, isin);
+    for (final time in ['first', 'second']) {
+      await fetchIsin(tester, found);
       await tester.pumpAndSettle();
-      expectTyped(tester, '2,00,000', '200', 'Fetch $isin');
+      expectTyped(tester, '2,00,000', '200', '$time Fetch');
     }
     await tester.ensureVisible(clear);
     await tester.tap(clear);

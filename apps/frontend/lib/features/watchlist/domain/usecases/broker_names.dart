@@ -1,10 +1,12 @@
 const _names = ['GoldenPi', 'Grip Invest', 'IndiaBonds', 'Zerodha-Kite'];
 const _most = 60;
 
-/// The known names that fit; none when the owner has typed one in full.
+/// The known names that fit; none for an empty field or a name typed in full.
 List<String> brokerSuggestions(String typed) {
   final part = typed.trim().toLowerCase();
-  if (_names.any((name) => name.toLowerCase() == part)) return const [];
+  if (part.isEmpty || _names.any((name) => name.toLowerCase() == part)) {
+    return const [];
+  }
   return [
     for (final name in _names)
       if (name.toLowerCase().contains(part)) name,

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/marked_text_controller.dart';
 import 'package:app/features/watchlist/domain/usecases/isin.dart';
+import 'package:app/features/watchlist/presentation/state/isin_lookup.dart';
 import 'package:app/features/watchlist/presentation/state/typed_fields.dart';
 import 'package:app/features/watchlist/presentation/state/watchlist_view.dart';
 import 'package:app/features/watchlist/presentation/widgets/add_bond_form.dart';
@@ -36,6 +37,12 @@ class _WatchlistPageState extends ConsumerState<WatchlistPage> {
   @override
   Widget build(BuildContext context) {
     final view = ref.watch(watchlistViewProvider);
+    ref.listen(isinLookupProvider.select((lookup) => lookup.facts?.isin), (
+      _,
+      isin,
+    ) {
+      if (isin != null) _typed.found(isin);
+    });
     return Column(
       children: [
         if (view != WatchlistView.first)

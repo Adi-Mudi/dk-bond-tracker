@@ -10,9 +10,6 @@ import 'package:app/l10n/app_localizations.dart';
 class BrokerField extends StatefulWidget {
   const BrokerField(this.typed, {super.key});
 
-  static const _twoRows = 180.0;
-  static const _fourRows = 260.0;
-
   final TypedField typed;
 
   @override
@@ -24,7 +21,7 @@ class _BrokerFieldState extends State<BrokerField> {
 
   /// The name at the last look, while the cursor is in the field.
   String? _seen;
-  var _narrow = false;
+  var _typing = false;
 
   @override
   void initState() {
@@ -38,10 +35,10 @@ class _BrokerFieldState extends State<BrokerField> {
     super.dispose();
   }
 
-  /// All names show when the cursor comes; only typing narrows them.
+  /// Names show only while the owner types, not when the cursor comes.
   void _follow() => setState(() {
     final now = typed.focus.hasFocus ? typed.text.text : null;
-    _narrow = now != null && _seen != null && (_narrow || now != _seen);
+    _typing = now != null && _seen != null && (_typing || now != _seen);
     _seen = now;
   });
 
@@ -53,12 +50,19 @@ class _BrokerFieldState extends State<BrokerField> {
     typed.focus.unfocus();
   }
 
+  /// Two names stand in a row, with large letters only one.
+  double _room(BuildContext context, int names) {
+    if (names == 0) return AppSize.fabBottom;
+    final rows = largeLetters(context) ? names : (names / 2).ceil();
+    return AppSpace.l + rows * (AppSize.touch + AppSpace.s);
+  }
+
   @override
   Widget build(BuildContext context) {
     final words = AppLocalizations.of(context);
     final wrong = brokerTooLong(typed.text.text);
-    final names = typed.focus.hasFocus
-        ? brokerSuggestions(_narrow ? typed.text.text : '')
+    final names = _typing
+        ? brokerSuggestions(typed.text.text)
         : const <String>[];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -69,9 +73,7 @@ class _BrokerFieldState extends State<BrokerField> {
           hint: words.brokerHint,
           keyboard: TextInputType.text,
           wrong: wrong,
-          roomBelow: largeLetters(context)
-              ? BrokerField._fourRows
-              : BrokerField._twoRows,
+          roomBelow: _room(context, names.length),
         ),
         OwnerError(wrong ? words.brokerTooLong : null),
         if (names.isNotEmpty) _Names(names, onTake: _take),
@@ -89,37 +91,27 @@ class _Names extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: AppSpace.s),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSpace.xs,
+    child: Wrap(
+      spacing: AppSpace.s,
+      runSpacing: AppSpace.s,
       children: [
-        Wrap(
-          spacing: AppSpace.s,
-          runSpacing: AppSpace.s,
-          children: [
-            for (final name in names)
-              OutlinedButton(
-                onPressed: () => onTake(name),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.square(AppSize.touch),
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  backgroundColor: AppColor.canvas,
-                  foregroundColor: AppColor.ink,
-                  textStyle: AppText.button,
-                  side: const BorderSide(color: AppColor.hairline),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.button),
-                  ),
-                ),
-                child: Text(name),
+        for (final name in names)
+          OutlinedButton(
+            onPressed: () => onTake(name),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.square(AppSize.touch),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              backgroundColor: AppColor.canvas,
+              foregroundColor: AppColor.ink,
+              textStyle: AppText.button,
+              side: const BorderSide(color: AppColor.hairline),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.button),
               ),
-          ],
-        ),
-        Text(
-          AppLocalizations.of(context).brokerOther,
-          style: AppText.micro.copyWith(color: AppColor.slate),
-        ),
+            ),
+            child: Text(name),
+          ),
       ],
     ),
   );
