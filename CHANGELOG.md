@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.7.5] - 2026-12-26 — 2.7.5+the-folder-check-leaves-the-real
+
+### Fixed
+
+- tools: the folder check leaves the real repository alone (d36c8252)
+
 ## [2.7.4] - 2026-12-26 — 2.7.4+feat-009-a-rating-release-dated
 
 ### Fixed
