@@ -153,3 +153,19 @@ def test_FEAT009_company_names(one, other, same):
 @pytest.mark.parametrize("name", ["Power Ltd", "Power Limited", "Power Pvt. Ltd.", "POWER PRIVATE LIMITED"])
 def test_FEAT009_a_name_without_its_legal_words(name):
     assert rules.without_legal_words(name).lower() == "power"
+
+
+@pytest.mark.parametrize(
+    "sent", ["31-12-9999", "31/12/9999", "31-Dec-9999", "31 Dec 9999", "9999-12-31", "31st Dec 9999"]
+)
+def test_FEAT009_XC32_TC175_the_year_9999_means_no_end_date(sent):
+    assert rules.day(sent) is None
+    assert rules.day(sent.replace("9999", "2099")) == dt.date(2099, 12, 31)
+
+
+def test_FEAT009_XC32_TC175_a_bond_without_an_end_date_gets_no_invented_dates():
+    endless = rules.SourceFacts(
+        source="nse", isin="INE062A08413", payout_cycle="annual", maturity_on=rules.day("31-Dec-9999")
+    )
+    found = rules.merge("INE062A08413", [endless], dt.date(2026, 12, 26))
+    assert (found.facts.maturity_on, found.next_interest) == (None, None)
