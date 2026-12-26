@@ -24,7 +24,7 @@
 | `db/on-device/v002/030_triggers.sql` | `2fdd60a2a348e8a9fc26dfc038425bbffb7e083706c30c17adc7cca042c416dc` |
 | `db/on-device/v002/040_seed_reference.sql` | `68625c279c3d092af9b562d28b135996c9b8b0180258efec3c384dbae34d1521` |
 | `db/on-device/v002/090_version.sql` | `d17fa6a98ae34e71a48b32e287ed1b258eb9a4ce2f6f7e25111fad4503f3579b` |
-| `design/db/dictionary.md` | `eb9306e9d2f418073f1b2d54bfa0daade8152f446f7ef91db652bc8f41732b1c` |
+| `design/db/dictionary.md` | `c8742206033e54159bc514e9fd4883b76a1d93b267bb45e05dfa461ef1a90314` |
 | `design/db/erd/conceptual_erd.json` | `3861b079e1c1857ddffe1915f25c74c90390cb8b6c537f6051c4eb9285b9b3e9` |
 | `design/db/erd/conceptual_erd.svg` | `800486577710f529eea3c5d2183f833cc06e8f802caa91a3b48b883be265cff2` |
 | `design/db/erd/logical_erd.json` | `eed17e98d64270fa12f2841bcf58d56d06bf9d4522de7b1914d186c21e053567` |

@@ -3,12 +3,12 @@
 | | |
 |---|---|
 | Feature | FEAT-240 Edit a fetched value |
-| Spec version | 0.3.0 |
+| Spec version | 0.3.1 |
 | Status | Draft |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
 | Page and design | Watchlist · `design/frontend/stitch/confirmed/watchlist/` · E9 Text input, E8 Buttons, E15 IconButton |
-| Contract | `lookupIsin` GET /watch/lookup, `createBond` POST /bonds, `updateBond` PATCH /bonds/{bondId} — `contracts/openapi.yaml` |
+| Contract | `createBond` POST /bonds, `lookupIsin` GET /watch/lookup, `updateBond` PATCH /bonds/{bondId} — `contracts/openapi.yaml` |
 | Tables | `bond_instrument` R, `bond_position` RU, `change_log` C — `design/db/schema.sql` |
 | Glossary terms | Fetch, ISIN, Data Source, Bond Instrument, Bond website, Mismatch |
 | NFR | NFR-CAP-002, NFR-OBS-003, NFR-PERF-002, NFR-REL-001, NFR-UX-001, NFR-UX-002, NFR-UX-003, NFR-UX-006 |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | 4c2e683ff2668e0b3db3b3b9461d551865af78c213634ce8c3db3fce80208ddc |
+| Content hash | 41ed50417c5c634a9731138623f2ce2babcf20a9d2b036945b32ca4b3fee4864 |
 
 ## 1. Goal and non-goals
 
@@ -113,7 +113,7 @@ The rows of AC-7:
 | FEAT-240.XC-9 | audit (DBC-24, NFR-OBS-003) | Given own values are saved, changed and removed while the bond is watched, when the Change Log is read, then (1) each entry of the bond has one row for each change with the fact, the earlier value and the new one, (2) no log line of the engine holds one of the values, and (3) two changes of one fact in the same millisecond, or after the clock was set back, are both stored, the later one with the later time. |
 | FEAT-240.XC-10 | no end date (issue 523) | Given a website says that the bond has no end date, or the owner chooses it, when the form shows the bond, then (1) Maturity Date reads "No end date", (2) "—" stands only when nobody knows a date, and (3) no next interest date is worked out from a year such as 2099 of a perpetual bond. |
 | FEAT-240.XC-11 | typing a Face Value | Given the Face Value box is open, when the owner types 10000000, then (1) the box shows 1,00,00,000 while typing, (2) the cursor stays behind the digit typed last, also in the middle of the number, and (3) the stored value is 1000000000 paise. |
-| FEAT-240.XC-12 | one place to read | Given a bond watched at two brokers, with own values at none, one and all facts, with an own "No end date", with an own payout cycle "At maturity", and a bond of the old app, when a page reads `v_bond_fact`, then (1) each entry has one row, (2) each fact gives the value that counts and beside it the website's value, (3) `fact_sources` says "user" for exactly the own values, (4) the maturity date is empty when no end date counts, and the credit day is empty when "At maturity" counts, and (5) no page reads a fact column of `bond_instrument` directly. |
+| FEAT-240.XC-12 | one place to read | Given a bond watched at two brokers, with own values at none, one and all facts, with an own "No end date", with an own payout cycle "At maturity", and a bond of the old app, when a page reads `v_bond_fact`, then (1) each entry has one row, (2) each fact gives the value that counts and beside it the website's value, (3) `fact_sources` says "user" for exactly the own values, the key `rating` of an own rating pair included, (4) the maturity date is empty when no end date counts, and the credit day is empty when "At maturity" counts, and (5) no page reads a fact column of `bond_instrument` directly. |
 | FEAT-240.XC-13 | one list of grades | Given the word list of the grades in the contract, when it is compared with the engine's table and the app's list, then (1) all three hold the same 26 grades in the same order, (2) the app adds Unrated at the end, (3) CCC+, CCC-, CC+, CC-, C+ and C- are accepted as own ratings and give the red sign, and (4) AAA+, D- and AAAA are refused with `validationError`. |
 | FEAT-240.XC-14 | a bond that already ended (FE-D-20) | Given bond A with the maturity date 14 Mar 2024, when the form shows it after "Found", then (1) the line under "Found" reads "1 risk sign: Already ended" in red, with other signs it names "Already ended" first, (2) directly under that line, above "A. IDENTITY", stands "This bond already ended on 14 Mar 2024. You cannot buy it any more.", (3) neither of them can be closed, and TalkBack reads them once after "Found", (4) the Maturity Date box is red, (5) a bond that ends today, or has no end date, or whose date nobody knows shows none of it, (6) today changes at 00:00 in India, whatever time zone the phone has, also while the form is open, and (7) a government bond shows it too. |
 
@@ -182,8 +182,8 @@ The rules live once in `design/db/coverage/business-rules.csv` and `docs/plannin
 
 | Operation | Features that use it |
 |---|---|
-| `lookupIsin` | FEAT-009, FEAT-010, FEAT-012, FEAT-022, FEAT-199, FEAT-240 |
 | `createBond` | FEAT-009, FEAT-011, FEAT-012, FEAT-013, FEAT-014, FEAT-020, FEAT-021, FEAT-118, FEAT-240 |
+| `lookupIsin` | FEAT-009, FEAT-010, FEAT-012, FEAT-022, FEAT-199, FEAT-240 |
 | `updateBond` | FEAT-018, FEAT-035, FEAT-118, FEAT-240 |
 
 | Table (this feature's CRUD) | Other operations that read or write it |
@@ -192,11 +192,13 @@ The rules live once in `design/db/coverage/business-rules.csv` and `docs/plannin
 | `bond_position` RU | `deleteWatchBond`, `getBondFacts`, `getBondHistory`, `getBonds`, `getDashboard`, `getGoalDetail`, `getGoals`, `getWatchMonths`, `moveBond`, `searchEntities` |
 | `change_log` C | `deleteWatchBond`, `getBondHistory`, `moveBond`, `searchEntities` |
 
-| depends on → | FEAT-009 | FEAT-200 | FEAT-240 |
-|---|---|---|---|
-| FEAT-009 | — |  |  |
-| FEAT-200 | ● | — |  |
-| FEAT-240 | ● |  | — |
+| depends on → | FEAT-009 | FEAT-020 | FEAT-200 | FEAT-237 | FEAT-240 |
+|---|---|---|---|---|---|
+| FEAT-009 | — |  |  |  |  |
+| FEAT-020 |  | — |  |  |  |
+| FEAT-200 | ● |  | — |  |  |
+| FEAT-237 |  |  |  | — |  |
+| FEAT-240 | ● | ● |  | ● | — |
 
 What crosses each link, and whether this feature's change crosses it:
 
@@ -449,7 +451,7 @@ Not required while the risk class is Normal (Test Plan §9.10). The Developer tr
 
 None blocking for this feature. The four questions of the outline are answered (§13).
 
-1. **For FEAT-021:** does Save refuse a bond that already ended? Not decided. Planned as allowed, with the sign and the message in view. Owner: the Developer; to be answered before FEAT-021 is built.
+1. **For FEAT-021, answered on 2026-12-26:** Save refuses a bond whose maturity date that counts is before today. The rule is in the decision log below.
 
 ### Decision log
 
@@ -459,6 +461,7 @@ None blocking for this feature. The four questions of the outline are answered (
 | 2026-12-26 | the Developer | Everything on the Watchlist can be edited, changed and deleted, also after Save; from the Portfolio on nothing. | question 3 of the plans |
 | 2026-12-26 | the Developer | The worse of website's and own value counts for every warning. | a danger is never hidden |
 | 2026-12-26 | the Developer | A bond that already ended shows the sign "Already ended" and a message at the top, always; an own date never switches it off; a bond that ends today shows nothing. | FE-D-20 |
+| 2026-12-26 | the PM (Claude, main terminal); the Developer knows it | "Save to Watchlist" refuses a bond that already ended and shows the red message of FR-015. Save looks at the value that counts: the own date if there is one, else the date of the website. If it is before today in India, Save refuses. Website 14 Mar 2024 and own date 14 Mar 2030: the sign and the message stay, and Save works. FEAT-021 builds and tests the refusal, in the form and in the engine; this feature builds only the sign and the message. | nobody saves a bond that cannot be bought any more; the pencil exists because a website can be wrong |
 | 2026-12-26 | Claude for the Developer, PROVISIONAL | "Already ended" stands first in the line of the signs, and the message names the website's date when both dates are past. | the message belongs directly under it; the website's date is the confirmed one |
 | 2026-12-26 | the Developer | Pencils also after "Not Found" and "Offline"; no call date now. | the bond can be saved then |
 | 2026-12-26 | Claude for the Developer, PROVISIONAL | "No answer" is treated like "Offline"; "App error" has no pencils. | the question named it; after an app error the engine could not save |
@@ -519,8 +522,8 @@ The author's own check; the reviewers decide.
 ## 11. Four-layer outline
 
 - **Front end:** page Watchlist, locked board `design/frontend/stitch/confirmed/watchlist/`; components E9 Text input, E8 Buttons, E15 IconButton; states — E9: default · focused · filled · invalid · disabled; edge: long text truncates; E8: default · pressed · focused · disabled; edge: long label ellipsis, missing value; E15: default · pressed · focused · disabled; edge: long label ellipsis, missing value.
-- **Contract:** `lookupIsin` GET /watch/lookup, request: isin (query, required) → 200, 400, 401, 429, 500, 502; `createBond` POST /bonds, request: Idempotency-Key (header, required); body {isin*, company, name, amount, watchState*, expectedYieldPercent, qty, broker, sourceNote} → 201, 400, 401, 409, 413, 415, 422, 500; `updateBond` PATCH /bonds/{bondId}, request: bondId (path, required); If-Match (header); Idempotency-Key (header, required); body {company, name, amount, expectedYieldPercent, qty, broker, sourceNote} → 200, 400, 401, 404, 409, 412, 413, 415, 422, 500 (* = required) — linked, never copied: `contracts/openapi.yaml`.
-- **Database:** `bond_instrument` R, `bond_position` RU, `change_log` C; all existing tables of the locked schema (`design/db/schema.sql`); migration: no.
+- **Contract:** `createBond` POST /bonds, request: Idempotency-Key (header, required); body {isin*, company, name, amount, watchState*, expectedYieldPercent, qty, broker, sourceNote} → 201, 400, 401, 409, 413, 415, 422, 500; `lookupIsin` GET /watch/lookup, request: isin (query, required) → 200, 400, 401, 429, 500, 502; `updateBond` PATCH /bonds/{bondId}, request: bondId (path, required); If-Match (header); Idempotency-Key (header, required); body {company, name, amount, expectedYieldPercent, qty, broker, sourceNote} → 200, 400, 401, 404, 409, 412, 413, 415, 422, 500 (* = required) — linked, never copied: `contracts/openapi.yaml`.
+- **Database:** `bond_instrument` R, `bond_position` RU, `change_log` C; all existing tables of the locked schema (`design/db/schema.sql`); migration: yes, §12.
 - **Back end:** controller → service `watchlist_service` → repository; each write is one transaction (NFR-CAP-002); authorization: the nonce guard (SEC-15) before routing, then the service rules.
 - **Privacy:** no PII — none of the feature's tables holds a personal-data column (`design/db/governance/classification.csv`).
 - **Security:** SEC-01, SEC-03, SEC-09, SEC-12, SEC-15, SEC-16, SEC-18.
@@ -529,7 +532,7 @@ The author's own check; the reviewers decide.
 - **Domain entities:** Bond Instrument, Bond Position, Change Log.
 - **Observability:** `request_summary` per operation; no metrics leave the phone (ADR-OBS-0001).
 - **Feature flag:** no.
-- **Tables, more exactly:** `bond_position` gets one new column in database version 3 (see "How both values are stored"); the line above says "migration: no" because the generator knows only the schema of today.
+- **Tables, more exactly:** `bond_position` gets one new column in database version 3 (see "How both values are stored" and §12).
 - **Size:** tier L of `sizeTiers` (`tools/sequence/work-order.json`). The amount of work is that of tier M, but the feature changes a security control, which is a tier L trigger: SEC-16 says today that no caller can write an official bond fact. It also reopens four locks: contract, schema, rule DBC-28 and the board of the form. So this spec gets all 13 sections.
 - **Build order:** after FEAT-237 (it stores the values of the websites) and after the last child of #521 (same form files), before FEAT-021 (its Save carries the own values). The line of issue 525 under Rating is built first.
 - **What this feature builds:** the pencils and boxes of the form, the check of an own value in app and engine, the function that stores, changes and removes own values, the lock at the Move, and the view. FEAT-021 and FEAT-035 call the function.
@@ -663,7 +666,7 @@ One row for each Bond Position, joined with its bond and its company. Tried on `
 | `fact_sources` | the JSON of `field_sources`, with "user" for each key of `own_values` |
 
 - The keys of `fact_sources` are the column names, as in `field_sources`. A bond of the old app has the one key `all` with "oldApp": a reader takes the key of the fact first and `all` second.
-- **The rating is not in the view.** One engine function gives it: the own pair, or the shown rating from `instrument_rating`, and the website's one beside it.
+- **The rating is not in the view, but its sign is:** with an own pair `fact_sources` holds the one key `rating` with "user", for grade and agency together; in the contract both `rating` and `agency` then say "user". Without an own pair the website of the rating comes from `instrument_rating`. One engine function gives it: the own pair, or the shown rating from `instrument_rating`, and the website's one beside it.
 - **Who reads what:** pages, sums and dates read the view. The merge and the rating Alerts read the tables. The risk signs read both values from the view and take the worse.
 - **In the contract** the column names become the names of today (`couponPercent`, `maturityDate` …), and `fact_sources` becomes `fieldSources`.
 
@@ -825,9 +828,10 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
 - **Approval of the whole spec:** pending; an audit comes first.
 - **Readiness:** not ready — waits for the audit, the change request and FEAT-237.
 - **Version history:**
-  1. 0.3.0 · 2026-12-26 · audit E35: the 26 grades of the engine as one list; the view `v_bond_fact` column by column; the keys of `own_values`; two edits in one millisecond; what the two boards do not show. Also the sign "Already ended" (FE-D-20). 15 requirements, 14 cross-cutting criteria, 48 test cases.
-  2. 0.2.0 · 2026-12-26 · pass 2: 12 requirements, 8 criteria, 11 cross-cutting criteria, 27 edge cases, 37 test cases; the four questions answered; own values move from the bond to the entry (way C); new words for DBC-24, DBC-35, WL-F2 and the contract; Face Value with commas while typing.
-  3. 0.1.0 · 2026-12-26 · first plan: header, §1 and §11.
+  1. 0.3.1 · 2026-12-26 · audit E37 (AGY): the key `rating` in `fact_sources`. Also: Save refuses a bond whose date that counts has passed (for FEAT-021), and the feature is in the inventory.
+  2. 0.3.0 · 2026-12-26 · audit E35: the 26 grades of the engine as one list; the view `v_bond_fact` column by column; the keys of `own_values`; two edits in one millisecond; what the two boards do not show. Also the sign "Already ended" (FE-D-20). 15 requirements, 14 cross-cutting criteria, 48 test cases.
+  3. 0.2.0 · 2026-12-26 · pass 2: 12 requirements, 8 criteria, 11 cross-cutting criteria, 27 edge cases, 37 test cases; the four questions answered; own values move from the bond to the entry (way C); new words for DBC-24, DBC-35, WL-F2 and the contract; Face Value with commas while typing.
+  4. 0.1.0 · 2026-12-26 · first plan: header, §1 and §11.
 
 ### Decided by the Developer, 2026-12-26
 

@@ -306,7 +306,7 @@ def feature_map(fi_rows):
         r["NFR / security IDs"] = "— (not linked per feature yet)"
         r["Analytics events"] = "none (the app sends no analytics; ADR-OBS-0001)"
         out.append([r[h] for h in MAP_BASE + MAP_EXTRA])
-    assert len(out) == len(cov) == 226, (len(out), len(cov))
+    assert len(out) == len(cov) == 227, (len(out), len(cov))
     return out, to_csv(MAP_BASE + MAP_EXTRA, out)
 
 
