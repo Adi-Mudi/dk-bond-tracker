@@ -31,6 +31,9 @@ class FakeWatchlist implements WatchlistRepository {
   final changes = <Sent>[];
   final removed = <String>[];
   final dismissed = <String>[];
+
+  /// Alerts the engine does not dismiss.
+  final refused = <String>{};
   var reads = 0;
   var syncs = 0;
 
@@ -99,7 +102,7 @@ class FakeWatchlist implements WatchlistRepository {
   @override
   Future<bool> dismiss(String alertId) async {
     dismissed.add(alertId);
-    return true;
+    return !refused.contains(alertId);
   }
 
   @override

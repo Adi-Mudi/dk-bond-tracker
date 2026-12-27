@@ -29,8 +29,8 @@ The owner sees every watched bond on one page: one card for each company, the da
 | FEAT-006.AC-4 | Given an open alert, when the Watchlist opens, then a red card names company, agency, both ratings and the month, with "See details" and "Dismiss"; an alert without a rating is not shown here. |
 | FEAT-007.AC-1 | Given the card, when Dismiss is tapped and 5 seconds are over, then it is gone for good, also after a new start, and the bond stays in Danger; "See details" opens the bond. |
 | FEAT-007.AC-2 | Given a dismissed alert, when Undo is tapped within 5 seconds, then the card is back and the engine was told nothing; when the rating is lowered again later, then a new card comes. |
-| FEAT-007.XC-1 | Given a second alert is dismissed within the 5 seconds, then the first one is told to the engine at once and Undo is for the second. |
-| FEAT-007.XC-2 | Given the page or the app is left within the 5 seconds, then the time ends and the alert is dismissed. |
+| FEAT-007.XC-1 | Given a second alert is dismissed within the 5 seconds, then each keeps its own full 5 seconds; the one line shows the newest, Undo brings that one back, and then the line is for the older one until its time is over. A refused Dismiss brings back only its own alert. |
+| FEAT-007.XC-2 | Given the page or the app is left within the 5 seconds, then the time ends and every dismissed alert is told to the engine. |
 | FEAT-007.XC-3 | Given the line shows, then it covers neither the round button nor the menu. |
 | FEAT-007.XC-4 | Given 320 dp and letters at 200 percent, then nothing is cut. |
 | FEAT-022.AC-1 | Given nothing is watched, then there is no row and every count is 0. |
@@ -79,6 +79,12 @@ Each one runs with every commit. The words are the name of the test.
 | FEAT-007.TC-36 | XC-2 | another page ends the time for Undo | app |
 | FEAT-007.TC-37 | XC-3 | the line stands above the round button | app |
 | FEAT-007.TC-38 | XC-4 | 320 dp and letters at 200 percent | app |
+| FEAT-007.TC-39 | XC-1 | every alert has its own 5 seconds | app |
+| FEAT-007.TC-40 | XC-1 | Undo twice brings both back | app |
+| FEAT-007.TC-41 | XC-1 | Undo of the second when the first is over | app |
+| FEAT-007.TC-42 | XC-1 | three alerts dismissed quickly | app |
+| FEAT-007.TC-43 | XC-2 | the page is left with two open | app |
+| FEAT-007.TC-44 | XC-1 | a refused Dismiss brings back only its own alert | app |
 | FEAT-022.TC-1 | AC-1 | an empty watchlist has no rows and zero counts | engine |
 | FEAT-022.TC-2 | AC-2 | one 100 and 101 cards come in whole pages | engine |
 | FEAT-022.TC-3 | AC-2 | a page never cuts a company | engine |

@@ -30,7 +30,8 @@ class LedgerView {
   final bool failed;
   final bool loadingMore;
 
-  /// The alert that was dismissed just now; the engine does not know it yet.
+  /// The newest dismissed alert that still has time for Undo; the engine does
+  /// not know it yet.
   final RatingAlert? undo;
 
   LedgerView _with({
@@ -54,7 +55,9 @@ class LedgerController extends Notifier<LedgerView> {
   static const undoTime = Duration(seconds: 5);
 
   var _reading = 0;
-  Timer? _undoEnd;
+
+  /// Every dismissed alert with its own time for Undo, the newest last.
+  final _waiting = <String, ({RatingAlert alert, Timer end})>{};
 
   /// All open alerts of the engine, and those the owner dismissed meanwhile.
   List<RatingAlert> _open = const [];
@@ -62,7 +65,11 @@ class LedgerController extends Notifier<LedgerView> {
 
   @override
   LedgerView build() {
-    ref.onDispose(() => _undoEnd?.cancel());
+    ref.onDispose(() {
+      for (final one in _waiting.values) {
+        one.end.cancel();
+      }
+    });
     Future.microtask(read).ignore();
     return const LedgerView();
   }
@@ -136,29 +143,35 @@ class LedgerController extends Notifier<LedgerView> {
 
   /// Takes the alert away; the engine hears of it after [undoTime].
   void dismiss(RatingAlert alert) {
-    finishDismiss();
-    _gone.add(alert.id);
-    _show(state._with(undo: () => alert));
-    _undoEnd = Timer(undoTime, finishDismiss);
+    final id = alert.id;
+    if (_waiting.containsKey(id)) return;
+    _gone.add(id);
+    _waiting[id] = (alert: alert, end: Timer(undoTime, () => _timeOver(id)));
+    _show(state._with(undo: _newest));
   }
 
-  /// The alert comes back; the engine never heard of it.
+  RatingAlert? _newest() => _waiting.values.lastOrNull?.alert;
+
+  /// The newest one comes back; the engine never heard of it. An older one
+  /// keeps the rest of its time.
   void undoDismiss() {
-    final alert = state.undo;
+    final alert = _newest();
     if (alert == null) return;
-    _undoEnd?.cancel();
+    _waiting.remove(alert.id)?.end.cancel();
     _gone.remove(alert.id);
-    _show(state._with(undo: () => null));
+    _show(state._with(undo: _newest));
   }
 
-  /// The time is over, or the page was left.
-  void finishDismiss() {
-    final alert = state.undo;
-    if (alert == null) return;
-    _undoEnd?.cancel();
-    state = state._with(undo: () => null);
-    _tell(alert).ignore();
+  void _timeOver(String id) {
+    final one = _waiting.remove(id);
+    if (one == null) return;
+    one.end.cancel();
+    state = state._with(undo: _newest);
+    _tell(one.alert).ignore();
   }
+
+  /// The page or the app was left: the time of all of them is over.
+  void finishDismiss() => _waiting.keys.toList().forEach(_timeOver);
 
   Future<void> _tell(RatingAlert alert) async {
     final gone = await _store.dismiss(alert.id);

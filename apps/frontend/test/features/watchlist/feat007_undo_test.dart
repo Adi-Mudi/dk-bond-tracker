@@ -21,8 +21,20 @@ const other = RatingAlert(
     to: 'BBB',
   ),
 );
+const third = RatingAlert(
+  id: 'a3',
+  bondId: 'b3',
+  company: 'Example Roads Limited',
+  signal: RatingSignal(
+    agency: Agency('crisil'),
+    kind: SignalKind.lowered,
+    from: 'AA',
+    to: 'A',
+  ),
+);
 final undo = find.widgetWithText(TextButton, 'Undo');
 final alarm = find.text('Danger: CARE lowered it');
+final otherAlarm = find.text('Danger: ICRA lowered it');
 
 void main() {
   late FakeWatchlist list;
@@ -61,19 +73,115 @@ void main() {
     expect(find.text('Rating lowered'), findsOne, reason: 'the bond keeps it');
   });
 
-  testWidgets('FEAT007 XC1 TC34 two alerts dismissed quickly', (tester) async {
-    list.open = [lowered, other];
+  /// Dismisses the first alert at 0 seconds, and each other one a second later.
+  Future<void> dismissAll(WidgetTester tester, List<RatingAlert> alerts) async {
+    list.open = alerts;
     await openLedger(tester, list);
     await dismiss(tester);
-    await tester.pump(const Duration(seconds: 1));
-    await dismiss(tester);
-    expect(list.dismissed, ['a1'], reason: 'Undo is for the last one');
+    for (var n = 1; n < alerts.length; n++) {
+      await tester.pump(const Duration(seconds: 1));
+      await dismiss(tester);
+    }
+    expect(list.dismissed, isEmpty);
+    expect(undo, findsOne, reason: 'one line for all');
+  }
+
+  testWidgets('FEAT007 XC1 TC34 two alerts dismissed quickly', (tester) async {
+    await dismissAll(tester, [lowered, other]);
     await tester.tap(undo);
-    await tester.pumpAndSettle();
-    expect(find.text('Danger: ICRA lowered it'), findsOne);
+    await tester.pump();
+    expect(otherAlarm, findsOne, reason: 'Undo is for the last one');
     expect(alarm, findsNothing);
+    expect(undo, findsOne, reason: 'the first one still has time');
     await tester.pump(const Duration(seconds: 6));
     expect(list.dismissed, ['a1']);
+    expect(undo, findsNothing);
+  });
+
+  testWidgets('FEAT007 XC1 TC39 every alert has its own 5 seconds', (
+    tester,
+  ) async {
+    await dismissAll(tester, [lowered, other]);
+    await tester.pump(const Duration(milliseconds: 3990));
+    expect(list.dismissed, isEmpty);
+    await tester.pump(const Duration(milliseconds: 20));
+    expect(list.dismissed, ['a1']);
+    expect(undo, findsOne);
+    await tester.pump(const Duration(milliseconds: 970));
+    expect(list.dismissed, ['a1']);
+    await tester.pump(const Duration(milliseconds: 30));
+    expect(list.dismissed, ['a1', 'a2']);
+    expect(undo, findsNothing);
+  });
+
+  testWidgets('FEAT007 XC1 TC40 Undo twice brings both back', (tester) async {
+    await dismissAll(tester, [lowered, other]);
+    await tester.pump(const Duration(milliseconds: 3900));
+    await tester.tap(undo);
+    await tester.pump();
+    await tester.tap(undo);
+    await tester.pump();
+    expect(alarm, findsOne);
+    expect(find.byTooltip('Alerts, 2 new'), findsOne);
+    expect(undo, findsNothing);
+    await tester.pump(const Duration(seconds: 6));
+    expect(list.dismissed, isEmpty);
+  });
+
+  testWidgets('FEAT007 XC1 TC41 Undo of the second when the first is over', (
+    tester,
+  ) async {
+    await dismissAll(tester, [lowered, other]);
+    await tester.pump(const Duration(milliseconds: 4500));
+    expect(list.dismissed, ['a1']);
+    await tester.tap(undo);
+    await tester.pump();
+    expect(otherAlarm, findsOne);
+    expect(alarm, findsNothing);
+    expect(undo, findsNothing);
+    await tester.pump(const Duration(seconds: 6));
+    expect(list.dismissed, ['a1']);
+  });
+
+  testWidgets('FEAT007 XC1 TC42 three alerts dismissed quickly', (
+    tester,
+  ) async {
+    await dismissAll(tester, [lowered, other, third]);
+    await tester.pump(const Duration(milliseconds: 3010));
+    expect(list.dismissed, ['a1']);
+    await tester.pump(const Duration(seconds: 1));
+    expect(list.dismissed, ['a1', 'a2']);
+    expect(undo, findsOne);
+    await tester.pump(const Duration(seconds: 1));
+    expect(list.dismissed, ['a1', 'a2', 'a3']);
+    expect(undo, findsNothing);
+  });
+
+  testWidgets('FEAT007 XC2 TC43 the page is left with two open', (
+    tester,
+  ) async {
+    await dismissAll(tester, [lowered, other]);
+    await tester.tap(find.text('Portfolio').last);
+    await tester.pumpAndSettle();
+    expect(list.dismissed, ['a1', 'a2']);
+    await tester.pump(const Duration(seconds: 6));
+    expect(list.dismissed, ['a1', 'a2'], reason: 'told once');
+  });
+
+  testWidgets('FEAT007 XC1 TC44 a refused Dismiss brings back only its own '
+      'alert', (tester) async {
+    list.refused.add('a1');
+    await dismissAll(tester, [lowered, other]);
+    await tester.pump(const Duration(milliseconds: 4010));
+    await tester.pump();
+    expect(list.dismissed, ['a1']);
+    expect(find.byTooltip('Alerts, 1 new'), findsOne);
+    expect(alarm, findsOne);
+    expect(otherAlarm, findsNothing);
+    expect(undo, findsOne, reason: 'the second one still has time');
+    await tester.pump(const Duration(seconds: 1));
+    expect(list.dismissed, ['a1', 'a2']);
+    expect(otherAlarm, findsNothing);
   });
 
   testWidgets('FEAT007 XC2 TC35 the app is closed inside the 5 seconds', (
