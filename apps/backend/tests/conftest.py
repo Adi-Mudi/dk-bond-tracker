@@ -31,6 +31,14 @@ if os.environ.get("DKBT_LIVE") != "1":
     sys.addaudithook(no_real_website)
 
 
+@pytest.fixture(scope="session", autouse=True)
+def one_ready_database():
+    """Made before a test can replace a part of the engine; every Phone gets its own copy."""
+    from stored import ready_file
+
+    ready_file()
+
+
 @pytest.fixture(autouse=True)
 def quick_waits(monkeypatch):
     waits = []

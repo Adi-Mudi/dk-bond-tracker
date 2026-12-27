@@ -1,7 +1,10 @@
 import datetime as dt
+import tempfile
 from contextlib import closing
 from dataclasses import dataclass, replace
 from decimal import Decimal
+from functools import cache
+from pathlib import Path
 
 import httpx
 from backend.src.features.maintenance.service import starting_rows
@@ -42,6 +45,23 @@ BOND_A = {
 WHOLE_A = BOND_A | {"issuer_type": "ncd", "listing_status": "listed", "credit_day": 19, "secured": False}
 
 
+@cache
+def ready_file():
+    """A new database with its starting rows, made once by the engine's own code; conftest asks for it before any test."""
+    with tempfile.TemporaryDirectory() as folder:
+        file = Path(folder, "bonds.db")
+        database = Database(file, CHANGELOG)
+        database.prepare()
+        starting_rows(database, 1)
+        assert [one.name for one in Path(folder).iterdir()] == ["bonds.db"], "everything stands in the one file"
+        return file.read_bytes()
+
+
+def copy_ready(file):
+    file.write_bytes(ready_file())
+    file.chmod(0o644)  # as SQLite makes it
+
+
 @dataclass(frozen=True)
 class Listed:
     """The facts of a website that stand in a list the engine keeps in memory after its first download."""
@@ -55,8 +75,11 @@ class Phone:
     def __init__(self, folder, monkeypatch):
         file = folder / "bonds.db"
         self.database = Database(file, CHANGELOG)
-        self.database.prepare()
-        starting_rows(self.database, 1)
+        if file.exists():
+            self.database.prepare()
+            starting_rows(self.database, 1)
+        else:
+            copy_ready(file)
         self.now = dt.datetime(2026, 12, 20, 12, tzinfo=INDIA)
         self.step = dt.timedelta(minutes=1)
         self.downloads = 0

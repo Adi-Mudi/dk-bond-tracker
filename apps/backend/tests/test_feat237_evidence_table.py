@@ -4,9 +4,9 @@ import sqlite3
 from contextlib import closing
 
 import pytest
-from backend.src.features.maintenance.service import starting_rows
 from backend.src.shared.db import Database
 from sources import ROOT
+from stored import copy_ready
 
 BOND, COMPANY = "B" * 26, "C" * 26
 WHOLE = {
@@ -33,8 +33,7 @@ NO_VALUES = dict.fromkeys(
 @pytest.fixture
 def conn(tmp_path):
     database = Database(tmp_path / "bonds.db", ROOT / "db/on-device")
-    database.prepare()
-    starting_rows(database, 1)
+    copy_ready(database.file)
     with closing(database.connect()) as found:
         found.execute("INSERT INTO issuer_company (id, issuer_code) VALUES (?, 'X000')", (COMPANY,))
         found.execute(

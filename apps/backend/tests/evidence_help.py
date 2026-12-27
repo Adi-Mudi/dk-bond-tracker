@@ -49,6 +49,15 @@ def look(*fetches, stored=(), every_days=3):
     return found
 
 
+def headline(*fetches, every_days=3):
+    """The rating of the form after the last Fetch of `look`, as stored: no story and no other facts."""
+    rows = ()
+    for n, answers in enumerate(fetches):
+        rows = evidence.hear(rows, answers, ms(n * every_days)).rows
+    ratings = evidence.shown(rows, dt.date(2026, 1, 5) + dt.timedelta((len(fetches) - 1) * every_days))
+    return ratings[0].rating if ratings else None
+
+
 def grade(answer_of_form):
     return answer_of_form.rating.grade if answer_of_form.rating else None
 

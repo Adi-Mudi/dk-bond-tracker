@@ -13,7 +13,7 @@ from backend.src.features.sync.rules import Rating, SourceFacts
 from backend.src.features.watchlist.rules import risk_of
 from backend.src.features.watchlist.schemas import lookup_body
 from backend.src.features.watchlist.service import Lookup
-from evidence_help import answer, care, end, grade, j, look, ms, old_app, other, shown
+from evidence_help import answer, care, end, grade, headline, j, look, ms, old_app, other, shown
 from stored import ISIN
 
 FUTURE = dt.date(2026, 6, 1)
@@ -433,7 +433,7 @@ NAMES = [("care", None), ("care", None), ("crisil", None), ("other", None), ("ot
 @pytest.mark.parametrize("seed", range(4))
 def test_FEAT237_AC6_TC92_a_worse_rating_never_gives_a_better_headline_in_random_answers(seed):
     """One more rating in the last Fetch, for every grade and order. A website that speaks says its old ratings again:
-    another word in place of the old one is a change and no addition."""
+    another word in place of the old one is a change and no addition. Each 20th case also takes the whole way of a Fetch."""
     pick = random.Random(237 + seed)  # noqa: S311 - made-up answers, no secret
 
     def rating():
@@ -458,13 +458,18 @@ def test_FEAT237_AC6_TC92_a_worse_rating_never_gives_a_better_headline_in_random
         for earlier, _ in fetches[:-1]:
             if website in earlier:
                 said[website] = [*said.get(website, []), *earlier[website]]
-        now = look(*before, spoken(said, ends))[-1].rating
+        now = headline(*before, spoken(said, ends))
         if now is None or weakness(worse.grade) <= weakness(now.grade):
             continue
         tried += 1
         more = [*said.items()]
         pick.shuffle(more)
-        after = look(*before, spoken(dict(more) | {website: [*said.get(website, []), worse]}, ends))[-1].rating
+        last = spoken(dict(more) | {website: [*said.get(website, []), worse]}, ends)
+        after = headline(*before, last)
+        if tried % 20 == 0:
+            whole = [look(*before, one)[-1].rating for one in (spoken(said, ends), last)]
+            grades = [[(one.agency, one.grade) for one in pair] for pair in (whole, (now, after))]
+            assert grades[0] == grades[1], (before, said, ends, website, worse)
         assert weakness(after.grade) >= weakness(now.grade), (before, said, ends, website, worse, now, after)
 
 
