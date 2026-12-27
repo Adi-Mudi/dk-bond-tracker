@@ -9,7 +9,7 @@ from backend.src.features.sync.gateways.client import SourceFailed
 from backend.src.features.sync.service import SyncService
 from backend.src.features.watchlist.own_values import UNRATED, written
 from sources import ROOT
-from stored import ISIN, d, rated, whole_bond
+from stored import ISIN, d, rated, whole_bond, without_clock
 from watchlist_help import NO_OWN, money, tap
 
 GOOD = rated("AA", "care", d(1))
@@ -156,7 +156,7 @@ def test_FEAT242_XC9_TC34_every_change_is_logged_with_the_value_that_counted(eng
     )
     steps = [("95000", "96000"), ("96000", "97000"), ("97000", "95000")]
     assert sorted(rows) == sorted((broker, *step) for broker in ("Grip", "Zerodha") for step in steps)
-    assert not re.search(r"9\.[67]|9[67]000", engine.log_text())
+    assert not re.search(r"9\.[67]|9[67]000", without_clock(engine.log_text()))
 
 
 @pytest.mark.parametrize("back", [0, 3_600_000])

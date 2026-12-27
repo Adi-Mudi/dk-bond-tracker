@@ -1,4 +1,5 @@
 import datetime as dt
+import re
 import tempfile
 from contextlib import closing
 from dataclasses import dataclass, replace
@@ -24,6 +25,13 @@ READY = load_engines().ready
 CODES = {name: one.config.code for name, one in READY.items()}
 OWNER = ("bond_position", "watchlist_entry", "holding", "monthly_payment", "goal")
 MERGED = ("issuer_company", "bond_instrument", "instrument_rating", "source_snapshot", "instrument_change")
+
+
+def without_clock(log):
+    """The lines of a log without their time: the seconds of 12:53:59.704 are no value 9.7."""
+    left, times = re.subn(r'"ts": "\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z"', "", log)
+    assert times == len(log.splitlines()) > 0
+    return left
 
 
 def d(day, month=12, year=2026):

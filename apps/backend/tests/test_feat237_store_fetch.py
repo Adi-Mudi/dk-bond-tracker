@@ -8,7 +8,7 @@ import pytest
 from backend.src.features.sync import repository, storing
 from backend.src.features.sync.rules import SourceFailed
 from backend.src.shared.errors import RateLimited, UpstreamFailed
-from stored import BOND_A, CARE, CRISIL, ISIN, MERGED, OWNER, READY, Phone, bond_a, d, rated, says
+from stored import BOND_A, CARE, CRISIL, ISIN, MERGED, OWNER, READY, Phone, bond_a, d, rated, says, without_clock
 
 ISIN_OF_B, ISIN_2 = "INE000Y01232", "INE111X01230"
 
@@ -308,7 +308,7 @@ def test_FEAT237_XC7_TC32_one_event_with_counts_and_no_value(phone, log_lines):
     done = [json.loads(line) for line in lines.splitlines() if '"job_finished"' in line]
     assert [row["counts"]["historyRows"] for row in done] == [0, 1]
     assert done[1]["counts"] == {"succeeded": 1, "websites": 1, "websitesFailed": 0, "historyRows": 1}
-    assert not any(word in lines for word in (ISIN, "Example", "8.25", "82500", '"A"', "crisil"))
+    assert not any(word in without_clock(lines) for word in (ISIN, "Example", "8.25", "82500", '"A"', "crisil"))
 
 
 def test_FEAT237_XC10_TC35_two_fetches_at_the_same_moment(phone):
