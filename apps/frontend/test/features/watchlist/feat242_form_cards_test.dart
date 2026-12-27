@@ -137,6 +137,9 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     Future<void> expectJump(int card, Finder field) async {
+      // The cursor is somewhere else when Save is tapped.
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
       await tapOn(tester, find.text('Save to Watchlist'));
       expect(find.descendant(of: cards.at(card), matching: field), findsOne);
       final shown = tester.widget(field);

@@ -16,6 +16,7 @@ import 'feat009_large_letters_test.dart' show loadFonts;
 import 'feat009_risk_test.dart' show box, inBox;
 import 'feat018_target_fields_test.dart' show type;
 import 'feat021_save_test.dart' show yieldField;
+import 'feat022_card_line_test.dart' show tall;
 import 'feat022_ledger_test.dart' show openLedger;
 import 'feat242_own_values_test.dart' show choose, tapOn, typeOwn;
 import 'feat243_wait_test.dart' show save;
@@ -210,6 +211,8 @@ void main() {
   });
 
   testWidgets('FEAT246 XC2 TC37 TalkBack, touch and contrast', (tester) async {
+    // A field that is half scrolled away would be measured too small.
+    tall(tester);
     final handle = tester.ensureSemantics();
     await open(tester, missing: {...NeededBox.values}, known: false);
     await tapOn(tester, save);
