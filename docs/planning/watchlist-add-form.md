@@ -5,7 +5,7 @@
 | Features | FEAT-011 Duplicate-ISIN error banner · FEAT-021 Source Note + Save + chips · FEAT-243 Wait before Save · FEAT-046 Back/Cancel with entry preservation |
 | Spec version | 0.1.0 · 2026-12-27 · Draft, PROVISIONAL (final signature at step 6.2) |
 | Order | the Developer, 2026-12-27: "All the design is good . lock And complete the watch list." (FE-D-34). One short spec for each feature group |
-| Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.1.html` (FE-D-35) counts first; then `watchlist_page_full.html`, `watchlist_add_form_full.html` |
+| Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.1.html` (FE-D-35) counts first, for the cards `watchlist_form_cards.html` (FE-D-40); then `watchlist_page_full.html`, `watchlist_add_form_full.html` |
 | Contract | `createBond`, `updateBond`, `lookupIsin` — `contracts/openapi.yaml` |
 | Requirements | WL-C13, WL-C14, WL-C38, WL-H6, WL-X5 · DBC-01, DBC-03, DBC-22, DBC-24, DBC-39, DBC-50, DBC-51 |
 | Drafted by | AI (Claude, helper Builder 2) |
@@ -19,6 +19,7 @@ The owner saves a bond with one tap. The app refuses what the company rule forbi
 - **The wait:** A- or better none; BBB+, BBB and BBB- 15 seconds, orange; BB+ or lower, Unrated and a rating nobody told 30 seconds, red. The endings (CE) and (SO) do not count. The worse of the website's rating and the own rating decides. The old refusal below BBB- is gone.
 - **The engine decides again:** the first try carries no confirmation. The engine answers `riskNotConfirmed` with the group, and saves only with a confirmation of the same or a higher group.
 - **COMING SOON:** "I already bought this bond" opens nothing until the Portfolio page is built.
+- **Five cards (FE-D-40):** the lookup with what was found and the risks, then A, B, C and D, each in the shared card with the grey title band `CardBand`, 24 dp apart. Save, "I already bought this bond", Cancel and the messages at Save stand below the cards. Edit target looks the same (WL-C44, FEAT-242.XC-18).
 - **Open, not built:** two bonds of one company that the owner has both bought already (DBC-01). The Developer decides.
 
 ## Criteria

@@ -38,7 +38,7 @@ PRD = {
  "WL-G1": "WE:R AL:R", "WL-G2": "-UI", "WL-G3": "-UI",
  "WL-H1": "-UI", "WL-H2": "-UI", "WL-H3": "-UI", "WL-H4": "BP:R", "WL-H5": "HO:R MP:R", "WL-H6": "-UI", "WL-H7": "FR:CR",
  "WL-C15": "-UI", "WL-C16": "-UI", "WL-C17": "-UI", "WL-C18": "-UI", "WL-C19": "-UI", "WL-C20": "-UI", "WL-C21": "-UI",
- "WL-C22": FETCH, "WL-C23": "-UI", "WL-C24": "BI:R", "WL-C25": "BI:R", "WL-C26": "BI:R", "WL-C27": "BI:R", "WL-C28": "-UI", "WL-C29": "BI:R", "WL-C30": "BP:CU BI:R CL:C", "WL-C31": "BI:R ICH:R", "WL-C32": "BI:R FR:R", "WL-C33": "-UI", "WL-C34": "-V11", "WL-C35": "BI:R", "WL-C36": "BI:R ICH:R", "WL-C37": "BI:R", "WL-C38": "BI:R", "WL-C39": "-UI", "WL-C40": "BI:R BP:CU", "WL-C41": "BI:R BP:R", "WL-C42": "MD:R MT:R", "WL-C43": "BI:R",
+ "WL-C22": FETCH, "WL-C23": "-UI", "WL-C24": "BI:R", "WL-C25": "BI:R", "WL-C26": "BI:R", "WL-C27": "BI:R", "WL-C28": "-UI", "WL-C29": "BI:R", "WL-C30": "BP:CU BI:R CL:C", "WL-C31": "BI:R ICH:R", "WL-C32": "BI:R FR:R", "WL-C33": "-UI", "WL-C34": "-V11", "WL-C35": "BI:R", "WL-C36": "BI:R ICH:R", "WL-C37": "BI:R", "WL-C38": "BI:R", "WL-C39": "-UI", "WL-C40": "BI:R BP:CU", "WL-C41": "BI:R BP:R", "WL-C42": "MD:R MT:R", "WL-C43": "BI:R", "WL-C44": "-UI",
  "WL-X1": FETCH, "WL-X2": "BP:CU WE:CUD HO:C CL:CD", "WL-X3": "-PERF", "WL-X4": "HO:R BI:R", "WL-X5": "BP:C",
  "WL-X6": "-ASSUME", "WL-X7": "JR:CU AS:R WE:D BP:D CL:D",
  "PF-A1": TOPBAR, "PF-A2": "HO:R", "PF-A3": "-UI", "PF-A4": "FR:CR",

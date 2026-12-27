@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/widgets/large_letters.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/entities/rating_facts.dart';
 import 'package:app/features/watchlist/domain/usecases/bond_risk.dart';
 import 'package:app/features/watchlist/domain/usecases/rating_list.dart';
-import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_words.dart';
 import 'package:app/features/watchlist/presentation/widgets/info_window.dart';
 import 'package:app/features/watchlist/presentation/widgets/message_box.dart';

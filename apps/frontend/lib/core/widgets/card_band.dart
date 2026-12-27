@@ -1,50 +1,66 @@
 import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
-import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
-import 'package:app/l10n/app_localizations.dart';
+import 'package:app/core/widgets/app_card.dart';
+import 'package:app/core/widgets/large_letters.dart';
 
-class GroupTitle extends StatelessWidget {
-  const GroupTitle(this.text, {required this.needed, super.key});
+/// The grey title over the full width of an [AppCard] (FE-D-40).
+class CardBand extends StatelessWidget {
+  const CardBand(
+    this.title, {
+    required this.tag,
+    required this.strong,
+    super.key,
+  });
 
-  final String text;
+  final String title;
 
-  /// All boxes of the group must be full; else they are optional.
-  final bool needed;
+  /// The short word at the end.
+  final String tag;
+
+  /// A dark tag; else a white one with a line.
+  final bool strong;
 
   @override
   Widget build(BuildContext context) {
-    final title = Semantics(
+    final name = Semantics(
       header: true,
       child: Text(
-        text,
+        title,
         style: AppText.navCode.copyWith(color: AppColor.accent),
       ),
     );
-    final words = AppLocalizations.of(context);
     final beside = Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpace.s,
-        vertical: AppSpace.xxs,
+      padding: EdgeInsets.symmetric(
+        horizontal: strong ? AppSpace.s : AppSpace.s - 1,
+        vertical: strong ? AppSpace.xxs : AppSpace.xxs - 1,
       ),
       decoration: BoxDecoration(
-        color: needed ? AppColor.accent : AppColor.hairline,
+        color: strong ? AppColor.accent : AppColor.surface,
+        border: strong ? null : Border.all(color: AppColor.cardLine),
         borderRadius: BorderRadius.circular(AppSpace.s),
       ),
       child: Text(
-        needed ? words.allNeeded : words.optional,
+        tag,
         style: AppText.micro.copyWith(
-          color: needed ? AppColor.onAccent : AppColor.ink,
+          color: strong ? AppColor.onAccent : AppColor.slate,
         ),
       ),
     );
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpace.m, bottom: AppSpace.s),
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.m + 1 - AppCard.line,
+        vertical: 11,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColor.cardBand,
+        border: Border(bottom: BorderSide(color: AppColor.cardLine)),
+      ),
       child: largeLetters(context)
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: AppSpace.xs,
-              children: [title, beside],
+              children: [name, beside],
             )
           : Table(
               defaultVerticalAlignment: TableCellVerticalAlignment.middle,
@@ -60,7 +76,7 @@ class GroupTitle extends StatelessWidget {
               children: [
                 TableRow(
                   children: [
-                    title,
+                    name,
                     const Padding(
                       padding: EdgeInsets.symmetric(horizontal: AppSpace.s),
                       child: Divider(height: 1, color: AppColor.hairline),

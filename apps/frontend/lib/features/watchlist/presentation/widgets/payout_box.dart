@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/formats.dart';
+import 'package:app/core/widgets/large_letters.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/entities/payout_plan.dart';
 import 'package:app/features/watchlist/domain/usecases/own_input.dart';
 import 'package:app/features/watchlist/presentation/state/bond_numbers.dart';
-import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 extension PlanWords on AppLocalizations {

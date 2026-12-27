@@ -26,6 +26,7 @@ abstract final class AppColor {
   static const monthsSoft = Color(0xFFF0E6F8);
   static const undo = Color(0xFF9FE0D6);
   static const cardLine = Color(0xFF7B8B9C);
+  static const cardBand = Color(0xFFE3E9EE);
 }
 
 /// Text styles; pages never set a size themselves.

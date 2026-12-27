@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/copy_text.dart';
+import 'package:app/core/widgets/large_letters.dart';
 import 'package:app/features/watchlist/domain/usecases/bond_risk.dart';
 import 'package:app/features/watchlist/presentation/widgets/risk_marks.dart';
 import 'package:app/l10n/app_localizations.dart';
@@ -224,9 +225,6 @@ class FactLabel extends StatelessWidget {
     ),
   );
 }
-
-bool largeLetters(BuildContext context) =>
-    MediaQuery.textScalerOf(context).scale(1) > 1.3;
 
 class FactPair extends StatelessWidget {
   const FactPair(

@@ -19,7 +19,7 @@ A shared part is built once and used on two or more pages. This is the only list
 | 5 | AppTextField | Watchlist, Portfolio, Goals, Search | text, money, note, read-only; label, helper and error text are part of it | yes | E9 · 1, 2, 6, 7, 8, 40 · E9 |  |
 | 6 | SegmentedTabs | Dashboard, Portfolio, Watchlist, Goals, Settings (option row) | with counts; as option row (S4) | yes | E3 · 33 · KIT33, E3 |  |
 | 7 | StatusPill | Dashboard, Portfolio, Watchlist, Goals, Search, Alerts | danger, due, paid, scheduled, matured | yes | E13 · 18, 19 · E13, KIT19 |  |
-| 8 | AppCard | every page | plain, danger, danger with a coloured edge, tappable | yes | – · 26 · W1, D4, F3 | built: `apps/frontend/lib/core/widgets/app_card.dart`; every outer card of every page uses it and no page draws its own (FE-D-39, AF-A14) |
+| 8 | AppCard | every page | plain, danger, danger with a coloured edge, tappable, with a grey title band (CardBand, FE-D-40) | yes | – · 26 · W1, D4, F3 | built: `apps/frontend/lib/core/widgets/app_card.dart`; every outer card of every page uses it and no page draws its own (FE-D-39, AF-A14) |
 | 9 | MessageBanner | every page | info, warning, error with Try again | yes | E11 · 30, 31 · E11, KIT31, S9 |  |
 | 10 | EmptyState | every page with a list | — | yes | E12 · 32 · E12, Q9 |  |
 | 11 | BackBar | Alerts, Settings, Portfolio, Dashboard, Watchlist | with or without ⋮ menu |  | – · – · AL-SUB, D12 |  |

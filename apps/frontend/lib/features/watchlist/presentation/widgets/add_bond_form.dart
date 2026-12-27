@@ -170,92 +170,104 @@ class AddBondForm extends ConsumerWidget {
         : live.hints.isEmpty
         ? view.hints
         : live.hints;
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _FormTitle(title: words.addFormTitle, step: words.addFormStep),
-          const Divider(height: AppSpace.m, color: AppColor.hairline),
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            spacing: AppSpace.s,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppCard.gap,
+      children: [
+        AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ExcludeSemantics(
-                child: Text(
-                  words.isinLookupLabel,
-                  style: AppText.caption.copyWith(color: AppColor.slate),
-                ),
+              _FormTitle(title: words.addFormTitle, step: words.addFormStep),
+              const Divider(height: AppSpace.m, color: AppColor.hairline),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: AppSpace.s,
+                children: [
+                  ExcludeSemantics(
+                    child: Text(
+                      words.isinLookupLabel,
+                      style: AppText.caption.copyWith(color: AppColor.slate),
+                    ),
+                  ),
+                  if (live.count > 0) IsinCounter(live, known: known),
+                ],
               ),
-              if (live.count > 0) IsinCounter(live, known: known),
+              const SizedBox(height: AppSpace.xs),
+              _FieldAndFetch(
+                field: AppTextField(
+                  controller: isin,
+                  focus: isinFocus,
+                  spokenName: words.isin,
+                  wrong: error != null,
+                  capitals: true,
+                  isin: true,
+                  readOnly: bond != null,
+                  action: TextInputAction.search,
+                  onChanged: () =>
+                      ref.read(isinLookupProvider.notifier).edited(isin.text),
+                  onSubmitted: () => _fetch(ref),
+                  clearName: words.clearIsin,
+                  onClear: bond == null && view.canClear(isin.text)
+                      ? () {
+                          ref.read(isinLookupProvider.notifier).cleared();
+                          ref.read(ownValuesProvider.notifier).clear();
+                        }
+                      : null,
+                ),
+                fetch: FetchButton(view: view, onFetch: () => _fetch(ref)),
+              ),
+              if (error != null)
+                IsinNote(
+                  error,
+                  icon: Icons.error_outline,
+                  color: AppColor.error,
+                ),
+              if (view.facts?.isin != cleanIsin(isin.text))
+                IsinCompany(live, warn: error == null),
+              if (bond == null && live.bonds.isNotEmpty)
+                CompanyBondList(
+                  company: live.company!,
+                  bonds: live.bonds,
+                  onUse: (chosen) => _use(ref, chosen),
+                ),
+              const SizedBox(height: AppSpace.s),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: LookupStatus(view: view, onRetry: () => _fetch(ref)),
+              ),
+              if (_failed.contains(view.stage)) ...[
+                const SizedBox(height: AppSpace.s),
+                SoonRow(words.soonReport, words.soonReportHelp),
+              ],
+              if (view.stage == LookupStage.found || !own.isEmpty)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: RiskSummary(risk, site),
+                ),
+              if (view.stage == LookupStage.found && view.facts != null)
+                OlderFacts(view.facts!),
+              if (hints.isNotEmpty) const SizedBox(height: AppSpace.s),
+              IsinHints(
+                hints: hints,
+                companies: companies,
+                onUse: (hint) => _use(ref, hint),
+              ),
             ],
           ),
-          const SizedBox(height: AppSpace.xs),
-          _FieldAndFetch(
-            field: AppTextField(
-              controller: isin,
-              focus: isinFocus,
-              spokenName: words.isin,
-              wrong: error != null,
-              capitals: true,
-              isin: true,
-              readOnly: bond != null,
-              action: TextInputAction.search,
-              onChanged: () =>
-                  ref.read(isinLookupProvider.notifier).edited(isin.text),
-              onSubmitted: () => _fetch(ref),
-              clearName: words.clearIsin,
-              onClear: bond == null && view.canClear(isin.text)
-                  ? () {
-                      ref.read(isinLookupProvider.notifier).cleared();
-                      ref.read(ownValuesProvider.notifier).clear();
-                    }
-                  : null,
-            ),
-            fetch: FetchButton(view: view, onFetch: () => _fetch(ref)),
-          ),
-          if (error != null)
-            IsinNote(error, icon: Icons.error_outline, color: AppColor.error),
-          if (view.facts?.isin != cleanIsin(isin.text))
-            IsinCompany(live, warn: error == null),
-          if (bond == null && live.bonds.isNotEmpty)
-            CompanyBondList(
-              company: live.company!,
-              bonds: live.bonds,
-              onUse: (chosen) => _use(ref, chosen),
-            ),
-          const SizedBox(height: AppSpace.s),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: LookupStatus(view: view, onRetry: () => _fetch(ref)),
-          ),
-          if (_failed.contains(view.stage)) ...[
-            const SizedBox(height: AppSpace.s),
-            SoonRow(words.soonReport, words.soonReportHelp),
-          ],
-          if (view.stage == LookupStage.found || !own.isEmpty)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: RiskSummary(risk, site),
-            ),
-          if (view.stage == LookupStage.found && view.facts != null)
-            OlderFacts(view.facts!),
-          if (hints.isNotEmpty) const SizedBox(height: AppSpace.s),
-          IsinHints(
-            hints: hints,
-            companies: companies,
-            onUse: (hint) => _use(ref, hint),
-          ),
-          BondFactsView(
-            facts: view.facts,
-            isin: site.isin,
-            typed: typed,
-            editable: editable,
-            today: today,
-            needed: needed,
-          ),
-          TargetFields(typed),
-          const SizedBox(height: AppSpace.m),
-          SaveBar(
+        ),
+        BondFactsView(
+          facts: view.facts,
+          isin: site.isin,
+          typed: typed,
+          editable: editable,
+          today: today,
+          needed: needed,
+        ),
+        TargetFields(typed),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: SaveBar(
             isin: cleanIsin(isin.text),
             form: () => _bondForm(ref),
             typed: typed,
@@ -267,8 +279,8 @@ class AddBondForm extends ConsumerWidget {
             onSaved: onSaved,
             onCancel: onCancel,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

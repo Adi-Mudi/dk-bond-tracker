@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "1.6.0-dev.128+watchlist-page",
+ "version": "1.6.0-dev.129+watchlist-page",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -39,10 +39,10 @@
  },
  "totals": {
   "areas": 11,
-  "requirements": 302,
-  "acceptance_criteria": 438,
-  "test_cases": 302,
-  "bindings": 302,
+  "requirements": 303,
+  "acceptance_criteria": 440,
+  "test_cases": 303,
+  "bindings": 303,
   "prd_items": 19
  },
  "area_index": [
@@ -126,6 +126,7 @@
     "WL-C41",
     "WL-C42",
     "WL-C43",
+    "WL-C44",
     "WL-D1",
     "WL-D2",
     "WL-D3",
@@ -163,7 +164,7 @@
     "WL-X6",
     "WL-X7"
    ],
-   "count": 87
+   "count": 88
   },
   {
    "area": "Portfolio",
@@ -2447,6 +2448,35 @@
      "given": "no website says it",
      "when": "the facts show",
      "then": "there is no sign"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "WL-C44",
+   "text": "The Add form and Edit target SHALL stand in five cards, 24 dp apart: the lookup, then the groups A, B, C and D, each group with a grey title band over the full width of its card. Save, Cancel and what belongs to Save SHALL stand below the cards.",
+   "category": "form",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FE-D-40 (the Developer, 2026-12-27) · board design/frontend/stitch/confirmed/watchlist/watchlist_form_cards.html",
+   "rationale": "the owner sees where each part of the form begins and ends",
+   "rationale_status": "confirmed by the owner (FE-D-40)",
+   "verification_method": "test",
+   "changed": "2026-12-27",
+   "acceptance_criteria": [
+    {
+     "given": "the Add form or Edit target",
+     "when": "it opens",
+     "then": "five cards stand 24 dp apart, A, B, C and D with the grey title band, and Save and Cancel stand below them"
+    },
+    {
+     "given": "a box with a wrong value in any card",
+     "when": "Save is tapped",
+     "then": "nothing is sent and the cursor stands in that box, in view"
     }
    ],
    "drafted_by": "Claude",
@@ -8478,6 +8508,15 @@
    "status": "planned"
   },
   {
+   "id": "TC-WL-C44",
+   "title": "form check (WL-C44)",
+   "type": "ui",
+   "steps": "Given the Add form or Edit target; when it opens.",
+   "expected": "five cards stand 24 dp apart, A, B, C and D with the grey title band, and Save and Cancel stand below them",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
    "id": "TC-WL-D1",
    "title": "Company-first grouping (WL-D1)",
    "type": "ui",
@@ -10950,6 +10989,11 @@
    "covers": "full"
   },
   {
+   "requirement_id": "WL-C44",
+   "test_case_id": "TC-WL-C44",
+   "covers": "full"
+  },
+  {
    "requirement_id": "WL-D1",
    "test_case_id": "TC-WL-D1",
    "covers": "full"
@@ -12298,6 +12342,10 @@
   {
    "date": "2026-12-27",
    "note": "FE-D-39, one outer card for the whole app. New: AF-A14."
+  },
+  {
+   "date": "2026-12-27",
+   "note": "FE-D-40, the Add form in five cards. New: WL-C44."
   }
  ],
  "attribute_rules": {

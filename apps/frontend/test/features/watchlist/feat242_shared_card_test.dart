@@ -149,12 +149,12 @@ void main() {
     );
   });
 
-  testWidgets('FEAT242 XC17 TC61 the card of the Add form', (tester) async {
+  testWidgets('FEAT242 XC17 TC61 the cards of the Add form', (tester) async {
     tall(tester);
     await openForm(tester);
     final form = find.descendant(of: find.byType(AddBondForm), matching: cards);
-    expect(form, findsOne);
-    expect(lineOf(tester, form), line(AppColor.cardLine));
+    expect(form, findsNWidgets(5));
+    expect(lineOf(tester, form.first), line(AppColor.cardLine));
   });
 
   test('FEAT242 XC17 TC62 no page draws an outer card itself', () {

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/formats.dart';
+import 'package:app/core/widgets/app_card.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/entities/own_values.dart';
 import 'package:app/features/watchlist/domain/usecases/bond_risk.dart';
@@ -14,7 +15,7 @@ import 'package:app/features/watchlist/presentation/widgets/default_history.dart
 import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_editor.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_words.dart';
-import 'package:app/features/watchlist/presentation/widgets/group_title.dart';
+import 'package:app/features/watchlist/presentation/widgets/group_card.dart';
 import 'package:app/features/watchlist/presentation/widgets/own_fact.dart';
 import 'package:app/features/watchlist/presentation/widgets/owner_field.dart';
 import 'package:app/features/watchlist/presentation/widgets/rating_block.dart';
@@ -231,80 +232,96 @@ class _Boxes extends StatelessWidget {
     const gap = SizedBox(height: AppSpace.s);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppCard.gap,
       children: [
-        GroupTitle(words.groupIdentity, needed: true),
-        _box(context, Fact.company),
-        ?_note(Fact.company),
-        gap,
-        _Ratings(
-          this,
-          onEditRating: editable
-              ? () => _editor.rating(context).ignore()
-              : null,
-          onEditAgency: editable
-              ? () => _editor.agency(context).ignore()
-              : null,
+        GroupCard(
+          words.groupIdentity,
+          needed: true,
+          children: [
+            _box(context, Fact.company),
+            ?_note(Fact.company),
+            gap,
+            _Ratings(
+              this,
+              onEditRating: editable
+                  ? () => _editor.rating(context).ignore()
+                  : null,
+              onEditAgency: editable
+                  ? () => _editor.agency(context).ignore()
+                  : null,
+            ),
+          ],
         ),
-        GroupTitle(words.groupEconomics, needed: true),
-        CouponAndYield(
-          coupon: _box(
-            context,
-            Fact.coupon,
-            // "Needed" under Expected Yield alone must not stretch Coupon.
-            fill:
-                needed.contains(NeededBox.coupon) ||
-                !needed.contains(NeededBox.expectedYield),
-          ),
-          couponNote: _note(Fact.coupon),
-          expectedYield: typed.expectedYield,
-          needed: needed.contains(NeededBox.expectedYield),
+        GroupCard(
+          words.groupEconomics,
+          needed: true,
+          children: [
+            CouponAndYield(
+              coupon: _box(
+                context,
+                Fact.coupon,
+                // "Needed" under Expected Yield alone must not stretch Coupon.
+                fill:
+                    needed.contains(NeededBox.coupon) ||
+                    !needed.contains(NeededBox.expectedYield),
+              ),
+              couponNote: _note(Fact.coupon),
+              expectedYield: typed.expectedYield,
+              needed: needed.contains(NeededBox.expectedYield),
+            ),
+            gap,
+            FactPair(
+              _box(context, Fact.faceValue),
+              _box(context, Fact.payoutCycle, risk: payoutRisk(counted)),
+              firstNote: _note(Fact.faceValue),
+              secondNote: _note(Fact.payoutCycle),
+            ),
+            RiskNote(
+              payout,
+              maturity == null
+                  ? words.atMaturityNoteNoDate
+                  : words.atMaturityNote(dayWords(maturity)),
+            ),
+            if (known || editable) LivePayoutBox(counted),
+          ],
         ),
-        gap,
-        FactPair(
-          _box(context, Fact.faceValue),
-          _box(context, Fact.payoutCycle, risk: payoutRisk(counted)),
-          firstNote: _note(Fact.faceValue),
-          secondNote: _note(Fact.payoutCycle),
+        GroupCard(
+          words.groupTerms,
+          needed: true,
+          children: [
+            FactPair(
+              _box(context, Fact.issuerType),
+              _box(context, Fact.listingStatus),
+              firstNote: _note(Fact.issuerType),
+              secondNote: _note(Fact.listingStatus),
+            ),
+            gap,
+            FactPair(
+              _box(context, Fact.maturityDate, alarm: hasEnded(counted, today)),
+              _box(context, Fact.creditDay),
+              firstNote: _note(Fact.maturityDate),
+              secondNote: _note(Fact.creditDay),
+            ),
+            gap,
+            const DefaultHistory(),
+            gap,
+            SecurityBox(
+              known || editable ? counted : null,
+              hint: editable ? words.choose : null,
+              needed: needed.contains(NeededBox.secured),
+              own: own.has(Fact.secured),
+              note: _note(Fact.secured),
+              unprotected: risk.has(RiskSign.unsecured),
+              onEdit: editable
+                  ? () => _editor.edit(context, Fact.secured).ignore()
+                  : null,
+            ),
+            if (editable && !hasEnded(counted, today)) ...[
+              gap,
+              LiquidityBox(counted, quantity: () => typed.input.quantity),
+            ],
+          ],
         ),
-        RiskNote(
-          payout,
-          maturity == null
-              ? words.atMaturityNoteNoDate
-              : words.atMaturityNote(dayWords(maturity)),
-        ),
-        if (known || editable) LivePayoutBox(counted),
-        GroupTitle(words.groupTerms, needed: true),
-        FactPair(
-          _box(context, Fact.issuerType),
-          _box(context, Fact.listingStatus),
-          firstNote: _note(Fact.issuerType),
-          secondNote: _note(Fact.listingStatus),
-        ),
-        gap,
-        FactPair(
-          _box(context, Fact.maturityDate, alarm: hasEnded(counted, today)),
-          _box(context, Fact.creditDay),
-          firstNote: _note(Fact.maturityDate),
-          secondNote: _note(Fact.creditDay),
-        ),
-        gap,
-        const DefaultHistory(),
-        gap,
-        SecurityBox(
-          known || editable ? counted : null,
-          hint: editable ? words.choose : null,
-          needed: needed.contains(NeededBox.secured),
-          own: own.has(Fact.secured),
-          note: _note(Fact.secured),
-          unprotected: risk.has(RiskSign.unsecured),
-          onEdit: editable
-              ? () => _editor.edit(context, Fact.secured).ignore()
-              : null,
-        ),
-        if (editable && !hasEnded(counted, today)) ...[
-          gap,
-          LiquidityBox(counted, quantity: () => typed.input.quantity),
-        ],
       ],
     );
   }

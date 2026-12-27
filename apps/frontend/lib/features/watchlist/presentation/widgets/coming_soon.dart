@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
-import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
+import 'package:app/core/widgets/large_letters.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 /// A button that comes with a later part of the app.
