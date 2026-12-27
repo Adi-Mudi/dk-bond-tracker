@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
-import 'package:app/features/watchlist/domain/repositories/watchlist_repository.dart';
 import 'package:app/features/watchlist/domain/usecases/needed_boxes.dart';
 import 'package:app/features/watchlist/presentation/widgets/card_frame.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_cards.dart';
