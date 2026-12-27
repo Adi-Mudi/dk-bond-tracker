@@ -6,6 +6,7 @@ from typing import Any
 from backend.src.features.sync import saved, storing
 from backend.src.features.sync.liquidity import Liquidity
 from backend.src.features.sync.market import Market
+from backend.src.features.sync.names import name_key
 from backend.src.features.sync.payouts import PayoutPlan
 from backend.src.features.sync.round import SyncRound, SyncState
 from backend.src.features.sync.rules import BondFacts
@@ -161,8 +162,7 @@ class WatchlistService:
             own = wanted_own(body, facts, others[0].own if others else {})
             company, name = repository.company_of(conn, isin)
             left_out = frozenset() if name else repository.names_left_out(conn, company)
-            if not name and not left_out:
-                name = rules.name_key(own.get("company_name"))  # counts only when no website gave one (DBC-03)
+            name = name or name_key(own.get("company_name"))  # counts only when no website name is stored (DBC-03)
             new = Active("", isin, company, name, None, None, "", watching=True, left_out=left_out)
             self._refuse_company(new, plan.get("broker_name"), repository.active(conn))
             refuse_ended(facts, own)
@@ -235,12 +235,11 @@ class WatchlistService:
 
     def _refuse_new_name(self, conn: Connection, old: Entry, own: Own) -> None:
         """A changed own name counts when no website gave one; who was of the company before the change stays (DBC-03)."""
-        before, name = (rules.name_key(values.get("company_name")) for values in (old.own, own))
+        before, name = (name_key(values.get("company_name")) for values in (old.own, own))
         if name in ("", before) or repository.company_of(conn, old.isin)[1]:
             return
-        if repository.names_left_out(conn, old.company_key):
-            return
-        was = Active(old.row, old.isin, old.company_key, before, None, None, "", watching=True)
+        left_out = repository.names_left_out(conn, old.company_key)
+        was = Active(old.row, old.isin, old.company_key, before, None, None, "", watching=True, left_out=left_out)
         others = [one for one in repository.active(conn) if one.isin != old.isin and not one.is_of_company(was)]
         self._refuse_company(replace(was, name=name), None, others)
 

@@ -33,7 +33,8 @@ The owner saves a bond with one tap. The app refuses what the company rule forbi
 | FEAT-011.AC-6 | Given several reasons hold, when Save is tapped, then one is named, in the order of the rules above. |
 | FEAT-011.AC-7 | Given the engine refused, when the form shows it, then a red box above Save names the reason and what to do, it stays when only the cursor moves, and it goes when a value of it changes. |
 | FEAT-011.AC-8 | Given a website gave a company the name of another watched company, so that it was left out, when Save comes after the raw answers of that day are deleted, then the refusal is the same as on the day of the Fetch. The left-out name stands in the change history of the bond, never as the name of the company, and goes with the bond. |
-| FEAT-011.AC-9 | Given a saved bond whose company name no website gave, when "Save changes" gives it an own name of a company with another active bond, then it is refused like at Save (watched or bought) and nothing is written. A name that a website gave decides alone; the same bond at another broker is no clash; a pair that was there before the change never blocks it. |
+| FEAT-011.AC-9 | Given a saved bond whose company name no website gave, when "Save changes" gives it an own name of a company with another active bond, then it is refused like at Save (watched or bought) and nothing is written. A name that a website gave decides alone; the same bond at another broker is no clash; a pair that was there before the change never blocks it. A name that was left out (AC-8) counts beside the typed one, here and at Save: it never opens the name of a third company. |
+| FEAT-011.AC-10 | Given an active bond whose company name was typed and that no website named, when a Sync or a Fetch brings the same name for a bond of another company, then that name is left out as in AC-8: both bonds stay as they are, nothing else of the answer is lost and the run does not fail. "Ltd", "Limited", "Private" and capitals do not count, the issuer never changes the rule, the same bond at two brokers gets its name, and the order of two Syncs changes nothing. |
 | FEAT-021.AC-1 | Given a fetched bond and typed values, when Save is tapped, then the entry stands in the ledger with yield, amount, quantity, broker, note and own values, "Saved to Watchlist" shows, and the form is empty. |
 | FEAT-021.AC-2 | Given a value outside its limits, when a save reaches the engine, then it is refused with the name of the field and nothing is stored. |
 | FEAT-021.AC-3 | Given a saved bond, when "Save changes" is tapped, then only what was sent changes, an emptied field is emptied, a version that is no longer the newest changes nothing, and a bought bond cannot be changed. |
@@ -89,10 +90,20 @@ Each one runs with every commit. The words are the name of the test.
 | FEAT-011.TC-20 | AC-9 | a pair from before never blocks a change | engine |
 | FEAT-011.TC-21 | AC-9 | the same bond at two brokers is no clash | engine |
 | FEAT-011.TC-22 | AC-9 | a name that is taken away is a missing box | engine |
+| FEAT-011.TC-23 | AC-9 | a name left out never opens the name of another company | engine |
+| FEAT-011.TC-24 | AC-9 | with a name left out a free name and the own company stay open | engine |
+| FEAT-011.TC-25 | AC-9 | at Save a typed name counts beside the one left out | engine |
+| FEAT-011.TC-26 | AC-10 | a Sync never gives the typed name of another bond | engine |
+| FEAT-011.TC-27 | AC-10 | two government bonds follow the same rule | engine |
+| FEAT-011.TC-28 | AC-10 | the order of the two Syncs changes nothing | engine |
+| FEAT-011.TC-29 | AC-10 | the same bond at two brokers gets its name | engine |
+| FEAT-011.TC-30 | AC-10 | a typed name counts for a bought bond until it is finished | engine |
 | FEAT-011.TC-31 | AC-7 | the refusals stand above Save | app |
 | FEAT-011.TC-32 | AC-7 | every refusal of the engine | app |
 | FEAT-011.TC-33 | AC-5 | the date that counts switches Save off or on, the red sign stays by the website | app |
 | FEAT-011.TC-34 | AC-9 | Save changes shows the refusals of the company | app |
+| FEAT-011.TC-35 | AC-10 | beside a website name the typed one does not count | engine |
+| FEAT-011.TC-36 | AC-10 | a Fetch in the add form leaves the typed name out too | engine |
 | FEAT-021.TC-1 | AC-1 | save stores the entry with all fields of the owner | engine |
 | FEAT-021.TC-2 | AC-1 | save works after a fetch that found nothing and without a fetch | engine |
 | FEAT-021.TC-3 | AC-1 | empty texts and control signs never reach the database | engine |

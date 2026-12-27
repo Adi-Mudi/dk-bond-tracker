@@ -10,6 +10,7 @@ from typing import Any
 from backend.src.features.sync.columns import as_column, as_day, as_days, as_percent, as_text, as_yes_or_no
 from backend.src.features.sync.evidence import Heard, Sentence
 from backend.src.features.sync.joining import FACTS, FactChange, Joined, Stored
+from backend.src.features.sync.names import name_key
 from backend.src.features.sync.rating_facts import Lowered, Signal
 from backend.src.features.sync.rules import Rating, SourceFacts, grade
 from backend.src.shared.ids import new_id
@@ -36,6 +37,10 @@ OF_BOND = tuple(name for name in FACTS if name != "company")
 TAKEN = (
     "SELECT 1 FROM v_bond_position v JOIN issuer_company c ON c.id = ?"
     " WHERE v.is_active AND v.issuer_company_id <> c.id AND c.normalised_name <> '' AND v.normalised_name = c.normalised_name"
+)
+TYPED = (  # the names the owner typed at active bonds of other companies, where no website name is stored
+    "SELECT f.company_name FROM v_bond_position v JOIN v_bond_fact f ON f.bond_position_id = v.bond_position_id"
+    " WHERE v.is_active AND v.issuer_company_id <> ? AND f.website_company_name IS NULL"
 )
 
 
@@ -80,7 +85,8 @@ def name_company(conn: sqlite3.Connection, company: str, name: str) -> bool:
     conn.execute("SAVEPOINT company_name")
     try:
         conn.execute("UPDATE issuer_company SET company_name = ? WHERE id = ?", (name, company))
-        taken = conn.execute(TAKEN, (company,)).fetchone() is not None
+        typed = {name_key(row[0]) for row in conn.execute(TYPED, (company,))} - {""}
+        taken = conn.execute(TAKEN, (company,)).fetchone() is not None or name_key(name) in typed
     except sqlite3.IntegrityError as refused:
         if not str(refused).startswith("B1"):
             raise

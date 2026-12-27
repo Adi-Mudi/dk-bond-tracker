@@ -18,9 +18,6 @@ WAIT_S = {"none": 0, "raised": 15, "high": 30}
 LAST_SAFE = weakness("A-")
 LAST_RAISED = weakness("BBB-")
 STATUSES: tuple[Status, ...] = ("Danger", "Maturing", "On-going", "Matured")
-CUT = str.maketrans(dict.fromkeys(".,-&()/'", " "))
-LEGAL = (" LIMITED ", " LTD ", " PRIVATE ", " PVT ")
-SMALL = str.maketrans("abcdefghijklmnopqrstuvwxyz", "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
 
 
 @dataclass(frozen=True)
@@ -73,14 +70,6 @@ def status_of(website: BondFacts | None, days: int | None) -> Status:
 
 def days_to(ending: dt.date | None, today: dt.date) -> int | None:
     return None if ending is None else (ending - today).days
-
-
-def name_key(name: str | None) -> str:
-    """The name as issuer_company.normalised_name writes it, for an own name of a company no website named (DBC-03)."""
-    words = f" {(name or '').translate(SMALL).translate(CUT)} "
-    for word in LEGAL:
-        words = words.replace(word, " ")
-    return words.replace(" ", "")
 
 
 @dataclass(frozen=True)

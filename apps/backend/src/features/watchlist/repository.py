@@ -7,8 +7,9 @@ from dataclasses import dataclass
 from typing import Any
 
 from backend.src.features.sync import saved
+from backend.src.features.sync.names import name_key
 from backend.src.features.watchlist.own_values import Own, loaded, written
-from backend.src.features.watchlist.rules import Active, name_key
+from backend.src.features.watchlist.rules import Active
 from backend.src.shared.ids import new_id
 
 PLAN = ("planned_amount_minor", "offered_yield_percent", "planned_quantity", "broker_name", "source_note")
@@ -91,8 +92,9 @@ def active(conn: sqlite3.Connection) -> list[Active]:
     found = []
     for row, isin, company, name, shown, broker, key, state in rows.fetchall():
         left_out = frozenset() if name else names_left_out(conn, company)
-        known = name or ("" if left_out else name_key(shown))
-        found.append(Active(row, isin, company, known, shown, broker, key, state == "watching", left_out))
+        found.append(
+            Active(row, isin, company, name or name_key(shown), shown, broker, key, state == "watching", left_out)
+        )
     return found
 
 
