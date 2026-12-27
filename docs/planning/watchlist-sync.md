@@ -5,7 +5,7 @@
 | Features | FEAT-042 Error/offline + Retry (save/move/load) · FEAT-047 Manual Sync · FEAT-118 Local-first + no double-post |
 | Spec version | 0.1.0 · 2026-12-27 · Draft, PROVISIONAL (final signature at step 6.2) |
 | Order | the Developer, 2026-12-27: "All the design is good . lock And complete the watch list." (FE-D-34). One short spec for each feature group |
-| Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design.html` (FE-D-35) counts first; then `watchlist_page_full.html`, `watchlist_add_form_full.html` |
+| Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.1.html` (FE-D-35) counts first; then `watchlist_page_full.html`, `watchlist_add_form_full.html` |
 | Contract | `refreshWatchlist`, `getSyncState`, `createBond`, `updateBond`, `deleteWatchBond` — `contracts/openapi.yaml` |
 | Requirements | WL-H2, WL-H7, WL-X2, WL-X5 · DBC-12, DBC-39, DBC-51 |
 | Drafted by | AI (Claude, helper Builder 2) |

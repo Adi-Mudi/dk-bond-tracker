@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-242 Edit a fetched value |
-| Spec version | 0.2.2 |
+| Spec version | 0.3.0 |
 | Status | Draft |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | e0aac6b46d385790858e322c0395d7b015d4346160e264d1440996da31d962c9 |
+| Content hash | e5156d624c30367740f1f6a0ab9199ef6541013c7ae3b4037e5d85e74c08920c |
 
 ## 1. Goal and non-goals
 
@@ -131,6 +131,7 @@ The rows of XC-14. Row 1, 6 and 9 are those of FEAT-240 XC-15: 110 percent of pr
 | FEAT-242.XC-13 | "No end date" of the owner (issue 523) | Given the Maturity Date box is open, when the owner chooses "No end date", then (1) the box reads "No end date" as the owner's own, (2) under it stands what the website says, and (3) no next interest date is worked out from a date. A tap on a year or a month of the calendar only turns the page; only a tap on a day is an answer. |
 | FEAT-242.XC-14 | an own value of Security (FE-D-17, FE-D-26) | Given a bond of a row of the table "The rows of XC-14", when the form shows it, then (1) box, remark and "More" are those of the row, (2) there is no tag and no sign "Low asset cover", (3) "No assets protect your money." stands whenever the website or the own value says Unsecured, and (4) "Use it" brings tag, remark and "More" back. |
 | FEAT-242.XC-15 | an own rating beside the messages (FE-D-28 to FE-D-31) | Given the owner entered an own rating, when the form shows the bond, then (1) every message about the websites' ratings stays, (2) the list of the ratings and the window Rating history do not name the own one, (3) the boxes Rating and Rating Agency stay red when the agency of the shown rating is in the red box, and (4) the grade in the box decides about "Extra support (CE)": an own AAA(CE) opens the box, an own AAA over the AAA(CE) of a website opens none. |
+| FEAT-242.XC-16 | WL-D2, the outline of the company cards on the page of the own values (FE-D-38) | Given the ledger with a card in Danger, Maturing, Watching, Ended and one without a company name, when it shows, then (1) every card has a line of 2 dp in #7B8B9C on all four sides, and (2) the line of the card in Danger is red, and its thick red left edge stays. The space between the cards, the loading cards, the contrast and large letters stand in FEAT-022.AC-7 and FEAT-041.AC-1. |
 
 ### Criteria that do not apply
 
@@ -373,7 +374,7 @@ Each row of the §5 error table has a case in §8. An answer names the field and
 
 ## 8. Test cases
 
-Every case verifies one criterion. Common to all unless a row says otherwise: **owner** the Developer; **test data** the synthetic bond A, never a real entry; **setup** the form with a stand-in for the engine, or an empty database of version 3; **after** the folder is deleted. Automated cases live in `apps/frontend/test/features/watchlist/feat242_*_test.dart` and `apps/backend/tests/test_feat242_*.py` and carry their IDs in their names. Each case is written before its code and fails first.
+Every case verifies one criterion. Common to all unless a row says otherwise: **owner** the Developer; **test data** the synthetic bond A, never a real entry; **setup** the form with a stand-in for the engine, or an empty database of version 3; **after** the folder is deleted. Automated cases live in `apps/frontend/test/features/watchlist/feat242_*_test.dart` (TC-57 in `feat022_card_line_test.dart`) and `apps/backend/tests/test_feat242_*.py` and carry their IDs in their names. Each case is written before its code and fails first.
 
 ### Test cases
 
@@ -435,6 +436,7 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-242.TC-54 | AC-1 | negative | a bond that pays at maturity | 1. Tap the pencil of Interest Credit Day. | no box opens; "This bond pays at maturity. Change the Payout Cycle first." | widget | feature · | automated | critical |
 | FEAT-242.TC-55 | XC-13 | positive | a bond with the end date 30 Sep 2028 | 1. Open the calendar. 2. Tap the year 2031. 3. Go to the next month. 4. Tap 17. | the calendar stays open after 2 and 3; after 4 the box reads 17 Oct 2031 | widget | feature, regression · automated | critical |
 | FEAT-242.TC-56 | XC-13 | negative | the same bond | 1. Open the calendar. 2. Tap the year 2031, then the year 2028. 3. Go Back each time. | the box still reads 30 Sep 2028 and has no own value | widget | feature, regression · automated | critical |
+| FEAT-242.TC-57 | XC-16 | positive | five company cards: Danger, Maturing, Watching, Ended and one without a company name | 1. Open the Watchlist. | each has a line of 2 dp in #7B8B9C on all four sides, the one in Danger in red | widget | feature, regression · automated | critical |
 
 ### Coverage per criterion
 
@@ -463,6 +465,7 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | XC-13 | TC-45, TC-55 | TC-56 | not applicable — the case of the other kind proves the criterion |
 | XC-14 | not applicable — the case of the other kind proves the criterion | TC-44 | TC-48 |
 | XC-15 | TC-50 | TC-49 | not applicable — the case of the other kind proves the criterion |
+| XC-16 | TC-57 | not applicable — the case of the other kind proves the criterion | not applicable — the case of the other kind proves the criterion |
 
 Known coverage gaps: none — every criterion has at least one case.
 
@@ -507,6 +510,7 @@ None blocking. The four questions of the outline are answered (§13). These poin
 | 2026-12-26 | the Developer | Only bonds on the Watchlist or in the Portfolio keep their facts and ratings (DBC-32). | §11 follows |
 | 2026-12-27 | the main terminal | The edit icon and own values, until now the second step of FEAT-240, get their own feature number: FEAT-242. The numbers of requirements, criteria and test cases start new. | a feature is complete when its own cases have tests |
 | 2026-12-27 | the Developer | One rule for every bond, no exception for government bonds. | `We will have common rules for everything, government, private. We don't want to give partiality. Everything treated as the same, the same rule, same logic.` |
+| 2026-12-27 | the Developer | A clear outline of the company cards: 2 dp in #7B8B9C, in Danger red on all sides together with the thick left edge, 24 dp between two cards. | FE-D-38 · `I think design is locked. All good.` |
 
 ### Assumptions
 
@@ -872,6 +876,7 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
   2. 0.1.0 · 2026-12-27 · taken out of FEAT-240 0.11.0 without a new decision: 14 requirements, 8 criteria, 15 cross-cutting criteria and 50 test cases, all with new numbers.
   3. 0.2.1 · 2026-12-27 · the dependency lines and the table of §4 follow the final Watchlist page (FEAT-244 to FEAT-250 are new); no criterion and no test case changes.
   4. 0.2.2 · 2026-12-27 · the list of operations in §4: getLiquidity leaves the line of bond_position, a duplicate key of the contract had put it under Load More (FEAT-044); no criterion and no test case changes.
+  5. 0.3.0 · 2026-12-27 · one criterion (XC-16) and one test case (TC-57) more: the outline of the company cards (FE-D-38).
 
 ### Old and new numbers
 

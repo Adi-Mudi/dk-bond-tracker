@@ -6,6 +6,7 @@ import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/presentation/state/ledger.dart';
 import 'package:app/features/watchlist/presentation/state/sync.dart';
 import 'package:app/features/watchlist/presentation/state/watchlist_view.dart';
+import 'package:app/features/watchlist/presentation/widgets/card_frame.dart';
 import 'package:app/features/watchlist/presentation/widgets/coming_soon.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_cards.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_empty.dart';
@@ -143,7 +144,11 @@ class _LedgerState extends ConsumerState<Ledger> {
         AppSize.fabBottom,
       ),
       itemCount: before.length + cards.length + after.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      separatorBuilder: (_, item) => SizedBox(
+        height: item >= before.length && item < before.length + cards.length - 1
+            ? CardFrame.gap
+            : 12,
+      ),
       itemBuilder: (context, item) => Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),

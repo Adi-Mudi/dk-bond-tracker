@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/features/watchlist/presentation/widgets/card_frame.dart';
 import 'package:app/features/watchlist/presentation/widgets/coming_soon.dart';
 import 'package:app/l10n/app_localizations.dart';
 
@@ -67,16 +68,10 @@ class LoadingCards extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     label: AppLocalizations.of(context).loading,
     child: Column(
-      spacing: 12,
+      spacing: CardFrame.gap,
       children: [
         for (var card = 0; card < count; card++)
-          Container(
-            padding: const EdgeInsets.all(AppSpace.m),
-            decoration: BoxDecoration(
-              color: AppColor.surface,
-              border: Border.all(color: AppColor.hairline),
-              borderRadius: BorderRadius.circular(AppRadius.card),
-            ),
+          CardFrame(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [_bar(0.65, 16), _bar(0.4, 16), _bar(1, 72)],
