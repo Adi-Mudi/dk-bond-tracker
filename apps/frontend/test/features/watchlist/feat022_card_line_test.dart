@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/widgets/app_card.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/domain/usecases/needed_boxes.dart';
-import 'package:app/features/watchlist/presentation/widgets/card_frame.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_cards.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_empty.dart';
 import 'package:flutter/material.dart';
@@ -132,7 +132,7 @@ void main() {
     await openLedger(tester, fourBonds()..hold = () => gate.future);
     final grey = find.descendant(
       of: find.byType(LoadingCards),
-      matching: find.byType(CardFrame),
+      matching: find.byType(AppCard),
     );
     expect(grey, findsNWidgets(3));
     for (var at = 0; at < 3; at++) {

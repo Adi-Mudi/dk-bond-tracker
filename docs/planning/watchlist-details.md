@@ -18,6 +18,7 @@ The owner reads everything about one saved bond, changes it, or removes it on pu
 - **Remove deletes for good:** one entry with its history. With the last entry of a bond its facts, ratings, history and alerts go too (DBC-32). The Portfolio is never touched.
 - **Edit target** opens the form with the saved values. It has no wait, and works for a bond that ended meanwhile.
 - **The menu** has View history (COMING SOON), Edit target and Remove, and no share. The share sign stands beside the ISIN (FEAT-245, `watchlist-final-page.md`); nothing else of the app is shared or exported.
+- **The cards (FE-D-39):** rating, Bond facts, Your plan and Coming soon are the shared card `AppCard`, 24 dp apart. The line "Where the facts come from" stands in Bond facts.
 
 ## Criteria
 

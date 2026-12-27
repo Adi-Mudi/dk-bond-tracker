@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:app/core/router/app_router.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/formats.dart';
+import 'package:app/core/widgets/app_card.dart';
 import 'package:app/core/widgets/isin_tag.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/entities/own_values.dart';
@@ -90,20 +91,24 @@ class BondDetails extends ConsumerWidget {
                 )
               else if (bond == null)
                 const LoadingCards(count: 2)
-              else ...[
-                _Card(children: [_rating(words, bond)]),
-                _Facts(bond),
-                FactSourcesLine(bond.site, bond.own),
-                _Plan(bond.input),
-                _Card(
+              else
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppCard.gap,
                   children: [
-                    _Title(words.comingSoonTitle),
-                    SoonRow(words.soonInterest, words.soonInterestHelp),
-                    SoonRow(words.soonBrokers, words.soonBrokersHelp),
-                    SoonRow(words.soonCoupon, words.soonCouponHelp),
+                    _Section(children: [_rating(words, bond)]),
+                    _Facts(bond),
+                    _Plan(bond.input),
+                    _Section(
+                      children: [
+                        _Title(words.comingSoonTitle),
+                        SoonRow(words.soonInterest, words.soonInterestHelp),
+                        SoonRow(words.soonBrokers, words.soonBrokersHelp),
+                        SoonRow(words.soonCoupon, words.soonCouponHelp),
+                      ],
+                    ),
                   ],
                 ),
-              ],
             ],
           ),
         ),
@@ -185,19 +190,13 @@ class _Head extends StatelessWidget {
   }
 }
 
-class _Card extends StatelessWidget {
-  const _Card({required this.children});
+class _Section extends StatelessWidget {
+  const _Section({required this.children});
 
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(AppSpace.m),
-    decoration: BoxDecoration(
-      color: AppColor.surface,
-      border: Border.all(color: AppColor.hairline),
-      borderRadius: BorderRadius.circular(AppRadius.card),
-    ),
+  Widget build(BuildContext context) => AppCard(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpace.s,
@@ -286,7 +285,7 @@ class _Facts extends ConsumerWidget {
     final coupon = facts.couponPercent;
     // The cover belongs to the website's word, not to an own one.
     final cover = bond.own.has(Fact.secured) ? null : coverStep(facts);
-    return _Card(
+    return _Section(
       children: [
         _Title(words.bondFacts),
         BuyerNotes(facts),
@@ -318,6 +317,8 @@ class _Facts extends ConsumerWidget {
           RiskNote(RiskSign.lowCover, words.riskLowCover),
         if (!hasEnded(facts, ref.watch(indiaDayProvider)))
           LiquidityBox(facts, saved: true, quantity: () => bond.input.quantity),
+        if (FactSourcesLine.isKnown(bond.site))
+          FactSourcesLine(bond.site, bond.own),
       ],
     );
   }
@@ -338,7 +339,7 @@ class _Plan extends ConsumerWidget {
     final perUnit = targetMinor == null || quantity == null
         ? null
         : valuePerUnit(typedRupees(targetMinor), '$quantity');
-    return _Card(
+    return _Section(
       children: [
         _Title(words.yourPlan),
         _Line(

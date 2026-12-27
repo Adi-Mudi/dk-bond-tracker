@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/widgets/app_card.dart';
 import 'package:app/core/widgets/isin_tag.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
-import 'package:app/features/watchlist/presentation/widgets/card_frame.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_words.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_bond_row.dart';
@@ -46,17 +46,10 @@ class _Tile extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = red ? AppColor.error : AppColor.slate;
     return MergeSemantics(
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: red ? AppColor.errorSoft : AppColor.surface,
-          border: Border.all(
-            color: red
-                ? AppColor.error.withValues(alpha: 0.4)
-                : AppColor.hairline,
-          ),
-          borderRadius: BorderRadius.circular(AppRadius.card),
-        ),
+      child: AppCard(
+        tone: red ? CardTone.danger : CardTone.plain,
+        color: red ? AppColor.errorSoft : AppColor.surface,
+        inset: const EdgeInsets.all(13),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -221,8 +214,10 @@ class CompanyCard extends StatelessWidget {
       ),
       BondTier.matured => (words.tierMatured, AppColor.slate, AppColor.canvas),
     };
-    return CardFrame(
-      danger: worst.tier == BondTier.danger,
+    return AppCard(
+      tone: worst.tier == BondTier.danger
+          ? CardTone.dangerWithEdge
+          : CardTone.plain,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

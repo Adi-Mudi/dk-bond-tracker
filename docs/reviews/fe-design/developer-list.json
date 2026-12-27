@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.23-dev.67+watchlist-page",
+ "version": "0.2.23-dev.68+watchlist-page",
  "date": "2026-12-26",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -972,6 +972,17 @@
    "suggestion": "a stronger line in every state, a red one in danger, and more space",
    "status": "decided",
    "decision": "\"I think design is locked. All good.\" (1) Every company card has a line of 2 dp in #7B8B9C (AppColor.cardLine): Maturing, Watching, Ended and a card without a company name too. (2) A card in Danger has a line of 2 dp in red on all four sides, and the thick red edge on the left stays. (3) 24 dp between two company cards. (4) The grey loading cards have the same line and space, so nothing jumps. (5) Nothing else changes: broker boxes, alerts, counts, words, buttons and sizes. Picture: watchlist_card_outline.html; whole page: watchlist_final_design_v2.1.html.",
+   "decision_by": "Developer, 2026-12-27"
+  },
+  {
+   "id": "FE-D-39",
+   "type": "design",
+   "title": "One outer card for the whole app",
+   "point": "Only the company cards had the clear outline of FE-D-38. The numbers, the red boxes, the Add form and the cards of Details kept the pale line, and every place drew its own card.",
+   "why": "A page is easier to read when every card looks the same, and a later page cannot drift away from it.",
+   "suggestion": "one shared card in core/widgets that every page has to use",
+   "status": "decided",
+   "decision": "\"Outer box concept is really good ... we need to follow and update in all the pages, the whole app, including details, in upcoming portfolio, goals everywhere ... it should be centralized. We need to update for all the cards.\" (1) One shared card, AppCard: a line of 2 dp in #7B8B9C; in danger a red line on all four sides, with the thick red left edge where it is wanted. (2) It is used by the company cards, the loading cards, WATCHING and ALERTS (ALERTS red without the thick edge when a rating is lowered), the alert and the red problem boxes (with the thick edge), the Add form and every card of Details. (3) 24 dp between two cards of Details; the other spaces of the ledger stay. (4) Boxes inside a card, notes, dashed COMING SOON boxes, windows, the shared picture, colours, words and sizes stay. (5) A new page (Portfolio, Goals, Dashboard, Settings) has to use this card; a test finds a page that draws its own. Picture: app_card_outline.html.",
    "decision_by": "Developer, 2026-12-27"
   },
   {

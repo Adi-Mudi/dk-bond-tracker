@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/widgets/app_card.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 /// Something did not work: what, what now, and the way on.
@@ -53,19 +54,14 @@ class RedCard extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(AppRadius.card),
-    child: Container(
-      padding: const EdgeInsets.all(12),
-      decoration: const BoxDecoration(
-        color: AppColor.errorSoft,
-        border: Border(left: BorderSide(color: AppColor.error, width: 5)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpace.xs,
-        children: children,
-      ),
+  Widget build(BuildContext context) => AppCard(
+    tone: CardTone.dangerWithEdge,
+    color: AppColor.errorSoft,
+    inset: const EdgeInsets.fromLTRB(17, 12, 12, 12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpace.xs,
+      children: children,
     ),
   );
 }

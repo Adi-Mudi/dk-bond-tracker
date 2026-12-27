@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-242 Edit a fetched value |
-| Spec version | 0.3.0 |
+| Spec version | 0.4.0 |
 | Status | Draft |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | e5156d624c30367740f1f6a0ab9199ef6541013c7ae3b4037e5d85e74c08920c |
+| Content hash | 7ce60905b60b15cc43360a261c215fd5a97d3191bf9155c2ec628ea9b2a6445c |
 
 ## 1. Goal and non-goals
 
@@ -132,6 +132,7 @@ The rows of XC-14. Row 1, 6 and 9 are those of FEAT-240 XC-15: 110 percent of pr
 | FEAT-242.XC-14 | an own value of Security (FE-D-17, FE-D-26) | Given a bond of a row of the table "The rows of XC-14", when the form shows it, then (1) box, remark and "More" are those of the row, (2) there is no tag and no sign "Low asset cover", (3) "No assets protect your money." stands whenever the website or the own value says Unsecured, and (4) "Use it" brings tag, remark and "More" back. |
 | FEAT-242.XC-15 | an own rating beside the messages (FE-D-28 to FE-D-31) | Given the owner entered an own rating, when the form shows the bond, then (1) every message about the websites' ratings stays, (2) the list of the ratings and the window Rating history do not name the own one, (3) the boxes Rating and Rating Agency stay red when the agency of the shown rating is in the red box, and (4) the grade in the box decides about "Extra support (CE)": an own AAA(CE) opens the box, an own AAA over the AAA(CE) of a website opens none. |
 | FEAT-242.XC-16 | WL-D2, the outline of the company cards on the page of the own values (FE-D-38) | Given the ledger with a card in Danger, Maturing, Watching, Ended and one without a company name, when it shows, then (1) every card has a line of 2 dp in #7B8B9C on all four sides, and (2) the line of the card in Danger is red, and its thick red left edge stays. The space between the cards, the loading cards, the contrast and large letters stand in FEAT-022.AC-7 and FEAT-041.AC-1. |
+| FEAT-242.XC-17 | AF-A14, one outer card for the whole app (FE-D-39) | Given the ledger, the Details, the Add form and a red problem box, when they show, then (1) each outer card is the shared `AppCard` with a line of 2 dp in #7B8B9C, (2) ALERTS with a lowered rating has a red line and no thick edge, the alert and the problem box have both, (3) 24 dp lie between two cards of Details, (4) with 320 dp and letters at 200 % nothing overflows, and the red line has a contrast of at least 3:1, and (5) no file of a page draws an outer card itself. A later page (Portfolio, Goals, Dashboard, Settings) takes this card. |
 
 ### Criteria that do not apply
 
@@ -437,6 +438,14 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-242.TC-55 | XC-13 | positive | a bond with the end date 30 Sep 2028 | 1. Open the calendar. 2. Tap the year 2031. 3. Go to the next month. 4. Tap 17. | the calendar stays open after 2 and 3; after 4 the box reads 17 Oct 2031 | widget | feature, regression · automated | critical |
 | FEAT-242.TC-56 | XC-13 | negative | the same bond | 1. Open the calendar. 2. Tap the year 2031, then the year 2028. 3. Go Back each time. | the box still reads 30 Sep 2028 and has no own value | widget | feature, regression · automated | critical |
 | FEAT-242.TC-57 | XC-16 | positive | five company cards: Danger, Maturing, Watching, Ended and one without a company name | 1. Open the Watchlist. | each has a line of 2 dp in #7B8B9C on all four sides, the one in Danger in red | widget | feature, regression · automated | critical |
+| FEAT-242.TC-58 | XC-17 | positive | the ledger, once with and once without a lowered rating | 1. Look at WATCHING and ALERTS. | both have the line; ALERTS is red without the thick edge when a rating is lowered | widget | feature, regression · automated | critical |
+| FEAT-242.TC-59 | XC-17 | positive | an alert, and a list that cannot be read | 1. Open the Watchlist. | both boxes have the red line and the thick edge; the words stand where they stood | widget | feature, regression · automated | critical |
+| FEAT-242.TC-60 | XC-17 | positive | a saved bond | 1. Open Details. | four cards with the line, 24 dp apart; the websites stand in Bond facts | widget | feature, regression · automated | critical |
+| FEAT-242.TC-61 | XC-17 | positive | the Add form | 1. Open it. | it stands in the shared card | widget | feature, regression · automated | critical |
+| FEAT-242.TC-62 | XC-17 | negative | the files of all pages | 1. Search them for a card of their own. | none is found | unit | feature, regression · automated | critical |
+| FEAT-242.TC-63 | XC-17 | negative | ledger, Details and Add form | 1. Look for a box with a line outside the shared card. | there is none; the search finds one that is put in on purpose | widget | feature, regression · automated | critical |
+| FEAT-242.TC-64 | XC-17 | boundary | the red line on a red box | 1. Calculate the contrast. | at least 3:1 | unit | feature, regression · automated | critical |
+| FEAT-242.TC-65 | XC-17 | boundary | 320 dp and letters at 200 % | 1. Open ledger, problem box, Details and Add form. | nothing overflows | widget | feature, regression · automated | critical |
 
 ### Coverage per criterion
 
@@ -466,6 +475,7 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | XC-14 | not applicable — the case of the other kind proves the criterion | TC-44 | TC-48 |
 | XC-15 | TC-50 | TC-49 | not applicable — the case of the other kind proves the criterion |
 | XC-16 | TC-57 | not applicable — the case of the other kind proves the criterion | not applicable — the case of the other kind proves the criterion |
+| XC-17 | TC-58, TC-59, TC-60, TC-61 | TC-62, TC-63 | TC-64, TC-65 |
 
 Known coverage gaps: none — every criterion has at least one case.
 
@@ -511,6 +521,7 @@ None blocking. The four questions of the outline are answered (§13). These poin
 | 2026-12-27 | the main terminal | The edit icon and own values, until now the second step of FEAT-240, get their own feature number: FEAT-242. The numbers of requirements, criteria and test cases start new. | a feature is complete when its own cases have tests |
 | 2026-12-27 | the Developer | One rule for every bond, no exception for government bonds. | `We will have common rules for everything, government, private. We don't want to give partiality. Everything treated as the same, the same rule, same logic.` |
 | 2026-12-27 | the Developer | A clear outline of the company cards: 2 dp in #7B8B9C, in Danger red on all sides together with the thick left edge, 24 dp between two cards. | FE-D-38 · `I think design is locked. All good.` |
+| 2026-12-27 | the Developer | One outer card for the whole app; every page, also a later one, uses it. | FE-D-39 · `Outer box concept is really good ... we need to follow and update in all the pages, the whole app, including details, in upcoming portfolio, goals everywhere ... it should be centralized. We need to update for all the cards.` |
 
 ### Assumptions
 
@@ -877,6 +888,7 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
   3. 0.2.1 · 2026-12-27 · the dependency lines and the table of §4 follow the final Watchlist page (FEAT-244 to FEAT-250 are new); no criterion and no test case changes.
   4. 0.2.2 · 2026-12-27 · the list of operations in §4: getLiquidity leaves the line of bond_position, a duplicate key of the contract had put it under Load More (FEAT-044); no criterion and no test case changes.
   5. 0.3.0 · 2026-12-27 · one criterion (XC-16) and one test case (TC-57) more: the outline of the company cards (FE-D-38).
+  6. 0.4.0 · 2026-12-27 · one criterion (XC-17) and eight test cases (TC-58 to TC-65) more: one outer card for the whole app (FE-D-39).
 
 ### Old and new numbers
 

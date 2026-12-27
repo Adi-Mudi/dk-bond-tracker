@@ -41,13 +41,12 @@ class FactSourcesLine extends StatelessWidget {
   final BondFacts site;
   final OwnValues own;
 
+  static bool isKnown(BondFacts site) =>
+      site.sources.fetchedOn != null && site.sources.websites > 0;
+
   @override
   Widget build(BuildContext context) {
     final words = AppLocalizations.of(context);
-    final fetched = site.sources.fetchedOn;
-    if (fetched == null || site.sources.websites == 0) {
-      return const SizedBox.shrink();
-    }
     return Container(
       padding: const EdgeInsetsDirectional.only(start: 12, bottom: AppSpace.s),
       decoration: BoxDecoration(
@@ -68,7 +67,10 @@ class FactSourcesLine extends StatelessWidget {
             ).ignore(),
           ),
           Text(
-            words.sourcesLine(site.sources.websites, dayWords(fetched)),
+            words.sourcesLine(
+              site.sources.websites,
+              dayWords(site.sources.fetchedOn!),
+            ),
             style: AppText.caption.copyWith(color: AppColor.slate),
           ),
         ],

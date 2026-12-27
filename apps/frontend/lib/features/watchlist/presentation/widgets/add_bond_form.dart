@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/widgets/app_card.dart';
 import 'package:app/core/widgets/app_text_field.dart';
 import 'package:app/features/watchlist/data/repositories/bond_companies_repository.dart';
 import 'package:app/features/watchlist/domain/entities/bond_companies.dart';
@@ -169,13 +170,7 @@ class AddBondForm extends ConsumerWidget {
         : live.hints.isEmpty
         ? view.hints
         : live.hints;
-    return Container(
-      padding: const EdgeInsets.all(AppSpace.m),
-      decoration: BoxDecoration(
-        color: AppColor.surface,
-        border: Border.all(color: AppColor.hairline),
-        borderRadius: BorderRadius.circular(AppRadius.sheet),
-      ),
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

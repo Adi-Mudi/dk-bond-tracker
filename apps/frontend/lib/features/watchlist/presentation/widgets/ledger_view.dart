@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/widgets/app_card.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/presentation/state/ledger.dart';
 import 'package:app/features/watchlist/presentation/state/sync.dart';
 import 'package:app/features/watchlist/presentation/state/watchlist_view.dart';
-import 'package:app/features/watchlist/presentation/widgets/card_frame.dart';
 import 'package:app/features/watchlist/presentation/widgets/coming_soon.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_cards.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_empty.dart';
@@ -146,7 +146,7 @@ class _LedgerState extends ConsumerState<Ledger> {
       itemCount: before.length + cards.length + after.length,
       separatorBuilder: (_, item) => SizedBox(
         height: item >= before.length && item < before.length + cards.length - 1
-            ? CardFrame.gap
+            ? AppCard.gap
             : 12,
       ),
       itemBuilder: (context, item) => Center(

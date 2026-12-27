@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "1.6.0-dev.127+watchlist-page",
+ "version": "1.6.0-dev.128+watchlist-page",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -39,10 +39,10 @@
  },
  "totals": {
   "areas": 11,
-  "requirements": 301,
-  "acceptance_criteria": 436,
-  "test_cases": 301,
-  "bindings": 301,
+  "requirements": 302,
+  "acceptance_criteria": 438,
+  "test_cases": 302,
+  "bindings": 302,
   "prd_items": 19
  },
  "area_index": [
@@ -65,9 +65,10 @@
     "AF-X1",
     "AF-X2",
     "AF-A12",
-    "AF-A13"
+    "AF-A13",
+    "AF-A14"
    ],
-   "count": 15
+   "count": 16
   },
   {
    "area": "Watchlist",
@@ -7846,6 +7847,35 @@
    ]
   },
   {
+   "id": "AF-A14",
+   "text": "Every outer card of every page SHALL be the one shared card of the app: a line of 2 dp that can be told from the page (contrast at least 3:1), red on all four sides in danger, where wanted with a thick red left edge. No page SHALL draw an outer card of its own.",
+   "category": "shell",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FE-D-39 (the Developer, 2026-12-27) · board design/frontend/stitch/confirmed/app_frame/app_card_outline.html",
+   "rationale": "every card looks the same on every page, also on later ones",
+   "rationale_status": "confirmed by the owner (FE-D-39)",
+   "verification_method": "test",
+   "changed": "2026-12-27",
+   "acceptance_criteria": [
+    {
+     "given": "any page with cards",
+     "when": "it opens",
+     "then": "each outer card has the line of the shared card, and a card in danger has it in red on all four sides"
+    },
+    {
+     "given": "a new page is built (Portfolio, Goals, Dashboard, Settings)",
+     "when": "the tests run",
+     "then": "they fail if a page draws an outer card itself instead of using the shared one"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
    "id": "ST-X7",
    "text": "COMING SOON: Settings SHALL offer a Text size option for this app only — Follow phone (default), 100 %, 130 %, 160 %, 200 % — with a live preview. Not in version 1; it needs its own screen design by the Developer first.",
    "category": "coming_soon",
@@ -10581,6 +10611,15 @@
    "status": "planned"
   },
   {
+   "id": "TC-AF-A14",
+   "title": "AF-A14 check",
+   "type": "ui",
+   "steps": "Given any page with cards; when it opens.",
+   "expected": "each outer card has the line of the shared card, and a card in danger has it in red on all four sides",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
    "id": "TC-ST-X7",
    "title": "ST-X7 check",
    "type": "uat",
@@ -12096,6 +12135,11 @@
    "covers": "full"
   },
   {
+   "requirement_id": "AF-A14",
+   "test_case_id": "TC-AF-A14",
+   "covers": "full"
+  },
+  {
    "requirement_id": "ST-X7",
    "test_case_id": "TC-ST-X7",
    "covers": "full"
@@ -12250,6 +12294,10 @@
   {
    "date": "2026-12-27",
    "note": "FE-D-38, the outline of the company cards: WL-D2 names the line, the red line of a card in Danger and the space between two cards; one criterion more."
+  },
+  {
+   "date": "2026-12-27",
+   "note": "FE-D-39, one outer card for the whole app. New: AF-A14."
   }
  ],
  "attribute_rules": {

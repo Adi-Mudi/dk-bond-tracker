@@ -15,7 +15,7 @@ The owner sees every watched bond on one page: one card for each company, the da
 ## Rules
 
 - **Four tags:** Danger, Maturing (90 days before the end), Watching, Ended. A company stands by its worst bond.
-- **The outline (FE-D-38):** a line of 2 dp round every company card, `AppColor.cardLine`; in Danger red on all four sides, with the thick red edge on the left. 24 dp between two company cards. The line takes its width from the inner space, so the card keeps its size.
+- **The outline (FE-D-38):** a line of 2 dp round every company card, `AppColor.cardLine`; in Danger red on all four sides, with the thick red edge on the left. 24 dp between two company cards. The line takes its width from the inner space, so the card keeps its size. It is the shared card `AppCard` (FE-D-39), also for the numbers, the alert and the red problem boxes; ALERTS is red without the thick edge.
 - **Order:** Danger, Maturing, then the others; inside a group by name. The engine gives the order; the app does not sort.
 - **The alert card** shows a rating that was lowered. Dismiss takes the card away, not the danger of the bond. For 5 seconds a line offers Undo; only then is the engine told.
 - **Later, with the Portfolio page:** rows of bought bonds (FEAT-025) and the invested amount in the card, the compare card (FEAT-027, 028). "Move to Portfolio" and "Browse NSDL Depository List" read COMING SOON and open nothing.
