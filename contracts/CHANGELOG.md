@@ -2,9 +2,9 @@
 
 Contract changes are recorded here per contract-lock.
 
-## 0.7.0 — 2026-12-27 (CR-API-28, not breaking)
+## 0.7.0 — 2026-12-27 (CR-API-28, words only; 0.7.0 as a whole is breaking for a strict reader)
 
-CR-API-28 (2026-12-27, a finding of the walk on the phone; FEAT-246, DBC-28, DBC-34): words only. Bond.creditDay is the day of the holding, else the own value, else the one of the websites, and null when none is known. The day of the maturity date no longer stands in for it: the app never invents a fact. The field could be null before, so no field, type, bound, path or error code changed.
+CR-API-28 (2026-12-27, a finding of the walk on the phone; FEAT-246, DBC-28, DBC-34): words only. Bond.creditDay is the day of the holding, else the own value, else the one of the websites, and null when none is known. The day of the maturity date no longer stands in for it: the app never invents a fact. The field could be null before, so no field, type, bound, path or error code changed. This request itself breaks nothing. The mark breaking stands for 0.7.0 as a whole: it is not released yet, and against the released contract it is breaking because of CR-API-25 to CR-API-27.
 
 ## 0.7.0 — 2026-12-27 (CR-API-27, breaking for a strict reader)
 
