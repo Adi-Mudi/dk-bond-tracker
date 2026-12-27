@@ -15,7 +15,7 @@ The owner saves a bond with one tap. The app refuses what the company rule forbi
 ## Rules
 
 - **One rule for every bond** (the Developer, 2026-12-27): "We will have common rules for everything, government, private." The issuer never changes a sign, a wait or a refusal. That an ISIN starts with IN0 to IN4 and that the issuer type reads "Government" stay facts.
-- **Order at Save:** a wrong field first, then the refusals (same broker, company watched, company bought, ended), then the empty boxes of the groups A, B and C (FEAT-246, `watchlist-final-page.md`), and the wait last. A refused or incomplete bond never makes the owner wait.
+- **Order at Save:** a wrong field first (the uppermost one is brought into view with the cursor in it, also when the cursor was there already), then the refusals (same broker, company watched, company bought, ended), then the empty boxes of the groups A, B and C (FEAT-246, `watchlist-final-page.md`), and the wait last. A refused or incomplete bond never makes the owner wait.
 - **The wait:** A- or better none; BBB+, BBB and BBB- 15 seconds, orange; BB+ or lower, Unrated and a rating nobody told 30 seconds, red. The endings (CE) and (SO) do not count. The worse of the website's rating and the own rating decides. The old refusal below BBB- is gone.
 - **The engine decides again:** the first try carries no confirmation. The engine answers `riskNotConfirmed` with the group, and saves only with a confirmation of the same or a higher group.
 - **COMING SOON:** "I already bought this bond" opens nothing until the Portfolio page is built.

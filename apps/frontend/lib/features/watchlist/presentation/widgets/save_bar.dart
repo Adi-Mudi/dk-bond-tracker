@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/formats.dart';
+import 'package:app/core/widgets/jump_to.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/domain/repositories/watchlist_repository.dart';
 import 'package:app/features/watchlist/domain/usecases/needed_boxes.dart';
@@ -114,12 +115,12 @@ class _SaveBarState extends ConsumerState<SaveBar> {
       widget.onNoBond();
       return null;
     }
-    if (ref.read(ownValuesProvider).wrong) {
-      widget.typed.openBox.requestFocus();
-      return null;
-    }
-    if (widget.typed.firstWrong case final wrong?) {
-      wrong.focus.requestFocus();
+    final wrong = [
+      if (ref.read(ownValuesProvider).wrong) widget.typed.openBox,
+      ?widget.typed.firstWrong?.focus,
+    ]..sort((a, b) => a.rect.top.compareTo(b.rect.top));
+    if (wrong.isNotEmpty) {
+      jumpTo(wrong.first);
       return null;
     }
     FocusManager.instance.primaryFocus?.unfocus();

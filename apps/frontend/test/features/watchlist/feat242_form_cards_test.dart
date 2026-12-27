@@ -74,6 +74,90 @@ void expectFiveCards(WidgetTester tester, String save) {
   expect(looseBoxes(tester), isEmpty);
 }
 
+void phone(WidgetTester tester) {
+  tester.view.physicalSize = const Size(412, 700);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
+FocusNode focusOf(WidgetTester tester, Finder field) =>
+    switch (tester.widget(field)) {
+      TextField(:final focusNode) => focusNode!,
+      final other => (other as EditableText).focusNode,
+    };
+
+bool inView(WidgetTester tester, Finder field) {
+  final page = tester.getRect(find.byType(FormPlace));
+  final place = tester.getRect(field);
+  return place.top >= page.top && place.bottom <= page.bottom;
+}
+
+Future<void> typeWrong(WidgetTester tester, String name, String text) async {
+  await tapOn(tester, pencil(name));
+  await tester.enterText(openField, text);
+  await tester.testTextInput.receiveAction(TextInputAction.done);
+  await tester.pumpAndSettle();
+}
+
+/// Scrolls down to Save, taps it and looks for the wrong [field].
+Future<void> expectJump(
+  WidgetTester tester,
+  int card,
+  Finder field, {
+  required bool cursorInside,
+  String save = 'Save to Watchlist',
+}) async {
+  final reason = 'card $card, cursor inside: $cursorInside';
+  final focus = focusOf(tester, field);
+  cursorInside ? focus.requestFocus() : focus.unfocus();
+  await tester.pumpAndSettle();
+  expect(focusOf(tester, field).hasFocus, cursorInside, reason: reason);
+  await tester.ensureVisible(find.text(save));
+  await tester.pumpAndSettle();
+  // The last boxes stand just above Save.
+  if (card < 3) expect(inView(tester, field), isFalse, reason: reason);
+  await tester.tap(find.text(save));
+  await tester.pumpAndSettle();
+  expect(find.descendant(of: cards.at(card), matching: field), findsOne);
+  expect(focusOf(tester, field).hasFocus, isTrue, reason: reason);
+  expect(inView(tester, field), isTrue, reason: reason);
+}
+
+/// A wrong value in each card with facts or targets.
+Future<void> expectJumps(
+  WidgetTester tester,
+  Future<void> Function(WidgetTester tester) open, {
+  required bool cursorInside,
+  String save = 'Save to Watchlist',
+}) async {
+  for (final (card, name, wrong) in [
+    (1, 'Company Name', 'x' * 300),
+    (2, 'Coupon (%)', '950'),
+    (3, 'Interest Credit Day', '40'),
+  ]) {
+    await open(tester);
+    await typeWrong(tester, name, wrong);
+    await expectJump(
+      tester,
+      card,
+      openField,
+      cursorInside: cursorInside,
+      save: save,
+    );
+  }
+  for (final (card, field) in [(2, yieldField), (4, amount)]) {
+    await open(tester);
+    await type(tester, field, 'abc');
+    await expectJump(
+      tester,
+      card,
+      field,
+      cursorInside: cursorInside,
+      save: save,
+    );
+  }
+}
+
 void main() {
   testWidgets('FEAT242 XC18 TC66 the Add form has five cards', (tester) async {
     tall(tester);
@@ -133,45 +217,48 @@ void main() {
   testWidgets('FEAT242 XC18 TC69 Save jumps to the wrong box in each card', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(412, 700);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    Future<void> expectJump(int card, Finder field) async {
-      // The cursor is somewhere else when Save is tapped.
-      FocusManager.instance.primaryFocus?.unfocus();
-      await tester.pumpAndSettle();
-      await tapOn(tester, find.text('Save to Watchlist'));
-      expect(find.descendant(of: cards.at(card), matching: field), findsOne);
-      final shown = tester.widget(field);
-      final focus = shown is TextField
-          ? shown.focusNode!
-          : (shown as EditableText).focusNode;
-      expect(focus.hasFocus, isTrue);
-      final page = tester.getRect(find.byType(FormPlace));
-      final place = tester.getRect(field);
-      expect(place.top, greaterThanOrEqualTo(page.top), reason: 'card $card');
-      expect(place.bottom, lessThanOrEqualTo(page.bottom));
-    }
-
+    phone(tester);
     await openForm(tester);
-    await expectJump(0, isinInput);
-    for (final (card, name, wrong) in [
-      (1, 'Company Name', 'x' * 300),
-      (2, 'Coupon (%)', '950'),
-      (3, 'Interest Credit Day', '40'),
-    ]) {
-      await openFound(tester);
-      await tapOn(tester, pencil(name));
-      await tester.enterText(openField, wrong);
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pumpAndSettle();
-      await expectJump(card, openField);
+    await expectJump(tester, 0, isinInput, cursorInside: false);
+    await expectJumps(tester, openFound, cursorInside: false);
+  });
+
+  testWidgets('FEAT242 XC18 TC72 Save jumps back to the box with the cursor', (
+    tester,
+  ) async {
+    phone(tester);
+    await openForm(tester);
+    await tapOn(tester, isinInput);
+    await expectJump(tester, 0, isinInput, cursorInside: true);
+    await expectJumps(tester, openFound, cursorInside: true);
+  });
+
+  testWidgets('FEAT242 XC18 TC74 Edit target jumps to the wrong box', (
+    tester,
+  ) async {
+    phone(tester);
+    for (final cursorInside in [true, false]) {
+      await expectJumps(
+        tester,
+        openEdit,
+        cursorInside: cursorInside,
+        save: 'Save changes',
+      );
     }
-    for (final (card, field) in [(2, yieldField), (4, amount)]) {
-      await openFound(tester);
-      await type(tester, field, 'abc');
-      await expectJump(card, field);
-    }
+  });
+
+  testWidgets('FEAT242 XC18 TC75 of two wrong boxes the upper one is shown', (
+    tester,
+  ) async {
+    phone(tester);
+    await openFound(tester);
+    await type(tester, yieldField, 'abc');
+    await typeWrong(tester, 'Interest Credit Day', '40');
+    await expectJump(tester, 2, yieldField, cursorInside: false);
+    await openFound(tester);
+    await type(tester, amount, 'abc');
+    await typeWrong(tester, 'Company Name', 'x' * 300);
+    await expectJump(tester, 1, openField, cursorInside: false);
   });
 
   testWidgets('FEAT242 XC18 TC70 Edit target has the same five cards', (
@@ -198,6 +285,17 @@ void main() {
       await openEdit(tester);
       expect(cards, findsNWidgets(5));
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('FEAT242 XC18 TC73 the jump with letters at 200 percent', (
+      tester,
+    ) async {
+      phone(tester);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      for (final cursorInside in [true, false]) {
+        await expectJumps(tester, openFound, cursorInside: cursorInside);
+      }
     });
   });
 }

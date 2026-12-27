@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/app_card.dart';
 import 'package:app/core/widgets/app_text_field.dart';
+import 'package:app/core/widgets/jump_to.dart';
 import 'package:app/features/watchlist/data/repositories/bond_companies_repository.dart';
 import 'package:app/features/watchlist/domain/entities/bond_companies.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
@@ -275,7 +276,7 @@ class AddBondForm extends ConsumerWidget {
             ended: risk.blocksSave ? risk.end : null,
             needed: needed,
             isFound: view.facts != null,
-            onNoBond: isinFocus.requestFocus,
+            onNoBond: () => jumpTo(isinFocus),
             onSaved: onSaved,
             onCancel: onCancel,
           ),

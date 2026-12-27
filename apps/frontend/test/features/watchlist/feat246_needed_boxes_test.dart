@@ -221,6 +221,11 @@ void main() {
       find.bySemanticsLabel(RegExp('Company Name[\\s\\S]*Needed')),
       findsOne,
     );
+    expect(
+      tester.getRect(find.text('Cancel')).bottom,
+      lessThan(4000),
+      reason: 'the whole form is in view, so every field is measured',
+    );
     await expectLater(tester, meetsGuideline(textContrastGuideline));
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     handle.dispose();
