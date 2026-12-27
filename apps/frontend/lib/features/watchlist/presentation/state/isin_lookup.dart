@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +10,7 @@ import 'package:app/features/watchlist/domain/entities/bond_companies.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/usecases/isin.dart';
 import 'package:app/features/watchlist/domain/usecases/isin_fixes.dart';
+import 'package:app/features/watchlist/presentation/state/own_values.dart';
 
 enum LookupStage {
   idle,
@@ -30,7 +32,11 @@ class LookupView {
     this.wait = 0,
     this.left = 0,
     this.hints = const [],
+    this.foundAt,
   });
+
+  /// The engine keeps a bond that is only looked up for 24 hours.
+  static const _kept = Duration(hours: 23);
 
   final LookupStage stage;
   final BondFacts? facts;
@@ -38,44 +44,55 @@ class LookupView {
   final int left;
   final List<IsinFix> hints;
 
-  bool get canFetch =>
-      stage != LookupStage.checking && stage != LookupStage.waiting;
+  /// When the facts came; null for those of a saved bond.
+  final DateTime? foundAt;
+
+  /// Save needs a new Fetch: the engine may no longer have the bond.
+  bool isTooOld(DateTime now) =>
+      foundAt != null && now.difference(foundAt!) > _kept;
+
+  bool get canFetch => stage != LookupStage.checking && left == 0;
 
   bool canClear(String typed) =>
       stage != LookupStage.checking && (typed.isNotEmpty || facts != null);
 }
 
+/// The time of the phone; a test gives its own.
+final nowProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
 class IsinLookupController extends Notifier<LookupView> {
+  IsinLookupController([this._start = const LookupView()]);
+
+  static const noAnswerWait = 60;
+
+  final LookupView _start;
   Timer? _countdown;
-  var _changed = false;
+  var _asked = '';
+  var _inField = '';
+
+  bool get _changed => _inField != _asked;
 
   @override
   LookupView build() {
     ref.onDispose(() => _countdown?.cancel());
-    return const LookupView();
+    return _start;
   }
 
-  void edited() {
-    switch (state.stage) {
-      case LookupStage.checking:
-        _changed = true;
-        state = const LookupView(stage: LookupStage.checking);
-      case LookupStage.waiting:
-        state = _withoutFacts;
-      case _:
-        state = const LookupView();
+  void edited(String typed) {
+    if (state.stage == LookupStage.checking) {
+      _inField = cleanIsin(typed);
+      state = const LookupView(stage: LookupStage.checking);
+    } else {
+      cleared();
     }
   }
 
   void cleared() {
     if (state.stage == LookupStage.checking) return;
-    state = state.stage == LookupStage.waiting
-        ? _withoutFacts
+    state = state.left > 0
+        ? LookupView(stage: state.stage, wait: state.wait, left: state.left)
         : const LookupView();
   }
-
-  LookupView get _withoutFacts =>
-      LookupView(stage: state.stage, wait: state.wait, left: state.left);
 
   Future<void> fetch(String typed) async {
     if (!state.canFetch) return;
@@ -83,15 +100,23 @@ class IsinLookupController extends Notifier<LookupView> {
     if (!hasIsinForm(isin)) {
       return _show(LookupStage.invalid, hints: missingFixes(isin, _companies));
     }
-    _changed = false;
+    _asked = _inField = isin;
     _show(LookupStage.checking);
     final outcome = await ref.read(isinLookupRepositoryProvider).lookUp(isin);
     if (!ref.mounted) return;
     switch (outcome) {
-      case BondFound(:final facts):
+      case BondFound(:final facts, :final own):
         state = _changed
             ? const LookupView()
-            : LookupView(stage: LookupStage.found, facts: facts);
+            : LookupView(
+                stage: LookupStage.found,
+                facts: facts,
+                foundAt: ref.read(nowProvider)(),
+              );
+        final typed = ref.read(ownValuesProvider);
+        if (typed.isin == isin && typed.own.isEmpty && !own.isEmpty) {
+          ref.read(ownValuesProvider.notifier).start(isin, own);
+        }
       case BondUnknown():
         state = _changed
             ? const LookupView()
@@ -102,11 +127,13 @@ class IsinLookupController extends Notifier<LookupView> {
       case IsinRefused():
         _failed(LookupStage.invalid);
       case AskedToWait(:final seconds):
-        _wait(seconds);
+        _wait(LookupStage.waiting, seconds);
       case NoInternet():
         _failed(LookupStage.offline);
       case NoAnswer():
-        _failed(LookupStage.noAnswer);
+        _changed
+            ? _show(LookupStage.idle)
+            : _wait(LookupStage.noAnswer, noAnswerWait);
       case AppFault():
         _failed(LookupStage.appError);
     }
@@ -116,28 +143,45 @@ class IsinLookupController extends Notifier<LookupView> {
       ref.read(bondCompaniesProvider).value ?? BondCompanies.none;
 
   void _show(LookupStage stage, {List<IsinFix> hints = const []}) =>
-      state = LookupView(stage: stage, facts: state.facts, hints: hints);
+      state = LookupView(
+        stage: stage,
+        facts: state.facts,
+        hints: hints,
+        foundAt: state.foundAt,
+      );
 
   void _failed(LookupStage stage) => _show(_changed ? LookupStage.idle : stage);
 
-  void _wait(int seconds) {
-    void show(int left) => state = left > 0
-        ? LookupView(
-            stage: LookupStage.waiting,
-            facts: state.facts,
-            wait: seconds,
-            left: left,
-          )
-        : LookupView(facts: state.facts);
-    show(seconds);
+  /// Counts to an end time, so the number is right after a stay in the
+  /// background; a phone clock that is set back does not make the wait longer.
+  void _wait(LookupStage stage, int seconds) {
+    final now = ref.read(nowProvider);
+    var end = now().add(Duration(seconds: seconds));
+    void show(int left) => state = LookupView(
+      stage: left > 0 || stage == LookupStage.noAnswer
+          ? stage
+          : LookupStage.idle,
+      facts: state.facts,
+      foundAt: state.foundAt,
+      wait: seconds,
+      left: left,
+    );
+    _countdown?.cancel();
+    show(math.max(0, seconds));
     if (seconds <= 0) return;
     _countdown = Timer.periodic(const Duration(seconds: 1), (timer) {
-      show(seconds - timer.tick);
-      if (timer.tick >= seconds) timer.cancel();
+      final rest = end.difference(now());
+      if (rest > Duration(seconds: state.left)) {
+        end = now().add(Duration(seconds: state.left - 1));
+      }
+      final left = end.difference(now()).inMilliseconds / 1000;
+      show(math.max(0, left.ceil()));
+      if (state.left == 0) timer.cancel();
     });
   }
 }
 
 final isinLookupProvider = NotifierProvider<IsinLookupController, LookupView>(
   IsinLookupController.new,
+  dependencies: [ownValuesProvider],
 );

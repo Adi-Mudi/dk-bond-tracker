@@ -12,7 +12,7 @@ One person is the sponsor, the product owner, the only user and the builder. Sev
 |---|---|---|---|---|---|
 | Owner and user | the Developer | sponsor, product owner, only user, signer | correct money data, privacy, a simple app, decisions written down | decides everything | GitHub account of the repository |
 | Builder | Claude (AI), under the Developer's approval | writes requirements, designs and code; never approves its own work | clear and testable rules | proposes only | this repository |
-| Auditors | AGY and OpenCode (AI) | read-only checks of every batch | every check backed by evidence | can block a batch (FAIL) | Herdr terminals |
+| Auditors | AGY (first) and Kimi (last) (AI; OpenCode until 2026-12-22) | read-only checks of every batch | every check backed by evidence | can block a batch (FAIL) | Herdr terminals |
 | Security | the Developer as approver; AGY as read-only security reviewer | reviews requirements that touch security | ASVS L2, no secrets in the database or logs | blocks a release on a high finding | as above |
 | Privacy | the Developer (self-assessed) | reviews data and consent requirements | no personal data leaves the phone | as above | as above |
 | Accessibility | the Developer, with TalkBack and 200 % text | reviews accessibility requirements | WCAG 2.2 AA, adopted voluntarily | as above | as above |

@@ -36,7 +36,7 @@ Security fixes, data-safety fixes, dependency patches for a known vulnerability,
 
 ## 5. Escalation
 
-There is no one to escalate to: the Developer decides. A disagreement between the auditors' review (AGY / OpenCode) and the Developer is recorded in the release record with the reason for the decision — an accepted limit of a one-person project (errors-detail S9-L6-8.7).
+There is no one to escalate to: the Developer decides. A disagreement between the auditors' review (AGY (first) and Kimi (last)) and the Developer is recorded in the release record with the reason for the decision — an accepted limit of a one-person project (errors-detail S9-L6-8.7).
 
 ## 6. Reporting
 

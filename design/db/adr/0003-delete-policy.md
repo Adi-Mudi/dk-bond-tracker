@@ -14,3 +14,8 @@ Restrict on every link except raw snapshots → fetch run (Cascade). Triggers re
 
 ## Consequences
 There is no 'deleted' state to filter; the rules are enforced in the database (L4 B5, B6, B16; P2).
+
+## Addition 2026-12-26 (CR-041, core rule "Only What the Owner Keeps")
+- Decided by the Developer. A bond, its company, facts, ratings and history are no longer permanent. In the Portfolio they stay for good, on the Watchlist until the last entry is removed, and a bond that was only looked up goes 24 hours after its last Fetch (DBC-32).
+- One function deletes all of one bond, inside the transaction of its caller. The links stay Restrict, so a forgotten table gives an error and no loss. The triggers refuse the delete only while the bond is in use. Goals and data websites stay permanent.
+- Rejected: Cascade from the bond (one wrong delete would take the history of a holding), and a mark "deleted" (leaves a trace).

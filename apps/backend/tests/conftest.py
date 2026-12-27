@@ -6,9 +6,11 @@ from types import SimpleNamespace
 
 import pytest
 
-sys.path[:0] = [str(Path(__file__).resolve().parents[2])]
+APPS = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(APPS), str(APPS.parent / "tools/db-changelog")]
 
 from backend.src.features.sync.gateways import client
+from backend.src.features.sync.market import Market
 from backend.src.shared import logging as log
 
 LOCAL = ("127.0.0.1", "localhost", "::1", "", None)
@@ -36,8 +38,23 @@ def quick_waits(monkeypatch):
     return waits
 
 
+@pytest.fixture(autouse=True)
+def no_market_days(monkeypatch):
+    """Only the tests of the trading days read them; they start the reading by market_help.START."""
+    monkeypatch.setattr(Market, "start", lambda market: None)
+
+
 @pytest.fixture
 def log_lines(tmp_path):
     log.start(tmp_path, "INFO")
     yield lambda: (tmp_path / "logs/engine.jsonl").read_text(encoding="utf-8")
     log.stop()
+
+
+@pytest.fixture
+def engine(tmp_path, monkeypatch):
+    """The running engine for the tests of the Watchlist; a file with its own `engine` uses that one."""
+    from watchlist_help import running
+
+    with running(tmp_path, monkeypatch) as one:
+        yield one

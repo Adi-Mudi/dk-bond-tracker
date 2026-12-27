@@ -2,7 +2,7 @@
   "id": "backend-integration-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 6 · Integrations — pass 2 detail (subtab 8 groups 3–14)",
-  "version": "1.4.8+longer-retry-waits",
+  "version": "1.4.9+watchlist-page",
   "stage": 6,
   "pass": 2,
   "status": "complete — all batches audited; gate PROVISIONAL (pass2-review.json); 14.2 minor re-checked in the Stage 7 round",
@@ -179,7 +179,7 @@
     "S8-L2-3.17": {
       "title": "Egress controlled",
       "status": "done (adapted)",
-      "design": "Adapted for a phone (no proxy or firewall of ours): the shared client holds one explicit host allow-list in code, taken from the approved third-party contract — sources (18 hosts): api.bondcentral.in, api.bseindia.com, connect.acuite.in, ezbond.in, goldenpi.com, nsdl.com, nsearchives.nseindia.in, rbi.org.in, www.careratings.com, www.cdslindia.com, www.crisilratings.com, www.gripinvest.in, www.icra.in, www.indiabondinfo.nsdl.com, www.indiabonds.com, www.indiaratings.co.in, www.nseindia.in, www.sebi.gov.in; Google (engine side): oauth2.googleapis.com (token, revoke), gmail.googleapis.com (send) — the consent page runs in the browser, not the engine; GitHub: api.github.com. Any other host is refused before connecting, including redirect targets (3.12). data_source.website_url stays the source's display / landing URL, not the allow-list. A new host is added only with a third-party contract change. Cleartext is blocked by networkSecurityConfig (SEC-14).",
+      "design": "Adapted for a phone (no proxy or firewall of ours): the shared client holds one explicit host allow-list in code, taken from the approved third-party contract — sources (19 hosts): api.bondcentral.in, api.bseindia.com, connect.acuite.in, ezbond.in, goldenpi.com, nsdl.com, nsearchives.nseindia.in, nsearchives.nseindia.com, rbi.org.in, www.careratings.com, www.cdslindia.com, www.crisilratings.com, www.gripinvest.in, www.icra.in, www.indiabondinfo.nsdl.com, www.indiabonds.com, www.indiaratings.co.in, www.nseindia.in, www.sebi.gov.in; Google (engine side): oauth2.googleapis.com (token, revoke), gmail.googleapis.com (send) — the consent page runs in the browser, not the engine; GitHub: api.github.com. Any other host is refused before connecting, including redirect targets (3.12). data_source.website_url stays the source's display / landing URL, not the allow-list. A new host is added only with a third-party contract change. Cleartext is blocked by networkSecurityConfig (SEC-14).",
       "evidence": [
         "contracts/third_party_contract.json 1_2_vendor_table domains",
         "Security Plan SEC-14"

@@ -1,5 +1,6 @@
 from backend.src.features.sync.gateways.engine import Pages, Session, find_companies, pick
-from backend.src.features.sync.rules import Subject, without_legal_words
+from backend.src.features.sync.names import without_legal_words
+from backend.src.features.sync.rules import Subject
 
 
 def fetch(subject: Subject, session: Session) -> Pages | None:

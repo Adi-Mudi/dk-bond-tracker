@@ -1,0 +1,14 @@
+EMPTY = {"", "-", "--", "na", "n.a", "n.a.", "n/a", "nil", "null", "none", "not applicable"}
+MOST = 100
+COMPLETE = "Please complete this bond"
+CAME_IN = " came in as a Watchlist entry: "  # after the ISIN: the import writes that alert, drop_bond finds it again
+
+
+def text(value: object) -> str | None:
+    found = " ".join(str(value if value is not None else "").replace("\xa0", " ").split()).strip("\"' ")
+    return None if found.lower() in EMPTY else found
+
+
+def raw_name(value: object) -> str | None:
+    """The name of an agency without a code, as it is stored and compared: small letters, at most 100."""
+    return (text(value) or "").lower()[:MOST].strip() or None

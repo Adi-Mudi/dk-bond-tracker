@@ -4,25 +4,23 @@ from decimal import Decimal
 from typing import Any
 
 from backend.src.features.sync.gateways.config import SourceConfig, choose
-from backend.src.features.sync.gateways.engine import Pages, cell, issuer_type, rows
-from backend.src.features.sync.gateways.rating_rows import split_ended
+from backend.src.features.sync.gateways.engine import Pages, cell, issuer_type, optional, rows
+from backend.src.features.sync.gateways.rating_rows import Said, rating_row, split_ended
+from backend.src.features.sync.money_risks import may_end_early, rank, written_days
 from backend.src.features.sync.rules import (
     PayoutCycle,
     Rating,
     SourceFacts,
     SourceFailed,
     Subject,
-    agency,
     cycle,
     day,
-    ended,
-    grade,
+    endless,
     minor_units,
-    outlook,
     percent,
-    text,
     usual_day,
 )
+from backend.src.shared.texts import text
 
 Row = Mapping[str, Any]
 
@@ -36,15 +34,17 @@ def inner_rows(row: Row, config: SourceConfig, name: str) -> list[Row]:
 
 
 def read_ratings(facts: Row, config: SourceConfig) -> tuple[tuple[Rating, ...], tuple[Rating, ...]]:
-    found = []
-    for row in inner_rows(facts, config, "ratings"):
-        written, named = cell(row, config, "rating_grade"), cell(row, config, "rating_agency")
-        letters, who, view = grade(written), agency(named), cell(row, config, "rating_outlook")
-        over = ended(written, view)
-        if who and (letters or over):
-            rating = Rating(letters or "", who, outlook(view), date_in(row, config, "rated_on"))
-            found.append((str(named).lower() if who == "other" else who, over, rating))
-    return split_ended(found)
+    said = [
+        Said(
+            cell(row, config, "rating_grade"),
+            cell(row, config, "rating_agency"),
+            cell(row, config, "rating_outlook"),
+            date_in(row, config, "rated_on"),
+            watch=optional(row, config, "rating_watch"),
+        )
+        for row in inner_rows(facts, config, "ratings")
+    ]
+    return split_ended(rating_row(one) for one in said)
 
 
 def read_coupon(facts: Row, config: SourceConfig) -> tuple[Decimal | None, PayoutCycle | None]:
@@ -62,6 +62,14 @@ def read_listing(facts: Row, config: SourceConfig, description: str) -> tuple[st
     if names:
         return "listed", ", ".join(sorted(name for name in names if name)) or None
     return ("unlisted" if "UNLISTED" in description else "unknown"), None
+
+
+def read_risks(facts: Row, config: SourceConfig) -> dict[str, Any]:
+    kind = text(optional(facts, config, "option")) or ""
+    said = optional(facts, config, "call"), kind if "call" in kind.lower() else None
+    days = tuple(on for one in written_days(*said) if (on := day(one)))
+    ranks = optional(facts, config, "seniority"), optional(facts, config, "tier")
+    return {"can_end_early": may_end_early(*said), "call_days": days or None, "payment_rank": rank(*ranks)}
 
 
 def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | None:
@@ -98,8 +106,10 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
         interest_on=tuple(paid),
         start_on=date_in(facts, config, "start_on"),
         maturity_on=None if perpetual else date_in(facts, config, "maturity_on"),
+        no_end_date=perpetual or endless((text(cell(facts, config, "maturity_on")) or "").partition(" ")[0]),
         listing_status=listing_status,
+        **read_risks(facts, config),
         ratings=ratings,
         ended_ratings=ended_ratings,
-        unrated=rated and not ratings,
+        unrated=rated and not any(one.grade for one in ratings),
     )

@@ -1,0 +1,132 @@
+import datetime as dt
+from typing import Any
+
+from backend.src.features.watchlist.ledger import Page, shown_company
+from backend.src.features.watchlist.own_values import own_body, percent, rating_of
+from backend.src.features.watchlist.repository import Entry
+from backend.src.features.watchlist.schemas import money, plan_body
+from backend.src.features.watchlist.service import Watched
+
+FILLED = {
+    "amount": "planned_amount_minor",
+    "expectedYieldPercent": "offered_yield_percent",
+    "qty": "planned_quantity",
+}
+FETCHED = {
+    "couponPercent": "coupon_percent",
+    "faceValue": "face_value_minor",
+    "payoutCycle": "payout_cycle",
+    "creditDay": "credit_day",
+}
+
+
+def page_body(page: Page) -> dict[str, Any]:
+    return {
+        "items": [bond_body(one) for one in page.rows],
+        "nextCursor": page.cursor,
+        "counts": {
+            "all": page.found,
+            "watching": page.entries,
+            "ratingLowered": page.lowered,
+            "holding": page.holdings,
+            "activeAccruing": 0,
+            "maturingRedeemed": 0,
+        },
+    }
+
+
+def bond_body(one: Watched) -> dict[str, Any]:
+    """A watched entry in the shape of every bond; what only a holding has is null."""
+    entry, values = one.entry, one.entry.values
+    company, ending = shown_company(one), entry.maturity_on
+    secured = values["is_secured"]
+    return {
+        "id": entry.row,
+        "isin": entry.isin,
+        "company": company,
+        "name": values["bond_name"] or company,
+        "companyKey": entry.company_key,
+        "series": values["series"],
+        "exchange": values["exchange"],
+        "watchState": "watching",
+        "status": one.status,
+        "dangerReason": "ratingLowered" if one.status == "Danger" else None,
+        "daysToMaturity": one.days,
+        "payoutPlan": plan_body(one.payouts),
+        "liquidityGrade": one.liquidity.grade,
+        "missing": one.missing,
+        **rating_body(one),
+        "couponPercent": percent(values["coupon_percent"]),
+        "faceValue": money(values["face_value_minor"]),
+        "payoutCycle": values["payout_cycle"],
+        "issuerType": values["issuer_type"],
+        "secured": None if secured is None else bool(secured),
+        "listingStatus": values["listing_status"] or "unknown",
+        "creditDay": credit_day(values, ending),
+        "startDate": values["start_on"],
+        "endDate": values["maturity_on"],
+        "maturityDate": values["maturity_on"],
+        "noEndDate": bool(values["has_no_end_date"]),
+        "tenureMonths": months_between(values["start_on"], ending),
+        "amount": money(values["planned_amount_minor"]),
+        "expectedYieldPercent": percent(values["offered_yield_percent"]),
+        "qty": values["planned_quantity"],
+        "broker": values["broker_name"],
+        "sourceNote": values["source_note"],
+        "goalId": values["goal_id"],
+        "ownValues": own_body(entry.own),
+        "fieldSources": sources(one),
+        "createdAt": instant(entry.saved_at),
+        "updatedAt": instant(entry.updated_at),
+        **dict.fromkeys(("payoutBlock", "maturity", "purchaseDate", "brokerRef", "interestPayout")),
+    }
+
+
+def brokers_body(entries: list[Entry]) -> list[dict[str, Any]]:
+    return [
+        {"broker": one.values["broker_name"], "expectedYieldPercent": percent(one.values["offered_yield_percent"])}
+        for one in entries
+    ]
+
+
+def rating_body(one: Watched) -> dict[str, Any]:
+    """The rating that counts: the own one, else the one of the websites."""
+    own = rating_of(one.entry.own)
+    if own:
+        return {"rating": own.grade, "agency": own.agency, "agencyName": None, "unrated": own.unrated}
+    answer = one.facts.answer if one.facts else None
+    found = answer.rating if answer else None
+    return {
+        "rating": found.grade if found else None,
+        "agency": found.agency if found else None,
+        "agencyName": found.name if found else None,
+        "unrated": answer.unrated if answer else None,
+    }
+
+
+def credit_day(values: Any, ending: dt.date | None) -> int | None:
+    if values["payout_cycle"] == "atMaturity":
+        return None
+    return values["credit_day"] or (ending.day if ending else None)
+
+
+def months_between(start: str | None, ending: dt.date | None) -> int | None:
+    if start is None or ending is None:
+        return None
+    first = dt.date.fromisoformat(start)
+    months = (ending.year - first.year) * 12 + ending.month - first.month - (ending.day < first.day)
+    return months if months >= 1 else None
+
+
+def sources(one: Watched) -> dict[str, str | None]:
+    own, values = one.entry.own, one.entry.values
+    found: dict[str, str | None] = {name: None if values[column] is None else "user" for name, column in FILLED.items()}
+    for name, column in FETCHED.items():
+        found[name] = "user" if column in own else None if values[column] is None else "fetch"
+    rated = one.facts and one.facts.answer.rating
+    found["rating"] = "user" if "rating" in own else "fetch" if rated else None
+    return found
+
+
+def instant(at_ms: int) -> str:
+    return dt.datetime.fromtimestamp(at_ms / 1000, dt.UTC).isoformat(timespec="seconds").replace("+00:00", "Z")

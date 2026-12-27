@@ -18,8 +18,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 SRC = ROOT / "design/nfr/nfr-design.json"
 LOCK = ROOT / "design/nfr/lock-record.json"
 OUT = ROOT / "docs/planning/non-functional-requirements.md"
-VERSION = "0.3.0-dev.2+drive-backup-wording"
-DATE = "2026-12-20"
+VERSION = "0.3.1-dev.3+share-a-watched-bond"
+DATE = "2026-12-27"
 OWNER_ROLE = {
     "PM": "the Developer (product role; drafted by Claude)",
     "W": "the Developer (build role: app and engine)",
@@ -77,7 +77,7 @@ TOPICS = [  # checklist topic -> fields of the locked design that set it (one so
     ("13.6 Modularity rules", [f"{CM}.code_quality.modularity", f"{CM}.code_quality.fitness"]),
     ("13.7 Adaptability", [f"{CM}.inputs.change_scenarios", f"{CM}.upkeep.modifiability"]),
     ("13.8 Form factors", [f"{CM}.support_matrix.screens", f"{CM}.support_matrix.resizability"]),
-    ("13.9 Export formats", [f"{CM}.interop.export", "NOTE:nothing is ever exported or shared from the app (Developer ruling FE-S-06, PRD AF-A11, ST-X2); there is no export format, and none is planned"]),
+    ("13.9 Export formats", [f"{CM}.interop.export", "NOTE:nothing is ever exported, and only a watched bond can be shared, without amounts and note (Developer rulings FE-S-06, 2026-12-18, and FE-D-35, 2026-12-27; PRD AF-A11, WL-F5); there is no export format, and none is planned"]),
     ("13.10 Support hours and response", [f"{RL}.inputs.service_hours", f"{RL}.readiness.severity"]),
 ]
 

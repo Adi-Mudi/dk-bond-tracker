@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-layer-contract-v1",
  "kind": "layer_contract",
  "title": "DK Bond Tracker — Level 2: Internal Layer Contract",
- "version": "1.2.5+seventeen-websites",
+ "version": "1.2.6-dev.1+watchlist-page",
  "status": "frozen — SIGNED 2026-12-13",
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
@@ -264,7 +264,7 @@
      "design/backend/service-layer-plan.json"
     ],
     "middleware_errors": "400 / 413 / 415 schema and size checks, 401 nonce guard, 429 rate group, 500 central handler — raised before or around the service, never by it",
-    "count": 64,
+    "count": 66,
     "methods": [
      {
       "service": "DashboardService",
@@ -312,7 +312,7 @@
       "method": "create_bond",
       "door": "POST /bonds (createBond)",
       "inputs": [
-       "body inline object (isin, company, name, amount, watchState, expectedYieldPercent)"
+       "body inline object (isin, amount, watchState, expectedYieldPercent, qty, broker)"
       ],
       "output": "201 bond",
       "errors_raised": [
@@ -321,7 +321,28 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes: issuer_company + bond_instrument + bond_position + watchlist_entry + change_log (saved), one unit of work"
+       "writes: issuer_company + bond_instrument (only when nobody fetched the bond) + bond_position + watchlist_entry + change_log (saved, fieldFilled) + alert (a lowered rating that already stands), one unit of work"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "WatchlistService",
+      "method": "update_bond",
+      "door": "PATCH /bonds/{bondId} (updateBond)",
+      "inputs": [
+       "bondId (path)",
+       "body inline object (amount, expectedYieldPercent, qty, broker, sourceNote, ownValues)"
+      ],
+      "output": "200 bond",
+      "errors_raised": [
+       "NotFound → 404 notFound",
+       "Conflict → 409 conflict",
+       "Conflict (stale If-Match) → 412 conflict",
+       "RuleViolated → 422 validationError"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: bond_position (the fields of the owner of this entry; own_values of every watched entry of the bond) + change_log (fieldFilled)"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -339,7 +360,7 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes: deletes watchlist_entry + its bond_position (its change_log rows go with the position)"
+       "writes: deletes change_log + watchlist_entry + bond_position of the entry; with the last entry of the bond also its facts, ratings, history and alerts through SyncService (DBC-32), one unit of work"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -441,14 +462,53 @@
      },
      {
       "service": "WatchlistService",
+      "method": "get_watch_detail",
+      "door": "GET /watch/bonds/{bondId} (getWatchDetail)",
+      "inputs": [
+       "bondId (path)"
+      ],
+      "output": "200 watch-detail",
+      "errors_raised": [
+       "NotFound → 404 notFound"
+      ],
+      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "side_effects": [
+       "none (read only)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "WatchlistService",
       "method": "get_watch_months",
       "door": "GET /watch/months (getWatchMonths)",
       "inputs": [
-       "none"
+       "isin (query)",
+       "payoutCycle (query)",
+       "maturityDate (query)",
+       "noEndDate (query)",
+       "creditDay (query)",
+       "couponPercent (query)"
       ],
-      "output": "200 inline object (months)",
+      "output": "200 payout-plan",
       "errors_raised": [
-       "none (the service raises nothing; the edge answers 500, 401)"
+       "none (the service raises nothing; the edge answers 400, 500, 401)"
+      ],
+      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "side_effects": [
+       "none (read only)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "WatchlistService",
+      "method": "get_liquidity",
+      "door": "GET /watch/liquidity (getLiquidity)",
+      "inputs": [
+       "isin (query)"
+      ],
+      "output": "200 liquidity",
+      "errors_raised": [
+       "none (the service raises nothing; the edge answers 400, 500, 401)"
       ],
       "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
       "side_effects": [
@@ -467,7 +527,7 @@
       "errors_raised": [
        "UpstreamFailed → 502 fetchFailed"
       ],
-      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "transaction": "read: the watched bonds; then the request ends and one worker asks for each bond outside a transaction, with one `uow.write` for each bond (DB W4)",
       "side_effects": [
        "writes: fetch merge through SyncService: fetch_run + source_snapshot + bond_instrument (U) + instrument_change, one short transaction after the network part (DB W4)",
        "outside call: sync: Source gateways — before BEGIN or after COMMIT, never inside the transaction"
@@ -488,27 +548,6 @@
       "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
       "side_effects": [
        "none (read only)"
-      ],
-      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
-     },
-     {
-      "service": "PortfolioService",
-      "method": "update_bond",
-      "door": "PATCH /bonds/{bondId} (updateBond)",
-      "inputs": [
-       "bondId (path)",
-       "body inline object (company, name, amount, expectedYieldPercent, qty, broker)"
-      ],
-      "output": "200 bond",
-      "errors_raised": [
-       "NotFound → 404 notFound",
-       "Conflict → 409 conflict",
-       "Conflict (stale If-Match) → 412 conflict",
-       "RuleViolated → 422 validationError"
-      ],
-      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
-      "side_effects": [
-       "writes: bond_position (filled fields) + change_log (fieldFilled)"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -1050,7 +1089,7 @@
       "errors_raised": [
        "none (the service raises nothing; the edge answers 500, 401)"
       ],
-      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "transaction": "none while the engine runs (state in memory); after a start one `uow.read` over fetch_run",
       "side_effects": [
        "none (read only)"
       ],

@@ -75,6 +75,7 @@ All CHECKs are NULL-safe (`IS`).
   - an optional user field is empty until filled once.
 - **Booleans are NOT NULL with a default**, except where "unknown" is a real third value:
   - `bond_instrument.is_secured` / `source_snapshot.is_secured`: not reported yet;
+  - `bond_instrument.has_early_end` / `source_snapshot.has_early_end`: no website said anything about a call option (CR-044);
   - `update_check.is_verified_stable`: no check done yet.
 - **Money:** a single currency, **INR (ISO 4217)**, fixed for the whole app. There is no per-row currency column (inputs §11). Amounts are INTEGER paise, never REAL.
 

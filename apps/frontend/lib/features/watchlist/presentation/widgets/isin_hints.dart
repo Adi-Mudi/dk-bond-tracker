@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/app_text_field.dart';
+import 'package:app/core/widgets/isin_tag.dart';
 import 'package:app/features/watchlist/domain/entities/bond_companies.dart';
 import 'package:app/features/watchlist/domain/usecases/isin_fixes.dart';
 import 'package:app/l10n/app_localizations.dart';
@@ -111,7 +112,9 @@ class _Hint extends StatelessWidget {
                   ),
               ],
             ),
-            style: AppText.message.copyWith(fontFeatures: clearSigns),
+            style: AppText.message
+                .merge(isinStyle)
+                .copyWith(backgroundColor: AppColor.isinSoft),
           ),
           Text(
             _reason(AppLocalizations.of(context)),

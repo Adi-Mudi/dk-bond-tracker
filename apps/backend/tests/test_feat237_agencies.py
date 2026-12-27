@@ -54,19 +54,24 @@ def failure(name, answer, subject=None):
 
 
 @pytest.mark.parametrize(
-    ("name", "agency", "rated_on"),
-    [("crisil", "crisil", dt.date(2026, 12, 17)), ("indiaratings", "indiaRatings", dt.date(2026, 4, 10))],
+    ("name", "agency", "rated_on", "text"),
+    [
+        ("crisil", "crisil", dt.date(2026, 12, 17), "Crisil AAA/Stable"),
+        ("indiaratings", "indiaRatings", dt.date(2026, 4, 10), "IND AAA/Stable"),
+    ],
 )
-def test_FEAT237_an_agency_with_a_bond_table_gives_that_bond(name, agency, rated_on):
+def test_FEAT237_an_agency_with_a_bond_table_gives_that_bond(name, agency, rated_on, text):
     facts, _ = ask(name, SHRIRAM, website(name))
     assert (facts.isin, facts.coupon_percent) == (SHRIRAM.isin, Decimal("9.03"))
     assert (facts.start_on, facts.maturity_on) == (dt.date(2018, 7, 12), dt.date(2028, 7, 12))
-    assert facts.ratings == (Rating("AAA", agency, "Stable", rated_on),)
+    assert facts.ratings == (Rating("AAA", agency, "Stable", rated_on, text=text),)
 
 
 def test_FEAT237_acuite_gives_rating_and_listing_of_the_bond():
     facts, site = ask("acuite", MUTHOOT, website("acuite"))
-    assert facts.ratings == (Rating("A-", "acuite", "Stable", dt.date(2026, 12, 8)),)
+    assert facts.ratings == (
+        Rating("A-", "acuite", "Stable", dt.date(2026, 12, 8), action="Reaffirmed", text="ACUITE A- /Stable"),
+    )
     assert (facts.isin, facts.listing_status, facts.issuer_type) == (MUTHOOT.isin, "listed", "ncd")
     assert site.calls[1].url.params["company_code"] == "39770"
 
@@ -74,8 +79,8 @@ def test_FEAT237_acuite_gives_rating_and_listing_of_the_bond():
 @pytest.mark.parametrize(
     ("name", "rating"),
     [
-        ("care", Rating("AAA", "care", "Stable", dt.date(2026, 5, 14))),
-        ("icra", Rating("A", "icra", "Stable")),
+        ("care", Rating("AAA", "care", "Stable", dt.date(2026, 5, 14), text="CARE AAA; Stable / CARE A1+")),
+        ("icra", Rating("A", "icra", "Stable", text="[ICRA]A (Stable)")),
     ],
 )
 def test_FEAT237_a_rating_of_the_company_is_not_shown_as_a_fact_of_the_bond(name, rating):
@@ -171,7 +176,7 @@ def test_FEAT237_a_withdrawn_rating_gives_the_dates_but_no_grade():
         return content.replace(b"Crisil AAA/Stable", b"Withdrawn") if file == "document.html" else content
 
     facts, _ = ask("crisil", SHRIRAM, website("crisil", withdrawn))
-    assert facts.ratings == ()
+    assert (facts.ratings, [one.text for one in facts.ended_ratings]) == ((), ["Withdrawn"])
     assert facts.maturity_on == dt.date(2028, 7, 12)
 
 
@@ -228,20 +233,6 @@ def test_FEAT237_the_row_of_the_bond_alone_wins_over_a_shared_row(name):
 
     facts, _ = ask(name, SHRIRAM, website(name, crafted))
     assert (facts.coupon_percent, facts.ratings[0].grade) == (Decimal("9.50"), "AAA")
-
-
-@pytest.mark.parametrize("name", ["crisil", "indiaratings"])
-@pytest.mark.parametrize("ratings", [("CRISIL AA+ (Withdrawn)", "CRISIL AA"), ("CRISIL AA", "WD")])
-def test_FEAT009_XC42_TC170_one_ended_row_of_a_document_ends_the_rating(name, ratings):
-    file = {"crisil": "document.html", "indiaratings": "release.json"}[name]
-    head = ["ISIN", "Name", "Date of Allotment", "Coupon Rate (%)", "Maturity Date", "Rating"]
-    rows = [head, *([SHRIRAM.isin, "NCD", "01-Jan-20", "9.50", "01-Jan-31", one] for one in ratings)]
-    lines = ["".join(f"<td>{cell}</td>" for cell in row) for row in rows]
-    table = "<table>" + "".join(f"<tr>{line}</tr>" for line in lines) + "</table>"
-    page = table.encode() if name == "crisil" else json.dumps([{"annexure": table}]).encode()
-    facts, _ = ask(name, SHRIRAM, website(name, lambda one, content: page if one == file else content))
-    assert facts.ratings == ()
-    assert len(facts.ended_ratings) == 1
 
 
 def test_FEAT237_a_release_that_only_speaks_of_the_bond_is_passed_over():

@@ -6,8 +6,9 @@ from decimal import Decimal
 import httpx
 import pytest
 from backend.src.features.sync.gateways.client import APPROVED_HOSTS
-from backend.src.features.sync.rules import Rating, SourceFacts, SourceFailed, Subject, merge
+from backend.src.features.sync.rules import Rating, SourceFacts, SourceFailed, Subject
 from sources import SAMPLES, ask, engine, reply
+from stored import first_fetch
 from test_feat009_indiabondinfo import BONDS as SAME_BONDS
 from test_feat009_indiabondinfo import website as india_bond_info
 
@@ -62,7 +63,7 @@ def test_FEAT009_XC38_TC151_it_says_the_same_as_india_bond_info(bond):
 
 def test_FEAT009_XC38_TC152_without_india_bond_info_the_danger_still_shows():
     backup, _ = look_up("unlisted_unrated")
-    found = merge("INE002Z08143", [backup], TODAY)
+    found = first_fetch("INE002Z08143", [backup], TODAY)
     assert (found.unrated, found.rating, found.facts.secured) == (True, None, False)
     assert found.given_by["secured"] == NAME
 
@@ -114,9 +115,9 @@ def test_FEAT009_XC38_TC153_an_agency_without_letters_is_no_rating():
     assert (facts.ratings, facts.unrated) == ((), False)
 
 
-def test_FEAT009_XC38_TC152_the_agency_it_names_counts_before_a_newer_one_of_another_agency():
+def test_FEAT009_XC38_TC152_with_equal_grades_the_newest_agency_shows():
     backup, _ = look_up("half_yearly")
     newer = Rating("AAA", "icra", None, dt.date(2026, 12, 1))
     other = SourceFacts(source="icra", isin="INE053F09EO6", company=backup.company, ratings=(newer,))
-    found = merge("INE053F09EO6", [backup, other], TODAY)
-    assert (found.rating.agency, found.rating.rated_on) == ("care", dt.date(2026, 7, 9))
+    found = first_fetch("INE053F09EO6", [backup, other], TODAY)
+    assert (found.rating.agency, found.rating.rated_on) == ("icra", dt.date(2026, 12, 1))

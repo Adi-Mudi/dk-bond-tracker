@@ -1,5 +1,6 @@
 const _names = ['GoldenPi', 'Grip Invest', 'IndiaBonds', 'Zerodha-Kite'];
 const _most = 60;
+const _mostOfNote = 200;
 
 /// The known names that fit; none for an empty field or a name typed in full.
 List<String> brokerSuggestions(String typed) {
@@ -14,3 +15,5 @@ List<String> brokerSuggestions(String typed) {
 }
 
 bool brokerTooLong(String typed) => typed.trim().runes.length > _most;
+
+bool noteTooLong(String typed) => typed.trim().runes.length > _mostOfNote;

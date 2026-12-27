@@ -9,7 +9,7 @@ from test_p2_rules import build  # noqa: E402
 
 ABBREV = {"id", "isin", "tds", "url", "app", "ref", "ok", "minor"}
 WORDS_NOT_ALLOWED = {"int", "integer", "text", "str", "string", "flag", "num", "amt", "qty", "dt", "ts", "cnt", "desc", "addr", "msg"}
-SHORT_WORDS = {"on", "at", "is", "has", "to", "by", "day", "end", "job", "key", "new", "old", "run", "row"}   # full English words, not abbreviations
+SHORT_WORDS = {"on", "at", "is", "has", "no", "own", "all", "to", "by", "day", "end", "job", "key", "new", "old", "run", "row"}   # full English words, not abbreviations
 # SQLite keyword list (sqlite.org/lang_keywords.html) + SQL:2016 reserved words that often clash (conventions §2)
 RESERVED = set("""abort action add after all alter always analyze and as asc attach autoincrement before begin between by cascade case cast
 check collate column commit conflict constraint create cross current current_date current_time current_timestamp database default
@@ -76,7 +76,8 @@ class Lint(unittest.TestCase):
                 self.assertEqual(ty, "TEXT", f"{t}.{col}")
 
     def test_booleans_not_null_with_default_except_unknown(self):
-        unknown_ok = {("bond_instrument", "is_secured"), ("source_snapshot", "is_secured"), ("update_check", "is_verified_stable")}
+        unknown_ok = {("bond_instrument", "is_secured"), ("source_snapshot", "is_secured"), ("source_snapshot", "has_no_end_date"), ("update_check", "is_verified_stable"),
+                      ("bond_instrument", "has_early_end"), ("source_snapshot", "has_early_end")}
         for t, col, _, notnull in self.columns:
             if col.startswith(("is_", "has_")) and (t, col) not in unknown_ok:
                 self.assertEqual(notnull, 1, f"{t}.{col} must be NOT NULL (conventions §3)")

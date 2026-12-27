@@ -19,6 +19,7 @@ import 'package:app/core/widgets/app_lock.dart';
 import 'package:app/core/widgets/focus_ring.dart';
 import 'package:app/core/widgets/start_page.dart';
 import 'package:app/features/watchlist/presentation/pages/watchlist_page.dart';
+import 'package:app/features/watchlist/presentation/state/sync.dart';
 import 'package:app/features/watchlist/presentation/state/watchlist_view.dart';
 import 'package:app/l10n/app_localizations.dart';
 
@@ -166,12 +167,16 @@ class DkBondAlertApp extends StatefulWidget {
 class _DkBondAlertAppState extends State<DkBondAlertApp> {
   late Future<String> _start = widget.startEngine();
 
-  late final GoRouter _router = createRouter({
-    // Empty until each feature brings its page (steps 7 to 18).
-    for (final path in [...AppRoute.menu, ...AppRoute.more])
-      path: (context) => const SizedBox.expand(),
-    AppRoute.watchlist: (context) => const WatchlistPage(),
-  }, addBond: const WatchlistAddBond());
+  late final GoRouter _router = createRouter(
+    {
+      // Empty until each feature brings its page (steps 7 to 18).
+      for (final path in [...AppRoute.menu, ...AppRoute.more])
+        path: (context) => const SizedBox.expand(),
+      AppRoute.watchlist: (context) => const WatchlistPage(),
+    },
+    addBond: const WatchlistAddBond(),
+    sync: const WatchlistSync(),
+  );
 
   @override
   void initState() {
@@ -208,6 +213,10 @@ class _DkBondAlertAppState extends State<DkBondAlertApp> {
               kDebugMode && bool.fromEnvironment('DKBT_TEST_WITHOUT_LOCK');
           final page = failed
               ? FaultPage(
+                  storageFull: switch (state.error) {
+                    EngineNotReady(:final reason) => reason == storageFull,
+                    _ => false,
+                  },
                   onRetry: () => setState(() {
                     _start = widget.startEngine();
                   }),

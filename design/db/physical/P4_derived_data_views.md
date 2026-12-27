@@ -33,9 +33,10 @@ Where it is calculated:
 | returns overview, `percentReturned`, `xirrPercent` | engine | sums of recorded payments vs invested; XIRR over dated cash flows |
 | dashboard KPIs, counts, chip counts | engine | SQL aggregates (COUNT / SUM) run by the engine over the views |
 | `duplicateInWatchlist`, `existingBroker` (lookup) | engine over **v_bond_position** | an active position of the same company |
-| rating audit state | engine | `credit_rating` vs `dissenting_rating` (L6) |
+| rating audit state | engine | the rows of `instrument_rating` compared (CR-031) |
+| value that counts for a saved bond | view `v_bond_fact` | the own value of the owner, else the value of the website (CR-031, FEAT-242); the asset cover is empty while an own value of Security stands (CR-042) |
 
-Kept as **stored** on purpose, justified in L3/L6: `issuer_company.normalised_name` (generated, so it can never disagree), `bond_instrument.last_fetched_at` and `dissenting_rating` (can't be rebuilt after the raw-data purge), `alert.severity` (a historical event).
+Kept as **stored** on purpose, justified in L3/L6: `issuer_company.normalised_name` (generated, so it can never disagree), `bond_instrument.last_fetched_at` and `instrument_rating` (can't be rebuilt after the raw-data purge), `alert.severity` (a historical event).
 
 ## 3. The "today" rule
 - **Views never use `now` / `date('now')`.** A test enforces this. SQLite's `now` is UTC, but the user's "today" and "midnight" are the **device-local date** (India: IST, UTC+5:30). Between 00:00 and 05:30 IST the UTC date is still yesterday, so a UTC-based status would be wrong for 5½ hours every night.

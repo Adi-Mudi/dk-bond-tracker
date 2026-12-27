@@ -19,3 +19,4 @@ Other decisions are recorded with date and decider in the stage records (L0 D1�
 - [ADR-0013](0013-twelve-websites-and-payment-cycles.md) — Twelve websites, two more payment cycles, database version 2 (CR-024)
 - [ADR-0014](0014-bond-central-backup-website.md) — Bond Central, the backup of NSDL India Bond Info (CR-025)
 - [ADR-0015](0015-four-more-websites.md) — India Bonds, Grip, EZBond and GoldenPi (CR-026)
+- [ADR-0016](0016-the-rating-of-every-agency.md) — The rating of every agency in a table of its own, database version 3 (CR-031)

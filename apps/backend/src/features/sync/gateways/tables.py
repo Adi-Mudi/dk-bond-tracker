@@ -46,20 +46,29 @@ def read_tables(page: str) -> list[list[list[str]]]:
     return [[[" ".join(cell.split()) for cell in row] for row in table] for table in reader.tables]
 
 
-def named_rows(page: str, columns: Mapping[str, str]) -> Iterator[dict[str, str]]:
+def named_rows(
+    page: str, columns: Mapping[str, str], optional: Mapping[str, str] | None = None
+) -> Iterator[dict[str, str]]:
+    """The rows of the tables with all `columns`; an `optional` column that is not there gives an empty text."""
+    extra: dict[str, int] = {}
     for table in read_tables(page):
         places: dict[str, int] = {}
         for row in table:
             heads = [cell.lower() for cell in row]
-            found = {
-                name: next(i for i, head in enumerate(heads) if words in head)
-                for name, words in columns.items()
-                if any(words in head for head in heads)
-            }
+            found = columns_at(heads, columns)
             if len(found) == len(columns):
-                places = found
+                places, extra = found, columns_at(heads, optional or {})
             elif places and len(row) > max(places.values()):
-                yield {name: row[place] for name, place in places.items()}
+                more = {name: "".join(row[extra[name] :][:1]) if name in extra else "" for name in optional or {}}
+                yield {name: row[place] for name, place in places.items()} | more
+
+
+def columns_at(heads: list[str], columns: Mapping[str, str]) -> dict[str, int]:
+    return {
+        name: next(i for i, head in enumerate(heads) if words in head)
+        for name, words in columns.items()
+        if any(words in head for head in heads)
+    }
 
 
 def rows_of_bond(rows: list[dict[str, str]], isin: str) -> list[dict[str, str]]:

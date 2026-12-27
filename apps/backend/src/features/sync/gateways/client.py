@@ -32,6 +32,7 @@ APPROVED_HOSTS = frozenset(
         "nsdl.com",
         "www.nseindia.in",
         "nsearchives.nseindia.in",
+        "nsearchives.nseindia.com",
         "api.bseindia.com",
         "www.crisilratings.com",
         "www.indiaratings.co.in",
@@ -60,6 +61,10 @@ HEADINGS = re.compile(rb"<(?:title|h1|h2)[^>]*>(.*?)</(?:title|h1|h2)", re.DOTAL
 CONTENT = {"json": ("json",), "html": ("html",), "xml": ("xml",), "file": ("",)}
 
 
+def is_approved(url: httpx.URL) -> bool:
+    return url.scheme == "https" and url.host in APPROVED_HOSTS and url.port in (None, 443)
+
+
 @dataclass(frozen=True)
 class Answer:
     status: int
@@ -72,6 +77,19 @@ class Deadline:
     def __init__(self, seconds: float | None = None) -> None:
         self._end = time.monotonic() + (DEADLINE_S if seconds is None else seconds)
         self.closed = False
+        self._answered: set[str] = set()
+        self._from_memory: set[str] = set()
+
+    def note(self, code: str, from_memory: bool = False) -> None:
+        (self._from_memory if from_memory else self._answered).add(code)
+
+    def answered(self) -> bool:
+        """A website sent something over the line, a refusal too."""
+        return bool(self._answered)
+
+    def only_from_memory(self) -> set[str]:
+        """The websites that were read from a kept answer alone, which says nothing about the line."""
+        return self._from_memory - self._answered
 
     def left(self) -> float:
         return self._end - time.monotonic()
@@ -83,17 +101,17 @@ class Deadline:
         return left
 
 
-def retry_seconds(value: str | None) -> int:
+def retry_seconds(value: str | None, most: int = BLOCK_S, unknown: int = COOLDOWN_S) -> int:
     if value is None:
-        return COOLDOWN_S
+        return unknown
     if value.strip().isdigit():
-        return max(1, min(int(value), BLOCK_S))
+        return max(1, min(int(value), most))
     try:
         at = email.utils.parsedate_to_datetime(value)
     except ValueError:
-        return COOLDOWN_S
+        return unknown
     at = at if at.tzinfo else at.replace(tzinfo=dt.UTC)
-    return max(1, min(int((at - dt.datetime.now(dt.UTC)).total_seconds()), BLOCK_S))
+    return max(1, min(int((at - dt.datetime.now(dt.UTC)).total_seconds()), most))
 
 
 def is_wall(body: bytes) -> bool:
@@ -127,6 +145,8 @@ class Caller:
             if answer is None:
                 answer = self._try(config, page, request, deadline)
                 self._keep(address, page, answer)
+            else:
+                deadline.note(config.code, from_memory=True)
             return answer
 
     @contextlib.contextmanager
@@ -256,7 +276,7 @@ class Caller:
         raise SourceFailed("layout_changed", "redirects")
 
     def _check_address(self, config: SourceConfig, url: httpx.URL) -> None:
-        if url.scheme != "https" or url.host not in APPROVED_HOSTS or url.port not in (None, 443):
+        if not is_approved(url):
             log.event("source_blocked", source=config.code, reason="address not approved")
             raise SourceFailed("config_error", "address not approved")
 
@@ -294,6 +314,7 @@ class Caller:
         try:
             answer = self._in_time(lambda: self._send_and_note(config, request, page, deadline), deadline, turn)
             status = answer.status
+            deadline.note(config.code)
             return answer
         finally:
             log.event(

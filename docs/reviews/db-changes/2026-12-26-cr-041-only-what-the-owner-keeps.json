@@ -1,0 +1,47 @@
+{
+ "id": "CR-041",
+ "title": "Only What the Owner Keeps, and the safety copy of a database update lives 30 days",
+ "date": "2026-12-26",
+ "by": "Claude, for the Developer (PROVISIONAL)",
+ "feature": "FEAT-237 Fetch merge",
+ "decision": "the Developer, 2026-12-26: the core rule \"Only What the Owner Keeps\", and \"A ... that is a good idea. Update all the docs.\" for the safety copy; audit E49 (AGY, Kimi); design/db/adr/0003-delete-policy.md, design/db/adr/0016-the-rating-of-every-agency.md, design/db/adr/0013-twelve-websites-and-payment-cycles.md",
+ "contract_change": "none",
+ "risk": "high: the engine deletes data by itself. A bond in use is protected twice, by the function and by the database",
+ "changes": [
+  {
+   "what": "four delete triggers of version 3 refuse only while the bond is in use: tr_bond_instrument_bd_in_use and tr_issuer_company_bd_in_use (before: _bd_never), tr_instrument_change_bd_b11, tr_instrument_rating_bd_b11; still 64 triggers; no table, column or index changes",
+   "where": "tools/db-physical/gen_triggers.py, db/on-device/v003/030_triggers.sql, design/db/physical/P2_triggers.sql, design/db/schema.sql"
+  },
+  {
+   "what": "the engine deletes a bond that nobody holds or watches, 24 hours after its last Fetch, all in one transaction and after a fault one by one, with its rows, alerts and company, and empties the write-ahead log",
+   "where": "apps/backend/src/features/sync/repository.py, apps/backend/src/features/sync/storing.py, apps/backend/src/shared/db/__init__.py, apps/backend/src/shared/texts.py, apps/backend/src/app.py"
+  },
+  {
+   "what": "the engine deletes the safety copy of a database update after 30 days, only beside a healthy database",
+   "where": "apps/backend/src/features/maintenance/safety_copy.py, apps/backend/src/features/maintenance/service.py, apps/backend/src/shared/db/__init__.py"
+  },
+  {
+   "what": "DBC-15 and DBC-32 changed and marked as core rule, DBC-49 added; DC-013 names what is not a record of the owner",
+   "where": "docs/planning/db_claude_core_rules_psrs_20261209.json, docs/planning/dk_bond_tracker_global_prd_20261130.json, docs/planning/dk_bond_tracker_global_rtm_20261130.json, docs/planning/design-constraints.md"
+  },
+  {
+   "what": "\"permanent\" becomes \"as long as the owner keeps the bond\"; new rules R-KEPT, X-CLEAN and X-COPY; R-NEVER-DEL holds only for goals and data websites",
+   "where": "design/db/, tools/db-design/gen_coverage.py, tools/db-design/gen_docs.py, design/db/erd/ (through the DrawDB MCP)"
+  }
+ ],
+ "why_no_new_version": "version 3 is not released; versions 1 and 2 are not changed",
+ "proof": [
+  "apps/backend/tests/test_feat237_clean_up.py",
+  "apps/backend/tests/test_feat237_safety_copy.py",
+  "apps/backend/tests/test_feat237_evidence_table.py",
+  "tests/integration/test_p2_rules.py",
+  "tools/db-changelog/build_changelog.py --check",
+  "tools/db-design/gen_coverage.py --check",
+  "tools/db-design/gen_locks.py --check"
+ ],
+ "open": [
+  "legacy-bonds.db holds all rows of the old app for good; the Developer is asked when the Portfolio is ready",
+  "an alert that names a bond that never came in has no end until the retention of alerts is built",
+  "Remove (FEAT-036), Save (FEAT-021) and the midnight job (FEAT-231) use these functions when they are built"
+ ]
+}

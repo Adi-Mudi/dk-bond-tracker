@@ -15,13 +15,12 @@ const help =
 const texts = ['Default History', 'COMING SOON', 'Not checked yet', help];
 final history = find.byType(DefaultHistory);
 
+Finder inHistory(String text) =>
+    find.descendant(of: history, matching: find.text(text));
+
 void expectSwitchedOff() {
   for (final text in texts) {
-    expect(
-      find.descendant(of: history, matching: find.text(text)),
-      findsOne,
-      reason: text,
-    );
+    expect(inHistory(text), findsOne, reason: text);
   }
 }
 
@@ -66,8 +65,8 @@ void main() {
       );
     }
     for (final text in texts) {
-      await tester.tap(find.text(text));
-      await tester.longPress(find.text(text));
+      await tester.tap(inHistory(text));
+      await tester.longPress(inHistory(text));
       await tester.pumpAndSettle();
     }
     expect(find.text('Copy'), findsNothing);
@@ -85,7 +84,7 @@ void main() {
     await tester.pumpAndSettle();
     final read = [
       for (final node in tester.semantics.simulatedAccessibilityTraversal())
-        if (texts.any(node.label.contains)) node,
+        if (texts.first.allMatches(node.label).isNotEmpty) node,
     ];
     expect(read.single.label, texts.join('\n'));
     expect(read.single.flagsCollection.isEnabled, Tristate.isFalse);
@@ -115,7 +114,7 @@ void main() {
           expect(tester.takeException(), isNull);
           final place = tester.getRect(history);
           for (final text in texts) {
-            final one = tester.getRect(find.text(text));
+            final one = tester.getRect(inHistory(text));
             expect(place.expandToInclude(one), place, reason: text);
           }
         },

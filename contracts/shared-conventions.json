@@ -432,6 +432,160 @@
      "type": "string",
      "maxLength": 64,
      "description": "Optional safe correlation id for support tracing (SEC-09: never internals, paths, SQL, ISINs or amounts)."
+    },
+    "refusal": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "reason",
+      "bondId",
+      "isin",
+      "company",
+      "broker",
+      "endedOn",
+      "risk",
+      "waitSeconds",
+      "rating",
+      "unrated",
+      "agency",
+      "agencyName",
+      "missing"
+     ],
+     "properties": {
+      "reason": {
+       "type": "string",
+       "enum": [
+        "alreadyWatched",
+        "companyWatched",
+        "companyBought",
+        "bondEnded",
+        "detailsMissing",
+        "riskNotConfirmed",
+        "inPortfolio"
+       ],
+       "x-extensible-enum": [
+        "alreadyWatched",
+        "companyWatched",
+        "companyBought",
+        "bondEnded",
+        "detailsMissing",
+        "riskNotConfirmed",
+        "inPortfolio"
+       ],
+       "description": "alreadyWatched: this ISIN is on the Watchlist at this broker. companyWatched: another ISIN of the company is watched. companyBought: the company has a bought bond that is not finished. bondEnded: the maturity date is before today in India. detailsMissing: a box of the groups A, B or C is empty, see missing. riskNotConfirmed: the risk needs the confirmation of the owner. inPortfolio: the entry was moved to the Portfolio and can no longer be changed or removed. The first that fits is sent, in this order."
+      },
+      "bondId": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "Saved entry that stands in the way (alreadyWatched, companyWatched, companyBought); null for the others."
+      },
+      "isin": {
+       "oneOf": [
+        {
+         "$ref": "#/$defs/Isin"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "ISIN of that saved entry; null for the others."
+      },
+      "company": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "maxLength": 120,
+       "description": "Company name of that saved entry, or of the bond for riskNotConfirmed; null when it is not known."
+      },
+      "broker": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "maxLength": 60,
+       "description": "Broker of that saved entry; null when it has none.",
+       "x-data-class": "personal-financial"
+      },
+      "endedOn": {
+       "oneOf": [
+        {
+         "$ref": "#/$defs/DateUtc"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Day on which the bond ended (bondEnded); null for the others."
+      },
+      "risk": {
+       "oneOf": [
+        {
+         "$ref": "#/$defs/RiskLevel"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Risk that needs the confirmation (riskNotConfirmed): raised or high; null for the others."
+      },
+      "waitSeconds": {
+       "type": [
+        "integer",
+        "null"
+       ],
+       "minimum": 0,
+       "maximum": 60,
+       "description": "Seconds the app waits before the owner can confirm (riskNotConfirmed): 15 or 30; null for the others."
+      },
+      "rating": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "maxLength": 10,
+       "description": "Rating that decided about the risk, the worse of website and owner; null when the bond is unrated or no rating is known."
+      },
+      "unrated": {
+       "type": [
+        "boolean",
+        "null"
+       ],
+       "description": "True when the bond is unrated, false when it is rated or not known (riskNotConfirmed); null for the others."
+      },
+      "agency": {
+       "oneOf": [
+        {
+         "$ref": "#/$defs/RatingAgency"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Agency of rating; null without a rating."
+      },
+      "agencyName": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "maxLength": 100,
+       "description": "Name of the agency when agency is other and a website names it, in small letters.",
+       "minLength": 1
+      },
+      "missing": {
+       "type": "array",
+       "maxItems": 12,
+       "uniqueItems": true,
+       "items": {
+        "$ref": "#/$defs/NeededFact"
+       },
+       "description": "The empty boxes in the order of the form (detailsMissing); empty for the others."
+      }
+     },
+     "description": "Why createBond, updateBond or deleteWatchBond refused with code conflict; left out for every other problem. It goes only to the app on the same phone and is never written to the log."
     }
    },
    "example": {
@@ -475,7 +629,7 @@
     "On-going",
     "Matured"
    ],
-   "description": "Holding status, calculated by the engine when read (DBC-29), the same four states on every page (PF-H4, DB-O5, WL-D2). Danger carries its reason in dangerReason.",
+   "description": "Holding status, calculated by the engine when read (DBC-29), the same four states on every page (PF-H4, DB-O5, WL-D2). Danger carries its reason in dangerReason. The Watchlist page says Watching for On-going and Ended for Matured.",
    "x-extensible-enum": [
     "Danger",
     "Maturing",
@@ -493,7 +647,7 @@
     "missedPayout",
     "ratingLowered"
    ],
-   "description": "Why a holding is in Danger (DBC-29, PF-H4): missedPayout = a payout month is past its credit day and not recorded; ratingLowered = the newest rating change since the purchase is a downgrade. When both are true, missedPayout is sent."
+   "description": "Why a holding is in Danger (DBC-29, PF-H4): missedPayout = a payout month is past its credit day and not recorded; ratingLowered = for at least one agency, its newest rating change since the purchase is a downgrade; it ends with a later upgrade by the same agency. When both are true, missedPayout is sent."
   },
   "PayoutCycle": {
    "type": "string",
@@ -656,6 +810,100 @@
     "sebi"
    ],
    "description": "Website that gave a fact (data_source.source_code), in the merge order of DS-03."
+  },
+  "RatingGrade": {
+   "type": "string",
+   "enum": [
+    "AAA",
+    "AA+",
+    "AA",
+    "AA-",
+    "A+",
+    "A",
+    "A-",
+    "BBB+",
+    "BBB",
+    "BBB-",
+    "BB+",
+    "BB",
+    "BB-",
+    "B+",
+    "B",
+    "B-",
+    "CCC+",
+    "CCC",
+    "CCC-",
+    "CC+",
+    "CC",
+    "CC-",
+    "C+",
+    "C",
+    "C-",
+    "D"
+   ],
+   "description": "The 26 grades the engine compares, the best first (FEAT-242). A rating can add the ending (CE) or (SO), which does not count when grades are compared. The app offers these and Unrated."
+  },
+  "RiskLevel": {
+   "type": "string",
+   "enum": [
+    "none",
+    "raised",
+    "high"
+   ],
+   "x-extensible-enum": [
+    "none",
+    "raised",
+    "high"
+   ],
+   "description": "Risk of a bond by the worse of the website's rating and the own rating. One rule for every bond, whoever issues it. none: A- or better. raised: BBB+, BBB or BBB-, the app waits 15 seconds. high: BB+ or lower, Unrated, or no rating known, the app waits 30 seconds."
+  },
+  "LiquidityGrade": {
+   "type": "string",
+   "enum": [
+    "liquid",
+    "active",
+    "thin",
+    "noTrades"
+   ],
+   "x-extensible-enum": [
+    "liquid",
+    "active",
+    "thin",
+    "noTrades"
+   ],
+   "description": "How often a bond was traded on the latest 30 trading days (LIQ-02): liquid 15 or more, active 5 to 14, thin 1 to 4, noTrades 0. It says nothing about the status of the bond."
+  },
+  "NeededFact": {
+   "type": "string",
+   "enum": [
+    "company",
+    "rating",
+    "agency",
+    "couponPercent",
+    "expectedYieldPercent",
+    "faceValue",
+    "payoutCycle",
+    "issuerType",
+    "listingStatus",
+    "maturityDate",
+    "creditDay",
+    "secured"
+   ],
+   "x-extensible-enum": [
+    "company",
+    "rating",
+    "agency",
+    "couponPercent",
+    "expectedYieldPercent",
+    "faceValue",
+    "payoutCycle",
+    "issuerType",
+    "listingStatus",
+    "maturityDate",
+    "creditDay",
+    "secured"
+   ],
+   "description": "A box of the groups A, B and C, in the order of the form; each must be full before a Save (FEAT-246). What counts as full: Unrated for rating and agency; Not known for rating and agency of a bond that a website knows, when no website tells a rating or all withdrew it (then riskNotConfirmed with 30 seconds follows); no end date for maturityDate; atMaturity for creditDay; 0 for couponPercent. listingStatus unknown is empty."
   }
  }
 }

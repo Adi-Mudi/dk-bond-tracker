@@ -40,7 +40,16 @@
   "brokerRef",
   "interestPayout",
   "updatedAt",
-  "fieldSources"
+  "fieldSources",
+  "companyKey",
+  "agencyName",
+  "unrated",
+  "noEndDate",
+  "daysToMaturity",
+  "ownValues",
+  "payoutPlan",
+  "liquidityGrade",
+  "missing"
  ],
  "properties": {
   "id": {
@@ -122,7 +131,7 @@
   "company": {
    "type": "string",
    "maxLength": 120,
-   "description": "Issuing company display name."
+   "description": "Issuing company that counts: the own name, else the website's; the ISIN when neither is known."
   },
   "name": {
    "type": "string",
@@ -130,8 +139,15 @@
    "description": "Human-readable bond/goal name."
   },
   "amount": {
-   "$ref": "../shared-conventions.json#/$defs/Money",
-   "description": "Invested amount for this position (PF-H2 card INVESTED row) — wire format Money minor units; UI renders ₹ Indian grouping (WL-X4/PF-X4). An empty Target Invested is returned as zero Money, never null.",
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/Money"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Invested amount of a holding, or the Target Invested of a watched bond, in minor units; null when the owner left Target Invested empty.",
    "x-data-class": "personal-financial"
   },
   "watchState": {
@@ -139,7 +155,7 @@
    "$ref": "../shared-conventions.json#/$defs/WatchState"
   },
   "status": {
-   "description": "Bond status computed by the engine (Danger, On-going …).",
+   "description": "Status computed by the engine when read (DBC-29). A watched bond is Matured when it ended before today (the page says Ended), Danger when an agency lowered its rating or rates it lower than at first, Maturing from 90 days before its end, else On-going (the page says Watching).",
    "$ref": "../shared-conventions.json#/$defs/BondStatus"
   },
   "dangerReason": {
@@ -154,10 +170,13 @@
    "description": "Reason when status is Danger; null or absent for every other status (DBC-29)."
   },
   "creditDay": {
-   "type": "integer",
+   "type": [
+    "integer",
+    "null"
+   ],
    "minimum": 1,
    "maximum": 31,
-   "description": "Interest credit day of month (1..31). Never null: the engine returns the holding's credit day, else the official credit day, else the day of the maturity date."
+   "description": "Interest credit day of month (1..31): the holding's, else the own value, else the official one, else the day of the maturity date. null when none is known or payoutCycle is atMaturity."
   },
   "listingStatus": {
    "description": "Official listing status — read-only (DBC-28).",
@@ -237,7 +256,7 @@
     "null"
    ],
    "maxLength": 10,
-   "description": "Credit rating text (e.g. AAA)."
+   "description": "Rating that counts: the own one, else the shown one of the websites, with its ending (CE) or (SO); null when unrated or not known."
   },
   "agency": {
    "oneOf": [
@@ -393,7 +412,8 @@
      "enum": [
       "fetch",
       "user",
-      "default"
+      "default",
+      null
      ],
      "description": "Provenance of the amount value (WL-C6)."
     },
@@ -404,7 +424,8 @@
      ],
      "enum": [
       "fetch",
-      "user"
+      "user",
+      null
      ],
      "description": "Provenance of the couponPercent value: fetch = official fact from the sync, user = entered by the owner, null = not known yet."
     },
@@ -415,7 +436,8 @@
      ],
      "enum": [
       "fetch",
-      "user"
+      "user",
+      null
      ],
      "description": "Provenance of the expectedYieldPercent value: fetch = official fact from the sync, user = entered by the owner, null = not known yet."
     },
@@ -426,7 +448,8 @@
      ],
      "enum": [
       "fetch",
-      "user"
+      "user",
+      null
      ],
      "description": "Provenance of the faceValue value: fetch = official fact from the sync, user = entered by the owner, null = not known yet."
     },
@@ -437,7 +460,8 @@
      ],
      "enum": [
       "fetch",
-      "user"
+      "user",
+      null
      ],
      "description": "Provenance of the payoutCycle value: fetch = official fact from the sync, user = entered by the owner, null = not known yet."
     },
@@ -448,7 +472,8 @@
      ],
      "enum": [
       "fetch",
-      "user"
+      "user",
+      null
      ],
      "description": "Provenance of the qty value: fetch = official fact from the sync, user = entered by the owner, null = not known yet."
     },
@@ -459,7 +484,8 @@
      ],
      "enum": [
       "fetch",
-      "user"
+      "user",
+      null
      ],
      "description": "Provenance of the creditDay value: fetch = official fact from the sync, user = entered by the owner, null = not known yet."
     },
@@ -470,12 +496,87 @@
      ],
      "enum": [
       "fetch",
-      "user"
+      "user",
+      null
      ],
      "description": "Provenance of the rating value: fetch = official fact from the sync, user = entered by the owner, null = not known yet."
     }
    },
    "description": "Per-field auto-vs-user provenance chips for economics fields (WL-C6, FEAT-013/014): fetch = depository-fetched (auto), user = typed. Null = no provenance recorded."
+  },
+  "companyKey": {
+   "type": "string",
+   "maxLength": 26,
+   "description": "Same for all entries of one Issuer Company; the ledger makes one card for each (FEAT-022)."
+  },
+  "agencyName": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 100,
+   "description": "Name of the agency of rating, when agency is other and a website names it, in small letters.",
+   "minLength": 1
+  },
+  "unrated": {
+   "type": [
+    "boolean",
+    "null"
+   ],
+   "description": "True when the bond is unrated, by the owner or by a website; false when it is rated; null when not known."
+  },
+  "noEndDate": {
+   "type": "boolean",
+   "description": "True when the bond has no end date; maturityDate is then null."
+  },
+  "daysToMaturity": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "description": "Days from today in India to maturityDate: 0 today, negative when the bond has ended; null without a date."
+  },
+  "payoutPlan": {
+   "oneOf": [
+    {
+     "$ref": "./payout-plan.json"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Months left and payments of the values that count; null for a holding, until the Portfolio is built."
+  },
+  "liquidityGrade": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/LiquidityGrade"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Grade for the card; null when it is not checked yet or fewer than 30 trading days are known. The full detail stands in liquidity of getWatchDetail."
+  },
+  "missing": {
+   "type": "array",
+   "maxItems": 12,
+   "uniqueItems": true,
+   "items": {
+    "$ref": "../shared-conventions.json#/$defs/NeededFact"
+   },
+   "description": "Empty boxes of an entry that was saved before all were needed, in the order of the form; empty when nothing is missing and for a holding (FEAT-246)."
+  },
+  "ownValues": {
+   "oneOf": [
+    {
+     "$ref": "./own-values.json"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Own values of the owner; null when there are none (FEAT-242). Every fact of this answer is already the value that counts."
   }
  }
 }

@@ -36,7 +36,7 @@ The Developer, 2026-12-20: one company, one active bond; this core rule stands a
 | 3 | Rating alert card and suggested broker names in version 1 (WL-B1, WL-B2, WL-C13) | FE-S-17 |
 | 4 | Compare-brokers card: a later version (WL-D6, WL-D7) | FE-S-17 |
 | 5 | Link to goal in version 1, on Move to Portfolio or later in the Portfolio; never changed once set (WL-E2, WL-E3) | FE-S-18 |
-| 6 | "View history" and "Edit target" are shown with a COMING SOON label (WL-F2) | FE-S-07 |
+| 6 | "View history" and "Edit target" are shown with a COMING SOON label (WL-F2). Replaced in part on 2026-12-26: "Edit target" works | FE-S-07 |
 | 7 | Four state names: Danger with its reason, Maturing, On-going, Matured (PF-H3, PF-H4, PF-P2); the Portfolio filter is "Maturing / Matured" | FE-S-20 |
 | 8 | Removed from the app and never shown: the ten texts marked "remove this text" in `docs/reviews/fe-design/screen-texts.proposed.json` (changes AB-P3) | FE-S-13 |
 | 9 | Screenshots allowed; the recent-apps preview hidden on Android 13 and newer (SEC-12) | FE-S-23 |

@@ -13,6 +13,7 @@ class FrameState {
     this.amountsHidden = true,
     this.unreadAlerts = 0,
     this.danger = false,
+    this.bondsSaved = false,
   });
 
   static const oldAfter = Duration(hours: 1);
@@ -23,6 +24,25 @@ class FrameState {
   final bool amountsHidden;
   final int unreadAlerts;
   final bool danger;
+
+  /// There is something a Sync can update.
+  final bool bondsSaved;
+
+  FrameState copyWith({
+    SyncStatus? sync,
+    Duration? sinceSync,
+    bool? amountsHidden,
+    int? unreadAlerts,
+    bool? danger,
+    bool? bondsSaved,
+  }) => FrameState(
+    sync: sync ?? this.sync,
+    sinceSync: sinceSync ?? this.sinceSync,
+    amountsHidden: amountsHidden ?? this.amountsHidden,
+    unreadAlerts: unreadAlerts ?? this.unreadAlerts,
+    danger: danger ?? this.danger,
+    bondsSaved: bondsSaved ?? this.bondsSaved,
+  );
 
   SyncAge get age => switch (sinceSync) {
     null => SyncAge.never,

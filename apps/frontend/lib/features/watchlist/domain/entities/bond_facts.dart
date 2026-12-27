@@ -1,9 +1,27 @@
-class AgencyRating {
-  const AgencyRating({required this.agency, required this.rating});
+import 'package:app/features/watchlist/domain/entities/fact_source.dart';
+import 'package:app/features/watchlist/domain/entities/liquidity.dart';
+import 'package:app/features/watchlist/domain/entities/own_values.dart';
+import 'package:app/features/watchlist/domain/entities/payout_plan.dart';
+import 'package:app/features/watchlist/domain/entities/rating_facts.dart';
 
-  final String agency;
-  final String rating;
+/// The assets behind a secured bond, as a website told them.
+class AssetCover {
+  const AssetCover({this.percent, this.withInterest = false, this.text});
+
+  final double? percent;
+  final bool withInterest;
+  final String? text;
 }
+
+/// The company may pay the bond back early, from [from] when it is known.
+class EarlyEnd {
+  const EarlyEnd([this.from]);
+
+  final DateTime? from;
+}
+
+/// Other lenders get their money first when the company fails.
+enum PaidLast { subordinated, perpetual }
 
 class BondFacts {
   const BondFacts({
@@ -16,31 +34,61 @@ class BondFacts {
     this.faceValueMinor,
     this.payoutCycle,
     this.secured,
+    this.assetCover,
     this.maturityDate,
+    this.noEndDate = false,
     this.creditDay,
     this.listingStatus,
     this.unrated,
     this.agencyRatings = const [],
+    this.agenciesDiffer = false,
+    this.ratingSignals = const [],
+    this.ratingHistory = const [],
+    this.negativeWatches = const [],
     this.nextInterest,
     this.nextInterestEstimated = false,
+    this.older = const [],
+    this.earlyEnd,
+    this.paidLast,
+    this.plan,
+    this.liquidity,
+    this.sources = FactSources.none,
   });
 
   final String isin;
   final String? company;
   final String? rating;
-  final String? agency;
+  final Agency? agency;
   final String? issuerType;
   final double? couponPercent;
   final int? faceValueMinor;
   final String? payoutCycle;
   final bool? secured;
+  final AssetCover? assetCover;
   final DateTime? maturityDate;
+  final bool noEndDate;
   final int? creditDay;
   final String? listingStatus;
   final bool? unrated;
+
+  /// The latest rating of each agency, the newest first; empty with one agency.
   final List<AgencyRating> agencyRatings;
+  final bool agenciesDiffer;
+  final List<RatingSignal> ratingSignals;
+  final List<AgencyHistory> ratingHistory;
+  final List<Agency> negativeWatches;
   final DateTime? nextInterest;
   final bool nextInterestEstimated;
+
+  /// Names of the shown facts that come from an earlier Fetch, in form order.
+  final List<String> older;
+  final EarlyEnd? earlyEnd;
+  final PaidLast? paidLast;
+
+  /// Months left and payments by these facts; null when an own value moves it.
+  final PayoutPlan? plan;
+  final Liquidity? liquidity;
+  final FactSources sources;
 }
 
 sealed class LookupOutcome {
@@ -48,9 +96,12 @@ sealed class LookupOutcome {
 }
 
 class BondFound extends LookupOutcome {
-  const BondFound(this.facts);
+  const BondFound(this.facts, [this.own = OwnValues.none]);
 
   final BondFacts facts;
+
+  /// Kept from the same bond at another broker.
+  final OwnValues own;
 }
 
 class BondUnknown extends LookupOutcome {

@@ -1,0 +1,58 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/watch-detail.json",
+ "title": "WatchDetail",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "bond",
+  "facts",
+  "brokers"
+ ],
+ "properties": {
+  "bond": {
+   "$ref": "./bond.json",
+   "description": "The watched entry with the values that count and the owner's fields."
+  },
+  "facts": {
+   "$ref": "./lookup.json",
+   "description": "The stored facts of the websites in the shape of a Fetch, made without asking a website: rating messages, asset cover, next interest. state is notFound when no website ever knew the bond; olderFacts is empty, the day of each fact stands in factDays; fetchedAt is the last Fetch."
+  },
+  "brokers": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 100,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "broker",
+     "expectedYieldPercent"
+    ],
+    "properties": {
+     "broker": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 60,
+      "description": "Broker of the entry; null when it has none.",
+      "x-data-class": "personal-financial"
+     },
+     "expectedYieldPercent": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Expected yield at this broker in percent; null when it is not known.",
+      "x-data-class": "personal-financial"
+     }
+    }
+   },
+   "description": "Every watched entry of this ISIN, for Share: the best expected yield first, without a yield last, then the name of the broker (FEAT-245)."
+  }
+ },
+ "description": "One watched bond for the Details page and for Edit target."
+}

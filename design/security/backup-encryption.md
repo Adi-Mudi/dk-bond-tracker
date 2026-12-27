@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Version | 0.4.0 · 2026-12-20 |
-| Status | decided by the Developer on 2026-12-20: every backup is encrypted on the phone; Google sign-in opens it; a password is an optional extra lock, off at the start; restore only after a new installation, as WhatsApp does it. PROVISIONAL until the audit by AGY and OpenCode and the final signature |
+| Status | decided by the Developer on 2026-12-20: every backup is encrypted on the phone; Google sign-in opens it; a password is an optional extra lock, off at the start; restore only after a new installation, as WhatsApp does it. PROVISIONAL until the audit by AGY (first) and Kimi (last) and the final signature |
 | Serves | ST-D1, DBC-44, SEC-04, SEC-P2, SEC-P7, OQ-07, NFR-REL-004, NFR-REL-007, ARCH-R-01 |
 | Keeps | no local file, no export, no share: the app's hidden folder in the owner's Google Drive is the only place a copy goes |
 

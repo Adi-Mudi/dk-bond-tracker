@@ -17,8 +17,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 DOC = ROOT / "docs/planning/interface-requirements.md"
 BLOCKS = ("counterparts", "data")
-IR_VENDORS = {  # IR row -> vendor rows of the third-party contract
-    "IR-003": ["NSDL", "CDSL", "BSE", "NSE", "CRISIL", "ICRA", "CARE", "Acuite", "India Ratings", "RBI", "SEBI"],
+IR_VENDORS = {  # IR row -> vendor rows of the third-party contract; every other vendor is a bond website (IR-003)
     "IR-004": ["Google Sign-In / Gmail API"],
     "IR-005": ["Google Sign-In / Gmail API"],
     "IR-006": ["Google Drive (appDataFolder)"],
@@ -52,7 +51,8 @@ def counterparts():
          f"- **Unknown outcome of a write:** {cell(l2['7_12_unknown_outcome'])}",
          f"- **Volume:** {cell(arch['pass1']['actors'][0]['volume'])}",
          f"- **Terms of use:** {cell(integ['per_integration_2026_12']['contract']['terms_of_use'])} Open: {cell(integ['handoffs'][2].get('id'))} — {cell(integ['handoffs'][2]['item'])} ({cell(integ['handoffs'][2].get('status'))})", ""]
-    for ir, names in IR_VENDORS.items():
+    named = {n for names in IR_VENDORS.values() for n in names}
+    for ir, names in [("IR-003", [v for v in vend if v not in named]), *IR_VENDORS.items()]:
         L += [f"### {ir}", "", "| Fact | " + " | ".join(names) + " |", "|---|" + "---|" * len(names)]
         for label, key in FIELDS:
             L.append(f"| {label} | " + " | ".join(cell(vend[n].get(key)) for n in names) + " |")

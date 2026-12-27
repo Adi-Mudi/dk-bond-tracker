@@ -23,7 +23,7 @@ final yieldInput = find.byWidgetPredicate(
 final couponBox = find.descendant(
   of: box('Coupon (%)'),
   matching: find.byWidgetPredicate(
-    (part) => part is Container && part.decoration != null,
+    (part) => part is DecoratedBox && part.decoration is BoxDecoration,
   ),
 );
 
@@ -152,8 +152,8 @@ void main() {
     expect(look.fillColor, AppColor.surface);
     expect(look.enabledBorder!.borderSide.color, AppColor.accent);
     expect(look.hintText, example);
-    final fact = tester.widget<Container>(couponBox);
-    expect((fact.decoration! as BoxDecoration).color, AppColor.canvas);
+    final fact = tester.widget<DecoratedBox>(couponBox);
+    expect((fact.decoration as BoxDecoration).color, AppColor.canvas);
     expect(find.text('auto'), findsNothing);
     expect(find.text('you enter'), findsNothing);
   });

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.11.2-dev.2+constraint-rows-count · 2026-12-19 |
+| Version | 0.11.2-dev.3+feat-241-registered · 2026-12-26 |
 | State | **planned, not run.** The outputs below exist as drafts (built 2026-12-02 from the locked boards); the formal handoff runs after the Design Gate (step 6.1) |
 | Owner | the Developer signs; Claude keeps this record current |
 | Checklist | `tools/checklists/04_requirements/02_documentation.json` › Handoff |
@@ -81,7 +81,7 @@ draft → in-review → approved → verified; a retired version is deprecated o
 
 ## 6. Walkthrough, time-box, sign-off
 
-- **Who:** the Developer (product owner, designer, tech lead and QA lead: one person), with AGY and OpenCode as reviewers. No other person to book.
+- **Who:** the Developer (product owner, designer, tech lead and QA lead: one person), with AGY and Kimi as reviewers (AGY first, Kimi last; OpenCode until 2026-12-22). No other person to book.
 - **When:** after the Design Gate go, at step 6.2, together with the final signature.
 - **Time-box:** at most 1 working day per page: 10 pages, so the handoff ends at most 10 working days after the Design Gate go. A question still open then goes to `open-questions.md` with an owner and a date.
 - **Open questions:** `docs/planning/open-questions.md` (owner and decide-by date on each).
@@ -102,9 +102,9 @@ draft → in-review → approved → verified; a retired version is deprecated o
 `docs/planning/feature-inventory.csv` has one row per feature and these columns: Feature ID, Feature Name, One-sentence description, Page, Depends On, Priority, Status, Release slice, Owner, Roles allowed, Platforms, Offline, Risk class, Size, Feature flag, Success measure, Requirement links, Source, Approved by, Drafted by, Checked.
 
 - **Derived on every run** of `gen_handoff_files.py` (never typed): Source, Approved by, Drafted by (from the page), Offline (from the outside systems the locked back end calls for the feature: works offline / online only for the outside call / a background job that needs the network, with its own retry rule (FEAT-233 alert e-mail copy is sent at most once); FEAT-163 Drive backup is online although the coverage names no gateway for it), Risk class (rule below), Requirement links (the contract operations: the interface requirements of the feature).
-- **Status:** Draft, Approved, Built, Verified, Deferred, Retired. Every row is Draft until the Developer approves it line by line; FEAT-238 and FEAT-239 are Deferred (off in version 1).
+- **Status:** Draft, Approved, Built, Verified, Deferred, Retired. Every row is Draft until the Developer approves it line by line; FEAT-238, FEAT-239 and FEAT-241 are Deferred (not in version 1).
 - **Priority:** Must, Should or Could, or "—" until the Developer's MoSCoW decision (OQ-02). Today every row shows "—".
-- **Release slice:** v1; two v1 rows are shown as COMING SOON (FEAT-016 and FEAT-164); FEAT-163 Drive backup is in version 1 and switched on after its proofs pass; FEAT-238 and FEAT-239 come later.
+- **Release slice:** v1; two v1 rows are shown as COMING SOON (FEAT-016 and FEAT-164); FEAT-163 Drive backup is in version 1 and switched on after its proofs pass; FEAT-238, FEAT-239 and FEAT-241 (to be discussed first, issue 534) come later.
 - **Owner** the Developer, **Roles allowed** owner (engine features: none, they run inside the engine), **Platforms** Android.
 - **Feature flag:** yes for the five held or later features, no for the rest.
 - **Risk class:** all data is the owner's own financial data on the owner's phone, so the class sorts features by what a defect could do. High = could leak data, lose data or misuse a credential (Google sign-in and Gmail, feedback sent out, removal or move of a bond, the privacy and lock controls, backup, the data-clearing jobs); Normal = could write a wrong value or start a wrong outside call (every other feature that creates, changes or deletes stored data — a C, U or D letter in the locked coverage tables — or calls an outside system, and the other engine jobs); Low = could only show a wrong or missing value or a layout fault.
@@ -138,7 +138,7 @@ These rules are written once for all components; a row of the Component Inventor
 
 ## 11. Traceability rules
 
-`docs/planning/traceability-matrix.csv` is the one matrix for the whole app: a row for every feature (235) and every requirement — product and data rules (326), non-functional (34), security (20), interfaces (15: the 11 interface requirements IR-001…011 of `docs/planning/interface-requirements.md` and the 4 integration seams IF-EXT-001…004 that realise them) and design constraints (27: DC-001…027 of `docs/planning/design-constraints.md`). `docs/reviews/requirements/gen_traceability.py` rebuilds the descriptive columns from their sources on every run and keeps the evidence columns (Test file, GitHub Issue, Defect, Build/Commit, Test result date) by ID.
+`docs/planning/traceability-matrix.csv` is the one matrix for the whole app: a row for every feature (236) and every requirement — product and data rules (337), non-functional (34), security (20), interfaces (15: the 11 interface requirements IR-001…011 of `docs/planning/interface-requirements.md` and the 4 integration seams IF-EXT-001…004 that realise them) and design constraints (27: DC-001…027 of `docs/planning/design-constraints.md`). `docs/reviews/requirements/gen_traceability.py` rebuilds the descriptive columns from their sources on every run and keeps the evidence columns (Test file, GitHub Issue, Defect, Build/Commit, Test result date) by ID.
 
 - **Status:** Draft, Implemented, Partial, Verified, Deferred, Retired; the check refuses any other value.
 - **Who sets Verified:** the Developer as QA lead, in the same pull request that closes the feature's issue, only with the test file and the build or commit it passed on; the check refuses Verified without both. A test that covers the happy path but not every edge case sets Partial with a note, never Verified and never blank.

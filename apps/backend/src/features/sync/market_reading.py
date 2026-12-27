@@ -1,0 +1,168 @@
+"""One reading of the trading days of NSE: which day comes next, the pauses between the files and what a fault means
+(FEAT-248). It is loaded with the first tap that needs it, so the app starts without it (NFR-01)."""
+
+import contextlib
+import datetime as dt
+from collections.abc import Callable, Mapping
+from typing import TYPE_CHECKING
+
+from backend.src.features.sync import market_store, storing
+from backend.src.features.sync.evidence import INDIA
+from backend.src.features.sync.gateways.nse import day_files
+from backend.src.features.sync.gateways.nse.day_files import Changed, DayFiles, Refused, TryAgain
+from backend.src.features.sync.liquidity import DAYS_NEEDED, Outcome, Trade, before, rows_of
+from backend.src.shared import logging as log
+
+if TYPE_CHECKING:
+    import httpx
+
+    from backend.src.shared.db import Connection, Database
+
+JOB = "readMarketDays"
+Known = Mapping[dt.date, tuple[Outcome, int]]
+
+
+class MarketReading:
+    def __init__(
+        self,
+        database: "Database",
+        transport: "httpx.BaseTransport | None",
+        sleep: Callable[[float], None],
+        clock: Callable[[], float],
+    ) -> None:
+        self._database = database
+        self._transport = transport
+        self._sleep = sleep
+        self._clock = clock
+        self._rules = day_files.load()
+        self._asked = 0
+        self._last_ask: float | None = None
+
+    def has_work(self) -> bool:
+        """A refusal ends the tap; the rest after the last file does not: the reading starts and waits."""
+        pause, now_ms = self._stored_pause(), storing.in_ms(storing.now())
+        if pause.refused and now_ms < pause.until:
+            if now_ms < pause.since:  # the clock was set back: the pause begins again and does not grow with it
+                self._pause((pause.until - pause.since) // 1000)
+            return False
+        return self._next_day(self._known(), frozenset()) is not None
+
+    def _stored_pause(self) -> market_store.Pause:
+        with self._database.read() as conn:
+            return market_store.pause_of(conn)
+
+    def _known(self) -> Known:
+        with self._database.read() as conn:
+            return market_store.known_days(conn)
+
+    def _next_day(self, known: Known, asked: frozenset[dt.date]) -> dt.date | None:
+        """The newest day that is still missing among the latest 30 trading days."""
+        now = storing.now()
+        here = now.astimezone(INDIA)
+        on = here.date() + dt.timedelta(days=int(here.hour >= self._rules.out_from_hour))
+        on = max([before(on), *(day for day, (outcome, _) in known.items() if outcome == "read")])
+        oldest, read = on - dt.timedelta(days=self._rules.look_back_days), 0
+        while on >= oldest and read < DAYS_NEEDED:
+            outcome, at = known.get(on, (None, 0))
+            read += outcome == "read"
+            if on not in asked and (outcome is None or (outcome == "noFile" and self._can_still_come(on, at))):
+                return on
+            on = before(on)
+        return None
+
+    def _can_still_come(self, on: dt.date, asked_ms: int) -> bool:
+        """The file was missing when the day was still new, and that was not just now."""
+        age = abs(storing.in_ms(storing.now()) - asked_ms) / 1000
+        return self._is_new(on, asked_ms) and age >= self._rules.ask_again_after_s
+
+    def _is_new(self, on: dt.date, at_ms: int) -> bool:
+        then = dt.datetime.fromtimestamp(at_ms / 1000, INDIA).date()
+        return (then - on).days < self._rules.ask_again_days
+
+    def run(self) -> None:
+        began, read = self._clock(), 0
+        try:
+            with contextlib.closing(DayFiles(self._rules, self._transport)) as files:
+                read = self._read_all(files)
+        except Refused as refusal:
+            self._pause(refusal.seconds)
+        except Changed as change:
+            log.event("source_drift", source=market_store.SOURCE, selector=str(change))
+        except TryAgain as fault:
+            log.event("source_blocked", source=market_store.SOURCE, reason=str(fault))
+        except Exception as error:  # noqa: BLE001 - a full phone or a busy file ends this reading and nothing else
+            log.event("job_failed", jobType=JOB, code="internalError", **log.error_fields(error))
+        log.event("job_finished", jobType=JOB, durationMs=int((self._clock() - began) * 1000), counts={"days": read})
+
+    def _read_all(self, files: DayFiles) -> int:
+        read, asked, empty = 0, set[dt.date](), list[dt.date]()
+        while (on := self._next_day(self._known(), frozenset(asked))) and len(empty) < self._rules.most_without_file:
+            trades = self._ask(files, on)
+            asked.add(on)
+            now_ms = storing.in_ms(storing.now())
+            if trades is None:
+                empty.append(on)
+                if self._is_new(on, now_ms):  # noted at once: the next taps do not ask for it again and again
+                    with self._database.write() as conn:
+                        market_store.keep_without_file(conn, [on], now_ms)
+                continue
+            with self._database.write() as conn:
+                market_store.keep_day(conn, on, trades, now_ms)
+                market_store.keep_without_file(conn, empty, now_ms)  # the address works, so these were holidays
+                self._drop_old(conn)
+            empty.clear()
+            read += 1
+        return read
+
+    def _drop_old(self, conn: "Connection") -> None:
+        known = {on: outcome for on, (outcome, _) in market_store.known_days(conn).items()}
+        if known and len(row := rows_of(known)[0]) == DAYS_NEEDED:
+            market_store.drop_before(conn, row[-1])
+
+    def _ask(self, files: DayFiles, on: dt.date) -> dict[str, Trade] | None:
+        for attempt in range(self._rules.retries + 1):
+            self._wait(self._rules.retry_wait_s if attempt else self._rules.gap_s)
+            self._note_ask()
+            self._asked += 1
+            try:
+                return files.read(on)
+            except TryAgain:
+                if attempt == self._rules.retries:
+                    raise
+            finally:
+                self._last_ask = self._clock()
+                storing.attempt(self._note_ask)
+        raise AssertionError
+
+    def _note_ask(self) -> int:
+        """Kept over a restart, and written before the file is asked: the app can be closed in the middle. The count
+        to ten is not kept, so the first file after a restart waits the whole rest."""
+        now_ms = storing.in_ms(storing.now())
+        with self._database.write() as conn:
+            market_store.pause(conn, now_ms, now_ms + self._rules.rest_s * 1000, refused=False)
+        return 0
+
+    def _wait(self, gap: int) -> None:
+        """At least the gap since the last answer, and a longer rest after every 10 files."""
+        if self._last_ask is None:
+            left = (self._stored_pause().until - storing.in_ms(storing.now())) / 1000
+            self._rest(min(left, self._rules.rest_s))  # never longer, whatever the clock of the phone says
+            return
+        if self._asked % self._rules.rest_after_files == 0:
+            gap = max(gap, self._rules.rest_s)
+        self._rest(self._last_ask + gap - self._clock())
+
+    def _rest(self, left: float) -> None:
+        if left > 0:
+            self._sleep(left)
+
+    def _pause(self, seconds: int) -> None:
+        log.event("source_blocked", source=market_store.SOURCE, reason="asked to stop")
+        now_ms = storing.in_ms(storing.now())
+
+        def store() -> int:
+            with self._database.write() as conn:
+                market_store.pause(conn, now_ms, now_ms + max(1, seconds) * 1000, refused=True)
+            return 0
+
+        storing.attempt(store)

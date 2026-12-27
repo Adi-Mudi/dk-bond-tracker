@@ -1,0 +1,118 @@
+import 'package:flutter/material.dart';
+
+import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/widgets/isin_tag.dart';
+import 'package:app/features/watchlist/domain/usecases/isin.dart';
+import 'package:app/features/watchlist/presentation/widgets/rating_words.dart';
+
+/// What a message under the facts means, by colour and sign.
+enum MessageTone {
+  danger(AppColor.error, AppColor.errorSoft, Icons.warning_amber_rounded),
+  caution(AppColor.warning, AppColor.warningSoft, Icons.info_outline),
+  good(AppColor.success, AppColor.successSoft, Icons.check),
+  support(AppColor.accent, AppColor.accentSoft, Icons.add),
+  plain(AppColor.slate, AppColor.canvas, null);
+
+  const MessageTone(this.color, this.background, this.sign);
+
+  final Color color;
+  final Color background;
+  final IconData? sign;
+}
+
+class MessageBox extends StatelessWidget {
+  const MessageBox({
+    required this.tone,
+    required this.title,
+    required this.said,
+    this.child,
+    super.key,
+  });
+
+  /// A title and rows of plain text.
+  MessageBox.rows({
+    required this.tone,
+    required this.title,
+    List<String> rows = const [],
+    super.key,
+  }) : said = [title, ...rows].join('. '),
+       child = rows.isEmpty ? null : _Rows(rows, color: tone.color);
+
+  final MessageTone tone;
+  final String title;
+
+  /// The whole box as one text for TalkBack.
+  final String said;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    label: spoken(said),
+    excludeSemantics: true,
+    child: Container(
+      margin: const EdgeInsets.only(top: AppSpace.s),
+      padding: const EdgeInsets.all(AppSpace.s),
+      decoration: BoxDecoration(
+        color: tone.background,
+        border: tone == MessageTone.danger
+            ? Border.all(color: tone.color, width: 2)
+            : tone == MessageTone.plain
+            ? Border.all(color: AppColor.hairline)
+            : Border.all(color: tone.color.withValues(alpha: 0.3)),
+        borderRadius: BorderRadius.circular(AppSpace.s),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpace.xs,
+        children: [
+          SizedBox(
+            width: AppSize.iconSmall,
+            child: tone.sign == null
+                ? null
+                : Icon(tone.sign, size: AppSize.iconSmall, color: tone.color),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpace.xxs,
+              children: [
+                IsinText(
+                  title,
+                  style: AppText.pill.copyWith(
+                    color: tone.color,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                ?child,
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _Rows extends StatelessWidget {
+  const _Rows(this.rows, {required this.color});
+
+  final List<String> rows;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: AppSpace.xxs,
+    children: [
+      for (final row in rows)
+        if (hasIsinForm(row))
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: IsinTag(row),
+          )
+        else
+          IsinText(row, style: AppText.help.copyWith(color: color)),
+    ],
+  );
+}

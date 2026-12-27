@@ -27,4 +27,9 @@ Gives by ISIN: coupon, payment cycle, payment day, start, maturity, listing, kin
   agency counts; on the same day the weaker grade counts. A withdrawn or suspended rating does not count, and it ends
   the older ratings of the same agency on every website.
 - The daily file and the rating list may fail alone: the other one still gives its facts, and the failure is logged.
-- The terms of use of NSE forbid automatic reading. The Developer knows this and ordered it on 2026-12-25.
+- The terms of use of NSE forbid automatic reading and passing the data on. The Developer knows this and ordered it on
+  2026-12-25, and on 2026-12-27 for the daily trading files (FE-D-36). Liquidity and volume are never
+  shared. A coupon, date or rating that NSE gave can be in a bond the owner shares, without naming NSE: the Developer
+  ordered this too, knowing the terms (FE-D-37).
+- The trading files are read one by one after a tap on Fetch or Sync, with the pauses of `source.json`, also after
+  a new start of the app. When NSE refuses, the reading stops and waits as long as NSE says, at most 30 days. Never add other headers, addresses or tricks to get past a refusal.

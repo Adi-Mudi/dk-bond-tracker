@@ -83,9 +83,9 @@ FETCH = 'fetch merge through SyncService: fetch_run + source_snapshot + bond_ins
 # operation descriptions). change_log records POSITION actions only (saved / moved / fieldFilled / limitOverride /
 # paymentRecorded), so it appears only on those operations.
 WRITES = {
-    'createBond': 'issuer_company + bond_instrument + bond_position + watchlist_entry + change_log (saved), one unit of work',
-    'updateBond': 'bond_position (filled fields) + change_log (fieldFilled)',
-    'deleteWatchBond': 'deletes watchlist_entry + its bond_position (its change_log rows go with the position)',
+    'createBond': 'issuer_company + bond_instrument (only when nobody fetched the bond) + bond_position + watchlist_entry + change_log (saved, fieldFilled) + alert (a lowered rating that already stands), one unit of work',
+    'updateBond': 'bond_position (the fields of the owner of this entry; own_values of every watched entry of the bond) + change_log (fieldFilled)',
+    'deleteWatchBond': 'deletes change_log + watchlist_entry + bond_position of the entry; with the last entry of the bond also its facts, ratings, history and alerts through SyncService (DBC-32), one unit of work',
     'moveBond': 'holding + monthly_payment × N (payout schedule) + bond_position + watchlist_entry.moved_at + change_log (moved; limitOverride when acknowledged), one commit; holding / monthly_payment / bond_position written through PortfolioService',
     'removeInvalidBond': 'deletes the invalid candidate row (bond_position / watchlist_entry); a held row is refused (409)',
     'setListingStatus': 'bond_instrument listing status through SyncService (not called by the version 1 app)',
@@ -112,6 +112,8 @@ FETCHES = {'refreshBondFacts', 'refreshWatchlist', 'triggerSync', 'autoFetchSync
 # service-notes.json derives the transaction from the HTTP verb; these four follow what the method really writes
 # (contract checklist batch 5 round 3, OpenCode): the back-end record is locked, so the correction lives here.
 TX_OVERRIDE = {
+    'refreshWatchlist': 'read: the watched bonds; then the request ends and one worker asks for each bond outside a transaction, with one `uow.write` for each bond (DB W4)',
+    'getSyncState': 'none while the engine runs (state in memory); after a start one `uow.read` over fetch_run',
     'oauthCallback': 'write: the token exchange runs first with no transaction open, then one `uow.write` stores the grant (R21; ROLLBACK on any error)',
     'checkUpdates': 'read (R22), then the outside call with no transaction open, then one `uow.write` storing the result (update query to be added, HO-CT-06)',
     'restoreBackup': 'no row transaction: download and checks first, then every connection is closed, the checked copy replaces the empty database file in one atomic rename, and the connections open again',

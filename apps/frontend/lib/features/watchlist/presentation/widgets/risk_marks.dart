@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/utils/formats.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/usecases/bond_risk.dart';
-import 'package:app/features/watchlist/presentation/widgets/fact_words.dart';
+import 'package:app/features/watchlist/domain/usecases/own_risk.dart';
+import 'package:app/features/watchlist/presentation/widgets/message_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/state_pill.dart';
 import 'package:app/l10n/app_localizations.dart';
 
@@ -42,76 +44,93 @@ class RiskNote extends StatelessWidget {
 }
 
 class RiskSummary extends StatelessWidget {
-  const RiskSummary(this.facts, {super.key});
+  const RiskSummary(this.risk, this.facts, {super.key});
 
+  final CountedRisk risk;
   final BondFacts facts;
 
   @override
   Widget build(BuildContext context) {
-    final signs = riskSigns(facts);
+    final signs = risk.signs;
     if (signs.isEmpty) return const SizedBox.shrink();
     final words = AppLocalizations.of(context);
     final worst = signs.firstWhere((s) => s.high, orElse: () => signs.first);
     final names = [
       for (final sign in signs)
         switch (sign) {
+          RiskSign.ended => words.riskEnded,
+          RiskSign.lowered => words.riskLowered,
+          RiskSign.lowCover => words.riskLowCover,
           RiskSign.unrated => words.unrated,
-          RiskSign.lowRating => words.riskRating(facts.rating!),
+          RiskSign.lowRating => words.riskRating(risk.rating!),
           RiskSign.unknownRating => words.ratingUnknown,
           RiskSign.unsecured => words.unsecured,
           RiskSign.atMaturity => words.cycleAtMaturity,
+          RiskSign.earlyEnd => words.earlyEnd,
+          RiskSign.paidLast => words.paidLast,
         },
     ];
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpace.s),
-      child: StatePill(
-        words.riskSummary(signs.length, names.join(', ')),
-        color: worst.color,
-        background: worst.background,
-        mark: RiskIcon(worst),
-      ),
+    final end = risk.end;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: AppSpace.s),
+        StatePill(
+          words.riskSummary(signs.length, names.join(', ')),
+          color: worst.color,
+          background: worst.background,
+          mark: RiskIcon(worst),
+        ),
+        if (end != null)
+          MessageBox.rows(
+            tone: MessageTone.danger,
+            title: words.endedNote(dayWords(end)),
+          ),
+        BuyerNotes(facts),
+      ],
     );
   }
 }
 
-class AgenciesDiffer extends StatelessWidget {
-  const AgenciesDiffer(this.ratings, {super.key});
+/// Two things a buyer must know; only when a website says so (FEAT-249).
+class BuyerNotes extends StatelessWidget {
+  const BuyerNotes(this.facts, {super.key});
 
-  final List<AgencyRating> ratings;
+  final BondFacts facts;
 
   @override
   Widget build(BuildContext context) {
-    if (ratings.isEmpty) return const SizedBox.shrink();
     final words = AppLocalizations.of(context);
-    final named = [
-      for (final one in ratings)
-        '${words.agencyName(one.agency) ?? words.agencyOther} ${one.rating}',
-    ];
-    return Container(
-      margin: const EdgeInsets.only(top: AppSpace.s),
-      padding: const EdgeInsets.all(AppSpace.s),
-      decoration: BoxDecoration(
-        color: AppColor.warningSoft,
-        border: Border.all(color: AppColor.warning.withValues(alpha: 0.3)),
-        borderRadius: BorderRadius.circular(AppSpace.s),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(
-            Icons.info_outline,
-            size: AppSize.iconSmall,
-            color: AppColor.warning,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (words.earlyEndText(facts.earlyEnd) case final text?)
+          MessageBox.rows(
+            tone: MessageTone.caution,
+            title: words.earlyEnd,
+            rows: [text],
           ),
-          const SizedBox(width: AppSpace.xs),
-          Expanded(
-            child: Text(
-              words.agenciesDiffer(named.join(', ')),
-              style: AppText.caption.copyWith(color: AppColor.warning),
-            ),
+        if (words.paidLastText(facts.paidLast) case final text?)
+          MessageBox.rows(
+            tone: MessageTone.caution,
+            title: words.paidLastTitle,
+            rows: [text],
           ),
-        ],
-      ),
+      ],
     );
   }
+}
+
+extension BuyerWords on AppLocalizations {
+  String? earlyEndText(EarlyEnd? early) => switch (early) {
+    null => null,
+    EarlyEnd(:final from?) => earlyEndFrom(dayWords(from)),
+    _ => earlyEndNote,
+  };
+
+  String? paidLastText(PaidLast? kind) => switch (kind) {
+    null => null,
+    PaidLast.subordinated => subordinatedNote,
+    PaidLast.perpetual => perpetualNote,
+  };
 }

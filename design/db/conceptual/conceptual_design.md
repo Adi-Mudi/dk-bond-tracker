@@ -56,7 +56,7 @@ Data category per DAMA: **reference** · **master** · **transaction** · **hist
 - Purpose: the company that issued a bond; anchor of the company rule (BR2) and the company limit (BR9).
 - Identity: one per NSDL issuer code (ISIN characters 4-7, e.g. 601U in INE601U07238).
 - Business attributes: issuer code, company name (may be empty until the first fetch; a failed fetch never blocks Save — AF-02).
-- Retention: permanent.
+- Retention: with its last bond (DBC-32, CR-041).
 
 #### 3.2 Bond Instrument — reference (master data of the instrument)
 - Purpose: the merged, trusted facts for one ISIN, shared by every Watchlist entry and Holding of that ISIN.
@@ -66,7 +66,7 @@ Data category per DAMA: **reference** · **master** · **transaction** · **hist
   liquidity grade, field sources (which website gave each value), last refreshed at.
 - States: listing status {listed, unlisted, unknown}; liquidity grade {liquid, active, thin, no trades}.
 - Rule: read-only for the user; only fetch merges change it (Fetch Run, Logical).
-- Retention: PERMANENT. Never deleted, never cleared at midnight; the refresh updates it in place and each changed value is kept as an Instrument Change.
+- Retention: Only What the Owner Keeps (DBC-32, CR-041). In the Portfolio for good; on the Watchlist until its last entry is removed; only looked up 24 hours. Then it goes with its ratings and history. Until then the refresh updates it in place and each changed value is kept as an Instrument Change.
 
 #### 3.3 Instrument Change — history
 - Purpose: one value of a Bond Instrument that changed at a refresh.
@@ -149,6 +149,8 @@ Verbs read both ways: child *verb* parent / parent *verb* child.
 | R9 | Alert | warns about / is warned by | Bond Instrument | many : 1 | No (fetch alerts name no bond) |
 | R10 | Alert | reminds about / triggers | Holding | many : 1 | No (works before the month's payment row exists; payout month is an Alert attribute) |
 | R11 | Bond Instrument | is issued by / issues | Issuer Company | many : 1 | Yes (issuer code is part of the ISIN) |
+| R12 | Instrument Rating | rates / is rated by | Bond Instrument | many : 1 | Yes (CR-031) |
+| R13 | Instrument Rating | is said by / says | Data Source | many : 1 | No (a rating of the old app names no website) |
 | M:N | Bond Instrument | is supplied by / supplies | Data Source | many : many | note only; Logical resolves as Source Snapshot |
 
 ## 5. Business rules
@@ -190,7 +192,7 @@ Verbs read both ways: child *verb* parent / parent *verb* child.
 
 ## 7a. Design decisions (v0.2.1)
 
-- **Bond Instrument is permanent**; only raw per-source scraped data is cleared at midnight.
+- **Bond Instrument stays while the bond is on the Watchlist or in the Portfolio** (changed 2026-12-26, DBC-32, CR-041; before: permanent); raw per-source scraped data is cleared at midnight.
 - **Payment reminders link to Holding**, not Monthly Payment, so they work before that month's payment row exists and also cover maturity-near reminders; the payout month is an Alert attribute.
 - **Broker is an attribute of Bond Position**, not an entity: it is free text in MVP (WL-C13) with no facts of its own. Promote to a Broker entity when v1.1 suggestion chips or multi-broker compare need a managed list.
 
@@ -218,7 +220,7 @@ Target level of each deferred item (S6-3.15):
 | ⓐ | RESOLVED: one purchase per position; re-buy of the same ISIN is on hold (DBC-10, DBC-H1). | — |
 | ⓑ | RESOLVED: no automatic expiry in MVP; deletion only by the human (DBC-11); approval-based expiry is coming soon (DBC-H2). | — |
 | ⓒ | RESOLVED: schedule rows are generated at Move; the user records each credit once (DBC-16, DBC-25). | — |
-| ⓓ | CONFIRMED 2026-12-09: raw scraped data is cleared at midnight; Bond Instrument is permanent; history lives in Instrument Change. | — |
+| ⓓ | CONFIRMED 2026-12-09: raw scraped data is cleared at midnight; Bond Instrument is permanent; history lives in Instrument Change. Changed 2026-12-26 (DBC-32, CR-041): it stays while the owner keeps the bond. | — |
 
 ## 10. Traceability to the signed contract (`contracts/schemas/`)
 
@@ -277,8 +279,9 @@ Owner of every entity: **Developer (data owner)**. Kind: **main** = stands alone
 | Entity | Purpose (This stores …) | Kind · data category | Identity rule | Lifecycle states | Source requirements |
 |---|---|---|---|---|---|
 | Data Source | This stores one data website that bond facts are fetched from. | lookup · reference | one per website | active / disabled | DBC-13, DBC-15, BR11 |
-| Issuer Company | This stores one company that issues bonds. | main · reference | one per NSDL issuer code | — (permanent) | DBC-01..03, DBC-39 |
-| Bond Instrument | This stores the merged, trusted facts of one bond (ISIN). | main · master | one per ISIN | listing / liquidity values (no lifecycle) | DBC-28, DBC-32 |
+| Issuer Company | This stores one company that issues bonds. | main · reference | one per NSDL issuer code | — (goes with its last bond) | DBC-01..03, DBC-39 |
+| Bond Instrument | This stores the merged, trusted facts of one bond (ISIN). | main · master | one per ISIN | listing / liquidity values; kept while on the Watchlist or in the Portfolio | DBC-28, DBC-32 |
+| Instrument Rating | This stores what one website said about one rating of one bond. | main · master | one per sentence of a website in one unbroken run | said (first to last time) → no longer said; removed only with its bond | DBC-28, DBC-41 |
 | Instrument Change | This stores one change of a bond fact found by a fetch. | main · history | one per changed value | — (append-only) | DBC-28, DBC-41 |
 | Bond Position | This stores the owner's interest in one bond at one broker. | main · master (supertype) | one per save; ≤ 1 bought and unfinished per company (CR-016) | watching → holding → finished | DBC-01, DBC-07, DBC-35 |
 | Watchlist Entry | This stores the considering phase of a position. | main · master (subtype) | one per position | watching → moved / removed | DBC-11, DBC-22 |
@@ -305,6 +308,8 @@ Notation (min..max) is written at each end: how many of the other side one row o
 | R9 | Each Alert may warn about one Bond Instrument. | Each Bond Instrument may be warned about by many Alerts. | 0..N | 0..1 | no (event) | DBC-41 |
 | R10 | Each Alert may remind about one Holding. | Each Holding may trigger many Alerts. | 0..N | 0..1 | no (event) | AL-L6 |
 | R11 | Each Bond Instrument must be issued by exactly one Issuer Company. | Each Issuer Company may issue many Bond Instruments. | 0..N | 1..1 | no (from the ISIN) | DBC-03 |
+| R12 | Each Instrument Rating must rate exactly one Bond Instrument. | Each Bond Instrument may be rated by many Instrument Ratings. | 0..N | 1..1 | no | DBC-41 |
+| R13 | Each Instrument Rating may be said by one Data Source. | Each Data Source may say many Instrument Ratings. | 0..N | 0..1 | yes (the website that said it) | DBC-41 |
 | M:N | Each Bond Instrument may be supplied by many Data Sources. | Each Data Source may supply many Bond Instruments. | 0..N | 0..N | yes (per fetch, 1 day) | DBC-13 |
 
 ### 12.4 Fan-trap and chasm-trap checks (S6-2.12, 2.13)

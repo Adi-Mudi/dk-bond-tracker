@@ -1,3 +1,5 @@
+import 'package:app/core/network/engine.dart';
+
 import 'dart:async';
 
 import 'package:app/core/widgets/app_frame.dart';
@@ -75,6 +77,32 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(FaultPage), findsOneWidget);
+  });
+
+  testWidgets('FEAT237 AC-8 TC42 full storage has its own words', (
+    tester,
+  ) async {
+    var calls = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        child: DkBondAlertApp(
+          startEngine: () async => ++calls == 1
+              ? throw const EngineNotReady('storage_full')
+              : '1.0.0',
+          unlock: (_, {required tapped}) async => true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Phone storage is full — free some space and try again.'),
+      findsOneWidget,
+    );
+    expect(find.text('The app could not start. Tap Try again.'), findsNothing);
+    expect(find.textContaining('Do not uninstall'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppFrame), findsOneWidget);
   });
 
   testWidgets('a failed start can be tried again', (tester) async {

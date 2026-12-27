@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-integration-design",
  "kind": "integration_design",
  "title": "Integration design — DK Bond Tracker",
- "version": "0.6.3+seventeen-websites",
+ "version": "0.6.4-dev.3+sixteen-other-sources",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -257,7 +257,7 @@
   {
    "id": "HO-INT-03",
    "to": "Developer (before the gateways are written)",
-   "item": "Record for each of the 17 sources: allowed use, caching and attribution from its terms of use and robots.txt (CDSL already recorded); a source whose terms forbid automated access is retired (outline S8-L1-1.11). Also read each source's machine-readable text-and-data-mining opt-out (EU DSM Art. 4) and record it.",
+   "item": "Record for each of the 17 sources: allowed use, caching and attribution from its terms of use and robots.txt (CDSL already recorded); a source whose terms forbid automated access is retired (outline S8-L1-1.11). Also read each source's machine-readable text-and-data-mining opt-out (EU DSM Art. 4) and record it. NSE, recorded 2026-12-27: its terms forbid automatic collection and passing the data on; the Developer keeps it and ordered the download of its daily trading files without permission (FE-D-36), so NSE is not retired. A fact that NSE gave can be in a shared bond, without naming NSE, by order of the Developer (FE-D-37); liquidity and volume are not shared.",
    "status": "open",
    "raised": "2026-12-17"
   }
@@ -275,7 +275,7 @@
    "auth_flow": "sources and GitHub: anonymous. Google: authorization code + PKCE (S256), public client, scope gmail.send, and drive.appdata as a separate grant when the owner turns the backup on; access token ≈ 1 h kept in memory, refresh token in the Keystore (SEC-11), refreshed on expiry (auth-detail S7-L2-4.1 access token lifetime; S7-L2-4.2 refresh rotation), revoked by disconnectGmail (S7-L2-4.4).",
    "data_mapping": "field rules exist per source: selectors per field with fallbacks (S8-L5-10.2, 10.3), field cleaners and units (S8-L5-10.4: Indian grouping, rupees → integer paise *_minor, percentages → decimals, ISO dates), validation (S8-L5-11.1), merge order and provenance (DS-03, DS-06); a single per-seam table \"provider field → internal column, type, unit, transform, unmapped fields\" is not written yet — HO-INT-02.",
    "limits": "per vendor row quota (sources: none published — our token bucket 30 / min / source, DS-05; Gmail per-user send quota; GitHub 60 unauthenticated calls / hour) + payload caps S8-L2-3.13 (2 MB, 25 MB bulk) + page cap S8-L2-3.14. Expected peak: a user lookup ≤ 17 source calls (+ ≤ 22 retries); the midnight sync: the bulk catalogs (BSE, NSE) and the RSS feeds (RBI, SEBI) once per sync, the per-ISIN sources ≤ 1 call per held / watched bond inside the 30 / min bucket; Gmail ≤ a few sends a day (local warning above 50, S8-L6-14.6); GitHub 1 call a day.",
-   "terms_of_use": "recorded so far: CDSL robots.txt allows (vendor row version_pin); retirement trigger \"terms forbid automated access\" (outline S8-L1-1.11); public facts are used for the owner's own records only, not redistributed, with the source shown on every fact (DS-06 provenance). Not yet recorded for the other 10 sources: allowed use, caching and attribution from each site's terms / robots.txt — HO-INT-03."
+   "terms_of_use": "recorded so far: CDSL robots.txt allows (vendor row version_pin); retirement trigger \"terms forbid automated access\" (outline S8-L1-1.11); public facts are used for the owner's own records, with the source shown on every fact inside the app (DS-06 provenance); the owner can share the facts of one watched bond by a tap, without naming the source (FE-D-37); liquidity and volume are not shared. Not yet recorded in full for the other 16 sources: allowed use, caching and attribution from each site's terms / robots.txt — HO-INT-03. Looked at on 2026-12-25 (vendor rows, docs_access): Bond Central has no terms and no robots.txt; the terms of India Bonds, Grip and EZBond forbid robots or scraping, their robots.txt allows the pages; the terms of GoldenPi could not be read; India Bonds, Grip, EZBond and GoldenPi are used by order of the Developer. NSE: its terms forbid automatic collection and passing the data on; used by order of the Developer (FE-D-36, 2026-12-27). A coupon, date or rating that NSE gave can be in a shared bond; the Developer knows what the terms say (FE-D-37, 2026-12-27)."
   },
   "failure": {
    "downtime_mode": "design/backend/integrations/integration-detail.json S8-L2-3.8 per vendor: sources → last-known data shown with its fetched date (DS-06) and a 502 fetchFailed with Retry; Google → alert stays in the app, feedback waits in the outbox, connect / test e-mail 502; GitHub → check skipped, About keeps the last result.",
@@ -317,7 +317,7 @@
    "defensive_parsing": "design/backend/integrations/integration-detail.json S8-L5-10.1–10.5 (fetch and parse separated, selectors by key / label, fallback per field, cleaners, parser tests on fixtures) + S8-L5-11.1 (schema check per record) + S8-L2-3.16 (no eval, plain-text rendering).",
    "quarantine_rerun": "design/backend/integrations/integration-detail.json S8-L5-11.1 (adapted quarantine: source_snapshot row with fetch_outcome error and reason), S8-L5-12.5 (raw failure body kept for inspection), S8-L5-11.3 (natural-key upsert — a re-run duplicates nothing), S8-L5-9.3 (resume after crash).",
    "allow_list_retention": "allow-list: the 13 hosts in design/backend/integrations/integration-detail.json S8-L2-3.17, each source row with its legal basis (contracts/third_party_contract.json vendor row legal_basis). Raw pages: successful pages are not stored (design/backend/integrations/integration-detail.json S8-L5-12.6); a failed page body is kept in the private debug folder, last 10 files, deleted after 7 days (S8-L5-12.5); merged facts kept with provenance (S8-L5-11.4).",
-   "tdm_opt_out": "not yet checked: machine-readable text-and-data-mining opt-outs (EU DSM Art. 4 reservations, e.g. TDMRep / robots directives) are to be read for each source with its terms — HO-INT-03 (extended). The app collects for the owner's private use in India, not for model training or redistribution.",
+   "tdm_opt_out": "not yet checked: machine-readable text-and-data-mining opt-outs (EU DSM Art. 4 reservations, e.g. TDMRep / robots directives) are to be read for each source with its terms — HO-INT-03 (extended). The app collects for the owner's private use in India, not for model training; the owner can share the facts of one bond by a tap (FE-D-37).",
    "personal_data": "collected pages are public bond, rating and regulator pages; rating rationales can name company officers. Filtered at collection: only the typed fields of the gateway records are kept (ISIN, issuer, coupon, maturity, rating, agency, dates — design/backend/integrations/integration-detail.json S8-L2-3.6); free text and names are not stored; failure bodies (S8-L5-12.5) are deleted after 7 days.",
    "collection_applies": "web collection exists (17 sources), so the collection group is applied, not marked n/a."
   },

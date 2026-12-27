@@ -195,10 +195,10 @@ def test_FEAT009_two_first_lookups_load_the_websites_once(monkeypatch):
     def load(self):
         loads.append(1)
         time.sleep(0.1)
-        return SimpleNamespace(look_up=lambda isin: isin)
+        return SimpleNamespace(look_up=lambda isin, trigger: isin)
 
     monkeypatch.setattr(engine_app.Websites, "_load", load)
-    websites, found = engine_app.Websites(None), []
+    websites, found = engine_app.Websites(None, None), []
     asks = [threading.Thread(target=lambda: found.append(websites.look_up(MONTHLY))) for _ in range(4)]
     for one in asks:
         one.start()

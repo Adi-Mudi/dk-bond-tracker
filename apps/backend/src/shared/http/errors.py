@@ -7,7 +7,7 @@ from flask import Flask, Response, g, request
 from werkzeug.exceptions import HTTPException, MethodNotAllowed
 
 from backend.src.shared import logging as log
-from backend.src.shared.errors import AppError, RateLimited
+from backend.src.shared.errors import AppError, RateLimited, Refused
 
 TYPE = "https://dk-bond-tracker.local/problems/"
 INTERNAL = (
@@ -62,6 +62,8 @@ def problem(code: str, status: int, title: str, detail: str, errors: list[dict[s
 def answer(error: Exception) -> Response:
     if isinstance(error, AppError):
         r = problem(error.code, error.status, error.title, error.detail, error.errors)
+        if isinstance(error, Refused):
+            r.set_data(json.dumps({**json.loads(r.get_data()), "refusal": error.refusal}))
         if isinstance(error, RateLimited):
             r.headers["Retry-After"] = str(error.retry_after)
             r.headers["RateLimit-Policy"] = '"websites";q=30;w=60'

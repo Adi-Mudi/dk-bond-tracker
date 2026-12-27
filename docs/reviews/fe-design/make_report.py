@@ -45,7 +45,8 @@ def block(kind, title, lead):
     return f'<h2>{title} <span class="n">{len(g)}</span></h2><p class="lead">{lead}</p>' + "".join(card(x) for x in g) if g else ""
 
 
-n = {k: sum(x["type"] == k for x in items) for k in ("screen", "document", "build")}
+n = {k: sum(x["type"] == k for x in items) for k in ("screen", "design", "document", "build")}
+assert sum(n.values()) == len(items), "a point has a type that the report does not show"
 open_ = [x["id"] for x in items if x["type"] != "build" and not x.get("decision")]
 mis = sum(x.get("kind") == "misleading" for x in items)
 page = f"""<!doctype html>
@@ -55,7 +56,7 @@ page = f"""<!doctype html>
 *{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}
 main{{max-width:900px;margin:0 auto;padding:28px 16px 60px}}h1{{font-size:26px;margin:0 0 6px}}h2{{font-size:20px;margin:36px 0 4px}}h3{{font-size:17px;margin:0 0 6px}}
 .lead{{color:var(--mute);margin:0 0 14px}}.n{{font-size:13px;background:var(--teal);color:#fff;border-radius:99px;padding:2px 9px;vertical-align:middle}}
-.tiles{{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}}.tiles div,article,.box{{background:var(--card);border:1px solid var(--line);border-radius:12px}}
+.tiles{{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:18px 0}}.tiles div,article,.box{{background:var(--card);border:1px solid var(--line);border-radius:12px}}
 .tiles div{{padding:12px 14px}}.tiles b{{display:block;font-size:24px}}.tiles span{{color:var(--mute);font-size:13px}}
 article{{padding:16px 18px;margin:0 0 14px}}.box{{padding:14px 18px;margin:14px 0}}.id{{color:var(--teal);font-weight:700}}
 .tags{{margin:0 0 8px}}.tags:empty{{display:none}}.tag{{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 9px;margin:0 6px 4px 0;color:var(--mute)}}
@@ -72,11 +73,12 @@ article.done,article.build{{opacity:.5;background:#f6f8fa}}article.done:hover,ar
 <p class="lead">DK Bond Tracker · {e(d["date"])} · for the Developer to go through before implementation</p>
 <div class="box"><b>You verified the front-end design yourself, and it is good.</b> Nothing in it has been changed and nothing will be without your decision.
 This report only lists places where something does not match, is missing, or could mislead the person who builds the app.</div>
-<div class="tiles"><div><b>{n["screen"]}</b><span>about the screens</span></div><div><b>{n["document"]}</b><span>about the texts beside them, {mis} misleading</span></div>
+<div class="tiles"><div><b>{n["screen"]}</b><span>about the screens</span></div><div><b>{n["design"]}</b><span>decided while trying the app</span></div><div><b>{n["document"]}</b><span>about the texts beside them, {mis} misleading</span></div>
 <div><b>{n["build"]}</b><span>only for the builder</span></div><div><b>{done} of 13</b><span>parts checked</span></div></div>
 <div class="box"><b>How to read this page:</b> the points you already confirmed are dimmed and marked <span class="badge ok">✓ Confirmed</span> ({sum(x.get("status") == "decided" for x in items)}); notes only for the builder are dimmed too <span class="badge">No decision needed</span> ({sum(x["type"] == "build" and not x.get("decision") for x in items)}). Points marked <span class="badge ask">Your answer needed</span> ({len([x for x in items if x["type"] != "build" and not x.get("decision")])}) and <span class="badge wait">On hold / Waiting / Blocker / Before implementation</span> ({sum(x.get("status") in ("waiting", "blocker", "on hold", "before implementation") for x in items)}) are shown normally.</div>
 <p class="lead">The report grows until all 13 parts are checked. <b>Still waiting for your answer: {", ".join(f'<a href="#{i}">{i}</a>' for i in open_)}.</b></p>
 {block("screen", "About the screens", "These would change something you see. Nothing is changed without you.")}
+{block("design", "Decided while trying the app", "The Developer decided these after the design was locked. The locked boards stay as they are.")}
 {block("document", "About the texts beside the screens", "The screens stay exactly as they are. These are missing, out-of-date or contradicting texts.")}
 {block("build", "Only for the builder", "The look does not change. These are rules for building it correctly.")}
 <h2>Looked at, and not a problem</h2><div class="box"><ul>{"".join(f"<li>{e(x)}</li>" for x in d["checked_and_not_a_problem"])}</ul></div>

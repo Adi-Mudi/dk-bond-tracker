@@ -106,6 +106,12 @@ abstract class AppLocalizations {
   /// **'The app could not start. Tap Try again.'**
   String get faultMessage;
 
+  /// Fault page: too little free space to bring the saved data up to date
+  ///
+  /// In en, this message translates to:
+  /// **'Phone storage is full — free some space and try again.'**
+  String get faultStorage;
+
   /// Button of the fault page and of the red strip
   ///
   /// In en, this message translates to:
@@ -190,11 +196,17 @@ abstract class AppLocalizations {
   /// **'About'**
   String get pageAbout;
 
-  /// Read aloud: the grey sync button before the first sync
+  /// Read aloud: the grey sync button while no bond is saved
   ///
   /// In en, this message translates to:
   /// **'Sync, nothing to update yet'**
   String get syncNothing;
+
+  /// Read aloud: the grey sync button before the first sync, when bonds are saved
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now, not updated yet'**
+  String get syncFirst;
 
   /// Read aloud: the turning sync button
   ///
@@ -321,12 +333,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'COMING SOON'**
   String get comingSoon;
-
-  /// Ledger page until the list is built
-  ///
-  /// In en, this message translates to:
-  /// **'Your watched bonds will appear here.'**
-  String get ledgerSoon;
 
   /// Read aloud: the cross of a sheet
   ///
@@ -520,6 +526,12 @@ abstract class AppLocalizations {
   /// **'Checking'**
   String get lookupChecking;
 
+  /// Under Found: the labels of the boxes whose fact comes from an earlier Fetch; the Developer chose the words (FE-D-23); grey, never a warning
+  ///
+  /// In en, this message translates to:
+  /// **'Bond website down. This is old data: {names}.'**
+  String olderFacts(String names);
+
   /// Lookup state
   ///
   /// In en, this message translates to:
@@ -556,10 +568,16 @@ abstract class AppLocalizations {
   /// **'No answer'**
   String get lookupNoAnswer;
 
-  /// Red strip: no bond website answered
+  /// Red strip while Fetch counts down: no bond website answered
   ///
   /// In en, this message translates to:
-  /// **'Bond websites did not answer. Wait a minute.'**
+  /// **'{seconds, plural, =1{Bond websites down. Tap Fetch again in 1 second.} other{Bond websites down. Tap Fetch again in {seconds} seconds.}}'**
+  String noAnswerWait(int seconds);
+
+  /// Red strip when the countdown is over: no bond website answered
+  ///
+  /// In en, this message translates to:
+  /// **'Bond websites down. Tap Fetch again.'**
   String get noAnswerMessage;
 
   /// Lookup state
@@ -579,12 +597,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A. IDENTITY'**
   String get groupIdentity;
-
-  /// Add form: tag of group A
-  ///
-  /// In en, this message translates to:
-  /// **'Fetched facts'**
-  String get groupIdentityTag;
 
   /// Add form: group title
   ///
@@ -745,7 +757,7 @@ abstract class AppLocalizations {
   /// In place of an amount of the owner while Hide amounts is on
   ///
   /// In en, this message translates to:
-  /// **'₹ ••••'**
+  /// **'••••'**
   String get amountDots;
 
   /// What a screen reader says in place of a hidden amount
@@ -811,7 +823,7 @@ abstract class AppLocalizations {
   /// Fact
   ///
   /// In en, this message translates to:
-  /// **'Secured bond'**
+  /// **'Security'**
   String get factSecured;
 
   /// Switched-off field, COMING SOON
@@ -832,12 +844,6 @@ abstract class AppLocalizations {
   /// **'Later, the app will check if this company ever missed a payment on any of its bonds.'**
   String get defaultHistoryHelp;
 
-  /// Under Secured bond
-  ///
-  /// In en, this message translates to:
-  /// **'Backed by assets of the issuer, which are used first to repay these bondholders.'**
-  String get securedHelp;
-
   /// Rating of a bond that no agency rates
   ///
   /// In en, this message translates to:
@@ -850,11 +856,329 @@ abstract class AppLocalizations {
   /// **'No agency has rated this bond. Treat it as high risk.'**
   String get unratedNote;
 
-  /// Under Rating, when agencies give one bond different ratings
+  /// Title of the red box under Rating
   ///
   /// In en, this message translates to:
-  /// **'Agencies differ: {ratings}'**
-  String agenciesDiffer(String ratings);
+  /// **'Danger: {what}'**
+  String ratingDanger(String what);
+
+  /// An agency lowered its rating
+  ///
+  /// In en, this message translates to:
+  /// **'{agency} lowered it'**
+  String agencyLowered(String agency);
+
+  /// As agencyLowered, when the rating before is not known
+  ///
+  /// In en, this message translates to:
+  /// **'{agency} lowered it to {rating}'**
+  String agencyLoweredTo(String agency, String rating);
+
+  /// The rating is lower than the first one
+  ///
+  /// In en, this message translates to:
+  /// **'{agency} below first rating'**
+  String agencyBelowFirst(String agency);
+
+  /// The rating is lower than the first one that is known
+  ///
+  /// In en, this message translates to:
+  /// **'{agency} below first known rating'**
+  String agencyBelowKnown(String agency);
+
+  /// An agency raised its rating
+  ///
+  /// In en, this message translates to:
+  /// **'{agency} raised it'**
+  String agencyRaised(String agency);
+
+  /// As agencyRaised, when the rating before is not known
+  ///
+  /// In en, this message translates to:
+  /// **'{agency} raised it to {rating}'**
+  String agencyRaisedTo(String agency, String rating);
+
+  /// Two or more agencies are in the red box
+  ///
+  /// In en, this message translates to:
+  /// **'{count} agencies lowered it'**
+  String agenciesLowered(int count);
+
+  /// As agenciesLowered, when none of them lowered it lately
+  ///
+  /// In en, this message translates to:
+  /// **'{count} agencies below first rating'**
+  String agenciesBelowFirst(int count);
+
+  /// Two or more agencies raised their rating
+  ///
+  /// In en, this message translates to:
+  /// **'{count} agencies raised it'**
+  String agenciesRaised(int count);
+
+  /// A change of a rating
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String ratingStep(String from, String to);
+
+  /// A lowering in the row of an agency, when the rating before is not known
+  ///
+  /// In en, this message translates to:
+  /// **'lowered to {rating}'**
+  String ratingStepTo(String rating);
+
+  /// A raise in the row of an agency, when the rating before is not known
+  ///
+  /// In en, this message translates to:
+  /// **'raised to {rating}'**
+  String ratingStepUp(String rating);
+
+  /// A rating or a change with its month and year
+  ///
+  /// In en, this message translates to:
+  /// **'{what} in {month}'**
+  String ratingIn(String what, String month);
+
+  /// A rating or a change without a day
+  ///
+  /// In en, this message translates to:
+  /// **'{what}, date not known'**
+  String ratingNoDate(String what);
+
+  /// The month of a change, alone in its row
+  ///
+  /// In en, this message translates to:
+  /// **'In {month}'**
+  String changeIn(String month);
+
+  /// In the row of an agency: its first rating and the month of it
+  ///
+  /// In en, this message translates to:
+  /// **'below {rating} of {month}'**
+  String belowRating(String rating, String month);
+
+  /// As belowRating, without a day
+  ///
+  /// In en, this message translates to:
+  /// **'below {rating}, date not known'**
+  String belowRatingNoDate(String rating);
+
+  /// A row that starts with the agency
+  ///
+  /// In en, this message translates to:
+  /// **'{agency}: {what}'**
+  String ofAgency(String agency, String what);
+
+  /// The first rating of the bond
+  ///
+  /// In en, this message translates to:
+  /// **'First rating: {what}'**
+  String firstRatingWas(String what);
+
+  /// The oldest rating that is known
+  ///
+  /// In en, this message translates to:
+  /// **'First known: {what}'**
+  String firstKnownWas(String what);
+
+  /// Early warning
+  ///
+  /// In en, this message translates to:
+  /// **'{agency} watches this rating, it may be lowered'**
+  String agencyWatches(String agency);
+
+  /// Title of the list of ratings, when they differ
+  ///
+  /// In en, this message translates to:
+  /// **'Agencies differ'**
+  String get agenciesDiffer;
+
+  /// Title of the list of ratings, when they agree
+  ///
+  /// In en, this message translates to:
+  /// **'All ratings'**
+  String get allRatings;
+
+  /// Under the list of ratings
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{and 1 more agency} other{and {count} more agencies}}'**
+  String moreAgencies(int count);
+
+  /// In place of month and year
+  ///
+  /// In en, this message translates to:
+  /// **'Date not known'**
+  String get dateNotKnown;
+
+  /// Title of the box for a rating with (CE)
+  ///
+  /// In en, this message translates to:
+  /// **'Extra support (CE)'**
+  String get extraSupport;
+
+  /// Under Extra support (CE)
+  ///
+  /// In en, this message translates to:
+  /// **'A guarantee or similar support makes this rating higher.'**
+  String get extraSupportNote;
+
+  /// Row under the ratings and title of its window
+  ///
+  /// In en, this message translates to:
+  /// **'Rating history'**
+  String get ratingHistory;
+
+  /// Opens a window with details
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get more;
+
+  /// Read aloud: More beside Rating history
+  ///
+  /// In en, this message translates to:
+  /// **'More about the rating history'**
+  String get moreRatingHistory;
+
+  /// Read aloud: More under Security
+  ///
+  /// In en, this message translates to:
+  /// **'More. How is it secured?'**
+  String get moreSecurity;
+
+  /// In the window Rating history
+  ///
+  /// In en, this message translates to:
+  /// **'Lowered'**
+  String get changeLowered;
+
+  /// In the window Rating history
+  ///
+  /// In en, this message translates to:
+  /// **'Raised'**
+  String get changeRaised;
+
+  /// In the window Rating history
+  ///
+  /// In en, this message translates to:
+  /// **'First rating'**
+  String get changeFirstRating;
+
+  /// In the window Rating history
+  ///
+  /// In en, this message translates to:
+  /// **'First known'**
+  String get changeFirstKnown;
+
+  /// In the window Rating history
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn'**
+  String get changeWithdrawn;
+
+  /// In the window Rating history: the same rating after a withdrawal
+  ///
+  /// In en, this message translates to:
+  /// **'Rated again'**
+  String get changeRatedAgain;
+
+  /// Read aloud in place of the line of a withdrawn rating
+  ///
+  /// In en, this message translates to:
+  /// **'no rating'**
+  String get noRating;
+
+  /// Value of the box Security
+  ///
+  /// In en, this message translates to:
+  /// **'Secured'**
+  String get secured;
+
+  /// Tag in the box Security
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% covered'**
+  String covered(String percent);
+
+  /// Tag in the box Security
+  ///
+  /// In en, this message translates to:
+  /// **'Cover not known'**
+  String get coverNotKnown;
+
+  /// Under Security
+  ///
+  /// In en, this message translates to:
+  /// **'Assets cover {percent}% of principal.'**
+  String coverPrincipal(String percent);
+
+  /// Under Security
+  ///
+  /// In en, this message translates to:
+  /// **'Assets cover {percent}% of principal and interest.'**
+  String coverPrincipalAndInterest(String percent);
+
+  /// Under Security, when only the text of the website is known
+  ///
+  /// In en, this message translates to:
+  /// **'Asset cover not known.'**
+  String get coverNoPercent;
+
+  /// Under Security
+  ///
+  /// In en, this message translates to:
+  /// **'Asset details not known.'**
+  String get coverNothing;
+
+  /// Title of the window of Security
+  ///
+  /// In en, this message translates to:
+  /// **'How is it secured?'**
+  String get howSecured;
+
+  /// In the window of Security
+  ///
+  /// In en, this message translates to:
+  /// **'The company pledged assets for this bond. If it cannot pay, these assets can be sold to pay you back.'**
+  String get howSecuredText;
+
+  /// In the window of Security, before the text
+  ///
+  /// In en, this message translates to:
+  /// **'Text of the website:'**
+  String get websiteText;
+
+  /// Maturity Date of a bond that never ends
+  ///
+  /// In en, this message translates to:
+  /// **'No end date'**
+  String get noEndDate;
+
+  /// Under the risk signs
+  ///
+  /// In en, this message translates to:
+  /// **'This bond already ended on {date}. You cannot buy it any more.'**
+  String endedNote(String date);
+
+  /// Name in the line of risk signs
+  ///
+  /// In en, this message translates to:
+  /// **'Already ended'**
+  String get riskEnded;
+
+  /// Name in the line of risk signs
+  ///
+  /// In en, this message translates to:
+  /// **'Rating lowered'**
+  String get riskLowered;
+
+  /// Name in the line of risk signs
+  ///
+  /// In en, this message translates to:
+  /// **'Low asset cover'**
+  String get riskLowCover;
 
   /// Rating agency of an unrated bond
   ///
@@ -880,7 +1204,7 @@ abstract class AppLocalizations {
   /// **'High risk: you may not get your money back.'**
   String get lowRatingNote;
 
-  /// In place of Secured bond, when the bond is not secured
+  /// Value of the box Security, when the bond is not secured
   ///
   /// In en, this message translates to:
   /// **'Unsecured'**
@@ -1057,8 +1381,1298 @@ abstract class AppLocalizations {
   /// Rating agency
   ///
   /// In en, this message translates to:
-  /// **'Other'**
+  /// **'Another agency'**
   String get agencyOther;
+
+  /// Read aloud: the pencil of a box
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {name}'**
+  String editFact(String name);
+
+  /// Read aloud: the box holds a value of the owner
+  ///
+  /// In en, this message translates to:
+  /// **'your value'**
+  String get yourValue;
+
+  /// Read aloud: the box holds a value of a website
+  ///
+  /// In en, this message translates to:
+  /// **'from the website'**
+  String get fromWebsite;
+
+  /// Under a box with an own value
+  ///
+  /// In en, this message translates to:
+  /// **'Website: {value}'**
+  String websiteSays(String value);
+
+  /// Under a box with an own value
+  ///
+  /// In en, this message translates to:
+  /// **'Website: nothing found'**
+  String get websiteNothing;
+
+  /// Brings the value of the website back
+  ///
+  /// In en, this message translates to:
+  /// **'Use it'**
+  String get useIt;
+
+  /// Read aloud: the button Use it
+  ///
+  /// In en, this message translates to:
+  /// **'Use the website\'s value for {name}'**
+  String useWebsite(String name);
+
+  /// Under Rating
+  ///
+  /// In en, this message translates to:
+  /// **'You typed a better rating. The app still warns you by the website rating: {rating}.'**
+  String betterRating(String rating);
+
+  /// Under Rating
+  ///
+  /// In en, this message translates to:
+  /// **'No website confirms this rating.'**
+  String get noWebsiteRating;
+
+  /// Under Interest Credit Day
+  ///
+  /// In en, this message translates to:
+  /// **'This bond pays at maturity. Change the Payout Cycle first.'**
+  String get atMaturityClosed;
+
+  /// Wrong own company name
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most 120 characters.'**
+  String get companyTooLong;
+
+  /// Wrong own coupon
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from 0 to 100, for example 8.34.'**
+  String get couponWrong;
+
+  /// Wrong own face value
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount from ₹0.01 to ₹1,00,00,00,000.'**
+  String get faceValueWrong;
+
+  /// Wrong own credit day
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a day from 1 to 31.'**
+  String get creditDayWrong;
+
+  /// Add form: field
+  ///
+  /// In en, this message translates to:
+  /// **'Source Note'**
+  String get sourceNote;
+
+  /// Add form: hint
+  ///
+  /// In en, this message translates to:
+  /// **'Where you found this bond'**
+  String get sourceNoteHint;
+
+  /// Add form: message
+  ///
+  /// In en, this message translates to:
+  /// **'Source Note: use at most 200 characters.'**
+  String get sourceNoteTooLong;
+
+  /// Add form: button
+  ///
+  /// In en, this message translates to:
+  /// **'Save to Watchlist'**
+  String get saveToWatchlist;
+
+  /// Edit target: button
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get saveChanges;
+
+  /// Add form: button
+  ///
+  /// In en, this message translates to:
+  /// **'I already bought this bond'**
+  String get alreadyBought;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// Add form: Save before a Fetch
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an ISIN and tap Fetch first.'**
+  String get fetchFirst;
+
+  /// Save refused
+  ///
+  /// In en, this message translates to:
+  /// **'{isin} already in watchlist (Broker: {broker})'**
+  String refusedSame(String isin, String broker);
+
+  /// Save refused
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another broker, or change the saved bond.'**
+  String get refusedSameHelp;
+
+  /// Save refused
+  ///
+  /// In en, this message translates to:
+  /// **'You already watch another bond of this company'**
+  String get refusedCompany;
+
+  /// Save refused
+  ///
+  /// In en, this message translates to:
+  /// **'{bond}. Remove it first, or add a bond of another company.'**
+  String refusedCompanyHelp(String bond);
+
+  /// Save changes refused
+  ///
+  /// In en, this message translates to:
+  /// **'This bond was changed or removed meanwhile'**
+  String get changedMeanwhile;
+
+  /// Save changes refused
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Cancel and open it again.'**
+  String get changedMeanwhileHelp;
+
+  /// Save failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the bond'**
+  String get saveFailed;
+
+  /// Save failed
+  ///
+  /// In en, this message translates to:
+  /// **'Your typed values are still here.'**
+  String get saveFailedHelp;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get dismiss;
+
+  /// Ledger after Save
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to Watchlist'**
+  String get saved;
+
+  /// Wait before Save, orange
+  ///
+  /// In en, this message translates to:
+  /// **'Riskier bond: {rating}'**
+  String riskierBond(String rating);
+
+  /// Wait before Save, red
+  ///
+  /// In en, this message translates to:
+  /// **'High risk bond: {rating}'**
+  String highRiskBond(String rating);
+
+  /// Wait before Save, red
+  ///
+  /// In en, this message translates to:
+  /// **'High risk bond: rating not known'**
+  String get highRiskUnknown;
+
+  /// Wait before Save
+  ///
+  /// In en, this message translates to:
+  /// **'Rating {rating} · {agency}'**
+  String ratingBy(String rating, String agency);
+
+  /// Wait before Save
+  ///
+  /// In en, this message translates to:
+  /// **'No agency has rated this bond'**
+  String get noAgencyRated;
+
+  /// Wait before Save
+  ///
+  /// In en, this message translates to:
+  /// **'Rating not known'**
+  String get ratingNotKnown;
+
+  /// Wait before Save
+  ///
+  /// In en, this message translates to:
+  /// **'{rating} is riskier than A. In bad times the company may have trouble paying you.'**
+  String riskierWhy(String rating);
+
+  /// Wait before Save
+  ///
+  /// In en, this message translates to:
+  /// **'Treat it as high risk.'**
+  String get treatAsHigh;
+
+  /// Wait before Save
+  ///
+  /// In en, this message translates to:
+  /// **'No website told the rating. Treat it as high risk.'**
+  String get noWebsiteTold;
+
+  /// Wait before Save
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, =1{Save anyway in 1 second} other{Save anyway in {seconds} seconds}}'**
+  String saveAnywayIn(int seconds);
+
+  /// Save button after Go back
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, =1{Save to Watchlist in 1 second} other{Save to Watchlist in {seconds} seconds}}'**
+  String saveIn(int seconds);
+
+  /// Wait before Save, time over
+  ///
+  /// In en, this message translates to:
+  /// **'I understand, save anyway'**
+  String get understand;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get goBack;
+
+  /// Ledger: number
+  ///
+  /// In en, this message translates to:
+  /// **'WATCHING'**
+  String get statWatching;
+
+  /// Ledger: number
+  ///
+  /// In en, this message translates to:
+  /// **'ALERTS'**
+  String get statAlerts;
+
+  /// Ledger: beside the number
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{nothing yet} =1{bond} other{bonds}}'**
+  String bondsWatched(int count);
+
+  /// Ledger: beside the number
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{all clear} =1{rating lowered} other{ratings lowered}}'**
+  String ratingsLowered(int count);
+
+  /// Tag of the red card
+  ///
+  /// In en, this message translates to:
+  /// **'Critical'**
+  String get critical;
+
+  /// Red card: button
+  ///
+  /// In en, this message translates to:
+  /// **'See details'**
+  String get seeDetails;
+
+  /// Tag of a company
+  ///
+  /// In en, this message translates to:
+  /// **'Danger'**
+  String get tierDanger;
+
+  /// Tag of a company
+  ///
+  /// In en, this message translates to:
+  /// **'Maturing'**
+  String get tierMaturing;
+
+  /// Tag of a company
+  ///
+  /// In en, this message translates to:
+  /// **'Watching'**
+  String get tierWatching;
+
+  /// Tag of a company
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get tierMatured;
+
+  /// Company card
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 broker} other{{count} brokers}}'**
+  String brokers(int count);
+
+  /// Company card
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Ends today} =1{Ends in 1 day} other{Ends in {days} days}}'**
+  String endsIn(int days);
+
+  /// Row of a bond
+  ///
+  /// In en, this message translates to:
+  /// **'No broker'**
+  String get noBroker;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get details;
+
+  /// Read aloud: the button Details
+  ///
+  /// In en, this message translates to:
+  /// **'Details of {isin}, {broker}'**
+  String detailsOf(String isin, String broker);
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Move to Portfolio'**
+  String get moveToPortfolio;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Browse NSDL Depository List'**
+  String get browseNsdl;
+
+  /// Empty ledger
+  ///
+  /// In en, this message translates to:
+  /// **'No bonds in your watchlist yet'**
+  String get emptyTitle;
+
+  /// Empty ledger
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + and enter an ISIN to add your first bond.'**
+  String get emptyText;
+
+  /// Empty ledger: button
+  ///
+  /// In en, this message translates to:
+  /// **'+ Add first bond'**
+  String get addFirstBond;
+
+  /// Read aloud: grey cards
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your bonds'**
+  String get loading;
+
+  /// Ledger: error
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your watchlist'**
+  String get loadFailed;
+
+  /// Ledger: error
+  ///
+  /// In en, this message translates to:
+  /// **'Your bonds are safe on this phone.'**
+  String get loadFailedHelp;
+
+  /// Details: error
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this bond'**
+  String get bondFailed;
+
+  /// Ledger: button
+  ///
+  /// In en, this message translates to:
+  /// **'Load More'**
+  String get loadMore;
+
+  /// Ledger: button
+  ///
+  /// In en, this message translates to:
+  /// **'TOP'**
+  String get top;
+
+  /// Read aloud: the button TOP
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the top'**
+  String get backToTop;
+
+  /// Watchlist: tab
+  ///
+  /// In en, this message translates to:
+  /// **'LEDGER {count}'**
+  String tabLedgerCount(int count);
+
+  /// Ledger: Sync too early
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, =1{Synced just now. Tap Sync again in 1 second.} other{Synced just now. Tap Sync again in {seconds} seconds.}}'**
+  String syncWait(int seconds);
+
+  /// Ledger: Sync failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sync your watchlist'**
+  String get syncProblem;
+
+  /// Ledger: Sync failed
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. You see the bonds saved on this phone.'**
+  String get syncOffline;
+
+  /// Ledger: Sync failed
+  ///
+  /// In en, this message translates to:
+  /// **'Bond websites down. You see the bonds saved on this phone.'**
+  String get syncNoAnswer;
+
+  /// Dark line after a tap on the copy sign
+  ///
+  /// In en, this message translates to:
+  /// **'ISIN copied: {isin}'**
+  String isinCopied(String isin);
+
+  /// Read aloud: the copy sign
+  ///
+  /// In en, this message translates to:
+  /// **'Copy ISIN {isin}'**
+  String copyIsin(String isin);
+
+  /// Company card without a name
+  ///
+  /// In en, this message translates to:
+  /// **'Company name missing'**
+  String get companyMissing;
+
+  /// Dark line after Dismiss
+  ///
+  /// In en, this message translates to:
+  /// **'Alert dismissed'**
+  String get alertDismissed;
+
+  /// Button of the dark line after Dismiss
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// Red box of a failed Sync: button while the engine makes it wait
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, =1{Try again in 1 second} other{Try again in {seconds} seconds}}'**
+  String tryAgainIn(int seconds);
+
+  /// Remove window
+  ///
+  /// In en, this message translates to:
+  /// **'A pasted ISIN is not accepted.'**
+  String get removePasted;
+
+  /// Add form: beside the titles A, B and C
+  ///
+  /// In en, this message translates to:
+  /// **'All needed'**
+  String get allNeeded;
+
+  /// Add form: beside the title D
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get optional;
+
+  /// Add form: under an empty box after Save
+  ///
+  /// In en, this message translates to:
+  /// **'Needed'**
+  String get needed;
+
+  /// Save refused: boxes are empty
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 detail still needed} other{{count} details still needed}}'**
+  String detailsNeeded(int count);
+
+  /// Save refused: no website told anything
+  ///
+  /// In en, this message translates to:
+  /// **'Fill them in from the page of your broker, or tap Fetch again later.'**
+  String get detailsNeededHelp;
+
+  /// Company card of an older entry
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 detail missing} other{{count} details missing}}'**
+  String detailsMissing(int count);
+
+  /// Company card of an older entry: button
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in'**
+  String get fillIn;
+
+  /// Read aloud: the button Fill in
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the details of {isin}, {broker}'**
+  String fillInOf(String isin, String broker);
+
+  /// In the empty box Company Name
+  ///
+  /// In en, this message translates to:
+  /// **'Type the company name'**
+  String get companyHint;
+
+  /// In an empty box with a list
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get choose;
+
+  /// In the empty box Coupon
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 9.50'**
+  String get couponHint;
+
+  /// In the empty box Face Value
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 1,000'**
+  String get faceValueHint;
+
+  /// In the empty box Interest Credit Day
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 31'**
+  String get creditDayHint;
+
+  /// How long the bond still runs
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month left} other{{count} months left}}'**
+  String monthsLeft(int count);
+
+  /// How long the bond still runs, less than one month
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Ends today} =1{1 day left} other{{count} days left}}'**
+  String daysLeft(int count);
+
+  /// Payout box
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 interest payment left} other{{count} interest payments left}}'**
+  String paymentsLeft(int count);
+
+  /// Payout box: interest only at maturity
+  ///
+  /// In en, this message translates to:
+  /// **'1 interest payment, at the end'**
+  String get onePaymentAtEnd;
+
+  /// Payout box
+  ///
+  /// In en, this message translates to:
+  /// **'Ended on {date}. No interest is left.'**
+  String endedPayout(String date);
+
+  /// Payout box: coupon 0
+  ///
+  /// In en, this message translates to:
+  /// **'This bond pays no interest.'**
+  String get noInterest;
+
+  /// Payout box without facts
+  ///
+  /// In en, this message translates to:
+  /// **'Months left and next interest show here, when Payout Cycle and Maturity Date are filled in.'**
+  String get payoutLater;
+
+  /// Payout box: a bond without an end date
+  ///
+  /// In en, this message translates to:
+  /// **'Interest every month'**
+  String get interestMonthly;
+
+  /// Payout box: a bond without an end date
+  ///
+  /// In en, this message translates to:
+  /// **'Interest every 3 months'**
+  String get interestQuarterly;
+
+  /// Payout box: a bond without an end date
+  ///
+  /// In en, this message translates to:
+  /// **'Interest every 6 months'**
+  String get interestHalfYearly;
+
+  /// Payout box: a bond without an end date
+  ///
+  /// In en, this message translates to:
+  /// **'Interest every year'**
+  String get interestAnnual;
+
+  /// Risk sign
+  ///
+  /// In en, this message translates to:
+  /// **'Can end early'**
+  String get earlyEnd;
+
+  /// Risk sign
+  ///
+  /// In en, this message translates to:
+  /// **'The company may pay back from {date}. Then your interest stops.'**
+  String earlyEndFrom(String date);
+
+  /// Risk sign, no date known
+  ///
+  /// In en, this message translates to:
+  /// **'The company may pay back before the end. Then your interest stops.'**
+  String get earlyEndNote;
+
+  /// Risk line
+  ///
+  /// In en, this message translates to:
+  /// **'Paid last'**
+  String get paidLast;
+
+  /// Risk sign
+  ///
+  /// In en, this message translates to:
+  /// **'Paid last if the company fails'**
+  String get paidLastTitle;
+
+  /// Risk sign
+  ///
+  /// In en, this message translates to:
+  /// **'This bond is subordinated: other lenders get their money first.'**
+  String get subordinatedNote;
+
+  /// Risk sign
+  ///
+  /// In en, this message translates to:
+  /// **'This bond is perpetual: other lenders get their money first.'**
+  String get perpetualNote;
+
+  /// Box
+  ///
+  /// In en, this message translates to:
+  /// **'Liquidity'**
+  String get liquidity;
+
+  /// Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'Liquid'**
+  String get gradeLiquid;
+
+  /// Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get gradeActive;
+
+  /// Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'Thin'**
+  String get gradeThin;
+
+  /// Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'No trades'**
+  String get gradeNoTrades;
+
+  /// Liquidity: tag
+  ///
+  /// In en, this message translates to:
+  /// **'{traded} of {all} days'**
+  String daysOf(int traded, int all);
+
+  /// Liquidity before the first reading
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked yet'**
+  String get notChecked;
+
+  /// Liquidity before the first reading
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Fetch or Sync to check it.'**
+  String get checkBySync;
+
+  /// Liquidity while NSE is read
+  ///
+  /// In en, this message translates to:
+  /// **'Reading NSE: {known} of {all} days'**
+  String readingNse(int known, int all);
+
+  /// Liquidity in the form while NSE is read
+  ///
+  /// In en, this message translates to:
+  /// **'You can save the bond now. This box fills itself.'**
+  String get readingSave;
+
+  /// Liquidity in Details while NSE is read
+  ///
+  /// In en, this message translates to:
+  /// **'This box fills itself.'**
+  String get readingSaved;
+
+  /// Liquidity after a stop
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Fetch or Sync to go on.'**
+  String get goOnReading;
+
+  /// Liquidity after a stop
+  ///
+  /// In en, this message translates to:
+  /// **'{known} of {all} days read'**
+  String daysRead(int known, int all);
+
+  /// Liquidity: under the box
+  ///
+  /// In en, this message translates to:
+  /// **'Last trade: {date}. {meaning}'**
+  String lastTrade(String date, String meaning);
+
+  /// Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'Easy to sell early.'**
+  String get meansLiquid;
+
+  /// Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'You can usually sell it early.'**
+  String get meansActive;
+
+  /// Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'Hard to sell early.'**
+  String get meansThin;
+
+  /// Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'No trade on NSE. You may have to keep it until the end.'**
+  String get noTradesNote;
+
+  /// Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'Volume in 30 days:'**
+  String get volumeIn;
+
+  /// Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'{bonds} · {value} · {trades}'**
+  String volumeText(String bonds, String value, String trades);
+
+  /// A number of bonds
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 bond} other{{shown} bonds}}'**
+  String bondsCount(int count, String shown);
+
+  /// A number of trades
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 trade} other{{shown} trades}}'**
+  String tradesCount(int count, String shown);
+
+  /// Window after More
+  ///
+  /// In en, this message translates to:
+  /// **'Liquidity: can you sell it early?'**
+  String get liquidityTitle;
+
+  /// Read aloud: the button More
+  ///
+  /// In en, this message translates to:
+  /// **'More about liquidity'**
+  String get moreLiquidity;
+
+  /// Window Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'{traded} of the last {all} trading days'**
+  String daysOfLast(int traded, int all);
+
+  /// Window Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'Last trade'**
+  String get lastTradeRow;
+
+  /// Window Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'Last price'**
+  String get lastPrice;
+
+  /// Window Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'Bonds traded'**
+  String get bondsTraded;
+
+  /// Window Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get tradedValue;
+
+  /// Window Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'Number of trades'**
+  String get numberOfTrades;
+
+  /// Window Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'On a day with trades'**
+  String get onTradedDay;
+
+  /// Window Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'about {bonds}'**
+  String aboutBonds(String bonds);
+
+  /// Window Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'None in this time'**
+  String get noneInTime;
+
+  /// Window Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'You plan {bonds}'**
+  String youPlan(String bonds);
+
+  /// Window Liquidity: the plan fits
+  ///
+  /// In en, this message translates to:
+  /// **'About {bonds} are traded on a day with trades.'**
+  String planFits(String bonds);
+
+  /// Window Liquidity: the plan is large
+  ///
+  /// In en, this message translates to:
+  /// **'Only about {bonds} are traded on a day with trades. Selling can take long.'**
+  String planLarge(String bonds);
+
+  /// Window Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'Latest days with trades'**
+  String get latestDays;
+
+  /// Window Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get dayColumn;
+
+  /// Window Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'Bonds'**
+  String get bondsColumn;
+
+  /// Window Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get priceColumn;
+
+  /// Window Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'What it means'**
+  String get whatItMeans;
+
+  /// Window Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'Many people buy and sell this bond. You can usually sell it early. The price can be lower than what you paid.'**
+  String get meaningLiquid;
+
+  /// Window Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'Some people buy and sell this bond. You can usually sell it early, but it can take some days. The price can be lower than what you paid.'**
+  String get meaningActive;
+
+  /// Window Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'Few people buy this bond. Selling early can take long, or the price can be much lower.'**
+  String get meaningThin;
+
+  /// Window Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody traded this bond on NSE in this time. You may have to keep it until {date}. Ask your broker if they buy it back.'**
+  String meaningNone(String date);
+
+  /// Window Liquidity, no end date
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody traded this bond on NSE in this time. You may have to keep it. Ask your broker if they buy it back.'**
+  String get meaningNoneNoDate;
+
+  /// Window Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'From NSE, {date}. Trades on BSE are not counted.'**
+  String fromNse(String date);
+
+  /// Details
+  ///
+  /// In en, this message translates to:
+  /// **'Where the facts come from'**
+  String get sourcesTitle;
+
+  /// Read aloud: the button More
+  ///
+  /// In en, this message translates to:
+  /// **'More about where the facts come from'**
+  String get moreSources;
+
+  /// Details
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 website} other{{count} websites}} · last fetched {date}'**
+  String sourcesLine(int count, String date);
+
+  /// Window of the websites
+  ///
+  /// In en, this message translates to:
+  /// **'Last fetched: {date}'**
+  String lastFetched(String date);
+
+  /// Window of the websites
+  ///
+  /// In en, this message translates to:
+  /// **'Rating · {agency}'**
+  String ratingOf(String agency);
+
+  /// Window of the websites
+  ///
+  /// In en, this message translates to:
+  /// **'You typed this'**
+  String get youTyped;
+
+  /// Window of the websites
+  ///
+  /// In en, this message translates to:
+  /// **'{website}: {value}'**
+  String siteTells(String website, String value);
+
+  /// Window of the websites
+  ///
+  /// In en, this message translates to:
+  /// **'older, from {date}'**
+  String olderFrom(String date);
+
+  /// Details: heading
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get comingSoonTitle;
+
+  /// Details
+  ///
+  /// In en, this message translates to:
+  /// **'Interest you will get'**
+  String get soonInterest;
+
+  /// Details
+  ///
+  /// In en, this message translates to:
+  /// **'Before and after TDS, each payout and year'**
+  String get soonInterestHelp;
+
+  /// Details
+  ///
+  /// In en, this message translates to:
+  /// **'Compare brokers'**
+  String get soonBrokers;
+
+  /// Details
+  ///
+  /// In en, this message translates to:
+  /// **'Best yield for this ISIN'**
+  String get soonBrokersHelp;
+
+  /// Details
+  ///
+  /// In en, this message translates to:
+  /// **'Coupon can change'**
+  String get soonCoupon;
+
+  /// Details
+  ///
+  /// In en, this message translates to:
+  /// **'When the interest rate may go up or down'**
+  String get soonCouponHelp;
+
+  /// Add form, Fetch failed
+  ///
+  /// In en, this message translates to:
+  /// **'Report a Fetch problem'**
+  String get soonReport;
+
+  /// Add form, Fetch failed
+  ///
+  /// In en, this message translates to:
+  /// **'Tell the developer when Fetch fails three times'**
+  String get soonReportHelp;
+
+  /// Read aloud: the share sign beside the ISIN
+  ///
+  /// In en, this message translates to:
+  /// **'Share the bond {isin}'**
+  String shareOf(String isin);
+
+  /// Share window
+  ///
+  /// In en, this message translates to:
+  /// **'Share this bond'**
+  String get shareTitle;
+
+  /// Share window
+  ///
+  /// In en, this message translates to:
+  /// **'This is what the other person gets. Your amounts and your note are never in it.'**
+  String get shareHelp;
+
+  /// Share window: button
+  ///
+  /// In en, this message translates to:
+  /// **'Share picture and text'**
+  String get shareNow;
+
+  /// Share window
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing did not work. Try again.'**
+  String get shareFailed;
+
+  /// Shared bond: a value the owner typed
+  ///
+  /// In en, this message translates to:
+  /// **'typed by the sender'**
+  String get typedBySender;
+
+  /// Shared bond
+  ///
+  /// In en, this message translates to:
+  /// **'Broker'**
+  String get brokerColumn;
+
+  /// Shared text
+  ///
+  /// In en, this message translates to:
+  /// **'Available at:'**
+  String get availableAt;
+
+  /// Shared text
+  ///
+  /// In en, this message translates to:
+  /// **'{broker}: expected yield {yield}'**
+  String brokerYield(String broker, String yield);
+
+  /// Shared picture
+  ///
+  /// In en, this message translates to:
+  /// **'Facts can change. Check them before you buy. This is not investment advice.'**
+  String get factsCanChange;
+
+  /// Shared text
+  ///
+  /// In en, this message translates to:
+  /// **'Facts of {date}. They can change. Check them before you buy. This is not investment advice.'**
+  String factsOf(String date);
+
+  /// Shared picture
+  ///
+  /// In en, this message translates to:
+  /// **'Get the app: {address}'**
+  String getTheApp(String address);
+
+  /// Shared text
+  ///
+  /// In en, this message translates to:
+  /// **'DK Bond Alert app: {address}'**
+  String appLink(String address);
+
+  /// Shared text
+  ///
+  /// In en, this message translates to:
+  /// **'ISIN: {isin}'**
+  String isinLine(String isin);
+
+  /// Read aloud: the arrow
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// Read aloud: the three dots
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get bondMenu;
+
+  /// Details: heading
+  ///
+  /// In en, this message translates to:
+  /// **'Bond facts'**
+  String get bondFacts;
+
+  /// Details: heading
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan'**
+  String get yourPlan;
+
+  /// Details: row
+  ///
+  /// In en, this message translates to:
+  /// **'Coupon'**
+  String get coupon;
+
+  /// Details: row
+  ///
+  /// In en, this message translates to:
+  /// **'Face Value'**
+  String get faceValue;
+
+  /// Details: row
+  ///
+  /// In en, this message translates to:
+  /// **'Expected Yield'**
+  String get expectedYieldRow;
+
+  /// Details: row
+  ///
+  /// In en, this message translates to:
+  /// **'Target Invested'**
+  String get targetInvestedRow;
+
+  /// A rate
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String percentValue(String value);
+
+  /// Menu of a bond
+  ///
+  /// In en, this message translates to:
+  /// **'View history'**
+  String get viewHistory;
+
+  /// Menu of a bond
+  ///
+  /// In en, this message translates to:
+  /// **'Edit target'**
+  String get editTarget;
+
+  /// Menu of a bond
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from Watchlist'**
+  String get removeBond;
+
+  /// Remove window
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from Watchlist?'**
+  String get removeTitle;
+
+  /// Remove window
+  ///
+  /// In en, this message translates to:
+  /// **'Type the ISIN to confirm'**
+  String get removeType;
+
+  /// Remove window
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of 12'**
+  String removeCount(int count);
+
+  /// Remove window
+  ///
+  /// In en, this message translates to:
+  /// **'This is not the ISIN of this bond.'**
+  String get removeWrong;
+
+  /// Remove window
+  ///
+  /// In en, this message translates to:
+  /// **'This entry and its history are deleted. This cannot be undone. Bonds in your Portfolio are never deleted here.'**
+  String get removeNote;
+
+  /// Remove window: button
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// Remove window: button
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 seconds to remove'**
+  String get removeHold;
+
+  /// Remove window
+  ///
+  /// In en, this message translates to:
+  /// **'Could not remove the bond. Please try again.'**
+  String get removeFailed;
+
+  /// Save refused
+  ///
+  /// In en, this message translates to:
+  /// **'You already own a bond of this company. Your core rule: one company, one bond.'**
+  String get refusedBought;
+
+  /// Save or Remove refused
+  ///
+  /// In en, this message translates to:
+  /// **'This bond is in your Portfolio. Its values can no longer be changed.'**
+  String get refusedLocked;
 }
 
 class _AppLocalizationsDelegate

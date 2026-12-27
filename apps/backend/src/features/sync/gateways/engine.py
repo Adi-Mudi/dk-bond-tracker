@@ -6,7 +6,8 @@ from typing import Any
 
 from backend.src.features.sync.gateways.client import Answer, Caller, Deadline
 from backend.src.features.sync.gateways.config import SourceConfig
-from backend.src.features.sync.rules import SourceFacts, SourceFailed, Subject, company_key, spellings
+from backend.src.features.sync.names import company_key, spellings
+from backend.src.features.sync.rules import SourceFacts, SourceFailed, Subject
 from backend.src.shared import logging as log
 
 Pages = Mapping[str, Any]
@@ -85,6 +86,11 @@ def cell(row: Mapping[str, Any], config: SourceConfig, name: str) -> Any:
     if key not in row:
         raise SourceFailed("layout_changed", key)
     return row[key]
+
+
+def optional(row: Mapping[str, Any], config: SourceConfig, name: str) -> Any:
+    """A value that may be missing on a page: a missing one is empty, never a failure."""
+    return row.get(config.field(name))
 
 
 def rows(pages: Pages, config: SourceConfig, name: str) -> list[Mapping[str, Any]]:

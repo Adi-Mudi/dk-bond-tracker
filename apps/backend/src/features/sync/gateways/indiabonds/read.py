@@ -6,23 +6,19 @@ from html.parser import HTMLParser
 
 from backend.src.features.sync.gateways.config import SourceConfig
 from backend.src.features.sync.gateways.engine import Pages, issuer_type
-from backend.src.features.sync.gateways.rating_rows import split_ended
-from backend.src.features.sync.gateways.tables import SILENT
+from backend.src.features.sync.gateways.rating_rows import Said, Split, rating_row, split_ended
+from backend.src.features.sync.gateways.tables import SILENT, word_after
 from backend.src.features.sync.rules import (
-    Rating,
     SourceFacts,
     SourceFailed,
     Subject,
-    agency,
     cycle,
     day,
-    ended,
-    grade,
+    endless,
     minor_units,
-    outlook,
     percent,
-    text,
 )
+from backend.src.shared.texts import text
 
 BLOCKS = {"p", "h1", "option", "div", "select"}
 
@@ -106,7 +102,7 @@ def read_agencies(blocks: Sequence[Block], config: SourceConfig) -> list[str]:
     return names
 
 
-def read_ratings(blocks: Sequence[Block], config: SourceConfig) -> tuple[tuple[Rating, ...], tuple[Rating, ...]]:
+def read_ratings(blocks: Sequence[Block], config: SourceConfig) -> Split:
     found = []
     agencies = read_agencies(blocks, config)
     names = [config.field("agency_block").replace("#", str(number + 1)) for number in range(len(agencies))]
@@ -116,11 +112,9 @@ def read_ratings(blocks: Sequence[Block], config: SourceConfig) -> tuple[tuple[R
             raise SourceFailed("layout_changed", wanted)
         own = itertools.takewhile(lambda block: block.name not in names, blocks[starts[0] + 1 :])
         words = [block.words for block in own if block.words]
-        letters, on, said = after(words, config, "rating_label", 2) + after(words, config, "outlook_label", 1)
-        grade_now, over, who = grade(letters), ended(letters, said), agency(name) or "other"
-        if grade_now or over:
-            rating = Rating(grade_now or "", who, outlook(said), day(on.strip("()")))
-            found.append((name.lower() if who == "other" else who, over, rating))
+        letters, on, view = after(words, config, "rating_label", 2) + after(words, config, "outlook_label", 1)
+        watch = word_after(words, config.field("watch_label"))
+        found.append(rating_row(Said(letters, name, view, day(on.strip("()")), watch=watch)))
     return split_ended(found)
 
 
@@ -151,6 +145,8 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
     ends = [fact(facts, config, "ends_in"), fact(facts, config, "ends_on")]
     if not any(one.main for one in ends):
         raise SourceFailed("layout_changed", config.field("ends_in"))
+    told = [words for one in ends for words in (one.main, *one.small[:1])]
+    ending = next((on for words in told if (on := day(words))), None)
     described = " ".join(
         block.words
         for block in blocks
@@ -173,7 +169,8 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
         credit_day=next_on.day if next_on else None,
         interest_on=(next_on,) if next_on else (),
         start_on=day(fact(facts, config, "start_on").main),
-        maturity_on=next((on for one in ends for words in (one.main, *one.small[:1]) if (on := day(words))), None),
+        maturity_on=ending,
+        no_end_date=None if ending else endless(*told),
         listing_status="listed" if listed else "unknown",
         ratings=ratings,
         ended_ratings=ended_ratings,

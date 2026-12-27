@@ -30,7 +30,7 @@ C = create · R = read · U = update · D = delete · calc = computed by the bac
 | Remove | deleteWatchBond, removeInvalidBond | D change_log → watchlist_entry → bond_position (B6, no trace) | OK |
 | History | getBondHistory | R change_log + instrument_change (`source` = actor / data_source) | OK |
 | Move | moveBond | C holding, monthly_payment schedule rows · U watchlist_entry.moved_at, bond_position.goal_id (fill-once), limit override · C change_log | **G1** · C2 |
-| Facts | getBondFacts, browseFacts | R bond_instrument (security master) · browse NSDL list is v1.1 (WL-D8) | OK |
+| Facts | getBondFacts, browseFacts | R bond_instrument · browse NSDL list is v1.1 (WL-D8) | OK |
 | Fetch | refreshBondFacts, refreshWatchlist, triggerSync, getSyncState, autoFetchSync | C fetch_run, source_snapshot · U bond_instrument · C instrument_change · R last fetch_run | OK (auto = coming soon) |
 | Listing | setListingStatus | would U bond_instrument.listing_status | **C1** (unused) |
 | Payments | getPayments, createPayment, updatePayment | R/U monthly_payment (fills the pre-generated month row) · calc gross, interest, tdsApplied, suggestion | **R1, R2** |
@@ -50,10 +50,10 @@ C = create · R = read · U = update · D = delete · calc = computed by the bac
 
 | Table | Created by | Updated by | Deleted by |
 |---|---|---|---|
-| issuer_company | createBond (issuer code from ISIN, works offline) / fetch merge | fetch merge (name, normalised name) | never |
+| issuer_company | createBond (issuer code from ISIN, works offline) / fetch merge | fetch merge (name, normalised name) | the clean-up, with its last bond (DBC-32, CR-041) |
 | data_source | install seed (reference data) | — | never |
-| bond_instrument | createBond (bare ISIN when fetch fails, AF-02) / fetch merge | fetch merge only (facts, dissenting_rating) | never (permanent security master) |
-| instrument_change | fetch merge | never (B11) | never |
+| bond_instrument | createBond (bare ISIN when fetch fails, AF-02) / fetch merge | fetch merge only (facts, dissenting_rating) | the clean-up: when nobody holds or watches it (DBC-32, CR-041); refused while in use |
+| instrument_change | fetch merge | never (B11) | the clean-up, only with its bond (B11, DBC-32) |
 | goal | createGoal | updateGoal, archiveGoal | never (hard delete deferred, Q-DELETE) |
 | bond_position | createBond | updateBond (fill-once), moveBond (goal, override) | Remove (B6) |
 | watchlist_entry | createBond | moveBond (moved_at) | Remove (B6) |
@@ -95,7 +95,7 @@ No orphan table (each one is created and read by something). No operation needs 
 | C3 | `createBond` / `updateBond` accept official facts (coupon, rating, etc.). The backend ignores client values for official facts (DBC-28) and accepts only fill-once user fields (DBC-24). |
 | C4 | `createBond` says "same ISIN under a different broker allowed (WL-D6)". That is v1.1, parked as DBC-H4; MVP blocks it through DBC-01. |
 
-Not needing storage now (v1.1 / coming soon): Browse NSDL list (WL-D8; `bond_instrument` already works as the security master), Default History (WL-C9), multi-broker compare (WL-D6), Link to Goal at Move is v1.1 (WL-E2) but `goal_id` already exists.
+Not needing storage now (v1.1 / coming soon): Browse NSDL list (WL-D8), Default History (WL-C9), multi-broker compare (WL-D6), Link to Goal at Move is v1.1 (WL-E2) but `goal_id` already exists.
 
 ## 7. Developer decisions (approved 2026-12-10: "fix and update")
 

@@ -1,0 +1,291 @@
+{
+ "id": "decision-19-rating-messages-20261226",
+ "kind": "review_record",
+ "title": "Decision 19: the rating messages in all documents",
+ "version": "0.1.0-dev.1+rating-messages",
+ "date": "2026-12-26",
+ "author": "Claude (helper Builder 2), PROVISIONAL; not audited yet",
+ "order": "the Developer, 2026-12-26: \"Yeah, this one is good.\" (rating-warnings.html) and \"Lock the design. All good.\" (rating-many-agencies.html) = FE-D-28, issue 525; built with FEAT-240",
+ "places": [
+  {
+   "place": "design/frontend/stitch/confirmed/watchlist/watchlist_rating_warnings.* and watchlist_rating_many_agencies.*",
+   "what": "the two locked boards, unchanged copies"
+  },
+  {
+   "place": "INDEX.json, STITCH_LOCK_REGISTRY.json, design/frontend/CHANGELOG.md",
+   "what": "the entries of the boards"
+  },
+  {
+   "place": "docs/reviews/fe-design/developer-list.json; generated: front-end-gaps-report.html, post-v1/checkpoints.yaml",
+   "what": "FE-D-28"
+  },
+  {
+   "place": "docs/planning/locks/front-end-design-v1.11.0.json",
+   "what": "new lock step, PROVISIONAL, with both sentences of the Developer"
+  },
+  {
+   "place": "PRD, RTM",
+   "what": "WL-C26 (4 criteria, before 2) and WL-C31 (8, before 4) rewritten, WL-C35 new (4 criteria), with their test cases"
+  },
+  {
+   "place": "docs/planning/db_claude_core_rules_psrs_20261209.json, RTM",
+   "what": "DBC-29: a downgrade counts until the same agency raises again; one sentence for a bond that is not bought"
+  },
+  {
+   "place": "docs/planning/feature-inventory.csv and .html, feature-component-map.csv, component-inventory.csv and .html",
+   "what": "FEAT-012 names the messages, FEAT-240 builds them; new part W17 Rating Messages"
+  },
+  {
+   "place": "docs/planning/glossary.csv and .md",
+   "what": "new: Lowered, Raised, Rating watch; new words: Agencies differ, Rating lowered"
+  },
+  {
+   "place": "docs/planning/test-plan.md, user-docs-plan.md, requirements-plan.md, requirements-baseline lock",
+   "what": "the row \"Rating messages\", a help part, an explanation, the counts"
+  },
+  {
+   "place": "docs/reviews/watchlist-order/order-proof.json",
+   "what": "two board parts, WL-C35, and FEAT-240 at WL-C26 and WL-C31"
+  },
+  {
+   "place": "design/db/coverage/requirement_map.py, definitions.py and generated files",
+   "what": "CR-037, words only"
+  },
+  {
+   "place": "generated: traceability matrix, back-end coverage, requirement extraction, security and evidence files",
+   "what": "from the rules above"
+  },
+  {
+   "place": "docs/specs/FEAT-240.md 0.7.0",
+   "what": "25 requirements, 34 criteria, 88 test cases; how lowered is worked out; the contract fields; 12 open points with a proposal"
+  }
+ ],
+ "with_the_code": [
+  {
+   "place": "contracts/ (lookup, bond-master, shared-conventions DangerReason, openapi, changelog)",
+   "what": "one step for each agency, the watch, the name of an agency; the limit 6 becomes 20"
+  },
+  {
+   "place": "apps/backend: rules.newest_rating and differing_ratings, a new function for raised and lowered",
+   "what": "the lowest valid rating of the last two years is shown; the 81 cases are the test of the function"
+  },
+  {
+   "place": "apps/frontend: the line under Rating, app_en.arb",
+   "what": "the four boxes"
+  },
+  {
+   "place": "docs/specs/FEAT-009.md XC-41, TC-162 to TC-165",
+   "what": "replaced by FEAT-240 XC-23 when the code changes"
+  },
+  {
+   "place": "docs/user/how-to/fetch-the-facts-of-one-isin.md",
+   "what": "describes the app as it is"
+  }
+ ],
+ "not_needed": [
+  {
+   "place": "an SRS document",
+   "reason": "the project has none; the PRD and the feature specs hold the requirements"
+  },
+  {
+   "place": "the older locked boards",
+   "reason": "never edited; the new boards win, as INDEX.json says"
+  },
+  {
+   "place": "WL-C24 and the term Risk sign",
+   "reason": "Danger and the early warning are not counted under Found"
+  },
+  {
+   "place": "WL-C29",
+   "reason": "a withdrawn rating still shows nowhere; its earlier lowering is a fact of the past and stays (open point 15 of the spec)"
+  },
+  {
+   "place": "AL-X2, WL-B1 and the alert Rating Mismatch",
+   "reason": "name of an alert; the early warning raises no alert and no label reads \"Rating Watch\""
+  },
+  {
+   "place": "a database change",
+   "reason": "the sentences and the watch are stored by FEAT-237 in version 3; nothing new is stored"
+  },
+  {
+   "place": "PF-H3, PF-H4, state-models.md, business-rules.csv",
+   "reason": "they name the reason \"Rating lowered\" without its rule"
+  },
+  {
+   "place": "docs/planning/security-requirements.md, design/nfr",
+   "reason": "no new website, no new input of the owner; the time of the work is a criterion of the spec (XC-25)"
+  },
+  {
+   "place": "docs/planning/app-navigation.yaml",
+   "reason": "no new page or window"
+  },
+  {
+   "place": "finished, dated records (docs-sync-20261226, CR-018, CR-028, CR-033, CHANGELOG.md)",
+   "reason": "history"
+  }
+ ],
+ "contradictions": [
+  {
+   "documents": "contracts/schemas/lookup.json against the board",
+   "contradiction": "\"the one shown in rating first\" against the lowest first",
+   "proposal": "decided: the Rating box shows the lowest valid rating of the last two years, with equal ones the newest; so it is also the first in the line. Reason: on 2026-12-26 the Developer was told \"the boxes will always show the weakest rating, or the newest one if they are equal\" and then locked final-add-form.html (FE-D-18); \"the choice does not change\" in FEAT-009 XC-41 is older. Built with FEAT-240; until then the choice of today stays, FEAT-237 does not change it"
+  },
+  {
+   "documents": "design/frontend/stitch/confirmed/INDEX.json, watchlist_final_add_form, against FEAT-009 XC-41 (2)",
+   "contradiction": "\"the weakest rating\" for the Rating box against \"the choice does not change\"",
+   "proposal": "the note holds, because it is the later decision; XC-41 gets new words with the code"
+  },
+  {
+   "documents": "\"the lowest first\" against \"an old rating is not in the box\"",
+   "contradiction": "an old rating can be the lowest one",
+   "proposal": "older ratings stand last in the line, so the shown one is always the first"
+  },
+  {
+   "documents": "the boards",
+   "contradiction": "which boxes turn red when another agency lowered it",
+   "proposal": "only the red box; the Rating boxes only when the agency of the shown rating lowered it"
+  },
+  {
+   "documents": "FEAT-009 XC-41 (4) against \"none is hidden\"",
+   "contradiction": "old ratings and ratings of a seller without a day are left out today",
+   "proposal": "all are named; an old one with its year and without orange"
+  },
+  {
+   "documents": "contracts/schemas/lookup.json",
+   "contradiction": "at most 6 agencies",
+   "proposal": "at most 20, with the name of an agency outside the list"
+  },
+  {
+   "documents": "the board against the app",
+   "contradiction": "\"Acuite\" against \"Acuité\"",
+   "proposal": "\"Acuité\""
+  },
+  {
+   "documents": "WL-C29 against WL-C31",
+   "contradiction": "a withdrawn rating shows nowhere, its lowering stays",
+   "proposal": "keep the red box"
+  },
+  {
+   "documents": "FE-D-28",
+   "contradiction": "no words for a lowering without a day, for the word \"Downgrade\" in an earlier year and for two agencies that watch, no order inside the red box",
+   "proposal": "decided by the main terminal: \"Danger: CARE lowered it to A in 2018\", one orange row for each agency, the newest lowering first; proposal: without a day no year"
+  },
+  {
+   "documents": "FE-D-28",
+   "contradiction": "how long the green box stays",
+   "proposal": "question for the Developer at Stop 1; 12 months until the answer"
+  },
+  {
+   "documents": "AL-X2 against the early warning",
+   "contradiction": "\"no Rating Watch\" as a label",
+   "proposal": "the early warning uses the verb \"watches\" only"
+  }
+ ],
+ "checklist": [
+  {
+   "checklist": "04_requirements/01_overview",
+   "id": "2.13",
+   "point": "AI-drafted requirements checked",
+   "verdict": "pass",
+   "evidence": "drafted_by and owner_check stand on WL-C26, WL-C31 and WL-C35"
+  },
+  {
+   "checklist": "04_requirements/01_overview",
+   "id": "10.2",
+   "point": "Change request rule",
+   "verdict": "pass",
+   "evidence": "CR-037, PROVISIONAL"
+  },
+  {
+   "checklist": "04_requirements/01_overview",
+   "id": "10.6",
+   "point": "Two-way traceability",
+   "verdict": "pass",
+   "evidence": "WL-C26, WL-C31, WL-C35, FEAT-012, FEAT-240 and their test cases name each other; check_order.py 0 errors"
+  },
+  {
+   "checklist": "04_requirements/02_documentation, Feature Inventory",
+   "id": "3.1",
+   "point": "One sentence per user action",
+   "verdict": "pass",
+   "evidence": "new sentence of FEAT-012"
+  },
+  {
+   "checklist": "04_requirements/02_documentation, Component Inventory",
+   "id": "3.1",
+   "point": "Reused or new per component",
+   "verdict": "pass",
+   "evidence": "W17 new"
+  },
+  {
+   "checklist": "04_requirements/02_documentation, Component Inventory",
+   "id": "4.5",
+   "point": "Content limits",
+   "verdict": "pass",
+   "evidence": "12 agencies, 200 percent letters"
+  },
+  {
+   "checklist": "04_requirements/02_documentation, Feature map",
+   "id": "4.5",
+   "point": "Change impact",
+   "verdict": "pass",
+   "evidence": "places, with_the_code and not_needed of this record"
+  },
+  {
+   "checklist": "04_requirements/02_documentation, Glossary",
+   "id": "3.1",
+   "point": "Every term has a short, clear definition",
+   "verdict": "pass",
+   "evidence": "three new terms, two with new words"
+  },
+  {
+   "checklist": "04_requirements/02_documentation, Glossary",
+   "id": "4.3",
+   "point": "One term means one thing in all documents",
+   "verdict": "pass",
+   "evidence": "Rating watch is kept apart from Rating Mismatch"
+  },
+  {
+   "checklist": "04_requirements/06_security",
+   "id": "10.1",
+   "point": "All external input is untrusted",
+   "verdict": "pass",
+   "evidence": "the watch is compared with one word; the name of an agency has at most 100 characters and is shown as plain text"
+  },
+  {
+   "checklist": "04_requirements/07_test-plan",
+   "id": "10.3",
+   "point": "Accessibility tests",
+   "verdict": "pass",
+   "evidence": "FEAT-240 TC-86, TC-87"
+  },
+  {
+   "checklist": "04_requirements/08_feature-spec",
+   "id": "2.21",
+   "point": "Text limits counted in one unit",
+   "verdict": "pass",
+   "evidence": "characters"
+  },
+  {
+   "checklist": "04_requirements/08_feature-spec",
+   "id": "5.2",
+   "point": "Write what the migration does",
+   "verdict": "n/a",
+   "evidence": "no migration for this decision"
+  },
+  {
+   "checklist": "04_requirements/08_feature-spec",
+   "id": "16.5",
+   "point": "Test cases updated in the same change as the criterion",
+   "verdict": "pass",
+   "evidence": "TC-WL-C26, TC-WL-C31, TC-WL-C35; spec 0.7.0"
+  },
+  {
+   "checklist": "04_requirements/09_handoff-checklist",
+   "id": "4.17",
+   "point": "AI-drafted content checked",
+   "verdict": "open",
+   "evidence": "the audit of this change"
+  }
+ ]
+}

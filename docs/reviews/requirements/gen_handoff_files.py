@@ -14,6 +14,8 @@ Sources, nothing typed twice:
   * docs/planning/asset-inventory.csv — icons, fonts and images with source and licence (checked for blanks).
   * design/backend/inputs/coverage.csv (locked back-end coverage) -> the "API Endpoint" and "DB Table(s)"
     columns of docs/planning/feature-component-map.csv (every other column of the map is kept as it is).
+    A feature that no contract operation names yet (status "inferred") keeps the operations of the Feature Inventory
+    and the vendor of the map: the coverage only guesses them. A new feature starts with the guess.
 
     python3 -B docs/reviews/requirements/gen_handoff_files.py          # write
     python3 -B docs/reviews/requirements/gen_handoff_files.py --check  # fail when stale or invalid
@@ -23,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
-VERSION = "1.4.0+map-dependencies"
+VERSION = "1.6.0+later-features"
 
 SOURCE = {
     "Watchlist": ("design/frontend/stitch/confirmed/watchlist/", "docs/planning/watchlist_psrs_20261126.json"),
@@ -57,6 +59,8 @@ ENGINE_SOURCE = {  # the locked back-end design each engine feature comes from
     "FEAT-237": "locked back-end design design/backend/service-layer-plan.json (SyncService.trigger_sync) · design/db/coverage/crud-matrix.csv (SYS-FETCH-MERGE)",
 }
 # Screen features whose outside call is not a gateway in the back-end coverage (held features).
+# Registered for a later version and not planned yet: no board, no contract, no table.
+LATER = {"FEAT-241": "the Developer, 2026-12-26 (issue 534); no board and no design yet"}
 ONLINE_FEATS = {"FEAT-163"}  # Google Drive backup connect flow (IF-EXT-002, behind the flag DRIVE_BACKUP)
 OFFLINE_TEXT = {
     "offline": "works offline",
@@ -72,7 +76,7 @@ OFFLINE_TEXT = {
 #   Low    = could only show a wrong or missing value or a layout fault: read-only and presentation features.
 HIGH_OPS = {"startGmailConnect", "oauthCallback", "disconnectGmail", "startDriveConnect", "disconnectDrive", "createBackup", "restoreBackup", "setExtraLock", "removeExtraLock", "checkExtraLock", "testEmailAlert", "sendFeedback", "retryFeedback",
             "deleteWatchBond", "removeInvalidBond", "moveBond", "autoFetchConsent"}
-HIGH_FEATS = {"FEAT-034", "FEAT-151", "FEAT-156", "FEAT-157", "FEAT-158", "FEAT-163", "FEAT-197", "FEAT-231", "FEAT-239"}
+HIGH_FEATS = {"FEAT-034", "FEAT-151", "FEAT-156", "FEAT-157", "FEAT-158", "FEAT-163", "FEAT-197", "FEAT-231", "FEAT-239", "FEAT-241"}
 # Normal: writes stored data (a C, U or D letter in the coverage tables) or starts an outside call (a gateway, or an
 # operation that fetches: checkUpdates, lookupIsin and the write-named operations).
 WRITE = re.compile(r"^(create|update|delete|set|apply|archive|dismiss|mark|clear|trigger|refresh|move|remove|autoFetch|retry|send|checkUpdates|lookupIsin)")
@@ -107,7 +111,17 @@ def to_csv(header, rows):
 
 
 def coverage():
-    return {r["id"]: r for r in csv.DictReader(P("design/backend/inputs/coverage.csv").open(encoding="utf-8")) if r["kind"] == "feature"}
+    cov = {r["id"]: r for r in csv.DictReader(P("design/backend/inputs/coverage.csv").open(encoding="utf-8")) if r["kind"] == "feature"}
+    vendor = {r["Feature ID"]: r["Vendor"] for r in csv.DictReader(P("docs/planning/feature-component-map.csv").open(encoding="utf-8"))}
+    for r in csv.DictReader(P("docs/planning/feature-inventory.csv").open(encoding="utf-8")):
+        c = cov.get(r["Feature ID"])
+        if c and c["status"] == "inferred" and r["Requirement links"].startswith("interface: "):
+            c["operations"] = r["Requirement links"].removeprefix("interface: ").replace(",", "")
+            told = vendor.get(r["Feature ID"], "")
+            c["gateways"] = "" if told == "none" else told or c["gateways"]
+    for f in LATER:  # the coverage is made from this list, so a new feature is not in it at the first run
+        cov.setdefault(f, {"id": f, "status": "no-backend", "operations": "", "needs_tables": "", "gateways": ""})
+    return cov
 
 
 def derive(r, cov):
@@ -134,6 +148,12 @@ def derive(r, cov):
     else:
         r["Risk class"] = "Low"
     r["Requirement links"] = links
+    if fid in LATER:
+        r["Source"] = LATER[fid]
+        r["Approved by"] = "registered by order of the Developer; plan and design are not approved yet"
+        r["Offline"] = OFFLINE_TEXT["partly"]
+        r["Drafted by"] = "AI (Claude), not audited yet"
+        r["Requirement links"] = "WL-C34; no contract operation yet"
     return r
 
 
@@ -303,10 +323,14 @@ def feature_map(fi_rows):
         r["Status"] = fi[fid]["Status"]  # one status per feature: the Feature Inventory's (Draft → Approved → Built → Verified)
         r["Roles allowed"] = fi[fid]["Roles allowed"]
         r["Feature flag"] = fi[fid]["Feature flag"]
+        if fid in LATER:
+            r["API Endpoint"] = "none yet — planned with the feature"
+            r["DB Table(s)"] = "none yet — planned with the feature"
+            r["Vendor"] = r["Processors (personal data)"] = "to be discussed: the Feedback way (FEAT-210, FEAT-235) or another one"
         r["NFR / security IDs"] = "— (not linked per feature yet)"
         r["Analytics events"] = "none (the app sends no analytics; ADR-OBS-0001)"
         out.append([r[h] for h in MAP_BASE + MAP_EXTRA])
-    assert len(out) == len(cov) == 227, (len(out), len(cov))
+    assert len(out) == len(cov) == 237, (len(out), len(cov))
     return out, to_csv(MAP_BASE + MAP_EXTRA, out)
 
 
@@ -336,7 +360,7 @@ def validate_map(out, fi_rows, crows):
         if fid not in fids: errs.append(f"map {fid}: not in the Feature Inventory")
         for t in re.split(r"[,;]", r["Components Used"]):
             t = t.strip()
-            if t != "local state only" and t not in cids: errs.append(f"map {fid}: component {t!r} not in the Component Inventory")
+            if t != "local state only" and fid not in LATER and t not in cids: errs.append(f"map {fid}: component {t!r} not in the Component Inventory")
         if r["API Endpoint"].startswith("contract: "):
             for o in r["API Endpoint"][10:].split(", "):
                 if o not in ops: errs.append(f"map {fid}: operation {o} not in contracts/openapi.yaml")

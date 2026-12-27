@@ -15,6 +15,8 @@ class AppTextField extends StatelessWidget {
     required this.spokenName,
     this.wrong = false,
     this.capitals = false,
+    this.isin = false,
+    this.formatters = const [],
     this.commas = false,
     this.masked = false,
     this.roomBelow = AppSize.fabBottom,
@@ -22,10 +24,13 @@ class AppTextField extends StatelessWidget {
     this.hint,
     this.keyboard,
     this.action,
+    this.onTap,
     this.onChanged,
     this.onSubmitted,
     this.onClear,
     this.clearName,
+    this.onTapOutside,
+    this.readOnly = false,
     super.key,
   });
 
@@ -34,6 +39,10 @@ class AppTextField extends StatelessWidget {
   final String spokenName;
   final bool wrong;
   final bool capitals;
+
+  /// The text is an ISIN and has its colours.
+  final bool isin;
+  final List<TextInputFormatter> formatters;
   final bool commas;
 
   /// Dots stand in place of the text, for the eye and for a screen reader.
@@ -45,10 +54,13 @@ class AppTextField extends StatelessWidget {
   final String? hint;
   final TextInputType? keyboard;
   final TextInputAction? action;
+  final VoidCallback? onTap;
   final VoidCallback? onChanged;
   final VoidCallback? onSubmitted;
   final VoidCallback? onClear;
   final String? clearName;
+  final VoidCallback? onTapOutside;
+  final bool readOnly;
 
   void _clear() {
     controller.clear();
@@ -80,7 +92,9 @@ class AppTextField extends StatelessWidget {
         child: Stack(
           fit: StackFit.passthrough,
           children: [
-            _field(),
+            _field(
+              tight: isin && MediaQuery.textScalerOf(context).scale(10) >= 15,
+            ),
             if (masked)
               Positioned.fill(
                 child: IgnorePointer(
@@ -99,10 +113,13 @@ class AppTextField extends StatelessWidget {
     );
   }
 
-  Widget _field() => TextField(
+  Widget _field({required bool tight}) => TextField(
     controller: controller,
     cursorColor: _line,
     focusNode: focus,
+    readOnly: readOnly,
+    onTap: onTap,
+    onTapOutside: onTapOutside == null ? null : (_) => onTapOutside!(),
     onChanged: (_) => onChanged?.call(),
     onSubmitted: (_) => onSubmitted?.call(),
     keyboardType: keyboard,
@@ -112,6 +129,7 @@ class AppTextField extends StatelessWidget {
         ? TextCapitalization.characters
         : TextCapitalization.none,
     inputFormatters: [
+      ...formatters,
       if (capitals) const CapitalLetters(),
       if (commas) const IndianCommas(),
     ],
@@ -120,7 +138,13 @@ class AppTextField extends StatelessWidget {
         .copyWith(bottom: roomBelow),
     style: AppText.help.copyWith(
       fontFeatures: capitals ? clearSigns : null,
-      color: masked ? Colors.transparent : null,
+      fontWeight: isin ? FontWeight.w700 : null,
+      color: masked
+          ? Colors.transparent
+          : isin
+          ? AppColor.isin
+          : null,
+      backgroundColor: isin ? AppColor.isinSoft : null,
     ),
     decoration: InputDecoration(
       filled: true,
@@ -128,7 +152,11 @@ class AppTextField extends StatelessWidget {
       hintText: hint,
       hintStyle: AppText.help.copyWith(color: AppColor.slate),
       constraints: const BoxConstraints(minHeight: AppSize.touch),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      // Large bold letters of an ISIN need the room.
+      contentPadding: EdgeInsets.symmetric(
+        horizontal: tight ? 3 : 12,
+        vertical: 14,
+      ),
       enabledBorder: _border(_line),
       focusedBorder: _border(_line, 2),
       suffixIcon: onClear == null

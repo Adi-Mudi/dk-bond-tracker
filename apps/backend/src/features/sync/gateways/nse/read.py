@@ -1,29 +1,18 @@
 import csv
 import datetime as dt
 import io
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
 from typing import Any
 
+from backend.src.features.sync.agency_names import one_name
 from backend.src.features.sync.gateways.config import SourceConfig, choose
 from backend.src.features.sync.gateways.engine import Pages, cell, rows
-from backend.src.features.sync.gateways.rating_rows import split_ended
-from backend.src.features.sync.rules import (
-    Rating,
-    SourceFacts,
-    SourceFailed,
-    Subject,
-    agency,
-    cycle,
-    day,
-    ended,
-    grade,
-    outlook,
-    percent,
-    text,
-    weakness,
-)
+from backend.src.features.sync.gateways.rating_rows import Row, Said, as_earlier, rating_row, split_ended
+from backend.src.features.sync.grades import weakness
+from backend.src.features.sync.rules import SourceFacts, SourceFailed, Subject, cycle, day, endless, percent
 from backend.src.shared import logging as log
+from backend.src.shared.texts import text
 
 Reader = Callable[[Pages, Subject, SourceConfig], SourceFacts | None]
 
@@ -51,41 +40,54 @@ def read_bond(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFac
         interest_on=(pays_on,) if pays_on else (),
         start_on=day(cell(row, config, "start_on")),
         maturity_on=day(cell(row, config, "maturity_on")),
+        no_end_date=endless(cell(row, config, "maturity_on")),
         listing_status=choose(config.table("listing"), status) or "unknown",
     )
 
 
-def read_rating(row: Mapping[str, Any], config: SourceConfig) -> tuple[str, bool, Rating] | None:
-    name = text(cell(row, config, "rating_agency"))
-    who, words = agency(name), text(cell(row, config, "rating_grade")) or ""
-    remarks = [words, cell(row, config, "rating_action"), cell(row, config, "rating_outlook")]
-    withdrawn = ended(*remarks)
-    letters = grade(words)
-    if name is None or who is None or not (letters or withdrawn):
-        return None
-    said = outlook(cell(row, config, "rating_outlook")) or outlook(words)
-    rating = Rating(letters or "", who, said, day(cell(row, config, "rated_on")))
-    return name.lower() if who == "other" else who, withdrawn, rating
+def read_rating(row: Mapping[str, Any], config: SourceConfig) -> Row | None:
+    said = Said(
+        cell(row, config, "rating_grade"),
+        cell(row, config, "rating_agency"),
+        cell(row, config, "rating_outlook"),
+        day(cell(row, config, "rated_on")),
+        cell(row, config, "rating_action"),
+    )
+    return rating_row(said)
 
 
 def read_ratings(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | None:
     of_bond = [row for row in rows(pages, config, "ratings") if cell(row, config, "rated_isin") == subject.isin]
     if not of_bond:
         return None
-    last: dict[str, tuple[bool, Rating]] = {}
-    for found in (read_rating(row, config) for row in of_bond):
-        if found and (found[0] not in last or age(found[1:]) > age(last[found[0]])):
-            last[found[0]] = found[1:]
-    ratings, ended_ratings = split_ended([(name, *found) for name, found in last.items()])
-    company = text(cell(of_bond[0], config, "rated_company"))
+    every = [found for row in of_bond if (found := read_rating(row, config))]
+    last = newest_of_each(every)
+    ratings, ended_ratings = split_ended(last)
     return SourceFacts(
-        source=config.code, isin=subject.isin, company=company, ratings=ratings, ended_ratings=ended_ratings
+        source=config.code,
+        isin=subject.isin,
+        company=text(cell(of_bond[0], config, "rated_company")),
+        ratings=ratings,
+        ended_ratings=ended_ratings,
+        earlier_ratings=as_earlier(found for found in every if found not in last),
     )
 
 
-def age(found: tuple[bool, Rating]) -> tuple[dt.date, bool, tuple[int, int]]:
-    withdrawn, rating = found
-    return rating.rated_on or dt.date.min, withdrawn, weakness(rating.grade)
+def newest_of_each(every: Sequence[Row]) -> list[Row]:
+    """The newest row of each agency with a grade or an end, then its newest row with neither ("A1+"): a short-term
+    grade never takes the place of a long-term one."""
+    last: dict[tuple[bool, str, str | None], Row] = {}
+    for found in every:
+        over, rating = found
+        key = (rating.grade is None and not over, rating.agency, one_name(rating.name))
+        if key not in last or age(found) > age(last[key]):
+            last[key] = found
+    return sorted(last.values(), key=lambda found: found[1].grade is None and not found[0])
+
+
+def age(found: Row) -> tuple[dt.date, bool, tuple[int, int]]:
+    over, rating = found
+    return rating.rated_on or dt.date.min, over, weakness(rating.grade)
 
 
 def facts_or_failure(
@@ -112,5 +114,11 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
         else:
             log.event("source_blocked", source=config.code, reason=str(failure))
     if isinstance(bond, SourceFacts) and isinstance(rated, SourceFacts):
-        return replace(bond, company=rated.company, ratings=rated.ratings, ended_ratings=rated.ended_ratings)
+        return replace(
+            bond,
+            company=rated.company,
+            ratings=rated.ratings,
+            ended_ratings=rated.ended_ratings,
+            earlier_ratings=rated.earlier_ratings,
+        )
     return next((one for one in (bond, rated) if isinstance(one, SourceFacts)), None)

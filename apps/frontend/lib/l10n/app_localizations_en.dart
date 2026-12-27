@@ -16,6 +16,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get faultMessage => 'The app could not start. Tap Try again.';
 
   @override
+  String get faultStorage =>
+      'Phone storage is full — free some space and try again.';
+
+  @override
   String get tryAgain => 'Try again';
 
   @override
@@ -60,6 +64,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncNothing => 'Sync, nothing to update yet';
+
+  @override
+  String get syncFirst => 'Sync now, not updated yet';
 
   @override
   String get syncRunning => 'Syncing…';
@@ -152,9 +159,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comingSoon => 'COMING SOON';
-
-  @override
-  String get ledgerSoon => 'Your watched bonds will appear here.';
 
   @override
   String get close => 'Close';
@@ -291,6 +295,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lookupChecking => 'Checking';
 
   @override
+  String olderFacts(String names) {
+    return 'Bond website down. This is old data: $names.';
+  }
+
+  @override
   String get lookupFound => 'Found';
 
   @override
@@ -310,7 +319,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lookupNoAnswer => 'No answer';
 
   @override
-  String get noAnswerMessage => 'Bond websites did not answer. Wait a minute.';
+  String noAnswerWait(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Bond websites down. Tap Fetch again in $seconds seconds.',
+      one: 'Bond websites down. Tap Fetch again in 1 second.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noAnswerMessage => 'Bond websites down. Tap Fetch again.';
 
   @override
   String get lookupAppError => 'App error';
@@ -320,9 +340,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupIdentity => 'A. IDENTITY';
-
-  @override
-  String get groupIdentityTag => 'Fetched facts';
 
   @override
   String get groupEconomics => 'B. FINANCIAL ECONOMICS';
@@ -410,7 +427,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get amountDots => '₹ ••••';
+  String get amountDots => '••••';
 
   @override
   String get amountHidden => 'hidden';
@@ -443,7 +460,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get factCreditDay => 'Interest Credit Day';
 
   @override
-  String get factSecured => 'Secured bond';
+  String get factSecured => 'Security';
 
   @override
   String get defaultHistory => 'Default History';
@@ -456,10 +473,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Later, the app will check if this company ever missed a payment on any of its bonds.';
 
   @override
-  String get securedHelp =>
-      'Backed by assets of the issuer, which are used first to repay these bondholders.';
-
-  @override
   String get unrated => 'Unrated';
 
   @override
@@ -467,9 +480,228 @@ class AppLocalizationsEn extends AppLocalizations {
       'No agency has rated this bond. Treat it as high risk.';
 
   @override
-  String agenciesDiffer(String ratings) {
-    return 'Agencies differ: $ratings';
+  String ratingDanger(String what) {
+    return 'Danger: $what';
   }
+
+  @override
+  String agencyLowered(String agency) {
+    return '$agency lowered it';
+  }
+
+  @override
+  String agencyLoweredTo(String agency, String rating) {
+    return '$agency lowered it to $rating';
+  }
+
+  @override
+  String agencyBelowFirst(String agency) {
+    return '$agency below first rating';
+  }
+
+  @override
+  String agencyBelowKnown(String agency) {
+    return '$agency below first known rating';
+  }
+
+  @override
+  String agencyRaised(String agency) {
+    return '$agency raised it';
+  }
+
+  @override
+  String agencyRaisedTo(String agency, String rating) {
+    return '$agency raised it to $rating';
+  }
+
+  @override
+  String agenciesLowered(int count) {
+    return '$count agencies lowered it';
+  }
+
+  @override
+  String agenciesBelowFirst(int count) {
+    return '$count agencies below first rating';
+  }
+
+  @override
+  String agenciesRaised(int count) {
+    return '$count agencies raised it';
+  }
+
+  @override
+  String ratingStep(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String ratingStepTo(String rating) {
+    return 'lowered to $rating';
+  }
+
+  @override
+  String ratingStepUp(String rating) {
+    return 'raised to $rating';
+  }
+
+  @override
+  String ratingIn(String what, String month) {
+    return '$what in $month';
+  }
+
+  @override
+  String ratingNoDate(String what) {
+    return '$what, date not known';
+  }
+
+  @override
+  String changeIn(String month) {
+    return 'In $month';
+  }
+
+  @override
+  String belowRating(String rating, String month) {
+    return 'below $rating of $month';
+  }
+
+  @override
+  String belowRatingNoDate(String rating) {
+    return 'below $rating, date not known';
+  }
+
+  @override
+  String ofAgency(String agency, String what) {
+    return '$agency: $what';
+  }
+
+  @override
+  String firstRatingWas(String what) {
+    return 'First rating: $what';
+  }
+
+  @override
+  String firstKnownWas(String what) {
+    return 'First known: $what';
+  }
+
+  @override
+  String agencyWatches(String agency) {
+    return '$agency watches this rating, it may be lowered';
+  }
+
+  @override
+  String get agenciesDiffer => 'Agencies differ';
+
+  @override
+  String get allRatings => 'All ratings';
+
+  @override
+  String moreAgencies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'and $count more agencies',
+      one: 'and 1 more agency',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dateNotKnown => 'Date not known';
+
+  @override
+  String get extraSupport => 'Extra support (CE)';
+
+  @override
+  String get extraSupportNote =>
+      'A guarantee or similar support makes this rating higher.';
+
+  @override
+  String get ratingHistory => 'Rating history';
+
+  @override
+  String get more => 'More';
+
+  @override
+  String get moreRatingHistory => 'More about the rating history';
+
+  @override
+  String get moreSecurity => 'More. How is it secured?';
+
+  @override
+  String get changeLowered => 'Lowered';
+
+  @override
+  String get changeRaised => 'Raised';
+
+  @override
+  String get changeFirstRating => 'First rating';
+
+  @override
+  String get changeFirstKnown => 'First known';
+
+  @override
+  String get changeWithdrawn => 'Withdrawn';
+
+  @override
+  String get changeRatedAgain => 'Rated again';
+
+  @override
+  String get noRating => 'no rating';
+
+  @override
+  String get secured => 'Secured';
+
+  @override
+  String covered(String percent) {
+    return '$percent% covered';
+  }
+
+  @override
+  String get coverNotKnown => 'Cover not known';
+
+  @override
+  String coverPrincipal(String percent) {
+    return 'Assets cover $percent% of principal.';
+  }
+
+  @override
+  String coverPrincipalAndInterest(String percent) {
+    return 'Assets cover $percent% of principal and interest.';
+  }
+
+  @override
+  String get coverNoPercent => 'Asset cover not known.';
+
+  @override
+  String get coverNothing => 'Asset details not known.';
+
+  @override
+  String get howSecured => 'How is it secured?';
+
+  @override
+  String get howSecuredText =>
+      'The company pledged assets for this bond. If it cannot pay, these assets can be sold to pay you back.';
+
+  @override
+  String get websiteText => 'Text of the website:';
+
+  @override
+  String get noEndDate => 'No end date';
+
+  @override
+  String endedNote(String date) {
+    return 'This bond already ended on $date. You cannot buy it any more.';
+  }
+
+  @override
+  String get riskEnded => 'Already ended';
+
+  @override
+  String get riskLowered => 'Rating lowered';
+
+  @override
+  String get riskLowCover => 'Low asset cover';
 
   @override
   String get noAgency => 'None';
@@ -596,5 +828,885 @@ class AppLocalizationsEn extends AppLocalizations {
   String get agencyIndiaRatings => 'India Ratings';
 
   @override
-  String get agencyOther => 'Other';
+  String get agencyOther => 'Another agency';
+
+  @override
+  String editFact(String name) {
+    return 'Edit $name';
+  }
+
+  @override
+  String get yourValue => 'your value';
+
+  @override
+  String get fromWebsite => 'from the website';
+
+  @override
+  String websiteSays(String value) {
+    return 'Website: $value';
+  }
+
+  @override
+  String get websiteNothing => 'Website: nothing found';
+
+  @override
+  String get useIt => 'Use it';
+
+  @override
+  String useWebsite(String name) {
+    return 'Use the website\'s value for $name';
+  }
+
+  @override
+  String betterRating(String rating) {
+    return 'You typed a better rating. The app still warns you by the website rating: $rating.';
+  }
+
+  @override
+  String get noWebsiteRating => 'No website confirms this rating.';
+
+  @override
+  String get atMaturityClosed =>
+      'This bond pays at maturity. Change the Payout Cycle first.';
+
+  @override
+  String get companyTooLong => 'Use at most 120 characters.';
+
+  @override
+  String get couponWrong => 'Enter a number from 0 to 100, for example 8.34.';
+
+  @override
+  String get faceValueWrong => 'Enter an amount from ₹0.01 to ₹1,00,00,00,000.';
+
+  @override
+  String get creditDayWrong => 'Enter a day from 1 to 31.';
+
+  @override
+  String get sourceNote => 'Source Note';
+
+  @override
+  String get sourceNoteHint => 'Where you found this bond';
+
+  @override
+  String get sourceNoteTooLong => 'Source Note: use at most 200 characters.';
+
+  @override
+  String get saveToWatchlist => 'Save to Watchlist';
+
+  @override
+  String get saveChanges => 'Save changes';
+
+  @override
+  String get alreadyBought => 'I already bought this bond';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get fetchFirst => 'Enter an ISIN and tap Fetch first.';
+
+  @override
+  String refusedSame(String isin, String broker) {
+    return '$isin already in watchlist (Broker: $broker)';
+  }
+
+  @override
+  String get refusedSameHelp =>
+      'Choose another broker, or change the saved bond.';
+
+  @override
+  String get refusedCompany => 'You already watch another bond of this company';
+
+  @override
+  String refusedCompanyHelp(String bond) {
+    return '$bond. Remove it first, or add a bond of another company.';
+  }
+
+  @override
+  String get changedMeanwhile => 'This bond was changed or removed meanwhile';
+
+  @override
+  String get changedMeanwhileHelp => 'Tap Cancel and open it again.';
+
+  @override
+  String get saveFailed => 'Could not save the bond';
+
+  @override
+  String get saveFailedHelp => 'Your typed values are still here.';
+
+  @override
+  String get dismiss => 'Dismiss';
+
+  @override
+  String get saved => 'Saved to Watchlist';
+
+  @override
+  String riskierBond(String rating) {
+    return 'Riskier bond: $rating';
+  }
+
+  @override
+  String highRiskBond(String rating) {
+    return 'High risk bond: $rating';
+  }
+
+  @override
+  String get highRiskUnknown => 'High risk bond: rating not known';
+
+  @override
+  String ratingBy(String rating, String agency) {
+    return 'Rating $rating · $agency';
+  }
+
+  @override
+  String get noAgencyRated => 'No agency has rated this bond';
+
+  @override
+  String get ratingNotKnown => 'Rating not known';
+
+  @override
+  String riskierWhy(String rating) {
+    return '$rating is riskier than A. In bad times the company may have trouble paying you.';
+  }
+
+  @override
+  String get treatAsHigh => 'Treat it as high risk.';
+
+  @override
+  String get noWebsiteTold =>
+      'No website told the rating. Treat it as high risk.';
+
+  @override
+  String saveAnywayIn(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Save anyway in $seconds seconds',
+      one: 'Save anyway in 1 second',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String saveIn(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Save to Watchlist in $seconds seconds',
+      one: 'Save to Watchlist in 1 second',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get understand => 'I understand, save anyway';
+
+  @override
+  String get goBack => 'Go back';
+
+  @override
+  String get statWatching => 'WATCHING';
+
+  @override
+  String get statAlerts => 'ALERTS';
+
+  @override
+  String bondsWatched(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'bonds',
+      one: 'bond',
+      zero: 'nothing yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ratingsLowered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ratings lowered',
+      one: 'rating lowered',
+      zero: 'all clear',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get critical => 'Critical';
+
+  @override
+  String get seeDetails => 'See details';
+
+  @override
+  String get tierDanger => 'Danger';
+
+  @override
+  String get tierMaturing => 'Maturing';
+
+  @override
+  String get tierWatching => 'Watching';
+
+  @override
+  String get tierMatured => 'Ended';
+
+  @override
+  String brokers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count brokers',
+      one: '1 broker',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String endsIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Ends in $days days',
+      one: 'Ends in 1 day',
+      zero: 'Ends today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noBroker => 'No broker';
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String detailsOf(String isin, String broker) {
+    return 'Details of $isin, $broker';
+  }
+
+  @override
+  String get moveToPortfolio => 'Move to Portfolio';
+
+  @override
+  String get browseNsdl => 'Browse NSDL Depository List';
+
+  @override
+  String get emptyTitle => 'No bonds in your watchlist yet';
+
+  @override
+  String get emptyText => 'Tap + and enter an ISIN to add your first bond.';
+
+  @override
+  String get addFirstBond => '+ Add first bond';
+
+  @override
+  String get loading => 'Loading your bonds';
+
+  @override
+  String get loadFailed => 'Could not load your watchlist';
+
+  @override
+  String get loadFailedHelp => 'Your bonds are safe on this phone.';
+
+  @override
+  String get bondFailed => 'Could not load this bond';
+
+  @override
+  String get loadMore => 'Load More';
+
+  @override
+  String get top => 'TOP';
+
+  @override
+  String get backToTop => 'Back to the top';
+
+  @override
+  String tabLedgerCount(int count) {
+    return 'LEDGER $count';
+  }
+
+  @override
+  String syncWait(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Synced just now. Tap Sync again in $seconds seconds.',
+      one: 'Synced just now. Tap Sync again in 1 second.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncProblem => 'Could not sync your watchlist';
+
+  @override
+  String get syncOffline =>
+      'No internet. You see the bonds saved on this phone.';
+
+  @override
+  String get syncNoAnswer =>
+      'Bond websites down. You see the bonds saved on this phone.';
+
+  @override
+  String isinCopied(String isin) {
+    return 'ISIN copied: $isin';
+  }
+
+  @override
+  String copyIsin(String isin) {
+    return 'Copy ISIN $isin';
+  }
+
+  @override
+  String get companyMissing => 'Company name missing';
+
+  @override
+  String get alertDismissed => 'Alert dismissed';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String tryAgainIn(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Try again in $seconds seconds',
+      one: 'Try again in 1 second',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removePasted => 'A pasted ISIN is not accepted.';
+
+  @override
+  String get allNeeded => 'All needed';
+
+  @override
+  String get optional => 'Optional';
+
+  @override
+  String get needed => 'Needed';
+
+  @override
+  String detailsNeeded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count details still needed',
+      one: '1 detail still needed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get detailsNeededHelp =>
+      'Fill them in from the page of your broker, or tap Fetch again later.';
+
+  @override
+  String detailsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count details missing',
+      one: '1 detail missing',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fillIn => 'Fill in';
+
+  @override
+  String fillInOf(String isin, String broker) {
+    return 'Fill in the details of $isin, $broker';
+  }
+
+  @override
+  String get companyHint => 'Type the company name';
+
+  @override
+  String get choose => 'Choose';
+
+  @override
+  String get couponHint => 'e.g. 9.50';
+
+  @override
+  String get faceValueHint => 'e.g. 1,000';
+
+  @override
+  String get creditDayHint => 'e.g. 31';
+
+  @override
+  String monthsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months left',
+      one: '1 month left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days left',
+      one: '1 day left',
+      zero: 'Ends today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String paymentsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count interest payments left',
+      one: '1 interest payment left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onePaymentAtEnd => '1 interest payment, at the end';
+
+  @override
+  String endedPayout(String date) {
+    return 'Ended on $date. No interest is left.';
+  }
+
+  @override
+  String get noInterest => 'This bond pays no interest.';
+
+  @override
+  String get payoutLater =>
+      'Months left and next interest show here, when Payout Cycle and Maturity Date are filled in.';
+
+  @override
+  String get interestMonthly => 'Interest every month';
+
+  @override
+  String get interestQuarterly => 'Interest every 3 months';
+
+  @override
+  String get interestHalfYearly => 'Interest every 6 months';
+
+  @override
+  String get interestAnnual => 'Interest every year';
+
+  @override
+  String get earlyEnd => 'Can end early';
+
+  @override
+  String earlyEndFrom(String date) {
+    return 'The company may pay back from $date. Then your interest stops.';
+  }
+
+  @override
+  String get earlyEndNote =>
+      'The company may pay back before the end. Then your interest stops.';
+
+  @override
+  String get paidLast => 'Paid last';
+
+  @override
+  String get paidLastTitle => 'Paid last if the company fails';
+
+  @override
+  String get subordinatedNote =>
+      'This bond is subordinated: other lenders get their money first.';
+
+  @override
+  String get perpetualNote =>
+      'This bond is perpetual: other lenders get their money first.';
+
+  @override
+  String get liquidity => 'Liquidity';
+
+  @override
+  String get gradeLiquid => 'Liquid';
+
+  @override
+  String get gradeActive => 'Active';
+
+  @override
+  String get gradeThin => 'Thin';
+
+  @override
+  String get gradeNoTrades => 'No trades';
+
+  @override
+  String daysOf(int traded, int all) {
+    return '$traded of $all days';
+  }
+
+  @override
+  String get notChecked => 'Not checked yet';
+
+  @override
+  String get checkBySync => 'Tap Fetch or Sync to check it.';
+
+  @override
+  String readingNse(int known, int all) {
+    return 'Reading NSE: $known of $all days';
+  }
+
+  @override
+  String get readingSave => 'You can save the bond now. This box fills itself.';
+
+  @override
+  String get readingSaved => 'This box fills itself.';
+
+  @override
+  String get goOnReading => 'Tap Fetch or Sync to go on.';
+
+  @override
+  String daysRead(int known, int all) {
+    return '$known of $all days read';
+  }
+
+  @override
+  String lastTrade(String date, String meaning) {
+    return 'Last trade: $date. $meaning';
+  }
+
+  @override
+  String get meansLiquid => 'Easy to sell early.';
+
+  @override
+  String get meansActive => 'You can usually sell it early.';
+
+  @override
+  String get meansThin => 'Hard to sell early.';
+
+  @override
+  String get noTradesNote =>
+      'No trade on NSE. You may have to keep it until the end.';
+
+  @override
+  String get volumeIn => 'Volume in 30 days:';
+
+  @override
+  String volumeText(String bonds, String value, String trades) {
+    return '$bonds · $value · $trades';
+  }
+
+  @override
+  String bondsCount(int count, String shown) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$shown bonds',
+      one: '1 bond',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tradesCount(int count, String shown) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$shown trades',
+      one: '1 trade',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liquidityTitle => 'Liquidity: can you sell it early?';
+
+  @override
+  String get moreLiquidity => 'More about liquidity';
+
+  @override
+  String daysOfLast(int traded, int all) {
+    return '$traded of the last $all trading days';
+  }
+
+  @override
+  String get lastTradeRow => 'Last trade';
+
+  @override
+  String get lastPrice => 'Last price';
+
+  @override
+  String get bondsTraded => 'Bonds traded';
+
+  @override
+  String get tradedValue => 'Value';
+
+  @override
+  String get numberOfTrades => 'Number of trades';
+
+  @override
+  String get onTradedDay => 'On a day with trades';
+
+  @override
+  String aboutBonds(String bonds) {
+    return 'about $bonds';
+  }
+
+  @override
+  String get noneInTime => 'None in this time';
+
+  @override
+  String youPlan(String bonds) {
+    return 'You plan $bonds';
+  }
+
+  @override
+  String planFits(String bonds) {
+    return 'About $bonds are traded on a day with trades.';
+  }
+
+  @override
+  String planLarge(String bonds) {
+    return 'Only about $bonds are traded on a day with trades. Selling can take long.';
+  }
+
+  @override
+  String get latestDays => 'Latest days with trades';
+
+  @override
+  String get dayColumn => 'Day';
+
+  @override
+  String get bondsColumn => 'Bonds';
+
+  @override
+  String get priceColumn => 'Price';
+
+  @override
+  String get whatItMeans => 'What it means';
+
+  @override
+  String get meaningLiquid =>
+      'Many people buy and sell this bond. You can usually sell it early. The price can be lower than what you paid.';
+
+  @override
+  String get meaningActive =>
+      'Some people buy and sell this bond. You can usually sell it early, but it can take some days. The price can be lower than what you paid.';
+
+  @override
+  String get meaningThin =>
+      'Few people buy this bond. Selling early can take long, or the price can be much lower.';
+
+  @override
+  String meaningNone(String date) {
+    return 'Nobody traded this bond on NSE in this time. You may have to keep it until $date. Ask your broker if they buy it back.';
+  }
+
+  @override
+  String get meaningNoneNoDate =>
+      'Nobody traded this bond on NSE in this time. You may have to keep it. Ask your broker if they buy it back.';
+
+  @override
+  String fromNse(String date) {
+    return 'From NSE, $date. Trades on BSE are not counted.';
+  }
+
+  @override
+  String get sourcesTitle => 'Where the facts come from';
+
+  @override
+  String get moreSources => 'More about where the facts come from';
+
+  @override
+  String sourcesLine(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count websites',
+      one: '1 website',
+    );
+    return '$_temp0 · last fetched $date';
+  }
+
+  @override
+  String lastFetched(String date) {
+    return 'Last fetched: $date';
+  }
+
+  @override
+  String ratingOf(String agency) {
+    return 'Rating · $agency';
+  }
+
+  @override
+  String get youTyped => 'You typed this';
+
+  @override
+  String siteTells(String website, String value) {
+    return '$website: $value';
+  }
+
+  @override
+  String olderFrom(String date) {
+    return 'older, from $date';
+  }
+
+  @override
+  String get comingSoonTitle => 'Coming soon';
+
+  @override
+  String get soonInterest => 'Interest you will get';
+
+  @override
+  String get soonInterestHelp => 'Before and after TDS, each payout and year';
+
+  @override
+  String get soonBrokers => 'Compare brokers';
+
+  @override
+  String get soonBrokersHelp => 'Best yield for this ISIN';
+
+  @override
+  String get soonCoupon => 'Coupon can change';
+
+  @override
+  String get soonCouponHelp => 'When the interest rate may go up or down';
+
+  @override
+  String get soonReport => 'Report a Fetch problem';
+
+  @override
+  String get soonReportHelp =>
+      'Tell the developer when Fetch fails three times';
+
+  @override
+  String shareOf(String isin) {
+    return 'Share the bond $isin';
+  }
+
+  @override
+  String get shareTitle => 'Share this bond';
+
+  @override
+  String get shareHelp =>
+      'This is what the other person gets. Your amounts and your note are never in it.';
+
+  @override
+  String get shareNow => 'Share picture and text';
+
+  @override
+  String get shareFailed => 'Sharing did not work. Try again.';
+
+  @override
+  String get typedBySender => 'typed by the sender';
+
+  @override
+  String get brokerColumn => 'Broker';
+
+  @override
+  String get availableAt => 'Available at:';
+
+  @override
+  String brokerYield(String broker, String yield) {
+    return '$broker: expected yield $yield';
+  }
+
+  @override
+  String get factsCanChange =>
+      'Facts can change. Check them before you buy. This is not investment advice.';
+
+  @override
+  String factsOf(String date) {
+    return 'Facts of $date. They can change. Check them before you buy. This is not investment advice.';
+  }
+
+  @override
+  String getTheApp(String address) {
+    return 'Get the app: $address';
+  }
+
+  @override
+  String appLink(String address) {
+    return 'DK Bond Alert app: $address';
+  }
+
+  @override
+  String isinLine(String isin) {
+    return 'ISIN: $isin';
+  }
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get bondMenu => 'More actions';
+
+  @override
+  String get bondFacts => 'Bond facts';
+
+  @override
+  String get yourPlan => 'Your plan';
+
+  @override
+  String get coupon => 'Coupon';
+
+  @override
+  String get faceValue => 'Face Value';
+
+  @override
+  String get expectedYieldRow => 'Expected Yield';
+
+  @override
+  String get targetInvestedRow => 'Target Invested';
+
+  @override
+  String percentValue(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get viewHistory => 'View history';
+
+  @override
+  String get editTarget => 'Edit target';
+
+  @override
+  String get removeBond => 'Remove from Watchlist';
+
+  @override
+  String get removeTitle => 'Remove from Watchlist?';
+
+  @override
+  String get removeType => 'Type the ISIN to confirm';
+
+  @override
+  String removeCount(int count) {
+    return '$count of 12';
+  }
+
+  @override
+  String get removeWrong => 'This is not the ISIN of this bond.';
+
+  @override
+  String get removeNote =>
+      'This entry and its history are deleted. This cannot be undone. Bonds in your Portfolio are never deleted here.';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get removeHold => 'Hold 2 seconds to remove';
+
+  @override
+  String get removeFailed => 'Could not remove the bond. Please try again.';
+
+  @override
+  String get refusedBought =>
+      'You already own a bond of this company. Your core rule: one company, one bond.';
+
+  @override
+  String get refusedLocked =>
+      'This bond is in your Portfolio. Its values can no longer be changed.';
 }

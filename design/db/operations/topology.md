@@ -27,7 +27,7 @@ Source: NFR **v1.0.6** (signed pack NFR-P4, 2026-12-05; inputs IN-07) as copied 
 
 | Resource | 12 months | 10 years (heavy) | Limit / note |
 |---|---|---|---|
-| Storage | ≈ 0.6 MB table data (+ indexes, < 1.5 MB file) | ≈ 11.6 MB file | phone storage; `SQLITE_FULL` runbook below |
+| Storage | ≈ 0.6 MB table data (+ indexes, < 1.5 MB file) | ≈ 48.6 MB file (measured before CR-031: 11.6 MB, without the rating sentences, estimated 36.4 MB (404 bytes × 90,000 rows; CR-031)) | phone storage; `SQLITE_FULL` runbook below |
 | Connections | 1 writer + WAL readers in one process | same | no pool; `busy_timeout` 5000 ms |
 | IO | ≤ 50 writes per hour at peak (`physical/P3_indexes.md` §6) | same | far below SQLite limits |
 

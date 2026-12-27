@@ -148,7 +148,7 @@ SERVES = {   # index → the query (Q1–Q12, inputs §7 / P3) or the rule it se
  "uq_alert_1": "B14: at most one reminder per holding + month + type",
  "uq_app_settings_install_key": "one settings row per install (install identity)",
  "ix_bond_instrument_issuer_company_id": "FK bond_instrument → issuer_company · B1: the active ISINs of one company (v_bond_position)",
- "uq_bond_instrument_isin": "Q9 ISIN lookup / duplicate check · one row per ISIN (security master)",
+ "uq_bond_instrument_isin": "Q9 ISIN lookup / duplicate check · one row per ISIN",
  "ix_bond_position_goal_id": "Q11 goal detail: linked positions · FK bond_position → goal",
  "uq_bond_position_1": "business key (instrument + broker + saved time) · FK bond_position → bond_instrument (leading column) · Q1 duplicate check",
  "uq_change_log_1": "history key · Q8 history of one position (leading bond_position_id) · FK change_log → bond_position",
@@ -158,6 +158,8 @@ SERVES = {   # index → the query (Q1–Q12, inputs §7 / P3) or the rule it se
  "uq_goal_1": "goal business key (name + date window)",
  "ix_instrument_change_data_source_id": "FK instrument_change → data_source",
  "uq_instrument_change_1": "history key · FK instrument_change → bond_instrument (leading) · Q8 fact history of one bond",
+ "uq_instrument_rating_1": "one row per sentence of one website and moment it began · FK instrument_rating → bond_instrument (leading)",
+ "ix_instrument_rating_data_source_id": "FK instrument_rating → data_source",
  "ix_issuer_company_normalised_name": "Q1 B1 mechanism 2: same company by normalised name",
  "uq_issuer_company_issuer_code": "Q1 B1 mechanism 1: same company by issuer code · one row per issuer",
  "uq_job_run_1": "B12: one midnight job per type per date",
@@ -168,6 +170,19 @@ SERVES = {   # index → the query (Q1–Q12, inputs §7 / P3) or the rule it se
  "uq_update_check_install_key": "one update-check row per install (install identity)",
 }
 
+def index_parts(sql):
+    """The key parts of a CREATE INDEX statement: columns, or expressions (PRAGMA index_info names only columns)."""
+    text = sql[sql.index("(") + 1:]
+    parts, part, depth = [], "", 0
+    for letter in text:
+        if letter in ",)" and depth == 0:
+            parts.append(" ".join(part.split())); part = ""
+            if letter == ")": return parts
+            continue
+        depth += {"(": 1, ")": -1}.get(letter, 0)
+        part += letter
+    raise SystemExit(f"index without an end: {sql}")
+
 def index_rows():
     """Every index of schema.sql, read from SQLite itself: named indexes + the automatic primary-key index of each table."""
     import sqlite3
@@ -175,7 +190,7 @@ def index_rows():
     rows = []
     for name, tbl, sql in c.execute("SELECT name, tbl_name, sql FROM sqlite_master WHERE type = 'index' ORDER BY tbl_name, name"):
         info = next(r for r in c.execute(f"PRAGMA index_list({tbl})") if r[1] == name)
-        cols = [r[2] for r in c.execute(f"PRAGMA index_info({name})")]
+        cols = index_parts(sql) if sql else [r[2] for r in c.execute(f"PRAGMA index_info({name})")]
         where = re.search(r"WHERE (.*)$", sql or "", re.S)
         auto = name.startswith("sqlite_autoindex")
         rows.append({"name": f"pk_{tbl} (automatic)" if auto else name, "table": tbl, "columns": ", ".join(cols), "unique": "yes" if info[2] else "no",
@@ -194,16 +209,17 @@ def index_list():
     out += [f"| `{r['name']}` | {r['table']} | {r['columns']} | {r['serves']} | {r['unique']} | {r['partial']} |" for r in rows]
     return "\n".join(out) + "\n"
 
-ORDER = ["data_source", "app_settings", "update_check", "issuer_company", "bond_instrument", "goal", "bond_position", "watchlist_entry",
-         "holding", "monthly_payment", "alert", "fetch_run", "feedback_outbox", "source_snapshot", "job_run", "change_log", "instrument_change"]
+ORDER = ["data_source", "app_settings", "update_check", "issuer_company", "bond_instrument", "instrument_rating", "goal", "bond_position", "watchlist_entry",
+         "holding", "monthly_payment", "alert", "fetch_run", "feedback_outbox", "source_snapshot", "job_run", "change_log", "instrument_change", "market_day", "market_trade"]
 NORMAL_FORM = {t: "BCNF + 4NF" for t in ORDER}   # L3 §3 (BCNF) and §7 (4NF); kept derivations are listed in the L3 denormalisation register
 FK_REASON = {   # why each link's delete / update rule (checklist S7-12.6; L4 §4)
- "issuer_company": "Restrict: issuers are never deleted (security master); ids never change",
+ "issuer_company": "Restrict: a company goes only after its last bond (DBC-32); ids never change",
  "data_source": "Restrict: data sources are never deleted (reference list); ids never change",
- "bond_instrument": "Restrict: a bond is never deleted (security master, DBC-32); ids never change",
+ "bond_instrument": "Restrict: a bond goes only when nobody holds or watches it, after its rows (DBC-32); ids never change",
  "goal": "Restrict: goals are archived, never deleted (GL-17); ids never change",
  "bond_position": "Restrict: Remove deletes the children first in one transaction (B6); ids never change",
  "holding": "Restrict: a holding is never deleted (B5); ids never change",
+ "market_day": "Cascade: the trades of a day go with their day (FEAT-248); a day never changes",
  ("source_snapshot", "fetch_run"): "Cascade: a raw snapshot belongs to its fetch run and goes with it (DBC-14); ids never change",
 }
 EXTRA_FD = {"issuer_company": ["company_name → normalised_name (generated column; register D1 in L3 §8)"]}
@@ -284,7 +300,8 @@ FIELDS = {
    "storageInformation": ("derived", "engine: file size + PRAGMA user_version", "P5/P6"), "downloadUrl": ("stored", f"{UC}.download_url", "")},
  "alert": {"id": ("stored", f"{AL}.id", ""), "createdAt": ("stored", f"{AL}.raised_at", ""), "severity": ("stored", f"{AL}.severity", "DBC-30"), "title": ("stored", f"{AL}.title", ""),
    "body": ("stored", f"{AL}.body", ""), "message": ("stored", f"{AL}.message", ""), "bondId": ("derived", f"{AL}.holding_id or the position of {AL}.bond_instrument_id", "AL-D3"),
-   "action": ("derived", f"engine: from {AL}.alert_type / severity", "AL-L5"), "read": ("stored", f"{AL}.is_read", ""), "direction": ("stored", f"{AL}.direction", "")},
+   "action": ("derived", f"engine: from {AL}.alert_type / severity", "AL-L5"), "read": ("stored", f"{AL}.is_read", ""), "direction": ("stored", f"{AL}.direction", ""),
+   "ratingChange": ("stored", f"{AL}.new_grade", "with rating_agency, agency_name, old_grade and changed_on; ended_at hides a lowering that is over (CR-043)")},
  "bond-master": {"isin": ("stored", f"{BI}.isin", ""), "company": ("stored", f"{CO}.company_name", ""), "couponPercent": ("stored", f"{BI}.coupon_percent", "DBC-18"),
    "payoutCycle": ("stored", f"{BI}.payout_cycle", ""), "faceValue": ("stored", f"{BI}.face_value_minor", ""), "rating": ("stored", f"{BI}.credit_rating", ""),
    "ratingAgency": ("stored", f"{BI}.rating_agency", ""), "issuerType": ("stored", f"{BI}.issuer_type", ""), "secured": ("stored", f"{BI}.is_secured", ""),
@@ -292,7 +309,7 @@ FIELDS = {
    "fetchedAt": ("stored", f"{BI}.last_fetched_at", "")},
  "bond": {"id": ("stored", f"{POS}.id", ""), "isin": ("stored", f"{BI}.isin", ""), "series": ("stored", f"{BI}.series", ""), "exchange": ("stored", f"{BI}.exchange", ""),
    "payoutBlock": ("derived", f"engine: next/missed/last payout from {PAY}", "DBC-31"), "company": ("stored", f"{CO}.company_name", ""), "name": ("stored", f"{BI}.bond_name", ""),
-   "amount": ("stored", f"{HOLD}.invested_minor (holding) / {POS}.planned_amount_minor (watching)", "DBC-35; empty target → 0 (L6 flag)"),
+   "amount": ("stored", f"{HOLD}.invested_minor (holding) / {POS}.planned_amount_minor (watching)", "DBC-35; empty target → null"),
    "watchState": ("derived", "v_bond_position.watch_state", "P4"), "status": ("derived", "engine: holding status at read time", "DBC-29"), "dangerReason": ("derived", "engine: why the holding is in Danger", "DBC-29"),
    "creditDay": ("derived", f"{HOLD}.credit_day else {BI}.credit_day else day of {BI}.maturity_on", "DBC-34; L6 flag"), "listingStatus": ("stored", f"{BI}.listing_status", ""),
    "createdAt": ("stored", f"{POS}.saved_at", ""), "startDate": ("stored", f"{BI}.start_on", ""), "endDate": ("stored", f"{BI}.maturity_on", "end = maturity"),
@@ -303,7 +320,19 @@ FIELDS = {
    "broker": ("stored", f"{POS}.broker_name", ""), "purchaseDate": ("stored", f"{HOLD}.purchase_on", ""), "goalId": ("stored", f"{POS}.goal_id", ""),
    "sourceNote": ("stored", f"{POS}.source_note", ""), "qty": ("stored", f"{HOLD}.quantity / {POS}.planned_quantity", "DBC-33/35"), "brokerRef": ("stored", f"{HOLD}.broker_ref", ""),
    "interestPayout": ("derived", "engine: official facts × quantity", "DBC-27"), "updatedAt": ("stored", f"{POS}.updated_at (latest of position, holding)", ""),
-   "fieldSources": ("stored", f"{BI}.field_sources", "")},
+   "fieldSources": ("stored", f"{BI}.field_sources", ""), "companyKey": ("stored", f"{CO}.id", ""), "agencyName": ("not-stored", "the name of the agency of the rating that counts; stored as instrument_rating.agency_name", "FEAT-240"),
+   "unrated": ("derived", f"{POS}.own_values, else {BI}.is_unrated", "FEAT-242"), "noEndDate": ("derived", "v_bond_fact.has_no_end_date", "FEAT-242"),
+   "daysToMaturity": ("derived", "engine: today in India to v_bond_fact.maturity_on", "DBC-31"), "ownValues": ("stored", f"{POS}.own_values", "FEAT-242"),
+   "payoutPlan": ("derived", "engine: the fields of payout-plan", "FEAT-247"), "liquidityGrade": ("derived", "engine: the grade of liquidity", "FEAT-248"),
+   "missing": ("derived", "engine: the needed boxes that no website and no own value fills", "FEAT-246")},
+ "payout-plan": {k: ("derived", "engine: today in India, maturity_on, payout_cycle, credit_day and coupon_percent, the own values first", "FEAT-247") for k in
+   ("maturityDate", "noEndDate", "ended", "monthsLeft", "daysLeft", "endsSoon", "paymentsLeft", "nextInterestDate", "nextInterestEstimated")},
+ "liquidity": {**{k: ("derived", "engine: market_trade of the latest 30 rows of market_day that were read", "FEAT-248") for k in
+   ("grade", "daysKnown", "daysTraded", "lastTradedOn", "bondsTraded", "valueTraded", "trades", "bondsPerTradedDay", "latestDays", "asOf")},
+   "reading": ("derived", "engine: whether the reading of the trading days runs", "FEAT-248"), "lastPrice": ("stored", "market_trade.last_price_minor", "FEAT-248")},
+ "watch-detail": {"brokers": ("derived", f"{POS}.broker_name and offered_yield_percent of every watched entry of the ISIN", "FEAT-245"), "bond": ("derived", "engine: the fields of bond", "FEAT-026"), "facts": ("derived", "engine: the fields of lookup from the stored facts, without a Fetch", "FEAT-026")},
+ "own-values": {k: ("stored", f"{POS}.own_values", "one key for each own value (FEAT-242)") for k in
+   ("company", "rating", "agency", "unrated", "couponPercent", "faceValue", "payoutCycle", "issuerType", "listingStatus", "maturityDate", "noEndDate", "creditDay", "secured")},
  "dashboard-summary": {k: ("derived", "engine: aggregates of holding, monthly_payment, bond_instrument, alert", "DBC-31; L5 getDashboard") for k in
    ("alertsBadge", "watchCount", "holdingCount", "kpis", "statusCounts", "ongoingSummary", "holdings", "returnsLedger", "cashflow", "topHolding", "recentAlerts")},
  "goal-detail": {"goal": ("stored", "goal.*", "same as goal schema"), "months": ("derived", "engine: goal months × linked payments", "DBC-31"),
@@ -313,17 +342,26 @@ FIELDS = {
    "savedAmount": ("derived", "engine: from linked holdings", "DBC-31"), "note": ("stored", "goal.note", "legacy field; locked form never sets it"), "status": ("stored", "goal.goal_status", ""),
    "health": ("derived", "engine", "DBC-31"), "completedMonths": ("derived", "engine", "DBC-31"), "missedMonthsCount": ("derived", "engine", "DBC-31"),
    "paceText": ("derived", "engine", "DBC-31"), "updatedAt": ("stored", "goal.updated_at", "")},
- "lookup": {"isin": ("stored", f"{BI}.isin", ""), "state": ("derived", "engine: fetch state of this lookup", "WL-C3"), "company": ("stored", f"{CO}.company_name", ""),
-   "rating": ("stored", f"{BI}.credit_rating", ""), "agency": ("stored", f"{BI}.rating_agency", ""), "issuerType": ("stored", f"{BI}.issuer_type", ""), "couponPercent": ("stored", f"{BI}.coupon_percent", ""),
+ "lookup": {"isin": ("stored", f"{BI}.isin", ""), "ownValues": ("stored", f"{POS}.own_values", "the set of the entries already watched (FEAT-242)"), "state": ("derived", "engine: fetch state of this lookup", "WL-C3"), "company": ("stored", f"{CO}.company_name", ""),
+   "rating": ("stored", f"{BI}.credit_rating", ""), "agency": ("stored", f"{BI}.rating_agency", ""), "agencyName": ("not-stored", "the name of the agency of the shown rating; stored as instrument_rating.agency_name", "FEAT-240"), "issuerType": ("stored", f"{BI}.issuer_type", ""), "couponPercent": ("stored", f"{BI}.coupon_percent", ""),
    "faceValue": ("stored", f"{BI}.face_value_minor", ""), "payoutCycle": ("stored", f"{BI}.payout_cycle", ""), "secured": ("stored", f"{BI}.is_secured", ""),
-   "maturityDate": ("stored", f"{BI}.maturity_on", ""), "creditDay": ("stored", f"{BI}.credit_day", "DBC-34 official"), "listingStatus": ("stored", f"{BI}.listing_status", ""),
+   "assetCover": ("stored", f"{BI}.cover_percent", "with cover_kind and cover_description (CR-042)"),
+   "maturityDate": ("stored", f"{BI}.maturity_on", ""), "noEndDate": ("stored", f"{BI}.has_no_end_date", ""), "creditDay": ("stored", f"{BI}.credit_day", "DBC-34 official"), "listingStatus": ("stored", f"{BI}.listing_status", ""),
    "duplicateInWatchlist": ("derived", "v_bond_position (B1 / DBC-01)", "C4: true for the same ISIN at the same broker (DBC-01)"), "existingBroker": ("stored", f"{POS}.broker_name of the active position", ""),
    "isinLocked": ("not-stored", "UI form state", "FEAT-012"), "identitySource": ("stored", f"{BI}.field_sources", "auto vs user chips"),
-   "staleData": ("derived", "latest fetch_run.run_outcome + last_fetched_at", ""),
-   "unrated": ("not-stored", "what a website says of the rating in this one answer; a saved rating stays in credit_rating", "FEAT-009"),
-   "agencyRatings": ("not-stored", "the rating of each agency in this one answer, only when they differ; the saved rating stays in credit_rating", "FEAT-009"),
+   "staleData": ("derived", "bond_instrument and instrument_rating compared with this one answer", "FEAT-237"),
+   "olderFacts": ("not-stored", "the names of the facts that make staleData of this one answer true", "FEAT-237"),
+   "unrated": ("not-stored", "what a website says of the rating in this one answer; stored as bond_instrument.is_unrated", "FEAT-009"),
+   "agencyRatings": ("not-stored", "the latest rating of every agency, worked out from the rows of instrument_rating", "FEAT-240"),
+   "agenciesDiffer": ("not-stored", "whether two ratings of the last two years differ, worked out at each read from the rows of instrument_rating", "FEAT-240"),
+   "ratingSignals": ("not-stored", "the last change of each agency, worked out at each read from the rows of instrument_rating", "FEAT-240"),
+   "ratingHistory": ("not-stored", "every known change of each agency, worked out at each read from the rows of instrument_rating", "FEAT-240"),
+   "negativeWatches": ("not-stored", "the agencies that watch their rating with a negative direction, worked out at each read from the rows of instrument_rating", "FEAT-240"),
    "nextInterestDate": ("not-stored", "worked out for this one answer; the saved schedule comes from payout_cycle, credit_day and maturity_on", "FEAT-009"),
    "nextInterestEstimated": ("not-stored", "tells how sure nextInterestDate of this one answer is", "FEAT-009"),
+   "payoutPlan": ("derived", "engine: the fields of payout-plan", "FEAT-247"), "liquidity": ("derived", "engine: the fields of liquidity", "FEAT-248"),
+   "earlyEnd": ("stored", f"{BI}.has_early_end", "with the first day to come of call_days (CR-044)"), "paidLast": ("stored", f"{BI}.payment_rank", "only subordinated and perpetual (CR-044)"),
+   "factDays": ("stored", f"{BI}.field_days", "FEAT-250"),
    "factSources": ("not-stored", "the website that gave each fact of this one answer; saving the bond writes field_sources", "FEAT-009"),
    "fetchedAt": ("not-stored", "the time of this one answer; saving the bond writes last_fetched_at", "FEAT-009")},
  "payment": {"id": ("stored", f"{PAY}.id", ""), "bondId": ("stored", f"{PAY}.holding_id", "= bond_position.id"), "month": ("stored", f"{PAY}.payout_month", ""),
@@ -343,7 +381,7 @@ FIELDS = {
    "gmailConnected": ("derived", "Google grant in the SecretStore (Android Keystore)", "no column: read-only, never in the DB (OD-3, CR-API-05)"),
    "driveConnected": ("stored", f"{ST}.is_drive_connected", "tokens in Android Keystore, never in the DB"), "extraLockOn": ("derived", "backup key in the SecretStore (Android Keystore)", "no column: read-only, never in the DB (CR-API-13)"), "driveEmailAddress": ("derived", "Drive grant record in the SecretStore (Android Keystore)", "no column (CR-API-13)"), "lastEmailSentAt": ("derived", "Gmail connection record in the SecretStore (Android Keystore)", "no column (CR-API-13)"), "watchlistAutoDeleteDays": ("stored", f"{ST}.watchlist_auto_delete_days", "unused in MVP (DBC-11, contract flag)")},
  "bond-detail": {"bond": ("stored", "bond.*", "same as bond schema"), "facts": ("stored", "bond-master.*", "same as bond-master schema"),
-   "returnsOverview": ("derived", f"engine: {HOLD}.invested_minor and {PAY} rows", "DBC-31"), "ratingAudit": ("derived", f"engine: {BI}.credit_rating compared with {BI}.dissenting_rating", "DBC-41"),
+   "returnsOverview": ("derived", f"engine: {HOLD}.invested_minor and {PAY} rows", "DBC-31"), "ratingAudit": ("derived", f"engine: the shown ratings of two agencies compared, worked out from the rows of instrument_rating", "DBC-41"),
    "nextPayout": ("derived", f"engine: official schedule and {PAY}", "DBC-27/31"), "recentReceipts": ("derived", f"engine: latest received {PAY} rows", "DBC-31"),
    "paymentsMiniLedger": ("derived", f"engine: {PAY} rows with their computed status", "DBC-31")},
  "bond-history-page": {"items": ("derived", "engine: change_log rows of the position, newest first", "WL-F2"), "nextCursor": ("not-stored", "paging value of this answer", "")},
@@ -361,7 +399,8 @@ FIELDS = {
  "search-result": {k: ("derived", "engine: search over bond_position, bond_instrument, goal", "L5 searchEntities") for k in
    ("entityType", "id", "title", "subtitle", "isin", "ratingChip", "status", "dangerReason", "watchState", "yieldPercent", "broker", "amount", "payoutDate", "endDate", "linkedBondCount", "progressPercent", "mappedYield")},
  "sync-result": {"state": ("derived", "latest fetch_run.run_outcome", ""), "success": ("derived", "fetch_run.run_outcome", ""), "lastFetched": ("derived", "latest successful fetch_run.finished_at", "DBC-14 keeps fetch_run"),
-   "stale": ("derived", "failed latest fetch_run + earlier success", ""), "error": ("derived", "source_snapshot.error_message of the failed run (same day) / engine problem", "")},
+   "stale": ("derived", "failed latest fetch_run + earlier success", ""), "error": ("derived", "source_snapshot.error_message of the failed run (same day) / engine problem", ""),
+   **{k: ("derived", "engine: the running or last Sync", "") for k in ("done", "total", "failed", "failure", "waitSeconds")}},
 }
 
 def field_register():
@@ -384,11 +423,13 @@ DBC_TABLES = {
  14: "source_snapshot, fetch_run, job_run", 15: "bond_instrument, issuer_company, data_source", 16: "monthly_payment", 17: "all *_minor columns", 18: "all *_percent columns",
  19: "all *_on / *_at columns", 20: "all code columns (CHECK IN)", 21: "all tables (naming)", 22: "bond_position, watchlist_entry, change_log", 23: "holding",
  24: "bond_position, holding, change_log", 25: "monthly_payment", 26: "monthly_payment / v_payment", 27: "bond_instrument (engine calc)", 28: "bond_instrument",
- 29: "holding, monthly_payment (engine calc)", 30: "alert.severity", 31: "v_payment, v_bond_position (nothing stored)", 32: "bond_instrument", 33: "holding.quantity, bond_position.planned_quantity",
+ 29: "holding, monthly_payment (engine calc)", 30: "alert.severity", 31: "v_payment, v_bond_position (nothing stored)", 32: "bond_instrument, issuer_company, instrument_rating, instrument_change, source_snapshot, alert", 33: "holding.quantity, bond_position.planned_quantity",
  34: "bond_instrument.credit_day, holding.credit_day", 35: "bond_position.planned_amount_minor, planned_quantity", 36: "app_settings.alerts_cleared_at, alert",
  37: "monthly_payment, v_bond_position", 38: "monthly_payment (B16)", 39: "issuer_company, bond_instrument", 40: "monthly_payment (B8)",
- 41: "bond_instrument.dissenting_rating, alert UNIQUE", 42: "file bonds.db (P5)", 43: "PRAGMA secure_delete / WAL checkpoint (P5)", 44: "backup / restore (P5 §6)"}
-CONVENTION = {17, 18, 19, 20, 21, 42, 43, 44}
+ 41: "instrument_rating, alert UNIQUE", 42: "file bonds.db (P5)", 43: "PRAGMA secure_delete / WAL checkpoint (P5)", 44: "backup / restore (P5 §6)", 49: "— (a file beside the database)",
+ 50: "bond_instrument, instrument_rating, bond_position (checked by the engine before the save)", 51: "bond_instrument, instrument_rating, bond_position (checked by the engine before the save)",
+ 52: "market_day, market_trade"}
+CONVENTION = {17, 18, 19, 20, 21, 42, 43, 44, 49}
 OTHER_INPUTS = [  # (id, title, tables, C, L, P)
  ("IN-NFR-CAP-001", "volume bounds 500 bonds / 10k ledger / 1k alerts / 5k cache", "all (P3 measured at 30k payments)", "n/a", "done", "done"),
  ("IN-NFR-CAP-002", "single writer + WAL", "PRAGMA journal_mode (P5)", "n/a", "n/a", "done"),

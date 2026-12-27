@@ -30,6 +30,6 @@ There is no sign-in, no permission change, no data export and no admin. The app 
 | Data | Kept |
 |---|---|
 | `change_log` | with its position (deleted only by Remove of a watching position, B6) |
-| `instrument_change` | permanent |
+| `instrument_change`, `instrument_rating` | with their bond: in the Portfolio for good, on the Watchlist until its last entry is removed, only looked up 24 hours (DBC-32, CR-041) |
 | `fetch_run` / `job_run` | permanent; small (≈ 5,000 / 3,650 rows in 10 years) |
 | Disposal | as `governance/retention-and-erasure.md` |

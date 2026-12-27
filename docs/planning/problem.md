@@ -19,7 +19,7 @@ Bond investors in India track their holdings and monthly payouts in spreadsheets
 | | Value | Source |
 |---|---|---|
 | Sponsor and product owner | the Developer, one person | architecture design, inputs.team |
-| Team | 1 person, plus 2 AI auditors (AGY, OpenCode) as reviewers | same |
+| Team | 1 person, plus 2 AI auditors (AGY first, Kimi last) as reviewers | same |
 | Budget | 0 per month: no servers, no paid services; the reference phone if a new one is needed | inputs.budget; Test Plan §15.3 |
 | Target date | engine working code 2027-01-31; the version 1 release date is **open** (open-questions OQ-01) | back-end inputs, milestones |
 

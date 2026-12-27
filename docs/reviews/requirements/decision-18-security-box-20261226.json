@@ -1,0 +1,305 @@
+{
+ "id": "decision-18-security-box-20261226",
+ "kind": "review_record",
+ "title": "Decision 18: the box Security in all documents",
+ "version": "0.1.0-dev.1+security-box",
+ "date": "2026-12-26",
+ "author": "Claude (helper Builder 2), PROVISIONAL; not audited yet",
+ "order": "the Developer, 2026-12-26: \"security-final.html - Design, locked and update all the documents, including glossary.\" (FE-D-26, issue 535); \"design locked asset-cover-final.html\" (FE-D-27); built with FEAT-240",
+ "places": [
+  {
+   "place": "design/frontend/stitch/confirmed/watchlist/watchlist_security_box.html and .png",
+   "what": "the locked board, a copy of security-final"
+  },
+  {
+   "place": "design/frontend/stitch/confirmed/watchlist/watchlist_asset_cover.html and .png",
+   "what": "the second locked board, a copy of asset-cover-final"
+  },
+  {
+   "place": "INDEX.json, STITCH_LOCK_REGISTRY.json, design/frontend/CHANGELOG.md",
+   "what": "one entry for each board"
+  },
+  {
+   "place": "docs/reviews/fe-design/developer-list.json; generated: front-end-gaps-report.html, post-v1/checkpoints.yaml",
+   "what": "FE-D-26 and FE-D-27"
+  },
+  {
+   "place": "docs/planning/locks/front-end-design-v1.9.0.json and v1.10.0.json",
+   "what": "two lock steps, PROVISIONAL, each with the sentence of the Developer"
+  },
+  {
+   "place": "PRD, RTM",
+   "what": "WL-C10 rewritten with 8 criteria (before 2); WL-C24 with the sign Low asset cover and one criterion more; both test cases"
+  },
+  {
+   "place": "docs/planning/traceability-matrix.csv, design/backend/inputs/coverage.csv, design/db/coverage/crud-matrix.csv, requirement-extraction.csv",
+   "what": "generated from the rule and the feature name"
+  },
+  {
+   "place": "docs/planning/feature-inventory.csv and .html",
+   "what": "FEAT-017 \"Secured NCD + helper\" is now \"Security box\"; FEAT-240 says that it builds it"
+  },
+  {
+   "place": "docs/planning/feature-inventory.csv: FEAT-100, FEAT-127, FEAT-143",
+   "what": "a note: the card says \"Secured\" when the page is built"
+  },
+  {
+   "place": "docs/planning/feature-component-map.csv, docs/build/feature-order.json",
+   "what": "new name; parts E9, E8, E13 (the tag), W16 in place of the tick E16"
+  },
+  {
+   "place": "docs/planning/component-inventory.csv and .html, shared-components.proposed.json, shared-parts.md",
+   "what": "new part W16 Security Window; the tick E16 is used by no feature any more"
+  },
+  {
+   "place": "docs/planning/app-navigation.yaml and .html",
+   "what": "the window \"How is it secured?\", opened by More"
+  },
+  {
+   "place": "docs/planning/glossary.csv and .md",
+   "what": "seven terms: Asset cover with its four steps, Low asset cover, Pledged assets, Principal, Secured, Security, Unsecured; the old words \"Secured bond\" and \"Secured NCD\" stand as old words of Secured; Risk sign names Low asset cover"
+  },
+  {
+   "place": "docs/planning/test-plan.md",
+   "what": "two rows in 9.1a and the number of criteria"
+  },
+  {
+   "place": "docs/planning/user-docs-plan.md",
+   "what": "a part of the Fetch page and an explanation"
+  },
+  {
+   "place": "docs/reviews/watchlist-order/order-proof.json",
+   "what": "two new board parts; WL-C24 also belongs to FEAT-240"
+  },
+  {
+   "place": "design/db/coverage/definitions.py, design/db/conceptual/glossary.json; generated: dictionary, inventory, field register",
+   "what": "is_secured without the words \"secured NCD\" (CR-036)"
+  },
+  {
+   "place": "docs/specs/FEAT-240.md 0.6.1 (branch feat-240-plan)",
+   "what": "20 requirements, 28 criteria, 70 test cases, the open points with proposals, contract fields and database version 4"
+  }
+ ],
+ "with_the_code": [
+  {
+   "place": "apps/frontend/lib/l10n/app_en.arb and its two generated files; bond_facts.dart",
+   "what": "\"Secured bond\" and \"Backed by assets of the issuer, …\" go"
+  },
+  {
+   "place": "feat009_risk_test.dart, feat017_secured_test.dart, feat018_target_fields_test.dart",
+   "what": "they look for the old words"
+  },
+  {
+   "place": "contracts/ (lookup, bond, bond-master, catalog, changelog, openapi)",
+   "what": "assetCover"
+  },
+  {
+   "place": "db/on-device/v004, design/db (schema, dictionary, field register, inventory, classification, locks)",
+   "what": "three columns in two tables and the view"
+  },
+  {
+   "place": "apps/backend: gateway indiabondinfo with source.json and README, merge, limits, storing",
+   "what": "reads the cover facts"
+  },
+  {
+   "place": "docs/user/how-to/fetch-the-facts-of-one-isin.md",
+   "what": "describes the app as it is; it changes when the box is there"
+  }
+ ],
+ "not_needed": [
+  {
+   "place": "docs/specs/FEAT-009.md",
+   "reason": "XC-31 describes what that feature built; the new sign belongs to FEAT-240, and \"Unsecured\" with \"No assets protect your money.\" stays the same"
+  },
+  {
+   "place": "the older locked boards (watchlist_all_sections, component_designs, components, features, features_board, seven_questions, rtm, edit_icon) and the note in INDEX.json of watchlist_final_add_form",
+   "reason": "locked, never edited; the new board wins, as INDEX.json and the lock say"
+  },
+  {
+   "place": "dashboard, portfolio and extra_lock_reminder boards: \"Secured NCD\" beside an ISIN",
+   "reason": "the old boards stay as they are; when these pages are built, their cards say \"Secured\" (the main terminal, 2026-12-26). The sentence stands in the notes of FEAT-100, FEAT-127 and FEAT-143"
+  },
+  {
+   "place": "docs/planning/watchlist_psrs_20261126.json",
+   "reason": "superseded by the PRD; WL-C10 keeps its old words there as history"
+  },
+  {
+   "place": "isin_autofetch and isin_lookup_forms psrs, docs/reviews/db-design/*.txt, docs/build/features/FEAT-009, CHANGELOG.md, docs/verification",
+   "reason": "finished, dated records"
+  },
+  {
+   "place": "developer-list FE-S-34 and checkpoints (\"Secured bond with its help lines\")",
+   "reason": "an earlier decision, kept as history; FE-D-26 is newer"
+  },
+  {
+   "place": "DBC-28 and its copies",
+   "reason": "\"secured\" in the list of facts includes what the website says about it; the rule holds as it is"
+  },
+  {
+   "place": "docs/planning/security-requirements.md, design/security",
+   "reason": "SEC-09 and SEC-18 already cover text of a website; no personal data; no new address is called"
+  },
+  {
+   "place": "design/nfr, design-constraints.md, interface-requirements.md",
+   "reason": "no new limit, no new website: the same answer of India Bond Info is read"
+  },
+  {
+   "place": "docs/reviews/fe-design/screen-texts.proposed.json",
+   "reason": "holds only the texts of the first boards; the ended bond and the countdown are not in it either"
+  },
+  {
+   "place": "design/architecture domain model",
+   "reason": "\"secured\" is an attribute there without words about NCD"
+  },
+  {
+   "place": "design/db/governance/retention-and-erasure.md",
+   "reason": "public facts of a bond, kept with the bond"
+  }
+ ],
+ "for_the_developer": [
+  "Confirmed by the main terminal 2026-12-26: an own \"Secured\" of the owner gets no tag, and the risk sign Unsecured of the website stays under Found (TC-18). It is only possible when the website says Unsecured or nothing, and the line under the box already says that.",
+  "Confirmed by the main terminal 2026-12-26: an own \"Unsecured\" over a cover below 75 percent shows the sign Unsecured in place of Low asset cover: one fact, one sign, the worse one."
+ ],
+ "checklist": [
+  {
+   "checklist": "04_requirements/01_overview",
+   "id": "2.13",
+   "point": "AI-drafted requirements checked",
+   "verdict": "pass",
+   "evidence": "drafted_by and owner_check stay on WL-C10"
+  },
+  {
+   "checklist": "04_requirements/01_overview",
+   "id": "10.2",
+   "point": "Change request rule",
+   "verdict": "pass",
+   "evidence": "CR-036, PROVISIONAL"
+  },
+  {
+   "checklist": "04_requirements/01_overview",
+   "id": "10.6",
+   "point": "Two-way traceability",
+   "verdict": "pass",
+   "evidence": "WL-C10, FEAT-017, FEAT-240 and TC-WL-C10 name each other; check_order.py 0 errors"
+  },
+  {
+   "checklist": "04_requirements/02_documentation, Feature Inventory",
+   "id": "3.1",
+   "point": "One sentence per user action",
+   "verdict": "pass",
+   "evidence": "new sentence of FEAT-017"
+  },
+  {
+   "checklist": "04_requirements/02_documentation, Component Inventory",
+   "id": "3.1",
+   "point": "Reused or new per component",
+   "verdict": "pass",
+   "evidence": "box and button reused, W16 new"
+  },
+  {
+   "checklist": "04_requirements/02_documentation, Component Inventory",
+   "id": "4.5",
+   "point": "Content limits",
+   "verdict": "pass",
+   "evidence": "text of at most 1,000 characters, scrolls"
+  },
+  {
+   "checklist": "04_requirements/02_documentation, Feature map",
+   "id": "4.5",
+   "point": "Change impact",
+   "verdict": "pass",
+   "evidence": "places, with_the_code and not_needed of this record"
+  },
+  {
+   "checklist": "04_requirements/02_documentation, Glossary",
+   "id": "3.1",
+   "point": "Every term has a short, clear definition",
+   "verdict": "pass",
+   "evidence": "seven terms in simple words"
+  },
+  {
+   "checklist": "04_requirements/02_documentation, Glossary",
+   "id": "4.3",
+   "point": "One term means one thing in all documents",
+   "verdict": "pass",
+   "evidence": "Security is only the box; the term says so"
+  },
+  {
+   "checklist": "04_requirements/02_documentation, Glossary",
+   "id": "4.8",
+   "point": "Banned synonyms checked",
+   "verdict": "pass",
+   "evidence": "Secured bond and Secured NCD searched in the whole repository; the rest is named above"
+  },
+  {
+   "checklist": "04_requirements/02_documentation, Glossary",
+   "id": "4.10",
+   "point": "API and database names follow the glossary",
+   "verdict": "pass",
+   "evidence": "assetCover, cover_percent, cover_kind, cover_text"
+  },
+  {
+   "checklist": "04_requirements/02_documentation, Glossary",
+   "id": "5.1",
+   "point": "A rename updates the glossary in the same change",
+   "verdict": "pass",
+   "evidence": "same patch"
+  },
+  {
+   "checklist": "04_requirements/02_documentation, Glossary",
+   "id": "5.3",
+   "point": "Deprecated terms kept",
+   "verdict": "pass",
+   "evidence": "as old words of Secured"
+  },
+  {
+   "checklist": "04_requirements/06_security",
+   "id": "10.1",
+   "point": "All external input is untrusted",
+   "verdict": "pass",
+   "evidence": "FEAT-240 XC-17 and edge cases 7 and 9"
+  },
+  {
+   "checklist": "04_requirements/07_test-plan",
+   "id": "10.3",
+   "point": "Accessibility tests",
+   "verdict": "pass",
+   "evidence": "FEAT-240 TC-61, TC-62"
+  },
+  {
+   "checklist": "04_requirements/07_test-plan",
+   "id": "10.6",
+   "point": "Install, update and migration tests",
+   "verdict": "pass",
+   "evidence": "test plan 9.1a, FEAT-240 TC-60"
+  },
+  {
+   "checklist": "04_requirements/08_feature-spec",
+   "id": "2.21",
+   "point": "Text limits counted in one unit",
+   "verdict": "pass",
+   "evidence": "characters, in engine and database"
+  },
+  {
+   "checklist": "04_requirements/08_feature-spec",
+   "id": "5.2",
+   "point": "Write what the migration does",
+   "verdict": "pass",
+   "evidence": "FEAT-240 §11 and §12, tried in memory"
+  },
+  {
+   "checklist": "04_requirements/08_feature-spec",
+   "id": "16.5",
+   "point": "Test cases updated in the same change as the criterion",
+   "verdict": "pass",
+   "evidence": "TC-WL-C10, TC-WL-C24; spec 0.6.1"
+  },
+  {
+   "checklist": "04_requirements/09_handoff-checklist",
+   "id": "4.17",
+   "point": "AI-drafted content checked",
+   "verdict": "open",
+   "evidence": "the audit of this change"
+  }
+ ]
+}

@@ -1,18 +1,23 @@
 from backend.src.features.sync.gateways.config import SourceConfig, choose
 from backend.src.features.sync.gateways.engine import Pages, cell
-from backend.src.features.sync.gateways.rating_rows import own_rating
+from backend.src.features.sync.gateways.rating_rows import Said, rating_row, split_ended
 from backend.src.features.sync.gateways.tables import named_rows
-from backend.src.features.sync.rules import SourceFacts, SourceFailed, Subject, day, text
+from backend.src.features.sync.rules import SourceFacts, SourceFailed, Subject, day
+from backend.src.shared.texts import text
 
 
 def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | None:
-    bonds = list(named_rows(pages["instruments"], config.table("columns")))
+    bonds = list(named_rows(pages["instruments"], config.table("columns"), config.table("more_columns")))
     if not bonds:
         raise SourceFailed("layout_changed", "columns")
-    bond = next((one for one in bonds if one["isin"] == subject.isin), None)
-    if bond is None:
+    own = [one for one in bonds if one["isin"] == subject.isin]
+    if not own:
         return None
-    ratings, ended_ratings = own_rating(bond["rating"], config.field("agency"), day(bond["rated_on"]))
+    bond = own[0]
+    ratings, ended_ratings = split_ended(
+        rating_row(Said(one["rating"], config.field("agency"), None, day(one["rated_on"]), one["status"]))
+        for one in own
+    )
     return SourceFacts(
         source=config.code,
         isin=subject.isin,

@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.22+newest-feat-merged",
+ "version": "0.2.23-dev.66+watchlist-page",
  "date": "2026-12-26",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -87,7 +87,7 @@
    "suggestion": "replace it with \"Open prospectus\", which only opens the public document in the browser",
    "severity": "medium",
    "status": "decided",
-   "decision": "Nothing is ever shared from the app: \"Share prospectus\" is not built, and no other share, export or send action is added. Records can be deleted only while a bond is on the watchlist; after it moves, nothing can be deleted. The only copy that leaves the phone is the backup to the owner's own Google Drive through the Google sign-in. Money data could be used for fraud, so this is strict and is not to be suggested again. (Developer, 2026-12-18)"
+   "decision": "Nothing is ever shared from the app: \"Share prospectus\" is not built, and no other share, export or send action is added. Records can be deleted only while a bond is on the watchlist; after it moves, nothing can be deleted. The only copy that leaves the phone is the backup to the owner's own Google Drive through the Google sign-in. Money data could be used for fraud, so this is strict and is not to be suggested again. (Developer, 2026-12-18) Changed for the Watchlist only by FE-D-35 (Developer, 2026-12-27): a watched bond can be shared, without amounts, quantity and note. Everywhere else this stays."
   },
   {
    "id": "FE-S-07",
@@ -101,7 +101,7 @@
    "file": "design/frontend/stitch/confirmed/watchlist/watchlist_features.html, F2 destinations; watchlist_all_sections.html, lines 1088–1092",
    "status": "decided",
    "correction": "2026-12-18: the first suggestion forgot rule DBC-24",
-   "decision": "Both menu items are shown with a COMING SOON label in version 1.",
+   "decision": "View history is shown with a COMING SOON label in version 1. Edit target works: it opens the Add Bond form with the saved values, because everything on the Watchlist can be changed. This replaces the decision of 2026-12-20, which had both items COMING SOON. WL-F2, DBC-24, DBC-35, FEAT-035.",
    "picture": "fe-s-07-watchlist-menu.png",
    "caption": "The menu on the Watchlist board: View history and Edit target parameters have no page behind them. \"Share prospectus\" is not built (FE-S-06).",
    "decision_by": "Developer, 2026-12-20"
@@ -543,6 +543,17 @@
    "decision_by": "Developer, 2026-12-25"
   },
   {
+   "id": "FE-S-40",
+   "type": "screen",
+   "title": "Below the first rating, for a bond you hold",
+   "point": "For a bond that is not bought the app asks two questions about each agency (FE-D-29). For a bond in the Portfolio only a lowering since the purchase counts today (DBC-29). Is a held bond also in Danger when its rating is lower than an earlier one, without a lowering since the purchase?",
+   "why": "The first rating of a bond can be years older than the purchase. The owner knew the rating on the day of the purchase.",
+   "page": "Portfolio",
+   "file": "—",
+   "suggestion": "compare with the rating on the day of the purchase, not with the first one of the bond; asked before the first Portfolio feature that shows Danger is built",
+   "status": "waiting"
+  },
+  {
    "id": "FE-D-01",
    "type": "document",
    "point": "The colours, text sizes and spacing are written in two texts (DESIGN.md and app_essentials.html), which disagree in places: normal text 15 or 14, button corners 10 or 8, error colour #9C3B44 or #F87171, press effect 0.99, 0.94 or 0.9. The drawn screens were measured: the colours follow DESIGN.md, the button corners are 8. A ready file is prepared: docs/reviews/fe-design/tokens.proposed.json (99 values, taken from the two texts and, where they disagree, from the boards; all text colours readable).",
@@ -740,7 +751,7 @@
    "why": "With a wrong or empty fact the owner could not save a correct bond.",
    "suggestion": "one added board, design/frontend/stitch/confirmed/watchlist/watchlist_edit_icon.html; the locked board stays as it is",
    "status": "decided",
-   "decision": "Every box with a fetched fact gets a pencil; the ISIN gets none. The own value stays on a new Fetch of the same ISIN, the value of the website stays visible under it, and Use it brings it back. A better rating typed by the owner never switches off a warning. DBC-28 changes with FEAT-240.",
+   "decision": "Every box with a fetched fact gets a pencil; the ISIN gets none. The own value stays on a new Fetch of the same ISIN, the value of the website stays visible under it, and Use it brings it back. A better rating typed by the owner never switches off a warning. DBC-28 changes with FEAT-242.",
    "decision_by": "Developer, 2026-12-26"
   },
   {
@@ -797,6 +808,160 @@
    "status": "decided",
    "decision": "No names on a tap and none for an empty field. After the first typed letter only the names that fit show. The line \"Or type any other name.\" goes away. FEAT-020, WL-C13.",
    "decision_by": "Developer, 2026-12-26"
+  },
+  {
+   "id": "FE-D-23",
+   "type": "design",
+   "title": "Old values are named after a Fetch",
+   "point": "Since a Fetch stores the facts, the form can show a value of an earlier Fetch beside new ones. No board has words for it.",
+   "why": "Without words an old rating looks as if it was confirmed today.",
+   "suggestion": "one grey line under Found and the risk signs that names the old boxes; the locked boards stay as they are",
+   "status": "decided",
+   "decision": "\"A is good\": \"Bond website down. This is old data: Rating, Maturity Date.\" The line names every shown box with an old value, and is absent when all are new. The Developer knows that it also shows when a website works but does not send the value, and chose it. FEAT-237.",
+   "decision_by": "Developer, 2026-12-26"
+  },
+  {
+   "id": "FE-D-24",
+   "type": "design",
+   "title": "Fetch counts down after no answer",
+   "point": "After \"Bond websites did not answer. Wait a minute.\" nothing told when the minute was over, and Try again worked at once.",
+   "why": "The owner taps again and again, and the websites get more calls.",
+   "suggestion": "one added board, design/frontend/stitch/confirmed/watchlist/watchlist_fetch_countdown.html; the older boards stay as they are",
+   "status": "decided",
+   "decision": "\"Yeah, design is good. And we need to update the RTM features list and everywhere documents and update the app.\" Fetch is off for 60 seconds and shows the seconds left in a ring; the strip reads \"Bond websites down. Tap Fetch again in {n} seconds.\", then \"Bond websites down. Tap Fetch again.\" No Try again in this strip. A website that asks us to wait has the same ring with its own seconds. FEAT-009, WL-C33.",
+   "decision_by": "Developer, 2026-12-26"
+  },
+  {
+   "id": "FE-D-25",
+   "type": "design",
+   "title": "The Fetch countdown step by step",
+   "point": "The board of FE-D-24 does not show what happens when the owner types other ISINs during the countdown.",
+   "why": "Without a ruling the countdown could stop, or start again, with each ISIN.",
+   "suggestion": "one added board, design/frontend/stitch/confirmed/watchlist/watchlist_fetch_countdown_steps.html; the older boards stay as they are",
+   "status": "decided",
+   "decision": "\"countdown-step-by-step.html, design is locked\" One countdown for every ISIN; other ISINs and coming back neither stop nor restart it. At 0 Fetch works, the app does not fetch by itself. Fetch asks for the ISIN in the field; again no answer counts 60 seconds anew. FEAT-009 XC-44.",
+   "decision_by": "Developer, 2026-12-26"
+  },
+  {
+   "id": "FE-D-26",
+   "type": "design",
+   "title": "The box Security with a short remark",
+   "point": "The add form shows a tick \"Secured bond\" with the long text \"Backed by assets of the issuer, which are used first to repay these bondholders.\", the same for every bond.",
+   "why": "The text takes space and does not say how much the assets cover.",
+   "suggestion": "one added board, design/frontend/stitch/confirmed/watchlist/watchlist_security_box.html; the older boards stay as they are",
+   "status": "decided",
+   "decision": "\"security-final.html - Design, locked and update all the documents, including glossary.\" The tick becomes the box Security with a pencil: Secured or Unsecured, and one remark: \"Assets cover 110% of principal.\", \"Asset details not known.\" or \"No assets protect your money.\". More opens the window \"How is it secured?\" with the text of the website and Close. Built with FEAT-240 (issue 535).",
+   "decision_by": "Developer, 2026-12-26"
+  },
+  {
+   "id": "FE-D-27",
+   "type": "design",
+   "title": "A low asset cover stands out",
+   "point": "The remark under Security looks the same for a cover of 110% and of 60%.",
+   "why": "The owner must see when the pledged assets do not cover the money.",
+   "suggestion": "one more board, design/frontend/stitch/confirmed/watchlist/watchlist_asset_cover.html; the older boards stay as they are",
+   "status": "decided",
+   "decision": "\"design locked asset-cover-final.html\" A tag stands in the box Security of a secured bond: green from 100% (\"110% covered\"), orange from 75% to below 100% (\"80% covered\") and for \"Cover not known\", red below 75% (\"60% covered\") with the risk sign \"Low asset cover\" under Found. The line under the box stays grey. No tag for Unsecured. (The exception for a government bond fell on 2026-12-27: one rule for every bond.) The limits: \"that is a good idea. shall will keep 75% for orange. Below 75% should be red colour.\" Earlier pictures with coloured lines and strips are dropped. Built with FEAT-240; WL-C10, WL-C24.",
+   "decision_by": "Developer, 2026-12-26"
+  },
+  {
+   "id": "FE-D-28",
+   "type": "design",
+   "title": "Rating warnings and many ratings",
+   "point": "The add form does not say how a lowering of an earlier year looks, that an agency watches a rating, and what shows when two or more agencies speak.",
+   "why": "The owner wants to know the past of a bond and the danger ahead before buying it.",
+   "suggestion": "two more boards, design/frontend/stitch/confirmed/watchlist/watchlist_rating_warnings.html and watchlist_rating_many_agencies.html; the older boards stay as they are",
+   "status": "decided",
+   "decision": "\"Yeah, this one is good.\" and \"Lock the design. All good.\" Lowered in the last 12 months: \"Danger: CARE lowered it from AA to AA-\", as in FE-D-18. Older: the same red with its year, \"Danger: CARE lowered AA to AA- in 2018\"; no limit of age on a bond that is not bought (\"we need to understand about the past performance\"). Only the word Downgrade known: \"Danger: CARE lowered it to A\". A negative watch: orange, \"CARE watches this rating, it may be lowered\", no Danger. Two or more lowered: one red box, \"Danger: 2 agencies lowered it\", with a row for each. Every valid rating in one line, the lowest first, none hidden. One box for each kind: red, watch, agencies differ or All ratings, green. Built with FEAT-240 (issue 525); WL-C26, WL-C31, WL-C35. Changed in part by FE-D-29 (2026-12-26): when the red ends, the year (now month and year), and the order of the agencies (now the newest first). Changed again by FE-D-30 (2026-12-26): the box of the agencies shows three of them, the others are behind More.",
+   "decision_by": "Developer, 2026-12-26"
+  },
+  {
+   "id": "FE-D-29",
+   "type": "design",
+   "title": "Ratings with month and year, two questions",
+   "point": "The ratings of the agencies were sorted by grade, so nobody saw which one came first. A raise ended every Danger, also when the rating was still lower than at the start of the bond.",
+   "why": "\"How that we know which rating came first?\" \"It should compare with the first when it was launched the bond. And also you should compare with the last also.\"",
+   "suggestion": "one more board, design/frontend/stitch/confirmed/watchlist/watchlist_rating_two_checks.html; the older boards stay as they are",
+   "status": "decided",
+   "decision": "\"rating-two-checks.html lock the design\" Each agency against itself: (1) is the rating of today lower than its first one, (2) did its last change go down? One yes: Danger, red. Two times no after a raise: green. Never changed: no line. Words: \"Danger: CARE lowered it\" or \"Danger: CARE below first rating\", then \"AA to AA- in Oct 2026\" and \"First rating: AA+ in Oct 2019\". \"First rating\" up to 90 days after the start of the bond, else \"First known\". Month and year everywhere, \"Date not known\" last. Agencies differ and All ratings: a row for each agency, the newest first; the Rating box still shows the lowest valid rating of the last two years. Two agencies in Danger: one red box with a row for each. A row \"Rating history\" with More opens a window with every change. Built with FEAT-240 (issue 525); WL-C26, WL-C31, WL-C36. Completed by FE-D-30 (2026-12-26): green has no limit of age, three agencies on the form, Withdrawn in the window.",
+   "decision_by": "Developer, 2026-12-26"
+  },
+  {
+   "id": "FE-D-30",
+   "type": "design",
+   "title": "Rating lines final",
+   "point": "Three things were open: how long the green line stays, how many agencies stand on the form, and what the window says about a withdrawn rating.",
+   "why": "\"This won't create unwanted confusion because what if there is no agency was given the credit rating after 12 months?\" The form stays short, and nothing in Danger is hidden.",
+   "suggestion": "one more board, design/frontend/stitch/confirmed/watchlist/watchlist_rating_lines_final.html; the older boards stay as they are",
+   "status": "decided",
+   "decision": "\"rating-lines-final.html lock the design\" The green line has no limit of age. Agencies differ and All ratings show the three agencies with the newest dates, then \"and 2 more agencies\" or \"and 1 more agency\", also with exactly four; all of them are behind More. The red box is never shortened. Withdrawn is a row of its own in Rating history with month and year, \"–\" and \"✕ Withdrawn\" in the orange of the boards; the sign and the word carry the meaning too. Built with FEAT-240 (issue 525); WL-C26, WL-C29, WL-C31, WL-C36.",
+   "decision_by": "Developer, 2026-12-26"
+  },
+  {
+   "id": "FE-D-31",
+   "type": "design",
+   "title": "A rating with (CE)",
+   "point": "A rating such as AAA(CE) stood in the box without a word about its ending. CE means credit enhancement: a guarantee or similar support of somebody else makes the rating higher.",
+   "why": "The owner sees that the rating rests on the support, and not on the company alone.",
+   "suggestion": "one more board, design/frontend/stitch/confirmed/watchlist/watchlist_rating_ce.html; the older boards stay as they are",
+   "status": "decided",
+   "decision": "\"lock this 'App colour (my recommendation)'\" When the rating in the box ends with (CE), a box in the app colour stands under it: \"+ Extra support (CE)\", \"A guarantee or similar support makes this rating higher.\" Without CE no line. Not green, because green means raised. It is information, no risk sign and no Danger, and never replaces the red box. The grade always shows with its (CE); for comparing it does not count. Built with FEAT-240; WL-C37.",
+   "decision_by": "Developer, 2026-12-26"
+  },
+  {
+   "id": "FE-D-32",
+   "type": "design",
+   "title": "The full add form",
+   "point": "Each part of the add form had a board of its own; no picture showed the whole page.",
+   "why": "The Developer tests the whole page once, and it is built from one picture.",
+   "suggestion": "one more board, design/frontend/stitch/confirmed/watchlist/watchlist_add_form_full.html; the older boards stay as they are",
+   "status": "decided",
+   "decision": "\"Lock this design and move to our folder as per the folder structure first.\" The board shows the locked parts together; each older board stays the source of its own part. Decided with it: (A) an old lowest rating gets a fourth row, (B) no box Extra support (CE) at D(CE), because the company did not pay, (C) \"Rated again\" in the window after a withdrawal, (D) the line of the risk signs counts the red Danger box once, in red, as \"Rating lowered\", also for \"below first rating\" and for more than one agency; with a rating of BB+ or lower both signs count. Later, not with FEAT-240: Source Note, Save, \"already in watchlist\" and the edit icon: short examples; the older boards and FEAT-021, FEAT-011 and FEAT-242 count.",
+   "decision_by": "Developer, 2026-12-27"
+  },
+  {
+   "id": "FE-D-34",
+   "type": "design",
+   "title": "The full Watchlist page",
+   "point": "The ledger, Save, Details and Remove stood on boards of November, older than many decisions; a bond already bought and a risky rating at Save had no design.",
+   "why": "The Developer wants the whole Watchlist built in one go and tested once.",
+   "suggestion": "one board, design/frontend/stitch/confirmed/watchlist/watchlist_page_full.html",
+   "status": "decided",
+   "decision": "\"All the design is good . lock And complete the watch list.\" Any rating can be saved; the refusal below BBB- of the old app is gone. Save waits 15 seconds at BBB+, BBB and BBB-, and 30 seconds at BB+ or lower, Unrated and a rating not known; then the owner confirms. After Go back the countdown goes on inside the Save button. The worse of the website's and the own rating counts. \"I already bought this bond\" and Move to Portfolio show COMING SOON until the Portfolio page is built. One rule for every bond, the government included: \"We will have common rules for everything, government, private. We don't want to give partiality. Everything treated as the same, the same rule, same logic.\" Built as FEAT-243 (wait) and with docs/planning/watchlist-*.md. OPEN, not decided: whether two bonds of one company that the owner already owns may both be added (DBC-01).",
+   "decision_by": "Developer, 2026-12-27"
+  },
+  {
+   "id": "FE-D-35",
+   "type": "design",
+   "title": "The final Watchlist page",
+   "point": "The Watchlist stood on several boards; the ISIN had no colour of its own, a bond could be saved with empty boxes, the months left (ILF-10) and the liquidity (LIQ-01 to LIQ-04) of the old requirements were lost, and nothing could be shared.",
+   "why": "The Developer wants one page with everything, built in one go and tested once.",
+   "suggestion": "one board, design/frontend/stitch/confirmed/watchlist/watchlist_final_design.html",
+   "status": "decided",
+   "decision": "\"I think I'll okay, lock  the design, start the building, then proceed the sequence.\" (1) Every ISIN in one blue, on every page, under the company name with a copy sign. (2) Share only in the Watchlist: picture, full text and app link, with every broker and its yield; never Target Invested, Planned Quantity or Source Note. This replaces the share part of FE-S-06 for the Watchlist only. (3) Groups A, B and C must be full before Save, Expected Yield too; D and Source Note are optional. A failed Fetch no longer lets an incomplete bond be saved (changes DBC-39). (4) Months left in violet, orange from 90 days, with the payout details in group B. (5) The cards do not grow. (6) The website of each fact only in Details. (7) Undo for 5 seconds after Dismiss. (8) Risk signs Can end early and Paid last if the company fails; \"remove Money comes back in parts\". (9) Liquidity and trading volume of the last 30 trading days from NSE, with More for the full detail; never needed for Save. (10) COMING SOON: Interest you will get, Compare brokers, Coupon can change, Report a Fetch problem.",
+   "decision_by": "Developer, 2026-12-27"
+  },
+  {
+   "id": "FE-D-36",
+   "type": "design",
+   "title": "The trading days of NSE for the liquidity",
+   "point": "The liquidity needs one file of NSE for each trading day, 30 for the first time. The terms of use of NSE forbid automatic collection and passing the data on, and DC-010 says that a source whose terms forbid it is not used. The Developer was told both before the answer.",
+   "why": "The choice was A ask NSE first, B download without permission, or C no liquidity.",
+   "suggestion": "B, without passing the data on",
+   "status": "decided",
+   "decision": "B, download without permission: \"B, These are all the important features ... If someone is buying the bond, they should know about the bond, otherwise they will get in trouble, they will lose their money.\" (1) Liquidity and volume are NOT shared, neither in the picture nor in the text; this differs from chapter 7 of the locked board, which stays unedited. (2) Gentle to the server: \"we should respect their server also ... give these some gap interval.\" One file at a time, 10 seconds between two files, 60 seconds after every 10; a stored file is never asked again. (3) NSE answers 401, 403 or 429, or blocks: the reading stops, waits as long as NSE says, else 24 hours, and tries no way around it. (4) The days are read when Fetch in the add form or Sync is tapped, as one shared reading; stored days answer at once and offline. (5) Nothing automatic: \"we don't want to make anything automatic ... I never made an auto fetching service.\" A reading ends when the app is closed; Auto-fetch in Settings stays COMING SOON and is not planned. (6) Nothing of the owner goes to NSE, and the days are stored apart from the bonds. DC-010 has an exception for NSE only.",
+   "decision_by": "Developer, 2026-12-27"
+  },
+  {
+   "id": "FE-D-37",
+   "type": "design",
+   "title": "Sharing the facts of a bond without naming the source",
+   "point": "The share holds the coupon, the dates and the rating of a bond, whichever website gave them, NSE included. The terms of use of NSE forbid passing its data on, and our own texts said that its data is never passed on. The Developer was told this before the answer.",
+   "why": "A shared bond without its coupon or rating helps nobody, and our texts must say what the app does.",
+   "suggestion": "keep the share as it is and correct the texts",
+   "status": "decided",
+   "decision": "\"we don't want to mention the NSE, where data came from. But we need to share the exact detail about the particular ISIN\". (1) The share stays as built: every fact of the bond, no website named as its source. (2) Liquidity and volume stay out (FE-D-36). (3) The user guide and the documents no longer say that facts are never passed on. (4) Details in the app still names the website of each fact. The terms of NSE forbid passing its data on; the Developer knows this and decided it all the same.",
+   "decision_by": "Developer, 2026-12-27"
   },
   {
    "id": "FE-B-01",

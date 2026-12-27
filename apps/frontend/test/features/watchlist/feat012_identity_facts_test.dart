@@ -43,6 +43,7 @@ void main() {
       'Target Invested (₹)',
       'Planned Quantity',
       'Broker Platform',
+      'Source Note',
     ]);
     expect(find.byType(EditableText), findsNWidgets(fields.length));
     expect(find.text(found), findsOne);

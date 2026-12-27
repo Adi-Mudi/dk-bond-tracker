@@ -1,0 +1,25 @@
+{
+ "id": "CR-032",
+ "title": "Five product requirements for the fetch merge (DS-08 to DS-12), in the requirement map",
+ "date": "2026-12-26",
+ "by": "Claude, for the Developer (PROVISIONAL)",
+ "feature": "FEAT-237 Fetch merge",
+ "decision": "the main terminal for the Developer, 2026-12-26; the plan docs/specs/FEAT-237.md (commit d72c512f), FR-007, FR-011, FR-013, FR-014 and XC-8",
+ "contract_change": "none",
+ "risk": "low: a coverage list only; no table, column, rule or row of the database changes",
+ "changes": [
+  {
+   "what": "requirements DS-08 to DS-12 added with their test cases",
+   "where": "design/db/coverage/requirement_map.py, design/db/coverage/requirement-extraction.csv, docs/planning/"
+  }
+ ],
+ "why_no_new_version": "the database itself is unchanged; database version 3 comes with CR-031",
+ "proof": [
+  "tools/db-design/gen_coverage.py --check",
+  "tools/db-design/gen_locks.py --check",
+  "config/scripts/check_tracking.py"
+ ],
+ "open": [
+  "the row of DS-12 in the register of the non-functional requirements comes with the rest of docs-sync"
+ ]
+}

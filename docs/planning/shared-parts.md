@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.1.0 · 2026-12-20 |
+| Version | 0.1.2 · 2026-12-26 |
 | Status | approved by the Developer, 2026-12-20 (FE-D-11) |
 | Source | `docs/reviews/fe-design/shared-components.proposed.json`; change that file first, then this page |
 
@@ -40,7 +40,7 @@ A shared part is built once and used on two or more pages. This is the only list
 | 26 | ThinDivider | every page | — |  | E19 · – · E19 |  |
 | 27 | ProgressRail | Goals, Portfolio, Search | — |  | E14 · – · E14 |  |
 | 28 | AppBottomSheet | Watchlist, Portfolio, More | — |  | – · 35 · F13 |  |
-| 29 | AppDialog | Watchlist, About | — |  | – · 36 · KIT36, B5 |  |
+| 29 | AppDialog | Watchlist, About | — |  | – · 36 · KIT36, B5, W16, W18 |  |
 | 30 | OverflowMenu | Watchlist, Goals | — |  | E10 · 37 · E10 |  |
 | 31 | FetchState | Watchlist, Search | found, checking, offline, not found |  | – · 39 · – |  |
 | 32 | AlertCard | Alerts, Watchlist | one line, with advice |  | – · 27 · KIT27, A2 |  |
@@ -55,7 +55,7 @@ These stay in the folder of their own page.
 | Old numbers (essentials · components) | Why |
 |---|---|
 | E5, E6, E7 · – | only on Goals; stay in the Goals folder (app_essentials scope note) |
-| E16 · – | only on Watchlist (Add Bond, "Secured"); stays in the Watchlist folder |
+| E16 · – | only on Watchlist (Add Bond, the old tick "Secured"); no longer used since the box Security (FE-D-26) |
 | E17 · 23 | only in the broker comparison, a later version (WL-D6) |
 | E21 · – | a phone has no mouse pointer; help is a text line |
 | – · 16, 29 | only on Watchlist; stay in the Watchlist folder |

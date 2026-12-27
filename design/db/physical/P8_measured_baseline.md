@@ -45,7 +45,7 @@ Size class: **small** = under 1 million rows in 10 years; **purge** = rows are d
 | update_check | 0 | 4,096 | 226 (width class) | 1 | 226 | small |
 | watchlist_entry | 400 | 24,576 | 61 | 40 | 2,440 | small |
 
-Total table data at 12 months ≈ **615 KB**; heavy 10-year file ≈ **11.6 MB** (all tables + indexes, this load).
+Total table data at 12 months ≈ **615 KB**; heavy 10-year file ≈ **11.6 MB** (all tables + indexes, this load). Not in this load: the rating sentences, estimated 36.4 MB (404 bytes × 90,000 rows; CR-031); the forecast with them is **48.6 MB**.
 
 ## 3. Size per index (S8-6.7)
 

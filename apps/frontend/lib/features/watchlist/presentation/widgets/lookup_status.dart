@@ -56,8 +56,8 @@ class LookupStatus extends StatelessWidget {
       ),
       LookupStage.noAnswer => _Failed(
         words.lookupNoAnswer,
-        words.noAnswerMessage,
-        onAgain: onRetry,
+        view.left > 0 ? words.noAnswerWait(view.left) : words.noAnswerMessage,
+        spoken: view.left == view.wait || view.left == 0,
       ),
       LookupStage.appError => _Failed(
         words.lookupAppError,
@@ -69,11 +69,12 @@ class LookupStatus extends StatelessWidget {
 }
 
 class _Failed extends StatelessWidget {
-  const _Failed(this.label, this.message, {required this.onAgain});
+  const _Failed(this.label, this.message, {this.onAgain, this.spoken = false});
 
   final String label;
   final String message;
-  final VoidCallback onAgain;
+  final VoidCallback? onAgain;
+  final bool spoken;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -81,7 +82,7 @@ class _Failed extends StatelessWidget {
     children: [
       StatePill(label, color: AppColor.error, background: AppColor.errorSoft),
       const SizedBox(height: AppSpace.s),
-      _FailedStrip(message, onAgain: onAgain),
+      _FailedStrip(message, onAgain: onAgain, spoken: spoken),
     ],
   );
 }
@@ -108,10 +109,15 @@ class _CheckingMark extends StatelessWidget {
 }
 
 class _FailedStrip extends StatelessWidget {
-  const _FailedStrip(this.message, {required this.onAgain});
+  const _FailedStrip(
+    this.message, {
+    required this.onAgain,
+    required this.spoken,
+  });
 
   final String message;
-  final VoidCallback onAgain;
+  final VoidCallback? onAgain;
+  final bool spoken;
 
   @override
   Widget build(BuildContext context) {
@@ -136,18 +142,27 @@ class _FailedStrip extends StatelessWidget {
                   color: AppColor.error,
                 ),
                 const SizedBox(width: AppSpace.s),
-                Expanded(child: Text(message, style: AppText.caption)),
+                Expanded(
+                  child: Semantics(
+                    liveRegion: spoken,
+                    child: Text(message, style: AppText.caption),
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: AppSpace.xs),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: AppColor.error),
-                onPressed: onAgain,
-                child: Text(words.tryAgain),
+            if (onAgain != null) ...[
+              const SizedBox(height: AppSpace.xs),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColor.error,
+                  ),
+                  onPressed: onAgain,
+                  child: Text(words.tryAgain),
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),

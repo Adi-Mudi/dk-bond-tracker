@@ -10,7 +10,12 @@
   "success",
   "lastFetched",
   "stale",
-  "error"
+  "error",
+  "done",
+  "total",
+  "failed",
+  "failure",
+  "waitSeconds"
  ],
  "properties": {
   "state": {
@@ -46,6 +51,40 @@
     }
    ],
    "description": "Problem describing the failure when state=failure (e.g. OAuth failure from the provider)."
+  },
+  "done": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "Bonds already asked for in the running or last Sync."
+  },
+  "total": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "Bonds of the running or last Sync."
+  },
+  "failed": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "Bonds of that Sync for which no website answered; their stored facts stay."
+  },
+  "failure": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "enum": [
+    "noInternet",
+    "websites",
+    "internal",
+    null
+   ],
+   "description": "Why the last Sync failed: noInternet = no website could be reached; websites = they did not answer usefully; internal = a fault of the app. null when it did not fail."
+  },
+  "waitSeconds": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 60,
+   "description": "Seconds until the next Sync is allowed; 0 = now."
   }
  }
 }

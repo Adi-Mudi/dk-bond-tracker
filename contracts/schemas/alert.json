@@ -15,7 +15,8 @@
   "body",
   "bondId",
   "action",
-  "direction"
+  "direction",
+  "ratingChange"
  ],
  "properties": {
   "id": {
@@ -88,6 +89,91 @@
     }
    ],
    "description": "Rating-change direction (AL-X2): upgrade = good (positive alert), downgrade = danger-level (AL-L3)."
+  },
+  "ratingChange": {
+   "oneOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "isin",
+      "company",
+      "agency",
+      "agencyName",
+      "signal",
+      "from",
+      "to",
+      "on"
+     ],
+     "properties": {
+      "isin": {
+       "$ref": "../shared-conventions.json#/$defs/Isin",
+       "description": "ISIN of the bond."
+      },
+      "company": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "maxLength": 120,
+       "description": "Company name that counts; null when it is not known."
+      },
+      "agency": {
+       "$ref": "../shared-conventions.json#/$defs/RatingAgency",
+       "description": "Agency that changed its rating."
+      },
+      "agencyName": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "maxLength": 100,
+       "description": "Name of the agency when agency is other and a website names it, in small letters.",
+       "minLength": 1
+      },
+      "signal": {
+       "type": "string",
+       "enum": [
+        "lowered",
+        "belowFirst",
+        "raised"
+       ],
+       "description": "As in ratingSignals of the lookup."
+      },
+      "from": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "maxLength": 10,
+       "description": "Rating before the change; null when it is not known."
+      },
+      "to": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "maxLength": 10,
+       "description": "Rating after the change; null when it was withdrawn."
+      },
+      "on": {
+       "oneOf": [
+        {
+         "$ref": "../shared-conventions.json#/$defs/DateUtc"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Day of the change; null when no website named it."
+      }
+     }
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "The change of a rating that raised this alert (Danger: an agency lowered it); null for every other alert. One lowering raises one alert for each bond; a dismissed alert comes back only for a new lowering."
   }
  }
 }

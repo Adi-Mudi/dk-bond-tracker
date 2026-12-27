@@ -1,0 +1,66 @@
+# How to save a bond to the Watchlist
+
+| | |
+|---|---|
+| Type | how-to |
+| App version | 2.7.0 |
+| Steps tested on | 2.7.0 |
+| Owner | the Developer |
+| Last checked | 2026-12-27 |
+
+The Watchlist keeps the bonds you think about buying. Fetch the bond first: [How to Fetch the facts of one ISIN](fetch-the-facts-of-one-isin.md).
+
+## Save a bond
+
+1. Read the signs under "Found".
+2. A fact is wrong or missing? Tap its pencil and enter your own value. The value of the website stays under it. **Use it** brings it back.
+3. Fill in **Expected Yield**. It is needed. Target Invested, Planned Quantity, broker and note are optional.
+4. Tap **Save to Watchlist**. The bond stands in the ledger.
+
+Every box of the groups A, B and C needs a value. An empty one turns red with the word "Needed", and the box above Save names all of them. Look the value up on the page of your broker and type it. "Unrated" and "No end date" are answers too. No website knows the bond? Then type all twelve boxes.
+
+## Why the app makes you wait
+
+| Rating | Wait |
+|---|---|
+| A- or better | none |
+| BBB+, BBB, BBB- | 15 seconds |
+| BB+ or lower, Unrated, not known | 30 seconds |
+
+The lower rating counts, the one of the website or your own. After the wait, tap **I understand, save anyway**. **Go back** always works: read the form while the Save button counts down.
+
+## When the bond is not saved
+
+| You read | What to do |
+|---|---|
+| 2 details still needed | Fill in the red boxes. |
+| Already in watchlist | Choose another broker, or change the saved bond. |
+| You already watch another bond of this company | Remove that bond first, or choose another company. |
+| This bond already ended | You cannot buy it any more. |
+| Could not save the bond | Your values are still there. Tap **Try again**. |
+
+## Read a saved bond
+
+- The violet tag says how many months are left. It turns orange in the last 90 days.
+- Tap the copy sign beside the ISIN to copy it.
+- **Details** shows the payouts that are left, the liquidity, and **Where the facts come from**: the website of each fact.
+- "2 details missing" stands on a bond that you saved earlier. Tap **Fill in**.
+
+## Tell someone about a watched bond
+
+1. Tap the share sign beside the ISIN. You see what the other person gets.
+2. Tap **Share picture and text** and choose an app. **Cancel** sends nothing.
+
+Your amounts, your quantity, your note and the liquidity are never in it. A value that you typed is marked.
+
+## Change or remove a saved bond
+
+1. Tap **Details** on the bond, then the three dots.
+2. Tap **Edit target** to change it. Tap **Save changes**.
+3. Or tap **Remove from Watchlist**. Type the whole ISIN (you cannot paste it) and hold the red button for 2 seconds. This cannot be undone.
+
+## Ask the websites again
+
+Tap **Sync** at the top. The app asks for every saved bond. When an agency lowered a rating, a red card names it. **Dismiss** takes the card away; the bond stays marked Danger. You have 5 seconds to tap **Undo**.
+
+Move to Portfolio, View history and the NSDL list are COMING SOON.

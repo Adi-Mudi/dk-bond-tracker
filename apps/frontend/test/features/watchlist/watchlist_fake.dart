@@ -1,0 +1,136 @@
+import 'package:app/features/watchlist/domain/entities/liquidity.dart';
+import 'package:app/features/watchlist/domain/entities/own_values.dart';
+import 'package:app/features/watchlist/domain/entities/payout_plan.dart';
+import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
+import 'package:app/features/watchlist/domain/repositories/watchlist_repository.dart';
+import 'package:app/features/watchlist/domain/usecases/risk_wait.dart';
+
+/// One call that writes: what was sent.
+typedef Sent = ({
+  String isin,
+  OwnValues own,
+  OwnerInput input,
+  WaitGroup? confirmed,
+  String key,
+});
+
+/// Stands in for the saved bonds of the engine.
+class FakeWatchlist implements WatchlistRepository {
+  List<LedgerPage> pages = [const LedgerPage(rows: [], watching: 0)];
+  List<RatingAlert> open = [];
+  Map<String, SavedBond> stored = {};
+
+  /// The answers of save and change, one after the other; the last one stays.
+  List<SaveOutcome> outcomes = [const Saved('b1')];
+  List<bool> removals = [true];
+  SyncOutcome synced = SyncDone(DateTime.utc(2026, 12, 27));
+  Future<void> Function()? hold;
+  bool broken = false;
+
+  final saves = <Sent>[];
+  final changes = <Sent>[];
+  final removed = <String>[];
+  final dismissed = <String>[];
+  var reads = 0;
+  var syncs = 0;
+
+  Future<T> _give<T>(T Function() answer) async {
+    if (hold case final hold?) await hold();
+    if (broken) throw const WatchlistFault();
+    return answer();
+  }
+
+  T _next<T>(List<T> all) => all.length > 1 ? all.removeAt(0) : all.first;
+
+  @override
+  Future<LedgerPage> bonds({String? after}) => _give(() {
+    reads++;
+    return pages[after == null ? 0 : int.parse(after)];
+  });
+
+  @override
+  Future<SavedBond> bond(String id) => _give(() => stored[id]!);
+
+  @override
+  Future<SaveOutcome> save({
+    required String isin,
+    required OwnValues own,
+    required OwnerInput input,
+    required WaitGroup? confirmed,
+    required String key,
+  }) async {
+    saves.add((
+      isin: isin,
+      own: own,
+      input: input,
+      confirmed: confirmed,
+      key: key,
+    ));
+    if (hold case final hold?) await hold();
+    return _next(outcomes);
+  }
+
+  @override
+  Future<SaveOutcome> change(
+    SavedBond bond, {
+    required OwnValues own,
+    required OwnerInput input,
+    required String key,
+  }) async {
+    changes.add((
+      isin: bond.isin,
+      own: own,
+      input: input,
+      confirmed: null,
+      key: key,
+    ));
+    return _next(outcomes);
+  }
+
+  @override
+  Future<bool> remove(String id) async {
+    removed.add(id);
+    return _next(removals);
+  }
+
+  @override
+  Future<List<RatingAlert>> alerts() => _give(() => open);
+
+  @override
+  Future<bool> dismiss(String alertId) async {
+    dismissed.add(alertId);
+    return true;
+  }
+
+  @override
+  Future<SyncOutcome> sync() async {
+    syncs++;
+    if (hold case final hold?) await hold();
+    return synced;
+  }
+
+  LastSync last = (at: null, failure: null);
+
+  @override
+  Future<LastSync> lastSync() async => last;
+
+  /// The answer of the engine to the values in the form.
+  PayoutPlan Function(PlanQuestion) counts = (_) => const PayoutPlan();
+  final questions = <PlanQuestion>[];
+
+  @override
+  Future<PayoutPlan> plan(PlanQuestion question) => _give(() {
+    questions.add(question);
+    return counts(question);
+  });
+
+  /// What is stored of the NSE days, one answer after the other.
+  List<Liquidity> days = [const Liquidity()];
+  final asked = <String>[];
+
+  @override
+  Future<Liquidity> liquidity(String isin) => _give(() {
+    asked.add(isin);
+    return _next(days);
+  });
+}

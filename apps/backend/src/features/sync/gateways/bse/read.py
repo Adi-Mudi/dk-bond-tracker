@@ -2,7 +2,8 @@ from collections.abc import Mapping
 
 from backend.src.features.sync.gateways.config import SourceConfig, choose
 from backend.src.features.sync.gateways.engine import Pages, cell
-from backend.src.features.sync.rules import SourceFacts, SourceFailed, Subject, minor_units, text
+from backend.src.features.sync.rules import SourceFacts, SourceFailed, Subject, minor_units
+from backend.src.shared.texts import text
 
 
 def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | None:

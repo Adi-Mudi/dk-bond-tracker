@@ -1,0 +1,200 @@
+{
+ "id": "decision-22-rating-ce-20261226",
+ "kind": "review_record",
+ "title": "Decision 22: a rating with (CE)",
+ "version": "0.1.0-dev.1+rating-ce",
+ "date": "2026-12-26",
+ "author": "Claude (helper Builder 2), PROVISIONAL; not audited yet",
+ "order": "the Developer, 2026-12-26: \"lock this 'App colour (my recommendation)'\" = FE-D-31; built with FEAT-240. The records of the decisions 18 to 21 stay as they were written",
+ "meaning": {
+  "CE": "credit enhancement: support of a third party, such as a guarantee, a shortfall undertaking or a letter of comfort; the bond is still a debt of the company (not bankruptcy remote)",
+  "SO": "structured obligation: since June 2019 only where the bond stands apart from the company (bankruptcy remote), as in a securitisation",
+  "sources": [
+   "SEBI circular SEBI/HO/DDHS/DDHS-RACPOD2/P/CIR/2022/124 of 28 September 2022, Para III and Annexure A, text read at https://taxguru.in/?p=836770 on 2026-12-26",
+   "SEBI circular SEBI/HO/MIRSD/DOS3/CIR/P/2019/70 of 13 June 2019, not read itself: known from the circular above and from search summaries of the pages of CRISIL and CARE",
+   "https://integraliq.crisil.com/content/dam/crisil/criteria_methodology/structured-finance/meaning-and-applicability-of-so-ce-symbols-external.pdf (search summary only)"
+  ]
+ },
+ "so_in_the_saved_answers": "India Bond Info: 11 ratings with (SO) of three bonds, dated 2011 to July 2019. CARE: 2 of December 2026, both for a securitisation of the company and not for a bond of the app. No other saved answer has one; the saved answers are few, so this is no proof for all bonds",
+ "places": [
+  {
+   "place": "design/frontend/stitch/confirmed/watchlist/watchlist_rating_ce.*",
+   "what": "the locked board, unchanged copy"
+  },
+  {
+   "place": "INDEX.json, STITCH_LOCK_REGISTRY.json, design/frontend/CHANGELOG.md",
+   "what": "one entry each"
+  },
+  {
+   "place": "docs/reviews/fe-design/developer-list.json; generated: front-end-gaps-report.html, post-v1/checkpoints.yaml",
+   "what": "FE-D-31"
+  },
+  {
+   "place": "docs/planning/locks/front-end-design-v1.14.0.json",
+   "what": "new lock step, PROVISIONAL"
+  },
+  {
+   "place": "PRD, RTM",
+   "what": "WL-C37 new, 5 criteria, with its test case"
+  },
+  {
+   "place": "docs/planning/feature-inventory.csv and .html, component-inventory.csv and .html",
+   "what": "FEAT-012, FEAT-240, one more state of W17"
+  },
+  {
+   "place": "docs/planning/glossary.csv and .md",
+   "what": "new: Credit Enhancement (CE)"
+  },
+  {
+   "place": "docs/planning/test-plan.md, user-docs-plan.md, requirements-plan.md, requirements-baseline lock",
+   "what": "the row \"Rating messages\", the explanation, the counts"
+  },
+  {
+   "place": "docs/reviews/watchlist-order/order-proof.json",
+   "what": "one board part and WL-C37"
+  },
+  {
+   "place": "design/db/coverage and generated files",
+   "what": "CR-040, words only"
+  },
+  {
+   "place": "docs/specs/FEAT-240.md 0.10.0",
+   "what": "28 requirements, 37 criteria, 101 test cases; the points 37 to 41; the choice of the shown rating is built by FEAT-237 now"
+  }
+ ],
+ "with_the_code": [
+  {
+   "place": "apps/frontend: the messages under Rating, app_en.arb",
+   "what": "the box and its two sentences; the ending is read from the field rating"
+  }
+ ],
+ "not_needed": [
+  {
+   "place": "contracts/",
+   "reason": "rating, agencyRatings and ratingHistory carry the grade with its ending"
+  },
+  {
+   "place": "a database change",
+   "reason": "the grade is stored with its ending"
+  },
+  {
+   "place": "an SRS document",
+   "reason": "the project has none"
+  },
+  {
+   "place": "docs/planning/app-navigation.yaml",
+   "reason": "no window"
+  },
+  {
+   "place": "WL-C24 and the term Risk sign",
+   "reason": "the box is information"
+  },
+  {
+   "place": "WL-C26",
+   "reason": "the rule of the Rating box is unchanged; only the feature that builds it changed, and FEAT-237 stands at this rule already"
+  },
+  {
+   "place": "finished, dated records",
+   "reason": "history"
+  }
+ ],
+ "contradictions": [
+  {
+   "documents": "\"for comparing it does not count\" against \"always with its (CE)\"",
+   "contradiction": "AA and then AA(CE) of one agency is no change, so Rating history has no row for the new ending",
+   "proposal": "keep it: the form shows the latest grade with its ending, the window only changes"
+  },
+  {
+   "documents": "the engine against the box",
+   "contradiction": "one agency, one day: a website says AA, another AA(CE). The engine shows the plain one, so no box",
+   "proposal": "decided by the main terminal: with the same agency, grade and day the one with (CE) or (SO) wins, because a website is more likely to leave an ending out than to invent one; FEAT-237 changes the engine (evidence.rank)"
+  },
+  {
+   "documents": "the sentence of the board against a low rating",
+   "contradiction": "BB+(CE) or D(CE): the calm box stands under a danger",
+   "proposal": "it shows as ordered; the red signs stand above it. For D(CE) the sentence \"makes this rating higher\" can look wrong: for the Developer at Stop 1 with a picture; proposal of the main terminal: no box at D(CE)"
+  },
+  {
+   "documents": "own value against the board",
+   "contradiction": "the owner chooses AAA over the AAA(CE) of the website, or the reverse",
+   "proposal": "the grade in the box decides, whoever set it, because the box speaks of the grade above it"
+  },
+  {
+   "documents": "(SO) against (CE)",
+   "contradiction": "the endings mean different things; the sentence of the board is not true for (SO)",
+   "proposal": "no box for (SO); the grade shows with its ending"
+  }
+ ],
+ "checklist": [
+  {
+   "checklist": "04_requirements/01_overview",
+   "id": "2.13",
+   "point": "AI-drafted requirements checked",
+   "verdict": "pass",
+   "evidence": "drafted_by and owner_check stand on WL-C37"
+  },
+  {
+   "checklist": "04_requirements/01_overview",
+   "id": "10.2",
+   "point": "Change request rule",
+   "verdict": "pass",
+   "evidence": "CR-040, PROVISIONAL"
+  },
+  {
+   "checklist": "04_requirements/01_overview",
+   "id": "10.6",
+   "point": "Two-way traceability",
+   "verdict": "pass",
+   "evidence": "WL-C37, FEAT-012, FEAT-240 and TC-WL-C37 name each other; check_order.py 0 errors"
+  },
+  {
+   "checklist": "04_requirements/02_documentation, Component Inventory",
+   "id": "4.5",
+   "point": "Content limits",
+   "verdict": "pass",
+   "evidence": "200 percent letters at 320 dp"
+  },
+  {
+   "checklist": "04_requirements/02_documentation, Feature map",
+   "id": "4.5",
+   "point": "Change impact",
+   "verdict": "pass",
+   "evidence": "places, with_the_code and not_needed of this record"
+  },
+  {
+   "checklist": "04_requirements/02_documentation, Glossary",
+   "id": "3.1",
+   "point": "Every term has a short, clear definition",
+   "verdict": "pass",
+   "evidence": "one new term with its source"
+  },
+  {
+   "checklist": "04_requirements/07_test-plan",
+   "id": "10.3",
+   "point": "Accessibility tests",
+   "verdict": "pass",
+   "evidence": "FEAT-240 TC-101; contrast #28595B on #E1EFEF is 6.66:1"
+  },
+  {
+   "checklist": "04_requirements/08_feature-spec",
+   "id": "5.2",
+   "point": "Write what the migration does",
+   "verdict": "n/a",
+   "evidence": "no migration"
+  },
+  {
+   "checklist": "04_requirements/08_feature-spec",
+   "id": "16.5",
+   "point": "Test cases updated in the same change as the criterion",
+   "verdict": "pass",
+   "evidence": "TC-WL-C37; spec 0.10.0"
+  },
+  {
+   "checklist": "04_requirements/09_handoff-checklist",
+   "id": "4.17",
+   "point": "AI-drafted content checked",
+   "verdict": "open",
+   "evidence": "the audit of this change"
+  }
+ ]
+}

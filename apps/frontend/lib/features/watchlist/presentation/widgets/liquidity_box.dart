@@ -1,0 +1,165 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/utils/formats.dart';
+import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
+import 'package:app/features/watchlist/domain/entities/liquidity.dart';
+import 'package:app/features/watchlist/presentation/state/bond_numbers.dart';
+import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
+import 'package:app/features/watchlist/presentation/widgets/info_window.dart';
+import 'package:app/features/watchlist/presentation/widgets/liquidity_window.dart';
+import 'package:app/l10n/app_localizations.dart';
+
+extension LiquidityWords on AppLocalizations {
+  String gradeName(LiquidityGrade grade) => switch (grade) {
+    LiquidityGrade.liquid => gradeLiquid,
+    LiquidityGrade.active => gradeActive,
+    LiquidityGrade.thin => gradeThin,
+    LiquidityGrade.noTrades => gradeNoTrades,
+  };
+
+  String someBonds(int count) => bondsCount(count, counted(count));
+  String someTrades(int count) => tradesCount(count, counted(count));
+}
+
+extension LiquidityLook on LiquidityGrade {
+  bool get careful =>
+      this == LiquidityGrade.thin || this == LiquidityGrade.noTrades;
+  Color get color => careful ? AppColor.warning : AppColor.success;
+  Color get background => careful ? AppColor.warningSoft : AppColor.successSoft;
+}
+
+class GradeTag extends StatelessWidget {
+  const GradeTag(this.text, this.grade, {super.key});
+
+  final String text;
+  final LiquidityGrade grade;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(
+      horizontal: AppSpace.s,
+      vertical: AppSpace.xxs,
+    ),
+    decoration: BoxDecoration(
+      color: grade.background,
+      border: Border.all(color: grade.color),
+      borderRadius: BorderRadius.circular(AppRadius.sheet),
+    ),
+    child: Text(
+      text,
+      style: AppText.micro.copyWith(
+        color: grade.color,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+  );
+}
+
+/// How often the bond is traded (FEAT-248); it is never needed for Save.
+class LiquidityBox extends ConsumerWidget {
+  const LiquidityBox(
+    this.facts, {
+    required this.quantity,
+    this.saved = false,
+    super.key,
+  });
+
+  final BondFacts facts;
+
+  /// Details shows a bond that is saved already.
+  final bool saved;
+
+  /// Planned Quantity at the moment of a tap on More.
+  final int? Function() quantity;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final words = AppLocalizations.of(context);
+    final known =
+        ref.watch(liquidityProvider(facts.isin)).value ??
+        facts.liquidity ??
+        const Liquidity();
+    final grade = known.grade;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          liveRegion: known.reading,
+          child: FactBox(
+            label: words.liquidity,
+            fetched: true,
+            value: grade == null
+                ? _progress(words, known)
+                : words.gradeName(grade),
+            tag: grade == null
+                ? null
+                : GradeTag(
+                    words.daysOf(known.daysTraded, known.daysKnown),
+                    grade,
+                  ),
+          ),
+        ),
+        if (grade == null)
+          MoreRow(_help(words, known), moreSpoken: '', onMore: null)
+        else
+          MoreRow(
+            switch ((grade, known.lastTraded)) {
+              (LiquidityGrade.noTrades, _) || (_, null) => words.noTradesNote,
+              (_, final day?) => words.lastTrade(dayWords(day), switch (grade) {
+                LiquidityGrade.liquid => words.meansLiquid,
+                LiquidityGrade.active => words.meansActive,
+                _ => words.meansThin,
+              }),
+            },
+            color: grade.careful ? AppColor.warning : AppColor.slate,
+            moreSpoken: words.moreLiquidity,
+            onMore: () => showInfoWindow(
+              context,
+              title: words.liquidityTitle,
+              child: LiquidityWindow(
+                known,
+                grade: grade,
+                facts: facts,
+                quantity: quantity(),
+              ),
+            ).ignore(),
+          ),
+        if (grade != null && known.bonds > 0)
+          Text.rich(
+            TextSpan(
+              text: '${words.volumeIn} ',
+              children: [
+                TextSpan(
+                  text: words.volumeText(
+                    words.someBonds(known.bonds),
+                    rupees(known.valueMinor),
+                    words.someTrades(known.trades),
+                  ),
+                  style: const TextStyle(
+                    color: AppColor.ink,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+            style: AppText.caption.copyWith(color: AppColor.slate),
+          ),
+      ],
+    );
+  }
+
+  static String _progress(AppLocalizations words, Liquidity known) =>
+      known.reading
+      ? words.readingNse(known.daysKnown, Liquidity.allDays)
+      : known.daysKnown == 0
+      ? words.notChecked
+      : words.daysRead(known.daysKnown, Liquidity.allDays);
+
+  String _help(AppLocalizations words, Liquidity known) => known.reading
+      ? (saved ? words.readingSaved : words.readingSave)
+      : known.daysKnown == 0
+      ? words.checkBySync
+      : words.goOnReading;
+}

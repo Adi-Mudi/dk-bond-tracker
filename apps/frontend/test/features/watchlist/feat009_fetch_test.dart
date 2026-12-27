@@ -12,7 +12,9 @@ import 'package:app/core/network/connection.dart';
 import 'package:app/core/network/generated/engine_api.dart';
 import 'package:app/core/widgets/app_text_field.dart';
 import 'package:app/features/watchlist/data/repositories/bond_companies_repository.dart';
+import 'package:app/features/watchlist/data/repositories/watchlist_store.dart';
 import 'package:app/features/watchlist/domain/entities/company_bonds.dart';
+import 'package:app/features/watchlist/presentation/state/isin_lookup.dart';
 import 'package:app/features/watchlist/presentation/widgets/bond_facts.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:app/main.dart';
@@ -23,14 +25,62 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import 'watchlist_fake.dart';
+
 const found = 'INE002Z08143';
 const unknown = 'INE000A00006';
 const fieldMessage = 'The ISIN is not complete. Enter all 12 characters.';
 const mistyped = 'The last number does not fit. Check the ISIN, or tap Fetch.';
 const noInternet = 'No internet. Turn on Wi-Fi or mobile data.';
-const noAnswer = 'Bond websites did not answer. Wait a minute.';
+const noAnswer = 'Bond websites down. Tap Fetch again in 60 seconds.';
 const appError = 'The app had a problem. Please try again.';
 const foundLabel = 'Found';
+
+const siteFacts = [
+  'company',
+  'rating',
+  'agency',
+  'issuerType',
+  'couponPercent',
+  'faceValue',
+  'payoutCycle',
+  'secured',
+  'assetCover',
+  'maturityDate',
+  'creditDay',
+  'listingStatus',
+  'earlyEnd',
+  'paidLast',
+];
+
+/// A bond of which nothing is known (contract payout-plan.json).
+const noPlan = <String, Object?>{
+  'maturityDate': null,
+  'noEndDate': false,
+  'ended': false,
+  'monthsLeft': null,
+  'daysLeft': null,
+  'endsSoon': false,
+  'paymentsLeft': null,
+  'nextInterestDate': null,
+  'nextInterestEstimated': null,
+};
+
+/// No day of NSE was read yet (contract liquidity.json).
+const noLiquidity = <String, Object?>{
+  'reading': false,
+  'grade': null,
+  'daysKnown': 0,
+  'daysTraded': 0,
+  'lastTradedOn': null,
+  'lastPrice': null,
+  'bondsTraded': 0,
+  'valueTraded': {'amountMinor': 0, 'currency': 'INR'},
+  'trades': 0,
+  'bondsPerTradedDay': null,
+  'latestDays': <Object?>[],
+  'asOf': null,
+};
 
 /// The answer of `lookupIsin` for [isin] (contract lookup.json).
 Map<String, Object?> answer(String isin, {bool known = true, Object? rating}) =>
@@ -40,16 +90,23 @@ Map<String, Object?> answer(String isin, {bool known = true, Object? rating}) =>
       'company': known ? 'WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED' : null,
       'rating': known ? rating : null,
       'agency': null,
+      'agencyName': null,
       'issuerType': known ? 'ncd' : null,
       'couponPercent': known ? 9.5 : null,
       'faceValue': known ? {'amountMinor': 10000, 'currency': 'INR'} : null,
       'payoutCycle': null,
       'secured': null,
+      'assetCover': null,
       'maturityDate': known ? '2028-09-30' : null,
+      'noEndDate': false,
       'creditDay': null,
       'listingStatus': null,
       'unrated': null,
       'agencyRatings': <Object?>[],
+      'agenciesDiffer': false,
+      'ratingSignals': <Object?>[],
+      'ratingHistory': <Object?>[],
+      'negativeWatches': <Object?>[],
       'nextInterestDate': null,
       'nextInterestEstimated': null,
       'duplicateInWatchlist': known ? false : null,
@@ -57,22 +114,12 @@ Map<String, Object?> answer(String isin, {bool known = true, Object? rating}) =>
       'isinLocked': false,
       'identitySource': 'fetch',
       'staleData': false,
-      'factSources': {
-        for (final fact in [
-          'company',
-          'rating',
-          'agency',
-          'issuerType',
-          'couponPercent',
-          'faceValue',
-          'payoutCycle',
-          'secured',
-          'maturityDate',
-          'creditDay',
-          'listingStatus',
-        ])
-          fact: null,
-      },
+      'earlyEnd': null,
+      'paidLast': null,
+      'payoutPlan': noPlan,
+      'liquidity': noLiquidity,
+      'factSources': {for (final fact in siteFacts) fact: null},
+      'factDays': {for (final fact in siteFacts) fact: null},
       'fetchedAt': known ? '2026-12-24T10:00:00Z' : null,
     };
 
@@ -129,12 +176,18 @@ Future<void> openAddForm(
   TextScaler? letters,
   bool? still,
   VoidCallback? beforeAdd,
+  DateTime Function()? now,
+  FakeWatchlist? watchlist,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         apiProvider.overrideWithValue(engine.api()),
+        watchlistRepositoryProvider.overrideWithValue(
+          watchlist ?? FakeWatchlist(),
+        ),
         connectedProvider.overrideWithValue(connected ?? () async => true),
+        nowProvider.overrideWithValue(now ?? tester.binding.clock.now),
         if (bonds != null)
           companyBondsProvider.overrideWith((ref) async => bonds),
       ],
@@ -211,7 +264,9 @@ void main() {
     expect(find.text('30 Sep 2028'), findsOneWidget);
     expect(find.text('₹\u00a0100'), findsOneWidget);
     expect(find.text('9.50'), findsOneWidget);
-    expect(missingFact, findsNWidgets(4));
+    expect(find.text('Choose'), findsNWidgets(3));
+    expect(find.text('e.g. 31'), findsOne);
+    expect(missingFact, findsNothing);
     expect(find.text('auto'), findsNothing);
   });
 
@@ -279,7 +334,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('No answer'), findsOneWidget);
     expect(find.text(noAnswer), findsOneWidget);
-    expect(find.text('Try again'), findsOneWidget);
+    expect(retry, findsNothing);
     expect(
       find.text('WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED'),
       findsOneWidget,
@@ -309,7 +364,7 @@ void main() {
   testWidgets('FEAT009 AC4 TC9 retry sends one lookup and finds the bond', (
     tester,
   ) async {
-    engine.reply = (_) async => problem(502, 'fetchFailed');
+    engine.reply = (_) async => problem(500, 'internalError');
     await openAddForm(tester, engine);
     await fetchIsin(tester, found);
     await tester.pumpAndSettle();
@@ -323,7 +378,7 @@ void main() {
   testWidgets('FEAT009 AC4 TC10 a double tap on Retry sends one lookup', (
     tester,
   ) async {
-    engine.reply = (_) async => problem(502, 'fetchFailed');
+    engine.reply = (_) async => problem(500, 'internalError');
     await openAddForm(tester, engine);
     await fetchIsin(tester, found);
     await tester.pumpAndSettle();
@@ -506,7 +561,7 @@ void main() {
     addTearDown(tester.view.reset);
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    engine.reply = (_) async => problem(502, 'fetchFailed');
+    engine.reply = (_) async => problem(500, 'internalError');
     await openAddForm(tester, engine);
     await fetchIsin(tester, found);
     await tester.pumpAndSettle();
@@ -569,8 +624,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       (enabled(), find.text('Try again').evaluate().length),
+      (false, 0),
+    ); // No answer
+    await tester.pump(const Duration(seconds: 60));
+    expect(enabled(), isTrue); // the countdown is over
+    engine.reply = (_) async => problem(500, 'internalError');
+    await tester.tap(fetch);
+    await tester.pumpAndSettle();
+    expect(
+      (enabled(), find.text('Try again').evaluate().length),
       (true, 1),
-    ); // Offline
+    ); // App error
     engine.reply = (_) async => problem(429, 'rateLimited', wait: 45);
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
@@ -677,26 +741,28 @@ void main() {
     ]) {
       expect(find.text(words), findsOneWidget, reason: words);
     }
-    expect(find.byIcon(Icons.check_box), findsOneWidget);
+    expect(find.text('Secured'), findsOneWidget);
     expect(find.text('auto'), findsNothing);
     expect(missingFact, findsNothing);
   });
 
-  testWidgets('FEAT009 a value the app does not know shows a dash', (
-    tester,
-  ) async {
-    engine.reply = (_) async => ok({
-      ...answer(found),
-      'agency': 'newAgency',
-      'issuerType': 'newType',
-      'payoutCycle': 'weekly',
-      'listingStatus': 'unknown',
-    });
-    await openAddForm(tester, engine);
-    await fetchIsin(tester, found);
-    await tester.pumpAndSettle();
-    expect(missingFact, findsNWidgets(5));
-  });
+  testWidgets(
+    'FEAT246 AC1 TC41 a value the app does not know is an empty box',
+    (tester) async {
+      engine.reply = (_) async => ok({
+        ...answer(found),
+        'agency': 'newAgency',
+        'issuerType': 'newType',
+        'payoutCycle': 'weekly',
+        'listingStatus': 'unknown',
+      });
+      await openAddForm(tester, engine);
+      await fetchIsin(tester, found);
+      await tester.pumpAndSettle();
+      expect(find.text('Choose'), findsNWidgets(4));
+      expect(find.text('e.g. 31'), findsOne);
+    },
+  );
 
   testWidgets('FEAT009 AC7 a wait without a time is 60 seconds', (
     tester,
@@ -839,7 +905,7 @@ void main() {
   testWidgets(
     'FEAT009 XC11 Tab goes from the ISIN to the cross, Fetch and Try again',
     (tester) async {
-      engine.reply = (_) async => problem(502, 'fetchFailed');
+      engine.reply = (_) async => problem(500, 'internalError');
       await openAddForm(tester, engine);
       await fetchIsin(tester, found);
       await tester.pumpAndSettle();

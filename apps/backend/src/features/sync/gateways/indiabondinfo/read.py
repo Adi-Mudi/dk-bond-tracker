@@ -1,27 +1,28 @@
 import datetime as dt
 from collections.abc import Iterator, Mapping
 from decimal import Decimal
+from typing import Any
 
+from backend.src.features.sync.cover import cover_kind, cover_percent, cover_text
 from backend.src.features.sync.gateways.config import SourceConfig
-from backend.src.features.sync.gateways.engine import Pages, cell, issuer_type, pick, rows
-from backend.src.features.sync.gateways.rating_rows import split_ended
+from backend.src.features.sync.gateways.engine import Pages, cell, issuer_type, optional, pick, rows
+from backend.src.features.sync.gateways.rating_rows import Row, Said, Split, as_earlier, rating_row, split_ended
+from backend.src.features.sync.money_risks import may_end_early, rank
 from backend.src.features.sync.rules import (
     PayoutCycle,
     Rating,
     SourceFacts,
     SourceFailed,
     Subject,
-    agency,
     cycle,
     cycle_of,
     day,
-    ended,
-    grade,
+    endless,
     minor_units,
     percent,
-    text,
     usual_day,
 )
+from backend.src.shared.texts import text
 
 
 def isins_in(found: object, name: str) -> Iterator[object]:
@@ -36,17 +37,28 @@ def isins_in(found: object, name: str) -> Iterator[object]:
             yield from isins_in(value, name)
 
 
-def read_ratings(pages: Pages, config: SourceConfig) -> tuple[tuple[Rating, ...], tuple[Rating, ...]]:
-    found = []
-    for row in rows(pages, config, "ratings"):
-        written, named = cell(row, config, "rating_grade"), cell(row, config, "rating_agency")
-        letters, who = grade(written), agency(named)
-        over = ended(written, cell(row, config, "rating_action"), cell(row, config, "rating_outlook"))
-        if who and (letters or over):
-            changed = day(cell(row, config, "rating_changed_on")) or day(cell(row, config, "rating_first_on"))
-            rating = Rating(letters or "", who, text(cell(row, config, "rating_outlook")), changed)
-            found.append((str(named).lower() if who == "other" else who, over, rating))
-    return split_ended(sorted(found, key=lambda one: one[2].rated_on or dt.date.min, reverse=True))
+def read_rating(row: Mapping[str, Any], config: SourceConfig) -> Row | None:
+    said = Said(
+        cell(row, config, "rating_grade"),
+        cell(row, config, "rating_agency"),
+        cell(row, config, "rating_outlook"),
+        day(cell(row, config, "rating_changed_on")) or day(cell(row, config, "rating_first_on")),
+        cell(row, config, "rating_action"),
+        optional(row, config, "rating_watch"),
+    )
+    return rating_row(said)
+
+
+def read_ratings(pages: Pages, config: SourceConfig) -> Split:
+    found = [one for row in rows(pages, config, "ratings") if (one := read_rating(row, config))]
+    return split_ended(sorted(found, key=lambda one: one[1].rated_on or dt.date.min, reverse=True))
+
+
+def read_earlier(pages: Pages, config: SourceConfig) -> tuple[Rating, ...]:
+    page, _, name = config.field("earlier_ratings").partition(".")
+    if name not in (pages[page] or {}):
+        return ()
+    return as_earlier(read_rating(row, config) for row in rows(pages, config, "earlier_ratings"))
 
 
 def read_coupon(pages: Pages, config: SourceConfig) -> tuple[Decimal | None, PayoutCycle | None, int | None]:
@@ -71,6 +83,34 @@ def read_interest_dates(pages: Pages, config: SourceConfig) -> tuple[dt.date, ..
         if text(cell(row, config, "cash_flow_event")) == "Interest"
     ]
     return tuple(one for one in found if one)
+
+
+def read_cover(pages: Pages, config: SourceConfig) -> dict[str, Any]:
+    """The percentage, what it covers and the text of the pledged assets; an answer without them is no failure."""
+    page = pick(pages, config, "cover_page") or {}
+    found = page.get("assetCover") or {}
+    texts = [optional(page.get("instruments") or {}, config, "charge_text")]
+    texts += [optional(row, config, "asset_text") for row in found.get("assetList") or [] if isinstance(row, Mapping)]
+    return {
+        "cover_percent": cover_percent(optional(found, config, "cover_percent")),
+        "cover_kind": cover_kind(optional(found, config, "cover_kind")),
+        "cover_text": next((plain for one in texts if (plain := cover_text(one))), None),
+    }
+
+
+def read_risks(pages: Pages, config: SourceConfig) -> dict[str, Any]:
+    """A row of the schedule marked "Call" is a day on which the company may pay back; without one nothing is said."""
+    marked = [
+        row for row in rows(pages, config, "cash_flows") if may_end_early(is_call(optional(row, config, "option")))
+    ]
+    days = tuple(on for row in marked if (on := day(cell(row, config, "cash_flow_date"))))
+    seniority = optional(pick(pages, config, "bond") or {}, config, "seniority")
+    return {"can_end_early": bool(marked) or None, "call_days": days or None, "payment_rank": rank(seniority)}
+
+
+def is_call(option: object) -> str | None:
+    found = text(option) or ""
+    return found if "call" in found.lower() else None
 
 
 def read_listing(pages: Pages, config: SourceConfig, description: str) -> tuple[str, str | None]:
@@ -103,6 +143,7 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts:
         exchange=exchange,
         issuer_type=issuer_type(text(pick(pages, config, "instrument_type")) or "", description),
         secured=secured,
+        **read_cover(pages, config),
         face_value_minor=minor_units(pick(pages, config, "face_value")),
         coupon_percent=rate,
         payout_cycle=pays,
@@ -110,8 +151,11 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts:
         interest_on=read_interest_dates(pages, config),
         start_on=day(pick(pages, config, "start_on")),
         maturity_on=None if perpetual else day(pick(pages, config, "maturity_on")),
+        no_end_date=perpetual or endless(pick(pages, config, "maturity_on")),
         listing_status=listing_status,
+        **read_risks(pages, config),
         ratings=ratings,
         ended_ratings=ended_ratings,
+        earlier_ratings=read_earlier(pages, config),
         unrated={"unrated": True, "rated": False}.get((text(pick(pages, config, "rated")) or "").lower()),
     )

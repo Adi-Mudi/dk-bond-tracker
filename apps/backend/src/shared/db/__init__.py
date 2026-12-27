@@ -4,13 +4,27 @@
 db/on-device next to main.py; on a computer apps/backend/run_dev.py puts it on the path."""
 
 import os
+import shutil
 import sqlite3
-from contextlib import closing
+from collections.abc import Iterator
+from contextlib import closing, contextmanager
 from pathlib import Path
 
 import migrate
 
+UPGRADE_SPACE = 3  # times the size of the file with its write-ahead log: the copy, the write-ahead log of the rebuild and the growth
+STORAGE_FULL = "phone storage is full — free some space and try again"
 HEALTH_BUSY_MS = 1000  # the health answer must not wait 5 s for a busy file
+
+
+class StorageFull(Exception):
+    """The upgrade was not started, and nothing was changed."""
+
+    def __init__(self) -> None:
+        super().__init__(STORAGE_FULL)
+
+
+Connection = sqlite3.Connection
 
 
 class Database:
@@ -27,7 +41,7 @@ class Database:
     def copy_before_upgrade(self) -> None:
         if not self.file.is_file():
             return
-        copy = self.file.with_name(f"{self.file.stem}.before-v{self.schema_version}.db")
+        copy, since = self._copy_of(self.schema_version)
         part = copy.with_suffix(".part")
         try:
             with closing(sqlite3.connect(f"{self.file.absolute().as_uri()}?mode=rw", uri=True)) as source:
@@ -35,17 +49,34 @@ class Database:
                 version = source.execute("PRAGMA user_version").fetchone()[0]
                 if owner != migrate.APP_ID or not 0 < version < self.schema_version:
                     return
+                self._need_space()
                 part.unlink(missing_ok=True)
                 part.touch(mode=0o600)
                 with closing(sqlite3.connect(part)) as target:
                     source.backup(target)
                     if target.execute("PRAGMA quick_check").fetchone()[0] != "ok":
                         raise migrate.MigrationError(migrate.DAMAGED)
+            since.unlink(missing_ok=True)  # before the new copy: an old time may never count for it
             os.replace(part, copy)
         except sqlite3.DatabaseError as e:
             raise migrate.MigrationError(f"no safety copy before the upgrade ({e})") from e
         finally:
             part.unlink(missing_ok=True)
+
+    def _copy_of(self, version: int) -> tuple[Path, Path]:
+        """The safety copy made before that version, and the file with the time from which its 30 days count."""
+        name = f"{self.file.stem}.before-v{version}"
+        return self.file.with_name(f"{name}.db"), self.file.with_name(f"{name}.since")
+
+    def safety_copies(self) -> list[tuple[Path, Path]]:
+        """Every name such a copy can have; the files need not exist."""
+        return [self._copy_of(version) for version in migrate.versions(str(self.changelog))[1:]]
+
+    def _need_space(self) -> None:
+        log = self.file.with_name(f"{self.file.name}-wal")
+        size = self.file.stat().st_size + (log.stat().st_size if log.is_file() else 0)
+        if shutil.disk_usage(self.file.parent).free < UPGRADE_SPACE * size:
+            raise StorageFull
 
     def connect(self, read_only: bool = False) -> sqlite3.Connection:
         """The only way to the file: it must exist, and every connection gets the settings of connection_pragmas.sql."""
@@ -58,6 +89,35 @@ class Database:
             conn.close()
             raise
         return conn
+
+    @contextmanager
+    def write(self) -> Iterator[sqlite3.Connection]:
+        """One write transaction: everything in it is stored, or nothing. A second writer waits, at most 5 s."""
+        with closing(self.connect()) as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                yield conn
+                conn.execute("COMMIT")
+            except BaseException:
+                if conn.in_transaction:
+                    conn.execute("ROLLBACK")
+                raise
+
+    @contextmanager
+    def read(self) -> Iterator[sqlite3.Connection]:
+        """One view of the file: every statement in it sees the same moment."""
+        with closing(self.connect(read_only=True)) as conn:
+            conn.execute("BEGIN")
+            yield conn
+            conn.execute("ROLLBACK")
+
+    def empty_log(self) -> int:
+        """After a delete was committed: nothing deleted stays readable in the write-ahead log (DBC-43).
+
+        It does not wait for a reader; the next delete does it then."""
+        with closing(self.connect()) as conn:
+            conn.execute("PRAGMA busy_timeout = 0")
+            return int(conn.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0])
 
     def failed_check(self) -> str | None:
         """Name of the first health check that fails, or None when the file is ready for reads and writes."""

@@ -70,7 +70,7 @@ void main() {
       }
       expect(
         find.widgetWithText(FilledButton, 'Try again'),
-        messages.containsKey(label) ? findsOne : findsNothing,
+        ['Offline', 'App error'].contains(label) ? findsOne : findsNothing,
       );
     });
   }

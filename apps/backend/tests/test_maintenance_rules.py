@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "apps")]
 
 from backend.src.features.maintenance import rules
+from backend.src.shared.ids import CROCKFORD, new_id
 
 BOND = {
     "purchase_date": "2026-01-10",
@@ -20,8 +21,8 @@ BOND = {
 
 
 def test_ids_are_26_crockford_characters_that_sort_by_time():
-    a, b = rules.new_id(1_000), rules.new_id(2_000)
-    assert len(a) == 26 and set(a) <= set(rules.CROCKFORD)
+    a, b = new_id(1_000), new_id(2_000)
+    assert len(a) == 26 and set(a) <= set(CROCKFORD)
     assert a[:10] < b[:10]
 
 

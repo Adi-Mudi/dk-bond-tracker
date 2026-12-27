@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'feat009_fetch_test.dart'
     show FakeEngine, answer, found, isinField, ok, openAddForm;
 
-const ledger = 'Your watched bonds will appear here.';
+const ledger = 'No bonds in your watchlist yet';
 final form = find.text('Quick ISIN Lookup');
 final addTab = find.text('ADD FORM');
 final ledgerTab = find.text('LEDGER');
@@ -42,7 +42,7 @@ void expectLedgerTab() {
   expect(form, findsNothing);
   expect(addTab, findsOne);
   expect(ledgerTab, findsOne);
-  expect(plus, findsNothing);
+  expect(plus, findsOne);
 }
 
 void main() {
@@ -55,7 +55,7 @@ void main() {
     () {
       final app = ProviderContainer();
       addTearDown(app.dispose);
-      expect(app.read(watchlistViewProvider), WatchlistView.first);
+      expect(app.read(watchlistPlaceProvider).view, WatchlistView.first);
     },
   );
 

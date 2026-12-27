@@ -299,6 +299,22 @@ def test_FEAT009_only_a_few_answers_are_kept_in_memory():
     assert not caller._downloads
 
 
+def test_FEAT047_AC3_TC13_a_kept_answer_proves_no_line_and_a_refusal_does():
+    kept = dataclasses.replace(PAGE, keep_minutes=60)
+    caller = Caller(httpx.MockTransport(lambda request: reply({})))
+    first, second = Deadline(5), Deadline(5)
+    caller.get(CONFIG, kept, {"isin": "1"}, first)
+    assert (first.answered(), first.only_from_memory()) == (True, set())
+    caller.get(CONFIG, kept, {"isin": "1"}, second)
+    assert (second.answered(), second.only_from_memory()) == (False, {CONFIG.code})
+    caller.get(CONFIG, PAGE, {"isin": "1"}, second)
+    assert (second.answered(), second.only_from_memory()) == (True, set())
+    refused = Deadline(5)
+    with pytest.raises(SourceFailed, match="blocked"):
+        Caller(httpx.MockTransport(lambda request: httpx.Response(403))).get(CONFIG, PAGE, {"isin": "1"}, refused)
+    assert refused.answered()
+
+
 def test_FEAT009_kept_answers_have_a_size_limit(monkeypatch):
     monkeypatch.setattr(client, "KEPT_BYTES", 5)
     kept = dataclasses.replace(PAGE, keep_minutes=60)

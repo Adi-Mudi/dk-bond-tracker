@@ -2,7 +2,7 @@
   "id": "backend-query-index-map",
   "kind": "query_index_map",
   "checkpoint": "S5-L5-9.2",
-  "version": "1.0.6+files-moved-to-the-new-folder-plan",
+  "version": "1.1.0+the-queries-of-the-watchlist",
   "generated_by": "tools/be-design/gen_query_index_map.py",
   "data": "DB lane P3 heavy 10-year load (random.seed(1)): 400 companies / instruments / positions, 250 holdings × 120 months = 30,000 payments, ~5,400 alerts, 20,000 change-log rows",
   "sqlite": "3.46.1",
@@ -84,7 +84,7 @@
     {
       "id": "R7",
       "repository_method": "alert.feed_page",
-      "used_by": "getAlerts page, getDashboard recentAlerts (DB Q6, keyset)",
+      "used_by": "getDashboard recentAlerts (DB Q6, keyset)",
       "sql": "SELECT id, alert_type, severity, title, raised_at FROM alert WHERE dismissed_at IS NULL AND raised_at > :cleared AND (raised_at, id) < (:k, :id) ORDER BY raised_at DESC, id DESC LIMIT :n",
       "plan": "SEARCH alert USING INDEX ix_alert_raised_at (raised_at>? AND raised_at<?) | USE TEMP B-TREE FOR LAST TERM OF ORDER BY",
       "indexes": [
@@ -144,15 +144,20 @@
     },
     {
       "id": "R12",
-      "repository_method": "bond_position.watching_page",
-      "used_by": "getBonds page, view watching (DB Q12, keyset)",
-      "sql": "SELECT p.id, p.bond_instrument_id, p.broker_name, p.saved_at FROM bond_position p JOIN watchlist_entry w ON w.bond_position_id = p.id WHERE w.moved_at IS NULL AND (p.saved_at, p.id) > (:k, :id) ORDER BY p.saved_at, p.id LIMIT :n",
-      "plan": "SCAN w | SEARCH p USING INDEX sqlite_autoindex_bond_position_1 (id=?) | USE TEMP B-TREE FOR ORDER BY",
+      "repository_method": "bond_position.watched",
+      "used_by": "getBonds, view watching; the engine works out the status and cuts the pages by company (FEAT-022)",
+      "sql": "SELECT p.id, p.bond_instrument_id, p.own_values, f.company_name, f.maturity_on FROM bond_position p JOIN v_bond_fact f ON f.bond_position_id = p.id JOIN v_bond_position v ON v.bond_position_id = p.id WHERE v.watch_state = 'watching' AND v.is_active ORDER BY p.saved_at, p.id",
+      "plan": "SCAN p USING INDEX sqlite_autoindex_bond_position_1 | SEARCH p USING INDEX sqlite_autoindex_bond_position_1 (id=?) | SEARCH b USING INDEX sqlite_autoindex_bond_instrument_1 (id=?) | SEARCH c USING INDEX sqlite_autoindex_issuer_company_1 (id=?) | SEARCH p USING INDEX sqlite_autoindex_bond_position_1 (id=?) | SEARCH b USING INDEX sqlite_autoindex_bond_instrument_1 (id=?) | SEARCH c USING COVERING INDEX sqlite_autoindex_issuer_company_1 (id=?) | SEARCH w USING INDEX sqlite_autoindex_watchlist_entry_1 (bond_position_id=?) LEFT-JOIN | SEARCH h USING COVERING INDEX sqlite_autoindex_holding_1 (bond_position_id=?) LEFT-JOIN | CORRELATED SCALAR SUBQUERY 6 | SEARCH m USING INDEX uq_monthly_payment_1 (holding_id=?) | USE TEMP B-TREE FOR ORDER BY",
       "indexes": [
-        "sqlite_autoindex_bond_position_1"
+        "sqlite_autoindex_bond_instrument_1",
+        "sqlite_autoindex_bond_position_1",
+        "sqlite_autoindex_holding_1",
+        "sqlite_autoindex_issuer_company_1",
+        "sqlite_autoindex_watchlist_entry_1",
+        "uq_monthly_payment_1"
       ],
-      "full_scan": true,
-      "why_ok": "≤ 400 positions: scan of watchlist_entry, primary-key lookup of each position"
+      "full_scan": false,
+      "why_ok": "≤ 400 positions, all read once: the counts and the order need every row"
     },
     {
       "id": "R13",
@@ -205,7 +210,7 @@
     {
       "id": "R17",
       "repository_method": "holding.update_versioned",
-      "used_by": "updateBond holding part (primary key bond_position_id)",
+      "used_by": "changes of a holding (primary key bond_position_id); updateBond refuses a bought bond",
       "sql": "UPDATE holding SET broker_ref = :r WHERE bond_position_id = :id AND row_version = :v",
       "plan": "SEARCH holding USING INDEX sqlite_autoindex_holding_1 (bond_position_id=?)",
       "indexes": [
@@ -344,6 +349,96 @@
       "plan": "SEARCH app_settings USING INDEX sqlite_autoindex_app_settings_1 (id=?)",
       "indexes": [
         "sqlite_autoindex_app_settings_1"
+      ],
+      "full_scan": false,
+      "why_ok": "index lookup"
+    },
+    {
+      "id": "R29",
+      "repository_method": "alert.feed",
+      "used_by": "getAlerts (FEAT-006): every alert that stands, the dangerous first; the engine cuts the page",
+      "sql": "SELECT id, severity, raised_at, new_grade FROM alert WHERE dismissed_at IS NULL AND ended_at IS NULL ORDER BY CASE severity WHEN 'Danger' THEN 0 WHEN 'Mismatch' THEN 1 ELSE 2 END, raised_at DESC, id DESC",
+      "plan": "SCAN alert | USE TEMP B-TREE FOR ORDER BY",
+      "indexes": [
+        "none"
+      ],
+      "full_scan": true,
+      "why_ok": "every alert that stands is counted for the chips: scan and sort"
+    },
+    {
+      "id": "R30",
+      "repository_method": "alert.open_lowerings",
+      "used_by": "createBond, lookupIsin, refreshWatchlist: the alerts of one bond that no later rating ended",
+      "sql": "SELECT id, rating_agency, agency_name, new_grade, changed_on FROM alert WHERE bond_instrument_id = :b AND direction = 'downgrade' AND new_grade IS NOT NULL AND ended_at IS NULL ORDER BY raised_at, id",
+      "plan": "SCAN alert USING INDEX ix_alert_raised_at | USE TEMP B-TREE FOR LAST TERM OF ORDER BY",
+      "indexes": [
+        "ix_alert_raised_at"
+      ],
+      "full_scan": false,
+      "why_ok": "a few alerts of one bond"
+    },
+    {
+      "id": "R31",
+      "repository_method": "bond_instrument.watched_isins",
+      "used_by": "refreshWatchlist: the bond asked longest ago first",
+      "sql": "SELECT DISTINCT b.isin, b.last_fetched_at FROM bond_instrument b JOIN v_bond_position v ON v.bond_instrument_id = b.id WHERE v.watch_state = 'watching' AND v.is_active ORDER BY coalesce(b.last_fetched_at, 0), b.isin",
+      "plan": "SCAN p | SEARCH b USING INDEX sqlite_autoindex_bond_instrument_1 (id=?) | SEARCH b USING INDEX sqlite_autoindex_bond_instrument_1 (id=?) | SEARCH c USING COVERING INDEX sqlite_autoindex_issuer_company_1 (id=?) | SEARCH w USING INDEX sqlite_autoindex_watchlist_entry_1 (bond_position_id=?) LEFT-JOIN | SEARCH h USING COVERING INDEX sqlite_autoindex_holding_1 (bond_position_id=?) LEFT-JOIN | CORRELATED SCALAR SUBQUERY 4 | SEARCH m USING INDEX uq_monthly_payment_1 (holding_id=?) | USE TEMP B-TREE FOR DISTINCT | USE TEMP B-TREE FOR ORDER BY",
+      "indexes": [
+        "sqlite_autoindex_bond_instrument_1",
+        "sqlite_autoindex_holding_1",
+        "sqlite_autoindex_issuer_company_1",
+        "sqlite_autoindex_watchlist_entry_1",
+        "uq_monthly_payment_1"
+      ],
+      "full_scan": true,
+      "why_ok": "≤ 400 positions, once for each Sync"
+    },
+    {
+      "id": "R32",
+      "repository_method": "fetch_run.last_sync",
+      "used_by": "getSyncState after a start",
+      "sql": "SELECT max(finished_at) FROM fetch_run WHERE trigger_code = 'refreshIcon' AND run_outcome <> 'failed'",
+      "plan": "SEARCH fetch_run",
+      "indexes": [
+        "none"
+      ],
+      "full_scan": false,
+      "why_ok": "once after a start: scan"
+    },
+    {
+      "id": "R33",
+      "repository_method": "market_day.known_days",
+      "used_by": "getLiquidity, getBonds, the reading of the trading days",
+      "sql": "SELECT trade_on, day_outcome, read_at FROM market_day",
+      "plan": "SCAN market_day",
+      "indexes": [
+        "none"
+      ],
+      "full_scan": true,
+      "why_ok": "about 35 rows, all of them needed: scan"
+    },
+    {
+      "id": "R34",
+      "repository_method": "market_trade.of_bond",
+      "used_by": "getLiquidity, lookupIsin, getBonds, getWatchDetail",
+      "sql": "SELECT t.trade_on, t.bonds_traded, t.value_minor, t.trade_count, t.last_price_minor FROM market_day d JOIN market_trade t ON t.trade_on = d.trade_on AND t.isin = :i WHERE d.trade_on BETWEEN :a AND :b ORDER BY d.trade_on DESC",
+      "plan": "SEARCH d USING COVERING INDEX sqlite_autoindex_market_day_1 (trade_on>? AND trade_on<?) | SEARCH t USING INDEX sqlite_autoindex_market_trade_1 (trade_on=? AND isin=?)",
+      "indexes": [
+        "sqlite_autoindex_market_day_1",
+        "sqlite_autoindex_market_trade_1"
+      ],
+      "full_scan": false,
+      "why_ok": "index lookup"
+    },
+    {
+      "id": "R35",
+      "repository_method": "market_day.drop_before",
+      "used_by": "the reading of the trading days",
+      "sql": "DELETE FROM market_day WHERE trade_on < :on",
+      "plan": "SEARCH market_day USING COVERING INDEX sqlite_autoindex_market_day_1 (trade_on<?) | SEARCH market_trade USING COVERING INDEX sqlite_autoindex_market_trade_1 (trade_on=?)",
+      "indexes": [
+        "sqlite_autoindex_market_day_1",
+        "sqlite_autoindex_market_trade_1"
       ],
       "full_scan": false,
       "why_ok": "index lookup"

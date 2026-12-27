@@ -3,7 +3,8 @@ from decimal import Decimal
 
 import pytest
 import sources
-from backend.src.features.sync import rules
+from backend.src.features.sync import grades, names, rules
+from backend.src.features.sync.limits import checked
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
@@ -20,7 +21,7 @@ WEBSITE_TEXT = st.one_of(
     ),
 )
 READERS = [rules.text, rules.number, rules.percent, rules.minor_units, rules.day, rules.moment, rules.cycle]
-READERS += [rules.agency, rules.grade, rules.outlook, rules.company_key]
+READERS += [rules.agency, rules.grade, rules.outlook, names.company_key]
 DAYS = st.dates(min_value=dt.date(2000, 1, 1), max_value=dt.date(2090, 12, 31))
 
 
@@ -34,10 +35,12 @@ def test_FEAT009_XC15_TC166_a_reader_never_breaks_on_a_text(reader, raw):
 @settings(max_examples=400, deadline=None, database=None)
 @given(raw=WEBSITE_TEXT)
 def test_FEAT009_XC15_TC166_a_read_value_is_a_possible_value(raw):
-    rate, amount, letters = rules.percent(raw), rules.minor_units(raw), rules.grade(raw)
+    read = rules.SourceFacts("nse", coupon_percent=rules.percent(raw), face_value_minor=rules.minor_units(raw))
+    facts, letters = checked(read)[0], rules.grade(raw)
+    rate, amount = facts.coupon_percent, facts.face_value_minor
     assert rate is None or Decimal(0) <= rate <= 100
     assert amount is None or amount >= 0
-    assert letters is None or rules.weakness(letters)[0] < len(rules.GRADES)
+    assert letters is None or grades.weakness(letters)[0] < len(grades.GRADES)
 
 
 @settings(max_examples=400, deadline=None, database=None)

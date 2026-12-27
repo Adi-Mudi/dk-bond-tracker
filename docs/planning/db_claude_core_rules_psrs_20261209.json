@@ -2,7 +2,7 @@
  "id": "db_claude_core_rules_psrs_20261209",
  "kind": "srs_rtm",
  "title": "Core business rules for the database design (db-claude lane) — requirements & RTM",
- "version": "1.10.1+seventeen-websites",
+ "version": "1.11.0-dev.63+watchlist-page",
  "status": "approved",
  "project": "dk-bond-tracker",
  "lane": "db-claude (worktree 01_excel_dashboard-db-claude, branch db-claude)",
@@ -27,7 +27,7 @@
   },
   {
    "item": "AF-14 'continue typing manually' / ILF-05 'unpublished fields stay editable' (user-typed official facts)",
-   "by": "DBC-28 (official facts only from scraping, read-only); a failed fetch leaves them empty, never blocks Save (DBC-39)"
+   "by": "DBC-28 (official facts only from scraping, read-only); a failed fetch leaves them empty, never blocks Save (DBC-39). Partly back since 2026-12-26: own values beside the ones of the websites (DBC-28 as changed, FEAT-242)"
   }
  ],
  "contract_flags": [
@@ -56,26 +56,26 @@
   "v1.1": "post-MVP"
  },
  "totals": {
-  "requirements": 48,
-  "MVP": 44,
+  "requirements": 52,
+  "MVP": 48,
   "on_hold": 4,
   "proposed": 0
  },
  "requirements": [
   {
    "id": "DBC-01",
-   "text": "Only ONE bond per issuer company SHALL be bought and not finished at a time. While the company has no bought bond, the Watchlist accepts one ISIN of the company, once per broker; another ISIN of the company, or the same ISIN at the same broker, is refused. While the company has a bought bond that is not finished, the Watchlist refuses every bond of the company, from any broker and by any way of input.",
+   "text": "Only ONE bond per issuer company SHALL be bought and not finished at a time. While the company has no bought bond, the Watchlist accepts one ISIN of the company, once per broker; another ISIN of the company, or the same ISIN at the same broker, is refused. While the company has a bought bond that is not finished, the Watchlist refuses every bond of the company, from any broker and by any way of input. The broker names \"Zerodha\", \"Kite\" and \"Zerodha-Kite\" are one broker, also in entries saved earlier. The rule holds for every issuer, the government included.",
    "category": "company_rule",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "Developer ruling 2026-12-09 (L0 D1); aligns isin_autofetch_psrs duplicate-company rule; Developer ruling 2026-12-20 (FE-S-17 and the company rule, docs/planning/v1-change-batch.md change 1)",
+   "source": "Developer ruling 2026-12-09 (L0 D1); aligns isin_autofetch_psrs duplicate-company rule; Developer ruling 2026-12-20 (FE-S-17 and the company rule, docs/planning/v1-change-batch.md change 1) · FE-D-19; FEAT-237 (the Developer, 2026-12-26) · one rule for every bond (the Developer, 2026-12-27)",
    "rationale": "set by the owner: Developer ruling 2026-12-09 (L0 D1); aligns isin_autofetch_psrs duplicate-company rule; Developer ruling 2026-12-20 (FE-S-17 and the company rule, docs/planning/v1-change-batch.md change 1)",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-20",
+   "changed": "2026-12-27",
    "acceptance_criteria": [
     {
      "given": "company X has nothing on the Watchlist and nothing bought",
@@ -101,8 +101,20 @@
      "given": "ISIN A of company X is bought and not finished",
      "when": "the user saves any bond of company X from any broker",
      "then": "save is refused with the duplicate-company error naming ISIN A"
+    },
+    {
+     "given": "ISIN A of company X was saved earlier at \"Kite\" and nothing is bought",
+     "when": "the user saves ISIN A at \"Zerodha-Kite\" or \"zerodha\"",
+     "then": "save is refused, naming the existing broker; the saved name stays as it was"
+    },
+    {
+     "given": "a bond of the government is on the Watchlist",
+     "when": "the user saves another ISIN of the same issuer code",
+     "then": "save is refused in the same way as for a company"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-02",
@@ -143,18 +155,18 @@
   },
   {
    "id": "DBC-03",
-   "text": "The same company SHALL be detected by TWO mechanisms, and EITHER one blocks the save with the existing duplicate-company error (AF-04 — no new screen): (1) PRIMARY — the NSDL issuer code inside the ISIN (characters 4-7, e.g. 601U in INE601U07238; ISO 6166 structure); (2) SECONDARY — the normalised company name (uppercase, punctuation and spaces removed, LIMITED/LTD/PRIVATE/PVT removed), which catches cases the code cannot, such as a renamed or merged issuer.",
+   "text": "The same company SHALL be detected by TWO mechanisms, and EITHER one blocks the save with the existing duplicate-company error (AF-04 — no new screen): (1) PRIMARY — the NSDL issuer code inside the ISIN (characters 4-7, e.g. 601U in INE601U07238; ISO 6166 structure); (2) SECONDARY — the normalised company name (uppercase, punctuation and spaces removed, LIMITED/LTD/PRIVATE/PVT removed), which catches cases the code cannot, such as a renamed or merged issuer. Both hold for every issuer.",
    "category": "company_rule",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "Developer ruling 2026-12-10 (two mechanisms); AF-04 existing duplicate rule",
+   "source": "Developer ruling 2026-12-10 (two mechanisms); AF-04 existing duplicate rule · one rule for every bond (the Developer, 2026-12-27)",
    "rationale": "set by the owner: Developer ruling 2026-12-10 (two mechanisms); AF-04 existing duplicate rule",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-10",
+   "changed": "2026-12-27",
    "acceptance_criteria": [
     {
      "given": "company X has active ISIN INE601U07238",
@@ -422,25 +434,31 @@
   },
   {
    "id": "DBC-15",
-   "text": "The merged bond record (Bond Instrument), Issuer Company and Data Source SHALL be permanent — never cleared at midnight.",
+   "text": "Data Source SHALL be permanent. A Bond Instrument and its Issuer Company SHALL be kept and deleted only as DBC-32 says; the midnight clear of the raw data SHALL NOT change them.",
    "category": "raw_data",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "Developer ruling 2026-12-09",
-   "rationale": "set by the owner: Developer ruling 2026-12-09",
+   "source": "Developer ruling 2026-12-09; changed by the Developer 2026-12-26: core rule \"Only What the Owner Keeps\"",
+   "rationale": "set by the owner: Developer ruling 2026-12-09; changed by the Developer 2026-12-26: core rule \"Only What the Owner Keeps\"",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-09",
+   "changed": "2026-12-26",
    "acceptance_criteria": [
     {
      "given": "a tracked bond",
      "when": "midnight clear runs",
      "then": "its merged record is unchanged"
+    },
+    {
+     "given": "the 17 data websites",
+     "when": "a bond and its company are deleted",
+     "then": "every Data Source is still there"
     }
-   ]
+   ],
+   "core_rule": "Only What the Owner Keeps"
   },
   {
    "id": "DBC-16",
@@ -577,18 +595,18 @@
   },
   {
    "id": "DBC-22",
-   "text": "Watchlist entries SHALL be deleted only by the human, through the confirmed guarded Remove flow (WL-F1..F4: type full ISIN + hold 2 s). Remove deletes the watching-only entry COMPLETELY — the entry, its position and its whole history log — and NO trace is kept (no 'removed' record). The only other removal is the Move, which drops the other brokers' entries of the bought ISIN (DBC-10). Held positions can never be removed.",
+   "text": "Watchlist entries SHALL be deleted only by the human, through the confirmed guarded Remove flow (WL-F1..F4: type full ISIN + hold 2 s). Remove deletes the watching-only entry COMPLETELY — the entry, its position and its whole history log — and NO trace is kept in the database (no 'removed' record). The safety copy made before a database upgrade is never deleted by the app and can still hold the entry. The only other removal is the Move, which drops the other brokers' entries of the bought ISIN (DBC-10). Held positions can never be removed.",
    "category": "watchlist",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "Developer ruling 2026-12-09; confirmed WL-F1..F4; no-trace confirmed 2026-12-10 (L4 decision 2); Developer ruling 2026-12-20 (FE-S-17 and the company rule, docs/planning/v1-change-batch.md change 1)",
+   "source": "Developer ruling 2026-12-09; confirmed WL-F1..F4; no-trace confirmed 2026-12-10 (L4 decision 2); Developer ruling 2026-12-20 (FE-S-17 and the company rule, docs/planning/v1-change-batch.md change 1) · FEAT-237 (the Developer, 2026-12-26)",
    "rationale": "set by the owner: Developer ruling 2026-12-09; confirmed WL-F1..F4; no-trace confirmed 2026-12-10 (L4 decision 2); Developer ruling 2026-12-20 (FE-S-17 and the company rule, docs/planning/v1-change-batch.md change 1)",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-20",
+   "changed": "2026-12-26",
    "acceptance_criteria": [
     {
      "given": "a watching entry with history log rows",
@@ -599,8 +617,15 @@
      "given": "a holding",
      "when": "the user looks for Remove",
      "then": "no remove path exists"
+    },
+    {
+     "given": "the database was upgraded to version 3 and a safety copy of version 2 exists",
+     "when": "a watching entry is removed and the app is started again",
+     "then": "the entry is gone from the database and the safety copy still exists"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-23",
@@ -626,25 +651,37 @@
   },
   {
    "id": "DBC-24",
-   "text": "Entered data SHALL never be edited; an empty field (e.g. goal) MAY be filled once and then locks; every fill writes a Change Log row.",
+   "text": "Everything the owner entered on the Watchlist CAN be changed and deleted by the owner, also after Save. From the Move to the Portfolio on, entered data SHALL never be edited; an empty field (e.g. goal) MAY be filled once and then locks. Every fill and every change SHALL write a Change Log row.",
    "category": "position",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "Developer ruling 2026-12-09 (conceptual BR6)",
+   "source": "Developer ruling 2026-12-09 (conceptual BR6) · everything on the Watchlist can be edited, nothing outside it; FEAT-035, FEAT-242 (the Developer, 2026-12-26)",
    "rationale": "set by the owner: Developer ruling 2026-12-09 (conceptual BR6)",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-09",
+   "changed": "2026-12-26",
    "acceptance_criteria": [
     {
      "given": "a holding with no goal",
      "when": "the user assigns a goal",
      "then": "the goal saves, locks, and a Change Log row exists"
+    },
+    {
+     "given": "a watched bond with Target Invested 50,000",
+     "when": "the owner changes it to 60,000",
+     "then": "60,000 is saved with a Change Log row that holds both values"
+    },
+    {
+     "given": "the same bond after the Move to the Portfolio",
+     "when": "the owner tries the same change",
+     "then": "it is refused and the stored value stays"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-25",
@@ -692,62 +729,76 @@
   },
   {
    "id": "DBC-27",
-   "text": "The suggested payout per cycle (Scheduled Gross / Expected Net hint) SHALL be calculated from OFFICIAL scraped facts (face value, coupon rate, interest frequency from NSDL) x the user's quantity. It is a hint only, never stored; it may differ by a few rupees from the bank credit (day-count), and the bank amount the user records is always the truth.",
+   "text": "The suggested payout per cycle (Scheduled Gross / Expected Net hint) SHALL be calculated from the values that count (face value, coupon rate and interest frequency: the own value, else the one of the website) x the user's quantity. It is a hint only, never stored; it may differ by a few rupees from the bank credit (day-count), and the bank amount the user records is always the truth.",
    "category": "payment",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "Developer lock 2026-12-09 (L3 F3); contract provider schema nsdl_corporate_bond_master (coupon_rate, face_value, interest_frequency, maturity_date)",
+   "source": "Developer lock 2026-12-09 (L3 F3); contract provider schema nsdl_corporate_bond_master (coupon_rate, face_value, interest_frequency, maturity_date) · FEAT-242 (the Developer, 2026-12-26)",
    "rationale": "set by the owner: Developer lock 2026-12-09 (L3 F3); contract provider schema nsdl_corporate_bond_master (coupon_rate, face_value, interest_frequency, maturity_date)",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-09",
+   "changed": "2026-12-26",
    "acceptance_criteria": [
     {
      "given": "face value Rs 1,000, quantity 50, coupon 9.15%, monthly",
      "when": "the Payment Edit sheet opens",
      "then": "hint shows Rs 381.25 gross per month; nothing is saved until the user confirms"
+    },
+    {
+     "given": "the website says coupon 9.15% and the own value is 9.60%, face value Rs 1,000, quantity 50, monthly",
+     "when": "the Payment Edit sheet opens",
+     "then": "the hint shows Rs 400.00 gross per month"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-28",
-   "text": "Official bond facts (face value, coupon rate, interest frequency, maturity date, rating, listing status) SHALL come only from web scraping and SHALL be read-only to the user; the app never invents or estimates them.",
+   "text": "The website's value of a bond fact (company, face value, coupon rate, interest frequency, maturity date, rating with its agency, issuer type, listing status, secured, credit day) SHALL come only from web scraping, and nobody SHALL edit it; the app never invents or estimates one. The owner MAY enter an own value beside it: the own value shows and counts, the website's value stays visible, and a warning counts the worse of the two.",
    "category": "fetch",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "Developer ruling 2026-12-09 (L3 F3); conceptual BR8",
+   "source": "Developer ruling 2026-12-09 (L3 F3); conceptual BR8 · FE-D-17; FEAT-242 (the Developer, 2026-12-26)",
    "rationale": "set by the owner: Developer ruling 2026-12-09 (L3 F3); conceptual BR8",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-10",
+   "changed": "2026-12-26",
    "acceptance_criteria": [
     {
      "given": "a fetched bond",
      "when": "the user opens its details",
-     "then": "official facts are shown read-only with their source"
+     "then": "each fact shows the website's value with its source, or the own value with the website's value beside it"
+    },
+    {
+     "given": "a fact with an own value",
+     "when": "a Fetch brings another value of the website",
+     "then": "only the website's value changes; the own value stays"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-29",
-   "text": "Holding status SHALL be one of four states on every page: Danger, Maturing, On-going, Matured. The backend engine SHALL calculate it when read and SHALL NOT store it in the database. The first rule that fits applies: (1) Matured: the final exit is recorded (DBC-02); (2) Danger, reason Missed payout: a payout month is past its credit day and not recorded; (3) Danger, reason Rating lowered: the newest rating change since the purchase is a downgrade; it ends with a later upgrade; (4) Maturing: the maturity date is 90 days away or less, or has passed; (5) On-going: every other bond.",
+   "text": "Holding status SHALL be one of four states on every page: Danger, Maturing, On-going, Matured. The backend engine SHALL calculate it when read and SHALL NOT store it in the database. The first rule that fits applies: (1) Matured: the final exit is recorded (DBC-02); (2) Danger, reason Missed payout: a payout month is past its credit day and not recorded; (3) Danger, reason Rating lowered: for at least one agency, a downgrade since the purchase (the day of the purchase counts) that no later upgrade by the same agency has ended; (4) Maturing: the maturity date is 90 days away or less, or has passed; (5) On-going: every other bond. A bond that is not bought has no status; its Add form asks two questions for each agency instead: is its rating of today lower than its first one, and did its last change go down (WL-C31)?",
    "category": "position",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "Developer lock 2026-12-09 (L3 F4); PF-H3/H4; Developer answer FE-S-20 (2026-12-20): four state names",
+   "source": "Developer lock 2026-12-09 (L3 F4); PF-H3/H4; Developer answer FE-S-20 (2026-12-20): four state names · FE-D-18; FEAT-237 (the Developer, 2026-12-26)",
    "rationale": "set by the owner: Developer lock 2026-12-09 (L3 F4); PF-H3/H4; Developer answer FE-S-20 (2026-12-20): four state names",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-20",
+   "changed": "2026-12-26",
    "acceptance_criteria": [
     {
      "given": "a holding whose last month's payment is not recorded after the credit day",
@@ -755,9 +806,9 @@
      "then": "status shows Danger with the reason Missed payout without any stored status being updated"
     },
     {
-     "given": "a holding with all payouts recorded, whose newest rating change since the purchase is a downgrade",
+     "given": "a holding with all payouts recorded; CARE lowered its rating after the purchase and CRISIL raised its own rating later",
      "when": "the portfolio opens",
-     "then": "status shows Danger with the reason Rating lowered; after a later upgrade it no longer shows"
+     "then": "status shows Danger with the reason Rating lowered; after a later upgrade by CARE it no longer shows"
     },
     {
      "given": "a holding with a missed payout and a lowered rating",
@@ -779,7 +830,9 @@
      "when": "the portfolio opens",
      "then": "only one label shows, Danger with the reason Missed payout, and the Danger filter lists it; after the payout is recorded it shows Maturing"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-30",
@@ -827,25 +880,36 @@
   },
   {
    "id": "DBC-32",
-   "text": "A merged bond record (Bond Instrument) SHALL be kept permanently for every ISIN that has been fetched, even if it was only looked up and never saved — the industry 'security master' pattern: instrument reference data is kept independently of positions. The one-day raw data (DBC-14) still needs this parent record.",
+   "text": "Only What the Owner Keeps: a bond in the Portfolio SHALL be kept for good with its facts, ratings and full history. A bond on the Watchlist SHALL be kept with everything until its last entry is removed; then the bond, its facts, ratings and history SHALL be deleted. A bond that was only looked up SHALL be deleted in the same way when its last Fetch is more than 24 hours ago; a failed Fetch does not count as its last Fetch. An Issuer Company SHALL go with its last bond. The database SHALL refuse to delete a bond that is on the Watchlist or in the Portfolio. A new table, file or log SHALL be planned with the answer to: who needs it, and when is it deleted?",
    "category": "fetch",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "Developer 2026-12-09: follow the industry standard (security master / reference data management, DAMA-DMBOK2 ch. 10)",
-   "rationale": "set by the owner: Developer 2026-12-09: follow the industry standard (security master / reference data management, DAMA-DMBOK2 ch. 10)",
+   "source": "Developer 2026-12-26: core rule \"Only What the Owner Keeps\" (replaces the ruling of 2026-12-09, a permanent security master)",
+   "rationale": "set by the owner: Developer 2026-12-26: core rule \"Only What the Owner Keeps\" (replaces the ruling of 2026-12-09, a permanent security master)",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-09",
+   "changed": "2026-12-26",
    "acceptance_criteria": [
     {
-     "given": "ISIN looked up, not saved",
-     "when": "midnight passes",
-     "then": "raw rows are cleared; the bond record remains and is reused on the next lookup"
+     "given": "a bond on the Watchlist or in the Portfolio",
+     "when": "the engine cleans up, also ten years later",
+     "then": "the bond, its company, facts, ratings and history are unchanged, and the database refuses to delete them"
+    },
+    {
+     "given": "a bond that is watched at two brokers",
+     "when": "the first entry is removed, then the last one",
+     "then": "after the first nothing of the bond is gone; after the last the bond, its facts, ratings and history are gone"
+    },
+    {
+     "given": "an ISIN that was only looked up",
+     "when": "24 hours and 1 millisecond have passed since its last Fetch and the engine starts or a Fetch ends",
+     "then": "the bond, its facts, ratings and history are gone; at exactly 24 hours they are still there"
     }
-   ]
+   ],
+   "core_rule": "Only What the Owner Keeps"
   },
   {
    "id": "DBC-33",
@@ -871,18 +935,18 @@
   },
   {
    "id": "DBC-34",
-   "text": "Interest credit day SHALL have two sources: (1) the OFFICIAL credit day scraped from the websites, shown read-only as AUTO on the Add form and stored with the bond's official facts; (2) an OPTIONAL credit day typed in the Move form. The backend uses the Move-form value when entered, otherwise the official one.",
+   "text": "Interest credit day SHALL have three sources: (1) the OFFICIAL credit day scraped from the websites, stored with the bond's official facts; (2) an OPTIONAL own value on the Add form; (3) an OPTIONAL credit day typed in the Move form. The backend uses (3) when entered, else (2), else (1).",
    "category": "position",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.md); WL-C8; contract lookup.creditDay (auto, nullable) and moveBond.creditDay (optional); L5 G1",
+   "source": "Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.md); WL-C8; contract lookup.creditDay (auto, nullable) and moveBond.creditDay (optional); L5 G1 · FE-D-17; FEAT-242 (the Developer, 2026-12-26)",
    "rationale": "set by the owner: Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.md); WL-C8; contract lookup.creditDay (auto, nullable) and moveBond.creditDay (optional); L5 G1",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-10",
+   "changed": "2026-12-26",
    "acceptance_criteria": [
     {
      "given": "the website publishes credit day 15 and the Move form credit day is left empty",
@@ -893,30 +957,39 @@
      "given": "the official credit day is 15 and the user typed 17 at Move",
      "when": "holding status is calculated",
      "then": "credit day 17 is used"
+    },
+    {
+     "given": "the official credit day is 15, the own value on the Add form is 16 and the Move form is left empty",
+     "when": "holding status is calculated",
+     "then": "credit day 16 is used"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-35",
-   "text": "Watchlist Target Parameters SHALL store Target Invested and Planned Quantity (whole units). Both are optional and start empty; each may be filled once later through Edit target (DBC-24). Value per unit (Target Invested / Planned Quantity) is calculated, never stored.",
+   "text": "Watchlist Target Parameters SHALL store Target Invested and Planned Quantity (whole units). Both are optional and start empty; each can be filled, changed and emptied through Edit target while the bond is watched, and the Move locks them (DBC-24). Value per unit (Target Invested / Planned Quantity) is calculated, never stored.",
    "category": "watchlist",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.md); WL-C11, WL-C12; contract createBond requires only isin + watchState; L5 G2 + G3",
+   "source": "Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.md); WL-C11, WL-C12; contract createBond requires only isin + watchState; L5 G2 + G3 · FEAT-035 (the Developer, 2026-12-26)",
    "rationale": "set by the owner: Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.md); WL-C11, WL-C12; contract createBond requires only isin + watchState; L5 G2 + G3",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-10",
+   "changed": "2026-12-26",
    "acceptance_criteria": [
     {
      "given": "a watch entry saved with Target Invested and Planned Quantity empty",
-     "when": "the user opens Edit target and fills both",
-     "then": "both are saved once and lock; value per unit is shown"
+     "when": "the user opens Edit target, fills both, saves, and later changes one and empties the other",
+     "then": "each step is saved; value per unit is shown while both are present, else an em-dash"
     }
-   ]
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-36",
@@ -986,24 +1059,37 @@
   },
   {
    "id": "DBC-39",
-   "text": "A failed or empty fetch (Offline / Not Found) SHALL NEVER block Save to Watchlist: the bond is saved with its ISIN and the user's entries; the company is identified by the issuer code inside the ISIN, and the company name and official facts are filled by a later successful fetch or the bundled CC0 snapshot. Broker is optional (contract).",
+   "text": "A failed or empty Fetch (Offline / Not Found) SHALL NOT by itself block Save to Watchlist: the owner's own values can fill every needed box, and the company is identified by the issuer code inside the ISIN. A bond with an empty needed box SHALL NOT be saved (DBC-51). Broker, amount, quantity and note are optional.",
    "category": "watchlist",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "L6 dual audit 2026-12-10 (design/db/logical/L6_audit/, L4 §8); AF-02, AF-03, AF-11, WL-X5; contract createBond requires only isin + watchState",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "source": "L6 dual audit 2026-12-10 (design/db/logical/L6_audit/, L4 §8); AF-02, AF-03, AF-11, WL-X5; contract createBond requires only isin + watchState · FE-D-17; FEAT-242 (the Developer, 2026-12-26) · FE-D-35 (the Developer, 2026-12-27)",
+   "rationale_status": "confirmed by the owner (FE-D-35)",
    "verification_method": "inspection",
-   "changed": "2026-12-10",
+   "changed": "2026-12-27",
    "acceptance_criteria": [
     {
      "given": "the device is offline",
-     "when": "the user enters ISIN INE601U07238, a target amount, and taps Save",
-     "then": "the entry is saved; the one-company rule still checks issuer code 601U; facts appear after the next successful fetch"
+     "when": "the user enters ISIN INE601U07238 and only a target amount, and taps Save",
+     "then": "nothing is saved and the empty boxes are named"
+    },
+    {
+     "given": "the lookup ended with Offline or Not Found",
+     "when": "the owner types all twelve boxes and taps Save",
+     "then": "the entry is saved with the own values, each marked as typed by the owner; the one-company rule still checks issuer code 601U"
+    },
+    {
+     "given": "that entry",
+     "when": "a later Fetch finds the bond",
+     "then": "the own values stay, and the values of the website are stored beside them"
     }
-   ]
+   ],
+   "rationale": "a bond can be watched although no website knows it or the phone is offline",
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-40",
@@ -1028,24 +1114,37 @@
   },
   {
    "id": "DBC-41",
-   "text": "When sources disagree on a bond's rating, the disagreeing rating SHALL be stored with the bond at fetch merge so the Rating Audit (\"AAA · provider shows AA\") survives the midnight raw-data clear. At most one payment / maturity reminder SHALL exist per holding, month and type.",
+   "text": "Every rating sentence of every website SHALL be stored with the bond at fetch merge, with its day and its website, so the Rating Audit (\"AAA · provider shows AA\") survives the midnight raw-data clear. At most one payment / maturity reminder SHALL exist per holding, month and type.",
    "category": "alert",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "L6 dual audit 2026-12-10 (design/db/logical/L6_audit/, L4 §8); PF-D3, contract getBondDetail.ratingAudit, AL-D3",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "source": "L6 dual audit 2026-12-10 (design/db/logical/L6_audit/, L4 §8); PF-D3, contract getBondDetail.ratingAudit, AL-D3 · issue 525; FEAT-237 (the Developer, 2026-12-26)",
+   "rationale_status": "drafted by Claude; to be confirmed by the owner (step 6.2)",
    "verification_method": "inspection",
-   "changed": "2026-12-10",
+   "changed": "2026-12-26",
    "acceptance_criteria": [
     {
      "given": "NSDL says AAA and another source says AA",
      "when": "the next day the bond detail opens",
      "then": "the Rating Audit still shows the mismatch"
+    },
+    {
+     "given": "CARE says AA- on 3 Dec 2026 and CRISIL says AA on 10 Nov 2026, each on its own website",
+     "when": "the raw data was cleared at midnight and the bond detail opens",
+     "then": "the latest rating of both agencies stands there, each with its day and its website"
+    },
+    {
+     "given": "a payment reminder of a holding exists for December 2026",
+     "when": "the reminders are made again in the same month",
+     "then": "no second reminder of this type exists for this holding and month"
     }
-   ]
+   ],
+   "rationale": "a lowered rating of one agency must not be lost behind the rating of another",
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-42",
@@ -1112,6 +1211,145 @@
      "then": "the restore is refused ('hash mismatch') and the current data is unchanged"
     }
    ]
+  },
+  {
+   "id": "DBC-49",
+   "text": "Before an update of its database the app SHALL keep a safety copy of the bonds (bonds.before-v<N>.db) for 30 full days, and SHALL then delete it at the next start, only when the present database has the present version, passes the health check and is not damaged. When the time is unknown or the clock went back, the copy SHALL stay. Each copy SHALL have its own 30 days. The file of the old app (legacy-bonds.db) is not part of this rule.",
+   "category": "storage",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "Developer 2026-12-26",
+   "rationale": "set by the owner: Developer 2026-12-26",
+   "rationale_status": "derived from the source",
+   "verification_method": "inspection",
+   "changed": "2026-12-26",
+   "acceptance_criteria": [
+    {
+     "given": "a safety copy made 29 days ago",
+     "when": "the app starts",
+     "then": "the copy is there"
+    },
+    {
+     "given": "a safety copy made 30 days ago and a healthy database",
+     "when": "the app starts",
+     "then": "the copy is gone and every other file is unchanged"
+    },
+    {
+     "given": "a safety copy made 30 days ago and a database that is damaged or not healthy",
+     "when": "the app starts",
+     "then": "the copy is there"
+    }
+   ]
+  },
+  {
+   "id": "DBC-50",
+   "text": "A Bond Position of a bond with a risky rating SHALL be stored only with the owner's confirmation of that risk: \"raised\" for BBB+, BBB and BBB-, \"high\" for BB+ or lower, Unrated or not known. The worse of the website's rating and the own rating counts, and one rule holds for every bond, whoever issues it. A confirmation of a lower risk SHALL NOT open a higher one. A change of a saved bond needs none.",
+   "category": "watchlist",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FE-D-34 (the Developer, 2026-12-27) · FEAT-243",
+   "rationale": "the owner gets time to think before saving a risky bond",
+   "rationale_status": "confirmed by the owner (FE-D-34)",
+   "verification_method": "inspection",
+   "changed": "2026-12-27",
+   "acceptance_criteria": [
+    {
+     "given": "a bond rated BB+",
+     "when": "a save comes without a confirmation, or with \"raised\"",
+     "then": "it is refused with the risk, the seconds and the rating, and nothing is stored"
+    },
+    {
+     "given": "the same bond",
+     "when": "the save comes with \"high\"",
+     "then": "it is stored"
+    },
+    {
+     "given": "an unrated bond of the government and one of a company",
+     "when": "each is saved without a confirmation",
+     "then": "both are refused in the same way"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "DBC-51",
+   "text": "The engine SHALL store or change a watched bond only when company, rating, agency, coupon, expected yield, face value, payout cycle, issuer type, listing, maturity date, interest credit day and security have a value of a website or an own one, and SHALL name every missing one. A rating that no website tells, or that all withdrew, SHALL count as \"Not known\" with its agency when a website knows the bond; the 30 seconds of DBC-50 stand before that save. The refusals of DBC-01 come before it, the wait of DBC-50 after it. A Sync SHALL never empty such a value, and a bond stored before SHALL stay.",
+   "category": "watchlist",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FE-D-35 (the Developer, 2026-12-27) · FEAT-246 · docs/planning/watchlist-final-page.md",
+   "rationale": "no way into the database may store an incomplete bond",
+   "rationale_status": "confirmed by the owner (FE-D-35)",
+   "verification_method": "test",
+   "changed": "2026-12-27",
+   "acceptance_criteria": [
+    {
+     "given": "a save without a coupon and without an expected yield",
+     "when": "it reaches the engine",
+     "then": "it is refused with both names and nothing is stored"
+    },
+    {
+     "given": "an incomplete bond of a company that is watched already",
+     "when": "it is saved",
+     "then": "the refusal of the company comes first"
+    },
+    {
+     "given": "a bond stored before with empty boxes",
+     "when": "the database is opened and synced",
+     "then": "the bond stays and its missing boxes are named"
+    },
+    {
+     "given": "a website knows the bond and none tells a rating",
+     "when": "the save reaches the engine",
+     "then": "it is not refused for the rating, and it needs the confirmation of the 30 seconds"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
+   "id": "DBC-52",
+   "text": "The trading days of NSE SHALL be stored apart from the owner's bonds, for every traded bond alike, so that they never tell which ISIN the owner looked up. Only the days needed for 30 trading days SHALL stay. They SHALL be read only after a tap on Fetch or Sync, and a reading SHALL end with the app.",
+   "category": "watchlist",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FE-D-36 (the Developer, 2026-12-27) · FEAT-248 · docs/planning/watchlist-final-page.md",
+   "rationale": "the market data must say nothing about the owner (DBC-32), and nothing in the app is automatic (DBC-12)",
+   "rationale_status": "confirmed by the owner (FE-D-36)",
+   "verification_method": "test",
+   "changed": "2026-12-27",
+   "acceptance_criteria": [
+    {
+     "given": "an ISIN was only looked up",
+     "when": "the stored trading days are read",
+     "then": "nothing in them points to that ISIN"
+    },
+    {
+     "given": "30 trading days are stored",
+     "when": "a new one is read",
+     "then": "the oldest one is deleted"
+    },
+    {
+     "given": "the app was started and nothing was tapped",
+     "when": "the calls to NSE are counted",
+     "then": "there is none"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
    "id": "DBC-H1",
@@ -1206,8 +1444,8 @@
    "id": "TC-DBC-01",
    "title": "Only ONE bond per issuer company SHALL be bought and not finished at a time. While the c",
    "type": "db_review",
-   "steps": "(1) Given company X has nothing on the Watchlist and nothing bought; when the user saves ISIN A at broker 1. (2) Given ISIN A of company X is on the Watchlist at broker 1 and nothing is bought; when the user saves ISIN A at broker 2. (3) Given ISIN A of company X is on the Watchlist at broker 1; when the user saves ISIN A at broker 1 again. (4) Given ISIN A of company X is on the Watchlist and nothing is bought; when the user saves ISIN B of company X. (5) Given ISIN A of company X is bought and not finished; when the user saves any bond of company X from any broker.",
-   "expected": "(1) it is saved. (2) it is saved as a second entry. (3) save is refused, naming the existing broker. (4) save is refused with the duplicate-company error naming ISIN A. (5) save is refused with the duplicate-company error naming ISIN A.",
+   "steps": "(1) Given company X has nothing on the Watchlist and nothing bought; when the user saves ISIN A at broker 1. (2) Given ISIN A of company X is on the Watchlist at broker 1 and nothing is bought; when the user saves ISIN A at broker 2. (3) Given ISIN A of company X is on the Watchlist at broker 1; when the user saves ISIN A at broker 1 again. (4) Given ISIN A of company X is on the Watchlist and nothing is bought; when the user saves ISIN B of company X. (5) Given ISIN A of company X is bought and not finished; when the user saves any bond of company X from any broker. (6) Given ISIN A of company X was saved earlier at \"Kite\" and nothing is bought; when the user saves ISIN A at \"Zerodha-Kite\" or \"zerodha\". (7) Given a bond of the government is on the Watchlist; when the user saves another ISIN of the same issuer code.",
+   "expected": "(1) it is saved. (2) it is saved as a second entry. (3) save is refused, naming the existing broker. (4) save is refused with the duplicate-company error naming ISIN A. (5) save is refused with the duplicate-company error naming ISIN A. (6) save is refused, naming the existing broker; the saved name stays as it was. (7) save is refused in the same way as for a company.",
    "status": "planned"
   },
   {
@@ -1316,10 +1554,10 @@
   },
   {
    "id": "TC-DBC-15",
-   "title": "The merged bond record (Bond Instrument), Issuer Company and Data Sour",
+   "title": "Data Source SHALL be permanent. A Bond Instrument and its Issuer Company SHALL be kept a",
    "type": "db_review",
-   "steps": "Given a tracked bond; when midnight clear runs.",
-   "expected": "its merged record is unchanged",
+   "steps": "(1) Given a tracked bond; when midnight clear runs. (2) Given the 17 data websites; when a bond and its company are deleted.",
+   "expected": "(1) its merged record is unchanged. (2) every Data Source is still there.",
    "status": "planned"
   },
   {
@@ -1374,8 +1612,8 @@
    "id": "TC-DBC-22",
    "title": "Watchlist entries SHALL be deleted only by the human, through the confirmed guarded Remo",
    "type": "db_review",
-   "steps": "Given a watching entry with history log rows; when the user types the full ISIN and holds confirm 2 s.",
-   "expected": "the entry, its position and all its history rows are deleted; nothing about it remains in the database",
+   "steps": "(1) Given a watching entry with history log rows; when the user types the full ISIN and holds confirm 2 s. (2) Given a holding; when the user looks for Remove. (3) Given the database was upgraded to version 3 and a safety copy of version 2 exists; when a watching entry is removed and the app is started again.",
+   "expected": "(1) the entry, its position and all its history rows are deleted; nothing about it remains in the database. (2) no remove path exists. (3) the entry is gone from the database and the safety copy still exists.",
    "status": "planned"
   },
   {
@@ -1388,10 +1626,10 @@
   },
   {
    "id": "TC-DBC-24",
-   "title": "Entered data SHALL never be edited; an empty field (e.g. goal) MAY be ",
+   "title": "Everything the owner entered on the Watchlist CAN be changed and delet",
    "type": "db_review",
-   "steps": "Given a holding with no goal; when the user assigns a goal.",
-   "expected": "the goal saves, locks, and a Change Log row exists",
+   "steps": "(1) Given a holding with no goal; when the user assigns a goal. (2) Given a watched bond with Target Invested 50,000; when the owner changes it to 60,000. (3) Given the same bond after the Move to the Portfolio; when the owner tries the same change.",
+   "expected": "(1) the goal saves, locks, and a Change Log row exists. (2) 60,000 is saved with a Change Log row that holds both values. (3) it is refused and the stored value stays.",
    "status": "planned"
   },
   {
@@ -1414,24 +1652,24 @@
    "id": "TC-DBC-27",
    "title": "The suggested payout per cycle (Scheduled Gross / Expected Net hint) S",
    "type": "db_review",
-   "steps": "Given face value Rs 1,000, quantity 50, coupon 9.15%, monthly; when the Payment Edit sheet opens.",
-   "expected": "hint shows Rs 381.25 gross per month; nothing is saved until the user confirms",
+   "steps": "(1) Given face value Rs 1,000, quantity 50, coupon 9.15%, monthly; when the Payment Edit sheet opens. (2) Given the website says coupon 9.15% and the own value is 9.60%, face value Rs 1,000, quantity 50, monthly; when the Payment Edit sheet opens.",
+   "expected": "(1) hint shows Rs 381.25 gross per month; nothing is saved until the user confirms. (2) the hint shows Rs 400.00 gross per month.",
    "status": "planned"
   },
   {
    "id": "TC-DBC-28",
-   "title": "Official bond facts (face value, coupon rate, interest frequency, matu",
+   "title": "The website's value of a bond fact (company, face value, coupon rate, ",
    "type": "db_review",
-   "steps": "Given a fetched bond; when the user opens its details.",
-   "expected": "official facts are shown read-only with their source",
+   "steps": "(1) Given a fetched bond; when the user opens its details. (2) Given a fact with an own value; when a Fetch brings another value of the website.",
+   "expected": "(1) each fact shows the website's value with its source, or the own value with the website's value beside it. (2) only the website's value changes; the own value stays.",
    "status": "planned"
   },
   {
    "id": "TC-DBC-29",
    "title": "Holding status SHALL be one of four states on every page: Danger, Maturing, On-going, Ma",
    "type": "db_review",
-   "steps": "(1) Given a holding whose last month's payment is not recorded after the credit day; when the portfolio opens. (2) Given a holding with all payouts recorded, whose newest rating change since the purchase is a downgrade; when the portfolio opens. (3) Given a holding with a missed payout and a lowered rating; when the portfolio opens. (4) Given a holding without danger that matures in 90 days; when the portfolio opens. (5) Given a holding with the final exit recorded; when the portfolio opens.",
-   "expected": "(1) status shows Danger with the reason Missed payout without any stored status being updated. (2) status shows Danger with the reason Rating lowered; after a later upgrade it no longer shows. (3) the reason Missed payout shows. (4) status shows Maturing; at 91 days it shows On-going. (5) status shows Matured.",
+   "steps": "(1) Given a holding whose last month's payment is not recorded after the credit day; when the portfolio opens. (2) Given a holding with all payouts recorded; CARE lowered its rating after the purchase and CRISIL raised its own rating later; when the portfolio opens. (3) Given a holding with a missed payout and a lowered rating; when the portfolio opens. (4) Given a holding without danger that matures in 90 days; when the portfolio opens. (5) Given a holding with the final exit recorded; when the portfolio opens. (6) Given a holding that matures in 60 days and has a missed payout; when the portfolio opens.",
+   "expected": "(1) status shows Danger with the reason Missed payout without any stored status being updated. (2) status shows Danger with the reason Rating lowered; after a later upgrade by CARE it no longer shows. (3) the reason Missed payout shows. (4) status shows Maturing; at 91 days it shows On-going. (5) status shows Matured. (6) only one label shows, Danger with the reason Missed payout, and the Danger filter lists it; after the payout is recorded it shows Maturing.",
    "status": "planned"
   },
   {
@@ -1452,10 +1690,10 @@
   },
   {
    "id": "TC-DBC-32",
-   "title": "A merged bond record (Bond Instrument) SHALL be kept permanently for e",
+   "title": "Only What the Owner Keeps: a bond in the Portfolio SHALL be kept for good with its facts",
    "type": "db_review",
-   "steps": "Given ISIN looked up, not saved; when midnight passes.",
-   "expected": "raw rows are cleared; the bond record remains and is reused on the next lookup",
+   "steps": "(1) Given a bond on the Watchlist or in the Portfolio; when the engine cleans up, also ten years later. (2) Given a bond that is watched at two brokers; when the first entry is removed, then the last one. (3) Given an ISIN that was only looked up; when 24 hours and 1 millisecond have passed since its last Fetch and the engine starts or a Fetch ends.",
+   "expected": "(1) the bond, its company, facts, ratings and history are unchanged, and the database refuses to delete them. (2) after the first nothing of the bond is gone; after the last the bond, its facts, ratings and history are gone. (3) the bond, its facts, ratings and history are gone; at exactly 24 hours they are still there.",
    "status": "planned"
   },
   {
@@ -1500,18 +1738,18 @@
   },
   {
    "id": "TC-DBC-34",
-   "title": "Interest credit day SHALL have two sources: (1) the OFFICIAL credit day scraped from the w",
+   "title": "Interest credit day SHALL have three sources: (1) the OFFICIAL credit day scraped from the",
    "type": "db_review",
-   "steps": "Given the website publishes credit day 15 and the Move form credit day is left empty; when holding status is calculated.",
-   "expected": "credit day 15 is used",
+   "steps": "(1) Given the website publishes credit day 15 and the Move form credit day is left empty; when holding status is calculated. (2) Given the official credit day is 15 and the user typed 17 at Move; when holding status is calculated. (3) Given the official credit day is 15, the own value on the Add form is 16 and the Move form is left empty; when holding status is calculated.",
+   "expected": "(1) credit day 15 is used. (2) credit day 17 is used. (3) credit day 16 is used.",
    "status": "planned"
   },
   {
    "id": "TC-DBC-35",
    "title": "Watchlist Target Parameters SHALL store Target Invested and Planned Quantity (whole units)",
    "type": "db_review",
-   "steps": "Given a watch entry saved with Target Invested and Planned Quantity empty; when the user opens Edit target and fills both.",
-   "expected": "both are saved once and lock; value per unit is shown",
+   "steps": "Given a watch entry saved with Target Invested and Planned Quantity empty; when the user opens Edit target, fills both, saves, and later changes one and empties the other.",
+   "expected": "each step is saved; value per unit is shown while both are present, else an em-dash",
    "status": "planned"
   },
   {
@@ -1542,8 +1780,8 @@
    "id": "TC-DBC-39",
    "title": "A failed or empty fetch (Offline / Not Found) SHALL NEVER block Save to Watchlist: the bon",
    "type": "db_review",
-   "steps": "Given the device is offline; when the user enters ISIN INE601U07238, a target amount, and taps Save.",
-   "expected": "the entry is saved; the one-company rule still checks issuer code 601U; facts appear after the next successful fetch",
+   "steps": "(1) Given the device is offline; when the user enters ISIN INE601U07238 and only a target amount, and taps Save. (2) Given the lookup ended with Offline or Not Found; when the owner types all twelve boxes and taps Save. (3) Given that entry; when a later Fetch finds the bond.",
+   "expected": "(1) nothing is saved and the empty boxes are named. (2) the entry is saved with the own values, each marked as typed by the owner; the one-company rule still checks issuer code 601U. (3) the own values stay, and the values of the website are stored beside them.",
    "status": "planned"
   },
   {
@@ -1556,10 +1794,10 @@
   },
   {
    "id": "TC-DBC-41",
-   "title": "When sources disagree on a bond's rating, the disagreeing rating SHALL be stored with the",
+   "title": "Every rating sentence of every website SHALL be stored with the bond at fetch merge, wit",
    "type": "db_review",
-   "steps": "Given NSDL says AAA and another source says AA; when the next day the bond detail opens.",
-   "expected": "the Rating Audit still shows the mismatch",
+   "steps": "(1) Given NSDL says AAA and another source says AA; when the next day the bond detail opens. (2) Given CARE says AA- on 3 Dec 2026 and CRISIL says AA on 10 Nov 2026, each on its own website; when the raw data was cleared at midnight and the bond detail opens. (3) Given a payment reminder of a holding exists for December 2026; when the reminders are made again in the same month.",
+   "expected": "(1) the Rating Audit still shows the mismatch. (2) the latest rating of both agencies stands there, each with its day and its website. (3) no second reminder of this type exists for this holding and month.",
    "status": "planned"
   },
   {
@@ -1584,6 +1822,40 @@
    "type": "db_review",
    "steps": "Given a backup file damaged in transit; when the user restores it.",
    "expected": "the restore is refused ('hash mismatch') and the current data is unchanged",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-49",
+   "title": "Before an update of its database the app SHALL keep a safety copy of the bonds (bonds.be",
+   "type": "db_review",
+   "steps": "(1) Given a safety copy made 29 days ago; when the app starts. (2) Given a safety copy made 30 days ago and a healthy database; when the app starts. (3) Given a safety copy made 30 days ago and a database that is damaged or not healthy; when the app starts.",
+   "expected": "(1) the copy is there. (2) the copy is gone and every other file is unchanged. (3) the copy is there.",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-50",
+   "title": "A risky bond is stored only with the confirmation (DBC-50)",
+   "type": "db_review",
+   "steps": "(1) Given a bond rated BB+; when a save comes without a confirmation, or with \"raised\". (2) Given the same bond; when the save comes with \"high\". (3) Given an unrated bond of the government and one of a company; when each is saved without a confirmation.",
+   "expected": "(1) it is refused with the risk, the seconds and the rating, and nothing is stored. (2) it is stored. (3) both are refused in the same way.",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-51",
+   "title": "No incomplete bond is stored (DBC-51)",
+   "type": "ui",
+   "steps": "(1) Given a save without a coupon and without an expected yield; when it reaches the engine. (2) Given an incomplete bond of a company that is watched already; when it is saved. (3) Given a bond stored before with empty boxes; when the database is opened and synced. (4) Given a website knows the bond and none tells a rating; when the save reaches the engine.",
+   "expected": "(1) it is refused with both names and nothing is stored. (2) the refusal of the company comes first. (3) the bond stays and its missing boxes are named. (4) it is not refused for the rating, and it needs the confirmation of the 30 seconds.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-52",
+   "title": "Trading days stand apart from the bonds (DBC-52)",
+   "type": "ui",
+   "steps": "(1) Given an ISIN was only looked up; when the stored trading days are read. (2) Given 30 trading days are stored; when a new one is read. (3) Given the app was started and nothing was tapped; when the calls to NSE are counted.",
+   "expected": "(1) nothing in them points to that ISIN. (2) the oldest one is deleted. (3) there is none.",
+   "level": "LOCAL",
    "status": "planned"
   }
  ],
@@ -1827,6 +2099,26 @@
    "requirement_id": "DBC-44",
    "test_case_id": "TC-DBC-44",
    "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-49",
+   "test_case_id": "TC-DBC-49",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-50",
+   "test_case_id": "TC-DBC-50",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-51",
+   "test_case_id": "TC-DBC-51",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-52",
+   "test_case_id": "TC-DBC-52",
+   "covers": "full"
   }
  ],
  "changelog": [
@@ -1893,6 +2185,38 @@
   {
    "date": "2026-12-20",
    "note": "DBC-29: four states (Danger with its reason, Maturing, On-going, Matured) and the exact order of the rules; Delayed and Settled are no longer states (FE-S-20). DBC-02 wording follows. The Developer confirmed on 2026-12-20: Maturing starts 90 days before maturity; one label at a time, Danger always before Maturing."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "The Developer's decisions of 2026-12-25 and 2026-12-26 (docs/reviews/requirements/docs-sync-20261226.json). Changed: DBC-01, DBC-22, DBC-24, DBC-27, DBC-28, DBC-29, DBC-34, DBC-35, DBC-39, DBC-41. Own values of the owner stand beside the facts of the websites; the engine follows with FEAT-237 and FEAT-240."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "Repairs of audit E40: limits with their exact messages (WL-C6, WL-C11, WL-C13), the end of a Danger in WL-C31, the exact line of WL-C32, own values offline (DBC-39), every agency with day and website (DBC-41); drafted_by on all rules changed on 2026-12-26."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "CR-031, the Developer's decisions of 2026-12-26 (FEAT-237): DBC-29 (3) compares each agency with its own earlier rating, and only a later upgrade by the same agency ends the Danger; DBC-41 stores every rating sentence of every website, and never deletes one. The four states, their order and the reasons stay."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "CR-041, the Developer's core rule \"Only What the Owner Keeps\" (FEAT-237): DBC-32 no longer keeps every looked-up bond for good but only what is in the Portfolio or on the Watchlist; DBC-15 keeps only the data websites for good; both are marked core_rule. DBC-49 added: the safety copy of a database update lives 30 days. The number 49 was given by the main terminal; DBC-45 to DBC-48 were never used."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "DBC-29: a downgrade counts until the same agency raises again, and one sentence for a bond that is not bought (FE-D-28)."
+  },
+  {
+   "date": "2026-12-26",
+   "note": "DBC-29: the sentence for a bond that is not bought names the two questions of FE-D-29; the rule for a holding is unchanged (question FE-S-40)."
+  },
+  {
+   "date": "2026-12-27",
+   "note": "DBC-50 is new: a risky bond is stored only with the owner's confirmation (FE-D-34). DBC-01 and DBC-03 hold for every issuer, the government included."
+  },
+  {
+   "date": "2026-12-27",
+   "note": "FE-D-35 and FE-D-36, the final Watchlist page. New: WL-B3, WL-C39, WL-C40, WL-C41, WL-C42, WL-C43, WL-F5, WL-F6, DBC-51, DBC-52. Changed: AF-A11, WL-B2, WL-C23, WL-D2, WL-D5, WL-F2, WL-H5, WL-X5, DS-04, DS-05, DBC-39."
   }
  ],
  "approval_record": {

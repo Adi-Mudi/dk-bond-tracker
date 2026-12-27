@@ -2,7 +2,7 @@
 // dart format off
 import 'package:app/core/network/api_client.dart';
 
-const contractVersion = '0.6.0+agencies-differ';
+const contractVersion = '0.7.0-dev.4+watchlist-page';
 
 /// All operations of the engine.
 class EngineApi {
@@ -16,7 +16,7 @@ class EngineApi {
   /// List bonds filtered by view/status/text with privacy-aware fields + chip counts
   Future<Answer<GetBondsAnswer>> getBonds({WatchState? view, BondStatus? status, GetBondsGroup? group, GetBondsSort? sort, String? q, String? cursor, int? limit}) => _client.send('GET', '/bonds', Wait.read, query: {'view': view?.wire, 'status': status?.wire, 'group': group?.wire, 'sort': sort?.wire, 'q': q, 'cursor': cursor, 'limit': limit}, operation: 'getBonds', read: (json, etag) => Answer(GetBondsAnswer.fromJson(json as Map<String, dynamic>), etag: etag));
 
-  /// Add a bond to the watchlist (ISIN + identity fields; 409 when the ISIN is already there at the same broker, FEAT-011, or the company has another watched ISIN or a bought bond, DBC-01)
+  /// Add a bond to the Watchlist; 409 with a refusal when the company rule, an ended bond, an empty box or an unconfirmed risk stands in the way (FEAT-011, FEAT-021, DBC-01)
   Future<Answer<Bond>> createBond({required CreateBondRequest body, String? idempotencyKey}) => _client.send('POST', '/bonds', Wait.save, idempotencyKey: idempotencyKey, body: body.toJson(), operation: 'createBond', read: (json, etag) => Answer(Bond.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Bond detail (facts + audit line)
@@ -58,10 +58,16 @@ class EngineApi {
   /// Apply fetched identity onto the form — ISIN becomes locked chip (FEAT-012)
   Future<Answer<IsinLookup>> applyLookup({required ApplyLookupRequest body, String? idempotencyKey}) => _client.send('POST', '/watch/lookup/applied', Wait.fetch, idempotencyKey: idempotencyKey, body: body.toJson(), operation: 'applyLookup', read: (json, etag) => Answer(IsinLookup.fromJson(json as Map<String, dynamic>), etag: etag));
 
-  /// Payout months calendar strip for the watchlist
-  Future<Answer<GetWatchMonthsAnswer>> getWatchMonths() => _client.send('GET', '/watch/months', Wait.read, operation: 'getWatchMonths', read: (json, etag) => Answer(GetWatchMonthsAnswer.fromJson(json as Map<String, dynamic>), etag: etag));
+  /// One watched bond with the stored facts of the websites, for Details and Edit target (FEAT-026, FEAT-035)
+  Future<Answer<WatchDetail>> getWatchDetail({required String bondId}) => _client.send('GET', '/watch/bonds/${Uri.encodeComponent(bondId)}', Wait.read, operation: 'getWatchDetail', read: (json, etag) => Answer(WatchDetail.fromJson(json as Map<String, dynamic>), etag: etag));
 
-  /// Refresh watch candidates against depository (cooldown honoured)
+  /// Months left, interest payments left and next interest of the bond in the form (ILF-10, FEAT-247)
+  Future<Answer<PayoutPlan>> getWatchMonths({required String isin, PayoutCycle? payoutCycle, String? maturityDate, bool? noEndDate, int? creditDay, double? couponPercent}) => _client.send('GET', '/watch/months', Wait.read, query: {'isin': isin, 'payoutCycle': payoutCycle?.wire, 'maturityDate': maturityDate, 'noEndDate': noEndDate, 'creditDay': creditDay, 'couponPercent': couponPercent}, operation: 'getWatchMonths', read: (json, etag) => Answer(PayoutPlan.fromJson(json as Map<String, dynamic>), etag: etag));
+
+  /// How often one bond was traded on NSE, and how far the reading of the day files is (LIQ-01 to LIQ-04, FEAT-248)
+  Future<Answer<Liquidity>> getLiquidity({required String isin}) => _client.send('GET', '/watch/liquidity', Wait.read, query: {'isin': isin}, operation: 'getLiquidity', read: (json, etag) => Answer(Liquidity.fromJson(json as Map<String, dynamic>), etag: etag));
+
+  /// Start a Sync of all watched bonds; getSyncState follows it (FEAT-047)
   Future<Answer<SyncResult>> refreshWatchlist({String? idempotencyKey}) => _client.send('POST', '/watch/refresh', Wait.fetch, idempotencyKey: idempotencyKey, operation: 'refreshWatchlist', read: (json, etag) => Answer(SyncResult.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Payment ledger rows for a bond
@@ -258,7 +264,7 @@ enum AboutCheckStatus {
 }
 
 class Alert {
-  const Alert({required this.id, required this.createdAt, required this.severity, required this.title, required this.body, required this.message, required this.bondId, required this.action, required this.read, required this.direction});
+  const Alert({required this.id, required this.createdAt, required this.severity, required this.title, required this.body, required this.message, required this.bondId, required this.action, required this.read, required this.direction, required this.ratingChange});
 
   factory Alert.fromJson(Map<String, dynamic> json) => Alert(
         id: json['id'] as String,
@@ -271,6 +277,7 @@ class Alert {
         action: json['action'] == null ? null : AlertAction.parse(json['action']),
         read: json['read'] as bool,
         direction: json['direction'] == null ? null : AlertDirection.parse(json['direction']),
+        ratingChange: json['ratingChange'] == null ? null : AlertRatingChange.fromJson(json['ratingChange'] as Map<String, dynamic>),
       );
 
   final String id;
@@ -283,6 +290,7 @@ class Alert {
   final AlertAction? action;
   final bool read;
   final AlertDirection? direction;
+  final AlertRatingChange? ratingChange;
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -295,6 +303,7 @@ class Alert {
         'action': action == null ? null : action!.wire,
         'read': read,
         'direction': direction == null ? null : direction!.wire,
+        'ratingChange': ratingChange == null ? null : ratingChange!.toJson(),
       };
 }
 
@@ -318,6 +327,53 @@ enum AlertDirection {
   const AlertDirection(this.wire);
   final String wire;
   static AlertDirection parse(Object? value) => values.firstWhere((v) => v.wire == value, orElse: () => unrecognized);
+}
+
+class AlertRatingChange {
+  const AlertRatingChange({required this.isin, required this.company, required this.agency, required this.agencyName, required this.signal, required this.from, required this.to, required this.on});
+
+  factory AlertRatingChange.fromJson(Map<String, dynamic> json) => AlertRatingChange(
+        isin: json['isin'] as String,
+        company: json['company'] == null ? null : json['company'] as String,
+        agency: RatingAgency.parse(json['agency']),
+        agencyName: json['agencyName'] == null ? null : json['agencyName'] as String,
+        signal: AlertRatingChangeSignal.parse(json['signal']),
+        from: json['from'] == null ? null : json['from'] as String,
+        to: json['to'] == null ? null : json['to'] as String,
+        on: json['on'] == null ? null : json['on'] as String,
+      );
+
+  final String isin;
+  final String? company;
+  final RatingAgency agency;
+  final String? agencyName;
+  final AlertRatingChangeSignal signal;
+  final String? from;
+  final String? to;
+  final String? on;
+
+  Map<String, dynamic> toJson() => {
+        'isin': isin,
+        'company': company,
+        'agency': agency.wire,
+        'agencyName': agencyName,
+        'signal': signal.wire,
+        'from': from,
+        'to': to,
+        'on': on,
+      };
+}
+
+enum AlertRatingChangeSignal {
+  lowered('lowered'),
+  belowFirst('belowFirst'),
+  raised('raised'),
+  /// A value of a newer contract; the app must not fail on it.
+  unrecognized('');
+
+  const AlertRatingChangeSignal(this.wire);
+  final String wire;
+  static AlertRatingChangeSignal parse(Object? value) => values.firstWhere((v) => v.wire == value, orElse: () => unrecognized);
 }
 
 enum AlertSeverity {
@@ -418,7 +474,7 @@ class BackupResult {
 }
 
 class Bond {
-  const Bond({required this.id, required this.isin, required this.series, required this.exchange, required this.payoutBlock, required this.company, required this.name, required this.amount, required this.watchState, required this.status, this.dangerReason, required this.creditDay, required this.listingStatus, required this.createdAt, required this.startDate, required this.endDate, required this.tenureMonths, required this.maturity, required this.maturityDate, required this.faceValue, required this.rating, required this.agency, required this.couponPercent, required this.expectedYieldPercent, required this.payoutCycle, required this.issuerType, required this.secured, required this.broker, required this.purchaseDate, required this.goalId, required this.sourceNote, required this.qty, required this.brokerRef, required this.interestPayout, required this.updatedAt, required this.fieldSources});
+  const Bond({required this.id, required this.isin, required this.series, required this.exchange, required this.payoutBlock, required this.company, required this.name, required this.amount, required this.watchState, required this.status, this.dangerReason, required this.creditDay, required this.listingStatus, required this.createdAt, required this.startDate, required this.endDate, required this.tenureMonths, required this.maturity, required this.maturityDate, required this.faceValue, required this.rating, required this.agency, required this.couponPercent, required this.expectedYieldPercent, required this.payoutCycle, required this.issuerType, required this.secured, required this.broker, required this.purchaseDate, required this.goalId, required this.sourceNote, required this.qty, required this.brokerRef, required this.interestPayout, required this.updatedAt, required this.fieldSources, required this.companyKey, required this.agencyName, required this.unrated, required this.noEndDate, required this.daysToMaturity, required this.payoutPlan, required this.liquidityGrade, required this.missing, required this.ownValues});
 
   factory Bond.fromJson(Map<String, dynamic> json) => Bond(
         id: json['id'] as String,
@@ -428,11 +484,11 @@ class Bond {
         payoutBlock: json['payoutBlock'] == null ? null : BondPayoutBlock.fromJson(json['payoutBlock'] as Map<String, dynamic>),
         company: json['company'] as String,
         name: json['name'] as String,
-        amount: Money.fromJson(json['amount'] as Map<String, dynamic>),
+        amount: json['amount'] == null ? null : Money.fromJson(json['amount'] as Map<String, dynamic>),
         watchState: WatchState.parse(json['watchState']),
         status: BondStatus.parse(json['status']),
         dangerReason: !json.containsKey('dangerReason') ? null : Sent(json['dangerReason'] == null ? null : DangerReason.parse(json['dangerReason'])),
-        creditDay: json['creditDay'] as int,
+        creditDay: json['creditDay'] == null ? null : json['creditDay'] as int,
         listingStatus: ListingStatus.parse(json['listingStatus']),
         createdAt: json['createdAt'] as String,
         startDate: json['startDate'] == null ? null : json['startDate'] as String,
@@ -457,6 +513,15 @@ class Bond {
         interestPayout: json['interestPayout'] == null ? null : Money.fromJson(json['interestPayout'] as Map<String, dynamic>),
         updatedAt: json['updatedAt'] as String,
         fieldSources: json['fieldSources'] == null ? null : BondFieldSources.fromJson(json['fieldSources'] as Map<String, dynamic>),
+        companyKey: json['companyKey'] as String,
+        agencyName: json['agencyName'] == null ? null : json['agencyName'] as String,
+        unrated: json['unrated'] == null ? null : json['unrated'] as bool,
+        noEndDate: json['noEndDate'] as bool,
+        daysToMaturity: json['daysToMaturity'] == null ? null : json['daysToMaturity'] as int,
+        payoutPlan: json['payoutPlan'] == null ? null : PayoutPlan.fromJson(json['payoutPlan'] as Map<String, dynamic>),
+        liquidityGrade: json['liquidityGrade'] == null ? null : LiquidityGrade.parse(json['liquidityGrade']),
+        missing: [for (final x in json['missing'] as List<dynamic>) NeededFact.parse(x)],
+        ownValues: json['ownValues'] == null ? null : OwnValues.fromJson(json['ownValues'] as Map<String, dynamic>),
       );
 
   final String id;
@@ -466,11 +531,11 @@ class Bond {
   final BondPayoutBlock? payoutBlock;
   final String company;
   final String name;
-  final Money amount;
+  final Money? amount;
   final WatchState watchState;
   final BondStatus status;
   final Sent<DangerReason>? dangerReason;
-  final int creditDay;
+  final int? creditDay;
   final ListingStatus listingStatus;
   final String createdAt;
   final String? startDate;
@@ -495,6 +560,15 @@ class Bond {
   final Money? interestPayout;
   final String updatedAt;
   final BondFieldSources? fieldSources;
+  final String companyKey;
+  final String? agencyName;
+  final bool? unrated;
+  final bool noEndDate;
+  final int? daysToMaturity;
+  final PayoutPlan? payoutPlan;
+  final LiquidityGrade? liquidityGrade;
+  final List<NeededFact> missing;
+  final OwnValues? ownValues;
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -504,7 +578,7 @@ class Bond {
         'payoutBlock': payoutBlock == null ? null : payoutBlock!.toJson(),
         'company': company,
         'name': name,
-        'amount': amount.toJson(),
+        'amount': amount == null ? null : amount!.toJson(),
         'watchState': watchState.wire,
         'status': status.wire,
         if (dangerReason != null) 'dangerReason': dangerReason!.value == null ? null : dangerReason!.value!.wire,
@@ -533,6 +607,15 @@ class Bond {
         'interestPayout': interestPayout == null ? null : interestPayout!.toJson(),
         'updatedAt': updatedAt,
         'fieldSources': fieldSources == null ? null : fieldSources!.toJson(),
+        'companyKey': companyKey,
+        'agencyName': agencyName,
+        'unrated': unrated,
+        'noEndDate': noEndDate,
+        'daysToMaturity': daysToMaturity,
+        'payoutPlan': payoutPlan == null ? null : payoutPlan!.toJson(),
+        'liquidityGrade': liquidityGrade == null ? null : liquidityGrade!.wire,
+        'missing': [for (final x in missing) x.wire],
+        'ownValues': ownValues == null ? null : ownValues!.toJson(),
       };
 }
 
@@ -1020,40 +1103,40 @@ class CreateBackupRequest {
 }
 
 class CreateBondRequest {
-  const CreateBondRequest({required this.isin, this.company, this.name, this.amount, required this.watchState, this.expectedYieldPercent, this.qty, this.broker, this.sourceNote});
+  const CreateBondRequest({required this.isin, this.amount, required this.watchState, this.expectedYieldPercent, this.qty, this.broker, this.sourceNote, this.ownValues, this.confirmedRisk});
 
   factory CreateBondRequest.fromJson(Map<String, dynamic> json) => CreateBondRequest(
         isin: json['isin'] as String,
-        company: json['company'] == null ? null : json['company'] as String,
-        name: json['name'] == null ? null : json['name'] as String,
-        amount: json['amount'] == null ? null : Money.fromJson(json['amount'] as Map<String, dynamic>),
+        amount: !json.containsKey('amount') ? null : Sent(json['amount'] == null ? null : Money.fromJson(json['amount'] as Map<String, dynamic>)),
         watchState: WatchState.parse(json['watchState']),
         expectedYieldPercent: !json.containsKey('expectedYieldPercent') ? null : Sent(json['expectedYieldPercent'] == null ? null : (json['expectedYieldPercent'] as num).toDouble()),
         qty: !json.containsKey('qty') ? null : Sent(json['qty'] == null ? null : json['qty'] as int),
         broker: !json.containsKey('broker') ? null : Sent(json['broker'] == null ? null : json['broker'] as String),
         sourceNote: !json.containsKey('sourceNote') ? null : Sent(json['sourceNote'] == null ? null : json['sourceNote'] as String),
+        ownValues: json['ownValues'] == null ? null : OwnValues.fromJson(json['ownValues'] as Map<String, dynamic>),
+        confirmedRisk: json['confirmedRisk'] == null ? null : RiskLevel.parse(json['confirmedRisk']),
       );
 
   final String isin;
-  final String? company;
-  final String? name;
-  final Money? amount;
+  final Sent<Money>? amount;
   final WatchState watchState;
   final Sent<double>? expectedYieldPercent;
   final Sent<int>? qty;
   final Sent<String>? broker;
   final Sent<String>? sourceNote;
+  final OwnValues? ownValues;
+  final RiskLevel? confirmedRisk;
 
   Map<String, dynamic> toJson() => {
         'isin': isin,
-        if (company != null) 'company': company,
-        if (name != null) 'name': name,
-        if (amount != null) 'amount': amount!.toJson(),
+        if (amount != null) 'amount': amount!.value == null ? null : amount!.value!.toJson(),
         'watchState': watchState.wire,
         if (expectedYieldPercent != null) 'expectedYieldPercent': expectedYieldPercent!.value,
         if (qty != null) 'qty': qty!.value,
         if (broker != null) 'broker': broker!.value,
         if (sourceNote != null) 'sourceNote': sourceNote!.value,
+        if (ownValues != null) 'ownValues': ownValues!.toJson(),
+        if (confirmedRisk != null) 'confirmedRisk': confirmedRisk!.wire,
       };
 }
 
@@ -1610,10 +1693,11 @@ class GetBondsAnswer {
 }
 
 class GetBondsAnswerCounts {
-  const GetBondsAnswerCounts({required this.all, required this.watching, required this.holding, required this.activeAccruing, required this.maturingRedeemed});
+  const GetBondsAnswerCounts({required this.all, required this.ratingLowered, required this.watching, required this.holding, required this.activeAccruing, required this.maturingRedeemed});
 
   factory GetBondsAnswerCounts.fromJson(Map<String, dynamic> json) => GetBondsAnswerCounts(
         all: json['all'] as int,
+        ratingLowered: json['ratingLowered'] as int,
         watching: json['watching'] as int,
         holding: json['holding'] as int,
         activeAccruing: json['activeAccruing'] as int,
@@ -1621,6 +1705,7 @@ class GetBondsAnswerCounts {
       );
 
   final int all;
+  final int ratingLowered;
   final int watching;
   final int holding;
   final int activeAccruing;
@@ -1628,6 +1713,7 @@ class GetBondsAnswerCounts {
 
   Map<String, dynamic> toJson() => {
         'all': all,
+        'ratingLowered': ratingLowered,
         'watching': watching,
         'holding': holding,
         'activeAccruing': activeAccruing,
@@ -1757,40 +1843,6 @@ class GetPaymentsAnswer {
   Map<String, dynamic> toJson() => {
         'items': [for (final x in items) x.toJson()],
         'nextCursor': nextCursor,
-      };
-}
-
-class GetWatchMonthsAnswer {
-  const GetWatchMonthsAnswer({required this.months});
-
-  factory GetWatchMonthsAnswer.fromJson(Map<String, dynamic> json) => GetWatchMonthsAnswer(
-        months: [for (final x in json['months'] as List<dynamic>) GetWatchMonthsAnswerMonthsItem.fromJson(x as Map<String, dynamic>)],
-      );
-
-  final List<GetWatchMonthsAnswerMonthsItem> months;
-
-  Map<String, dynamic> toJson() => {
-        'months': [for (final x in months) x.toJson()],
-      };
-}
-
-class GetWatchMonthsAnswerMonthsItem {
-  const GetWatchMonthsAnswerMonthsItem({required this.month, required this.hasPayout, required this.bondCount});
-
-  factory GetWatchMonthsAnswerMonthsItem.fromJson(Map<String, dynamic> json) => GetWatchMonthsAnswerMonthsItem(
-        month: json['month'] as String,
-        hasPayout: json['hasPayout'] as bool,
-        bondCount: json['bondCount'] as int,
-      );
-
-  final String month;
-  final bool hasPayout;
-  final int bondCount;
-
-  Map<String, dynamic> toJson() => {
-        'month': month,
-        'hasPayout': hasPayout,
-        'bondCount': bondCount,
       };
 }
 
@@ -1974,7 +2026,7 @@ enum GoalStatus {
 }
 
 class IsinLookup {
-  const IsinLookup({required this.isin, required this.state, required this.company, required this.rating, required this.agency, required this.issuerType, required this.couponPercent, required this.faceValue, required this.payoutCycle, required this.secured, required this.maturityDate, required this.creditDay, required this.listingStatus, required this.unrated, required this.agencyRatings, required this.nextInterestDate, required this.nextInterestEstimated, required this.duplicateInWatchlist, required this.existingBroker, required this.isinLocked, required this.identitySource, required this.staleData, required this.factSources, required this.fetchedAt});
+  const IsinLookup({required this.isin, required this.state, required this.company, required this.rating, required this.agency, required this.agencyName, required this.issuerType, required this.couponPercent, required this.faceValue, required this.payoutCycle, required this.secured, required this.assetCover, required this.maturityDate, required this.noEndDate, required this.creditDay, required this.listingStatus, required this.unrated, required this.agencyRatings, required this.agenciesDiffer, required this.ratingSignals, required this.ratingHistory, required this.negativeWatches, required this.earlyEnd, required this.paidLast, required this.nextInterestDate, required this.nextInterestEstimated, required this.payoutPlan, required this.liquidity, required this.duplicateInWatchlist, required this.existingBroker, required this.isinLocked, required this.identitySource, required this.staleData, this.olderFacts, required this.factSources, required this.factDays, required this.fetchedAt, required this.ownValues});
 
   factory IsinLookup.fromJson(Map<String, dynamic> json) => IsinLookup(
         isin: json['isin'] as String,
@@ -1982,25 +2034,39 @@ class IsinLookup {
         company: json['company'] == null ? null : json['company'] as String,
         rating: json['rating'] == null ? null : json['rating'] as String,
         agency: json['agency'] == null ? null : RatingAgency.parse(json['agency']),
+        agencyName: json['agencyName'] == null ? null : json['agencyName'] as String,
         issuerType: json['issuerType'] == null ? null : IssuerType.parse(json['issuerType']),
         couponPercent: json['couponPercent'] == null ? null : (json['couponPercent'] as num).toDouble(),
         faceValue: json['faceValue'] == null ? null : Money.fromJson(json['faceValue'] as Map<String, dynamic>),
         payoutCycle: json['payoutCycle'] == null ? null : PayoutCycle.parse(json['payoutCycle']),
         secured: json['secured'] == null ? null : json['secured'] as bool,
+        assetCover: json['assetCover'] == null ? null : IsinLookupAssetCover.fromJson(json['assetCover'] as Map<String, dynamic>),
         maturityDate: json['maturityDate'] == null ? null : json['maturityDate'] as String,
+        noEndDate: json['noEndDate'] as bool,
         creditDay: json['creditDay'] == null ? null : json['creditDay'] as int,
         listingStatus: json['listingStatus'] == null ? null : ListingStatus.parse(json['listingStatus']),
         unrated: json['unrated'] == null ? null : json['unrated'] as bool,
         agencyRatings: [for (final x in json['agencyRatings'] as List<dynamic>) IsinLookupAgencyRatingsItem.fromJson(x as Map<String, dynamic>)],
+        agenciesDiffer: json['agenciesDiffer'] as bool,
+        ratingSignals: [for (final x in json['ratingSignals'] as List<dynamic>) IsinLookupRatingSignalsItem.fromJson(x as Map<String, dynamic>)],
+        ratingHistory: [for (final x in json['ratingHistory'] as List<dynamic>) IsinLookupRatingHistoryItem.fromJson(x as Map<String, dynamic>)],
+        negativeWatches: [for (final x in json['negativeWatches'] as List<dynamic>) IsinLookupNegativeWatchesItem.fromJson(x as Map<String, dynamic>)],
+        earlyEnd: json['earlyEnd'] == null ? null : IsinLookupEarlyEnd.fromJson(json['earlyEnd'] as Map<String, dynamic>),
+        paidLast: json['paidLast'] == null ? null : IsinLookupPaidLast.parse(json['paidLast']),
         nextInterestDate: json['nextInterestDate'] == null ? null : json['nextInterestDate'] as String,
         nextInterestEstimated: json['nextInterestEstimated'] == null ? null : json['nextInterestEstimated'] as bool,
+        payoutPlan: PayoutPlan.fromJson(json['payoutPlan'] as Map<String, dynamic>),
+        liquidity: Liquidity.fromJson(json['liquidity'] as Map<String, dynamic>),
         duplicateInWatchlist: json['duplicateInWatchlist'] == null ? null : json['duplicateInWatchlist'] as bool,
         existingBroker: json['existingBroker'] == null ? null : json['existingBroker'] as String,
         isinLocked: json['isinLocked'] as bool,
         identitySource: IsinLookupIdentitySource.parse(json['identitySource']),
         staleData: json['staleData'] as bool,
+        olderFacts: json['olderFacts'] == null ? null : [for (final x in json['olderFacts'] as List<dynamic>) IsinLookupOlderFactsItem.parse(x)],
         factSources: IsinLookupFactSources.fromJson(json['factSources'] as Map<String, dynamic>),
+        factDays: IsinLookupFactDays.fromJson(json['factDays'] as Map<String, dynamic>),
         fetchedAt: json['fetchedAt'] == null ? null : json['fetchedAt'] as String,
+        ownValues: json['ownValues'] == null ? null : OwnValues.fromJson(json['ownValues'] as Map<String, dynamic>),
       );
 
   final String isin;
@@ -2008,25 +2074,39 @@ class IsinLookup {
   final String? company;
   final String? rating;
   final RatingAgency? agency;
+  final String? agencyName;
   final IssuerType? issuerType;
   final double? couponPercent;
   final Money? faceValue;
   final PayoutCycle? payoutCycle;
   final bool? secured;
+  final IsinLookupAssetCover? assetCover;
   final String? maturityDate;
+  final bool noEndDate;
   final int? creditDay;
   final ListingStatus? listingStatus;
   final bool? unrated;
   final List<IsinLookupAgencyRatingsItem> agencyRatings;
+  final bool agenciesDiffer;
+  final List<IsinLookupRatingSignalsItem> ratingSignals;
+  final List<IsinLookupRatingHistoryItem> ratingHistory;
+  final List<IsinLookupNegativeWatchesItem> negativeWatches;
+  final IsinLookupEarlyEnd? earlyEnd;
+  final IsinLookupPaidLast? paidLast;
   final String? nextInterestDate;
   final bool? nextInterestEstimated;
+  final PayoutPlan payoutPlan;
+  final Liquidity liquidity;
   final bool? duplicateInWatchlist;
   final String? existingBroker;
   final bool isinLocked;
   final IsinLookupIdentitySource identitySource;
   final bool staleData;
+  final List<IsinLookupOlderFactsItem>? olderFacts;
   final IsinLookupFactSources factSources;
+  final IsinLookupFactDays factDays;
   final String? fetchedAt;
+  final OwnValues? ownValues;
 
   Map<String, dynamic> toJson() => {
         'isin': isin,
@@ -2034,47 +2114,171 @@ class IsinLookup {
         'company': company,
         'rating': rating,
         'agency': agency == null ? null : agency!.wire,
+        'agencyName': agencyName,
         'issuerType': issuerType == null ? null : issuerType!.wire,
         'couponPercent': couponPercent,
         'faceValue': faceValue == null ? null : faceValue!.toJson(),
         'payoutCycle': payoutCycle == null ? null : payoutCycle!.wire,
         'secured': secured,
+        'assetCover': assetCover == null ? null : assetCover!.toJson(),
         'maturityDate': maturityDate,
+        'noEndDate': noEndDate,
         'creditDay': creditDay,
         'listingStatus': listingStatus == null ? null : listingStatus!.wire,
         'unrated': unrated,
         'agencyRatings': [for (final x in agencyRatings) x.toJson()],
+        'agenciesDiffer': agenciesDiffer,
+        'ratingSignals': [for (final x in ratingSignals) x.toJson()],
+        'ratingHistory': [for (final x in ratingHistory) x.toJson()],
+        'negativeWatches': [for (final x in negativeWatches) x.toJson()],
+        'earlyEnd': earlyEnd == null ? null : earlyEnd!.toJson(),
+        'paidLast': paidLast == null ? null : paidLast!.wire,
         'nextInterestDate': nextInterestDate,
         'nextInterestEstimated': nextInterestEstimated,
+        'payoutPlan': payoutPlan.toJson(),
+        'liquidity': liquidity.toJson(),
         'duplicateInWatchlist': duplicateInWatchlist,
         'existingBroker': existingBroker,
         'isinLocked': isinLocked,
         'identitySource': identitySource.wire,
         'staleData': staleData,
+        if (olderFacts != null) 'olderFacts': [for (final x in olderFacts!) x.wire],
         'factSources': factSources.toJson(),
+        'factDays': factDays.toJson(),
         'fetchedAt': fetchedAt,
+        'ownValues': ownValues == null ? null : ownValues!.toJson(),
       };
 }
 
 class IsinLookupAgencyRatingsItem {
-  const IsinLookupAgencyRatingsItem({required this.agency, required this.rating});
+  const IsinLookupAgencyRatingsItem({required this.agency, required this.agencyName, required this.rating, required this.ratedOn, required this.source, required this.saidOn});
 
   factory IsinLookupAgencyRatingsItem.fromJson(Map<String, dynamic> json) => IsinLookupAgencyRatingsItem(
         agency: RatingAgency.parse(json['agency']),
+        agencyName: json['agencyName'] == null ? null : json['agencyName'] as String,
         rating: json['rating'] as String,
+        ratedOn: json['ratedOn'] == null ? null : json['ratedOn'] as String,
+        source: json['source'] == null ? null : SourceCode.parse(json['source']),
+        saidOn: json['saidOn'] == null ? null : json['saidOn'] as String,
       );
 
   final RatingAgency agency;
+  final String? agencyName;
   final String rating;
+  final String? ratedOn;
+  final SourceCode? source;
+  final String? saidOn;
 
   Map<String, dynamic> toJson() => {
         'agency': agency.wire,
+        'agencyName': agencyName,
         'rating': rating,
+        'ratedOn': ratedOn,
+        'source': source == null ? null : source!.wire,
+        'saidOn': saidOn,
+      };
+}
+
+class IsinLookupAssetCover {
+  const IsinLookupAssetCover({required this.percent, required this.covers, required this.text});
+
+  factory IsinLookupAssetCover.fromJson(Map<String, dynamic> json) => IsinLookupAssetCover(
+        percent: json['percent'] == null ? null : (json['percent'] as num).toDouble(),
+        covers: json['covers'] == null ? null : IsinLookupAssetCoverCovers.parse(json['covers']),
+        text: json['text'] == null ? null : json['text'] as String,
+      );
+
+  final double? percent;
+  final IsinLookupAssetCoverCovers? covers;
+  final String? text;
+
+  Map<String, dynamic> toJson() => {
+        'percent': percent,
+        'covers': covers == null ? null : covers!.wire,
+        'text': text,
+      };
+}
+
+enum IsinLookupAssetCoverCovers {
+  principal('principal'),
+  principalAndInterest('principalAndInterest'),
+  /// A value of a newer contract; the app must not fail on it.
+  unrecognized('');
+
+  const IsinLookupAssetCoverCovers(this.wire);
+  final String wire;
+  static IsinLookupAssetCoverCovers parse(Object? value) => values.firstWhere((v) => v.wire == value, orElse: () => unrecognized);
+}
+
+class IsinLookupEarlyEnd {
+  const IsinLookupEarlyEnd({required this.from});
+
+  factory IsinLookupEarlyEnd.fromJson(Map<String, dynamic> json) => IsinLookupEarlyEnd(
+        from: json['from'] == null ? null : json['from'] as String,
+      );
+
+  final String? from;
+
+  Map<String, dynamic> toJson() => {
+        'from': from,
+      };
+}
+
+class IsinLookupFactDays {
+  const IsinLookupFactDays({required this.company, required this.rating, required this.agency, required this.issuerType, required this.couponPercent, required this.faceValue, required this.payoutCycle, required this.secured, required this.assetCover, required this.maturityDate, required this.creditDay, required this.listingStatus, required this.earlyEnd, required this.paidLast});
+
+  factory IsinLookupFactDays.fromJson(Map<String, dynamic> json) => IsinLookupFactDays(
+        company: json['company'] == null ? null : json['company'] as String,
+        rating: json['rating'] == null ? null : json['rating'] as String,
+        agency: json['agency'] == null ? null : json['agency'] as String,
+        issuerType: json['issuerType'] == null ? null : json['issuerType'] as String,
+        couponPercent: json['couponPercent'] == null ? null : json['couponPercent'] as String,
+        faceValue: json['faceValue'] == null ? null : json['faceValue'] as String,
+        payoutCycle: json['payoutCycle'] == null ? null : json['payoutCycle'] as String,
+        secured: json['secured'] == null ? null : json['secured'] as String,
+        assetCover: json['assetCover'] == null ? null : json['assetCover'] as String,
+        maturityDate: json['maturityDate'] == null ? null : json['maturityDate'] as String,
+        creditDay: json['creditDay'] == null ? null : json['creditDay'] as String,
+        listingStatus: json['listingStatus'] == null ? null : json['listingStatus'] as String,
+        earlyEnd: json['earlyEnd'] == null ? null : json['earlyEnd'] as String,
+        paidLast: json['paidLast'] == null ? null : json['paidLast'] as String,
+      );
+
+  final String? company;
+  final String? rating;
+  final String? agency;
+  final String? issuerType;
+  final String? couponPercent;
+  final String? faceValue;
+  final String? payoutCycle;
+  final String? secured;
+  final String? assetCover;
+  final String? maturityDate;
+  final String? creditDay;
+  final String? listingStatus;
+  final String? earlyEnd;
+  final String? paidLast;
+
+  Map<String, dynamic> toJson() => {
+        'company': company,
+        'rating': rating,
+        'agency': agency,
+        'issuerType': issuerType,
+        'couponPercent': couponPercent,
+        'faceValue': faceValue,
+        'payoutCycle': payoutCycle,
+        'secured': secured,
+        'assetCover': assetCover,
+        'maturityDate': maturityDate,
+        'creditDay': creditDay,
+        'listingStatus': listingStatus,
+        'earlyEnd': earlyEnd,
+        'paidLast': paidLast,
       };
 }
 
 class IsinLookupFactSources {
-  const IsinLookupFactSources({required this.company, required this.rating, required this.agency, required this.issuerType, required this.couponPercent, required this.faceValue, required this.payoutCycle, required this.secured, required this.maturityDate, required this.creditDay, required this.listingStatus});
+  const IsinLookupFactSources({required this.company, required this.rating, required this.agency, required this.issuerType, required this.couponPercent, required this.faceValue, required this.payoutCycle, required this.secured, required this.assetCover, required this.maturityDate, required this.creditDay, required this.listingStatus, required this.earlyEnd, required this.paidLast});
 
   factory IsinLookupFactSources.fromJson(Map<String, dynamic> json) => IsinLookupFactSources(
         company: json['company'] == null ? null : SourceCode.parse(json['company']),
@@ -2085,9 +2289,12 @@ class IsinLookupFactSources {
         faceValue: json['faceValue'] == null ? null : SourceCode.parse(json['faceValue']),
         payoutCycle: json['payoutCycle'] == null ? null : SourceCode.parse(json['payoutCycle']),
         secured: json['secured'] == null ? null : SourceCode.parse(json['secured']),
+        assetCover: json['assetCover'] == null ? null : SourceCode.parse(json['assetCover']),
         maturityDate: json['maturityDate'] == null ? null : SourceCode.parse(json['maturityDate']),
         creditDay: json['creditDay'] == null ? null : SourceCode.parse(json['creditDay']),
         listingStatus: json['listingStatus'] == null ? null : SourceCode.parse(json['listingStatus']),
+        earlyEnd: json['earlyEnd'] == null ? null : SourceCode.parse(json['earlyEnd']),
+        paidLast: json['paidLast'] == null ? null : SourceCode.parse(json['paidLast']),
       );
 
   final SourceCode? company;
@@ -2098,9 +2305,12 @@ class IsinLookupFactSources {
   final SourceCode? faceValue;
   final SourceCode? payoutCycle;
   final SourceCode? secured;
+  final SourceCode? assetCover;
   final SourceCode? maturityDate;
   final SourceCode? creditDay;
   final SourceCode? listingStatus;
+  final SourceCode? earlyEnd;
+  final SourceCode? paidLast;
 
   Map<String, dynamic> toJson() => {
         'company': company == null ? null : company!.wire,
@@ -2111,9 +2321,12 @@ class IsinLookupFactSources {
         'faceValue': faceValue == null ? null : faceValue!.wire,
         'payoutCycle': payoutCycle == null ? null : payoutCycle!.wire,
         'secured': secured == null ? null : secured!.wire,
+        'assetCover': assetCover == null ? null : assetCover!.wire,
         'maturityDate': maturityDate == null ? null : maturityDate!.wire,
         'creditDay': creditDay == null ? null : creditDay!.wire,
         'listingStatus': listingStatus == null ? null : listingStatus!.wire,
+        'earlyEnd': earlyEnd == null ? null : earlyEnd!.wire,
+        'paidLast': paidLast == null ? null : paidLast!.wire,
       };
 }
 
@@ -2126,6 +2339,172 @@ enum IsinLookupIdentitySource {
   const IsinLookupIdentitySource(this.wire);
   final String wire;
   static IsinLookupIdentitySource parse(Object? value) => values.firstWhere((v) => v.wire == value, orElse: () => unrecognized);
+}
+
+class IsinLookupNegativeWatchesItem {
+  const IsinLookupNegativeWatchesItem({required this.agency, required this.agencyName});
+
+  factory IsinLookupNegativeWatchesItem.fromJson(Map<String, dynamic> json) => IsinLookupNegativeWatchesItem(
+        agency: RatingAgency.parse(json['agency']),
+        agencyName: json['agencyName'] == null ? null : json['agencyName'] as String,
+      );
+
+  final RatingAgency agency;
+  final String? agencyName;
+
+  Map<String, dynamic> toJson() => {
+        'agency': agency.wire,
+        'agencyName': agencyName,
+      };
+}
+
+enum IsinLookupOlderFactsItem {
+  company('company'),
+  rating('rating'),
+  couponPercent('couponPercent'),
+  faceValue('faceValue'),
+  payoutCycle('payoutCycle'),
+  issuerType('issuerType'),
+  listingStatus('listingStatus'),
+  maturityDate('maturityDate'),
+  creditDay('creditDay'),
+  secured('secured'),
+  /// A value of a newer contract; the app must not fail on it.
+  unrecognized('');
+
+  const IsinLookupOlderFactsItem(this.wire);
+  final String wire;
+  static IsinLookupOlderFactsItem parse(Object? value) => values.firstWhere((v) => v.wire == value, orElse: () => unrecognized);
+}
+
+enum IsinLookupPaidLast {
+  subordinated('subordinated'),
+  perpetual('perpetual'),
+  /// A value of a newer contract; the app must not fail on it.
+  unrecognized('');
+
+  const IsinLookupPaidLast(this.wire);
+  final String wire;
+  static IsinLookupPaidLast parse(Object? value) => values.firstWhere((v) => v.wire == value, orElse: () => unrecognized);
+}
+
+class IsinLookupRatingHistoryItem {
+  const IsinLookupRatingHistoryItem({required this.agency, required this.agencyName, required this.changes});
+
+  factory IsinLookupRatingHistoryItem.fromJson(Map<String, dynamic> json) => IsinLookupRatingHistoryItem(
+        agency: RatingAgency.parse(json['agency']),
+        agencyName: json['agencyName'] == null ? null : json['agencyName'] as String,
+        changes: [for (final x in json['changes'] as List<dynamic>) IsinLookupRatingHistoryItemChangesItem.fromJson(x as Map<String, dynamic>)],
+      );
+
+  final RatingAgency agency;
+  final String? agencyName;
+  final List<IsinLookupRatingHistoryItemChangesItem> changes;
+
+  Map<String, dynamic> toJson() => {
+        'agency': agency.wire,
+        'agencyName': agencyName,
+        'changes': [for (final x in changes) x.toJson()],
+      };
+}
+
+class IsinLookupRatingHistoryItemChangesItem {
+  const IsinLookupRatingHistoryItemChangesItem({required this.rating, required this.on, required this.change});
+
+  factory IsinLookupRatingHistoryItemChangesItem.fromJson(Map<String, dynamic> json) => IsinLookupRatingHistoryItemChangesItem(
+        rating: json['rating'] == null ? null : json['rating'] as String,
+        on: json['on'] == null ? null : json['on'] as String,
+        change: IsinLookupRatingHistoryItemChangesItemChange.parse(json['change']),
+      );
+
+  final String? rating;
+  final String? on;
+  final IsinLookupRatingHistoryItemChangesItemChange change;
+
+  Map<String, dynamic> toJson() => {
+        'rating': rating,
+        'on': on,
+        'change': change.wire,
+      };
+}
+
+enum IsinLookupRatingHistoryItemChangesItemChange {
+  lowered('lowered'),
+  raised('raised'),
+  firstRating('firstRating'),
+  firstKnown('firstKnown'),
+  withdrawn('withdrawn'),
+  ratedAgain('ratedAgain'),
+  /// A value of a newer contract; the app must not fail on it.
+  unrecognized('');
+
+  const IsinLookupRatingHistoryItemChangesItemChange(this.wire);
+  final String wire;
+  static IsinLookupRatingHistoryItemChangesItemChange parse(Object? value) => values.firstWhere((v) => v.wire == value, orElse: () => unrecognized);
+}
+
+class IsinLookupRatingSignalsItem {
+  const IsinLookupRatingSignalsItem({required this.agency, required this.agencyName, required this.signal, required this.from, required this.to, required this.on, required this.first});
+
+  factory IsinLookupRatingSignalsItem.fromJson(Map<String, dynamic> json) => IsinLookupRatingSignalsItem(
+        agency: RatingAgency.parse(json['agency']),
+        agencyName: json['agencyName'] == null ? null : json['agencyName'] as String,
+        signal: IsinLookupRatingSignalsItemSignal.parse(json['signal']),
+        from: json['from'] == null ? null : json['from'] as String,
+        to: json['to'] == null ? null : json['to'] as String,
+        on: json['on'] == null ? null : json['on'] as String,
+        first: json['first'] == null ? null : IsinLookupRatingSignalsItemFirst.fromJson(json['first'] as Map<String, dynamic>),
+      );
+
+  final RatingAgency agency;
+  final String? agencyName;
+  final IsinLookupRatingSignalsItemSignal signal;
+  final String? from;
+  final String? to;
+  final String? on;
+  final IsinLookupRatingSignalsItemFirst? first;
+
+  Map<String, dynamic> toJson() => {
+        'agency': agency.wire,
+        'agencyName': agencyName,
+        'signal': signal.wire,
+        'from': from,
+        'to': to,
+        'on': on,
+        'first': first == null ? null : first!.toJson(),
+      };
+}
+
+class IsinLookupRatingSignalsItemFirst {
+  const IsinLookupRatingSignalsItemFirst({required this.rating, required this.on, required this.isFirstRating});
+
+  factory IsinLookupRatingSignalsItemFirst.fromJson(Map<String, dynamic> json) => IsinLookupRatingSignalsItemFirst(
+        rating: json['rating'] as String,
+        on: json['on'] == null ? null : json['on'] as String,
+        isFirstRating: json['isFirstRating'] as bool,
+      );
+
+  final String rating;
+  final String? on;
+  final bool isFirstRating;
+
+  Map<String, dynamic> toJson() => {
+        'rating': rating,
+        'on': on,
+        'isFirstRating': isFirstRating,
+      };
+}
+
+enum IsinLookupRatingSignalsItemSignal {
+  lowered('lowered'),
+  belowFirst('belowFirst'),
+  raised('raised'),
+  /// A value of a newer contract; the app must not fail on it.
+  unrecognized('');
+
+  const IsinLookupRatingSignalsItemSignal(this.wire);
+  final String wire;
+  static IsinLookupRatingSignalsItemSignal parse(Object? value) => values.firstWhere((v) => v.wire == value, orElse: () => unrecognized);
 }
 
 enum IsinLookupState {
@@ -2154,6 +2533,89 @@ enum IssuerType {
   const IssuerType(this.wire);
   final String wire;
   static IssuerType parse(Object? value) => values.firstWhere((v) => v.wire == value, orElse: () => unrecognized);
+}
+
+class Liquidity {
+  const Liquidity({required this.reading, required this.grade, required this.daysKnown, required this.daysTraded, required this.lastTradedOn, required this.lastPrice, required this.bondsTraded, required this.valueTraded, required this.trades, required this.bondsPerTradedDay, required this.latestDays, required this.asOf});
+
+  factory Liquidity.fromJson(Map<String, dynamic> json) => Liquidity(
+        reading: json['reading'] as bool,
+        grade: json['grade'] == null ? null : LiquidityGrade.parse(json['grade']),
+        daysKnown: json['daysKnown'] as int,
+        daysTraded: json['daysTraded'] as int,
+        lastTradedOn: json['lastTradedOn'] == null ? null : json['lastTradedOn'] as String,
+        lastPrice: json['lastPrice'] == null ? null : Money.fromJson(json['lastPrice'] as Map<String, dynamic>),
+        bondsTraded: json['bondsTraded'] as int,
+        valueTraded: Money.fromJson(json['valueTraded'] as Map<String, dynamic>),
+        trades: json['trades'] as int,
+        bondsPerTradedDay: json['bondsPerTradedDay'] == null ? null : json['bondsPerTradedDay'] as int,
+        latestDays: [for (final x in json['latestDays'] as List<dynamic>) LiquidityLatestDaysItem.fromJson(x as Map<String, dynamic>)],
+        asOf: json['asOf'] == null ? null : json['asOf'] as String,
+      );
+
+  final bool reading;
+  final LiquidityGrade? grade;
+  final int daysKnown;
+  final int daysTraded;
+  final String? lastTradedOn;
+  final Money? lastPrice;
+  final int bondsTraded;
+  final Money valueTraded;
+  final int trades;
+  final int? bondsPerTradedDay;
+  final List<LiquidityLatestDaysItem> latestDays;
+  final String? asOf;
+
+  Map<String, dynamic> toJson() => {
+        'reading': reading,
+        'grade': grade == null ? null : grade!.wire,
+        'daysKnown': daysKnown,
+        'daysTraded': daysTraded,
+        'lastTradedOn': lastTradedOn,
+        'lastPrice': lastPrice == null ? null : lastPrice!.toJson(),
+        'bondsTraded': bondsTraded,
+        'valueTraded': valueTraded.toJson(),
+        'trades': trades,
+        'bondsPerTradedDay': bondsPerTradedDay,
+        'latestDays': [for (final x in latestDays) x.toJson()],
+        'asOf': asOf,
+      };
+}
+
+enum LiquidityGrade {
+  liquid('liquid'),
+  active('active'),
+  thin('thin'),
+  noTrades('noTrades'),
+  /// A value of a newer contract; the app must not fail on it.
+  unrecognized('');
+
+  const LiquidityGrade(this.wire);
+  final String wire;
+  static LiquidityGrade parse(Object? value) => values.firstWhere((v) => v.wire == value, orElse: () => unrecognized);
+}
+
+class LiquidityLatestDaysItem {
+  const LiquidityLatestDaysItem({required this.on, required this.bonds, required this.price, required this.value});
+
+  factory LiquidityLatestDaysItem.fromJson(Map<String, dynamic> json) => LiquidityLatestDaysItem(
+        on: json['on'] as String,
+        bonds: json['bonds'] as int,
+        price: json['price'] == null ? null : Money.fromJson(json['price'] as Map<String, dynamic>),
+        value: Money.fromJson(json['value'] as Map<String, dynamic>),
+      );
+
+  final String on;
+  final int bonds;
+  final Money? price;
+  final Money value;
+
+  Map<String, dynamic> toJson() => {
+        'on': on,
+        'bonds': bonds,
+        'price': price == null ? null : price!.toJson(),
+        'value': value.toJson(),
+      };
 }
 
 enum ListingStatus {
@@ -2218,6 +2680,88 @@ class MoveBondRequest {
         if (creditDay != null) 'creditDay': creditDay,
         if (limitOverride != null) 'limitOverride': limitOverride!.value == null ? null : limitOverride!.value!.toJson(),
       };
+}
+
+enum NeededFact {
+  company('company'),
+  rating('rating'),
+  agency('agency'),
+  couponPercent('couponPercent'),
+  expectedYieldPercent('expectedYieldPercent'),
+  faceValue('faceValue'),
+  payoutCycle('payoutCycle'),
+  issuerType('issuerType'),
+  listingStatus('listingStatus'),
+  maturityDate('maturityDate'),
+  creditDay('creditDay'),
+  secured('secured'),
+  /// A value of a newer contract; the app must not fail on it.
+  unrecognized('');
+
+  const NeededFact(this.wire);
+  final String wire;
+  static NeededFact parse(Object? value) => values.firstWhere((v) => v.wire == value, orElse: () => unrecognized);
+}
+
+class OwnValues {
+  const OwnValues({required this.company, required this.rating, required this.agency, required this.unrated, required this.couponPercent, required this.faceValue, required this.payoutCycle, required this.issuerType, required this.listingStatus, required this.maturityDate, required this.noEndDate, required this.creditDay, required this.secured});
+
+  factory OwnValues.fromJson(Map<String, dynamic> json) => OwnValues(
+        company: json['company'] == null ? null : json['company'] as String,
+        rating: json['rating'] == null ? null : json['rating'] as String,
+        agency: json['agency'] == null ? null : RatingAgency.parse(json['agency']),
+        unrated: json['unrated'] as bool,
+        couponPercent: json['couponPercent'] == null ? null : (json['couponPercent'] as num).toDouble(),
+        faceValue: json['faceValue'] == null ? null : Money.fromJson(json['faceValue'] as Map<String, dynamic>),
+        payoutCycle: json['payoutCycle'] == null ? null : PayoutCycle.parse(json['payoutCycle']),
+        issuerType: json['issuerType'] == null ? null : IssuerType.parse(json['issuerType']),
+        listingStatus: json['listingStatus'] == null ? null : OwnValuesListingStatus.parse(json['listingStatus']),
+        maturityDate: json['maturityDate'] == null ? null : json['maturityDate'] as String,
+        noEndDate: json['noEndDate'] as bool,
+        creditDay: json['creditDay'] == null ? null : json['creditDay'] as int,
+        secured: json['secured'] == null ? null : json['secured'] as bool,
+      );
+
+  final String? company;
+  final String? rating;
+  final RatingAgency? agency;
+  final bool unrated;
+  final double? couponPercent;
+  final Money? faceValue;
+  final PayoutCycle? payoutCycle;
+  final IssuerType? issuerType;
+  final OwnValuesListingStatus? listingStatus;
+  final String? maturityDate;
+  final bool noEndDate;
+  final int? creditDay;
+  final bool? secured;
+
+  Map<String, dynamic> toJson() => {
+        'company': company,
+        'rating': rating,
+        'agency': agency == null ? null : agency!.wire,
+        'unrated': unrated,
+        'couponPercent': couponPercent,
+        'faceValue': faceValue == null ? null : faceValue!.toJson(),
+        'payoutCycle': payoutCycle == null ? null : payoutCycle!.wire,
+        'issuerType': issuerType == null ? null : issuerType!.wire,
+        'listingStatus': listingStatus == null ? null : listingStatus!.wire,
+        'maturityDate': maturityDate,
+        'noEndDate': noEndDate,
+        'creditDay': creditDay,
+        'secured': secured,
+      };
+}
+
+enum OwnValuesListingStatus {
+  listed('listed'),
+  unlisted('unlisted'),
+  /// A value of a newer contract; the app must not fail on it.
+  unrecognized('');
+
+  const OwnValuesListingStatus(this.wire);
+  final String wire;
+  static OwnValuesListingStatus parse(Object? value) => values.firstWhere((v) => v.wire == value, orElse: () => unrecognized);
 }
 
 class Payment {
@@ -2306,6 +2850,44 @@ enum PayoutCycle {
   const PayoutCycle(this.wire);
   final String wire;
   static PayoutCycle parse(Object? value) => values.firstWhere((v) => v.wire == value, orElse: () => unrecognized);
+}
+
+class PayoutPlan {
+  const PayoutPlan({required this.maturityDate, required this.noEndDate, required this.ended, required this.monthsLeft, required this.daysLeft, required this.endsSoon, required this.paymentsLeft, required this.nextInterestDate, required this.nextInterestEstimated});
+
+  factory PayoutPlan.fromJson(Map<String, dynamic> json) => PayoutPlan(
+        maturityDate: json['maturityDate'] == null ? null : json['maturityDate'] as String,
+        noEndDate: json['noEndDate'] as bool,
+        ended: json['ended'] as bool,
+        monthsLeft: json['monthsLeft'] == null ? null : json['monthsLeft'] as int,
+        daysLeft: json['daysLeft'] == null ? null : json['daysLeft'] as int,
+        endsSoon: json['endsSoon'] as bool,
+        paymentsLeft: json['paymentsLeft'] == null ? null : json['paymentsLeft'] as int,
+        nextInterestDate: json['nextInterestDate'] == null ? null : json['nextInterestDate'] as String,
+        nextInterestEstimated: json['nextInterestEstimated'] == null ? null : json['nextInterestEstimated'] as bool,
+      );
+
+  final String? maturityDate;
+  final bool noEndDate;
+  final bool ended;
+  final int? monthsLeft;
+  final int? daysLeft;
+  final bool endsSoon;
+  final int? paymentsLeft;
+  final String? nextInterestDate;
+  final bool? nextInterestEstimated;
+
+  Map<String, dynamic> toJson() => {
+        'maturityDate': maturityDate,
+        'noEndDate': noEndDate,
+        'ended': ended,
+        'monthsLeft': monthsLeft,
+        'daysLeft': daysLeft,
+        'endsSoon': endsSoon,
+        'paymentsLeft': paymentsLeft,
+        'nextInterestDate': nextInterestDate,
+        'nextInterestEstimated': nextInterestEstimated,
+      };
 }
 
 class PayoutSchedulePage {
@@ -2622,7 +3204,7 @@ class PrefsSystemInformation {
 }
 
 class Problem {
-  const Problem({this.type, this.instance, required this.code, required this.title, required this.status, this.detail, this.errors, this.correlationId});
+  const Problem({this.type, this.instance, required this.code, required this.title, required this.status, this.detail, this.errors, this.correlationId, this.refusal});
 
   factory Problem.fromJson(Map<String, dynamic> json) => Problem(
         type: json['type'] == null ? null : json['type'] as String,
@@ -2633,6 +3215,7 @@ class Problem {
         detail: json['detail'] == null ? null : json['detail'] as String,
         errors: json['errors'] == null ? null : [for (final x in json['errors'] as List<dynamic>) ProblemErrorsItem.fromJson(x as Map<String, dynamic>)],
         correlationId: json['correlationId'] == null ? null : json['correlationId'] as String,
+        refusal: json['refusal'] == null ? null : ProblemRefusal.fromJson(json['refusal'] as Map<String, dynamic>),
       );
 
   final String? type;
@@ -2643,6 +3226,7 @@ class Problem {
   final String? detail;
   final List<ProblemErrorsItem>? errors;
   final String? correlationId;
+  final ProblemRefusal? refusal;
 
   Map<String, dynamic> toJson() => {
         if (type != null) 'type': type,
@@ -2653,6 +3237,7 @@ class Problem {
         if (detail != null) 'detail': detail,
         if (errors != null) 'errors': [for (final x in errors!) x.toJson()],
         if (correlationId != null) 'correlationId': correlationId,
+        if (refusal != null) 'refusal': refusal!.toJson(),
       };
 }
 
@@ -2671,6 +3256,72 @@ class ProblemErrorsItem {
         'field': field,
         'message': message,
       };
+}
+
+class ProblemRefusal {
+  const ProblemRefusal({required this.reason, required this.bondId, required this.isin, required this.company, required this.broker, required this.endedOn, required this.risk, required this.waitSeconds, required this.rating, required this.unrated, required this.agency, required this.agencyName, required this.missing});
+
+  factory ProblemRefusal.fromJson(Map<String, dynamic> json) => ProblemRefusal(
+        reason: ProblemRefusalReason.parse(json['reason']),
+        bondId: json['bondId'] == null ? null : json['bondId'] as String,
+        isin: json['isin'] == null ? null : json['isin'] as String,
+        company: json['company'] == null ? null : json['company'] as String,
+        broker: json['broker'] == null ? null : json['broker'] as String,
+        endedOn: json['endedOn'] == null ? null : json['endedOn'] as String,
+        risk: json['risk'] == null ? null : RiskLevel.parse(json['risk']),
+        waitSeconds: json['waitSeconds'] == null ? null : json['waitSeconds'] as int,
+        rating: json['rating'] == null ? null : json['rating'] as String,
+        unrated: json['unrated'] == null ? null : json['unrated'] as bool,
+        agency: json['agency'] == null ? null : RatingAgency.parse(json['agency']),
+        agencyName: json['agencyName'] == null ? null : json['agencyName'] as String,
+        missing: [for (final x in json['missing'] as List<dynamic>) NeededFact.parse(x)],
+      );
+
+  final ProblemRefusalReason reason;
+  final String? bondId;
+  final String? isin;
+  final String? company;
+  final String? broker;
+  final String? endedOn;
+  final RiskLevel? risk;
+  final int? waitSeconds;
+  final String? rating;
+  final bool? unrated;
+  final RatingAgency? agency;
+  final String? agencyName;
+  final List<NeededFact> missing;
+
+  Map<String, dynamic> toJson() => {
+        'reason': reason.wire,
+        'bondId': bondId,
+        'isin': isin,
+        'company': company,
+        'broker': broker,
+        'endedOn': endedOn,
+        'risk': risk == null ? null : risk!.wire,
+        'waitSeconds': waitSeconds,
+        'rating': rating,
+        'unrated': unrated,
+        'agency': agency == null ? null : agency!.wire,
+        'agencyName': agencyName,
+        'missing': [for (final x in missing) x.wire],
+      };
+}
+
+enum ProblemRefusalReason {
+  alreadyWatched('alreadyWatched'),
+  companyWatched('companyWatched'),
+  companyBought('companyBought'),
+  bondEnded('bondEnded'),
+  detailsMissing('detailsMissing'),
+  riskNotConfirmed('riskNotConfirmed'),
+  inPortfolio('inPortfolio'),
+  /// A value of a newer contract; the app must not fail on it.
+  unrecognized('');
+
+  const ProblemRefusalReason(this.wire);
+  final String wire;
+  static ProblemRefusalReason parse(Object? value) => values.firstWhere((v) => v.wire == value, orElse: () => unrecognized);
 }
 
 enum RatingAgency {
@@ -2734,6 +3385,18 @@ class RestoreResult {
         'bonds': bonds,
         'goals': goals,
       };
+}
+
+enum RiskLevel {
+  none('none'),
+  raised('raised'),
+  high('high'),
+  /// A value of a newer contract; the app must not fail on it.
+  unrecognized('');
+
+  const RiskLevel(this.wire);
+  final String wire;
+  static RiskLevel parse(Object? value) => values.firstWhere((v) => v.wire == value, orElse: () => unrecognized);
 }
 
 enum SearchEntitiesScope {
@@ -3009,7 +3672,7 @@ enum SourceCode {
 }
 
 class SyncResult {
-  const SyncResult({required this.state, required this.success, required this.lastFetched, required this.stale, required this.error});
+  const SyncResult({required this.state, required this.success, required this.lastFetched, required this.stale, required this.error, required this.done, required this.total, required this.failed, required this.failure, required this.waitSeconds});
 
   factory SyncResult.fromJson(Map<String, dynamic> json) => SyncResult(
         state: SyncState.parse(json['state']),
@@ -3017,6 +3680,11 @@ class SyncResult {
         lastFetched: json['lastFetched'] == null ? null : json['lastFetched'] as String,
         stale: json['stale'] as bool,
         error: json['error'] == null ? null : Problem.fromJson(json['error'] as Map<String, dynamic>),
+        done: json['done'] as int,
+        total: json['total'] as int,
+        failed: json['failed'] as int,
+        failure: json['failure'] == null ? null : SyncResultFailure.parse(json['failure']),
+        waitSeconds: json['waitSeconds'] as int,
       );
 
   final SyncState state;
@@ -3024,6 +3692,11 @@ class SyncResult {
   final String? lastFetched;
   final bool stale;
   final Problem? error;
+  final int done;
+  final int total;
+  final int failed;
+  final SyncResultFailure? failure;
+  final int waitSeconds;
 
   Map<String, dynamic> toJson() => {
         'state': state.wire,
@@ -3031,7 +3704,24 @@ class SyncResult {
         'lastFetched': lastFetched,
         'stale': stale,
         'error': error == null ? null : error!.toJson(),
+        'done': done,
+        'total': total,
+        'failed': failed,
+        'failure': failure == null ? null : failure!.wire,
+        'waitSeconds': waitSeconds,
       };
+}
+
+enum SyncResultFailure {
+  noInternet('noInternet'),
+  websites('websites'),
+  internal('internal'),
+  /// A value of a newer contract; the app must not fail on it.
+  unrecognized('');
+
+  const SyncResultFailure(this.wire);
+  final String wire;
+  static SyncResultFailure parse(Object? value) => values.firstWhere((v) => v.wire == value, orElse: () => unrecognized);
 }
 
 enum SyncState {
@@ -3048,34 +3738,31 @@ enum SyncState {
 }
 
 class UpdateBondRequest {
-  const UpdateBondRequest({this.company, this.name, this.amount, this.expectedYieldPercent, this.qty, this.broker, this.sourceNote});
+  const UpdateBondRequest({this.amount, this.expectedYieldPercent, this.qty, this.broker, this.sourceNote, this.ownValues});
 
   factory UpdateBondRequest.fromJson(Map<String, dynamic> json) => UpdateBondRequest(
-        company: json['company'] == null ? null : json['company'] as String,
-        name: json['name'] == null ? null : json['name'] as String,
-        amount: json['amount'] == null ? null : Money.fromJson(json['amount'] as Map<String, dynamic>),
+        amount: !json.containsKey('amount') ? null : Sent(json['amount'] == null ? null : Money.fromJson(json['amount'] as Map<String, dynamic>)),
         expectedYieldPercent: !json.containsKey('expectedYieldPercent') ? null : Sent(json['expectedYieldPercent'] == null ? null : (json['expectedYieldPercent'] as num).toDouble()),
         qty: !json.containsKey('qty') ? null : Sent(json['qty'] == null ? null : json['qty'] as int),
         broker: !json.containsKey('broker') ? null : Sent(json['broker'] == null ? null : json['broker'] as String),
         sourceNote: !json.containsKey('sourceNote') ? null : Sent(json['sourceNote'] == null ? null : json['sourceNote'] as String),
+        ownValues: json['ownValues'] == null ? null : OwnValues.fromJson(json['ownValues'] as Map<String, dynamic>),
       );
 
-  final String? company;
-  final String? name;
-  final Money? amount;
+  final Sent<Money>? amount;
   final Sent<double>? expectedYieldPercent;
   final Sent<int>? qty;
   final Sent<String>? broker;
   final Sent<String>? sourceNote;
+  final OwnValues? ownValues;
 
   Map<String, dynamic> toJson() => {
-        if (company != null) 'company': company,
-        if (name != null) 'name': name,
-        if (amount != null) 'amount': amount!.toJson(),
+        if (amount != null) 'amount': amount!.value == null ? null : amount!.value!.toJson(),
         if (expectedYieldPercent != null) 'expectedYieldPercent': expectedYieldPercent!.value,
         if (qty != null) 'qty': qty!.value,
         if (broker != null) 'broker': broker!.value,
         if (sourceNote != null) 'sourceNote': sourceNote!.value,
+        if (ownValues != null) 'ownValues': ownValues!.toJson(),
       };
 }
 
@@ -3222,6 +3909,43 @@ enum UpdatePrefsRequestLockTimeout {
   const UpdatePrefsRequestLockTimeout(this.wire);
   final String wire;
   static UpdatePrefsRequestLockTimeout parse(Object? value) => values.firstWhere((v) => v.wire == value, orElse: () => unrecognized);
+}
+
+class WatchDetail {
+  const WatchDetail({required this.bond, required this.facts, required this.brokers});
+
+  factory WatchDetail.fromJson(Map<String, dynamic> json) => WatchDetail(
+        bond: Bond.fromJson(json['bond'] as Map<String, dynamic>),
+        facts: IsinLookup.fromJson(json['facts'] as Map<String, dynamic>),
+        brokers: [for (final x in json['brokers'] as List<dynamic>) WatchDetailBrokersItem.fromJson(x as Map<String, dynamic>)],
+      );
+
+  final Bond bond;
+  final IsinLookup facts;
+  final List<WatchDetailBrokersItem> brokers;
+
+  Map<String, dynamic> toJson() => {
+        'bond': bond.toJson(),
+        'facts': facts.toJson(),
+        'brokers': [for (final x in brokers) x.toJson()],
+      };
+}
+
+class WatchDetailBrokersItem {
+  const WatchDetailBrokersItem({required this.broker, required this.expectedYieldPercent});
+
+  factory WatchDetailBrokersItem.fromJson(Map<String, dynamic> json) => WatchDetailBrokersItem(
+        broker: json['broker'] == null ? null : json['broker'] as String,
+        expectedYieldPercent: json['expectedYieldPercent'] == null ? null : (json['expectedYieldPercent'] as num).toDouble(),
+      );
+
+  final String? broker;
+  final double? expectedYieldPercent;
+
+  Map<String, dynamic> toJson() => {
+        'broker': broker,
+        'expectedYieldPercent': expectedYieldPercent,
+      };
 }
 
 enum WatchState {

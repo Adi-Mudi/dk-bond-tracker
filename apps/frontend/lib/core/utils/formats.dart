@@ -12,3 +12,11 @@ String rupees(int minor) {
 String percent(double value) => NumberFormat('0.00##', 'en_IN').format(value);
 
 String dayWords(DateTime day) => DateFormat('dd MMM yyyy', 'en_US').format(day);
+
+/// Rupees as the owner types them: 2,00,000 or 2,00,000.50.
+String typedRupees(int minor) => rupees(minor).substring(2);
+
+final _count = NumberFormat('#,##,##0', 'en_IN');
+
+/// A number with Indian commas: 8,200.
+String counted(int value) => _count.format(value);

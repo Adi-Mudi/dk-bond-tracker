@@ -56,6 +56,7 @@ check:   ## records, locks, versions and folders
 	$(PY) config/scripts/check_supply_chain.py
 	$(PY) tools/build-plan/check_build_records.py
 	$(PY) tools/build-plan/check_feature_checklists.py
+	$(PY) docs/reviews/watchlist-order/check_order.py
 	$(PY) docs/reviews/requirements/check_feature_specs.py
 	$(PY) docs/reviews/requirements/gen_traceability.py --check
 	$(PY) config/scripts/check_tracking.py --base origin/feat

@@ -49,9 +49,10 @@ class AppSign extends StatelessWidget {
 
 /// Shown when the app cannot start (locked screen app-start/fault.html).
 class FaultPage extends StatelessWidget {
-  const FaultPage({required this.onRetry, super.key});
+  const FaultPage({required this.onRetry, this.storageFull = false, super.key});
 
   final VoidCallback onRetry;
+  final bool storageFull;
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +78,7 @@ class FaultPage extends StatelessWidget {
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 280),
                     child: Text(
-                      words.faultMessage,
+                      storageFull ? words.faultStorage : words.faultMessage,
                       style: AppText.message.copyWith(
                         color: AppColor.slate,
                         height: 1.5,

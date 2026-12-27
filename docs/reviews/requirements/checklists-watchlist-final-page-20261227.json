@@ -1,0 +1,702 @@
+{
+ "id": "requirements-checklists-watchlist-final-page",
+ "title": "The final Watchlist page (FE-D-35, FE-D-36): edge cases and the requirement checkpoints this change touches",
+ "version": "0.1.0-dev.2+share-names-no-website",
+ "date": "2026-12-27",
+ "by": "Claude (helper Builder 2), self-audit, PROVISIONAL; the audit by AGY and Kimi is open",
+ "approach": "Answered on the joined tree e532ff56b7781644a5e73a04e95727920a1b5d9e. Follows checklists-watchlist-page-20261227.json and looks only at the points the final page touches. The test names were compared with the files; the suites were not run for this record.",
+ "edge_cases": [
+  {
+   "case": "a field is wrong, the bond is refused, boxes are empty and the rating is risky, all at once",
+   "expected": "one reason at a time: refusal, empty boxes, wait",
+   "tests": [
+    "apps/backend/tests/test_feat246_needed.py :: test_FEAT246_AC3_TC6_the_order_of_the_refusals",
+    "apps/frontend/test/features/watchlist/feat246_needed_boxes_test.dart :: FEAT246 AC1 AC3 TC33 the empty boxes turn red and are named"
+   ]
+  },
+  {
+   "case": "no website knows the bond",
+   "expected": "twelve boxes are typed and the bond is saved",
+   "tests": [
+    "apps/backend/tests/test_feat246_needed.py :: test_FEAT246_AC1_TC1_without_a_website_every_box_is_missing_and_nothing_is_stored",
+    "apps/backend/tests/test_feat246_needed.py :: test_FEAT246_AC1_TC2_twelve_typed_boxes_save_a_bond_that_no_website_knows",
+    "apps/frontend/test/features/watchlist/feat246_needed_boxes_test.dart :: FEAT246 XC1 TC34 no website knows the bond: twelve boxes"
+   ]
+  },
+  {
+   "case": "a website knows the bond but no rating, or all ratings are withdrawn",
+   "expected": "\"Not known\" is full, the wait is 30 seconds",
+   "tests": [
+    "apps/backend/tests/test_feat246_needed.py :: test_FEAT246_AC2_TC11_a_rating_not_known_is_full_and_waits_30_seconds",
+    "apps/backend/tests/test_feat246_needed.py :: test_FEAT246_AC2_TC14_a_sync_that_withdraws_the_rating_leaves_nothing_missing",
+    "apps/frontend/test/features/watchlist/feat246_needed_boxes_test.dart :: FEAT246 AC2 TC32 answers that count as full"
+   ]
+  },
+  {
+   "case": "Unrated, no end date, paid at maturity, coupon of 0",
+   "expected": "each is a full answer",
+   "tests": [
+    "apps/backend/tests/test_feat246_needed.py :: test_FEAT246_AC2_TC5_unrated_no_end_date_at_maturity_and_a_coupon_of_0_are_full",
+    "apps/frontend/test/features/watchlist/feat246_needed_boxes_test.dart :: FEAT246 AC2 TC35 Unrated fills Rating and Agency"
+   ]
+  },
+  {
+   "case": "a bond saved before with empty boxes; a second broker of it",
+   "expected": "it stays and says what is missing; the second broker needs all boxes",
+   "tests": [
+    "apps/backend/tests/test_feat246_needed.py :: test_FEAT246_AC5_TC8_a_bond_saved_before_stays_and_says_what_is_missing",
+    "apps/frontend/test/features/watchlist/feat246_needed_boxes_test.dart :: FEAT246 AC5 TC36 an older bond stays, Fill in opens its form",
+    "apps/backend/tests/test_feat246_needed.py :: test_FEAT246_AC5_TC9_a_second_broker_of_an_incomplete_bond_needs_all_boxes"
+   ]
+  },
+  {
+   "case": "a Sync brings less than before",
+   "expected": "no box gets empty",
+   "tests": [
+    "apps/backend/tests/test_feat246_needed.py :: test_FEAT246_AC6_TC10_a_sync_never_empties_a_box"
+   ]
+  },
+  {
+   "case": "a pasted ISIN in Remove",
+   "expected": "refused",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat244_isin_test.dart :: FEAT244 AC3 TC4 a pasted ISIN does not remove"
+   ]
+  },
+  {
+   "case": "the end of a month, 29 February, the last day, yesterday",
+   "expected": "whole months, \"Ends today\", Ended",
+   "tests": [
+    "apps/backend/tests/test_feat247_payouts.py :: test_FEAT247_ILF10_TC1_whole_months_also_at_the_end_of_a_month",
+    "apps/backend/tests/test_feat247_payouts.py :: test_FEAT247_ILF10_TC2_every_day_of_four_years_counts_down_by_at_most_one",
+    "apps/backend/tests/test_feat247_payouts.py :: test_FEAT247_AC1_TC4_today_is_the_last_day_and_yesterday_has_ended"
+   ]
+  },
+  {
+   "case": "around 90 days left",
+   "expected": "orange from 90 days",
+   "tests": [
+    "apps/backend/tests/test_feat247_payouts.py :: test_FEAT247_AC1_TC3_orange_from_90_days"
+   ]
+  },
+  {
+   "case": "no end date; no date known",
+   "expected": "\"No end date\"; no tag",
+   "tests": [
+    "apps/backend/tests/test_feat247_payouts.py :: test_FEAT247_AC1_TC5_no_end_date_and_no_date_at_all",
+    "apps/frontend/test/features/watchlist/feat247_months_test.dart :: FEAT247 AC1 TC31 the tag: months, days, today, no end"
+   ]
+  },
+  {
+   "case": "a coupon of 0",
+   "expected": "no payments, no next interest date",
+   "tests": [
+    "apps/backend/tests/test_feat247_payouts.py :: test_FEAT247_AC2_TC7_a_coupon_of_0_pays_no_interest"
+   ]
+  },
+  {
+   "case": "an ended bond that is also in danger",
+   "expected": "Ended comes first",
+   "tests": [
+    "apps/backend/tests/test_feat247_payouts.py :: test_FEAT247_AC5_TC11_an_ended_bond_is_matured_before_it_is_in_danger"
+   ]
+  },
+  {
+   "case": "the engine does not answer for months or liquidity",
+   "expected": "the form can be used",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat247_months_test.dart :: FEAT247 XC1 TC34 the engine does not answer",
+    "apps/frontend/test/features/watchlist/feat248_liquidity_test.dart :: FEAT248 XC6 TC59 the engine does not answer"
+   ]
+  },
+  {
+   "case": "the reading stops after 12 files",
+   "expected": "the next tap goes on; a stored day is not asked again",
+   "tests": [
+    "apps/backend/tests/test_feat248_market_days.py :: test_FEAT248_AC4_TC6_after_12_files_the_next_start_goes_on",
+    "apps/backend/tests/test_feat248_market_days.py :: test_FEAT248_AC2_TC4_stored_days_are_never_asked_again",
+    "apps/frontend/test/features/watchlist/feat248_liquidity_test.dart :: FEAT248 AC12 TC52 not checked, and a reading that stopped"
+   ]
+  },
+  {
+   "case": "a holiday; the newest file is not out yet; no file at all",
+   "expected": "no day without trades; asked again; stops after five",
+   "tests": [
+    "apps/backend/tests/test_feat248_market_days.py :: test_FEAT248_AC5_TC10_a_holiday_is_no_day_without_trades",
+    "apps/backend/tests/test_feat248_market_days.py :: test_FEAT248_AC5_TC11_a_missing_new_file_is_asked_again_and_an_old_one_not",
+    "apps/backend/tests/test_feat248_market_days.py :: test_FEAT248_AC5_TC12_without_any_file_it_stops_after_five"
+   ]
+  },
+  {
+   "case": "NSE refuses or shows a block page",
+   "expected": "nothing is asked until the pause is over; Sync is not red",
+   "tests": [
+    "apps/backend/tests/test_feat248_market_days.py :: test_FEAT248_AC6_TC13_when_nse_refuses_nothing_is_asked_until_the_pause_is_over",
+    "apps/backend/tests/test_feat248_liquidity.py :: test_FEAT248_AC10_TC37_a_sync_starts_the_reading_and_a_refusal_never_makes_it_red"
+   ]
+  },
+  {
+   "case": "a fault in one file; a file with a changed layout",
+   "expected": "tried again twice; nothing stored, not tried again",
+   "tests": [
+    "apps/backend/tests/test_feat248_market_days.py :: test_FEAT248_AC4_TC7_a_fault_is_tried_again_twice_and_leaves_the_rest",
+    "apps/backend/tests/test_feat248_market_days.py :: test_FEAT248_AC4_TC8_one_fault_and_then_a_good_file_goes_on",
+    "apps/backend/tests/test_feat248_market_days.py :: test_FEAT248_AC4_TC9_a_changed_file_stores_nothing_and_is_not_tried_again"
+   ]
+  },
+  {
+   "case": "two taps at once; Fetch and Sync at once; three ISINs in a row",
+   "expected": "one reading",
+   "tests": [
+    "apps/backend/tests/test_feat248_market_days.py :: test_FEAT248_AC7_TC16_two_taps_at_once_make_one_reading",
+    "apps/backend/tests/test_feat248_liquidity.py :: test_FEAT248_AC10_TC36_a_fetch_and_a_sync_share_one_reading",
+    "apps/backend/tests/test_feat248_liquidity.py :: test_FEAT248_AC10_TC35_three_isins_one_after_the_other_share_one_reading"
+   ]
+  },
+  {
+   "case": "the clock of the phone was set back",
+   "expected": "no endless pause, no day lost",
+   "tests": [
+    "apps/backend/tests/test_feat248_market_days.py :: test_FEAT248_XC1_TC14_a_clock_set_back_makes_no_endless_pause",
+    "apps/backend/tests/test_feat248_market_days.py :: test_FEAT248_XC1_TC15_a_clock_set_back_keeps_the_days"
+   ]
+  },
+  {
+   "case": "the phone is full",
+   "expected": "only the reading ends",
+   "tests": [
+    "apps/backend/tests/test_feat248_market_days.py :: test_FEAT248_XC2_TC17_a_full_phone_ends_only_the_reading"
+   ]
+  },
+  {
+   "case": "no internet",
+   "expected": "the stored days answer",
+   "tests": [
+    "apps/backend/tests/test_feat248_liquidity.py :: test_FEAT248_AC10_TC38_without_internet_the_stored_days_still_answer"
+   ]
+  },
+  {
+   "case": "another ISIN is fetched, or Save is tapped, while NSE is read",
+   "expected": "the box answers for the new ISIN, the reading goes on",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat248_liquidity_test.dart :: FEAT248 XC4 TC54 another ISIN, and Save in the middle"
+   ]
+  },
+  {
+   "case": "15, 14, 5, 4, 1 and 0 days with trades",
+   "expected": "Liquid, Active, Active, Thin, Thin, No trades",
+   "tests": [
+    "apps/backend/tests/test_feat248_liquidity.py :: test_FEAT248_LIQ02_TC30_the_borders_of_the_grades",
+    "apps/frontend/test/features/watchlist/feat248_liquidity_test.dart :: FEAT248 AC11 TC51 the box of each grade"
+   ]
+  },
+  {
+   "case": "a planned quantity under, equal to and over a day with trades",
+   "expected": "an equal one counts as sold in a day",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat248_liquidity_test.dart :: FEAT248 AC15 TC56 Your plan: under, equal and over the day"
+   ]
+  },
+  {
+   "case": "one website warns, another is silent",
+   "expected": "the sign stays",
+   "tests": [
+    "apps/backend/tests/test_feat249_money_risks.py :: test_FEAT249_AC3_TC6_one_website_that_warns_is_enough_and_silence_keeps_the_sign"
+   ]
+  },
+  {
+   "case": "a call without a date; a perpetual bond; no website says it",
+   "expected": "the sentence says so; no sign",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat249_risk_signs_test.dart :: FEAT249 XC1 TC33 no date, and a perpetual bond",
+    "apps/frontend/test/features/watchlist/feat249_risk_signs_test.dart :: FEAT249 XC2 TC34 no website says it: no sign"
+   ]
+  },
+  {
+   "case": "an own rating better than the one of the website is shared",
+   "expected": "it is not sent; own values are marked",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat245_share_test.dart :: FEAT245 AC3 TC3 own values are marked, a better rating stays here"
+   ]
+  },
+  {
+   "case": "a double tap on Share, Cancel, a phone that cannot share, a bond that cannot be read",
+   "expected": "once; nothing; told, the window stays; nothing can be sent",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat245_share_test.dart :: FEAT245 XC2 TC8 a double tap shares once",
+    "apps/frontend/test/features/watchlist/feat245_share_test.dart :: FEAT245 AC5 TC7 Cancel sends nothing, also from Details",
+    "apps/frontend/test/features/watchlist/feat245_share_test.dart :: FEAT245 XC3 TC9 the phone cannot share",
+    "apps/frontend/test/features/watchlist/feat245_share_test.dart :: FEAT245 XC4 TC11 the bond could not be read"
+   ]
+  },
+  {
+   "case": "a fact of the share comes from one of the 12 websites",
+   "expected": "no website is named, in the text and in the picture",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat245_share_test.dart :: FEAT245 AC1 TC15 no website is named, in the text and in the "
+   ]
+  },
+  {
+   "case": "Hide amounts is on or off while a bond is shared",
+   "expected": "the same text, never an amount",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat245_share_test.dart :: FEAT245 AC2 TC10 Hide amounts changes nothing",
+    "apps/frontend/test/features/watchlist/feat245_share_test.dart :: FEAT245 AC2 TC2 never the amounts, the quantity, the note or the "
+   ]
+  },
+  {
+   "case": "two alerts dismissed quickly; the app closed inside the 5 seconds",
+   "expected": "Undo is told for each case",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat007_undo_test.dart :: FEAT007 XC1 TC34 two alerts dismissed quickly",
+    "apps/frontend/test/features/watchlist/feat007_undo_test.dart :: FEAT007 XC2 TC35 the app is closed inside the 5 seconds"
+   ]
+  },
+  {
+   "case": "the last Sync failed and the app starts anew",
+   "expected": "the failure is still told; a good Sync takes it away",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat047_sync_failure_test.dart :: FEAT047 AC4 TC35 the failure is still told after a new start",
+    "apps/frontend/test/features/watchlist/feat047_sync_failure_test.dart :: FEAT047 AC4 TC36 a good Sync takes it away",
+    "apps/backend/tests/test_feat047_sync.py :: test_FEAT047_AC4_TC8_after_a_new_start_the_last_result_is_known"
+   ]
+  },
+  {
+   "case": "letters at 200 percent, 320 dp",
+   "expected": "nothing is cut",
+   "tests": [
+    "apps/frontend/test/features/watchlist/feat245_share_test.dart :: FEAT245 XC5 TC12 long names, 320 dp, letters at 200 percent",
+    "apps/frontend/test/features/watchlist/feat246_needed_boxes_test.dart :: FEAT246 XC3 TC39 320 dp and letters at 200 percent",
+    "apps/frontend/test/features/watchlist/feat248_liquidity_test.dart :: FEAT248 XC7 TC60 $width dp, letters $letters",
+    "apps/frontend/test/features/watchlist/feat250_sources_test.dart :: FEAT250 XC1 TC34 320 dp and letters at 200 percent"
+   ]
+  }
+ ],
+ "sets": [
+  {
+   "checklist": "tools/checklists/04_requirements/01_overview.json",
+   "rows": [
+    {
+     "id": "6.3",
+     "check": "CONFLICT RULE",
+     "verdict": "pass",
+     "where": "docs/planning/watchlist-final-page.md, Rules",
+     "note": "the two differences to the locked board (no liquidity in the share, no sign for money in parts) are orders of the Developer and stand in the change record"
+    },
+    {
+     "id": "7.3",
+     "check": "UNAMBIGUOUS",
+     "verdict": "pass",
+     "where": "docs/planning/watchlist-final-page.md",
+     "note": "waits, days, months, grades, pauses and sizes are numbers"
+    },
+    {
+     "id": "8.1",
+     "check": "ACCEPTANCE CRITERIA WRITTEN",
+     "verdict": "pass",
+     "where": "docs/planning/watchlist-final-page.md",
+     "note": "64 criteria with a stable number in Given / When / Then; 156 on the five Watchlist pages"
+    },
+    {
+     "id": "8.2",
+     "check": "HIDDEN STATES INCLUDED",
+     "verdict": "pass",
+     "where": "FEAT-246.XC-1, 247.XC-1, 248.AC-10, 248.AC-12, 248.XC-6, 245.XC-4",
+     "note": "nothing known, no answer, no internet and a half reading have criteria"
+    },
+    {
+     "id": "8.4",
+     "check": "CONSISTENT",
+     "verdict": "partial",
+     "where": "docs/planning/watchlist_psrs_20261126.json, docs/planning/interface-requirements.md",
+     "note": "WL-B2 still says \"Read Advisory\"; the page says \"See details\". Decided 2026-12-27 (FE-D-37): every fact of a bond is shared, no website is named, liquidity and volume stay out; the texts say so now. The terms of NSE forbid passing its data on; the Developer knows this"
+    },
+    {
+     "id": "10.6",
+     "check": "TWO-WAY TRACEABILITY",
+     "verdict": "pass",
+     "where": "docs/planning/traceability-matrix.csv",
+     "note": "FEAT-244 to 250, WL-C39 to C43, WL-F5 and WL-F6 have their rows"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/04_requirements/02_documentation.json",
+   "rows": [
+    {
+     "id": "2.5",
+     "check": "Feature-Comp Map: OPERATION IDS",
+     "verdict": "pass",
+     "where": "docs/planning/feature-inventory.csv",
+     "note": "seven new numbers, none used before"
+    },
+    {
+     "id": "2.7",
+     "check": "Traceability: ACCEPTANCE-CRITERION ROWS",
+     "verdict": "pass",
+     "where": "docs/planning/watchlist-final-page.md, Test cases",
+     "note": "each of the 64 criteria has a test case, 124 in all"
+    },
+    {
+     "id": "3.4",
+     "check": "Traceability: NO ORPHAN TEST",
+     "verdict": "partial",
+     "where": "config/scripts/check_tracking.py",
+     "note": "compared by a script of the helper. GAP as before: no standing check reads the short specs; the patch waits for the Developer's yes"
+    },
+    {
+     "id": "4.6",
+     "check": "Glossary: USER-FACING WORDS MATCH THE UI",
+     "verdict": "pass",
+     "where": "docs/planning/glossary.csv",
+     "note": "the new words are in; glossary check on this tree: 258 terms, 0 errors"
+    },
+    {
+     "id": "5.1",
+     "check": "User Docs: ERROR MESSAGES MAPPED TO FIX STEPS",
+     "verdict": "partial",
+     "where": "docs/user/how-to/",
+     "note": "the needed boxes, a reading that stopped and a refusal by NSE are told. Not told: a share that failed; the app itself says to try again"
+    },
+    {
+     "id": "9.4",
+     "check": "User Docs: STEPS TESTED",
+     "verdict": "pending",
+     "where": "docs/user/how-to/",
+     "note": "the steps were not run on a phone build. Closed by the phone test"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/04_requirements/03_non-functional.json",
+   "rows": [
+    {
+     "id": "5.2",
+     "check": "ACCESSIBILITY",
+     "verdict": "partial",
+     "where": "FEAT-244.XC-1, 245.XC-6, 246.XC-2, 248.XC-8",
+     "note": "words, 48 dp and contrast are tested; by ear on the phone is open"
+    },
+    {
+     "id": "10.6",
+     "check": "APP SIZE AND BATTERY",
+     "verdict": "pending",
+     "where": "apps/backend/src/features/sync/gateways/nse/source.json",
+     "note": "the first reading loads 30 files of all securities; data use, time and storage on the phone were not measured. Closed by the phone test"
+    },
+    {
+     "id": "10.8",
+     "check": "BACKGROUND WORK",
+     "verdict": "pass",
+     "where": "FEAT-248.AC-10",
+     "note": "no timer and no background service: only a tap starts a reading, and it ends with the app"
+    },
+    {
+     "id": "12.4",
+     "check": "USER ERROR PROTECTION",
+     "verdict": "pass",
+     "where": "FEAT-246.AC-1, 245.AC-5, 007.AC-2",
+     "note": "an empty box cannot be saved, a share is seen first, a dismissed alert has Undo"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/04_requirements/04_interface.json",
+   "rows": [
+    {
+     "id": "8.9",
+     "check": "TERMS OF USE",
+     "verdict": "partial",
+     "where": "docs/planning/interface-requirements.md, Terms of use; DC-010",
+     "note": "the terms of NSE forbid automatic reading; used by order of the Developer (FE-D-36). Decided 2026-12-27 (FE-D-37): every fact of a bond is shared, no website is named, liquidity and volume stay out; the texts say so now. The terms of NSE forbid passing its data on; the Developer knows this"
+    },
+    {
+     "id": "10.7",
+     "check": "LIMITS STATED",
+     "verdict": "pass",
+     "where": "gateways/nse/source.json, day_files.py",
+     "note": "10 s between files, 60 s after 10, 2 repeats after 30 s, 24 h after a refusal, 10 MB packed and 100 MB unpacked for one file"
+    },
+    {
+     "id": "13.1",
+     "check": "LEAST DEVICE ACCESS",
+     "verdict": "pass",
+     "where": "apps/frontend/android/app/src/main/AndroidManifest.xml",
+     "note": "the share asks for no permission of the phone"
+    },
+    {
+     "id": "13.2",
+     "check": "BACKGROUND WORK TYPES",
+     "verdict": "pass",
+     "where": "FEAT-248.AC-10",
+     "note": "no background work"
+    },
+    {
+     "id": "15.3",
+     "check": "STATES PER SCREEN",
+     "verdict": "pass",
+     "where": "FEAT-248.AC-11 to AC-13, XC-6",
+     "note": "each grade, reading, stopped, not checked"
+    },
+    {
+     "id": "16.3",
+     "check": "CONTRACT TESTS + FIXTURES PROVE EACH BOUNDARY",
+     "verdict": "pass",
+     "where": "apps/backend/tests/fixtures/",
+     "note": "saved answers only; no test calls NSE or a website"
+    },
+    {
+     "id": "18.2",
+     "check": "EVERY EXTERNAL INTERFACE HAS A REGISTRY ROW",
+     "verdict": "partial",
+     "where": "docs/planning/interface-requirements.md, IR-008",
+     "note": "the table of platform services names the share window; the row IR-008 itself does not name it yet"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/04_requirements/05_design-constraints.json",
+   "rows": [
+    {
+     "id": "4.3",
+     "check": "THIRD-PARTY CONTRACTS — VENDOR RULES WE BOUGHT INTO",
+     "verdict": "partial",
+     "where": "DC-010",
+     "note": "a known breach of a vendor's terms (reading, and passing facts on), accepted by the Developer and recorded with its risk: NSE may block the reading"
+    },
+    {
+     "id": "9.3",
+     "check": "A VIOLATION BLOCKS REVIEW",
+     "verdict": "partial",
+     "where": "DC-011, FEAT-245.AC-2",
+     "note": "a test proves that amounts, quantity, note and liquidity are never shared. Of the other places only the add form has a test that looks for no share"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/04_requirements/06_security.json",
+   "rows": [
+    {
+     "id": "4.8",
+     "check": "EXTERNAL CALLS AND DATA COLLECTION",
+     "verdict": "pass",
+     "where": "FEAT-248.AC-2",
+     "note": "NSE gets no ISIN and nothing of the owner in the day files: each holds all bonds"
+    },
+    {
+     "id": "8.7",
+     "check": "STEP ORDER ENFORCED",
+     "verdict": "pass",
+     "where": "FEAT-246.AC-1, 246.AC-3",
+     "note": "the engine itself refuses empty boxes, before it asks for the wait"
+    },
+    {
+     "id": "8.9",
+     "check": "CONCURRENCY SAFE",
+     "verdict": "pass",
+     "where": "FEAT-248.AC-7, 245.XC-2",
+     "note": "see edge_cases"
+    },
+    {
+     "id": "9.5",
+     "check": "MINIMISATION AND RETENTION",
+     "verdict": "pass",
+     "where": "FEAT-248.AC-9, MainActivity.kt",
+     "note": "trading days stand apart from the owner's bonds; the shared picture is one file in the cache, written anew each time"
+    },
+    {
+     "id": "10.1",
+     "check": "ALL EXTERNAL INPUT IS UNTRUSTED",
+     "verdict": "pass",
+     "where": "FEAT-248.AC-4, XC-3",
+     "note": "a changed file stores nothing and the database refuses a broken trade"
+    },
+    {
+     "id": "10.3",
+     "check": "RATE LIMITS AS NUMBERS",
+     "verdict": "pass",
+     "where": "gateways/nse/source.json",
+     "note": "see 04 10.7"
+    },
+    {
+     "id": "12.1",
+     "check": "VENDOR DATA VALIDATED",
+     "verdict": "pass",
+     "where": "FEAT-248.AC-4, AC-8",
+     "note": "layout, size and kind are checked before a day is stored"
+    },
+    {
+     "id": "15.6",
+     "check": "APP PRIVACY",
+     "verdict": "pass",
+     "where": "FEAT-245.AC-2, AC-5",
+     "note": "the owner sees the text and the picture first; the own money is in neither"
+    },
+    {
+     "id": "16.2",
+     "check": "ATTACK SURFACE LIMITED",
+     "verdict": "pass",
+     "where": "AndroidManifest.xml, res/xml/share_paths.xml",
+     "note": "the file provider is not exported and opens only the folder with the shared picture; read by eye, not tried on a phone"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/04_requirements/07_test-plan.json",
+   "rows": [
+    {
+     "id": "9.3",
+     "check": "EVERY ACCEPTANCE CRITERION HAS A TEST",
+     "verdict": "pass",
+     "where": "docs/planning/watchlist-*.md",
+     "note": "296 cases for 156 criteria on the five pages, none missing; 124 for the 64 of this change"
+    },
+    {
+     "id": "10.3",
+     "check": "ACCESSIBILITY TESTS",
+     "verdict": "partial",
+     "where": "FEAT-244.TC-5, 245.TC-13, 246.TC-37, 248.TC-61",
+     "note": "by test; by ear on the phone is open"
+    },
+    {
+     "id": "10.7",
+     "check": "NETWORK AND LIFECYCLE TESTS",
+     "verdict": "partial",
+     "where": "edge_cases of this record",
+     "note": "no internet, stop, clock and leaving are tested; on a phone it is open"
+    },
+    {
+     "id": "10.20",
+     "check": "THIRD-PARTY TESTS",
+     "verdict": "pass",
+     "where": "FEAT-248.TC-1 to TC-20",
+     "note": "NSE is a saved sample with a false clock"
+    },
+    {
+     "id": "12.5",
+     "check": "BOUNDARY DATA",
+     "verdict": "pass",
+     "where": "edge_cases of this record",
+     "note": "90 days, 15, 14, 5, 4, 1 and 0 days with trades, equal quantity, last day"
+    },
+    {
+     "id": "20.7",
+     "check": "TESTING THE MOCK ONLY",
+     "verdict": "pending",
+     "where": "—",
+     "note": "the share window and the real reading of NSE were not run on a phone. Closed by the TEST build"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/04_requirements/08_feature-spec.json",
+   "rows": [
+    {
+     "id": "2.9",
+     "check": "Overview: SHORT SPEC FOR TIER M",
+     "verdict": "partial",
+     "where": "docs/planning/watchlist-final-page.md",
+     "note": "adapted: one short spec for seven features, as the order asks; the impact list stands in change-watchlist-final-page-20261227.json"
+    },
+    {
+     "id": "3.5",
+     "check": "Functional: CONCURRENCY",
+     "verdict": "pass",
+     "where": "FEAT-248.AC-7, 245.XC-2",
+     "note": "see edge_cases"
+    },
+    {
+     "id": "3.21",
+     "check": "Functional: ERROR COPY WRITTEN IN THE SPEC",
+     "verdict": "partial",
+     "where": "apps/frontend/lib/l10n/app_en.arb, the locked board",
+     "note": "the spec gives some texts, not each one"
+    },
+    {
+     "id": "11.4",
+     "check": "Functional: A SET COUNT, 3 TO 8 CRITERIA",
+     "verdict": "partial",
+     "where": "docs/planning/watchlist-final-page.md",
+     "note": "FEAT-248 has 16 AC and stays whole: one reading, one box. FEAT-249 and 250 have 3 and 2, they share the spec"
+    },
+    {
+     "id": "14.2",
+     "check": "Functional: HIGH-RISK CRITERIA MUST HAVE NEGATIVE TESTS",
+     "verdict": "pass",
+     "where": "FEAT-245.TC-2, 246.TC-1, 248.TC-13",
+     "note": "nothing private is shared, nothing incomplete is saved, no way around a refusal"
+    },
+    {
+     "id": "9.3",
+     "check": "Requirement Rules: NO BLOCKING OPEN QUESTIONS",
+     "verdict": "partial",
+     "where": "DBC-01; docs/planning/interface-requirements.md",
+     "note": "open: two bonds of one company that are both bought already"
+    },
+    {
+     "id": "3.1",
+     "check": "Review: REVIEW IS A GATE",
+     "verdict": "pending",
+     "where": "—",
+     "note": "the check round of AGY and Kimi is open"
+    }
+   ]
+  },
+  {
+   "checklist": "tools/checklists/04_requirements/09_handoff-checklist.json",
+   "rows": [
+    {
+     "id": "4.4",
+     "check": "EDGE CASES LISTED BEYOND THE FOUR STATES",
+     "verdict": "pass",
+     "where": "edge_cases of this record",
+     "note": "33 cases, each with its test"
+    },
+    {
+     "id": "4.6",
+     "check": "ACCESSIBILITY AND PRIVACY CRITERIA PRESENT",
+     "verdict": "pass",
+     "where": "FEAT-245.AC-2, 245.XC-6, 246.XC-2, 248.AC-9, 248.XC-8",
+     "note": "both kinds are there"
+    },
+    {
+     "id": "4.7",
+     "check": "EVERY FR HAS A TEST CASE",
+     "verdict": "pass",
+     "where": "docs/planning/watchlist-final-page.md",
+     "note": "see 07 9.3"
+    },
+    {
+     "id": "5.1",
+     "check": "SCREENS AT THE BASELINE",
+     "verdict": "pass",
+     "where": "design/frontend/stitch/confirmed/watchlist/watchlist_final_design.html",
+     "note": "locked with FE-D-35"
+    },
+    {
+     "id": "6.10",
+     "check": "MIGRATION PLAN READY",
+     "verdict": "pass",
+     "where": "db/on-device/v003/010_all_ratings.sql, apps/backend/tests/test_feat237_store_upgrade.py",
+     "note": "the tables of the trading days come with version 3 of the database; the upgrade test names them"
+    },
+    {
+     "id": "8.1",
+     "check": "REVIEWER AND DATE RECORDED",
+     "verdict": "pending",
+     "where": "—",
+     "note": "AGY and Kimi, then the Developer"
+    }
+   ]
+  }
+ ],
+ "open": [
+  "WL-B2 says \"Read Advisory\", the locked page says \"See details\"",
+  "the user article does not tell what to do when a share failed",
+  "IR-008 does not name the share window of the phone in its own row",
+  "a standing check that reads the short specs: the patch for check_tracking.py waits for the Developer's yes",
+  "two bonds of one company that are both bought already (DBC-01): the Developer",
+  "the phone test: share window, first reading of NSE with its time and data use, TalkBack by ear, steps of the two user articles",
+  "the audit by AGY and Kimi"
+ ]
+}

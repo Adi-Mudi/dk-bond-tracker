@@ -1,0 +1,147 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/liquidity.json",
+ "title": "Liquidity",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "reading",
+  "grade",
+  "daysKnown",
+  "daysTraded",
+  "lastTradedOn",
+  "lastPrice",
+  "bondsTraded",
+  "valueTraded",
+  "trades",
+  "bondsPerTradedDay",
+  "latestDays",
+  "asOf"
+ ],
+ "properties": {
+  "reading": {
+   "type": "boolean",
+   "description": "True while the engine reads the day files of NSE, which can go on after the Fetch and after the Sync; false with daysKnown under 30 = the reading stopped, the next Fetch or Sync goes on."
+  },
+  "grade": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/LiquidityGrade"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Grade by daysTraded; null while fewer than 30 trading days are known, the page then says how many."
+  },
+  "daysKnown": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 30,
+   "description": "Trading days the engine has read, the latest 30 at most. 0 while reading is false = not checked yet. A day without a file is not known and never counts as a day without trades."
+  },
+  "daysTraded": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 30,
+   "description": "Days of daysKnown on which the bond was traded."
+  },
+  "lastTradedOn": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DateUtc"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Latest of these days with a trade; null when there was none."
+  },
+  "lastPrice": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/Money"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Last price of that day for one bond; null without a trade, or when the file has none."
+  },
+  "bondsTraded": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "Bonds traded on all these days."
+  },
+  "valueTraded": {
+   "$ref": "../shared-conventions.json#/$defs/Money",
+   "description": "Rupees traded on all these days."
+  },
+  "trades": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "Number of trades on all these days."
+  },
+  "bondsPerTradedDay": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "minimum": 1,
+   "description": "Bonds on an average day with trades, rounded, at least 1; null without a trade. The page compares Planned Quantity with it."
+  },
+  "latestDays": {
+   "type": "array",
+   "maxItems": 5,
+   "description": "The latest days with trades, the newest first.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "on",
+     "bonds",
+     "price",
+     "value"
+    ],
+    "properties": {
+     "on": {
+      "$ref": "../shared-conventions.json#/$defs/DateUtc",
+      "description": "Trading day."
+     },
+     "bonds": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Bonds traded on this day."
+     },
+     "price": {
+      "oneOf": [
+       {
+        "$ref": "../shared-conventions.json#/$defs/Money"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Last price of this day for one bond; null when the file has none."
+     },
+     "value": {
+      "$ref": "../shared-conventions.json#/$defs/Money",
+      "description": "Rupees traded on this day."
+     }
+    }
+   }
+  },
+  "asOf": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DateUtc"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Latest trading day the engine has read; null when daysKnown is 0."
+  }
+ },
+ "description": "How often a bond was traded on NSE on the latest 30 trading days (LIQ-01 to LIQ-04, FEAT-248), from the day files of NSE; trades on BSE are not in them. Never needed for a Save."
+}

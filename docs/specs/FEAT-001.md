@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude); the look and the movement were chosen by the Developer step by step |
 | Outline approval | the Developer, 2026-12-25 (final design 6 locked; specification asked for the same day) |
 | Reviewer | pending |
-| Content hash | 03ef072ca3476eab163b8d8948000f98ee608cd385afe0f5ca4d32eaf3863265 |
+| Content hash | caefb85fc18f1c557269d16bec40efa23ff4c11a8fccf52df188f35726372e09 |
 
 ## 1. Goal and non-goals
 
@@ -134,7 +134,7 @@ No rule of the core data rules (DBC) is decided in the bar: it only draws. The p
 | Table (this feature's CRUD) | Other operations that read or write it |
 |---|---|
 | `app_settings` R | `autoFetchConsent`, `autoFetchSync`, `checkExtraLock`, `createBackup`, `disconnectDrive`, `disconnectGmail`, `dismissAlert`, `getAbout`, `getAlerts`, `getBond`, `getGoals`, `getPrefs`, `listBackups`, `oauthCallback`, `removeExtraLock`, `restoreBackup`, `setExtraLock`, `startDriveConnect`, `startGmailConnect`, `testEmailAlert`, `triggerSync`, `updatePrefs` |
-| `alert` R | `clearAlerts`, `dismissAlert`, `getAbout`, `getAlert`, `getAlerts`, `getBond`, `getGoals`, `getPrefs`, `getWatchMonths`, `markAllAlertsRead`, `triggerSync`, `updatePrefs` |
+| `alert` R | `clearAlerts`, `dismissAlert`, `getAbout`, `getAlert`, `getAlerts`, `getBond`, `getBonds`, `getGoals`, `getPrefs`, `markAllAlertsRead`, `triggerSync`, `updatePrefs` |
 | `fetch_run` R | `createBond`, `getAbout`, `getAlerts`, `getBond`, `getBondDetail`, `getBondFacts`, `getGoals`, `getSyncState`, `lookupIsin`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync` |
 
 | depends on → | FEAT-001 |

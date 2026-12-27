@@ -191,6 +191,8 @@ void main() {
     tester,
   ) async {
     final handle = tester.ensureSemantics();
+    tester.view.physicalSize = const Size(2400, 3600);
+    addTearDown(tester.view.reset);
     await openAddForm(tester, engine);
     await type(tester, broker, 'i');
     List<SemanticsNode> named(String name) => [
