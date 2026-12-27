@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-237 Fetch merge |
-| Spec version | 0.7.4 |
+| Spec version | 0.7.5 |
 | Status | Draft |
 | Template | 1.0.0 |
 | User story | As the engine, started by an answered Fetch (trigger `isinEntry`) and later by a Sync (trigger `refreshIcon`), I want to store what the websites said and the winning value of each fact, so that the owner's saved bonds keep their facts, their history and the rating of every agency. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | 040153bb719f645fbcca65dbc1bace92c9601ea2a026b4643042e25924cda23a |
+| Content hash | 5bc4c6ef299aa097cb5cd34f075ed847eaedf044419204168b3af4a729d0ecb4 |
 
 ## 1. Goal and non-goals
 
@@ -216,7 +216,7 @@ The rules live once in `design/db/coverage/business-rules.csv` and `docs/plannin
 | `issuer_company` CRUD | `applyLookup`, `createBond`, `deleteWatchBond`, `getBondDetail`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getWatchDetail`, `lookupIsin`, `searchEntities` |
 | `bond_instrument` CRUD | `applyLookup`, `createBond`, `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getSyncState`, `getWatchDetail`, `getWatchMonths`, `lookupIsin`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync`, `updateBond` |
 | `instrument_rating` CRUD | `createBond`, `deleteWatchBond`, `getWatchDetail`, `lookupIsin`, `searchEntities` |
-| `bond_position` R | `createBond`, `deleteWatchBond`, `getBondFacts`, `getBondHistory`, `getBonds`, `getDashboard`, `getGoalDetail`, `getGoals`, `getLiquidity`, `getWatchDetail`, `getWatchMonths`, `lookupIsin`, `moveBond`, `searchEntities`, `updateBond` |
+| `bond_position` R | `createBond`, `deleteWatchBond`, `getBondFacts`, `getBondHistory`, `getBonds`, `getDashboard`, `getGoalDetail`, `getGoals`, `getWatchDetail`, `getWatchMonths`, `lookupIsin`, `moveBond`, `searchEntities`, `updateBond` |
 | `alert` D | `clearAlerts`, `dismissAlert`, `getAbout`, `getAlert`, `getAlerts`, `getBond`, `getBonds`, `getDashboard`, `getGoals`, `getPrefs`, `markAllAlertsRead`, `triggerSync`, `updatePrefs` |
 | `fetch_run` CU | `createBond`, `getAbout`, `getAlerts`, `getBond`, `getBondDetail`, `getBondFacts`, `getDashboard`, `getGoals`, `getSyncState`, `lookupIsin`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync` |
 | `source_snapshot` CRD | `createBond`, `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getDashboard`, `getSyncState`, `lookupIsin`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync` |
@@ -953,6 +953,7 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
 - **Approval of the whole spec:** PROVISIONAL by Claude for the Developer on the word of t2cx, 2026-12-26, with the conditions of the lock record; version 0.5.2 was audited by AGY (E42) and version 0.5.3 too (E43); version 0.5.4 is with AGY (E44); version 0.5.5 adds only the sentence on a second upgrade and TC-76; version 0.6.0 was audited by AGY (E48); version 0.7.0 was audited by AGY (E50; repairs E51 and E52, pass); audit E53 found one REAL in the reader of a grade (AGY), audit E54 none in the rest (three Kimi); the page of the new reader was audited in E55 (AGY: 7 REAL, all decided and brought in) and E56 (two Kimi: 0 REAL); its code is not audited yet.
 - **Readiness:** ready — the change requests CR-031 (schema, DBC-29, DBC-41), CR-041 (DBC-15, DBC-32, DBC-49) and CR-API-24 (contract) stand in the same commit.
 - **Version history:**
+  1. 0.7.5 · 2026-12-27 · the list of operations in §4: getLiquidity leaves the line of bond_position, a duplicate key of the contract had put it under Load More (FEAT-044); no criterion and no test case changes; lock record `docs/planning/locks/FEAT-237-v0.7.5.json`.
   1. 0.7.4 · 2026-12-27 · phone walk 15: all names of an agency without a code are one agency (Brickwork, Infomerics); a blank before the sign of a grade is no doubt where nothing else can be meant ("AA +" is AA+); a rating stored without a grade gets it at the next Fetch, without a late alert; TC-84, TC-89; lock record `docs/planning/locks/FEAT-237-v0.7.4.json`.
   2. 0.7.2 · 2026-12-27 · the dependency lines of §4 follow the Watchlist page (FEAT-243 is new); an old text with a blank before its ending gets its grade (audit E59); of two or more unnamed ratings in one answer the weakest low one shows, AC-6 (3) and TC-88 (audit E60); nothing else changed; lock record `docs/planning/locks/FEAT-237-v0.7.2.json`.
   3. 0.7.1 · 2026-12-27 · FEAT-240 names its own operations, and own values have the number FEAT-242: only this number and the dependency table of §4 change; no criterion and no test case changes; lock record `docs/planning/locks/FEAT-237-v0.7.1.json`.

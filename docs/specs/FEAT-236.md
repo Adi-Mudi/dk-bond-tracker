@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-236 First start |
-| Spec version | 0.12.3 |
+| Spec version | 0.12.4 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the engine, when the app starts and finds no database of its own (trigger: the first start after an install or after the update over the old app), I want to create the starting rows and bring over every row of the old app, so that the owner opens the new app with the bonds, payments and goals the old app held. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; OpenCode, Kimi and AGY review |
 | Outline approval | PROVISIONAL — Claude for the Developer (delegation of 2026-12-17), 2026-12-22; the Developer signs at the end |
 | Reviewer | pending — OpenCode, Kimi and AGY (independent auditors, not the author), step 7 audit |
-| Content hash | 50ef58448035c2c88b35314a6a4c5e41b7ef7c51cb119f4115a324f27c9ed597 |
+| Content hash | 6dcb1b62541be188c02a8c7ddd42b80a118132ddc9350a6cba3b9fb88d5c7639 |
 
 ## 1. Goal and non-goals
 
@@ -170,7 +170,7 @@ The rules live once in the global catalog (`design/db/coverage/business-rules.cs
 | `bond_instrument` C | `applyLookup`, `createBond`, `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getSyncState`, `getWatchDetail`, `getWatchMonths`, `lookupIsin`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync`, `updateBond` |
 | `instrument_rating` C | `createBond`, `deleteWatchBond`, `getWatchDetail`, `lookupIsin`, `searchEntities` |
 | `goal` C | `archiveGoal`, `createGoal`, `getBondFacts`, `getGoalDetail`, `getGoals`, `moveBond`, `searchEntities`, `updateGoal` |
-| `bond_position` C | `createBond`, `deleteWatchBond`, `getBondFacts`, `getBondHistory`, `getBonds`, `getDashboard`, `getGoalDetail`, `getGoals`, `getLiquidity`, `getWatchDetail`, `getWatchMonths`, `lookupIsin`, `moveBond`, `searchEntities`, `updateBond` |
+| `bond_position` C | `createBond`, `deleteWatchBond`, `getBondFacts`, `getBondHistory`, `getBonds`, `getDashboard`, `getGoalDetail`, `getGoals`, `getWatchDetail`, `getWatchMonths`, `lookupIsin`, `moveBond`, `searchEntities`, `updateBond` |
 | `watchlist_entry` C | `createBond`, `deleteWatchBond`, `getAlerts`, `getBonds`, `getDashboard`, `getWatchDetail`, `moveBond`, `searchEntities` |
 | `holding` C | `createBond`, `getAlert`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getGoalDetail`, `getGoals`, `getPayments`, `moveBond`, `searchEntities`, `updatePayment` |
 | `monthly_payment` C | `applyLookup`, `archiveGoal`, `autoFetchConsent`, `autoFetchSync`, `checkExtraLock`, `clearAlerts`, `createBackup`, `createBond`, `createGoal`, `createPayment`, `disconnectDrive`, `disconnectGmail`, `dismissAlert`, `dismissUpdate`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getGoalDetail`, `getGoals`, `getPayments`, `markAllAlertsRead`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `removeExtraLock`, `removeInvalidBond`, `restoreBackup`, `retryFeedback`, `searchEntities`, `sendFeedback`, `setExtraLock`, `setListingStatus`, `testEmailAlert`, `triggerSync`, `updateBond`, `updateGoal`, `updatePayment`, `updatePrefs` |
@@ -554,6 +554,7 @@ All three hold, so no deprecation window is needed.
   12. 0.12.1 · 2026-12-27 · FEAT-240 names its own operations and FEAT-242 is new: only the dependency table of §4 changes; no criterion and no test case changes; lock record `docs/planning/locks/FEAT-236-v0.12.1.json`.
   13. 0.12.2 · 2026-12-27 · the dependency lines of §4 follow the Watchlist page (FEAT-243 is new); nothing else changed; lock record `docs/planning/locks/FEAT-236-v0.12.2.json`.
   14. 0.12.3 · 2026-12-27 · the dependency lines and the table of §4 follow the final Watchlist page (FEAT-244 to FEAT-250 are new); no criterion and no test case changes; lock record `docs/planning/locks/FEAT-236-v0.12.3.json`.
+  15. 0.12.4 · 2026-12-27 · the list of operations in §4: getLiquidity leaves the line of bond_position, a duplicate key of the contract had put it under Load More (FEAT-044); no criterion and no test case changes; lock record `docs/planning/locks/FEAT-236-v0.12.4.json`.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-242 Edit a fetched value |
-| Spec version | 0.2.1 |
+| Spec version | 0.2.2 |
 | Status | Draft |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | fd22262fd942212c49e785a1e87e6439e5aab0a4d670eaee03f463836fce2745 |
+| Content hash | e0aac6b46d385790858e322c0395d7b015d4346160e264d1440996da31d962c9 |
 
 ## 1. Goal and non-goals
 
@@ -203,7 +203,7 @@ The rules live once in `design/db/coverage/business-rules.csv` and `docs/plannin
 | Table (this feature's CRUD) | Other operations that read or write it |
 |---|---|
 | `bond_instrument` R | `applyLookup`, `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getSyncState`, `getWatchDetail`, `getWatchMonths`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync` |
-| `bond_position` RU | `deleteWatchBond`, `getBondFacts`, `getBondHistory`, `getBonds`, `getDashboard`, `getGoalDetail`, `getGoals`, `getLiquidity`, `getWatchDetail`, `getWatchMonths`, `moveBond`, `searchEntities` |
+| `bond_position` RU | `deleteWatchBond`, `getBondFacts`, `getBondHistory`, `getBonds`, `getDashboard`, `getGoalDetail`, `getGoals`, `getWatchDetail`, `getWatchMonths`, `moveBond`, `searchEntities` |
 | `change_log` C | `deleteWatchBond`, `getBondHistory`, `getWatchDetail`, `moveBond`, `searchEntities` |
 
 | depends on → | FEAT-009 | FEAT-014 | FEAT-020 | FEAT-021 | FEAT-200 | FEAT-237 | FEAT-240 | FEAT-241 | FEAT-242 | FEAT-243 | FEAT-245 | FEAT-246 | FEAT-247 | FEAT-248 | FEAT-249 |
@@ -871,6 +871,7 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
   1. 0.2.0 · 2026-12-27 · built: 6 test cases more (TC-51 to TC-56); the words of the locked page (FE-D-34) for a better own rating; one rule for every bond; two criteria that stood among the open questions by mistake are out.
   2. 0.1.0 · 2026-12-27 · taken out of FEAT-240 0.11.0 without a new decision: 14 requirements, 8 criteria, 15 cross-cutting criteria and 50 test cases, all with new numbers.
   3. 0.2.1 · 2026-12-27 · the dependency lines and the table of §4 follow the final Watchlist page (FEAT-244 to FEAT-250 are new); no criterion and no test case changes.
+  4. 0.2.2 · 2026-12-27 · the list of operations in §4: getLiquidity leaves the line of bond_position, a duplicate key of the contract had put it under Load More (FEAT-044); no criterion and no test case changes.
 
 ### Old and new numbers
 

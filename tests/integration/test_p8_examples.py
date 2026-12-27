@@ -80,7 +80,7 @@ class Rows(Base):
             if table == "market_day":
                 return day
             self.ins("market_day", day)
-            return {"trade_on": day["trade_on"], "isin": f"INE{k:03d}Z07{k:03d}", "bonds_traded": 0, "value_minor": 0, "trade_count": 1}
+            return {"trade_on": day["trade_on"], "isin": f"INE{k:03d}Z07{k:03d}", "bonds_traded": 0, "value_minor": 0, "trades": 1}
         raise KeyError(table)
 
 ENTITIES = [t["name"] for t in ERD["tables"]]
