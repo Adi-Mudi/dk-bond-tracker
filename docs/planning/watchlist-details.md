@@ -5,7 +5,7 @@
 | Features | FEAT-026 [WATCH] rows (Move + Details) · FEAT-034 4-step buried Remove · FEAT-035 Overflow bottom-sheet actions · FEAT-036 Type-ISIN + hold-2s guard · FEAT-037 Guarded note (held never deleted) |
 | Spec version | 0.1.0 · 2026-12-27 · Draft, PROVISIONAL (final signature at step 6.2) |
 | Order | the Developer, 2026-12-27: "All the design is good . lock And complete the watch list." (FE-D-34). One short spec for each feature group |
-| Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design.html` (FE-D-35) counts first; then `watchlist_page_full.html`, `watchlist_add_form_full.html` |
+| Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.1.html` (FE-D-35) counts first; then `watchlist_page_full.html`, `watchlist_add_form_full.html` |
 | Contract | `getWatchDetail`, `updateBond`, `deleteWatchBond` — `contracts/openapi.yaml` |
 | Requirements | WL-D5, WL-F1, WL-F2, WL-F3, WL-F4 · DBC-22, DBC-24, DBC-32, DBC-43 |
 | Drafted by | AI (Claude, helper Builder 2) |

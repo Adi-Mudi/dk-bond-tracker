@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/isin_tag.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
+import 'package:app/features/watchlist/presentation/widgets/card_frame.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_words.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_bond_row.dart';
@@ -220,72 +221,60 @@ class CompanyCard extends StatelessWidget {
       ),
       BondTier.matured => (words.tierMatured, AppColor.slate, AppColor.canvas),
     };
-    final danger = worst.tier == BondTier.danger;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.card),
-      child: CustomPaint(
-        foregroundPainter: danger ? const _RedEdge() : null,
-        child: Container(
-          padding: const EdgeInsets.all(AppSpace.m),
-          decoration: BoxDecoration(
-            color: AppColor.surface,
-            border: Border.all(color: AppColor.hairline),
-            borderRadius: BorderRadius.circular(AppRadius.card),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              MergeSemantics(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: AppSpace.xxs,
+    return CardFrame(
+      danger: worst.tier == BondTier.danger,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MergeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpace.xxs,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: AppSpace.s,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: AppSpace.s,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            worst.company ?? words.companyMissing,
-                            style: AppText.button.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                    Expanded(
+                      child: Text(
+                        worst.company ?? words.companyMissing,
+                        style: AppText.button.copyWith(
+                          fontWeight: FontWeight.w600,
                         ),
-                        TierTag(name, color: color, background: background),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              for (final (isin, rows) in _isins) ...[
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: AppSpace.xs,
-                  children: [
-                    IsinRow(
-                      isin,
-                      onShare: () => onShare(rows.first.id),
-                      shareName: words.shareOf(isin),
-                    ),
-                    if (_note(words, rows) case final note?)
-                      Text(
-                        note,
-                        style: AppText.caption.copyWith(color: AppColor.slate),
                       ),
+                    ),
+                    TierTag(name, color: color, background: background),
                   ],
                 ),
-                for (final (at, bond) in rows.indexed) ...[
-                  if (at > 0) const SizedBox(height: AppSpace.s),
-                  if (bond.missing.isNotEmpty)
-                    _Missing(bond, onFill: () => onFill(bond.id)),
-                  BondRow(bond, onDetails: () => onDetails(bond.id)),
-                ],
               ],
-            ],
+            ),
           ),
-        ),
+          for (final (isin, rows) in _isins) ...[
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpace.xs,
+              children: [
+                IsinRow(
+                  isin,
+                  onShare: () => onShare(rows.first.id),
+                  shareName: words.shareOf(isin),
+                ),
+                if (_note(words, rows) case final note?)
+                  Text(
+                    note,
+                    style: AppText.caption.copyWith(color: AppColor.slate),
+                  ),
+              ],
+            ),
+            for (final (at, bond) in rows.indexed) ...[
+              if (at > 0) const SizedBox(height: AppSpace.s),
+              if (bond.missing.isNotEmpty)
+                _Missing(bond, onFill: () => onFill(bond.id)),
+              BondRow(bond, onDetails: () => onDetails(bond.id)),
+            ],
+          ],
+        ],
       ),
     );
   }
@@ -330,17 +319,4 @@ class _Missing extends StatelessWidget {
       ),
     );
   }
-}
-
-class _RedEdge extends CustomPainter {
-  const _RedEdge();
-
-  @override
-  void paint(Canvas canvas, Size size) => canvas.drawRect(
-    Rect.fromLTWH(0, 0, 5, size.height),
-    Paint()..color = AppColor.error,
-  );
-
-  @override
-  bool shouldRepaint(_RedEdge old) => false;
 }

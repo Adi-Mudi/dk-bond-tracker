@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.23-dev.66+watchlist-page",
+ "version": "0.2.23-dev.67+watchlist-page",
  "date": "2026-12-26",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -961,6 +961,17 @@
    "suggestion": "keep the share as it is and correct the texts",
    "status": "decided",
    "decision": "\"we don't want to mention the NSE, where data came from. But we need to share the exact detail about the particular ISIN\". (1) The share stays as built: every fact of the bond, no website named as its source. (2) Liquidity and volume stay out (FE-D-36). (3) The user guide and the documents no longer say that facts are never passed on. (4) Details in the app still names the website of each fact. The terms of NSE forbid passing its data on; the Developer knows this and decided it all the same.",
+   "decision_by": "Developer, 2026-12-27"
+  },
+  {
+   "id": "FE-D-38",
+   "type": "design",
+   "title": "A clear outline of the company cards",
+   "point": "In the ledger the cards of the companies had a line of 1 dp in a pale grey and 12 dp between them, so it was hard to see where one company ends and the next begins.",
+   "why": "The owner must see at a glance which bonds belong to one company, and which company is in danger.",
+   "suggestion": "a stronger line in every state, a red one in danger, and more space",
+   "status": "decided",
+   "decision": "\"I think design is locked. All good.\" (1) Every company card has a line of 2 dp in #7B8B9C (AppColor.cardLine): Maturing, Watching, Ended and a card without a company name too. (2) A card in Danger has a line of 2 dp in red on all four sides, and the thick red edge on the left stays. (3) 24 dp between two company cards. (4) The grey loading cards have the same line and space, so nothing jumps. (5) Nothing else changes: broker boxes, alerts, counts, words, buttons and sizes. Picture: watchlist_card_outline.html; whole page: watchlist_final_design_v2.1.html.",
    "decision_by": "Developer, 2026-12-27"
   },
   {

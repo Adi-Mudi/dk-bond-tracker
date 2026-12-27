@@ -6,7 +6,7 @@
 | Measure | Done | Total | % | Target |
 |---|---|---|---|---|
 | Requirements with data rows or a no-data reason | 353 | 353 | 100.0 % | 100 % |
-| Acceptance criteria rows (each mapped on its own) | 527 | 527 | 100.0 % | 100 % |
+| Acceptance criteria rows (each mapped on its own) | 528 | 528 | 100.0 % | 100 % |
 | Contract fields mapped forward | 483 | 483 | 100.0 % | 100 % |
 | Columns traced backward | 280 | 280 | 100.0 % | 100 % |
 | Entities with C, R, U, D or a recorded reason | 20 | 20 | 100.0 % | 100 % |
@@ -14,7 +14,7 @@
 | Entities with a history level | 20 | 20 | 100.0 % | 100 % |
 | Open gaps (not closed or waived) | 0 | 22 | — | 0 |
 
-- Acceptance-criteria rows with data: 395; with a recorded no-data reason: 132.
+- Acceptance-criteria rows with data: 396; with a recorded no-data reason: 132.
 - Contract fields: 210 stored · 136 computed · 119 constant / UI state.
 - Backward: every one of the 280 columns is traced to a contract field, a requirement, or tagged technical.
 - Targets met: **YES**.

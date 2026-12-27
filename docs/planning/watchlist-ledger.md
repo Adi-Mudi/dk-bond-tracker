@@ -5,7 +5,7 @@
 | Features | FEAT-006 Rating Mismatch alert card · FEAT-007 Alert actions (Read / Dismiss) · FEAT-022 Company-first merged card · FEAT-023 4-tier status pill · FEAT-024 Header invested + counts · FEAT-038 First-open defaults (LEDGER, zeros) · FEAT-039 Empty state + Add first bond CTA · FEAT-041 Ledger skeleton loading · FEAT-043 Scroll-to-top (TOP button) · FEAT-044 Load More (>100 rows) · FEAT-045 List ordering (4-tier sort) |
 | Spec version | 0.1.0 · 2026-12-27 · Draft, PROVISIONAL (final signature at step 6.2) |
 | Order | the Developer, 2026-12-27: "All the design is good . lock And complete the watch list." (FE-D-34). One short spec for each feature group |
-| Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design.html` (FE-D-35) counts first; then `watchlist_page_full.html`, `watchlist_add_form_full.html` |
+| Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.1.html` (FE-D-35, FE-D-38) counts first; then `watchlist_page_full.html`, `watchlist_add_form_full.html` |
 | Contract | `getBonds`, `getAlerts`, `dismissAlert` — `contracts/openapi.yaml` |
 | Requirements | WL-A3, WL-B1, WL-B2, WL-B3, WL-D1, WL-D2, WL-D5, WL-D9, WL-G1, WL-G2, WL-H1, WL-H3, WL-H4, WL-H5 · DBC-29 |
 | Drafted by | AI (Claude, helper Builder 2) |
@@ -15,6 +15,7 @@ The owner sees every watched bond on one page: one card for each company, the da
 ## Rules
 
 - **Four tags:** Danger, Maturing (90 days before the end), Watching, Ended. A company stands by its worst bond.
+- **The outline (FE-D-38):** a line of 2 dp round every company card, `AppColor.cardLine`; in Danger red on all four sides, with the thick red edge on the left. 24 dp between two company cards. The line takes its width from the inner space, so the card keeps its size.
 - **Order:** Danger, Maturing, then the others; inside a group by name. The engine gives the order; the app does not sort.
 - **The alert card** shows a rating that was lowered. Dismiss takes the card away, not the danger of the bond. For 5 seconds a line offers Undo; only then is the engine told.
 - **Later, with the Portfolio page:** rows of bought bonds (FEAT-025) and the invested amount in the card, the compare card (FEAT-027, 028). "Move to Portfolio" and "Browse NSDL Depository List" read COMING SOON and open nothing.
@@ -39,13 +40,14 @@ The owner sees every watched bond on one page: one card for each company, the da
 | FEAT-022.AC-4 | Given a search or a status, then only fitting rows come, and the counts still count all. |
 | FEAT-022.AC-5 | Given a bond was bought, then it leaves the Watchlist. |
 | FEAT-022.AC-6 | Given watched bonds, then each company has one card with name, tag and number of brokers; the ISIN stands once under the name with its copy and share signs; each row has broker, months left, yield, payout, end date, security and liquidity, with Details and Move to Portfolio. The card is not higher than before (FEAT-244.XC-2). |
+| FEAT-022.AC-7 | Given company cards in every state, also without a company name, then each has the outline of the rules, a card in Danger keeps its thick left edge, 24 dp lie between two of them, and the line has a contrast of at least 3:1 to the page and to the card. |
 | FEAT-022.XC-1 | Given TalkBack, then a button names its bond and broker, every target is at least 48 dp, and the contrast is at least 4.5:1. |
 | FEAT-022.XC-2 | Given 320 dp and letters at 200 percent, then nothing is cut. |
 | FEAT-023.AC-1 | Given a card, then its tag has the word and the colour of its state. |
 | FEAT-024.AC-1 | Given watched bonds and open alerts, then WATCHING and ALERTS count them. |
 | FEAT-038.AC-1 | Given nothing was ever saved, when the Watchlist opens, then the ledger shows with "nothing yet" and "all clear". |
 | FEAT-039.AC-1 | Given an empty list, when "+ Add first bond" is tapped, then the form opens. |
-| FEAT-041.AC-1 | Given the first read runs, then grey cards stand where the bonds will be, and no turning wheel. |
+| FEAT-041.AC-1 | Given the first read runs, then grey cards stand where the bonds will be, with the same line and space as the company cards, and no turning wheel. |
 | FEAT-043.AC-1 | Given more than one screen of cards, when the owner taps TOP at the end, then the first card shows; a short list has no TOP. |
 | FEAT-044.AC-1 | Given 101 bonds, when Load More is tapped, then the last one is added and the button is gone; with 0, 1 or 100 there is none. |
 | FEAT-045.AC-1 | Given the answer of the engine, then the cards stand in its order. |
@@ -99,11 +101,17 @@ Each one runs with every commit. The words are the name of the test.
 | FEAT-022.TC-32 | AC-2 | rows, counts and the next page | app |
 | FEAT-022.TC-33 | XC-1 | TalkBack words, touch and contrast | app |
 | FEAT-022.TC-34 | XC-2 | 320 dp and letters at 200 percent | app |
+| FEAT-022.TC-35 | AC-7 | the line of a card in every state | app |
+| FEAT-022.TC-36 | AC-7 | a dangerous card keeps its thick left edge | app |
+| FEAT-022.TC-37 | AC-7 | the space between two company cards | app |
+| FEAT-022.TC-38 | AC-7 | the line can be seen on page and card | app |
+| FEAT-022.TC-39 | AC-7, XC-2 | 320 dp and letters at 200 percent | app |
 | FEAT-023.TC-1 | AC-1 | the cards of the board | app |
 | FEAT-024.TC-1 | AC-1 | the cards of the board | app |
 | FEAT-038.TC-1 | AC-1 | an empty list | app |
 | FEAT-039.TC-1 | AC-1 | an empty list | app |
 | FEAT-041.TC-1 | AC-1 | grey cards while it loads | app |
+| FEAT-041.TC-2 | AC-1 | the grey cards have the same line and space | app |
 | FEAT-043.TC-1 | AC-1 | 0, 1, 100 and 101 cards | app |
 | FEAT-044.TC-1 | AC-1 | 0, 1, 100 and 101 cards | app |
 | FEAT-045.TC-1 | AC-1 | the order of the engine stays | app |
