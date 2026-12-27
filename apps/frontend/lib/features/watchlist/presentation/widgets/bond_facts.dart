@@ -49,7 +49,7 @@ String? factText(AppLocalizations words, Fact fact, BondFacts facts) =>
       Fact.creditDay =>
         facts.payoutCycle == 'atMaturity'
             ? words.cycleAtMaturity
-            : (facts.creditDay ?? facts.nextInterest?.day)?.toString(),
+            : facts.creditDay?.toString(),
       Fact.secured => switch (facts.secured) {
         true => words.secured,
         false => words.unsecured,
@@ -144,7 +144,7 @@ class _Boxes extends StatelessWidget {
       null => '',
     },
     Fact.company => counted.company ?? '',
-    _ => '${counted.creditDay ?? counted.nextInterest?.day ?? ''}',
+    _ => '${counted.creditDay ?? ''}',
   };
 
   Widget _box(

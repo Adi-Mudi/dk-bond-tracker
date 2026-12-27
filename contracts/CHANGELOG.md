@@ -2,6 +2,10 @@
 
 Contract changes are recorded here per contract-lock.
 
+## 0.7.0 — 2026-12-27 (CR-API-28, not breaking)
+
+CR-API-28 (2026-12-27, a finding of the walk on the phone; FEAT-246, DBC-28, DBC-34): words only. Bond.creditDay is the day of the holding, else the own value, else the one of the websites, and null when none is known. The day of the maturity date no longer stands in for it: the app never invents a fact. The field could be null before, so no field, type, bound, path or error code changed.
+
 ## 0.7.0 — 2026-12-27 (CR-API-27, breaking for a strict reader)
 
 CR-API-27 (2026-12-27, the Developer: decision FE-D-35, the final Watchlist design; FEAT-242, FEAT-246 to FEAT-250): the facts of the final page. New shared types LiquidityGrade and NeededFact, new schemas PayoutPlan and Liquidity. The lookup answer and a watched bond have payoutPlan: months, days and interest payments left and the next interest, one count in the engine. getWatchMonths, which had no code and no page, now answers this count for the values typed in the form instead of a months strip. The lookup answer has earlyEnd (the company may pay back early), paidLast (other lenders get their money first), liquidity (trades on NSE on the latest 30 trading days) and factDays (the day on which the website last said each fact); each row of agencyRatings names its website and that day. New getLiquidity: the same trades for the open box while the engine still reads the day files. getWatchDetail lists the brokers of the ISIN with their expected yield, for Share. A bond has liquidityGrade and missing, the empty boxes of an entry saved earlier. A refusal has the reason detailsMissing and the list missing: createBond and updateBond refuse a bond with an empty box of the groups A, B and C. Marked breaking: required fields were added and the answer of getWatchMonths changed. App and engine ship in one file, so no older reader exists.

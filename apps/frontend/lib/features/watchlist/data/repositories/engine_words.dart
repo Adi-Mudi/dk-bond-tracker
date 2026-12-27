@@ -62,8 +62,6 @@ BondFacts factsOf(IsinLookup answer) => BondFacts(
     for (final one in answer.negativeWatches)
       agencyOf(one.agency, one.agencyName),
   ],
-  nextInterest: dayOf(answer.nextInterestDate),
-  nextInterestEstimated: answer.nextInterestEstimated ?? false,
   older: [
     for (final one in answer.olderFacts ?? const <IsinLookupOlderFactsItem>[])
       one.wire,

@@ -11,8 +11,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'feat009_fetch_test.dart'
-    show FakeEngine, answer, fetchIsin, found, ok, openAddForm;
+    show FakeEngine, answer, fetchIsin, found, noPlan, ok, openAddForm;
 import 'feat009_large_letters_test.dart' show loadFonts;
+import 'feat009_risk_test.dart' show box, inBox;
 import 'feat018_target_fields_test.dart' show type;
 import 'feat021_save_test.dart' show yieldField;
 import 'feat022_ledger_test.dart' show openLedger;
@@ -60,8 +61,8 @@ void main() {
     );
     const once = BondFacts(isin: found, payoutCycle: 'atMaturity');
     expect(emptyBoxes(once, null), isNot(contains(NeededBox.creditDay)));
-    final day = BondFacts(isin: found, nextInterest: DateTime.utc(2027));
-    expect(emptyBoxes(day, null), contains(NeededBox.creditDay));
+    const cycle = BondFacts(isin: found, payoutCycle: 'monthly');
+    expect(emptyBoxes(cycle, null), contains(NeededBox.creditDay));
     const agency = BondFacts(isin: found, rating: 'AA');
     expect(emptyBoxes(agency, null), contains(NeededBox.agency));
     final told = BondFacts(
@@ -238,6 +239,53 @@ void main() {
     expect((frame.border! as Border).top.color, AppColor.error);
     expect((frame.border! as Border).top.width, 2);
   });
+
+  testWidgets(
+    'FEAT246 AC7 TC45 the day of an estimated date is no credit day',
+    (tester) async {
+      final list = FakeWatchlist()
+        ..outcomes = [
+          const DetailsMissing({NeededBox.creditDay}),
+          const Saved('b1'),
+        ];
+      final facts = {
+        ...answer(found),
+        'payoutCycle': 'monthly',
+        'creditDay': null,
+        'nextInterestDate': '2026-12-30',
+        'nextInterestEstimated': true,
+        'payoutPlan': {
+          ...noPlan,
+          'monthsLeft': 21,
+          'nextInterestDate': '2026-12-30',
+          'nextInterestEstimated': true,
+        },
+      };
+      await openAddForm(
+        tester,
+        FakeEngine((_) async => ok(facts)),
+        watchlist: list,
+      );
+      await fetchIsin(tester, found);
+      await tester.pumpAndSettle();
+      expect(find.text('Next interest: 30 Dec 2026 (estimated)'), findsOne);
+      expect(inBox('Interest Credit Day', '30'), findsNothing);
+      await tapOn(tester, save);
+      expect(find.text('1 detail still needed'), findsOne);
+      expect(notes, findsOne);
+      await typeOwn(tester, 'Interest Credit Day', '30');
+      expect(notes, findsNothing);
+      expect(inBox('Interest Credit Day', '30'), findsOne);
+      expect(
+        tester.widget<FactBox>(box('Interest Credit Day')).own,
+        isTrue,
+        reason: 'the typed day counts, also when it is the estimated one',
+      );
+      await tapOn(tester, save);
+      expect(list.saves.last.own.creditDay, 30);
+      expect(find.text('Saved to Watchlist'), findsOne);
+    },
+  );
 
   testWidgets('FEAT246 AC1 TC41 Coupon keeps its height beside Needed', (
     tester,

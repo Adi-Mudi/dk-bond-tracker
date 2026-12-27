@@ -2,7 +2,7 @@
  "id": "db_claude_core_rules_psrs_20261209",
  "kind": "srs_rtm",
  "title": "Core business rules for the database design (db-claude lane) — requirements & RTM",
- "version": "1.11.0-dev.63+watchlist-page",
+ "version": "1.11.0-dev.64+watchlist-page",
  "status": "approved",
  "project": "dk-bond-tracker",
  "lane": "db-claude (worktree 01_excel_dashboard-db-claude, branch db-claude)",
@@ -38,7 +38,7 @@
   "createBond/updateBond accept official facts; the backend ignores client values for official facts (DBC-28) and accepts only fill-once user fields (DBC-24) (L5 C3).",
   "createBond summary allows the same ISIN under a different broker (WL-D6) — v1.1, parked as DBC-H4; MVP blocks via DBC-01 (L5 C4).",
   "moveBond.quantity and createBond.qty are type number — narrow to integer with bond.qty (DBC-33) (L6).",
-  "bond.creditDay is required non-null: the backend returns holding credit day, else the official credit day, else the day of the maturity date (L6).",
+  "bond.creditDay is required non-null: the backend returns holding credit day, else the own value, else the official credit day (L6). Changed 2026-12-27: null when none is known; the day of the maturity date is no credit day (DBC-28).",
   "moveBond.executionDate allows null but the Move form always captures it (WL-E1); the backend rejects null — narrow to non-null at the next revision (L6).",
   "bond.amount is non-null Money: an empty Target Invested is returned as zero Money (L6)."
  ],

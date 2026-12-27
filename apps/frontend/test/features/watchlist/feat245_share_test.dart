@@ -491,6 +491,19 @@ DK Bond Alert app: https://github.com/Adi-Mudi/dk-bond-tracker/releases/latest''
     }
   });
 
+  test('FEAT246 AC7 TC47 no credit day is sent when none is known', () {
+    final facts = BondFacts(
+      isin: 'INE000Y05678',
+      payoutCycle: 'monthly',
+      maturityDate: DateTime.utc(2030, 3, 15),
+    );
+    expect(text(bond(facts: facts)), isNot(contains('Interest Credit Day')));
+    expect(
+      text(bond(facts: facts, own: OwnValues.none.put(Fact.creditDay, 15))),
+      contains('Interest Credit Day: 15 (typed by the sender)'),
+    );
+  });
+
   test('FEAT245 AC3 TC19 every own value is marked', () {
     final typed = <Fact, (Object, String)>{
       Fact.company: ('My Name Ltd', 'My Name Ltd'),

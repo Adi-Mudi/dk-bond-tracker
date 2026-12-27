@@ -646,7 +646,7 @@ RULES = [  # (id, statement, source, enforcement, db object, tests)
  ("C-STATUS", "holding status (Danger with its reason, Maturing, On-going, Matured) at read time", "DBC-29 PF-H3 PF-H4", "service (engine)", "—", "TC-DBC-29 (engine acceptance)"),
  ("C-GOAL", "goal total months, target = monthly × months, saved, health, pace, missed months", "DBC-31 GL-14 GL-15 GL-08 GL-20 GL-21", "service (engine)", "—", "TC-GL-14 TC-GL-15 TC-GL-08 (engine acceptance)"),
  ("C-TOTALS", "dashboard KPIs, matrix totals, ledger sums = sums of stored rows", "DBC-17 PF-P3 DB-R2", "service (engine)", "— (P3 queries Q2/Q4)", "TC-PF-P3 TC-DB-R2 (engine acceptance)"),
- ("C-CREDITDAY", "credit day = holding day else official day else maturity day", "DBC-34", "service (engine)", "—", "TC-DBC-34 (engine acceptance)"),
+ ("C-CREDITDAY", "credit day = holding day else own value else official day; not known without one", "DBC-34", "service (engine)", "—", "TC-DBC-34 (engine acceptance)"),
  ("X-MERGE", "fetch merge: highest-priority source wins per field; every rating sentence of every website SHALL be stored with the bond; change history written", "DBC-28 DBC-41 BR11", "service (engine) + database", "B10/B11 triggers, field_sources", "TC-DBC-41 + test_p2_rules.Reference"),
  ("X-CLEAN", "Only What the Owner Keeps: a bond that nobody holds or watches goes with everything about it, with its last entry or 24 hours after its last Fetch", "DBC-32 DBC-43", "service (engine) + database", "R-KEPT, B11, secure_delete", "TC-DBC-32 + test_p2_rules.Reference"),
  ("X-COPY", "the safety copy of a database update is deleted 30 days later, only beside a healthy database", "DBC-49", "service (engine)", "— (a file, no table)", "TC-DBC-49 (engine acceptance)"),

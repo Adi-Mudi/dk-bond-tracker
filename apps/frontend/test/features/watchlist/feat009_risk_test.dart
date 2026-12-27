@@ -220,7 +220,7 @@ void main() {
         'nextInterestEstimated': true,
       },
     });
-    expect(inBox('Interest Credit Day', '30'), findsOne);
+    expect(inBox('Interest Credit Day', '30'), findsNothing);
     expect(find.text('Next interest: 30 Dec 2026 (estimated)'), findsOne);
   });
 

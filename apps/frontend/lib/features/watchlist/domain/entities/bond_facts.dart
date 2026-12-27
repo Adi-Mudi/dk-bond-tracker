@@ -45,8 +45,6 @@ class BondFacts {
     this.ratingSignals = const [],
     this.ratingHistory = const [],
     this.negativeWatches = const [],
-    this.nextInterest,
-    this.nextInterestEstimated = false,
     this.older = const [],
     this.earlyEnd,
     this.paidLast,
@@ -77,8 +75,6 @@ class BondFacts {
   final List<RatingSignal> ratingSignals;
   final List<AgencyHistory> ratingHistory;
   final List<Agency> negativeWatches;
-  final DateTime? nextInterest;
-  final bool nextInterestEstimated;
 
   /// Names of the shown facts that come from an earlier Fetch, in form order.
   final List<String> older;

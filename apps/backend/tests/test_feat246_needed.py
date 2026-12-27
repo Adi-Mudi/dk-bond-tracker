@@ -129,6 +129,30 @@ def test_FEAT246_AC5_TC8_a_bond_saved_before_stays_and_says_what_is_missing(engi
     assert engine.remove(bond["id"]).status_code == 204
 
 
+def test_FEAT246_AC7_TC42_the_day_of_the_end_date_is_no_credit_day(engine):
+    bond = incomplete(engine)
+    shown = [engine.bonds().json["items"][0], engine.detail(bond["id"]).json["bond"]]
+    assert [(one["maturityDate"], one["creditDay"]) for one in shown] == [("2032-01-19", None)] * 2
+    plan = shown[1]["payoutPlan"]
+    assert (plan["nextInterestDate"], plan["nextInterestEstimated"]) == ("2027-01-19", True)
+    typed = engine.change(bond["id"], expectedYieldPercent=9, ownValues=NO_OWN | {"creditDay": 19}).json
+    assert (typed["creditDay"], typed["fieldSources"]["creditDay"], typed["missing"]) == (19, "user", [])
+
+
+def test_FEAT246_AC7_TC43_save_asks_for_the_day_that_no_website_names(engine):
+    found = engine.fetch(whole_bond("nsdl", GOOD, credit_day=None)).json
+    assert (found["creditDay"], found["nextInterestDate"], found["nextInterestEstimated"]) == (None, "2027-01-19", True)
+    assert missing(engine.save()) == ["creditDay"]
+    body = engine.save(ownValues=NO_OWN | {"creditDay": 19}).json
+    assert (body["creditDay"], body["fieldSources"]["creditDay"], body["missing"]) == (19, "user", [])
+
+
+def test_FEAT246_AC7_TC44_a_bond_that_pays_at_maturity_needs_no_day(engine):
+    engine.fetch(whole_bond("nsdl", GOOD, payout_cycle="atMaturity", credit_day=None))
+    body = engine.save().json
+    assert (body["creditDay"], body["missing"]) == (None, [])
+
+
 def test_FEAT246_AC5_TC9_a_second_broker_of_an_incomplete_bond_needs_all_boxes(engine):
     incomplete(engine)
     assert missing(engine.save(broker="Wint")) == ["creditDay"]

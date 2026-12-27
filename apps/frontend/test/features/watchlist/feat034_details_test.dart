@@ -132,6 +132,28 @@ void main() {
     expect(find.byType(Ledger), findsOne);
   });
 
+  testWidgets('FEAT246 AC7 TC46 Details shows a dash for an unknown day', (
+    tester,
+  ) async {
+    list.stored = {
+      'b1': SavedBond(
+        id: 'b1',
+        site: BondFacts(
+          isin: facts.isin,
+          payoutCycle: 'monthly',
+          maturityDate: DateTime.utc(2030, 3, 15),
+        ),
+      ),
+    };
+    await openDetails(tester);
+    final day = find.ancestor(
+      of: find.text('Interest Credit Day'),
+      matching: find.byType(Row),
+    );
+    expect(find.descendant(of: day.first, matching: find.text('—')), findsOne);
+    expect(find.text('15'), findsNothing);
+  });
+
   testWidgets('FEAT026 AC2 TC36 Details shows the asset cover', (tester) async {
     for (final (cover, text, color) in const [
       (AssetCover(percent: 110), '110% covered', AppColor.success),

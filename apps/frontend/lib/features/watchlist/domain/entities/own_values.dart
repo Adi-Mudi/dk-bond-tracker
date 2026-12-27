@@ -75,8 +75,6 @@ class OwnValues {
       ratingSignals: site.ratingSignals,
       ratingHistory: site.ratingHistory,
       negativeWatches: site.negativeWatches,
-      nextInterest: _movesInterest ? null : site.nextInterest,
-      nextInterestEstimated: site.nextInterestEstimated,
       older: site.older,
       earlyEnd: site.earlyEnd,
       paidLast: site.paidLast,

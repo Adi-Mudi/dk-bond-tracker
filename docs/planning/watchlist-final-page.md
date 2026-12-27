@@ -16,6 +16,7 @@ The owner sees on one page what a bond is, how long it binds the money, how easi
 
 - **Order at Save:** a wrong field, then the refusals (ended, watched, bought), then the empty boxes, then the wait of 15 or 30 seconds, then saved. "Save changes" checks the empty boxes and the company of a changed name (FEAT-011 AC-9), and has no wait; an ended bond can still be changed, as the contract says.
 - **What counts as full:** Unrated, with None as its agency; "No end date"; the credit day of a bond that pays at maturity; a coupon of 0. A rating that no website tells, or that all withdrew, counts as "Not known" when a website knows the bond; the wait of 30 seconds stands before its Save. The asset cover may stay not known. Liquidity is never needed.
+- **No guess of the credit day:** Interest Credit Day is the owner's value or the one of a website (DBC-34). Without one it is a missing fact like every other: empty in the form, a dash in Details, left out in Share. Only the next interest date may be worked out, and it says "(estimated)". DBC-28, as changed on 2026-12-26, replaces the part of FE-S-33 that showed the day of that date.
 - **What is shared:** the facts, the risk signs, and every broker with its yield, the best first. Never Target Invested, Planned Quantity, Source Note, liquidity or volume, and no website is named as the source of a fact (FE-D-37). A rating agency stands with its rating, and a broker stands because the owner typed it. Liquidity and volume differ from chapter 7 of the board, by order of the Developer (FE-D-36).
 - **The trading days of NSE:** 30 files for the first time, later one for each new day. One file at a time, 10 seconds between two files, 60 seconds after every 10. The time of the last file is kept when the app is closed: the first file after a new start waits until 60 seconds after it, and the box says that NSE is read. The numbers stand in `source.json` of the NSE engine. When NSE refuses, the reading stops and tries no way around it.
 - **Nothing automatic:** only a tap on Fetch or Sync starts or goes on with a reading, and it ends when the app is closed. Auto-fetch in Settings stays COMING SOON.
@@ -49,6 +50,7 @@ The owner sees on one page what a bond is, how long it binds the money, how easi
 | FEAT-246.AC-4 | Given a saved bond, when "Save changes" is tapped, then the same check runs, without a wait. |
 | FEAT-246.AC-5 | Given a bond saved before with empty boxes, then it stays, an orange line names them, and "Fill in" opens its form; another broker of it needs all boxes. |
 | FEAT-246.AC-6 | Given a full bond, when a Sync brings less, then no box gets empty. |
+| FEAT-246.AC-7 | Given a bond that pays in a cycle and no credit day from a website or the owner, then the form, the card, Details and Share show none, Save asks for it, and a typed day counts even when it equals the day of the estimated next interest; a bond saved before keeps its orange line; "At maturity" is full. |
 | FEAT-246.XC-1 | Given no website knows the bond, then all twelve boxes can be typed, and the bond is saved. |
 | FEAT-246.XC-2 | Given TalkBack, then each empty box is read with "Needed", and the contrast is at least 4.5:1. |
 | FEAT-246.XC-3 | Given 320 dp and letters at 125 or 200 percent, then nothing is cut. |
@@ -152,6 +154,12 @@ Each one runs with every commit. The words are the name of the test. No test cal
 | FEAT-246.TC-40 | XC-3 | 320 dp and letters at 125 percent | app |
 | FEAT-246.TC-41 | AC-1 | Coupon keeps its height beside Needed | app |
 | FEAT-246.TC-41 | AC-1 | a value the app does not know is an empty box | app |
+| FEAT-246.TC-42 | AC-7 | the day of the end date is no credit day on card and Details | engine |
+| FEAT-246.TC-43 | AC-7 | Save asks for the day that no website names | engine |
+| FEAT-246.TC-44 | AC-7 | a bond that pays at maturity needs no day | engine |
+| FEAT-246.TC-45 | AC-7 | an empty box beside an estimated date; the same day typed counts | app |
+| FEAT-246.TC-46 | AC-7 | Details shows a dash | app |
+| FEAT-246.TC-47 | AC-7 | Share leaves it out; a typed day is marked | app |
 | FEAT-247.TC-1 | AC-1 | whole months also at the end of a month | engine |
 | FEAT-247.TC-2 | AC-1 | every day of four years counts down by at most one | engine |
 | FEAT-247.TC-3 | AC-1 | orange from 90 days | engine |

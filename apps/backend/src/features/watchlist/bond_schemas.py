@@ -62,7 +62,7 @@ def bond_body(one: Watched) -> dict[str, Any]:
         "issuerType": values["issuer_type"],
         "secured": None if secured is None else bool(secured),
         "listingStatus": values["listing_status"] or "unknown",
-        "creditDay": credit_day(values, ending),
+        "creditDay": None if values["payout_cycle"] == "atMaturity" else values["credit_day"],
         "startDate": values["start_on"],
         "endDate": values["maturity_on"],
         "maturityDate": values["maturity_on"],
@@ -102,12 +102,6 @@ def rating_body(one: Watched) -> dict[str, Any]:
         "agencyName": found.name if found else None,
         "unrated": answer.unrated if answer else None,
     }
-
-
-def credit_day(values: Any, ending: dt.date | None) -> int | None:
-    if values["payout_cycle"] == "atMaturity":
-        return None
-    return values["credit_day"] or (ending.day if ending else None)
 
 
 def months_between(start: str | None, ending: dt.date | None) -> int | None:

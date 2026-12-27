@@ -69,7 +69,7 @@ Object? siteValue(Fact fact, BondFacts site) => switch (fact) {
         : site.noEndDate
         ? (day: null)
         : null,
-  Fact.creditDay => site.creditDay ?? site.nextInterest?.day,
+  Fact.creditDay => site.creditDay,
   Fact.secured => site.secured,
 };
 
