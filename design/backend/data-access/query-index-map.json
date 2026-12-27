@@ -421,7 +421,7 @@
       "id": "R34",
       "repository_method": "market_trade.of_bond",
       "used_by": "getLiquidity, lookupIsin, getBonds, getWatchDetail",
-      "sql": "SELECT t.trade_on, t.bonds_traded, t.value_minor, t.trade_count, t.last_price_minor FROM market_day d JOIN market_trade t ON t.trade_on = d.trade_on AND t.isin = :i WHERE d.trade_on BETWEEN :a AND :b ORDER BY d.trade_on DESC",
+      "sql": "SELECT t.trade_on, t.bonds_traded, t.value_minor, t.trades, t.last_price_minor FROM market_day d JOIN market_trade t ON t.trade_on = d.trade_on AND t.isin = :i WHERE d.trade_on BETWEEN :a AND :b ORDER BY d.trade_on DESC",
       "plan": "SEARCH d USING COVERING INDEX sqlite_autoindex_market_day_1 (trade_on>? AND trade_on<?) | SEARCH t USING INDEX sqlite_autoindex_market_trade_1 (trade_on=? AND isin=?)",
       "indexes": [
         "sqlite_autoindex_market_day_1",

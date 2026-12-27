@@ -188,6 +188,7 @@ class WatchlistService:
             facts = saved.read(conn, old.isin)
             website = of_website(facts.answer if facts else None)
             own = wanted_own(body, facts, old.own)
+            self._refuse_new_name(conn, old, own)
             refuse_missing(facts, own, plan.get("offered_yield_percent", old.values["offered_yield_percent"]))
             repository.change_plan(conn, old, plan, now_ms)
             if "ownValues" in body:
@@ -231,6 +232,17 @@ class WatchlistService:
 
     def _watched(self, conn: Connection, one: Entry) -> Watched:
         return worked_out(one, saved.read(conn, one.isin), self._market.of_bond(conn, one.isin))
+
+    def _refuse_new_name(self, conn: Connection, old: Entry, own: Own) -> None:
+        """A changed own name counts when no website gave one; who was of the company before the change stays (DBC-03)."""
+        before, name = (rules.name_key(values.get("company_name")) for values in (old.own, own))
+        if name in ("", before) or repository.company_of(conn, old.isin)[1]:
+            return
+        if repository.names_left_out(conn, old.company_key):
+            return
+        was = Active(old.row, old.isin, old.company_key, before, None, None, "", watching=True)
+        others = [one for one in repository.active(conn) if one.isin != old.isin and not one.is_of_company(was)]
+        self._refuse_company(replace(was, name=name), None, others)
 
     def _refuse_company(self, new: Active, broker: str | None, active: Sequence[Active]) -> None:
         wish = replace(new, broker=broker, broker_key=broker_key(broker))

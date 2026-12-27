@@ -36,6 +36,9 @@
 | Monthly Payment | monthly_payment | monthly_payment |
 | Change Log | change_log | change_log |
 | Alert | alert | alert |
+| Instrument Rating | instrument_rating | instrument_rating |
+| Market Day | market_day | market_day |
+| Market Trade | market_trade | market_trade |
 | (Bond Instrument ⟷ Data Source, many-to-many) | source_snapshot (junction) | source_snapshot |
 | — (system, added at the logical level, L2) | fetch_run, job_run, app_settings, feedback_outbox, update_check | same names |
 

@@ -151,6 +151,7 @@ Verbs read both ways: child *verb* parent / parent *verb* child.
 | R11 | Bond Instrument | is issued by / issues | Issuer Company | many : 1 | Yes (issuer code is part of the ISIN) |
 | R12 | Instrument Rating | rates / is rated by | Bond Instrument | many : 1 | Yes (CR-031) |
 | R13 | Instrument Rating | is said by / says | Data Source | many : 1 | No (a rating of the old app names no website) |
+| R14 | Market Trade | belongs to / holds | Market Day | many : 1 | Yes (FEAT-248) |
 | M:N | Bond Instrument | is supplied by / supplies | Data Source | many : many | note only; Logical resolves as Source Snapshot |
 
 ## 5. Business rules
@@ -272,6 +273,7 @@ exactly that resource; its two subtypes carry the phase-specific facts. The sign
 | A · Bond reference | The public facts about bonds and their issuers, and where they came from. Written only by the fetch, read-only to the owner. |
 | B · Investor positions | The owner's own decisions and money: what is watched, bought and received, and the goals it serves. |
 | C · Notifications | The events the app tells the owner about. |
+| D · Market days | How often each bond was traded on NSE in the latest trading days. It names any bond of the exchange, so it says nothing about the owner's bonds. |
 
 ### 12.2 Entity definitions (S6-6.8, 1.3, 1.15, 4.5)
 Owner of every entity: **Developer (data owner)**. Kind: **main** = stands alone; **junction** = resolves a many-to-many; **lookup** = small reference list.
@@ -290,6 +292,8 @@ Owner of every entity: **Developer (data owner)**. Kind: **main** = stands alone
 | Monthly Payment | This stores one payout of one holding for one month. | main · transaction | one per holding and month | scheduled → recorded | DBC-16, DBC-25, DBC-40 |
 | Change Log | This stores one action on a position. | main · history | one per action | — (append-only) | DBC-24 |
 | Alert | This stores one event the app tells the owner about. | main · transaction | one per raised event | raised → read → dismissed | DBC-30, DBC-36 |
+| Market Day | This stores one weekday that NSE was asked for. | main · history | one per weekday asked | read or no file; the latest 30 trading days are kept | FEAT-248, DBC-14 |
+| Market Trade | This stores how often one bond was traded on one day. | main · history | one per day and ISIN | — (never edited; goes with its day) | FEAT-248, DBC-32 |
 | (Bond Instrument × Data Source) | This stores what one website reported for one bond (resolved in Logical as Source Snapshot). | junction · transaction | one per fetch, bond and website | — (kept 1 day) | DBC-13, DBC-14 |
 
 ### 12.3 Relationship detail (S6-2.2, 2.3, 2.9, 2.11, 2.16, 6.9)
@@ -310,6 +314,7 @@ Notation (min..max) is written at each end: how many of the other side one row o
 | R11 | Each Bond Instrument must be issued by exactly one Issuer Company. | Each Issuer Company may issue many Bond Instruments. | 0..N | 1..1 | no (from the ISIN) | DBC-03 |
 | R12 | Each Instrument Rating must rate exactly one Bond Instrument. | Each Bond Instrument may be rated by many Instrument Ratings. | 0..N | 1..1 | no | DBC-41 |
 | R13 | Each Instrument Rating may be said by one Data Source. | Each Data Source may say many Instrument Ratings. | 0..N | 0..1 | yes (the website that said it) | DBC-41 |
+| R14 | Each Market Trade must belong to exactly one Market Day. | Each Market Day may hold many Market Trades. | 0..N | 1..1 | no (goes with its day) | FEAT-248 |
 | M:N | Each Bond Instrument may be supplied by many Data Sources. | Each Data Source may supply many Bond Instruments. | 0..N | 0..N | yes (per fetch, 1 day) | DBC-13 |
 
 ### 12.4 Fan-trap and chasm-trap checks (S6-2.12, 2.13)

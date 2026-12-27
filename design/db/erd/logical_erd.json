@@ -1,6 +1,6 @@
 {
   "title": "DK Bond Tracker · logical · v0.10.0 · 2026-12-26",
-  "version": "0.10.0-dev.2+watchlist-page",
+  "version": "0.10.0-dev.3+watchlist-page",
   "date": "2026-12-26",
   "database": "generic",
   "tables": [
@@ -619,7 +619,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "domain: rate — asset cover of the pledged assets in percent, 10 to 1,000; only when secured (FEAT-240, FE-D-27)"
+          "comment": "domain: decimal — asset cover of the pledged assets in percent, 10 to 1,000; only when secured (FEAT-240, FE-D-27)"
         },
         {
           "id": "gSLIQ-NUIu0athRJ6Jf32",
@@ -645,7 +645,7 @@
           "default": "",
           "check": "",
           "comment": "domain: text — the website's text about the pledged assets, plain text; only when secured (FEAT-240, FE-D-26)",
-          "size": 255
+          "size": 1000
         },
         {
           "id": "GE9USbwvbmihuTPboLA_C",
@@ -2010,7 +2010,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "domain: name — raw name of an agency without a code (FEAT-006)",
+          "comment": "domain: text — raw name of an agency without a code (FEAT-006)",
           "size": 100
         },
         {
@@ -2049,7 +2049,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "domain: day — day of the change; empty = no website named it (FEAT-006)"
+          "comment": "domain: date — day of the change; empty = no website named it (FEAT-006)"
         },
         {
           "id": "hotD1dfUpRu24Lp2XQIpB",
@@ -2410,7 +2410,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "domain: rate — asset cover of the pledged assets in percent, 10 to 1,000; only when secured (FEAT-240, FE-D-27)"
+          "comment": "domain: decimal — asset cover of the pledged assets in percent, 10 to 1,000; only when secured (FEAT-240, FE-D-27)"
         },
         {
           "id": "WDBuC7JuJVMC4tKDXMpfl",
@@ -2436,7 +2436,7 @@
           "default": "",
           "check": "",
           "comment": "domain: text — the website's text about the pledged assets, plain text; only when secured (FEAT-240, FE-D-26)",
-          "size": 255
+          "size": 1000
         },
         {
           "id": "VfpwMiof4JzeYwW2GoNyP",
@@ -3708,7 +3708,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "domain: day — weekday that NSE was asked for (FEAT-248)"
+          "comment": "domain: date — weekday that NSE was asked for (FEAT-248)"
         },
         {
           "id": "z1tJa8E3rrQIa0prp8R0M",
@@ -3738,7 +3738,15 @@
       ],
       "comment": "entity: Market Day",
       "indices": [],
-      "color": "#5b5b7a"
+      "color": "#5b5b7a",
+      "uniqueConstraints": [
+        {
+          "name": "uq_market_day_1",
+          "fields": [
+            "trade_on"
+          ]
+        }
+      ]
     },
     {
       "id": "np8cOF5SJWRYKTDaVkURm",
@@ -3757,7 +3765,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "domain: day — links to market_day (FEAT-248)"
+          "comment": "domain: date — links to market_day (FEAT-248)"
         },
         {
           "id": "U6leZyOifdD3STNwdxcBi",
@@ -3794,11 +3802,11 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "domain: money — value of all trades of the day (FEAT-248)"
+          "comment": "domain: amount — value of all trades of the day (FEAT-248)"
         },
         {
           "id": "A29KkA8LrO57iLYprRX-6",
-          "name": "trade_count",
+          "name": "trades",
           "type": "INT",
           "primary": false,
           "unique": false,
@@ -3818,12 +3826,21 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "domain: money — price of the last trade; empty = the file names none (FEAT-248)"
+          "comment": "domain: amount — price of the last trade; empty = the file names none (FEAT-248)"
         }
       ],
       "comment": "entity: Market Trade",
       "indices": [],
-      "color": "#5b5b7a"
+      "color": "#5b5b7a",
+      "uniqueConstraints": [
+        {
+          "name": "uq_market_trade_1",
+          "fields": [
+            "trade_on",
+            "isin"
+          ]
+        }
+      ]
     }
   ],
   "relationships": [

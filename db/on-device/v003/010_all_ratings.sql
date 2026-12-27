@@ -279,8 +279,8 @@ CREATE TABLE market_trade (
     CONSTRAINT ck_market_trade_bonds_traded CHECK (bonds_traded >= 0),
   value_minor INTEGER NOT NULL
     CONSTRAINT ck_market_trade_value_minor CHECK (value_minor >= 0),
-  trade_count INTEGER NOT NULL
-    CONSTRAINT ck_market_trade_trade_count CHECK (trade_count >= 0 AND (trade_count > 0 OR bonds_traded > 0)),
+  trades INTEGER NOT NULL
+    CONSTRAINT ck_market_trade_trades CHECK (trades >= 0 AND (trades > 0 OR bonds_traded > 0)),
   last_price_minor INTEGER
     CONSTRAINT ck_market_trade_last_price_minor CHECK (last_price_minor > 0),
   CONSTRAINT pk_market_trade PRIMARY KEY (trade_on, isin),

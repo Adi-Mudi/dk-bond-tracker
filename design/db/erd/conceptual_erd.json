@@ -1,6 +1,6 @@
 {
   "title": "DK Bond Tracker · conceptual · v0.3.0 · 2026-12-26",
-  "version": "0.3.0-dev.1+rating-of-every-agency",
+  "version": "0.3.0-dev.2+rating-of-every-agency",
   "date": "2026-12-26",
   "database": "generic",
   "tables": [
@@ -436,6 +436,66 @@
       "comment": "",
       "indices": [],
       "color": "#175e7a"
+    },
+    {
+      "id": "T0050cdm2",
+      "name": "Market Day",
+      "x": 1100,
+      "y": 560,
+      "locked": false,
+      "fields": [
+        {
+          "id": "F0051cdm2",
+          "name": "market day identity — one per weekday asked",
+          "type": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "",
+      "indices": [],
+      "color": "#5b5b7a"
+    },
+    {
+      "id": "T0052cdm2",
+      "name": "Market Trade",
+      "x": 1100,
+      "y": 760,
+      "locked": false,
+      "fields": [
+        {
+          "id": "F0053cdm2",
+          "name": "market trade identity — one per day and ISIN",
+          "type": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "F0054cdm2",
+          "name": "belongs to market day",
+          "type": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "",
+      "indices": [],
+      "color": "#5b5b7a"
     }
   ],
   "relationships": [
@@ -607,6 +667,19 @@
       "deleteConstraint": "No action",
       "startParticipation": "optional",
       "endParticipation": "optional"
+    },
+    {
+      "id": "R0055cdm2",
+      "name": "belongs to / holds",
+      "startTableId": "T0052cdm2",
+      "startFieldId": "F0054cdm2",
+      "endTableId": "T0050cdm2",
+      "endFieldId": "F0051cdm2",
+      "cardinality": "many_to_one",
+      "startParticipation": "mandatory",
+      "endParticipation": "optional",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
     }
   ],
   "areas": [
@@ -639,6 +712,16 @@
       "height": 480,
       "color": "#7a5a17",
       "locked": false
+    },
+    {
+      "id": 3,
+      "name": "D · Market days (read from NSE, any bond)",
+      "x": 1070,
+      "y": 520,
+      "width": 340,
+      "height": 480,
+      "color": "#5b5b7a",
+      "locked": false
     }
   ],
   "subjectAreas": [
@@ -670,6 +753,16 @@
       "width": 340,
       "height": 480,
       "color": "#7a5a17",
+      "locked": false
+    },
+    {
+      "id": 3,
+      "name": "D · Market days (read from NSE, any bond)",
+      "x": 1070,
+      "y": 520,
+      "width": 340,
+      "height": 480,
+      "color": "#5b5b7a",
       "locked": false
     }
   ],

@@ -108,7 +108,7 @@ Q = [
  ("R33", "market_day.known_days", "getLiquidity, getBonds, the reading of the trading days",
   "SELECT trade_on, day_outcome, read_at FROM market_day", {}, "about 35 rows, all of them needed: scan"),
  ("R34", "market_trade.of_bond", "getLiquidity, lookupIsin, getBonds, getWatchDetail",
-  "SELECT t.trade_on, t.bonds_traded, t.value_minor, t.trade_count, t.last_price_minor FROM market_day d JOIN market_trade t ON t.trade_on = d.trade_on AND t.isin = :i WHERE d.trade_on BETWEEN :a AND :b ORDER BY d.trade_on DESC",
+  "SELECT t.trade_on, t.bonds_traded, t.value_minor, t.trades, t.last_price_minor FROM market_day d JOIN market_trade t ON t.trade_on = d.trade_on AND t.isin = :i WHERE d.trade_on BETWEEN :a AND :b ORDER BY d.trade_on DESC",
   {"i": "INE000A07018", "a": "2026-11-01", "b": "2026-12-18"}, ""),
  ("R35", "market_day.drop_before", "the reading of the trading days", "DELETE FROM market_day WHERE trade_on < :on", {"on": "2026-11-01"}, ""),
 ]

@@ -374,6 +374,41 @@ void main() {
     expect(find.text('Bond facts'), findsOne);
   });
 
+  testWidgets('FEAT011 AC9 TC34 Save changes shows the refusals of the '
+      'company', (tester) async {
+    await openDetails(tester);
+    await tapOn(tester, dots);
+    await tapOn(tester, find.text('Edit target'));
+    final button = find.text('Save changes');
+    const bought =
+        'You already own a bond of this company. '
+        'Your core rule: one company, one bond.';
+    for (final (outcome, title, help) in [
+      (
+        const CompanyWatched(
+          isin: 'INE000X01234',
+          company: 'Example Finance Limited',
+        ),
+        'You already watch another bond of this company',
+        'Example Finance Limited. '
+            'Remove it first, or add a bond of another company.',
+      ),
+      (const CompanyBought(), bought, null),
+    ]) {
+      list.outcomes = [outcome];
+      await tapOn(tester, button);
+      expect(find.text(title), findsOne);
+      if (help != null) expect(find.text(help), findsOne);
+      expect(
+        tester.getRect(find.text(title)).bottom,
+        lessThan(tester.getRect(button).top),
+      );
+      expect(find.text('Bond facts'), findsNothing, reason: 'still the form');
+    }
+    await type(tester, quantity, '2');
+    expect(find.text(bought), findsNothing);
+  });
+
   testWidgets('FEAT035 AC2 TC3 a bond that ended or is risky can be changed', (
     tester,
   ) async {

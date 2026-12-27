@@ -3,6 +3,7 @@
 import datetime as dt
 import json
 import random
+import sys
 import time
 from dataclasses import replace
 
@@ -138,6 +139,18 @@ def test_FEAT240_XC25_TC84_the_same_answers_twice_and_a_late_repeat_bring_nothin
     ]
 
 
+@pytest.fixture
+def uncounted():
+    """The 20 ms are the limit of the program: a coverage run counts each line and would be measured with it."""
+    counting = sys.gettrace()
+    sys.settrace(None)
+    try:
+        yield
+    finally:
+        sys.settrace(counting)
+
+
+@pytest.mark.usefixtures("uncounted")
 def test_FEAT240_XC25_TC85_two_hundred_sentences_take_no_time():
     grades = ["AAA", "AA+", "AA", "AA-", "A+"]
     rows = [

@@ -22,7 +22,7 @@ def keep_day(conn: sqlite3.Connection, on: dt.date, trades: Mapping[str, Trade],
         "INSERT INTO market_day (trade_on, day_outcome, read_at) VALUES (?, 'read', ?)", (on.isoformat(), now_ms)
     )
     conn.executemany(
-        "INSERT INTO market_trade (trade_on, isin, bonds_traded, value_minor, trade_count, last_price_minor)"
+        "INSERT INTO market_trade (trade_on, isin, bonds_traded, value_minor, trades, last_price_minor)"
         " VALUES (?, ?, ?, ?, ?, ?)",
         [
             (on.isoformat(), isin, one.bonds, one.value_minor, one.count, one.price_minor)
@@ -48,7 +48,7 @@ def trades_of(conn: sqlite3.Connection, isin: str, days: Sequence[dt.date]) -> t
     if not days:
         return ()
     rows = conn.execute(
-        "SELECT t.trade_on, t.bonds_traded, t.value_minor, t.trade_count, t.last_price_minor FROM market_day d"
+        "SELECT t.trade_on, t.bonds_traded, t.value_minor, t.trades, t.last_price_minor FROM market_day d"
         " JOIN market_trade t ON t.trade_on = d.trade_on AND t.isin = ?"
         " WHERE d.trade_on BETWEEN ? AND ? ORDER BY d.trade_on DESC",
         (isin, days[-1].isoformat(), days[0].isoformat()),

@@ -1,6 +1,6 @@
 {
   "title": "DK Bond Tracker · physical · v0.10.0 · 2026-12-26",
-  "version": "0.10.0-dev.2+watchlist-page",
+  "version": "0.10.0-dev.3+watchlist-page",
   "date": "2026-12-26",
   "database": "sqlite",
   "tables": [
@@ -616,7 +616,7 @@
           "increment": false,
           "default": "",
           "check": "cover_percent IS NULL OR (cover_percent BETWEEN 100000 AND 10000000 AND is_secured IS 1)",
-          "comment": "domain: rate — asset cover of the pledged assets in percent, 10 to 1,000; only when secured (FEAT-240, FE-D-27) · SQLite INTEGER percent x 10,000"
+          "comment": "domain: decimal — asset cover of the pledged assets in percent, 10 to 1,000; only when secured (FEAT-240, FE-D-27) · SQLite INTEGER percent x 10,000"
         },
         {
           "id": "mS2MOrhI3nq_-t9AJbEea",
@@ -2016,7 +2016,7 @@
           "increment": false,
           "default": "",
           "check": "length(trim(agency_name)) > 0 AND length(agency_name) <= 100 AND (agency_name IS NULL OR rating_agency IS 'other')",
-          "comment": "domain: name — raw name of an agency without a code (FEAT-006)",
+          "comment": "domain: text — raw name of an agency without a code (FEAT-006)",
           "size": 65535
         },
         {
@@ -2055,7 +2055,7 @@
           "increment": false,
           "default": "",
           "check": "changed_on IS date(changed_on) AND (changed_on IS NULL OR rating_agency IS NOT NULL)",
-          "comment": "domain: day — day of the change; empty = no website named it (FEAT-006) · SQLite TEXT YYYY-MM-DD",
+          "comment": "domain: date — day of the change; empty = no website named it (FEAT-006) · SQLite TEXT YYYY-MM-DD",
           "size": 65535
         },
         {
@@ -2410,7 +2410,7 @@
           "increment": false,
           "default": "",
           "check": "cover_percent IS NULL OR (cover_percent BETWEEN 100000 AND 10000000 AND is_secured IS 1)",
-          "comment": "domain: rate — asset cover of the pledged assets in percent, 10 to 1,000; only when secured (FEAT-240, FE-D-27) · SQLite INTEGER percent x 10,000"
+          "comment": "domain: decimal — asset cover of the pledged assets in percent, 10 to 1,000; only when secured (FEAT-240, FE-D-27) · SQLite INTEGER percent x 10,000"
         },
         {
           "id": "TIg4bHHlVtntJvc_SQuey",
@@ -3683,7 +3683,7 @@
           "increment": false,
           "default": "",
           "check": "trade_on IS date(trade_on)",
-          "comment": "domain: day — weekday that NSE was asked for (FEAT-248) · SQLite TEXT YYYY-MM-DD"
+          "comment": "domain: date — weekday that NSE was asked for (FEAT-248) · SQLite TEXT YYYY-MM-DD"
         },
         {
           "id": "204nw62vsd1iPXT-KIFDu",
@@ -3732,7 +3732,7 @@
           "increment": false,
           "default": "",
           "check": "trade_on IS date(trade_on)",
-          "comment": "domain: day — links to market_day (FEAT-248) · SQLite TEXT YYYY-MM-DD"
+          "comment": "domain: date — links to market_day (FEAT-248) · SQLite TEXT YYYY-MM-DD"
         },
         {
           "id": "FsWrRsM5x7N0dHdjwD0tW",
@@ -3768,18 +3768,18 @@
           "increment": false,
           "default": "",
           "check": "value_minor >= 0",
-          "comment": "domain: money — value of all trades of the day (FEAT-248) · SQLite INTEGER paise"
+          "comment": "domain: amount — value of all trades of the day (FEAT-248) · SQLite INTEGER paise"
         },
         {
           "id": "MNbP6WgGgqj_ZPdgbJgyO",
-          "name": "trade_count",
+          "name": "trades",
           "type": "INTEGER",
           "primary": false,
           "unique": false,
           "notNull": true,
           "increment": false,
           "default": "",
-          "check": "trade_count >= 0 AND (trade_count > 0 OR bonds_traded > 0)",
+          "check": "trades >= 0 AND (trades > 0 OR bonds_traded > 0)",
           "comment": "domain: count — trades of the day (FEAT-248)"
         },
         {
@@ -3792,7 +3792,7 @@
           "increment": false,
           "default": "",
           "check": "last_price_minor > 0",
-          "comment": "domain: money — price of the last trade; empty = the file names none (FEAT-248) · SQLite INTEGER paise"
+          "comment": "domain: amount — price of the last trade; empty = the file names none (FEAT-248) · SQLite INTEGER paise"
         }
       ],
       "comment": "entity: Market Trade",

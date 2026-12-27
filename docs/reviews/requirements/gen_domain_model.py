@@ -39,7 +39,7 @@ REL = {
     ("source_snapshot", "data_source"): ("M:N", "A Source Snapshot is what one Data Source reported for one Bond Instrument in one fetch (resolves the many-to-many).", "0..N : 1..1"),
     ("source_snapshot", "bond_instrument"): ("M:N", "(the other side of the same many-to-many)", "0..N : 1..1"),
     ("source_snapshot", "fetch_run"): ("—", "A Source Snapshot belongs to the Fetch Run that produced it; cleared with it.", "0..N : 1..1"),
-    ("market_trade", "market_day"): ("—", "Each Market Trade is read with exactly one Market Day; a day may have many, one for each bond traded; cleared with its day.", "0..N : 1..1"),
+    ("market_trade", "market_day"): ("R14", "Each Market Trade is read with exactly one Market Day; a day may have many, one for each bond traded; cleared with its day.", "0..N : 1..1"),
 }
 # Aggregates (conceptual_design.md §12.6): the root owns the lifecycle of its members.
 AGGREGATE = {"watchlist_entry": "bond_position", "holding": "bond_position", "monthly_payment": "bond_position",

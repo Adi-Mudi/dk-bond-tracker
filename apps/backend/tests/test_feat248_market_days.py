@@ -293,7 +293,7 @@ def test_FEAT248_AC8_TC18_shares_and_funds_are_not_kept_and_two_series_are_one_b
     )
     market = nse.market(phone.database)
     read(market)
-    rows = phone.rows("SELECT isin, bonds_traded, trade_count FROM market_trade WHERE trade_on = '2026-12-18'")
+    rows = phone.rows("SELECT isin, bonds_traded, trades FROM market_trade WHERE trade_on = '2026-12-18'")
     assert rows == [("INE2B2B07013", 10, 4)]
     assert of(market, phone).grade == "noTrades"
 
@@ -315,7 +315,7 @@ def test_FEAT248_AC2_TC20_the_numbers_and_the_address_stand_in_the_source_file()
 
 @pytest.mark.parametrize(
     ("column", "value"),
-    [("trade_on", "2026-02-30"), ("isin", "abc"), ("bonds_traded", -1), ("trade_count", -1), ("last_price_minor", 0)],
+    [("trade_on", "2026-02-30"), ("isin", "abc"), ("bonds_traded", -1), ("trades", -1), ("last_price_minor", 0)],
 )
 def test_FEAT248_XC3_TC21_the_database_refuses_a_broken_trade(phone, column, value):
     read(Nse(traded=[FRIDAY]).market(phone.database))
