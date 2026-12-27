@@ -81,7 +81,7 @@ def test_FEAT237_AC6_TC84_a_withdrawal_under_the_long_name_ends_the_short_one(en
     assert body["rating"] is None
 
 
-def test_FEAT006_AC1_one_alert_when_the_name_changes(engine):
+def test_FEAT006_AC1_TC1_one_alert_when_the_name_changes(engine):
     lowered = [named(LONG, "A", d(1))], (named(LONG, "AA", d(1, 1)),)
     engine.saved(whole_bond("nse", *lowered[0], earlier_ratings=lowered[1]))
     engine.phone.run("UPDATE alert SET agency_name = 'brickwork ratings india private limited'")

@@ -5,7 +5,6 @@ import 'package:app/core/router/app_router.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/formats.dart';
 import 'package:app/core/widgets/isin_tag.dart';
-import 'package:app/core/widgets/sheet_header.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/entities/own_values.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
@@ -17,8 +16,8 @@ import 'package:app/features/watchlist/presentation/state/india_day.dart';
 import 'package:app/features/watchlist/presentation/state/ledger.dart';
 import 'package:app/features/watchlist/presentation/state/watchlist_view.dart';
 import 'package:app/features/watchlist/presentation/widgets/bond_facts.dart';
+import 'package:app/features/watchlist/presentation/widgets/bond_menu.dart';
 import 'package:app/features/watchlist/presentation/widgets/coming_soon.dart';
-import 'package:app/features/watchlist/presentation/widgets/default_history.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_sources.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_empty.dart';
 import 'package:app/features/watchlist/presentation/widgets/liquidity_box.dart';
@@ -42,12 +41,12 @@ class BondDetails extends ConsumerWidget {
     WidgetRef ref,
     SavedBond bond,
   ) async {
-    final chosen = await _showMenu(context, bond.isin);
+    final chosen = await showBondMenu(context, bond.isin);
     if (!context.mounted) return;
     switch (chosen) {
-      case _Action.edit:
+      case BondAction.edit:
         ref.read(watchlistPlaceProvider.notifier).edit();
-      case _Action.remove:
+      case BondAction.remove:
         final gone = await showRemoveWindow(context, bond);
         if (!gone) return;
         ref.read(editDraftsProvider).forget(id);
@@ -367,54 +366,3 @@ class _Plan extends ConsumerWidget {
     );
   }
 }
-
-enum _Action { edit, remove }
-
-Future<_Action?> _showMenu(BuildContext context, String isin) =>
-    showModalBottomSheet<_Action>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      backgroundColor: AppColor.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppRadius.sheet),
-        ),
-      ),
-      builder: (context) {
-        final words = AppLocalizations.of(context);
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(vertical: AppSpace.s),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SheetHeader(isin, child: IsinTag(isin)),
-                ListTile(
-                  minTileHeight: AppSize.touch,
-                  enabled: false,
-                  title: Text(
-                    words.viewHistory,
-                    style: AppText.button.copyWith(color: AppColor.slate),
-                  ),
-                  trailing: SoonChip(words.comingSoon),
-                ),
-                ListTile(
-                  minTileHeight: AppSize.touch,
-                  title: Text(words.editTarget, style: AppText.button),
-                  onTap: () => Navigator.pop(context, _Action.edit),
-                ),
-                ListTile(
-                  minTileHeight: AppSize.touch,
-                  title: Text(
-                    words.removeBond,
-                    style: AppText.button.copyWith(color: AppColor.error),
-                  ),
-                  onTap: () => Navigator.pop(context, _Action.remove),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
