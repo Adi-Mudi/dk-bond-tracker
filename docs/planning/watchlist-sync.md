@@ -83,6 +83,8 @@ Each one runs with every commit. The words are the name of the test.
 | FEAT-047.TC-27 | XC-4 | the database refuses a wrong moment | engine |
 | FEAT-047.TC-48 | XC-3 | two changes in one millisecond are both kept | engine |
 | FEAT-047.TC-49 | AC-7 | New goes away also after the clock was ahead | engine |
+| FEAT-047.TC-51 | AC-7 | a change in the millisecond of the look is new | engine |
+| FEAT-047.TC-52 | AC-6 | a clock that goes back hides no change | engine |
 | FEAT-047.TC-31 | AC-1 | Sync turns, then reads the list again | app |
 | FEAT-047.TC-32 | AC-2 | a second Sync within a minute | app |
 | FEAT-047.TC-33 | AC-3 | Sync failed, the bonds stay | app |
