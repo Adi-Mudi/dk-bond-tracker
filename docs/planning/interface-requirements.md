@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.3.0-dev.4+watchlist-page · 2026-12-27 · PROVISIONAL (final signature at step 6.2) |
+| Version | 0.3.0-dev.5+talkback-retired · 2026-12-28 · PROVISIONAL (final signature at step 6.2) |
 | Owner | the Developer (owns every interface on our side); written by Claude |
 | Sources | `design/architecture/architecture-design.json` › context (actors, external systems, data flows, classes) · `design/integration/catalog.json` (IF-EXT seams) · `contracts/openapi.yaml` and `contracts/third_party_contract.json` · `design/security/security-design.json` (data classes) · locked front-end boards `design/frontend/stitch/confirmed/` |
 | Check | `python3 -B docs/reviews/requirements/check_interface_requirements.py` (runs before every merge) |
@@ -27,7 +27,7 @@ Every arrow carries its interface ID; every ID is one row of §4.
 flowchart LR
   OWNER([Owner — the only user])
   DEV([Developer])
-  AT([Assistive technology: TalkBack, switch access])
+  AT([Assistive technology, retired 2026-12-28])
   subgraph PHONE[The owner's Android phone]
     APP[DK Bond Tracker app: Flutter shell + embedded engine]
     OS[Android OS: Keystore, biometric prompt, Custom Tabs, exit info]
@@ -55,7 +55,7 @@ flowchart LR
 | ID | Name | Type | Direction | Counterpart and contact | Our owner | Criticality (journey that stops) | Highest data class (fields) | Status | Detail designed in | Design ID |
 |---|---|---|---|---|---|---|---|---|---|---|
 | IR-001 | Owner ↔ app screens | user interface | both | the owner (the only user; the Developer in the owner role) | the Developer | must-work (every journey) | confidential (the e-mail address typed in Settings); otherwise internal records and public market facts | agreed — locked boards | Design · Front End: `design/frontend/stitch/confirmed/`, `design/frontend/` | — |
-| IR-002 | App shell ↔ engine | internal API | both | the engine (same app, same build) | the Developer | must-work (every journey) | confidential (prefs.emailAddress, feedback text); restricted values never cross (they stay in the Keystore) | agreed — contract 0.7.0, 60 operations | Design · Contract: `contracts/openapi.yaml` | — |
+| IR-002 | App shell ↔ engine | internal API | both | the engine (same app, same build) | the Developer | must-work (every journey) | confidential (prefs.emailAddress, feedback text); restricted values never cross (they stay in the Keystore) | agreed — contract 0.7.0, 62 operations | Design · Contract: `contracts/openapi.yaml` | — |
 | IR-003 | Engine → public bond data sources | third-party API (collection) | out request, in response | 11 publishing bodies; public terms only, no support contact | the Developer | nice-to-have (Fetch one ISIN and Sync degrade to last known facts; a new ISIN cannot be identified without NSDL / CDSL) | public (ISIN out; public bond facts in) | agreed — designed | Design · Integration: `design/integration/`, `contracts/third_party_contract.json` | IF-EXT-001 |
 | IR-004 | Engine ↔ Google sign-in and Gmail API | third-party API + inbound callback | both | Google LLC; Google APIs Terms; public support and status pages | the Developer | nice-to-have (e-mail alert copy and feedback send wait in the outbox) | restricted (OAuth tokens, PKCE verifier — Keystore only); confidential (e-mail address, alert and feedback text) | agreed — designed | Design · Integration; `design/backend/auth-security/` | IF-EXT-004 |
 | IR-005 | E-mail from the owner's Gmail | communication channel | out | the owner's own mailbox (alert copies) and the developer mailbox (feedback); always sent from the owner's own Gmail | the Developer | nice-to-have (alerts still show in the app) | confidential (alert title and text, feedback text) | agreed — designed | Design · Integration (Gmail guards) | IF-EXT-004 |
@@ -64,7 +64,7 @@ flowchart LR
 | IR-008 | App ↔ Android platform services | platform services | both | Android OS (Google / AOSP and the phone maker) | the Developer | must-work (Keystore for the app lock and tokens); Custom Tabs nice-to-have (only for Google sign-in) | restricted (Keystore key use) | agreed — designed | Design · Architecture (containers), Design · Security | — |
 | IR-009 | App ↔ biometric sensor | device hardware | both | Android BiometricPrompt and the device credential | the Developer | must-work (the app lock); falls back to the device credential | internal (success or failure only; no biometric data reaches the app) | agreed — designed | Design · Security (identity and access) | — |
 | IR-010 | Phone → Developer: log pull over USB | operations interface | out (the Developer pulls the files with adb) | the Developer with the phone on USB | the Developer | nice-to-have (diagnosis only) | confidential (an incident copy of bonds.db carries app_settings.email_address and feedback_outbox); the logs themselves are internal, no personal data (never_logged) | agreed — designed | Design · Observability (`observability/`), runtime health in `design/backend/runtime-config/` | — |
-| IR-011 | Assistive technology ↔ app | assistive technology | both | TalkBack, switch access, hardware keyboard (Android) | the Developer | must-work (WCAG 2.2 AA target) | internal (what the screen shows) | agreed — designed | Design · Front End; NFR-UX-006 | — |
+| IR-011 | Assistive technology ↔ app | assistive technology | both | TalkBack, switch access, hardware keyboard (Android) | the Developer | must-work (WCAG 2.2 AA target) | internal (what the screen shows) | retired 2026-12-28 by the Developer: the owner is the only user and does not use it (TalkBack) | Design · Front End; NFR-UX-006 (retired) | — |
 
 Not boundaries (inside the app, no row): the scheduled jobs (they run inside the engine), the database file and the log folder (inside the app sandbox, reached only through the engine).
 
@@ -74,7 +74,7 @@ Each cell names what flows from the row system to the column system; "—" = not
 
 | From \ To | Owner | Assistive technology | App (shell + engine) | Android OS | Public sources | Google | GitHub | Developer |
 |---|---|---|---|---|---|---|---|---|
-| **Owner** | — | gestures through TalkBack / switch access | IR-001 touch: holdings, payments, goals, settings | — | — | — | APK download from the release page (sideload) | — |
+| **Owner** | — | gestures through switch access (IR-011 with TalkBack is retired, 2026-12-28) | IR-001 touch: holdings, payments, goals, settings | — | — | — | APK download from the release page (sideload) | — |
 | **Assistive technology** | spoken names, roles, states | — | IR-011 actions on controls | — | — | — | — | — |
 | **App** | IR-001 screens, in-app alerts | IR-011 name, role, state of every control | IR-002 contract calls (incl. the health check) | IR-008 Keystore, Custom Tabs, exit info; IR-009 biometric prompt | IR-003 GET requests (ISIN, no personal data) | IR-004 OAuth, Gmail send; IR-006 backup (off until its proofs pass) | IR-007 latest-release request | IR-010 log files over USB |
 | **Android OS** | — | — | IR-008 key results, exit reasons; IR-009 success / failure | — | — | — | — | — |
@@ -88,7 +88,7 @@ Each cell names what flows from the row system to the column system; "—" = not
 | Type | Interfaces | What the requirement states here | Detail designed in |
 |---|---|---|---|
 | User interface | IR-001 | what the owner sees and does (screens, states) | Design · Front End (locked boards) |
-| Internal API | IR-002 | which operations exist (59, contract 0.7.0) | Design · Contract (`contracts/openapi.yaml`) |
+| Internal API | IR-002 | which operations exist (62, contract 0.7.0) | Design · Contract (`contracts/openapi.yaml`) |
 | Third-party APIs | IR-003, IR-004, IR-006, IR-007 | purpose, criticality, data crossing | Design · Integration (`design/integration/`) |
 | Async (webhooks, queues, events) | IR-004 (the OAuth redirect arrives at the engine's loopback callback) | direction, payload class, trigger | Design · Integration; no queues or outbound events exist (the alert feed and the outbox are inside the engine) |
 | File and data imports | IR-003 (collection of public pages) | format, validation, volume | Design · Integration + Database; there is no file or CSV import (nothing is imported, nothing is exported, and only a watched bond is shared, by the share window of the phone — FE-S-06, FE-D-35) |
@@ -96,7 +96,7 @@ Each cell names what flows from the row system to the column system; "—" = not
 | Platform services | IR-008 | purpose and fallback: no Keystore → the app does not open its secrets (the app lock asks the device credential); no Custom Tabs → Google sign-in cannot start (Google is optional); no push, no store services; the share window of the phone gets the picture and text of one watched bond, only after a tap (WL-F5) (sideloaded); pop-up notifications are COMING SOON (OD-AR-1) | Design · Architecture, Security |
 | Communication channels | IR-005 | trigger (an alert raised while e-mail alerts are on → the owner's mailbox; a feedback send → the developer mailbox), content class (confidential), sender (the owner's own Gmail), opt-out (Settings › e-mail alert off, or disconnect Gmail); no SMS, no push | Design · Integration |
 | Operations interfaces | IR-010 | who (the Developer) and from where (the phone on USB, a debuggable build); the engine's health endpoint is not an operations door: it is one of the IR-002 operations and answers only the shell on loopback with the per-start nonce | Design · Observability, runtime |
-| Assistive technology | IR-011 | every control exposes name, role and state (NFR-UX-006); 200 % text (NFR-UX-003) | Design · Front End |
+| Assistive technology | IR-011 | retired 2026-12-28: every control exposes name, role and state (NFR-UX-006); 200 % text stays (NFR-UX-003) | Design · Front End |
 
 ## 7. One home and what is written where
 
@@ -218,7 +218,7 @@ Pass 2, written after the pass 1 lock (`docs/planning/locks/interface-requiremen
 | ID | Protocol, data and direction | Timing | Failure expectation | Security (authentication · class) | Proof |
 |---|---|---|---|---|---|
 | IR-001 | The owner touches the screens; the app shows the owner's records, market facts and in-app alerts (locked boards). | the screen answers at once; a screen opens ≤ 2.0 s p95 (NFR-PERF-001) | when the engine is not ready the start-up screen shows Retry; a failed save writes nothing and keeps the typed text | device lock + app lock (biometric or device credential) · confidential at most (the typed e-mail address) | widget and golden tests per screen, the owner walk-through (Test Plan L2, L6) |
-| IR-002 | The shell sends HTTP/1.1 JSON requests to the engine on 127.0.0.1 (60 operations of contract 0.7.0); the engine answers JSON or an RFC 9457 problem. | synchronous; reads p95 ≤ 200 ms, writes p95 ≤ 300 ms; a Fetch or Sync answers within 30 s (the shell's timeouts are designed in the backend inputs, D-BE0-1) | a refused or failed write changes nothing; a repeat with the same Idempotency-Key has one effect; the shell shows a plain message from the problem's code | per-start nonce in X-DKBT-Nonce on every call (LoopbackNonce) · confidential at most (emailAddress, feedback text) | Spectral and oasdiff check openapi.yaml in CI today (contract-lint.yml); Schemathesis runs the engine against openapi.yaml once the engine code exists (not wired yet) |
+| IR-002 | The shell sends HTTP/1.1 JSON requests to the engine on 127.0.0.1 (62 operations of contract 0.7.0); the engine answers JSON or an RFC 9457 problem. | synchronous; reads p95 ≤ 200 ms, writes p95 ≤ 300 ms; a Fetch or Sync answers within 30 s (the shell's timeouts are designed in the backend inputs, D-BE0-1) | a refused or failed write changes nothing; a repeat with the same Idempotency-Key has one effect; the shell shows a plain message from the problem's code | per-start nonce in X-DKBT-Nonce on every call (LoopbackNonce) · confidential at most (emailAddress, feedback text) | Spectral and oasdiff check openapi.yaml in CI today (contract-lint.yml); Schemathesis runs the engine against openapi.yaml once the engine code exists (not wired yet) |
 | IR-003 | The engine sends HTTPS GET requests carrying only public lookup values (an ISIN or a public issuer / company name; the bulk and RSS feeds carry none) to the 11 public sources; they answer public bond facts as HTML, CSV, RSS or JSON. | synchronous for a user Fetch (an answer or a clear failure within 30 s), background for Sync; the app stays polite to every source (its rate limits are in §12) | a slow or failing source never blocks the others or bond entry; the last known facts stay with their age; a user Fetch with no answer gets a clear failure with Retry; nothing is written from a bad page | none (public GET) · public | parser tests on the 28 saved provider samples in design/integration/fixtures/ (no network), resilience tests on a local stub server |
 | IR-004 | The engine exchanges the OAuth code (PKCE) for tokens and calls the Gmail API send operation over HTTPS; the OAuth redirect arrives at the engine's loopback callback. | synchronous for connect and test mail; a queued mail is sent in the background | a lost grant shows as not connected in Settings; a failed send leaves the alert in the app and the feedback in the outbox until it is sent or shown to the owner as failed (the attempt policy is designed in the async design) | OAuth 2.0 with PKCE, send-only scope, tokens only in the Keystore · restricted (tokens) and confidential (address, text) | wrapper tests against a local stub server; the Gmail test mailbox before release (TP3-P6) |
 | IR-005 | The engine sends one e-mail per alert copy (to the owner's own address) or per feedback message (to the developer mailbox) from the owner's Gmail. | asynchronous: the alert copy job and the outbox relay send in the background (their schedule is designed in the async design) | an alert copy is sent at most once (never retried after an unknown outcome); feedback is never lost and may arrive twice | the same OAuth grant as IR-004 · confidential (alert and feedback text) | outbox job tests (attempts, duplicate window); test mailbox (TP3-P6) |
@@ -227,7 +227,7 @@ Pass 2, written after the pass 1 lock (`docs/planning/locks/interface-requiremen
 | IR-008 | The shell calls Android platform APIs through platform channels: Keystore key use, Custom Tabs for the Google consent page, exit reasons at start. | synchronous local calls | no Keystore → the app does not open its secrets and asks the device credential; no Custom Tabs → Google sign-in cannot start, everything else works | the app sandbox identity · restricted (key use; keys never leave the Keystore) | device passes on the reference phone (Test Plan L3) |
 | IR-009 | The shell asks BiometricPrompt (or the device credential) to unlock the app; it gets success or failure only. | at app start and after the lock timeout | no biometric, or the owner declines it → the device credential; the app stays locked until one succeeds | USE_BIOMETRIC (no runtime prompt) · internal (success or failure only) | device passes with biometrics on and off (Test Plan L3) |
 | IR-010 | The Developer pulls the log files (and, in an incident, a copy of bonds.db) from a debuggable build over USB with adb. | on demand during an incident | nothing in the app depends on it | physical access to the unlocked phone · confidential (the incident database copy); logs internal | log inspection in the release check (no sensitive value in any log line, NFR-OBS-003) |
-| IR-011 | Assistive technology reads every control's name, role and state from the app's semantics and acts on it. | as the owner moves through the screen | no control is reachable only by sight or gesture | none · internal (what the screen shows) | the release accessibility check: automated guideline tests, TalkBack and 200 % text passes (NFR-UX-001…006) |
+| IR-011 | Retired 2026-12-28 by the Developer: the owner is the only user and does not use it. Before: Assistive technology reads every control's name, role and state from the app's semantics and acts on it. | as the owner moves through the screen | no control is reachable only by sight or gesture | none · internal (what the screen shows) | none for IR-011; the release accessibility check stays for touch size, contrast and 200 % text (NFR-UX-001 to 003) |
 
 <!-- generated:data:begin -->
 ## 11. Data that crosses
@@ -290,7 +290,7 @@ There is no file or CSV import and no export of any kind: nothing is ever export
 
 ### 13.5 User interface requirements (IR-001, IR-011)
 - **Platform conventions:** Material components and the Android back behaviour — back, cancel and the scrim always close without change, never trapped (app_essentials M8; NFR design usability).
-- **Input methods:** touch first; TalkBack, switch access and a hardware keyboard reach every main journey through Flutter focus traversal and semantics (NFR-UX-006).
+- **Input methods:** touch first; switch access and a hardware keyboard reach every main journey through Flutter focus traversal. TalkBack is retired (the Developer, 2026-12-28).
 - **States per screen:** every component and screen states idle, loading, empty, error and offline (component audit states; NFR-PERF-002); no screen needs a runtime permission, so there is no permission-denied state; the biometric-unavailable path falls back to the device credential (IR-009).
 - **Locales and layout direction:** English only (en-IN formats); right-to-left not applicable.
 
@@ -305,7 +305,7 @@ There is no file or CSV import and no export of any kind: nothing is ever export
 | IR-007 | test (parser and job tests) | CI |
 | IR-008, IR-009 | demonstration (device passes) | the reference phone (L3) |
 | IR-010 | inspection (log check) | the staging phone |
-| IR-011 | test + inspection (accessibility guideline tests, TalkBack and 200 % passes) | CI and the reference phone |
+| IR-011 | none, retired 2026-12-28; guideline tests and the 200 % pass stay for IR-001 | CI and the reference phone |
 
 **Monitoring:** each external interface is measured per vendor per day on the phone (calls, timeouts, errors, blocks, breaker state, fallbacks, latency — integration S8-L6-14.1), and a source silent for 24 h raises an in-app gap alert (S8-L6-14.2); there is no remote monitoring by design (ADR-OBS-0001). IR-006 gets its measure when SEC-P7 opens.
 
