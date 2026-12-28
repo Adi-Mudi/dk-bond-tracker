@@ -106,13 +106,14 @@ Future<void> expectPicture(
   String name,
   Future<void> Function() open, {
   bool whole = true,
+  bool still = true,
 }) async {
   EditableText.debugDeterministicCursor = true;
   // Shadows as on the phone, not as black rings.
   debugDisableShadows = false;
   tester.view.devicePixelRatio = 1;
   tester.platformDispatcher.accessibilityFeaturesTestValue =
-      const FakeAccessibilityFeatures(disableAnimations: true);
+      FakeAccessibilityFeatures(disableAnimations: still);
   addTearDown(() {
     EditableText.debugDeterministicCursor = false;
     tester.view.reset();
@@ -151,16 +152,54 @@ const perpetual = WatchedBond(
   grade: LiquidityGrade.thin,
 );
 
+/// A row of the ledger with the months and the liquidity that the engine adds.
+WatchedBond row(
+  WatchedBond bond,
+  int months,
+  DateTime end,
+  LiquidityGrade grade, {
+  bool soon = false,
+}) => WatchedBond(
+  id: bond.id,
+  isin: bond.isin,
+  companyKey: bond.companyKey,
+  company: bond.company,
+  tier: bond.tier,
+  ratingLowered: bond.ratingLowered,
+  daysLeft: bond.daysLeft,
+  expectedYield: bond.expectedYield,
+  broker: bond.broker,
+  payoutCycle: bond.payoutCycle,
+  maturityDate: end,
+  secured: bond.secured,
+  plan: PayoutPlan(monthsLeft: months, endsSoon: soon, end: end),
+  grade: grade,
+);
+
 FakeWatchlist manyBonds() => FakeWatchlist()
   ..last = (at: DateTime.utc(2026, 12, 27, 4), failure: null)
   ..open = [lowered]
   ..pages = [
     LedgerPage(
       rows: [
-        infra,
-        power,
-        finance('b4', 'Grip', 9.75),
-        finance('b3', 'Zerodha-Kite', 9.65),
+        row(infra, 39, DateTime.utc(2030, 3, 31), LiquidityGrade.noTrades),
+        row(
+          power,
+          2,
+          DateTime.utc(2027, 2, 27),
+          LiquidityGrade.thin,
+          soon: true,
+        ),
+        for (final (id, broker, rate) in [
+          ('b4', 'Grip', 9.75),
+          ('b3', 'Zerodha-Kite', 9.65),
+        ])
+          row(
+            finance(id, broker, rate),
+            27,
+            DateTime.utc(2029, 3, 31),
+            LiquidityGrade.liquid,
+          ),
         perpetual,
         nameless,
         ended,
@@ -391,11 +430,19 @@ void main() {
   }
 
   testWidgets('FEAT242 XC20 TC85 the picture risk_window', (tester) async {
-    await expectPicture(tester, 'risk_window', () async {
-      await askToSave(tester, risky: bbPlus, rating: 'BB+');
-      await wait(tester, 4);
-      expect(counting(26), findsOne);
-    }, whole: false);
+    await expectPicture(
+      tester,
+      'risk_window',
+      () async {
+        await askToSave(tester, risky: bbPlus, rating: 'BB+');
+        await wait(tester, 4);
+        expect(counting(26), findsOne);
+        // Without animations the app shows the number without its ring.
+        expect(find.byType(CircularProgressIndicator), findsWidgets);
+      },
+      whole: false,
+      still: false,
+    );
   });
 
   testWidgets('FEAT242 XC20 TC86 the picture months_box', (tester) async {
@@ -410,6 +457,7 @@ void main() {
             body: SingleChildScrollView(
               padding: const EdgeInsets.all(AppSpace.m),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: AppSpace.m,
                 children: [
                   for (final (one, cycle) in [
