@@ -5,7 +5,7 @@
 | Features | FEAT-244 ISIN tag and Copy · FEAT-245 Share a watched bond · FEAT-246 Needed boxes before Save · FEAT-247 Months left and payouts · FEAT-248 Liquidity · FEAT-249 Two risk signs: Can end early, Paid last · FEAT-250 Where the facts come from |
 | Spec version | 0.2.0 · 2026-12-28 · Draft, PROVISIONAL (final signature at step 6.2) |
 | Order | the Developer, 2026-12-27: "lock  the design, start the building, then proceed the sequence." (FE-D-35), and the download of the trading days (FE-D-36) |
-| Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.5.html` |
+| Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.6.html` |
 | Contract | `getWatchMonths`, `getLiquidity`, `lookupIsin`, `getBonds`, `getWatchDetail`, `createBond`, `updateBond` — `contracts/openapi.yaml` |
 | Requirements | WL-C24, WL-C39, WL-C40, WL-C41, WL-C42, WL-C43, WL-C46, WL-F5, WL-F6 · DBC-39, DBC-51, DBC-52 · DS-04, DS-05, DS-06 · ILF-10, LIQ-01 to LIQ-04 |
 | Drafted by | AI (Claude, helpers Builder 2 and Builder 4) |

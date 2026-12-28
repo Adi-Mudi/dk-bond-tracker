@@ -5,7 +5,7 @@
 | Features | FEAT-006 Rating Mismatch alert card · FEAT-007 Alert actions (Read / Dismiss) · FEAT-022 Company-first merged card · FEAT-023 4-tier status pill · FEAT-024 Header invested + counts · FEAT-038 First-open defaults (LEDGER, zeros) · FEAT-039 Empty state + Add first bond CTA · FEAT-041 Ledger skeleton loading · FEAT-043 Scroll-to-top (TOP button) · FEAT-044 Load More (>100 rows) · FEAT-045 List ordering (4-tier sort) |
 | Spec version | 0.2.0 · 2026-12-28 · Draft, PROVISIONAL (final signature at step 6.2) |
 | Order | the Developer, 2026-12-27: "All the design is good . lock And complete the watch list." (FE-D-34). One short spec for each feature group |
-| Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.5.html` (FE-D-35, FE-D-38, FE-D-41, FE-D-42) counts first; then `watchlist_page_full.html`, `watchlist_add_form_full.html` |
+| Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.6.html` (FE-D-35, FE-D-38, FE-D-41, FE-D-42) counts first; then `watchlist_page_full.html`, `watchlist_add_form_full.html` |
 | Contract | `getBonds`, `setWatchSort`, `getAlerts`, `dismissAlert` — `contracts/openapi.yaml` |
 | Requirements | WL-A3, WL-B1, WL-B2, WL-B3, WL-D1, WL-D2, WL-D5, WL-D9, WL-D10, WL-D11, WL-G1, WL-G2, WL-H1, WL-H3, WL-H4, WL-H5 · DBC-29 |
 | Drafted by | AI (Claude, helper Builder 2) |

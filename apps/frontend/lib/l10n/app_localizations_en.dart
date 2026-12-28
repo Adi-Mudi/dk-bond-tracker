@@ -1732,9 +1732,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bondMenu => 'More actions';
 
   @override
-  String get bondFacts => 'Bond facts';
-
-  @override
   String get yourPlan => 'Your plan';
 
   @override
@@ -1745,9 +1742,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expectedYieldRow => 'Expected Yield';
-
-  @override
-  String get targetInvestedRow => 'Target Invested';
 
   @override
   String percentValue(String value) {

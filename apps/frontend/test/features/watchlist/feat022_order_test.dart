@@ -5,6 +5,7 @@ import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_bond_row.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_cards.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_order.dart';
+import 'package:app/features/watchlist/presentation/widgets/saved_groups.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,7 +18,7 @@ import 'feat034_details_test.dart' show saved;
 import 'feat242_own_values_test.dart' show tapOn;
 import 'watchlist_fake.dart';
 
-final plan = find.text('Your plan');
+final plan = find.byType(SavedGroups);
 final sortButton = find.textContaining('▾');
 
 Finder chip(String text) =>

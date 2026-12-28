@@ -129,6 +129,9 @@ class BuyerNotes extends StatelessWidget {
   /// A website or the owner says that the bond never ends.
   final bool noEndDate;
 
+  static bool isNeeded(BondFacts facts, {required bool noEndDate}) =>
+      noEndDate || facts.earlyEnd != null || facts.paidLast != null;
+
   @override
   Widget build(BuildContext context) {
     final words = AppLocalizations.of(context);

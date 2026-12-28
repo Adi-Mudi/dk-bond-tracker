@@ -6,13 +6,18 @@ import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/domain/repositories/watchlist_repository.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_view.dart';
 import 'package:app/features/watchlist/presentation/widgets/remove_window.dart';
+import 'package:app/features/watchlist/presentation/widgets/saved_groups.dart';
+import 'package:app/features/watchlist/presentation/widgets/value_per_unit_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'feat009_fetch_test.dart'
+    show FakeEngine, answer, fetchIsin, found, ok, openAddForm;
 import 'feat009_large_letters_test.dart' show loadFonts;
-import 'feat009_risk_test.dart' show box, colorOf, inBox;
+import 'feat009_risk_test.dart' show colorOf, inBox;
 import 'feat018_target_fields_test.dart' show amount, quantity, type, typed;
 import 'feat020_broker_test.dart' show broker;
+import 'feat022_card_line_test.dart' show tall;
 import 'feat022_ledger_test.dart' show fourBonds, infra, openLedger;
 import 'feat022_ledger_test.dart' as ledger show list;
 import 'feat242_own_values_test.dart' show tapOn, typeOwn;
@@ -55,6 +60,7 @@ final saved = SavedBond(
   ),
 );
 
+final detailsPage = find.byType(SavedGroups);
 final dots = find.byTooltip('More actions');
 final hold = find.byType(HoldButton);
 
@@ -100,32 +106,50 @@ void main() {
   ) async {
     await openDetails(tester);
     for (final text in [
-      'Example Infra Limited',
       'INE000Y05678',
-      'GoldenPi',
       'Danger: CARE lowered it',
-      'Bond facts',
-      '9.10%',
-      'Corporate bond',
-      'Listed',
-      '31 Mar 2030',
-      'Unsecured',
-      'Your plan',
-      '9.40%',
-      'Seen at GoldenPi',
+      'A. IDENTITY',
+      'B. FINANCIAL ECONOMICS',
+      'C. STRUCTURE & TERMS',
+      'D. TARGET PARAMETERS',
+      'All interest comes on 31 Mar 2030. No early warning.',
+      'Default History',
+      'Not checked yet',
+      'No assets protect your money.',
     ]) {
-      expect(find.text(text), findsOne, reason: text);
+      expect(find.text(text), findsAtLeast(1), reason: text);
+    }
+    await tapOn(tester, find.byTooltip('Show amounts'));
+    for (final (label, value) in [
+      ('Company Name', 'Example Infra Limited'),
+      ('Rating', 'AA-'),
+      ('Rating Agency', 'CARE'),
+      ('Coupon (%)', '9.10'),
+      ('Expected Yield (%)', '9.40'),
+      ('Face Value (₹)', '₹\u00a010,00,000'),
+      ('Payout Cycle', 'At maturity'),
+      ('Issuer Type', 'Corporate bond'),
+      ('Listing Status', 'Listed'),
+      ('Maturity Date', '31 Mar 2030'),
+      ('Interest Credit Day', 'At maturity'),
+      ('Security', 'Unsecured'),
+      ('Target Invested (₹)', '10,00,000'),
+      ('Planned Quantity', '1'),
+      ('Broker Platform', 'GoldenPi'),
+      ('Source Note', 'Seen at GoldenPi'),
+    ]) {
+      expect(inBox(label, value), findsOne, reason: label);
     }
     expect(
-      find.text('At maturity'),
-      findsNWidgets(2),
-      reason: 'Payout Cycle and Interest Credit Day',
+      find.descendant(
+        of: find.byType(ValuePerUnitRow),
+        matching: find.text('₹\u00a010,00,000'),
+      ),
+      findsOne,
     );
-    await tapOn(tester, find.byTooltip('Show amounts'));
-    expect(find.text('₹\u00a010,00,000'), findsNWidgets(3));
-    expect(inBox('Rating', 'AA-'), findsOne);
-    expect(box('Rating Agency'), findsOne);
-    expect(find.byTooltip('Edit Rating'), findsNothing);
+    expect(find.byIcon(Icons.edit_outlined), findsNothing);
+    expect(find.text('All needed'), findsNothing);
+    expect(find.text('Optional'), findsNothing);
     expect(find.byType(FloatingActionButton), findsNothing);
     expect(find.text('ADD FORM'), findsNothing);
     await tapOn(tester, find.byTooltip('Back'));
@@ -146,11 +170,10 @@ void main() {
       ),
     };
     await openDetails(tester);
-    final day = find.ancestor(
-      of: find.text('Interest Credit Day'),
-      matching: find.byType(Row),
-    );
-    expect(find.descendant(of: day.first, matching: find.text('—')), findsOne);
+    expect(inBox('Interest Credit Day', '—'), findsOne);
+    expect(find.text('Company name missing'), findsOne);
+    expect(inBox('Company Name', '—'), findsOne);
+    expect(inBox('Expected Yield (%)', '—'), findsOne);
     expect(find.text('15'), findsNothing);
   });
 
@@ -189,6 +212,83 @@ void main() {
     expect(find.text('Cover not known'), findsNothing);
   });
 
+  testWidgets('FEAT026 AC2 TC38 every box stands where the Add form has it', (
+    tester,
+  ) async {
+    const labels = [
+      'Company Name',
+      'Rating',
+      'Rating Agency',
+      'Coupon (%)',
+      'Expected Yield (%)',
+      'Face Value (₹)',
+      'Payout Cycle',
+      'Issuer Type',
+      'Listing Status',
+      'Maturity Date',
+      'Interest Credit Day',
+      'Default History',
+      'Security',
+      'Liquidity',
+      'Target Invested (₹)',
+      'Planned Quantity',
+      'Value per unit',
+      'Broker Platform',
+      'Source Note',
+    ];
+    tall(tester);
+    List<(String, double)> places() {
+      final all =
+          [
+            for (final label in labels)
+              (label, tester.getTopLeft(find.text(label))),
+          ]..sort((a, b) {
+            final down = a.$2.dy.compareTo(b.$2.dy);
+            return down != 0 ? down : a.$2.dx.compareTo(b.$2.dx);
+          });
+      return [for (final (label, at) in all) (label, at.dx)];
+    }
+
+    await openAddForm(
+      tester,
+      FakeEngine((_) async => ok(answer(found))),
+      watchlist: FakeWatchlist(),
+    );
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    final form = places();
+    expect([for (final (label, _) in form) label], labels);
+    await tester.pumpWidget(const SizedBox());
+    await openDetails(tester);
+    expect(places(), form);
+  });
+
+  testWidgets('FEAT026 AC2 TC39 what a buyer must know stands above group A', (
+    tester,
+  ) async {
+    list.stored = {
+      'b1': SavedBond(
+        id: 'b1',
+        site: BondFacts(
+          isin: facts.isin,
+          paidLast: PaidLast.subordinated,
+          earlyEnd: EarlyEnd(DateTime.utc(2028, 6, 20)),
+        ),
+      ),
+    };
+    await openDetails(tester);
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top('Can end early'), greaterThan(top('INE000Y05678')));
+    expect(
+      top('Paid last if the company fails'),
+      greaterThan(top('Can end early')),
+    );
+    expect(
+      top('A. IDENTITY'),
+      greaterThan(top('Paid last if the company fails')),
+    );
+  });
+
   testWidgets('FEAT026 AC2 TC37 Back keeps the place in the ledger', (
     tester,
   ) async {
@@ -220,7 +320,7 @@ void main() {
   ) async {
     await openLedger(tester, list);
     await tapOn(tester, find.text('See details'));
-    expect(find.text('Bond facts'), findsOne);
+    expect(detailsPage, findsOne);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(Ledger), findsOne);
@@ -233,7 +333,7 @@ void main() {
     expect(find.text('Could not load this bond'), findsOne);
     list.broken = false;
     await tapOn(tester, find.text('Try again'));
-    expect(find.text('Bond facts'), findsOne);
+    expect(detailsPage, findsOne);
   });
 
   testWidgets('FEAT034 AC1 TC1 FEAT035 AC1 TC1 the menu, without a share', (
@@ -371,7 +471,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Could not remove the bond. Please try again.'), findsOne);
     await tapOn(tester, find.text('Cancel'));
-    expect(find.text('Bond facts'), findsOne);
+    expect(detailsPage, findsOne);
   });
 
   testWidgets('FEAT035 AC2 TC2 Edit target changes a saved bond', (
@@ -393,7 +493,7 @@ void main() {
     await tapOn(tester, find.text('Save changes'));
     expect(list.changes.last.input.quantity, 2);
     expect(list.changes.last.own, OwnValues.none.put(Fact.coupon, 9.6));
-    expect(find.text('Bond facts'), findsOne);
+    expect(detailsPage, findsOne);
   });
 
   testWidgets('FEAT011 AC9 TC34 Save changes shows the refusals of the '
@@ -425,7 +525,7 @@ void main() {
         tester.getRect(find.text(title)).bottom,
         lessThan(tester.getRect(button).top),
       );
-      expect(find.text('Bond facts'), findsNothing, reason: 'still the form');
+      expect(detailsPage, findsNothing, reason: 'still the form');
     }
     await type(tester, quantity, '2');
     expect(find.text(bought), findsNothing);
@@ -481,13 +581,13 @@ void main() {
     expect(typed(tester, quantity), '5');
     expect(inBox('Coupon (%)', '9.60'), findsOne);
     await tapOn(tester, find.text('Cancel'));
-    expect(find.text('Bond facts'), findsOne);
+    expect(detailsPage, findsOne);
     await tapOn(tester, dots);
     await tapOn(tester, find.text('Edit target'));
     expect(typed(tester, quantity), '5');
     await tapOn(tester, find.text('Save changes'));
     expect(list.changes.single.input.quantity, 5);
-    expect(find.text('Bond facts'), findsOne);
+    expect(detailsPage, findsOne);
     await tapOn(tester, dots);
     await tapOn(tester, find.text('Edit target'));
     expect(typed(tester, quantity), '1', reason: 'a saved draft is gone');
@@ -507,7 +607,7 @@ void main() {
     await type(tester, quantity, '5');
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Bond facts'), findsOne);
+    expect(detailsPage, findsOne);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     await tapOn(tester, find.text('ADD FORM'));

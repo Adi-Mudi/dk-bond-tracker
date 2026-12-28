@@ -16,6 +16,7 @@ class FactBox extends StatelessWidget {
     this.tag,
     this.fill = false,
     this.own = false,
+    this.hidden = false,
     this.hint,
     this.needed = false,
     this.onEdit,
@@ -36,6 +37,9 @@ class FactBox extends StatelessWidget {
 
   /// The value is one of the owner: white with a green line.
   final bool own;
+
+  /// Dots stand for an amount.
+  final bool hidden;
 
   /// What to do, in a box that is still empty.
   final String? hint;
@@ -58,6 +62,7 @@ class FactBox extends StatelessWidget {
       fetched: fetched,
       mark: mark,
       alarm: alarm,
+      hidden: hidden,
       hint: hint,
     );
     final content = tag == null
@@ -169,6 +174,7 @@ class FactValue extends StatelessWidget {
     this.value,
     this.mark,
     this.alarm = false,
+    this.hidden = false,
     this.hint,
     super.key,
   });
@@ -178,6 +184,7 @@ class FactValue extends StatelessWidget {
   final String? value;
   final BoxMark? mark;
   final bool alarm;
+  final bool hidden;
 
   @override
   Widget build(BuildContext context) => !fetched
@@ -189,6 +196,12 @@ class FactValue extends StatelessWidget {
           style: hint == null
               ? AppText.help
               : AppText.help.copyWith(color: AppColor.slate),
+        )
+      : hidden
+      ? Text(
+          AppLocalizations.of(context).amountDots,
+          semanticsLabel: AppLocalizations.of(context).amountHidden,
+          style: AppText.help,
         )
       : mark == null
       ? CopyText(
