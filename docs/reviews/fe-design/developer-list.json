@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.23-dev.71+watchlist-page",
+ "version": "0.2.23-dev.72+watchlist-page",
  "date": "2026-12-26",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -1071,6 +1071,17 @@
    "suggestion": "the same four columns, the agency in every line, and the word Latest",
    "status": "decided",
    "decision": "\"The agency name in every line all okay\" (1) The list on the form and in Details and the window Rating history have the same four columns: agency, rating, month and year, word; the agency stands in every line, a thin line parts the agencies in the window. (2) The word in the list is \"Latest\". (3) The window begins for each agency with its latest day, \"Latest\"; when that day is also the one of Lowered, Raised, Withdrawn or Rated again, only that line stands there; an agency with a single day has the one line \"Latest\"; an agency without a valid rating or without a day has no \"Latest\". Picture: watchlist_final_design_v2.4.html.",
+   "decision_by": "Developer, 2026-12-28"
+  },
+  {
+   "id": "FE-D-48",
+   "type": "design",
+   "title": "The layout is never touched",
+   "point": "Version 5202 showed Expected Yield under Fetch and Coupon over the full width. The Developer had asked only that the page goes to the empty box.",
+   "why": "The owner knows every place by heart; a new function must not move anything.",
+   "suggestion": "the layout of version 5198 again, and a test that finds every change",
+   "status": "decided",
+   "decision": "\"Do not touch the layout\", \"Don't touch the layout, only we are adding the functions.\" and \"Create restrict test. If layout was changed, it should be failed, and you should get the confirmation with me.\" (1) Coupon and Expected Yield stand side by side at the start of group B; (1) and (3) of FE-D-45 no longer hold, (2) stays: Save goes to the empty box. (2) A test compares every page of the Watchlist with the approved places and fails when anything moves, changes its width, comes or goes. (3) The approved places change only after the Developer said yes to a plain sentence that names what moves from where to where; their words stand in the commit (guard G-016). Picture: watchlist_final_design_v2.5.html.",
    "decision_by": "Developer, 2026-12-28"
   },
   {

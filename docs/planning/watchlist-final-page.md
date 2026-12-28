@@ -5,7 +5,7 @@
 | Features | FEAT-244 ISIN tag and Copy · FEAT-245 Share a watched bond · FEAT-246 Needed boxes before Save · FEAT-247 Months left and payouts · FEAT-248 Liquidity · FEAT-249 Two risk signs: Can end early, Paid last · FEAT-250 Where the facts come from |
 | Spec version | 0.2.0 · 2026-12-28 · Draft, PROVISIONAL (final signature at step 6.2) |
 | Order | the Developer, 2026-12-27: "lock  the design, start the building, then proceed the sequence." (FE-D-35), and the download of the trading days (FE-D-36) |
-| Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.4.html` |
+| Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.5.html` |
 | Contract | `getWatchMonths`, `getLiquidity`, `lookupIsin`, `getBonds`, `getWatchDetail`, `createBond`, `updateBond` — `contracts/openapi.yaml` |
 | Requirements | WL-C24, WL-C39, WL-C40, WL-C41, WL-C42, WL-C43, WL-C46, WL-F5, WL-F6 · DBC-39, DBC-51, DBC-52 · DS-04, DS-05, DS-06 · ILF-10, LIQ-01 to LIQ-04 |
 | Drafted by | AI (Claude, helpers Builder 2 and Builder 4) |
@@ -46,7 +46,7 @@ The owner sees on one page what a bond is, how long it binds the money, how easi
 | FEAT-245.XC-4 | Given the bond cannot be read, then nothing can be sent and Try again shows. |
 | FEAT-245.XC-5 | Given long names, 320 dp and letters at 200 percent, then nothing is cut and the picture keeps its own size. |
 | FEAT-245.XC-6 | Given TalkBack, then the preview is read line by line, and the contrast is at least 4.5:1. |
-| FEAT-246.AC-1 | Given a box of A, B or C is empty, when Save is tapped, then nothing is saved, the box turns red with "Needed", and a red box above Save names all of them in the order of the form, Expected Yield first; when Expected Yield is empty, the page goes to its box. |
+| FEAT-246.AC-1 | Given a box of A, B or C is empty, when Save is tapped, then nothing is saved, the box turns red with "Needed", and a red box above Save names all of them in the order of the form; when Expected Yield is empty, the page goes to its box, and the box keeps its place. |
 | FEAT-246.AC-2 | Given an answer of the list "What counts as full", then its box is full; an agency is needed with every known rating. |
 | FEAT-246.AC-3 | Given several reasons, then a refusal comes first, then the empty boxes, then the wait; a filled box leaves the list at once. |
 | FEAT-246.AC-4 | Given a saved bond, when "Save changes" is tapped, then the same check runs, without a wait. |

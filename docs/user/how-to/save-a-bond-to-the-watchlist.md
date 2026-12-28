@@ -14,7 +14,7 @@ The Watchlist keeps the bonds you think about buying. Fetch the bond first: [How
 
 1. Read the signs under "Found".
 2. A fact is wrong or missing? Tap its pencil and enter your own value. The value of the website stays under it. **Use it** brings it back. A box that differs from the website is orange, and an orange box above Save names all of them. You can save anyway.
-3. Fill in **Expected Yield**, the box under Fetch. It is needed; when you forget it, Save takes you there. Target Invested, Planned Quantity, broker and note are optional.
+3. Fill in **Expected Yield**, the box beside Coupon. It is needed; when you forget it, Save takes you there. Target Invested, Planned Quantity, broker and note are optional.
 4. Tap **Save to Watchlist**. The bond stands in the ledger.
 
 Every box of the groups A, B and C needs a value. An empty one turns red with the word "Needed", and the box above Save names all of them. Look the value up on the page of your broker and type it. "Unrated" and "No end date" are answers too. No website knows the bond? Then type all twelve boxes.

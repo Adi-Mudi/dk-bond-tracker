@@ -4,7 +4,7 @@ Contract changes are recorded here per contract-lock.
 
 ## 0.7.0 — 2026-12-28 (CR-API-30, breaking for a strict reader)
 
-CR-API-30 (2026-12-28, the Developer: decisions FE-D-45 and FE-D-47, design 2.4; FEAT-240, FEAT-246): each entry of ratingHistory in the lookup answer has latest, the rating of today with its day, or null without a valid rating or without a day; it is the same as in agencyRatings, which is empty with one agency. The list missing of a refusal and of a saved bond names expectedYieldPercent first, because the box stands first in the form; its words did not change. Marked breaking: a required field was added. App and engine ship in one file, so no older reader exists.
+CR-API-30 (2026-12-28, the Developer: decisions FE-D-45 and FE-D-47, design 2.4; FEAT-240, FEAT-246): each entry of ratingHistory in the lookup answer has latest, the rating of today with its day, or null without a valid rating or without a day; it is the same as in agencyRatings, which is empty with one agency. Marked breaking: a required field was added. App and engine ship in one file, so no older reader exists.
 
 ## 0.7.0 — 2026-12-28 (CR-API-29, breaking for a strict reader)
 
