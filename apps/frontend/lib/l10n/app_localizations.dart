@@ -1078,6 +1078,12 @@ abstract class AppLocalizations {
   /// **'Withdrawn'**
   String get changeWithdrawn;
 
+  /// Beside the newest day of a rating, in the list and in the window Rating history
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get ratingLatest;
+
   /// In the window Rating history: the same rating after a withdrawal
   ///
   /// In en, this message translates to:
@@ -2086,17 +2092,17 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 interest payment left} other{{count} interest payments left}}'**
   String paymentsLeft(int count);
 
-  /// Payout box: interest only at maturity
+  /// Payout box: a bond that pays only at the end, also a zero coupon bond
   ///
   /// In en, this message translates to:
-  /// **'1 interest payment, at the end'**
-  String get onePaymentAtEnd;
+  /// **'No interest until maturity'**
+  String get noInterestUntilMaturity;
 
-  /// Payout box: a zero coupon bond
+  /// Payout box, under No interest until maturity
   ///
   /// In en, this message translates to:
-  /// **'1 payment, at the end'**
-  String get onePayment;
+  /// **'Paid once: {date}'**
+  String paidOnce(String date);
 
   /// Payout box
   ///

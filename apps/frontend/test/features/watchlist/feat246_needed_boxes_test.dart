@@ -121,7 +121,7 @@ void main() {
     expect(
       tester.getRect(notes.first).left,
       greaterThanOrEqualTo(tester.getRect(yieldField).left),
-      reason: 'under Expected Yield, not under Coupon',
+      reason: 'under Expected Yield',
     );
     await type(tester, yieldField, '9.65');
     await tester.pumpAndSettle();
@@ -134,6 +134,28 @@ void main() {
     await tapOn(tester, save);
     expect(list.saves, hasLength(2));
     expect(find.text('Saved to Watchlist'), findsOne);
+  });
+
+  testWidgets('FEAT246 AC1 TC48 Save goes to the empty Expected Yield', (
+    tester,
+  ) async {
+    await open(tester, missing: {NeededBox.expectedYield, NeededBox.secured});
+    await tapOn(tester, save);
+    final field = tester.widget<TextField>(
+      find.byWidgetPredicate(
+        (part) => part is TextField && part.decoration?.hintText == 'e.g. 9.65',
+      ),
+    );
+    expect(field.focusNode!.hasFocus, isTrue);
+    expect(yieldField.hitTestable(), findsOne);
+  });
+
+  testWidgets('FEAT246 AC1 TC49 another empty box does not move the page', (
+    tester,
+  ) async {
+    await open(tester, missing: {NeededBox.secured});
+    await tapOn(tester, save);
+    expect(find.text('1 detail still needed').hitTestable(), findsOne);
   });
 
   testWidgets('FEAT246 XC1 TC34 no website knows the bond: twelve boxes', (
@@ -199,7 +221,7 @@ void main() {
     await openLedger(tester, list);
     expect(find.text('Company name missing'), findsOne);
     expect(find.text('2 details missing'), findsOne);
-    expect(find.text('Company Name, Expected Yield'), findsOne);
+    expect(find.text('Expected Yield, Company Name'), findsOne);
     await tapOn(tester, find.text('Fill in'));
     expect(find.text('Save changes'), findsOne);
     await tapOn(tester, find.text('Save changes'));

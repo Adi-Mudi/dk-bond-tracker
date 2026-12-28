@@ -137,7 +137,18 @@ class _SaveBarState extends ConsumerState<SaveBar> {
     // The form may be left while the engine still saves.
     final saved = widget.onSaved;
     final id = await call(form);
-    if (id != null) saved(id);
+    if (id != null) return saved(id);
+    if (mounted) _showEmptyYield();
+  }
+
+  /// Expected Yield stands at the top, far from Save: the page goes there.
+  void _showEmptyYield() {
+    final answer = ref.read(saveProvider).answer;
+    if (answer is DetailsMissing &&
+        answer.boxes.contains(NeededBox.expectedYield) &&
+        widget.typed.input.expectedYield == null) {
+      jumpTo(widget.typed.expectedYield.focus);
+    }
   }
 
   Future<void> _save() => _run(switch (widget.bond) {

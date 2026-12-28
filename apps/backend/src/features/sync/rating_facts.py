@@ -44,10 +44,19 @@ class Change:
 
 
 @dataclass(frozen=True)
+class Latest:
+    """The rating an agency gives today and the day it last said it (FE-D-47)."""
+
+    rating: str
+    on: dt.date
+
+
+@dataclass(frozen=True)
 class History:
     agency: str
     name: str | None
     changes: tuple[Change, ...]
+    latest: Latest | None = None
 
 
 @dataclass(frozen=True)

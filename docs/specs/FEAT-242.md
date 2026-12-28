@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-242 Edit a fetched value |
-| Spec version | 0.7.0 |
+| Spec version | 0.7.1 |
 | Status | Draft |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | 0a46098aec431b4f667a64728a219f6b06bab99a9e6d95b438bf2222ce6e4646 |
+| Content hash | 87081cc877fc9b8ec0855fabfbba12a1a24f578d6e675aac9d6960e84e9182d8 |
 
 ## 1. Goal and non-goals
 
@@ -133,7 +133,7 @@ The rows of XC-14. Row 1, 6 and 9 are those of FEAT-240 XC-15: 110 percent of pr
 | FEAT-242.XC-15 | an own rating beside the messages (FE-D-28 to FE-D-31) | Given the owner entered an own rating, when the form shows the bond, then (1) every message about the websites' ratings stays, (2) the list of the ratings and the window Rating history do not name the own one, (3) the boxes Rating and Rating Agency stay red when the agency of the shown rating is in the red box, and (4) the grade in the box decides about "Extra support (CE)": an own AAA(CE) opens the box, an own AAA over the AAA(CE) of a website opens none. |
 | FEAT-242.XC-16 | WL-D2, the outline of the company cards on the page of the own values (FE-D-38) | Given the ledger with a card in Danger, Maturing, Watching, Ended and one without a company name, when it shows, then (1) every card has a line of 2 dp in #7B8B9C on all four sides, and (2) the line of the card in Danger is red, and its thick red left edge stays. The space between the cards, the loading cards, the contrast and large letters stand in FEAT-022.AC-7 and FEAT-041.AC-1. |
 | FEAT-242.XC-17 | AF-A14, one outer card for the whole app (FE-D-39) | Given the ledger, the Details, the Add form and a red problem box, when they show, then (1) each outer card is the shared `AppCard` with a line of 2 dp in #7B8B9C, (2) ALERTS with a lowered rating has a red line and no thick edge, the alert and the problem box have both, (3) 24 dp lie between two cards of Details, (4) with 320 dp and letters at 200 % nothing overflows, and the red line has a contrast of at least 3:1, and (5) no file of a page draws an outer card itself. A later page (Portfolio, Goals, Dashboard, Settings) takes this card. |
-| FEAT-242.XC-18 | WL-C44, the form in five cards (FE-D-40) | Given the Add form or Edit target, before or after a Fetch, when it shows, then (1) five shared cards stand 24 dp apart: the lookup, A, B, C and D, (2) A to D begin with a band in #E3E9EE over the full width with a line of 1 dp under it; "Optional" is white with a line, and all words have a contrast of at least 4.5:1, (3) Save, "I already bought this bond" and Cancel stand below the cards, (4) Save with a wrong value puts the cursor in the first such box from top to bottom and brings it into view, in every card, also when the cursor is in it already, and (5) with 320 dp and letters at 200 % nothing overflows. |
+| FEAT-242.XC-18 | WL-C44, the form in five cards (FE-D-40) | Given the Add form or Edit target, before or after a Fetch, when it shows, then (1) five shared cards stand 24 dp apart: the lookup, A, B, C and D; Expected Yield stands alone at the end of the lookup card and Coupon alone at the start of B (FE-D-45), (2) A to D begin with a band in #E3E9EE over the full width with a line of 1 dp under it; "Optional" is white with a line, and all words have a contrast of at least 4.5:1, (3) Save, "I already bought this bond" and Cancel stand below the cards, (4) Save with a wrong value puts the cursor in the first such box from top to bottom and brings it into view, in every card, also when the cursor is in it already, and (5) with 320 dp and letters at 200 % nothing overflows. |
 | FEAT-242.XC-19 | WL-C45, values the owner changed (FE-D-43) | Given an own value in one of the 11 boxes, when form, Edit target or Details show, then (1) a value that differs from the website's has an orange box with "You changed this. Website: ..." and "Use it"; a red box of a danger stays red and has the same line, (2) above Save one orange box counts and names all of them, and Save works, (3) the same value as the website's, or a fact no website told, does not count, (4) a better own rating has the box "Your rating ... is better than the website: ...", also a grade better than BB+ beside Unrated, and the warnings stay those of the worse rating, (5) Details has the line "You typed this. Website: ..." under such a fact, and (6) with 320 dp and letters at 200 % nothing overflows. |
 
 ### Criteria that do not apply
@@ -917,6 +917,7 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
   7. 0.5.0 · 2026-12-27 · one criterion (XC-18) and six test cases (TC-66 to TC-71) more: the form in five cards (FE-D-40).
   8. 0.6.0 · 2026-12-27 · XC-18 says it exactly and has four test cases (TC-72 to TC-75) more: Save always brings the first box with a wrong value into view, also when the cursor is still in it. Before, the page stayed where it was.
   9. 0.7.0 · 2026-12-28 · one criterion (XC-19) and eight test cases (TC-76 to TC-83) more: values the owner changed (FE-D-43); the rows a, h and k of AC-7 have the new words.
+  10. 0.7.1 · 2026-12-28 · XC-18 (1) names the place of Expected Yield, under Fetch (FE-D-45); no criterion and no test case more.
 
 ### Old and new numbers
 

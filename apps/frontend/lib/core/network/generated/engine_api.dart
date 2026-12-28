@@ -2,7 +2,7 @@
 // dart format off
 import 'package:app/core/network/api_client.dart';
 
-const contractVersion = '0.7.0-dev.7+watchlist-page';
+const contractVersion = '0.7.0-dev.8+watchlist-page';
 
 /// All operations of the engine.
 class EngineApi {
@@ -2398,22 +2398,25 @@ enum IsinLookupPaidLast {
 }
 
 class IsinLookupRatingHistoryItem {
-  const IsinLookupRatingHistoryItem({required this.agency, required this.agencyName, required this.changes});
+  const IsinLookupRatingHistoryItem({required this.agency, required this.agencyName, required this.changes, required this.latest});
 
   factory IsinLookupRatingHistoryItem.fromJson(Map<String, dynamic> json) => IsinLookupRatingHistoryItem(
         agency: RatingAgency.parse(json['agency']),
         agencyName: json['agencyName'] == null ? null : json['agencyName'] as String,
         changes: [for (final x in json['changes'] as List<dynamic>) IsinLookupRatingHistoryItemChangesItem.fromJson(x as Map<String, dynamic>)],
+        latest: json['latest'] == null ? null : IsinLookupRatingHistoryItemLatest.fromJson(json['latest'] as Map<String, dynamic>),
       );
 
   final RatingAgency agency;
   final String? agencyName;
   final List<IsinLookupRatingHistoryItemChangesItem> changes;
+  final IsinLookupRatingHistoryItemLatest? latest;
 
   Map<String, dynamic> toJson() => {
         'agency': agency.wire,
         'agencyName': agencyName,
         'changes': [for (final x in changes) x.toJson()],
+        'latest': latest == null ? null : latest!.toJson(),
       };
 }
 
@@ -2450,6 +2453,23 @@ enum IsinLookupRatingHistoryItemChangesItemChange {
   const IsinLookupRatingHistoryItemChangesItemChange(this.wire);
   final String wire;
   static IsinLookupRatingHistoryItemChangesItemChange parse(Object? value) => values.firstWhere((v) => v.wire == value, orElse: () => unrecognized);
+}
+
+class IsinLookupRatingHistoryItemLatest {
+  const IsinLookupRatingHistoryItemLatest({required this.rating, required this.on});
+
+  factory IsinLookupRatingHistoryItemLatest.fromJson(Map<String, dynamic> json) => IsinLookupRatingHistoryItemLatest(
+        rating: json['rating'] as String,
+        on: json['on'] as String,
+      );
+
+  final String rating;
+  final String on;
+
+  Map<String, dynamic> toJson() => {
+        'rating': rating,
+        'on': on,
+      };
 }
 
 class IsinLookupRatingSignalsItem {

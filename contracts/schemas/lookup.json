@@ -427,7 +427,8 @@
     "required": [
      "agency",
      "agencyName",
-     "changes"
+     "changes",
+     "latest"
     ],
     "properties": {
      "agency": {
@@ -490,6 +491,34 @@
        }
       },
       "description": "The newest first, without a day last; of more than 100 the first and the newest 99."
+     },
+     "latest": {
+      "oneOf": [
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "rating",
+         "on"
+        ],
+        "properties": {
+         "rating": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10,
+          "description": "Rating the agency gives today, the same as in agencyRatings."
+         },
+         "on": {
+          "$ref": "../shared-conventions.json#/$defs/DateUtc",
+          "description": "Day on which the agency last said it."
+         }
+        }
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Latest rating with its day, also when it did not change; null without a valid rating or without a day."
      }
     }
    },

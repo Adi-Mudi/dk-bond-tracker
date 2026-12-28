@@ -5,6 +5,7 @@ import 'package:app/core/theme/app_theme.dart';
 import 'package:app/features/watchlist/domain/entities/rating_facts.dart';
 import 'package:app/features/watchlist/domain/usecases/rating_list.dart';
 import 'package:app/features/watchlist/presentation/widgets/message_box.dart';
+import 'package:app/features/watchlist/presentation/widgets/rating_table.dart';
 import 'package:app/features/watchlist/presentation/widgets/rating_words.dart';
 import 'package:app/features/watchlist/presentation/widgets/state_pill.dart';
 import 'package:flutter/material.dart';
@@ -44,8 +45,13 @@ Json signal(
       : {'rating': first, 'on': firstOn, 'isFirstRating': isFirst},
 };
 
-Json history(String agency, List<(String?, String?, String)> changes) => {
+Json history(
+  String agency,
+  List<(String?, String?, String)> changes, {
+  (String, String)? latest,
+}) => {
   'agency': agency,
+  'latest': latest == null ? null : {'rating': latest.$1, 'on': latest.$2},
   'agencyName': null,
   'changes': [
     for (final (rating, on, change) in changes)
@@ -322,9 +328,9 @@ void main() {
     expect(seen[1].$2, ['CARE watches this rating, it may be lowered']);
     expect(seen[2].$2, [
       'Agencies differ',
-      ...['CARE', 'AA-', 'Oct 2026'],
-      ...['ICRA', 'AA', 'Mar 2026'],
-      ...['CRISIL', 'AA+', 'Jun 2025'],
+      ...['CARE', 'AA-', 'Oct 2026', 'Latest'],
+      ...['ICRA', 'AA', 'Mar 2026', 'Latest'],
+      ...['CRISIL', 'AA+', 'Jun 2025', 'Latest'],
     ]);
     expect(
       tester.getTopLeft(find.text('Rating history')).dy,
@@ -347,8 +353,8 @@ void main() {
           MessageTone.plain,
           [
             'All ratings',
-            ...['CRISIL', 'AA', 'Mar 2026'],
-            ...['Brickwork Ratings', 'AA', 'Date not known'],
+            ...['CRISIL', 'AA', 'Mar 2026', 'Latest'],
+            ...['Brickwork Ratings', 'AA', 'Date not known', 'Latest'],
           ],
         )),
       ]);
@@ -494,14 +500,12 @@ void main() {
     ];
     expect(texts, [
       'Rating history',
-      'CARE',
-      ...['Oct 2026', 'AA-', '▼ Lowered'],
-      ...['Feb 2023', 'AA', '▲ Raised'],
-      ...['Oct 2019', 'AA', 'First rating'],
-      'CRISIL',
-      ...['Mar 2026', 'AA', 'Rated again'],
-      ...['Nov 2025', '–', 'Withdrawn'],
-      ...['Date not known', 'AA', 'First known'],
+      ...['CARE', 'AA-', 'Oct 2026', '▼ Lowered'],
+      ...['CARE', 'AA', 'Feb 2023', '▲ Raised'],
+      ...['CARE', 'AA', 'Oct 2019', 'First rating'],
+      ...['CRISIL', 'AA', 'Mar 2026', 'Rated again'],
+      ...['CRISIL', '–', 'Nov 2025', 'Withdrawn'],
+      ...['CRISIL', 'AA', 'Date not known', 'First known'],
       'Close',
     ]);
     expect(colorOf(tester, 'Withdrawn'), AppColor.warning);
@@ -510,7 +514,7 @@ void main() {
       findsOne,
     );
     expect(
-      find.bySemanticsLabel('November 2025, no rating, Withdrawn'),
+      find.bySemanticsLabel('CRISIL, no rating, November 2025, Withdrawn'),
       findsOne,
     );
     await tester.tap(find.text('Close'));
@@ -518,6 +522,78 @@ void main() {
     expect(window, findsNothing);
     expect(inBox('Rating', 'AA-'), findsOne);
   });
+
+  for (final (name, changes, latest, rows) in [
+    (
+      'the same rating again has two rows',
+      [('AA', '2023-11-20', 'firstKnown')],
+      ('AA', '2026-12-04'),
+      [
+        ['CRISIL', 'AA', 'Dec 2026', 'Latest'],
+        ['CRISIL', 'AA', 'Nov 2023', 'First known'],
+      ],
+    ),
+    (
+      'only one day has one row',
+      [('AA', '2026-12-04', 'firstRating')],
+      ('AA', '2026-12-04'),
+      [
+        ['CRISIL', 'AA', 'Dec 2026', 'Latest'],
+      ],
+    ),
+    (
+      'the day of a change is named once',
+      [('AA-', '2026-12-04', 'lowered'), ('AA', null, 'firstKnown')],
+      ('AA-', '2026-12-04'),
+      [
+        ['CRISIL', 'AA-', 'Dec 2026', '▼ Lowered'],
+        ['CRISIL', 'AA', 'Date not known', 'First known'],
+      ],
+    ),
+    (
+      'said again after a change',
+      [('AA-', '2025-02-04', 'lowered'), ('AA', '2023-11-20', 'firstKnown')],
+      ('AA-', '2026-12-04'),
+      [
+        ['CRISIL', 'AA-', 'Dec 2026', 'Latest'],
+        ['CRISIL', 'AA-', 'Feb 2025', '▼ Lowered'],
+        ['CRISIL', 'AA', 'Nov 2023', 'First known'],
+      ],
+    ),
+    (
+      'a first day nobody knows',
+      [('AA', null, 'firstKnown')],
+      ('AA', '2026-12-04'),
+      [
+        ['CRISIL', 'AA', 'Dec 2026', 'Latest'],
+        ['CRISIL', 'AA', 'Date not known', 'First known'],
+      ],
+    ),
+  ]) {
+    testWidgets('FEAT240 XC28 TC112 the latest day: $name', (tester) async {
+      await show(tester, {
+        ...shownRating('AA', 'crisil'),
+        'ratingHistory': [history('crisil', changes, latest: latest)],
+      });
+      final more = find.widgetWithText(TextButton, 'More');
+      await tester.ensureVisible(more);
+      await tester.tap(more);
+      await tester.pumpAndSettle();
+      expect(
+        [
+          for (final text
+              in find
+                  .descendant(
+                    of: find.byType(RatingTable),
+                    matching: find.byType(Text),
+                  )
+                  .evaluate())
+            (text.widget as Text).data,
+        ],
+        [for (final row in rows) ...row],
+      );
+    });
+  }
 
   testWidgets('FEAT240 XC28 TC93 one known rating has the row, also ended', (
     tester,

@@ -7,11 +7,11 @@ from watchlist_help import NO_OWN, isin_of, money
 
 GOOD = rated("AA", "care", d(1))
 ALL = [
+    "expectedYieldPercent",
     "company",
     "rating",
     "agency",
     "couponPercent",
-    "expectedYieldPercent",
     "faceValue",
     "payoutCycle",
     "issuerType",

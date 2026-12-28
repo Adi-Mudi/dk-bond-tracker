@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_rtm_20261130",
  "kind": "global_rtm",
  "title": "DK Bond Tracker — Global RTM (single traceability matrix)",
- "version": "1.6.0-dev.186+watchlist-page",
+ "version": "1.6.0-dev.187+watchlist-page",
  "status": "draft",
  "project": "dk-bond-tracker",
  "source": "docs/planning/dk_bond_tracker_global_prd_20261130.json (computed trace from test_bindings)",
@@ -320,10 +320,10 @@
   {
    "requirement_id": "WL-C6",
    "area": "Watchlist",
-   "requirement_text": "Fetched facts SHALL stand under the title \"Fetched facts\", each with a pencil and without an \"auto\" tag; Expected Yield SHALL stay for the owner to type, from 0 to 100 with at most 2 decimals.",
+   "requirement_text": "Fetched facts SHALL stand under the title \"Fetched facts\", each with a pencil and without an \"auto\" tag; Expected Yield SHALL stand alone under Fetch, at the end of the first card, for the owner to type, from 0 to 100 with at most 2 decimals.",
    "test_case_id": "TC-WL-C6",
    "covers": "full",
-   "acceptance_count": 2,
+   "acceptance_count": 3,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -568,7 +568,7 @@
   {
    "requirement_id": "WL-C26",
    "area": "Watchlist",
-   "requirement_text": "The Rating boxes SHALL show the lowest valid rating of the last two years, with equal ratings the newest, whichever website answered, and an older one only when there is no newer one; the form SHALL name the three agencies with the newest valid ratings in a row of their own, each with its latest rating and the month and year of it, the newest first; it SHALL say how many more agencies there are, and all of them SHALL stand behind More. When the lowest valid rating of all is neither in the Rating box nor in these rows, it SHALL get a fourth row; a rating without a day SHALL read \"Date not known\" and stand last. The box SHALL be orange when the agencies differ and grey when they agree; a rating older than two years SHALL not make it orange.",
+   "requirement_text": "The Rating boxes SHALL show the lowest valid rating of the last two years, with equal ratings the newest, whichever website answered, and an older one only when there is no newer one; the form SHALL name the three agencies with the newest valid ratings in a row of their own, each with its latest rating, the month and year of it and the word \"Latest\", the newest first; it SHALL say how many more agencies there are, and all of them SHALL stand behind More. When the lowest valid rating of all is neither in the Rating box nor in these rows, it SHALL get a fourth row; a rating without a day SHALL read \"Date not known\" and stand last. The box SHALL be orange when the agencies differ and grey when they agree; a rating older than two years SHALL not make it orange.",
    "test_case_id": "TC-WL-C26",
    "covers": "full",
    "acceptance_count": 8,
@@ -698,10 +698,10 @@
   {
    "requirement_id": "WL-C36",
    "area": "Watchlist",
-   "requirement_text": "When at least one rating is known, the form SHALL show under the messages the row \"Rating history\" with More, and More SHALL open a window with every known change of each agency, with month and year, the newest first, marked Lowered, Raised, First rating, First known, Rated again or Withdrawn, and with Close. Withdrawn SHALL have a row of its own with \"–\" in place of the rating, and SHALL be told by sign and word, not by colour alone.",
+   "requirement_text": "When at least one rating is known, the form SHALL show under the messages the row \"Rating history\" with More, and More SHALL open a window with the latest day and every known change of each agency, the newest first, each line with agency, rating, month and year and one word: Latest, Lowered, Raised, First rating, First known, Rated again or Withdrawn, and with Close. Withdrawn SHALL have a row of its own with \"–\" in place of the rating, and SHALL be told by sign and word, not by colour alone.",
    "test_case_id": "TC-WL-C36",
    "covers": "full",
-   "acceptance_count": 5,
+   "acceptance_count": 7,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -748,10 +748,10 @@
   {
    "requirement_id": "WL-C40",
    "area": "Watchlist",
-   "requirement_text": "A bond SHALL be saved only when the groups A, B and C are full, Expected Yield included; every empty box SHALL turn red with \"Needed\" and be named above Save. Group D and Source Note SHALL stay optional. A rating that no website tells, or that all withdrew, SHALL count as \"Not known\" with its agency when a website knows the bond; the 30 seconds of DBC-50 stand before that save. A bond saved before SHALL stay and SHALL show what is missing with \"Fill in\".",
+   "requirement_text": "A bond SHALL be saved only when the groups A, B and C are full, Expected Yield included; every empty box SHALL turn red with \"Needed\" and be named above Save, Expected Yield first; when Expected Yield is empty, the page SHALL go to its box. Group D and Source Note SHALL stay optional. A rating that no website tells, or that all withdrew, SHALL count as \"Not known\" with its agency when a website knows the bond; the 30 seconds of DBC-50 stand before that save. A bond saved before SHALL stay and SHALL show what is missing with \"Fill in\".",
    "test_case_id": "TC-WL-C40",
    "covers": "full",
-   "acceptance_count": 5,
+   "acceptance_count": 6,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -762,10 +762,10 @@
   {
    "requirement_id": "WL-C41",
    "area": "Watchlist",
-   "requirement_text": "The app SHALL show the whole months left until the maturity date, by the day in India: days under one month, \"No end date\" for a bond without one, orange from 90 days; the form and Details SHALL also show the interest payments left and the next interest date. The engine SHALL calculate it once for card, form and Details, and the form SHALL follow typed values.",
+   "requirement_text": "The app SHALL show the whole months left until the maturity date, by the day in India: days under one month, \"No end date\" for a bond without one, orange from 90 days; the form and Details SHALL also show the interest payments left and the next interest date, or for a bond that pays only at the end \"No interest until maturity\" and \"Paid once\" with that day, in orange. The engine SHALL calculate it once for card, form and Details, and the form SHALL follow typed values.",
    "test_case_id": "TC-WL-C41",
    "covers": "full",
-   "acceptance_count": 3,
+   "acceptance_count": 4,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -4685,6 +4685,10 @@
   {
    "date": "2026-12-28",
    "note": "FE-D-41 to FE-D-44, the Watchlist design 2.3. New: WL-C45, WL-C46, WL-D10, WL-D11. Changed: WL-C24, WL-C38, WL-C42, WL-C43, WL-D5, WL-H5, DBC-50."
+  },
+  {
+   "date": "2026-12-28",
+   "note": "FE-D-45 to FE-D-47, the Watchlist design 2.4. Changed: WL-C6, WL-C26, WL-C36, WL-C40, WL-C41, WL-C46."
   }
  ],
  "traceability_note": "contract_items (2026-12-17, contract checklist S11-L2-4.1): each requirement links to its contract operations — from design/backend/inputs/coverage.csv for screen requirements and design/db/coverage/business-rules.csv for core data rules (DBC-*)."

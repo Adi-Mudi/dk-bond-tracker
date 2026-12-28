@@ -56,6 +56,14 @@ BondFacts factsOf(IsinLookup answer) => BondFacts(
                 case final kind?)
               RatingChange(kind: kind, rating: step.rating, on: dayOf(step.on)),
         ],
+        latest: switch (one.latest) {
+          final now? => RatingChange(
+            kind: ChangeKind.latest,
+            rating: now.rating,
+            on: dayOf(now.on),
+          ),
+          null => null,
+        },
       ),
   ],
   negativeWatches: [

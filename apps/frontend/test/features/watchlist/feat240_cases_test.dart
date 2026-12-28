@@ -457,7 +457,7 @@ void main() {
       });
       final (tone, lines) = boxes(tester).single;
       expect(tone, MessageTone.caution);
-      expect(lines, hasLength(1 + 3 * 3 + 1));
+      expect(lines, hasLength(1 + 3 * 4 + 1));
       expect(lines.last, last);
     }
   });
@@ -644,9 +644,9 @@ void main() {
     await tapMore(tester);
     expect(window(tester), [
       'Rating history',
-      ...['CARE', 'Oct 2019', 'AA', 'First rating'],
-      ...['CRISIL', 'Nov 2026', '–', 'Withdrawn'],
-      ...['Oct 2019', 'AA', 'First rating'],
+      ...['CARE', 'AA', 'Oct 2019', 'First rating'],
+      ...['CRISIL', '–', 'Nov 2026', 'Withdrawn'],
+      ...['CRISIL', 'AA', 'Oct 2019', 'First rating'],
       'Close',
     ]);
   });
