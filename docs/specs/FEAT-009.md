@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.60.0 |
+| Spec version | 0.60.1 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22 |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY from version 0.11.0; the Developer signs at step 6.2 |
-| Content hash | 6649e2bdf331b50ce3ed16d961477f05734abe07ce32afafb0d29db45ad4e9dc |
+| Content hash | b3bed1ddf5bf2a9c7ff1c2a52d9dc5f76a2b510fc94921707d0e38f58beef7c7 |
 
 ## 1. Goal and non-goals
 
@@ -209,11 +209,11 @@ The rules live once in the global catalog (`design/db/coverage/business-rules.cs
 |---|---|
 | `data_source` R | `searchEntities` |
 | `issuer_company` CU | `applyLookup`, `deleteWatchBond`, `getBondDetail`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getWatchDetail`, `searchEntities` |
-| `bond_instrument` CU | `applyLookup`, `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getSyncState`, `getWatchDetail`, `getWatchMonths`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `setWatchSort`, `triggerSync`, `updateBond` |
+| `bond_instrument` CU | `applyLookup`, `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getSyncState`, `getWatchDetail`, `getWatchMonths`, `markChangesSeen`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `setWatchSort`, `triggerSync`, `updateBond` |
 | `instrument_rating` CU | `deleteWatchBond`, `getWatchDetail`, `searchEntities` |
-| `fetch_run` C | `getAbout`, `getAlerts`, `getBond`, `getBondDetail`, `getBondFacts`, `getDashboard`, `getGoals`, `getSyncState`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync` |
-| `source_snapshot` C | `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getDashboard`, `getSyncState`, `getWatchDetail`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync` |
-| `instrument_change` C | `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getBondHistory`, `getSyncState`, `getWatchDetail`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync`, `updateBond` |
+| `fetch_run` C | `getAbout`, `getAlerts`, `getBond`, `getBondDetail`, `getBondFacts`, `getDashboard`, `getGoals`, `getSyncState`, `markChangesSeen`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync` |
+| `source_snapshot` C | `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getDashboard`, `getSyncState`, `getWatchDetail`, `markChangesSeen`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync` |
+| `instrument_change` C | `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getBondHistory`, `getSyncState`, `getWatchDetail`, `markChangesSeen`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync`, `updateBond` |
 
 | depends on → | FEAT-009 | FEAT-020 | FEAT-047 | FEAT-198 | FEAT-200 | FEAT-210 | FEAT-235 | FEAT-237 | FEAT-240 | FEAT-241 | FEAT-242 | FEAT-243 | FEAT-245 | FEAT-246 | FEAT-247 | FEAT-248 | FEAT-249 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -942,6 +942,7 @@ All three hold, so no deprecation window is needed.
   71. 0.59.0 · 2026-12-27 · one rule for every bond: XC-31 (5), XC-36 (5), TC-112, TC-138 and TC-140 turn round; no other criterion changes; lock record `docs/planning/locks/FEAT-009-v0.59.0.json`.
   72. 0.59.1 · 2026-12-27 · the dependency lines and the table of §4 follow the final Watchlist page (FEAT-244 to FEAT-250 are new); no criterion and no test case changes; lock record `docs/planning/locks/FEAT-009-v0.59.1.json`.
   73. 0.60.0 · 2026-12-27 · XC-32 (3) and TC-117: an unknown interest credit day stays empty and is never the day of another date; DBC-28 as changed on 2026-12-26 replaces this part of FE-S-33; lock record `docs/planning/locks/FEAT-009-v0.60.0.json`.
+  74. 0.60.1 · 2026-12-28 · the lines of §4 name markChangesSeen (FE-D-51, FEAT-047); no criterion and no test case changes; lock record `docs/planning/locks/FEAT-009-v0.60.1.json`.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 

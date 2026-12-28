@@ -31,6 +31,7 @@ class Page:
     entries: int
     groups: Mapping[Status, int]
     lowered: int
+    fresh: int
     holdings: int
 
 
@@ -58,8 +59,9 @@ def page_of(entries: Sequence[Watched], holdings: int, kept_sort: str, query: Ma
         rows += card
         last = key
     lowered = {one.entry.isin for one in entries if one.status == "Danger"}
+    fresh = {one.entry.isin for one in entries if one.news.fresh}
     groups = Counter(one.status for one in entries)
-    return Page(tuple(rows), cursor, sort, len(fitting), len(entries), groups, len(lowered), holdings)
+    return Page(tuple(rows), cursor, sort, len(fitting), len(entries), groups, len(lowered), len(fresh), holdings)
 
 
 def words_of(query: Mapping[str, Any]) -> str:

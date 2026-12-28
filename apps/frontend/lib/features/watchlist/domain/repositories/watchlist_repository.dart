@@ -109,6 +109,9 @@ abstract interface class WatchlistRepository {
   Future<void> keepSort(LedgerSort sort);
   Future<SavedBond> bond(String id);
 
+  /// The owner opened the Details: "New" goes away at every broker.
+  Future<void> changesSeen(String id);
+
   /// Months left and payments for the values that stand in the form now.
   Future<PayoutPlan> plan(PlanQuestion question);
 

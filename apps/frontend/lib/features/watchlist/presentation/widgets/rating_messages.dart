@@ -8,6 +8,7 @@ import 'package:app/features/watchlist/domain/usecases/rating_list.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_words.dart';
 import 'package:app/features/watchlist/presentation/widgets/info_window.dart';
 import 'package:app/features/watchlist/presentation/widgets/message_box.dart';
+import 'package:app/features/watchlist/presentation/widgets/part_heading.dart';
 import 'package:app/features/watchlist/presentation/widgets/rating_history.dart';
 import 'package:app/features/watchlist/presentation/widgets/rating_table.dart';
 import 'package:app/features/watchlist/presentation/widgets/rating_words.dart';
@@ -15,12 +16,20 @@ import 'package:app/l10n/app_localizations.dart';
 
 /// The boxes under Rating: one for each kind, the worst first.
 class RatingMessages extends StatelessWidget {
-  const RatingMessages(this.facts, {required this.support, super.key});
+  const RatingMessages(
+    this.facts, {
+    required this.support,
+    this.open = false,
+    super.key,
+  });
 
   final BondFacts facts;
 
   /// The grade in the box, also an own one, ends with (CE).
   final bool support;
+
+  /// Details shows the history without More.
+  final bool open;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +61,11 @@ class RatingMessages extends StatelessWidget {
             title: words.extraSupport,
             rows: [words.extraSupportNote],
           ),
-        if (facts.ratingHistory.isNotEmpty)
+        if (facts.ratingHistory.isNotEmpty && open) ...[
+          PartHeading(words.ratingHistory),
+          const SizedBox(height: AppSpace.xs),
+          RatingHistory(facts.ratingHistory),
+        ] else if (facts.ratingHistory.isNotEmpty)
           MoreRow(
             words.ratingHistory,
             moreSpoken: words.moreRatingHistory,

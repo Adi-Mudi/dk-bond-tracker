@@ -872,6 +872,30 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String beforeNow(String before, String now) {
+    return '$before → $now';
+  }
+
+  @override
+  String coverBefore(String percent) {
+    return 'Cover $percent%';
+  }
+
+  @override
+  String newDetails(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bonds have new details',
+      one: '1 bond has new details',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newTag => 'New';
+
+  @override
   String youChangedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1546,18 +1570,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noneInTime => 'None in this time';
 
   @override
-  String youPlan(String bonds) {
-    return 'You plan $bonds';
+  String get planSmallTitle => 'Small quantity for this bond';
+
+  @override
+  String planSmall(String plan, int days, int all, String average) {
+    return 'You plan to buy $plan. This bond was traded on $days of the last $all days. Average: $average a day.';
   }
 
   @override
-  String planFits(String bonds) {
-    return 'About $bonds are traded on a day with trades.';
-  }
+  String get planLargeTitle => 'Large quantity for this bond';
 
   @override
-  String planLarge(String bonds) {
-    return 'Only about $bonds are traded on a day with trades. Selling can take long.';
+  String planLarge(String plan, int days, int all, String average) {
+    return 'You plan to buy $plan. This bond was traded on $days of the last $all days. Average: only $average a day. Selling early can take many days.';
   }
 
   @override

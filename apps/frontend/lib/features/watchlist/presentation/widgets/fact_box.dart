@@ -256,6 +256,8 @@ class FactPair extends StatelessWidget {
     this.second, {
     this.firstNote,
     this.secondNote,
+    this.firstChange,
+    this.secondChange,
     super.key,
   });
 
@@ -264,6 +266,10 @@ class FactPair extends StatelessWidget {
   final Widget? firstNote;
   final Widget? secondNote;
 
+  /// Short lines that stand under their own box.
+  final Widget? firstChange;
+  final Widget? secondChange;
+
   @override
   Widget build(BuildContext context) {
     if (largeLetters(context)) {
@@ -271,9 +277,11 @@ class FactPair extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           first,
+          ?firstChange,
           ?firstNote,
           const SizedBox(height: AppSpace.s),
           second,
+          ?secondChange,
           ?secondNote,
         ],
       );
@@ -290,7 +298,20 @@ class FactPair extends StatelessWidget {
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [pair, ?firstNote, ?secondNote],
+      children: [
+        pair,
+        if (firstChange != null || secondChange != null)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AppSpace.s,
+            children: [
+              for (final change in [firstChange, secondChange])
+                Expanded(child: change ?? const SizedBox.shrink()),
+            ],
+          ),
+        ?firstNote,
+        ?secondNote,
+      ],
     );
   }
 }

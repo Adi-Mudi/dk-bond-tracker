@@ -30,6 +30,7 @@ class WatchedBond {
     this.plan,
     this.grade,
     this.missing = const {},
+    this.hasNews = false,
   });
 
   final String id;
@@ -50,6 +51,9 @@ class WatchedBond {
 
   /// Empty boxes of a bond that was saved before all were needed.
   final Set<NeededBox> missing;
+
+  /// A website changed a fact and the owner has not opened the Details since.
+  final bool hasNews;
 }
 
 /// A broker that offers the bond, with the yield the owner found there.
@@ -60,6 +64,7 @@ class LedgerPage {
     required this.rows,
     required this.watching,
     this.lowered = 0,
+    this.fresh = 0,
     this.next,
     this.groups = const {},
     this.sort = LedgerSort.monthsLeft,
@@ -72,6 +77,9 @@ class LedgerPage {
 
   /// Bonds with a lowered rating, also when their alert was dismissed.
   final int lowered;
+
+  /// Bonds with new details, also those on later pages (FE-D-51).
+  final int fresh;
   final String? next;
 
   /// How many of [watching] stand in each group.
@@ -119,6 +127,8 @@ class SavedBond {
     this.version,
     this.plan,
     this.brokers = const [],
+    this.before,
+    this.hasNews = false,
   });
 
   final String id;
@@ -136,6 +146,12 @@ class SavedBond {
 
   /// All brokers of the same ISIN, the best yield first.
   final List<BrokerYield> brokers;
+
+  /// What the websites told before their last change; only the changed facts.
+  final BondFacts? before;
+
+  /// The owner sees these changes for the first time.
+  final bool hasNews;
 
   String get isin => site.isin;
 }

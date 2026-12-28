@@ -119,13 +119,14 @@ class FetchStore:
         bond = repository.bond_id(conn, fetched.isin) or repository.add_bond(conn, fetched.isin, company, now_ms)
         known = stored or Stored(SourceFacts("stored", fetched.isin), {})
         known = replace(known, facts=replace(known.facts, company=name))
+        before = join(known, (), today, now_ms).answer
         joined = join(known, answers, today, now_ms)
         repository.update_bond(conn, bond, joined, now_ms)
         repository.store_ratings(conn, bond, joined.heard)
         lowerings.renew(conn, bond, joined.answer.story, now_ms)
         run = repository.add_run(conn, run_of(fetched, moment))
         repository.add_snapshots(conn, run, bond, snapshots, now_ms)
-        rows = repository.add_changes(conn, bond, joined.changes, now_ms)
+        rows = repository.add_changes(conn, bond, (*joined.changes, *new_rating(before, joined.answer)), now_ms)
         if joined.facts.company is None:
             rows += keep_left_out(conn, company, bond, left_out, now_ms)
         return joined, rows
@@ -146,6 +147,14 @@ class FetchStore:
             durationMs=int((time.monotonic() - began) * 1000),
             counts={run.outcome: 1, "websites": run.ok, "websitesFailed": run.failed, "historyRows": rows},
         )
+
+
+def new_rating(before: BondFacts, after: BondFacts) -> tuple[FactChange, ...]:
+    """The grade in the box Rating before and now; without a grade on one side it is no change (FE-D-51)."""
+    old, new, source = before.rating, after.rating, after.given_by.get("rating")
+    if not (old and new and source and old.grade and new.grade) or old.grade == new.grade:
+        return ()
+    return (FactChange("credit_rating", old.grade, new.grade, source),)
 
 
 def keep_left_out(conn: "Connection", company: str, bond: str, answers: Sequence[SourceFacts], now_ms: int) -> int:

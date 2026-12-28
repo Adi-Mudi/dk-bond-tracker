@@ -7,6 +7,7 @@ import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/usecases/bond_risk.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/info_window.dart';
+import 'package:app/features/watchlist/presentation/widgets/part_heading.dart';
 import 'package:app/features/watchlist/presentation/widgets/risk_marks.dart';
 import 'package:app/l10n/app_localizations.dart';
 
@@ -25,6 +26,7 @@ class SecurityBox extends StatelessWidget {
     this.unprotected = false,
     this.hint,
     this.needed = false,
+    this.open = false,
     this.onEdit,
     super.key,
   });
@@ -44,6 +46,9 @@ class SecurityBox extends StatelessWidget {
 
   /// Save found the box empty.
   final bool needed;
+
+  /// Details shows everything without More.
+  final bool open;
   final VoidCallback? onEdit;
 
   @override
@@ -76,12 +81,12 @@ class SecurityBox extends StatelessWidget {
         ?note,
         if (unsecured != null || unprotected)
           RiskNote(RiskSign.unsecured, words.unsecuredNote)
-        else if (!own && (secured ?? false))
+        else if (!own && (secured ?? false)) ...[
           MoreRow(
             _remark(words, cover),
             color: cover == null ? AppColor.warning : AppColor.slate,
             moreSpoken: words.moreSecurity,
-            onMore: cover == null
+            onMore: open || cover == null
                 ? null
                 : () => showInfoWindow(
                     context,
@@ -89,6 +94,12 @@ class SecurityBox extends StatelessWidget {
                     child: _HowSecured(cover.text),
                   ).ignore(),
           ),
+          if (open && cover != null) ...[
+            PartHeading(words.howSecured),
+            const SizedBox(height: AppSpace.xs),
+            _HowSecured(cover.text),
+          ],
+        ],
       ],
     );
   }

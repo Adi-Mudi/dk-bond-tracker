@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.23-dev.73+watchlist-page",
+ "version": "0.2.23-dev.74+watchlist-page",
  "date": "2026-12-26",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -1093,6 +1093,28 @@
    "suggestion": "the four groups and the boxes of the Add form, only for reading",
    "status": "decided",
    "decision": "\"3. Details, new, This only approved [...] Approve this one.\" (1) Details shows a saved bond in the groups A. IDENTITY, B. FINANCIAL ECONOMICS, C. STRUCTURE & TERMS and D. TARGET PARAMETERS, with the same boxes at the same places as the Add form, for every bond, also one saved before. (2) It is only for reading: no pencil, no \"All needed\", no \"Optional\". An empty box shows a dash. (3) \"Bond facts\" and \"Your plan\" are gone: Expected Yield stands beside Coupon, \"Can end early\" and \"Paid last if the company fails\" stand above group A, \"Where the facts come from\" at the end of group C. (4) Company Name, Default History, Broker Platform and the sentences under the boxes are there as in the Add form. (5) Name, ISIN, copy, share, the three dots, Coming soon and Move to Portfolio stay. Picture: watchlist_final_design_v2.6.html.",
+   "decision_by": "Developer, 2026-12-28"
+  },
+  {
+   "id": "FE-D-50",
+   "type": "design",
+   "title": "Details without More",
+   "point": "Three facts of a saved bond were hidden behind More, and the message about Planned Quantity stood under Liquidity in words nobody understood.",
+   "why": "Details is the page for reading everything; a message belongs under the box it is about.",
+   "suggestion": "open the facts in Details; the Add form stays short; plain words with the average",
+   "status": "decided",
+   "decision": "\"All good, lock the design\" (1) In Details the rating history, \"How is it secured?\" with the text of the website, and the trades (last price, bonds on a day with trades, latest days with trades, what it means, the day of NSE) stand open on the page, each under its box, without More. (2) The Add form keeps More for them; \"Where the facts come from\" keeps More on both pages. (3) In Details the message about Planned Quantity stands in group D, under Value per unit. No message without a Planned Quantity, for a bond without trades or for an ended bond. (4) New words on both pages: green \"Small quantity for this bond. You plan to buy 200 bonds. This bond was traded on 25 of the last 30 days. Average: 328 bonds a day.\"; orange, when the quantity is above the average, \"Large quantity for this bond. [...] Average: only 328 bonds a day. Selling early can take many days.\" The rule is the one of before. (5) The order of the boxes stays; what stands below moves down. No function is removed. Picture: watchlist_final_design_v2.7.html.",
+   "decision_by": "Developer, 2026-12-28"
+  },
+  {
+   "id": "FE-D-51",
+   "type": "design",
+   "title": "Sync shows what changed",
+   "point": "After a Sync the new values stood in the Watchlist without a word that they are new.",
+   "why": "The owner should see at a glance what the websites changed.",
+   "suggestion": "a blue line, \"New\" on the card, before and now in Details",
+   "status": "decided",
+   "decision": "\"yes proceed\" (the drawing of the same day) and \"Approve, we are not adding any new functions. We are just replacing the layouts\" (1) After a tap on Sync a blue line above the filters says \"2 bonds have new details\", and each changed card carries \"New\". (2) In Details the value before and the value of now stand in blue under the changed box: \"9.00% → 9.10%\". (3) \"New\" goes away when the Details of that bond open; the line goes with the last one. No change, no line. (4) Sync never writes over a value the owner typed: \"You typed this. Website: 9.50% → 9.55%\". (5) A lowered rating keeps its red alert. (6) Only after a tap; nothing runs by itself. Picture: watchlist_final_design_v2.7.html.",
    "decision_by": "Developer, 2026-12-28"
   },
   {

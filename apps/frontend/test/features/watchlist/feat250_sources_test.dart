@@ -14,7 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'feat009_fetch_test.dart' show FakeEngine, answer, found, siteFacts;
 import 'feat009_large_letters_test.dart' show loadFonts;
 import 'feat022_ledger_test.dart' show fourBonds, openLedger;
-import 'feat022_watchlist_store_test.dart' show bond, reply;
+import 'feat022_watchlist_store_test.dart' show bond, reply, unchanged;
 import 'feat242_own_values_test.dart' show tapOn;
 import 'watchlist_fake.dart';
 
@@ -133,6 +133,7 @@ void main() {
       (_) async => reply({
         'bond': bond(),
         'facts': jsonDecode(jsonEncode(facts)),
+        'before': unchanged,
         'brokers': [
           {'broker': 'Grip', 'expectedYieldPercent': 9.75},
           {'broker': null, 'expectedYieldPercent': null},

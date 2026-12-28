@@ -49,6 +49,7 @@ class BondDetails extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final words = AppLocalizations.of(context);
     final loaded = ref.watch(savedBondProvider(id));
+    ref.watch(changesSeenProvider(id));
     final bond = loaded.value;
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(

@@ -1,6 +1,6 @@
 {
   "title": "DK Bond Tracker · physical · v0.10.0 · 2026-12-26",
-  "version": "0.10.0-dev.4+sort-and-deep-discount",
+  "version": "0.10.0-dev.5+last-look-at-a-bond",
   "date": "2026-12-28",
   "database": "sqlite",
   "tables": [
@@ -706,6 +706,18 @@
           "default": "",
           "check": "is_deep_discount IN (0, 1)",
           "comment": "domain: boolean — a website calls it a deep discount bond; empty = nothing said (FE-D-44) · SQLite INTEGER 0/1"
+        },
+        {
+          "id": "F0048cr46p",
+          "name": "changes_seen_at",
+          "type": "INTEGER",
+          "default": "",
+          "check": "changes_seen_at > 0",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: instant — when the owner last opened the Details of this bond; empty = never (FE-D-51) · SQLite INTEGER epoch ms UTC"
         }
       ]
     },

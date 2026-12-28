@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-240 Rating messages and Security box |
-| Spec version | 0.14.1 |
+| Spec version | 0.14.2 |
 | Status | Draft |
 | Template | 1.0.0 |
 | User story | As the owner, I want to see at a glance what the agencies did with the rating and what stands behind the bond, so that I notice a danger before I buy. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | 3db773c99a2076f000eda87fedfb436dda4b60281aef46cf3dd54d863b00d318 |
+| Content hash | 065257271db0e993157432eb451863d179cc122badf7cdaf7be91515fc6edffd |
 
 ## 1. Goal and non-goals
 
@@ -239,7 +239,7 @@ The rules live once in `design/db/coverage/business-rules.csv` and `docs/plannin
 
 | Table (this feature's CRUD) | Other operations that read or write it |
 |---|---|
-| `bond_instrument` R | `applyLookup`, `createBond`, `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getSyncState`, `getWatchDetail`, `getWatchMonths`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `setWatchSort`, `triggerSync`, `updateBond` |
+| `bond_instrument` R | `applyLookup`, `createBond`, `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getSyncState`, `getWatchDetail`, `getWatchMonths`, `markChangesSeen`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `setWatchSort`, `triggerSync`, `updateBond` |
 
 | depends on → | FEAT-009 | FEAT-020 | FEAT-021 | FEAT-200 | FEAT-237 | FEAT-240 | FEAT-241 | FEAT-242 | FEAT-243 | FEAT-245 | FEAT-246 | FEAT-247 | FEAT-248 | FEAT-249 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -899,6 +899,7 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
   14. 0.3.0 · 2026-12-26 · audit E35: the 26 grades of the engine as one list; the view `v_bond_fact` column by column; the keys of `own_values`; two edits in one millisecond; what the two boards do not show. Also the sign "Already ended" (FE-D-20). 15 requirements, 14 cross-cutting criteria, 48 test cases.
   15. 0.2.0 · 2026-12-26 · pass 2: 12 requirements, 8 criteria, 11 cross-cutting criteria, 27 edge cases, 37 test cases; the four questions answered; own values move from the bond to the entry (way C); new words for DBC-24, DBC-35, WL-F2 and the contract; Face Value with commas while typing.
   16. 0.1.0 · 2026-12-26 · first plan: header, §1 and §11.
+  20. 0.14.2 · 2026-12-28 · the lines of §4 name markChangesSeen (FE-D-51, FEAT-047); no criterion and no test case changes.
   19. 0.14.1 · 2026-12-28 · TC-113 is new: a month and its year stay in one line; no criterion changes.
   18. 0.14.0 · 2026-12-28 · one form for every list of ratings, with the latest day (FE-D-47): XC-23 (1), XC-28 (1), (2) and (4), TC-93 and TC-106 changed; TC-109 to TC-112 are new.
   17. 0.13.1 · 2026-12-27 · the dependency lines and the table of §4 follow the final Watchlist page (FEAT-244 to FEAT-250 are new); no criterion and no test case changes.

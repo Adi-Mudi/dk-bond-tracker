@@ -143,6 +143,8 @@ COL_REQ = {
  ("source_snapshot", "payment_rank"): "DBC-13",
  # CR-045 (2026-12-28): the order of the Watchlist, and what a website calls a deep discount bond
  ("app_settings", "watchlist_sort"): "WL-H5", ("bond_instrument", "is_deep_discount"): "DBC-28", ("source_snapshot", "is_deep_discount"): "DBC-13",
+ # CR-046 (2026-12-28): Sync shows what changed
+ ("bond_instrument", "changes_seen_at"): "WL-H7",
  ("job_run", "attempt_number"): "DBC-14", ("job_run", "missed_dates_processed"): "DBC-14",
 }
 TECH = {"id", "created_at", "updated_at", "row_version"}

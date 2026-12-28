@@ -2,7 +2,7 @@
   "id": "backend_api_route_plan",
   "kind": "backend_design_route_plan",
   "title": "API route plan — every operation, one section per feature",
-  "version": "2.4.0+the-order-of-the-watchlist",
+  "version": "2.5.0+sync-shows-what-changed",
   "status": "draft",
   "stage": 2,
   "generated_by": "tools/be-design/gen_plans.py",
@@ -10,7 +10,7 @@
     "contracts/openapi.yaml v0.7.0",
     "design/db/coverage/crud-matrix.csv",
     "docs/planning/feature-inventory.html",
-    "design/backend/layers/layers.json 2.3.0+owner-of-the-trading-days-and-the-order"
+    "design/backend/layers/layers.json 2.4.0+last-look-at-a-bond"
   ],
   "rules": [
     "Request ID middleware tags the request; every log line carries it (errors-and-logs.json).",
@@ -307,6 +307,25 @@
             "200",
             "400",
             "401",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/watch/bonds/{bondId}/seen",
+          "operationId": "markChangesSeen",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "WatchlistService.mark_changes_seen",
+          "gateway": null,
+          "answers": [
+            "204",
+            "401",
+            "404",
             "500",
             "default"
           ]
@@ -1357,8 +1376,8 @@
     }
   ],
   "totals": {
-    "paths": 51,
-    "operations": 61,
+    "paths": 52,
+    "operations": 62,
     "features": 13
   }
 }

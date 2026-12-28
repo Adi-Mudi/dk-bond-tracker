@@ -49,7 +49,8 @@
   "ownValues",
   "payoutPlan",
   "liquidityGrade",
-  "missing"
+  "missing",
+  "hasNewDetails"
  ],
  "properties": {
   "id": {
@@ -566,6 +567,10 @@
     "$ref": "../shared-conventions.json#/$defs/NeededFact"
    },
    "description": "Empty boxes of an entry that was saved before all were needed, in the order of the form; empty when nothing is missing and for a holding (FEAT-246)."
+  },
+  "hasNewDetails": {
+   "type": "boolean",
+   "description": "True when a Fetch or Sync changed a fact of this watched bond after its first Save and the owner has not opened its Details since (FE-D-51). A fact that was empty before, or that came back to its old value, is no change. false for a holding."
   },
   "ownValues": {
    "oneOf": [

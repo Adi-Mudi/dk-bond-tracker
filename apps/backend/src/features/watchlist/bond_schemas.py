@@ -1,7 +1,10 @@
 import datetime as dt
 from collections.abc import Mapping
+from decimal import Decimal
 from typing import Any
 
+from backend.src.features.sync.joining import NO_END
+from backend.src.features.sync.news import RATING, News
 from backend.src.features.watchlist.ledger import Page, shown_company
 from backend.src.features.watchlist.own_values import own_body, percent, rating_of
 from backend.src.features.watchlist.repository import Entry
@@ -33,6 +36,7 @@ def page_body(page: Page) -> dict[str, Any]:
             "watching": page.entries,
             **{name: page.groups[status] for name, status in GROUPS.items()},
             "ratingLowered": page.lowered,
+            "newDetails": page.fresh,
             "holding": page.holdings,
             "activeAccruing": 0,
             "maturingRedeemed": 0,
@@ -60,6 +64,7 @@ def bond_body(one: Watched) -> dict[str, Any]:
         "payoutPlan": plan_body(one.payouts),
         "liquidityGrade": one.liquidity.grade,
         "missing": one.missing,
+        "hasNewDetails": one.news.fresh,
         **rating_body(one),
         "couponPercent": percent(values["coupon_percent"]),
         "faceValue": money(values["face_value_minor"]),
@@ -85,6 +90,30 @@ def bond_body(one: Watched) -> dict[str, Any]:
         "updatedAt": instant(entry.updated_at),
         **dict.fromkeys(("payoutBlock", "maturity", "purchaseDate", "brokerRef", "interestPayout")),
     }
+
+
+def before_body(told: News) -> dict[str, Any]:
+    """The values of the websites before their last change: only the changed facts have a value."""
+    old = told.before
+    ending, cover = old.get("maturity_on"), old.get("cover_percent")
+    return {
+        "company": old.get("company_name"),
+        "rating": old.get(RATING),
+        "couponPercent": as_number(old.get("coupon_percent")),
+        "faceValue": money(old.get("face_value_minor")),
+        "payoutCycle": old.get("payout_cycle"),
+        "issuerType": old.get("issuer_type"),
+        "listingStatus": old.get("listing_status"),
+        "maturityDate": ending.isoformat() if isinstance(ending, dt.date) else None,
+        "noEndDate": ending == NO_END,
+        "creditDay": old.get("credit_day"),
+        "secured": old.get("is_secured"),
+        "coverPercent": as_number(cover),
+    }
+
+
+def as_number(value: Decimal | None) -> float | None:
+    return None if value is None else float(value)
 
 
 def brokers_body(entries: list[Entry]) -> list[dict[str, Any]]:

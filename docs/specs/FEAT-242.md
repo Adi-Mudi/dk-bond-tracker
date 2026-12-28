@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-242 Edit a fetched value |
-| Spec version | 0.8.1 |
+| Spec version | 0.8.3 |
 | Status | Draft |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | ea130b91de22c0aeb7c8975b701e4a76e778134fde7c11906d1f77c3a8fbab23 |
+| Content hash | a072eb930415243b7a75729cdbba832c5d19f13fbc2d43447c4ba65db717dff1 |
 
 ## 1. Goal and non-goals
 
@@ -207,7 +207,7 @@ The rules live once in `design/db/coverage/business-rules.csv` and `docs/plannin
 
 | Table (this feature's CRUD) | Other operations that read or write it |
 |---|---|
-| `bond_instrument` R | `applyLookup`, `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getSyncState`, `getWatchDetail`, `getWatchMonths`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `setWatchSort`, `triggerSync` |
+| `bond_instrument` R | `applyLookup`, `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getSyncState`, `getWatchDetail`, `getWatchMonths`, `markChangesSeen`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `setWatchSort`, `triggerSync` |
 | `bond_position` RU | `deleteWatchBond`, `getBondFacts`, `getBondHistory`, `getBonds`, `getDashboard`, `getGoalDetail`, `getGoals`, `getWatchDetail`, `getWatchMonths`, `moveBond`, `searchEntities`, `setWatchSort` |
 | `change_log` C | `deleteWatchBond`, `getBondHistory`, `getWatchDetail`, `moveBond`, `searchEntities` |
 
@@ -924,6 +924,8 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
   10. 0.7.1 · 2026-12-28 · XC-18 (1) names the place of Expected Yield, under Fetch (FE-D-45); no criterion and no test case more.
   11. 0.8.0 · 2026-12-28 · Expected Yield is back beside Coupon (the Developer: only the page goes to the box); XC-20, TC-84 and TC-85 are new: the layout lock.
   12. 0.8.1 · 2026-12-28 · Details has the groups and boxes of the Add form (FE-D-49): TC-60 names its five cards; no criterion and no test case more.
+  13. 0.8.2 · 2026-12-28 · Details shows its facts without More (FE-D-50): the approved places of the page Details are new; no criterion and no test case more.
+  14. 0.8.3 · 2026-12-28 · the lines of §4 name markChangesSeen (FE-D-51, FEAT-047); no criterion and no test case more.
 
 ### Old and new numbers
 

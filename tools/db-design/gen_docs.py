@@ -324,13 +324,13 @@ FIELDS = {
    "unrated": ("derived", f"{POS}.own_values, else {BI}.is_unrated", "FEAT-242"), "noEndDate": ("derived", "v_bond_fact.has_no_end_date", "FEAT-242"),
    "daysToMaturity": ("derived", "engine: today in India to v_bond_fact.maturity_on", "DBC-31"), "ownValues": ("stored", f"{POS}.own_values", "FEAT-242"),
    "payoutPlan": ("derived", "engine: the fields of payout-plan", "FEAT-247"), "liquidityGrade": ("derived", "engine: the grade of liquidity", "FEAT-248"),
-   "missing": ("derived", "engine: the needed boxes that no website and no own value fills", "FEAT-246")},
+   "missing": ("derived", "engine: the needed boxes that no website and no own value fills", "FEAT-246"), "hasNewDetails": ("derived", "engine: instrument_change after bond_instrument.changes_seen_at", "FEAT-047 (CR-046)")},
  "payout-plan": {k: ("derived", "engine: today in India, maturity_on, payout_cycle, credit_day and coupon_percent, the own values first", "FEAT-247") for k in
    ("maturityDate", "noEndDate", "ended", "monthsLeft", "daysLeft", "endsSoon", "paymentsLeft", "nextInterestDate", "nextInterestEstimated")},
  "liquidity": {**{k: ("derived", "engine: market_trade of the latest 30 rows of market_day that were read", "FEAT-248") for k in
    ("grade", "daysKnown", "daysTraded", "lastTradedOn", "bondsTraded", "valueTraded", "trades", "bondsPerTradedDay", "latestDays", "asOf")},
    "reading": ("derived", "engine: whether the reading of the trading days runs", "FEAT-248"), "lastPrice": ("stored", "market_trade.last_price_minor", "FEAT-248")},
- "watch-detail": {"brokers": ("derived", f"{POS}.broker_name and offered_yield_percent of every watched entry of the ISIN", "FEAT-245"), "bond": ("derived", "engine: the fields of bond", "FEAT-026"), "facts": ("derived", "engine: the fields of lookup from the stored facts, without a Fetch", "FEAT-026")},
+ "watch-detail": {"before": ("derived", "engine: the old values of instrument_change", "FEAT-047 (CR-046)"), "brokers": ("derived", f"{POS}.broker_name and offered_yield_percent of every watched entry of the ISIN", "FEAT-245"), "bond": ("derived", "engine: the fields of bond", "FEAT-026"), "facts": ("derived", "engine: the fields of lookup from the stored facts, without a Fetch", "FEAT-026")},
  "own-values": {k: ("stored", f"{POS}.own_values", "one key for each own value (FEAT-242)") for k in
    ("company", "rating", "agency", "unrated", "couponPercent", "faceValue", "payoutCycle", "issuerType", "listingStatus", "maturityDate", "noEndDate", "creditDay", "secured")},
  "dashboard-summary": {k: ("derived", "engine: aggregates of holding, monthly_payment, bond_instrument, alert", "DBC-31; L5 getDashboard") for k in

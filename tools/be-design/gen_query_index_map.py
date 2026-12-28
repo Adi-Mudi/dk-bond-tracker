@@ -11,7 +11,7 @@ import contextlib, io, json, os, re, runpy, sqlite3, sys
 W = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 P = lambda *a: os.path.join(W, *a)
 OUT = P("design/backend/data-access/query-index-map.json")
-VER = "1.2.0+the-order-of-the-watchlist"
+VER = "1.3.0+sync-shows-what-changed"
 
 argv = sys.argv[:]
 sys.argv = ["p3_workload.py", P("design/db/erd/physical_erd.json")]
@@ -115,6 +115,12 @@ Q = [
   "SELECT watchlist_sort FROM app_settings", {}, "single-row table (trigger ONE)"),
  ("R37", "app_settings.keep_watchlist_sort", "setWatchSort (FEAT-045)",
   "UPDATE app_settings SET watchlist_sort = :s WHERE watchlist_sort <> :s", {"s": "company"}, "single-row table (trigger ONE)"),
+ ("R38", "instrument_change.moments", "getBonds, getWatchDetail: first Save, last look and last Fetch of a bond (FEAT-047)",
+  "SELECT b.id, coalesce((SELECT min(p.saved_at) FROM bond_position p WHERE p.bond_instrument_id = b.id), 0), coalesce(b.changes_seen_at, 0), coalesce(b.last_fetched_at, 0) FROM bond_instrument b WHERE b.isin = :i", {"i": "INE002A08534"}, "both by an index"),
+ ("R39", "instrument_change.changes_after", "getBonds, getWatchDetail: what the websites changed since (FEAT-047)",
+  "SELECT changed_field, old_value, new_value, changed_at FROM instrument_change WHERE bond_instrument_id = :b AND changed_at > :at ORDER BY changed_at, id", {"b": "0" * 26, "at": 0}, "only the rows of one bond"),
+ ("R40", "bond_instrument.keep_seen", "markChangesSeen (FEAT-047)",
+  "UPDATE bond_instrument SET changes_seen_at = :at WHERE isin = :i", {"at": 1, "i": "INE002A08534"}, "one row by its ISIN"),
 ]
 
 def plan(sql, p):

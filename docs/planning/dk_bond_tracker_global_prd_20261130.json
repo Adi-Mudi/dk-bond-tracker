@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "1.6.0-dev.133+watchlist-page",
+ "version": "1.6.0-dev.135+watchlist-page",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -2421,14 +2421,14 @@
   },
   {
    "id": "WL-C42",
-   "text": "The app SHALL show the liquidity of a bond from the trades of the latest 30 trading days on NSE: Liquid from 15 days with trades, Active from 5, Thin from 1, No trades at 0 (in red), with the volume in bonds, rupees and trades and the day of the last trade. A day without a file SHALL NOT count as a day without trades, and with fewer than 30 days read the app SHALL say how many and give no grade. It SHALL never be needed for Save and never be shared.",
+   "text": "The app SHALL show the liquidity of a bond from the trades of the latest 30 trading days on NSE: Liquid from 15 days with trades, Active from 5, Thin from 1, No trades at 0 (in red), with the volume in bonds, rupees and trades and the day of the last trade. A day without a file SHALL NOT count as a day without trades, and with fewer than 30 days read the app SHALL say how many and give no grade. When a Planned Quantity is known, the app SHALL say if it is small or large beside the average of a day with trades: in Details under Planned Quantity, in the Add form after More. The liquidity SHALL never be needed for Save and never be shared.",
    "category": "form",
    "check_method": "test",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "FE-D-35, FE-D-36 (the Developer, 2026-12-27) · LIQ-01 to LIQ-04 · FEAT-248 · docs/planning/watchlist-final-page.md · FE-D-44 (the Developer, 2026-12-28)",
+   "source": "FE-D-35, FE-D-36 (the Developer, 2026-12-27) · LIQ-01 to LIQ-04 · FEAT-248 · docs/planning/watchlist-final-page.md · FE-D-44 (the Developer, 2026-12-28) · FE-D-50 (the Developer, 2026-12-28)",
    "rationale": "the owner should know before buying whether the bond can be sold early (LIQ-01 to LIQ-04)",
    "rationale_status": "confirmed by the owner (FE-D-35,)",
    "verification_method": "test",
@@ -2451,8 +2451,8 @@
     },
     {
      "given": "a planned quantity above the average of a day with trades",
-     "when": "More is tapped",
-     "then": "the window says that selling may take several days"
+     "when": "Details open, or More is tapped in the Add form",
+     "then": "\"Large quantity for this bond\" shows in orange with the days with trades and the average, in Details under Planned Quantity and in the Add form after More; an equal or smaller quantity shows \"Small quantity for this bond\" in green"
     }
    ],
    "drafted_by": "Claude",
@@ -2691,14 +2691,14 @@
   },
   {
    "id": "WL-D5",
-   "text": "Watch rows SHALL show broker, months left, yield, payout cycle, end date, security and liquidity; a tap on a row or on its card SHALL open the Details of the bond, and no button SHALL stand on the card. Details SHALL show a saved bond in the groups and boxes of the Add form, at the same places and only for reading, and a dash in an empty box. Move to Portfolio SHALL stand only at the end of Details. The ISIN with its copy and share signs SHALL stand once on the card, under the company name, and the card SHALL NOT be higher than before.",
+   "text": "Watch rows SHALL show broker, months left, yield, payout cycle, end date, security and liquidity; a tap on a row or on its card SHALL open the Details of the bond, and no button SHALL stand on the card. Details SHALL show a saved bond in the groups and boxes of the Add form, at the same places and only for reading, and a dash in an empty box. Details SHALL show the rating history, how the bond is secured and its trades on the page, without More. Move to Portfolio SHALL stand only at the end of Details. The ISIN with its copy and share signs SHALL stand once on the card, under the company name, and the card SHALL NOT be higher than before.",
    "category": "ledger",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-35 (the Developer, 2026-12-27) · FE-D-41 (the Developer, 2026-12-28) · FE-D-49 (the Developer, 2026-12-28)",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-35 (the Developer, 2026-12-27) · FE-D-41 (the Developer, 2026-12-28) · FE-D-49 (the Developer, 2026-12-28) · FE-D-50 (the Developer, 2026-12-28)",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "confirmed by the owner (FE-D-35)",
    "verification_method": "inspection",
@@ -2723,6 +2723,11 @@
      "given": "a saved bond",
      "when": "its Details open",
      "then": "the groups A, B, C and D of the Add form with every box at the same place, no pencil, a dash in an empty box; \"Can end early\" and \"Paid last\" stand above group A"
+    },
+    {
+     "given": "a saved bond with ratings, asset cover and trades",
+     "when": "its Details open",
+     "then": "the rating history, \"How is it secured?\" and the trades stand open under their boxes, and More stands only at \"Where the facts come from\""
     }
    ],
    "drafted_by": "Claude",
@@ -3353,22 +3358,27 @@
   },
   {
    "id": "WL-H7",
-   "text": "Manual Sync SHALL spin until the Sync completes or errors and respect the Sync cooldown (429).",
+   "text": "Manual Sync SHALL spin until the Sync completes or errors and respect the Sync cooldown (429). After a Sync the app SHALL show which watched bonds have new details and, in Details, the value of the website before and now, until the owner has opened them; it SHALL NOT write over a value the owner typed.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-51 (the Developer, 2026-12-28)",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-12-19",
+   "changed": "2026-12-28",
    "acceptance_criteria": [
     {
      "given": "any watchlist screen",
      "when": "sync tapped",
      "then": "icon spins until done/error; within cooldown a wait message shows"
+    },
+    {
+     "given": "a website changed a fact of a watched bond",
+     "when": "the Sync is done, and later the Details of the bond open",
+     "then": "a blue line counts the bonds with new details and the card carries \"New\"; Details shows the value before and now under the changed box; then \"New\" goes away at every broker, and without a change nothing shows"
     }
    ]
   },
@@ -8688,8 +8698,8 @@
    "id": "TC-WL-C42",
    "title": "Liquidity (WL-C42)",
    "type": "ui",
-   "steps": "(1) Given a bond had trades on 15, 14, 5, 4, 1 and 0 of the 30 days; when the box shows. (2) Given 12 of 30 days are read; when the reading stopped. (3) Given 30 days are stored; when the phone is offline. (4) Given a planned quantity above the average of a day with trades; when More is tapped.",
-   "expected": "(1) it reads Liquid, Active, Active, Thin, Thin and No trades. (2) \"12 of 30 days read. Tap Fetch or Sync to go on.\" shows and no grade. (3) grade, volume and the day of the last trade still show. (4) the window says that selling may take several days.",
+   "steps": "(1) Given a bond had trades on 15, 14, 5, 4, 1 and 0 of the 30 days; when the box shows. (2) Given 12 of 30 days are read; when the reading stopped. (3) Given 30 days are stored; when the phone is offline. (4) Given a planned quantity above the average of a day with trades; when Details open, or More is tapped in the Add form.",
+   "expected": "(1) it reads Liquid, Active, Active, Thin, Thin and No trades. (2) \"12 of 30 days read. Tap Fetch or Sync to go on.\" shows and no grade. (3) grade, volume and the day of the last trade still show. (4) \"Large quantity for this bond\" shows in orange with the days with trades and the average, in Details under Planned Quantity and in the Add form after More; an equal or smaller quantity shows \"Small quantity for this bond\" in green.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -8769,8 +8779,8 @@
    "id": "TC-WL-D5",
    "title": "Watch row actions (WL-D5)",
    "type": "ui",
-   "steps": "(1) Given a watch entry; when the row renders. (2) Given a card with two brokers; when a row, or the card beside the rows, is tapped. (3) Given Details; when the owner scrolls to the end. (4) Given a saved bond; when its Details open.",
-   "expected": "(1) all of it shows, with Unsecured, No trades and No end date in red and without a button Details or Move to Portfolio. (2) the Details of that broker, or of the first row, open; copy and share do not open them. (3) Move to Portfolio stands there and reads COMING SOON until the Portfolio page is built. (4) the groups A, B, C and D of the Add form with every box at the same place, no pencil, a dash in an empty box; \"Can end early\" and \"Paid last\" stand above group A.",
+   "steps": "(1) Given a watch entry; when the row renders. (2) Given a card with two brokers; when a row, or the card beside the rows, is tapped. (3) Given Details; when the owner scrolls to the end. (4) Given a saved bond; when its Details open. (5) Given a saved bond with ratings, asset cover and trades; when its Details open.",
+   "expected": "(1) all of it shows, with Unsecured, No trades and No end date in red and without a button Details or Move to Portfolio. (2) the Details of that broker, or of the first row, open; copy and share do not open them. (3) Move to Portfolio stands there and reads COMING SOON until the Portfolio page is built. (4) the groups A, B, C and D of the Add form with every box at the same place, no pencil, a dash in an empty box; \"Can end early\" and \"Paid last\" stand above group A. (5) the rating history, \"How is it secured?\" and the trades stand open under their boxes, and More stands only at \"Where the facts come from\".",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -9003,8 +9013,8 @@
    "id": "TC-WL-H7",
    "title": "shell check (WL-H7)",
    "type": "ui",
-   "steps": "1. Prepare the state described by WL-H7. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "icon spins until done/error; within cooldown a wait message shows",
+   "steps": "(1) Given any watchlist screen; when sync tapped. (2) Given a website changed a fact of a watched bond; when the Sync is done, and later the Details of the bond open.",
+   "expected": "(1) icon spins until done/error; within cooldown a wait message shows. (2) a blue line counts the bonds with new details and the card carries \"New\"; Details shows the value before and now under the changed box; then \"New\" goes away at every broker, and without a change nothing shows.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -12613,6 +12623,14 @@
   {
    "date": "2026-12-28",
    "note": "FE-D-49, the Watchlist design 2.6: Details in the groups and boxes of the Add form. Changed: WL-D5."
+  },
+  {
+   "date": "2026-12-28",
+   "note": "FE-D-50, the Watchlist design 2.7: Details without More, the message about Planned Quantity in new words. Changed: WL-D5, WL-C42."
+  },
+  {
+   "date": "2026-12-28",
+   "note": "FE-D-51, CR-046, CR-API-31: Sync shows what changed. Changed: WL-H7."
   }
  ],
  "attribute_rules": {

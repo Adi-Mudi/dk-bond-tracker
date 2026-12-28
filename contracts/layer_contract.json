@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-layer-contract-v1",
  "kind": "layer_contract",
  "title": "DK Bond Tracker — Level 2: Internal Layer Contract",
- "version": "1.2.6-dev.2+watchlist-page",
+ "version": "1.2.6-dev.3+watchlist-page",
  "status": "frozen — SIGNED 2026-12-13",
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
@@ -264,7 +264,7 @@
      "design/backend/service-layer-plan.json"
     ],
     "middleware_errors": "400 / 413 / 415 schema and size checks, 401 nonce guard, 429 rate group, 500 central handler — raised before or around the service, never by it",
-    "count": 67,
+    "count": 68,
     "methods": [
      {
       "service": "DashboardService",
@@ -513,6 +513,23 @@
       "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
       "side_effects": [
        "none (read only)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "WatchlistService",
+      "method": "mark_changes_seen",
+      "door": "POST /watch/bonds/{bondId}/seen (markChangesSeen)",
+      "inputs": [
+       "bondId (path)"
+      ],
+      "output": "204 (no body)",
+      "errors_raised": [
+       "NotFound → 404 notFound"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: bond_instrument.changes_seen_at only, through the sync feature (query R40 bond_instrument.keep_seen)"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },

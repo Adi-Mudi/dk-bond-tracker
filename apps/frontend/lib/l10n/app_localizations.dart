@@ -1444,6 +1444,30 @@ abstract class AppLocalizations {
   /// **'You typed this. Website: {value}'**
   String typedWebsite(String value);
 
+  /// Details after a Sync: the value of the website before and now; the value of now stands last
+  ///
+  /// In en, this message translates to:
+  /// **'{before} → {now}'**
+  String beforeNow(String before, String now);
+
+  /// Under Security after a Sync: the asset cover before
+  ///
+  /// In en, this message translates to:
+  /// **'Cover {percent}%'**
+  String coverBefore(String percent);
+
+  /// Blue line above the filters after a Sync
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 bond has new details} other{{count} bonds have new details}}'**
+  String newDetails(int count);
+
+  /// Tag on the card of a bond with new details
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get newTag;
+
   /// Above Save
   ///
   /// In en, this message translates to:
@@ -2386,23 +2410,29 @@ abstract class AppLocalizations {
   /// **'None in this time'**
   String get noneInTime;
 
-  /// Window Liquidity
+  /// Planned Quantity is not more than an average day with trades
   ///
   /// In en, this message translates to:
-  /// **'You plan {bonds}'**
-  String youPlan(String bonds);
+  /// **'Small quantity for this bond'**
+  String get planSmallTitle;
 
-  /// Window Liquidity: the plan fits
+  /// Under Planned Quantity in Details, and in the window Liquidity
   ///
   /// In en, this message translates to:
-  /// **'About {bonds} are traded on a day with trades.'**
-  String planFits(String bonds);
+  /// **'You plan to buy {plan}. This bond was traded on {days} of the last {all} days. Average: {average} a day.'**
+  String planSmall(String plan, int days, int all, String average);
 
-  /// Window Liquidity: the plan is large
+  /// Planned Quantity is more than an average day with trades
   ///
   /// In en, this message translates to:
-  /// **'Only about {bonds} are traded on a day with trades. Selling can take long.'**
-  String planLarge(String bonds);
+  /// **'Large quantity for this bond'**
+  String get planLargeTitle;
+
+  /// Under Planned Quantity in Details, and in the window Liquidity
+  ///
+  /// In en, this message translates to:
+  /// **'You plan to buy {plan}. This bond was traded on {days} of the last {all} days. Average: only {average} a day. Selling early can take many days.'**
+  String planLarge(String plan, int days, int all, String average);
 
   /// Window Liquidity
   ///

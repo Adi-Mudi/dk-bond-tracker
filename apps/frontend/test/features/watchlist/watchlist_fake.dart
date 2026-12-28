@@ -70,6 +70,7 @@ class FakeWatchlist implements WatchlistRepository {
       ],
       watching: page.watching,
       lowered: page.lowered,
+      fresh: page.fresh,
       next: page.next,
       groups: page.groups,
       sort: sort ?? page.sort,
@@ -87,6 +88,12 @@ class FakeWatchlist implements WatchlistRepository {
     shown.add(id);
     return stored[id]!;
   });
+
+  /// The bonds whose changes the owner saw; the list loses its "New".
+  final seen = <String>[];
+
+  @override
+  Future<void> changesSeen(String id) => _give(() => seen.add(id));
 
   @override
   Future<SaveOutcome> save({

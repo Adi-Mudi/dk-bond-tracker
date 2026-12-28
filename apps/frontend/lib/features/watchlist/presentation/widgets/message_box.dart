@@ -11,6 +11,7 @@ enum MessageTone {
   caution(AppColor.warning, AppColor.warningSoft, Icons.info_outline),
   good(AppColor.success, AppColor.successSoft, Icons.check),
   support(AppColor.accent, AppColor.accentSoft, Icons.add),
+  news(AppColor.isin, AppColor.isinSoft, null),
   plain(AppColor.slate, AppColor.canvas, null);
 
   const MessageTone(this.color, this.background, this.sign);
@@ -66,12 +67,13 @@ class MessageBox extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpace.xs,
         children: [
-          SizedBox(
-            width: AppSize.iconSmall,
-            child: tone.sign == null
-                ? null
-                : Icon(tone.sign, size: AppSize.iconSmall, color: tone.color),
-          ),
+          if (tone != MessageTone.news)
+            SizedBox(
+              width: AppSize.iconSmall,
+              child: tone.sign == null
+                  ? null
+                  : Icon(tone.sign, size: AppSize.iconSmall, color: tone.color),
+            ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
