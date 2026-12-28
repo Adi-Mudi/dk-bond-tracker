@@ -5,7 +5,7 @@ from contextlib import closing
 
 import pytest
 from backend.src.shared.db import Database
-from test_feat237_store_upgrade import CHANGELOG, add_bond, add_owner_rows, content, older, version
+from test_feat237_store_upgrade import CHANGELOG, add, add_bond, add_owner_rows, content, older, version
 
 
 @pytest.fixture(params=["v005", "v004", "v003"], ids=["from version 4", "from version 3", "from version 2"])
@@ -14,6 +14,7 @@ def before(request, tmp_path):
     database.prepare()
     with closing(database.connect()) as conn:
         conn.execute("BEGIN IMMEDIATE")
+        add(conn, "app_settings", id="0" * 26, install_key="1" * 26)
         for n in range(12):
             add_bond(conn, n)
         add_owner_rows(conn)

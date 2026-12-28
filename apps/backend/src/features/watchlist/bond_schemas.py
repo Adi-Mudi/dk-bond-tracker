@@ -95,12 +95,12 @@ def bond_body(one: Watched) -> dict[str, Any]:
 def before_body(told: News) -> dict[str, Any]:
     """The values of the websites before their last change: only the changed facts have a value."""
     old = told.before
-    ending, cover = old.get("maturity_on"), old.get("cover_percent")
+    ending, face = old.get("maturity_on"), old.get("face_value_minor")
     return {
         "company": old.get("company_name"),
         "rating": old.get(RATING),
         "couponPercent": as_number(old.get("coupon_percent")),
-        "faceValue": money(old.get("face_value_minor")),
+        "faceValue": money(face if isinstance(face, int) else None),
         "payoutCycle": old.get("payout_cycle"),
         "issuerType": old.get("issuer_type"),
         "listingStatus": old.get("listing_status"),
@@ -108,12 +108,12 @@ def before_body(told: News) -> dict[str, Any]:
         "noEndDate": ending == NO_END,
         "creditDay": old.get("credit_day"),
         "secured": old.get("is_secured"),
-        "coverPercent": as_number(cover),
+        "coverPercent": as_number(old.get("cover_percent")),
     }
 
 
-def as_number(value: Decimal | None) -> float | None:
-    return None if value is None else float(value)
+def as_number(value: object) -> float | None:
+    return float(value) if isinstance(value, Decimal) else None
 
 
 def brokers_body(entries: list[Entry]) -> list[dict[str, Any]]:

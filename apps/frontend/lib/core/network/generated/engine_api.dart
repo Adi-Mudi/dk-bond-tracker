@@ -2,7 +2,7 @@
 // dart format off
 import 'package:app/core/network/api_client.dart';
 
-const contractVersion = '0.7.0-dev.9+watchlist-page';
+const contractVersion = '0.7.0-dev.10+watchlist-page';
 
 /// All operations of the engine.
 class EngineApi {

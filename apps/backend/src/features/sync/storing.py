@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 from functools import partial
 from typing import TYPE_CHECKING
 
-from backend.src.features.sync import limits, lowerings, repository
+from backend.src.features.sync import change_store, limits, lowerings, repository
 from backend.src.features.sync.evidence import INDIA
 from backend.src.features.sync.joining import FactChange, Joined, Stored, join
 from backend.src.features.sync.names import company_key
@@ -126,7 +126,7 @@ class FetchStore:
         lowerings.renew(conn, bond, joined.answer.story, now_ms)
         run = repository.add_run(conn, run_of(fetched, moment))
         repository.add_snapshots(conn, run, bond, snapshots, now_ms)
-        rows = repository.add_changes(conn, bond, (*joined.changes, *new_rating(before, joined.answer)), now_ms)
+        rows = change_store.add_changes(conn, bond, (*joined.changes, *new_rating(before, joined.answer)), now_ms)
         if joined.facts.company is None:
             rows += keep_left_out(conn, company, bond, left_out, now_ms)
         return joined, rows
@@ -165,7 +165,7 @@ def keep_left_out(conn: "Connection", company: str, bond: str, answers: Sequence
     if not new:
         return 0
     changes = [FactChange("company", None, one.company, one.source) for one in new]
-    return sum(repository.add_changes(conn, bond, [one], now_ms + place) for place, one in enumerate(changes))
+    return sum(change_store.add_changes(conn, bond, [one], now_ms + place) for place, one in enumerate(changes))
 
 
 def without_name(answer: SourceFacts, taken: str) -> SourceFacts:

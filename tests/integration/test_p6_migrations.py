@@ -26,7 +26,7 @@ class Migrations(unittest.TestCase):
     def test_reopen_is_idempotent(self):
         migrate.open_db(self.path).close()
         c = migrate.open_db(self.path); self.addCleanup(c.close)
-        self.assertEqual(migrate.migrate(c), (4, 4))
+        self.assertEqual(migrate.migrate(c), (5, 5))
         self.assertEqual(c.execute("SELECT count(*) FROM data_source").fetchone()[0], 17)
 
     def test_refuses_foreign_and_newer_files(self):
@@ -39,9 +39,9 @@ class Migrations(unittest.TestCase):
     def test_failed_upgrade_rolls_back(self):
         log = os.path.join(self.dir, "changelog"); shutil.copytree(os.path.join(ROOT, "db", "on-device"), log)
         migrate.open_db(self.path, log).close()
-        os.makedirs(os.path.join(log, "v005"))
-        with open(os.path.join(log, "v005", "010_bad.sql"), "w") as f:
-            f.write("CREATE TABLE half_done (a INTEGER) STRICT;\nINSERT INTO no_such_table VALUES (1);\nPRAGMA user_version = 5;\n")
+        os.makedirs(os.path.join(log, "v006"))
+        with open(os.path.join(log, "v006", "010_bad.sql"), "w") as f:
+            f.write("CREATE TABLE half_done (a INTEGER) STRICT;\nINSERT INTO no_such_table VALUES (1);\nPRAGMA user_version = 6;\n")
         with self.assertRaisesRegex(migrate.MigrationError, "rolled back"): migrate.open_db(self.path, log)
         c = sqlite3.connect(self.path); self.addCleanup(c.close)
         self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], 5)

@@ -181,3 +181,26 @@ def test_FEAT047_AC6_TC25_the_same_grade_of_another_agency_is_no_change(engine):
     bond = engine.saved(whole_bond("nse", GOOD))["id"]
     later(engine, whole_bond("nse", GOOD, CRISIL, rated("AA", "icra", d(18))))
     assert news(engine, bond) == (False, {})
+
+
+def test_FEAT047_XC3_TC48_two_changes_in_one_millisecond_are_both_kept(engine):
+    bond = engine.saved(whole_bond("nse", GOOD))["id"]
+    later(engine, whole_bond("nse", GOOD, coupon_percent=Decimal("9.60")))
+    engine.phone.step, now = dt.timedelta(0), engine.phone.now
+    for coupon in ("9.70", "9.80"):
+        engine.phone.now = now
+        engine.websites(whole_bond("nse", GOOD, coupon_percent=Decimal(coupon)))
+        engine.fetch(isin=ISIN)
+    told = engine.rows("SELECT new_value FROM instrument_change ORDER BY changed_at")
+    assert told == [("96000",), ("97000",), ("98000",)]
+    assert news(engine, bond) == (True, {"couponPercent": 9.5})
+
+
+def test_FEAT047_AC7_TC49_new_goes_away_also_after_the_clock_was_ahead(engine):
+    bond, right = engine.saved(whole_bond("nse", GOOD))["id"], engine.phone.now
+    engine.phone.now += dt.timedelta(days=400)
+    later(engine, whole_bond("nse", GOOD, credit_day=7))
+    engine.phone.now = right
+    assert new_ones(engine) == (1, {ISIN})
+    assert seen(engine, bond).status_code == 204
+    assert new_ones(engine) == (0, set())

@@ -37,7 +37,8 @@ def test_FEAT237_AC5_TC13_the_shown_rating_of_each_agency(phone):
     )
     assert on_the_form(found) == [("care", "A+"), ("crisil", AA), ("icra", "AA+")]
     assert len(phone.ratings()) == 5
-    assert phone.rows("SELECT * FROM instrument_change") == []
+    history = "SELECT changed_field, old_value, new_value FROM instrument_change"
+    assert phone.rows(history) == [("credit_rating", "AA", "A+")], "only the shown grade has a history (CR-046)"
 
 
 def test_FEAT237_AC5_TC14_a_withdrawn_rating_goes_and_does_not_come_back(phone):

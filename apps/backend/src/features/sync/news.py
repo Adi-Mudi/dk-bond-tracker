@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
-from backend.src.features.sync import repository
+from backend.src.features.sync import change_store
 from backend.src.features.sync.columns import as_day, as_percent
 from backend.src.features.sync.joining import NO_END
 
@@ -51,10 +51,10 @@ class News:
 
 def of_bond(conn: "Connection", isin: str) -> News:
     """The changes the owner has not seen, else those of the last Fetch or Sync; never those from before the first Save."""
-    bond, saved_at, seen_at, fetched_at = repository.moments(conn, isin)
-    rows = list(repository.changes_after(conn, bond, saved_at)) if bond else []
+    bond, saved_at, seen_at, fetched_at = change_store.moments(conn, isin)
+    rows = list(change_store.changes_after(conn, bond, saved_at)) if bond else []
     unseen = changed(row for row in rows if row[3] > seen_at)
-    return News(unseen, True) if unseen else News(changed(row for row in rows if row[3] >= fetched_at))
+    return News(unseen, True) if unseen else News(changed(row for row in rows if fetched_at <= row[3] <= seen_at))
 
 
 def changed(rows: Iterable[tuple[str, str | None, str | None, int]]) -> dict[str, Told]:
@@ -75,4 +75,4 @@ def changed(rows: Iterable[tuple[str, str | None, str | None, int]]) -> dict[str
 
 
 def seen(conn: "Connection", isin: str, now_ms: int) -> None:
-    repository.keep_seen(conn, isin, now_ms)
+    change_store.keep_seen(conn, isin, now_ms)

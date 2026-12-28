@@ -206,7 +206,7 @@ def statements_outside(folder):
             for node in ast.walk(ast.parse(file.read_text(encoding="utf-8")))
             if isinstance(node, ast.Constant)
         ]
-        if name not in ("features/sync/repository.py", IMPORT) and any(
+        if name not in ("features/sync/repository.py", "features/sync/change_store.py", IMPORT) and any(
             isinstance(t, str) and STATEMENT.search(t) for t in texts
         ):
             found.append(name)

@@ -36,8 +36,8 @@
 | `design/db/dictionary.md` | `07e0a736bdbd3e0068e7565466c94ae23c8530e958566b110c843bef40555333` |
 | `design/db/erd/conceptual_erd.json` | `b199c2acf0a5e3045f21e2eb03e845959cf50f714fb45e0dcfc7887766f0cb70` |
 | `design/db/erd/conceptual_erd.svg` | `6d57296aa6accb4245109eb370e6e8b28459e5a14ec4b5792a0f099b723ec337` |
-| `design/db/erd/logical_erd.json` | `a9f9d24a215894feddaab6381de54fc4bf029e3acf4e05de03bce715cf8ac494` |
-| `design/db/erd/logical_erd.svg` | `14b1550221c4e1dbefccc624a56d6b7a4b7d174aad5e72a476bc73dd757c5500` |
-| `design/db/erd/physical_erd.json` | `3d487f2929dc4b03aa9cfd38fb16e23ab3863fbdb74be6837fbb1ec87578efc0` |
-| `design/db/erd/physical_erd.svg` | `09705e4025e3f809af7b1f5653a1707f121f968fdc0b5b2a1dc208cb643a9c74` |
+| `design/db/erd/logical_erd.json` | `0ab943a6b3a33a10f7d1db2f1762f6b0fbd0f2106b3c59e9acd4adbe27398603` |
+| `design/db/erd/logical_erd.svg` | `2df7091b399f1d3ec6b7f8ab2353f61262fad40aa337f931c42cef9d34caf3cc` |
+| `design/db/erd/physical_erd.json` | `2304a4e153cd7b984246a2bb20e5234e02bbfb276f59974afac34bdef5024481` |
+| `design/db/erd/physical_erd.svg` | `92bcca88d42458558a41b621652cf9545667025b600a1feb7291fa3232f0b18b` |
 | `design/db/schema.sql` | `252a3a98a7e7d4078d7d52aef3190e15b82ec6c9d8884b944c5b044ea997d704` |
