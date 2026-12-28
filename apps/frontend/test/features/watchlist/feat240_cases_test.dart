@@ -125,14 +125,12 @@ void main() {
   testWidgets('FEAT240 XC14 TC46 no end date, no date, a government bond', (
     tester,
   ) async {
-    for (final facts in <Json>[
-      {'maturityDate': null, 'noEndDate': true},
-      {'maturityDate': null},
-    ]) {
-      await showLate(tester, facts);
-      expect(find.textContaining('risk sign'), findsNothing);
-      expect(boxes(tester), isEmpty);
-    }
+    await showLate(tester, {'maturityDate': null});
+    expect(find.textContaining('risk sign'), findsNothing);
+    expect(boxes(tester), isEmpty);
+    await showLate(tester, {'maturityDate': null, 'noEndDate': true});
+    expect(colorOf(tester, '1 risk sign: No end date'), AppColor.error);
+    expect(tones(tester), [MessageTone.danger]);
     await showLate(tester, {'issuerType': 'government', 'maturityDate': ended});
     expect(find.text('1 risk sign: Already ended'), findsOne);
     expect(
@@ -811,7 +809,7 @@ void main() {
     );
     await showLate(tester, {'maturityDate': null, 'noEndDate': true});
     expect(inBox('Maturity Date', 'No end date'), findsOne);
-    expect(find.textContaining('risk sign'), findsNothing);
+    expect(colorOf(tester, '1 risk sign: No end date'), AppColor.error);
   });
 
   testWidgets('FEAT240 AC2 TC103 the cover, its text and the way back', (

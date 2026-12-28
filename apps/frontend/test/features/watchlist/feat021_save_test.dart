@@ -199,7 +199,14 @@ void main() {
             )),
           );
       await tester.pumpAndSettle();
-      expect(find.text('1 risk sign: Already ended'), findsOne);
+      expect(
+        find.text(
+          own == null
+              ? '2 risk signs: Already ended, No end date'
+              : '1 risk sign: Already ended',
+        ),
+        findsOne,
+      );
       expect(
         find.textContaining('already ended on $message'),
         findsNWidgets(canSave ? 1 : 2),

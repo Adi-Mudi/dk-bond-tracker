@@ -4,6 +4,7 @@ import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/app_card.dart';
 import 'package:app/features/watchlist/domain/entities/own_values.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
+import 'package:app/features/watchlist/domain/usecases/bond_risk.dart';
 import 'package:app/features/watchlist/domain/usecases/changed_values.dart';
 import 'package:app/features/watchlist/presentation/widgets/bond_facts.dart';
 import 'package:app/l10n/app_localizations.dart';
@@ -47,7 +48,9 @@ class TypedNote extends StatelessWidget {
   static Widget? of(AppLocalizations words, Fact fact, SavedBond bond) {
     if (!isChanged(fact, bond.site, bond.own)) return null;
     final told = siteText(words, fact, bond.site);
-    return told == null ? null : TypedNote(told);
+    if (told == null) return null;
+    final rate = fact == Fact.coupon && !isZeroCoupon(bond.site);
+    return TypedNote(rate ? words.percentValue(told) : told);
   }
 
   final String website;

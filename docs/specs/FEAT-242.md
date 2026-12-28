@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | 167825f776f239f28fa2cfd0fdb57e1398604d643102bb3a37e8b33ae3381562 |
+| Content hash | 0a46098aec431b4f667a64728a219f6b06bab99a9e6d95b438bf2222ce6e4646 |
 
 ## 1. Goal and non-goals
 
@@ -464,7 +464,7 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-242.TC-79 | XC-19 | negative | a value no website told, and the same value as the website's | 1. Type both. | neither box is orange, nothing is counted | widget | feature, regression · automated | critical |
 | FEAT-242.TC-80 | XC-19 | positive | an own AA beside BBB, and beside Unrated | 1. Show each bond. | the box names both ratings; sign and wait stay those of the website | widget | feature, regression · automated | critical |
 | FEAT-242.TC-81 | XC-19 | boundary | own ratings beside BBB, BB+ and Unrated | 1. Compare each pair. | only a better one is called better | unit | feature, regression · automated | critical |
-| FEAT-242.TC-82 | XC-19 | positive | a saved bond with a changed coupon | 1. Open Details. 2. Open Edit target. | "You typed this. Website: ..." under Coupon; the box above Save changes | widget | feature, regression · automated | critical |
+| FEAT-242.TC-82 | XC-19 | positive | a saved bond with a changed coupon | 1. Open Details. 2. Open Edit target. | "You typed this. Website: 9.10%" under Coupon, with the percent sign; the box above Save changes | widget | feature, regression · automated | critical |
 | FEAT-242.TC-83 | XC-19 | boundary | 320 dp and letters at 200 %, long names | 1. Show the form with changed values. | nothing overflows | widget | feature, regression · automated | critical |
 
 ### Coverage per criterion

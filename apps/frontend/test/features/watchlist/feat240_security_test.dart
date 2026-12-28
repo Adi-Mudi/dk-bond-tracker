@@ -101,7 +101,12 @@ void main() {
               48,
         ),
       );
-      expect(colorOf(tester, remark), AppColor.slate);
+      expect(
+        colorOf(tester, remark),
+        remark == 'Asset details not known.'
+            ? AppColor.warning
+            : AppColor.slate,
+      );
       expect(more, hasMore ? findsOne : findsNothing);
       expect(
         find.text('1 risk sign: Low asset cover'),

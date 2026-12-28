@@ -19,7 +19,7 @@ test:    ## all tests: engine, repository, app; the full log stays in tmp/test-l
 coverage: ## at least 80% of the lines changed since feat are tested
 	mkdir -p tmp
 	COVERAGE_FILE=tmp/.coverage $(PY) -m pytest -q --durations=25 apps/backend/tests --cov=apps/backend/src --cov-report=json:tmp/engine-coverage.json --cov-report=
-	$(APP_TEST) --coverage --coverage-path=../../tmp/app-coverage.info
+	$(APP_TEST) --concurrency=$$(nproc) --coverage --coverage-path=../../tmp/app-coverage.info
 	$(PY) config/scripts/check_coverage.py $$(git merge-base origin/feat HEAD) tmp/engine-coverage.json tmp/app-coverage.info
 source-check:   ## ask the real websites: make source-check SOURCE=indiabondinfo (or all)
 	$(PY) config/scripts/source_check.py $(or $(SOURCE),all)

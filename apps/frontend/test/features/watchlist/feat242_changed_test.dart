@@ -246,6 +246,7 @@ void main() {
       await typeOwn(tester, 'Coupon (%)', '0');
       expect(tester.takeException(), isNull);
       expect(find.text('You changed 3 details'), findsOne);
+      await tester.pumpWidget(const SizedBox());
       await openLedger(tester, changedBond());
       await tapOn(tester, firstRow);
       expect(tester.takeException(), isNull);

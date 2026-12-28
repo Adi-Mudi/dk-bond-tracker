@@ -74,9 +74,14 @@ void main() {
     expect(
       [for (final (_, texts) in boxes(tester)) ...texts],
       [
+        'Your rating AA is better than the website: A+',
+        'To keep you safe, the app uses A+ for its warnings.',
         'All ratings',
         ...['ICRA', 'A+', 'Oct 2026'],
         ...['CRISIL', 'AAA', 'Mar 2026'],
+        'You changed 2 details',
+        'Rating and Rating Agency do not match the website. '
+            'Check them, or save as they are.',
       ],
     );
     await tapOn(tester, useIt.first);
