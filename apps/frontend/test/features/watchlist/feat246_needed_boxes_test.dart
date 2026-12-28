@@ -221,7 +221,7 @@ void main() {
     await openLedger(tester, list);
     expect(find.text('Company name missing'), findsOne);
     expect(find.text('2 details missing'), findsOne);
-    expect(find.text('Expected Yield, Company Name'), findsOne);
+    expect(find.text('Company Name, Expected Yield'), findsOne);
     await tapOn(tester, find.text('Fill in'));
     expect(find.text('Save changes'), findsOne);
     await tapOn(tester, find.text('Save changes'));

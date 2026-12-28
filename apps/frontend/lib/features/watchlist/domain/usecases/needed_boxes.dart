@@ -1,14 +1,14 @@
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/entities/own_values.dart';
 
-/// Expected Yield and the boxes of A, B and C that must be full before a bond is saved, in the
+/// The boxes of A, B and C that must be full before a bond is saved, in the
 /// order of the form (FEAT-246).
 enum NeededBox {
-  expectedYield(null),
   company(Fact.company),
   rating(Fact.rating),
   agency(Fact.rating),
   coupon(Fact.coupon),
+  expectedYield(null),
   faceValue(Fact.faceValue),
   payoutCycle(Fact.payoutCycle),
   issuerType(Fact.issuerType),
@@ -31,11 +31,11 @@ Set<NeededBox> emptyBoxes(BondFacts facts, double? expectedYield) {
   final noRating =
       facts.rating == null && ((facts.unrated ?? false) || _isFound(facts));
   return {
-    if (expectedYield == null) NeededBox.expectedYield,
     if ((facts.company ?? '').trim().isEmpty) NeededBox.company,
     if (facts.rating == null && !noRating) NeededBox.rating,
     if (facts.agency == null && !noRating) NeededBox.agency,
     if (facts.couponPercent == null) NeededBox.coupon,
+    if (expectedYield == null) NeededBox.expectedYield,
     if (facts.faceValueMinor == null) NeededBox.faceValue,
     if (facts.payoutCycle == null) NeededBox.payoutCycle,
     if (facts.issuerType == null) NeededBox.issuerType,

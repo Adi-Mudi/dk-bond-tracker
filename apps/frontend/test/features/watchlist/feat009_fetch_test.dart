@@ -800,8 +800,7 @@ void main() {
     expect(order[1], 'Clear ISIN');
     expect(order[2], 'Fetch');
     expect(order[3], foundLabel);
-    expect(order[4], 'Expected Yield (%) e.g. 9.65');
-    expect(order[5], 'A. IDENTITY');
+    expect(order[4], 'A. IDENTITY');
     expect(
       order,
       contains('Company Name WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED'),

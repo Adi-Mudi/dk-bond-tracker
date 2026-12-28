@@ -11,6 +11,7 @@ import 'package:app/features/watchlist/domain/usecases/changed_values.dart';
 import 'package:app/features/watchlist/domain/usecases/own_risk.dart';
 import 'package:app/features/watchlist/presentation/state/own_values.dart';
 import 'package:app/features/watchlist/presentation/state/typed_fields.dart';
+import 'package:app/features/watchlist/presentation/widgets/coupon_and_yield.dart';
 import 'package:app/features/watchlist/presentation/widgets/default_history.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_editor.dart';
@@ -163,6 +164,7 @@ class _Boxes extends StatelessWidget {
     RiskSign? risk,
     bool careful = false,
     bool alarm = false,
+    bool fill = false,
   }) {
     final label = words.factName(factLabels[fact]!)!;
     final closed = fact == Fact.creditDay && _atMaturity;
@@ -189,6 +191,7 @@ class _Boxes extends StatelessWidget {
           risk?.mark ??
           (careful || isChanged(fact, site, own) ? BoxMark.notice : null),
       alarm: alarm,
+      fill: fill,
       own: own.has(fact) && !closed,
       onEdit: editable ? () => _editor.edit(context, fact).ignore() : null,
     );
@@ -259,9 +262,26 @@ class _Boxes extends StatelessWidget {
           words.groupEconomics,
           needed: true,
           children: [
-            _box(context, Fact.coupon, careful: couponText != null),
-            ?_note(Fact.coupon),
-            if (couponText != null) CarefulNote(couponText),
+            CouponAndYield(
+              coupon: _box(
+                context,
+                Fact.coupon,
+                careful: couponText != null,
+                // "Needed" under Expected Yield alone must not stretch Coupon.
+                fill:
+                    needed.contains(NeededBox.coupon) ||
+                    !needed.contains(NeededBox.expectedYield),
+              ),
+              couponNote: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ?_note(Fact.coupon),
+                  if (couponText != null) CarefulNote(couponText),
+                ],
+              ),
+              expectedYield: typed.expectedYield,
+              needed: needed.contains(NeededBox.expectedYield),
+            ),
             gap,
             FactPair(
               _box(context, Fact.faceValue),
