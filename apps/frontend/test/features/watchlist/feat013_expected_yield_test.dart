@@ -50,7 +50,7 @@ void main() {
     ),
   );
 
-  testWidgets('FEAT-013 TC-1: under Fetch, empty, never filled by Fetch', (
+  testWidgets('FEAT-013 TC-1: beside Coupon, empty, never filled by Fetch', (
     tester,
   ) async {
     await openAddForm(tester, engine);
@@ -61,8 +61,8 @@ void main() {
     expect(typed(tester), isEmpty);
     final coupon = tester.getRect(box('Coupon (%)'));
     final field = tester.getRect(yieldInput);
-    expect(field.bottom, lessThan(coupon.top));
-    expect(field.width, moreOrLessEquals(coupon.width));
+    expect(field.left, greaterThan(coupon.right));
+    expect(field.top, inInclusiveRange(coupon.top, coupon.bottom));
   });
 
   test('FEAT-013 TC-2: a number from 0 to 100 with at most 2 decimals', () {
@@ -224,6 +224,35 @@ void main() {
             expect(line.position.maxScrollExtent, 0, reason: text);
             expect(tester.takeException(), isNull, reason: text);
           }
+        },
+      );
+    }
+
+    for (final (at, (width, letters)) in const [
+      (412.0, TextScaler.noScaling),
+      (412.0, TextScaler.linear(1.15)),
+      (412.0, TextScaler.linear(1.3)),
+      (320.0, TextScaler.noScaling),
+    ].indexed) {
+      testWidgets(
+        'FEAT-013 TC-10 ${'abcd'[at]}: Coupon is as tall as its neighbour at $width dp, $letters',
+        (tester) async {
+          setScreen(tester, Size(width, 915));
+          await openAddForm(tester, engine, letters: letters);
+          void expectLevel(String when) {
+            final coupon = tester.getRect(couponBox);
+            final field = tester.getRect(yieldInput);
+            expect(coupon.top, moreOrLessEquals(field.top), reason: when);
+            expect(coupon.bottom, moreOrLessEquals(field.bottom), reason: when);
+            expect(field.height, greaterThanOrEqualTo(48), reason: when);
+          }
+
+          expectLevel('empty');
+          await fetchIsin(tester, found);
+          await tester.pumpAndSettle();
+          expectLevel('found');
+          await type(tester, '101');
+          expectLevel('wrong');
         },
       );
     }

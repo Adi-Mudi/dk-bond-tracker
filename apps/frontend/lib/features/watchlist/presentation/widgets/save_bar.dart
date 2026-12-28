@@ -141,7 +141,7 @@ class _SaveBarState extends ConsumerState<SaveBar> {
     if (mounted) _showEmptyYield();
   }
 
-  /// Expected Yield stands at the top, far from Save: the page goes there.
+  /// The page goes to the empty Expected Yield; the box keeps its place.
   void _showEmptyYield() {
     final answer = ref.read(saveProvider).answer;
     if (answer is DetailsMissing &&
