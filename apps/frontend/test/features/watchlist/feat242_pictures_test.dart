@@ -434,7 +434,7 @@ void main() {
       tester,
       'risk_window',
       () async {
-        await askToSave(tester, risky: bbPlus, rating: 'BB+');
+        await askToSave(tester, risky: bbPlus, rating: 'BB+', still: false);
         await wait(tester, 4);
         expect(counting(26), findsOne);
         // Without animations the app shows the number without its ring.

@@ -42,6 +42,7 @@ Future<FakeWatchlist> askToSave(
   WidgetTester tester, {
   RiskyRating risky = bbb,
   String rating = 'BBB',
+  bool still = true,
 }) async {
   final list = FakeWatchlist()
     ..outcomes = [RiskNotConfirmed(risky), const Saved('b1')];
@@ -56,7 +57,7 @@ Future<FakeWatchlist> askToSave(
       }),
     ),
     watchlist: list,
-    still: true,
+    still: still,
   );
   await fetchIsin(tester, found);
   await tester.pumpAndSettle();
