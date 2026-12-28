@@ -6,6 +6,8 @@ import 'package:app/features/watchlist/domain/entities/rating_facts.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/domain/repositories/watchlist_repository.dart';
 import 'package:app/features/watchlist/domain/usecases/risk_wait.dart';
+import 'package:app/features/watchlist/presentation/state/own_values.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
@@ -87,12 +89,14 @@ void main() {
     OwnValues own = OwnValues.none,
     OwnerInput input = const OwnerInput(),
     WaitGroup? confirmed,
+    bool emptied = false,
   }) => store.save(
     isin: found,
     own: own,
     input: input,
     confirmed: confirmed,
     key: 'one-key-of-this-save',
+    emptied: emptied,
   );
 
   test('FEAT021 AC1 TC37 Save sends only what the owner gave', () async {
@@ -125,6 +129,28 @@ void main() {
     expect(own['noEndDate'], isTrue);
     await save(list, confirmed: WaitGroup.riskier);
     expect(sent()['confirmedRisk'], 'raised');
+  });
+
+  test('FEAT011 AC2 TC37 the last own value taken away is told', () async {
+    final list = store((_) async => reply(bond(), status: 201));
+    await save(list, emptied: true);
+    final own = sent()['ownValues'] as Map;
+    expect(own['couponPercent'], isNull);
+    expect(own['company'], isNull);
+    final typed = ProviderContainer();
+    addTearDown(typed.dispose);
+    final edits = typed.read(ownValuesProvider.notifier);
+    expect(typed.read(ownValuesProvider).emptied, isFalse);
+    edits
+      ..start(found, OwnValues.none.put(Fact.coupon, 9.6))
+      ..put(Fact.coupon, null);
+    expect(typed.read(ownValuesProvider).emptied, isTrue);
+    edits
+      ..open(Fact.coupon)
+      ..leave();
+    expect(typed.read(ownValuesProvider).emptied, isTrue);
+    edits.put(Fact.coupon, 9.7);
+    expect(typed.read(ownValuesProvider).emptied, isFalse);
   });
 
   test('FEAT011 AC7 TC32 every refusal of the engine', () async {

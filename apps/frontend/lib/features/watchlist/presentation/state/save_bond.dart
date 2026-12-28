@@ -13,11 +13,19 @@ import 'package:app/features/watchlist/domain/usecases/risk_wait.dart';
 /// What the owner wants to save.
 @immutable
 class BondForm {
-  const BondForm({required this.site, required this.own, required this.input});
+  const BondForm({
+    required this.site,
+    required this.own,
+    required this.input,
+    this.emptied = false,
+  });
 
   final BondFacts site;
   final OwnValues own;
   final OwnerInput input;
+
+  /// The owner took the last own value away.
+  final bool emptied;
 
   String get isin => site.isin;
 
@@ -26,10 +34,11 @@ class BondForm {
       other is BondForm &&
       other.isin == isin &&
       other.own == own &&
+      other.emptied == emptied &&
       other.input == input;
 
   @override
-  int get hashCode => Object.hash(isin, own, input);
+  int get hashCode => Object.hash(isin, own, input, emptied);
 }
 
 /// The wait before a riskier bond is saved.
@@ -132,6 +141,7 @@ class SaveController extends Notifier<SaveView> {
           input: form.input,
           confirmed: confirmed,
           key: _key(form, confirmed: confirmed),
+          emptied: form.emptied,
         ),
   );
 

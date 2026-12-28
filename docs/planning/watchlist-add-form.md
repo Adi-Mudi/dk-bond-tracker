@@ -73,6 +73,8 @@ Each one runs with every commit. The words are the name of the test. A test with
 | FEAT-011.TC-1 | AC-1 | the same bond at the same broker is refused | engine |
 | FEAT-011.TC-2 | AC-1 | the names of one broker count as one | engine |
 | FEAT-011.TC-3 | AC-2 | the same bond at a second broker and without one is allowed | engine |
+| FEAT-011.TC-37 | AC-2 | the last own value taken away is told | app |
+| FEAT-011.TC-38 | AC-2 | a second broker without own values takes them away | engine |
 | FEAT-011.TC-4 | AC-3 | another bond of the company is refused for every issuer | engine |
 | FEAT-011.TC-5 | AC-3 | one company with two codes is found by its name | engine |
 | FEAT-011.TC-6 | AC-3 | an own company name counts only when no website gave one | engine |

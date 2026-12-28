@@ -22,7 +22,7 @@ BondFacts beforeOf(String isin, WatchDetailBefore before) => BondFacts(
   faceValueMinor: before.faceValue?.amountMinor,
   payoutCycle: before.payoutCycle?.wire,
   issuerType: before.issuerType?.wire,
-  listingStatus: before.listingStatus?.wire,
+  listingStatus: _listing(before.listingStatus?.wire),
   maturityDate: dayOf(before.maturityDate),
   noEndDate: before.noEndDate,
   creditDay: before.creditDay,
@@ -32,6 +32,10 @@ BondFacts beforeOf(String isin, WatchDetailBefore before) => BondFacts(
     null => null,
   },
 );
+
+/// "unknown" is no answer: the box is empty and the owner chooses.
+String? _listing(String? word) =>
+    word == 'listed' || word == 'unlisted' ? word : null;
 
 BondFacts factsOf(IsinLookup answer) => BondFacts(
   isin: answer.isin,
@@ -50,7 +54,7 @@ BondFacts factsOf(IsinLookup answer) => BondFacts(
   maturityDate: dayOf(answer.maturityDate),
   noEndDate: answer.noEndDate,
   creditDay: answer.creditDay,
-  listingStatus: answer.listingStatus?.wire,
+  listingStatus: _listing(answer.listingStatus?.wire),
   unrated: answer.unrated,
   agencyRatings: [
     for (final one in answer.agencyRatings)

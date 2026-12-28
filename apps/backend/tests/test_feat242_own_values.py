@@ -308,3 +308,9 @@ def test_FEAT242_XC11_TC37_no_page_reads_a_fact_past_the_view(tmp_path):
     planted.parent.mkdir()
     planted.write_text('SQL = "SELECT b.coupon_percent FROM bond_instrument b"\n', encoding="utf-8")
     assert reads_past_the_view(tmp_path) == ["repository.py"]
+
+
+def test_FEAT011_AC2_TC38_a_second_broker_without_own_values_takes_them_away(engine):
+    engine.saved(whole_bond("nsdl", GOOD), broker="Grip", ownValues=NO_OWN | {"couponPercent": 9.6})
+    assert engine.save(broker="Wint", ownValues=NO_OWN).status_code == 201
+    assert [(one["ownValues"] or {}).get("couponPercent") for one in engine.bonds().json["items"]] == [None, None]

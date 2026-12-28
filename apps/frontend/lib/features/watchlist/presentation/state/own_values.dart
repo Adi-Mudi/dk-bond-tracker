@@ -10,6 +10,7 @@ class OwnEdits {
     this.own = OwnValues.none,
     this.open,
     this.wrong = false,
+    this.emptied = false,
   });
 
   /// The bond the own values belong to.
@@ -21,6 +22,9 @@ class OwnEdits {
 
   /// A wrong text stands in the open box.
   final bool wrong;
+
+  /// The owner took the last own value away; it must not come back at Save.
+  final bool emptied;
 }
 
 class OwnValuesController extends Notifier<OwnEdits> {
@@ -35,6 +39,7 @@ class OwnValuesController extends Notifier<OwnEdits> {
   void fetching(String isin) => state = OwnEdits(
     isin: isin,
     own: state.isin == isin ? state.own : OwnValues.none,
+    emptied: state.isin == isin && state.emptied,
   );
 
   void start(String isin, OwnValues saved) =>
@@ -45,7 +50,12 @@ class OwnValuesController extends Notifier<OwnEdits> {
   /// Opens one box; not while another one holds a wrong text.
   void open(Fact fact) {
     if (state.wrong && state.open != fact) return;
-    state = OwnEdits(isin: state.isin, own: state.own, open: fact);
+    state = OwnEdits(
+      isin: state.isin,
+      own: state.own,
+      open: fact,
+      emptied: state.emptied,
+    );
   }
 
   void wrong({required bool wrong}) {
@@ -55,14 +65,25 @@ class OwnValuesController extends Notifier<OwnEdits> {
       own: state.own,
       open: state.open,
       wrong: wrong,
+      emptied: state.emptied,
     );
   }
 
   /// Closes the open box and keeps the earlier value.
-  void leave() => state = OwnEdits(isin: state.isin, own: state.own);
+  void leave() => state = OwnEdits(
+    isin: state.isin,
+    own: state.own,
+    emptied: state.emptied,
+  );
 
-  void put(Fact fact, Object? value) =>
-      state = OwnEdits(isin: state.isin, own: state.own.put(fact, value));
+  void put(Fact fact, Object? value) {
+    final own = state.own.put(fact, value);
+    state = OwnEdits(
+      isin: state.isin,
+      own: own,
+      emptied: own.isEmpty && (state.emptied || !state.own.isEmpty),
+    );
+  }
 }
 
 final ownValuesProvider = NotifierProvider<OwnValuesController, OwnEdits>(

@@ -90,6 +90,7 @@ class AddBondForm extends ConsumerWidget {
     return BondForm(
       site: view.facts ?? BondFacts(isin: edits.isin!),
       own: edits.own,
+      emptied: edits.emptied,
       input: typed.input,
     );
   }

@@ -170,6 +170,7 @@ Each one runs with every commit. The words are the name of the test. A test with
 | FEAT-246.TC-47 | AC-7 | Share leaves it out; a typed day is marked | app |
 | FEAT-246.TC-48 | AC-1 | Save goes to the empty Expected Yield | app |
 | FEAT-246.TC-49 | AC-1 | another empty box does not move the page | app |
+| FEAT-246.TC-50 | AC-1 | an unknown listing is a box to fill | app |
 | FEAT-247.TC-1 | AC-1 | whole months also at the end of a month | engine |
 | FEAT-247.TC-2 | AC-1 | every day of four years counts down by at most one | engine |
 | FEAT-247.TC-3 | AC-1 | orange from 90 days | engine |
