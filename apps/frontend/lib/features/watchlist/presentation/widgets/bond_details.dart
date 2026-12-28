@@ -20,6 +20,7 @@ import 'package:app/features/watchlist/presentation/state/watchlist_view.dart';
 import 'package:app/features/watchlist/presentation/widgets/bond_facts.dart';
 import 'package:app/features/watchlist/presentation/widgets/bond_menu.dart';
 import 'package:app/features/watchlist/presentation/widgets/coming_soon.dart';
+import 'package:app/features/watchlist/presentation/widgets/details_parts.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_sources.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_empty.dart';
 import 'package:app/features/watchlist/presentation/widgets/liquidity_box.dart';
@@ -97,12 +98,12 @@ class BondDetails extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: AppCard.gap,
                   children: [
-                    _Section(children: [_rating(words, bond)]),
+                    DetailsSection(children: [_rating(words, bond)]),
                     _Facts(bond),
                     _Plan(bond.input),
-                    _Section(
+                    DetailsSection(
                       children: [
-                        _Title(words.comingSoonTitle),
+                        DetailsTitle(words.comingSoonTitle),
                         SoonRow(words.soonInterest, words.soonInterestHelp),
                         SoonRow(words.soonBrokers, words.soonBrokersHelp),
                         SoonRow(words.soonCoupon, words.soonCouponHelp),
@@ -195,120 +196,6 @@ class _Head extends StatelessWidget {
   }
 }
 
-class _Section extends StatelessWidget {
-  const _Section({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => AppCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpace.s,
-      children: children,
-    ),
-  );
-}
-
-class _Title extends StatelessWidget {
-  const _Title(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    header: true,
-    child: Text(
-      text,
-      style: AppText.button.copyWith(fontWeight: FontWeight.w600),
-    ),
-  );
-}
-
-/// Under a fact where the owner typed something else (FE-D-43).
-class TypedNote extends StatelessWidget {
-  const TypedNote(this.website, {super.key});
-
-  static Widget? of(AppLocalizations words, Fact fact, SavedBond bond) {
-    if (!isChanged(fact, bond.site, bond.own)) return null;
-    final told = siteText(words, fact, bond.site);
-    return told == null ? null : TypedNote(told);
-  }
-
-  final String website;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    AppLocalizations.of(context).typedWebsite(website),
-    style: AppText.caption.copyWith(color: AppColor.warning),
-  );
-}
-
-class _Line extends StatelessWidget {
-  const _Line(
-    this.name,
-    this.value, {
-    this.hidden = false,
-    this.tag,
-    this.color,
-  });
-
-  final String name;
-  final String? value;
-  final bool hidden;
-
-  /// Under the value.
-  final Widget? tag;
-
-  /// Of the value, when it is a risk.
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final words = AppLocalizations.of(context);
-    return MergeSemantics(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: AppSpace.s,
-        children: [
-          Expanded(
-            child: Text(
-              name,
-              style: AppText.help.copyWith(color: AppColor.slate),
-            ),
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              spacing: AppSpace.xxs,
-              children: [
-                Text(
-                  value == null
-                      ? '—'
-                      : hidden
-                      ? words.amountDots
-                      : value!,
-                  semanticsLabel: value == null
-                      ? words.factMissing
-                      : hidden
-                      ? words.amountHidden
-                      : null,
-                  textAlign: TextAlign.end,
-                  style: AppText.help.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                ?tag,
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _Facts extends ConsumerWidget {
   const _Facts(this.bond);
 
@@ -327,7 +214,7 @@ class _Facts extends ConsumerWidget {
       String? value,
       Widget? tag,
     }) => [
-      _Line(
+      DetailsLine(
         name,
         value ?? factText(words, fact, facts),
         color: color,
@@ -337,9 +224,9 @@ class _Facts extends ConsumerWidget {
     ];
     // The cover belongs to the website's word, not to an own one.
     final cover = bond.own.has(Fact.secured) ? null : coverStep(facts);
-    return _Section(
+    return DetailsSection(
       children: [
-        _Title(words.bondFacts),
+        DetailsTitle(words.bondFacts),
         BuyerNotes(facts, noEndDate: facts.noEndDate || bond.site.noEndDate),
         ...lines(
           words.coupon,
@@ -407,30 +294,30 @@ class _Plan extends ConsumerWidget {
     final perUnit = targetMinor == null || quantity == null
         ? null
         : valuePerUnit(typedRupees(targetMinor), '$quantity');
-    return _Section(
+    return DetailsSection(
       children: [
-        _Title(words.yourPlan),
-        _Line(
+        DetailsTitle(words.yourPlan),
+        DetailsLine(
           words.expectedYieldRow,
           expectedYield == null
               ? null
               : words.percentValue(percent(expectedYield)),
         ),
-        _Line(
+        DetailsLine(
           words.targetInvestedRow,
           targetMinor == null ? null : rupees(targetMinor),
           hidden: hidden,
         ),
-        _Line(
+        DetailsLine(
           words.plannedQuantity,
           quantity == null ? null : typedRupees(quantity * 100),
         ),
-        _Line(words.valuePerUnit, switch (perUnit) {
+        DetailsLine(words.valuePerUnit, switch (perUnit) {
           null => null,
           0 => words.valueBelow(rupees(1)),
           final value => rupees(value),
         }, hidden: hidden),
-        _Line(words.sourceNote, note),
+        DetailsLine(words.sourceNote, note),
       ],
     );
   }

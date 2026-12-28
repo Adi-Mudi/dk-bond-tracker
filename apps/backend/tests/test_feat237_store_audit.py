@@ -20,6 +20,7 @@ FACTS = {
     "listing_status": "listed",
     "credit_day": 15,
     "can_end_early": False,
+    "deep_discount": False,
     "payment_rank": "senior",
 }
 OTHER = {
@@ -37,6 +38,7 @@ OTHER = {
     "listing_status": "unlisted",
     "credit_day": 20,
     "can_end_early": True,
+    "deep_discount": True,
     "payment_rank": "perpetual",
 }
 TOGETHER = {"cover_percent", "cover_kind", "cover_text", "call_days"}  # tested as sets in feat240_cover and feat249
