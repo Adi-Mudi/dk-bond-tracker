@@ -217,11 +217,30 @@ void main() {
       ('19 → 20', 'Interest Credit Day'),
     ]) {
       final (under, box) = (
-        tester.getTopLeft(find.textContaining(line, findRichText: true)),
+        tester.getTopLeft(
+          find.ancestor(
+            of: find.textContaining(line, findRichText: true),
+            matching: find.byType(ChangedNote),
+          ),
+        ),
         tester.getTopLeft(find.text(label)),
       );
       expect(under.dx, box.dx, reason: line);
       expect(under.dy, inInclusiveRange(box.dy + 40, box.dy + 90));
+    }
+  });
+
+  testWidgets('FEAT047 AC6 TC50 before and now stand on the light blue', (
+    tester,
+  ) async {
+    await details(tester, changedBond());
+    for (final note in tester.widgetList<Container>(
+      find.descendant(
+        of: find.byType(ChangedNote),
+        matching: find.byType(Container),
+      ),
+    )) {
+      expect((note.decoration! as BoxDecoration).color, AppColor.isinSoft);
     }
   });
 

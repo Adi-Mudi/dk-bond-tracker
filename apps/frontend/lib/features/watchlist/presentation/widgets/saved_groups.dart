@@ -139,9 +139,13 @@ class _Groups {
             words.expectedYield,
             expected == null ? null : percent(expected),
           ),
-          firstNote: _note(Fact.coupon),
+          firstNote: couponText == null
+              ? _note(Fact.coupon)
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [?_note(Fact.coupon), CarefulNote(couponText)],
+                ),
           firstChange: _change(Fact.coupon),
-          secondNote: couponText == null ? null : CarefulNote(couponText),
         ),
         _gap,
         FactPair(

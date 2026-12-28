@@ -115,17 +115,31 @@ class ChangedNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final both = AppLocalizations.of(context).beforeNow(before, now);
-    return Text.rich(
-      TextSpan(
-        text: both.substring(0, both.length - now.length),
-        children: [
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        margin: const EdgeInsets.only(top: AppSpace.xs),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.s,
+          vertical: 2,
+        ),
+        decoration: BoxDecoration(
+          color: AppColor.isinSoft,
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Text.rich(
           TextSpan(
-            text: now,
-            style: const TextStyle(fontWeight: FontWeight.w600),
+            text: both.substring(0, both.length - now.length),
+            children: [
+              TextSpan(
+                text: now,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ],
           ),
-        ],
+          style: AppText.caption.copyWith(color: AppColor.isin),
+        ),
       ),
-      style: AppText.caption.copyWith(color: AppColor.isin),
     );
   }
 }

@@ -100,6 +100,7 @@ Each one runs with every commit. The words are the name of the test.
 | FEAT-047.TC-45 | XC-5 | small phone, letters at 200 percent | app |
 | FEAT-047.TC-46 | AC-6 | the old values and the open Details | app |
 | FEAT-047.TC-47 | AC-6 | each line stands under its own box | app |
+| FEAT-047.TC-50 | AC-6 | before and now stand on the light blue | app |
 | FEAT-118.TC-1 | AC-1 | a repeat with the same key gets the same answer | engine |
 | FEAT-118.TC-2 | AC-2 | one key for two requests is 422 | engine |
 | FEAT-118.TC-3 | AC-2 | a write without a right key is 400 | engine |
