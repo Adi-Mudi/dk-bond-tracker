@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-242 Edit a fetched value |
-| Spec version | 0.8.3 |
+| Spec version | 0.9.0 |
 | Status | Draft |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
@@ -11,9 +11,9 @@
 | Contract | `createBond` POST /bonds, `lookupIsin` GET /watch/lookup, `updateBond` PATCH /bonds/{bondId} — `contracts/openapi.yaml` |
 | Tables | `bond_instrument` R, `bond_position` RU, `change_log` C — `design/db/schema.sql` |
 | Glossary terms | Fetch, ISIN, Data Source, Bond Instrument, Bond website, Mismatch |
-| NFR | NFR-CAP-002, NFR-OBS-003, NFR-PERF-002, NFR-PERF-003, NFR-REL-001, NFR-UX-001, NFR-UX-002, NFR-UX-003, NFR-UX-006 |
+| NFR | NFR-CAP-002, NFR-OBS-003, NFR-PERF-002, NFR-PERF-003, NFR-REL-001, NFR-UX-001, NFR-UX-002, NFR-UX-003 |
 | Security | SEC-01, SEC-03, SEC-05, SEC-09, SEC-12, SEC-14, SEC-15, SEC-16, SEC-18, SEC-20 |
-| Interface | IR-001, IR-002, IR-003, IR-011 |
+| Interface | IR-001, IR-002, IR-003 |
 | Constraints | DC-001, DC-005, DC-010, DC-011, DC-014, DC-023 |
 | Priority · Size · Risk class · Release slice | — · — · Normal · v1 |
 | Feature flag | no |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | a072eb930415243b7a75729cdbba832c5d19f13fbc2d43447c4ba65db717dff1 |
+| Content hash | ecefcd409a82d20c1c759c78a0cc1bb6ea2b6707268bfdd0d1fb908bef6c95da |
 
 ## 1. Goal and non-goals
 
@@ -121,7 +121,7 @@ The rows of XC-14. Row 1, 6 and 9 are those of FEAT-240 XC-15: 110 percent of pr
 | FEAT-242.XC-3 | SEC-09, SEC-18 | Given a request with an own coupon of 950, an unknown key, a rating without an agency or an own ISIN, when it reaches the engine, then (1) the answer is 400 `validationError` with the name of the field, (2) nothing of the request is stored, and (3) the answer holds neither the value nor an internal text. |
 | FEAT-242.XC-4 | SEC-16 | Given a request that names an official fact outside `ownValues`, when it reaches `createBond` or `updateBond`, then (1) the answer is 400, and (2) the website's facts and the history of the websites are unchanged. |
 | FEAT-242.XC-5 | privacy (DC-011), SEC-05, SEC-14, SEC-20 | Given own values are stored, when the owner uses the app and a Fetch runs, then (1) no request to a website holds an own value, (2) they stand only in the database and in the owner's backup, (3) every request to a website goes through the look-up of FEAT-009 with its HTTPS rule and its size cap (FEAT-009 XC-3 and XC-5), and (4) a website that answers a page of an unexpected shape changes no own value. |
-| FEAT-242.XC-6 | accessibility: TalkBack and touch | Given TalkBack is on, when the owner moves over the boxes, then (1) a box reads label, value, whose it is and "Edit", for example "Coupon, 9.60 percent, your value. Website: 9.50. Edit.", (2) after Enter the focus is on the same box and the new value is read, (3) a wrong input is read at once, (4) after "Use it" the focus is on the box, and (5) every box, pencil and button is at least 48 dp high and wide. |
+| FEAT-242.XC-6 | accessibility: TalkBack and touch — (1) to (4) retired 2026-12-28 by the Developer: the owner is the only user and does not use it (TalkBack) | Given TalkBack is on, when the owner moves over the boxes, then (1) a box reads label, value, whose it is and "Edit", for example "Coupon, 9.60 percent, your value. Website: 9.50. Edit.", (2) after Enter the focus is on the same box and the new value is read, (3) a wrong input is read at once, (4) after "Use it" the focus is on the box, and (5) every box, pencil and button is at least 48 dp high and wide. |
 | FEAT-242.XC-7 | accessibility: letters and contrast | Given letters at 200 percent and a width of 320 dp, when a box is closed, open, wrong or has an own value, then (1) no text is cut or covered, (2) the open box and its message stand above the keyboard, and (3) text has a contrast of at least 4.5:1 and the pencil of at least 3:1. |
 | FEAT-242.XC-8 | performance (NFR-PERF-002) | Given the phone is offline after a Fetch, when the owner edits all 11 boxes, then (1) each edit shows within 100 ms on the reference phone, and (2) no call to the engine is made before Save. |
 | FEAT-242.XC-9 | audit (DBC-24, NFR-OBS-003) | Given own values are saved, changed and removed while the bond is watched, when the Change Log is read, then (1) each entry of the bond has one row for each change with the fact, the earlier value and the new one, (2) no log line of the engine holds one of the values, and (3) two changes of one fact in the same millisecond, or after the clock was set back, are both stored, the later one with the later time. |
@@ -414,7 +414,7 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-242.TC-28 | XC-4 | negative | `couponPercent` beside `ownValues` in both operations | 1. Send each. | 400; facts and history unchanged | contract | regression · automated | critical |
 | FEAT-242.TC-29 | XC-5 | negative | own values stored; a Fetch with recorded requests, then a Fetch whose websites answer pages of an unexpected shape | 1. Look the ISIN up. 2. Look it up again. | none of the recorded requests holds an own value; after both the own values are unchanged | integration | regression · automated | critical |
 | FEAT-242.TC-30 | XC-6 | positive | the semantics of all boxes in their states | 1. Read them. 2. Edit, use a wrong value, tap "Use it". | the words and the focus of XC-6; every target at least 48 dp | widget | feature, regression · automated | critical |
-| FEAT-242.TC-31 | XC-6 | positive | TalkBack on the Developer's phone, test app | 1. Edit Coupon by ear. | each step is spoken; no step needs sight | manual | feature · manual only | critical |
+| FEAT-242.TC-31 | XC-6 | positive | Retired 2026-12-28, not run. Before: TalkBack on the Developer's phone, test app | 1. Edit Coupon by ear. | each step is spoken; no step needs sight | manual | feature · manual only | critical |
 | FEAT-242.TC-32 | XC-7 | boundary | 200 percent letters, 320 dp, keyboard open | 1. Show each state of a box. | nothing is cut or covered; contrast values hold | widget | feature, regression · automated | critical |
 | FEAT-242.TC-33 | XC-8 | positive | offline after a Fetch | 1. Edit all 11 boxes. 2. Count the calls. | 0 calls; each edit within 100 ms | widget | feature · automated | scheduled |
 | FEAT-242.TC-34 | XC-9 | positive | store 9.60, change to 9.70, remove, for two entries | 1. Read `change_log` and the engine log. | 3 rows for each entry with earlier and new value; no value in the engine log | integration | feature, regression · automated | critical |
@@ -610,7 +610,7 @@ The author's own check; the reviewers decide.
 - **Back end:** controller → service `watchlist_service` → repository; each write is one transaction (NFR-CAP-002); authorization: the nonce guard (SEC-15) before routing, then the service rules. Outside call: Source gateways.
 - **Privacy:** no PII — none of the feature's tables holds a personal-data column (`design/db/governance/classification.csv`).
 - **Security:** SEC-01, SEC-03, SEC-05, SEC-09, SEC-12, SEC-14, SEC-15, SEC-16, SEC-18, SEC-20.
-- **Non-functional:** NFR-CAP-002, NFR-OBS-003, NFR-PERF-002, NFR-PERF-003, NFR-REL-001, NFR-UX-001, NFR-UX-002, NFR-UX-003, NFR-UX-006; no stricter per-feature target.
+- **Non-functional:** NFR-CAP-002, NFR-OBS-003, NFR-PERF-002, NFR-PERF-003, NFR-REL-001, NFR-UX-001, NFR-UX-002, NFR-UX-003; no stricter per-feature target.
 - **Constraints:** DC-001, DC-005, DC-010, DC-011, DC-014, DC-023.
 - **Domain entities:** Bond Instrument, Bond Position, Change Log.
 - **Observability:** `request_summary` per operation; the outbound-call events of the gateway (`design/backend/errors-logs/errors-detail.json` event catalog); no metrics leave the phone (ADR-OBS-0001).
@@ -686,6 +686,8 @@ Several agencies can rate one bond, and the boxes show one of these ratings.
 - An own company name never switches off the company rule (DBC-03): the rule uses the issuer code and the website's name, and the own name only when no website gave one.
 
 ### Screen reader, touch and large letters
+
+Retired 2026-12-28 by the Developer: what is read aloud and where the focus of TalkBack goes (the first two points). The other points stay.
 
 - A closed box is one button and reads "Coupon, 8.34 percent, from the website. Edit." With an own value: "Coupon, 8.5 percent, your value. Website: 8.34. Edit." An empty one: "Coupon, not found. Edit." "Use it" reads "Use the website's value for Coupon".
 - After Enter the focus goes back to the box and the new value is spoken; a wrong input is spoken at once. After "Use it" the focus goes to the box, because the button is gone.
@@ -926,6 +928,7 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
   12. 0.8.1 · 2026-12-28 · Details has the groups and boxes of the Add form (FE-D-49): TC-60 names its five cards; no criterion and no test case more.
   13. 0.8.2 · 2026-12-28 · Details shows its facts without More (FE-D-50): the approved places of the page Details are new; no criterion and no test case more.
   14. 0.8.3 · 2026-12-28 · the lines of §4 name markChangesSeen (FE-D-51, FEAT-047); no criterion and no test case more.
+  15. 0.9.0 · 2026-12-28 · TalkBack is retired by the Developer (the owner is the only user and does not use it): XC-6 (1) to (4), TC-31 and the first two points of "Screen reader" in §11; touch size, contrast and large letters stay; no number is deleted.
 
 ### Old and new numbers
 

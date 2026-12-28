@@ -177,7 +177,7 @@ def build():
                      "Source": f"NFR register (design/nfr/nfr-design.json), status {n.get('status', '—')}; need: {n.get('rationale', '—')}",
                      "Design element": f"— (not yet linked to a design element; register coverage: {n.get('coverage', '—')})",
                      "Verification method": n.get("verification", "—"), "Test case": "— (Test Plan §9)",
-                     "Status": "Draft", "Owner": "Developer", "Note": f"priority {n.get('priority', '—')}"})
+                     "Status": "Retired" if n.get("status", "").startswith("retired") else "Draft", "Owner": "Developer", "Note": f"priority {n.get('priority', '—')}"})
     # security
     sec = load("design/security/security-design.json")
     cur = sec.get("current_alignment_2026_12", {}).get("A16_requirement_wording", {}).get("requirements")
@@ -222,7 +222,7 @@ def build():
                      "Source": f"docs/planning/interface-requirements.md §4, §10; criticality {r['Criticality (journey that stops)']}",
                      "Design element": r["Detail designed in"] + ("" if r["Design ID"] in ("—", "") else f"; seam {r['Design ID']}"),
                      "Verification method": s.get("Proof", "—"),
-                     "Test case": "— (Test Plan, interface level)", "Status": "Draft", "Owner": "Developer", "Note": f"status: {r['Status']}"})
+                     "Test case": "— (Test Plan, interface level)", "Status": "Retired" if r["Status"].startswith("retired") else "Draft", "Owner": "Developer", "Note": f"status: {r['Status']}"})
     # design constraints DC-NNN (docs/planning/design-constraints.md §3 registry)
     dc_doc = (ROOT / "docs/planning/design-constraints.md").read_text(encoding="utf-8")
     part = dc_doc.split("## 3. Registry", 1)[1].split("\n## ", 1)[0]

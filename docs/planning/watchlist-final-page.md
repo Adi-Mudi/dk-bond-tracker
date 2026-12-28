@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Features | FEAT-244 ISIN tag and Copy · FEAT-245 Share a watched bond · FEAT-246 Needed boxes before Save · FEAT-247 Months left and payouts · FEAT-248 Liquidity · FEAT-249 Two risk signs: Can end early, Paid last · FEAT-250 Where the facts come from |
-| Spec version | 0.3.0 · 2026-12-28 · Draft, PROVISIONAL (final signature at step 6.2) |
+| Spec version | 0.3.1 · 2026-12-28 · Draft, PROVISIONAL (final signature at step 6.2) |
 | Order | the Developer, 2026-12-27: "lock  the design, start the building, then proceed the sequence." (FE-D-35), and the download of the trading days (FE-D-36) |
 | Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.7.html` |
 | Contract | `getWatchMonths`, `getLiquidity`, `lookupIsin`, `getBonds`, `getWatchDetail`, `createBond`, `updateBond` — `contracts/openapi.yaml` |
@@ -33,7 +33,7 @@ The owner sees on one page what a bond is, how long it binds the money, how easi
 | FEAT-244.AC-1 | Given an ISIN shows in the ledger, in Details, in the menu, in Remove or in the form, then it has the same colour pair everywhere. |
 | FEAT-244.AC-2 | Given the copy sign, when it is tapped, then the ISIN is in the clipboard, a tick shows for 3 seconds, and "ISIN copied" is told. |
 | FEAT-244.AC-3 | Given the window Remove, then it has no copy sign, and a pasted ISIN is refused. |
-| FEAT-244.XC-1 | Given TalkBack, then the sign is a button that names the ISIN, and the tick is read out. |
+| FEAT-244.XC-1 | Retired 2026-12-28 by the Developer: the owner is the only user and does not use it. Before: Given TalkBack, then the sign is a button that names the ISIN, and the tick is read out. |
 | FEAT-244.XC-2 | Given a company with one or two brokers, then its card is not higher than the one before: 241 and 402 dp. |
 | FEAT-245.AC-1 | Given a watched bond, when it is shared, then the text holds name, ISIN, risk signs, facts, brokers, the day, the advice to check, and the link of the app; no website is named as the source of a fact. A rating that is not known is told as a risk sign, and so is a rating of BB+ or lower of another agency that is worse than the shown one. |
 | FEAT-245.AC-2 | Given a bond with amount, quantity, note and liquidity, when it is shared, then none of them is in the text or in the picture; Hide amounts changes nothing. |
@@ -45,7 +45,7 @@ The owner sees on one page what a bond is, how long it binds the money, how easi
 | FEAT-245.XC-3 | Given the phone cannot share, then "Sharing did not work. Try again." shows and the window stays open. |
 | FEAT-245.XC-4 | Given the bond cannot be read, then nothing can be sent and Try again shows. |
 | FEAT-245.XC-5 | Given long names, 320 dp and letters at 200 percent, then nothing is cut and the picture keeps its own size. |
-| FEAT-245.XC-6 | Given TalkBack, then the preview is read line by line, and the contrast is at least 4.5:1. |
+| FEAT-245.XC-6 | Given the preview, then the contrast is at least 4.5:1. The words for TalkBack are retired (2026-12-28, the Developer). |
 | FEAT-246.AC-1 | Given a box of A, B or C is empty, when Save is tapped, then nothing is saved, the box turns red with "Needed", and a red box above Save names all of them in the order of the form; when Expected Yield is empty, the page goes to its box, and the box keeps its place. |
 | FEAT-246.AC-2 | Given an answer of the list "What counts as full", then its box is full; an agency is needed with every known rating. |
 | FEAT-246.AC-3 | Given several reasons, then a refusal comes first, then the empty boxes, then the wait; a filled box leaves the list at once. |
@@ -54,7 +54,7 @@ The owner sees on one page what a bond is, how long it binds the money, how easi
 | FEAT-246.AC-6 | Given a full bond, when a Sync brings less, then no box gets empty. |
 | FEAT-246.AC-7 | Given a bond that pays in a cycle and no credit day from a website or the owner, then the form, the card, Details and Share show none, Save asks for it, and a typed day counts even when it equals the day of the estimated next interest; a bond saved before keeps its orange line; "At maturity" is full. |
 | FEAT-246.XC-1 | Given no website knows the bond, then all twelve boxes can be typed, and the bond is saved. |
-| FEAT-246.XC-2 | Given TalkBack, then each empty box is read with "Needed", and the contrast is at least 4.5:1. |
+| FEAT-246.XC-2 | Given empty boxes with "Needed", then the contrast is at least 4.5:1. The words for TalkBack are retired (2026-12-28, the Developer). |
 | FEAT-246.XC-3 | Given 320 dp and letters at 125 or 200 percent, then nothing is cut. |
 | FEAT-247.AC-1 | Given an end date, then the whole months are counted by the day in India, also at the end of a month and on 29 February; under one month the days, on the last day "Ends today"; orange from 90 days; "No end date" in red for a bond without one; no tag when nothing is known. |
 | FEAT-247.AC-2 | Given payout cycle, credit day and end date, then the payments left and the next interest date show; a bond that pays only at the end, also one with a coupon of 0, has "No interest until maturity" and "Paid once: 30 Sep 2028" in orange (FE-D-46). |
@@ -86,7 +86,7 @@ The owner sees on one page what a bond is, how long it binds the money, how easi
 | FEAT-248.XC-5 | Given a bond without any trade, then the window says that the money may be bound until the end. |
 | FEAT-248.XC-6 | Given the engine does not answer, then the box says "Not checked yet", and all else works. |
 | FEAT-248.XC-7 | Given 320 dp and letters at 200 percent, then nothing is cut. |
-| FEAT-248.XC-8 | Given TalkBack, then More names what it opens, every target is at least 48 dp, and the contrast is at least 4.5:1. |
+| FEAT-248.XC-8 | Given the box Liquidity, then every target is at least 48 dp, and the contrast is at least 4.5:1. The words for TalkBack are retired (2026-12-28, the Developer). |
 | FEAT-249.AC-1 | Given a website names a call option, then the orange sign "Can end early" shows with the first day, in form and Details, and is counted; only the words of a website make it. |
 | FEAT-249.AC-2 | Given a website calls the bond subordinated or perpetual, then the sign "Paid last" shows and is counted: orange for a subordinated bond, red for a perpetual one. |
 | FEAT-249.AC-3 | Given one website warns and another is silent, then the sign stays. |
@@ -103,7 +103,7 @@ The owner sees on one page what a bond is, how long it binds the money, how easi
 
 ## Test cases
 
-Each one runs with every commit. The words are the name of the test. No test calls NSE or a website: they read saved answers, and the pauses are proven with a false clock.
+Each one runs with every commit. The words are the name of the test. A test with TalkBack in its name still runs; only touch size and contrast in it are required. No test calls NSE or a website: they read saved answers, and the pauses are proven with a false clock.
 
 | Test case | Criterion | What the test shows | Where |
 |---|---|---|---|

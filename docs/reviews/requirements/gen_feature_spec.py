@@ -142,7 +142,6 @@ NFR_RULES = [
     ("NFR-UX-001", lambda f, c: f["Page"] not in SCREENLESS),
     ("NFR-UX-002", lambda f, c: f["Page"] not in SCREENLESS),
     ("NFR-UX-003", lambda f, c: f["Page"] not in SCREENLESS),
-    ("NFR-UX-006", lambda f, c: f["Page"] not in SCREENLESS),
 ]
 IR_RULES = [
     ("IR-001", lambda f, c: f["Page"] not in SCREENLESS),
@@ -150,7 +149,6 @@ IR_RULES = [
     ("IR-003", lambda f, c: "Source" in gw(c)),
     ("IR-004", lambda f, c: "Google" in gw(c)),
     ("IR-007", lambda f, c: "GitHub" in gw(c)),
-    ("IR-011", lambda f, c: f["Page"] not in SCREENLESS),
 ]
 DC_RULES = [
     ("DC-001", lambda f, c: True),

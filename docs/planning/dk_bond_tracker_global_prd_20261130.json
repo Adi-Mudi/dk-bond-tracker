@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "1.6.0-dev.135+watchlist-page",
+ "version": "1.6.0-dev.136+watchlist-page",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -2315,12 +2315,12 @@
    "rationale": "the owner finds and copies the ISIN everywhere, and removes a bond only on purpose",
    "rationale_status": "confirmed by the owner (FE-D-35)",
    "verification_method": "test",
-   "changed": "2026-12-27",
+   "changed": "2026-12-28",
    "acceptance_criteria": [
     {
      "given": "a watched bond in the ledger or in Details",
      "when": "the copy sign is tapped",
-     "then": "the ISIN is in the clipboard, a tick shows and a screen reader hears \"ISIN copied\""
+     "then": "the ISIN is in the clipboard and a tick shows"
     },
     {
      "given": "the window Remove",
@@ -8039,21 +8039,22 @@
    "text": "Every button, icon button, field and switch SHALL have a spoken name for the screen reader (TalkBack), and the reading order SHALL follow the screen from top to bottom. The look does not change.",
    "category": "accessibility",
    "check_method": "ui_review",
-   "status": "accepted",
+   "status": "superseded",
    "phase": "MVP",
-   "priority": "Must",
+   "priority": "none (superseded)",
    "owner": "Developer",
-   "source": "docs/planning/app_frame_psrs_20261130.json · board design/frontend/stitch/confirmed/app_frame/static_layout.html",
+   "source": "docs/planning/app_frame_psrs_20261130.json · board design/frontend/stitch/confirmed/app_frame/static_layout.html · retired by the Developer, 2026-12-28",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-12-17",
+   "changed": "2026-12-28",
    "acceptance_criteria": [
     {
      "given": "TalkBack is on",
      "when": "the user swipes through any page",
      "then": "each control is announced with its name and state (for example \"Hide amounts, switch, off\"); no control is announced as only \"button\""
     }
-   ]
+   ],
+   "superseded_by": "the decision of the Developer, 2026-12-28 (TalkBack retired: the owner is the only user and does not use it)"
   },
   {
    "id": "AF-A13",
@@ -8672,7 +8673,7 @@
    "title": "One look and Copy for every ISIN (WL-C39)",
    "type": "ui",
    "steps": "(1) Given a watched bond in the ledger or in Details; when the copy sign is tapped. (2) Given the window Remove; when an ISIN is pasted.",
-   "expected": "(1) the ISIN is in the clipboard, a tick shows and a screen reader hears \"ISIN copied\". (2) it is refused; typed key by key it is accepted.",
+   "expected": "(1) the ISIN is in the clipboard and a tick shows. (2) it is refused; typed key by key it is accepted.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -12631,6 +12632,10 @@
   {
    "date": "2026-12-28",
    "note": "FE-D-51, CR-046, CR-API-31: Sync shows what changed. Changed: WL-H7."
+  },
+  {
+   "date": "2026-12-28",
+   "note": "TalkBack retired by the Developer: the owner is the only user and does not use it. Retired: AF-A12. Changed: WL-C39 (no spoken words). Contrast, touch size and large letters stay."
   }
  ],
  "attribute_rules": {

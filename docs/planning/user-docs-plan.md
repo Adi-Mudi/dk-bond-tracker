@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.1.1-dev.2+rating-ce · 2026-12-26 · PROVISIONAL (final signature at step 6.2) |
+| Version | 0.1.1-dev.3+talkback-retired · 2026-12-28 · PROVISIONAL (final signature at step 6.2) |
 | Owner | the Developer (owns the user-docs set, as for the glossary); written by Claude |
 | Describes | app version 1 (the first release). Every article names the app version it describes |
 | Standards | ISO/IEC/IEEE 26514 (user docs), 26515 (docs in agile work), Diátaxis (four doc types), ISO 24495-1 (plain language), WCAG 2.2 AA |
@@ -14,7 +14,7 @@ The user docs are written **per release, as features ship**. Before implementati
 
 | Who | Tasks | Skill | Language and access |
 |---|---|---|---|
-| The owner: the one and only user (`docs/planning/stakeholders.md`) | add bonds to watch, move a bought bond to Portfolio, record payouts and TDS, follow goals, read alerts, keep the data safe (app lock, Google Drive backup) | knows Indian bonds (ISIN, coupon, TDS, rating); uses an Android phone daily; not a developer | English (en-IN formats: ₹ 1,00,000, 15 Nov 2024); large text and TalkBack must work (NFR accessibility) |
+| The owner: the one and only user (`docs/planning/stakeholders.md`) | add bonds to watch, move a bought bond to Portfolio, record payouts and TDS, follow goals, read alerts, keep the data safe (app lock, Google Drive backup) | knows Indian bonds (ISIN, coupon, TDS, rating); uses an Android phone daily; not a developer | English (en-IN formats: ₹ 1,00,000, 15 Nov 2024); large text must work (NFR accessibility) |
 
 There is no administrator, no second role and no public API (the engine listens only on the phone's loopback), so there is no admin guide and no developer guide; the former `admin/` folder is removed.
 
@@ -76,7 +76,7 @@ One article per message of `docs/reviews/fe-design/screen-texts.proposed.json` �
 - Roles: one owner; no accounts, no other users.
 - Data kept and deleted (DBC-32, DBC-49): a bond in the Portfolio is kept for good; a bond on the Watchlist until its last entry is removed; a bond only looked up for 24 hours; the safety copy the app makes before an update of its database for 30 days. The text stands in `docs/specs/FEAT-237.md` §11; no new words on any screen.
 - Messages: the 20 messages with their meaning.
-- Accessibility: what the app supports (TalkBack, large text, 48 px touch targets, no colour-only meaning).
+- Accessibility: what the app supports (large text, 48 px touch targets, no colour-only meaning).
 
 ### Explanation — one per core idea (glossary user-facing terms)
 Watchlist and Portfolio · Ratings: why agencies differ, what Lowered, Raised, First rating, First known, Withdrawn, Rating watch and Extra support (CE) mean, and which two questions decide between red and green before buying · Secured and Unsecured: Pledged assets, Asset cover (what the green, orange and red tag, Cover not known and Low asset cover mean) and Principal, and why a secured bond can still lose money · Holding states (Danger with its reason, Maturing, On-going, Matured) · Payouts and their states (Due, Scheduled, Current, Paid) · TDS and the reconciled total · Sync and Fetch, and where the facts come from (sources and as-of dates) · Why a saved payment cannot be changed · Move to Portfolio is one-way · Goals and Saved so far · COMING SOON · Why nothing is ever shared, and what the backup is.

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.11.2-dev.3+feat-241-registered · 2026-12-26 |
+| Version | 0.11.2-dev.4+talkback-retired · 2026-12-28 |
 | State | **planned, not run.** The outputs below exist as drafts (built 2026-12-02 from the locked boards); the formal handoff runs after the Design Gate (step 6.1) |
 | Owner | the Developer signs; Claude keeps this record current |
 | Checklist | `tools/checklists/04_requirements/02_documentation.json` › Handoff |
@@ -51,7 +51,7 @@ Sensitive = shows or sends the owner's money, holdings or personal data. Protect
 
 Motion on every page: the timing scale of `design/frontend/stitch/confirmed/essentials/app_essentials.html` §8 (small elements such as buttons, chips and toggles 150 ms; sheets and dialogs 300 ms; page push and pop 400 ms; ease-in-out; every animation has a purpose). Reduced motion: animations follow the Android "remove animations" setting (HO-NFR-07 (2), to be built in Flutter).
 
-Gestures (`app_essentials.html` §13, the gesture map): tap for every core flow, vertical scroll, a sheet is dismissed by dragging it down and keeps what was typed, and **remove** a bond = Details → ⋮ → Remove → type the full ISIN → hold 2 s. Banned: swipe-to-delete, pull-to-refresh (the sync button only), double-tap, pinch, drag to reorder; the system owns the edge swipe. TalkBack: swipe to move, double-tap to activate.
+Gestures (`app_essentials.html` §13, the gesture map): tap for every core flow, vertical scroll, a sheet is dismissed by dragging it down and keeps what was typed, and **remove** a bond = Details → ⋮ → Remove → type the full ISIN → hold 2 s. Banned: swipe-to-delete, pull-to-refresh (the sync button only), double-tap, pinch, drag to reorder; the system owns the edge swipe.
 
 **Still open (step 3.1):** the feedback while holding 2 s (progress ring) is not designed yet (§13 part 5), and the tap fallback of the help tool is not written (FE-B-11).
 

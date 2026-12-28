@@ -1,0 +1,4052 @@
+{
+ "id": "FEAT-242-contract-verification",
+ "title": "FEAT-242 — contract verification checklist",
+ "version": "0.1.0-dev.1+watchlist-record",
+ "status": "answered by Claude (Builder 2); audits by AGY and Kimi pending",
+ "owner": "Claude (tech lead); signed by the Developer",
+ "date": "2026-12-29",
+ "updatedOn": "2026-12-29",
+ "feature": "FEAT-242",
+ "scope": "the whole Watchlist work of this branch against feat: FEAT-242 with its parts, FEAT-047 and the database versions 3 to 5",
+ "checklist": "tools/checklists/06_implementation/12_contract-verification.json",
+ "subtabs": [
+  "Scope & Entry",
+  "Conformance per Stage",
+  "Runtime, Defects & Evidence",
+  "Errors & Go / No-go"
+ ],
+ "work_order_step": "17 (Full testing)",
+ "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
+ "counts": {
+  "pending": 56,
+  "partial": 77,
+  "pass": 158,
+  "n/a": 108
+ },
+ "items": [
+  {
+   "subtab": "Scope & Entry",
+   "id": "1.1",
+   "title": "CONTRACT LOCK BASELINE TAGGED",
+   "status": "pending",
+   "evidence": [
+    "contracts/locks/contract-baseline.json"
+   ],
+   "note": "the baseline names an older contract, Complete step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "1.2",
+   "title": "CONTRACT BUILD EXECUTION GATE PASSED",
+   "status": "pending",
+   "evidence": [
+    "docs/build/features/FEAT-242/contract-build.json"
+   ],
+   "note": "the approvals of the levels are open, Full testing step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "1.3",
+   "title": "FEATURE MERGED TO MAIN",
+   "status": "partial",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "adapted: one branch, merged once at Stop 2; the checks run on the branch"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "1.4",
+   "title": "ARTIFACT BUILT ONCE",
+   "status": "pending",
+   "evidence": [
+    ".github/workflows/app-release.yml"
+   ],
+   "note": "the release build, Complete step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "1.5",
+   "title": "DB BUILD GATE PASSED",
+   "status": "pending",
+   "evidence": [
+    "docs/build/features/FEAT-242/db-build.json"
+   ],
+   "note": "answered, not signed, Full testing step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "1.6",
+   "title": "FEATURE SPEC APPROVED",
+   "status": "partial",
+   "evidence": [
+    "docs/specs/FEAT-242.md#Approval of the whole spec"
+   ],
+   "note": "GAP: the specs are Draft — Full testing step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "1.7",
+   "title": "TEST PLAN BASELINE",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/test-plan.md"
+   ],
+   "note": "the locked test plan has contract tests and Schemathesis"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "1.8",
+   "title": "SECURE BUILD GATE PASSED",
+   "status": "pending",
+   "evidence": [
+    ".github/workflows/app-release.yml"
+   ],
+   "note": "the signed build with its SBOM, Complete step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "1.9",
+   "title": "PLATFORM MATRIX FIXED",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/test-plan.md"
+   ],
+   "note": "Android 9, the newest Android and the phone"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "2.1",
+   "title": "PLAN FILE EXISTS",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "GAP: no plan file docs/verification for FEAT-242, Full testing step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "2.2",
+   "title": "CHECK ORDER FIXED",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "the order stands in the workflow, not in a plan — Full testing step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "2.3",
+   "title": "RUN SETS PER TRIGGER",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "every push runs everything; no plan names other sets — Full testing step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "2.4",
+   "title": "TIME BUDGET PER SET",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "15 minutes for the code checks, 40 for the Android build, set in the workflow"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "2.5",
+   "title": "EXIT CRITERIA WRITTEN FIRST",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/test-plan.md"
+   ],
+   "note": "adapted: the exit values of the test plan hold; no own plan file"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "2.6",
+   "title": "RISK TIER PER CONTRACT",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "no tier written: no plan file docs/verification for FEAT-242, Full testing step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "2.7",
+   "title": "TEST DESIGN TECHNIQUES NAMED",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "not named: no plan file docs/verification for FEAT-242, Full testing step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "2.8",
+   "title": "ROLES NAMED",
+   "status": "partial",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the roles are in the rules, not in a plan — Full testing step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "2.9",
+   "title": "REGRESSION SCOPE RULE",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "every pull request runs all tests, changed or not"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "2.10",
+   "title": "INDEPENDENCE LEVEL",
+   "status": "pending",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "AGY and Kimi read the evidence later, Full testing step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "2.11",
+   "title": "CONTRACT ELEMENT INVENTORY",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "GAP: no list of the operations with their tests, Full testing step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "2.12",
+   "title": "CONTRACT CHANGE REPORT",
+   "status": "pass",
+   "evidence": [
+    "contracts/CHANGELOG.md"
+   ],
+   "note": "each change since 0.6.0 has its line"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "2.13",
+   "title": "TEST ORACLE NAMED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/watchlist_help.py#assert_answer",
+    "tests/contract/test_feat009_contract.py"
+   ],
+   "note": "answers are checked against the contract files"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "2.14",
+   "title": "EFFORT IN THE FEATURE TASKS",
+   "status": "partial",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "adapted: the step is part of the fixed feature sequence, no hours"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "2.15",
+   "title": "RELEASE DEPENDENCIES",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/traceability-matrix.csv"
+   ],
+   "note": "which features share an operation is in the matrix, not in an order of checking — Full testing step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "2.16",
+   "title": "PLAN REVIEWED",
+   "status": "pending",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "no plan file docs/verification for FEAT-242, Full testing step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "3.1",
+   "title": "TOOL NEEDS LISTED",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0017-contract-tests.json",
+    "docs/adr/0018-contract-lint-diff-mock.json"
+   ],
+   "note": "needs and tools are in the two decisions"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "3.2",
+   "title": "SELECTION CRITERIA",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0017-contract-tests.json",
+    "docs/adr/0018-contract-lint-diff-mock.json"
+   ],
+   "note": "the decisions compare the options"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "3.3",
+   "title": "SELECTION RECORDED",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0017-contract-tests.json",
+    "docs/adr/0018-contract-lint-diff-mock.json"
+   ],
+   "note": "contract tests in ADR 0017; lint, diff and mock in ADR 0018"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "3.4",
+   "title": "TOOL PROVEN WITH A PLANTED DEFECT",
+   "status": "partial",
+   "evidence": [
+    "tests/contract/test_feat009_contract.py"
+   ],
+   "note": "only by hand on 2026-12-24, not kept as a test — issue 504"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "3.5",
+   "title": "TOOL VERSIONS PINNED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/requirements-dev.lock"
+   ],
+   "note": "the versions are locked with hashes"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "3.6",
+   "title": "TOOL UPGRADE RE-PROVEN",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/requirements-dev.lock"
+   ],
+   "note": "no planted mistake runs again after a tool update, issue #504"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "3.7",
+   "title": "TEST CODE REVIEWED",
+   "status": "pass",
+   "evidence": [
+    "CODEOWNERS"
+   ],
+   "note": "the same pull request rules hold for tests"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "3.8",
+   "title": "AI-GENERATED TESTS MARKED",
+   "status": "partial",
+   "evidence": [
+    ".github/pull_request_template.md"
+   ],
+   "note": "adapted: all tests are written with AI; the auditors compare them later"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "3.9",
+   "title": "REPORTS IN ONE FORMAT",
+   "status": "partial",
+   "evidence": [
+    "tests/contract/test_feat009_contract.py"
+   ],
+   "note": "text only, no JUnit or SARIF — issue 504"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "4.1",
+   "title": "STAGES IN SCOPE",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-242/contract-verification.json"
+   ],
+   "note": "external API, client, layers, database and the websites; the others are n/a below"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "4.2",
+   "title": "FROZEN CONTRACT VERSION",
+   "status": "partial",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "0.7.0-dev.10, not frozen; database version 5 — Complete step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "4.3",
+   "title": "BUILD UNDER TEST",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-242/contract-verification.json"
+   ],
+   "note": "the runs name their commit on GitHub; no report collects them — Full testing step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "4.4",
+   "title": "ENVIRONMENT",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "adapted: there is no staging server: the engine runs inside the app on the phone; the test app and made-up answers"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "4.5",
+   "title": "ENTRY CRITERIA MET",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "GitHub run 52367645784 of 6899e98d is green"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "4.6",
+   "title": "TOOLCHAIN NAMED",
+   "status": "pass",
+   "evidence": [
+    "docs/adr/0017-contract-tests.json",
+    "docs/adr/0018-contract-lint-diff-mock.json"
+   ],
+   "note": "Spectral, oasdiff, Schemathesis, import-linter, mypy, flutter test"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "4.7",
+   "title": "AUTOMATED IN CI",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml",
+    ".github/workflows/contract-lint.yml"
+   ],
+   "note": "everything runs on GitHub, nothing on this computer"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "4.8",
+   "title": "EVIDENCE LOCATION",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/traceability-matrix.csv"
+   ],
+   "note": "the matrix names the tests; no place for reports yet — Full testing step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "4.9",
+   "title": "OWNER",
+   "status": "pass",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "Claude"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "4.10",
+   "title": "RE-VERIFICATION TRIGGERS",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "every push runs all checks; other triggers are not written down for this feature — Full testing step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "4.11",
+   "title": "SYNTHETIC TEST DATA",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/watchlist_help.py",
+    "apps/backend/tests/test_feat021_save.py#test_FEAT021_AC1_TC3_empty_texts_and_control_signs_never_reach_the_database"
+   ],
+   "note": "made-up bonds, empty texts, control signs and limits"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "4.12",
+   "title": "REPRODUCIBLE ENVIRONMENT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/requirements-dev.lock",
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "fixed packages and a fixed Flutter"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "4.13",
+   "title": "STYLE-SPECIFIC TOOLS",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/contract-lint.yml"
+   ],
+   "note": "OpenAPI: Spectral and oasdiff; Schemathesis for two operations"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "5.1",
+   "title": "CONFIG DIFF AGAINST PRODUCTION",
+   "status": "n/a",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "there is no staging server: the engine runs inside the app on the phone"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "5.2",
+   "title": "SAME ENGINE AND BROKER VERSIONS",
+   "status": "n/a",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "there is no staging server: the engine runs inside the app on the phone"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "5.3",
+   "title": "FEATURE-FLAG STATE RECORDED",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no feature flags"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "5.4",
+   "title": "CLOCKS IN UTC",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/watchlist_help.py"
+   ],
+   "note": "the clock is set by the tests, times in UTC, days in Indian time"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "5.5",
+   "title": "ISOLATED RUNS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/watchlist_help.py"
+   ],
+   "note": "each test has its own folder and database"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "5.6",
+   "title": "VIRTUALISED DEPENDENCIES MARKED",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/conftest.py"
+   ],
+   "note": "the websites are replaced by saved answers; no report lists it — Full testing step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "5.7",
+   "title": "STAGING NOT PUBLIC",
+   "status": "n/a",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "there is no staging server: the engine runs inside the app on the phone"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "5.8",
+   "title": "PREVIEW ENVIRONMENTS REMOVED",
+   "status": "n/a",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "there is no staging server: the engine runs inside the app on the phone"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "5.9",
+   "title": "SAME DEPLOY METHOD",
+   "status": "n/a",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "there is no staging server: the engine runs inside the app on the phone"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "5.10",
+   "title": "TEMPORARY ENVIRONMENTS TORN DOWN",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/watchlist_help.py",
+    "tests/contract/test_feat009_contract.py"
+   ],
+   "note": "own folder and port for each run, removed by the test tool; no containers"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "6.1",
+   "title": "ACCOUNT PER ROLE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_gate.py"
+   ],
+   "note": "one with the key, one without"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "6.2",
+   "title": "TWO TENANTS OR TWO USERS",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "one owner on one phone, no accounts, roles or tenants"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "6.3",
+   "title": "DATA RESET PER RUN",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/watchlist_help.py"
+   ],
+   "note": "each test starts from an empty folder"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "6.4",
+   "title": "BOUNDARY DATA SET",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py#test_FEAT021_AC2_TC4_a_value_outside_the_limits_stores_nothing"
+   ],
+   "note": "limits of every field of Save"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "6.5",
+   "title": "NO PRODUCTION PERSONAL DATA",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/fixtures"
+   ],
+   "note": "public bond facts only"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "6.6",
+   "title": "TEST CREDENTIALS SCOPED",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no accounts and no keys of a website"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "6.7",
+   "title": "CONTROLLED CLOCK",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/watchlist_help.py"
+   ],
+   "note": "the tests move the clock"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "6.8",
+   "title": "LOCALE DATA SET",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py"
+   ],
+   "note": "adapted: English only; no right-to-left text was tried in the note"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "6.9",
+   "title": "GENERATOR SEEDED",
+   "status": "partial",
+   "evidence": [
+    "tests/contract/test_feat009_contract.py"
+   ],
+   "note": "the seed is fixed for the two generated operations — Full testing step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "6.10",
+   "title": "ADVERSARIAL TEST DATA READY",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py",
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": "wrong key, too large body and wrong kind are tested; a body that is not UTF-8 was not looked at for Save — Full testing step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "7.1",
+   "title": "VERIFYING AGAINST A DRAFT",
+   "status": "pending",
+   "evidence": [
+    "contracts/locks/contract-baseline.json"
+   ],
+   "note": "the contract is not frozen at 0.7.0, Complete step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "7.2",
+   "title": "TOUCHED STAGE LEFT OUT",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-242/contract-verification.json"
+   ],
+   "note": "avoided: every group has an answer"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "7.3",
+   "title": "PLAN WRITTEN AFTER THE RUN",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "GAP: tests ran before a plan exists, Full testing step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "7.4",
+   "title": "BUILD NOT IDENTIFIED",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-242/contract-verification.json"
+   ],
+   "note": "runs name the commit; no report — Full testing step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "7.5",
+   "title": "UNPROVEN TOOL",
+   "status": "partial",
+   "evidence": [
+    "tests/contract/test_feat009_contract.py"
+   ],
+   "note": "Schemathesis was proven once, the others not — issue 504"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "7.6",
+   "title": "SHARED MUTABLE STAGING DATA",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/watchlist_help.py"
+   ],
+   "note": "avoided: own folder per test"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "7.7",
+   "title": "ELEMENTS WITHOUT TESTS",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "no list to compare with, Full testing step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "7.8",
+   "title": "PLATFORM MATRIX IGNORED",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/test-plan.md"
+   ],
+   "note": "only the phone with Android 10 so far — Full testing step"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "7.9",
+   "title": "PREVIEW ENVIRONMENT LEFT RUNNING",
+   "status": "n/a",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "no such environments"
+  },
+  {
+   "subtab": "Scope & Entry",
+   "id": "8.1",
+   "title": "SCOPE GATE SIGNED",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "not signed: no plan file docs/verification for FEAT-242, Full testing step"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "1.1",
+   "title": "SCOPE SIGN-OFF PRESENT",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "no plan to sign, Full testing step"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "1.2",
+   "title": "BUILD DIGEST ON STAGING",
+   "status": "n/a",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "there is no staging server: the engine runs inside the app on the phone"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "1.3",
+   "title": "MOCKS FROM THE FROZEN CONTRACT",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/test/features/watchlist/watchlist_fake.dart"
+   ],
+   "note": "the stand-in of the app is written by hand — issue 504"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "1.4",
+   "title": "SPEC LINT AT 0 ERRORS",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/contract-lint.yml"
+   ],
+   "note": "Spectral green on 6899e98d (GitHub run 52367645885)"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "1.5",
+   "title": "ARROW AND CONTRACT CHECK PASSED",
+   "status": "n/a",
+   "evidence": [
+    "contracts/layer_contract.json"
+   ],
+   "note": "the project has no arrows.json; the layer contract is checked by its generator"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.1",
+   "title": "CONTRACT TESTS PASS BOTH SIDES",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/watchlist_help.py#assert_answer",
+    "apps/frontend/lib/features/watchlist/data/repositories/watchlist_store.dart"
+   ],
+   "note": "both sides are tested, but never together except Fetch — Full testing step"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.2",
+   "title": "EVERY OPERATION IMPLEMENTED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_gate.py"
+   ],
+   "note": "a route not in the contract fails; operations not built yet are not served"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.3",
+   "title": "ERROR RESPONSES MATCH",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py",
+    "apps/backend/tests/test_feat021_save.py"
+   ],
+   "note": "each error is a Problem of the contract"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.4",
+   "title": "EXAMPLES VALIDATE",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/contract-lint.yml"
+   ],
+   "note": "the examples are checked there"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.5",
+   "title": "BREAKING-CHANGE CHECK PASSED",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/contract-lint.yml",
+    "contracts/CHANGELOG.md"
+   ],
+   "note": "oasdiff runs; 0.7.0 is named as breaking and app and engine change together"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.6",
+   "title": "VERSION MATCHES INFO.VERSION",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": "getHealth gives the version of the contract"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.7",
+   "title": "STATUS AND HEADERS MATCH",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/watchlist_help.py#assert_answer"
+   ],
+   "note": "status, body and headers of every tested answer"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.8",
+   "title": "NO EXTRA DATA",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/watchlist_help.py#assert_answer"
+   ],
+   "note": "the schemas allow no other field"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.9",
+   "title": "CODE SPEC EQUALS DESIGN SPEC",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no specification is made from code"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.10",
+   "title": "INVALID INPUT REJECTED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py#test_FEAT021_AC2_TC4_a_value_outside_the_limits_stores_nothing"
+   ],
+   "note": "400 with the wrong fields"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.11",
+   "title": "GENERATED CLIENT BUILDS",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/gen_api_client.py",
+    "apps/frontend/test/core/network/generated/engine_api_test.dart"
+   ],
+   "note": "generated and compared in make lint"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.12",
+   "title": "EVERY DECLARED RESPONSE EXERCISED",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py"
+   ],
+   "note": "the answers of the built operations are tested one by one; no list proves every declared one — Full testing step"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.13",
+   "title": "SERVER URL AND VERSION PREFIX",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": "127.0.0.1 and the given port, no prefix"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.14",
+   "title": "UNSUPPORTED MEDIA TYPES",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py#test_FEAT021_AC2_TC6_another_kind_of_body_is_415_and_no_nonce_is_401"
+   ],
+   "note": "415 at Save, 406 on the shared router"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.15",
+   "title": "UNKNOWN REQUEST FIELDS",
+   "status": "pass",
+   "evidence": [
+    "contracts/openapi.yaml",
+    "apps/backend/tests/test_feat021_save.py"
+   ],
+   "note": "refused with 400"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.16",
+   "title": "DATE-TIME AND NUMBER FORMATS",
+   "status": "pass",
+   "evidence": [
+    "contracts/shared-conventions.json",
+    "apps/backend/tests/test_feat242_own_values.py"
+   ],
+   "note": "money in whole paise, days as dates, times in UTC"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.17",
+   "title": "NULL VERSUS ABSENT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py#test_FEAT021_AC3_TC14_save_changes_changes_only_what_was_sent"
+   ],
+   "note": "what is not sent stays, null empties"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.18",
+   "title": "PAGINATION WALK",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_feat022_ledger.py#test_FEAT022_AC2_TC2_one_100_and_101_cards_come_in_whole_pages"
+   ],
+   "note": "1, 100 and 101 cards walked; a changed cursor was not looked at — Full testing step"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.19",
+   "title": "LONG-RUNNING OPERATIONS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat047_sync.py"
+   ],
+   "note": "a Sync answers at once and its state is asked"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.20",
+   "title": "LOCALISED ERRORS",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "English only"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.21",
+   "title": "DEPRECATION HEADERS",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "nothing deprecated"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.22",
+   "title": "UTF-8 EVERYWHERE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": "JSON in UTF-8"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.23",
+   "title": "PATH MATCHING RULE",
+   "status": "pass",
+   "evidence": [
+    "tests/contract/test_feat009_contract.py#test_FEAT009_XC35_TC134_an_address_outside_the_contract_is_not_found"
+   ],
+   "note": "one shared router"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.24",
+   "title": "HEAD AND OPTIONS",
+   "status": "pass",
+   "evidence": [
+    "tests/contract/test_feat009_contract.py#test_FEAT009_XC35_TC128_a_method_outside_the_contract_is_refused"
+   ],
+   "note": "405 with Allow on the shared router"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.25",
+   "title": "STRICT SCHEMA ON INPUT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat242_cases.py"
+   ],
+   "note": "unknown grades and fields are refused"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.26",
+   "title": "REQUEST ID ECHOED",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "the contract echoes no id of the caller; errors carry correlationId"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.27",
+   "title": "STYLE-SPECIFIC LIMITS",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "REST only"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "2.28",
+   "title": "MALFORMED BODIES GIVE A 4XX",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py#test_FEAT021_AC2_TC5_a_body_that_is_no_object_is_refused"
+   ],
+   "note": "broken JSON is refused; wrong lengths and encodings were not tried — Full testing step"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "3.1",
+   "title": "DECLARED SECURITY ENFORCED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_gate.py"
+   ],
+   "note": "no answer without the key, on every route"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "3.2",
+   "title": "OBJECT-LEVEL AUTHORIZATION",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "one owner on one phone, no accounts, roles or tenants"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "3.3",
+   "title": "MASS ASSIGNMENT BLOCKED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py"
+   ],
+   "note": "unknown and server-owned fields are refused"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "3.4",
+   "title": "FUNCTION-LEVEL AUTHORIZATION",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "one owner on one phone, no accounts, roles or tenants"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "3.5",
+   "title": "SCOPES PER OPERATION",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "one owner on one phone, no accounts, roles or tenants"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "3.6",
+   "title": "CORS AND SECURITY HEADERS",
+   "status": "pass",
+   "evidence": [
+    "tests/contract/test_feat009_contract.py#test_FEAT009_XC35_TC130_every_answer_has_the_safety_headers"
+   ],
+   "note": "no CORS header, safety headers on every answer"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "3.7",
+   "title": "DAST SCAN",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/test-plan.md"
+   ],
+   "note": "no ZAP scan — issue 504"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "3.8",
+   "title": "BUSINESS-FLOW ABUSE LIMITS",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no sign-up, reset or invitation"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "3.9",
+   "title": "SERVER-SIDE REQUEST FORGERY",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways/client.py#APPROVED_HOSTS"
+   ],
+   "note": "the caller never sends an address; only listed websites"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "3.10",
+   "title": "NO VERBOSE ERRORS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": "no stack trace, no name or version of a server"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "3.11",
+   "title": "TRANSPORT SETTINGS",
+   "status": "partial",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "adapted: plain HTTP inside the phone, https to the websites"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "3.12",
+   "title": "FILE UPLOAD LIMITS",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no upload"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "3.13",
+   "title": "RETIRED VERSIONS UNREACHABLE",
+   "status": "pass",
+   "evidence": [
+    "tests/contract/test_feat009_contract.py"
+   ],
+   "note": "unknown addresses get 404"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "3.14",
+   "title": "TOKEN EDGE CASES",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": "missing, empty and wrong keys get 401"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "3.15",
+   "title": "SENSITIVE RESPONSES NOT CACHED",
+   "status": "pass",
+   "evidence": [
+    "tests/contract/test_feat009_contract.py"
+   ],
+   "note": "no-store on every answer"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "3.16",
+   "title": "COOKIE SESSIONS PROTECTED",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no cookies"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "3.17",
+   "title": "AUTHENTICATION ON EVERY OPERATION",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_gate.py"
+   ],
+   "note": "the test goes through every route"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "3.18",
+   "title": "TENANT ISOLATION SWEEP",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "one owner on one phone, no accounts, roles or tenants"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "3.19",
+   "title": "AUTHENTICATED SCAN",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "one owner on one phone, no accounts, roles or tenants"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "4.1",
+   "title": "LIVE SMOKE ON STAGING",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/test/features/watchlist/feat009_real_engine_test.dart"
+   ],
+   "note": "adapted: there is no staging server: the engine runs inside the app on the phone; walks 16 to 23 on the phone used the real engine, build 5205 is not walked yet"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "4.2",
+   "title": "SCHEMA-BASED FUZZ",
+   "status": "partial",
+   "evidence": [
+    "tests/contract/test_feat009_contract.py#BUILT"
+   ],
+   "note": "GAP: generated requests for two of 15 built operations only — Full testing step"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "4.3",
+   "title": "LIMITS ENFORCED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py",
+    "apps/backend/tests/test_feat022_ledger.py"
+   ],
+   "note": "413 for a large body, 100 cards a page, 429 with seconds"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "4.4",
+   "title": "IDEMPOTENCY BEHAVIOUR",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py#test_FEAT021_XC1_TC7_a_double_tap_saves_once"
+   ],
+   "note": "the first answer is given again"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "4.5",
+   "title": "WORKFLOWS PASS",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/test/features/watchlist/feat009_real_engine_test.dart"
+   ],
+   "note": "GAP: Fetch only; Save, edit, Sync and Remove never run through both by program — Full testing step"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "4.6",
+   "title": "CACHING AND CONDITIONAL REQUESTS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py#test_FEAT021_AC3_TC16_a_stale_version_and_an_unknown_entry_change_nothing"
+   ],
+   "note": "412 for an old version"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "4.7",
+   "title": "OLD CLIENT COMPATIBILITY",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "app and engine are one APK"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "4.8",
+   "title": "PERFORMANCE BUDGET",
+   "status": "partial",
+   "evidence": [
+    "docs/specs/FEAT-237.md#p95 252.6 ms"
+   ],
+   "note": "storing 252.6 ms; the other operations have no time — Full testing step"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "4.9",
+   "title": "FUZZ DEPTH RECORDED",
+   "status": "partial",
+   "evidence": [
+    "tests/contract/test_feat009_contract.py"
+   ],
+   "note": "only two operations; the numbers of FEAT-009 — Full testing step"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "4.10",
+   "title": "STATEFUL SEQUENCES",
+   "status": "pending",
+   "evidence": [
+    "tests/contract/test_feat009_contract.py"
+   ],
+   "note": "GAP: no generated rows of Save, read, change, Remove, Full testing step"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "4.11",
+   "title": "CONCURRENT UPDATE",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py"
+   ],
+   "note": "an old version is refused; two changes at the very same moment are tested for Fetch and Save only — Full testing step"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "4.12",
+   "title": "RELEASED APP VERSIONS LISTED",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "app and engine are one APK"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "4.13",
+   "title": "RATE-LIMIT HEADERS TRUTHFUL",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat047_sync.py"
+   ],
+   "note": "the seconds count down and are told"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "4.14",
+   "title": "MAXIMUM PAYLOAD BOUNDARY",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": "a body above the limit gets 413; the exact edge was not looked at — Full testing step"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "4.15",
+   "title": "COMPRESSION AS DECLARED",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no compression inside the phone"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "4.16",
+   "title": "BATCH PARTIAL FAILURE",
+   "status": "n/a",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "no batch"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "5.1",
+   "title": "CLIENT GENERATED FROM THE TAG",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/gen_api_client.py"
+   ],
+   "note": "make lint compares"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "5.2",
+   "title": "EVERY EXAMPLE DECODES",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/core/network/generated/engine_api_test.dart"
+   ],
+   "note": "one generated test for each operation; GitHub run 52367645784 of 6899e98d is green"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "5.3",
+   "title": "UNKNOWN ENUM VALUE TOLERATED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/lib/features/watchlist/data/repositories/watchlist_store.dart",
+    "apps/frontend/test/core/network/api_client_test.dart"
+   ],
+   "note": "unknown sort, status and grade fall back"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "5.4",
+   "title": "UNKNOWN FIELDS IGNORED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/core/network/api_client_test.dart"
+   ],
+   "note": "tested with a newer answer"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "5.5",
+   "title": "ERROR BODIES MAPPED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/watchlist/feat022_watchlist_store_test.dart"
+   ],
+   "note": "each refusal has its words"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "5.6",
+   "title": "RETRY RULES FOLLOWED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/core/network/api_client_test.dart"
+   ],
+   "note": "repeated only when no answer came, with the same key"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "5.7",
+   "title": "SESSION EXPIRY PATH",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/core/network/api_client_test.dart"
+   ],
+   "note": "the key is read again once after 401"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "5.8",
+   "title": "UPGRADE-REQUIRED PATH",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "one APK"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "5.9",
+   "title": "CLIENT TIME-OUTS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/core/network/api_client_test.dart"
+   ],
+   "note": "a limit for each call"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "5.10",
+   "title": "OFFLINE QUEUE REPLAY",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "nothing waits offline"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "5.11",
+   "title": "PLATFORM MATRIX RUN",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/test-plan.md"
+   ],
+   "note": "phone with Android 10 only for this work — Full testing step"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "5.12",
+   "title": "DEEP LINKS VERIFIED",
+   "status": "n/a",
+   "evidence": [
+    "apps/frontend/android/app/src/main/AndroidManifest.xml"
+   ],
+   "note": "no links from outside"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "5.13",
+   "title": "PUSH PAYLOAD CONTRACT",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/alerts/service.py"
+   ],
+   "note": "no push messages"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "5.14",
+   "title": "ANALYTICS EVENTS MATCH THE PLAN",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "no analytics"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "5.15",
+   "title": "TOKENS STORED AS DECLARED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/core/network/engine_test.dart"
+   ],
+   "note": "the key lives in memory; its file is deleted when it is read"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "5.16",
+   "title": "WEB BUILD PARITY",
+   "status": "n/a",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "no web app"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "5.17",
+   "title": "UNICODE SURVIVES THE ROUND TRIP",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py"
+   ],
+   "note": "control signs are taken out; emoji and right-to-left text through app, store and back were not tried — Full testing step"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "6.1",
+   "title": "BOUNDARY RULES PASS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/.importlinter.ini"
+   ],
+   "note": "import-linter passes"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "6.2",
+   "title": "TYPE CHECK: 0 ERRORS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/pyproject.toml"
+   ],
+   "note": "mypy strict passes"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "6.3",
+   "title": "ERROR MAPPING VERIFIED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py",
+    "apps/backend/tests/test_feat021_save.py"
+   ],
+   "note": "each refusal has its status and code"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "6.4",
+   "title": "TRANSACTION ROLLBACK VERIFIED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py#test_FEAT021_XC4_TC11_a_failed_write_leaves_nothing_and_the_same_key_tries_again"
+   ],
+   "note": "nothing is left of a failed write"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "6.5",
+   "title": "NO DOMAIN LEAK",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/watchlist/schemas.py"
+   ],
+   "note": "answers are built there"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "6.6",
+   "title": "VALIDATION SPLIT VERIFIED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat246_needed.py#test_FEAT246_AC3_TC6_the_order_of_the_refusals"
+   ],
+   "note": "form first, then the rules"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "6.7",
+   "title": "NO IMPORT CYCLES",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/.importlinter.ini"
+   ],
+   "note": "the import rules allow no cycle between the layers"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "6.8",
+   "title": "SERVICE UNIT TESTS PASS",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/watchlist_help.py"
+   ],
+   "note": "adapted: the websites are played, the database is a real file"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "6.9",
+   "title": "CONTROLLER TESTS PASS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py"
+   ],
+   "note": "right, wrong and failing requests"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "6.10",
+   "title": "REPOSITORY TESTS PASS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/watchlist_help.py"
+   ],
+   "note": "a real SQLite file for each test"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "6.11",
+   "title": "SERVICE COVERAGE MET",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_coverage.py",
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "98 % of the changed lines are tested; GitHub run 52367645784 of 6899e98d is green"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "6.12",
+   "title": "DTO MAPPING TESTS PASS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py#test_FEAT021_AC1_TC1_save_stores_the_entry_with_all_fields_of_the_owner"
+   ],
+   "note": "every field in and out"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "6.13",
+   "title": "ISOLATION LEVEL AS DECLARED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py#test_FEAT021_XC3_TC10_fetch_and_save_at_the_same_moment_lose_nothing"
+   ],
+   "note": "one writer at a time"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "6.14",
+   "title": "OPTIMISTIC LOCK CONFLICT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py#test_FEAT021_AC3_TC16_a_stale_version_and_an_unknown_entry_change_nothing"
+   ],
+   "note": "one wins, the other is told"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "6.15",
+   "title": "CACHE INVALIDATED ON WRITE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat022_ledger.py"
+   ],
+   "note": "the next read shows the write, no cache"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "7.1",
+   "title": "SCHEMA EQUALS THE FROZEN MODEL",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/db-migrate.yml"
+   ],
+   "note": "Liquibase and the runner of the phone give the same schema (run 52367645798 on 6899e98d)"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "7.2",
+   "title": "CONSTRAINTS AND INDEXES PRESENT",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_p2_rules.py",
+    "tests/integration/test_p3_indexes.py"
+   ],
+   "note": "names and rules are tested"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "7.3",
+   "title": "ROLLBACK TESTED",
+   "status": "partial",
+   "evidence": [
+    "design/db/migration-plan.md"
+   ],
+   "note": "adapted: versions only go forward; a copy is made before the upgrade"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "7.4",
+   "title": "PREVIOUS BUILD ON NEW SCHEMA",
+   "status": "partial",
+   "evidence": [
+    "tests/integration/test_p6_migrations.py"
+   ],
+   "note": "adapted: an older app refuses a newer file"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "7.5",
+   "title": "KEY QUERIES USE DECLARED INDEXES",
+   "status": "partial",
+   "evidence": [
+    "tests/integration/test_p3_indexes.py",
+    "design/backend/data-access/query-index-map.json"
+   ],
+   "note": "plans are written for each query, not tested for the new ones — Full testing step"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "7.6",
+   "title": "REFERENCE DATA EQUALS CONTRACT ENUMS",
+   "status": "pass",
+   "evidence": [
+    "tests/integration/test_p2_rules.py"
+   ],
+   "note": "the database refuses other words"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "7.7",
+   "title": "ERD EQUALS DEPLOYED SCHEMA",
+   "status": "pass",
+   "evidence": [
+    "tools/drawdb/check_levels.py"
+   ],
+   "note": "the drawings are compared at three levels"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "7.8",
+   "title": "ON-DEVICE DATABASE UPGRADE",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_feat240_store.py",
+    "apps/backend/tests/test_feat045_version_4.py",
+    "apps/backend/tests/test_feat047_version_5.py"
+   ],
+   "note": "versions 1 to 4 reach 5 in the tests; no device did it from the released app — Full testing step"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "7.9",
+   "title": "APPLIED CHANGESETS UNCHANGED",
+   "status": "partial",
+   "evidence": [
+    "db/on-device"
+   ],
+   "note": "released versions are untouched, but there is no checksum — issue 504"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "7.10",
+   "title": "GRANTS AS DECLARED",
+   "status": "n/a",
+   "evidence": [
+    "db/README.md"
+   ],
+   "note": "SQLite has no users"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "7.11",
+   "title": "TENANT FILTER ENFORCED",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "one owner on one phone, no accounts, roles or tenants"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "7.12",
+   "title": "ENCRYPTED COLUMNS",
+   "status": "n/a",
+   "evidence": [
+    "db/on-device/v005"
+   ],
+   "note": "no column is marked encrypted"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "7.13",
+   "title": "RETENTION JOB",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat237_clean_up.py"
+   ],
+   "note": "the clean-up is tested"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "8.1",
+   "title": "PROVIDER VERIFIES DEPLOYED PACTS",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "app and engine are one APK, there is no second service"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "8.2",
+   "title": "CAN-I-DEPLOY GREEN",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "app and engine are one APK, there is no second service"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "8.3",
+   "title": "DEPLOYMENT RECORDED",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "app and engine are one APK, there is no second service"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "8.4",
+   "title": "DEADLINES OBSERVED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_caller.py"
+   ],
+   "note": "each call to a website has its limit"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "8.5",
+   "title": "MTLS AND IDENTITY ENFORCED",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "app and engine are one APK, there is no second service"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "8.6",
+   "title": "PROTO / SCHEMA BREAKING CHECK",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/contract-lint.yml"
+   ],
+   "note": "oasdiff"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "8.7",
+   "title": "PROVIDER STATES COVERED",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "app and engine are one APK, there is no second service"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "8.8",
+   "title": "PENDING AND WIP SETTINGS",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "app and engine are one APK, there is no second service"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "8.9",
+   "title": "RESILIENCE UNDER FAULTS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_caller.py",
+    "apps/backend/tests/test_feat248_market_days.py"
+   ],
+   "note": "slow, failing and refusing websites are played"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "8.10",
+   "title": "CONSUMER TESTS GREEN",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "app and engine are one APK, there is no second service"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "8.11",
+   "title": "CROSS-READ TEST PASSES FOR SERVICE CALLS",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "app and engine are one APK, there is no second service"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "8.12",
+   "title": "VERIFICATION ON PACT CHANGE WORKS",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "app and engine are one APK, there is no second service"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "8.13",
+   "title": "BI-DIRECTIONAL COMPARISON",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "app and engine are one APK, there is no second service"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "8.14",
+   "title": "ERROR PROPAGATION",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat047_sync.py"
+   ],
+   "note": "the text of a website never reaches the app"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "8.15",
+   "title": "DEADLINE BUDGET CHAIN",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_caller.py"
+   ],
+   "note": "one time limit for all websites of a bond"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "8.16",
+   "title": "SAGA COMPENSATION",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "app and engine are one APK, there is no second service"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "8.17",
+   "title": "IDEMPOTENT ACROSS SERVICES",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "app and engine are one APK, there is no second service"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "9.1",
+   "title": "CHANNELS MATCH ASYNCAPI",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no messages, queues, webhooks or streams"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "9.2",
+   "title": "REGISTRY COMPATIBILITY GREEN",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no messages, queues, webhooks or streams"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "9.3",
+   "title": "SAMPLED MESSAGES VALIDATE",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no messages, queues, webhooks or streams"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "9.4",
+   "title": "DUPLICATE DELIVERY SAFE",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no messages, queues, webhooks or streams"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "9.5",
+   "title": "FAILURE PATH WORKS",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no messages, queues, webhooks or streams"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "9.6",
+   "title": "TRACE CONTINUES",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no messages, queues, webhooks or streams"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "9.7",
+   "title": "ORDER PER KEY",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no messages, queues, webhooks or streams"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "9.8",
+   "title": "NO DUAL WRITE",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no messages, queues, webhooks or streams"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "9.9",
+   "title": "CRON BEHAVIOUR",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat047_sync.py"
+   ],
+   "note": "no timer: a Sync starts by a tap, and a second one waits"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "9.10",
+   "title": "CROSS-READ TEST PASSES FOR BROKER MESSAGES",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no messages, queues, webhooks or streams"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "9.11",
+   "title": "MESSAGE ACCOUNTING COMPLETE",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no messages, queues, webhooks or streams"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "9.12",
+   "title": "MESSAGE CONTRACT TEST GREEN",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no messages, queues, webhooks or streams"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "9.13",
+   "title": "REORDER SAFE",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no messages, queues, webhooks or streams"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "9.14",
+   "title": "INTERNAL WEBHOOK SIGNATURE TEST PASSES",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no messages, queues, webhooks or streams"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "9.15",
+   "title": "ENVELOPE ATTRIBUTES",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no messages, queues, webhooks or streams"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "9.16",
+   "title": "POISON MESSAGE",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no messages, queues, webhooks or streams"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "9.17",
+   "title": "DEAD-LETTER REDRIVE",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no messages, queues, webhooks or streams"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "9.18",
+   "title": "OUTBOUND WEBHOOKS",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no messages, queues, webhooks or streams"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "9.19",
+   "title": "REBALANCE WITHOUT LOSS",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no messages, queues, webhooks or streams"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "9.20",
+   "title": "MESSAGE SIZE LIMIT",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no messages, queues, webhooks or streams"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "9.21",
+   "title": "EXPIRY HONOURED",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no messages, queues, webhooks or streams"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "9.22",
+   "title": "SCHEMA VERSION CARRIED",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no messages, queues, webhooks or streams"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "9.23",
+   "title": "DATASET DELIVERY MATCHES ITS DATA CONTRACT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat248_market_days.py",
+    "apps/backend/tests/test_feat237_nse.py"
+   ],
+   "note": "the files of NSE are checked before a row is stored"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "9.24",
+   "title": "STREAMS HANDLE SLOW AND LOST CLIENTS",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no messages, queues, webhooks or streams"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "10.1",
+   "title": "SANDBOX INTEGRATION GREEN",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/source_check.py"
+   ],
+   "note": "adapted: websites have no test place; the real ones are asked by hand"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "10.2",
+   "title": "PINNED VERSION IN CODE",
+   "status": "n/a",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways"
+   ],
+   "note": "public pages without versions"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "10.3",
+   "title": "VENDOR WEBHOOK VERIFICATION WORKS",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no webhooks and nothing to balance with a vendor"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "10.4",
+   "title": "TIMEOUTS AND RETRIES CONFIGURED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_caller.py"
+   ],
+   "note": "limits, tries and pauses are tested"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "10.5",
+   "title": "NO SECRETS IN CODE",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/security.yml"
+   ],
+   "note": "no website needs a key; the scan is green"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "10.6",
+   "title": "WEBHOOK DUPLICATE AND REPLAY",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no webhooks and nothing to balance with a vendor"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "10.7",
+   "title": "RECONCILIATION DRY RUN",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no webhooks and nothing to balance with a vendor"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "10.8",
+   "title": "VENDOR OUTAGE SIMULATED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat047_sync.py",
+    "apps/backend/tests/test_feat009_combine.py"
+   ],
+   "note": "one website may fail, all may fail, both are told"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "10.9",
+   "title": "WRAPPER TESTS GREEN",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_engines.py"
+   ],
+   "note": "each website has its tests"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "10.10",
+   "title": "FIXTURES RECORDED, DRIFT CHECK SCHEDULED",
+   "status": "partial",
+   "evidence": [
+    "config/scripts/source_check.py"
+   ],
+   "note": "adapted: a changed page is seen as layout_changed; the real check is started by hand"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "10.11",
+   "title": "VENDOR FAILURE MODES HANDLED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_caller.py"
+   ],
+   "note": "no answer, 429, 5xx, a block and a changed page"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "10.12",
+   "title": "KEY ROTATION DRILL DONE",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no keys, tokens or test place of a website"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "10.13",
+   "title": "VENDOR DATA VALIDATED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat237_evidence.py",
+    "apps/backend/tests/test_feat237_store_rules.py"
+   ],
+   "note": "values are checked before they are stored"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "10.14",
+   "title": "EGRESS ALLOW-LIST",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/src/features/sync/gateways/client.py#APPROVED_HOSTS",
+    "apps/backend/tests/conftest.py"
+   ],
+   "note": "only the listed hosts; tests reach none"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "10.15",
+   "title": "VENDOR ERROR MAP",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_combine.py"
+   ],
+   "note": "each failure has its result"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "10.16",
+   "title": "VENDOR QUOTA RESPECTED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat248_pauses.py"
+   ],
+   "note": "one call at a time and pauses for each website"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "10.17",
+   "title": "ONLY DECLARED FIELDS SENT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat242_own_values.py#test_FEAT242_XC5_TC29_no_website_is_told_an_own_value"
+   ],
+   "note": "only the ISIN or the company name leaves the phone"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "10.18",
+   "title": "SANDBOX DIFFERENCES LISTED",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no keys, tokens or test place of a website"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "10.19",
+   "title": "VENDOR TOKEN REFRESH",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no keys, tokens or test place of a website"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "11.1",
+   "title": "PROPS MATCH DOCUMENT",
+   "status": "n/a",
+   "evidence": [
+    "docs/build/features/FEAT-242/contract-verification.json"
+   ],
+   "note": "Dart types fix the inputs"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "11.2",
+   "title": "GOLDENS GREEN",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-242/fe-build.json"
+   ],
+   "note": "no golden images and no catalogue — issue 504"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "11.3",
+   "title": "A11Y CHECKS GREEN",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/watchlist/feat034_details_test.dart"
+   ],
+   "note": "touch size and contrast"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "11.4",
+   "title": "CATALOG COMPLETE",
+   "status": "partial",
+   "evidence": [
+    "docs/build/features/FEAT-242/fe-build.json"
+   ],
+   "note": "no golden images and no catalogue — issue 504"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "11.5",
+   "title": "NO HARD-CODED TOKENS",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/check_flutter_imports.sh"
+   ],
+   "note": "colours and letter sizes by hand fail"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "11.6",
+   "title": "CALLBACKS FIRE AS DOCUMENTED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/watchlist/feat034_details_test.dart",
+    "apps/frontend/test/features/watchlist/feat245_share_test.dart"
+   ],
+   "note": "taps, hold and share are tested"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "11.7",
+   "title": "TEXT SCALE AND RTL",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/test/features/watchlist/feat022_ledger_test.dart"
+   ],
+   "note": "adapted: 200 % is tested, no right-to-left, no images"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "11.8",
+   "title": "WIDGET TESTS GREEN",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/test/features/watchlist/watchlist_fake.dart"
+   ],
+   "note": "adapted: the parts are tested inside their page"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "11.9",
+   "title": "COMPONENT SUITE GREEN",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "all app tests; GitHub run 52367645784 of 6899e98d is green"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "11.10",
+   "title": "EVERY STATE RENDERED",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/test/features/watchlist/feat022_ledger_test.dart"
+   ],
+   "note": "states are tested, images are missing — issue 504"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "11.11",
+   "title": "LIGHT AND DARK THEMES",
+   "status": "n/a",
+   "evidence": [
+    "docs/planning/locks/front-end-design-v1.26.0.json"
+   ],
+   "note": "one light theme"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "11.12",
+   "title": "SEMANTICS LABELS",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/watchlist/feat034_details_test.dart"
+   ],
+   "note": "names and roles are there; TalkBack itself is retired"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "11.13",
+   "title": "TOKEN VERSION",
+   "status": "pass",
+   "evidence": [
+    "config/scripts/gen_theme.py"
+   ],
+   "note": "theme compared with the tokens"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "11.14",
+   "title": "WINDOW SIZE CLASSES",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/test/features/watchlist/feat242_form_cards_test.dart"
+   ],
+   "note": "adapted: phone widths from 320 dp, no images"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "11.15",
+   "title": "FOCUS ORDER",
+   "status": "n/a",
+   "evidence": [
+    "docs/planning/non-functional-requirements.md#Retired 2026-12-28"
+   ],
+   "note": "retired with TalkBack by the Developer"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "11.16",
+   "title": "STATUS ANNOUNCEMENTS",
+   "status": "n/a",
+   "evidence": [
+    "docs/planning/non-functional-requirements.md#Retired 2026-12-28"
+   ],
+   "note": "retired with TalkBack by the Developer"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "12.1",
+   "title": "CODE-GENERATED SPEC USED AS TRUTH",
+   "status": "pass",
+   "evidence": [
+    "contracts/openapi.yaml"
+   ],
+   "note": "avoided: the contract is written by hand first"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "12.2",
+   "title": "STATUS CHECKED, BODY NOT",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/watchlist_help.py#assert_answer"
+   ],
+   "note": "avoided: the body is checked with the status"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "12.3",
+   "title": "HAND-WRITTEN MOCKS DRIFTED",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/test/features/watchlist/watchlist_fake.dart"
+   ],
+   "note": "the stand-in could differ from the contract; no program compares — issue 504"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "12.4",
+   "title": "LATEST CONSUMER ONLY",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "one app, one engine"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "12.5",
+   "title": "CLIENT SIDE SKIPPED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/features/watchlist/feat022_watchlist_store_test.dart"
+   ],
+   "note": "avoided: the app side has its tests"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "12.6",
+   "title": "SCHEMA NOT COMPARED",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/db-migrate.yml"
+   ],
+   "note": "avoided"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "12.7",
+   "title": "TESTS REGENERATED TO PASS",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_feat237_store_fetch.py",
+    "apps/backend/tests/test_feat237_store_ratings.py"
+   ],
+   "note": "two expectations were changed in 6899e98d, because the history of the rating is new (CR-046); an auditor reads them — Full testing step"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "12.8",
+   "title": "N/A WITHOUT REASON",
+   "status": "pass",
+   "evidence": [
+    "docs/build/features/FEAT-242/contract-verification.json"
+   ],
+   "note": "avoided"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "12.9",
+   "title": "SWEEP LEFT MANUAL",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_gate.py"
+   ],
+   "note": "avoided: all routes"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "12.10",
+   "title": "DATABASE GRANTS UNCHECKED",
+   "status": "n/a",
+   "evidence": [
+    "db/README.md"
+   ],
+   "note": "SQLite has no users"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "12.11",
+   "title": "UNDECLARED ANALYTICS",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "no analytics"
+  },
+  {
+   "subtab": "Conformance per Stage",
+   "id": "13.1",
+   "title": "CONFORMANCE GATE SIGNED",
+   "status": "pending",
+   "evidence": [
+    "docs/build/features/FEAT-242/contract-verification.json"
+   ],
+   "note": "signed after the audits, Full testing step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "1.1",
+   "title": "CONFORMANCE SIGN-OFF PRESENT",
+   "status": "pending",
+   "evidence": [
+    "docs/build/features/FEAT-242/contract-verification.json"
+   ],
+   "note": "see the part before, Full testing step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "1.2",
+   "title": "TELEMETRY ON STAGING",
+   "status": "n/a",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "there is no staging server: the engine runs inside the app on the phone; the app keeps a local log"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "2.1",
+   "title": "TRACE CONTEXT CARRIED",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/logging/__init__.py"
+   ],
+   "note": "adapted: one process, one number on every log line (ADR-OBS-0001)"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "2.2",
+   "title": "ERROR REFERENCE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": "correlationId in every error"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "2.3",
+   "title": "NO PII OR SECRETS IN LOGS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat021_save.py#test_FEAT021_XC7_TC19_a_refusal_names_no_bond_in_the_log"
+   ],
+   "note": "no bond, no amount, no key"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "2.4",
+   "title": "DATA ONLY WHERE DECLARED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat242_own_values.py#test_FEAT242_XC5_TC29_no_website_is_told_an_own_value"
+   ],
+   "note": "what the owner typed stays on the phone"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "2.5",
+   "title": "RED METRICS PER OPERATION",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": "adapted: request_summary per operation with status and time, no metrics server"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "2.6",
+   "title": "SPAN STATUS ON ERRORS",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_engine_start.py"
+   ],
+   "note": "adapted: no spans; a failed call is a WARNING or ERROR line"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "2.7",
+   "title": "NAMES MATCH CONVENTIONS",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "no telemetry leaves the phone, no dashboard and no alert to a person"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "2.8",
+   "title": "AUDIT EVENTS EMITTED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat034_remove.py"
+   ],
+   "note": "the change log keeps what was done"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "2.9",
+   "title": "NO TRACKING BEFORE CONSENT",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "no analytics"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "2.10",
+   "title": "ALERT FIRES ON INJECTED FAULT",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "no telemetry leaves the phone, no dashboard and no alert to a person"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "2.11",
+   "title": "NEW OPERATIONS ON DASHBOARDS",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "no telemetry leaves the phone, no dashboard and no alert to a person"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "2.12",
+   "title": "CLIENT ERRORS LINKED",
+   "status": "pass",
+   "evidence": [
+    "apps/frontend/test/core/network/api_client_test.dart",
+    "apps/frontend/test/core/storage/shell_log_test.dart"
+   ],
+   "note": "the app logs a failed call with the correlationId of the engine"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "2.13",
+   "title": "ERASURE REACHES EVERY STORE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat034_remove.py",
+    "apps/backend/tests/test_feat237_clean_up.py"
+   ],
+   "note": "Remove and the clean-up take the facts and ratings of the bond too"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "2.14",
+   "title": "EXPORT COMPLETE",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no export (Developer: sharing only of one watched bond)"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "2.15",
+   "title": "METRIC LABELS BOUNDED UNDER LOAD",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "no telemetry leaves the phone, no dashboard and no alert to a person"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "2.16",
+   "title": "LARGE LOG EVENTS STAY VALID",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/src/shared/logging/__init__.py"
+   ],
+   "note": "no test with a very long line was looked at — Full testing step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "3.1",
+   "title": "RESPONSE VALIDATION IN STAGING",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/watchlist_help.py#assert_answer"
+   ],
+   "note": "adapted: the tests check every answer"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "3.2",
+   "title": "UNDECLARED ROUTES REJECTED",
+   "status": "pass",
+   "evidence": [
+    "tests/contract/test_feat009_contract.py"
+   ],
+   "note": "404 and 405"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "3.3",
+   "title": "TRAFFIC REPLAY OR SHADOW",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no public interface"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "3.4",
+   "title": "SMOKE AFTER EVERY DEPLOY",
+   "status": "n/a",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "there is no staging server: the engine runs inside the app on the phone"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "3.5",
+   "title": "ROLLBACK KEEPS THE CONTRACT",
+   "status": "n/a",
+   "evidence": [
+    "design/db/migration-plan.md"
+   ],
+   "note": "an older app refuses a newer file"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "3.6",
+   "title": "SOAK RUN",
+   "status": "pending",
+   "evidence": [
+    "docs/planning/test-plan.md"
+   ],
+   "note": "GAP: no long run with Sync and trading days, Full testing step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "3.7",
+   "title": "PROBES READY FOR RELEASE",
+   "status": "n/a",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "there is no staging server: the engine runs inside the app on the phone"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "3.8",
+   "title": "LOAD PROFILE FROM NFR",
+   "status": "partial",
+   "evidence": [
+    "docs/specs/FEAT-237.md#p95 252.6 ms"
+   ],
+   "note": "storing only; ledger, Save and Details are open — Full testing step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "3.9",
+   "title": "RESOURCE LIMITS HOLD",
+   "status": "pending",
+   "evidence": [
+    "docs/planning/non-functional-requirements.md"
+   ],
+   "note": "GAP: memory with the trading days not measured, Full testing step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "3.10",
+   "title": "LIMITS UNDER LOAD",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_feat047_sync.py"
+   ],
+   "note": "waits are tested, not under load — Full testing step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "3.11",
+   "title": "APP HEALTH ON DEVICES",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/test-plan.md"
+   ],
+   "note": "walk 16 saw pages that stayed empty for minutes after the start (build 5193); not measured for 5205 — Full testing step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "3.12",
+   "title": "TEST FAULTS AND DATA REMOVED AFTER VERIFICATION",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/watchlist_help.py"
+   ],
+   "note": "each test removes its own data; the phone tests use the test app"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "4.1",
+   "title": "MISMATCH = DEFECT",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "failures stand in the runs on GitHub and in the commits, not in a list — Full testing step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "4.2",
+   "title": "CONTRACT WINS",
+   "status": "pass",
+   "evidence": [
+    "contracts/CHANGELOG.md"
+   ],
+   "note": "changes of the contract have their number"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "4.3",
+   "title": "SEVERITY AND OWNER",
+   "status": "partial",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "no list with weight and owner — Full testing step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "4.4",
+   "title": "RE-RUN AFTER FIX",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "every push runs everything again"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "4.5",
+   "title": "FLAKY TESTS QUARANTINED",
+   "status": "pass",
+   "evidence": [
+    "tests/pytest.ini"
+   ],
+   "note": "no test is set aside"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "4.6",
+   "title": "WAIVERS REGISTERED",
+   "status": "partial",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "open points in issue 504, without a last day — issue 504"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "4.7",
+   "title": "ROOT CAUSE CLASSIFIED",
+   "status": "partial",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "causes stand in the commits only — Full testing step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "4.8",
+   "title": "CHECKLIST FED BACK",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat047_changes.py#test_FEAT047_XC3_TC48_two_changes_in_one_millisecond_are_both_kept"
+   ],
+   "note": "a found fault gets its test"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "4.9",
+   "title": "DEFECT RECORD FIELDS",
+   "status": "partial",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "not collected — Full testing step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "4.10",
+   "title": "SEVERITY SCALE WRITTEN",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/test-plan.md"
+   ],
+   "note": "the test plan has the levels"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "4.11",
+   "title": "TRIAGE TIME",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat047_changes.py"
+   ],
+   "note": "the faults of b32e5470 were repaired within a day"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "4.12",
+   "title": "REGRESSION TEST ADDED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat047_changes.py#test_FEAT047_AC7_TC49_new_goes_away_also_after_the_clock_was_ahead"
+   ],
+   "note": "each repair has its test"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "4.13",
+   "title": "RETEST BY ANOTHER PERSON",
+   "status": "pending",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the auditors test again, Full testing step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "4.14",
+   "title": "CONTRACT DEFECT BECOMES A CHANGE REQUEST",
+   "status": "pass",
+   "evidence": [
+    "contracts/CHANGELOG.md"
+   ],
+   "note": "CR-API-31 is such a change"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "4.15",
+   "title": "SECURITY DEFECTS TRACKED PRIVATELY",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no security fault known"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "4.16",
+   "title": "DUPLICATES LINKED",
+   "status": "n/a",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "no list yet, see 4.1"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "4.17",
+   "title": "KNOWN ISSUES LISTED",
+   "status": "pending",
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "release notes, Complete step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "5.1",
+   "title": "RESULTS LINKED TO RTM",
+   "status": "partial",
+   "evidence": [
+    "docs/planning/traceability-matrix.csv"
+   ],
+   "note": "the rows name the tests, no results yet — Full testing step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "5.2",
+   "title": "REPORT STORED",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "GAP: no report file docs/verification for FEAT-242, Full testing step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "5.3",
+   "title": "COVERAGE STATED",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "GAP: no report file docs/verification for FEAT-242, Full testing step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "5.4",
+   "title": "CONSUMERS INFORMED",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "the only user of the contract is the app itself"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "5.5",
+   "title": "RESULT GATES DEPLOY",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "a red check blocks the merge into feat"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "5.6",
+   "title": "RESULTS TRENDED",
+   "status": "partial",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "no trend — issue 504"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "5.7",
+   "title": "COMPLETION REPORT",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "GAP: no report file docs/verification for FEAT-242, Full testing step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "5.8",
+   "title": "MACHINE-READABLE RESULTS",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "text only — issue 504"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "5.9",
+   "title": "EVIDENCE TIED TO THE DIGEST",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "with the release build, Complete step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "5.10",
+   "title": "SIGNED TEST ATTESTATION",
+   "status": "pending",
+   "evidence": [
+    ".github/workflows/app-release.yml"
+   ],
+   "note": "the release signs, Complete step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "5.11",
+   "title": "EVIDENCE KEPT",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "adapted: git keeps the records; the logs of GitHub end after some months"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "5.12",
+   "title": "COVERAGE NUMBERS",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "GAP: no report file docs/verification for FEAT-242, Full testing step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "5.13",
+   "title": "RTM STATUS",
+   "status": "pending",
+   "evidence": [
+    "docs/planning/traceability-matrix.csv"
+   ],
+   "note": "Complete step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "5.14",
+   "title": "RE-RUN COMMAND RECORDED",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "GAP: no report file docs/verification for FEAT-242, Full testing step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "5.15",
+   "title": "EVIDENCE INDEX",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "GAP: no report file docs/verification for FEAT-242, Full testing step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "5.16",
+   "title": "EVIDENCE ACCESS",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no test accounts"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "5.17",
+   "title": "DEFECT METRICS",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "GAP: no report file docs/verification for FEAT-242, Full testing step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "5.18",
+   "title": "TEST SUITE STRENGTH",
+   "status": "partial",
+   "evidence": [
+    "apps/backend/tests/test_feat237_shown_rating.py"
+   ],
+   "note": "GAP: no planted mistakes for the rules of FEAT-242, 240, 243 and 047 — Full testing step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "5.19",
+   "title": "AUDIT-READY",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "a private app for one person"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "6.1",
+   "title": "CLOSED WITHOUT RETEST",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "avoided: all tests run again"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "6.2",
+   "title": "SCREENSHOTS AS THE ONLY EVIDENCE",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "avoided: test files and runs"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "6.3",
+   "title": "EVIDENCE FOR ANOTHER BUILD",
+   "status": "pending",
+   "evidence": [
+    ".github/workflows/app-release.yml"
+   ],
+   "note": "the release build is another file, Complete step"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "6.4",
+   "title": "QUARANTINE WITH NO END",
+   "status": "pass",
+   "evidence": [
+    "tests/pytest.ini"
+   ],
+   "note": "avoided: none"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "6.5",
+   "title": "RTM TICKED WITHOUT A LINK",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/traceability-matrix.csv"
+   ],
+   "note": "avoided: no row says Verified"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "6.6",
+   "title": "ALERTS NEVER TESTED",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no alerts to a person"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "6.7",
+   "title": "ERASURE MISSES A STORE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat034_remove.py"
+   ],
+   "note": "avoided: see 2.13"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "6.8",
+   "title": "RETRIES HIDE FAILURES",
+   "status": "pass",
+   "evidence": [
+    "tests/pytest.ini"
+   ],
+   "note": "avoided: no test is repeated by itself"
+  },
+  {
+   "subtab": "Runtime, Defects & Evidence",
+   "id": "7.1",
+   "title": "RUNTIME AND EVIDENCE GATE SIGNED",
+   "status": "pending",
+   "evidence": [
+    "docs/build/features/FEAT-242/contract-verification.json"
+   ],
+   "note": "signed after the audits, Full testing step"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "1.1",
+   "title": "THREE GATES SIGNED",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "no report file docs/verification for FEAT-242; the gates are signed after the audits, Full testing step"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "1.2",
+   "title": "REPORT COMPLETE",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "no report file docs/verification for FEAT-242; the gates are signed after the audits, Full testing step"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "1.3",
+   "title": "DEFECT LIST CURRENT",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "no report file docs/verification for FEAT-242; the gates are signed after the audits, Full testing step"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "2.1",
+   "title": "MOCKS ONLY",
+   "status": "partial",
+   "evidence": [
+    "apps/frontend/test/features/watchlist/feat009_real_engine_test.dart"
+   ],
+   "note": "Fetch only runs with the real engine by program — Full testing step"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "2.2",
+   "title": "STALE SPEC COPY",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/watchlist_help.py#assert_answer"
+   ],
+   "note": "avoided: the tests read the files of the branch"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "2.3",
+   "title": "WRONG PACT VERSION",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0017-contract-tests.json"
+   ],
+   "note": "no pacts"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "2.4",
+   "title": "HAPPY PATH ONLY",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat246_needed.py",
+    "apps/backend/tests/test_feat021_save.py"
+   ],
+   "note": "avoided"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "2.5",
+   "title": "NO AUTH NEGATIVE TESTS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat009_gate.py"
+   ],
+   "note": "avoided"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "2.6",
+   "title": "WARNINGS IGNORED",
+   "status": "pass",
+   "evidence": [
+    "Makefile"
+   ],
+   "note": "avoided: no warnings are let through"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "2.7",
+   "title": "PRODUCTION DATA IN TESTS",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/fixtures"
+   ],
+   "note": "avoided: public facts and made-up entries"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "2.8",
+   "title": "SILENT CONTRACT EDIT",
+   "status": "pass",
+   "evidence": [
+    "contracts/CHANGELOG.md"
+   ],
+   "note": "avoided: each change has its line"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "2.9",
+   "title": "WAIVER WITHOUT EXPIRY",
+   "status": "partial",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "open points have no last day — issue 504"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "2.10",
+   "title": "VERIFY ONCE, NEVER AGAIN",
+   "status": "partial",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "adapted: app and engine ship together"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "2.11",
+   "title": "ONLY CHANGED OPERATIONS",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "avoided: all tests run"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "2.12",
+   "title": "NO OLD-CLIENT TEST",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "one APK"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "2.13",
+   "title": "SCANNER SKIPPED",
+   "status": "partial",
+   "evidence": [
+    "tests/contract/test_feat009_contract.py"
+   ],
+   "note": "generated requests for two operations, no ZAP — issue 504"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "2.14",
+   "title": "ENVIRONMENT DRIFT",
+   "status": "n/a",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "there is no staging server: the engine runs inside the app on the phone"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "2.15",
+   "title": "TESTS MIRROR THE CODE",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/watchlist_help.py#assert_answer"
+   ],
+   "note": "avoided: what is right comes from contract and plans"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "2.16",
+   "title": "SHARED MODEL CLASSES",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/watchlist_help.py"
+   ],
+   "note": "avoided: the tests read JSON"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "2.17",
+   "title": "MINOR CHANGE SKIPPED",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "avoided: all tests for each push"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "2.18",
+   "title": "DEADLINE WAIVERS",
+   "status": "pass",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "avoided: no check is let go"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "2.19",
+   "title": "APPROVING OWN WORK",
+   "status": "pending",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "audits by AGY and Kimi, Full testing step"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "2.20",
+   "title": "EVIDENCE EDITED AFTER THE RUN",
+   "status": "n/a",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "no result file yet"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "2.21",
+   "title": "INTERMITTENT 5XX IGNORED",
+   "status": "pass",
+   "evidence": [
+    ".github/workflows/code-checks.yml"
+   ],
+   "note": "avoided: every red run was looked into"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "2.22",
+   "title": "CONTRACT TESTS REPLACE END-TO-END",
+   "status": "pass",
+   "evidence": [
+    "docs/planning/test-plan.md"
+   ],
+   "note": "avoided: the system tests stay"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "3.1",
+   "title": "DECISION RECORD FILE",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "written for the Developer's decision, Stop 2"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "3.2",
+   "title": "EXIT CRITERIA COMPARED",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "written for the Developer's decision, Stop 2"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "3.3",
+   "title": "OPEN DEFECTS LISTED",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "written for the Developer's decision, Stop 2"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "3.4",
+   "title": "WAIVERS CHECKED",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "written for the Developer's decision, Stop 2"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "3.5",
+   "title": "RESIDUAL RISK STATED",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "written for the Developer's decision, Stop 2"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "3.6",
+   "title": "CONSUMERS AGREED",
+   "status": "n/a",
+   "evidence": [
+    "docs/adr/0027-open-source.json"
+   ],
+   "note": "the only user of the contract is the app itself"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "3.7",
+   "title": "DECISION OPTIONS",
+   "status": "pass",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "yes, yes with conditions, or no at Stop 2"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "3.8",
+   "title": "CONTRACT MONITORING HANDED OVER",
+   "status": "pending",
+   "evidence": [
+    "contracts/locks/contract-baseline.json"
+   ],
+   "note": "with the release, Complete step"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "3.9",
+   "title": "QUORUM PRESENT",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "written for the Developer's decision, Stop 2"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "3.10",
+   "title": "DECISION WITHIN TIME",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "written for the Developer's decision, Stop 2"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "3.11",
+   "title": "CONDITIONS TRACKED",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "written for the Developer's decision, Stop 2"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "3.12",
+   "title": "NO-GO RE-ENTRY",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "written for the Developer's decision, Stop 2"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "3.13",
+   "title": "FLAG DEFAULT AGREED",
+   "status": "n/a",
+   "evidence": [
+    "docs/specs/FEAT-242.md"
+   ],
+   "note": "no feature flags"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "3.14",
+   "title": "RELEASE NOTES INPUT",
+   "status": "pending",
+   "evidence": [
+    "contracts/CHANGELOG.md"
+   ],
+   "note": "the release notes, Complete step"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "3.15",
+   "title": "TESTING PHASE HANDOFF",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "written for the Developer's decision, Stop 2"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "3.16",
+   "title": "LESSONS RECORDED",
+   "status": "pass",
+   "evidence": [
+    "apps/backend/tests/test_feat047_changes.py"
+   ],
+   "note": "each fault found has its test"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "3.17",
+   "title": "DECISION COMMUNICATED",
+   "status": "pending",
+   "evidence": [
+    "docs/verification/README.md"
+   ],
+   "note": "written for the Developer's decision, Stop 2"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "4.1",
+   "title": "ALL IN-SCOPE GROUPS TICKED",
+   "status": "pending",
+   "evidence": [
+    "docs/build/features/FEAT-242/contract-verification.json"
+   ],
+   "note": "many groups are open, Full testing step"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "4.2",
+   "title": "NO OPEN BLOCKING DEFECT",
+   "status": "pending",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "no fault is known; the audits by AGY and Kimi are open, Full testing step"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "4.3",
+   "title": "EVIDENCE LINKED",
+   "status": "pending",
+   "evidence": [
+    "docs/planning/traceability-matrix.csv"
+   ],
+   "note": "no report file docs/verification for FEAT-242, Full testing step"
+  },
+  {
+   "subtab": "Errors & Go / No-go",
+   "id": "4.4",
+   "title": "QA AND CONTRACT OWNER SIGNED",
+   "status": "pending",
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "the Developer, Stop 2"
+  }
+ ]
+}
