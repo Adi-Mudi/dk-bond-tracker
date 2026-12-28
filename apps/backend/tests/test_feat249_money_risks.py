@@ -187,7 +187,9 @@ def test_FEAT249_AC6_TC12_three_websites_call_a_bond_so_and_a_low_coupon_does_no
     assert bondcentral("yearly")[0].deep_discount is True
     assert bondcentral("quarterly")[0].deep_discount is None
     assert ask("indiabondinfo", Subject(isin), india_bond_info("yearly"))[0].deep_discount is True
-    assert ask("indiabondinfo", Subject(SAME_BONDS["quarterly"][0]), india_bond_info("quarterly"))[0].deep_discount is None
+    assert (
+        ask("indiabondinfo", Subject(SAME_BONDS["quarterly"][0]), india_bond_info("quarterly"))[0].deep_discount is None
+    )
 
 
 def test_FEAT249_AC6_TC13_the_sign_reaches_form_and_details_and_silence_keeps_it(engine):
