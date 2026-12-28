@@ -1,6 +1,6 @@
 {
  "id": "stack-lock",
- "version": "0.1.10+full-testing-round",
+ "version": "0.1.11-dev.1+journeys-on-a-device",
  "date": "2026-12-21",
  "status": "locked, PROVISIONAL",
  "components": [
@@ -780,11 +780,11 @@
   },
   {
    "path": "apps/frontend/pubspec.yaml",
-   "sha256": "583055126d9ad913cdc7fe6eed9e614307cd7d6e5b4bd0d28f6704b98f188d3f"
+   "sha256": "8b2090eef0d19fd881dd6ff37a7200a3b5fce04b202aaf20c475715f51adb194"
   },
   {
    "path": "apps/frontend/pubspec.lock",
-   "sha256": "b2e86eca40320dfee6fd153b6a067800f22e8cda566b1e0cd300ba1a507168ac"
+   "sha256": "8a3389167268d342314156c7e7873c9ed0b647d56c3eb934e13d63885e38f367"
   },
   {
    "path": "apps/frontend/android/app/gradle.lockfile",
@@ -808,7 +808,7 @@
   },
   {
    "path": "config/scripts/build_android.sh",
-   "sha256": "6b3f0a0bcc61168fbc8047a55c73f450bb3fa765c1b2e5c8565a36a4a4bf9944"
+   "sha256": "da5a63a476825418421dd18750eb5bf3b7012239e8a39cf431d2bc5a175f899a"
   },
   {
    "path": "config/scripts/verify_release.sh",
@@ -824,7 +824,7 @@
   },
   {
    "path": "config/scripts/check_supply_chain.py",
-   "sha256": "6651360572ab47aa7ffc9ce549877c3e2c8783f9de94a951947c09d224b55b81"
+   "sha256": "7fe32b6af1a14b579031ddcb41fc45577562331b4928f52ad1d36de78381fb91"
   },
   {
    "path": "config/scripts/complete_sbom.py",
@@ -988,6 +988,12 @@
    "date": "2026-12-25",
    "what": "ST-63 hypothesis 6.177.1 named as a direct test package: it writes the random texts and dates of FEAT-009 TC-166 and TC-169. It was already in requirements-dev.lock through Schemathesis (ST-33); no new package, not in the app",
    "decision": "docs/adr/0017-contract-tests.json",
+   "approved": "Claude (tech lead), PROVISIONAL"
+  },
+  {
+   "date": "2026-12-28",
+   "what": "integration_test of the Flutter SDK is a test package of the app (level L5), with process, sync_http and webdriver behind it; none of them is in a release build. build_android.sh has the word journeys: it builds the test app and tests it on a device. check_supply_chain.py also reads apps/frontend/integration_test",
+   "decision": "docs/adr/0003-test-tools.md; order of the Developer, 2026-12-28",
    "approved": "Claude (tech lead), PROVISIONAL"
   }
  ],

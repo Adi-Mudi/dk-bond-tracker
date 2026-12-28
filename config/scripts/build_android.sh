@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Packs the Python engine and builds the Android app with the pinned stack (docs/stack/stack-register.json).
-# Usage: config/scripts/build_android.sh debug|release [engine folder]
+# Usage: config/scripts/build_android.sh debug|release|journeys [engine folder]
+# journeys: the test app (com.dkbondtracker.app.test) is built, installed and tested on the device DKBT_DEVICE
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-MODE="${1:?usage: build_android.sh debug|release [engine folder]}"
-[[ "$MODE" == debug || "$MODE" == release ]] || { echo "first word must be debug or release, not $MODE"; exit 1; }
+MODE="${1:?usage: build_android.sh debug|release|journeys [engine folder]}"
+[[ "$MODE" =~ ^(debug|release|journeys)$ ]] || { echo "first word must be debug, release or journeys, not $MODE"; exit 1; }
 ENGINE="${2:-}"
 # one fixed time for the whole build, the time of the commit: compiled Python files and the build record do not
 # depend on the clock, so two builds of one commit match (Reproducible Builds; docs/build/step6-checklist-status.json)
@@ -46,7 +47,9 @@ fi
 # the release pipeline gives the version: DKBT_BUILD_NAME (2.2.6) and DKBT_BUILD_NUMBER (higher than the old app's 11)
 NUMBER=(); [ -z "${DKBT_BUILD_NAME:-}" ] || NUMBER=(--build-name "$DKBT_BUILD_NAME" --build-number "${DKBT_BUILD_NUMBER:?DKBT_BUILD_NUMBER is needed with DKBT_BUILD_NAME}")
 apk() { flutter build apk --no-pub "--$MODE" --target-platform android-arm64,android-x64 --split-per-abi "${NUMBER[@]}"; }
-if (cd "$CACHE" 2>/dev/null && sha256sum --quiet -c "$SUMS" 2>/dev/null); then
+if [ "$MODE" = journeys ]; then   # never the original app: only a debug build has the app id of the test app
+  flutter test integration_test --no-pub --reporter expanded -d "${DKBT_DEVICE:?DKBT_DEVICE is needed for journeys}" --dart-define=DKBT_TEST_WITHOUT_LOCK=true
+elif (cd "$CACHE" 2>/dev/null && sha256sum --quiet -c "$SUMS" 2>/dev/null); then
   DKBT_GRADLE_OFFLINE=1 apk || { echo "offline build failed, trying again with internet"; apk; }
 else
   apk

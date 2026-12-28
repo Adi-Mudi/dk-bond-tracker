@@ -210,6 +210,7 @@ def check_imports(rec):
     out += [f"apps/backend/tests import {n}, which no requirements file declares" for n in sorted(tests - run - dev)]
     deps, devdeps = pub_section("dependencies"), pub_section("dev_dependencies")
     lib, test = dart_imports("apps/frontend/lib"), dart_imports("apps/frontend/test")
+    test |= dart_imports("apps/frontend/integration_test")
     out += [
         f"apps/frontend/lib imports {n}, which pubspec.yaml dependencies do not declare" for n in sorted(lib - deps)
     ]

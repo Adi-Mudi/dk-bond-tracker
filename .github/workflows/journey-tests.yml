@@ -1,0 +1,82 @@
+# The whole app with its own engine on an Android emulator (order of the Developer, 2026-12-28; docs/planning/test-plan.md, L5).
+# Only the Android tools of the runner are used. No secret, no real website.
+name: journey-tests
+
+on:
+  pull_request:
+    paths:
+      - apps/**
+      - db/on-device/**
+      - tools/db-changelog/migrate.py
+      - config/scripts/build_android.sh
+      - config/scripts/emulator.sh
+      - .github/workflows/journey-tests.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: journey-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_COMMIT: c197ca5199e9ee5661e865596c9c07294dfab51c   # version 3.47.9, apps/frontend/.flutter-version
+
+jobs:
+  journeys:
+    name: Android API ${{ matrix.api }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [28, 36]   # the oldest and the newest supported Android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Saved Flutter and app packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/flutter
+            ~/.pub-cache
+          key: flutter-${{ env.FLUTTER_COMMIT }}-${{ hashFiles('apps/frontend/pubspec.lock') }}
+      - name: Flutter, exactly the pinned commit
+        run: |
+          if [ ! -d ~/flutter/.git ]; then
+            git clone --quiet --depth 1 --branch "$(cat apps/frontend/.flutter-version)" https://github.com/flutter/flutter ~/flutter
+          fi
+          test "$(git -C ~/flutter rev-parse HEAD)" = "$FLUTTER_COMMIT"
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+          ~/flutter/bin/flutter config --no-analytics >/dev/null
+          cd apps/frontend && ~/flutter/bin/flutter pub get --enforce-lockfile
+      - name: Emulator
+        env:
+          API: ${{ matrix.api }}
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm --settle
+          df -h /
+          bash config/scripts/emulator.sh "$API"
+      - name: Journeys in the real app
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64" PATH="$ANDROID_HOME/platform-tools:$PATH"
+          mkdir -p "$RUNNER_TEMP/seen"
+          (while sleep 5; do adb exec-out screencap -p > "$RUNNER_TEMP/seen/$(date +%H%M%S).png" || true; done) &
+          DKBT_DEVICE=emulator-5554 bash config/scripts/build_android.sh journeys
+      - name: Log of the phone
+        if: always()
+        run: |
+          "$ANDROID_HOME/platform-tools/adb" logcat -d > "$RUNNER_TEMP/seen/logcat.txt" || true
+          cp "$RUNNER_TEMP/emulator.log" "$RUNNER_TEMP/seen/" || true
+          df -h /
+      - name: Keep pictures and log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: seen-api-${{ matrix.api }}
+          path: ${{ runner.temp }}/seen
+          retention-days: 7
