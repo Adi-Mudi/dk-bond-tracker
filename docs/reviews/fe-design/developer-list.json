@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.23-dev.69+watchlist-page",
+ "version": "0.2.23-dev.70+watchlist-page",
  "date": "2026-12-26",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -995,6 +995,50 @@
    "status": "decided",
    "decision": "\"2. Split, with a grey title ... This theme is really good, locked this.\" (1) Five shared cards (FE-D-39), 24 dp apart: Add Bond to Watchlist with ISIN, Fetch and the lines about what was found and the risks; then A, B, C and D. (2) A, B, C and D begin with a grey title band over the full width: #E3E9EE (AppColor.cardBand) with a line of 1 dp in #7B8B9C under it; title and All needed as before, Optional white with a thin line and text in #525F70. (3) Save, I already bought this bond, Cancel and the messages and the wait at Save stand below the cards on the page. (4) Words, order, boxes, notes, checks, waits, the jump to a box and the keyboard steps stay; the titles in Details stay. (5) Edit target looks the same. Picture: watchlist_form_cards.html, the third phone.",
    "decision_by": "Developer, 2026-12-27"
+  },
+  {
+   "id": "FE-D-41",
+   "type": "design",
+   "title": "The cards of the ledger have no buttons",
+   "point": "Each row had the buttons Details and Move to Portfolio.",
+   "why": "The card is shorter and the whole card opens the bond.",
+   "suggestion": "a tap opens Details",
+   "status": "decided",
+   "decision": "\"Design locks and complete all the things\" (1) A tap on a broker row opens Details of that broker, a tap elsewhere on the card the first row; copy, share, Fill in and See details keep their own taps. The row has the sign ›; TalkBack reads the button \"Details of <ISIN>, <broker>\". (2) Move to Portfolio (COMING SOON) stands only at the very end of Details, after the card Coming soon. (3) On the row Unsecured, No trades and No end date are red, Thin is orange, Liquid and Active are green, the rest is grey. Picture: watchlist_final_design_v2.3.html.",
+   "decision_by": "Developer, 2026-12-28"
+  },
+  {
+   "id": "FE-D-42",
+   "type": "design",
+   "title": "Filter and sort above the cards",
+   "point": "A long list could only be scrolled.",
+   "why": "The owner finds the bonds that end first or pay most.",
+   "suggestion": "chips for the groups, and one button for the order",
+   "status": "decided",
+   "decision": "\"Design locks and complete all the things\" (1) Under the alerts stand the chips All, Danger, Maturing, Watching and Ended with their number of bonds; a chip with 0 is not shown, All always is. One tap filters; the app always opens with All, and All is chosen again when the last bond of the group goes away. Without a bond there is neither chip nor sort. (2) Sorted by opens a list directly under the button: Months left (standard), Expected Yield, Company name; the choice is kept after a restart. (3) The groups always stand Danger, Maturing, Watching, Ended; the sort works inside a group. Months left: fewest first, with the same number the higher yield, then the name. Expected Yield: highest first, then fewer months, then the name. No end date and an unknown date stand last by months, no Expected Yield is the lowest. A company counts with its best row, its rows by the higher yield. (4) The engine sorts and filters. Picture: watchlist_final_design_v2.3.html.",
+   "decision_by": "Developer, 2026-12-28"
+  },
+  {
+   "id": "FE-D-43",
+   "type": "design",
+   "title": "Values the owner changed are orange",
+   "point": "A changed box was white with a green line, and only a better rating was named.",
+   "why": "The owner sees before Save what does not match the website.",
+   "suggestion": "an orange box and one list above Save",
+   "status": "decided",
+   "decision": "\"Design locks and complete all the things\" (1) An own value of the 11 boxes that differs from the website's makes the box orange, with \"You changed this. Website: <value>\" and Use it. What no website told does not count as changed. (2) Above Save one orange box says \"You changed 3 details\" with their names and \"do not match the website. Check them, or save as they are.\" It never blocks Save; the same in Edit target. (3) A better own rating reads \"Your rating AA is better than the website: BBB\" and \"To keep you safe, the app uses BBB for its warnings.\", also when the website says Unrated. The rule of the warnings stays: the worse of the two counts. (4) Details says under such a fact \"You typed this. Website: <value>\" (not drawn). Picture: watchlist_final_design_v2.3.html.",
+   "decision_by": "Developer, 2026-12-28"
+  },
+  {
+   "id": "FE-D-44",
+   "type": "design",
+   "title": "Words and colours of the risks",
+   "point": "A bond without an end and a bond without trades looked harmless, and a coupon of 0 was not explained.",
+   "why": "The owner understands what the bond does with the money.",
+   "suggestion": "red for the two, one sentence for the two kinds of low coupon",
+   "status": "decided",
+   "decision": "\"Design locks and complete all the things\" (1) No end date is a high risk sign, red, the first after Rating lowered; the first Save waits 30 seconds; the own value counts too; it does not make the bond Danger in the ledger. Paid last of a perpetual bond is red, of a subordinated one orange. (2) No trades is red everywhere, is not counted as a risk sign and gives no wait; Thin stays orange. (3) \"Asset details not known.\" is orange. (4) A coupon of 0 reads \"No coupon\" in orange with its sentence, and the months box \"1 payment, at the end\"; the stored value stays 0. (5) \"Deep discount bond: ...\" shows only when a website itself calls the bond so and its coupon is above 0; the number alone never decides it. (6) More stands always at the right end. Picture: watchlist_final_design_v2.3.html.",
+   "decision_by": "Developer, 2026-12-28"
   },
   {
    "id": "FE-B-01",

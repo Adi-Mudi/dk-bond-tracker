@@ -70,7 +70,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(inBox('Rating', 'AA'), findsOne);
     expect(inBox('Rating Agency', 'CARE'), findsOne);
-    expect(find.text('Website: A+ ICRA'), findsOne);
+    expect(find.text('You changed this. Website: A+ ICRA'), findsOne);
     expect(
       [for (final (_, texts) in boxes(tester)) ...texts],
       [
@@ -166,9 +166,9 @@ void main() {
     await show(tester, {'maturityDate': '2010-03-14'});
     await tapOn(tester, pencil('Maturity Date'));
     await tapOn(tester, find.text('No end date'));
-    expect(find.text('1 risk sign: Already ended'), findsOne);
+    expect(find.text('2 risk signs: Already ended, No end date'), findsOne);
     expect(find.textContaining('already ended on $past'), findsWidgets);
-    expect(find.text('Website: $past'), findsOne);
+    expect(find.text('You changed this. Website: $past'), findsOne);
   });
 
   testWidgets('FEAT242 AC7 TC46 TC48 row n, Unsecured counts once', (
@@ -187,7 +187,7 @@ void main() {
   testWidgets('FEAT242 XC14 TC44 rows 10, 11 and 12', (tester) async {
     await show(tester, cover(110, text: charge));
     await choose(tester, 'Security', 'Unsecured');
-    expect(find.text('Website: Secured'), findsOne);
+    expect(find.text('You changed this. Website: Secured'), findsOne);
     expect(colorOf(tester, noAssets), AppColor.error);
     expect(more, findsNothing);
     await tapOn(tester, useIt);
@@ -203,7 +203,7 @@ void main() {
   testWidgets('FEAT242 XC13 TC45 No end date of the owner', (tester) async {
     for (final (date, line) in [
       (null, 'Website: nothing found'),
-      ('2032-01-19', 'Website: 19 Jan 2032'),
+      ('2032-01-19', 'You changed this. Website: 19 Jan 2032'),
     ]) {
       await show(tester, {'maturityDate': date});
       await tapOn(tester, pencil('Maturity Date'));

@@ -141,6 +141,8 @@ COL_REQ = {
  ("bond_instrument", "has_early_end"): "DBC-28", ("bond_instrument", "call_days"): "DBC-28", ("bond_instrument", "payment_rank"): "DBC-28",
  ("bond_instrument", "field_days"): "WL-C6", ("source_snapshot", "has_early_end"): "DBC-13", ("source_snapshot", "call_days"): "DBC-13",
  ("source_snapshot", "payment_rank"): "DBC-13",
+ # CR-045 (2026-12-28): the order of the Watchlist, and what a website calls a deep discount bond
+ ("app_settings", "watchlist_sort"): "WL-H5", ("bond_instrument", "is_deep_discount"): "DBC-28", ("source_snapshot", "is_deep_discount"): "DBC-13",
  ("job_run", "attempt_number"): "DBC-14", ("job_run", "missed_dates_processed"): "DBC-14",
 }
 TECH = {"id", "created_at", "updated_at", "row_version"}
@@ -540,6 +542,7 @@ OP_FIELDS = {
  ("moveBond", "executionDate"): ("stored", "holding.purchase_on", ""), ("moveBond", "brokerRef"): ("stored", "holding.broker_ref", ""),
  ("moveBond", "limitOverride"): ("stored", "bond_position.limit_override_minor", "DBC-07: company-limit override; the version 1 app never sends it (OD-1)"),
  ("moveBond", "goalId"): ("stored", "bond_position.goal_id", "fill-once"), ("moveBond", "creditDay"): ("stored", "holding.credit_day", ""),
+ ("setWatchSort", "sort"): ("stored", "app_settings.watchlist_sort", "FEAT-045 (CR-045)"),
  ("setListingStatus", "listingStatus"): ("not-stored", "refused: official fact, read-only (DBC-28, L5 C1)", ""),
  ("applyLookup", "isin"): ("stored", "bond_instrument.isin", ""), ("autoFetchConsent", "consent"): ("stored", "app_settings.is_auto_fetch_on", "coming soon"),
  ("dismissUpdate", "mode"): ("stored", "update_check.is_update_dismissed / update_check.remind_after_at", ""),

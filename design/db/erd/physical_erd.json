@@ -1,7 +1,7 @@
 {
   "title": "DK Bond Tracker · physical · v0.10.0 · 2026-12-26",
-  "version": "0.10.0-dev.3+watchlist-page",
-  "date": "2026-12-26",
+  "version": "0.10.0-dev.4+sort-and-deep-discount",
+  "date": "2026-12-28",
   "database": "sqlite",
   "tables": [
     {
@@ -694,6 +694,18 @@
           "check": "json_valid(field_days) AND json_type(field_days) = 'object'",
           "comment": "domain: document — the day on which the website said each merged fact (FEAT-250) · SQLite TEXT JSON",
           "size": 65535
+        },
+        {
+          "id": "F0046cr45p",
+          "name": "is_deep_discount",
+          "type": "INTEGER",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "is_deep_discount IN (0, 1)",
+          "comment": "domain: boolean — a website calls it a deep discount bond; empty = nothing said (FE-D-44) · SQLite INTEGER 0/1"
         }
       ]
     },
@@ -2475,6 +2487,18 @@
           "check": "payment_rank IN ('senior', 'subordinated', 'perpetual')",
           "comment": "domain: code — who is paid first when the company fails, by this website (FEAT-249)",
           "size": 65535
+        },
+        {
+          "id": "F0047cr45p",
+          "name": "is_deep_discount",
+          "type": "INTEGER",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "is_deep_discount IN (0, 1)",
+          "comment": "domain: boolean — this website calls it a deep discount bond (FE-D-44) · SQLite INTEGER 0/1"
         }
       ]
     },
@@ -3108,6 +3132,19 @@
           "default": "",
           "check": "last_backup_hash_algorithm IN ('SHA-256') AND (last_backup_hash_algorithm IS NULL OR last_backup_at IS NOT NULL)",
           "comment": "domain: code — hash used to verify the last backup: SHA-256 (DBC-44)",
+          "size": 65535
+        },
+        {
+          "id": "F0045cr45p",
+          "name": "watchlist_sort",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "'monthsLeft'",
+          "check": "watchlist_sort IN ('monthsLeft', 'expectedYield', 'company')",
+          "comment": "domain: code — contract WatchSort, the order the owner chose last: monthsLeft / expectedYield / company (FE-D-42)",
           "size": 65535
         }
       ]

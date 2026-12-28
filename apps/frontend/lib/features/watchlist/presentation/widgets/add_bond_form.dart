@@ -14,6 +14,7 @@ import 'package:app/features/watchlist/domain/entities/company_bonds.dart';
 import 'package:app/features/watchlist/domain/entities/own_values.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/domain/repositories/watchlist_repository.dart';
+import 'package:app/features/watchlist/domain/usecases/changed_values.dart';
 import 'package:app/features/watchlist/domain/usecases/isin.dart';
 import 'package:app/features/watchlist/domain/usecases/isin_fixes.dart';
 import 'package:app/features/watchlist/domain/usecases/needed_boxes.dart';
@@ -275,6 +276,7 @@ class AddBondForm extends ConsumerWidget {
             bond: bond,
             ended: risk.blocksSave ? risk.end : null,
             needed: needed,
+            changed: changedBoxes(site, own),
             isFound: view.facts != null,
             onNoBond: () => jumpTo(isinFocus),
             onSaved: onSaved,

@@ -6,14 +6,14 @@
 | App version | 2.7.0 |
 | Steps tested on | 2.7.0 |
 | Owner | the Developer |
-| Last checked | 2026-12-27 |
+| Last checked | 2026-12-28 |
 
 The Watchlist keeps the bonds you think about buying. Fetch the bond first: [How to Fetch the facts of one ISIN](fetch-the-facts-of-one-isin.md).
 
 ## Save a bond
 
 1. Read the signs under "Found".
-2. A fact is wrong or missing? Tap its pencil and enter your own value. The value of the website stays under it. **Use it** brings it back.
+2. A fact is wrong or missing? Tap its pencil and enter your own value. The value of the website stays under it. **Use it** brings it back. A box that differs from the website is orange, and an orange box above Save names all of them. You can save anyway.
 3. Fill in **Expected Yield**. It is needed. Target Invested, Planned Quantity, broker and note are optional.
 4. Tap **Save to Watchlist**. The bond stands in the ledger.
 
@@ -26,6 +26,7 @@ Every box of the groups A, B and C needs a value. An empty one turns red with th
 | A- or better | none |
 | BBB+, BBB, BBB- | 15 seconds |
 | BB+ or lower, Unrated, not known | 30 seconds |
+| No end date, with every rating | 30 seconds |
 
 The lower rating counts, the one of the website or your own. After the wait, tap **I understand, save anyway**. **Go back** always works: read the form while the Save button counts down.
 
@@ -41,10 +42,16 @@ The lower rating counts, the one of the website or your own. After the wait, tap
 
 ## Read a saved bond
 
+- Tap the card to open the **Details** of the bond.
 - The violet tag says how many months are left. It turns orange in the last 90 days.
 - Tap the copy sign beside the ISIN to copy it.
-- **Details** shows the payouts that are left, the liquidity, and **Where the facts come from**: the website of each fact.
+- Details shows the payouts that are left, the liquidity, and **Where the facts come from**: the website of each fact.
 - "2 details missing" stands on a bond that you saved earlier. Tap **Fill in**.
+
+## Find a bond in a long list
+
+- Tap **Danger**, **Maturing**, **Watching** or **Ended** above the cards to see only these bonds. **All** shows every bond again.
+- Tap the button beside **Sorted by** and choose **Months left**, **Expected Yield** or **Company name**. The app remembers it. Bonds in Danger always stand first.
 
 ## Tell someone about a watched bond
 
@@ -55,7 +62,7 @@ Your amounts, your quantity, your note and the liquidity are never in it. A valu
 
 ## Change or remove a saved bond
 
-1. Tap **Details** on the bond, then the three dots.
+1. Tap the card of the bond, then the three dots.
 2. Tap **Edit target** to change it. Tap **Save changes**.
 3. Or tap **Remove from Watchlist**. Type the whole ISIN (you cannot paste it) and hold the red button for 2 seconds. This cannot be undone.
 

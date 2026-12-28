@@ -141,6 +141,7 @@ class SourceFacts:
     can_end_early: bool | None = None
     call_days: tuple[dt.date, ...] | None = None
     payment_rank: str | None = None
+    deep_discount: bool | None = None
     ratings: tuple[Rating, ...] = ()
     ended_ratings: tuple[Rating, ...] = ()
     earlier_ratings: tuple[Rating, ...] = ()
@@ -210,6 +211,8 @@ def money_risks(of_bond: Sequence[SourceFacts]) -> dict[str, SourceFacts]:
         given["can_end_early"] = told[0]
     if ranked := [one for one in of_bond if one.payment_rank in RANKS]:
         given["payment_rank"] = max(ranked, key=lambda one: RANKS.index(one.payment_rank or "senior"))
+    if named := [one for one in of_bond if one.deep_discount]:
+        given["deep_discount"] = named[0]
     return given
 
 

@@ -1,9 +1,11 @@
 import datetime as dt
+from collections.abc import Mapping
 from typing import Any
 
 from backend.src.features.watchlist.ledger import Page, shown_company
 from backend.src.features.watchlist.own_values import own_body, percent, rating_of
 from backend.src.features.watchlist.repository import Entry
+from backend.src.features.watchlist.rules import Status
 from backend.src.features.watchlist.schemas import money, plan_body
 from backend.src.features.watchlist.service import Watched
 
@@ -12,6 +14,7 @@ FILLED = {
     "expectedYieldPercent": "offered_yield_percent",
     "qty": "planned_quantity",
 }
+GROUPS: Mapping[str, Status] = {"danger": "Danger", "maturing": "Maturing", "onGoing": "On-going", "matured": "Matured"}
 FETCHED = {
     "couponPercent": "coupon_percent",
     "faceValue": "face_value_minor",
@@ -24,9 +27,11 @@ def page_body(page: Page) -> dict[str, Any]:
     return {
         "items": [bond_body(one) for one in page.rows],
         "nextCursor": page.cursor,
+        "sort": page.sort,
         "counts": {
             "all": page.found,
             "watching": page.entries,
+            **{name: page.groups[status] for name, status in GROUPS.items()},
             "ratingLowered": page.lowered,
             "holding": page.holdings,
             "activeAccruing": 0,

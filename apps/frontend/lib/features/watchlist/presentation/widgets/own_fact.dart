@@ -8,7 +8,7 @@ import 'package:app/features/watchlist/domain/usecases/own_input.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:app/l10n/app_localizations.dart';
 
-/// The line under a box with an own value: what the websites say.
+/// The line under a box the owner changed: what the websites say (FE-D-43).
 class WebsiteLine extends StatelessWidget {
   const WebsiteLine(
     this.value, {
@@ -25,18 +25,24 @@ class WebsiteLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final words = AppLocalizations.of(context);
-    final style = AppText.caption.copyWith(color: AppColor.slate);
     if (value == null) {
       return Padding(
         padding: const EdgeInsets.only(top: AppSpace.xs),
-        child: Text(words.websiteNothing, style: style),
+        child: Text(
+          words.websiteNothing,
+          style: AppText.caption.copyWith(color: AppColor.slate),
+        ),
       );
     }
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
+    return Row(
       spacing: AppSpace.xs,
       children: [
-        Text(words.websiteSays(value!), style: style),
+        Expanded(
+          child: Text(
+            words.youChanged(value!),
+            style: AppText.caption.copyWith(color: AppColor.warning),
+          ),
+        ),
         TextButton(
           style: TextButton.styleFrom(
             foregroundColor: AppColor.accent,

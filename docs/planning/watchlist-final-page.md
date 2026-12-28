@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | Features | FEAT-244 ISIN tag and Copy · FEAT-245 Share a watched bond · FEAT-246 Needed boxes before Save · FEAT-247 Months left and payouts · FEAT-248 Liquidity · FEAT-249 Two risk signs: Can end early, Paid last · FEAT-250 Where the facts come from |
-| Spec version | 0.1.0 · 2026-12-27 · Draft, PROVISIONAL (final signature at step 6.2) |
+| Spec version | 0.2.0 · 2026-12-28 · Draft, PROVISIONAL (final signature at step 6.2) |
 | Order | the Developer, 2026-12-27: "lock  the design, start the building, then proceed the sequence." (FE-D-35), and the download of the trading days (FE-D-36) |
-| Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.1.html` |
+| Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.3.html` |
 | Contract | `getWatchMonths`, `getLiquidity`, `lookupIsin`, `getBonds`, `getWatchDetail`, `createBond`, `updateBond` — `contracts/openapi.yaml` |
-| Requirements | WL-C39, WL-C40, WL-C41, WL-C42, WL-C43, WL-F5, WL-F6 · DBC-39, DBC-51, DBC-52 · DS-04, DS-05, DS-06 · ILF-10, LIQ-01 to LIQ-04 |
+| Requirements | WL-C24, WL-C39, WL-C40, WL-C41, WL-C42, WL-C43, WL-C46, WL-F5, WL-F6 · DBC-39, DBC-51, DBC-52 · DS-04, DS-05, DS-06 · ILF-10, LIQ-01 to LIQ-04 |
 | Drafted by | AI (Claude, helpers Builder 2 and Builder 4) |
 
 The owner sees on one page what a bond is, how long it binds the money, how easily it can be sold and what can go wrong, and can tell a friend about it without telling the own money. Undo after Dismiss stands in `watchlist-ledger.md`.
@@ -20,6 +20,8 @@ The owner sees on one page what a bond is, how long it binds the money, how easi
 - **What is shared:** the facts, the risk signs, and every broker with its yield, the best first. Never Target Invested, Planned Quantity, Source Note, liquidity or volume, and no website is named as the source of a fact (FE-D-37). A rating agency stands with its rating, and a broker stands because the owner typed it. Liquidity and volume differ from chapter 7 of the board, by order of the Developer (FE-D-36).
 - **The trading days of NSE:** 30 files for the first time, later one for each new day. One file at a time, 10 seconds between two files, 60 seconds after every 10. The time of the last file is kept when the app is closed: the first file after a new start waits until 60 seconds after it, and the box says that NSE is read. The numbers stand in `source.json` of the NSE engine. When NSE refuses, the reading stops and tries no way around it.
 - **Nothing automatic:** only a tap on Fetch or Sync starts or goes on with a reading, and it ends when the app is closed. Auto-fetch in Settings stays COMING SOON.
+- **No end date (FE-D-44)** is a high risk sign, red, the first after Rating lowered; the own value counts too. It does not make the bond Danger in the ledger.
+- **No coupon and deep discount (FE-D-44):** a coupon of 0 is stored as 0 and reads "No coupon". "Deep discount" needs the words of a website (NSDL, Bond Central, India Bond Info) and a coupon above 0; it is never worked out from the number.
 - **One rule for every bond,** government and private alike.
 - **COMING SOON:** Interest you will get, Compare brokers, Coupon can change.
 - **Not built:** a sign for money that comes back in parts (the Developer took it out).
@@ -54,8 +56,8 @@ The owner sees on one page what a bond is, how long it binds the money, how easi
 | FEAT-246.XC-1 | Given no website knows the bond, then all twelve boxes can be typed, and the bond is saved. |
 | FEAT-246.XC-2 | Given TalkBack, then each empty box is read with "Needed", and the contrast is at least 4.5:1. |
 | FEAT-246.XC-3 | Given 320 dp and letters at 125 or 200 percent, then nothing is cut. |
-| FEAT-247.AC-1 | Given an end date, then the whole months are counted by the day in India, also at the end of a month and on 29 February; under one month the days, on the last day "Ends today"; orange from 90 days; "No end date" for a bond without one; no tag when nothing is known. |
-| FEAT-247.AC-2 | Given payout cycle, credit day and end date, then the payments left and the next interest date show; a coupon of 0 has none. |
+| FEAT-247.AC-1 | Given an end date, then the whole months are counted by the day in India, also at the end of a month and on 29 February; under one month the days, on the last day "Ends today"; orange from 90 days; "No end date" in red for a bond without one; no tag when nothing is known. |
+| FEAT-247.AC-2 | Given payout cycle, credit day and end date, then the payments left and the next interest date show; a coupon of 0 has "1 payment, at the end". |
 | FEAT-247.AC-3 | Given the form, when a date, cycle or credit day is typed, then the box follows without a Fetch; a wrong value is refused. |
 | FEAT-247.AC-4 | Given one bond, then card, form and Details show the same number. |
 | FEAT-247.AC-5 | Given a bond that ended, then its tag is Ended, before Danger. |
@@ -70,7 +72,7 @@ The owner sees on one page what a bond is, how long it binds the money, how easi
 | FEAT-248.AC-8 | Given a file, then only bonds are kept, and two series of one bond count together. |
 | FEAT-248.AC-9 | Given the stored days, then they stand apart from the bonds and do not tell what the owner looked up. |
 | FEAT-248.AC-10 | Given no tap, then nothing is read; a Fetch answers first and starts or joins the reading, a Sync too, also with three ISINs; without internet the stored days answer; a refusal never makes Sync red; every stored bond has an answer. |
-| FEAT-248.AC-11 | Given 15, 14, 5, 4, 1 and 0 days with trades, then the grade is Liquid, Active, Active, Thin, Thin and No trades, each with word and colour. |
+| FEAT-248.AC-11 | Given 15, 14, 5, 4, 1 and 0 days with trades, then the grade is Liquid, Active, Active, Thin, Thin and No trades, each with word and colour; No trades is red in the box, the tag, the note, the window and on the row, is no risk sign and gives no wait. |
 | FEAT-248.AC-12 | Given fewer than 30 days, then the box says how many are read and gives no grade: "12 of 30 days read. Tap Fetch or Sync to go on." |
 | FEAT-248.AC-13 | Given a reading runs, then the box shows its progress and fills itself; Save does not wait for it. |
 | FEAT-248.AC-14 | Given 30 days, when More is tapped, then a window shows last trade and price, bonds, value, trades, the average of a day with trades, the last 5 days with trades, and what it means. |
@@ -85,13 +87,17 @@ The owner sees on one page what a bond is, how long it binds the money, how easi
 | FEAT-248.XC-7 | Given 320 dp and letters at 200 percent, then nothing is cut. |
 | FEAT-248.XC-8 | Given TalkBack, then More names what it opens, every target is at least 48 dp, and the contrast is at least 4.5:1. |
 | FEAT-249.AC-1 | Given a website names a call option, then the orange sign "Can end early" shows with the first day, in form and Details, and is counted; only the words of a website make it. |
-| FEAT-249.AC-2 | Given a website calls the bond subordinated or perpetual, then the orange sign "Paid last" shows and is counted. |
+| FEAT-249.AC-2 | Given a website calls the bond subordinated or perpetual, then the sign "Paid last" shows and is counted: orange for a subordinated bond, red for a perpetual one. |
 | FEAT-249.AC-3 | Given one website warns and another is silent, then the sign stays. |
+| FEAT-249.AC-4 | Given a website or the owner says that the bond has no end date, then the red sign "No end date" stands first, or right after Rating lowered, is counted, has its sentence, and the Maturity Date box is red. |
+| FEAT-249.AC-5 | Given a coupon of 0, of a website or of the owner, then the orange box reads "No coupon" with the sentence of a zero coupon bond and its date, or "when the bond ends" without a date; the pencil shows 0. |
+| FEAT-249.AC-6 | Given a website calls the bond a deep discount bond and its coupon is above 0, then the orange Coupon box says so in form, Details and share, and silence later keeps it; a low coupon alone says nothing; a bond saved before says nothing until the next Fetch or Sync. |
+| FEAT-249.AC-7 | Given a secured bond of which no website tells the assets, then "Asset details not known." is orange. |
 | FEAT-249.XC-1 | Given no day is named, or the bond is perpetual, then the sentence says so. |
 | FEAT-249.XC-2 | Given no website says it, then there is no sign. |
 | FEAT-250.AC-1 | Given Details, then a line counts the websites and names the day of the last Fetch; More lists each fact with its website, an own value as "You typed this", and the day of an older fact. |
 | FEAT-250.AC-2 | Given Details, then Interest you will get, Compare brokers and Coupon can change stand in one card as COMING SOON. |
-| FEAT-250.XC-1 | Given 320 dp and letters at 200 percent, then nothing is cut. |
+| FEAT-250.XC-1 | Given 320 dp and letters at 200 percent, then nothing is cut, and More stands at the right end, also when its text takes two lines. |
 | FEAT-250.XC-2 | Given no website is known, then the line is not there. |
 
 ## Test cases
@@ -127,6 +133,7 @@ Each one runs with every commit. The words are the name of the test. No test cal
 | FEAT-245.TC-19 | AC-3 | every own value is marked | app |
 | FEAT-245.TC-20 | AC-1 | the rating that counts, and a worse one of another agency | app |
 | FEAT-245.TC-21 | AC-1 | a high-risk rating of another agency, when the shown rating is not known or typed as Unrated | app |
+| FEAT-245.TC-22 | AC-1 | a coupon of 0 or a very low one is explained | app |
 | FEAT-246.TC-1 | AC-1 | without a website every box is missing and nothing is stored | engine |
 | FEAT-246.TC-2 | AC-1 | twelve typed boxes save a bond that no website knows | engine |
 | FEAT-246.TC-3 | AC-1 | each box that the websites leave empty is named | engine |
@@ -233,13 +240,27 @@ Each one runs with every commit. The words are the name of the test. No test cal
 | FEAT-249.TC-8 | AC-1 | bondcentral names a call day | engine |
 | FEAT-249.TC-9 | AC-1 | india bond info marks the call in its schedule | engine |
 | FEAT-249.TC-10 | AC-1 | cdsl names a call and its first day | engine |
-| FEAT-249.TC-31 | AC-1 | two orange signs, also beside an own value | app |
+| FEAT-249.TC-11 | AC-6 | which words name a deep discount bond | engine |
+| FEAT-249.TC-12 | AC-6 | three websites call a bond so and a low coupon does not | engine |
+| FEAT-249.TC-13 | AC-6 | the sign reaches form and details and silence keeps it | engine |
+| FEAT-249.TC-14 | AC-6 | a bond saved before has no sign until the next fetch | engine |
+| FEAT-249.TC-31 | AC-1 | an orange and a red sign, also beside an own value | app |
 | FEAT-249.TC-32 | AC-1, AC-2 | counted, and told in two boxes | app |
 | FEAT-249.TC-33 | XC-1 | no date, and a perpetual bond | app |
 | FEAT-249.TC-34 | XC-2 | no website says it: no sign | app |
+| FEAT-249.TC-35 | AC-4 | no end date is a red sign | app |
+| FEAT-249.TC-36 | AC-4 | the own No end date is the same red sign | app |
+| FEAT-249.TC-37 | AC-4 | the sign stands right after a lowered rating | app |
+| FEAT-249.TC-38 | AC-5 | a coupon of 0 is told in orange | app |
+| FEAT-249.TC-39 | AC-5 | an own coupon of 0 has the same words | app |
+| FEAT-249.TC-40 | AC-6 | a deep discount bond by the words of a website | app |
+| FEAT-249.TC-41 | AC-6 | a low coupon alone is no deep discount | app |
+| FEAT-249.TC-42 | AC-2 | paid last is red for a perpetual bond, orange for a subordinated one | app |
+| FEAT-249.TC-43 | AC-7 | asset details not known is orange | app |
 | FEAT-250.TC-1 | AC-1 | each fact tells its website and the day it was said | engine |
 | FEAT-250.TC-31 | AC-1 | each fact with its website and day | app |
 | FEAT-250.TC-32 | AC-2 | what comes later stands in one card | app |
 | FEAT-250.TC-33 | AC-1 | the answer of the engine is understood | app |
 | FEAT-250.TC-34 | XC-1 | 320 dp and letters at 200 percent | app |
 | FEAT-250.TC-35 | XC-2 | no website is known: no line | app |
+| FEAT-250.TC-36 | XC-1 | More stands at the right end | app |

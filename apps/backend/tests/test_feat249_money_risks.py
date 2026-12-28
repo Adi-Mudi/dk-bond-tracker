@@ -3,11 +3,13 @@ import re
 import pytest
 from backend.src.features.sync import money_risks
 from backend.src.features.sync.rules import Subject
-from sources import ask
+from sources import ask, reply
 from stored import Phone, bond_a, d, rated, whole_bond
 from test_feat009_bondcentral import look_up as bondcentral
 from test_feat009_indiabondinfo import BONDS as SAME_BONDS
 from test_feat009_indiabondinfo import website as india_bond_info
+from test_feat009_nsdl import BONDS as NSDL_BONDS
+from test_feat009_nsdl import sample as nsdl_sample
 from test_feat237_cdsl import BOND as CDSL_BOND
 from test_feat237_cdsl import website as cdsl
 
@@ -159,3 +161,47 @@ def test_FEAT249_AC1_TC10_cdsl_names_a_call_and_its_first_day():
     assert (facts.can_end_early, facts.call_days) == (True, (d(20, 6, 2028),))
     facts, _ = ask("cdsl", CDSL_BOND, cdsl())
     assert (facts.can_end_early, facts.call_days) == (None, None)
+
+
+@pytest.mark.parametrize(
+    ("said", "found"),
+    [
+        (("DEEP DISCOUNT BOND", None), True),
+        (("DEBENTURE", "0.40% Unsecured Deep Discount Bonds"), True),
+        (("deep-discount",), True),
+        (("DEEPDISCOUNT NCD",), True),
+        (("DISCOUNT BOND",), None),
+        (("issued at a deep value",), None),
+        ((None, ""), None),
+    ],
+)
+def test_FEAT249_AC6_TC11_which_words_name_a_deep_discount_bond(said, found):
+    assert money_risks.deep_discount(*said) is found
+
+
+def test_FEAT249_AC6_TC12_three_websites_call_a_bond_so_and_a_low_coupon_does_not():
+    isin = NSDL_BONDS["yearly"][0]
+    for bond, found in (("yearly", True), ("zero", True), ("half_yearly", None), ("monthly", None)):
+        facts, _ = ask("nsdl", Subject(NSDL_BONDS[bond][0]), lambda _, bond=bond: reply(nsdl_sample(bond)))
+        assert facts.deep_discount is found, bond
+    assert bondcentral("yearly")[0].deep_discount is True
+    assert bondcentral("quarterly")[0].deep_discount is None
+    assert ask("indiabondinfo", Subject(isin), india_bond_info("yearly"))[0].deep_discount is True
+    assert ask("indiabondinfo", Subject(isin), india_bond_info("quarterly"))[0].deep_discount is None
+
+
+def test_FEAT249_AC6_TC13_the_sign_reaches_form_and_details_and_silence_keeps_it(engine):
+    assert engine.fetch(whole_bond("nsdl", GOOD)).json["deepDiscount"] is False
+    assert engine.fetch(whole_bond("nsdl", GOOD), whole_bond("bondcentral", deep_discount=True)).json["deepDiscount"]
+    bond = engine.saved()["id"]
+    engine.phone.now = engine.phone.now.replace(day=22)
+    assert engine.fetch(whole_bond("nsdl", GOOD)).json["deepDiscount"] is True
+    assert engine.detail(bond).json["facts"]["deepDiscount"] is True
+    assert engine.rows("SELECT is_deep_discount FROM bond_instrument") == [(1,)]
+    assert engine.rows("SELECT 1 FROM instrument_change WHERE changed_field = 'is_deep_discount'") == []
+
+
+def test_FEAT249_AC6_TC14_a_bond_saved_before_has_no_sign_until_the_next_fetch(engine):
+    bond = engine.saved(whole_bond("nsdl", GOOD))["id"]
+    assert engine.rows("SELECT is_deep_discount FROM bond_instrument") == [(None,)]
+    assert engine.detail(bond).json["facts"]["deepDiscount"] is False

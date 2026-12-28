@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | 646e10cbbdafc407de32f77d544c4aa94318c8b157d2de6ca2a127990e16955a |
+| Content hash | 1894e99c6f75c1212ce3fd4c8684054d2745661834579b0c3a1fb5bea3702200 |
 
 ## 1. Goal and non-goals
 
@@ -239,7 +239,7 @@ The rules live once in `design/db/coverage/business-rules.csv` and `docs/plannin
 
 | Table (this feature's CRUD) | Other operations that read or write it |
 |---|---|
-| `bond_instrument` R | `applyLookup`, `createBond`, `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getSyncState`, `getWatchDetail`, `getWatchMonths`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync`, `updateBond` |
+| `bond_instrument` R | `applyLookup`, `createBond`, `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getSyncState`, `getWatchDetail`, `getWatchMonths`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `setWatchSort`, `triggerSync`, `updateBond` |
 
 | depends on → | FEAT-009 | FEAT-020 | FEAT-021 | FEAT-200 | FEAT-237 | FEAT-240 | FEAT-241 | FEAT-242 | FEAT-243 | FEAT-245 | FEAT-246 | FEAT-247 | FEAT-248 | FEAT-249 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|

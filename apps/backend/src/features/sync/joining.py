@@ -38,7 +38,7 @@ FACTS = (
     *COVER,
     *RISKS,
 )
-NOT_IN_THE_HISTORY = ("cover_text", "call_days")
+NOT_IN_THE_HISTORY = ("cover_text", "call_days", "deep_discount")
 ON_THE_FORM = (
     "company",
     "rating",

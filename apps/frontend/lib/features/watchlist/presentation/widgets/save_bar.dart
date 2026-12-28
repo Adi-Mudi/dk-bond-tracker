@@ -29,6 +29,7 @@ class SaveBar extends ConsumerStatefulWidget {
     this.bond,
     this.ended,
     this.needed = const {},
+    this.changed = const {},
     this.isFound = true,
     super.key,
   });
@@ -51,6 +52,9 @@ class SaveBar extends ConsumerStatefulWidget {
 
   /// The boxes the last Save found empty and that still are.
   final Set<NeededBox> needed;
+
+  /// The boxes with another value than the website; they never stop a Save.
+  final Set<NeededBox> changed;
 
   /// A website told something about the bond.
   final bool isFound;
@@ -184,6 +188,12 @@ class _SaveBarState extends ConsumerState<SaveBar> {
           )
         else
           ?_answer(words, view.answer),
+        if (widget.changed.isNotEmpty)
+          MessageBox.rows(
+            tone: MessageTone.caution,
+            title: words.youChangedCount(widget.changed.length),
+            rows: [words.changedNames(widget.changed)],
+          ),
         if (wait != null && !view.window)
           MessageBox.rows(
             tone: riskTone(wait.rating),

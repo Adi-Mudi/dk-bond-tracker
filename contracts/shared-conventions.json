@@ -449,6 +449,7 @@
       "unrated",
       "agency",
       "agencyName",
+      "noEndDate",
       "missing"
      ],
      "properties": {
@@ -472,7 +473,7 @@
         "riskNotConfirmed",
         "inPortfolio"
        ],
-       "description": "alreadyWatched: this ISIN is on the Watchlist at this broker. companyWatched: another ISIN of the company is watched. companyBought: the company has a bought bond that is not finished. bondEnded: the maturity date is before today in India. detailsMissing: a box of the groups A, B or C is empty, see missing. riskNotConfirmed: the risk needs the confirmation of the owner. inPortfolio: the entry was moved to the Portfolio and can no longer be changed or removed. The first that fits is sent, in this order."
+       "description": "alreadyWatched: this ISIN is on the Watchlist at this broker. companyWatched: another ISIN of the company is watched. companyBought: the company has a bought bond that is not finished. bondEnded: the maturity date is before today in India. detailsMissing: a box of the groups A, B or C is empty, see missing. riskNotConfirmed: the rating, or no end date, needs the confirmation of the owner. inPortfolio: the entry was moved to the Portfolio and can no longer be changed or removed. The first that fits is sent, in this order."
       },
       "bondId": {
        "type": [
@@ -574,6 +575,13 @@
        "maxLength": 100,
        "description": "Name of the agency when agency is other and a website names it, in small letters.",
        "minLength": 1
+      },
+      "noEndDate": {
+       "type": [
+        "boolean",
+        "null"
+       ],
+       "description": "True when the bond has no end date by the value that counts (riskNotConfirmed): then risk is high, whatever the rating says. null for the others."
       },
       "missing": {
        "type": "array",
@@ -904,6 +912,20 @@
     "secured"
    ],
    "description": "A box of the groups A, B and C, in the order of the form; each must be full before a Save (FEAT-246). What counts as full: Unrated for rating and agency; Not known for rating and agency of a bond that a website knows, when no website tells a rating or all withdrew it (then riskNotConfirmed with 30 seconds follows); no end date for maturityDate; atMaturity for creditDay; 0 for couponPercent. listingStatus unknown is empty."
+  },
+  "WatchSort": {
+   "type": "string",
+   "enum": [
+    "monthsLeft",
+    "expectedYield",
+    "company"
+   ],
+   "x-extensible-enum": [
+    "monthsLeft",
+    "expectedYield",
+    "company"
+   ],
+   "description": "Order of the Watchlist inside a group (FE-D-42). monthsLeft: fewest months first, as the page shows them (days in the last month), then the higher Expected Yield, then the name; without an end date or with an unknown one last. expectedYield: highest first, then fewer months, then the name; without one last. company: A to Z."
   }
  }
 }

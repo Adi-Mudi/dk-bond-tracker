@@ -9,6 +9,7 @@ import 'package:app/features/watchlist/presentation/state/bond_numbers.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/info_window.dart';
 import 'package:app/features/watchlist/presentation/widgets/liquidity_window.dart';
+import 'package:app/features/watchlist/presentation/widgets/risk_marks.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 extension LiquidityWords on AppLocalizations {
@@ -24,10 +25,18 @@ extension LiquidityWords on AppLocalizations {
 }
 
 extension LiquidityLook on LiquidityGrade {
-  bool get careful =>
-      this == LiquidityGrade.thin || this == LiquidityGrade.noTrades;
-  Color get color => careful ? AppColor.warning : AppColor.success;
-  Color get background => careful ? AppColor.warningSoft : AppColor.successSoft;
+  bool get isGood =>
+      this == LiquidityGrade.liquid || this == LiquidityGrade.active;
+  Color get color => switch (this) {
+    LiquidityGrade.liquid || LiquidityGrade.active => AppColor.success,
+    LiquidityGrade.thin => AppColor.warning,
+    LiquidityGrade.noTrades => AppColor.error,
+  };
+  Color get background => switch (this) {
+    LiquidityGrade.liquid || LiquidityGrade.active => AppColor.successSoft,
+    LiquidityGrade.thin => AppColor.warningSoft,
+    LiquidityGrade.noTrades => AppColor.errorSoft,
+  };
 }
 
 class GradeTag extends StatelessWidget {
@@ -90,6 +99,7 @@ class LiquidityBox extends ConsumerWidget {
           child: FactBox(
             label: words.liquidity,
             fetched: true,
+            mark: grade == LiquidityGrade.noTrades ? BoxMark.danger : null,
             value: grade == null
                 ? _progress(words, known)
                 : words.gradeName(grade),
@@ -113,7 +123,7 @@ class LiquidityBox extends ConsumerWidget {
                 _ => words.meansThin,
               }),
             },
-            color: grade.careful ? AppColor.warning : AppColor.slate,
+            color: grade.isGood ? AppColor.slate : grade.color,
             moreSpoken: words.moreLiquidity,
             onMore: () => showInfoWindow(
               context,

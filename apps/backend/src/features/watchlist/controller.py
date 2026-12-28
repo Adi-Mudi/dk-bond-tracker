@@ -16,6 +16,7 @@ OPERATIONS = {
     "getWatchDetail": ("GET", "/watch/bonds/{bondId}"),
     "getWatchMonths": ("GET", "/watch/months"),
     "getLiquidity": ("GET", "/watch/liquidity"),
+    "setWatchSort": ("POST", "/watch/sort"),
     "refreshWatchlist": ("POST", "/watch/refresh"),
 }
 
@@ -52,6 +53,12 @@ def add_watchlist(app: Flask, service: WatchlistService, replays: Replays) -> No
         answer.headers["ETag"] = etag(one.entry)
         return answer
 
+    add_page_parts(app, service, replays)
+
+
+def add_page_parts(app: Flask, service: WatchlistService, replays: Replays) -> None:
+    """What the page needs beside its bonds: the payouts of the open form, the trades, the order and the Sync."""
+
     @app.get("/watch/months", endpoint="getWatchMonths")
     def get_watch_months() -> Response:
         return jsonify(schemas.plan_body(service.watch_months(g.query)))
@@ -59,6 +66,12 @@ def add_watchlist(app: Flask, service: WatchlistService, replays: Replays) -> No
     @app.get("/watch/liquidity", endpoint="getLiquidity")
     def get_liquidity() -> Response:
         return jsonify(schemas.liquidity_body(service.liquidity(g.query["isin"])))
+
+    @app.post("/watch/sort", endpoint="setWatchSort")
+    @replays.once
+    def set_watch_sort() -> Response:
+        service.set_watch_sort(json_body("setWatchSort")["sort"])
+        return Response(status=204)
 
     @app.post("/watch/refresh", endpoint="refreshWatchlist")
     @replays.once

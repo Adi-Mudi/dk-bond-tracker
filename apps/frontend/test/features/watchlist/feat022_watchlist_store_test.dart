@@ -143,6 +143,7 @@ void main() {
       grade: 'BBB',
       agency: care,
       unrated: false,
+      noEndDate: false,
     ));
     body = refused('riskNotConfirmed', {
       'risk': 'high',
@@ -151,6 +152,16 @@ void main() {
     });
     final risky = (await save(list) as RiskNotConfirmed).rating;
     expect((risky.group, risky.unrated), (WaitGroup.high, true));
+    body = refused('riskNotConfirmed', {
+      'risk': 'high',
+      'waitSeconds': 30,
+      'rating': 'AAA',
+      'agency': 'care',
+      'unrated': false,
+      'noEndDate': true,
+    });
+    final endless = (await save(list) as RiskNotConfirmed).rating;
+    expect((endless.group, endless.noEndDate), (WaitGroup.high, true));
   });
 
   test('FEAT022 AC2 TC32 rows, counts and the next page', () async {
@@ -163,8 +174,13 @@ void main() {
           bond({'broker': ' '}),
         ],
         'nextCursor': 'more',
+        'sort': 'expectedYield',
         'counts': {
           'all': 4,
+          'danger': 1,
+          'maturing': 1,
+          'onGoing': 1,
+          'matured': 1,
           'ratingLowered': 1,
           'watching': 4,
           'holding': 0,
@@ -186,6 +202,27 @@ void main() {
     expect(page.rows.first.ratingLowered, isTrue);
     expect(page.rows.last.broker, isNull);
     expect((page.watching, page.lowered, page.next), (4, 1, 'more'));
+    expect(page.groups, {for (final tier in BondTier.values) tier: 1});
+    expect(page.sort, LedgerSort.expectedYield);
+    for (final (group, status) in [
+      (BondTier.danger, 'Danger'),
+      (BondTier.maturing, 'Maturing'),
+      (BondTier.watching, 'On-going'),
+      (BondTier.matured, 'Matured'),
+    ]) {
+      await list.bonds(group: group, sort: LedgerSort.company);
+      final asked = engine.seen.last.url.queryParameters;
+      expect((asked['status'], asked['sort']), (status, 'company'));
+    }
+  });
+
+  test('FEAT045 AC3 TC33 the chosen order is told to the engine', () async {
+    final list = store((_) async => http.Response('', 204));
+    for (final sort in LedgerSort.values) {
+      await list.keepSort(sort);
+      expect(engine.seen.last.url.path, endsWith('/watch/sort'));
+      expect(sent(), {'sort': sort.name});
+    }
   });
 
   test('FEAT035 AC3 TC4 Edit target sends the version and empties', () async {

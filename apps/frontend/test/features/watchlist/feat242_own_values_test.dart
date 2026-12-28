@@ -130,7 +130,7 @@ void main() {
           'k',
           BondFacts(isin: found, rating: 'AA', maturityDate: past),
           own(Fact.maturityDate, (day: null)),
-          [RiskSign.ended],
+          [RiskSign.ended, RiskSign.noEndDate],
         ),
         (
           'n',
@@ -237,7 +237,7 @@ void main() {
     expect(useIt, findsNothing);
     await typeOwn(tester, 'Coupon (%)', '9.60');
     expect(inBox('Coupon (%)', '9.60'), findsOne);
-    expect(find.text('Website: 9.50'), findsOne);
+    expect(find.text('You changed this. Website: 9.50'), findsOne);
     expect(useIt, findsOne);
     expect(tester.widget<FactBox>(box('Coupon (%)')).own, isTrue);
     expect(tester.widget<FactBox>(box('Face Value (₹)')).own, isFalse);
@@ -267,7 +267,7 @@ void main() {
     final calls = engine.seen.length;
     await typeOwn(tester, 'Company Name', 'Example Finance');
     await choose(tester, 'Rating', 'AA');
-    expect(find.text('Website: AA- CARE'), findsOne);
+    expect(find.text('You changed this. Website: AA- CARE'), findsOne);
     expect(inBox('Rating Agency', 'CARE'), findsOne);
     await choose(tester, 'Rating Agency', 'ICRA');
     await typeOwn(tester, 'Coupon (%)', '9.60');
@@ -281,7 +281,7 @@ void main() {
     await tapOn(tester, pencil('Maturity Date'));
     await tapOn(tester, find.text('No end date'));
     expect(inBox('Maturity Date', 'No end date'), findsOne);
-    expect(find.text('Website: 30 Sep 2028'), findsOne);
+    expect(find.text('You changed this. Website: 30 Sep 2028'), findsOne);
     // Rating and Rating Agency share one line.
     expect(useIt, findsNWidgets(10));
     for (final name in _names) {
@@ -339,7 +339,7 @@ void main() {
     coupon = 9.55;
     await fetchNow(found);
     expect(inBox('Coupon (%)', '9.60'), findsOne);
-    expect(find.text('Website: 9.55'), findsOne);
+    expect(find.text('You changed this. Website: 9.55'), findsOne);
     await fetchNow(unknown);
     expect(inBox('Coupon (%)', '9.55'), findsOne);
     expect(useIt, findsNothing);
@@ -396,10 +396,12 @@ void main() {
         ],
       });
       await choose(tester, 'Rating', 'AAA');
-      const line =
-          'You typed a better rating. '
-          'The app still warns you by the website rating: BB+.';
-      expect(colorOf(tester, line), AppColor.error);
+      const line = 'Your rating AAA is better than the website: BB+';
+      expect(colorOf(tester, line), AppColor.warning);
+      expect(
+        find.text('To keep you safe, the app uses BB+ for its warnings.'),
+        findsOne,
+      );
       expect(find.text('Danger: CARE lowered it'), findsOne);
       expect(find.text('2 risk signs: Rating lowered, Rating BB+'), findsOne);
       await choose(tester, 'Rating', 'Unrated');
@@ -426,7 +428,7 @@ void main() {
   ) async {
     await show(tester, {'secured': false});
     await choose(tester, 'Security', 'Secured');
-    expect(find.text('Website: Unsecured'), findsOne);
+    expect(find.text('You changed this. Website: Unsecured'), findsOne);
     expect(colorOf(tester, 'No assets protect your money.'), AppColor.error);
     expect(find.textContaining('covered'), findsNothing);
     expect(find.text('1 risk sign: Unsecured'), findsOne);

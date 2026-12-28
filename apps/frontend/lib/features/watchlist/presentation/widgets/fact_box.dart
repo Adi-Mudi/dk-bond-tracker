@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/copy_text.dart';
 import 'package:app/core/widgets/large_letters.dart';
-import 'package:app/features/watchlist/domain/usecases/bond_risk.dart';
 import 'package:app/features/watchlist/presentation/widgets/risk_marks.dart';
 import 'package:app/l10n/app_localizations.dart';
 
@@ -12,7 +11,7 @@ class FactBox extends StatelessWidget {
     required this.label,
     required this.fetched,
     this.value,
-    this.risk,
+    this.mark,
     this.alarm = false,
     this.tag,
     this.fill = false,
@@ -26,7 +25,7 @@ class FactBox extends StatelessWidget {
   final String label;
   final bool fetched;
   final String? value;
-  final RiskSign? risk;
+  final BoxMark? mark;
 
   /// Red without a sign: a message near the box says why.
   final bool alarm;
@@ -47,13 +46,17 @@ class FactBox extends StatelessWidget {
   /// Shows the pencil.
   final VoidCallback? onEdit;
 
+  /// A danger is never covered by a softer colour.
+  BoxMark? get _mark => alarm && mark == BoxMark.notice ? null : mark;
+
   @override
   Widget build(BuildContext context) {
     final words = AppLocalizations.of(context);
+    final mark = _mark;
     final shown = FactValue(
       value: value,
       fetched: fetched,
-      risk: risk,
+      mark: mark,
       alarm: alarm,
       hint: hint,
     );
@@ -74,12 +77,12 @@ class FactBox extends StatelessWidget {
       decoration: BoxDecoration(
         color: needed
             ? AppColor.surface
-            : risk?.background ?? (own ? AppColor.surface : AppColor.canvas),
+            : mark?.background ?? (own ? AppColor.surface : AppColor.canvas),
         border: Border.all(
           width: needed ? 2 : 1,
           color: needed
               ? AppColor.error
-              : risk?.color ??
+              : mark?.color ??
                     (alarm
                         ? AppColor.error
                         : own
@@ -164,7 +167,7 @@ class FactValue extends StatelessWidget {
   const FactValue({
     required this.fetched,
     this.value,
-    this.risk,
+    this.mark,
     this.alarm = false,
     this.hint,
     super.key,
@@ -173,7 +176,7 @@ class FactValue extends StatelessWidget {
   final String? hint;
   final bool fetched;
   final String? value;
-  final RiskSign? risk;
+  final BoxMark? mark;
   final bool alarm;
 
   @override
@@ -187,22 +190,30 @@ class FactValue extends StatelessWidget {
               ? AppText.help
               : AppText.help.copyWith(color: AppColor.slate),
         )
-      : risk == null
+      : mark == null
       ? CopyText(
           value!,
           style: alarm
               ? AppText.button.copyWith(color: AppColor.error)
               : AppText.help,
         )
+      : !mark!.hasSign
+      ? CopyText(
+          value!,
+          style: AppText.button.copyWith(
+            color: mark!.color,
+            fontWeight: FontWeight.w600,
+          ),
+        )
       : Row(
           mainAxisSize: MainAxisSize.min,
           spacing: AppSpace.xs,
           children: [
-            RiskIcon(risk!),
+            RiskIcon(mark!.color),
             Flexible(
               child: CopyText(
                 value!,
-                style: AppText.button.copyWith(color: risk!.color),
+                style: AppText.button.copyWith(color: mark!.color),
               ),
             ),
           ],

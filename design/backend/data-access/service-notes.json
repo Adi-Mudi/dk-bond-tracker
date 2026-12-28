@@ -2,7 +2,7 @@
   "id": "backend-data-access-service-notes",
   "kind": "data_access_notes",
   "checkpoint": "S5-L5-9.1",
-  "version": "1.2.0+watch-detail",
+  "version": "1.3.0+the-order-of-the-watchlist",
   "generated_by": "tools/be-design/gen_data_access_notes.py",
   "sources": [
     "design/backend/service-layer-plan.json",
@@ -49,6 +49,7 @@
       "service": "WatchlistService",
       "file": "apps/backend/src/features/watchlist/service.py",
       "owns_tables": {
+        "app_settings": "RU",
         "watchlist_entry": "CRUD"
       },
       "reads_by_projection": [
@@ -60,6 +61,8 @@
         "holding",
         "instrument_change",
         "issuer_company",
+        "market_day",
+        "market_trade",
         "monthly_payment",
         "source_snapshot"
       ],
@@ -170,6 +173,14 @@
           "conflict_statuses": []
         },
         {
+          "function": "set_watch_sort",
+          "operation": "setWatchSort",
+          "method": "POST",
+          "path": "/watch/sort",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": []
+        },
+        {
           "function": "refresh_watchlist",
           "operation": "refreshWatchlist",
           "method": "POST",
@@ -187,7 +198,9 @@
         "R30",
         "R31",
         "R33",
-        "R34"
+        "R34",
+        "R36",
+        "R37"
       ],
       "isolation": "SERIALIZABLE (SQLite: one writer at a time by the database write lock; a read transaction sees one WAL snapshot) — S5-L1-1.2",
       "locks": "no row locks; the database write lock is taken at BEGIN IMMEDIATE, waiting at most busy_timeout = min(deadline, 5 s) — S5-L1-1.5, S5-L3-6.2",
@@ -595,7 +608,9 @@
         "instrument_rating": "via other features or jobs",
         "fetch_run": "CR",
         "source_snapshot": "C",
-        "instrument_change": "C"
+        "instrument_change": "C",
+        "market_day": "via other features or jobs",
+        "market_trade": "via other features or jobs"
       },
       "reads_by_projection": [],
       "operations": [

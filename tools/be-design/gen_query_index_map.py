@@ -11,7 +11,7 @@ import contextlib, io, json, os, re, runpy, sqlite3, sys
 W = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 P = lambda *a: os.path.join(W, *a)
 OUT = P("design/backend/data-access/query-index-map.json")
-VER = "1.1.0+the-queries-of-the-watchlist"
+VER = "1.2.0+the-order-of-the-watchlist"
 
 argv = sys.argv[:]
 sys.argv = ["p3_workload.py", P("design/db/erd/physical_erd.json")]
@@ -111,6 +111,10 @@ Q = [
   "SELECT t.trade_on, t.bonds_traded, t.value_minor, t.trades, t.last_price_minor FROM market_day d JOIN market_trade t ON t.trade_on = d.trade_on AND t.isin = :i WHERE d.trade_on BETWEEN :a AND :b ORDER BY d.trade_on DESC",
   {"i": "INE000A07018", "a": "2026-11-01", "b": "2026-12-18"}, ""),
  ("R35", "market_day.drop_before", "the reading of the trading days", "DELETE FROM market_day WHERE trade_on < :on", {"on": "2026-11-01"}, ""),
+ ("R36", "app_settings.watchlist_sort", "getBonds without a sort: the order the owner chose (FEAT-045)",
+  "SELECT watchlist_sort FROM app_settings", {}, "single-row table (trigger ONE)"),
+ ("R37", "app_settings.keep_watchlist_sort", "setWatchSort (FEAT-045)",
+  "UPDATE app_settings SET watchlist_sort = :s WHERE watchlist_sort <> :s", {"s": "company"}, "single-row table (trigger ONE)"),
 ]
 
 def plan(sql, p):

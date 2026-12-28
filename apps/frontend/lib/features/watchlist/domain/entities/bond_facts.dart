@@ -48,6 +48,7 @@ class BondFacts {
     this.older = const [],
     this.earlyEnd,
     this.paidLast,
+    this.deepDiscount = false,
     this.plan,
     this.liquidity,
     this.sources = FactSources.none,
@@ -80,6 +81,9 @@ class BondFacts {
   final List<String> older;
   final EarlyEnd? earlyEnd;
   final PaidLast? paidLast;
+
+  /// A website itself calls the bond so; never guessed from the coupon.
+  final bool deepDiscount;
 
   /// Months left and payments by these facts; null when an own value moves it.
   final PayoutPlan? plan;

@@ -21,6 +21,7 @@ COLUMNS = {name: name for name in FACTS} | {
     "secured": "is_secured",
     "can_end_early": "has_early_end",
     "cover_text": "cover_description",
+    "deep_discount": "is_deep_discount",
 }
 NAMES = {column: name for name, column in COLUMNS.items()}
 OF_RATING = {
@@ -125,7 +126,7 @@ def read_bond(conn: sqlite3.Connection, isin: str) -> Stored | None:
     bond, company, sources, unrated, endless, fetched_at, days, *values = tuple(row)
     facts = dict(zip(OF_BOND, values, strict=True))
     facts |= {name: as_percent(facts[name]) for name in ("coupon_percent", "cover_percent")}
-    facts |= {name: as_yes_or_no(facts[name]) for name in ("secured", "can_end_early")}
+    facts |= {name: as_yes_or_no(facts[name]) for name in ("secured", "can_end_early", "deep_discount")}
     facts["call_days"] = as_days(facts["call_days"])
     facts |= {name: as_day(facts[name]) for name in ("start_on", "maturity_on")}
     return Stored(

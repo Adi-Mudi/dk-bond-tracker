@@ -77,6 +77,11 @@ FakeWatchlist fourBonds() => FakeWatchlist()
       ],
       watching: 4,
       lowered: 1,
+      groups: const {
+        BondTier.danger: 1,
+        BondTier.maturing: 1,
+        BondTier.watching: 2,
+      },
     ),
   ]
   ..open = [lowered];
@@ -154,8 +159,8 @@ void main() {
       expect(find.byType(CompanyCard), findsNWidgets(3));
       expect(find.text('Example Finance Limited'), findsOne);
       expect(find.text('INE000X01234'), findsOne, reason: 'one for each ISIN');
-      expect(find.text('Move to Portfolio'), findsNWidgets(4));
-      expect(find.text('Details'), findsNWidgets(4));
+      expect(find.text('Move to Portfolio'), findsNothing);
+      expect(find.text('Details'), findsNothing);
       expect(colorOf(tester, 'rating lowered'), AppColor.error);
       expect(colorOf(tester, 'Maturing'), AppColor.warning);
       expect(colorOf(tester, 'Watching'), AppColor.success);

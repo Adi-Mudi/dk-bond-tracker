@@ -4,6 +4,11 @@ import 'package:app/features/watchlist/domain/entities/payout_plan.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/domain/repositories/watchlist_repository.dart';
 import 'package:app/features/watchlist/domain/usecases/risk_wait.dart';
+import 'package:app/features/watchlist/presentation/widgets/ledger_bond_row.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// A tap on a row opens the Details of that broker (FE-D-41).
+final Finder firstRow = find.byType(BondRow).first;
 
 /// One call that writes: what was sent.
 typedef Sent = ({
@@ -45,14 +50,43 @@ class FakeWatchlist implements WatchlistRepository {
 
   T _next<T>(List<T> all) => all.length > 1 ? all.removeAt(0) : all.first;
 
+  /// What was asked for, and the orders that the engine keeps.
+  final lists = <({BondTier? group, LedgerSort? sort})>[];
+  final sorts = <LedgerSort>[];
+
   @override
-  Future<LedgerPage> bonds({String? after}) => _give(() {
+  Future<LedgerPage> bonds({
+    String? after,
+    BondTier? group,
+    LedgerSort? sort,
+  }) => _give(() {
     reads++;
-    return pages[after == null ? 0 : int.parse(after)];
+    lists.add((group: group, sort: sort));
+    final page = pages[after == null ? 0 : int.parse(after)];
+    return LedgerPage(
+      rows: [
+        for (final bond in page.rows)
+          if (group == null || bond.tier == group) bond,
+      ],
+      watching: page.watching,
+      lowered: page.lowered,
+      next: page.next,
+      groups: page.groups,
+      sort: sort ?? page.sort,
+    );
   });
 
   @override
-  Future<SavedBond> bond(String id) => _give(() => stored[id]!);
+  Future<void> keepSort(LedgerSort sort) => _give(() => sorts.add(sort));
+
+  /// The Details that were asked for.
+  final shown = <String>[];
+
+  @override
+  Future<SavedBond> bond(String id) => _give(() {
+    shown.add(id);
+    return stored[id]!;
+  });
 
   @override
   Future<SaveOutcome> save({

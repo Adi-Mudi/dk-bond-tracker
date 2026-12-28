@@ -102,7 +102,11 @@ class WatchlistFault implements Exception {
 
 /// The saved bonds, their alerts and the Sync.
 abstract interface class WatchlistRepository {
-  Future<LedgerPage> bonds({String? after});
+  /// [group] null reads all groups, [sort] null the order that was kept.
+  Future<LedgerPage> bonds({String? after, BondTier? group, LedgerSort? sort});
+
+  /// Keeps the order for the next start of the app.
+  Future<void> keepSort(LedgerSort sort);
   Future<SavedBond> bond(String id);
 
   /// Months left and payments for the values that stand in the form now.

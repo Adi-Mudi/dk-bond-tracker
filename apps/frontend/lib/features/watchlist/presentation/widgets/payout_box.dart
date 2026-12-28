@@ -6,6 +6,7 @@ import 'package:app/core/utils/formats.dart';
 import 'package:app/core/widgets/large_letters.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/entities/payout_plan.dart';
+import 'package:app/features/watchlist/domain/usecases/bond_risk.dart';
 import 'package:app/features/watchlist/domain/usecases/own_input.dart';
 import 'package:app/features/watchlist/presentation/state/bond_numbers.dart';
 import 'package:app/l10n/app_localizations.dart';
@@ -21,7 +22,8 @@ extension PlanWords on AppLocalizations {
   };
 }
 
-/// The time a bond still runs: violet, orange from 90 days.
+/// The time a bond still runs: violet, orange from 90 days, red without an
+/// end.
 class MonthsTag extends StatelessWidget {
   const MonthsTag(this.plan, {super.key});
 
@@ -31,16 +33,21 @@ class MonthsTag extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context).timeLeft(plan);
     if (text == null) return const SizedBox.shrink();
+    final (color, background) = plan.noEndDate
+        ? (AppColor.error, AppColor.errorSoft)
+        : plan.endsSoon
+        ? (AppColor.warning, AppColor.warningSoft)
+        : (AppColor.months, AppColor.monthsSoft);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
       decoration: BoxDecoration(
-        color: plan.endsSoon ? AppColor.warningSoft : AppColor.monthsSoft,
+        color: background,
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
         text,
         style: AppText.caption.copyWith(
-          color: plan.endsSoon ? AppColor.warning : AppColor.months,
+          color: color,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -50,16 +57,25 @@ class MonthsTag extends StatelessWidget {
 
 /// How long the bond runs, how often it still pays and when next.
 class PayoutBox extends StatelessWidget {
-  const PayoutBox(this.plan, {this.payoutCycle, super.key});
+  const PayoutBox(
+    this.plan, {
+    this.payoutCycle,
+    this.noCoupon = false,
+    super.key,
+  });
 
   final PayoutPlan? plan;
   final String? payoutCycle;
+
+  /// A zero coupon bond pays once, and that is no interest.
+  final bool noCoupon;
 
   /// The rows beside the tag; true for a row in orange.
   List<(String, bool)> _rows(AppLocalizations words, PayoutPlan plan) {
     if (plan.ended) {
       return [(words.endedPayout(dayWords(plan.end!)), false)];
     }
+    if (noCoupon && !plan.noEndDate) return [(words.onePayment, true)];
     if (payoutCycle == 'atMaturity' && !plan.noEndDate) {
       return [(words.onePaymentAtEnd, true)];
     }
@@ -189,5 +205,6 @@ class _LivePayoutBoxState extends ConsumerState<LivePayoutBox> {
   Widget build(BuildContext context) => PayoutBox(
     _last = _now(widget.facts),
     payoutCycle: widget.facts.payoutCycle,
+    noCoupon: isZeroCoupon(widget.facts),
   );
 }

@@ -376,6 +376,39 @@ def test_FEAT243_AC4_TC5_a_change_of_a_saved_bond_needs_no_wait(engine):
     assert (answer.status_code, answer.json["rating"]) == (200, "D")
 
 
+@pytest.mark.parametrize("own", [None, {"maturityDate": "2032-01-19"}], ids=["alone", "beside an own date"])
+def test_FEAT243_AC10_TC6_a_bond_without_an_end_date_is_high_with_every_rating(engine, own):
+    engine.fetch(whole_bond("nsdl", rated("AAA", "care", d(1)), maturity_on=None, no_end_date=True))
+    more = {"ownValues": NO_OWN | own} if own else {}
+    for sent in (None, "raised"):
+        found = refusal(engine.save(risk=sent, **more))
+        assert (found["reason"], found["risk"], found["waitSeconds"], found["noEndDate"], found["rating"]) == (
+            "riskNotConfirmed",
+            "high",
+            30,
+            True,
+            "AAA",
+        )
+    body = engine.save(risk="high", **more)
+    assert body.status_code == 201
+    assert engine.change(body.json["id"], amount=money(7)).status_code == 200, "only the first Save waits"
+
+
+def test_FEAT243_AC10_TC7_the_own_no_end_date_counts_and_a_date_does_not(engine):
+    engine.fetch(whole_bond("nsdl", rated("AAA", "care", d(1))))
+    never = NO_OWN | {"noEndDate": True}
+    found = refusal(engine.save(risk=None, ownValues=never))
+    assert (found["risk"], found["noEndDate"]) == ("high", True)
+    body = engine.save(risk=None).json
+    assert body["status"] == "On-going"
+    assert engine.change(body["id"], ownValues=never).status_code == 200
+
+
+def test_FEAT243_AC10_TC8_a_low_rating_alone_names_no_end_date(engine):
+    engine.fetch(whole_bond("nsdl", rated("BB", "care", d(1))))
+    assert refusal(engine.save(risk=None))["noEndDate"] is False
+
+
 def test_FEAT021_XC1_TC7_a_double_tap_saves_once(engine):
     engine.fetch(whole_bond("nsdl", GOOD))
     key, found = tap(1), []

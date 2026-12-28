@@ -2,7 +2,7 @@
  "id": "db_claude_core_rules_psrs_20261209",
  "kind": "srs_rtm",
  "title": "Core business rules for the database design (db-claude lane) — requirements & RTM",
- "version": "1.11.0-dev.64+watchlist-page",
+ "version": "1.11.0-dev.65+watchlist-page",
  "status": "approved",
  "project": "dk-bond-tracker",
  "lane": "db-claude (worktree 01_excel_dashboard-db-claude, branch db-claude)",
@@ -1246,18 +1246,18 @@
   },
   {
    "id": "DBC-50",
-   "text": "A Bond Position of a bond with a risky rating SHALL be stored only with the owner's confirmation of that risk: \"raised\" for BBB+, BBB and BBB-, \"high\" for BB+ or lower, Unrated or not known. The worse of the website's rating and the own rating counts, and one rule holds for every bond, whoever issues it. A confirmation of a lower risk SHALL NOT open a higher one. A change of a saved bond needs none.",
+   "text": "A Bond Position of a bond with a risky rating or without an end date SHALL be stored only with the owner's confirmation of that risk: \"raised\" for BBB+, BBB and BBB-, \"high\" for BB+ or lower, Unrated or not known, and for a bond without an end date, whatever its rating. The worse of the website's rating and the own rating counts, and one rule holds for every bond, whoever issues it. A confirmation of a lower risk SHALL NOT open a higher one. A change of a saved bond needs none.",
    "category": "watchlist",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "FE-D-34 (the Developer, 2026-12-27) · FEAT-243",
+   "source": "FE-D-34 (the Developer, 2026-12-27) · FEAT-243 · FE-D-44 (the Developer, 2026-12-28)",
    "rationale": "the owner gets time to think before saving a risky bond",
    "rationale_status": "confirmed by the owner (FE-D-34)",
    "verification_method": "inspection",
-   "changed": "2026-12-27",
+   "changed": "2026-12-28",
    "acceptance_criteria": [
     {
      "given": "a bond rated BB+",
@@ -1273,6 +1273,11 @@
      "given": "an unrated bond of the government and one of a company",
      "when": "each is saved without a confirmation",
      "then": "both are refused in the same way"
+    },
+    {
+     "given": "a bond rated AAA that a website or the owner says has no end date",
+     "when": "a save comes without a confirmation",
+     "then": "it is refused with \"high\", 30 seconds and No end date"
     }
    ],
    "drafted_by": "Claude",
@@ -1836,8 +1841,8 @@
    "id": "TC-DBC-50",
    "title": "A risky bond is stored only with the confirmation (DBC-50)",
    "type": "db_review",
-   "steps": "(1) Given a bond rated BB+; when a save comes without a confirmation, or with \"raised\". (2) Given the same bond; when the save comes with \"high\". (3) Given an unrated bond of the government and one of a company; when each is saved without a confirmation.",
-   "expected": "(1) it is refused with the risk, the seconds and the rating, and nothing is stored. (2) it is stored. (3) both are refused in the same way.",
+   "steps": "(1) Given a bond rated BB+; when a save comes without a confirmation, or with \"raised\". (2) Given the same bond; when the save comes with \"high\". (3) Given an unrated bond of the government and one of a company; when each is saved without a confirmation. (4) Given a bond rated AAA that a website or the owner says has no end date; when a save comes without a confirmation.",
+   "expected": "(1) it is refused with the risk, the seconds and the rating, and nothing is stored. (2) it is stored. (3) both are refused in the same way. (4) it is refused with \"high\", 30 seconds and No end date.",
    "status": "planned"
   },
   {
@@ -2217,6 +2222,10 @@
   {
    "date": "2026-12-27",
    "note": "FE-D-35 and FE-D-36, the final Watchlist page. New: WL-B3, WL-C39, WL-C40, WL-C41, WL-C42, WL-C43, WL-F5, WL-F6, DBC-51, DBC-52. Changed: AF-A11, WL-B2, WL-C23, WL-D2, WL-D5, WL-F2, WL-H5, WL-X5, DS-04, DS-05, DBC-39."
+  },
+  {
+   "date": "2026-12-28",
+   "note": "FE-D-44. Changed: DBC-50, a bond without an end date needs the confirmation \"high\"."
   }
  ],
  "approval_record": {

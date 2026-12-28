@@ -70,6 +70,7 @@ BondFacts factsOf(IsinLookup answer) => BondFacts(
     final early? => EarlyEnd(dayOf(early.from)),
     null => null,
   },
+  deepDiscount: answer.deepDiscount,
   paidLast: PaidLast.values.asNameMap()[answer.paidLast?.wire],
   plan: planOf(answer.payoutPlan),
   liquidity: liquidityOf(answer.liquidity),

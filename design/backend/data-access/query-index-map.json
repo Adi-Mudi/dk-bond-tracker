@@ -2,7 +2,7 @@
   "id": "backend-query-index-map",
   "kind": "query_index_map",
   "checkpoint": "S5-L5-9.2",
-  "version": "1.1.0+the-queries-of-the-watchlist",
+  "version": "1.2.0+the-order-of-the-watchlist",
   "generated_by": "tools/be-design/gen_query_index_map.py",
   "data": "DB lane P3 heavy 10-year load (random.seed(1)): 400 companies / instruments / positions, 250 holdings × 120 months = 30,000 payments, ~5,400 alerts, 20,000 change-log rows",
   "sqlite": "3.46.1",
@@ -442,6 +442,30 @@
       ],
       "full_scan": false,
       "why_ok": "index lookup"
+    },
+    {
+      "id": "R36",
+      "repository_method": "app_settings.watchlist_sort",
+      "used_by": "getBonds without a sort: the order the owner chose (FEAT-045)",
+      "sql": "SELECT watchlist_sort FROM app_settings",
+      "plan": "SCAN app_settings",
+      "indexes": [
+        "none"
+      ],
+      "full_scan": true,
+      "why_ok": "single-row table (trigger ONE)"
+    },
+    {
+      "id": "R37",
+      "repository_method": "app_settings.keep_watchlist_sort",
+      "used_by": "setWatchSort (FEAT-045)",
+      "sql": "UPDATE app_settings SET watchlist_sort = :s WHERE watchlist_sort <> :s",
+      "plan": "SCAN app_settings",
+      "indexes": [
+        "none"
+      ],
+      "full_scan": true,
+      "why_ok": "single-row table (trigger ONE)"
     }
   ],
   "unexplained_full_scans": []

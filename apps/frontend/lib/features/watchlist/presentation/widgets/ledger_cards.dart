@@ -214,6 +214,20 @@ class CompanyCard extends StatelessWidget {
       ),
       BondTier.matured => (words.tierMatured, AppColor.slate, AppColor.canvas),
     };
+    // TalkBack opens Details with the rows; a tap beside them helps the eye.
+    return GestureDetector(
+      excludeFromSemantics: true,
+      onTap: () => onDetails(bonds.first.id),
+      child: _card(words, worst, (name, color, background)),
+    );
+  }
+
+  Widget _card(
+    AppLocalizations words,
+    WatchedBond worst,
+    (String, Color, Color) tag,
+  ) {
+    final (name, color, background) = tag;
     return AppCard(
       tone: worst.tier == BondTier.danger
           ? CardTone.dangerWithEdge

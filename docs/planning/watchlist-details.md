@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Features | FEAT-026 [WATCH] rows (Move + Details) · FEAT-034 4-step buried Remove · FEAT-035 Overflow bottom-sheet actions · FEAT-036 Type-ISIN + hold-2s guard · FEAT-037 Guarded note (held never deleted) |
-| Spec version | 0.1.0 · 2026-12-27 · Draft, PROVISIONAL (final signature at step 6.2) |
+| Spec version | 0.2.0 · 2026-12-28 · Draft, PROVISIONAL (final signature at step 6.2) |
 | Order | the Developer, 2026-12-27: "All the design is good . lock And complete the watch list." (FE-D-34). One short spec for each feature group |
-| Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.1.html` (FE-D-35) counts first; then `watchlist_page_full.html`, `watchlist_add_form_full.html` |
+| Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.3.html` (FE-D-35) counts first; then `watchlist_page_full.html`, `watchlist_add_form_full.html` |
 | Contract | `getWatchDetail`, `updateBond`, `deleteWatchBond` — `contracts/openapi.yaml` |
 | Requirements | WL-D5, WL-F1, WL-F2, WL-F3, WL-F4 · DBC-22, DBC-24, DBC-32, DBC-43 |
 | Drafted by | AI (Claude, helper Builder 2) |
@@ -25,7 +25,7 @@ The owner reads everything about one saved bond, changes it, or removes it on pu
 | Criterion | What must be true |
 |---|---|
 | FEAT-026.AC-1 | Given a saved bond, when its details are asked for, then the entry and the stored facts come without a call to a website; a bond nobody fetched has empty facts. |
-| FEAT-026.AC-2 | Given a row, when Details or "See details" is tapped, then one page shows the signs, the facts with credit day, payouts and liquidity, where they come from, "Your plan" and what is COMING SOON; Hide amounts hides the plan's money but not the face value; a failed read offers Try again; Security shows the asset cover as the form does; Back goes to the same place in the ledger. |
+| FEAT-026.AC-2 | Given a row, when it or "See details" is tapped, then one page shows the signs, the facts with credit day, payouts and liquidity, where they come from, "Your plan" and what is COMING SOON, and Move to Portfolio as the very last (COMING SOON); under a fact with an own value that differs stands "You typed this. Website: ..." in orange (FE-D-43); Hide amounts hides the plan's money but not the face value; a failed read offers Try again; Security shows the asset cover as the form does; Back goes to the same place in the ledger. |
 | FEAT-026.XC-1 | Given 320 dp and letters at 200 percent, then nothing is cut. |
 | FEAT-034.AC-1 | Given the Details, when the three dots are tapped, then Remove stands in the sheet, in red, and nowhere else. |
 | FEAT-035.AC-1 | Given the sheet, then it holds the three actions above and no share; the share sign stands beside the ISIN. |

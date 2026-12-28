@@ -83,6 +83,14 @@ def holdings(conn: sqlite3.Connection) -> int:
     return int(conn.execute("SELECT count(*) FROM holding").fetchone()[0])
 
 
+def kept_sort(conn: sqlite3.Connection) -> str:
+    return str(conn.execute("SELECT watchlist_sort FROM app_settings").fetchone()[0])
+
+
+def keep_sort(conn: sqlite3.Connection, sort: str) -> None:
+    conn.execute("UPDATE app_settings SET watchlist_sort = ?1 WHERE watchlist_sort <> ?1", (sort,))
+
+
 def active(conn: sqlite3.Connection) -> list[Active]:
     rows = conn.execute(
         "SELECT v.bond_position_id, v.isin, v.issuer_company_id, v.normalised_name, f.company_name, v.broker_name,"

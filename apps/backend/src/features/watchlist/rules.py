@@ -2,7 +2,7 @@
 
 import datetime as dt
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal
 
 from backend.src.features.sync.grades import weakness
@@ -27,6 +27,7 @@ class Risk:
     agency: str | None = None
     name: str | None = None
     unrated: bool = False
+    no_end_date: bool = False
 
 
 def level_of(grade: str) -> Level:
@@ -35,12 +36,15 @@ def level_of(grade: str) -> Level:
     return "none" if step <= LAST_SAFE else "raised" if step <= LAST_RAISED else "high"
 
 
-def risk_of(website: BondFacts | None, own: OwnRating | None) -> Risk:
-    """The worse of the website's rating and the own one. One rule for every bond, whoever issues it."""
+def risk_of(website: BondFacts | None, own: OwnRating | None, no_end_date: bool = False) -> Risk:
+    """The worse of the website's rating and the own one; a bond without an end date is always a high risk (FE-D-44).
+
+    One rule for every bond, whoever issues it."""
     found = [website_risk(website)]
     if own:
         found.append(Risk("high", unrated=True) if own.grade is None else rated(own.grade, own.agency))
-    return max(found, key=lambda one: (LEVELS.index(one.level), weakness(one.grade)))
+    worst = max(found, key=lambda one: (LEVELS.index(one.level), weakness(one.grade)))
+    return replace(worst, level="high", no_end_date=True) if no_end_date else worst
 
 
 def website_risk(website: BondFacts | None) -> Risk:

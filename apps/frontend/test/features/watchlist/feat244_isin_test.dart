@@ -76,7 +76,7 @@ void main() {
     tall(tester);
     await openLedger(tester, list);
     expectLook(find.byType(ListView));
-    await tapOn(tester, find.text('Details').first);
+    await tapOn(tester, firstRow);
     expect(copy, findsOne);
     expectLook(find.byType(SingleChildScrollView));
     await tapOn(tester, dots);
@@ -119,7 +119,7 @@ void main() {
 
   testWidgets('FEAT244 AC3 TC4 a pasted ISIN does not remove', (tester) async {
     await openLedger(tester, list);
-    await tapOn(tester, find.text('Details').first);
+    await tapOn(tester, firstRow);
     await tapOn(tester, dots);
     await tapOn(tester, find.text('Remove from Watchlist'));
     await tester.enterText(isinToType, isin);

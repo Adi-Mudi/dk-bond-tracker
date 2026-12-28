@@ -15,17 +15,42 @@ class LedgerView {
     this.watching = 0,
     this.lowered = 0,
     this.next,
+    this.groups = const {},
+    this.group,
+    this.sort = LedgerSort.monthsLeft,
     this.alerts = const [],
     this.failed = false,
     this.loadingMore = false,
     this.undo,
   });
 
+  /// The view that belongs to one page of the engine.
+  LedgerView.of(
+    LedgerPage page, {
+    required this.rows,
+    required this.group,
+    this.alerts = const [],
+    this.undo,
+  }) : watching = page.watching,
+       lowered = page.lowered,
+       next = page.next,
+       groups = page.groups,
+       sort = page.sort,
+       failed = false,
+       loadingMore = false;
+
   /// Null until the list was read once.
   final List<WatchedBond>? rows;
   final int watching;
   final int lowered;
   final String? next;
+
+  /// How many bonds stand in each group.
+  final Map<BondTier, int> groups;
+
+  /// The chosen group; null shows all. Every start of the app begins with all.
+  final BondTier? group;
+  final LedgerSort sort;
   final List<RatingAlert> alerts;
   final bool failed;
   final bool loadingMore;
@@ -44,6 +69,9 @@ class LedgerView {
     watching: watching,
     lowered: lowered,
     next: next,
+    groups: groups,
+    group: group,
+    sort: sort,
     alerts: alerts ?? this.alerts,
     failed: failed ?? this.failed,
     loadingMore: loadingMore ?? this.loadingMore,
@@ -55,6 +83,9 @@ class LedgerController extends Notifier<LedgerView> {
   static const undoTime = Duration(seconds: 5);
 
   var _reading = 0;
+
+  /// What the owner chose since the start; null is the order the engine kept.
+  LedgerSort? _sort;
 
   /// Every dismissed alert with its own time for Undo, the newest last.
   final _waiting = <String, ({RatingAlert alert, Timer end})>{};
@@ -79,27 +110,49 @@ class LedgerController extends Notifier<LedgerView> {
   /// Reads as many rows as were on the screen; the old ones stay until then.
   Future<void> read() async {
     if (!ref.mounted) return;
-    final turn = ++_reading;
-    final shown = state.rows?.length ?? 0;
+    await _load(state.group, _sort, shown: state.rows?.length ?? 0);
+  }
+
+  /// Shows one group, or all of them.
+  Future<void> choose(BondTier? group) => _load(group, _sort);
+
+  /// The next start of the app has the same order.
+  Future<void> sortBy(LedgerSort sort) async {
+    _sort = sort;
+    await _load(state.group, sort);
     try {
-      var page = await _store.bonds();
+      await _store.keepSort(sort);
+    } on WatchlistFault {
+      // The list is sorted; only the next start does not know it.
+    }
+  }
+
+  Future<void> _load(
+    BondTier? wanted,
+    LedgerSort? sort, {
+    int shown = 0,
+  }) async {
+    final turn = ++_reading;
+    var group = wanted;
+    try {
+      var page = await _store.bonds(group: group, sort: sort);
+      if (group != null && (page.groups[group] ?? 0) == 0) {
+        group = null;
+        page = await _store.bonds(sort: sort);
+      }
       final rows = [...page.rows];
       while (page.next != null && rows.length < shown) {
-        page = await _store.bonds(after: page.next);
+        page = await _store.bonds(
+          after: page.next,
+          group: group,
+          sort: page.sort,
+        );
         rows.addAll(page.rows);
       }
       final alerts = await _store.alerts();
       if (!ref.mounted || turn != _reading) return;
       _open = alerts;
-      _show(
-        LedgerView(
-          rows: rows,
-          watching: page.watching,
-          lowered: page.lowered,
-          next: page.next,
-          undo: state.undo,
-        ),
-      );
+      _show(LedgerView.of(page, rows: rows, group: group, undo: state.undo));
     } on WatchlistFault {
       if (!ref.mounted || turn != _reading) return;
       state = state._with(failed: true, loadingMore: false);
@@ -123,13 +176,16 @@ class LedgerController extends Notifier<LedgerView> {
     final turn = _reading;
     state = state._with(loadingMore: true, failed: false);
     try {
-      final page = await _store.bonds(after: after);
+      final page = await _store.bonds(
+        after: after,
+        group: state.group,
+        sort: state.sort,
+      );
       if (!ref.mounted || turn != _reading) return;
-      state = LedgerView(
+      state = LedgerView.of(
+        page,
         rows: [...?state.rows, ...page.rows],
-        watching: page.watching,
-        lowered: page.lowered,
-        next: page.next,
+        group: state.group,
         alerts: state.alerts,
         undo: state.undo,
       );

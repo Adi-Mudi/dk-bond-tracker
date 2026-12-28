@@ -10,6 +10,7 @@ import 'package:app/features/watchlist/presentation/state/watchlist_view.dart';
 import 'package:app/features/watchlist/presentation/widgets/coming_soon.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_cards.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_empty.dart';
+import 'package:app/features/watchlist/presentation/widgets/ledger_order.dart';
 import 'package:app/features/watchlist/presentation/widgets/message_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/problem_strip.dart';
 import 'package:app/features/watchlist/presentation/widgets/share_sheet.dart';
@@ -104,6 +105,19 @@ class _LedgerState extends ConsumerState<Ledger> {
           alert,
           onDetails: () => place.details(alert.bondId),
           onDismiss: () => store.dismiss(alert),
+        ),
+      if (rows != null && view.watching > 0)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            GroupChips(
+              watching: view.watching,
+              groups: view.groups,
+              chosen: view.group,
+              onChoose: (group) => store.choose(group).ignore(),
+            ),
+            SortMenu(view.sort, onSort: (sort) => store.sortBy(sort).ignore()),
+          ],
         ),
       if (rows != null && rows.isEmpty)
         EmptyLedger(onAdd: () => place.show(WatchlistView.form)),

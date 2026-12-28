@@ -78,7 +78,7 @@ class Listed:
 
 
 class Phone:
-    """One database of version 3 and a clock; a Fetch gets its answers by website name."""
+    """One database of the newest version and a clock; a Fetch gets its answers by website name."""
 
     def __init__(self, folder, monkeypatch):
         file = folder / "bonds.db"

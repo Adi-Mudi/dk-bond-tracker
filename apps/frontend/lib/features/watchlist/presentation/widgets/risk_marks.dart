@@ -9,20 +9,34 @@ import 'package:app/features/watchlist/presentation/widgets/message_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/state_pill.dart';
 import 'package:app/l10n/app_localizations.dart';
 
+/// How a box stands out from the others.
+enum BoxMark {
+  danger(AppColor.error, AppColor.errorSoft, hasSign: true),
+  caution(AppColor.warning, AppColor.warningSoft, hasSign: true),
+
+  /// Orange without a sign: a line under the box says why.
+  notice(AppColor.warning, AppColor.warningSoft, hasSign: false);
+
+  const BoxMark(this.color, this.background, {required this.hasSign});
+
+  final Color color;
+  final Color background;
+  final bool hasSign;
+}
+
 extension RiskLook on RiskSign {
-  Color get color => high ? AppColor.error : AppColor.warning;
-  Color get background => high ? AppColor.errorSoft : AppColor.warningSoft;
+  BoxMark get mark => high ? BoxMark.danger : BoxMark.caution;
 }
 
 class RiskIcon extends StatelessWidget {
-  const RiskIcon(this.sign, {this.size = AppSize.iconSmall, super.key});
+  const RiskIcon(this.color, {this.size = AppSize.iconSmall, super.key});
 
-  final RiskSign sign;
+  final Color color;
   final double size;
 
   @override
   Widget build(BuildContext context) =>
-      Icon(Icons.warning_amber_rounded, size: size, color: sign.color);
+      Icon(Icons.warning_amber_rounded, size: size, color: color);
 }
 
 class RiskNote extends StatelessWidget {
@@ -38,9 +52,22 @@ class RiskNote extends StatelessWidget {
           padding: const EdgeInsets.only(top: AppSpace.xs),
           child: Text(
             text,
-            style: AppText.caption.copyWith(color: sign!.color),
+            style: AppText.caption.copyWith(color: sign!.mark.color),
           ),
         );
+}
+
+/// An orange line under a box.
+class CarefulNote extends StatelessWidget {
+  const CarefulNote(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: AppSpace.xs),
+    child: Text(text, style: AppText.caption.copyWith(color: AppColor.warning)),
+  );
 }
 
 class RiskSummary extends StatelessWidget {
@@ -60,6 +87,7 @@ class RiskSummary extends StatelessWidget {
         switch (sign) {
           RiskSign.ended => words.riskEnded,
           RiskSign.lowered => words.riskLowered,
+          RiskSign.noEndDate => words.noEndDate,
           RiskSign.lowCover => words.riskLowCover,
           RiskSign.unrated => words.unrated,
           RiskSign.lowRating => words.riskRating(risk.rating!),
@@ -67,7 +95,7 @@ class RiskSummary extends StatelessWidget {
           RiskSign.unsecured => words.unsecured,
           RiskSign.atMaturity => words.cycleAtMaturity,
           RiskSign.earlyEnd => words.earlyEnd,
-          RiskSign.paidLast => words.paidLast,
+          RiskSign.paidLast || RiskSign.paidLastPerpetual => words.paidLast,
         },
     ];
     final end = risk.end;
@@ -77,26 +105,29 @@ class RiskSummary extends StatelessWidget {
         const SizedBox(height: AppSpace.s),
         StatePill(
           words.riskSummary(signs.length, names.join(', ')),
-          color: worst.color,
-          background: worst.background,
-          mark: RiskIcon(worst),
+          color: worst.mark.color,
+          background: worst.mark.background,
+          mark: RiskIcon(worst.mark.color),
         ),
         if (end != null)
           MessageBox.rows(
             tone: MessageTone.danger,
             title: words.endedNote(dayWords(end)),
           ),
-        BuyerNotes(facts),
+        BuyerNotes(facts, noEndDate: risk.has(RiskSign.noEndDate)),
       ],
     );
   }
 }
 
-/// Two things a buyer must know; only when a website says so (FEAT-249).
+/// What a buyer must know before the numbers (FEAT-249, FE-D-44).
 class BuyerNotes extends StatelessWidget {
-  const BuyerNotes(this.facts, {super.key});
+  const BuyerNotes(this.facts, {required this.noEndDate, super.key});
 
   final BondFacts facts;
+
+  /// A website or the owner says that the bond never ends.
+  final bool noEndDate;
 
   @override
   Widget build(BuildContext context) {
@@ -104,6 +135,12 @@ class BuyerNotes extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (noEndDate)
+          MessageBox.rows(
+            tone: MessageTone.danger,
+            title: words.noEndDate,
+            rows: [words.noEndDateNote],
+          ),
         if (words.earlyEndText(facts.earlyEnd) case final text?)
           MessageBox.rows(
             tone: MessageTone.caution,
@@ -112,7 +149,9 @@ class BuyerNotes extends StatelessWidget {
           ),
         if (words.paidLastText(facts.paidLast) case final text?)
           MessageBox.rows(
-            tone: MessageTone.caution,
+            tone: facts.paidLast == PaidLast.perpetual
+                ? MessageTone.danger
+                : MessageTone.caution,
             title: words.paidLastTitle,
             rows: [text],
           ),
@@ -122,6 +161,16 @@ class BuyerNotes extends StatelessWidget {
 }
 
 extension BuyerWords on AppLocalizations {
+  /// Why the coupon is 0 or very low; null for every other bond.
+  String? couponText(BondFacts facts) => isZeroCoupon(facts)
+      ? switch (facts.maturityDate) {
+          final end? => zeroCouponNote(dayWords(end)),
+          null => zeroCouponNoteNoDate,
+        }
+      : isDeepDiscount(facts)
+      ? deepDiscountNote
+      : null;
+
   String? earlyEndText(EarlyEnd? early) => switch (early) {
     null => null,
     EarlyEnd(:final from?) => earlyEndFrom(dayWords(from)),

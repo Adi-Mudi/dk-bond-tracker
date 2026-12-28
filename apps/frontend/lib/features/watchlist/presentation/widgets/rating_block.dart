@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:app/core/theme/app_theme.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/usecases/bond_risk.dart';
 import 'package:app/features/watchlist/domain/usecases/needed_boxes.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_words.dart';
+import 'package:app/features/watchlist/presentation/widgets/message_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/rating_messages.dart';
 import 'package:app/features/watchlist/presentation/widgets/risk_marks.dart';
 import 'package:app/l10n/app_localizations.dart';
@@ -16,6 +16,7 @@ class RatingBlock extends StatelessWidget {
     required this.site,
     required this.words,
     this.own = false,
+    this.changed = false,
     this.siteLine,
     this.better = false,
     this.onEditRating,
@@ -31,6 +32,9 @@ class RatingBlock extends StatelessWidget {
   final BondFacts site;
   final AppLocalizations words;
   final bool own;
+
+  /// The own rating is not the one of the websites.
+  final bool changed;
   final Widget? siteLine;
 
   /// The own grade is better than the one of the websites.
@@ -44,6 +48,8 @@ class RatingBlock extends StatelessWidget {
 
   /// The boxes Save found empty.
   final Set<NeededBox> needed;
+
+  String get _siteGrade => site.rating ?? words.unrated;
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +66,7 @@ class RatingBlock extends StatelessWidget {
     final danger = facts != null && shownRatingInDanger(site);
     final ofSite = own ? ratingRisk(site) : null;
     final sign = risk ?? ofSite;
+    final changedMark = changed ? BoxMark.notice : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -70,7 +77,7 @@ class RatingBlock extends StatelessWidget {
             fetched: facts != null || empty,
             hint: empty ? words.choose : null,
             needed: needed.contains(NeededBox.rating),
-            risk: risk,
+            mark: risk?.mark ?? changedMark,
             alarm: danger,
             own: own,
             onEdit: onEditRating,
@@ -81,7 +88,7 @@ class RatingBlock extends StatelessWidget {
             fetched: facts != null || empty,
             hint: empty ? words.choose : null,
             needed: needed.contains(NeededBox.agency),
-            risk: markAgency ? risk : null,
+            mark: (markAgency ? risk?.mark : null) ?? changedMark,
             alarm: danger,
             own: own,
             onEdit: onEditAgency,
@@ -89,9 +96,10 @@ class RatingBlock extends StatelessWidget {
         ),
         ?siteLine,
         if (better)
-          Text(
-            words.betterRating(site.rating!),
-            style: AppText.caption.copyWith(color: AppColor.error),
+          MessageBox.rows(
+            tone: MessageTone.caution,
+            title: words.betterRating(facts!.rating!, _siteGrade),
+            rows: [words.betterRatingHelp(_siteGrade)],
           ),
         RiskNote(sign, switch (sign) {
           RiskSign.unrated => words.unratedNote,

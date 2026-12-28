@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude); the look and the movement were chosen by the Developer step by step |
 | Outline approval | the Developer, 2026-12-25 (final design 6 locked; specification asked for the same day) |
 | Reviewer | pending |
-| Content hash | caefb85fc18f1c557269d16bec40efa23ff4c11a8fccf52df188f35726372e09 |
+| Content hash | 4a856dd983233e83cf7b5851f8c5dbb17b56a73d0a9cf9d944818d1e12c1c6f5 |
 
 ## 1. Goal and non-goals
 
@@ -133,7 +133,7 @@ No rule of the core data rules (DBC) is decided in the bar: it only draws. The p
 
 | Table (this feature's CRUD) | Other operations that read or write it |
 |---|---|
-| `app_settings` R | `autoFetchConsent`, `autoFetchSync`, `checkExtraLock`, `createBackup`, `disconnectDrive`, `disconnectGmail`, `dismissAlert`, `getAbout`, `getAlerts`, `getBond`, `getGoals`, `getPrefs`, `listBackups`, `oauthCallback`, `removeExtraLock`, `restoreBackup`, `setExtraLock`, `startDriveConnect`, `startGmailConnect`, `testEmailAlert`, `triggerSync`, `updatePrefs` |
+| `app_settings` R | `autoFetchConsent`, `autoFetchSync`, `checkExtraLock`, `createBackup`, `disconnectDrive`, `disconnectGmail`, `dismissAlert`, `getAbout`, `getAlerts`, `getBond`, `getBonds`, `getGoals`, `getPrefs`, `listBackups`, `oauthCallback`, `removeExtraLock`, `restoreBackup`, `setExtraLock`, `setWatchSort`, `startDriveConnect`, `startGmailConnect`, `testEmailAlert`, `triggerSync`, `updatePrefs` |
 | `alert` R | `clearAlerts`, `dismissAlert`, `getAbout`, `getAlert`, `getAlerts`, `getBond`, `getBonds`, `getGoals`, `getPrefs`, `markAllAlertsRead`, `triggerSync`, `updatePrefs` |
 | `fetch_run` R | `createBond`, `getAbout`, `getAlerts`, `getBond`, `getBondDetail`, `getBondFacts`, `getGoals`, `getSyncState`, `lookupIsin`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync` |
 

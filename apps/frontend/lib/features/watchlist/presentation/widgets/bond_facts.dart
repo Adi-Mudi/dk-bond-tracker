@@ -7,6 +7,7 @@ import 'package:app/core/widgets/app_card.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/entities/own_values.dart';
 import 'package:app/features/watchlist/domain/usecases/bond_risk.dart';
+import 'package:app/features/watchlist/domain/usecases/changed_values.dart';
 import 'package:app/features/watchlist/domain/usecases/own_risk.dart';
 import 'package:app/features/watchlist/presentation/state/own_values.dart';
 import 'package:app/features/watchlist/presentation/state/typed_fields.dart';
@@ -33,7 +34,7 @@ String? factText(AppLocalizations words, Fact fact, BondFacts facts) =>
       Fact.rating =>
         facts.rating ?? ((facts.unrated ?? false) ? words.unrated : null),
       Fact.coupon => switch (facts.couponPercent) {
-        final rate? => percent(rate),
+        final rate? => rate == 0 ? words.noCoupon : percent(rate),
         null => null,
       },
       Fact.faceValue => switch (facts.faceValueMinor) {
@@ -57,6 +58,15 @@ String? factText(AppLocalizations words, Fact fact, BondFacts facts) =>
         null => null,
       },
     };
+
+/// What the websites say, with the agency beside a rating.
+String? siteText(AppLocalizations words, Fact fact, BondFacts site) {
+  final text = factText(words, fact, site);
+  final agency = fact == Fact.rating && site.rating != null
+      ? site.agency
+      : null;
+  return agency == null ? text : '$text ${words.agencyName(agency)}';
+}
 
 /// The boxes with the facts of the websites; each can hold an own value.
 class BondFactsView extends ConsumerWidget {
@@ -137,7 +147,7 @@ class _Boxes extends StatelessWidget {
 
   String _startText(Fact fact) => switch (fact) {
     Fact.coupon => switch (counted.couponPercent) {
-      final rate? => percent(rate),
+      final rate? => rate == 0 ? '0' : percent(rate),
       null => '',
     },
     Fact.faceValue => switch (counted.faceValueMinor) {
@@ -152,6 +162,7 @@ class _Boxes extends StatelessWidget {
     BuildContext context,
     Fact fact, {
     RiskSign? risk,
+    bool careful = false,
     bool alarm = false,
     bool fill = false,
   }) {
@@ -176,7 +187,9 @@ class _Boxes extends StatelessWidget {
       fetched: known || editable || closed,
       hint: editable ? _hint(fact) : null,
       needed: needed.any((box) => box.fact == fact) && !closed,
-      risk: risk,
+      mark:
+          risk?.mark ??
+          (careful || isChanged(fact, site, own) ? BoxMark.notice : null),
       alarm: alarm,
       fill: fill,
       own: own.has(fact) && !closed,
@@ -211,24 +224,17 @@ class _Boxes extends StatelessWidget {
     }
     if (!own.has(fact) || closed) return null;
     return WebsiteLine(
-      _siteText(fact),
+      siteText(words, fact, site),
       label: words.factName(factLabels[fact]!)!,
       onUse: () => store.put(fact, null),
     );
-  }
-
-  String? _siteText(Fact fact) {
-    final text = factText(words, fact, site);
-    final agency = fact == Fact.rating && site.rating != null
-        ? site.agency
-        : null;
-    return agency == null ? text : '$text ${words.agencyName(agency)}';
   }
 
   @override
   Widget build(BuildContext context) {
     final maturity = counted.maturityDate;
     final payout = payoutRisk(counted) ?? payoutRisk(site);
+    final couponText = words.couponText(counted);
     const gap = SizedBox(height: AppSpace.s);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -260,12 +266,19 @@ class _Boxes extends StatelessWidget {
               coupon: _box(
                 context,
                 Fact.coupon,
+                careful: couponText != null,
                 // "Needed" under Expected Yield alone must not stretch Coupon.
                 fill:
                     needed.contains(NeededBox.coupon) ||
                     !needed.contains(NeededBox.expectedYield),
               ),
-              couponNote: _note(Fact.coupon),
+              couponNote: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ?_note(Fact.coupon),
+                  if (couponText != null) CarefulNote(couponText),
+                ],
+              ),
               expectedYield: typed.expectedYield,
               needed: needed.contains(NeededBox.expectedYield),
             ),
@@ -276,12 +289,14 @@ class _Boxes extends StatelessWidget {
               firstNote: _note(Fact.faceValue),
               secondNote: _note(Fact.payoutCycle),
             ),
-            RiskNote(
-              payout,
-              maturity == null
-                  ? words.atMaturityNoteNoDate
-                  : words.atMaturityNote(dayWords(maturity)),
-            ),
+            // Without a coupon the line under Coupon says it already.
+            if (!isZeroCoupon(counted))
+              RiskNote(
+                payout,
+                maturity == null
+                    ? words.atMaturityNoteNoDate
+                    : words.atMaturityNote(dayWords(maturity)),
+              ),
             if (known || editable) LivePayoutBox(counted),
           ],
         ),
@@ -297,7 +312,12 @@ class _Boxes extends StatelessWidget {
             ),
             gap,
             FactPair(
-              _box(context, Fact.maturityDate, alarm: hasEnded(counted, today)),
+              _box(
+                context,
+                Fact.maturityDate,
+                risk: counted.noEndDate ? RiskSign.noEndDate : null,
+                alarm: hasEnded(counted, today),
+              ),
               _box(context, Fact.creditDay),
               firstNote: _note(Fact.maturityDate),
               secondNote: _note(Fact.creditDay),
@@ -310,6 +330,7 @@ class _Boxes extends StatelessWidget {
               hint: editable ? words.choose : null,
               needed: needed.contains(NeededBox.secured),
               own: own.has(Fact.secured),
+              changed: isChanged(Fact.secured, site, own),
               note: _note(Fact.secured),
               unprotected: risk.has(RiskSign.unsecured),
               onEdit: editable
@@ -346,6 +367,7 @@ class _Ratings extends StatelessWidget {
       boxes.known || typed ? boxes.counted : null,
       site: site,
       own: typed,
+      changed: isChanged(Fact.rating, site, own),
       siteLine: boxes._note(Fact.rating),
       better: ownRatingIsBetter(site, own),
       empty: boxes.editable && !boxes.known,

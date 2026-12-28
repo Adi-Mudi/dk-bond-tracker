@@ -690,6 +690,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noEndDate => 'No end date';
 
   @override
+  String get noEndDateNote =>
+      'This bond never ends. You get your money back only if the company pays it back early, or if you sell it.';
+
+  @override
   String endedNote(String date) {
     return 'This bond already ended on $date. You cannot buy it any more.';
   }
@@ -729,6 +733,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get atMaturityNoteNoDate =>
       'All interest comes when the bond ends. No early warning.';
+
+  @override
+  String get noCoupon => 'No coupon';
+
+  @override
+  String zeroCouponNote(String date) {
+    return 'Zero coupon bond: no interest on the way. All your money comes on $date.';
+  }
+
+  @override
+  String get zeroCouponNoteNoDate =>
+      'Zero coupon bond: no interest on the way. All your money comes when the bond ends.';
+
+  @override
+  String get deepDiscountNote =>
+      'Deep discount bond: it pays little interest and is sold far below its face value.';
 
   @override
   String nextInterest(String date) {
@@ -839,12 +859,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yourValue => 'your value';
 
   @override
-  String get fromWebsite => 'from the website';
+  String youChanged(String value) {
+    return 'You changed this. Website: $value';
+  }
 
   @override
-  String websiteSays(String value) {
-    return 'Website: $value';
+  String typedWebsite(String value) {
+    return 'You typed this. Website: $value';
   }
+
+  @override
+  String youChangedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You changed $count details',
+      one: 'You changed 1 detail',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String changedOne(String name) {
+    return '$name does not match the website. Check it, or save as it is.';
+  }
+
+  @override
+  String changedMany(String names, String last) {
+    return '$names and $last do not match the website. Check them, or save as they are.';
+  }
+
+  @override
+  String get fromWebsite => 'from the website';
 
   @override
   String get websiteNothing => 'Website: nothing found';
@@ -858,8 +904,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String betterRating(String rating) {
-    return 'You typed a better rating. The app still warns you by the website rating: $rating.';
+  String betterRating(String own, String website) {
+    return 'Your rating $own is better than the website: $website';
+  }
+
+  @override
+  String betterRatingHelp(String website) {
+    return 'To keep you safe, the app uses $website for its warnings.';
   }
 
   @override
@@ -1053,6 +1104,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tierMatured => 'Ended';
 
   @override
+  String get groupAll => 'All';
+
+  @override
+  String groupSpoken(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bonds',
+      one: '1 bond',
+    );
+    return '$name, $_temp0';
+  }
+
+  @override
+  String get sortedBy => 'Sorted by';
+
+  @override
+  String get sortMonths => 'Months left';
+
+  @override
+  String get sortMonthsHelp => 'Fewest first, then higher yield';
+
+  @override
+  String get sortYieldHelp => 'Highest first, then fewer months';
+
+  @override
+  String get sortCompany => 'Company name';
+
+  @override
+  String get sortCompanyHelp => 'A to Z';
+
+  @override
   String brokers(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1077,9 +1160,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noBroker => 'No broker';
-
-  @override
-  String get details => 'Details';
 
   @override
   String detailsOf(String isin, String broker) {
@@ -1276,6 +1356,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onePaymentAtEnd => '1 interest payment, at the end';
+
+  @override
+  String get onePayment => '1 payment, at the end';
 
   @override
   String endedPayout(String date) {

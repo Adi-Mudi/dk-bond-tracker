@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-layer-contract-v1",
  "kind": "layer_contract",
  "title": "DK Bond Tracker — Level 2: Internal Layer Contract",
- "version": "1.2.6-dev.1+watchlist-page",
+ "version": "1.2.6-dev.2+watchlist-page",
  "status": "frozen — SIGNED 2026-12-13",
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
@@ -264,7 +264,7 @@
      "design/backend/service-layer-plan.json"
     ],
     "middleware_errors": "400 / 413 / 415 schema and size checks, 401 nonce guard, 429 rate group, 500 central handler — raised before or around the service, never by it",
-    "count": 66,
+    "count": 67,
     "methods": [
      {
       "service": "DashboardService",
@@ -297,7 +297,7 @@
        "CursorParam",
        "limit (query)"
       ],
-      "output": "200 inline object (items, nextCursor, counts)",
+      "output": "200 inline object (items, nextCursor, sort, counts)",
       "errors_raised": [
        "none (the service raises nothing; the edge answers 400, 429, 500, 401)"
       ],
@@ -513,6 +513,23 @@
       "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
       "side_effects": [
        "none (read only)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "WatchlistService",
+      "method": "set_watch_sort",
+      "door": "POST /watch/sort (setWatchSort)",
+      "inputs": [
+       "body inline object (sort)"
+      ],
+      "output": "204 (no body)",
+      "errors_raised": [
+       "RuleViolated → 422 validationError"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: app_settings.watchlist_sort only (query R37 app_settings.keep_watchlist_sort; the trigger raises the row version of the settings)"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },

@@ -2,7 +2,7 @@
   "id": "backend_service_layer_plan",
   "kind": "backend_design_service_plan",
   "title": "Service layer plan — functions, own tables, projections, called services and gateways per service",
-  "version": "2.3.0+watch-detail",
+  "version": "2.4.0+the-order-of-the-watchlist",
   "status": "draft",
   "stage": 1,
   "generated_by": "tools/be-design/gen_plans.py",
@@ -10,7 +10,7 @@
     "contracts/openapi.yaml v0.7.0",
     "design/db/coverage/crud-matrix.csv",
     "docs/planning/feature-inventory.html",
-    "design/backend/layers/layers.json 2.2.3+older-facts-named"
+    "design/backend/layers/layers.json 2.3.0+owner-of-the-trading-days-and-the-order"
   ],
   "rules": [
     "A service is the only place for business rules; it never builds SQL and never opens a network connection itself.",
@@ -68,9 +68,11 @@
         "get_watch_detail",
         "get_watch_months",
         "get_liquidity",
+        "set_watch_sort",
         "refresh_watchlist"
       ],
       "owns_tables": {
+        "app_settings": "RU",
         "watchlist_entry": "CRUD"
       },
       "reads_by_projection": [
@@ -82,6 +84,8 @@
         "holding",
         "instrument_change",
         "issuer_company",
+        "market_day",
+        "market_trade",
         "monthly_payment",
         "source_snapshot"
       ],
@@ -95,7 +99,9 @@
         "fetch_run": "SyncService (C)",
         "source_snapshot": "SyncService (CD)",
         "change_log": "shared audit recorder",
-        "instrument_change": "SyncService (CD)"
+        "instrument_change": "SyncService (CD)",
+        "market_day": "SyncService (CUD)",
+        "market_trade": "SyncService (CD)"
       },
       "calls_services": [
         "SyncService",
@@ -283,7 +289,9 @@
         "instrument_rating": "via other features or jobs",
         "fetch_run": "CR",
         "source_snapshot": "C",
-        "instrument_change": "C"
+        "instrument_change": "C",
+        "market_day": "via other features or jobs",
+        "market_trade": "via other features or jobs"
       },
       "reads_by_projection": [],
       "writes_via_service": {},

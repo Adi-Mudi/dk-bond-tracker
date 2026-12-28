@@ -24,6 +24,17 @@ extension FactWords on AppLocalizations {
       if (boxes.contains(box)) boxName(box),
   ].join(', ');
 
+  /// "Rating, Rating Agency and Coupon do not match the website. …"
+  String changedNames(Set<NeededBox> boxes) {
+    final names = [
+      for (final box in NeededBox.values)
+        if (boxes.contains(box)) boxName(box),
+    ];
+    if (names.length == 1) return changedOne(names.single);
+    final first = names.sublist(0, names.length - 1).join(', ');
+    return changedMany(first, names.last);
+  }
+
   /// The label of the box that shows a fact.
   String? factName(String fact) => switch (fact) {
     'company' => factCompany,

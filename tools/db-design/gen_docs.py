@@ -360,7 +360,7 @@ FIELDS = {
    "nextInterestDate": ("not-stored", "worked out for this one answer; the saved schedule comes from payout_cycle, credit_day and maturity_on", "FEAT-009"),
    "nextInterestEstimated": ("not-stored", "tells how sure nextInterestDate of this one answer is", "FEAT-009"),
    "payoutPlan": ("derived", "engine: the fields of payout-plan", "FEAT-247"), "liquidity": ("derived", "engine: the fields of liquidity", "FEAT-248"),
-   "earlyEnd": ("stored", f"{BI}.has_early_end", "with the first day to come of call_days (CR-044)"), "paidLast": ("stored", f"{BI}.payment_rank", "only subordinated and perpetual (CR-044)"),
+   "earlyEnd": ("stored", f"{BI}.has_early_end", "with the first day to come of call_days (CR-044)"), "paidLast": ("stored", f"{BI}.payment_rank", "only subordinated and perpetual (CR-044)"), "deepDiscount": ("stored", f"{BI}.is_deep_discount", "only when a website itself says so (CR-045)"),
    "factDays": ("stored", f"{BI}.field_days", "FEAT-250"),
    "factSources": ("not-stored", "the website that gave each fact of this one answer; saving the bond writes field_sources", "FEAT-009"),
    "fetchedAt": ("not-stored", "the time of this one answer; saving the bond writes last_fetched_at", "FEAT-009")},

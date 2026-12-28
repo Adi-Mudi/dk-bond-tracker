@@ -2,7 +2,7 @@
  "id": "backend_layers",
  "kind": "backend_design_layers",
  "title": "Backend Stage 1 — Layers: pass 1 outline record",
- "version": "2.2.3+older-facts-named",
+ "version": "2.3.0+owner-of-the-trading-days-and-the-order",
  "status": "draft — pass 1 outline, audited; waiting for the Developer's pass 1 lock signature",
  "stage": 1,
  "pass": 1,
@@ -113,7 +113,9 @@
     "instrument_rating",
     "fetch_run",
     "source_snapshot",
-    "instrument_change"
+    "instrument_change",
+    "market_day",
+    "market_trade"
    ],
    "owns_outside_systems": [
     "17 Data Sources (one source gateway each) — DS-01..06"
@@ -159,7 +161,7 @@
    "feature": "settings",
    "contract_tag": "settings",
    "owns_tables": [
-    "app_settings — all columns except the Google connection and backup columns"
+    "app_settings — all columns except the Google connection and backup columns and the order of the Watchlist"
    ],
    "owns_outside_systems": [],
    "calls_services": [
@@ -239,7 +241,8 @@
    "feature": "watchlist",
    "contract_tag": "watchlist",
    "owns_tables": [
-    "watchlist_entry"
+    "watchlist_entry",
+    "app_settings — the order of the Watchlist only (watchlist_sort)"
    ],
    "owns_outside_systems": [],
    "calls_services": [
@@ -278,7 +281,7 @@
    "note": "holds the Job scheduler door: midnight Job Run, watchlist expiry, alert rules, update check, feedback retry, first start"
   }
  ],
- "table_owner_rule": "18 tables: 16 have exactly one owning feature; app_settings is one singleton row split by column group (Google connection columns → oauth, all other columns → settings); change_log is written only by the shared audit recorder (cross-cutting, no feature owner). Only the owner's repository writes a table; another feature changes it only by calling the owner's service, and reads it only through named SELECT-only projections in its own repository (never by importing the owner's repository). Checked by tools/be-design/gen_plans.py: every write in the contract reaches its owner through the allowed calls (ownership problems 0; the generator fails otherwise).",
+ "table_owner_rule": "20 tables: 18 have exactly one owning feature; app_settings is one singleton row split by column group (Google connection columns → oauth, backup columns → backup, watchlist_sort → watchlist, all other columns → settings); change_log is written only by the shared audit recorder (cross-cutting, no feature owner). Only the owner's repository writes a table; another feature changes it only by calling the owner's service, and reads it only through named SELECT-only projections in its own repository (never by importing the owner's repository). Checked by tools/be-design/gen_plans.py: every write in the contract reaches its owner through the allowed calls (ownership problems 0; the generator fails otherwise).",
  "transaction_rule_outline": "The first service called by the door owns the unit of work; services it calls join that transaction and never commit on their own (detail in pass 2, checkpoint 4.18).",
  "shared_kernel": {
   "path": "apps/backend/src/shared/",
@@ -393,6 +396,11 @@
    "date": "2026-12-20",
    "version": "2.2.0",
    "note": "feature backup added (CR-BE-L-08, contract CR-API-13): level 1, calls oauth, owns the backup columns of app_settings and the Google Drive gateway"
+  },
+  {
+   "date": "2026-12-28",
+   "version": "2.3.0",
+   "note": "CR-045: watchlist owns the column watchlist_sort of app_settings; sync is named as the owner of market_day and market_trade (in the code since CR-044)"
   }
  ],
  "generated_from_this_record": [

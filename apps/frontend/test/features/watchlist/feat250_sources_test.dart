@@ -16,6 +16,7 @@ import 'feat009_large_letters_test.dart' show loadFonts;
 import 'feat022_ledger_test.dart' show fourBonds, openLedger;
 import 'feat022_watchlist_store_test.dart' show bond, reply;
 import 'feat242_own_values_test.dart' show tapOn;
+import 'watchlist_fake.dart';
 
 final day = DateTime.utc(2026, 12, 27);
 final site = BondFacts(
@@ -44,7 +45,7 @@ final site = BondFacts(
 );
 
 void main() {
-  Future<void> open(WidgetTester tester, {String by = 'Details'}) async {
+  Future<void> open(WidgetTester tester, {Finder? by}) async {
     final list = fourBonds()
       ..stored = {
         'b1': SavedBond(
@@ -56,7 +57,7 @@ void main() {
         ),
       };
     await openLedger(tester, list);
-    await tapOn(tester, find.text(by).first);
+    await tapOn(tester, by ?? firstRow);
   }
 
   final more = find.descendant(
@@ -96,7 +97,7 @@ void main() {
         ),
       };
     await openLedger(tester, list);
-    await tapOn(tester, find.text('Details').first);
+    await tapOn(tester, firstRow);
     expect(find.text('Where the facts come from'), findsNothing);
   });
 
@@ -163,7 +164,7 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.view.reset);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await open(tester, by: 'See details');
+      await open(tester, by: find.text('See details'));
       await tapOn(tester, more);
       expect(tester.takeException(), isNull);
     });

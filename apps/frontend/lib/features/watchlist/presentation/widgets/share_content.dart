@@ -19,8 +19,15 @@ const appAddress = 'github.com/Adi-Mudi/dk-bond-tracker/releases/latest';
 typedef SharedRisk = ({String title, List<String> rows, bool high});
 
 /// [note] stands in brackets in the text and in a row of its own in the
-/// picture; [typed] marks a value of the owner.
-typedef SharedFact = ({String name, String value, String? note, bool typed});
+/// picture; [typed] marks a value of the owner; [careful] says in orange why
+/// the value is unusual.
+typedef SharedFact = ({
+  String name,
+  String value,
+  String? note,
+  bool typed,
+  String? careful,
+});
 
 /// What another person gets (FEAT-245). The amounts, the quantity and the
 /// Source Note are not read here at all, and the liquidity stays out (FE-D-36).
@@ -50,6 +57,7 @@ class ShareContent {
             value: words.percentValue(percent(bond.input.expectedYield!)),
             note: null,
             typed: false,
+            careful: null,
           ),
       ],
       brokers: named,
@@ -104,6 +112,11 @@ class ShareContent {
               rows: [words.endedNote(dayWords(risk.end!))],
               high: true,
             ),
+            RiskSign.noEndDate => (
+              title: words.noEndDate,
+              rows: [words.noEndDateNote],
+              high: true,
+            ),
             RiskSign.unrated => (
               title: words.unrated,
               rows: [words.unratedNote],
@@ -132,9 +145,11 @@ class ShareContent {
             RiskSign.atMaturity => (
               title: words.cycleAtMaturity,
               rows: [
-                end == null
-                    ? words.atMaturityNoteNoDate
-                    : words.atMaturityNote(dayWords(end)),
+                // Without a coupon the line of the coupon says it.
+                if (!isZeroCoupon(facts))
+                  end == null
+                      ? words.atMaturityNoteNoDate
+                      : words.atMaturityNote(dayWords(end)),
               ],
               high: false,
             ),
@@ -143,10 +158,10 @@ class ShareContent {
               rows: [?words.earlyEndText(facts.earlyEnd)],
               high: false,
             ),
-            RiskSign.paidLast => (
+            RiskSign.paidLast || RiskSign.paidLastPerpetual => (
               title: words.paidLastTitle,
               rows: [?words.paidLastText(facts.paidLast)],
-              high: false,
+              high: sign.high,
             ),
           },
     ];
@@ -183,11 +198,23 @@ class ShareContent {
     OwnValues own,
     SavedBond bond,
   ) {
-    SharedFact? fact(String name, Fact fact, {String? value, String? note}) {
+    SharedFact? fact(
+      String name,
+      Fact fact, {
+      String? value,
+      String? note,
+      String? careful,
+    }) {
       final text = value ?? factText(words, fact, facts);
       return text == null
           ? null
-          : (name: name, value: text, note: note, typed: own.has(fact));
+          : (
+              name: name,
+              value: text,
+              note: note,
+              typed: own.has(fact),
+              careful: careful,
+            );
     }
 
     final coupon = facts.couponPercent;
@@ -208,7 +235,10 @@ class ShareContent {
       ?fact(
         words.coupon,
         Fact.coupon,
-        value: coupon == null ? null : words.percentValue(percent(coupon)),
+        value: coupon == null || coupon == 0
+            ? null
+            : words.percentValue(percent(coupon)),
+        careful: words.couponText(facts),
       ),
       ?fact(words.faceValue, Fact.faceValue),
       ?fact(words.factPayoutCycle, Fact.payoutCycle),
@@ -243,6 +273,7 @@ class ShareContent {
         '${fact.name}: ${fact.value}',
         if (fact.note case final note?) '($note)',
         if (fact.typed) '(${words.typedBySender})',
+        if (fact.careful case final why?) '⚠ $why',
       ].join(' '),
     if (brokers.isNotEmpty) ...[
       '',

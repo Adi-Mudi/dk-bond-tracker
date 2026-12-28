@@ -55,7 +55,7 @@ void main() {
         'Ends today',
         AppColor.warning,
       ),
-      (const PayoutPlan(noEndDate: true), 'No end date', AppColor.months),
+      (const PayoutPlan(noEndDate: true), 'No end date', AppColor.error),
     ]) {
       await show(tester, MonthsTag(plan));
       expect(tag(tester, text), color, reason: text);
@@ -209,7 +209,7 @@ void main() {
       ),
       findsOne,
     );
-    await tapOn(tester, find.text('Details'));
+    await tapOn(tester, firstRow);
     expect(find.text('39 months left'), findsOne);
     expect(find.textContaining('1 interest payment, at the end'), findsOne);
   });

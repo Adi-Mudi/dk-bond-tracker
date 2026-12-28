@@ -36,17 +36,46 @@ class WatchlistStore implements WatchlistRepository {
   }
 
   @override
-  Future<LedgerPage> bonds({String? after}) => _read(() async {
+  Future<void> keepSort(LedgerSort sort) => _read(
+    () => _api.setWatchSort(
+      body: SetWatchSortRequest(sort: WatchSort.parse(sort.name)),
+    ),
+  );
+
+  @override
+  Future<LedgerPage> bonds({
+    String? after,
+    BondTier? group,
+    LedgerSort? sort,
+  }) => _read(() async {
     final page = (await _api.getBonds(
       view: WatchState.watching,
+      status: switch (group) {
+        BondTier.danger => BondStatus.danger,
+        BondTier.maturing => BondStatus.maturing,
+        BondTier.watching => BondStatus.onGoing,
+        BondTier.matured => BondStatus.matured,
+        null => null,
+      },
+      sort: sort == null ? null : WatchSort.parse(sort.name),
       cursor: after,
       limit: pageSize,
     )).value;
+    final counts = page.counts;
     return LedgerPage(
       rows: [for (final bond in page.items) _row(bond)],
-      watching: page.counts.watching,
-      lowered: page.counts.ratingLowered,
+      watching: counts.watching,
+      lowered: counts.ratingLowered,
       next: page.nextCursor,
+      groups: {
+        BondTier.danger: counts.danger,
+        BondTier.maturing: counts.maturing,
+        BondTier.watching: counts.onGoing,
+        BondTier.matured: counts.matured,
+      },
+      sort:
+          LedgerSort.values.asNameMap()[page.sort.wire] ??
+          LedgerSort.monthsLeft,
     );
   });
 
@@ -225,6 +254,7 @@ class WatchlistStore implements WatchlistRepository {
           null => null,
         },
         unrated: refusal.unrated ?? false,
+        noEndDate: refusal.noEndDate ?? false,
       )),
       ProblemRefusalReason.detailsMissing => DetailsMissing(
         boxesOf(refusal.missing),

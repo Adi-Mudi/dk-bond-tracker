@@ -95,6 +95,7 @@ WRITES = {
     'updateGoal': 'goal only', 'archiveGoal': 'goal only (archived flag)',
     'dismissAlert': 'alert (dismissed)', 'markAllAlertsRead': 'alert read watermark (rows kept)', 'clearAlerts': 'alert cleared-through watermark (rows kept)',
     'updatePrefs': 'app_settings (settings column group)',
+    'setWatchSort': 'app_settings.watchlist_sort only (query R37 app_settings.keep_watchlist_sort; the trigger raises the row version of the settings)',
     'autoFetchConsent': 'app_settings consent answer (query R21 app_settings.update_versioned); auto-fetch itself stays off in version 1 (DBC-12, COMING SOON)',
     'dismissUpdate': 'update_check (Later / Remind me tomorrow) — the update query is missing in query-index-map (hand-off HO-CT-06)',
     'oauthCallback': 'app_settings Google connection columns (the stored grant) — a GET with a side effect on purpose (catalog EX-13)',

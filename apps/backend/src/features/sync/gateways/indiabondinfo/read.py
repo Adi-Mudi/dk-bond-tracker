@@ -7,7 +7,7 @@ from backend.src.features.sync.cover import cover_kind, cover_percent, cover_tex
 from backend.src.features.sync.gateways.config import SourceConfig
 from backend.src.features.sync.gateways.engine import Pages, cell, issuer_type, optional, pick, rows
 from backend.src.features.sync.gateways.rating_rows import Row, Said, Split, as_earlier, rating_row, split_ended
-from backend.src.features.sync.money_risks import may_end_early, rank
+from backend.src.features.sync.money_risks import deep_discount, may_end_early, rank
 from backend.src.features.sync.rules import (
     PayoutCycle,
     Rating,
@@ -154,6 +154,7 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts:
         no_end_date=perpetual or endless(pick(pages, config, "maturity_on")),
         listing_status=listing_status,
         **read_risks(pages, config),
+        deep_discount=deep_discount(description),
         ratings=ratings,
         ended_ratings=ended_ratings,
         earlier_ratings=read_earlier(pages, config),

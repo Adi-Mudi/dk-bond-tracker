@@ -2,7 +2,7 @@
   "id": "backend_feature_folder_map",
   "kind": "backend_design_feature_folders",
   "title": "Feature-folder map — one folder per feature, three layers inside",
-  "version": "2.3.0+watch-detail",
+  "version": "2.4.0+the-order-of-the-watchlist",
   "status": "draft",
   "stage": 1,
   "generated_by": "tools/be-design/gen_plans.py",
@@ -10,7 +10,7 @@
     "contracts/openapi.yaml v0.7.0",
     "design/db/coverage/crud-matrix.csv",
     "docs/planning/feature-inventory.html",
-    "design/backend/layers/layers.json 2.2.3+older-facts-named"
+    "design/backend/layers/layers.json 2.3.0+owner-of-the-trading-days-and-the-order"
   ],
   "layout": {
     "feature_folder": "apps/backend/src/features/<feature>/",
@@ -44,8 +44,8 @@
     {
       "folder": "apps/backend/src/features/watchlist/",
       "contract_tag": "watchlist",
-      "api_calls": 13,
-      "page_features": 46,
+      "api_calls": 14,
+      "page_features": 53,
       "page": "Watchlist",
       "files": [
         "controller.py",
@@ -53,6 +53,7 @@
         "repository.py"
       ],
       "owns_tables": {
+        "app_settings": "RU",
         "watchlist_entry": "CRUD"
       }
     },
@@ -166,7 +167,9 @@
         "instrument_rating": "via other features or jobs",
         "fetch_run": "CR",
         "source_snapshot": "C",
-        "instrument_change": "C"
+        "instrument_change": "C",
+        "market_day": "via other features or jobs",
+        "market_trade": "via other features or jobs"
       }
     },
     {
@@ -259,9 +262,9 @@
     "note": "App shell, Essentials and App frame features are front-end; their backend needs are covered by the shared middleware, sync and health. sync, oauth, feedback, backup and maintenance have no page of their own."
   },
   "totals": {
-    "features_on_list": 230,
-    "api_calls": 60,
-    "tables": 18,
+    "features_on_list": 237,
+    "api_calls": 61,
+    "tables": 20,
     "feature_folders": 13
   }
 }

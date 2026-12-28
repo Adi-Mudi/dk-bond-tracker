@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; OpenCode, Kimi and AGY review |
 | Outline approval | PROVISIONAL — Claude for the Developer (delegation of 2026-12-17), 2026-12-22; the Developer signs at the end |
 | Reviewer | pending — OpenCode, Kimi and AGY (independent auditors, not the author), step 7 audit |
-| Content hash | 6dcb1b62541be188c02a8c7ddd42b80a118132ddc9350a6cba3b9fb88d5c7639 |
+| Content hash | e28ef4bff72dbd660575537e75ed3ade018e04bd75cf6eb54098b14076a902a4 |
 
 ## 1. Goal and non-goals
 
@@ -164,16 +164,16 @@ The rules live once in the global catalog (`design/db/coverage/business-rules.cs
 | Table (this feature's CRUD) | Other operations that read or write it |
 |---|---|
 | `data_source` C | `createBond`, `lookupIsin`, `searchEntities` |
-| `app_settings` C | `autoFetchConsent`, `autoFetchSync`, `checkExtraLock`, `createBackup`, `disconnectDrive`, `disconnectGmail`, `dismissAlert`, `getAbout`, `getAlerts`, `getBond`, `getDashboard`, `getGoals`, `getPrefs`, `listBackups`, `oauthCallback`, `removeExtraLock`, `restoreBackup`, `setExtraLock`, `startDriveConnect`, `startGmailConnect`, `testEmailAlert`, `triggerSync`, `updatePrefs` |
+| `app_settings` C | `autoFetchConsent`, `autoFetchSync`, `checkExtraLock`, `createBackup`, `disconnectDrive`, `disconnectGmail`, `dismissAlert`, `getAbout`, `getAlerts`, `getBond`, `getBonds`, `getDashboard`, `getGoals`, `getPrefs`, `listBackups`, `oauthCallback`, `removeExtraLock`, `restoreBackup`, `setExtraLock`, `setWatchSort`, `startDriveConnect`, `startGmailConnect`, `testEmailAlert`, `triggerSync`, `updatePrefs` |
 | `update_check` C | `checkUpdates`, `disconnectGmail`, `dismissUpdate`, `getAbout`, `oauthCallback`, `retryFeedback`, `sendFeedback`, `startGmailConnect` |
 | `issuer_company` C | `applyLookup`, `createBond`, `deleteWatchBond`, `getBondDetail`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getWatchDetail`, `lookupIsin`, `searchEntities` |
-| `bond_instrument` C | `applyLookup`, `createBond`, `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getSyncState`, `getWatchDetail`, `getWatchMonths`, `lookupIsin`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync`, `updateBond` |
+| `bond_instrument` C | `applyLookup`, `createBond`, `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getSyncState`, `getWatchDetail`, `getWatchMonths`, `lookupIsin`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `setWatchSort`, `triggerSync`, `updateBond` |
 | `instrument_rating` C | `createBond`, `deleteWatchBond`, `getWatchDetail`, `lookupIsin`, `searchEntities` |
 | `goal` C | `archiveGoal`, `createGoal`, `getBondFacts`, `getGoalDetail`, `getGoals`, `moveBond`, `searchEntities`, `updateGoal` |
-| `bond_position` C | `createBond`, `deleteWatchBond`, `getBondFacts`, `getBondHistory`, `getBonds`, `getDashboard`, `getGoalDetail`, `getGoals`, `getWatchDetail`, `getWatchMonths`, `lookupIsin`, `moveBond`, `searchEntities`, `updateBond` |
-| `watchlist_entry` C | `createBond`, `deleteWatchBond`, `getAlerts`, `getBonds`, `getDashboard`, `getWatchDetail`, `moveBond`, `searchEntities` |
+| `bond_position` C | `createBond`, `deleteWatchBond`, `getBondFacts`, `getBondHistory`, `getBonds`, `getDashboard`, `getGoalDetail`, `getGoals`, `getWatchDetail`, `getWatchMonths`, `lookupIsin`, `moveBond`, `searchEntities`, `setWatchSort`, `updateBond` |
+| `watchlist_entry` C | `createBond`, `deleteWatchBond`, `getAlerts`, `getBonds`, `getDashboard`, `getWatchDetail`, `moveBond`, `searchEntities`, `setWatchSort` |
 | `holding` C | `createBond`, `getAlert`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getGoalDetail`, `getGoals`, `getPayments`, `moveBond`, `searchEntities`, `updatePayment` |
-| `monthly_payment` C | `applyLookup`, `archiveGoal`, `autoFetchConsent`, `autoFetchSync`, `checkExtraLock`, `clearAlerts`, `createBackup`, `createBond`, `createGoal`, `createPayment`, `disconnectDrive`, `disconnectGmail`, `dismissAlert`, `dismissUpdate`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getGoalDetail`, `getGoals`, `getPayments`, `markAllAlertsRead`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `removeExtraLock`, `removeInvalidBond`, `restoreBackup`, `retryFeedback`, `searchEntities`, `sendFeedback`, `setExtraLock`, `setListingStatus`, `testEmailAlert`, `triggerSync`, `updateBond`, `updateGoal`, `updatePayment`, `updatePrefs` |
+| `monthly_payment` C | `applyLookup`, `archiveGoal`, `autoFetchConsent`, `autoFetchSync`, `checkExtraLock`, `clearAlerts`, `createBackup`, `createBond`, `createGoal`, `createPayment`, `disconnectDrive`, `disconnectGmail`, `dismissAlert`, `dismissUpdate`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getGoalDetail`, `getGoals`, `getPayments`, `markAllAlertsRead`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `removeExtraLock`, `removeInvalidBond`, `restoreBackup`, `retryFeedback`, `searchEntities`, `sendFeedback`, `setExtraLock`, `setListingStatus`, `setWatchSort`, `testEmailAlert`, `triggerSync`, `updateBond`, `updateGoal`, `updatePayment`, `updatePrefs` |
 | `alert` C | `clearAlerts`, `dismissAlert`, `getAbout`, `getAlert`, `getAlerts`, `getBond`, `getBonds`, `getDashboard`, `getGoals`, `getPrefs`, `markAllAlertsRead`, `triggerSync`, `updatePrefs` |
 
 | depends on → | FEAT-236 |

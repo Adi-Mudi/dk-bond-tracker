@@ -86,7 +86,7 @@ void main() {
 
   Future<void> openDetails(WidgetTester tester) async {
     await openLedger(tester, list);
-    await tapOn(tester, find.text('Details').first);
+    await tapOn(tester, firstRow);
   }
 
   Future<void> openRemove(WidgetTester tester) async {
@@ -199,7 +199,7 @@ void main() {
         tester.state<ScrollableState>(ledgerList).position;
     place().jumpTo(300);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Details').hitTestable().first);
+    await tester.tap(firstRow.hitTestable());
     await tester.pumpAndSettle();
     await tapOn(tester, find.byTooltip('Back'));
     expect(place().pixels, 300);
@@ -229,7 +229,7 @@ void main() {
   testWidgets('FEAT026 AC2 TC34 Details could not be read', (tester) async {
     await openLedger(tester, list);
     list.broken = true;
-    await tapOn(tester, find.text('Details').first);
+    await tapOn(tester, firstRow);
     expect(find.text('Could not load this bond'), findsOne);
     list.broken = false;
     await tapOn(tester, find.text('Try again'));
@@ -458,7 +458,7 @@ void main() {
     tester,
   ) async {
     Future<void> edit() async {
-      await tapOn(tester, find.text('Details').first);
+      await tapOn(tester, firstRow);
       expect(find.text('ADD FORM'), findsNothing);
       await tapOn(tester, dots);
       await tapOn(tester, find.text('Edit target'));
@@ -501,7 +501,7 @@ void main() {
     await tester.pumpAndSettle();
     await type(tester, quantity, '77');
     await tapOn(tester, find.text('LEDGER 4'));
-    await tapOn(tester, find.text('Details').first);
+    await tapOn(tester, firstRow);
     await tapOn(tester, dots);
     await tapOn(tester, find.text('Edit target'));
     await type(tester, quantity, '5');

@@ -20,6 +20,7 @@ class SecurityBox extends StatelessWidget {
   const SecurityBox(
     this.facts, {
     this.own = false,
+    this.changed = false,
     this.note,
     this.unprotected = false,
     this.hint,
@@ -30,6 +31,9 @@ class SecurityBox extends StatelessWidget {
 
   final BondFacts? facts;
   final bool own;
+
+  /// The own value is not the one of the websites.
+  final bool changed;
 
   /// What the websites say, under an own value.
   final Widget? note;
@@ -64,7 +68,7 @@ class SecurityBox extends StatelessWidget {
           fetched: known != null,
           hint: hint,
           needed: needed,
-          risk: unsecured,
+          mark: unsecured?.mark ?? (changed ? BoxMark.notice : null),
           tag: step == null ? null : CoverTag(step, cover?.percent),
           own: own,
           onEdit: onEdit,
@@ -75,6 +79,7 @@ class SecurityBox extends StatelessWidget {
         else if (!own && (secured ?? false))
           MoreRow(
             _remark(words, cover),
+            color: cover == null ? AppColor.warning : AppColor.slate,
             moreSpoken: words.moreSecurity,
             onMore: cover == null
                 ? null

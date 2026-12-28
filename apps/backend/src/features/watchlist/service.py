@@ -14,6 +14,7 @@ from backend.src.features.sync.saved import SavedFacts
 from backend.src.features.watchlist import repository, rules
 from backend.src.features.watchlist.needed import missing
 from backend.src.features.watchlist.own_values import (
+    NO_END,
     Own,
     for_payouts,
     of_website,
@@ -52,6 +53,7 @@ REFUSAL = dict.fromkeys(
         "unrated",
         "agency",
         "agencyName",
+        "noEndDate",
     )
 )
 
@@ -204,8 +206,13 @@ class WatchlistService:
                 saved.forget(conn, one.bond)
         storing.attempt(self._database.empty_log)  # the entry is gone: a busy file is no failed Remove
 
-    def all_watched(self) -> tuple[list[Watched], int]:
-        """Every watched entry and the number of holdings, all from one moment."""
+    def set_watch_sort(self, sort: str) -> None:
+        """The order the owner chose stays after a restart (FE-D-42)."""
+        with self._database.write() as conn:
+            repository.keep_sort(conn, sort)
+
+    def all_watched(self) -> tuple[list[Watched], int, str]:
+        """Every watched entry, the number of holdings and the order the owner chose, all from one moment."""
         with self._database.read() as conn:
             found: dict[str, SavedFacts | None] = {}
             entries = repository.watched(conn)
@@ -214,7 +221,7 @@ class WatchlistService:
                     found[one.isin] = saved.read(conn, one.isin)
             traded = {isin: self._market.of_bond(conn, isin) for isin in found}
             rows = [worked_out(one, found[one.isin], traded[one.isin]) for one in entries]
-            return rows, repository.holdings(conn)
+            return rows, repository.holdings(conn), repository.kept_sort(conn)
 
     def _entry(self, conn: Connection, row: str) -> Entry:
         one = repository.entry(conn, row)
@@ -276,7 +283,7 @@ def refuse_ended(facts: SavedFacts | None, own: Own) -> None:
     """The maturity date that counts: the own one, else the website's (FEAT-021)."""
     website = facts and facts.answer.facts.maturity_on
     ending = own.get("maturity_on", website and website.isoformat())
-    if ending and ending != "noEndDate" and ending < saved.today().isoformat():
+    if ending and ending != NO_END and ending < saved.today().isoformat():
         raise refused("bondEnded", endedOn=ending)
 
 
@@ -288,7 +295,8 @@ def refuse_missing(facts: SavedFacts | None, own: Own, offered_yield: int | None
 
 def refuse_risk(facts: SavedFacts | None, own: Own, confirmed: str | None) -> None:
     answer = facts.answer if facts else None
-    risk: Risk = rules.risk_of(answer, rating_of(own))
+    endless = NO_END in (own.get("maturity_on"), of_website(answer).get("maturity_on"))
+    risk: Risk = rules.risk_of(answer, rating_of(own), endless)
     if rules.is_confirmed(risk, confirmed):
         return
     raise refused(
@@ -300,6 +308,7 @@ def refuse_risk(facts: SavedFacts | None, own: Own, confirmed: str | None) -> No
         unrated=risk.unrated,
         agency=risk.agency,
         agencyName=risk.name,
+        noEndDate=risk.no_end_date,
     )
 
 

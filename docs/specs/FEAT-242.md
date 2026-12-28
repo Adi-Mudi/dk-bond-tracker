@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-242 Edit a fetched value |
-| Spec version | 0.6.0 |
+| Spec version | 0.7.0 |
 | Status | Draft |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | 154bbc274c29cb99cd3fa00e53727aa2f23a81d697b7547feaddcbb352917e42 |
+| Content hash | 167825f776f239f28fa2cfd0fdb57e1398604d643102bb3a37e8b33ae3381562 |
 
 ## 1. Goal and non-goals
 
@@ -72,7 +72,7 @@ Each requirement is one behaviour, numbered inside this spec.
 | FEAT-242.FR-013 | The app shall offer the same 26 grades that the engine compares, and Unrated. | Must | audit E35, AGY REAL 3 | no | a grade that a website can name can also be chosen by the owner | Draft | test | XC-12 and AC-5 |
 | FEAT-242.FR-014 | When the owner opens Maturity Date, the app shall offer "No end date" beside the calendar. | Must | issue 523, FE-D-18 | no | a bond without an end date can be entered when no website says so | Draft | test | XC-13 and AC-2 |
 
-**Product requirements** (PRD and RTM 1.6.0): FR-001 to FR-003 WL-C30 · FR-004 WL-C15 and WL-C30 · FR-006 WL-C30 and DS-10 · FR-010 and XC-10 WL-C30 · FR-013 and XC-12 WL-C30 · FR-012 and XC-11 DBC-27 and DBC-28 · FR-007 WL-C24 · FR-014 and XC-13 WL-C7 · XC-14 WL-C10 · XC-15 WL-C26 and WL-C37 · XC-6 NFR-UX-001 and NFR-UX-006 · XC-7 NFR-UX-002 and NFR-UX-003.
+**Product requirements** (PRD and RTM 1.6.0): FR-001 to FR-003 WL-C30 · FR-004 WL-C15 and WL-C30 · FR-006 WL-C30 and DS-10 · FR-010 and XC-10 WL-C30 · FR-013 and XC-12 WL-C30 · FR-012 and XC-11 DBC-27 and DBC-28 · FR-007 WL-C24 · FR-014 and XC-13 WL-C7 · XC-14 WL-C10 · XC-15 WL-C26 and WL-C37 · XC-19 WL-C45 · XC-6 NFR-UX-001 and NFR-UX-006 · XC-7 NFR-UX-002 and NFR-UX-003.
 
 ### Acceptance criteria
 
@@ -89,17 +89,17 @@ The rows of AC-7. The rows m and o have no own value and stand in FEAT-240:
 
 | Row | Website | Own value | Shown |
 |---|---|---|---|
-| a | BB+ | AAA | the red sign of BB+, and in red "You typed a better rating. The app still warns you by the website rating: BB+." |
+| a | BB+ | AAA | the red sign of BB+, and an orange box "Your rating AAA is better than the website: BB+" with "To keep you safe, the app uses BB+ for its warnings." |
 | b | AA | D | the red sign of D |
 | c | Unsecured | Secured | under "Found" the red line "1 risk sign: Unsecured" stays; no tag; under the box "Website: Unsecured" and in red "No assets protect your money." |
 | d | Secured | Unsecured | the red sign "Unsecured"; the box is red with "No assets protect your money."; no More |
 | e | At maturity | Annual | the amber sign "At maturity" |
 | f | no rating known | AA | the amber sign, and "No website confirms this rating." |
 | g | CARE lowered it from AA to AA- | AA | the red sign "Rating lowered" and the red box with "AA to AA-" stay |
-| h | AA | AA+ | no sign, and "You typed a better rating. The app still warns you by the website rating: AA." |
+| h | AA | AA+ | no sign, and an orange box "Your rating AA+ is better than the website: AA" with "To keep you safe, the app uses AA for its warnings." |
 | i | maturity 14 Mar 2024 | 14 Mar 2030 | the red sign "Already ended" and the message with 14 Mar 2024 |
 | j | maturity 14 Mar 2030, or none known | 14 Mar 2024 | the red sign "Already ended" and the message with 14 Mar 2024 |
-| k | maturity 14 Mar 2024 | "No end date" | as row i |
+| k | maturity 14 Mar 2024 | "No end date" | as row i, and the red sign "No end date" |
 | l | maturity 14 Mar 2024 | 10 Jan 2023 | the message names the website's date, 14 Mar 2024 |
 | n | Secured, assets cover 60 percent | Unsecured | the red sign "Unsecured" in place of "Low asset cover": one fact, one sign, the worse one |
 | p | CARE watches AA with a negative direction | AAA | the orange early warning stays |
@@ -134,6 +134,7 @@ The rows of XC-14. Row 1, 6 and 9 are those of FEAT-240 XC-15: 110 percent of pr
 | FEAT-242.XC-16 | WL-D2, the outline of the company cards on the page of the own values (FE-D-38) | Given the ledger with a card in Danger, Maturing, Watching, Ended and one without a company name, when it shows, then (1) every card has a line of 2 dp in #7B8B9C on all four sides, and (2) the line of the card in Danger is red, and its thick red left edge stays. The space between the cards, the loading cards, the contrast and large letters stand in FEAT-022.AC-7 and FEAT-041.AC-1. |
 | FEAT-242.XC-17 | AF-A14, one outer card for the whole app (FE-D-39) | Given the ledger, the Details, the Add form and a red problem box, when they show, then (1) each outer card is the shared `AppCard` with a line of 2 dp in #7B8B9C, (2) ALERTS with a lowered rating has a red line and no thick edge, the alert and the problem box have both, (3) 24 dp lie between two cards of Details, (4) with 320 dp and letters at 200 % nothing overflows, and the red line has a contrast of at least 3:1, and (5) no file of a page draws an outer card itself. A later page (Portfolio, Goals, Dashboard, Settings) takes this card. |
 | FEAT-242.XC-18 | WL-C44, the form in five cards (FE-D-40) | Given the Add form or Edit target, before or after a Fetch, when it shows, then (1) five shared cards stand 24 dp apart: the lookup, A, B, C and D, (2) A to D begin with a band in #E3E9EE over the full width with a line of 1 dp under it; "Optional" is white with a line, and all words have a contrast of at least 4.5:1, (3) Save, "I already bought this bond" and Cancel stand below the cards, (4) Save with a wrong value puts the cursor in the first such box from top to bottom and brings it into view, in every card, also when the cursor is in it already, and (5) with 320 dp and letters at 200 % nothing overflows. |
+| FEAT-242.XC-19 | WL-C45, values the owner changed (FE-D-43) | Given an own value in one of the 11 boxes, when form, Edit target or Details show, then (1) a value that differs from the website's has an orange box with "You changed this. Website: ..." and "Use it"; a red box of a danger stays red and has the same line, (2) above Save one orange box counts and names all of them, and Save works, (3) the same value as the website's, or a fact no website told, does not count, (4) a better own rating has the box "Your rating ... is better than the website: ...", also a grade better than BB+ beside Unrated, and the warnings stay those of the worse rating, (5) Details has the line "You typed this. Website: ..." under such a fact, and (6) with 320 dp and letters at 200 % nothing overflows. |
 
 ### Criteria that do not apply
 
@@ -205,8 +206,8 @@ The rules live once in `design/db/coverage/business-rules.csv` and `docs/plannin
 
 | Table (this feature's CRUD) | Other operations that read or write it |
 |---|---|
-| `bond_instrument` R | `applyLookup`, `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getSyncState`, `getWatchDetail`, `getWatchMonths`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync` |
-| `bond_position` RU | `deleteWatchBond`, `getBondFacts`, `getBondHistory`, `getBonds`, `getDashboard`, `getGoalDetail`, `getGoals`, `getWatchDetail`, `getWatchMonths`, `moveBond`, `searchEntities` |
+| `bond_instrument` R | `applyLookup`, `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getSyncState`, `getWatchDetail`, `getWatchMonths`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `setWatchSort`, `triggerSync` |
+| `bond_position` RU | `deleteWatchBond`, `getBondFacts`, `getBondHistory`, `getBonds`, `getDashboard`, `getGoalDetail`, `getGoals`, `getWatchDetail`, `getWatchMonths`, `moveBond`, `searchEntities`, `setWatchSort` |
 | `change_log` C | `deleteWatchBond`, `getBondHistory`, `getWatchDetail`, `moveBond`, `searchEntities` |
 
 | depends on → | FEAT-009 | FEAT-014 | FEAT-020 | FEAT-021 | FEAT-200 | FEAT-237 | FEAT-240 | FEAT-241 | FEAT-242 | FEAT-243 | FEAT-245 | FEAT-246 | FEAT-247 | FEAT-248 | FEAT-249 |
@@ -457,6 +458,14 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-242.TC-73 | XC-18 | boundary | letters at 200 %; the cursor in the box and elsewhere | 1. Scroll down. 2. Tap Save. | the wrong box is in view, the cursor in it | widget | feature, regression · automated | critical |
 | FEAT-242.TC-74 | XC-18 | negative | Edit target; the cursor in the box and elsewhere | 1. Scroll down. 2. Tap Save changes. | the wrong box is in view, the cursor in it | widget | feature, regression · automated | critical |
 | FEAT-242.TC-75 | XC-18 | negative | two boxes with a wrong value | 1. Tap Save. | the upper one is in view, the cursor in it | widget | feature, regression · automated | critical |
+| FEAT-242.TC-76 | XC-19 | positive | each of the 11 boxes with the website's value and another one | 1. Compare them. | the other one counts as changed, the same one does not | unit | feature, regression · automated | critical |
+| FEAT-242.TC-77 | XC-19 | positive | an own coupon beside the website's | 1. Show the form. 2. Tap "Use it". | orange box, line and the box above Save; after 2 all three are gone | widget | feature, regression · automated | critical |
+| FEAT-242.TC-78 | XC-19 | positive | own Rating, Rating Agency and Coupon | 1. Show the form. 2. Tap Save. | "You changed 3 details" names the three; the bond is saved | widget | feature, regression · automated | critical |
+| FEAT-242.TC-79 | XC-19 | negative | a value no website told, and the same value as the website's | 1. Type both. | neither box is orange, nothing is counted | widget | feature, regression · automated | critical |
+| FEAT-242.TC-80 | XC-19 | positive | an own AA beside BBB, and beside Unrated | 1. Show each bond. | the box names both ratings; sign and wait stay those of the website | widget | feature, regression · automated | critical |
+| FEAT-242.TC-81 | XC-19 | boundary | own ratings beside BBB, BB+ and Unrated | 1. Compare each pair. | only a better one is called better | unit | feature, regression · automated | critical |
+| FEAT-242.TC-82 | XC-19 | positive | a saved bond with a changed coupon | 1. Open Details. 2. Open Edit target. | "You typed this. Website: ..." under Coupon; the box above Save changes | widget | feature, regression · automated | critical |
+| FEAT-242.TC-83 | XC-19 | boundary | 320 dp and letters at 200 %, long names | 1. Show the form with changed values. | nothing overflows | widget | feature, regression · automated | critical |
 
 ### Coverage per criterion
 
@@ -488,6 +497,7 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | XC-16 | TC-57 | not applicable — the case of the other kind proves the criterion | not applicable — the case of the other kind proves the criterion |
 | XC-17 | TC-58, TC-59, TC-60, TC-61 | TC-62, TC-63 | TC-64, TC-65 |
 | XC-18 | TC-66, TC-67, TC-70 | TC-69, TC-72, TC-74, TC-75 | TC-68, TC-71, TC-73 |
+| XC-19 | TC-76, TC-77, TC-78, TC-80, TC-82 | TC-79 | TC-81, TC-83 |
 
 Known coverage gaps: none — every criterion has at least one case.
 
@@ -535,6 +545,7 @@ None blocking. The four questions of the outline are answered (§13). These poin
 | 2026-12-27 | the Developer | A clear outline of the company cards: 2 dp in #7B8B9C, in Danger red on all sides together with the thick left edge, 24 dp between two cards. | FE-D-38 · `I think design is locked. All good.` |
 | 2026-12-27 | the Developer | One outer card for the whole app; every page, also a later one, uses it. | FE-D-39 · `Outer box concept is really good ... we need to follow and update in all the pages, the whole app, including details, in upcoming portfolio, goals everywhere ... it should be centralized. We need to update for all the cards.` |
 | 2026-12-27 | the Developer | The Add form and Edit target in five cards, A to D with a grey title. | FE-D-40 · `2. Split, with a grey title ... This theme is really good, locked this.` |
+| 2026-12-28 | the Developer | Changed values are orange, are named above Save, and never block it; new words for a better own rating. | FE-D-43 · `Design locks and complete all the things` |
 
 ### Assumptions
 
@@ -614,8 +625,9 @@ The author's own check; the reviewers decide.
 | Fact from a website | grey, with a pencil at the right end |
 | No website has the fact | "—" ("Not known" for the rating), with a pencil |
 | Pencil or box tapped | the box opens for typing, with the shown value in it and the keyboard that fits; fixed answers open a list, the maturity date opens the calendar with a button "No end date" |
-| Own value | white with a green line; under it "Website: 8.34" and the button "Use it"; "Website: nothing found" without the button when there is none |
-| Own rating better than the website's | the red or amber sign of the website stays, and under it stands "You typed a better rating. The app still warns you by the website rating: BBB." |
+| Own value that differs from the website | orange; under it "You changed this. Website: 8.34" and the button "Use it" at the right (FE-D-43) |
+| Own value, and the website told nothing | white with a green line and "Website: nothing found", without the button; it does not count as changed |
+| Own rating better than the website's | the red or amber sign of the website stays, and an orange box says "Your rating AA is better than the website: BBB" and "To keep you safe, the app uses BBB for its warnings." (FE-D-43) |
 | Own rating although no website knows one | the own rating with the line "No website confirms this rating." |
 | The bond already ended | the red box Maturity Date; at the top, under the state, the line of the risk signs with "Already ended" and directly under it "This bond already ended on 14 Mar 2024. You cannot buy it any more." (board FE-D-20, `watchlist_ended_bond.html`) |
 
@@ -642,7 +654,7 @@ Several agencies can rate one bond, and the boxes show one of these ratings.
 - "Use it" at either box brings both back.
 - The boxes show the pair. No row of an agency changes, and the line "All ratings" or "Agencies differ" does not name the own one.
 - An own rating worse than the website's gives its own sign: "D" is red although the website says AA. It is no "lowered" rating, because only agencies lower.
-- "You typed a better rating" compares with the weakest rating of the websites, and Alerts go on for every agency.
+- "Your rating ... is better than the website" compares with the weakest rating of the websites, and Alerts go on for every agency.
 - A rating that an agency lowered stays red, with "lowered from AA", also under an own value (FEAT-237, "A lowered rating"). An own rating is never compared as a step up or down.
 
 ### Limits of every field
@@ -904,6 +916,7 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
   6. 0.4.0 · 2026-12-27 · one criterion (XC-17) and eight test cases (TC-58 to TC-65) more: one outer card for the whole app (FE-D-39).
   7. 0.5.0 · 2026-12-27 · one criterion (XC-18) and six test cases (TC-66 to TC-71) more: the form in five cards (FE-D-40).
   8. 0.6.0 · 2026-12-27 · XC-18 says it exactly and has four test cases (TC-72 to TC-75) more: Save always brings the first box with a wrong value into view, also when the cursor is still in it. Before, the page stayed where it was.
+  9. 0.7.0 · 2026-12-28 · one criterion (XC-19) and eight test cases (TC-76 to TC-83) more: values the owner changed (FE-D-43); the rows a, h and k of AC-7 have the new words.
 
 ### Old and new numbers
 

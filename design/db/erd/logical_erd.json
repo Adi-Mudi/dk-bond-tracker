@@ -1,7 +1,7 @@
 {
   "title": "DK Bond Tracker · logical · v0.10.0 · 2026-12-26",
-  "version": "0.10.0-dev.3+watchlist-page",
-  "date": "2026-12-26",
+  "version": "0.10.0-dev.4+sort-and-deep-discount",
+  "date": "2026-12-28",
   "database": "generic",
   "tables": [
     {
@@ -695,6 +695,18 @@
           "default": "",
           "check": "",
           "comment": "domain: document — the day on which the website said each merged fact (FEAT-250)"
+        },
+        {
+          "id": "F0046cr45l",
+          "name": "is_deep_discount",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: boolean — a website calls it a deep discount bond; empty = nothing said (FE-D-44)"
         }
       ]
     },
@@ -2474,6 +2486,18 @@
           "check": "",
           "comment": "domain: code — who is paid first when the company fails, by this website (FEAT-249)",
           "size": 12
+        },
+        {
+          "id": "F0047cr45l",
+          "name": "is_deep_discount",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: boolean — this website calls it a deep discount bond (FE-D-44)"
         }
       ]
     },
@@ -3118,6 +3142,19 @@
           "check": "last_backup_hash_algorithm IN ('SHA-256') AND (last_backup_hash_algorithm IS NULL OR last_backup_at IS NOT NULL)",
           "comment": "domain: code — hash used to verify the last backup: SHA-256 (DBC-44)",
           "size": 10
+        },
+        {
+          "id": "F0045cr45l",
+          "name": "watchlist_sort",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "'monthsLeft'",
+          "check": "watchlist_sort IN ('monthsLeft', 'expectedYield', 'company')",
+          "comment": "domain: code — contract WatchSort, the order the owner chose last: monthsLeft / expectedYield / company (FE-D-42)",
+          "size": 13
         }
       ]
     },

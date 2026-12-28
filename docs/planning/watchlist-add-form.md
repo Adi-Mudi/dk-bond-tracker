@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Features | FEAT-011 Duplicate-ISIN error banner · FEAT-021 Source Note + Save + chips · FEAT-243 Wait before Save · FEAT-046 Back/Cancel with entry preservation |
-| Spec version | 0.1.0 · 2026-12-27 · Draft, PROVISIONAL (final signature at step 6.2) |
+| Spec version | 0.2.0 · 2026-12-28 · Draft, PROVISIONAL (final signature at step 6.2) |
 | Order | the Developer, 2026-12-27: "All the design is good . lock And complete the watch list." (FE-D-34). One short spec for each feature group |
-| Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.1.html` (FE-D-35) counts first, for the cards `watchlist_form_cards.html` (FE-D-40); then `watchlist_page_full.html`, `watchlist_add_form_full.html` |
+| Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.3.html` (FE-D-35, FE-D-43, FE-D-44) counts first, for the cards `watchlist_form_cards.html` (FE-D-40); then `watchlist_page_full.html`, `watchlist_add_form_full.html` |
 | Contract | `createBond`, `updateBond`, `lookupIsin` — `contracts/openapi.yaml` |
 | Requirements | WL-C13, WL-C14, WL-C38, WL-H6, WL-X5 · DBC-01, DBC-03, DBC-22, DBC-24, DBC-39, DBC-50, DBC-51 |
 | Drafted by | AI (Claude, helper Builder 2) |
@@ -58,6 +58,7 @@ The owner saves a bond with one tap. The app refuses what the company rule forbi
 | FEAT-243.AC-7 | Given a wait runs, when another ISIN is fetched, then it ends; a worse group starts a new full wait; a better own rating changes nothing. |
 | FEAT-243.AC-8 | Given a wait runs, when the app or the form is left, then it ends and the next Save starts the full time; turning the phone keeps it; Android Back is Go back. |
 | FEAT-243.AC-9 | Given the wait is over and the save fails, when Try again is tapped, then there is no second wait; a rating that fell meanwhile asks again with its own wait. |
+| FEAT-243.AC-10 | Given a bond without an end date, by a website or by the owner, when it is saved for the first time, then it waits 30 seconds with every rating, and the red window is named "High risk bond: No end date"; an own date does not take the wait of the website's "No end date" away; Save changes has no wait. |
 | FEAT-243.XC-1 | Given TalkBack, then the window reads "BB plus" and not a sign, and its texts have a contrast of at least 4.5:1. |
 | FEAT-243.XC-2 | Given 320 dp and letters at 200 percent, then nothing is cut and Go back can be reached. |
 | FEAT-046.AC-1 | Given typed values, when Cancel or another tab is tapped, then all of them are there when the form opens again. Only a save, or the cross for the facts, empties them. |
@@ -138,6 +139,9 @@ Each one runs with every commit. The words are the name of the test.
 | FEAT-243.TC-3 | AC-2 | the worse of website and own rating counts | engine |
 | FEAT-243.TC-4 | AC-3 | a lower confirmation does not open a higher risk | engine |
 | FEAT-243.TC-5 | AC-4 | a change of a saved bond needs no wait | engine |
+| FEAT-243.TC-6 | AC-10 | a bond without an end date is high with every rating | engine |
+| FEAT-243.TC-7 | AC-10 | the own no end date counts and a date does not | engine |
+| FEAT-243.TC-8 | AC-10 | a low rating alone names no end date | engine |
 | FEAT-243.TC-11 | AC-1 | which rating asks for which wait | app |
 | FEAT-243.TC-12 | AC-2 | the worse of the website and the owner counts | app |
 | FEAT-243.TC-13 | AC-1 | one rule for a government bond | app |
@@ -154,6 +158,8 @@ Each one runs with every commit. The words are the name of the test.
 | FEAT-243.TC-24 | XC-2 | 320 dp and letters at 200 percent | app |
 | FEAT-243.TC-25 | AC-3 | the engine asks for the confirmation | app |
 | FEAT-243.TC-26 | AC-6 | the box under Save stays during the wait | app |
+| FEAT-243.TC-27 | AC-10 | a bond without an end date waits 30 seconds | app |
+| FEAT-243.TC-28 | AC-10 | the window of a bond without an end date | app |
 | FEAT-046.TC-1 | AC-1 | Cancel and a tab keep what was typed | app |
 | FEAT-046.TC-2 | AC-2 | Back leaves Edit target, the add form stays | app |
 | FEAT-046.TC-3 | AC-2 | Edit target has the tabs and keeps its values | app |

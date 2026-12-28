@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review; Kimi and AGY from 2026-12-22 |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; Kimi and AGY from version 0.11.0; the Developer signs at step 6.2 |
-| Content hash | c310f29b6ec3feddb7dfb8396227980729331b8c961d55db1884cc13d75fb992 |
+| Content hash | 6649e2bdf331b50ce3ed16d961477f05734abe07ce32afafb0d29db45ad4e9dc |
 
 ## 1. Goal and non-goals
 
@@ -209,10 +209,10 @@ The rules live once in the global catalog (`design/db/coverage/business-rules.cs
 |---|---|
 | `data_source` R | `searchEntities` |
 | `issuer_company` CU | `applyLookup`, `deleteWatchBond`, `getBondDetail`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getWatchDetail`, `searchEntities` |
-| `bond_instrument` CU | `applyLookup`, `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getSyncState`, `getWatchDetail`, `getWatchMonths`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync`, `updateBond` |
+| `bond_instrument` CU | `applyLookup`, `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getSyncState`, `getWatchDetail`, `getWatchMonths`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `setWatchSort`, `triggerSync`, `updateBond` |
 | `instrument_rating` CU | `deleteWatchBond`, `getWatchDetail`, `searchEntities` |
 | `fetch_run` C | `getAbout`, `getAlerts`, `getBond`, `getBondDetail`, `getBondFacts`, `getDashboard`, `getGoals`, `getSyncState`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync` |
-| `source_snapshot` C | `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getDashboard`, `getSyncState`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync` |
+| `source_snapshot` C | `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getDashboard`, `getSyncState`, `getWatchDetail`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync` |
 | `instrument_change` C | `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getBondHistory`, `getSyncState`, `getWatchDetail`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync`, `updateBond` |
 
 | depends on → | FEAT-009 | FEAT-020 | FEAT-047 | FEAT-198 | FEAT-200 | FEAT-210 | FEAT-235 | FEAT-237 | FEAT-240 | FEAT-241 | FEAT-242 | FEAT-243 | FEAT-245 | FEAT-246 | FEAT-247 | FEAT-248 | FEAT-249 |

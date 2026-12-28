@@ -1156,6 +1156,12 @@ abstract class AppLocalizations {
   /// **'No end date'**
   String get noEndDate;
 
+  /// Risk sign and wait before Save: a bond without an end date
+  ///
+  /// In en, this message translates to:
+  /// **'This bond never ends. You get your money back only if the company pays it back early, or if you sell it.'**
+  String get noEndDateNote;
+
   /// Under the risk signs
   ///
   /// In en, this message translates to:
@@ -1227,6 +1233,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All interest comes when the bond ends. No early warning.'**
   String get atMaturityNoteNoDate;
+
+  /// Coupon 0
+  ///
+  /// In en, this message translates to:
+  /// **'No coupon'**
+  String get noCoupon;
+
+  /// Under Coupon
+  ///
+  /// In en, this message translates to:
+  /// **'Zero coupon bond: no interest on the way. All your money comes on {date}.'**
+  String zeroCouponNote(String date);
+
+  /// As zeroCouponNote, when the date is not known
+  ///
+  /// In en, this message translates to:
+  /// **'Zero coupon bond: no interest on the way. All your money comes when the bond ends.'**
+  String get zeroCouponNoteNoDate;
+
+  /// Under Coupon, only when a website calls the bond so
+  ///
+  /// In en, this message translates to:
+  /// **'Deep discount bond: it pays little interest and is sold far below its face value.'**
+  String get deepDiscountNote;
 
   /// Under Interest Credit Day; the date a website gave
   ///
@@ -1396,17 +1426,41 @@ abstract class AppLocalizations {
   /// **'your value'**
   String get yourValue;
 
+  /// Under a box with an own value that differs
+  ///
+  /// In en, this message translates to:
+  /// **'You changed this. Website: {value}'**
+  String youChanged(String value);
+
+  /// Details: under a fact with an own value that differs
+  ///
+  /// In en, this message translates to:
+  /// **'You typed this. Website: {value}'**
+  String typedWebsite(String value);
+
+  /// Above Save
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You changed 1 detail} other{You changed {count} details}}'**
+  String youChangedCount(int count);
+
+  /// Above Save: one changed box
+  ///
+  /// In en, this message translates to:
+  /// **'{name} does not match the website. Check it, or save as it is.'**
+  String changedOne(String name);
+
+  /// Above Save: the changed boxes
+  ///
+  /// In en, this message translates to:
+  /// **'{names} and {last} do not match the website. Check them, or save as they are.'**
+  String changedMany(String names, String last);
+
   /// Read aloud: the box holds a value of a website
   ///
   /// In en, this message translates to:
   /// **'from the website'**
   String get fromWebsite;
-
-  /// Under a box with an own value
-  ///
-  /// In en, this message translates to:
-  /// **'Website: {value}'**
-  String websiteSays(String value);
 
   /// Under a box with an own value
   ///
@@ -1429,8 +1483,14 @@ abstract class AppLocalizations {
   /// Under Rating
   ///
   /// In en, this message translates to:
-  /// **'You typed a better rating. The app still warns you by the website rating: {rating}.'**
-  String betterRating(String rating);
+  /// **'Your rating {own} is better than the website: {website}'**
+  String betterRating(String own, String website);
+
+  /// Under Rating
+  ///
+  /// In en, this message translates to:
+  /// **'To keep you safe, the app uses {website} for its warnings.'**
+  String betterRatingHelp(String website);
 
   /// Under Rating
   ///
@@ -1714,6 +1774,54 @@ abstract class AppLocalizations {
   /// **'Ended'**
   String get tierMatured;
 
+  /// Ledger: chip that shows every group
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get groupAll;
+
+  /// Read aloud: a chip of the ledger
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {count, plural, =1{1 bond} other{{count} bonds}}'**
+  String groupSpoken(String name, int count);
+
+  /// Ledger: beside the order
+  ///
+  /// In en, this message translates to:
+  /// **'Sorted by'**
+  String get sortedBy;
+
+  /// Ledger: order
+  ///
+  /// In en, this message translates to:
+  /// **'Months left'**
+  String get sortMonths;
+
+  /// Ledger: order
+  ///
+  /// In en, this message translates to:
+  /// **'Fewest first, then higher yield'**
+  String get sortMonthsHelp;
+
+  /// Ledger: order
+  ///
+  /// In en, this message translates to:
+  /// **'Highest first, then fewer months'**
+  String get sortYieldHelp;
+
+  /// Ledger: order
+  ///
+  /// In en, this message translates to:
+  /// **'Company name'**
+  String get sortCompany;
+
+  /// Ledger: order
+  ///
+  /// In en, this message translates to:
+  /// **'A to Z'**
+  String get sortCompanyHelp;
+
   /// Company card
   ///
   /// In en, this message translates to:
@@ -1732,13 +1840,7 @@ abstract class AppLocalizations {
   /// **'No broker'**
   String get noBroker;
 
-  /// Button
-  ///
-  /// In en, this message translates to:
-  /// **'Details'**
-  String get details;
-
-  /// Read aloud: the button Details
+  /// Read aloud: the row of a broker, a tap opens Details
   ///
   /// In en, this message translates to:
   /// **'Details of {isin}, {broker}'**
@@ -1989,6 +2091,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'1 interest payment, at the end'**
   String get onePaymentAtEnd;
+
+  /// Payout box: a zero coupon bond
+  ///
+  /// In en, this message translates to:
+  /// **'1 payment, at the end'**
+  String get onePayment;
 
   /// Payout box
   ///

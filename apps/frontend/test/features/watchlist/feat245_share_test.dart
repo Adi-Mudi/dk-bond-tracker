@@ -273,7 +273,7 @@ DK Bond Alert app: https://github.com/Adi-Mudi/dk-bond-tracker/releases/latest''
       tester,
     ) async {
       await openLedger(tester, list);
-      await tapOn(tester, find.text('Details').first);
+      await tapOn(tester, firstRow);
       await tapOn(tester, share);
       expect(sheet, findsOne);
       await tapOn(tester, find.text('Cancel'));
@@ -472,13 +472,25 @@ DK Bond Alert app: https://github.com/Adi-Mudi/dk-bond-tracker/releases/latest''
           const BondFacts(isin: isin, rating: rated, earlyEnd: EarlyEnd()),
           'ⓘ Can end early',
         ),
+        RiskSign.noEndDate => (
+          const BondFacts(isin: isin, rating: rated, noEndDate: true),
+          '⚠ No end date. This bond never ends.',
+        ),
         RiskSign.paidLast => (
+          const BondFacts(
+            isin: isin,
+            rating: rated,
+            paidLast: PaidLast.subordinated,
+          ),
+          'ⓘ Paid last if the company fails',
+        ),
+        RiskSign.paidLastPerpetual => (
           const BondFacts(
             isin: isin,
             rating: rated,
             paidLast: PaidLast.perpetual,
           ),
-          'ⓘ Paid last if the company fails',
+          '⚠ Paid last if the company fails',
         ),
       };
       final told = text(bond(facts: facts));
@@ -489,6 +501,36 @@ DK Bond Alert app: https://github.com/Adi-Mudi/dk-bond-tracker/releases/latest''
         reason: 'only ${sign.name}',
       );
     }
+  });
+
+  test('FEAT245 AC1 TC22 a coupon of 0 or a very low one is explained', () {
+    BondFacts pays(double coupon, {DateTime? end, bool deep = false}) =>
+        BondFacts(
+          isin: 'INE000Y05678',
+          couponPercent: coupon,
+          payoutCycle: 'atMaturity',
+          maturityDate: end,
+          deepDiscount: deep,
+        );
+    const zero =
+        'Coupon: No coupon ⚠ Zero coupon bond: no interest on the way.';
+    final end = DateTime.utc(2030, 3, 15);
+    expect(
+      text(bond(facts: pays(0, end: end))),
+      contains('$zero All your money comes on 15 Mar 2030.'),
+    );
+    expect(
+      text(bond(facts: pays(0))),
+      contains('$zero All your money comes when the bond ends.'),
+    );
+    const deep =
+        'Deep discount bond: it pays little interest and is sold far '
+        'below its face value.';
+    expect(
+      text(bond(facts: pays(2, end: end, deep: true))),
+      contains('Coupon: 2.00% ⚠ $deep'),
+    );
+    expect(text(bond(facts: pays(2, end: end))), isNot(contains('discount')));
   });
 
   test('FEAT246 AC7 TC47 no credit day is sent when none is known', () {

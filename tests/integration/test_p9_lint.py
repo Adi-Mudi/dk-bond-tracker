@@ -77,7 +77,8 @@ class Lint(unittest.TestCase):
 
     def test_booleans_not_null_with_default_except_unknown(self):
         unknown_ok = {("bond_instrument", "is_secured"), ("source_snapshot", "is_secured"), ("source_snapshot", "has_no_end_date"), ("update_check", "is_verified_stable"),
-                      ("bond_instrument", "has_early_end"), ("source_snapshot", "has_early_end")}
+                      ("bond_instrument", "has_early_end"), ("source_snapshot", "has_early_end"),
+                      ("bond_instrument", "is_deep_discount"), ("source_snapshot", "is_deep_discount")}
         for t, col, _, notnull in self.columns:
             if col.startswith(("is_", "has_")) and (t, col) not in unknown_ok:
                 self.assertEqual(notnull, 1, f"{t}.{col} must be NOT NULL (conventions §3)")

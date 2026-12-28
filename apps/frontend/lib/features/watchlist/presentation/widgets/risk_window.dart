@@ -11,10 +11,12 @@ import 'package:app/features/watchlist/presentation/widgets/rating_words.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 extension RiskWaitWords on AppLocalizations {
-  String riskTitle(RiskyRating risky) => switch (risky) {
-    (group: WaitGroup.riskier, :final grade?, agency: _, unrated: _) =>
-      riskierBond(grade),
-    (group: _, :final grade?, agency: _, unrated: _) => highRiskBond(grade),
+  String riskTitle(RiskyRating risky) => switch (risky.grade) {
+    _ when risky.noEndDate => highRiskBond(noEndDate),
+    final grade? =>
+      risky.group == WaitGroup.riskier
+          ? riskierBond(grade)
+          : highRiskBond(grade),
     _ when risky.unrated => highRiskBond(unrated),
     _ => highRiskUnknown,
   };
@@ -27,7 +29,8 @@ extension RiskWaitWords on AppLocalizations {
     null => risky.unrated ? noAgencyRated : ratingNotKnown,
   };
 
-  String _riskWhy(RiskyRating risky) => risky.group == WaitGroup.riskier
+  String _riskWhy(RiskyRating risky) =>
+      waitOfRating(risky.grade) == WaitGroup.riskier
       ? riskierWhy(risky.grade ?? '')
       : risky.grade != null
       ? lowRatingNote
@@ -63,6 +66,9 @@ class _RiskWindow extends ConsumerWidget {
     final words = AppLocalizations.of(context);
     final tone = riskTone(wait.rating);
     final title = words.riskTitle(wait.rating);
+    // A bond without an end date waits with a good rating too.
+    final ratingAsks =
+        !wait.rating.noEndDate || waitOfRating(wait.rating.grade) != null;
     return Dialog(
       backgroundColor: AppColor.surface,
       insetPadding: const EdgeInsets.all(AppSpace.m),
@@ -100,10 +106,11 @@ class _RiskWindow extends ConsumerWidget {
                 if (wait.company case final name?)
                   Text(name, style: AppText.messageStrong),
                 IsinTag(wait.isin),
-                _Spoken(words._riskFact(wait.rating)),
+                if (ratingAsks) _Spoken(words._riskFact(wait.rating)),
               ],
             ),
-            _Spoken(words._riskWhy(wait.rating)),
+            if (wait.rating.noEndDate) _Spoken(words.noEndDateNote),
+            if (ratingAsks) _Spoken(words._riskWhy(wait.rating)),
             if (!wait.over) Center(child: WaitRing(wait, size: 72)),
             _Confirm(wait),
             TextButton(

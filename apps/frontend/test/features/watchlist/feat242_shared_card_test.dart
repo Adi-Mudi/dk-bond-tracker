@@ -38,7 +38,7 @@ Future<void> openList(WidgetTester tester, FakeWatchlist bonds) async {
 
 Future<void> openDetails(WidgetTester tester) async {
   await openList(tester, twoBonds());
-  await tapOn(tester, find.text('Details').first);
+  await tapOn(tester, firstRow);
 }
 
 Future<void> openForm(WidgetTester tester) async {

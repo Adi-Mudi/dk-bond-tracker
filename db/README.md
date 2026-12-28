@@ -13,6 +13,7 @@ This folder **creates the real `bonds.db`**. Everything in `db/on-device/` is **
 | `on-device/v001/090_version.sql` | `PRAGMA user_version = 1` |
 | `on-device/v002/` | version 2 (CR-024): payment cycles `halfYearly` and `atMaturity`, the website NSDL India Bond Info, the new merge order |
 | `on-device/v003/` | version 3 (CR-031): the table `instrument_rating` (every rating sentence of every website: 2 new triggers, 64 in all), the marks for unrated and no end date, own values, `broker_key`, the view `v_bond_fact`; rebuilds `bond_instrument`; four delete triggers refuse only while the bond is in use (CR-041) |
+| `on-device/v004/` | version 4 (CR-045): the order of the Watchlist the owner chose, and whether a website calls a bond a deep discount bond; three columns are added, nothing is rebuilt |
 | `on-device/connection_pragmas.sql` | settings the engine runs on **every** connection (from P5) |
 | `../tools/db-changelog/build_changelog.py` | regenerates all of the above + `design/db/schema.sql`; `--check` fails on drift |
 | `../tools/db-changelog/migrate.py` | **phone-side runner**: applies the same SQL by `PRAGMA user_version`, one transaction per version |

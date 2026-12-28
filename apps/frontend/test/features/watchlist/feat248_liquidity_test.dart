@@ -124,7 +124,7 @@ void main() {
           '0 of 30 days',
           'No trade on NSE. You may have to keep it until the end.',
         ],
-        AppColor.warning,
+        AppColor.error,
       ),
     ]) {
       await open(tester, [known]);
@@ -282,7 +282,7 @@ void main() {
       ..days = [const Liquidity(), thin];
     await openLedger(tester, list);
     expect(find.text('Monthly · No trades'), findsOne);
-    await tapOn(tester, find.text('Details').first);
+    await tapOn(tester, firstRow);
     expect(unchecked, findsOne);
     await tester.tap(find.byTooltip(RegExp('Sync')));
     await tester.pumpAndSettle();
@@ -294,7 +294,7 @@ void main() {
       ..stored = {'b1': details.saved}
       ..days = [const Liquidity(daysKnown: 12, reading: true)];
     await openLedger(tester, list);
-    await tapOn(tester, find.text('Details').first);
+    await tapOn(tester, firstRow);
     expect(find.text('Reading NSE: 12 of 30 days'), findsOne);
     expect(find.text('This box fills itself.'), findsOne);
     expect(

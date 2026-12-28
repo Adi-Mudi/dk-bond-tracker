@@ -212,7 +212,7 @@ void main() {
   ) async {
     await openLedger(tester, list);
     await dismiss(tester);
-    await tapOn(tester, find.text('Details').first);
+    await tapOn(tester, firstRow);
     expect(list.dismissed, ['a1']);
     expect(undo, findsNothing);
     await tapOn(tester, find.byTooltip('Back'));

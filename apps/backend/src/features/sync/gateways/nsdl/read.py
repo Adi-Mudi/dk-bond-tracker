@@ -5,6 +5,7 @@ from decimal import Decimal
 
 from backend.src.features.sync.gateways.config import SourceConfig
 from backend.src.features.sync.gateways.engine import Pages, cell, pick, rows
+from backend.src.features.sync.money_risks import deep_discount
 from backend.src.features.sync.rules import SourceFacts, SourceFailed, Subject
 from backend.src.shared.texts import text
 
@@ -82,4 +83,5 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
         coupon_percent=coupon(description),
         maturity_on=ending,
         no_end_date=("PERPETUAL" in description and ending is None) or None,
+        deep_discount=deep_discount(kind, description),
     )

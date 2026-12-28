@@ -129,8 +129,16 @@ class _FactRow extends StatelessWidget {
               Text(
                 [fact.value, ?fact.note].join(' · '),
                 textAlign: TextAlign.end,
-                style: _strong,
+                style: fact.careful == null
+                    ? _strong
+                    : _strong.copyWith(color: AppColor.warning),
               ),
+              if (fact.careful case final why?)
+                Text(
+                  why,
+                  textAlign: TextAlign.end,
+                  style: AppText.caption.copyWith(color: AppColor.warning),
+                ),
               if (fact.typed)
                 Text(AppLocalizations.of(context).typedBySender, style: _quiet),
             ],

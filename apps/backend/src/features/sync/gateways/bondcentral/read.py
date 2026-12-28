@@ -6,7 +6,7 @@ from typing import Any
 from backend.src.features.sync.gateways.config import SourceConfig, choose
 from backend.src.features.sync.gateways.engine import Pages, cell, issuer_type, optional, rows
 from backend.src.features.sync.gateways.rating_rows import Said, rating_row, split_ended
-from backend.src.features.sync.money_risks import may_end_early, rank, written_days
+from backend.src.features.sync.money_risks import deep_discount, may_end_early, rank, written_days
 from backend.src.features.sync.rules import (
     PayoutCycle,
     Rating,
@@ -109,6 +109,7 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
         no_end_date=perpetual or endless((text(cell(facts, config, "maturity_on")) or "").partition(" ")[0]),
         listing_status=listing_status,
         **read_risks(facts, config),
+        deep_discount=deep_discount(description),
         ratings=ratings,
         ended_ratings=ended_ratings,
         unrated=rated and not any(one.grade for one in ratings),

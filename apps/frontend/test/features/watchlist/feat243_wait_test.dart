@@ -19,12 +19,14 @@ const RiskyRating bbb = (
   grade: 'BBB',
   agency: care,
   unrated: false,
+  noEndDate: false,
 );
 const RiskyRating bbPlus = (
   group: WaitGroup.high,
   grade: 'BB+',
   agency: care,
   unrated: false,
+  noEndDate: false,
 );
 
 final save = find.widgetWithText(FilledButton, 'Save to Watchlist');
@@ -140,6 +142,63 @@ void main() {
     }
   });
 
+  test('FEAT243 AC10 TC27 a bond without an end date waits 30 seconds', () {
+    final never = OwnValues.none.put(Fact.maturityDate, (day: null));
+    final dated = OwnValues.none.put(Fact.maturityDate, (
+      day: DateTime.utc(2032, 1, 19),
+    ));
+    const good = BondFacts(isin: found, rating: 'AAA', agency: care);
+    const endless = BondFacts(
+      isin: found,
+      rating: 'AAA',
+      agency: care,
+      noEndDate: true,
+    );
+    expect(riskyRating(good, OwnValues.none), isNull);
+    for (final (site, own) in [
+      (endless, OwnValues.none),
+      (endless, dated),
+      (good, never),
+    ]) {
+      final risky = riskyRating(site, own)!;
+      expect((risky.group, risky.noEndDate), (WaitGroup.high, true));
+      expect(risky.grade, isNull, reason: 'the rating asks for nothing');
+    }
+    const low = BondFacts(isin: found, rating: 'BB+', agency: care);
+    expect(riskyRating(low, never)!.grade, 'BB+');
+  });
+
+  testWidgets('FEAT243 AC10 TC28 the window of a bond without an end date', (
+    tester,
+  ) async {
+    await askToSave(
+      tester,
+      rating: 'AAA',
+      risky: (
+        group: WaitGroup.high,
+        grade: 'AAA',
+        agency: care,
+        unrated: false,
+        noEndDate: true,
+      ),
+    );
+    expect(find.text('High risk bond: No end date'), findsOne);
+    expect(
+      find.text(
+        'This bond never ends. You get your money back only if the company '
+        'pays it back early, or if you sell it.',
+      ),
+      findsOne,
+    );
+    expect(
+      find.text('High risk: you may not get your money back.'),
+      findsNothing,
+    );
+    expect(counting(30), findsOne);
+    await leaveWindow(tester);
+    await wait(tester, 30);
+  });
+
   testWidgets('FEAT243 AC5 TC14 the orange window counts 15 seconds', (
     tester,
   ) async {
@@ -178,13 +237,25 @@ void main() {
         'High risk: you may not get your money back.',
       ),
       (
-        (group: WaitGroup.high, grade: null, agency: null, unrated: true),
+        (
+          group: WaitGroup.high,
+          grade: null,
+          agency: null,
+          unrated: true,
+          noEndDate: false,
+        ),
         'High risk bond: Unrated',
         'No agency has rated this bond',
         'Treat it as high risk.',
       ),
       (
-        (group: WaitGroup.high, grade: null, agency: null, unrated: false),
+        (
+          group: WaitGroup.high,
+          grade: null,
+          agency: null,
+          unrated: false,
+          noEndDate: false,
+        ),
         'High risk bond: rating not known',
         'Rating not known',
         'No website told the rating. Treat it as high risk.',

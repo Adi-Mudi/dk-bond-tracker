@@ -1,4 +1,4 @@
-"""Two facts that tell how a bond can cost money: the company may pay it back early, and who is paid last (FEAT-249)."""
+"""Facts that tell how a bond can cost money: early end, who is paid last (FEAT-249), and deep discount (FE-D-44)."""
 
 import datetime as dt
 import re
@@ -8,7 +8,7 @@ from typing import Literal
 from backend.src.shared.texts import text
 
 Rank = Literal["senior", "subordinated", "perpetual"]
-RISKS = ("can_end_early", "call_days", "payment_rank")
+RISKS = ("can_end_early", "call_days", "payment_rank", "deep_discount")
 RANKS: tuple[Rank, ...] = ("senior", "subordinated", "perpetual")
 MOST_DAYS = 10
 EMPTY = re.compile(r"[\s.:-]*(?:n\.?\s?a\.?|null|none|nil)?[\s.:-]*", re.IGNORECASE)
@@ -24,6 +24,11 @@ def rank(*said: object) -> Rank | None:
     if re.search(r"(?<!un)(?<!non-)(?<!non )(?<!not )subordinat", words):
         return "subordinated"
     return "senior" if "senior" in words or "subordinat" in words else None
+
+
+def deep_discount(*said: object) -> bool | None:
+    """Only the words of a website count; a small coupon alone says nothing."""
+    return any(re.search(r"deep[\s-]*discount", text(one) or "", re.IGNORECASE) for one in said) or None
 
 
 def may_end_early(*said: object) -> bool | None:

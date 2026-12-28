@@ -8,6 +8,9 @@ import 'package:app/features/watchlist/domain/usecases/needed_boxes.dart';
 /// The state of a watched bond, the worst first.
 enum BondTier { danger, maturing, watching, matured }
 
+/// The order inside each group of the ledger; the engine sorts (FE-D-42).
+enum LedgerSort { monthsLeft, expectedYield, company }
+
 /// One row of the ledger: a bond at one broker, with the values that count.
 class WatchedBond {
   const WatchedBond({
@@ -58,6 +61,8 @@ class LedgerPage {
     required this.watching,
     this.lowered = 0,
     this.next,
+    this.groups = const {},
+    this.sort = LedgerSort.monthsLeft,
   });
 
   final List<WatchedBond> rows;
@@ -68,6 +73,10 @@ class LedgerPage {
   /// Bonds with a lowered rating, also when their alert was dismissed.
   final int lowered;
   final String? next;
+
+  /// How many of [watching] stand in each group.
+  final Map<BondTier, int> groups;
+  final LedgerSort sort;
 }
 
 /// What the owner types into the form, ready to be stored.

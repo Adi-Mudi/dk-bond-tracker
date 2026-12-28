@@ -2,20 +2,20 @@
  "id": "dk_bond_tracker_global_rtm_20261130",
  "kind": "global_rtm",
  "title": "DK Bond Tracker — Global RTM (single traceability matrix)",
- "version": "1.6.0-dev.185+watchlist-page",
+ "version": "1.6.0-dev.186+watchlist-page",
  "status": "draft",
  "project": "dk-bond-tracker",
  "source": "docs/planning/dk_bond_tracker_global_prd_20261130.json (computed trace from test_bindings)",
  "derived_from": "Developer Q4: single global RTM after consolidation (2026-11-30); ISO/IEC/IEEE 29148 computed traceability — requirement ↔ test_case with area routing",
  "totals": {
-  "rows": 355,
+  "rows": 359,
   "areas": 12,
-  "requirements": 355,
-  "test_cases": 355,
-  "bindings": 355,
-  "covered_requirements": 355,
+  "requirements": 359,
+  "test_cases": 359,
+  "bindings": 359,
+  "covered_requirements": 359,
   "uncovered_requirements": 0,
-  "covered": 355,
+  "covered": 359,
   "uncovered": 0,
   "superseded": 3,
   "on_hold": 4
@@ -542,10 +542,10 @@
   {
    "requirement_id": "WL-C24",
    "area": "Watchlist",
-   "requirement_text": "The form SHALL mark Already ended, Rating lowered (the red Danger box of WL-C31, counted once), Unrated, a rating of BB+ or lower, Unsecured, Low asset cover (below 75%) and interest only at maturity with colour, sign and words, SHALL list them under Found, and SHALL show a sign when the value of the website or the own value gives it. The same facts SHALL give the same signs for every bond, whoever issues it.",
+   "requirement_text": "The form SHALL mark Already ended, Rating lowered (the red Danger box of WL-C31, counted once), No end date, Unrated, a rating of BB+ or lower, Unsecured, Low asset cover (below 75%) and interest only at maturity with colour, sign and words, SHALL list them under Found, and SHALL show a sign when the value of the website or the own value gives it. The same facts SHALL give the same signs for every bond, whoever issues it.",
    "test_case_id": "TC-WL-C24",
    "covers": "full",
-   "acceptance_count": 8,
+   "acceptance_count": 9,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -724,10 +724,10 @@
   {
    "requirement_id": "WL-C38",
    "area": "Watchlist",
-   "requirement_text": "Before the first save of a bond whose rating is BBB+, BBB or BBB- the form SHALL wait 15 seconds, and 30 seconds when it is BB+ or lower, Unrated or not known; the worse of the website's rating and the own rating counts, for every bond, whoever issues it. Only a tap of the owner after the wait SHALL save it.",
+   "requirement_text": "Before the first save of a bond whose rating is BBB+, BBB or BBB- the form SHALL wait 15 seconds, and 30 seconds when it is BB+ or lower, Unrated or not known, or when the bond has no end date; the worse of the website's rating and the own rating counts, for every bond, whoever issues it. Only a tap of the owner after the wait SHALL save it.",
    "test_case_id": "TC-WL-C38",
    "covers": "full",
-   "acceptance_count": 4,
+   "acceptance_count": 5,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -775,7 +775,7 @@
   {
    "requirement_id": "WL-C42",
    "area": "Watchlist",
-   "requirement_text": "The app SHALL show the liquidity of a bond from the trades of the latest 30 trading days on NSE: Liquid from 15 days with trades, Active from 5, Thin from 1, No trades at 0, with the volume in bonds, rupees and trades and the day of the last trade. A day without a file SHALL NOT count as a day without trades, and with fewer than 30 days read the app SHALL say how many and give no grade. It SHALL never be needed for Save and never be shared.",
+   "requirement_text": "The app SHALL show the liquidity of a bond from the trades of the latest 30 trading days on NSE: Liquid from 15 days with trades, Active from 5, Thin from 1, No trades at 0 (in red), with the volume in bonds, rupees and trades and the day of the last trade. A day without a file SHALL NOT count as a day without trades, and with fewer than 30 days read the app SHALL say how many and give no grade. It SHALL never be needed for Save and never be shared.",
    "test_case_id": "TC-WL-C42",
    "covers": "full",
    "acceptance_count": 4,
@@ -789,7 +789,7 @@
   {
    "requirement_id": "WL-C43",
    "area": "Watchlist",
-   "requirement_text": "The form, Details and the shared bond SHALL mark \"Can end early\" with the first call day when a website names one, and \"Paid last\" for a subordinated or perpetual bond, in orange and with a sentence; both SHALL count among the risk signs and SHALL add no wait. Without a website that says so there SHALL be no sign.",
+   "requirement_text": "The form, Details and the shared bond SHALL mark \"Can end early\" with the first call day when a website names one, and \"Paid last\" for a subordinated or perpetual bond, in orange, a perpetual one in red, and with a sentence; both SHALL count among the risk signs and SHALL add no wait. Without a website that says so there SHALL be no sign.",
    "test_case_id": "TC-WL-C43",
    "covers": "full",
    "acceptance_count": 3,
@@ -809,6 +809,34 @@
    "phase": "MVP",
    "status": "accepted",
    "contract_items": "none — presentation only in version 1"
+  },
+  {
+   "requirement_id": "WL-C45",
+   "area": "Watchlist",
+   "requirement_text": "When an own value differs from the value of the website, its box SHALL be orange and name the value of the website, and one orange box above Save SHALL count and name all such details without ever blocking Save. A better own rating SHALL say that the app keeps the rating of the website for its warnings. Details SHALL name the value of the website under such a fact. A fact that no website told SHALL NOT count as changed.",
+   "test_case_id": "TC-WL-C45",
+   "covers": "full",
+   "acceptance_count": 4,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin",
+    "getWatchDetail"
+   ]
+  },
+  {
+   "requirement_id": "WL-C46",
+   "area": "Watchlist",
+   "requirement_text": "A coupon of 0 SHALL read \"No coupon\" in orange with a sentence that all the money comes at the end. When a website itself calls a bond with a coupon above 0 a deep discount bond, the app SHALL say so in orange; the number alone SHALL NOT decide it.",
+   "test_case_id": "TC-WL-C46",
+   "covers": "full",
+   "acceptance_count": 3,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "lookupIsin",
+    "getWatchDetail"
+   ]
   },
   {
    "requirement_id": "WL-D1",
@@ -865,10 +893,10 @@
   {
    "requirement_id": "WL-D5",
    "area": "Watchlist",
-   "requirement_text": "Watch rows SHALL show broker, months left, yield, payout cycle, end date, security and liquidity, with Move to Portfolio and Details; the ISIN with its copy and share signs SHALL stand once on the card, under the company name, and the card SHALL NOT be higher than before.",
+   "requirement_text": "Watch rows SHALL show broker, months left, yield, payout cycle, end date, security and liquidity; a tap on a row or on its card SHALL open the Details of the bond, and no button SHALL stand on the card. Move to Portfolio SHALL stand only at the end of Details. The ISIN with its copy and share signs SHALL stand once on the card, under the company name, and the card SHALL NOT be higher than before.",
    "test_case_id": "TC-WL-D5",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 3,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -919,6 +947,33 @@
    "phase": "MVP",
    "status": "accepted",
    "contract_items": "none — presentation/layout only (design/backend/inputs/coverage.csv: no-backend)"
+  },
+  {
+   "requirement_id": "WL-D10",
+   "area": "Watchlist",
+   "requirement_text": "Above the cards the ledger SHALL show the chips All, Danger, Maturing, Watching and Ended with their number of bonds; a chip with 0 SHALL NOT show, All always SHALL. One tap SHALL show only that group; the app SHALL always open with All.",
+   "test_case_id": "TC-WL-D10",
+   "covers": "full",
+   "acceptance_count": 3,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "getBonds"
+   ]
+  },
+  {
+   "requirement_id": "WL-D11",
+   "area": "Watchlist",
+   "requirement_text": "The owner SHALL be able to sort the ledger by Months left (the standard), Expected Yield or Company name; the sort SHALL work inside the groups of WL-H5, SHALL be done by the engine over all pages, and SHALL be kept after a restart.",
+   "test_case_id": "TC-WL-D11",
+   "covers": "full",
+   "acceptance_count": 3,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": [
+    "getBonds",
+    "setWatchSort"
+   ]
   },
   {
    "requirement_id": "WL-E1",
@@ -1133,7 +1188,7 @@
   {
    "requirement_id": "WL-H5",
    "area": "Watchlist",
-   "requirement_text": "Company cards SHALL sort Danger, then Maturing, then the others by name.",
+   "requirement_text": "Company cards SHALL stand in the groups Danger, Maturing, Watching and Ended, in this order, and inside a group in the order the owner chose (WL-D11).",
    "test_case_id": "TC-WL-H5",
    "covers": "full",
    "acceptance_count": 1,
@@ -4337,10 +4392,10 @@
   {
    "requirement_id": "DBC-50",
    "area": "Core data rules",
-   "requirement_text": "A Bond Position of a bond with a risky rating SHALL be stored only with the owner's confirmation of that risk: \"raised\" for BBB+, BBB and BBB-, \"high\" for BB+ or lower, Unrated or not known. The worse of the website's rating and the own rating counts, and one rule holds for every bond, whoever issues it. A confirmation of a lower risk SHALL NOT open a higher one. A change of a saved bond needs none.",
+   "requirement_text": "A Bond Position of a bond with a risky rating or without an end date SHALL be stored only with the owner's confirmation of that risk: \"raised\" for BBB+, BBB and BBB-, \"high\" for BB+ or lower, Unrated or not known, and for a bond without an end date, whatever its rating. The worse of the website's rating and the own rating counts, and one rule holds for every bond, whoever issues it. A confirmation of a lower risk SHALL NOT open a higher one. A change of a saved bond needs none.",
    "test_case_id": "TC-DBC-50",
    "covers": "full",
-   "acceptance_count": 3,
+   "acceptance_count": 4,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -4626,6 +4681,10 @@
   {
    "date": "2026-12-27",
    "note": "FE-D-40, the Add form in five cards. New: WL-C44."
+  },
+  {
+   "date": "2026-12-28",
+   "note": "FE-D-41 to FE-D-44, the Watchlist design 2.3. New: WL-C45, WL-C46, WL-D10, WL-D11. Changed: WL-C24, WL-C38, WL-C42, WL-C43, WL-D5, WL-H5, DBC-50."
   }
  ],
  "traceability_note": "contract_items (2026-12-17, contract checklist S11-L2-4.1): each requirement links to its contract operations — from design/backend/inputs/coverage.csv for screen requirements and design/db/coverage/business-rules.csv for core data rules (DBC-*)."

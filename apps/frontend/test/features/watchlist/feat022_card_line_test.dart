@@ -6,6 +6,7 @@ import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/domain/usecases/needed_boxes.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_cards.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_empty.dart';
+import 'package:app/features/watchlist/presentation/widgets/ledger_order.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -121,7 +122,10 @@ void main() {
     expect(all[1].top - all[0].bottom, 24);
     expect(all[2].top - all[1].bottom, 24);
     final alert = tester.getRect(find.byType(AlertCard));
-    expect(all[0].top - alert.bottom, 12, reason: 'all else keeps its space');
+    final chips = tester.getRect(find.byType(GroupChips));
+    final sort = tester.getRect(find.byType(SortMenu));
+    expect(chips.top - alert.bottom, 12, reason: 'all else keeps its space');
+    expect(all[0].top - sort.bottom, 12);
   });
 
   testWidgets('FEAT041 AC1 TC2 the grey cards have the same line and space', (

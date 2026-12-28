@@ -39,7 +39,7 @@ Future<void> showInfoWindow(
   );
 }
 
-/// A text with More beside it, or under it when both do not fit in one line.
+/// A text with More at the right end, also when the text takes two lines.
 class MoreRow extends StatelessWidget {
   const MoreRow(
     this.text, {
@@ -63,12 +63,10 @@ class MoreRow extends StatelessWidget {
         child: words,
       );
     }
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
+    return Row(
       spacing: AppSpace.s,
       children: [
-        words,
+        Expanded(child: words),
         TextButton(
           style: TextButton.styleFrom(
             foregroundColor: AppColor.accent,

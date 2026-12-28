@@ -2,6 +2,10 @@
 
 Contract changes are recorded here per contract-lock.
 
+## 0.7.0 — 2026-12-28 (CR-API-29, breaking for a strict reader)
+
+CR-API-29 (2026-12-28, the Developer: decisions FE-D-41 to FE-D-44, design 2.3; FEAT-242): the order, the groups and two signs of the Watchlist. getBonds sorts by the new shared type WatchSort (monthsLeft, expectedYield, company) in place of status, name and nextPayout; without sort it uses the order the owner chose last, and the answer names it in sort. Its counts have danger, maturing, onGoing and matured. A cursor belongs to one sort, one status and one q. New setWatchSort stores the choice. The refusal has noEndDate: a bond without an end date is a high risk like a risky rating, with the same 30 seconds. The lookup answer has deepDiscount: a website itself calls the bond a deep discount bond. Marked breaking: required fields were added and words of sort replaced. App and engine ship in one file, so no older reader exists.
+
 ## 0.7.0 — 2026-12-27 (CR-API-28, words only; 0.7.0 as a whole is breaking for a strict reader)
 
 CR-API-28 (2026-12-27, a finding of the walk on the phone; FEAT-246, DBC-28, DBC-34): words only. Bond.creditDay is the day of the holding, else the own value, else the one of the websites, and null when none is known. The day of the maturity date no longer stands in for it: the app never invents a fact. The field could be null before, so no field, type, bound, path or error code changed. This request itself breaks nothing. The mark breaking stands for 0.7.0 as a whole: it is not released yet, and against the released contract it is breaking because of CR-API-25 to CR-API-27.

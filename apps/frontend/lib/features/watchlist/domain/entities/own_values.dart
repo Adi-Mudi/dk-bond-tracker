@@ -31,6 +31,7 @@ class OwnValues {
 
   bool get isEmpty => _all.isEmpty;
   bool has(Fact fact) => _all.containsKey(fact);
+  Object? value(Fact fact) => _all[fact];
 
   String? get company => _all[Fact.company] as String?;
   OwnRating? get rating => _all[Fact.rating] as OwnRating?;
@@ -78,6 +79,7 @@ class OwnValues {
       older: site.older,
       earlyEnd: site.earlyEnd,
       paidLast: site.paidLast,
+      deepDiscount: site.deepDiscount,
       plan: _movesInterest || has(Fact.coupon) ? null : site.plan,
       liquidity: site.liquidity,
       sources: site.sources,

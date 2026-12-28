@@ -13,19 +13,40 @@ enum WaitGroup {
   final int seconds;
 }
 
-/// The rating that asks for the wait; without a grade it is "Unrated" or not
-/// known.
+/// What asks for the wait: a rating, which is "Unrated" or not known without a
+/// grade, or a bond without an end date.
 typedef RiskyRating = ({
   WaitGroup group,
   String? grade,
   Agency? agency,
   bool unrated,
+  bool noEndDate,
 });
 
 final _firstRiskier = weaknessOf('BBB+')!;
 
-/// The worse of the website's rating and the own one; null means no wait.
+/// The wait a rating alone asks for; null means none.
+WaitGroup? waitOfRating(String? grade) =>
+    switch (weaknessOf(grade ?? '') ?? firstHighRisk) {
+      final weakness when weakness < _firstRiskier => null,
+      final weakness when weakness < firstHighRisk => WaitGroup.riskier,
+      _ => WaitGroup.high,
+    };
+
+/// The worse of the website's facts and the own ones; null means no wait.
 RiskyRating? riskyRating(BondFacts site, OwnValues own) {
+  final rating = _worse(site, own);
+  if (!site.noEndDate && !own.over(site).noEndDate) return rating;
+  return (
+    group: WaitGroup.high,
+    grade: rating?.grade,
+    agency: rating?.agency,
+    unrated: rating?.unrated ?? false,
+    noEndDate: true,
+  );
+}
+
+RiskyRating? _worse(BondFacts site, OwnValues own) {
   final ofSite = _risky(site);
   final ofOwn = own.has(Fact.rating) ? _risky(own.over(site)) : null;
   if (ofSite == null || ofOwn == null) return ofSite ?? ofOwn;
@@ -35,14 +56,13 @@ RiskyRating? riskyRating(BondFacts site, OwnValues own) {
 int _rank(RiskyRating one) => weaknessOf(one.grade ?? '') ?? firstHighRisk;
 
 RiskyRating? _risky(BondFacts facts) {
-  final weakness = weaknessOf(facts.rating ?? '');
-  if (weakness != null && weakness < _firstRiskier) return null;
+  final group = waitOfRating(facts.rating);
+  if (group == null) return null;
   return (
-    group: weakness != null && weakness < firstHighRisk
-        ? WaitGroup.riskier
-        : WaitGroup.high,
-    grade: weakness == null ? null : facts.rating,
+    group: group,
+    grade: weaknessOf(facts.rating ?? '') == null ? null : facts.rating,
     agency: facts.agency,
     unrated: facts.rating == null && (facts.unrated ?? false),
+    noEndDate: false,
   );
 }

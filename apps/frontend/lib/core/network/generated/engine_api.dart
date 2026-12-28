@@ -2,7 +2,7 @@
 // dart format off
 import 'package:app/core/network/api_client.dart';
 
-const contractVersion = '0.7.0-dev.6+watchlist-page';
+const contractVersion = '0.7.0-dev.7+watchlist-page';
 
 /// All operations of the engine.
 class EngineApi {
@@ -14,7 +14,7 @@ class EngineApi {
   Future<Answer<DashboardSummary>> getDashboard({String? fy, String? month}) => _client.send('GET', '/', Wait.read, query: {'fy': fy, 'month': month}, operation: 'getDashboard', read: (json, etag) => Answer(DashboardSummary.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// List bonds filtered by view/status/text with privacy-aware fields + chip counts
-  Future<Answer<GetBondsAnswer>> getBonds({WatchState? view, BondStatus? status, GetBondsGroup? group, GetBondsSort? sort, String? q, String? cursor, int? limit}) => _client.send('GET', '/bonds', Wait.read, query: {'view': view?.wire, 'status': status?.wire, 'group': group?.wire, 'sort': sort?.wire, 'q': q, 'cursor': cursor, 'limit': limit}, operation: 'getBonds', read: (json, etag) => Answer(GetBondsAnswer.fromJson(json as Map<String, dynamic>), etag: etag));
+  Future<Answer<GetBondsAnswer>> getBonds({WatchState? view, BondStatus? status, GetBondsGroup? group, WatchSort? sort, String? q, String? cursor, int? limit}) => _client.send('GET', '/bonds', Wait.read, query: {'view': view?.wire, 'status': status?.wire, 'group': group?.wire, 'sort': sort?.wire, 'q': q, 'cursor': cursor, 'limit': limit}, operation: 'getBonds', read: (json, etag) => Answer(GetBondsAnswer.fromJson(json as Map<String, dynamic>), etag: etag));
 
   /// Add a bond to the Watchlist; 409 with a refusal when the company rule, an ended bond, an empty box or an unconfirmed risk stands in the way (FEAT-011, FEAT-021, DBC-01)
   Future<Answer<Bond>> createBond({required CreateBondRequest body, String? idempotencyKey}) => _client.send('POST', '/bonds', Wait.save, idempotencyKey: idempotencyKey, body: body.toJson(), operation: 'createBond', read: (json, etag) => Answer(Bond.fromJson(json as Map<String, dynamic>), etag: etag));
@@ -66,6 +66,9 @@ class EngineApi {
 
   /// How often one bond was traded on NSE, and how far the reading of the day files is (LIQ-01 to LIQ-04, FEAT-248)
   Future<Answer<Liquidity>> getLiquidity({required String isin}) => _client.send('GET', '/watch/liquidity', Wait.read, query: {'isin': isin}, operation: 'getLiquidity', read: (json, etag) => Answer(Liquidity.fromJson(json as Map<String, dynamic>), etag: etag));
+
+  /// Keep the order of the Watchlist that the owner chose (FE-D-42)
+  Future<void> setWatchSort({required SetWatchSortRequest body, String? idempotencyKey}) => _client.send('POST', '/watch/sort', Wait.save, idempotencyKey: idempotencyKey, body: body.toJson(), operation: 'setWatchSort', read: (_, _) {});
 
   /// Start a Sync of all watched bonds; getSyncState follows it (FEAT-047)
   Future<Answer<SyncResult>> refreshWatchlist({String? idempotencyKey}) => _client.send('POST', '/watch/refresh', Wait.fetch, idempotencyKey: idempotencyKey, operation: 'refreshWatchlist', read: (json, etag) => Answer(SyncResult.fromJson(json as Map<String, dynamic>), etag: etag));
@@ -1673,30 +1676,37 @@ class GetAlertsAnswerCounts {
 }
 
 class GetBondsAnswer {
-  const GetBondsAnswer({required this.items, required this.nextCursor, required this.counts});
+  const GetBondsAnswer({required this.items, required this.nextCursor, required this.sort, required this.counts});
 
   factory GetBondsAnswer.fromJson(Map<String, dynamic> json) => GetBondsAnswer(
         items: [for (final x in json['items'] as List<dynamic>) Bond.fromJson(x as Map<String, dynamic>)],
         nextCursor: json['nextCursor'] == null ? null : json['nextCursor'] as String,
+        sort: WatchSort.parse(json['sort']),
         counts: GetBondsAnswerCounts.fromJson(json['counts'] as Map<String, dynamic>),
       );
 
   final List<Bond> items;
   final String? nextCursor;
+  final WatchSort sort;
   final GetBondsAnswerCounts counts;
 
   Map<String, dynamic> toJson() => {
         'items': [for (final x in items) x.toJson()],
         'nextCursor': nextCursor,
+        'sort': sort.wire,
         'counts': counts.toJson(),
       };
 }
 
 class GetBondsAnswerCounts {
-  const GetBondsAnswerCounts({required this.all, required this.ratingLowered, required this.watching, required this.holding, required this.activeAccruing, required this.maturingRedeemed});
+  const GetBondsAnswerCounts({required this.all, required this.danger, required this.maturing, required this.onGoing, required this.matured, required this.ratingLowered, required this.watching, required this.holding, required this.activeAccruing, required this.maturingRedeemed});
 
   factory GetBondsAnswerCounts.fromJson(Map<String, dynamic> json) => GetBondsAnswerCounts(
         all: json['all'] as int,
+        danger: json['danger'] as int,
+        maturing: json['maturing'] as int,
+        onGoing: json['onGoing'] as int,
+        matured: json['matured'] as int,
         ratingLowered: json['ratingLowered'] as int,
         watching: json['watching'] as int,
         holding: json['holding'] as int,
@@ -1705,6 +1715,10 @@ class GetBondsAnswerCounts {
       );
 
   final int all;
+  final int danger;
+  final int maturing;
+  final int onGoing;
+  final int matured;
   final int ratingLowered;
   final int watching;
   final int holding;
@@ -1713,6 +1727,10 @@ class GetBondsAnswerCounts {
 
   Map<String, dynamic> toJson() => {
         'all': all,
+        'danger': danger,
+        'maturing': maturing,
+        'onGoing': onGoing,
+        'matured': matured,
         'ratingLowered': ratingLowered,
         'watching': watching,
         'holding': holding,
@@ -1731,18 +1749,6 @@ enum GetBondsGroup {
   const GetBondsGroup(this.wire);
   final String wire;
   static GetBondsGroup parse(Object? value) => values.firstWhere((v) => v.wire == value, orElse: () => unrecognized);
-}
-
-enum GetBondsSort {
-  status('status'),
-  name_('name'),
-  nextPayout('nextPayout'),
-  /// A value of a newer contract; the app must not fail on it.
-  unrecognized('');
-
-  const GetBondsSort(this.wire);
-  final String wire;
-  static GetBondsSort parse(Object? value) => values.firstWhere((v) => v.wire == value, orElse: () => unrecognized);
 }
 
 class GetGoalsAnswer {
@@ -2026,7 +2032,7 @@ enum GoalStatus {
 }
 
 class IsinLookup {
-  const IsinLookup({required this.isin, required this.state, required this.company, required this.rating, required this.agency, required this.agencyName, required this.issuerType, required this.couponPercent, required this.faceValue, required this.payoutCycle, required this.secured, required this.assetCover, required this.maturityDate, required this.noEndDate, required this.creditDay, required this.listingStatus, required this.unrated, required this.agencyRatings, required this.agenciesDiffer, required this.ratingSignals, required this.ratingHistory, required this.negativeWatches, required this.earlyEnd, required this.paidLast, required this.nextInterestDate, required this.nextInterestEstimated, required this.payoutPlan, required this.liquidity, required this.duplicateInWatchlist, required this.existingBroker, required this.isinLocked, required this.identitySource, required this.staleData, this.olderFacts, required this.factSources, required this.factDays, required this.fetchedAt, required this.ownValues});
+  const IsinLookup({required this.isin, required this.state, required this.company, required this.rating, required this.agency, required this.agencyName, required this.issuerType, required this.couponPercent, required this.faceValue, required this.payoutCycle, required this.secured, required this.assetCover, required this.maturityDate, required this.noEndDate, required this.creditDay, required this.listingStatus, required this.unrated, required this.agencyRatings, required this.agenciesDiffer, required this.ratingSignals, required this.ratingHistory, required this.negativeWatches, required this.earlyEnd, required this.paidLast, required this.deepDiscount, required this.nextInterestDate, required this.nextInterestEstimated, required this.payoutPlan, required this.liquidity, required this.duplicateInWatchlist, required this.existingBroker, required this.isinLocked, required this.identitySource, required this.staleData, this.olderFacts, required this.factSources, required this.factDays, required this.fetchedAt, required this.ownValues});
 
   factory IsinLookup.fromJson(Map<String, dynamic> json) => IsinLookup(
         isin: json['isin'] as String,
@@ -2053,6 +2059,7 @@ class IsinLookup {
         negativeWatches: [for (final x in json['negativeWatches'] as List<dynamic>) IsinLookupNegativeWatchesItem.fromJson(x as Map<String, dynamic>)],
         earlyEnd: json['earlyEnd'] == null ? null : IsinLookupEarlyEnd.fromJson(json['earlyEnd'] as Map<String, dynamic>),
         paidLast: json['paidLast'] == null ? null : IsinLookupPaidLast.parse(json['paidLast']),
+        deepDiscount: json['deepDiscount'] as bool,
         nextInterestDate: json['nextInterestDate'] == null ? null : json['nextInterestDate'] as String,
         nextInterestEstimated: json['nextInterestEstimated'] == null ? null : json['nextInterestEstimated'] as bool,
         payoutPlan: PayoutPlan.fromJson(json['payoutPlan'] as Map<String, dynamic>),
@@ -2093,6 +2100,7 @@ class IsinLookup {
   final List<IsinLookupNegativeWatchesItem> negativeWatches;
   final IsinLookupEarlyEnd? earlyEnd;
   final IsinLookupPaidLast? paidLast;
+  final bool deepDiscount;
   final String? nextInterestDate;
   final bool? nextInterestEstimated;
   final PayoutPlan payoutPlan;
@@ -2133,6 +2141,7 @@ class IsinLookup {
         'negativeWatches': [for (final x in negativeWatches) x.toJson()],
         'earlyEnd': earlyEnd == null ? null : earlyEnd!.toJson(),
         'paidLast': paidLast == null ? null : paidLast!.wire,
+        'deepDiscount': deepDiscount,
         'nextInterestDate': nextInterestDate,
         'nextInterestEstimated': nextInterestEstimated,
         'payoutPlan': payoutPlan.toJson(),
@@ -3259,7 +3268,7 @@ class ProblemErrorsItem {
 }
 
 class ProblemRefusal {
-  const ProblemRefusal({required this.reason, required this.bondId, required this.isin, required this.company, required this.broker, required this.endedOn, required this.risk, required this.waitSeconds, required this.rating, required this.unrated, required this.agency, required this.agencyName, required this.missing});
+  const ProblemRefusal({required this.reason, required this.bondId, required this.isin, required this.company, required this.broker, required this.endedOn, required this.risk, required this.waitSeconds, required this.rating, required this.unrated, required this.agency, required this.agencyName, required this.noEndDate, required this.missing});
 
   factory ProblemRefusal.fromJson(Map<String, dynamic> json) => ProblemRefusal(
         reason: ProblemRefusalReason.parse(json['reason']),
@@ -3274,6 +3283,7 @@ class ProblemRefusal {
         unrated: json['unrated'] == null ? null : json['unrated'] as bool,
         agency: json['agency'] == null ? null : RatingAgency.parse(json['agency']),
         agencyName: json['agencyName'] == null ? null : json['agencyName'] as String,
+        noEndDate: json['noEndDate'] == null ? null : json['noEndDate'] as bool,
         missing: [for (final x in json['missing'] as List<dynamic>) NeededFact.parse(x)],
       );
 
@@ -3289,6 +3299,7 @@ class ProblemRefusal {
   final bool? unrated;
   final RatingAgency? agency;
   final String? agencyName;
+  final bool? noEndDate;
   final List<NeededFact> missing;
 
   Map<String, dynamic> toJson() => {
@@ -3304,6 +3315,7 @@ class ProblemRefusal {
         'unrated': unrated,
         'agency': agency == null ? null : agency!.wire,
         'agencyName': agencyName,
+        'noEndDate': noEndDate,
         'missing': [for (final x in missing) x.wire],
       };
 }
@@ -3645,6 +3657,20 @@ class SetListingStatusRequest {
       };
 }
 
+class SetWatchSortRequest {
+  const SetWatchSortRequest({required this.sort});
+
+  factory SetWatchSortRequest.fromJson(Map<String, dynamic> json) => SetWatchSortRequest(
+        sort: WatchSort.parse(json['sort']),
+      );
+
+  final WatchSort sort;
+
+  Map<String, dynamic> toJson() => {
+        'sort': sort.wire,
+      };
+}
+
 enum SourceCode {
   indiabondinfo('indiabondinfo'),
   bondcentral('bondcentral'),
@@ -3946,6 +3972,18 @@ class WatchDetailBrokersItem {
         'broker': broker,
         'expectedYieldPercent': expectedYieldPercent,
       };
+}
+
+enum WatchSort {
+  monthsLeft('monthsLeft'),
+  expectedYield('expectedYield'),
+  company('company'),
+  /// A value of a newer contract; the app must not fail on it.
+  unrecognized('');
+
+  const WatchSort(this.wire);
+  final String wire;
+  static WatchSort parse(Object? value) => values.firstWhere((v) => v.wire == value, orElse: () => unrecognized);
 }
 
 enum WatchState {

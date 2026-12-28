@@ -10,6 +10,7 @@ import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/entities/own_values.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/domain/usecases/bond_risk.dart';
+import 'package:app/features/watchlist/domain/usecases/changed_values.dart';
 import 'package:app/features/watchlist/domain/usecases/own_risk.dart';
 import 'package:app/features/watchlist/domain/usecases/value_per_unit.dart';
 import 'package:app/features/watchlist/presentation/state/edit_drafts.dart';
@@ -107,6 +108,7 @@ class BondDetails extends ConsumerWidget {
                         SoonRow(words.soonCoupon, words.soonCouponHelp),
                       ],
                     ),
+                    SoonButton(words.moveToPortfolio),
                   ],
                 ),
             ],
@@ -121,6 +123,8 @@ class BondDetails extends ConsumerWidget {
     site: bond.site,
     words: words,
     own: bond.own.has(Fact.rating),
+    changed: isChanged(Fact.rating, bond.site, bond.own),
+    siteLine: TypedNote.of(words, Fact.rating, bond),
     better: ownRatingIsBetter(bond.site, bond.own),
   );
 }
@@ -163,6 +167,7 @@ class _Head extends StatelessWidget {
                         style: AppText.messageStrong,
                       ),
                     ),
+                    ?TypedNote.of(words, Fact.company, known),
                     IsinRow(
                       known.isin,
                       onShare: () => showShareSheet(context, known.id).ignore(),
@@ -220,8 +225,33 @@ class _Title extends StatelessWidget {
   );
 }
 
+/// Under a fact where the owner typed something else (FE-D-43).
+class TypedNote extends StatelessWidget {
+  const TypedNote(this.website, {super.key});
+
+  static Widget? of(AppLocalizations words, Fact fact, SavedBond bond) {
+    if (!isChanged(fact, bond.site, bond.own)) return null;
+    final told = siteText(words, fact, bond.site);
+    return told == null ? null : TypedNote(told);
+  }
+
+  final String website;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    AppLocalizations.of(context).typedWebsite(website),
+    style: AppText.caption.copyWith(color: AppColor.warning),
+  );
+}
+
 class _Line extends StatelessWidget {
-  const _Line(this.name, this.value, {this.hidden = false, this.tag});
+  const _Line(
+    this.name,
+    this.value, {
+    this.hidden = false,
+    this.tag,
+    this.color,
+  });
 
   final String name;
   final String? value;
@@ -229,6 +259,9 @@ class _Line extends StatelessWidget {
 
   /// Under the value.
   final Widget? tag;
+
+  /// Of the value, when it is a risk.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -261,7 +294,10 @@ class _Line extends StatelessWidget {
                       ? words.amountHidden
                       : null,
                   textAlign: TextAlign.end,
-                  style: AppText.help.copyWith(fontWeight: FontWeight.w600),
+                  style: AppText.help.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 ?tag,
               ],
@@ -283,32 +319,64 @@ class _Facts extends ConsumerWidget {
     final words = AppLocalizations.of(context);
     final BondFacts facts = bond.own.over(bond.site);
     final coupon = facts.couponPercent;
+    final couponText = words.couponText(facts);
+    List<Widget> lines(
+      String name,
+      Fact fact, {
+      Color? color,
+      String? value,
+      Widget? tag,
+    }) => [
+      _Line(
+        name,
+        value ?? factText(words, fact, facts),
+        color: color,
+        tag: tag,
+      ),
+      ?TypedNote.of(words, fact, bond),
+    ];
     // The cover belongs to the website's word, not to an own one.
     final cover = bond.own.has(Fact.secured) ? null : coverStep(facts);
     return _Section(
       children: [
         _Title(words.bondFacts),
-        BuyerNotes(facts),
-        _Line(
+        BuyerNotes(facts, noEndDate: facts.noEndDate || bond.site.noEndDate),
+        ...lines(
           words.coupon,
-          coupon == null ? null : words.percentValue(percent(coupon)),
+          Fact.coupon,
+          color: couponText == null ? null : AppColor.warning,
+          value: coupon == null || coupon == 0
+              ? null
+              : words.percentValue(percent(coupon)),
         ),
+        if (couponText != null) CarefulNote(couponText),
         for (final (name, fact) in [
           (words.faceValue, Fact.faceValue),
           (words.factPayoutCycle, Fact.payoutCycle),
         ])
-          _Line(name, factText(words, fact, facts)),
-        PayoutBox(bond.plan, payoutCycle: facts.payoutCycle),
+          ...lines(name, fact),
+        PayoutBox(
+          bond.plan,
+          payoutCycle: facts.payoutCycle,
+          noCoupon: isZeroCoupon(facts),
+        ),
         for (final (name, fact) in [
           (words.factIssuerType, Fact.issuerType),
           (words.factListingStatus, Fact.listingStatus),
           (words.factMaturityDate, Fact.maturityDate),
           (words.factCreditDay, Fact.creditDay),
         ])
-          _Line(name, factText(words, fact, facts)),
-        _Line(
+          ...lines(
+            name,
+            fact,
+            color: fact == Fact.maturityDate && facts.noEndDate
+                ? AppColor.error
+                : null,
+          ),
+        ...lines(
           words.factSecured,
-          factText(words, Fact.secured, facts),
+          Fact.secured,
+          color: facts.secured == false ? AppColor.error : null,
           tag: cover == null
               ? null
               : CoverTag(cover, facts.assetCover?.percent),

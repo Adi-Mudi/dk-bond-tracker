@@ -4,6 +4,7 @@ import 'package:app/features/watchlist/domain/entities/rating_facts.dart';
 enum RiskSign {
   ended(high: true),
   lowered(high: true),
+  noEndDate(high: true),
   unrated(high: true),
   lowRating(high: true),
   unknownRating(high: false),
@@ -11,7 +12,8 @@ enum RiskSign {
   lowCover(high: true),
   atMaturity(high: false),
   earlyEnd(high: false),
-  paidLast(high: false);
+  paidLast(high: false),
+  paidLastPerpetual(high: true);
 
   const RiskSign({required this.high});
 
@@ -80,6 +82,19 @@ RiskSign? securityRisk(BondFacts facts) => facts.secured == false
 RiskSign? payoutRisk(BondFacts facts) =>
     facts.payoutCycle == 'atMaturity' ? RiskSign.atMaturity : null;
 
+RiskSign? paidLastRisk(BondFacts facts) => switch (facts.paidLast) {
+  null => null,
+  PaidLast.subordinated => RiskSign.paidLast,
+  PaidLast.perpetual => RiskSign.paidLastPerpetual,
+};
+
+/// The coupon is 0: all the money comes at the end.
+bool isZeroCoupon(BondFacts facts) => facts.couponPercent == 0;
+
+/// Little interest, sold far below its face value (FE-D-44).
+bool isDeepDiscount(BondFacts facts) =>
+    facts.deepDiscount && (facts.couponPercent ?? 0) > 0;
+
 /// True when the rating rests on the support of somebody else and holds.
 bool hasExtraSupport(BondFacts facts) {
   final rating = facts.rating ?? '';
@@ -89,6 +104,7 @@ bool hasExtraSupport(BondFacts facts) {
 List<RiskSign> riskSigns(BondFacts facts, DateTime today) => [
   if (hasEnded(facts, today)) RiskSign.ended,
   if (dangers(facts).isNotEmpty) RiskSign.lowered,
+  if (facts.noEndDate) RiskSign.noEndDate,
   for (final sign in [
     ratingRisk(facts),
     securityRisk(facts),
@@ -96,5 +112,5 @@ List<RiskSign> riskSigns(BondFacts facts, DateTime today) => [
   ])
     if (sign != null && sign != RiskSign.unknownRating) sign,
   if (facts.earlyEnd != null) RiskSign.earlyEnd,
-  if (facts.paidLast != null) RiskSign.paidLast,
+  ?paidLastRisk(facts),
 ];

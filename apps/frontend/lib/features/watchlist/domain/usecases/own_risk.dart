@@ -70,11 +70,14 @@ bool _ofRating(RiskSign sign) =>
     sign == RiskSign.lowRating ||
     sign == RiskSign.unknownRating;
 
-/// True when the owner typed a better grade than the websites give.
+/// True when the owner typed a better grade than the websites give; Unrated
+/// counts like the first grade of a high risk.
 bool ownRatingIsBetter(BondFacts site, OwnValues own) {
   final typed = own.rating;
   if (typed == null) return false;
   final mine = weaknessOf(typed.grade ?? '');
-  final theirs = weaknessOf(site.rating ?? '');
+  final theirs =
+      weaknessOf(site.rating ?? '') ??
+      (site.rating == null && (site.unrated ?? false) ? firstHighRisk : null);
   return mine != null && theirs != null && mine < theirs;
 }
