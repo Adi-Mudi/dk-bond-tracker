@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-242 Edit a fetched value |
-| Spec version | 0.9.0 |
+| Spec version | 0.10.0 |
 | Status | Draft |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | 03709a3e798f5c4674fe9ee51ebc33f80d868afb1dd98b7fc6cdfdcf50e39417 |
+| Content hash | c750953ed4085bf594ee34f7dc9a39a59ad99c3c84213ebfb714750376a617c5 |
 
 ## 1. Goal and non-goals
 
@@ -137,6 +137,7 @@ The rows of XC-14. Row 1, 6 and 9 are those of FEAT-240 XC-15: 110 percent of pr
 | FEAT-242.XC-19 | WL-C45, values the owner changed (FE-D-43) | Given an own value in one of the 11 boxes, when form, Edit target or Details show, then (1) a value that differs from the website's has an orange box with "You changed this. Website: ..." and "Use it"; a red box of a danger stays red and has the same line, (2) above Save one orange box counts and names all of them, and Save works, (3) the same value as the website's, or a fact no website told, does not count, (4) a better own rating has the box "Your rating ... is better than the website: ...", also a grade better than BB+ beside Unrated, and the warnings stay those of the worse rating, (5) Details has the line "You typed this. Website: ..." under such a fact, and (6) with 320 dp and letters at 200 % nothing overflows. |
 | FEAT-242.XC-20 | WL-C44, the layout is never touched (FE-D-48) | Given any page of the Watchlist, when a change moves, widens, narrows, adds or removes something on it, then (1) a test fails and names the part with its approved and its new place, and (2) the approved places change only in a commit with the line "Layout-approved: Developer", the date and the Developer's words (guard G-016). |
 | FEAT-242.XC-21 | NFR-UX-003, NFR-CMP-001, WL-C45, every page as approved (test plan 9.11) | Given each state of the Watchlist pages at 360 and 412 dp and with letters at 100, 115 and 200 %, when a pull request changes the app, then (1) each page is compared with its approved picture, (2) any difference fails, and (3) a new picture counts only after somebody looked at it and approved it. |
+| FEAT-242.XC-22 | NFR-UX-007, NFR-CMP-001, the main journeys in the whole app (test plan L5) | Given the whole app with its own engine on Android 9 and on the newest Android, and saved answers in place of the websites, when a pull request changes the app, then (1) every journey of TC-89 to TC-98 reaches its end, (2) Back closes only the uppermost thing, (3) without network and without the websites the saved bonds stay on the page, and (4) an app that is closed during Save has the whole bond or nothing after the next start. |
 
 ### Criteria that do not apply
 
@@ -473,6 +474,17 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-242.TC-86 | XC-21 | positive | the ledger: full, empty, loading, list of the sort open | 1. Open the state on four phones. 2. Compare. | the same as the approved picture | widget | feature, regression · automated | critical |
 | FEAT-242.TC-87 | XC-21 | positive | the form: empty, found, own values, no Expected Yield after Save, list of agencies, Rating history, risk window at 26 seconds | 1. Open the state on four phones. 2. Compare. | the same as the approved picture | widget | feature, regression · automated | critical |
 | FEAT-242.TC-88 | XC-21 | positive | a saved bond: Details, Edit target, Remove, share, the months box in six states | 1. Open the state on four phones. 2. Compare. | the same as the approved picture | widget | feature, regression · automated | critical |
+| FEAT-242.TC-89 | XC-22 | positive | an empty app | 1. Fetch a bond. 2. Save without Expected Yield. 3. Fill it in. 4. Save. | the page goes to the empty box; then the bond stands in the ledger | integration | feature, regression · automated | critical |
+| FEAT-242.TC-90 | XC-22 | negative | one saved bond | 1. Save it at a second broker. 2. The same broker again. 3. Another bond of the company. 4. An unknown ISIN. | 2 brokers; then the two refusals; then Not Found | integration | feature, regression · automated | critical |
+| FEAT-242.TC-91 | XC-22 | positive | a bond with BBB | 1. Save. 2. Wait. 3. Confirm. | no button before the wait is over; then the bond is saved | integration | feature, regression · automated | critical |
+| FEAT-242.TC-92 | XC-22 | positive | a saved bond | 1. Edit target. 2. An own Coupon. 3. Save changes. 4. Use it. | Details shows the own value beside the website's; then the website's alone | integration | feature, regression · automated | critical |
+| FEAT-242.TC-93 | XC-22 | positive | a website lowers a rating | 1. Sync. 2. Dismiss. 3. Undo. 4. See details. | the alert comes, goes, comes back and opens Details | integration | feature, regression · automated | critical |
+| FEAT-242.TC-94 | XC-22 | boundary | a ledger with two companies | 1. Filter. 2. Sort. 3. Back from the open list, the menu, Edit target, Details, the form and Search. | each Back closes only the uppermost thing | integration | feature, regression · automated | critical |
+| FEAT-242.TC-95 | XC-22 | negative | a saved bond | 1. Open the share window. 2. Cancel. | no own amount and no note in it | integration | feature, regression · automated | critical |
+| FEAT-242.TC-96 | XC-22 | positive | a saved bond | 1. Remove. 2. Type the ISIN. 3. Hold. | the bond is gone, the others stay | integration | feature, regression · automated | critical |
+| FEAT-242.TC-97 | XC-22 | boundary | the websites are down; Wi-Fi and mobile data are off | 1. Fetch. 2. Sync. | No answer; Offline; the saved bonds stay | integration | feature, regression · automated | critical |
+| FEAT-242.TC-98 | XC-22 | boundary | the phone ends the app while the engine writes a Save | 1. Start again. 2. Save again. | every earlier bond is there, nothing half saved, the second Save works | integration | feature, regression · automated | critical |
+| FEAT-242.TC-99 | XC-22 | positive | the saved answers of the journeys | 1. Ask the engine without a phone. | each bond has all facts; a write that is cut stores nothing | integration | feature, regression · automated | critical |
 
 ### Coverage per criterion
 
@@ -507,6 +519,7 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | XC-20 | TC-84 | TC-85 | not applicable — the pages of TC-84 are shown on two widths |
 | XC-19 | TC-76, TC-77, TC-78, TC-80, TC-82 | TC-79 | TC-81, TC-83 |
 | XC-21 | TC-86, TC-87, TC-88 | not applicable — the case of the other kind proves the criterion | not applicable — the case of the other kind proves the criterion |
+| XC-22 | TC-89, TC-91, TC-92, TC-93, TC-96, TC-99 | TC-90, TC-95 | TC-94, TC-97, TC-98 |
 
 Known coverage gaps: none — every criterion has at least one case.
 
@@ -929,6 +942,7 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
   10. 0.7.1 · 2026-12-28 · XC-18 (1) names the place of Expected Yield, under Fetch (FE-D-45); no criterion and no test case more.
   11. 0.8.0 · 2026-12-28 · Expected Yield is back beside Coupon (the Developer: only the page goes to the box); XC-20, TC-84 and TC-85 are new: the layout lock.
   12. 0.9.0 · 2026-12-28 · one criterion (XC-21) and three test cases (TC-86 to TC-88) more: every page is compared with its approved picture.
+  13. 0.10.0 · 2026-12-28 · one criterion (XC-22) and eleven test cases (TC-89 to TC-99) more: the main journeys in the whole app on Android 9 and the newest Android.
 
 ### Old and new numbers
 

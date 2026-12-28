@@ -12,6 +12,7 @@ ENGINE="${2:-}"
 export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(git -C "$ROOT" log -1 --format=%ct)}"
 if [ -z "$ENGINE" ]; then   # the engine as it ships: main.py, the package backend.src, the database runner and its SQL files
   ENGINE="$ROOT/apps/frontend/build/engine"
+  if [ "$MODE" = journeys ]; then ENGINE="$ENGINE-journeys"; fi   # its own folder: a release never holds the saved answers
   mkdir -p "$ENGINE/backend/src" "$ENGINE/on-device"
   rsync -a --delete --prune-empty-dirs --exclude '__pycache__' --include '*/' --include '*.py' --include 'source.json' --include 'operations.json' --exclude '*' "$ROOT/apps/backend/src/" "$ENGINE/backend/src/"
   mv "$ENGINE/backend/src/main.py" "$ENGINE/main.py"
@@ -20,6 +21,11 @@ if [ -z "$ENGINE" ]; then   # the engine as it ships: main.py, the package backe
   rsync -a --delete "$ROOT/db/on-device/" "$ENGINE/on-device/"
   printf '{"appVersion": "%s", "buildCommit": "%s", "buildTime": "%s"}\n' "${DKBT_BUILD_NAME:-$(sed -n 's/^version: \([^+]*\).*/\1/p' "$ROOT/apps/frontend/pubspec.yaml")}" \
     "$(git -C "$ROOT" rev-parse --short HEAD)" "$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y-%m-%dT%H:%M:%SZ)" > "$ENGINE/build_info.json"
+  if [ "$MODE" = journeys ]; then   # the same engine with saved answers in place of the websites
+    cp "$ROOT/apps/backend/tests/journey_engine.py" "$ENGINE/journey_engine.py"
+    cp "$ROOT/apps/backend/tests/fixtures/bondcentral/half_yearly__security.json" "$ENGINE/saved_bond.json"
+    printf 'import journey_engine\n\njourney_engine.start()\n' > "$ENGINE/main.py"
+  fi
 fi
 ENGINE="$(cd "$ENGINE" && pwd)"
 [ -f "$ENGINE/main.py" ] || { echo "no main.py in $ENGINE"; exit 1; }
@@ -60,7 +66,8 @@ apk() {
   fi
 }
 if [ "$MODE" = journeys ]; then   # never the original app: only a debug build has the app id of the test app
-  flutter test integration_test --no-pub --reporter expanded -d "${DKBT_DEVICE:?DKBT_DEVICE is needed for journeys}" --dart-define=DKBT_TEST_WITHOUT_LOCK=true
+  flutter build apk --debug --no-pub --target-platform android-x64 --target integration_test/journeys_test.dart --dart-define=DKBT_TEST_WITHOUT_LOCK=true
+  bash "$ROOT/config/scripts/journeys.sh" build/app/outputs/flutter-apk/app-debug.apk
 elif (cd "$CACHE" 2>/dev/null && sha256sum --quiet -c "$SUMS" 2>/dev/null); then
   DKBT_GRADLE_OFFLINE=1 apk || { echo "offline build failed, trying again with internet"; apk; }
 else
