@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.1.3 · 2026-12-27 |
+| Version | 0.1.4 · 2026-12-28 |
 | Status | approved by the Developer, 2026-12-20 (FE-D-11) |
 | Source | `docs/reviews/fe-design/shared-components.proposed.json`; change that file first, then this page |
 
@@ -30,7 +30,7 @@ A shared part is built once and used on two or more pages. This is the only list
 | 16 | ChoiceChips | Watchlist, Portfolio | with or without free text |  | – · 5, 25 · F18, F20 |  |
 | 17 | AppSwitch | Settings, Portfolio | two-value (10 % / 0 %) |  | E18 · – · E18 |  |
 | 18 | ReadOut | Watchlist, Goals, Portfolio | — |  | – · 9 · KIT9, G4 |  |
-| 19 | FilterChips | Dashboard, Portfolio, Alerts, Search | with counts |  | – · – · F1, D2, A1 |  |
+| 19 | FilterChips | Dashboard, Portfolio, Watchlist, Alerts, Search | with counts |  | – · – · F1, D2, A1 | built: `apps/frontend/lib/core/widgets/filter_chips.dart` (FE-D-42) |
 | 20 | TagChip | Watchlist, Portfolio, Search, Settings | tag, rating, auto / you enter, locked, coming soon |  | – · 17, 20, 21, 22 · W6, Q-YLD |  |
 | 21 | CountBadge | every page (bell, tabs) | hidden at zero |  | E20 · 24 · E20 |  |
 | 22 | InitialsAvatar | no page since 2026-12-25; the round DK sign is part of GlassTitle (FE-D-15) | — |  | E22 · – · E22 |  |

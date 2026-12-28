@@ -116,6 +116,7 @@ Map<String, Object?> answer(String isin, {bool known = true, Object? rating}) =>
       'staleData': false,
       'earlyEnd': null,
       'paidLast': null,
+      'deepDiscount': false,
       'payoutPlan': noPlan,
       'liquidity': noLiquidity,
       'factSources': {for (final fact in siteFacts) fact: null},

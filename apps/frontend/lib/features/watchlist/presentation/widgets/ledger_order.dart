@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/widgets/filter_chips.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/l10n/app_localizations.dart';
 
@@ -46,72 +47,15 @@ class GroupChips extends StatelessWidget {
         for (final tier in BondTier.values)
           if (groups[tier] case final count? when count > 0) (tier, count),
       ])
-        _Chip(
-          AppLocalizations.of(context).groupName(group),
-          count,
+        FilterChoice(
+          '${AppLocalizations.of(context).groupName(group)} $count',
+          spoken: AppLocalizations.of(
+            context,
+          ).groupSpoken(AppLocalizations.of(context).groupName(group), count),
           chosen: group == chosen,
           onTap: () => onChoose(group),
         ),
     ],
-  );
-}
-
-class _Chip extends StatelessWidget {
-  const _Chip(
-    this.name,
-    this.count, {
-    required this.chosen,
-    required this.onTap,
-  });
-
-  final String name;
-  final int count;
-  final bool chosen;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    container: true,
-    button: true,
-    selected: chosen,
-    label: AppLocalizations.of(context).groupSpoken(name, count),
-    onTap: onTap,
-    excludeSemantics: true,
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.sheet),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          minHeight: AppSize.touch,
-          minWidth: AppSize.touch,
-        ),
-        child: Align(
-          widthFactor: 1,
-          heightFactor: 1,
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 11,
-              vertical: AppSpace.s,
-            ),
-            decoration: BoxDecoration(
-              color: chosen ? AppColor.accent : AppColor.surface,
-              border: Border.all(
-                color: chosen ? AppColor.accent : AppColor.cardLine,
-                width: 1.5,
-              ),
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Text(
-              '$name $count',
-              style: AppText.button.copyWith(
-                color: chosen ? AppColor.onAccent : AppColor.slate,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ),
-      ),
-    ),
   );
 }
 
@@ -146,21 +90,7 @@ class SortMenu extends StatelessWidget {
         Flexible(
           child: MenuAnchor(
             alignmentOffset: const Offset(0, AppSpace.xxs),
-            style: MenuStyle(
-              backgroundColor: const WidgetStatePropertyAll(AppColor.surface),
-              surfaceTintColor: const WidgetStatePropertyAll(
-                Colors.transparent,
-              ),
-              padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-              side: const WidgetStatePropertyAll(
-                BorderSide(color: AppColor.cardLine, width: 2),
-              ),
-              shape: WidgetStatePropertyAll(
-                RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.card),
-                ),
-              ),
-            ),
+            style: choiceMenuStyle,
             menuChildren: [
               for (final one in LedgerSort.values)
                 _Choice(
