@@ -54,7 +54,7 @@ def of_bond(conn: "Connection", isin: str) -> News:
     bond, saved_at, seen_at, fetched_at = change_store.moments(conn, isin)
     rows = list(change_store.changes_after(conn, bond, saved_at)) if bond else []
     unseen = changed(row for row in rows if row[3] > seen_at)
-    return News(unseen, True) if unseen else News(changed(row for row in rows if row[3] >= fetched_at))
+    return News(unseen, True) if unseen else News(changed(row for row in rows if fetched_at <= row[3] <= seen_at))
 
 
 def changed(rows: Iterable[tuple[str, str | None, str | None, int]]) -> dict[str, Told]:

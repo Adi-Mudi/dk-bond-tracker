@@ -120,7 +120,9 @@ Q = [
  ("R39", "instrument_change.changes_after", "getBonds, getWatchDetail: what the websites changed since (FEAT-047)",
   "SELECT changed_field, old_value, new_value, changed_at FROM instrument_change WHERE bond_instrument_id = :b AND changed_at > :at ORDER BY changed_at, id", {"b": "0" * 26, "at": 0}, "only the rows of one bond"),
  ("R40", "bond_instrument.keep_seen", "markChangesSeen (FEAT-047)",
-  "UPDATE bond_instrument SET changes_seen_at = :at WHERE isin = :i", {"at": 1, "i": "INE002A08534"}, "one row by its ISIN"),
+  "UPDATE bond_instrument SET changes_seen_at = max(:at, coalesce((SELECT max(h.changed_at) FROM instrument_change h WHERE h.bond_instrument_id = bond_instrument.id), 0)) WHERE isin = :i", {"at": 1, "i": "INE002A08534"}, "one row by its ISIN"),
+ ("R41", "instrument_change.free_moment", "refreshBondFacts, triggerSync: a moment without a row of the bond (FEAT-047)",
+  "SELECT changed_at FROM instrument_change WHERE bond_instrument_id = :b AND changed_at >= :at", {"b": "0" * 26, "at": 0}, "only the rows of one bond"),
 ]
 
 def plan(sql, p):

@@ -7,9 +7,9 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from backend.src.features.sync.columns import as_column, as_day, as_days, as_percent, as_text, as_yes_or_no
+from backend.src.features.sync.columns import as_column, as_day, as_days, as_percent, as_yes_or_no
 from backend.src.features.sync.evidence import Heard, Sentence
-from backend.src.features.sync.joining import FACTS, FactChange, Joined, Stored
+from backend.src.features.sync.joining import FACTS, Joined, Stored
 from backend.src.features.sync.names import name_key
 from backend.src.features.sync.rating_facts import Lowered, Signal
 from backend.src.features.sync.rules import Rating, SourceFacts, grade
@@ -252,23 +252,6 @@ def all_ratings(facts: SourceFacts) -> str:
 
     lists = rows(facts.ratings, "valid"), rows(facts.earlier_ratings, "earlier"), rows(facts.ended_ratings, "ended")
     return json.dumps([row for found in lists for row in found])
-
-
-def add_changes(conn: sqlite3.Connection, bond: str, facts: Iterable[FactChange], now_ms: int) -> int:
-    """Writes the history of the facts and answers how many rows are new."""
-    ids, written = source_ids(conn), 0
-    for one in facts:
-        row: dict[str, object] = {
-            "id": new_id(now_ms),
-            "bond_instrument_id": bond,
-            "data_source_id": ids[one.source],
-            "changed_field": COLUMNS.get(one.fact, one.fact),
-            "old_value": as_text(one.old),
-            "new_value": as_text(one.new),
-            "changed_at": now_ms,
-        }
-        written += insert(conn, "instrument_change", row)
-    return written
 
 
 def is_in_use(conn: sqlite3.Connection, bond: str) -> bool:

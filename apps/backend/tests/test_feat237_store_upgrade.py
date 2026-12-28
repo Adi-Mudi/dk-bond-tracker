@@ -464,7 +464,7 @@ def test_FEAT237_AC8_TC76_the_new_copy_is_checked_before_it_takes_the_place(seco
     monkeypatch.setattr("backend.src.shared.db.os.replace", watched)
     Database(file, CHANGELOG).prepare()
     assert seen == [(2, True, True)]
-    assert (content(copy), version(file)) == (before, 4)
+    assert (content(copy), version(file)) == (before, 5)
 
 
 def test_FEAT237_AC8_TC76_a_damaged_file_does_not_replace_a_good_copy(second_upgrade):

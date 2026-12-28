@@ -496,13 +496,26 @@
       "id": "R40",
       "repository_method": "bond_instrument.keep_seen",
       "used_by": "markChangesSeen (FEAT-047)",
-      "sql": "UPDATE bond_instrument SET changes_seen_at = :at WHERE isin = :i",
-      "plan": "SEARCH bond_instrument USING INDEX uq_bond_instrument_isin (isin=?)",
+      "sql": "UPDATE bond_instrument SET changes_seen_at = max(:at, coalesce((SELECT max(h.changed_at) FROM instrument_change h WHERE h.bond_instrument_id = bond_instrument.id), 0)) WHERE isin = :i",
+      "plan": "SEARCH bond_instrument USING INDEX uq_bond_instrument_isin (isin=?) | CORRELATED SCALAR SUBQUERY 1 | SEARCH h USING COVERING INDEX uq_instrument_change_1 (bond_instrument_id=?)",
       "indexes": [
-        "uq_bond_instrument_isin"
+        "uq_bond_instrument_isin",
+        "uq_instrument_change_1"
       ],
       "full_scan": false,
       "why_ok": "one row by its ISIN"
+    },
+    {
+      "id": "R41",
+      "repository_method": "instrument_change.free_moment",
+      "used_by": "refreshBondFacts, triggerSync: a moment without a row of the bond (FEAT-047)",
+      "sql": "SELECT changed_at FROM instrument_change WHERE bond_instrument_id = :b AND changed_at >= :at",
+      "plan": "SEARCH instrument_change USING COVERING INDEX uq_instrument_change_1 (bond_instrument_id=?)",
+      "indexes": [
+        "uq_instrument_change_1"
+      ],
+      "full_scan": false,
+      "why_ok": "only the rows of one bond"
     }
   ],
   "unexplained_full_scans": []

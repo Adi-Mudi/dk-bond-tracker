@@ -306,8 +306,8 @@ def test_FEAT237_XC7_TC32_one_event_with_counts_and_no_value(phone, log_lines):
     phone.fetch(bond_a("indiabondinfo", rated("A", "crisil", d(15)), coupon_percent=Decimal("8.25")))
     lines = log_lines()
     done = [json.loads(line) for line in lines.splitlines() if '"job_finished"' in line]
-    assert [row["counts"]["historyRows"] for row in done] == [0, 1]
-    assert done[1]["counts"] == {"succeeded": 1, "websites": 1, "websitesFailed": 0, "historyRows": 1}
+    assert [row["counts"]["historyRows"] for row in done] == [0, 2]
+    assert done[1]["counts"] == {"succeeded": 1, "websites": 1, "websitesFailed": 0, "historyRows": 2}
     assert not any(word in without_clock(lines) for word in (ISIN, "Example", "8.25", "82500", '"A"', "crisil"))
 
 
