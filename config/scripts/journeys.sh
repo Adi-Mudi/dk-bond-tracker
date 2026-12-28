@@ -15,8 +15,11 @@ start() {   # start <part>: the app says in its log how the part ended
   "${PHONE[@]}" shell "run-as $APP sh -c 'mkdir -p files && echo $1 > files/journey-part'"
   "${PHONE[@]}" logcat -c
   "${PHONE[@]}" shell am start -W -n "$APP/com.dkbondtracker.app.MainActivity" >/dev/null
+  PROCESS="$("${PHONE[@]}" shell pidof "$APP" | tr -d '\r')"
+  [[ "$PROCESS" =~ ^[0-9]+$ ]] || { echo "part $1 did not start"; exit 1; }
 }
-log() { "${PHONE[@]}" logcat -d -v raw -s flutter:V; }
+# Only the lines of this start: Android 9 may keep lines of the part before, although the log was cleared.
+log() { "${PHONE[@]}" logcat -d -v raw --pid="$PROCESS" -s flutter:V; }
 running() { [ -n "$("${PHONE[@]}" shell pidof "$APP" | tr -d '\r')" ]; }
 finish() {   # finish <part> passed|closed: waits at most 10 minutes for that end
   local end=none said=""
