@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Packs the Python engine and builds the Android app with the pinned stack (docs/stack/stack-register.json).
 # Usage: config/scripts/build_android.sh debug|release|journeys [engine folder]
-# journeys: the test app (com.dkbondtracker.app.test) is built, installed and tested on the device DKBT_DEVICE
+# journeys: the test app (com.dkbondtracker.app.test) is built, installed and tested on the emulator DKBT_DEVICE;
+#   with DKBT_JOURNEYS_FOR=phone it is only built, with a data folder of its own for the journeys
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 MODE="${1:?usage: build_android.sh debug|release|journeys [engine folder]}"
@@ -66,8 +67,12 @@ apk() {
   fi
 }
 if [ "$MODE" = journeys ]; then   # never the original app: only a debug build has the app id of the test app
-  flutter build apk --debug --no-pub --target-platform android-x64 --target integration_test/journeys_test.dart --dart-define=DKBT_TEST_WITHOUT_LOCK=true
-  bash "$ROOT/config/scripts/journeys.sh" build/app/outputs/flutter-apk/app-debug.apk
+  FOR="${DKBT_JOURNEYS_FOR:-emulator}"; OWN=(); PROCESSOR=android-x64
+  [[ "$FOR" =~ ^(emulator|phone)$ ]] || { echo "DKBT_JOURNEYS_FOR must be emulator or phone, not $FOR"; exit 1; }
+  if [ "$FOR" = phone ]; then OWN=(--dart-define=DKBT_JOURNEYS_FOLDER=journeys); PROCESSOR="${DKBT_JOURNEYS_PROCESSOR:-android-arm64}"; fi
+  flutter build apk --debug --no-pub --target-platform "$PROCESSOR" --target integration_test/journeys_test.dart "${NUMBER[@]}" "${OWN[@]}" --dart-define=DKBT_TEST_WITHOUT_LOCK=true
+  if [ "$FOR" = phone ]; then echo "built, not started: config/scripts/journeys.sh <this apk> <installed apk>"
+  else bash "$ROOT/config/scripts/journeys.sh" build/app/outputs/flutter-apk/app-debug.apk; fi
 elif (cd "$CACHE" 2>/dev/null && sha256sum --quiet -c "$SUMS" 2>/dev/null); then
   DKBT_GRADLE_OFFLINE=1 apk || { echo "offline build failed, trying again with internet"; apk; }
 else

@@ -79,6 +79,15 @@ jobs:
           mkdir -p "$RUNNER_TEMP/seen"
           (while sleep 5; do adb exec-out screencap -p > "$RUNNER_TEMP/seen/$(date +%H%M%S).png" || true; done) &
           DKBT_DEVICE=emulator-5554 bash config/scripts/build_android.sh journeys
+      - name: Once only, the way of the phone, the bonds of the first journeys must stay
+        if: matrix.api == 36
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64" PATH="$ANDROID_HOME/platform-tools:$PATH" DKBT_DEVICE=emulator-5554
+          APKS=apps/frontend/build/app/outputs/flutter-apk
+          cp "$APKS/app-debug.apk" "$RUNNER_TEMP/kept.apk"
+          DKBT_JOURNEYS_FOR=phone DKBT_JOURNEYS_PROCESSOR=android-x64 bash config/scripts/build_android.sh journeys
+          bash config/scripts/journeys.sh "$APKS/app-debug.apk" "$RUNNER_TEMP/kept.apk"
+          adb -s "$DKBT_DEVICE" shell "run-as com.dkbondtracker.app.test sh -c 'ls -l files shared_prefs; test ! -e files/journeys'"
       - name: Checksums of new Android packages, a proposal to be read
         if: failure() && matrix.api == 36 && hashFiles('apps/frontend/android/build/reports/dependency-verification/**') != ''
         run: |

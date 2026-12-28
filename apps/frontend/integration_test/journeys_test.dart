@@ -4,15 +4,20 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:app/core/network/api_client.dart';
+import 'package:app/core/network/engine.dart';
+import 'package:app/core/network/generated/engine_api.dart';
 import 'package:app/core/widgets/app_text_field.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_view.dart';
 import 'package:app/features/watchlist/presentation/widgets/own_fact.dart';
 import 'package:app/features/watchlist/presentation/widgets/remove_window.dart';
 import 'package:app/main.dart' as app;
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:serious_python/serious_python.dart';
 
 const fine = 'INE000X07011';
 const sameCompany = 'INE000X07029';
@@ -23,6 +28,11 @@ const unknown = 'INE000V07015';
 
 const emptyList = 'No bonds in your watchlist yet';
 const lowered = 'Danger: CARE lowered it';
+
+/// On a phone the journeys have a folder and an engine of their own, so that
+/// the bonds and the secrets of the test app stay; empty on an emulator.
+const ownFolder = String.fromEnvironment('DKBT_JOURNEYS_FOLDER');
+const ownPort = 5001;
 
 late final Directory data;
 
@@ -115,10 +125,43 @@ Future<void> type(WidgetTester tester, Finder field, String text) async {
   await rest(tester);
 }
 
+final ownEngine = Engine(
+  dataDir: data,
+  port: ownPort,
+  run: (environment) async {
+    final problem = await SeriousPython.run(environmentVariables: environment);
+    if (problem != null) throw StateError(problem);
+  },
+);
+
+/// The app of main.dart, only with [ownEngine].
+void startApart() {
+  late Future<String> started;
+  runApp(
+    ProviderScope(
+      overrides: [
+        apiProvider.overrideWithValue(
+          EngineApi(
+            ApiClient(
+              nonce: () => ownEngine.nonce,
+              port: ownPort,
+              ready: () async => started,
+            ),
+          ),
+        ),
+      ],
+      child: app.DkBondAlertApp(
+        startEngine: () => started = ownEngine.start(release: false),
+        unlock: app.unlock,
+      ),
+    ),
+  );
+}
+
 /// The app from its first page to the Watchlist, as after a tap on its icon.
 Future<void> openWatchlist(WidgetTester tester) async {
   final onError = FlutterError.onError;
-  app.main();
+  ownFolder.isEmpty ? app.main() : startApart();
   FlutterError.onError = onError;
   await until(tester, find.text('Watchlist'));
   await tester.tap(find.text('Watchlist').last);
@@ -354,7 +397,7 @@ void mainJourneys() {
   });
 }
 
-/// Part 2: journeys.sh has turned Wi-Fi and mobile data off.
+/// Part 2: on an emulator journeys.sh has turned Wi-Fi and mobile data off.
 void withoutNetwork() {
   testWidgets('FEAT242 XC22 TC97 no network: the saved bonds stay', (
     tester,
@@ -422,7 +465,8 @@ void afterRestart() {
 Future<void> main() async {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   WidgetController.hitTestWarningShouldBeFatal = true;
-  data = await getApplicationSupportDirectory();
+  final support = await getApplicationSupportDirectory();
+  data = ownFolder.isEmpty ? support : Directory('${support.path}/$ownFolder');
   final part = File('${data.path}/journey-part').readAsStringSync().trim();
   switch (part) {
     case '1':
