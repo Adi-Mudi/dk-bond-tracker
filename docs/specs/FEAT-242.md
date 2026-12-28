@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | 60af86bf4c67a4665725faef215a4f5619370b84b8e9940567e0adb0ae198060 |
+| Content hash | 33a78f4332da46871ee3dbb1ecddba888743fbc103d6d25f475cf4d37ce2146f |
 
 ## 1. Goal and non-goals
 
@@ -135,7 +135,7 @@ The rows of XC-14. Row 1, 6 and 9 are those of FEAT-240 XC-15: 110 percent of pr
 | FEAT-242.XC-17 | AF-A14, one outer card for the whole app (FE-D-39) | Given the ledger, the Details, the Add form and a red problem box, when they show, then (1) each outer card is the shared `AppCard` with a line of 2 dp in #7B8B9C, (2) ALERTS with a lowered rating has a red line and no thick edge, the alert and the problem box have both, (3) 24 dp lie between two cards of Details, (4) with 320 dp and letters at 200 % nothing overflows, and the red line has a contrast of at least 3:1, and (5) no file of a page draws an outer card itself. A later page (Portfolio, Goals, Dashboard, Settings) takes this card. |
 | FEAT-242.XC-18 | WL-C44, the form in five cards (FE-D-40) | Given the Add form or Edit target, before or after a Fetch, when it shows, then (1) five shared cards stand 24 dp apart: the lookup, A, B, C and D; Expected Yield stands alone at the end of the lookup card and Coupon alone at the start of B (FE-D-45), (2) A to D begin with a band in #E3E9EE over the full width with a line of 1 dp under it; "Optional" is white with a line, and all words have a contrast of at least 4.5:1, (3) Save, "I already bought this bond" and Cancel stand below the cards, (4) Save with a wrong value puts the cursor in the first such box from top to bottom and brings it into view, in every card, also when the cursor is in it already, and (5) with 320 dp and letters at 200 % nothing overflows. |
 | FEAT-242.XC-19 | WL-C45, values the owner changed (FE-D-43) | Given an own value in one of the 11 boxes, when form, Edit target or Details show, then (1) a value that differs from the website's has an orange box with "You changed this. Website: ..." and "Use it"; a red box of a danger stays red and has the same line, (2) above Save one orange box counts and names all of them, and Save works, (3) the same value as the website's, or a fact no website told, does not count, (4) a better own rating has the box "Your rating ... is better than the website: ...", also a grade better than BB+ beside Unrated, and the warnings stay those of the worse rating, (5) Details has the line "You typed this. Website: ..." under such a fact, and (6) with 320 dp and letters at 200 % nothing overflows. |
-| FEAT-242.XC-20 | NFR-UX-003, NFR-CMP-001, WL-C45, every page as approved (test plan 9.11) | Given each state of the Watchlist pages at 360 and 412 dp and with letters at 100, 115 and 200 %, when a pull request changes the app, then each page is compared with its approved picture and any difference fails, until the new picture was looked at and approved. |
+| FEAT-242.XC-20 | NFR-UX-003, NFR-CMP-001, WL-C45, every page as approved (test plan 9.11) | Given each state of the Watchlist pages at 360 and 412 dp and with letters at 100, 115 and 200 %, when a pull request changes the app, then (1) each page is compared with its approved picture, (2) any difference fails, and (3) a new picture counts only after somebody looked at it and approved it. |
 
 ### Criteria that do not apply
 
