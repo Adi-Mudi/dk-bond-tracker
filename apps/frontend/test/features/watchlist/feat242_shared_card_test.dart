@@ -9,6 +9,7 @@ import 'package:app/features/watchlist/presentation/widgets/ledger_cards.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_empty.dart';
 import 'package:app/features/watchlist/presentation/widgets/message_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/problem_strip.dart';
+import 'package:app/features/watchlist/presentation/widgets/saved_groups.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -124,11 +125,12 @@ void main() {
   testWidgets('FEAT242 XC17 TC60 every card of Details', (tester) async {
     tall(tester);
     await openDetails(tester);
-    expect(cards, findsNWidgets(4));
+    expect(cards, findsNWidgets(5));
     for (final (at, inside) in [
-      'Rating Agency',
-      'Bond facts',
-      'Your plan',
+      'A. IDENTITY',
+      'B. FINANCIAL ECONOMICS',
+      'C. STRUCTURE & TERMS',
+      'D. TARGET PARAMETERS',
       'Coming soon',
     ].indexed) {
       expect(
@@ -143,9 +145,9 @@ void main() {
       }
     }
     expect(
-      find.descendant(of: cards.at(1), matching: find.byType(FactSourcesLine)),
+      find.descendant(of: cards.at(2), matching: find.byType(FactSourcesLine)),
       findsOne,
-      reason: 'the websites stand in the card of the facts, as on the board',
+      reason: 'the websites stand at the end of group C, as on the board',
     );
   });
 
@@ -188,7 +190,7 @@ void main() {
     expect(find.byType(CompanyCard), findsNWidgets(3));
     expect(looseBoxes(tester), isEmpty);
     await openDetails(tester);
-    expect(find.text('Your plan'), findsOne);
+    expect(find.byType(SavedGroups), findsOne);
     expect(looseBoxes(tester), isEmpty);
     await openForm(tester);
     expect(find.text('Quick ISIN Lookup'), findsOne);
@@ -228,7 +230,7 @@ void main() {
       await openList(tester, fourBonds()..broken = true);
       expect(tester.takeException(), isNull);
       await openDetails(tester);
-      expect(cards, findsNWidgets(4));
+      expect(cards, findsNWidgets(5));
       expect(find.byType(LoadingCards), findsNothing);
       expect(tester.takeException(), isNull);
       await openForm(tester);

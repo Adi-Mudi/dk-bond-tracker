@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-242 Edit a fetched value |
-| Spec version | 0.10.0 |
+| Spec version | 0.10.1 |
 | Status | Draft |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | c750953ed4085bf594ee34f7dc9a39a59ad99c3c84213ebfb714750376a617c5 |
+| Content hash | 81c8e89df052f1a98cffa8e48bb2312d6cce041e5b0beb26a3fa6c793c1a14a4 |
 
 ## 1. Goal and non-goals
 
@@ -445,7 +445,7 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-242.TC-57 | XC-16 | positive | five company cards: Danger, Maturing, Watching, Ended and one without a company name | 1. Open the Watchlist. | each has a line of 2 dp in #7B8B9C on all four sides, the one in Danger in red | widget | feature, regression · automated | critical |
 | FEAT-242.TC-58 | XC-17 | positive | the ledger, once with and once without a lowered rating | 1. Look at WATCHING and ALERTS. | both have the line; ALERTS is red without the thick edge when a rating is lowered | widget | feature, regression · automated | critical |
 | FEAT-242.TC-59 | XC-17 | positive | an alert, and a list that cannot be read | 1. Open the Watchlist. | both boxes have the red line and the thick edge; the words stand where they stood | widget | feature, regression · automated | critical |
-| FEAT-242.TC-60 | XC-17 | positive | a saved bond | 1. Open Details. | four cards with the line, 24 dp apart; the websites stand in Bond facts | widget | feature, regression · automated | critical |
+| FEAT-242.TC-60 | XC-17 | positive | a saved bond | 1. Open Details. | five cards with the line, 24 dp apart: A, B, C, D and Coming soon; the websites stand at the end of C | widget | feature, regression · automated | critical |
 | FEAT-242.TC-61 | XC-17 | positive | the Add form | 1. Open it. | its cards are the shared card | widget | feature, regression · automated | critical |
 | FEAT-242.TC-62 | XC-17 | negative | the files of all pages | 1. Search them for a card of their own. | none is found | unit | feature, regression · automated | critical |
 | FEAT-242.TC-63 | XC-17 | negative | ledger, Details and Add form | 1. Look for a box with a line outside the shared card. | there is none; the search finds one that is put in on purpose | widget | feature, regression · automated | critical |
@@ -943,6 +943,7 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
   11. 0.8.0 · 2026-12-28 · Expected Yield is back beside Coupon (the Developer: only the page goes to the box); XC-20, TC-84 and TC-85 are new: the layout lock.
   12. 0.9.0 · 2026-12-28 · one criterion (XC-21) and three test cases (TC-86 to TC-88) more: every page is compared with its approved picture.
   13. 0.10.0 · 2026-12-28 · one criterion (XC-22) and eleven test cases (TC-89 to TC-99) more: the main journeys in the whole app on Android 9 and the newest Android.
+  14. 0.10.1 · 2026-12-28 · Details has the groups and boxes of the Add form (FE-D-49): TC-60 names its five cards; no criterion and no test case more.
 
 ### Old and new numbers
 

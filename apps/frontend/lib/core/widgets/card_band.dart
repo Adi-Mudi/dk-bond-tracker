@@ -6,17 +6,12 @@ import 'package:app/core/widgets/large_letters.dart';
 
 /// The grey title over the full width of an [AppCard] (FE-D-40).
 class CardBand extends StatelessWidget {
-  const CardBand(
-    this.title, {
-    required this.tag,
-    required this.strong,
-    super.key,
-  });
+  const CardBand(this.title, {this.tag, this.strong = false, super.key});
 
   final String title;
 
-  /// The short word at the end.
-  final String tag;
+  /// The short word at the end; null for the title alone.
+  final String? tag;
 
   /// A dark tag; else a white one with a line.
   final bool strong;
@@ -30,23 +25,26 @@ class CardBand extends StatelessWidget {
         style: AppText.navCode.copyWith(color: AppColor.accent),
       ),
     );
-    final beside = Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: strong ? AppSpace.s : AppSpace.s - 1,
-        vertical: strong ? AppSpace.xxs : AppSpace.xxs - 1,
-      ),
-      decoration: BoxDecoration(
-        color: strong ? AppColor.accent : AppColor.surface,
-        border: strong ? null : Border.all(color: AppColor.cardLine),
-        borderRadius: BorderRadius.circular(AppSpace.s),
-      ),
-      child: Text(
-        tag,
-        style: AppText.micro.copyWith(
-          color: strong ? AppColor.onAccent : AppColor.slate,
-        ),
-      ),
-    );
+    final word = tag;
+    final beside = word == null
+        ? null
+        : Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: strong ? AppSpace.s : AppSpace.s - 1,
+              vertical: strong ? AppSpace.xxs : AppSpace.xxs - 1,
+            ),
+            decoration: BoxDecoration(
+              color: strong ? AppColor.accent : AppColor.surface,
+              border: strong ? null : Border.all(color: AppColor.cardLine),
+              borderRadius: BorderRadius.circular(AppSpace.s),
+            ),
+            child: Text(
+              word,
+              style: AppText.micro.copyWith(
+                color: strong ? AppColor.onAccent : AppColor.slate,
+              ),
+            ),
+          );
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpace.m + 1 - AppCard.line,
@@ -56,7 +54,9 @@ class CardBand extends StatelessWidget {
         color: AppColor.cardBand,
         border: Border(bottom: BorderSide(color: AppColor.cardLine)),
       ),
-      child: largeLetters(context)
+      child: beside == null
+          ? name
+          : largeLetters(context)
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: AppSpace.xs,

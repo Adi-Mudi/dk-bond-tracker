@@ -60,10 +60,16 @@ Future<void> see(WidgetTester tester, String text) =>
 Future<void> rest(WidgetTester tester) =>
     tester.pump(const Duration(milliseconds: 500));
 
+/// Taps like a finger: only on what can be touched. A keyboard that is still
+/// sliding in moves the page, so the place is looked for again.
 Future<void> tapOn(WidgetTester tester, Finder what) async {
   await until(tester, what);
-  await tester.ensureVisible(what);
-  await rest(tester);
+  final clock = Stopwatch()..start();
+  do {
+    await tester.ensureVisible(what);
+    await rest(tester);
+  } while (what.hitTestable().evaluate().isEmpty &&
+      clock.elapsed < const Duration(seconds: 15));
   await tester.tap(what);
   await rest(tester);
 }
@@ -95,6 +101,9 @@ final broker = input('Type or select a broker');
 final fetch = find.widgetWithText(FilledButton, 'Fetch');
 final save = find.widgetWithText(FilledButton, 'Save to Watchlist');
 final add = find.byTooltip('Add bond');
+
+/// The three dots stand only on Details.
+final details = find.byTooltip('More actions');
 final sortedByMonths = find.text('Months left ▾');
 
 Future<void> type(WidgetTester tester, Finder field, String text) async {
@@ -199,25 +208,26 @@ void mainJourneys() {
     const typed = 'You typed this. Website: 10.04%';
     await openWatchlist(tester);
     await tapText(tester, '11.50%');
-    await see(tester, 'Bond facts');
-    await tapOn(tester, find.byTooltip('More actions'));
+    await until(tester, details);
+    await tapOn(tester, details);
     await tapText(tester, 'Edit target');
     await tapOn(tester, find.byTooltip('Edit Coupon (%)'));
     await type(tester, openBox, '10.5');
     await tapText(tester, 'B. FINANCIAL ECONOMICS');
     await see(tester, 'Use it');
     await tapText(tester, 'Save changes');
-    await see(tester, 'Bond facts');
-    await see(tester, '10.50%');
+    await until(tester, details);
+    await see(tester, '10.50');
     await see(tester, typed);
 
-    await tapOn(tester, find.byTooltip('More actions'));
+    await tapOn(tester, details);
     await tapText(tester, 'Edit target');
     await tapText(tester, 'Use it');
     await type(tester, expectedYield, '11.75');
     await tapText(tester, 'Save changes');
-    await see(tester, '11.75%');
-    await see(tester, '10.04%');
+    await until(tester, details);
+    await see(tester, '11.75');
+    await see(tester, '10.04');
     expect(find.text(typed), findsNothing);
   });
 
@@ -235,7 +245,7 @@ void mainJourneys() {
     await tapText(tester, 'Undo');
     await see(tester, lowered);
     await tapText(tester, 'See details');
-    await see(tester, 'Bond facts');
+    await until(tester, details);
     await see(tester, lowered);
   });
 
@@ -259,16 +269,16 @@ void mainJourneys() {
     await see(tester, 'Company name ▾');
 
     await tapText(tester, '11.75%');
-    await see(tester, 'Bond facts');
-    await tapOn(tester, find.byTooltip('More actions'));
+    await until(tester, details);
+    await tapOn(tester, details);
     await see(tester, 'Edit target');
     await back(tester);
-    await see(tester, 'Bond facts');
-    await tapOn(tester, find.byTooltip('More actions'));
+    await until(tester, details);
+    await tapOn(tester, details);
     await tapText(tester, 'Edit target');
     await see(tester, 'Save changes');
     await back(tester);
-    await see(tester, 'Bond facts');
+    await until(tester, details);
     await back(tester);
     await see(tester, 'Company name ▾');
     await tapOn(tester, add);
@@ -305,7 +315,7 @@ void mainJourneys() {
   ) async {
     await openWatchlist(tester);
     await tapText(tester, '11.75%');
-    await tapOn(tester, find.byTooltip('More actions'));
+    await tapOn(tester, details);
     await tapText(tester, 'Remove from Watchlist');
     final typed = find.descendant(
       of: find.byType(Dialog),
@@ -379,7 +389,7 @@ void afterRestart() {
     websites();
     await openWatchlist(tester);
     await see(tester, 'EXAMPLE FINANCE LIMITED');
-    await see(tester, '2 brokers');
+    await see(tester, lowered);
     await see(tester, '9.65%');
     await see(tester, '9.75%');
     await see(tester, 'Company name ▾');
@@ -394,6 +404,7 @@ void afterRestart() {
 
 Future<void> main() async {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  WidgetController.hitTestWarningShouldBeFatal = true;
   data = await getApplicationSupportDirectory();
   final part = File('${data.path}/journey-part').readAsStringSync().trim();
   switch (part) {

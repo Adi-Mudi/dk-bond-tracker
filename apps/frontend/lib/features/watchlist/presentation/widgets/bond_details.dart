@@ -1,35 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:app/core/router/app_router.dart';
 import 'package:app/core/theme/app_theme.dart';
-import 'package:app/core/utils/formats.dart';
 import 'package:app/core/widgets/app_card.dart';
 import 'package:app/core/widgets/isin_tag.dart';
-import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
-import 'package:app/features/watchlist/domain/entities/own_values.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
-import 'package:app/features/watchlist/domain/usecases/bond_risk.dart';
-import 'package:app/features/watchlist/domain/usecases/changed_values.dart';
-import 'package:app/features/watchlist/domain/usecases/own_risk.dart';
-import 'package:app/features/watchlist/domain/usecases/value_per_unit.dart';
 import 'package:app/features/watchlist/presentation/state/edit_drafts.dart';
-import 'package:app/features/watchlist/presentation/state/india_day.dart';
 import 'package:app/features/watchlist/presentation/state/ledger.dart';
 import 'package:app/features/watchlist/presentation/state/watchlist_view.dart';
-import 'package:app/features/watchlist/presentation/widgets/bond_facts.dart';
 import 'package:app/features/watchlist/presentation/widgets/bond_menu.dart';
 import 'package:app/features/watchlist/presentation/widgets/coming_soon.dart';
 import 'package:app/features/watchlist/presentation/widgets/details_parts.dart';
-import 'package:app/features/watchlist/presentation/widgets/fact_sources.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_empty.dart';
-import 'package:app/features/watchlist/presentation/widgets/liquidity_box.dart';
-import 'package:app/features/watchlist/presentation/widgets/payout_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/problem_strip.dart';
-import 'package:app/features/watchlist/presentation/widgets/rating_block.dart';
 import 'package:app/features/watchlist/presentation/widgets/remove_window.dart';
 import 'package:app/features/watchlist/presentation/widgets/risk_marks.dart';
-import 'package:app/features/watchlist/presentation/widgets/security_box.dart';
+import 'package:app/features/watchlist/presentation/widgets/saved_groups.dart';
 import 'package:app/features/watchlist/presentation/widgets/share_sheet.dart';
 import 'package:app/l10n/app_localizations.dart';
 
@@ -93,14 +79,13 @@ class BondDetails extends ConsumerWidget {
                 )
               else if (bond == null)
                 const LoadingCards(count: 2)
-              else
+              else ...[
+                ?_notes(bond),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: AppCard.gap,
                   children: [
-                    DetailsSection(children: [_rating(words, bond)]),
-                    _Facts(bond),
-                    _Plan(bond.input),
+                    SavedGroups(bond),
                     DetailsSection(
                       children: [
                         DetailsTitle(words.comingSoonTitle),
@@ -112,22 +97,21 @@ class BondDetails extends ConsumerWidget {
                     SoonButton(words.moveToPortfolio),
                   ],
                 ),
+              ],
             ],
           ),
         ),
       ),
     );
   }
+}
 
-  Widget _rating(AppLocalizations words, SavedBond bond) => RatingBlock(
-    bond.own.over(bond.site),
-    site: bond.site,
-    words: words,
-    own: bond.own.has(Fact.rating),
-    changed: isChanged(Fact.rating, bond.site, bond.own),
-    siteLine: TypedNote.of(words, Fact.rating, bond),
-    better: ownRatingIsBetter(bond.site, bond.own),
-  );
+Widget? _notes(SavedBond bond) {
+  final facts = bond.own.over(bond.site);
+  final noEndDate = facts.noEndDate || bond.site.noEndDate;
+  return BuyerNotes.isNeeded(facts, noEndDate: noEndDate)
+      ? BuyerNotes(facts, noEndDate: noEndDate)
+      : null;
 }
 
 class _Head extends StatelessWidget {
@@ -168,7 +152,6 @@ class _Head extends StatelessWidget {
                         style: AppText.messageStrong,
                       ),
                     ),
-                    ?TypedNote.of(words, Fact.company, known),
                     IsinRow(
                       known.isin,
                       onShare: () => showShareSheet(context, known.id).ignore(),
@@ -191,133 +174,6 @@ class _Head extends StatelessWidget {
           color: AppColor.accent,
           icon: const Icon(Icons.more_vert),
         ),
-      ],
-    );
-  }
-}
-
-class _Facts extends ConsumerWidget {
-  const _Facts(this.bond);
-
-  final SavedBond bond;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final words = AppLocalizations.of(context);
-    final BondFacts facts = bond.own.over(bond.site);
-    final coupon = facts.couponPercent;
-    final couponText = words.couponText(facts);
-    List<Widget> lines(
-      String name,
-      Fact fact, {
-      Color? color,
-      String? value,
-      Widget? tag,
-    }) => [
-      DetailsLine(
-        name,
-        value ?? factText(words, fact, facts),
-        color: color,
-        tag: tag,
-      ),
-      ?TypedNote.of(words, fact, bond),
-    ];
-    // The cover belongs to the website's word, not to an own one.
-    final cover = bond.own.has(Fact.secured) ? null : coverStep(facts);
-    return DetailsSection(
-      children: [
-        DetailsTitle(words.bondFacts),
-        BuyerNotes(facts, noEndDate: facts.noEndDate || bond.site.noEndDate),
-        ...lines(
-          words.coupon,
-          Fact.coupon,
-          color: couponText == null ? null : AppColor.warning,
-          value: coupon == null || coupon == 0
-              ? null
-              : words.percentValue(percent(coupon)),
-        ),
-        if (couponText != null) CarefulNote(couponText),
-        for (final (name, fact) in [
-          (words.faceValue, Fact.faceValue),
-          (words.factPayoutCycle, Fact.payoutCycle),
-        ])
-          ...lines(name, fact),
-        PayoutBox(
-          bond.plan,
-          payoutCycle: facts.payoutCycle,
-          noCoupon: isZeroCoupon(facts),
-        ),
-        for (final (name, fact) in [
-          (words.factIssuerType, Fact.issuerType),
-          (words.factListingStatus, Fact.listingStatus),
-          (words.factMaturityDate, Fact.maturityDate),
-          (words.factCreditDay, Fact.creditDay),
-        ])
-          ...lines(
-            name,
-            fact,
-            color: fact == Fact.maturityDate && facts.noEndDate
-                ? AppColor.error
-                : null,
-          ),
-        ...lines(
-          words.factSecured,
-          Fact.secured,
-          color: facts.secured == false ? AppColor.error : null,
-          tag: cover == null
-              ? null
-              : CoverTag(cover, facts.assetCover?.percent),
-        ),
-        if (cover == CoverStep.low)
-          RiskNote(RiskSign.lowCover, words.riskLowCover),
-        if (!hasEnded(facts, ref.watch(indiaDayProvider)))
-          LiquidityBox(facts, saved: true, quantity: () => bond.input.quantity),
-        if (FactSourcesLine.isKnown(bond.site))
-          FactSourcesLine(bond.site, bond.own),
-      ],
-    );
-  }
-}
-
-class _Plan extends ConsumerWidget {
-  const _Plan(this.input);
-
-  final OwnerInput input;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final words = AppLocalizations.of(context);
-    final hidden = ref.watch(
-      frameProvider.select((frame) => frame.amountsHidden),
-    );
-    final OwnerInput(:expectedYield, :targetMinor, :quantity, :note) = input;
-    final perUnit = targetMinor == null || quantity == null
-        ? null
-        : valuePerUnit(typedRupees(targetMinor), '$quantity');
-    return DetailsSection(
-      children: [
-        DetailsTitle(words.yourPlan),
-        DetailsLine(
-          words.expectedYieldRow,
-          expectedYield == null
-              ? null
-              : words.percentValue(percent(expectedYield)),
-        ),
-        DetailsLine(
-          words.targetInvestedRow,
-          targetMinor == null ? null : rupees(targetMinor),
-          hidden: hidden,
-        ),
-        DetailsLine(
-          words.plannedQuantity,
-          quantity == null ? null : typedRupees(quantity * 100),
-        ),
-        DetailsLine(words.valuePerUnit, switch (perUnit) {
-          null => null,
-          0 => words.valueBelow(rupees(1)),
-          final value => rupees(value),
-        }, hidden: hidden),
-        DetailsLine(words.sourceNote, note),
       ],
     );
   }

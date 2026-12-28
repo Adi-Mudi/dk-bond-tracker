@@ -45,7 +45,8 @@ The lower rating counts, the one of the website or your own. After the wait, tap
 - Tap the card to open the **Details** of the bond.
 - The violet tag says how many months are left. It turns orange in the last 90 days.
 - Tap the copy sign beside the ISIN to copy it.
-- Details shows the payouts that are left, the liquidity, and **Where the facts come from**: the website of each fact.
+- Details shows the bond in the same groups and boxes as the Add form, only for reading. To change something, tap the three dots and **Edit target**.
+- It also shows the payouts that are left, the liquidity, and **Where the facts come from**: the website of each fact.
 - "2 details missing" stands on a bond that you saved earlier. Tap **Fill in**.
 
 ## Find a bond in a long list

@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "1.6.0-dev.132+watchlist-page",
+ "version": "1.6.0-dev.133+watchlist-page",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -2691,14 +2691,14 @@
   },
   {
    "id": "WL-D5",
-   "text": "Watch rows SHALL show broker, months left, yield, payout cycle, end date, security and liquidity; a tap on a row or on its card SHALL open the Details of the bond, and no button SHALL stand on the card. Move to Portfolio SHALL stand only at the end of Details. The ISIN with its copy and share signs SHALL stand once on the card, under the company name, and the card SHALL NOT be higher than before.",
+   "text": "Watch rows SHALL show broker, months left, yield, payout cycle, end date, security and liquidity; a tap on a row or on its card SHALL open the Details of the bond, and no button SHALL stand on the card. Details SHALL show a saved bond in the groups and boxes of the Add form, at the same places and only for reading, and a dash in an empty box. Move to Portfolio SHALL stand only at the end of Details. The ISIN with its copy and share signs SHALL stand once on the card, under the company name, and the card SHALL NOT be higher than before.",
    "category": "ledger",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-35 (the Developer, 2026-12-27) · FE-D-41 (the Developer, 2026-12-28)",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · FE-D-35 (the Developer, 2026-12-27) · FE-D-41 (the Developer, 2026-12-28) · FE-D-49 (the Developer, 2026-12-28)",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "confirmed by the owner (FE-D-35)",
    "verification_method": "inspection",
@@ -2718,6 +2718,11 @@
      "given": "Details",
      "when": "the owner scrolls to the end",
      "then": "Move to Portfolio stands there and reads COMING SOON until the Portfolio page is built"
+    },
+    {
+     "given": "a saved bond",
+     "when": "its Details open",
+     "then": "the groups A, B, C and D of the Add form with every box at the same place, no pencil, a dash in an empty box; \"Can end early\" and \"Paid last\" stand above group A"
     }
    ],
    "drafted_by": "Claude",
@@ -8764,8 +8769,8 @@
    "id": "TC-WL-D5",
    "title": "Watch row actions (WL-D5)",
    "type": "ui",
-   "steps": "(1) Given a watch entry; when the row renders. (2) Given a card with two brokers; when a row, or the card beside the rows, is tapped. (3) Given Details; when the owner scrolls to the end.",
-   "expected": "(1) all of it shows, with Unsecured, No trades and No end date in red and without a button Details or Move to Portfolio. (2) the Details of that broker, or of the first row, open; copy and share do not open them. (3) Move to Portfolio stands there and reads COMING SOON until the Portfolio page is built.",
+   "steps": "(1) Given a watch entry; when the row renders. (2) Given a card with two brokers; when a row, or the card beside the rows, is tapped. (3) Given Details; when the owner scrolls to the end. (4) Given a saved bond; when its Details open.",
+   "expected": "(1) all of it shows, with Unsecured, No trades and No end date in red and without a button Details or Move to Portfolio. (2) the Details of that broker, or of the first row, open; copy and share do not open them. (3) Move to Portfolio stands there and reads COMING SOON until the Portfolio page is built. (4) the groups A, B, C and D of the Add form with every box at the same place, no pencil, a dash in an empty box; \"Can end early\" and \"Paid last\" stand above group A.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -12604,6 +12609,10 @@
   {
    "date": "2026-12-28",
    "note": "FE-D-48, the Watchlist design 2.5: Expected Yield back beside Coupon. Changed: WL-C6, WL-C40."
+  },
+  {
+   "date": "2026-12-28",
+   "note": "FE-D-49, the Watchlist design 2.6: Details in the groups and boxes of the Add form. Changed: WL-D5."
   }
  ],
  "attribute_rules": {

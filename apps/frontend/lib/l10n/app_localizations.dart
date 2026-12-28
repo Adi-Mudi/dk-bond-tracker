@@ -2668,41 +2668,29 @@ abstract class AppLocalizations {
   /// **'More actions'**
   String get bondMenu;
 
-  /// Details: heading
-  ///
-  /// In en, this message translates to:
-  /// **'Bond facts'**
-  String get bondFacts;
-
-  /// Details: heading
+  /// More about liquidity: heading
   ///
   /// In en, this message translates to:
   /// **'Your plan'**
   String get yourPlan;
 
-  /// Details: row
+  /// Shared picture and text: row
   ///
   /// In en, this message translates to:
   /// **'Coupon'**
   String get coupon;
 
-  /// Details: row
+  /// Shared picture and text: row
   ///
   /// In en, this message translates to:
   /// **'Face Value'**
   String get faceValue;
 
-  /// Details: row
+  /// Card and shared picture: row
   ///
   /// In en, this message translates to:
   /// **'Expected Yield'**
   String get expectedYieldRow;
-
-  /// Details: row
-  ///
-  /// In en, this message translates to:
-  /// **'Target Invested'**
-  String get targetInvestedRow;
 
   /// A rate
   ///

@@ -6,17 +6,13 @@ import 'package:app/l10n/app_localizations.dart';
 
 /// One part of the form (A, B, C or D) in its own card.
 class GroupCard extends StatelessWidget {
-  const GroupCard(
-    this.title, {
-    required this.needed,
-    required this.children,
-    super.key,
-  });
+  const GroupCard(this.title, {required this.children, this.needed, super.key});
 
   final String title;
 
-  /// All boxes of the group must be full; else they are optional.
-  final bool needed;
+  /// All boxes of the group must be full; else they are optional. Null when
+  /// the group is only for reading.
+  final bool? needed;
   final List<Widget> children;
 
   @override
@@ -25,8 +21,12 @@ class GroupCard extends StatelessWidget {
     return AppCard(
       band: CardBand(
         title,
-        tag: needed ? words.allNeeded : words.optional,
-        strong: needed,
+        tag: switch (needed) {
+          true => words.allNeeded,
+          false => words.optional,
+          null => null,
+        },
+        strong: needed ?? false,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
