@@ -92,9 +92,18 @@ void main() {
         ],
       ),
       (
-        PayoutPlan(monthsLeft: 39, paymentsLeft: 1, nextInterest: next),
+        PayoutPlan(
+          monthsLeft: 39,
+          paymentsLeft: 1,
+          nextInterest: next,
+          end: DateTime.utc(2030, 3, 14),
+        ),
         'atMaturity',
-        ['39 months left', '1 interest payment, at the end'],
+        [
+          '39 months left',
+          'No interest until maturity',
+          'Paid once: 14 Mar 2030',
+        ],
       ),
       (
         PayoutPlan(noEndDate: true, nextInterest: next),
@@ -123,6 +132,20 @@ void main() {
       ];
       expect(texts, rows);
     }
+  });
+
+  testWidgets('FEAT247 AC2 TC36 zero coupon: the same two orange lines', (
+    tester,
+  ) async {
+    final plan = PayoutPlan(monthsLeft: 21, end: DateTime.utc(2028, 9, 30));
+    await show(tester, PayoutBox(plan, payoutCycle: 'annual', noCoupon: true));
+    for (final line in [
+      'No interest until maturity',
+      'Paid once: 30 Sep 2028',
+    ]) {
+      expect(tag(tester, line), AppColor.warning, reason: line);
+    }
+    expect(find.byType(Icon), findsNothing);
   });
 
   testWidgets('FEAT247 AC3 TC33 the form follows live', (tester) async {
@@ -211,6 +234,6 @@ void main() {
     );
     await tapOn(tester, firstRow);
     expect(find.text('39 months left'), findsOne);
-    expect(find.textContaining('1 interest payment, at the end'), findsOne);
+    expect(find.text('No interest until maturity'), findsOne);
   });
 }

@@ -61,6 +61,9 @@ enum ChangeKind {
   firstKnown,
   withdrawn,
   ratedAgain,
+
+  /// Not a change: the agency said the same rating again.
+  latest,
 }
 
 class RatingChange {
@@ -72,8 +75,30 @@ class RatingChange {
 }
 
 class AgencyHistory {
-  const AgencyHistory({required this.agency, required this.changes});
+  const AgencyHistory({
+    required this.agency,
+    required this.changes,
+    this.latest,
+  });
 
   final Agency agency;
   final List<RatingChange> changes;
+
+  /// The rating of today with its day; null when no website named a day.
+  final RatingChange? latest;
+
+  /// The rows of the window: the day of today first, then every change.
+  ///
+  /// A day that already stands there as Lowered or Raised comes only once.
+  List<RatingChange> get rows {
+    final today = latest?.on;
+    if (today == null || changes.isEmpty) return changes;
+    final newest = changes.first;
+    final on = newest.on;
+    if (on == null || on.isBefore(today)) return [latest!, ...changes];
+    final onlyKnown =
+        newest.kind == ChangeKind.firstRating ||
+        newest.kind == ChangeKind.firstKnown;
+    return on == today && onlyKnown ? [latest!, ...changes.skip(1)] : changes;
+  }
 }

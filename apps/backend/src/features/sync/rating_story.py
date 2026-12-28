@@ -26,6 +26,7 @@ from backend.src.features.sync.rating_facts import (
     Change,
     First,
     History,
+    Latest,
     RatingStory,
     Signal,
     Step,
@@ -67,7 +68,11 @@ def tell(rows: Sequence[Sentence], start_on: dt.date | None, today: dt.date) -> 
         tuple(as_rating(one, row) for one, row in listed) if len(listed) > 1 else (),
         len(new) > 1,
         tuple(sorted(found, key=order_of_signals)),
-        tuple(History(*one.named, changes) for one, moves in told if (changes := changes_of(one, moves))),
+        tuple(
+            History(*one.named, changes, latest_of(one, today))
+            for one, moves in told
+            if (changes := changes_of(one, moves))
+        ),
         tuple(one.named for one in valid if is_watched(one)),
     )
 
@@ -103,6 +108,16 @@ def place(one: Sentence) -> tuple[bool, int, int, int, str, str, str]:
 def as_rating(one: OneAgency, latest: Sentence) -> AgencyRating:
     said_on = evidence.said_on(latest) if latest.source else None
     return AgencyRating(*one.named, latest.rating.grade or "", evidence.day_of(latest), latest.source, said_on)
+
+
+def latest_of(one: OneAgency, today: dt.date) -> Latest | None:
+    """The newest day of its valid ratings; None when it has none or no website named a day."""
+    rows = evidence.of_agency(one.who, one.valid, today) if one.valid else []
+    dated = [(on, row.rating.grade) for row in rows if row.rating.grade and (on := evidence.day_of(row))]
+    if not dated:
+        return None
+    on, grade = max(dated, key=lambda pair: pair[0])
+    return Latest(grade, on)
 
 
 def is_watched(one: OneAgency) -> bool:

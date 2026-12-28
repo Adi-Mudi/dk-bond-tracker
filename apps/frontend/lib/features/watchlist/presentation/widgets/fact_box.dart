@@ -14,7 +14,6 @@ class FactBox extends StatelessWidget {
     this.mark,
     this.alarm = false,
     this.tag,
-    this.fill = false,
     this.own = false,
     this.hint,
     this.needed = false,
@@ -30,9 +29,6 @@ class FactBox extends StatelessWidget {
   /// Red without a sign: a message near the box says why.
   final bool alarm;
   final Widget? tag;
-
-  /// As tall as its neighbour in a [FactPair].
-  final bool fill;
 
   /// The value is one of the owner: white with a green line.
   final bool own;
@@ -124,7 +120,7 @@ class FactBox extends StatelessWidget {
       children: [
         FactLabel(label),
         const SizedBox(height: AppSpace.xs),
-        if (fill && !largeLetters(context)) Expanded(child: box) else box,
+        box,
         if (own)
           Semantics(label: words.yourValue, child: const SizedBox.shrink()),
         if (needed) const NeededNote(),

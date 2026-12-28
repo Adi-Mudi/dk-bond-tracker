@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
-import 'package:app/core/widgets/large_letters.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/entities/rating_facts.dart';
 import 'package:app/features/watchlist/domain/usecases/bond_risk.dart';
@@ -10,6 +9,7 @@ import 'package:app/features/watchlist/presentation/widgets/fact_words.dart';
 import 'package:app/features/watchlist/presentation/widgets/info_window.dart';
 import 'package:app/features/watchlist/presentation/widgets/message_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/rating_history.dart';
+import 'package:app/features/watchlist/presentation/widgets/rating_table.dart';
 import 'package:app/features/watchlist/presentation/widgets/rating_words.dart';
 import 'package:app/l10n/app_localizations.dart';
 
@@ -101,17 +101,18 @@ class _AllRatings extends StatelessWidget {
     final more = left > 0 ? words.moreAgencies(left) : null;
     final rows = [
       for (final one in shown)
-        (words.agencyName(one.agency), one.rating, words.monthOrNone(one.on)),
+        RatingLine(
+          agency: words.agencyName(one.agency),
+          rating: one.rating,
+          month: words.monthOrNone(one.on),
+          word: words.ratingLatest,
+        ),
     ];
     final style = AppText.help.copyWith(color: tone.color);
     return MessageBox(
       tone: tone,
       title: title,
-      said: [
-        title,
-        for (final (who, rating, month) in rows) '$who, $rating, $month',
-        ?more,
-      ].join('. '),
+      said: [title, for (final row in rows) row.said, ?more].join('. '),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpace.xxs,
@@ -120,63 +121,6 @@ class _AllRatings extends StatelessWidget {
           if (more != null) Text(more, style: style),
         ],
       ),
-    );
-  }
-}
-
-/// Agency, rating and date in columns, or together in a row that wraps.
-class RatingTable extends StatelessWidget {
-  const RatingTable(this.rows, {required this.style, super.key});
-
-  final List<(String, String, String)> rows;
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) {
-    final strong = style.copyWith(fontWeight: FontWeight.w600);
-    if (largeLetters(context)) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpace.s,
-        children: [
-          for (final (who, rating, month) in rows)
-            Wrap(
-              spacing: AppSpace.s,
-              children: [
-                Text(who, style: style),
-                Text(rating, style: strong),
-                Text(month, style: style),
-              ],
-            ),
-        ],
-      );
-    }
-    const between = EdgeInsetsDirectional.only(
-      start: AppSpace.m,
-      bottom: AppSpace.xxs,
-    );
-    return Table(
-      columnWidths: const {
-        0: FlexColumnWidth(),
-        1: IntrinsicColumnWidth(),
-        2: IntrinsicColumnWidth(),
-      },
-      children: [
-        for (final (who, rating, month) in rows)
-          TableRow(
-            children: [
-              Text(who, style: style),
-              Padding(
-                padding: between,
-                child: Text(rating, style: strong),
-              ),
-              Padding(
-                padding: between,
-                child: Text(month, style: style),
-              ),
-            ],
-          ),
-      ],
     );
   }
 }

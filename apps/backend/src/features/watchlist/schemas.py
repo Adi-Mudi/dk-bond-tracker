@@ -138,6 +138,7 @@ def rating_messages(story: RatingStory) -> dict[str, Any]:
             {
                 **agency(one.agency, one.name),
                 "changes": [{"rating": row.rating, "on": day(row.on), "change": row.step} for row in one.changes],
+                "latest": one.latest and {"rating": one.latest.rating, "on": day(one.latest.on)},
             }
             for one in story.history
         ],

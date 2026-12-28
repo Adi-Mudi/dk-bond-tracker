@@ -5,7 +5,7 @@
 | Features | FEAT-244 ISIN tag and Copy · FEAT-245 Share a watched bond · FEAT-246 Needed boxes before Save · FEAT-247 Months left and payouts · FEAT-248 Liquidity · FEAT-249 Two risk signs: Can end early, Paid last · FEAT-250 Where the facts come from |
 | Spec version | 0.2.0 · 2026-12-28 · Draft, PROVISIONAL (final signature at step 6.2) |
 | Order | the Developer, 2026-12-27: "lock  the design, start the building, then proceed the sequence." (FE-D-35), and the download of the trading days (FE-D-36) |
-| Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.3.html` |
+| Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.4.html` |
 | Contract | `getWatchMonths`, `getLiquidity`, `lookupIsin`, `getBonds`, `getWatchDetail`, `createBond`, `updateBond` — `contracts/openapi.yaml` |
 | Requirements | WL-C24, WL-C39, WL-C40, WL-C41, WL-C42, WL-C43, WL-C46, WL-F5, WL-F6 · DBC-39, DBC-51, DBC-52 · DS-04, DS-05, DS-06 · ILF-10, LIQ-01 to LIQ-04 |
 | Drafted by | AI (Claude, helpers Builder 2 and Builder 4) |
@@ -46,7 +46,7 @@ The owner sees on one page what a bond is, how long it binds the money, how easi
 | FEAT-245.XC-4 | Given the bond cannot be read, then nothing can be sent and Try again shows. |
 | FEAT-245.XC-5 | Given long names, 320 dp and letters at 200 percent, then nothing is cut and the picture keeps its own size. |
 | FEAT-245.XC-6 | Given TalkBack, then the preview is read line by line, and the contrast is at least 4.5:1. |
-| FEAT-246.AC-1 | Given a box of A, B or C is empty, when Save is tapped, then nothing is saved, the box turns red with "Needed", and a red box above Save names all of them in the order of the form. |
+| FEAT-246.AC-1 | Given a box of A, B or C is empty, when Save is tapped, then nothing is saved, the box turns red with "Needed", and a red box above Save names all of them in the order of the form, Expected Yield first; when Expected Yield is empty, the page goes to its box. |
 | FEAT-246.AC-2 | Given an answer of the list "What counts as full", then its box is full; an agency is needed with every known rating. |
 | FEAT-246.AC-3 | Given several reasons, then a refusal comes first, then the empty boxes, then the wait; a filled box leaves the list at once. |
 | FEAT-246.AC-4 | Given a saved bond, when "Save changes" is tapped, then the same check runs, without a wait. |
@@ -57,7 +57,7 @@ The owner sees on one page what a bond is, how long it binds the money, how easi
 | FEAT-246.XC-2 | Given TalkBack, then each empty box is read with "Needed", and the contrast is at least 4.5:1. |
 | FEAT-246.XC-3 | Given 320 dp and letters at 125 or 200 percent, then nothing is cut. |
 | FEAT-247.AC-1 | Given an end date, then the whole months are counted by the day in India, also at the end of a month and on 29 February; under one month the days, on the last day "Ends today"; orange from 90 days; "No end date" in red for a bond without one; no tag when nothing is known. |
-| FEAT-247.AC-2 | Given payout cycle, credit day and end date, then the payments left and the next interest date show; a coupon of 0 has "1 payment, at the end". |
+| FEAT-247.AC-2 | Given payout cycle, credit day and end date, then the payments left and the next interest date show; a bond that pays only at the end, also one with a coupon of 0, has "No interest until maturity" and "Paid once: 30 Sep 2028" in orange (FE-D-46). |
 | FEAT-247.AC-3 | Given the form, when a date, cycle or credit day is typed, then the box follows without a Fetch; a wrong value is refused. |
 | FEAT-247.AC-4 | Given one bond, then card, form and Details show the same number. |
 | FEAT-247.AC-5 | Given a bond that ended, then its tag is Ended, before Danger. |
@@ -167,6 +167,8 @@ Each one runs with every commit. The words are the name of the test. No test cal
 | FEAT-246.TC-45 | AC-7 | an empty box beside an estimated date; the same day typed counts | app |
 | FEAT-246.TC-46 | AC-7 | Details shows a dash | app |
 | FEAT-246.TC-47 | AC-7 | Share leaves it out; a typed day is marked | app |
+| FEAT-246.TC-48 | AC-1 | Save goes to the empty Expected Yield | app |
+| FEAT-246.TC-49 | AC-1 | another empty box does not move the page | app |
 | FEAT-247.TC-1 | AC-1 | whole months also at the end of a month | engine |
 | FEAT-247.TC-2 | AC-1 | every day of four years counts down by at most one | engine |
 | FEAT-247.TC-3 | AC-1 | orange from 90 days | engine |
@@ -183,6 +185,7 @@ Each one runs with every commit. The words are the name of the test. No test cal
 | FEAT-247.TC-33 | AC-3 | the form follows live | app |
 | FEAT-247.TC-34 | XC-1 | the engine does not answer | app |
 | FEAT-247.TC-35 | AC-4 | on the card and in Details | app |
+| FEAT-247.TC-36 | AC-2 | zero coupon: the same two orange lines | app |
 | FEAT-248.TC-1 | AC-1 | a first reading takes 30 days the newest first | engine |
 | FEAT-248.TC-2 | AC-2 | the pauses between the files | engine |
 | FEAT-248.TC-3 | AC-2 | the headers of a browser and nothing of the owner | engine |

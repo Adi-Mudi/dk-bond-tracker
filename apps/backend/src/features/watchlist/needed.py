@@ -7,11 +7,11 @@ from backend.src.features.sync.rules import BondFacts
 from backend.src.features.watchlist.own_values import Own, of_website
 
 NEEDED: Mapping[str, str] = {
+    "expectedYieldPercent": "offered_yield_percent",
     "company": "company_name",
     "rating": "rating",
     "agency": "rating",
     "couponPercent": "coupon_percent",
-    "expectedYieldPercent": "offered_yield_percent",
     "faceValue": "face_value_minor",
     "payoutCycle": "payout_cycle",
     "issuerType": "issuer_type",

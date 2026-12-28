@@ -28,6 +28,7 @@ import 'package:app/features/watchlist/presentation/state/typed_fields.dart';
 import 'package:app/features/watchlist/presentation/widgets/bond_facts.dart';
 import 'package:app/features/watchlist/presentation/widgets/coming_soon.dart';
 import 'package:app/features/watchlist/presentation/widgets/company_bond_list.dart';
+import 'package:app/features/watchlist/presentation/widgets/expected_yield.dart';
 import 'package:app/features/watchlist/presentation/widgets/fetch_button.dart';
 import 'package:app/features/watchlist/presentation/widgets/isin_company.dart';
 import 'package:app/features/watchlist/presentation/widgets/isin_counter.dart';
@@ -254,6 +255,11 @@ class AddBondForm extends ConsumerWidget {
                 hints: hints,
                 companies: companies,
                 onUse: (hint) => _use(ref, hint),
+              ),
+              const SizedBox(height: AppSpace.s),
+              ExpectedYield(
+                typed.expectedYield,
+                needed: needed.contains(NeededBox.expectedYield),
               ),
             ],
           ),

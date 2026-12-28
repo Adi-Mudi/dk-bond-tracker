@@ -291,6 +291,32 @@ def test_FEAT240_XC28_TC94_many_changes_and_many_agencies():
     assert ("care", "D") in [(one.agency, one.rating) for one in story.ratings]
 
 
+def latest(story, n=0):
+    one = story.history[n].latest
+    return one and (one.rating, one.on)
+
+
+def test_FEAT240_XC28_TC109_the_latest_day_stands_beside_the_changes():
+    same = tell(*past("care", ("AA", m(10, 2019)), ("AA", m(10, 2022)), ("AA", m(10, 2025))))
+    assert (window(same), latest(same)) == ([("AA", m(10, 2019), "firstRating")], ("AA", m(10, 2025)))
+    assert latest(tell(*ROW_1)) == ("AA", m(1, 2026))
+    assert latest(tell(said("AA(CE)", m(1, 2026)))) == ("AA(CE)", m(1, 2026))
+
+
+def test_FEAT240_XC28_TC110_no_latest_without_a_day_or_after_the_end():
+    assert latest(tell(said("AA"))) is None
+    assert latest(tell(said("AA", TODAY + dt.timedelta(1)))) is None
+    over = said(None, m(6, 2023), "icra", kind="ended")
+    story = tell(said("A", m(1, 2020), "icra"), over, said("AA", m(1, 2026)))
+    assert (latest(story, 0), latest(story, 1)) == (("AA", m(1, 2026)), None)
+
+
+def test_FEAT240_XC28_TC111_the_latest_is_the_rating_of_the_list():
+    story = tell(*ROW_1, said("AAA", m(6, 2025), "icra"), said("AA+", m(3, 2026), "crisil"))
+    listed = {one.agency: (one.rating, one.rated_on) for one in story.ratings}
+    assert {one.agency: (one.latest.rating, one.latest.on) for one in story.history} == listed
+
+
 # The endings
 def test_FEAT240_XC29_TC100_extra_support_is_no_change():
     story = tell(*past("care", ("AA", m(10, 2024)), ("AA(CE)", m(3, 2026))))
@@ -400,3 +426,5 @@ def test_FEAT240_XC24_TC80_the_answer_of_a_whole_fetch(tmp_path, monkeypatch):
     assert body["ratingSignals"][0]["first"] == {"rating": "AA+", "on": "2019-10-01", "isFirstRating": True}
     assert [one["agency"] for one in body["ratingHistory"]] == ["care", "crisil", "other"]
     assert body["ratingHistory"][2]["changes"] == [{"rating": "AA", "on": None, "change": "firstKnown"}]
+    assert body["ratingHistory"][0]["latest"] == {"rating": "AA-", "on": "2026-10-01"}
+    assert body["ratingHistory"][2]["latest"] is None

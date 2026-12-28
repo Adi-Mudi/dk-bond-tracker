@@ -67,7 +67,7 @@ class PayoutBox extends StatelessWidget {
   final PayoutPlan? plan;
   final String? payoutCycle;
 
-  /// A zero coupon bond pays once, and that is no interest.
+  /// A zero coupon bond pays only at the end, whatever its payout cycle says.
   final bool noCoupon;
 
   /// The rows beside the tag; true for a row in orange.
@@ -75,9 +75,11 @@ class PayoutBox extends StatelessWidget {
     if (plan.ended) {
       return [(words.endedPayout(dayWords(plan.end!)), false)];
     }
-    if (noCoupon && !plan.noEndDate) return [(words.onePayment, true)];
-    if (payoutCycle == 'atMaturity' && !plan.noEndDate) {
-      return [(words.onePaymentAtEnd, true)];
+    if ((noCoupon || payoutCycle == 'atMaturity') && !plan.noEndDate) {
+      return [
+        (words.noInterestUntilMaturity, true),
+        if (plan.end case final end?) (words.paidOnce(dayWords(end)), true),
+      ];
     }
     final next = plan.nextInterest;
     return [
@@ -111,24 +113,8 @@ class PayoutBox extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final (text, careful) in rows)
-          Text.rich(
-            TextSpan(
-              children: [
-                if (careful)
-                  const WidgetSpan(
-                    alignment: PlaceholderAlignment.middle,
-                    child: Padding(
-                      padding: EdgeInsetsDirectional.only(end: AppSpace.xs),
-                      child: Icon(
-                        Icons.warning_amber_rounded,
-                        size: AppSize.iconSmall,
-                        color: AppColor.warning,
-                      ),
-                    ),
-                  ),
-                TextSpan(text: text),
-              ],
-            ),
+          Text(
+            text,
             style: AppText.caption.copyWith(
               color: careful ? AppColor.warning : AppColor.ink,
             ),

@@ -644,6 +644,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changeWithdrawn => 'Withdrawn';
 
   @override
+  String get ratingLatest => 'Latest';
+
+  @override
   String get changeRatedAgain => 'Rated again';
 
   @override
@@ -1355,10 +1358,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get onePaymentAtEnd => '1 interest payment, at the end';
+  String get noInterestUntilMaturity => 'No interest until maturity';
 
   @override
-  String get onePayment => '1 payment, at the end';
+  String paidOnce(String date) {
+    return 'Paid once: $date';
+  }
 
   @override
   String endedPayout(String date) {

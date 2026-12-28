@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "1.6.0-dev.130+watchlist-page",
+ "version": "1.6.0-dev.131+watchlist-page",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -40,7 +40,7 @@
  "totals": {
   "areas": 11,
   "requirements": 307,
-  "acceptance_criteria": 457,
+  "acceptance_criteria": 462,
   "test_cases": 307,
   "bindings": 307,
   "prd_items": 19
@@ -1153,18 +1153,18 @@
   },
   {
    "id": "WL-C6",
-   "text": "Fetched facts SHALL stand under the title \"Fetched facts\", each with a pencil and without an \"auto\" tag; Expected Yield SHALL stay for the owner to type, from 0 to 100 with at most 2 decimals.",
+   "text": "Fetched facts SHALL stand under the title \"Fetched facts\", each with a pencil and without an \"auto\" tag; Expected Yield SHALL stand alone under Fetch, at the end of the first card, for the owner to type, from 0 to 100 with at most 2 decimals.",
    "category": "form",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · docs/specs/FEAT-009.md (the Developer, 2026-12-25) · FE-D-17, FEAT-013 (the Developer, 2026-12-26)",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · docs/specs/FEAT-009.md (the Developer, 2026-12-25) · FE-D-17, FEAT-013 (the Developer, 2026-12-26) · FE-D-45 (the Developer, 2026-12-28)",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-26",
+   "changed": "2026-12-28",
    "acceptance_criteria": [
     {
      "given": "the economics section after Found",
@@ -1175,6 +1175,11 @@
      "given": "Expected Yield",
      "when": "0, 9.65, 100, 100.01, -1 and 9.655 are typed one after the other",
      "then": "the first three are accepted; 100.01 and -1 get \"Enter a number from 0 to 100.\"; 9.655 gets \"Use at most 2 decimals, for example 9.65.\""
+    },
+    {
+     "given": "the Add form or the form of a saved bond",
+     "when": "it renders",
+     "then": "Expected Yield fills the width at the end of the first card, and Coupon the width in group B"
     }
    ],
    "drafted_by": "Claude",
@@ -1761,23 +1766,23 @@
   },
   {
    "id": "WL-C26",
-   "text": "The Rating boxes SHALL show the lowest valid rating of the last two years, with equal ratings the newest, whichever website answered, and an older one only when there is no newer one; the form SHALL name the three agencies with the newest valid ratings in a row of their own, each with its latest rating and the month and year of it, the newest first; it SHALL say how many more agencies there are, and all of them SHALL stand behind More. When the lowest valid rating of all is neither in the Rating box nor in these rows, it SHALL get a fourth row; a rating without a day SHALL read \"Date not known\" and stand last. The box SHALL be orange when the agencies differ and grey when they agree; a rating older than two years SHALL not make it orange.",
+   "text": "The Rating boxes SHALL show the lowest valid rating of the last two years, with equal ratings the newest, whichever website answered, and an older one only when there is no newer one; the form SHALL name the three agencies with the newest valid ratings in a row of their own, each with its latest rating, the month and year of it and the word \"Latest\", the newest first; it SHALL say how many more agencies there are, and all of them SHALL stand behind More. When the lowest valid rating of all is neither in the Rating box nor in these rows, it SHALL get a fourth row; a rating without a day SHALL read \"Date not known\" and stand last. The box SHALL be orange when the agencies differ and grey when they agree; a rating older than two years SHALL not make it orange.",
    "category": "form",
    "check_method": "test",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/specs/FEAT-009.md FR-026 · XC-41 · FE-S-39 · FE-D-18, issue 525 (the Developer, 2026-12-26) · FE-D-28 (the Developer, 2026-12-26) · FEAT-240 · FE-D-29 (the Developer, 2026-12-26) · FE-D-30 (the Developer, 2026-12-26)",
+   "source": "docs/specs/FEAT-009.md FR-026 · XC-41 · FE-S-39 · FE-D-18, issue 525 (the Developer, 2026-12-26) · FE-D-28 (the Developer, 2026-12-26) · FEAT-240 · FE-D-29 (the Developer, 2026-12-26) · FE-D-30 (the Developer, 2026-12-26) · FE-D-47 (the Developer, 2026-12-28)",
    "rationale": "the owner sees the weaker rating too",
    "rationale_status": "confirmed by the owner (FE-S-39, FE-D-28, FE-D-29)",
    "verification_method": "test",
-   "changed": "2026-12-26",
+   "changed": "2026-12-28",
    "acceptance_criteria": [
     {
      "given": "CARE says AA- in Oct 2026, ICRA AA in Mar 2026 and CRISIL AA+ in Jun 2025",
      "when": "the facts show",
-     "then": "the Rating boxes show AA- and CARE, and one orange box \"Agencies differ\" has the rows CARE AA- Oct 2026, ICRA AA Mar 2026 and CRISIL AA+ Jun 2025"
+     "then": "the Rating boxes show AA- and CARE, and one orange box \"Agencies differ\" has the rows CARE AA- Oct 2026 Latest, ICRA AA Mar 2026 Latest and CRISIL AA+ Jun 2025 Latest"
     },
     {
      "given": "the newest rating is ICRA AA+ and the lowest one of the last two years is CARE AA-",
@@ -2152,28 +2157,28 @@
   },
   {
    "id": "WL-C36",
-   "text": "When at least one rating is known, the form SHALL show under the messages the row \"Rating history\" with More, and More SHALL open a window with every known change of each agency, with month and year, the newest first, marked Lowered, Raised, First rating, First known, Rated again or Withdrawn, and with Close. Withdrawn SHALL have a row of its own with \"–\" in place of the rating, and SHALL be told by sign and word, not by colour alone.",
+   "text": "When at least one rating is known, the form SHALL show under the messages the row \"Rating history\" with More, and More SHALL open a window with the latest day and every known change of each agency, the newest first, each line with agency, rating, month and year and one word: Latest, Lowered, Raised, First rating, First known, Rated again or Withdrawn, and with Close. Withdrawn SHALL have a row of its own with \"–\" in place of the rating, and SHALL be told by sign and word, not by colour alone.",
    "category": "form",
    "check_method": "test",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "FE-D-29 (docs/reviews/fe-design/developer-list.json) · issue 525 · FEAT-240 · FE-D-30 (the Developer, 2026-12-26)",
+   "source": "FE-D-29 (docs/reviews/fe-design/developer-list.json) · issue 525 · FEAT-240 · FE-D-30 (the Developer, 2026-12-26) · FE-D-47 (the Developer, 2026-12-28)",
    "rationale": "the owner sees the whole past of a rating, and the form stays short",
    "rationale_status": "confirmed by the owner (the Developer, 2026-12-26)",
    "verification_method": "test",
-   "changed": "2026-12-27",
+   "changed": "2026-12-28",
    "acceptance_criteria": [
     {
      "given": "CARE, ICRA and CRISIL have known ratings",
      "when": "the owner taps More",
-     "then": "the window \"Rating history\" shows each agency with its changes, the newest first, each with month, year, rating and Lowered, Raised, First rating or First known"
+     "then": "the window \"Rating history\" shows the changes of each agency, the newest first, each line with agency, rating, month, year and Latest, Lowered, Raised, First rating or First known"
     },
     {
      "given": "a rating was only said again, or a change has no day",
      "when": "the window shows",
-     "then": "the first gets no row; the second reads \"Date not known\" and stands last"
+     "then": "only the latest day gets a row, \"Latest\"; the second reads \"Date not known\" and stands last"
     },
     {
      "given": "one agency has 40 changes",
@@ -2189,6 +2194,16 @@
      "given": "CRISIL withdrew its rating and rated the bond with the same grade again later",
      "when": "the window shows",
      "then": "the newest row reads \"Rated again\", and \"Withdrawn\" stands under it"
+    },
+    {
+     "given": "CRISIL gave AA in Nov 2023 and again in Dec 2026",
+     "when": "the window shows",
+     "then": "\"CRISIL AA Dec 2026 Latest\" stands over \"CRISIL AA Nov 2023 First known\""
+    },
+    {
+     "given": "an agency has only one day, or lowered its rating on its latest day",
+     "when": "the window shows",
+     "then": "the first has one line, \"Latest\", and the second names that day once, as \"Lowered\""
     }
    ],
    "drafted_by": "Claude",
@@ -2318,18 +2333,18 @@
   },
   {
    "id": "WL-C40",
-   "text": "A bond SHALL be saved only when the groups A, B and C are full, Expected Yield included; every empty box SHALL turn red with \"Needed\" and be named above Save. Group D and Source Note SHALL stay optional. A rating that no website tells, or that all withdrew, SHALL count as \"Not known\" with its agency when a website knows the bond; the 30 seconds of DBC-50 stand before that save. A bond saved before SHALL stay and SHALL show what is missing with \"Fill in\".",
+   "text": "A bond SHALL be saved only when the groups A, B and C are full, Expected Yield included; every empty box SHALL turn red with \"Needed\" and be named above Save, Expected Yield first; when Expected Yield is empty, the page SHALL go to its box. Group D and Source Note SHALL stay optional. A rating that no website tells, or that all withdrew, SHALL count as \"Not known\" with its agency when a website knows the bond; the 30 seconds of DBC-50 stand before that save. A bond saved before SHALL stay and SHALL show what is missing with \"Fill in\".",
    "category": "form",
    "check_method": "test",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "FE-D-35 (the Developer, 2026-12-27) · FEAT-246 · docs/planning/watchlist-final-page.md",
+   "source": "FE-D-35 (the Developer, 2026-12-27) · FEAT-246 · docs/planning/watchlist-final-page.md · FE-D-45 (the Developer, 2026-12-28)",
    "rationale": "an incomplete bond cannot be judged",
    "rationale_status": "confirmed by the owner (FE-D-35)",
    "verification_method": "test",
-   "changed": "2026-12-27",
+   "changed": "2026-12-28",
    "acceptance_criteria": [
     {
      "given": "no website knows the bond",
@@ -2355,6 +2370,11 @@
      "given": "a website knows the bond and none tells a rating",
      "when": "Save is tapped",
      "then": "rating and agency count as full and the wait of 30 seconds starts"
+    },
+    {
+     "given": "Expected Yield is empty",
+     "when": "Save is tapped",
+     "then": "the page goes to its red box with the cursor in it, and it is named first"
     }
    ],
    "drafted_by": "Claude",
@@ -2362,18 +2382,18 @@
   },
   {
    "id": "WL-C41",
-   "text": "The app SHALL show the whole months left until the maturity date, by the day in India: days under one month, \"No end date\" for a bond without one, orange from 90 days; the form and Details SHALL also show the interest payments left and the next interest date. The engine SHALL calculate it once for card, form and Details, and the form SHALL follow typed values.",
+   "text": "The app SHALL show the whole months left until the maturity date, by the day in India: days under one month, \"No end date\" for a bond without one, orange from 90 days; the form and Details SHALL also show the interest payments left and the next interest date, or for a bond that pays only at the end \"No interest until maturity\" and \"Paid once\" with that day, in orange. The engine SHALL calculate it once for card, form and Details, and the form SHALL follow typed values.",
    "category": "form",
    "check_method": "test",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "FE-D-35 (the Developer, 2026-12-27) · ILF-10 · FEAT-247 · docs/planning/watchlist-final-page.md",
+   "source": "FE-D-35 (the Developer, 2026-12-27) · ILF-10 · FEAT-247 · docs/planning/watchlist-final-page.md · FE-D-46 (the Developer, 2026-12-28)",
    "rationale": "the owner sees how long the money is bound (ILF-10)",
    "rationale_status": "confirmed by the owner (FE-D-35)",
    "verification_method": "test",
-   "changed": "2026-12-27",
+   "changed": "2026-12-28",
    "acceptance_criteria": [
     {
      "given": "a bond ends on 31 Mar 2030 and today is 27 Dec 2026",
@@ -2389,6 +2409,11 @@
      "given": "the form shows a fetched bond",
      "when": "another maturity date or payout cycle is typed",
      "then": "months, payments left and next interest follow without a Fetch"
+    },
+    {
+     "given": "a bond with interest only at maturity and a zero coupon bond, both ending on 30 Sep 2028",
+     "when": "the form or Details shows them",
+     "then": "both read \"No interest until maturity\" and \"Paid once: 30 Sep 2028\" in orange"
     }
    ],
    "drafted_by": "Claude",
@@ -2544,7 +2569,7 @@
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "FE-D-44 (the Developer, 2026-12-28) · board design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.3.html",
+   "source": "FE-D-44 (the Developer, 2026-12-28) · board design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.3.html · FE-D-46 (the Developer, 2026-12-28)",
    "rationale": "the owner understands why the coupon is 0 or very low",
    "rationale_status": "confirmed by the owner (FE-D-44)",
    "verification_method": "test",
@@ -2553,7 +2578,7 @@
     {
      "given": "a bond with the coupon 0 that ends on 27 Feb 2031",
      "when": "the form, Details or the share shows it",
-     "then": "\"No coupon\" and \"Zero coupon bond: no interest on the way. All your money comes on 27 Feb 2031.\" show, and the months box says \"1 payment, at the end\""
+     "then": "\"No coupon\" and \"Zero coupon bond: no interest on the way. All your money comes on 27 Feb 2031.\" show, and the months box says \"No interest until maturity\" and \"Paid once: 27 Feb 2031\""
     },
     {
      "given": "a website calls a bond with the coupon 2 a deep discount bond",
@@ -8334,8 +8359,8 @@
    "id": "TC-WL-C6",
    "title": "Economics source chips (WL-C6)",
    "type": "ui",
-   "steps": "(1) Given the economics section after Found; when it renders. (2) Given Expected Yield; when 0, 9.65, 100, 100.01, -1 and 9.655 are typed one after the other.",
-   "expected": "(1) each fetched fact has a pencil, no box carries an \"auto\" tag, and Expected Yield is empty without a pencil. (2) the first three are accepted; 100.01 and -1 get \"Enter a number from 0 to 100.\"; 9.655 gets \"Use at most 2 decimals, for example 9.65.\"",
+   "steps": "(1) Given the economics section after Found; when it renders. (2) Given Expected Yield; when 0, 9.65, 100, 100.01, -1 and 9.655 are typed one after the other. (3) Given the Add form or the form of a saved bond; when it renders.",
+   "expected": "(1) each fetched fact has a pencil, no box carries an \"auto\" tag, and Expected Yield is empty without a pencil. (2) the first three are accepted; 100.01 and -1 get \"Enter a number from 0 to 100.\"; 9.655 gets \"Use at most 2 decimals, for example 9.65.\" (3) Expected Yield fills the width at the end of the first card, and Coupon the width in group B.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -8515,7 +8540,7 @@
    "title": "The rating of every agency (WL-C26)",
    "type": "ui",
    "steps": "(1) Given CARE says AA- in Oct 2026, ICRA AA in Mar 2026 and CRISIL AA+ in Jun 2025; when the facts show. (2) Given the newest rating is ICRA AA+ and the lowest one of the last two years is CARE AA-; when the facts show. (3) Given ICRA and CRISIL both say AA+; when the facts show. (4) Given one website names a rating without a day; when the facts show. (5) Given the rating of one agency is older than two years; when the facts show. (6) Given six agencies have a valid rating, on a small phone with large letters; when the facts show. (7) Given exactly four agencies have a valid rating; when the facts show. (8) Given the lowest rating is CARE A+ of 2023, and four agencies have newer and better ones; when the facts show.",
-   "expected": "(1) the Rating boxes show AA- and CARE, and one orange box \"Agencies differ\" has the rows CARE AA- Oct 2026, ICRA AA Mar 2026 and CRISIL AA+ Jun 2025. (2) ICRA stands first in the box, and the Rating boxes show AA- and CARE. (3) the box is grey: \"All ratings\". (4) its row reads \"Date not known\" and stands last. (5) it has its row, does not make the box orange and is not in the Rating box, unless there is no newer one. (6) the three newest have a row, then \"and 3 more agencies\"; nothing is cut. (7) three rows and \"and 1 more agency\". (8) CARE A+ stands in a fourth row, and then \"and 1 more agency\".",
+   "expected": "(1) the Rating boxes show AA- and CARE, and one orange box \"Agencies differ\" has the rows CARE AA- Oct 2026 Latest, ICRA AA Mar 2026 Latest and CRISIL AA+ Jun 2025 Latest. (2) ICRA stands first in the box, and the Rating boxes show AA- and CARE. (3) the box is grey: \"All ratings\". (4) its row reads \"Date not known\" and stands last. (5) it has its row, does not make the box orange and is not in the Rating box, unless there is no newer one. (6) the three newest have a row, then \"and 3 more agencies\"; nothing is cut. (7) three rows and \"and 1 more agency\". (8) CARE A+ stands in a fourth row, and then \"and 1 more agency\".",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -8604,8 +8629,8 @@
    "id": "TC-WL-C36",
    "title": "The window Rating history (WL-C36)",
    "type": "ui",
-   "steps": "(1) Given CARE, ICRA and CRISIL have known ratings; when the owner taps More. (2) Given a rating was only said again, or a change has no day; when the window shows. (3) Given one agency has 40 changes; when the owner scrolls. (4) Given no rating is known; when the facts show. (5) Given CRISIL withdrew its rating and rated the bond with the same grade again later; when the window shows.",
-   "expected": "(1) the window \"Rating history\" shows each agency with its changes, the newest first, each with month, year, rating and Lowered, Raised, First rating or First known. (2) the first gets no row; the second reads \"Date not known\" and stands last. (3) all of them can be read, and title and Close stay. (4) the row \"Rating history\" does not show. (5) the newest row reads \"Rated again\", and \"Withdrawn\" stands under it.",
+   "steps": "(1) Given CARE, ICRA and CRISIL have known ratings; when the owner taps More. (2) Given a rating was only said again, or a change has no day; when the window shows. (3) Given one agency has 40 changes; when the owner scrolls. (4) Given no rating is known; when the facts show. (5) Given CRISIL withdrew its rating and rated the bond with the same grade again later; when the window shows. (6) Given CRISIL gave AA in Nov 2023 and again in Dec 2026; when the window shows. (7) Given an agency has only one day, or lowered its rating on its latest day; when the window shows.",
+   "expected": "(1) the window \"Rating history\" shows the changes of each agency, the newest first, each line with agency, rating, month, year and Latest, Lowered, Raised, First rating or First known. (2) only the latest day gets a row, \"Latest\"; the second reads \"Date not known\" and stands last. (3) all of them can be read, and title and Close stay. (4) the row \"Rating history\" does not show. (5) the newest row reads \"Rated again\", and \"Withdrawn\" stands under it. (6) \"CRISIL AA Dec 2026 Latest\" stands over \"CRISIL AA Nov 2023 First known\". (7) the first has one line, \"Latest\", and the second names that day once, as \"Lowered\".",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -8640,8 +8665,8 @@
    "id": "TC-WL-C40",
    "title": "Needed boxes before Save (WL-C40)",
    "type": "ui",
-   "steps": "(1) Given no website knows the bond; when the owner types the twelve boxes and taps Save. (2) Given two boxes are empty; when Save is tapped. (3) Given Unrated with no agency, \"No end date\", \"At maturity\" and a coupon of 0; when Save is tapped. (4) Given a bond saved before with empty boxes; when the ledger shows. (5) Given a website knows the bond and none tells a rating; when Save is tapped.",
-   "expected": "(1) the bond is saved. (2) both turn red, both are named, nothing is saved and there is no wait. (3) these boxes count as full. (4) an orange line names them and \"Fill in\" opens the form. (5) rating and agency count as full and the wait of 30 seconds starts.",
+   "steps": "(1) Given no website knows the bond; when the owner types the twelve boxes and taps Save. (2) Given two boxes are empty; when Save is tapped. (3) Given Unrated with no agency, \"No end date\", \"At maturity\" and a coupon of 0; when Save is tapped. (4) Given a bond saved before with empty boxes; when the ledger shows. (5) Given a website knows the bond and none tells a rating; when Save is tapped. (6) Given Expected Yield is empty; when Save is tapped.",
+   "expected": "(1) the bond is saved. (2) both turn red, both are named, nothing is saved and there is no wait. (3) these boxes count as full. (4) an orange line names them and \"Fill in\" opens the form. (5) rating and agency count as full and the wait of 30 seconds starts. (6) the page goes to its red box with the cursor in it, and it is named first.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -8649,8 +8674,8 @@
    "id": "TC-WL-C41",
    "title": "Months left and payouts (WL-C41)",
    "type": "ui",
-   "steps": "(1) Given a bond ends on 31 Mar 2030 and today is 27 Dec 2026; when card, form and Details show. (2) Given a bond ends in 90 days, another one in 91; when the tag shows. (3) Given the form shows a fetched bond; when another maturity date or payout cycle is typed.",
-   "expected": "(1) all three read \"39 months left\". (2) the first is orange, the second violet. (3) months, payments left and next interest follow without a Fetch.",
+   "steps": "(1) Given a bond ends on 31 Mar 2030 and today is 27 Dec 2026; when card, form and Details show. (2) Given a bond ends in 90 days, another one in 91; when the tag shows. (3) Given the form shows a fetched bond; when another maturity date or payout cycle is typed. (4) Given a bond with interest only at maturity and a zero coupon bond, both ending on 30 Sep 2028; when the form or Details shows them.",
+   "expected": "(1) all three read \"39 months left\". (2) the first is orange, the second violet. (3) months, payments left and next interest follow without a Fetch. (4) both read \"No interest until maturity\" and \"Paid once: 30 Sep 2028\" in orange.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -8695,7 +8720,7 @@
    "title": "No coupon and deep discount (WL-C46)",
    "type": "ui",
    "steps": "(1) Given a bond with the coupon 0 that ends on 27 Feb 2031; when the form, Details or the share shows it. (2) Given a website calls a bond with the coupon 2 a deep discount bond; when the facts show. (3) Given a bond with the coupon 2, and no website calls it so; when the facts show.",
-   "expected": "(1) \"No coupon\" and \"Zero coupon bond: no interest on the way. All your money comes on 27 Feb 2031.\" show, and the months box says \"1 payment, at the end\". (2) the orange Coupon box says so. (3) nothing is said about a deep discount.",
+   "expected": "(1) \"No coupon\" and \"Zero coupon bond: no interest on the way. All your money comes on 27 Feb 2031.\" show, and the months box says \"No interest until maturity\" and \"Paid once: 27 Feb 2031\". (2) the orange Coupon box says so. (3) nothing is said about a deep discount.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -12571,6 +12596,10 @@
   {
    "date": "2026-12-28",
    "note": "FE-D-41 to FE-D-44, the Watchlist design 2.3. New: WL-C45, WL-C46, WL-D10, WL-D11. Changed: WL-C24, WL-C38, WL-C42, WL-C43, WL-D5, WL-H5, DBC-50."
+  },
+  {
+   "date": "2026-12-28",
+   "note": "FE-D-45 to FE-D-47, the Watchlist design 2.4. Changed: WL-C6, WL-C26, WL-C36, WL-C40, WL-C41, WL-C46."
   }
  ],
  "attribute_rules": {

@@ -42,7 +42,7 @@ To start again, tap the cross in the ISIN field. It clears the ISIN and the fact
 - **An orange line "watches this rating":** the agency may lower the rating soon.
 - **A green box:** the agency raised the rating.
 - **Extra support (CE):** a guarantee or similar support makes this rating higher.
-- **Rating history:** tap **More** to see every known change of each agency.
+- **Rating history:** tap **More** to see the latest day and every known change of each agency.
 - **Security:** the tag says how much the assets cover. Tap **More** to read what they are.
 
 ## Can you sell it early?
