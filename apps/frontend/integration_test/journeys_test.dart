@@ -232,7 +232,7 @@ void mainJourneys() {
     expect(find.text(typed), findsNothing);
   });
 
-  testWidgets('FEAT242 XC22 TC93 Sync, the alert, Dismiss and Undo', (
+  testWidgets('FEAT242 XC22 TC93 Sync, what changed, Dismiss and Undo', (
     tester,
   ) async {
     await openWatchlist(tester);
@@ -240,6 +240,8 @@ void mainJourneys() {
     await tapOn(tester, find.byIcon(Icons.sync));
     await until(tester, find.text(lowered), limit: const Duration(minutes: 2));
     await until(tester, find.textContaining('AAA to A'));
+    await see(tester, '1 bond has new details');
+    expect(find.text('New'), findsOne, reason: 'one card, two brokers');
     await tapText(tester, 'Dismiss');
     await see(tester, 'Alert dismissed');
     expect(find.text(lowered), findsNothing);
@@ -248,6 +250,11 @@ void mainJourneys() {
     await tapText(tester, 'See details');
     await until(tester, details);
     await see(tester, lowered);
+    await see(tester, 'AAA → A');
+    await back(tester);
+    await until(tester, find.text('1 bond has new details'), gone: true);
+    await until(tester, find.text('New'), gone: true);
+    await see(tester, 'EXAMPLE FINANCE LIMITED');
   });
 
   testWidgets('FEAT242 XC22 TC94 filter, sort, and Back from every place', (

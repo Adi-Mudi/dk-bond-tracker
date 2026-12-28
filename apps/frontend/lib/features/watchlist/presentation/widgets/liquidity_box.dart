@@ -39,6 +39,12 @@ extension LiquidityLook on LiquidityGrade {
   };
 }
 
+/// The newest reading, else the one stored with the bond.
+Liquidity knownLiquidity(WidgetRef ref, BondFacts facts) =>
+    ref.watch(liquidityProvider(facts.isin)).value ??
+    facts.liquidity ??
+    const Liquidity();
+
 class GradeTag extends StatelessWidget {
   const GradeTag(this.text, this.grade, {super.key});
 
@@ -70,26 +76,23 @@ class GradeTag extends StatelessWidget {
 class LiquidityBox extends ConsumerWidget {
   const LiquidityBox(
     this.facts, {
-    required this.quantity,
+    this.quantity,
     this.saved = false,
     super.key,
   });
 
   final BondFacts facts;
 
-  /// Details shows a bond that is saved already.
+  /// Details shows a bond that is saved already, and everything without More.
   final bool saved;
 
   /// Planned Quantity at the moment of a tap on More.
-  final int? Function() quantity;
+  final int? Function()? quantity;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final words = AppLocalizations.of(context);
-    final known =
-        ref.watch(liquidityProvider(facts.isin)).value ??
-        facts.liquidity ??
-        const Liquidity();
+    final known = knownLiquidity(ref, facts);
     final grade = known.grade;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -125,16 +128,18 @@ class LiquidityBox extends ConsumerWidget {
             },
             color: grade.isGood ? AppColor.slate : grade.color,
             moreSpoken: words.moreLiquidity,
-            onMore: () => showInfoWindow(
-              context,
-              title: words.liquidityTitle,
-              child: LiquidityWindow(
-                known,
-                grade: grade,
-                facts: facts,
-                quantity: quantity(),
-              ),
-            ).ignore(),
+            onMore: saved
+                ? null
+                : () => showInfoWindow(
+                    context,
+                    title: words.liquidityTitle,
+                    child: LiquidityWindow(
+                      known,
+                      grade: grade,
+                      facts: facts,
+                      quantity: quantity?.call(),
+                    ),
+                  ).ignore(),
           ),
         if (grade != null && known.bonds > 0)
           Text.rich(
@@ -156,6 +161,10 @@ class LiquidityBox extends ConsumerWidget {
             ),
             style: AppText.caption.copyWith(color: AppColor.slate),
           ),
+        if (saved && grade != null) ...[
+          const SizedBox(height: AppSpace.s),
+          LiquidityFacts(known, grade: grade, facts: facts),
+        ],
       ],
     );
   }

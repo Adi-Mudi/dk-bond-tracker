@@ -2,7 +2,7 @@ from flask import Flask, Response, g, jsonify, request
 
 from backend.src.features.sync.schemas import sync_body
 from backend.src.features.watchlist import schemas
-from backend.src.features.watchlist.bond_schemas import bond_body, brokers_body, page_body
+from backend.src.features.watchlist.bond_schemas import before_body, bond_body, brokers_body, page_body
 from backend.src.features.watchlist.ledger import page_of
 from backend.src.features.watchlist.service import Watched, WatchlistService, etag
 from backend.src.shared.http.writes import Replays, json_body
@@ -16,6 +16,7 @@ OPERATIONS = {
     "getWatchDetail": ("GET", "/watch/bonds/{bondId}"),
     "getWatchMonths": ("GET", "/watch/months"),
     "getLiquidity": ("GET", "/watch/liquidity"),
+    "markChangesSeen": ("POST", "/watch/bonds/{bondId}/seen"),
     "setWatchSort": ("POST", "/watch/sort"),
     "refreshWatchlist": ("POST", "/watch/refresh"),
 }
@@ -49,6 +50,7 @@ def add_watchlist(app: Flask, service: WatchlistService, replays: Replays) -> No
     def get_watch_detail(bondId: str) -> Response:
         one, lookup, everywhere = service.watch_detail(bondId)
         body = {"bond": bond_body(one), "facts": schemas.lookup_body(lookup), "brokers": brokers_body(everywhere)}
+        body["before"] = before_body(one.news)
         answer = jsonify(body)
         answer.headers["ETag"] = etag(one.entry)
         return answer
@@ -66,6 +68,12 @@ def add_page_parts(app: Flask, service: WatchlistService, replays: Replays) -> N
     @app.get("/watch/liquidity", endpoint="getLiquidity")
     def get_liquidity() -> Response:
         return jsonify(schemas.liquidity_body(service.liquidity(g.query["isin"])))
+
+    @app.post("/watch/bonds/<bondId>/seen", endpoint="markChangesSeen")
+    @replays.once
+    def mark_changes_seen(bondId: str) -> Response:
+        service.mark_changes_seen(bondId)
+        return Response(status=204)
 
     @app.post("/watch/sort", endpoint="setWatchSort")
     @replays.once

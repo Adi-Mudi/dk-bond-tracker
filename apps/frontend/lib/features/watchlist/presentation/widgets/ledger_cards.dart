@@ -252,6 +252,12 @@ class CompanyCard extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (bonds.any((bond) => bond.hasNews))
+                      TierTag(
+                        words.newTag,
+                        color: AppColor.isin,
+                        background: AppColor.isinSoft,
+                      ),
                     TierTag(name, color: color, background: background),
                   ],
                 ),

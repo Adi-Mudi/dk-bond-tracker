@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Features | FEAT-244 ISIN tag and Copy · FEAT-245 Share a watched bond · FEAT-246 Needed boxes before Save · FEAT-247 Months left and payouts · FEAT-248 Liquidity · FEAT-249 Two risk signs: Can end early, Paid last · FEAT-250 Where the facts come from |
-| Spec version | 0.2.0 · 2026-12-28 · Draft, PROVISIONAL (final signature at step 6.2) |
+| Spec version | 0.3.0 · 2026-12-28 · Draft, PROVISIONAL (final signature at step 6.2) |
 | Order | the Developer, 2026-12-27: "lock  the design, start the building, then proceed the sequence." (FE-D-35), and the download of the trading days (FE-D-36) |
-| Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.6.html` |
+| Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.7.html` |
 | Contract | `getWatchMonths`, `getLiquidity`, `lookupIsin`, `getBonds`, `getWatchDetail`, `createBond`, `updateBond` — `contracts/openapi.yaml` |
 | Requirements | WL-C24, WL-C39, WL-C40, WL-C41, WL-C42, WL-C43, WL-C46, WL-F5, WL-F6 · DBC-39, DBC-51, DBC-52 · DS-04, DS-05, DS-06 · ILF-10, LIQ-01 to LIQ-04 |
 | Drafted by | AI (Claude, helpers Builder 2 and Builder 4) |
@@ -75,9 +75,10 @@ The owner sees on one page what a bond is, how long it binds the money, how easi
 | FEAT-248.AC-11 | Given 15, 14, 5, 4, 1 and 0 days with trades, then the grade is Liquid, Active, Active, Thin, Thin and No trades, each with word and colour; No trades is red in the box, the tag, the note, the window and on the row, is no risk sign and gives no wait. |
 | FEAT-248.AC-12 | Given fewer than 30 days, then the box says how many are read and gives no grade: "12 of 30 days read. Tap Fetch or Sync to go on." |
 | FEAT-248.AC-13 | Given a reading runs, then the box shows its progress and fills itself; Save does not wait for it. |
-| FEAT-248.AC-14 | Given 30 days, when More is tapped, then a window shows last trade and price, bonds, value, trades, the average of a day with trades, the last 5 days with trades, and what it means. |
-| FEAT-248.AC-15 | Given a planned quantity, then the window says how it stands to a day with trades; an equal one still counts as sold in a day. |
+| FEAT-248.AC-14 | Given 30 days, when More is tapped in the Add form, then a window shows last trade and price, bonds, value, trades, the average of a day with trades, the last 5 days with trades, and what it means. |
+| FEAT-248.AC-15 | Given a planned quantity, then the window says "Small quantity for this bond" in green or, above the average of a day with trades, "Large quantity for this bond" in orange, with the days with trades and the average; an equal one is small. |
 | FEAT-248.AC-16 | Given a saved bond, then its card shows the grade and Details the whole box, and a Sync reads both again. |
+| FEAT-248.AC-17 | Given a saved bond, when its Details open, then last price, the average of a day with trades, the latest days, what it means and the day of NSE stand under Liquidity without More, and the message of AC-15 stands in group D under Value per unit; it is missing without a planned quantity, without trades and for an ended bond (FE-D-50). |
 | FEAT-248.XC-1 | Given the clock of the phone was set back, then no pause gets longer than it was and no day is lost. |
 | FEAT-248.XC-2 | Given the phone is full, then only the reading ends. |
 | FEAT-248.XC-3 | Given a broken trade, then the database refuses it. |
@@ -223,6 +224,7 @@ Each one runs with every commit. The words are the name of the test. No test cal
 | FEAT-248.TC-54 | XC-4 | another ISIN, and Save in the middle | app |
 | FEAT-248.TC-55 | AC-14 | the window with all numbers | app |
 | FEAT-248.TC-56 | AC-15 | Your plan: under, equal and over the day | app |
+| FEAT-248.TC-64 | AC-17 | Details shows the trades without More | app |
 | FEAT-248.TC-57 | XC-5 | no trades: until the end of the bond | app |
 | FEAT-248.TC-58 | AC-16 | the card and Details, Sync reads again | app |
 | FEAT-248.TC-59 | XC-6 | the engine does not answer | app |

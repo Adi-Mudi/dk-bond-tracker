@@ -45,7 +45,7 @@ The lower rating counts, the one of the website or your own. After the wait, tap
 - Tap the card to open the **Details** of the bond.
 - The violet tag says how many months are left. It turns orange in the last 90 days.
 - Tap the copy sign beside the ISIN to copy it.
-- Details shows the bond in the same groups and boxes as the Add form, only for reading. To change something, tap the three dots and **Edit target**.
+- Details shows the bond in the same groups and boxes as the Add form, only for reading. The rating history, how the bond is secured and its trades stand open on the page. Under **Planned Quantity** the app says if your quantity is small or large for this bond: it compares it with the average number of bonds traded in a day. To change something, tap the three dots and **Edit target**.
 - It also shows the payouts that are left, the liquidity, and **Where the facts come from**: the website of each fact.
 - "2 details missing" stands on a bond that you saved earlier. Tap **Fill in**.
 
@@ -70,5 +70,12 @@ Your amounts, your quantity, your note and the liquidity are never in it. A valu
 ## Ask the websites again
 
 Tap **Sync** at the top. The app asks for every saved bond. When an agency lowered a rating, a red card names it. **Dismiss** takes the card away; the bond stays marked Danger. You have 5 seconds to tap **Undo**.
+
+## After a Sync
+
+- A blue line above the filters says how many bonds have new details. Each of these cards carries the word **New**.
+- Tap the card. Under each changed box you see the value before and the value now, for example "9.00% → 9.10%". **New** then goes away.
+- A value that you typed stays. The orange line under it shows what the website changed.
+- No blue line? Then you have seen every change, or nothing changed.
 
 Move to Portfolio, View history and the NSDL list are COMING SOON.

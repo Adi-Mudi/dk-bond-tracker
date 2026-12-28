@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-242 Edit a fetched value |
-| Spec version | 0.10.1 |
+| Spec version | 0.10.3 |
 | Status | Draft |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | 81c8e89df052f1a98cffa8e48bb2312d6cce041e5b0beb26a3fa6c793c1a14a4 |
+| Content hash | 69a51bfe727fc05a1a7b125e9fab1909199cecaf73eddf8eb04ed9aa852e6571 |
 
 ## 1. Goal and non-goals
 
@@ -209,7 +209,7 @@ The rules live once in `design/db/coverage/business-rules.csv` and `docs/plannin
 
 | Table (this feature's CRUD) | Other operations that read or write it |
 |---|---|
-| `bond_instrument` R | `applyLookup`, `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getSyncState`, `getWatchDetail`, `getWatchMonths`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `setWatchSort`, `triggerSync` |
+| `bond_instrument` R | `applyLookup`, `deleteWatchBond`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getSyncState`, `getWatchDetail`, `getWatchMonths`, `markChangesSeen`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `setWatchSort`, `triggerSync` |
 | `bond_position` RU | `deleteWatchBond`, `getBondFacts`, `getBondHistory`, `getBonds`, `getDashboard`, `getGoalDetail`, `getGoals`, `getWatchDetail`, `getWatchMonths`, `moveBond`, `searchEntities`, `setWatchSort` |
 | `change_log` C | `deleteWatchBond`, `getBondHistory`, `getWatchDetail`, `moveBond`, `searchEntities` |
 
@@ -471,14 +471,14 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-242.TC-83 | XC-19 | boundary | 320 dp and letters at 200 %, long names | 1. Show the form with changed values. | nothing overflows | widget | feature, regression · automated | critical |
 | FEAT-242.TC-84 | XC-20 | positive | the ledger, the Add form empty, found and with red boxes, Details and Edit target; 411 dp with letters at 115 % and 360 dp | 1. Compare every part with the approved places. | nothing moved | widget | feature, regression · automated | critical |
 | FEAT-242.TC-85 | XC-20 | negative | a wider box, and two boxes in another order | 1. Compare them. | both are found and named | unit | feature, regression · automated | critical |
-| FEAT-242.TC-86 | XC-21 | positive | the ledger: full, empty, loading, list of the sort open | 1. Open the state on four phones. 2. Compare. | the same as the approved picture | widget | feature, regression · automated | critical |
+| FEAT-242.TC-86 | XC-21 | positive | the ledger: full, empty, loading, list of the sort open, after a Sync | 1. Open the state on four phones. 2. Compare. | the same as the approved picture | widget | feature, regression · automated | critical |
 | FEAT-242.TC-87 | XC-21 | positive | the form: empty, found, own values, no Expected Yield after Save, list of agencies, Rating history, risk window at 26 seconds | 1. Open the state on four phones. 2. Compare. | the same as the approved picture | widget | feature, regression · automated | critical |
-| FEAT-242.TC-88 | XC-21 | positive | a saved bond: Details, Edit target, Remove, share, the months box in six states | 1. Open the state on four phones. 2. Compare. | the same as the approved picture | widget | feature, regression · automated | critical |
+| FEAT-242.TC-88 | XC-21 | positive | a saved bond: Details, Details after a Sync, Edit target, Remove, share, the months box in six states | 1. Open the state on four phones. 2. Compare. | the same as the approved picture | widget | feature, regression · automated | critical |
 | FEAT-242.TC-89 | XC-22 | positive | an empty app | 1. Fetch a bond. 2. Save without Expected Yield. 3. Fill it in. 4. Save. | the page goes to the empty box; then the bond stands in the ledger | integration | feature, regression · automated | critical |
 | FEAT-242.TC-90 | XC-22 | negative | one saved bond | 1. Save it at a second broker. 2. The same broker again. 3. Another bond of the company. 4. An unknown ISIN. | 2 brokers; then the two refusals; then Not Found | integration | feature, regression · automated | critical |
 | FEAT-242.TC-91 | XC-22 | positive | a bond with BBB | 1. Save. 2. Wait. 3. Confirm. | no button before the wait is over; then the bond is saved | integration | feature, regression · automated | critical |
 | FEAT-242.TC-92 | XC-22 | positive | a saved bond | 1. Edit target. 2. An own Coupon. 3. Save changes. 4. Use it. | Details shows the own value beside the website's; then the website's alone | integration | feature, regression · automated | critical |
-| FEAT-242.TC-93 | XC-22 | positive | a website lowers a rating | 1. Sync. 2. Dismiss. 3. Undo. 4. See details. | the alert comes, goes, comes back and opens Details | integration | feature, regression · automated | critical |
+| FEAT-242.TC-93 | XC-22 | positive | a website lowers a rating | 1. Sync. 2. Dismiss. 3. Undo. 4. See details. 5. Back. | the alert comes, goes, comes back and opens Details; the blue line and New come, Details shows AAA → A, then both are gone | integration | feature, regression · automated | critical |
 | FEAT-242.TC-94 | XC-22 | boundary | a ledger with two companies | 1. Filter. 2. Sort. 3. Back from the open list, the menu, Edit target, Details, the form and Search. | each Back closes only the uppermost thing | integration | feature, regression · automated | critical |
 | FEAT-242.TC-95 | XC-22 | negative | a saved bond | 1. Open the share window. 2. Cancel. | no own amount and no note in it | integration | feature, regression · automated | critical |
 | FEAT-242.TC-96 | XC-22 | positive | a saved bond | 1. Remove. 2. Type the ISIN. 3. Hold. | the bond is gone, the others stay | integration | feature, regression · automated | critical |
@@ -944,6 +944,8 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
   12. 0.9.0 · 2026-12-28 · one criterion (XC-21) and three test cases (TC-86 to TC-88) more: every page is compared with its approved picture.
   13. 0.10.0 · 2026-12-28 · one criterion (XC-22) and eleven test cases (TC-89 to TC-99) more: the main journeys in the whole app on Android 9 and the newest Android.
   14. 0.10.1 · 2026-12-28 · Details has the groups and boxes of the Add form (FE-D-49): TC-60 names its five cards; no criterion and no test case more.
+  15. 0.10.2 · 2026-12-29 · Details shows its facts without More (FE-D-50): the approved places of the page Details are new; the lines of §4 name markChangesSeen (FE-D-51, FEAT-047).
+  16. 0.10.3 · 2026-12-29 · two pictures more, the ledger and Details after a Sync; TC-93 also walks the blue line, New, before and now; no criterion and no test case more.
 
 ### Old and new numbers
 

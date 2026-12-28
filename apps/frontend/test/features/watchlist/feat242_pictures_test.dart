@@ -29,6 +29,7 @@ import 'feat022_ledger_test.dart'
     show finance, fourBonds, infra, lowered, openLedger, power;
 import 'feat022_order_test.dart' show sortButton;
 import 'feat034_details_test.dart' show dots, hold, keys, saved;
+import 'feat047_changes_test.dart' as changed show now;
 import 'feat240_rating_test.dart'
     show Json, careLowered, history, rated, shownRating;
 import 'feat240_security_test.dart' show charge, cover;
@@ -163,6 +164,7 @@ WatchedBond row(
   DateTime end,
   LiquidityGrade grade, {
   bool soon = false,
+  bool news = false,
 }) => WatchedBond(
   id: bond.id,
   isin: bond.isin,
@@ -178,9 +180,11 @@ WatchedBond row(
   secured: bond.secured,
   plan: PayoutPlan(monthsLeft: months, endsSoon: soon, end: end),
   grade: grade,
+  hasNews: news,
 );
 
-FakeWatchlist manyBonds() => FakeWatchlist()
+/// With [news] a Sync changed two bonds, as on drawing 2.7.
+FakeWatchlist manyBonds({bool news = false}) => FakeWatchlist()
   ..last = (at: DateTime.utc(2026, 12, 27, 4), failure: null)
   ..open = [lowered]
   ..pages = [
@@ -193,6 +197,7 @@ FakeWatchlist manyBonds() => FakeWatchlist()
           DateTime.utc(2027, 2, 27),
           LiquidityGrade.thin,
           soon: true,
+          news: news,
         ),
         for (final (id, broker, rate) in [
           ('b4', 'Grip', 9.75),
@@ -203,6 +208,7 @@ FakeWatchlist manyBonds() => FakeWatchlist()
             27,
             DateTime.utc(2029, 3, 31),
             LiquidityGrade.liquid,
+            news: news && id == 'b4',
           ),
         perpetual,
         nameless,
@@ -210,6 +216,7 @@ FakeWatchlist manyBonds() => FakeWatchlist()
       ],
       watching: 7,
       lowered: 1,
+      fresh: news ? 2 : 0,
       groups: const {
         BondTier.danger: 1,
         BondTier.maturing: 1,
@@ -265,7 +272,25 @@ final counted = SavedBond(
   plan: once,
 );
 
-/// Everything that drawing 2.6 shows on Details stands in this bond.
+/// A Sync changed the Coupon, the cover and a fact that the owner typed.
+final synced = SavedBond(
+  id: saved.id,
+  site: changed.now,
+  own: OwnValues.none.put(Fact.creditDay, 15),
+  before: BondFacts(
+    isin: saved.isin,
+    couponPercent: 9,
+    creditDay: 19,
+    secured: true,
+    assetCover: const AssetCover(percent: 105),
+  ),
+  hasNews: true,
+  input: saved.input,
+  version: saved.version,
+  plan: once,
+);
+
+/// Everything that drawing 2.7 shows on Details stands in this bond.
 final full = SavedBond(
   id: saved.id,
   site: BondFacts(
@@ -417,6 +442,11 @@ void main() {
         expect(find.text('A to Z').hitTestable(), findsOne);
       },
     ),
+    (
+      'ledger',
+      'ledger_after_sync',
+      (t) => openLedger(t, manyBonds(news: true), now: noon),
+    ),
     ('form', 'form_empty', form),
     ('form', 'form_found', (t) => form(t, facts: rich)),
     (
@@ -463,6 +493,7 @@ void main() {
       },
     ),
     ('saved', 'details', (t) => details(t, full)),
+    ('saved', 'details_after_sync', (t) => details(t, synced)),
     ('saved', 'edit_target', (t) => menu(t, 'Edit target')),
     (
       'saved',

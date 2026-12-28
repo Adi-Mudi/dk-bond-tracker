@@ -134,7 +134,7 @@ class Migrations(unittest.TestCase):
         with self.assertRaisesRegex(migrate.MigrationError, "rolled back.*user_version"):
             migrate.open_db(self.path, self.log)
         c = sqlite3.connect(self.path); self.addCleanup(c.close)
-        self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], 4)
+        self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], 5)
         self.assertEqual(c.execute("SELECT count(*) FROM sqlite_schema WHERE name = 'ix_alert_is_read'").fetchone()[0], 0)
 
     def test_v005_breaking_links_rolls_back(self):

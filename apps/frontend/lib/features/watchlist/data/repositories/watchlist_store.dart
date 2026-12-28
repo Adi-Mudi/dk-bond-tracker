@@ -66,6 +66,7 @@ class WatchlistStore implements WatchlistRepository {
       rows: [for (final bond in page.items) _row(bond)],
       watching: counts.watching,
       lowered: counts.ratingLowered,
+      fresh: counts.newDetails,
       next: page.nextCursor,
       groups: {
         BondTier.danger: counts.danger,
@@ -104,6 +105,7 @@ class WatchlistStore implements WatchlistRepository {
       plan: _plan(bond),
       grade: gradeOf(bond.liquidityGrade),
       missing: boxesOf(bond.missing),
+      hasNews: bond.hasNewDetails,
     );
   }
 
@@ -118,7 +120,7 @@ class WatchlistStore implements WatchlistRepository {
   @override
   Future<SavedBond> bond(String id) => _read(() async {
     final answer = await _api.getWatchDetail(bondId: id);
-    final WatchDetail(:bond, :facts, :brokers) = answer.value;
+    final WatchDetail(:bond, :facts, :brokers, :before) = answer.value;
     return SavedBond(
       id: bond.id,
       site: factsOf(facts),
@@ -136,8 +138,14 @@ class WatchlistStore implements WatchlistRepository {
         for (final one in brokers)
           (broker: _words(one.broker), expectedYield: one.expectedYieldPercent),
       ],
+      before: beforeOf(bond.isin, before),
+      hasNews: bond.hasNewDetails,
     );
   });
+
+  @override
+  Future<void> changesSeen(String id) =>
+      _read(() => _api.markChangesSeen(bondId: id));
 
   @override
   Future<PayoutPlan> plan(PlanQuestion question) => _read(

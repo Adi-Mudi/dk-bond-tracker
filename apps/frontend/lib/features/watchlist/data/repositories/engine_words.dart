@@ -13,6 +13,26 @@ import 'package:app/features/watchlist/domain/usecases/bond_risk.dart';
 import 'package:app/features/watchlist/domain/usecases/needed_boxes.dart';
 
 /// The words of the engine turned into those of the app, and back.
+/// The old values of the changed facts.
+BondFacts beforeOf(String isin, WatchDetailBefore before) => BondFacts(
+  isin: isin,
+  company: before.company,
+  rating: before.rating,
+  couponPercent: before.couponPercent,
+  faceValueMinor: before.faceValue?.amountMinor,
+  payoutCycle: before.payoutCycle?.wire,
+  issuerType: before.issuerType?.wire,
+  listingStatus: before.listingStatus?.wire,
+  maturityDate: dayOf(before.maturityDate),
+  noEndDate: before.noEndDate,
+  creditDay: before.creditDay,
+  secured: before.secured,
+  assetCover: switch (before.coverPercent) {
+    final percent? => AssetCover(percent: percent),
+    null => null,
+  },
+);
+
 BondFacts factsOf(IsinLookup answer) => BondFacts(
   isin: answer.isin,
   company: answer.company,

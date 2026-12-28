@@ -204,15 +204,15 @@ def test_FEAT237_AC8_TC22_every_row_and_value_of_version_2_stays(version_2):
     assert all(before.values()), "every table needs a row"
     Database(file, CHANGELOG).prepare()
     after = content(file)
-    assert version(file) == 4
+    assert version(file) == 5
     assert set(after) - set(before) == {"instrument_rating", "market_day", "market_trade"}
     for table, rows in before.items():
         kept = [{name: row[name] for name in rows[0]} for row in after[table]]
         assert kept == rows, table
     with closing(sqlite3.connect(file)) as conn:
         assert conn.execute("PRAGMA foreign_key_check").fetchall() == []
-    assert version(version_2 / "bonds.before-v4.db") == 2
-    assert content(version_2 / "bonds.before-v4.db") == before
+    assert version(version_2 / "bonds.before-v5.db") == 2
+    assert content(version_2 / "bonds.before-v5.db") == before
 
 
 def test_FEAT237_AC8_TC22_each_rating_gets_one_row_of_its_agency(version_2):
@@ -357,7 +357,7 @@ def test_FEAT237_AC8_TC23_a_stop_in_the_middle_leaves_version_2(version_2):
         Database(file, broken).prepare()
     assert (version(file), content(file)) == (2, before)
     Database(file, CHANGELOG).prepare()
-    assert version(file) == 4
+    assert version(file) == 5
 
 
 @pytest.mark.parametrize("left_out", [("v002", "v003"), ("v003",)])
@@ -365,12 +365,12 @@ def test_FEAT237_AC8_TC24_an_empty_older_file_reaches_the_newest_version(tmp_pat
     file = tmp_path / "bonds.db"
     Database(file, older(tmp_path, *left_out)).prepare()
     Database(file, CHANGELOG).prepare()
-    assert version(file) == 4
+    assert version(file) == 5
 
 
 def test_FEAT237_AC8_TC41_no_start_changes_a_kept_copy_within_30_days(version_2):
     file = version_2 / "bonds.db"
-    kept = [version_2 / name for name in ("bonds.before-v2.db", "bonds.before-v4.db", "legacy-bonds.db")]
+    kept = [version_2 / name for name in ("bonds.before-v2.db", "bonds.before-v5.db", "legacy-bonds.db")]
     Database(file, CHANGELOG).prepare()
     for copy in (kept[0], kept[2]):
         copy.write_bytes(kept[1].read_bytes())
@@ -391,10 +391,10 @@ def test_FEAT237_AC8_TC42_too_little_free_space_changes_nothing(version_2, monke
     with pytest.raises(StorageFull, match="phone storage is full"):
         Database(file, CHANGELOG).prepare()
     assert (version(file), content(file)) == (2, before)
-    assert not list(version_2.glob("*before-v4*"))
+    assert not list(version_2.glob("*before-v5*"))
     free[0] = size * 3
     Database(file, CHANGELOG).prepare()
-    assert version(file) == 4
+    assert version(file) == 5
 
 
 @pytest.mark.parametrize(("times", "code", "signs"), [(2.9, 3, ["stopped", "storage_full"]), (0, 0, ["stopped"])])
@@ -415,7 +415,7 @@ def test_FEAT237_AC8_TC42_the_engine_tells_the_app_why_it_stopped(version_2, mon
 @pytest.fixture
 def second_upgrade(version_2):
     """The owner put the copy back and went on: version 2 again, with one more company, beside the older copy."""
-    file, copy = version_2 / "bonds.db", version_2 / "bonds.before-v4.db"
+    file, copy = version_2 / "bonds.db", version_2 / "bonds.before-v5.db"
     Database(file, CHANGELOG).prepare()
     shutil.copy(copy, file)
     with closing(sqlite3.connect(file)) as conn:
@@ -448,7 +448,7 @@ def test_FEAT237_AC8_TC76_a_stop_halfway_leaves_the_older_copy(second_upgrade, o
     assert copy.read_bytes() == old_copy
     assert (version(file), content(file)) == (2, before)
     Database(file, CHANGELOG).prepare()
-    assert (version(file), version(copy), content(copy)) == (4, 2, before)
+    assert (version(file), version(copy), content(copy)) == (5, 2, before)
     assert not list(file.parent.glob("*.part*"))
 
 

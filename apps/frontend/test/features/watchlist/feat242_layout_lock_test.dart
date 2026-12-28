@@ -12,6 +12,7 @@ import 'feat009_fetch_test.dart'
     show FakeEngine, answer, fetchIsin, found, ok, openAddForm;
 import 'feat009_large_letters_test.dart' show loadFonts;
 import 'feat022_card_line_test.dart' show tall;
+import 'feat047_changes_test.dart' show SyncedWatchlist;
 import 'feat242_form_cards_test.dart' show openEdit, openFound;
 import 'feat242_own_values_test.dart' show tapOn;
 import 'feat242_shared_card_test.dart'
@@ -44,6 +45,11 @@ final Map<String, Future<void> Function(WidgetTester)> _pages = {
     expect(find.text('Needed'), findsNWidgets(2));
   },
   'details': openDetails,
+  'ledger, after Sync': (tester) => openList(tester, SyncedWatchlist()),
+  'details, after Sync': (tester) async {
+    await openList(tester, SyncedWatchlist());
+    await tapOn(tester, firstRow);
+  },
   'edit target': openEdit,
 };
 

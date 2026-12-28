@@ -2,6 +2,10 @@
 
 Contract changes are recorded here per contract-lock.
 
+## 0.7.0 — 2026-12-28 (CR-API-31, breaking for a strict reader)
+
+CR-API-31 (2026-12-28, the Developer: decision FE-D-51, design 2.7; FEAT-047, FEAT-026): Sync shows what changed. Bond has hasNewDetails and the counts of getBonds have newDetails: a website changed a fact of a watched bond and the owner has not opened its Details since. getWatchDetail has before: the old value of each changed fact, null for the others. New markChangesSeen stores that the Details were opened. Marked breaking: required fields were added. App and engine ship in one file, so no older reader exists.
+
 ## 0.7.0 — 2026-12-28 (CR-API-30, breaking for a strict reader)
 
 CR-API-30 (2026-12-28, the Developer: decisions FE-D-45 and FE-D-47, design 2.4; FEAT-240, FEAT-246): each entry of ratingHistory in the lookup answer has latest, the rating of today with its day, or null without a valid rating or without a day; it is the same as in agencyRatings, which is empty with one agency. Marked breaking: a required field was added. App and engine ship in one file, so no older reader exists.

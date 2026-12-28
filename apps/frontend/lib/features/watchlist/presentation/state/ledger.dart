@@ -14,6 +14,7 @@ class LedgerView {
     this.rows,
     this.watching = 0,
     this.lowered = 0,
+    this.fresh = 0,
     this.next,
     this.groups = const {},
     this.group,
@@ -33,6 +34,7 @@ class LedgerView {
     this.undo,
   }) : watching = page.watching,
        lowered = page.lowered,
+       fresh = page.fresh,
        next = page.next,
        groups = page.groups,
        sort = page.sort,
@@ -43,6 +45,9 @@ class LedgerView {
   final List<WatchedBond>? rows;
   final int watching;
   final int lowered;
+
+  /// Bonds with new details since the owner last opened them.
+  final int fresh;
   final String? next;
 
   /// How many bonds stand in each group.
@@ -68,6 +73,7 @@ class LedgerView {
     rows: rows,
     watching: watching,
     lowered: lowered,
+    fresh: fresh,
     next: next,
     groups: groups,
     group: group,
@@ -248,3 +254,22 @@ final savedBondProvider = FutureProvider.autoDispose.family<SavedBond, String>(
   (ref, id) => ref.watch(watchlistRepositoryProvider).bond(id),
   retry: (_, _) => null,
 );
+
+/// Details are open: the owner sees the changes, so the list loses its "New".
+// The type of a family has no public name.
+// ignore: specify_nonobvious_property_types
+final changesSeenProvider = FutureProvider.autoDispose.family<void, String>((
+  ref,
+  id,
+) async {
+  final ledger = ref.watch(ledgerProvider.notifier);
+  final store = ref.watch(watchlistRepositoryProvider);
+  try {
+    final bond = await ref.watch(savedBondProvider(id).future);
+    if (!bond.hasNews) return;
+    await store.changesSeen(id);
+    await ledger.read();
+  } on WatchlistFault {
+    // It stays new until the Details are opened again.
+  }
+}, retry: (_, _) => null);

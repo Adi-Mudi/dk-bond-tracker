@@ -17,7 +17,7 @@ class Migrations(unittest.TestCase):
         q = lambda s: c.execute(s).fetchone()[0]
         counts = {t: q(f"SELECT count(*) FROM sqlite_schema WHERE type='{t}' AND name NOT LIKE 'sqlite_%'") for t in ("table", "view", "index", "trigger")}
         self.assertEqual(counts, {"table": 20, "view": 3, "index": 26, "trigger": 64})
-        self.assertEqual((q("PRAGMA user_version"), q("PRAGMA application_id"), q("PRAGMA auto_vacuum")), (4, migrate.APP_ID, 2))
+        self.assertEqual((q("PRAGMA user_version"), q("PRAGMA application_id"), q("PRAGMA auto_vacuum")), (5, migrate.APP_ID, 2))
         self.assertEqual((q("PRAGMA journal_mode"), q("PRAGMA foreign_keys"), q("PRAGMA secure_delete"), q("PRAGMA trusted_schema")), ("wal", 1, 1, 0))
         self.assertEqual([r[0] for r in c.execute("SELECT source_code FROM data_source ORDER BY priority_rank")],
                          ["indiabondinfo", "bondcentral", "indiabonds", "nsdl", "cdsl", "nse", "bse", "crisil", "acuite", "icra", "care", "indiaRatings", "grip", "ezbond", "goldenpi", "rbi", "sebi"])   # DS-03 merge priority (CR-024)
@@ -44,7 +44,7 @@ class Migrations(unittest.TestCase):
             f.write("CREATE TABLE half_done (a INTEGER) STRICT;\nINSERT INTO no_such_table VALUES (1);\nPRAGMA user_version = 5;\n")
         with self.assertRaisesRegex(migrate.MigrationError, "rolled back"): migrate.open_db(self.path, log)
         c = sqlite3.connect(self.path); self.addCleanup(c.close)
-        self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], 4)
+        self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], 5)
         self.assertEqual(c.execute("SELECT count(*) FROM sqlite_schema WHERE name = 'half_done'").fetchone()[0], 0)
 
     def test_changelog_matches_design(self):     # drift guard: the changelog is exactly what the design generates

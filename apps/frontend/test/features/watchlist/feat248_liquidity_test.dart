@@ -1,4 +1,5 @@
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/entities/liquidity.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/presentation/widgets/liquidity_box.dart';
@@ -54,6 +55,11 @@ final none = Liquidity(
   daysKnown: 30,
   asOf: christmas,
 );
+const small = 'Small quantity for this bond';
+const large = 'Large quantity for this bond';
+const plan = 'You plan to buy';
+const traded = 'This bond was traded on 3 of the last 30 days.';
+const only = 'Average: only 4 bonds a day. Selling early can take many days.';
 final unchecked = find.descendant(
   of: find.byType(LiquidityBox),
   matching: find.text('Not checked yet'),
@@ -230,16 +236,16 @@ void main() {
     tester,
   ) async {
     for (final (count, title, row) in [
-      ('3', 'You plan 3 bonds', 'About 4 bonds are traded'),
-      ('4', 'You plan 4 bonds', 'About 4 bonds are traded'),
-      ('5', 'You plan 5 bonds', 'Only about 4 bonds are traded'),
+      ('3', small, '$plan 3 bonds. $traded Average: 4 bonds a day.'),
+      ('4', small, '$plan 4 bonds. $traded Average: 4 bonds a day.'),
+      ('5', large, '$plan 5 bonds. $traded $only'),
     ]) {
       await open(tester, [thin]);
       await type(tester, quantity, count);
       await tapOn(tester, more);
       expect(find.text('Your plan'), findsOne);
       expect(find.text(title), findsOne);
-      expect(find.textContaining(row), findsOne);
+      expect(find.text(row), findsOne);
       await tester.pumpWidget(const SizedBox());
     }
   });
@@ -287,6 +293,55 @@ void main() {
     await tester.tap(find.byTooltip(RegExp('Sync')));
     await tester.pumpAndSettle();
     expect(find.text('Thin'), findsOne);
+  });
+
+  testWidgets('FEAT248 AC17 TC64 Details shows the trades without More', (
+    tester,
+  ) async {
+    SavedBond bond(int? count, {DateTime? end}) => SavedBond(
+      id: 'b1',
+      site: BondFacts(isin: found, maturityDate: end),
+      input: OwnerInput(quantity: count),
+    );
+    Future<void> show(SavedBond bond, Liquidity days) async {
+      await openLedger(
+        tester,
+        fourBonds()
+          ..stored = {'b1': bond}
+          ..days = [days],
+      );
+      await tapOn(tester, firstRow);
+      expect(more, findsNothing);
+    }
+
+    await show(bond(200), liquid);
+    for (final text in [
+      'about 328 bonds',
+      'Latest days with trades',
+      'What it means',
+      'From NSE, 24 Dec 2026. Trades on BSE are not counted.',
+      small,
+    ]) {
+      expect(find.text(text), findsOne, reason: text);
+    }
+    expect(find.text('Your plan'), findsNothing);
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top(small), greaterThan(top('Planned Quantity')));
+    expect(top(small), lessThan(top('Broker Platform')));
+    await tester.pumpWidget(const SizedBox());
+    for (final (bond, days, title) in [
+      (bond(4), thin, small),
+      (bond(5), thin, large),
+      (bond(null), thin, null),
+      (bond(5), none, null),
+      (bond(5, end: DateTime.utc(2014, 3, 31)), thin, null),
+    ]) {
+      await show(bond, days);
+      for (final one in [small, large]) {
+        expect(find.text(one), one == title ? findsOne : findsNothing);
+      }
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('FEAT248 AC13 TC62 Details while NSE is read', (tester) async {

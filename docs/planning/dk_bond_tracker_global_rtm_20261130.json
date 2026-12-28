@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_rtm_20261130",
  "kind": "global_rtm",
  "title": "DK Bond Tracker — Global RTM (single traceability matrix)",
- "version": "1.6.0-dev.189+watchlist-page",
+ "version": "1.6.0-dev.191+watchlist-page",
  "status": "draft",
  "project": "dk-bond-tracker",
  "source": "docs/planning/dk_bond_tracker_global_prd_20261130.json (computed trace from test_bindings)",
@@ -775,7 +775,7 @@
   {
    "requirement_id": "WL-C42",
    "area": "Watchlist",
-   "requirement_text": "The app SHALL show the liquidity of a bond from the trades of the latest 30 trading days on NSE: Liquid from 15 days with trades, Active from 5, Thin from 1, No trades at 0 (in red), with the volume in bonds, rupees and trades and the day of the last trade. A day without a file SHALL NOT count as a day without trades, and with fewer than 30 days read the app SHALL say how many and give no grade. It SHALL never be needed for Save and never be shared.",
+   "requirement_text": "The app SHALL show the liquidity of a bond from the trades of the latest 30 trading days on NSE: Liquid from 15 days with trades, Active from 5, Thin from 1, No trades at 0 (in red), with the volume in bonds, rupees and trades and the day of the last trade. A day without a file SHALL NOT count as a day without trades, and with fewer than 30 days read the app SHALL say how many and give no grade. When a Planned Quantity is known, the app SHALL say if it is small or large beside the average of a day with trades: in Details under Planned Quantity, in the Add form after More. The liquidity SHALL never be needed for Save and never be shared.",
    "test_case_id": "TC-WL-C42",
    "covers": "full",
    "acceptance_count": 4,
@@ -893,7 +893,7 @@
   {
    "requirement_id": "WL-D5",
    "area": "Watchlist",
-   "requirement_text": "Watch rows SHALL show broker, months left, yield, payout cycle, end date, security and liquidity; a tap on a row or on its card SHALL open the Details of the bond, and no button SHALL stand on the card. Details SHALL show a saved bond in the groups and boxes of the Add form, at the same places and only for reading, and a dash in an empty box. Move to Portfolio SHALL stand only at the end of Details. The ISIN with its copy and share signs SHALL stand once on the card, under the company name, and the card SHALL NOT be higher than before.",
+   "requirement_text": "Watch rows SHALL show broker, months left, yield, payout cycle, end date, security and liquidity; a tap on a row or on its card SHALL open the Details of the bond, and no button SHALL stand on the card. Details SHALL show a saved bond in the groups and boxes of the Add form, at the same places and only for reading, and a dash in an empty box. Details SHALL show the rating history, how the bond is secured and its trades on the page, without More. Move to Portfolio SHALL stand only at the end of Details. The ISIN with its copy and share signs SHALL stand once on the card, under the company name, and the card SHALL NOT be higher than before.",
    "test_case_id": "TC-WL-D5",
    "covers": "full",
    "acceptance_count": 3,
@@ -1212,14 +1212,17 @@
   {
    "requirement_id": "WL-H7",
    "area": "Watchlist",
-   "requirement_text": "Manual Sync SHALL spin until the Sync completes or errors and respect the Sync cooldown (429).",
+   "requirement_text": "Manual Sync SHALL spin until the Sync completes or errors and respect the Sync cooldown (429). After a Sync the app SHALL show which watched bonds have new details and, in Details, the value of the website before and now, until the owner has opened them; it SHALL NOT write over a value the owner typed.",
    "test_case_id": "TC-WL-H7",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 2,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
+    "getSyncState",
     "lookupIsin",
+    "markChangesSeen",
+    "refreshWatchlist",
     "triggerSync"
    ]
   },
@@ -4697,6 +4700,14 @@
   {
    "date": "2026-12-28",
    "note": "FE-D-49, the Watchlist design 2.6. Changed: WL-D5."
+  },
+  {
+   "date": "2026-12-28",
+   "note": "FE-D-50, the Watchlist design 2.7. Changed: WL-D5, WL-C42."
+  },
+  {
+   "date": "2026-12-28",
+   "note": "FE-D-51, CR-046, CR-API-31. Changed: WL-H7."
   }
  ],
  "traceability_note": "contract_items (2026-12-17, contract checklist S11-L2-4.1): each requirement links to its contract operations — from design/backend/inputs/coverage.csv for screen requirements and design/db/coverage/business-rules.csv for core data rules (DBC-*)."

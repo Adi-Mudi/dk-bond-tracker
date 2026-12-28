@@ -2,7 +2,7 @@
   "id": "backend_service_layer_plan",
   "kind": "backend_design_service_plan",
   "title": "Service layer plan — functions, own tables, projections, called services and gateways per service",
-  "version": "2.4.0+the-order-of-the-watchlist",
+  "version": "2.5.0+sync-shows-what-changed",
   "status": "draft",
   "stage": 1,
   "generated_by": "tools/be-design/gen_plans.py",
@@ -10,7 +10,7 @@
     "contracts/openapi.yaml v0.7.0",
     "design/db/coverage/crud-matrix.csv",
     "docs/planning/feature-inventory.html",
-    "design/backend/layers/layers.json 2.3.0+owner-of-the-trading-days-and-the-order"
+    "design/backend/layers/layers.json 2.4.0+last-look-at-a-bond"
   ],
   "rules": [
     "A service is the only place for business rules; it never builds SQL and never opens a network connection itself.",
@@ -68,6 +68,7 @@
         "get_watch_detail",
         "get_watch_months",
         "get_liquidity",
+        "mark_changes_seen",
         "set_watch_sort",
         "refresh_watchlist"
       ],
@@ -285,11 +286,11 @@
       "owns_tables": {
         "data_source": "via other features or jobs",
         "issuer_company": "via other features or jobs",
-        "bond_instrument": "U",
+        "bond_instrument": "RU",
         "instrument_rating": "via other features or jobs",
         "fetch_run": "CR",
         "source_snapshot": "C",
-        "instrument_change": "C",
+        "instrument_change": "CR",
         "market_day": "via other features or jobs",
         "market_trade": "via other features or jobs"
       },

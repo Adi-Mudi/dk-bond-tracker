@@ -7,8 +7,9 @@ import 'package:app/core/widgets/large_letters.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/entities/liquidity.dart';
 import 'package:app/features/watchlist/presentation/widgets/liquidity_box.dart';
-import 'package:app/features/watchlist/presentation/widgets/message_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/name_and_value.dart';
+import 'package:app/features/watchlist/presentation/widgets/part_heading.dart';
+import 'package:app/features/watchlist/presentation/widgets/plan_message.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 /// Everything the app knows about the trades of one bond.
@@ -70,24 +71,72 @@ class LiquidityWindow extends StatelessWidget {
             ),
         ],
         if (plan != null && perDay != null) ...[
-          _Heading(words.yourPlan),
-          plan > perDay
-              ? MessageBox.rows(
-                  tone: MessageTone.caution,
-                  title: words.youPlan(words.someBonds(plan)),
-                  rows: [words.planLarge(words.someBonds(perDay))],
-                )
-              : MessageBox.rows(
-                  tone: MessageTone.good,
-                  title: words.youPlan(words.someBonds(plan)),
-                  rows: [words.planFits(words.someBonds(perDay))],
-                ),
+          PartHeading(words.yourPlan),
+          PlanMessage(known, quantity: plan),
         ],
+        _TradesAndMeaning(known, grade: grade, facts: facts),
+      ],
+    );
+  }
+}
+
+/// In Details: what the box Liquidity does not say already (FE-D-50).
+class LiquidityFacts extends StatelessWidget {
+  const LiquidityFacts(
+    this.known, {
+    required this.grade,
+    required this.facts,
+    super.key,
+  });
+
+  final Liquidity known;
+  final LiquidityGrade grade;
+  final BondFacts facts;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = AppLocalizations.of(context);
+    final price = known.lastPriceMinor;
+    final perDay = known.bondsPerDay;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpace.s,
+      children: [
+        if (price != null) NameAndValue(words.lastPrice, rupees(price)),
+        if (perDay != null)
+          NameAndValue(
+            words.onTradedDay,
+            words.aboutBonds(words.someBonds(perDay)),
+          ),
+        _TradesAndMeaning(known, grade: grade, facts: facts),
+      ],
+    );
+  }
+}
+
+class _TradesAndMeaning extends StatelessWidget {
+  const _TradesAndMeaning(
+    this.known, {
+    required this.grade,
+    required this.facts,
+  });
+
+  final Liquidity known;
+  final LiquidityGrade grade;
+  final BondFacts facts;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpace.s,
+      children: [
         if (known.latest.isNotEmpty) ...[
-          _Heading(words.latestDays),
+          PartHeading(words.latestDays),
           _Days(known.latest),
         ],
-        _Heading(words.whatItMeans),
+        PartHeading(words.whatItMeans),
         Text(switch (grade) {
           LiquidityGrade.liquid => words.meaningLiquid,
           LiquidityGrade.active => words.meaningActive,
@@ -105,27 +154,6 @@ class LiquidityWindow extends StatelessWidget {
       ],
     );
   }
-}
-
-class _Heading extends StatelessWidget {
-  const _Heading(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: AppSpace.s),
-    child: Semantics(
-      header: true,
-      child: Text(
-        text,
-        style: AppText.button.copyWith(
-          color: AppColor.accent,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    ),
-  );
 }
 
 class _Days extends StatelessWidget {

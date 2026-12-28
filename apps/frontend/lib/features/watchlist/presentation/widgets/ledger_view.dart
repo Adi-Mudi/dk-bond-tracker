@@ -106,6 +106,11 @@ class _LedgerState extends ConsumerState<Ledger> {
           onDetails: () => place.details(alert.bondId),
           onDismiss: () => store.dismiss(alert),
         ),
+      if (rows != null && view.fresh > 0)
+        MessageBox.rows(
+          tone: MessageTone.news,
+          title: words.newDetails(view.fresh),
+        ),
       if (rows != null && view.watching > 0)
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,

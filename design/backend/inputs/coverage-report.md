@@ -15,7 +15,7 @@ Inputs: feature list (237), RTM (359 requirements), `design/db/coverage/crud-mat
 - **Superseded**: the RTM marks the requirement as replaced by a newer rule; it is not built, and the replacing rule carries the trace.
 - **Gap**: needs data and no operation serves it.
 
-Operations used by at least one feature or requirement: 60 of 61; not used: getHealth.
+Operations used by at least one feature or requirement: 61 of 62; not used: getHealth.
 
 ## Deferred (contract hold)
 

@@ -21,3 +21,4 @@ Other decisions are recorded with date and decider in the stage records (L0 D1�
 - [ADR-0015](0015-four-more-websites.md) — India Bonds, Grip, EZBond and GoldenPi (CR-026)
 - [ADR-0016](0016-the-rating-of-every-agency.md) — The rating of every agency in a table of its own, database version 3 (CR-031)
 - [ADR-0017](0017-the-order-of-the-watchlist-and-deep-discount.md) — The order of the Watchlist and deep discount bonds, database version 4 (CR-045)
+- [ADR-0018](0018-sync-shows-what-changed.md) — Sync shows what changed, database version 5 (CR-046)

@@ -18,10 +18,12 @@ class RatingBlock extends StatelessWidget {
     this.own = false,
     this.changed = false,
     this.siteLine,
+    this.change,
     this.better = false,
     this.onEditRating,
     this.onEditAgency,
     this.messages = true,
+    this.open = false,
     this.empty = false,
     this.needed = const {},
     super.key,
@@ -37,11 +39,17 @@ class RatingBlock extends StatelessWidget {
   final bool changed;
   final Widget? siteLine;
 
+  /// The rating before and now, under its own box.
+  final Widget? change;
+
   /// The own grade is better than the one of the websites.
   final bool better;
   final VoidCallback? onEditRating;
   final VoidCallback? onEditAgency;
   final bool messages;
+
+  /// Details shows the history without More.
+  final bool open;
 
   /// No website told anything: the owner chooses.
   final bool empty;
@@ -93,6 +101,7 @@ class RatingBlock extends StatelessWidget {
             own: own,
             onEdit: onEditAgency,
           ),
+          firstChange: change,
         ),
         ?siteLine,
         if (better)
@@ -108,7 +117,7 @@ class RatingBlock extends StatelessWidget {
           _ => words.ratingUnknownNote,
         }),
         if (facts != null && messages)
-          RatingMessages(site, support: hasExtraSupport(facts!)),
+          RatingMessages(site, support: hasExtraSupport(facts!), open: open),
       ],
     );
   }

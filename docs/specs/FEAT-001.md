@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-001 Top app bar |
-| Spec version | 0.6.0 |
+| Spec version | 0.6.1 |
 | Status | In review |
 | Template | 1.0.0 |
 | User story | As the owner, I want one bar on every page that shows the name of the app, search, sync, hidden amounts and alerts, so that I reach them from anywhere and see at once when my data is old or something is wrong. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude); the look and the movement were chosen by the Developer step by step |
 | Outline approval | the Developer, 2026-12-25 (final design 6 locked; specification asked for the same day) |
 | Reviewer | pending |
-| Content hash | 4a856dd983233e83cf7b5851f8c5dbb17b56a73d0a9cf9d944818d1e12c1c6f5 |
+| Content hash | 415b255a72eaab7c58677ef00962c81e858f0bc3e202ab96bc1abbfd73d536c5 |
 
 ## 1. Goal and non-goals
 
@@ -135,7 +135,7 @@ No rule of the core data rules (DBC) is decided in the bar: it only draws. The p
 |---|---|
 | `app_settings` R | `autoFetchConsent`, `autoFetchSync`, `checkExtraLock`, `createBackup`, `disconnectDrive`, `disconnectGmail`, `dismissAlert`, `getAbout`, `getAlerts`, `getBond`, `getBonds`, `getGoals`, `getPrefs`, `listBackups`, `oauthCallback`, `removeExtraLock`, `restoreBackup`, `setExtraLock`, `setWatchSort`, `startDriveConnect`, `startGmailConnect`, `testEmailAlert`, `triggerSync`, `updatePrefs` |
 | `alert` R | `clearAlerts`, `dismissAlert`, `getAbout`, `getAlert`, `getAlerts`, `getBond`, `getBonds`, `getGoals`, `getPrefs`, `markAllAlertsRead`, `triggerSync`, `updatePrefs` |
-| `fetch_run` R | `createBond`, `getAbout`, `getAlerts`, `getBond`, `getBondDetail`, `getBondFacts`, `getGoals`, `getSyncState`, `lookupIsin`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync` |
+| `fetch_run` R | `createBond`, `getAbout`, `getAlerts`, `getBond`, `getBondDetail`, `getBondFacts`, `getGoals`, `getSyncState`, `lookupIsin`, `markChangesSeen`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync` |
 
 | depends on → | FEAT-001 |
 |---|---|
@@ -456,3 +456,4 @@ Decided by Claude for the Developer, 2026-12-25, PROVISIONAL.
   1. 0.1.0 · 2026-12-25 · scaffold from the locked sources.
   2. 0.5.0 · 2026-12-25 · all sections written after the code; 30 test cases with their results; in review.
   3. 0.6.0 · 2026-12-26 · audit E29: the movement ends on a busy phone (TC-31) and stays still while the app is hidden (TC-7); the grey of "never synced" is darker, 3 to 1 or more (TC-25); more proof in TC-12 and TC-18; retired copies left out of §4.
+  4. 0.6.1 · 2026-12-28 · the lines of §4 name markChangesSeen (FE-D-51, FEAT-047); no criterion and no test case changes.

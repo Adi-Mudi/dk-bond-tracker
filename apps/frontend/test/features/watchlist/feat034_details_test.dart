@@ -289,6 +289,51 @@ void main() {
     );
   });
 
+  testWidgets('FEAT026 AC2 TC40 history and cover are open, without More', (
+    tester,
+  ) async {
+    list.stored = {
+      'b1': SavedBond(
+        id: 'b1',
+        site: BondFacts(
+          isin: facts.isin,
+          rating: 'AA-',
+          agency: care,
+          secured: true,
+          assetCover: const AssetCover(percent: 110, text: 'First charge'),
+          ratingHistory: [
+            AgencyHistory(
+              agency: care,
+              changes: [
+                RatingChange(
+                  kind: ChangeKind.lowered,
+                  rating: 'AA-',
+                  on: DateTime.utc(2026, 10, 9),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    };
+    await openDetails(tester);
+    double top(Finder text) => tester.getTopLeft(text).dy;
+    final history = top(find.text('Rating history'));
+    expect(history, greaterThan(top(find.text('Rating'))));
+    expect(history, lessThan(top(find.text('B. FINANCIAL ECONOMICS'))));
+    expect(find.text('▼ Lowered'), findsOne);
+    final how = top(find.text('How is it secured?'));
+    expect(how, greaterThan(top(find.text('Security'))));
+    expect(how, lessThan(top(find.text('Liquidity'))));
+    expect(find.textContaining('First charge'), findsOne);
+    expect(find.byType(Dialog), findsNothing);
+    expect(
+      find.descendant(of: detailsPage, matching: find.byType(TextButton)),
+      findsNothing,
+      reason: 'no More but the one of the websites',
+    );
+  });
+
   testWidgets('FEAT026 AC2 TC37 Back keeps the place in the ledger', (
     tester,
   ) async {

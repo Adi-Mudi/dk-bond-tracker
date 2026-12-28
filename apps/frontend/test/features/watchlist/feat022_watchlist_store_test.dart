@@ -28,7 +28,23 @@ Map<String, Object?> bond([Map<String, Object?> more = const {}]) => {
   'missing': <Object?>[],
   'payoutPlan': noPlan,
   'liquidityGrade': null,
+  'hasNewDetails': false,
   ...more,
+};
+
+const Map<String, Object?> unchanged = {
+  'company': null,
+  'rating': null,
+  'couponPercent': null,
+  'faceValue': null,
+  'payoutCycle': null,
+  'issuerType': null,
+  'listingStatus': null,
+  'maturityDate': null,
+  'noEndDate': false,
+  'creditDay': null,
+  'secured': null,
+  'coverPercent': null,
 };
 
 Map<String, Object?> refused(
@@ -182,6 +198,7 @@ void main() {
           'onGoing': 1,
           'matured': 1,
           'ratingLowered': 1,
+          'newDetails': 3,
           'watching': 4,
           'holding': 0,
           'activeAccruing': 0,
@@ -202,6 +219,7 @@ void main() {
     expect(page.rows.first.ratingLowered, isTrue);
     expect(page.rows.last.broker, isNull);
     expect((page.watching, page.lowered, page.next), (4, 1, 'more'));
+    expect((page.fresh, page.rows.first.hasNews), (3, false));
     expect(page.groups, {for (final tier in BondTier.values) tier: 1});
     expect(page.sort, LedgerSort.expectedYield);
     for (final (group, status) in [
@@ -214,6 +232,35 @@ void main() {
       final asked = engine.seen.last.url.queryParameters;
       expect((asked['status'], asked['sort']), (status, 'company'));
     }
+  });
+
+  test('FEAT047 AC6 TC46 the old values and the open Details', () async {
+    final list = store(
+      (request) async => request.method == 'GET'
+          ? reply({
+              'bond': bond({'hasNewDetails': true}),
+              'facts': answer(found),
+              'brokers': <Object?>[],
+              'before': {
+                ...unchanged,
+                'couponPercent': 9,
+                'faceValue': {'amountMinor': 10000000, 'currency': 'INR'},
+                'maturityDate': '2029-03-31',
+                'coverPercent': 105.5,
+              },
+            })
+          : http.Response('', 204),
+    );
+    final one = await list.bond('b1');
+    expect(one.hasNews, isTrue);
+    final before = one.before!;
+    expect((before.couponPercent, before.faceValueMinor), (9, 10000000));
+    expect(before.maturityDate, DateTime(2029, 3, 31));
+    expect(before.assetCover!.percent, 105.5);
+    expect((before.company, before.rating, before.secured), (null, null, null));
+    await list.changesSeen('b1');
+    final sent = engine.seen.last;
+    expect((sent.method, sent.url.path), ('POST', '/watch/bonds/b1/seen'));
   });
 
   test('FEAT045 AC3 TC33 the chosen order is told to the engine', () async {
@@ -233,6 +280,7 @@ void main() {
                 'bond': bond({'broker': 'Grip', 'qty': 2}),
                 'facts': answer(found),
                 'brokers': <Object?>[],
+                'before': unchanged,
               },
               headers: {'etag': '"v7"'},
             )

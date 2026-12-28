@@ -3,10 +3,11 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any
 
-from backend.src.features.sync import saved, storing
+from backend.src.features.sync import news, saved, storing
 from backend.src.features.sync.liquidity import Liquidity
 from backend.src.features.sync.market import Market
 from backend.src.features.sync.names import name_key
+from backend.src.features.sync.news import News
 from backend.src.features.sync.payouts import PayoutPlan
 from backend.src.features.sync.round import SyncRound, SyncState
 from backend.src.features.sync.rules import BondFacts
@@ -86,6 +87,7 @@ class Watched:
     days: int | None
     payouts: PayoutPlan = field(default_factory=PayoutPlan)
     liquidity: Liquidity = field(default_factory=Liquidity)
+    news: News = field(default_factory=News)
 
     @property
     def missing(self) -> list[str]:
@@ -206,6 +208,11 @@ class WatchlistService:
                 saved.forget(conn, one.bond)
         storing.attempt(self._database.empty_log)  # the entry is gone: a busy file is no failed Remove
 
+    def mark_changes_seen(self, row: str) -> None:
+        """The owner opened the Details: "New" goes away at every broker of this bond (FE-D-51)."""
+        with self._database.write() as conn:
+            news.seen(conn, self._entry(conn, row).isin, storing.in_ms(storing.now()))
+
     def set_watch_sort(self, sort: str) -> None:
         """The order the owner chose stays after a restart (FE-D-42)."""
         with self._database.write() as conn:
@@ -220,7 +227,8 @@ class WatchlistService:
                 if one.isin not in found:
                     found[one.isin] = saved.read(conn, one.isin)
             traded = {isin: self._market.of_bond(conn, isin) for isin in found}
-            rows = [worked_out(one, found[one.isin], traded[one.isin]) for one in entries]
+            told = {isin: news.of_bond(conn, isin) for isin in found}
+            rows = [worked_out(one, found[one.isin], traded[one.isin], told[one.isin]) for one in entries]
             return rows, repository.holdings(conn), repository.kept_sort(conn)
 
     def _entry(self, conn: Connection, row: str) -> Entry:
@@ -238,7 +246,8 @@ class WatchlistService:
         return one
 
     def _watched(self, conn: Connection, one: Entry) -> Watched:
-        return worked_out(one, saved.read(conn, one.isin), self._market.of_bond(conn, one.isin))
+        facts, traded = saved.read(conn, one.isin), self._market.of_bond(conn, one.isin)
+        return worked_out(one, facts, traded, news.of_bond(conn, one.isin))
 
     def _refuse_new_name(self, conn: Connection, old: Entry, own: Own) -> None:
         """A changed own name counts when no website gave one; who was of the company before the change stays (DBC-03)."""
@@ -258,11 +267,11 @@ class WatchlistService:
             raise refused(reason, bondId=one.entry, isin=one.isin, company=one.shown_name, broker=one.broker)
 
 
-def worked_out(one: Entry, facts: SavedFacts | None, traded: Liquidity) -> Watched:
+def worked_out(one: Entry, facts: SavedFacts | None, traded: Liquidity, told: News) -> Watched:
     days = rules.days_to(one.maturity_on, saved.today())
     answer = facts.answer if facts else None
     plan = saved.payouts(answer, for_payouts(one.own))
-    return Watched(one, facts, rules.status_of(answer, days), days, plan, traded)
+    return Watched(one, facts, rules.status_of(answer, days), days, plan, traded, told)
 
 
 def best_yield(one: Entry) -> tuple[bool, int, str, str]:
