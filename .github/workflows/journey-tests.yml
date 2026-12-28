@@ -65,21 +65,20 @@ jobs:
           sudo udevadm trigger --name-match=kvm --settle
           df -h /
           bash config/scripts/emulator.sh "$API"
+      - name: Saved Android packages of code-checks, only read here
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.flet/cache
+          key: android-${{ hashFiles('apps/frontend/android/**/*.gradle*', 'apps/frontend/android/**/*.lockfile', 'apps/frontend/android/gradle/**', 'apps/backend/requirements-android.lock', 'apps/backend/python-android.sha256') }}
       - name: Journeys in the real app
         run: |
           export JAVA_HOME="$JAVA_HOME_21_X64" PATH="$ANDROID_HOME/platform-tools:$PATH"
           mkdir -p "$RUNNER_TEMP/seen"
           (while sleep 5; do adb exec-out screencap -p > "$RUNNER_TEMP/seen/$(date +%H%M%S).png" || true; done) &
           DKBT_DEVICE=emulator-5554 bash config/scripts/build_android.sh journeys
-      - name: Once only, the journeys must fail on a planted fault (test plan 7.4)
-        if: matrix.api == 36
-        run: |
-          export JAVA_HOME="$JAVA_HOME_21_X64" PATH="$ANDROID_HOME/platform-tools:$PATH"
-          sed -i 's/canPop: !menu.isOpen,/canPop: true,/' apps/frontend/lib/features/watchlist/presentation/widgets/ledger_order.dart
-          git diff --stat --exit-code -- apps/frontend/lib && exit 1
-          if DKBT_DEVICE=emulator-5554 bash config/scripts/build_android.sh journeys > "$RUNNER_TEMP/fault.log" 2>&1; then echo "the fault was not found"; exit 1; fi
-          grep -E "=== part|[0-9]{2}:[0-9]{2} [+]|not reached" "$RUNNER_TEMP/fault.log"
-          grep -q "TC94 .*\[E\]" "$RUNNER_TEMP/fault.log"
       - name: Checksums of new Android packages, a proposal to be read
         if: failure() && matrix.api == 36 && hashFiles('apps/frontend/android/build/reports/dependency-verification/**') != ''
         run: |

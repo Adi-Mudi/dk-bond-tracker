@@ -224,6 +224,13 @@ One tool per level, decided in `docs/adr/0003-test-tools.md`: pytest and flutter
 
 Before a tool's result counts, it runs once on a planted fault and must fail: a wrong TDS sum for pytest (L1), a wrong ISIN check digit accepted for flutter_test (L1 Dart), a removed database trigger for pytest on SQLite (L3), a changed field for Schemathesis (L4), a moved button for the golden files (L2), a missing button on the Dashboard for integration_test (L5), a removed spoken name for the accessibility check, and a planted change that mutmut must report as surviving when its test is removed. The run is written into the test report.
 
+| Tool | Planted fault | Found | Run |
+|---|---|---|---|
+| golden files (L2), FEAT-242 XC-21 | one colour by the smallest step; one gap 4 dp larger; Coupon and Expected Yield swapped; the button Cancel missing; the month of the Rating history in two lines | all five, in 8, 6, 7, 6 and 5 pictures; the unchanged app passed | 2026-12-28, a Codespace, commit 87bc67af |
+| integration_test (L5), FEAT-242 XC-22 | Back does not close the open sort list, it leaves the page | yes, TC-94 failed at that step; the other journeys of that part passed | 2026-12-28, Android 16, run 52355373105 |
+
+The faults were planted on the test computer only; no commit holds one.
+
 ### 7.5 Who checks high-risk work
 
 Every test of a high-risk area (TR-01, TR-02, TR-03, TP-01) is read by AGY or Kimi before its feature is closed. The writer of a test never closes its review.
