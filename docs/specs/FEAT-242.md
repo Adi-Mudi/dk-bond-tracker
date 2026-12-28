@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-242 Edit a fetched value |
-| Spec version | 0.7.1 |
+| Spec version | 0.8.0 |
 | Status | Draft |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | 87081cc877fc9b8ec0855fabfbba12a1a24f578d6e675aac9d6960e84e9182d8 |
+| Content hash | 60af86bf4c67a4665725faef215a4f5619370b84b8e9940567e0adb0ae198060 |
 
 ## 1. Goal and non-goals
 
@@ -72,7 +72,7 @@ Each requirement is one behaviour, numbered inside this spec.
 | FEAT-242.FR-013 | The app shall offer the same 26 grades that the engine compares, and Unrated. | Must | audit E35, AGY REAL 3 | no | a grade that a website can name can also be chosen by the owner | Draft | test | XC-12 and AC-5 |
 | FEAT-242.FR-014 | When the owner opens Maturity Date, the app shall offer "No end date" beside the calendar. | Must | issue 523, FE-D-18 | no | a bond without an end date can be entered when no website says so | Draft | test | XC-13 and AC-2 |
 
-**Product requirements** (PRD and RTM 1.6.0): FR-001 to FR-003 WL-C30 · FR-004 WL-C15 and WL-C30 · FR-006 WL-C30 and DS-10 · FR-010 and XC-10 WL-C30 · FR-013 and XC-12 WL-C30 · FR-012 and XC-11 DBC-27 and DBC-28 · FR-007 WL-C24 · FR-014 and XC-13 WL-C7 · XC-14 WL-C10 · XC-15 WL-C26 and WL-C37 · XC-19 WL-C45 · XC-6 NFR-UX-001 and NFR-UX-006 · XC-7 NFR-UX-002 and NFR-UX-003.
+**Product requirements** (PRD and RTM 1.6.0): FR-001 to FR-003 WL-C30 · FR-004 WL-C15 and WL-C30 · FR-006 WL-C30 and DS-10 · FR-010 and XC-10 WL-C30 · FR-013 and XC-12 WL-C30 · FR-012 and XC-11 DBC-27 and DBC-28 · FR-007 WL-C24 · FR-014 and XC-13 WL-C7 · XC-14 WL-C10 · XC-15 WL-C26 and WL-C37 · XC-19 WL-C45 · XC-20 NFR-UX-003, NFR-CMP-001 and WL-C45 · XC-6 NFR-UX-001 and NFR-UX-006 · XC-7 NFR-UX-002 and NFR-UX-003.
 
 ### Acceptance criteria
 
@@ -135,6 +135,7 @@ The rows of XC-14. Row 1, 6 and 9 are those of FEAT-240 XC-15: 110 percent of pr
 | FEAT-242.XC-17 | AF-A14, one outer card for the whole app (FE-D-39) | Given the ledger, the Details, the Add form and a red problem box, when they show, then (1) each outer card is the shared `AppCard` with a line of 2 dp in #7B8B9C, (2) ALERTS with a lowered rating has a red line and no thick edge, the alert and the problem box have both, (3) 24 dp lie between two cards of Details, (4) with 320 dp and letters at 200 % nothing overflows, and the red line has a contrast of at least 3:1, and (5) no file of a page draws an outer card itself. A later page (Portfolio, Goals, Dashboard, Settings) takes this card. |
 | FEAT-242.XC-18 | WL-C44, the form in five cards (FE-D-40) | Given the Add form or Edit target, before or after a Fetch, when it shows, then (1) five shared cards stand 24 dp apart: the lookup, A, B, C and D; Expected Yield stands alone at the end of the lookup card and Coupon alone at the start of B (FE-D-45), (2) A to D begin with a band in #E3E9EE over the full width with a line of 1 dp under it; "Optional" is white with a line, and all words have a contrast of at least 4.5:1, (3) Save, "I already bought this bond" and Cancel stand below the cards, (4) Save with a wrong value puts the cursor in the first such box from top to bottom and brings it into view, in every card, also when the cursor is in it already, and (5) with 320 dp and letters at 200 % nothing overflows. |
 | FEAT-242.XC-19 | WL-C45, values the owner changed (FE-D-43) | Given an own value in one of the 11 boxes, when form, Edit target or Details show, then (1) a value that differs from the website's has an orange box with "You changed this. Website: ..." and "Use it"; a red box of a danger stays red and has the same line, (2) above Save one orange box counts and names all of them, and Save works, (3) the same value as the website's, or a fact no website told, does not count, (4) a better own rating has the box "Your rating ... is better than the website: ...", also a grade better than BB+ beside Unrated, and the warnings stay those of the worse rating, (5) Details has the line "You typed this. Website: ..." under such a fact, and (6) with 320 dp and letters at 200 % nothing overflows. |
+| FEAT-242.XC-20 | NFR-UX-003, NFR-CMP-001, WL-C45, every page as approved (test plan 9.11) | Given each state of the Watchlist pages at 360 and 412 dp and with letters at 100, 115 and 200 %, when a pull request changes the app, then each page is compared with its approved picture and any difference fails, until the new picture was looked at and approved. |
 
 ### Criteria that do not apply
 
@@ -466,6 +467,9 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-242.TC-81 | XC-19 | boundary | own ratings beside BBB, BB+ and Unrated | 1. Compare each pair. | only a better one is called better | unit | feature, regression · automated | critical |
 | FEAT-242.TC-82 | XC-19 | positive | a saved bond with a changed coupon | 1. Open Details. 2. Open Edit target. | "You typed this. Website: 9.10%" under Coupon, with the percent sign; the box above Save changes | widget | feature, regression · automated | critical |
 | FEAT-242.TC-83 | XC-19 | boundary | 320 dp and letters at 200 %, long names | 1. Show the form with changed values. | nothing overflows | widget | feature, regression · automated | critical |
+| FEAT-242.TC-84 | XC-20 | positive | the ledger: full, empty, loading, list of the sort open | 1. Open the state on four phones. 2. Compare. | the same as the approved picture | widget | feature, regression · automated | critical |
+| FEAT-242.TC-85 | XC-20 | positive | the form: empty, found, own values, no Expected Yield after Save, list of agencies, Rating history, risk window at 26 seconds | 1. Open the state on four phones. 2. Compare. | the same as the approved picture | widget | feature, regression · automated | critical |
+| FEAT-242.TC-86 | XC-20 | positive | a saved bond: Details, Edit target, Remove, share, the months box in six states | 1. Open the state on four phones. 2. Compare. | the same as the approved picture | widget | feature, regression · automated | critical |
 
 ### Coverage per criterion
 
@@ -498,6 +502,7 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | XC-17 | TC-58, TC-59, TC-60, TC-61 | TC-62, TC-63 | TC-64, TC-65 |
 | XC-18 | TC-66, TC-67, TC-70 | TC-69, TC-72, TC-74, TC-75 | TC-68, TC-71, TC-73 |
 | XC-19 | TC-76, TC-77, TC-78, TC-80, TC-82 | TC-79 | TC-81, TC-83 |
+| XC-20 | TC-84, TC-85, TC-86 | not applicable — the case of the other kind proves the criterion | not applicable — the case of the other kind proves the criterion |
 
 Known coverage gaps: none — every criterion has at least one case.
 
@@ -918,6 +923,7 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
   8. 0.6.0 · 2026-12-27 · XC-18 says it exactly and has four test cases (TC-72 to TC-75) more: Save always brings the first box with a wrong value into view, also when the cursor is still in it. Before, the page stayed where it was.
   9. 0.7.0 · 2026-12-28 · one criterion (XC-19) and eight test cases (TC-76 to TC-83) more: values the owner changed (FE-D-43); the rows a, h and k of AC-7 have the new words.
   10. 0.7.1 · 2026-12-28 · XC-18 (1) names the place of Expected Yield, under Fetch (FE-D-45); no criterion and no test case more.
+  11. 0.8.0 · 2026-12-28 · one criterion (XC-20) and three test cases (TC-84 to TC-86) more: every page is compared with its approved picture.
 
 ### Old and new numbers
 

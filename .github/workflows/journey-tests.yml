@@ -33,17 +33,20 @@ jobs:
       matrix:
         api: [28, 36]   # the oldest and the newest supported Android
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Saved Flutter and app packages
+      - &flutter-store
+        name: Saved Flutter and app packages
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/flutter
             ~/.pub-cache
           key: flutter-${{ env.FLUTTER_COMMIT }}-${{ hashFiles('apps/frontend/pubspec.lock') }}
-      - name: Flutter, exactly the pinned commit
+      - &flutter
+        name: Flutter, exactly the pinned commit
         run: |
           if [ ! -d ~/flutter/.git ]; then
             git clone --quiet --depth 1 --branch "$(cat apps/frontend/.flutter-version)" https://github.com/flutter/flutter ~/flutter
@@ -70,7 +73,8 @@ jobs:
       - name: Log of the phone
         if: always()
         run: |
-          "$ANDROID_HOME/platform-tools/adb" logcat -d > "$RUNNER_TEMP/seen/logcat.txt" || true
+          mkdir -p "$RUNNER_TEMP/seen"
+          timeout 60 "$ANDROID_HOME/platform-tools/adb" logcat -d > "$RUNNER_TEMP/seen/logcat.txt" || true
           cp "$RUNNER_TEMP/emulator.log" "$RUNNER_TEMP/seen/" || true
           df -h /
       - name: Keep pictures and log
@@ -79,4 +83,30 @@ jobs:
         with:
           name: seen-api-${{ matrix.api }}
           path: ${{ runner.temp }}/seen
+          retention-days: 7
+
+  pictures:   # golden tests; new pictures are made only here, so they always compare equal
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *flutter-store
+      - *flutter
+      - name: Every page against its approved picture
+        working-directory: apps/frontend
+        run: flutter test --no-pub --tags pictures
+      - name: New pictures, to be looked at before one is approved
+        if: failure()
+        working-directory: apps/frontend
+        run: |
+          mkdir -p "$RUNNER_TEMP/pictures"
+          find test -name failures -type d -exec cp -r {} "$RUNNER_TEMP/pictures/" \;
+          flutter test --no-pub --tags pictures --update-goldens || true
+          cp -r test/goldens "$RUNNER_TEMP/pictures/"
+      - name: Keep the new pictures
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: new-pictures
+          path: ${{ runner.temp }}/pictures
           retention-days: 7
