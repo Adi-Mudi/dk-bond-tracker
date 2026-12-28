@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:app/core/network/api_client.dart';
+import 'package:app/core/network/connection.dart';
 import 'package:app/core/network/engine.dart';
 import 'package:app/core/network/generated/engine_api.dart';
 import 'package:app/core/widgets/app_text_field.dart';
@@ -36,14 +37,20 @@ const ownPort = 5001;
 
 late final Directory data;
 
+/// The network of a phone stays on: then the journeys say if it is there.
+var offline = false;
+
 /// Tells the websites how to behave from now on.
 void websites({
   String line = 'up',
   List<String> lowered = const [],
   bool closeInSave = false,
-}) => File('${data.path}/journey.json').writeAsStringSync(
-  jsonEncode({'line': line, 'lowered': lowered, 'closeInSave': closeInSave}),
-);
+}) {
+  offline = line == 'offline';
+  File('${data.path}/journey.json').writeAsStringSync(
+    jsonEncode({'line': line, 'lowered': lowered, 'closeInSave': closeInSave}),
+  );
+}
 
 /// Waits for [what]; the name in the top bar moves, so the app never settles.
 Future<void> until(
@@ -134,7 +141,7 @@ final ownEngine = Engine(
   },
 );
 
-/// The app of main.dart, only with [ownEngine].
+/// The app of main.dart, only with [ownEngine] and without a look at the network.
 void startApart() {
   late Future<String> started;
   runApp(
@@ -149,6 +156,7 @@ void startApart() {
             ),
           ),
         ),
+        connectedProvider.overrideWithValue(() async => !offline),
       ],
       child: app.DkBondAlertApp(
         startEngine: () => started = ownEngine.start(release: false),

@@ -81,7 +81,7 @@ on_phone() {
   BEFORE="$(private)"; READY=1
   echo "files of the test app that must stay: $(grep -c . <<< "$BEFORE" || true)"
   inside "rm -rf $FOLDER"
-  network() { :; }   # the saved websites say "no internet" by themselves
+  network() { :; }   # the journeys say "no internet" by themselves
 }
 
 if [ -z "$KEPT" ]; then on_emulator; else on_phone; fi
