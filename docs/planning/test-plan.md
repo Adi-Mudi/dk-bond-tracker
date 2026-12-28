@@ -231,7 +231,7 @@ Before a tool's result counts, it runs once on a planted fault and must fail: a 
 
 The faults were planted on the test computer only; no commit holds one.
 
-The way of the phone (`journeys.sh` with the installed app) was tried on the emulator of Android 16 before any phone: in run 52365632664 a journey failed, in run 52369730995 all passed. Both times the bonds of the test app had the same checksum before and after, and the same test app came back.
+The way of the phone (`journeys.sh` with the installed app) was tried on the emulator of Android 16 before any phone: in run 52365632664 a journey failed, in the runs 52369730995 and 52375704817 all passed. Each time the bonds of the test app had the same checksum before and after, and the same test app came back.
 
 ### 7.5 Who checks high-risk work
 
