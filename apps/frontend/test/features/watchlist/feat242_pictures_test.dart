@@ -108,6 +108,8 @@ Future<void> expectPicture(
   bool whole = true,
 }) async {
   EditableText.debugDeterministicCursor = true;
+  // Shadows as on the phone, not as black rings.
+  debugDisableShadows = false;
   tester.view.devicePixelRatio = 1;
   tester.platformDispatcher.accessibilityFeaturesTestValue =
       const FakeAccessibilityFeatures(disableAnimations: true);
@@ -128,6 +130,7 @@ Future<void> expectPicture(
     shown.add((await tester.runAsync(() => captureImage(page)))!);
   }
   final sheet = (await tester.runAsync(() => beside(shown)))!;
+  debugDisableShadows = true;
   await expectLater(sheet, matchesGoldenFile('../../goldens/$name.png'));
   // Ends every clock of the last page.
   await tester.pumpWidget(const SizedBox());
@@ -210,6 +213,21 @@ final Json rich = {
   },
 };
 
+/// The saved bond with the months that the engine counts for it.
+final counted = SavedBond(
+  id: saved.id,
+  site: saved.site,
+  input: saved.input,
+  version: saved.version,
+  plan: once,
+);
+final once = PayoutPlan(
+  monthsLeft: 39,
+  paymentsLeft: 1,
+  nextInterest: DateTime.utc(2030, 3, 31),
+  end: DateTime.utc(2030, 3, 31),
+);
+
 final List<Json> changes = [
   history('care', [
     ('AA-', '2026-10-09', 'lowered'),
@@ -246,7 +264,8 @@ void main() {
 
   Future<void> details(WidgetTester tester) async {
     final bonds = manyBonds()
-      ..stored = {'b1': saved}
+      ..stored = {'b1': counted}
+      ..counts = ((_) => once)
       ..days = [liquid];
     await openLedger(tester, bonds, now: noon);
     await tapInLedger(tester, firstRow);
@@ -280,6 +299,7 @@ void main() {
       (t) async {
         await openLedger(t, manyBonds(), now: noon);
         await tapOn(t, sortButton);
+        expect(find.text('A to Z').hitTestable(), findsOne);
       },
     ),
     ('form', 'form_empty', form),
@@ -354,7 +374,13 @@ void main() {
   ];
   for (final (page, name, open) in states) {
     Future<void> compare(WidgetTester tester) =>
-        expectPicture(tester, name, () => open(tester));
+        // A taller phone would close the open list.
+        expectPicture(
+          tester,
+          name,
+          () => open(tester),
+          whole: name != 'ledger_sort_open',
+        );
     if (page == 'ledger') {
       testWidgets('FEAT242 XC20 TC84 the picture $name', compare);
     } else if (page == 'form') {

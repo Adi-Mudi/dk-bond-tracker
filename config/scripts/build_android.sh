@@ -49,7 +49,16 @@ elif [ "${WRITE_LOCKS:-}" = 1 ]; then   # after a wanted change of an Android pa
 fi
 # the release pipeline gives the version: DKBT_BUILD_NAME (2.2.6) and DKBT_BUILD_NUMBER (higher than the old app's 11)
 NUMBER=(); [ -z "${DKBT_BUILD_NAME:-}" ] || NUMBER=(--build-name "$DKBT_BUILD_NAME" --build-number "${DKBT_BUILD_NUMBER:?DKBT_BUILD_NUMBER is needed with DKBT_BUILD_NAME}")
-apk() { flutter build apk --no-pub "--$MODE" --target-platform android-arm64,android-x64 --split-per-abi "${NUMBER[@]}"; }
+# with --no-pub Flutter leaves the test packages (integration_test) in the plugin list of a release; the lock file must stay as it is
+PUB=(--no-pub); if [ "$MODE" = release ]; then PUB=(); fi
+LOCKED="$(sha256sum pubspec.lock)"
+apk() {
+  flutter build apk "${PUB[@]}" "--$MODE" --target-platform android-arm64,android-x64 --split-per-abi "${NUMBER[@]}" || return 1
+  [ "$(sha256sum pubspec.lock)" = "$LOCKED" ] || { echo "the build changed pubspec.lock: do not use this build"; rm -rf build/app/outputs/flutter-apk; exit 1; }
+  if [ "$MODE" = release ] && grep -q integration_test android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java; then
+    echo "a test package is in the release: do not use this build"; rm -rf build/app/outputs/flutter-apk; exit 1
+  fi
+}
 if [ "$MODE" = journeys ]; then   # never the original app: only a debug build has the app id of the test app
   flutter test integration_test --no-pub --reporter expanded -d "${DKBT_DEVICE:?DKBT_DEVICE is needed for journeys}" --dart-define=DKBT_TEST_WITHOUT_LOCK=true
 elif (cd "$CACHE" 2>/dev/null && sha256sum --quiet -c "$SUMS" 2>/dev/null); then
