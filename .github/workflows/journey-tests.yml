@@ -70,6 +70,13 @@ jobs:
           mkdir -p "$RUNNER_TEMP/seen"
           (while sleep 5; do adb exec-out screencap -p > "$RUNNER_TEMP/seen/$(date +%H%M%S).png" || true; done) &
           DKBT_DEVICE=emulator-5554 bash config/scripts/build_android.sh journeys
+      - name: Checksums of new Android packages, a proposal to be read
+        if: failure() && matrix.api == 36 && hashFiles('apps/frontend/android/build/reports/dependency-verification/**') != ''
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          WRITE_LOCKS=1 bash config/scripts/build_android.sh journeys
+          mkdir -p "$RUNNER_TEMP/seen"
+          cp apps/frontend/android/gradle/verification-metadata.xml "$RUNNER_TEMP/seen/"
       - name: Log of the phone
         if: always()
         run: |

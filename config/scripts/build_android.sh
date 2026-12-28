@@ -41,7 +41,10 @@ dart run serious_python:main package "$ENGINE" -p Android --compile-packages --c
 echo "$SUM" > "$MARK"
 # Python itself and its bridge come from GitHub without a checksum; ours are in python-android.sha256 (new version: new list)
 SUMS="$ROOT/apps/backend/python-android.sha256"; CACHE="${FLET_CACHE_DIR:-$HOME/.flet/cache}"
-if [ "${WRITE_LOCKS:-}" = 1 ]; then   # after a wanted change of an Android package
+if [ "${WRITE_LOCKS:-}" = 1 ] && [ "$MODE" = journeys ]; then   # new packages of the test app: their checksums, to be read before they are added
+  (cd android && ./gradlew -q --write-verification-metadata sha256 :app:assembleDebug -Ptarget-platform=android-x64)
+  exit 0
+elif [ "${WRITE_LOCKS:-}" = 1 ]; then   # after a wanted change of an Android package
   (cd android && ./gradlew -q :app:dependencies --configuration releaseRuntimeClasspath --write-locks -Ptarget-platform=android-arm64,android-x64 >/dev/null)
 fi
 # the release pipeline gives the version: DKBT_BUILD_NAME (2.2.6) and DKBT_BUILD_NUMBER (higher than the old app's 11)

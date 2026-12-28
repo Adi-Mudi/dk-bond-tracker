@@ -52,13 +52,18 @@ Future<void> loadAllFonts() async {
   }
 }
 
-/// Makes the phone as high as its page, so that the whole page is seen.
+/// Makes the phone as high as its page, or as the window on top of it, so that
+/// all of it is seen.
 Future<void> showWhole(WidgetTester tester) async {
+  final window = find.byWidgetPredicate(
+    (one) => one is Dialog || one is BottomSheet,
+  );
+  final areas = window.evaluate().isEmpty
+      ? find.byType(Scrollable)
+      : find.descendant(of: window, matching: find.byType(Scrollable));
   for (var turn = 0; turn < 6; turn++) {
     var more = 0.0;
-    for (final area in tester.stateList<ScrollableState>(
-      find.byType(Scrollable),
-    )) {
+    for (final area in tester.stateList<ScrollableState>(areas)) {
       if (area.position.axis == Axis.vertical) {
         more = math.max(more, area.position.maxScrollExtent);
       }
@@ -68,6 +73,16 @@ Future<void> showWhole(WidgetTester tester) async {
     tester.view.physicalSize = Size(now.width, now.height + more.ceil());
     await tester.pumpAndSettle();
   }
+}
+
+/// Taps something of the ledger that can stand below the first screen: with
+/// large letters the list has not built it yet.
+Future<void> tapInLedger(WidgetTester tester, Finder what) async {
+  final phone = tester.view.physicalSize;
+  await showWhole(tester);
+  await tapOn(tester, what);
+  tester.view.physicalSize = phone;
+  await tester.pumpAndSettle();
 }
 
 Future<ui.Image> beside(List<ui.Image> all) async {
@@ -234,7 +249,7 @@ void main() {
       ..stored = {'b1': saved}
       ..days = [liquid];
     await openLedger(tester, bonds, now: noon);
-    await tapOn(tester, firstRow);
+    await tapInLedger(tester, firstRow);
   }
 
   Future<void> menu(WidgetTester tester, String choice) async {
@@ -333,7 +348,7 @@ void main() {
           manyBonds()..stored = {'b1': sharing.bond()},
           now: noon,
         );
-        await tapOn(t, sharing.share);
+        await tapInLedger(t, sharing.share);
       },
     ),
   ];
