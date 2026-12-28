@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:app/core/widgets/app_text_field.dart';
+import 'package:app/features/watchlist/presentation/widgets/ledger_view.dart';
 import 'package:app/features/watchlist/presentation/widgets/own_fact.dart';
 import 'package:app/features/watchlist/presentation/widgets/remove_window.dart';
 import 'package:app/main.dart' as app;
@@ -397,8 +398,17 @@ void afterRestart() {
     expect(find.text('All 2'), findsOne, reason: 'nothing half saved');
 
     await saveBond(tester, third, rate: '8.85', at: 'Grip');
-    await see(tester, 'EXAMPLE BANK LIMITED');
     await see(tester, 'All 3');
+    await tester.scrollUntilVisible(
+      find.text('EXAMPLE BANK LIMITED'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(Ledger),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
   });
 }
 

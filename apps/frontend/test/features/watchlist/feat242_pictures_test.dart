@@ -7,8 +7,12 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
+import 'package:app/features/watchlist/domain/entities/fact_source.dart';
 import 'package:app/features/watchlist/domain/entities/liquidity.dart';
+import 'package:app/features/watchlist/domain/entities/own_values.dart';
 import 'package:app/features/watchlist/domain/entities/payout_plan.dart';
+import 'package:app/features/watchlist/domain/entities/rating_facts.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/domain/repositories/watchlist_repository.dart';
 import 'package:app/features/watchlist/domain/usecases/needed_boxes.dart';
@@ -260,6 +264,78 @@ final counted = SavedBond(
   version: saved.version,
   plan: once,
 );
+
+/// Everything that drawing 2.6 shows on Details stands in this bond.
+final full = SavedBond(
+  id: saved.id,
+  site: BondFacts(
+    isin: saved.isin,
+    company: saved.site.company,
+    rating: 'AA-',
+    agency: const Agency('care'),
+    issuerType: saved.site.issuerType,
+    couponPercent: saved.site.couponPercent,
+    faceValueMinor: saved.site.faceValueMinor,
+    payoutCycle: saved.site.payoutCycle,
+    secured: false,
+    maturityDate: saved.site.maturityDate,
+    creditDay: saved.site.creditDay,
+    listingStatus: saved.site.listingStatus,
+    unrated: false,
+    agencyRatings: [
+      AgencyRating(
+        agency: const Agency('care'),
+        rating: 'AA-',
+        on: DateTime.utc(2026, 10, 9),
+      ),
+      AgencyRating(
+        agency: const Agency('icra'),
+        rating: 'AA',
+        on: DateTime.utc(2026, 3, 2),
+      ),
+      AgencyRating(
+        agency: const Agency('crisil'),
+        rating: 'AA+',
+        on: DateTime.utc(2025, 6, 2),
+      ),
+    ],
+    agenciesDiffer: true,
+    ratingSignals: saved.site.ratingSignals,
+    ratingHistory: [
+      AgencyHistory(
+        agency: const Agency('care'),
+        changes: [
+          RatingChange(
+            kind: ChangeKind.lowered,
+            rating: 'AA-',
+            on: DateTime.utc(2026, 10, 9),
+          ),
+          RatingChange(
+            kind: ChangeKind.firstRating,
+            rating: 'AA',
+            on: DateTime.utc(2019, 10, 5),
+          ),
+        ],
+      ),
+    ],
+    negativeWatches: const [Agency('care')],
+    earlyEnd: EarlyEnd(DateTime.utc(2028, 6, 20)),
+    paidLast: PaidLast.subordinated,
+    liquidity: saved.site.liquidity,
+    sources: FactSources(
+      fetchedOn: DateTime.utc(2026, 12, 27),
+      facts: {
+        Fact.company: FactSource('nsdl', DateTime.utc(2026, 12, 27)),
+        Fact.rating: FactSource('nse', DateTime.utc(2026, 12, 27)),
+        Fact.coupon: FactSource('indiabonds', DateTime.utc(2026, 12, 27)),
+        Fact.secured: FactSource('goldenpi', DateTime.utc(2026, 12, 12)),
+      },
+    ),
+  ),
+  input: saved.input,
+  version: saved.version,
+  plan: once,
+);
 final once = PayoutPlan(
   monthsLeft: 39,
   paymentsLeft: 1,
@@ -301,9 +377,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> details(WidgetTester tester) async {
+  Future<void> details(WidgetTester tester, [SavedBond? bond]) async {
     final bonds = manyBonds()
-      ..stored = {'b1': counted}
+      ..stored = {'b1': bond ?? counted}
       ..counts = ((_) => once)
       ..days = [liquid];
     await openLedger(tester, bonds, now: noon);
@@ -386,7 +462,7 @@ void main() {
         await tapOn(t, find.widgetWithText(TextButton, 'More').first);
       },
     ),
-    ('saved', 'details', details),
+    ('saved', 'details', (t) => details(t, full)),
     ('saved', 'edit_target', (t) => menu(t, 'Edit target')),
     (
       'saved',
