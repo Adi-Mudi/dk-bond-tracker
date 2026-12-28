@@ -1,6 +1,6 @@
 {
  "id": "stack-lock",
- "version": "0.1.11-dev.2+journeys-on-a-device",
+ "version": "0.1.11-dev.3+journeys-on-a-device",
  "date": "2026-12-21",
  "status": "locked, PROVISIONAL",
  "components": [
@@ -820,7 +820,7 @@
   },
   {
    "path": "apps/frontend/android/gradle/verification-metadata.xml",
-   "sha256": "9172c7c2f3a064603dc6dbc53578a3a484a9147062e59908656191f990e27623"
+   "sha256": "d0464e2d03550aa3583f44940a13570d72ffbb0db9023d08c1b7d12af5d770fa"
   },
   {
    "path": "config/scripts/check_supply_chain.py",
@@ -999,6 +999,12 @@
   {
    "date": "2026-12-28",
    "what": "build_android.sh writes the checksums of new Android packages of the test app with WRITE_LOCKS=1 journeys; they are read before they are added",
+   "decision": "docs/adr/0003-test-tools.md; order of the Developer, 2026-12-28",
+   "approved": "Claude (tech lead), PROVISIONAL"
+  },
+  {
+   "date": "2026-12-28",
+   "what": "verification-metadata.xml has 113 more files: the Android packages behind integration_test (build classpath AGP 8.11.0, androidx.test, espresso, junit, guava). Nothing was changed or removed. Each checksum was compared on 2026-12-28 with Google's Maven or Maven Central",
    "decision": "docs/adr/0003-test-tools.md; order of the Developer, 2026-12-28",
    "approved": "Claude (tech lead), PROVISIONAL"
   }

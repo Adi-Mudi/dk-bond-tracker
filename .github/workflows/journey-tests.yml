@@ -76,13 +76,14 @@ jobs:
           export JAVA_HOME="$JAVA_HOME_21_X64"
           WRITE_LOCKS=1 bash config/scripts/build_android.sh journeys
           mkdir -p "$RUNNER_TEMP/seen"
-          cp apps/frontend/android/gradle/verification-metadata.xml "$RUNNER_TEMP/seen/"
+          diff --suppress-common-lines <(git show HEAD:apps/frontend/android/gradle/verification-metadata.xml) apps/frontend/android/gradle/verification-metadata.xml > "$RUNNER_TEMP/seen/new-checksums.diff" || true
       - name: Log of the phone
         if: always()
         run: |
           mkdir -p "$RUNNER_TEMP/seen"
           timeout 60 "$ANDROID_HOME/platform-tools/adb" logcat -d > "$RUNNER_TEMP/seen/logcat.txt" || true
           cp "$RUNNER_TEMP/emulator.log" "$RUNNER_TEMP/seen/" || true
+          find "$RUNNER_TEMP/seen" -name '*.png' | sort | head -n -12 | xargs -r rm --
           df -h /
       - name: Keep pictures and log
         if: always()
