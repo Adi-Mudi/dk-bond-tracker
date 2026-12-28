@@ -121,8 +121,8 @@ Q = [
   "SELECT changed_field, old_value, new_value, changed_at FROM instrument_change WHERE bond_instrument_id = :b AND changed_at > :at ORDER BY changed_at, id", {"b": "0" * 26, "at": 0}, "only the rows of one bond"),
  ("R40", "bond_instrument.keep_seen", "markChangesSeen (FEAT-047)",
   "UPDATE bond_instrument SET changes_seen_at = max(:at, coalesce((SELECT max(h.changed_at) FROM instrument_change h WHERE h.bond_instrument_id = bond_instrument.id), 0)) WHERE isin = :i", {"at": 1, "i": "INE002A08534"}, "one row by its ISIN"),
- ("R41", "instrument_change.free_moment", "refreshBondFacts, triggerSync: a moment without a row of the bond (FEAT-047)",
-  "SELECT changed_at FROM instrument_change WHERE bond_instrument_id = :b AND changed_at >= :at", {"b": "0" * 26, "at": 0}, "only the rows of one bond"),
+ ("R41", "instrument_change.free_moment", "refreshBondFacts, triggerSync: a moment after the last change, look and Save (FEAT-047)",
+  "SELECT max(coalesce((SELECT max(h.changed_at) FROM instrument_change h WHERE h.bond_instrument_id = b.id), 0), coalesce((SELECT min(p.saved_at) FROM bond_position p WHERE p.bond_instrument_id = b.id), 0), coalesce(b.changes_seen_at, 0)) FROM bond_instrument b WHERE b.id = :b", {"b": "0" * 26}, "only the rows of one bond"),
 ]
 
 def plan(sql, p):

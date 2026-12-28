@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Features | FEAT-006 Rating Mismatch alert card · FEAT-007 Alert actions (Read / Dismiss) · FEAT-022 Company-first merged card · FEAT-023 4-tier status pill · FEAT-024 Header invested + counts · FEAT-038 First-open defaults (LEDGER, zeros) · FEAT-039 Empty state + Add first bond CTA · FEAT-041 Ledger skeleton loading · FEAT-043 Scroll-to-top (TOP button) · FEAT-044 Load More (>100 rows) · FEAT-045 List ordering (4-tier sort) |
-| Spec version | 0.2.0 · 2026-12-28 · Draft, PROVISIONAL (final signature at step 6.2) |
+| Spec version | 0.2.1 · 2026-12-28 · Draft, PROVISIONAL (final signature at step 6.2) |
 | Order | the Developer, 2026-12-27: "All the design is good . lock And complete the watch list." (FE-D-34). One short spec for each feature group |
 | Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.7.html` (FE-D-35, FE-D-38, FE-D-41, FE-D-42) counts first; then `watchlist_page_full.html`, `watchlist_add_form_full.html` |
 | Contract | `getBonds`, `setWatchSort`, `getAlerts`, `dismissAlert` — `contracts/openapi.yaml` |
@@ -48,7 +48,7 @@ The owner sees every watched bond on one page: one card for each company, the da
 | FEAT-022.AC-7 | Given company cards in every state, also without a company name, then each has the outline of the rules, a card in Danger keeps its thick left edge, 24 dp lie between two of them, and the line has a contrast of at least 3:1 to the page and to the card. |
 | FEAT-022.AC-8 | Given a card, when a row or the space beside the rows is tapped, then Details of that broker, or of the first row, open; copy, share and Fill in do only their own work. Move to Portfolio stands only at the very end of Details. On a row Unsecured, No trades and No end date are red, Thin is orange, Liquid and Active are green, the rest is grey. |
 | FEAT-022.AC-9 | Given watched bonds, then All and a chip for each group that has a bond show their numbers, and one tap shows only that group; when its last bond goes away, All is chosen again; without a bond there is neither chip nor sort. |
-| FEAT-022.XC-1 | Given TalkBack, then a button names its bond and broker, every target is at least 48 dp, and the contrast is at least 4.5:1. |
+| FEAT-022.XC-1 | Given the list, then every target is at least 48 dp, and the contrast is at least 4.5:1. The words for TalkBack are retired (2026-12-28, the Developer). |
 | FEAT-022.XC-2 | Given 320 dp and letters at 200 percent, then nothing is cut. |
 | FEAT-023.AC-1 | Given a card, then its tag has the word and the colour of its state. |
 | FEAT-024.AC-1 | Given watched bonds and open alerts, then WATCHING and ALERTS count them. |
@@ -63,7 +63,7 @@ The owner sees every watched bond on one page: one card for each company, the da
 
 ## Test cases
 
-Each one runs with every commit. The words are the name of the test.
+Each one runs with every commit. The words are the name of the test. A test with TalkBack in its name still runs; only touch size and contrast in it are required.
 
 | Test case | Criterion | What the test shows | Where |
 |---|---|---|---|

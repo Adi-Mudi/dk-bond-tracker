@@ -89,6 +89,9 @@ class FakeWatchlist implements WatchlistRepository {
     return stored[id]!;
   });
 
+  /// The saves that take every own value away.
+  final emptiedSaves = <String>[];
+
   /// The bonds whose changes the owner saw; the list loses its "New".
   final seen = <String>[];
 
@@ -102,7 +105,9 @@ class FakeWatchlist implements WatchlistRepository {
     required OwnerInput input,
     required WaitGroup? confirmed,
     required String key,
+    bool emptied = false,
   }) async {
+    if (emptied) emptiedSaves.add(isin);
     saves.add((
       isin: isin,
       own: own,

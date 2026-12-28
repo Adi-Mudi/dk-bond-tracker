@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Features | FEAT-011 Duplicate-ISIN error banner · FEAT-021 Source Note + Save + chips · FEAT-243 Wait before Save · FEAT-046 Back/Cancel with entry preservation |
-| Spec version | 0.2.0 · 2026-12-28 · Draft, PROVISIONAL (final signature at step 6.2) |
+| Spec version | 0.2.1 · 2026-12-28 · Draft, PROVISIONAL (final signature at step 6.2) |
 | Order | the Developer, 2026-12-27: "All the design is good . lock And complete the watch list." (FE-D-34). One short spec for each feature group |
 | Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.7.html` (FE-D-35, FE-D-43, FE-D-44) counts first, for the cards `watchlist_form_cards.html` (FE-D-40); then `watchlist_page_full.html`, `watchlist_add_form_full.html` |
 | Contract | `createBond`, `updateBond`, `lookupIsin` — `contracts/openapi.yaml` |
@@ -59,20 +59,22 @@ The owner saves a bond with one tap. The app refuses what the company rule forbi
 | FEAT-243.AC-8 | Given a wait runs, when the app or the form is left, then it ends and the next Save starts the full time; turning the phone keeps it; Android Back is Go back. |
 | FEAT-243.AC-9 | Given the wait is over and the save fails, when Try again is tapped, then there is no second wait; a rating that fell meanwhile asks again with its own wait. |
 | FEAT-243.AC-10 | Given a bond without an end date, by a website or by the owner, when it is saved for the first time, then it waits 30 seconds with every rating, and the red window is named "High risk bond: No end date"; an own date does not take the wait of the website's "No end date" away; Save changes has no wait. |
-| FEAT-243.XC-1 | Given TalkBack, then the window reads "BB plus" and not a sign, and its texts have a contrast of at least 4.5:1. |
+| FEAT-243.XC-1 | Given the window, then its texts have a contrast of at least 4.5:1. The words for TalkBack are retired (2026-12-28, the Developer). |
 | FEAT-243.XC-2 | Given 320 dp and letters at 200 percent, then nothing is cut and Go back can be reached. |
 | FEAT-046.AC-1 | Given typed values, when Cancel or another tab is tapped, then all of them are there when the form opens again. Only a save, or the cross for the facts, empties them. |
 | FEAT-046.AC-2 | Given Edit target is open, when Android Back or Cancel is tapped, then the Details show; when the tab LEDGER is tapped, then the ledger shows. Nothing is saved, the values of the add form are untouched, and the changed values are there when Edit target of this bond opens again, until they are saved or the bond is removed. |
 
 ## Test cases
 
-Each one runs with every commit. The words are the name of the test.
+Each one runs with every commit. The words are the name of the test. A test with TalkBack in its name still runs; only touch size and contrast in it are required.
 
 | Test case | Criterion | What the test shows | Where |
 |---|---|---|---|
 | FEAT-011.TC-1 | AC-1 | the same bond at the same broker is refused | engine |
 | FEAT-011.TC-2 | AC-1 | the names of one broker count as one | engine |
 | FEAT-011.TC-3 | AC-2 | the same bond at a second broker and without one is allowed | engine |
+| FEAT-011.TC-37 | AC-2 | the last own value taken away is told | app |
+| FEAT-011.TC-38 | AC-2 | a second broker without own values takes them away | engine |
 | FEAT-011.TC-4 | AC-3 | another bond of the company is refused for every issuer | engine |
 | FEAT-011.TC-5 | AC-3 | one company with two codes is found by its name | engine |
 | FEAT-011.TC-6 | AC-3 | an own company name counts only when no website gave one | engine |

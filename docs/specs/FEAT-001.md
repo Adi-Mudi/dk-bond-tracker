@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-001 Top app bar |
-| Spec version | 0.6.1 |
+| Spec version | 0.7.0 |
 | Status | In review |
 | Template | 1.0.0 |
 | User story | As the owner, I want one bar on every page that shows the name of the app, search, sync, hidden amounts and alerts, so that I reach them from anywhere and see at once when my data is old or something is wrong. |
@@ -11,9 +11,9 @@
 | Contract | `getDashboard` GET / — `contracts/openapi.yaml` |
 | Tables | `app_settings` R, `alert` R, `fetch_run` R — `design/db/schema.sql` |
 | Glossary terms | Glass name, Danger name, Sync sign, Final layout, Sync |
-| NFR | NFR-OBS-003, NFR-PERF-002, NFR-UX-001, NFR-UX-002, NFR-UX-003, NFR-UX-006 |
+| NFR | NFR-OBS-003, NFR-PERF-002, NFR-UX-001, NFR-UX-002, NFR-UX-003 |
 | Security | SEC-01, SEC-09, SEC-15 |
-| Interface | IR-001, IR-002, IR-011 |
+| Interface | IR-001, IR-002 |
 | Constraints | DC-001, DC-011, DC-014, DC-023 |
 | Priority · Size · Risk class · Release slice | — · — · Low · v1 |
 | Feature flag | no |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude); the look and the movement were chosen by the Developer step by step |
 | Outline approval | the Developer, 2026-12-25 (final design 6 locked; specification asked for the same day) |
 | Reviewer | pending |
-| Content hash | 415b255a72eaab7c58677ef00962c81e858f0bc3e202ab96bc1abbfd73d536c5 |
+| Content hash | 935912451ae5fb6181695bbcf54f04031b719c9e64351a06a48cdf2a4ae470f8 |
 
 ## 1. Goal and non-goals
 
@@ -64,7 +64,7 @@ Partial means: the look is built and tested; the real state comes with FEAT-219,
 1. **FEAT-001.AC-1** (FR-001, FR-002) — Given any page of the bottom menu is open, when the owner looks at the top of the screen, then (1) the name stands on the left and Search, Sync, the eye and the bell follow in this order, (2) each stands there once, and (3) there is no avatar, page title, text field, tab row or drawer. Data: none — a fixed layout.
 2. **FEAT-001.AC-2** (FR-003) — Given the app is unlocked and visible, when the bar appears, then (1) the letters close from the last one until only DK stands in the middle, (2) they open again from the first one within 2.8 seconds, (3) the glass keeps its size, and (4) the next round starts 30 seconds after the last one started. Data: none — the time only, nothing is stored.
 3. **FEAT-001.AC-3** (FR-004) — Given "Remove animations" is on in the phone, or the app is locked or not visible, when time passes, then (1) no letter moves and (2) the whole name stands in the bar. Data: none — a setting of the phone, read and never stored.
-4. **FEAT-001.AC-4** (FR-005) — Given an alert of the danger kind is not read, when the letters move, then (1) one round is green and the next is red, (2) the colour changes only while DK stands alone in the middle, and (3) TalkBack reads "DK Bond Alert, danger alert". Data: R E-alert.severity, R E-alert.is_read; AF-A1.
+4. **FEAT-001.AC-4** (FR-005) — Given an alert of the danger kind is not read, when the letters move, then (1) one round is green and the next is red, (2) the colour changes only while DK stands alone in the middle, and (3) TalkBack reads "DK Bond Alert, danger alert" (part (3) is retired 2026-12-28 by the Developer: the owner is the only user and does not use it). Data: R E-alert.severity, R E-alert.is_read; AF-A1.
 5. **FEAT-001.AC-5** (FR-006) — Given the time since the last successful sync, when the bar shows, then (1) under 1 hour the sync icon has a green tick, (2) from 1 hour a yellow sign with the hours, (3) from 12 hours a red sign with the hours or days, and (4) no words about sync stand in the bar. Data: R E-fetch_run.finished_at; AF-A3.
 6. **FEAT-001.AC-6** (FR-007, FR-008) — Given a sync has ended or runs, when the bar shows, then (1) a failed sync has a red icon with a red cross, (2) a running sync turns and takes no second tap, and (3) while no sync is built the button is grey, does nothing and is named "Sync, coming soon". Data: R E-fetch_run.run_outcome; AF-A4, AF-A5.
 7. **FEAT-001.AC-7** (FR-009, FR-010) — Given any page is open, when the owner taps an icon, then (1) search opens the Search page, (2) the bell opens the Alerts page, (3) the eye shows or hides the amounts and keeps this on the next page, and (4) the bell has a number only when an alert is not read. Data: R E-app_settings.is_amounts_hidden, R E-alert.is_read; AF-A2, AF-A8.
@@ -76,7 +76,7 @@ Partial means: the look is built and tested; the real state comes with FEAT-219,
 | FEAT-001.XC-1 | SEC-01, IR-001 | Given the source of the bar, when it is searched, then (1) it uses no database, file or network package; the app hands it what it shows. |
 | FEAT-001.XC-2 | SEC-09 | Given a sync has failed, when the bar shows it, then (1) the owner gets only the fixed words "Sync failed" with the last time or "try again", with no error code, address or path. |
 | FEAT-001.XC-3 | SEC-15, IR-002 | Given the bar has been open for one minute and nobody taps, when its calls are counted, then (1) there are 0 calls for sync, so no engine call can leave without the engine client and its nonce. |
-| FEAT-001.XC-4 | accessibility (AF-A9, AF-A12, AF-A13, NFR-UX-001, NFR-UX-002, NFR-UX-003, NFR-UX-006) | Given a phone of 320 to 412 dp width and text up to 200 %, when the bar is checked, then (1) every icon has a name and a touch area of at least 48 dp, (2) text has a contrast of at least 4.5 to 1, (3) nothing is cut off, and (4) the name is read once as "DK Bond Alert". |
+| FEAT-001.XC-4 | accessibility (AF-A9, AF-A12, AF-A13, NFR-UX-001, NFR-UX-002, NFR-UX-003, NFR-UX-006) — the names in (1), and (4), retired 2026-12-28 by the Developer: the owner is the only user and does not use it (TalkBack) | Given a phone of 320 to 412 dp width and text up to 200 %, when the bar is checked, then (1) every icon has a name and a touch area of at least 48 dp, (2) text has a contrast of at least 4.5 to 1, (3) nothing is cut off, and (4) the name is read once as "DK Bond Alert". |
 | FEAT-001.XC-5 | performance (AF-A1) | Given the app is open and nobody touches it, when one minute has passed, then (1) one round has drawn at most 42 pictures and (2) the app has used at most 3 % of one processor core. |
 | FEAT-001.XC-6 | privacy (NFR-OBS-003) | none — the bar holds no personal data and writes no log line. |
 | FEAT-001.XC-7 | audit and analytics | none — the bar changes no stored data; no use data leaves the phone. |
@@ -123,7 +123,7 @@ Partial means: the look is built and tested; the real state comes with FEAT-219,
 
 ### Business rules
 
-No rule of the core data rules (DBC) is decided in the bar: it only draws. The page rules it obeys are AF-A1 to AF-A5, AF-A8 to AF-A10, AF-A12 and AF-A13 of the PRD.
+No rule of the core data rules (DBC) is decided in the bar: it only draws. The page rules it obeys are AF-A1 to AF-A5, AF-A8 to AF-A10, AF-A12 (retired 2026-12-28) and AF-A13 of the PRD.
 
 ### Dependencies
 
@@ -272,7 +272,7 @@ Every automated case carries its number in the name of the test. The test data i
 | FEAT-001.TC-25 | XC-4 | positive | every sync state | 1. Check touch areas, names and contrast | 48 dp, a name each, words 4.5 to 1, the sync icon 3 to 1 in every state | widget | feature · automated | critical |
 | FEAT-001.TC-26 | XC-4 | boundary | 320 dp, 200 % text, 120 alerts | 1. Open the bar | nothing is cut off | widget | feature · automated | critical |
 | FEAT-001.TC-27 | XC-4 | positive | a screen reader | 1. Read the name | read once as "DK Bond Alert" | widget | feature · automated | critical |
-| FEAT-001.TC-28 | XC-4 | positive | a phone with TalkBack on | 1. Move through the bar from left to right | each icon is read with its name and state | manual | regression · manual only | scheduled |
+| FEAT-001.TC-28 | XC-4 | positive | Retired 2026-12-28, not run. Before: a phone with TalkBack on | 1. Move through the bar from left to right | each icon is read with its name and state | manual | regression · manual only | scheduled |
 | FEAT-001.TC-29 | XC-5 | boundary | the app is open | 1. Count the pictures of 30 seconds | at most 42 | widget | feature · automated | critical |
 | FEAT-001.TC-30 | XC-5 | boundary | the real app on the phone | 1. Measure the processor for one minute without a touch | at most 3 % of one core | manual | regression · manual only | scheduled |
 | FEAT-001.TC-31 | XC-5 | negative | a round runs on a busy phone | 1. Skip steps past the last one | the round ends and the rest starts | widget | feature · automated | critical |
@@ -326,7 +326,7 @@ Every automated case carries its number in the name of the test. The test data i
 | TC-25 | passed | `app_frame_test.dart` | 2026-12-25 | Claude | — |
 | TC-26 | passed | `app_frame_test.dart` | 2026-12-25 | Claude | — |
 | TC-27 | passed | `app_frame_test.dart` | 2026-12-25 | Claude | — |
-| TC-28 | unexecuted | phone | — | — | on hold by the Developer, issue #504 |
+| TC-28 | retired, not run | phone | 2026-12-28 | — | retired by the Developer, issue #504 |
 | TC-29 | passed | `glass_title_test.dart` | 2026-12-25 | Claude | — |
 | TC-30 | passed (2.4 %) | the Developer's phone, real app | 2026-12-25 | Claude | — |
 | TC-31 | passed | `glass_title_test.dart` | 2026-12-26 | Claude | found by audit E29 |
@@ -375,7 +375,7 @@ Not required — risk class Low.
 | In review → verdict | 2026-12-25 → open |
 | Outcome | open |
 | Rationale | This spec was written after the code, on the same day: the design was locked by the Developer first, and the missing spec was found by the tracking check. |
-| Open risks | TalkBack was not walked on a phone (TC-28) — owner the Developer |
+| Open risks | none; the walk with TalkBack (TC-28) is retired since 2026-12-28 |
 | Conditions and deadlines | the review ends before FEAT-219 is built, because it uses this spec |
 | Follow-ups | FEAT-219, FEAT-220 and FEAT-232 connect the real states |
 
@@ -395,7 +395,7 @@ Not required — risk class Low.
 - **Back end:** controller → service `dashboard_service` → repository; reads only; authorization: the nonce guard (SEC-15) before routing, then the service rules.
 - **Privacy:** `app_settings.email_address` (retention per `design/db/governance/retention-and-erasure.md`).
 - **Security:** SEC-01, SEC-09, SEC-15.
-- **Non-functional:** NFR-OBS-003, NFR-PERF-002, NFR-UX-001, NFR-UX-002, NFR-UX-003, NFR-UX-006; no stricter per-feature target.
+- **Non-functional:** NFR-OBS-003, NFR-PERF-002, NFR-UX-001, NFR-UX-002, NFR-UX-003; no stricter per-feature target.
 - **Constraints:** DC-001, DC-011, DC-014, DC-023.
 - **Domain entities:** App Settings, Alert, Fetch Run.
 - **Observability:** `request_summary` per operation; no metrics leave the phone (ADR-OBS-0001).
@@ -457,3 +457,4 @@ Decided by Claude for the Developer, 2026-12-25, PROVISIONAL.
   2. 0.5.0 · 2026-12-25 · all sections written after the code; 30 test cases with their results; in review.
   3. 0.6.0 · 2026-12-26 · audit E29: the movement ends on a busy phone (TC-31) and stays still while the app is hidden (TC-7); the grey of "never synced" is darker, 3 to 1 or more (TC-25); more proof in TC-12 and TC-18; retired copies left out of §4.
   4. 0.6.1 · 2026-12-28 · the lines of §4 name markChangesSeen (FE-D-51, FEAT-047); no criterion and no test case changes.
+  5. 0.7.0 · 2026-12-28 · TalkBack is retired by the Developer (the owner is the only user and does not use it): AC-4 (3), the names in XC-4 and TC-28; touch size, contrast and large letters stay; no number is deleted.

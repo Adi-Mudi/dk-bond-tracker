@@ -27,14 +27,14 @@ def add_changes(conn: sqlite3.Connection, bond: str, facts: Iterable[FactChange]
 
 
 def free_moment(conn: sqlite3.Connection, bond: str, now_ms: int) -> int:
-    """This moment, or the next one without a row of the bond: two Fetches in one millisecond lose nothing."""
-    rows = conn.execute(
-        "SELECT changed_at FROM instrument_change WHERE bond_instrument_id = ? AND changed_at >= ?", (bond, now_ms)
-    )
-    taken = {at for (at,) in rows}
-    while now_ms in taken:
-        now_ms += 1
-    return now_ms
+    """This moment, or one after the last change, the last look and the first Save: also with a wrong clock a change is new."""
+    row = conn.execute(
+        "SELECT max(coalesce((SELECT max(h.changed_at) FROM instrument_change h WHERE h.bond_instrument_id = b.id), 0),"
+        " coalesce((SELECT min(p.saved_at) FROM bond_position p WHERE p.bond_instrument_id = b.id), 0),"
+        " coalesce(b.changes_seen_at, 0)) FROM bond_instrument b WHERE b.id = ?",
+        (bond,),
+    ).fetchone()
+    return max(now_ms, int(row[0]) + 1)
 
 
 def moments(conn: sqlite3.Connection, isin: str) -> tuple[str | None, int, int, int]:

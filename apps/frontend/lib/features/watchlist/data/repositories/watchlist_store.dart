@@ -176,6 +176,7 @@ class WatchlistStore implements WatchlistRepository {
     required OwnerInput input,
     required WaitGroup? confirmed,
     required String key,
+    bool emptied = false,
   }) => _write(
     () => _api.createBond(
       idempotencyKey: key,
@@ -187,7 +188,7 @@ class WatchlistStore implements WatchlistRepository {
         qty: _given(input.quantity),
         broker: _given(input.broker),
         sourceNote: _given(input.note),
-        ownValues: own.isEmpty ? null : ownToSend(own),
+        ownValues: own.isEmpty && !emptied ? null : ownToSend(own),
         confirmedRisk: switch (confirmed) {
           WaitGroup.riskier => RiskLevel.raised,
           WaitGroup.high => RiskLevel.high,

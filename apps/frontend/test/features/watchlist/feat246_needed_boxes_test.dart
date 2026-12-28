@@ -137,6 +137,25 @@ void main() {
     expect(find.text('Saved to Watchlist'), findsOne);
   });
 
+  testWidgets('FEAT246 AC1 TC50 an unknown listing is a box to fill', (
+    tester,
+  ) async {
+    final body = {...answer(found), 'listingStatus': 'unknown'};
+    await openAddForm(
+      tester,
+      FakeEngine((_) async => ok(body)),
+      watchlist: FakeWatchlist()
+        ..outcomes = [
+          const DetailsMissing({NeededBox.listingStatus}),
+        ],
+    );
+    await fetchIsin(tester, found);
+    await tester.pumpAndSettle();
+    await tapOn(tester, save);
+    expect(find.text('1 detail still needed'), findsOne);
+    expect(notes, findsOne);
+  });
+
   testWidgets('FEAT246 AC1 TC48 Save goes to the empty Expected Yield', (
     tester,
   ) async {

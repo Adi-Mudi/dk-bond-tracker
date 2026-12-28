@@ -204,3 +204,26 @@ def test_FEAT047_AC7_TC49_new_goes_away_also_after_the_clock_was_ahead(engine):
     assert new_ones(engine) == (1, {ISIN})
     assert seen(engine, bond).status_code == 204
     assert new_ones(engine) == (0, set())
+
+
+def test_FEAT047_AC7_TC51_a_change_in_the_millisecond_of_the_look_is_new(engine):
+    bond = engine.saved(whole_bond("nse", GOOD))["id"]
+    assert seen(engine, bond).status_code == 204
+    at = engine.rows("SELECT changes_seen_at FROM bond_instrument WHERE isin = ?", ISIN)[0][0]
+    engine.phone.step = dt.timedelta(0)
+    engine.phone.now = dt.datetime.fromtimestamp((at + 0.3) / 1000, engine.phone.now.tzinfo)
+    engine.websites(whole_bond("nse", GOOD, credit_day=7))
+    engine.fetch(isin=ISIN)
+    assert news(engine, bond) == (True, {"creditDay": 19})
+
+
+def test_FEAT047_AC6_TC52_a_clock_that_goes_back_hides_no_change(engine):
+    bond = engine.saved(whole_bond("nse", GOOD))["id"]
+    seen(engine, bond)
+    engine.phone.now -= dt.timedelta(days=2)
+    later(engine, whole_bond("nse", GOOD, coupon_percent=Decimal("9.10")))
+    assert news(engine, bond) == (True, {"couponPercent": 9.5})
+    later(engine, whole_bond("nse", GOOD, coupon_percent=Decimal("9.20")))
+    assert news(engine, bond) == (True, {"couponPercent": 9.5})
+    assert seen(engine, bond).status_code == 204
+    assert new_ones(engine) == (0, set())

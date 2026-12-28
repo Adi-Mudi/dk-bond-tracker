@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Features | FEAT-026 [WATCH] rows (Move + Details) · FEAT-034 4-step buried Remove · FEAT-035 Overflow bottom-sheet actions · FEAT-036 Type-ISIN + hold-2s guard · FEAT-037 Guarded note (held never deleted) |
-| Spec version | 0.4.0 · 2026-12-28 · Draft, PROVISIONAL (final signature at step 6.2) |
+| Spec version | 0.4.1 · 2026-12-28 · Draft, PROVISIONAL (final signature at step 6.2) |
 | Order | the Developer, 2026-12-27: "All the design is good . lock And complete the watch list." (FE-D-34). One short spec for each feature group |
 | Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.7.html` (FE-D-35) counts first; then `watchlist_page_full.html`, `watchlist_add_form_full.html` |
 | Contract | `getWatchDetail`, `updateBond`, `deleteWatchBond` — `contracts/openapi.yaml` |
@@ -39,13 +39,13 @@ The owner reads everything about one saved bond, changes it, or removes it on pu
 | FEAT-036.XC-1 | Given a stop in the middle, then the whole entry is still there. |
 | FEAT-036.XC-2 | Given two removes at the same moment, then both end without an error. |
 | FEAT-036.XC-3 | Given the app is left during the hold, then nothing is removed. |
-| FEAT-036.XC-4 | Given TalkBack, then the hold can be done with a long press, and the contrast is at least 4.5:1. |
+| FEAT-036.XC-4 | Given the window Remove, then the contrast is at least 4.5:1. The long press for TalkBack is retired (2026-12-28, the Developer). |
 | FEAT-036.XC-5 | Given 320 dp and letters at 200 percent, then nothing is cut. |
 | FEAT-037.AC-1 | Given the window, then it says that bonds in the Portfolio are never deleted here. |
 
 ## Test cases
 
-Each one runs with every commit. The words are the name of the test.
+Each one runs with every commit. The words are the name of the test. A test with TalkBack in its name still runs; only touch size and contrast in it are required.
 
 | Test case | Criterion | What the test shows | Where |
 |---|---|---|---|

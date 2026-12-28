@@ -508,10 +508,12 @@
     {
       "id": "R41",
       "repository_method": "instrument_change.free_moment",
-      "used_by": "refreshBondFacts, triggerSync: a moment without a row of the bond (FEAT-047)",
-      "sql": "SELECT changed_at FROM instrument_change WHERE bond_instrument_id = :b AND changed_at >= :at",
-      "plan": "SEARCH instrument_change USING COVERING INDEX uq_instrument_change_1 (bond_instrument_id=?)",
+      "used_by": "refreshBondFacts, triggerSync: a moment after the last change, look and Save (FEAT-047)",
+      "sql": "SELECT max(coalesce((SELECT max(h.changed_at) FROM instrument_change h WHERE h.bond_instrument_id = b.id), 0), coalesce((SELECT min(p.saved_at) FROM bond_position p WHERE p.bond_instrument_id = b.id), 0), coalesce(b.changes_seen_at, 0)) FROM bond_instrument b WHERE b.id = :b",
+      "plan": "SEARCH b USING INDEX sqlite_autoindex_bond_instrument_1 (id=?) | CORRELATED SCALAR SUBQUERY 1 | SEARCH h USING COVERING INDEX uq_instrument_change_1 (bond_instrument_id=?) | CORRELATED SCALAR SUBQUERY 2 | SEARCH p USING COVERING INDEX uq_bond_position_1 (bond_instrument_id=?)",
       "indexes": [
+        "sqlite_autoindex_bond_instrument_1",
+        "uq_bond_position_1",
         "uq_instrument_change_1"
       ],
       "full_scan": false,

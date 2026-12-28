@@ -128,6 +128,9 @@ abstract interface class WatchlistRepository {
     /// The risk the owner confirmed in the window; null in the first try.
     required WaitGroup? confirmed,
     required String key,
+
+    /// The owner took the last own value away: the engine drops the stored ones.
+    bool emptied = false,
   });
 
   Future<SaveOutcome> change(
