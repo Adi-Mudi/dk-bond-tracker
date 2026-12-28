@@ -720,7 +720,7 @@ void main() {
     expect(colorOf(tester, 'Withdrawn'), AppColor.warning);
     expect(colorOf(tester, 'Rated again'), AppColor.slate);
     expect(
-      find.bySemanticsLabel('Date not known, no rating, Withdrawn'),
+      find.bySemanticsLabel('CRISIL, no rating, Date not known, Withdrawn'),
       findsOne,
     );
     handle.dispose();

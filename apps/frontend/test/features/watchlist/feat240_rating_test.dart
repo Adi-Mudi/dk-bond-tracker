@@ -592,6 +592,9 @@ void main() {
         ],
         [for (final row in rows) ...row],
       );
+      if (rows.first.last == 'Latest') {
+        expect(colorOf(tester, 'Latest'), AppColor.slate);
+      }
     });
   }
 

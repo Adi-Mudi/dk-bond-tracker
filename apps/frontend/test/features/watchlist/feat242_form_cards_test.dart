@@ -145,7 +145,7 @@ Future<void> expectJumps(
       save: save,
     );
   }
-  for (final (card, field) in [(2, yieldField), (4, amount)]) {
+  for (final (card, field) in [(0, yieldField), (4, amount)]) {
     await open(tester);
     await type(tester, field, 'abc');
     await expectJump(
@@ -254,7 +254,7 @@ void main() {
     await openFound(tester);
     await type(tester, yieldField, 'abc');
     await typeWrong(tester, 'Interest Credit Day', '40');
-    await expectJump(tester, 2, yieldField, cursorInside: false);
+    await expectJump(tester, 0, yieldField, cursorInside: false);
     await openFound(tester);
     await type(tester, amount, 'abc');
     await typeWrong(tester, 'Company Name', 'x' * 300);

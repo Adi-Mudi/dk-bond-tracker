@@ -34,10 +34,10 @@ class RatingHistory extends StatelessWidget {
       ChangeKind.lowered => ('▼ ', words.changeLowered, AppColor.error),
       ChangeKind.raised => ('▲ ', words.changeRaised, AppColor.success),
       ChangeKind.withdrawn => ('', words.changeWithdrawn, AppColor.warning),
-      ChangeKind.firstRating => ('', words.changeFirstRating, null),
-      ChangeKind.firstKnown => ('', words.changeFirstKnown, null),
-      ChangeKind.ratedAgain => ('', words.changeRatedAgain, null),
-      ChangeKind.latest => ('', words.ratingLatest, null),
+      ChangeKind.firstRating => ('', words.changeFirstRating, AppColor.slate),
+      ChangeKind.firstKnown => ('', words.changeFirstKnown, AppColor.slate),
+      ChangeKind.ratedAgain => ('', words.changeRatedAgain, AppColor.slate),
+      ChangeKind.latest => ('', words.ratingLatest, AppColor.slate),
     };
     return RatingLine(
       agency: words.agencyName(agency),
