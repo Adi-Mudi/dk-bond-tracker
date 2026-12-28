@@ -421,15 +421,15 @@ void main() {
           whole: name != 'ledger_sort_open',
         );
     if (page == 'ledger') {
-      testWidgets('FEAT242 XC20 TC84 the picture $name', compare);
+      testWidgets('FEAT242 XC21 TC86 the picture $name', compare);
     } else if (page == 'form') {
-      testWidgets('FEAT242 XC20 TC85 the picture $name', compare);
+      testWidgets('FEAT242 XC21 TC87 the picture $name', compare);
     } else {
-      testWidgets('FEAT242 XC20 TC86 the picture $name', compare);
+      testWidgets('FEAT242 XC21 TC88 the picture $name', compare);
     }
   }
 
-  testWidgets('FEAT242 XC20 TC85 the picture risk_window', (tester) async {
+  testWidgets('FEAT242 XC21 TC87 the picture risk_window', (tester) async {
     await expectPicture(
       tester,
       'risk_window',
@@ -445,7 +445,7 @@ void main() {
     );
   });
 
-  testWidgets('FEAT242 XC20 TC86 the picture months_box', (tester) async {
+  testWidgets('FEAT242 XC21 TC88 the picture months_box', (tester) async {
     final next = DateTime.utc(2026, 12, 31);
     await expectPicture(tester, 'months_box', () async {
       await tester.pumpWidget(

@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "1.6.0-dev.131+watchlist-page",
+ "version": "1.6.0-dev.132+watchlist-page",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -1153,14 +1153,14 @@
   },
   {
    "id": "WL-C6",
-   "text": "Fetched facts SHALL stand under the title \"Fetched facts\", each with a pencil and without an \"auto\" tag; Expected Yield SHALL stand alone under Fetch, at the end of the first card, for the owner to type, from 0 to 100 with at most 2 decimals.",
+   "text": "Fetched facts SHALL stand under the title \"Fetched facts\", each with a pencil and without an \"auto\" tag; Expected Yield SHALL stand beside Coupon for the owner to type, from 0 to 100 with at most 2 decimals.",
    "category": "form",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · docs/specs/FEAT-009.md (the Developer, 2026-12-25) · FE-D-17, FEAT-013 (the Developer, 2026-12-26) · FE-D-45 (the Developer, 2026-12-28)",
+   "source": "docs/planning/watchlist_psrs_20261126.json · board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html · docs/specs/FEAT-009.md (the Developer, 2026-12-25) · FE-D-17, FEAT-013 (the Developer, 2026-12-26) · FE-D-45 (the Developer, 2026-12-28) · FE-D-48 (the Developer, 2026-12-28)",
    "rationale": "the owner approved this on the locked board design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
@@ -1179,7 +1179,7 @@
     {
      "given": "the Add form or the form of a saved bond",
      "when": "it renders",
-     "then": "Expected Yield fills the width at the end of the first card, and Coupon the width in group B"
+     "then": "Coupon and Expected Yield stand side by side at the start of group B"
     }
    ],
    "drafted_by": "Claude",
@@ -2333,14 +2333,14 @@
   },
   {
    "id": "WL-C40",
-   "text": "A bond SHALL be saved only when the groups A, B and C are full, Expected Yield included; every empty box SHALL turn red with \"Needed\" and be named above Save, Expected Yield first; when Expected Yield is empty, the page SHALL go to its box. Group D and Source Note SHALL stay optional. A rating that no website tells, or that all withdrew, SHALL count as \"Not known\" with its agency when a website knows the bond; the 30 seconds of DBC-50 stand before that save. A bond saved before SHALL stay and SHALL show what is missing with \"Fill in\".",
+   "text": "A bond SHALL be saved only when the groups A, B and C are full, Expected Yield included; every empty box SHALL turn red with \"Needed\" and be named above Save; when Expected Yield is empty, the page SHALL go to its box, and the box SHALL keep its place. Group D and Source Note SHALL stay optional. A rating that no website tells, or that all withdrew, SHALL count as \"Not known\" with its agency when a website knows the bond; the 30 seconds of DBC-50 stand before that save. A bond saved before SHALL stay and SHALL show what is missing with \"Fill in\".",
    "category": "form",
    "check_method": "test",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "FE-D-35 (the Developer, 2026-12-27) · FEAT-246 · docs/planning/watchlist-final-page.md · FE-D-45 (the Developer, 2026-12-28)",
+   "source": "FE-D-35 (the Developer, 2026-12-27) · FEAT-246 · docs/planning/watchlist-final-page.md · FE-D-45 (the Developer, 2026-12-28) · FE-D-48 (the Developer, 2026-12-28)",
    "rationale": "an incomplete bond cannot be judged",
    "rationale_status": "confirmed by the owner (FE-D-35)",
    "verification_method": "test",
@@ -2374,7 +2374,7 @@
     {
      "given": "Expected Yield is empty",
      "when": "Save is tapped",
-     "then": "the page goes to its red box with the cursor in it, and it is named first"
+     "then": "the page goes to its red box with the cursor in it, and the box keeps its place"
     }
    ],
    "drafted_by": "Claude",
@@ -8360,7 +8360,7 @@
    "title": "Economics source chips (WL-C6)",
    "type": "ui",
    "steps": "(1) Given the economics section after Found; when it renders. (2) Given Expected Yield; when 0, 9.65, 100, 100.01, -1 and 9.655 are typed one after the other. (3) Given the Add form or the form of a saved bond; when it renders.",
-   "expected": "(1) each fetched fact has a pencil, no box carries an \"auto\" tag, and Expected Yield is empty without a pencil. (2) the first three are accepted; 100.01 and -1 get \"Enter a number from 0 to 100.\"; 9.655 gets \"Use at most 2 decimals, for example 9.65.\" (3) Expected Yield fills the width at the end of the first card, and Coupon the width in group B.",
+   "expected": "(1) each fetched fact has a pencil, no box carries an \"auto\" tag, and Expected Yield is empty without a pencil. (2) the first three are accepted; 100.01 and -1 get \"Enter a number from 0 to 100.\"; 9.655 gets \"Use at most 2 decimals, for example 9.65.\" (3) Coupon and Expected Yield stand side by side at the start of group B.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -8666,7 +8666,7 @@
    "title": "Needed boxes before Save (WL-C40)",
    "type": "ui",
    "steps": "(1) Given no website knows the bond; when the owner types the twelve boxes and taps Save. (2) Given two boxes are empty; when Save is tapped. (3) Given Unrated with no agency, \"No end date\", \"At maturity\" and a coupon of 0; when Save is tapped. (4) Given a bond saved before with empty boxes; when the ledger shows. (5) Given a website knows the bond and none tells a rating; when Save is tapped. (6) Given Expected Yield is empty; when Save is tapped.",
-   "expected": "(1) the bond is saved. (2) both turn red, both are named, nothing is saved and there is no wait. (3) these boxes count as full. (4) an orange line names them and \"Fill in\" opens the form. (5) rating and agency count as full and the wait of 30 seconds starts. (6) the page goes to its red box with the cursor in it, and it is named first.",
+   "expected": "(1) the bond is saved. (2) both turn red, both are named, nothing is saved and there is no wait. (3) these boxes count as full. (4) an orange line names them and \"Fill in\" opens the form. (5) rating and agency count as full and the wait of 30 seconds starts. (6) the page goes to its red box with the cursor in it, and the box keeps its place.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -12600,6 +12600,10 @@
   {
    "date": "2026-12-28",
    "note": "FE-D-45 to FE-D-47, the Watchlist design 2.4. Changed: WL-C6, WL-C26, WL-C36, WL-C40, WL-C41, WL-C46."
+  },
+  {
+   "date": "2026-12-28",
+   "note": "FE-D-48, the Watchlist design 2.5: Expected Yield back beside Coupon. Changed: WL-C6, WL-C40."
   }
  ],
  "attribute_rules": {
