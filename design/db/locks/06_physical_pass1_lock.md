@@ -9,8 +9,8 @@
 
 | File | SHA-256 |
 |---|---|
-| `design/db/erd/physical_erd.json` | `7d08f31a77c4e7cba9494b993f346a276e663707ff649b8c1d4850b60cd0374a` |
-| `design/db/erd/physical_erd.svg` | `09705e4025e3f809af7b1f5653a1707f121f968fdc0b5b2a1dc208cb643a9c74` |
+| `design/db/erd/physical_erd.json` | `03775730c6c9d995eb2eaa635de21947f4bf355a7fa0d11e3db311b7ab963e84` |
+| `design/db/erd/physical_erd.svg` | `92bcca88d42458558a41b621652cf9545667025b600a1feb7291fa3232f0b18b` |
 
 ## Approver (filled in by the developer only)
 
