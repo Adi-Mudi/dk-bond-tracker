@@ -17,11 +17,15 @@ class RatingHistory extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final words = AppLocalizations.of(context);
-    return RatingTable([
-      for (final one in agencies)
-        for (final (at, change) in one.rows.indexed)
-          _line(words, one.agency, change, first: at == 0),
-    ], style: AppText.help.copyWith(color: AppColor.ink));
+    return RatingTable(
+      [
+        for (final one in agencies)
+          for (final (at, change) in one.rows.indexed)
+            _line(words, one.agency, change, first: at == 0),
+      ],
+      style: AppText.help.copyWith(color: AppColor.ink),
+      inWindow: true,
+    );
   }
 
   static RatingLine _line(

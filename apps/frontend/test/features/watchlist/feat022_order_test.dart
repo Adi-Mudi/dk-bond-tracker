@@ -230,6 +230,22 @@ void main() {
     expect(bonds.sorts, [LedgerSort.company]);
   });
 
+  testWidgets('FEAT045 AC2 TC35 Back closes the open list, no more', (
+    tester,
+  ) async {
+    tall(tester);
+    final bonds = fourBonds();
+    await openLedger(tester, bonds);
+    await tapOn(tester, sortButton);
+    expect(find.text('A to Z'), findsOne);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('A to Z'), findsNothing);
+    expect(find.text('Months left ▾').hitTestable(), findsOne);
+    expect(find.byType(CompanyCard).hitTestable(), findsWidgets);
+    expect(bonds.sorts, isEmpty);
+  });
+
   testWidgets('FEAT045 AC3 TC32 a new start shows the order of the engine', (
     tester,
   ) async {

@@ -9,6 +9,7 @@ import 'package:app/features/watchlist/presentation/widgets/rating_table.dart';
 import 'package:app/features/watchlist/presentation/widgets/rating_words.dart';
 import 'package:app/features/watchlist/presentation/widgets/state_pill.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'feat009_large_letters_test.dart' show loadFonts;
@@ -595,6 +596,90 @@ void main() {
       if (rows.first.last == 'Latest') {
         expect(colorOf(tester, 'Latest'), AppColor.slate);
       }
+    });
+  }
+
+  for (final (width, letters) in [
+    (411.0, 1.0),
+    (411.0, 1.15),
+    (411.0, 1.3),
+    (360.0, 1.0),
+    (360.0, 1.15),
+    (360.0, 1.3),
+    (320.0, 1.0),
+    (320.0, 1.3),
+  ]) {
+    testWidgets('FEAT240 XC28 TC113 no line is broken: $width dp, $letters', (
+      tester,
+    ) async {
+      tester.view.physicalSize = Size(width, 800);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = letters;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final months = [
+        for (var at = 1; at <= 12; at++) '2026-${'$at'.padLeft(2, '0')}-02',
+      ];
+      await show(tester, {
+        ...shownRating('AA', 'crisil'),
+        'agenciesDiffer': true,
+        'agencyRatings': [
+          rated('crisil', 'AA', '2026-12-04'),
+          rated('other', 'AA+', '2026-08-04', name: 'Brickwork'),
+          rated('indiaRatings', 'AA+', '2026-11-04'),
+        ],
+        'ratingHistory': [
+          {
+            ...history('other', [
+              for (final month in months.reversed) ('AA+', month, 'ratedAgain'),
+              (null, '2025-11-02', 'withdrawn'),
+            ]),
+            'agencyName': 'Brickwork',
+          },
+        ],
+      });
+      void expectWhole(Finder place) {
+        final texts = find.descendant(of: place, matching: find.byType(Text));
+        expect(texts, findsWidgets);
+        if (width > 400 && letters < 1.2) {
+          expect(
+            find.descendant(of: place, matching: find.byType(Table)),
+            findsOne,
+          );
+        }
+        for (final one in texts.evaluate()) {
+          final said = (one.widget as Text).data!;
+          final drawn = tester.renderObject<RenderParagraph>(
+            find.descendant(
+              of: find.byElementPredicate((element) => element == one),
+              matching: find.byType(RichText),
+            ),
+          );
+          final lines = drawn
+              .getBoxesForSelection(
+                TextSelection(baseOffset: 0, extentOffset: said.length),
+              )
+              .map((box) => box.top)
+              .toSet()
+              .length;
+          final most = RegExp('^[A-Z][a-z]{2} 20').hasMatch(said)
+              ? 1
+              : said.split(' ').length;
+          expect(lines, lessThanOrEqualTo(most), reason: said);
+        }
+      }
+
+      final list = find.byType(RatingTable);
+      await tester.ensureVisible(list);
+      expectWhole(list);
+      final more = find.widgetWithText(TextButton, 'More');
+      await tester.ensureVisible(more);
+      await tester.tap(more);
+      await tester.pumpAndSettle();
+      expectWhole(
+        find.descendant(of: find.byType(AlertDialog), matching: list),
+      );
+      expect(tester.takeException(), isNull);
     });
   }
 

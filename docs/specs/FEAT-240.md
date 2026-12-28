@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-240 Rating messages and Security box |
-| Spec version | 0.14.0 |
+| Spec version | 0.14.1 |
 | Status | Draft |
 | Template | 1.0.0 |
 | User story | As the owner, I want to see at a glance what the agencies did with the rating and what stands behind the bond, so that I notice a danger before I buy. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | b6a2ce7edfa5446bb634a0db9cab16d1b6a3fbee78b5585fca98672464611dc0 |
+| Content hash | 3db773c99a2076f000eda87fedfb436dda4b60281aef46cf3dd54d863b00d318 |
 
 ## 1. Goal and non-goals
 
@@ -457,6 +457,7 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-240.TC-110 | XC-28 | negative | no day; a day after today; a withdrawn rating | 1. Ask the engine. | no latest day | unit | feature, regression · automated | critical |
 | FEAT-240.TC-111 | XC-28 | positive | three agencies | 1. Ask the engine. | the latest day of the window is the one of the list | unit | feature, regression · automated | critical |
 | FEAT-240.TC-112 | XC-28 | boundary | the same rating again; one day only; Lowered on the latest day; said again after a change; a first day nobody knows | 1. Tap More. | "Latest" first; one row; the day named once; "Latest" over "Lowered"; "Date not known" last | widget | feature, regression · automated | critical |
+| FEAT-240.TC-113 | XC-28 | boundary | all twelve months, 320, 360 and 411 dp, letters 100, 115 and 130 % | 1. Read the list. 2. Tap More. | a month and its year stand in one line; no word is broken | widget | feature, regression · automated | critical |
 | FEAT-240.TC-108 | XC-31 | negative | the bond of XC-24 with a cover of 110 percent | 1. Turn Hide amounts on and off. | cover and ratings stay readable, both times | widget | regression · automated | scheduled |
 
 The numbers TC-1 to TC-34, TC-37 to TC-43, TC-47, TC-48 and TC-51 stand in FEAT-242 under new numbers and are not used again here. The same holds for FR-001 to FR-010 and FR-012 to FR-014, and for XC-1 to XC-9 and XC-11 to XC-13.
@@ -484,7 +485,7 @@ For the first page of the Portfolio that shows Danger (DBC-29), two groups of ca
 | XC-24 | TC-80 | TC-81 | TC-82 |
 | XC-25 | TC-83 | TC-84 | TC-85 |
 | XC-27 | TC-89 | TC-90 | TC-91 |
-| XC-28 | TC-92, TC-96, TC-109, TC-111 | TC-93, TC-110 | TC-94, TC-97, TC-112 |
+| XC-28 | TC-92, TC-96, TC-109, TC-111 | TC-93, TC-110 | TC-94, TC-97, TC-112, TC-113 |
 | XC-29 | TC-98, TC-101 | TC-99 | TC-100 |
 | XC-26 | TC-86, TC-87 | not applicable — the case of the other kind proves the criterion | not applicable — the case of the other kind proves the criterion |
 | XC-30 | not applicable — the case of the other kind proves the criterion | TC-107 | not applicable — the case of the other kind proves the criterion |
@@ -898,6 +899,7 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
   14. 0.3.0 · 2026-12-26 · audit E35: the 26 grades of the engine as one list; the view `v_bond_fact` column by column; the keys of `own_values`; two edits in one millisecond; what the two boards do not show. Also the sign "Already ended" (FE-D-20). 15 requirements, 14 cross-cutting criteria, 48 test cases.
   15. 0.2.0 · 2026-12-26 · pass 2: 12 requirements, 8 criteria, 11 cross-cutting criteria, 27 edge cases, 37 test cases; the four questions answered; own values move from the bond to the entry (way C); new words for DBC-24, DBC-35, WL-F2 and the contract; Face Value with commas while typing.
   16. 0.1.0 · 2026-12-26 · first plan: header, §1 and §11.
+  19. 0.14.1 · 2026-12-28 · TC-113 is new: a month and its year stay in one line; no criterion changes.
   18. 0.14.0 · 2026-12-28 · one form for every list of ratings, with the latest day (FE-D-47): XC-23 (1), XC-28 (1), (2) and (4), TC-93 and TC-106 changed; TC-109 to TC-112 are new.
   17. 0.13.1 · 2026-12-27 · the dependency lines and the table of §4 follow the final Watchlist page (FEAT-244 to FEAT-250 are new); no criterion and no test case changes.
 

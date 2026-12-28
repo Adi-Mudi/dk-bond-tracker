@@ -147,3 +147,4 @@ Each one runs with every commit. The words are the name of the test.
 | FEAT-045.TC-32 | AC-3 | a new start shows the order of the engine | app |
 | FEAT-045.TC-33 | AC-3 | the chosen order is told to the engine | app |
 | FEAT-045.TC-34 | AC-2 | order and group together | app |
+| FEAT-045.TC-35 | AC-2 | Back closes the open list and stays on the Watchlist | app |

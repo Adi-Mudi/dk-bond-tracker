@@ -100,22 +100,28 @@ class SortMenu extends StatelessWidget {
                   onTap: () => onSort(one),
                 ),
             ],
-            builder: (context, menu, _) => Semantics(
-              button: true,
-              expanded: menu.isOpen,
-              label: '${words.sortedBy} $present',
-              onTap: () => _turn(menu),
-              excludeSemantics: true,
-              child: TextButton(
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColor.accent,
-                  minimumSize: const Size.square(AppSize.touch),
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.s),
-                ),
-                onPressed: () => _turn(menu),
-                child: Text(
-                  '$present ${menu.isOpen ? '▴' : '▾'}',
-                  style: AppText.button.copyWith(fontWeight: FontWeight.w600),
+            builder: (context, menu, _) => PopScope(
+              canPop: !menu.isOpen,
+              onPopInvokedWithResult: (left, _) {
+                if (!left) menu.close();
+              },
+              child: Semantics(
+                button: true,
+                expanded: menu.isOpen,
+                label: '${words.sortedBy} $present',
+                onTap: () => _turn(menu),
+                excludeSemantics: true,
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColor.accent,
+                    minimumSize: const Size.square(AppSize.touch),
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.s),
+                  ),
+                  onPressed: () => _turn(menu),
+                  child: Text(
+                    '$present ${menu.isOpen ? '▴' : '▾'}',
+                    style: AppText.button.copyWith(fontWeight: FontWeight.w600),
+                  ),
                 ),
               ),
             ),
