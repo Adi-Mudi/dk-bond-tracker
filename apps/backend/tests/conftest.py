@@ -53,6 +53,12 @@ def no_market_days(monkeypatch):
     monkeypatch.setattr(Market, "start", lambda market: None)
 
 
+@pytest.fixture(autouse=True)
+def no_later_loading(monkeypatch):
+    """The checks of a body are loaded by the test that needs them, not by a clock that ends in the next test."""
+    monkeypatch.setattr("backend.src.shared.http.load_later", lambda: None)
+
+
 @pytest.fixture
 def measured(request):
     """Takes a line with a number for the end of the test log, where a passing test is silent."""

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-242 Edit a fetched value |
-| Spec version | 0.18.0 |
+| Spec version | 0.19.0 |
 | Status | In review |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | eaa9a753576c20548bce9a6d0ef7bd834fa25727d873469c62112244ef379114 |
+| Content hash | 2e7fdcf2ab5cfee6ff0a09f68bd2652285925f57d9bb8acde3462188926cfec4 |
 
 ## 1. Goal and non-goals
 
@@ -145,6 +145,7 @@ The rows of XC-14. Row 1, 6 and 9 are those of FEAT-240 XC-15: 110 percent of pr
 | FEAT-242.XC-27 | NFR-CAP-001, NFR-CAP-002, the engine with the full data set (test plan 9.1, 9.16) | Given 500 bonds, 10,000 payments, 1,000 alerts and 5,000 cached bonds, all invented, in a network without a way out, when every operation of the pages runs 20 times and then 9 reads a second and a write every 2 seconds run for 60 seconds beside a Sync, then (1) each operation stays within its limit (reads 200 ms at p95 and 500 ms at p99, writes 300 ms and 800 ms), (2) the engine takes at most 150 MB and starts within 3.5 seconds, and (3) nothing is refused, locked or damaged. |
 | FEAT-242.XC-28 | NFR-MNT-001, the strength of the engine tests (test plan 8.5) | Given the rules of every feature, when mutmut plants one small change after another in them, then (1) the tests notice at least 70 % of the changes, (2) the code of the app itself is not touched, and (3) the script fails under that share. |
 | FEAT-242.XC-29 | NFR-PERF-001, NFR-CAP-001, the list without work it never shows | Given watched bonds of every kind, when the list is asked, then (1) every bond in it is the same, byte for byte, as in its Details, (2) a bond without a rating and without a fact of a website keeps its past, and (3) every write of trades shows in the next list. |
+| FEAT-242.XC-30 | NFR-PERF-004, SEC-16, the first list without the large library | Given the rules made from the contract, when a flat request arrives (every question, and the order of the list), then (1) it is refused or let through exactly as by the library, with the same words, (2) the library is not loaded for it, (3) a rule that the small check does not know goes to the library, and (4) the library is loaded 2 seconds after the first list; when that fails, the log says so and no body passes unchecked. |
 
 ### Criteria that do not apply
 
@@ -528,6 +529,12 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-242.TC-133 | XC-29 | boundary | every payment cycle, days 1 to 31, 70 end months | 1. count the payments. | the same number as with a loop over the months | unit | feature, regression · automated | critical |
 | FEAT-242.TC-134 | XC-29 | positive | 30 trading days in memory | 1. do each of the four writes of trades. 2. ask again. | the answer of an engine that kept nothing; no other place in the code writes trades | integration | feature, regression · automated | critical |
 | FEAT-242.TC-135 | XC-29 | negative | a reader that began before a write | 1. write a trading day. 2. let the old reader ask. 3. ask again. | the old reader gets the old days, the next one the new days; the trades are read once | integration | feature, regression · automated | critical |
+| FEAT-242.TC-136 | XC-30 | positive | every flat request of the contract with right and wrong values | 1. check each by the small check and by the library. | the same places and rules each time | unit | feature, regression · automated | critical |
+| FEAT-242.TC-137 | XC-30 | negative | the small check without one of its seven rules | 1. compare again. | a difference is found for each rule | unit | feature, regression · automated | critical |
+| FEAT-242.TC-138 | XC-30 | boundary | a question with a rule that the small check does not know | 1. ask with a wrong value. | the library refuses it | unit | feature, regression · automated | critical |
+| FEAT-242.TC-139 | XC-30 | positive | a fresh engine | 1. ask health, Sync, list, alerts and months. 2. change the order. | the library is not loaded, wrong values are refused | integration | feature, regression · automated | critical |
+| FEAT-242.TC-140 | XC-30 | positive | a fresh engine | 1. ask the Sync state. 2. ask the list three times. | the loading begins once, after the first list, and the log tells its time | integration | feature, regression · automated | critical |
+| FEAT-242.TC-141 | XC-30 | negative | a library that cannot be loaded | 1. ask the list. 2. save a wrong bond. 3. repair it and save again. | the log tells the failure, the first Save is 500, the second 400 | integration | feature, regression · automated | critical |
 
 ### Coverage per criterion
 
@@ -570,6 +577,7 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | XC-27 | TC-113 | TC-114 | TC-114 (exactly at the limit and just over it) |
 | XC-28 | TC-115, TC-124 | TC-116, TC-120 | TC-117, TC-118, TC-119, TC-121, TC-122, TC-123, TC-125, TC-126, TC-127, TC-128 |
 | XC-29 | TC-131, TC-134 | TC-135 | TC-132, TC-133 |
+| XC-30 | TC-136, TC-139, TC-140 | TC-137, TC-141 | TC-138 |
 
 Known coverage gaps: none — every criterion has at least one case.
 
@@ -1011,6 +1019,7 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
   24. 0.17.0 · 2026-12-29 · one criterion (XC-28) and 14 test cases (TC-115 to TC-128) more: the share of planted changes that the engine tests notice, and the edges of the rules that no quick test looked at.
   25. 0.17.1 · 2026-12-29 · XC-25 has an outcome (5) and two test cases (TC-129, TC-130) more, after audit E69: each operation gives its success at least once, and a renamed operation is found.
   26. 0.18.0 · 2026-12-29 · one criterion (XC-29) and five test cases (TC-131 to TC-135) more: the list no longer works out the rating story, which it never shows.
+  27. 0.19.0 · 2026-12-29 · one criterion (XC-30) and six test cases (TC-136 to TC-141) more: the first list comes without the library that checks the requests.
 
 ### Old and new numbers
 
