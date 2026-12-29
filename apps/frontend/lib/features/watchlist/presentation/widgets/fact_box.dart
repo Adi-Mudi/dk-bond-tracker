@@ -19,6 +19,7 @@ class FactBox extends StatelessWidget {
     this.hidden = false,
     this.hint,
     this.needed = false,
+    this.look,
     this.onEdit,
     super.key,
   });
@@ -44,6 +45,9 @@ class FactBox extends StatelessWidget {
   /// What to do, in a box that is still empty.
   final String? hint;
 
+  /// How the value looks where no sign or colour of a message counts.
+  final TextStyle? look;
+
   /// Save found the box empty.
   final bool needed;
 
@@ -64,6 +68,7 @@ class FactBox extends StatelessWidget {
       alarm: alarm,
       hidden: hidden,
       hint: hint,
+      look: look,
     );
     final content = tag == null
         ? shown
@@ -176,10 +181,12 @@ class FactValue extends StatelessWidget {
     this.alarm = false,
     this.hidden = false,
     this.hint,
+    this.look,
     super.key,
   });
 
   final String? hint;
+  final TextStyle? look;
   final bool fetched;
   final String? value;
   final BoxMark? mark;
@@ -208,7 +215,7 @@ class FactValue extends StatelessWidget {
           value!,
           style: alarm
               ? AppText.button.copyWith(color: AppColor.error)
-              : AppText.help,
+              : AppText.help.merge(look),
         )
       : !mark!.hasSign
       ? CopyText(

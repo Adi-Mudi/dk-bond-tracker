@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Features | FEAT-011 Duplicate-ISIN error banner · FEAT-021 Source Note + Save + chips · FEAT-243 Wait before Save · FEAT-046 Back/Cancel with entry preservation |
-| Spec version | 0.2.1 · 2026-12-28 · Draft, PROVISIONAL (final signature at step 6.2) |
+| Spec version | 0.2.2 · 2026-12-29 · Draft, PROVISIONAL (final signature at step 6.2) |
 | Order | the Developer, 2026-12-27: "All the design is good . lock And complete the watch list." (FE-D-34). One short spec for each feature group |
-| Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.7.html` (FE-D-35, FE-D-43, FE-D-44) counts first, for the cards `watchlist_form_cards.html` (FE-D-40); then `watchlist_page_full.html`, `watchlist_add_form_full.html` |
+| Design | `design/frontend/stitch/confirmed/watchlist/watchlist_final_design_v2.7.html` (FE-D-35, FE-D-43, FE-D-44) counts first, for the company names `company_name_colour_blue.html` (FE-D-52), for the cards `watchlist_form_cards.html` (FE-D-40); then `watchlist_page_full.html`, `watchlist_add_form_full.html` |
 | Contract | `createBond`, `updateBond`, `lookupIsin` — `contracts/openapi.yaml` |
 | Requirements | WL-C13, WL-C14, WL-C38, WL-H6, WL-X5 · DBC-01, DBC-03, DBC-22, DBC-24, DBC-39, DBC-50, DBC-51 |
 | Drafted by | AI (Claude, helper Builder 2) |
@@ -32,7 +32,7 @@ The owner saves a bond with one tap. The app refuses what the company rule forbi
 | FEAT-011.AC-4 | Given a bond of the company is bought and not finished, when any bond of it is saved, then it is refused. |
 | FEAT-011.AC-5 | Given the maturity date that counts is before today in India, when Save is tapped, then the bond is refused with that day; on the last day it is saved. |
 | FEAT-011.AC-6 | Given several reasons hold, when Save is tapped, then one is named, in the order of the rules above. |
-| FEAT-011.AC-7 | Given the engine refused, when the form shows it, then a red box above Save names the reason and what to do, it stays when only the cursor moves, and it goes when a value of it changes. |
+| FEAT-011.AC-7 | Given the engine refused, when the form shows it, then a red box above Save names the reason and what to do, it stays when only the cursor moves, and it goes when a value of it changes. The company name in it has its own look (FE-D-52, FEAT-242.XC-24). |
 | FEAT-011.AC-8 | Given a website gave a company the name of another watched company, so that it was left out, when Save comes after the raw answers of that day are deleted, then the refusal is the same as on the day of the Fetch. The left-out name stands in the change history of the bond, never as the name of the company, and goes with the bond. |
 | FEAT-011.AC-9 | Given a saved bond whose company name no website gave, when "Save changes" gives it an own name of a company with another active bond, then it is refused like at Save (watched or bought) and nothing is written. A name that a website gave decides alone; the same bond at another broker is no clash; a pair that was there before the change never blocks it. A name that was left out (AC-8) counts beside the typed one, here and at Save: it never opens the name of a third company. |
 | FEAT-011.AC-10 | Given an active bond whose company name was typed and that no website named, when a Sync or a Fetch brings the same name for a bond of another company, then that name is left out as in AC-8: both bonds stay as they are, nothing else of the answer is lost and the run does not fail. "Ltd", "Limited", "Private" and capitals do not count, the issuer never changes the rule, the same bond at two brokers gets its name, and the order of two Syncs changes nothing. |
