@@ -1,8 +1,14 @@
+"""Every request against the rules of the contract (operations.json, made from it by gen_request_checks.py).
+
+The rules are checked here, because the library takes more than a second to load on a phone (NFR-PERF-004). It is the
+judge in the tests, and the way out: a request with a kind of rule that is not known here goes to it by itself."""
+
 import json
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from functools import cache, lru_cache
 from pathlib import Path
+from types import NoneType
 from typing import TYPE_CHECKING, Any
 
 from backend.src.shared.errors import ValidationFailed
@@ -12,6 +18,48 @@ if TYPE_CHECKING:
 
 FILE = Path(__file__).with_name("operations.json")
 MAX_ERRORS = 50
+Rules = Mapping[str, Any]
+Broken = tuple[str, str]  # the place in the request, and the name of the rule
+TYPES: Mapping[object, type | tuple[type, ...]] = {
+    "string": str,
+    "integer": int,
+    "number": (int, float),
+    "object": dict,
+    "null": NoneType,
+}
+
+
+def is_type(value: object, kind: object) -> bool:
+    if isinstance(value, bool) or kind == "boolean":
+        return isinstance(value, bool) and kind == "boolean"
+    if kind == "integer" and isinstance(value, float):  # 5.0 is a whole number too
+        return value.is_integer()
+    return isinstance(value, TYPES[kind])
+
+
+def kinds_of(rules: Rules) -> Sequence[object]:
+    kinds = rules.get("type", ())
+    return (kinds,) if isinstance(kinds, str) else kinds
+
+
+# Whether a value breaks the rule of this name. A rule for texts says nothing about a number, and the other way round.
+BREAKS: Mapping[str, Callable[[Rules, Any], bool]] = {
+    "additionalProperties": lambda rules, value: (
+        isinstance(value, dict) and not value.keys() <= rules.get("properties", {}).keys()
+    ),
+    "const": lambda rules, value: value != rules["const"],
+    "enum": lambda rules, value: value not in rules["enum"],
+    "maxLength": lambda rules, value: isinstance(value, str) and len(value) > rules["maxLength"],
+    "maximum": lambda rules, value: is_type(value, "number") and value > rules["maximum"],
+    "minLength": lambda rules, value: isinstance(value, str) and len(value) < rules["minLength"],
+    "minProperties": lambda rules, value: isinstance(value, dict) and len(value) < rules["minProperties"],
+    "minimum": lambda rules, value: is_type(value, "number") and value < rules["minimum"],
+    "oneOf": lambda rules, value: sum(not any(broken_here(one, value)) for one in rules["oneOf"]) != 1,
+    "pattern": lambda rules, value: isinstance(value, str) and not re.search(rules["pattern"], value),
+    "type": lambda rules, value: not any(is_type(value, kind) for kind in kinds_of(rules)),
+}
+NO_RULE = {"default", "format", "writeOnly"}  # the library does not refuse for these either
+KNOWN = BREAKS.keys() | NO_RULE | {"properties", "required"}
 
 
 @lru_cache(maxsize=1)
@@ -31,16 +79,53 @@ def checker(operation: str, part: str) -> "OAS31Validator | None":
 
 
 def check(operation: str, part: str, value: object) -> None:
-    validator = checker(operation, part)
-    if validator is None:
-        return
     lead = "" if part == "body" else f"{part}:"
-    errors = []
-    for error in validator.iter_errors(value):
-        place = "".join(f"/{step}" for step in error.absolute_path)
-        errors.append((f"{lead}{place or '/'}", f"does not meet the rule: {error.validator}"))
+    errors = [
+        (f"{lead}{place or '/'}", f"does not meet the rule: {rule}") for place, rule in broken(operation, part, value)
+    ]
     if errors:
         raise ValidationFailed(errors=sorted(errors)[:MAX_ERRORS])
+
+
+def broken(operation: str, part: str, value: object) -> Iterable[Broken]:
+    rules = operations().get(operation, {}).get(part, {})
+    return broken_here(rules, value) if is_known(rules) else broken_by_library(operation, part, value)
+
+
+def broken_by_library(operation: str, part: str, value: object) -> list[Broken]:
+    validator = checker(operation, part)
+    if validator is None:
+        return []
+    return [
+        ("".join(f"/{step}" for step in error.absolute_path), str(error.validator))
+        for error in validator.iter_errors(value)
+    ]
+
+
+def is_known(rules: object) -> bool:
+    """Whether every rule, also of the values inside, is of a kind that is checked here."""
+    return (
+        isinstance(rules, dict)
+        and rules.keys() <= KNOWN
+        and rules.get("additionalProperties", False) is False
+        and all(kind == "boolean" or kind in TYPES for kind in kinds_of(rules))
+        and all(isinstance(word, str | None) for word in (rules.get("const"), *rules.get("enum", ())))
+        and all(is_known(one) for one in (*rules.get("properties", {}).values(), *rules.get("oneOf", ())))
+    )
+
+
+def broken_here(rules: Rules, value: object, place: str = "") -> Iterator[Broken]:
+    """In the order of the library, which is the order of the rules."""
+    for rule, wanted in rules.items():
+        if rule in BREAKS:
+            if BREAKS[rule](rules, value):
+                yield place, rule
+        elif isinstance(value, dict) and rule == "required":
+            yield from ((place, rule) for name in wanted if name not in value)
+        elif isinstance(value, dict) and rule == "properties":
+            for name, inner in wanted.items():
+                if name in value:
+                    yield from broken_here(inner, value[name], f"{place}/{name}")
 
 
 def check_body(operation: str, body: object) -> None:

@@ -14,7 +14,8 @@ Every layer calls this file, never a single guard: the AI tool adapters (.claude
            --root DIR          the repository to read (default: the current one)
 
 An event is {"kind": "command" | "write" | "read" | "change", ...}. Exit 0 = pass, 1 = block; a crash blocks too.
-Guards read only what is given and the repository files; they change nothing and call no network and no model.
+Guards read only what is given and the repository files; they change nothing and call no model. No network either,
+but for one question: before a branch is deleted, G-005 asks GitHub which commits it holds now.
 """
 
 from __future__ import annotations

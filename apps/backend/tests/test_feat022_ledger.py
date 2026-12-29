@@ -295,11 +295,13 @@ def test_FEAT022_AC2_TC12_the_queries_of_the_list_with_1_100_and_500_bonds(engin
     for before, size in ((0, 1), (1, 100), (100, 500)):
         for number in range(before, size):
             add(number)
+        engine.start()  # nothing is in memory
         with monkeypatch.context() as patched:
             patched.setattr(Database, "connect", counted)
             found = [read_list() for _ in range(5)]
         assert {row[0] for row in found} == {size}
         queries[size] = found[0][1]
+        assert {row[1] for row in found[1:]} == {QUERIES - 1}, "the trades are in memory now"
         best = min(row[2] for row in found)
         measured(f"getBonds, watched bonds {size}: {queries[size]} queries, {best:.1f} ms, the best of 5")
     assert queries == {1: QUERIES, 100: QUERIES, 500: QUERIES}
