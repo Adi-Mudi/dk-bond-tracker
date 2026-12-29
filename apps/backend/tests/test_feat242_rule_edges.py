@@ -114,11 +114,15 @@ def test_FEAT242_XC28_TC124_the_reason_why_a_bond_is_refused(active, reason):
 
 @pytest.mark.parametrize(("days", "status"), [(-1, "Matured"), (0, "Maturing"), (None, "On-going")])
 def test_FEAT242_XC28_TC125_the_status_on_the_last_days(days, status):
-    assert rules.status_of(None, days) == status
+    assert rules.status_of(days, in_danger=False) == status
+
+
+def test_FEAT242_XC28_TC125_a_bond_in_danger_says_so_until_it_ended():
+    assert [rules.status_of(days, in_danger=True) for days in (-1, 0, None)] == ["Matured", "Danger", "Danger"]
 
 
 def test_FEAT242_XC28_TC125_maturing_starts_on_its_first_day():
-    found = [rules.status_of(None, rules.SOON_DAYS + more) for more in (0, 1)]
+    found = [rules.status_of(rules.SOON_DAYS + more, in_danger=False) for more in (0, 1)]
     assert found == ["Maturing", "On-going"]
 
 

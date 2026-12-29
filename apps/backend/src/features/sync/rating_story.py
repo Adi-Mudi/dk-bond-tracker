@@ -4,7 +4,7 @@ Worked out at every read from the stored sentences, never stored (FEAT-240 §11,
 
 import datetime as dt
 import re
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from backend.src.features.sync import evidence
@@ -52,15 +52,22 @@ class OneAgency:
         return self.who[0] or UNNAMED, self.who[1] if len(self.who) == 2 else None
 
 
+Named = list[tuple[OneAgency, Sentence]]
+
+
+@dataclass(frozen=True)
+class Fall:
+    """`low` is the last step down, or None when the rating only stands below the first one."""
+
+    word: Word
+    low: Lowering | None = None
+
+
 def tell(rows: Sequence[Sentence], start_on: dt.date | None, today: dt.date) -> RatingStory:
-    if not any(one.rating.grade for one in rows if one.kind != "ended"):
+    if not has_grade(rows):
         return RatingStory()
-    agencies = by_agency(rows, start_on)
-    named = [(one, row) for one in agencies if one.valid for row in evidence.of_agency(one.who, one.valid, today)]
-    listed = at_most(sorted(named, key=lambda pair: place(pair[1])), evidence.shown(rows, today))
+    named, listed, past = agencies_of(rows, start_on, today)
     valid = list(dict.fromkeys(one for one, _ in listed))
-    others = [one for one in agencies if not one.valid]
-    past = [*valid, *sorted(others, key=lambda one: min(map(place, one.rows)))][:MOST_AGENCIES]
     told = [(one, read_moves(one.rows)) for one in past]
     found = [signal for one, moves in told if (signal := signal_of(one, moves))]
     new = {weakness(row.rating.grade) for _, row in named if evidence.is_new(row, today)}
@@ -77,21 +84,56 @@ def tell(rows: Sequence[Sentence], start_on: dt.date | None, today: dt.date) -> 
     )
 
 
+def in_danger(rows: Sequence[Sentence], today: dt.date) -> bool:
+    """Whether the story of these ratings has a fall, without writing the story: the list asks it for every bond.
+
+    Up to 20 sentences never name more than 20 agencies, so each agency counts and none has to be chosen."""
+    if not has_grade(rows):
+        return False
+    if len(rows) > MOST_AGENCIES:
+        every: Iterable[Sequence[Sentence]] = [one.rows for one in agencies_of(rows, None, today)[2]]
+    else:
+        every = rows_by_agency(rows).values()
+    return any(fall_of(own, read_moves(own)) for own in every)
+
+
+def has_grade(rows: Sequence[Sentence]) -> bool:
+    return any(one.rating.grade for one in rows if one.kind != "ended")
+
+
+def agencies_of(
+    rows: Sequence[Sentence], start_on: dt.date | None, today: dt.date
+) -> tuple[Named, Named, list[OneAgency]]:
+    """Every rating by its agency, those that the form lists, and the at most 20 agencies whose past is told."""
+    agencies = by_agency(rows, start_on)
+    named = [(one, row) for one in agencies if one.valid for row in evidence.of_agency(one.who, one.valid, today)]
+    listed = at_most(sorted(named, key=lambda pair: place(pair[1])), evidence.shown(rows, today))
+    valid = dict.fromkeys(one for one, _ in listed)
+    others = [one for one in agencies if not one.valid]
+    past = [*valid, *sorted(others, key=lambda one: min(map(place, one.rows)))][:MOST_AGENCIES]
+    return named, listed, past
+
+
 def by_agency(rows: Sequence[Sentence], start_on: dt.date | None) -> list[OneAgency]:
-    """An old app's rating without an agency goes as soon as a website names one."""
     rated = [one for one in rows if one.kind == "valid" and one.rating.grade]
-    from_web = any(one.source for one in rated)
+    return [
+        OneAgency(who, tuple(own), tuple(evidence.present(who, rows, rated)), start_on)
+        for who, own in rows_by_agency(rows).items()
+    ]
+
+
+def rows_by_agency(rows: Sequence[Sentence]) -> dict[Agency, list[Sentence]]:
+    """An old app's rating without an agency goes as soon as a website names one."""
+    from_web = any(one.source for one in rows if one.kind == "valid" and one.rating.grade)
     found: dict[Agency, list[Sentence]] = {}
     for one in rows:
         who = evidence.agency_of(one)
         if one.source or who[0] != UNNAMED or not from_web:
             found.setdefault(who, []).append(one)
-    return [
-        OneAgency(who, tuple(own), tuple(evidence.present(who, rows, rated)), start_on) for who, own in found.items()
-    ]
+    return found
 
 
-def at_most(listed: list[tuple[OneAgency, Sentence]], shown: Sequence[Sentence]) -> list[tuple[OneAgency, Sentence]]:
+def at_most(listed: Named, shown: Sequence[Sentence]) -> Named:
     """Of more than 20 ratings the strongest are left out, never the one of the form."""
     others = [row for _, row in listed if row not in shown[:1]]
     strongest = sorted(others, key=lambda row: weakness(row.rating.grade))[: max(0, len(listed) - MOST_AGENCIES)]
@@ -132,20 +174,28 @@ def order_of_signals(one: Signal) -> tuple[bool, int, int, int, str, str]:
     return one.on is None, -(one.on.toordinal() if one.on else 0), -grade, -step, one.agency, one.name or ""
 
 
-def signal_of(one: OneAgency, moves: Moves) -> Signal | None:
-    """Question (2), the last change went down; then question (1), below the first one; then a sure raise."""
+def fall_of(rows: Sequence[Sentence], moves: Moves) -> Fall | None:
+    """The one decision for Danger (DBC-29): question (2), the last change went down; then question (1), below the first one."""
     if not moves.said:
         return None
     low = max(moves.lowered, key=newest_low, default=None)
     if low and not any(ends(up, low, moves.web) for up in moves.raised):
-        return signal(one, moves, "lowered", low)
+        return Fall("lowered", low)
+    return Fall("belowFirst") if rating_of_today(rows, moves).grade > first_of(moves).grade else None
+
+
+def signal_of(one: OneAgency, moves: Moves) -> Signal | None:
+    """A fall first, then a sure raise."""
+    fall = fall_of(one.rows, moves)
+    if fall and fall.low:
+        return signal(one, moves, fall.word, fall.low)
     up = max(
         (up for up in moves.raised if up.step and not (up.site and doubtful(up, moves.web))),
         key=lambda up: (up.day, -up.to.grade[0], -up.to.grade[1]),
         default=None,
     )
-    if rating_of_today(one, moves).grade > first_of(moves).grade:
-        return signal(one, moves, "belowFirst", up)
+    if fall:
+        return signal(one, moves, fall.word, up)
     if up and one.valid and is_sure(up, moves):
         return signal(one, moves, "raised", up)
     return None
@@ -170,9 +220,9 @@ def newest_low(one: Lowering) -> tuple[dt.date, tuple[int, int], bool, bool, int
     return one.day, one.to.grade, one.before is not None, one.own_line, -grade, -step
 
 
-def rating_of_today(one: OneAgency, moves: Moves) -> Said:
+def rating_of_today(rows: Sequence[Sentence], moves: Moves) -> Said:
     last: dict[str, int] = {}
-    for row in one.rows:
+    for row in rows:
         last[row.source or ""] = max(last.get(row.source or "", 0), row.last_seen)
     valid = [said for said in moves.said if said.kind == "valid"]
     now = [said for said in valid if said.site and said.last == last[said.site]] or valid or moves.said

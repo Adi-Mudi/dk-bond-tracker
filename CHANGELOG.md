@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.2.1] - 2026-12-29 — 3.2.1+feat-242-the-record-names
+
+### Changed
+
+- build: FEAT-242 the record names the new reading of the list (473f1be9)
+- watchlist: FEAT-022 the list asks only if a bond is in Danger (3c5f1c1b)
+- watchlist: FEAT-022 only the sent bonds are worked out in full (aee75d0a)
+
 ## [3.2.0] - 2026-12-29 — 3.2.0+feat-242-company-names
 
 ### Added

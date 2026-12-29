@@ -1,5 +1,5 @@
 import datetime as dt
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from decimal import Decimal
 from typing import Any
 
@@ -26,9 +26,9 @@ FETCHED = {
 }
 
 
-def page_body(page: Page) -> dict[str, Any]:
+def page_body(page: Page, rows: Sequence[Watched]) -> dict[str, Any]:
     return {
-        "items": [bond_body(one) for one in page.rows],
+        "items": [bond_body(one) for one in rows],
         "nextCursor": page.cursor,
         "sort": page.sort,
         "counts": {
@@ -47,7 +47,7 @@ def page_body(page: Page) -> dict[str, Any]:
 def bond_body(one: Watched) -> dict[str, Any]:
     """A watched entry in the shape of every bond; what only a holding has is null."""
     entry, values = one.entry, one.entry.values
-    company, ending = shown_company(one), entry.maturity_on
+    company, ending = shown_company(entry), entry.maturity_on
     secured = values["is_secured"]
     return {
         "id": entry.row,

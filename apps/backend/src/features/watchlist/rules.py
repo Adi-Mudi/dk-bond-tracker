@@ -6,7 +6,6 @@ from dataclasses import dataclass, replace
 from typing import Literal
 
 from backend.src.features.sync.grades import weakness
-from backend.src.features.sync.lowerings import lowered
 from backend.src.features.sync.payouts import SOON_DAYS
 from backend.src.features.sync.rules import BondFacts
 from backend.src.features.watchlist.own_values import OwnRating
@@ -63,11 +62,11 @@ def rated(grade: str, agency: str | None, name: str | None = None) -> Risk:
     return Risk(level_of(grade), grade, agency, name)
 
 
-def status_of(website: BondFacts | None, days: int | None) -> Status:
+def status_of(days: int | None, *, in_danger: bool) -> Status:
     """A bond that ended says so, whatever its rating did before."""
     if days is not None and days < 0:
         return "Matured"
-    if website and lowered(website.story):
+    if in_danger:
         return "Danger"
     return "Maturing" if days is not None and days <= SOON_DAYS else "On-going"
 
