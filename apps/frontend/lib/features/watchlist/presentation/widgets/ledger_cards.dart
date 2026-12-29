@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/app_card.dart';
+import 'package:app/core/widgets/company_name.dart';
 import 'package:app/core/widgets/isin_tag.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
@@ -117,8 +118,9 @@ class AlertCard extends StatelessWidget {
                   ),
                 ],
               ),
-              for (final line in [?alert.company, ...rows])
-                Text(line, style: AppText.caption),
+              if (alert.company case final name?)
+                CompanyName(name, style: AppText.caption),
+              for (final line in rows) Text(line, style: AppText.caption),
             ],
           ),
         ),
@@ -245,12 +247,15 @@ class CompanyCard extends StatelessWidget {
                   spacing: AppSpace.s,
                   children: [
                     Expanded(
-                      child: Text(
-                        worst.company ?? words.companyMissing,
-                        style: AppText.button.copyWith(
-                          fontWeight: FontWeight.w600,
+                      child: switch (worst.company) {
+                        final name? => CompanyName(name, style: AppText.button),
+                        null => Text(
+                          words.companyMissing,
+                          style: AppText.button.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
+                      },
                     ),
                     if (bonds.any((bond) => bond.hasNews))
                       TierTag(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/widgets/company_name.dart';
 import 'package:app/core/widgets/isin_tag.dart';
 import 'package:app/features/watchlist/domain/usecases/isin.dart';
 import 'package:app/features/watchlist/presentation/widgets/rating_words.dart';
@@ -30,14 +31,17 @@ class MessageBox extends StatelessWidget {
     super.key,
   });
 
-  /// A title and rows of plain text.
+  /// A title and rows of plain text; [company] is the name in one of them.
   MessageBox.rows({
     required this.tone,
     required this.title,
     List<String> rows = const [],
+    String? company,
     super.key,
   }) : said = [title, ...rows].join('. '),
-       child = rows.isEmpty ? null : _Rows(rows, color: tone.color);
+       child = rows.isEmpty
+           ? null
+           : _Rows(rows, color: tone.color, company: company);
 
   final MessageTone tone;
   final String title;
@@ -97,10 +101,11 @@ class MessageBox extends StatelessWidget {
 }
 
 class _Rows extends StatelessWidget {
-  const _Rows(this.rows, {required this.color});
+  const _Rows(this.rows, {required this.color, this.company});
 
   final List<String> rows;
   final Color color;
+  final String? company;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -112,6 +117,12 @@ class _Rows extends StatelessWidget {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: IsinTag(row),
+          )
+        else if (company case final name? when row.contains(name))
+          CompanyText(
+            row,
+            name: name,
+            style: AppText.help.copyWith(color: color),
           )
         else
           IsinText(row, style: AppText.help.copyWith(color: color)),

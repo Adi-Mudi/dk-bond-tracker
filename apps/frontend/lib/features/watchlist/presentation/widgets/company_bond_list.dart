@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/formats.dart';
+import 'package:app/core/widgets/company_name.dart';
 import 'package:app/core/widgets/isin_tag.dart';
 import 'package:app/core/widgets/sheet_header.dart';
 import 'package:app/features/watchlist/domain/entities/company_bonds.dart';
@@ -73,6 +74,14 @@ class _AllBonds extends StatelessWidget {
   final String company;
   final List<CompanyBond> bonds;
 
+  Widget _title(AppLocalizations words) {
+    final title = words.companyBonds(company, bonds.length);
+    return SheetHeader(
+      title,
+      child: CompanyText(title, name: company, style: AppText.button),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => DraggableScrollableSheet(
     expand: false,
@@ -81,9 +90,7 @@ class _AllBonds extends StatelessWidget {
     builder: (context, scroll) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SheetHeader(
-          AppLocalizations.of(context).companyBonds(company, bonds.length),
-        ),
+        _title(AppLocalizations.of(context)),
         Expanded(
           child: ListView.builder(
             controller: scroll,

@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "1.6.0+watchlist-page",
+ "version": "1.7.0+company-name-colour",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -39,10 +39,10 @@
  },
  "totals": {
   "areas": 11,
-  "requirements": 307,
-  "acceptance_criteria": 462,
-  "test_cases": 307,
-  "bindings": 307,
+  "requirements": 308,
+  "acceptance_criteria": 464,
+  "test_cases": 308,
+  "bindings": 308,
   "prd_items": 19
  },
  "area_index": [
@@ -66,9 +66,10 @@
     "AF-X2",
     "AF-A12",
     "AF-A13",
-    "AF-A14"
+    "AF-A14",
+    "AF-A15"
    ],
-   "count": 16
+   "count": 17
   },
   {
    "area": "Watchlist",
@@ -8112,6 +8113,35 @@
    "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
   },
   {
+   "id": "AF-A15",
+   "text": "Every company name on every page SHALL have the look of the ISIN: the colour isin (#2A4A9C) with the weight 600 on the soft background isinSoft (#E7EDFB), from the one shared place of the app, alone and inside a sentence. Orange where the owner changed the name and blue where a website changed it SHALL stay. No page SHALL draw a company name in another way.",
+   "category": "shell",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "FE-D-52 (the Developer, 2026-12-29) · board design/frontend/stitch/confirmed/watchlist/company_name_colour_blue.html",
+   "rationale": "the owner finds the company at a glance, like the ISIN",
+   "rationale_status": "confirmed by the owner (FE-D-52)",
+   "verification_method": "test",
+   "changed": "2026-12-29",
+   "acceptance_criteria": [
+    {
+     "given": "any page that names a company",
+     "when": "it shows",
+     "then": "the name has the blue of the ISIN, its weight and its soft background; the words around it keep their look, and the contrast is at least 4.5:1"
+    },
+    {
+     "given": "a new page is built (Portfolio, Goals, Dashboard, Settings)",
+     "when": "the tests run",
+     "then": "they fail if a company name is drawn without the shared look"
+    }
+   ],
+   "drafted_by": "Claude",
+   "owner_check": "open: the decision is the Developer's; the words are Claude's and are checked against the source at the final signature (step 6.2)"
+  },
+  {
    "id": "ST-X7",
    "text": "COMING SOON: Settings SHALL offer a Text size option for this app only — Follow phone (default), 100 %, 130 %, 160 %, 200 % — with a live preview. Not in version 1; it needs its own screen design by the Developer first.",
    "category": "coming_soon",
@@ -10901,6 +10931,15 @@
    "status": "planned"
   },
   {
+   "id": "TC-AF-A15",
+   "title": "AF-A15 check",
+   "type": "ui",
+   "steps": "Given any page that names a company; when it shows.",
+   "expected": "the name has the blue of the ISIN, its weight and its soft background; the words around it keep their look, and the contrast is at least 4.5:1",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
    "id": "TC-ST-X7",
    "title": "ST-X7 check",
    "type": "uat",
@@ -12446,6 +12485,11 @@
    "covers": "full"
   },
   {
+   "requirement_id": "AF-A15",
+   "test_case_id": "TC-AF-A15",
+   "covers": "full"
+  },
+  {
    "requirement_id": "ST-X7",
    "test_case_id": "TC-ST-X7",
    "covers": "full"
@@ -12636,6 +12680,10 @@
   {
    "date": "2026-12-28",
    "note": "TalkBack retired by the Developer: the owner is the only user and does not use it. Retired: AF-A12. Changed: WL-C39 (no spoken words). Contrast, touch size and large letters stay."
+  },
+  {
+   "date": "2026-12-29",
+   "note": "FE-D-52, every company name in the blue of the ISIN. New: AF-A15."
   }
  ],
  "attribute_rules": {

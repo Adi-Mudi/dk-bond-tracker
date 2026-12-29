@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/formats.dart';
 import 'package:app/core/widgets/app_card.dart';
+import 'package:app/core/widgets/company_name.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/entities/own_values.dart';
 import 'package:app/features/watchlist/domain/usecases/bond_risk.dart';
@@ -193,6 +194,7 @@ class _Boxes extends StatelessWidget {
       alarm: alarm,
       fill: fill,
       own: own.has(fact) && !closed,
+      look: fact == Fact.company ? companyStyle : null,
       onEdit: editable ? () => _editor.edit(context, fact).ignore() : null,
     );
   }

@@ -4,6 +4,27 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.2.2] - 2026-12-29 — 3.2.2+feat-242-an-error-answer-names
+
+### Fixed
+
+- api: FEAT-242 an error answer names a correct address (a7d696b0)
+
+## [3.2.1] - 2026-12-29 — 3.2.1+feat-242-the-record-names
+
+### Changed
+
+- build: FEAT-242 the record names the new reading of the list (473f1be9)
+- watchlist: FEAT-022 the list asks only if a bond is in Danger (3c5f1c1b)
+- watchlist: FEAT-022 only the sent bonds are worked out in full (aee75d0a)
+
+## [3.2.0] - 2026-12-29 — 3.2.0+feat-242-company-names
+
+### Added
+
+- watchlist: FEAT-242 company names in the blue of the ISIN (23187c81)
+- watchlist: FEAT-242 one own colour for every company name (99e51dbe)
+
 ## [3.1.1] - 2026-12-29 — 3.1.1+feat-022-the-moments-stand-beside
 
 ### Changed

@@ -3,6 +3,13 @@ allprojects {
         google()
         mavenCentral()
     }
+    // Flutter's own files are only on Flutter's server. Without this rule every build asks Google and Maven Central for
+    // them first, and a "too many requests" there stops the build. It holds for the sources that plugins add too.
+    repositories.withType<MavenArtifactRepository>().configureEach {
+        if (!"$url".startsWith("https://storage.googleapis.com/download.flutter.io")) {
+            content { excludeGroup("io.flutter") }
+        }
+    }
 }
 
 val newBuildDir: Directory =

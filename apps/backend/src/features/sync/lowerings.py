@@ -1,7 +1,6 @@
 """The alerts about lowered ratings: one for each lowering that counts, closed when a later rating ends it (FEAT-006)."""
 
 import datetime as dt
-from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from backend.src.features.sync import repository
@@ -47,8 +46,3 @@ def is_same(known: Lowered, one: Signal) -> bool:
     if (known.agency, one_name(known.name), known.to) != (one.agency, one.name, one.to):
         return False
     return known.on is None or one.on is None or abs(known.on - one.on) <= SAME
-
-
-def lowered(story: RatingStory) -> Sequence[Signal]:
-    """What makes a bond Danger: an agency lowered its rating, or rates the bond lower than at first (DBC-29)."""
-    return [one for one in story.signals if one.word in ("lowered", "belowFirst")]

@@ -2,6 +2,7 @@
 
 import json
 import re
+from urllib.parse import quote
 
 from flask import Flask, Response, g, request
 from werkzeug.exceptions import HTTPException, MethodNotAllowed
@@ -43,7 +44,7 @@ def problem(code: str, status: int, title: str, detail: str, errors: list[dict[s
         "correlationId": g.request_id,
     }
     if request.url_rule:  # the pattern, never the real address: that can hold an ISIN or what the owner typed
-        body["instance"] = re.sub("<(?:[^:>]+:)?([^>]+)>", r"{\1}", request.url_rule.rule)
+        body["instance"] = quote(re.sub("<(?:[^:>]+:)?([^>]+)>", r"{\1}", request.url_rule.rule))
     g.error_code = code
     if errors:
         body["errors"] = errors
