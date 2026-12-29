@@ -6,6 +6,7 @@ import 'package:app/core/widgets/app_frame.dart';
 import 'package:app/core/widgets/app_lock.dart';
 import 'package:app/core/widgets/start_page.dart';
 import 'package:app/main.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
