@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.2.7] - 2026-12-29 — 3.2.7+feat-242-name-the-pull-request
+
+### Changed
+
+- tests: FEAT-242 name the pull request of the phone repairs (073e8e93)
+- watchlist: FEAT-242 the speed of the list on the phone (adabbca3)
+- sync: FEAT-009 a late lookup tells if the computer paused (be7aaa8c)
+
 ## [3.2.6] - 2026-12-29 — 3.2.6+feat-242-the-start-file
 
 ### Changed
