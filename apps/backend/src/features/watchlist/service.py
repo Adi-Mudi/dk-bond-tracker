@@ -5,6 +5,7 @@ from typing import Any, Protocol
 
 from backend.src.features.sync import news, saved, storing
 from backend.src.features.sync.joining import Moments, Stored
+from backend.src.features.sync.kept import Kept
 from backend.src.features.sync.liquidity import Liquidity
 from backend.src.features.sync.market import Market
 from backend.src.features.sync.names import name_key
@@ -121,6 +122,8 @@ class WatchlistService:
         self._look_up = look_up
         self._rounds = rounds
         self._market = market
+        self._danger = Kept(saved.in_danger)
+        self._facts = Kept(saved.answer_for_list)
 
     def lookup_isin(self, isin: str) -> Lookup:
         found = self._ask(isin)
@@ -166,7 +169,9 @@ class WatchlistService:
         facts, broker = one.facts, one.entry.values["broker_name"]
         answer = facts.answer if facts and facts.fetched_at else None
         if answer:
-            answer = replace(answer, next_interest=saved.next_interest_with(answer, for_payouts(one.entry.own)))
+            answer = replace(
+                answer, next_interest=saved.next_interest_with(answer, for_payouts(one.entry.own), saved.today())
+            )
         fetched_at = facts.fetched_at if facts else None
         lookup = Lookup(
             one.entry.isin, answer, True, broker, fetched_at, one.entry.own, True, one.liquidity, one.payouts
@@ -240,12 +245,21 @@ class WatchlistService:
         """`choose` gets every watched entry, the number of holdings and the order the owner chose.
 
         Only the rows it takes are worked out in full, all from one moment."""
+        today = saved.today()
         with self._database.read() as conn:
             entries = repository.watched(conn)
             stored, told = self._stored(conn, entries)
-            listed = [listed_of(one, stored[one.isin], told[one.isin]) for one in entries]
+            listed = [
+                listed_of(one, told[one.isin], today, self._danger.of(one.isin, stored[one.isin][0].ratings, today))
+                for one in entries
+            ]
             page = choose(listed, repository.holdings(conn), repository.kept_sort(conn))
-            return page, self._in_full(conn, page.rows, stored, told, for_list=True)
+            shown = {one.entry.isin: stored[one.entry.isin] for one in page.rows}
+            facts = {
+                isin: saved.with_moments(self._facts.of(isin, rows, today), moments)
+                for isin, (rows, moments) in shown.items()
+            }
+            return page, self._in_full(conn, page.rows, facts, told, today)
 
     def _entry(self, conn: Connection, row: str) -> Entry:
         one = repository.entry(conn, row)
@@ -263,7 +277,9 @@ class WatchlistService:
 
     def _watched(self, conn: Connection, one: Entry) -> Watched:
         stored, told = self._stored(conn, [one])
-        return self._in_full(conn, [listed_of(one, stored[one.isin], told[one.isin])], stored, told)[0]
+        (rows, moments), today = stored[one.isin], saved.today()
+        listed = listed_of(one, told[one.isin], today, saved.in_danger(rows.ratings, today))
+        return self._in_full(conn, [listed], {one.isin: saved.worked_out(rows, moments)}, told, today)[0]
 
     def _stored(self, conn: Connection, entries: Sequence[Entry]) -> tuple[Mapping[str, Rows], Mapping[str, News]]:
         """Each table is asked once for all bonds, never once for each bond."""
@@ -274,15 +290,14 @@ class WatchlistService:
         self,
         conn: Connection,
         rows: Sequence[Listed],
-        stored: Mapping[str, Rows],
+        facts: Mapping[str, SavedFacts],
         told: Mapping[str, News],
-        *,
-        for_list: bool = False,
+        today: dt.date,
     ) -> list[Watched]:
-        names = [one.entry.isin for one in rows]
-        facts = {isin: saved.worked_out(*stored[isin], for_list=for_list) for isin in set(names)}
-        traded = self._market.of_bonds(conn, set(names))
-        return [worked_out(one, facts[isin], traded[isin], told[isin]) for one, isin in zip(rows, names, strict=True)]
+        traded = self._market.of_bonds(conn, facts.keys())
+        return [
+            worked_out(one, facts[one.entry.isin], traded[one.entry.isin], told[one.entry.isin], today) for one in rows
+        ]
 
     def _refuse_new_name(self, conn: Connection, old: Entry, own: Own) -> None:
         """A changed own name counts when no website gave one; who was of the company before the change stays (DBC-03)."""
@@ -302,15 +317,15 @@ class WatchlistService:
             raise refused(reason, bondId=one.entry, isin=one.isin, company=one.shown_name, broker=one.broker)
 
 
-def listed_of(one: Entry, stored: Rows, told: News) -> Listed:
-    ending, today = one.maturity_on, saved.today()
+def listed_of(one: Entry, told: News, today: dt.date, in_danger: bool) -> Listed:
+    ending = one.maturity_on
     days = rules.days_to(ending, today)
     left = time_left(ending, today) if ending and ending >= today else None
-    return Listed(one, rules.status_of(days, in_danger=saved.in_danger(stored[0])), days, left, told.fresh)
+    return Listed(one, rules.status_of(days, in_danger=in_danger), days, left, told.fresh)
 
 
-def worked_out(one: Listed, facts: SavedFacts, traded: Liquidity, told: News) -> Watched:
-    plan = saved.payouts(facts.answer, for_payouts(one.entry.own))
+def worked_out(one: Listed, facts: SavedFacts, traded: Liquidity, told: News, today: dt.date) -> Watched:
+    plan = saved.payouts(facts.answer, for_payouts(one.entry.own), today)
     return Watched(one.entry, facts, one.status, one.days, plan, traded, told)
 
 

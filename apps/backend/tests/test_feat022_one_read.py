@@ -202,13 +202,13 @@ def test_FEAT022_AC2_TC14_each_bond_of_the_list_is_the_one_of_its_details(hundre
 
 
 def test_FEAT022_AC2_TC49_only_the_bonds_that_are_sent_are_worked_out_in_full(hundred, monkeypatch):
-    full, work_out = [], saved.worked_out
+    full, whole = [], saved.with_moments
 
-    def noted(stored, moments, **more):
-        full.append(stored.facts.isin)
-        return work_out(stored, moments, **more)
+    def noted(answer, moments):
+        full.append(answer.facts.isin)
+        return whole(answer, moments)
 
-    monkeypatch.setattr(saved, "worked_out", noted)
+    monkeypatch.setattr(saved, "with_moments", noted)
     for asked in ({"limit": 10}, {"limit": 10, "sort": "company"}, {"q": "beta"}, {"q": "no bond has this name"}):
         full.clear()
         body = hundred.bonds(**asked).json
