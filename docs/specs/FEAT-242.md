@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | 9b2207a199134a503d81604c9f394f4284caf25f4877398bc18f0cb9fe260adc |
+| Content hash | a13985407620331060820c24c11e9724c0ade547b0cb6c351012b57d0538f146 |
 
 ## 1. Goal and non-goals
 
@@ -497,7 +497,7 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-242.TC-105 | XC-25 | positive | the engine with a bond and an alert | 1. `config/scripts/attack_scan.sh`. | no finding; every operation reached. On every pull request pytest checks only that the scan reaches every operation; the scan runs by command | integration | feature, regression · automated | scheduled |
 | FEAT-242.TC-106 | XC-25 | negative | an engine that puts the search of the bonds into the SQL | 1. `config/scripts/attack_scan.sh fault`. | the scan names SQL Injection at that address. On every pull request pytest checks only that a quote breaks this engine | integration | feature, regression · automated | scheduled |
 | FEAT-242.TC-107 | XC-26 | positive | the full data set | 1. `config/scripts/speed_test.sh`. | every number within its limit, no damaged row. On every pull request pytest checks only a small data set; the full one runs by command | integration | feature, regression · automated | scheduled |
-| FEAT-242.TC-108 | XC-26 | negative | an engine that is slow at one address and keeps 150 MB more | 1. `config/scripts/speed_test.sh fault`. | the test names both. On every pull request pytest checks only that a number over its limit is named | integration | feature, regression · automated | scheduled |
+| FEAT-242.TC-108 | XC-26 | negative | an engine that answers getAlerts 500 ms later and keeps 150 MB more | 1. `config/scripts/speed_test.sh fault`. | the test names both. On every pull request pytest checks only that a number over its limit is named | integration | feature, regression · automated | scheduled |
 
 ### Coverage per criterion
 
