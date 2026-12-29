@@ -4,13 +4,13 @@ ROOT = os.path.abspath(sys.argv[sys.argv.index("--root") + 1] if "--root" in sys
 STATUSES = {"pass", "partial", "pending", "n/a"}
 CLOSES = re.compile(r"^adapted: \S|\b(step \d+|(Engine|Front end|Full testing|Complete)( and (Engine|Front end|Full testing|Complete))? steps?|Stop [12]|FEAT-\d{3}|issue #?\d+)\b|(?<!\w)#\d+\b")
 NAMES = {
-    "build-order": "tools/checklists/06_implementation/06_build-order.json",
-    "contract-build": "tools/checklists/06_implementation/07_contract-build.json",
-    "db-build": "tools/checklists/06_implementation/08_db-build.json",
-    "be-build": "tools/checklists/06_implementation/09_be-build.json",
-    "fe-build": "tools/checklists/06_implementation/10_fe-build.json",
-    "contract-verification": "tools/checklists/06_implementation/12_contract-verification.json",
-    "build-gate": "tools/checklists/06_implementation/13_build-gate.json",
+    "build-order": "tools/workshop-kit/checklists/06_implementation/06_build-order.json",
+    "contract-build": "tools/workshop-kit/checklists/06_implementation/07_contract-build.json",
+    "db-build": "tools/workshop-kit/checklists/06_implementation/08_db-build.json",
+    "be-build": "tools/workshop-kit/checklists/06_implementation/09_be-build.json",
+    "fe-build": "tools/workshop-kit/checklists/06_implementation/10_fe-build.json",
+    "contract-verification": "tools/workshop-kit/checklists/06_implementation/12_contract-verification.json",
+    "build-gate": "tools/workshop-kit/checklists/06_implementation/13_build-gate.json",
 }
 
 # Finished before kit 2.5.788: these records stay as they were answered on kit 2.5.682. The number is the hash of their
