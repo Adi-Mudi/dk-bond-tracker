@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/app_text_field.dart';
+import 'package:app/core/widgets/company_name.dart';
 import 'package:app/core/widgets/isin_tag.dart';
 import 'package:app/features/watchlist/data/repositories/watchlist_store.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
@@ -112,12 +113,16 @@ class _RemoveWindowState extends ConsumerState<_RemoveWindow> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    bond.own.company ??
-                        bond.site.company ??
-                        words.companyMissing,
-                    style: AppText.messageStrong,
-                  ),
+                  switch (bond.own.company ?? bond.site.company) {
+                    final name? => CompanyName(
+                      name,
+                      style: AppText.messageStrong,
+                    ),
+                    null => Text(
+                      words.companyMissing,
+                      style: AppText.messageStrong,
+                    ),
+                  },
                   IsinTag(bond.isin),
                   Text(
                     bond.input.broker ?? words.noBroker,

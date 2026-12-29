@@ -475,6 +475,24 @@ void main() {
     ),
     (
       'form',
+      'form_company_watched',
+      (t) async {
+        await form(
+          t,
+          facts: rich,
+          list: FakeWatchlist()
+            ..outcomes = [
+              const CompanyWatched(
+                isin: 'INE062A08413',
+                company: 'State Bank of India',
+              ),
+            ],
+        );
+        await tapOn(t, save);
+      },
+    ),
+    (
+      'form',
       'form_agencies',
       (t) async {
         await form(t, facts: rich);

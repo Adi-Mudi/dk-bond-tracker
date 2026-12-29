@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/app_text_field.dart';
+import 'package:app/core/widgets/company_name.dart';
 import 'package:app/core/widgets/isin_tag.dart';
 import 'package:app/features/watchlist/domain/entities/bond_companies.dart';
 import 'package:app/features/watchlist/domain/usecases/isin_fixes.dart';
@@ -124,7 +125,7 @@ class _Hint extends StatelessWidget {
             ),
           ),
           if (company case final name?)
-            Text(name, style: AppText.caption.copyWith(color: AppColor.slate)),
+            CompanyName(name, style: AppText.caption),
         ],
       ),
     );

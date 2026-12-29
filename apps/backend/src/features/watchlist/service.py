@@ -1,14 +1,15 @@
 import datetime as dt
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from typing import Any
+from typing import Any, Protocol
 
 from backend.src.features.sync import news, saved, storing
+from backend.src.features.sync.joining import Moments, Stored
 from backend.src.features.sync.liquidity import Liquidity
 from backend.src.features.sync.market import Market
 from backend.src.features.sync.names import name_key
 from backend.src.features.sync.news import News
-from backend.src.features.sync.payouts import PayoutPlan
+from backend.src.features.sync.payouts import PayoutPlan, time_left
 from backend.src.features.sync.round import SyncRound, SyncState
 from backend.src.features.sync.rules import BondFacts
 from backend.src.features.sync.saved import SavedFacts
@@ -32,6 +33,7 @@ from backend.src.shared.brokers import broker_key, clean_broker
 from backend.src.shared.db import Connection, Database
 from backend.src.shared.errors import AppError, NoInternet, NotFound, PreconditionFailed, Refused, ValidationFailed
 
+Rows = tuple[Stored, Moments]
 WORDS = {
     "alreadyWatched": "This bond is already on the Watchlist at this broker.",
     "companyWatched": "Another bond of this company is on the Watchlist.",
@@ -75,6 +77,22 @@ class Lookup:
     @property
     def payouts(self) -> PayoutPlan:
         return self.plan or saved.payouts(self.found, {})
+
+
+@dataclass(frozen=True)
+class Listed:
+    """An entry with what the order, the filters and the counts of the list need of every bond."""
+
+    entry: Entry
+    status: rules.Status
+    days: int | None
+    time_left: tuple[int, int] | None
+    fresh: bool
+
+
+class Chosen(Protocol):
+    @property
+    def rows(self) -> Sequence[Listed]: ...
 
 
 @dataclass(frozen=True)
@@ -218,11 +236,16 @@ class WatchlistService:
         with self._database.write() as conn:
             repository.keep_sort(conn, sort)
 
-    def all_watched(self) -> tuple[list[Watched], int, str]:
-        """Every watched entry, the number of holdings and the order the owner chose, all from one moment."""
+    def page[Page: Chosen](self, choose: Callable[[Sequence[Listed], int, str], Page]) -> tuple[Page, list[Watched]]:
+        """`choose` gets every watched entry, the number of holdings and the order the owner chose.
+
+        Only the rows it takes are worked out in full, all from one moment."""
         with self._database.read() as conn:
-            rows = self._all_worked_out(conn, repository.watched(conn))
-            return rows, repository.holdings(conn), repository.kept_sort(conn)
+            entries = repository.watched(conn)
+            stored, told = self._stored(conn, entries)
+            listed = [listed_of(one, stored[one.isin], told[one.isin]) for one in entries]
+            page = choose(listed, repository.holdings(conn), repository.kept_sort(conn))
+            return page, self._in_full(conn, page.rows, stored, told)
 
     def _entry(self, conn: Connection, row: str) -> Entry:
         one = repository.entry(conn, row)
@@ -239,14 +262,21 @@ class WatchlistService:
         return one
 
     def _watched(self, conn: Connection, one: Entry) -> Watched:
-        return self._all_worked_out(conn, [one])[0]
+        stored, told = self._stored(conn, [one])
+        return self._in_full(conn, [listed_of(one, stored[one.isin], told[one.isin])], stored, told)[0]
 
-    def _all_worked_out(self, conn: Connection, entries: Sequence[Entry]) -> list[Watched]:
+    def _stored(self, conn: Connection, entries: Sequence[Entry]) -> tuple[Mapping[str, Rows], Mapping[str, News]]:
         """Each table is asked once for all bonds, never once for each bond."""
-        isins = {one.isin for one in entries}
-        facts, traded = saved.read_all(conn, isins), self._market.of_bonds(conn, isins)
-        told = news.of_bonds(conn, {isin: found.moments for isin, found in facts.items()})
-        return [worked_out(one, facts[one.isin], traded[one.isin], told[one.isin]) for one in entries]
+        stored = saved.rows_of(conn, {one.isin for one in entries})
+        return stored, news.of_bonds(conn, {isin: moments for isin, (_, moments) in stored.items()})
+
+    def _in_full(
+        self, conn: Connection, rows: Sequence[Listed], stored: Mapping[str, Rows], told: Mapping[str, News]
+    ) -> list[Watched]:
+        names = [one.entry.isin for one in rows]
+        facts = {isin: saved.worked_out(*stored[isin]) for isin in set(names)}
+        traded = self._market.of_bonds(conn, set(names))
+        return [worked_out(one, facts[isin], traded[isin], told[isin]) for one, isin in zip(rows, names, strict=True)]
 
     def _refuse_new_name(self, conn: Connection, old: Entry, own: Own) -> None:
         """A changed own name counts when no website gave one; who was of the company before the change stays (DBC-03)."""
@@ -266,10 +296,16 @@ class WatchlistService:
             raise refused(reason, bondId=one.entry, isin=one.isin, company=one.shown_name, broker=one.broker)
 
 
-def worked_out(one: Entry, facts: SavedFacts, traded: Liquidity, told: News) -> Watched:
-    days = rules.days_to(one.maturity_on, saved.today())
-    plan = saved.payouts(facts.answer, for_payouts(one.own))
-    return Watched(one, facts, rules.status_of(facts.answer, days), days, plan, traded, told)
+def listed_of(one: Entry, stored: Rows, told: News) -> Listed:
+    ending, today = one.maturity_on, saved.today()
+    days = rules.days_to(ending, today)
+    left = time_left(ending, today) if ending and ending >= today else None
+    return Listed(one, rules.status_of(days, in_danger=saved.in_danger(stored[0])), days, left, told.fresh)
+
+
+def worked_out(one: Listed, facts: SavedFacts, traded: Liquidity, told: News) -> Watched:
+    plan = saved.payouts(facts.answer, for_payouts(one.entry.own))
+    return Watched(one.entry, facts, one.status, one.days, plan, traded, told)
 
 
 def best_yield(one: Entry) -> tuple[bool, int, str, str]:

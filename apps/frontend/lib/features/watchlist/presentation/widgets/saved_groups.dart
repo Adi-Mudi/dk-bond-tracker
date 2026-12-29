@@ -5,6 +5,7 @@ import 'package:app/core/router/app_router.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/formats.dart';
 import 'package:app/core/widgets/app_card.dart';
+import 'package:app/core/widgets/company_name.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/entities/own_values.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
@@ -86,6 +87,7 @@ class _Groups {
         (careful || isChanged(fact, site, own) ? BoxMark.notice : null),
     alarm: alarm,
     own: own.has(fact),
+    look: fact == Fact.company ? companyStyle : null,
   );
 
   Widget? _note(Fact fact) => TypedNote.of(words, fact, bond);

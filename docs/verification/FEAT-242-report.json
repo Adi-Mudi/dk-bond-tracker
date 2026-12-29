@@ -1,7 +1,7 @@
 {
  "id": "FEAT-242-verification-report",
  "title": "FEAT-242 and the Watchlist page — contract verification report",
- "version": "0.1.1+list-in-one-read",
+ "version": "0.1.2+list-within-its-limit",
  "status": "PROVISIONAL, written by Claude for the Developer; the audit of the final commit and the signature are open",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-29",
@@ -53,6 +53,18 @@
   {
    "what": "walks 16 to 23 on the phone in the TEST app",
    "result": "done by the phone tester on earlier builds; their reports are not in the repository"
+  },
+  {
+   "what": "audit E68, question 1, Kimi, commit 473f1be9 (pull request 547): does the list say Danger for the same bonds as before",
+   "result": "PASS, 0 REAL, 0 MINOR; the old and the new code gave the same answer in every case. Not checked: rows of a real database, the phone"
+  },
+  {
+   "what": "audit E68, question 2, Kimi, commit 473f1be9 (pull request 547): do order, filters, counts, pages and status stay",
+   "result": "PASS, 0 REAL, 0 MINOR; the old and the new code gave the same answer in every case. Not checked: the SQL was read, not run; the phone"
+  },
+  {
+   "what": "getBonds with 400 watched bonds, FEAT-022, pull request 547, one Codespace",
+   "result": "p95 131 ms alone and 167 ms at the peak; 308 and 347 ms before; limit 200 ms. Not on the phone"
   }
  ],
  "replaced": "the websites and the day files of NSE, by their saved answers",
