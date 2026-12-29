@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | 3c8003175e3c8c10a77a2183984a8d559a45ea261df445291e33e00d088a605f |
+| Content hash | 73890d169916ace290005437b93ddc9687ed830a9c1fd92d29557ed8d8cfe077 |
 
 ## 1. Goal and non-goals
 
@@ -544,7 +544,7 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-242.TC-146 | XC-30 | negative | eight planted faults in the small check, three of them in "one of" | 1. check the values of TC-145 again. | each fault is found | unit | feature, regression · automated | critical |
 | FEAT-242.TC-147 | XC-30 | positive | the list of the packages in the app | 1. compare it with what the library loads. | the library and all it needs are in the app, with the same versions | integration | feature, regression · automated | critical |
 | FEAT-242.TC-148 | XC-32 | positive | bonds of every kind, one at two brokers, and a list that was asked | 1. do each of the 12 writes: Save, own value, own note, Remove, Details seen, five kinds of Fetch and Sync, a buy, trading days; then a clean-up. 2. ask every order, group, search and page. | each answer is the one without memory | integration | feature, regression · automated | critical |
-| FEAT-242.TC-149 | XC-32 | positive | a list that was asked | 1. ask again. 2. change a note. 3. fetch other facts of one bond, then another rating of a second one. | nothing is worked out for the first two; then only what changed | integration | feature, regression · automated | critical |
+| FEAT-242.TC-149 | XC-32 | positive | a list that was asked | 1. ask again. 2. change a note. 3. fetch other facts of one bond, then another rating of a second one. 4. block the memory; ask the Details, fetch, change, save and remove. | nothing is worked out for the first two; then only what changed; all of step 4 works without the memory | integration | feature, regression · automated | critical |
 | FEAT-242.TC-150 | XC-32 | boundary | 23:59:59 in India on the last day of a bond; a rating on its last day of two years | 1. ask. 2. one second later ask again. 3. set the clock back and ask. | the bond is Matured, the other rating counts, every bond is worked out anew; back again, the first answer | integration | feature, regression · automated | critical |
 | FEAT-242.TC-151 | XC-32 | boundary | midnight comes while the list is made | 1. ask. | the whole answer is of the day on which it began | integration | feature, regression · automated | critical |
 | FEAT-242.TC-152 | XC-32 | negative | two readers beside 25 Fetches of one bond | 1. ask all the time. | no reader sees an older value than the last stored one | integration | feature, regression · automated | critical |

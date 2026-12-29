@@ -10,7 +10,7 @@ from backend.src.features.watchlist.own_values import own_body, percent, rating_
 from backend.src.features.watchlist.repository import Entry
 from backend.src.features.watchlist.rules import Status
 from backend.src.features.watchlist.schemas import money, plan_body
-from backend.src.features.watchlist.service import Watched
+from backend.src.features.watchlist.watched import Watched
 
 FILLED = {
     "amount": "planned_amount_minor",

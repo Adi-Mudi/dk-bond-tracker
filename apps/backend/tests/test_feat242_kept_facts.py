@@ -181,6 +181,21 @@ def test_FEAT242_XC32_TC149_only_a_changed_bond_is_worked_out_again(watched, wor
     assert works == [code(4), code(0), code(0)]
 
 
+def test_FEAT242_XC32_TC149_only_the_list_uses_the_memory(watched, monkeypatch):
+    row = row_of(watched, 0)
+
+    def forbidden(self, isin, rows, day):
+        raise AssertionError("only the list may ask the memory")
+
+    monkeypatch.setattr(Kept, "of", forbidden)
+    assert watched.detail(row).status_code == 200
+    a_fetch_with_another_fact(watched)
+    assert watched.change(row, qty=5).status_code == 200
+    save(watched, 30, bond(30))
+    assert watched.remove(row).status_code == 204
+    assert watched.bonds().status_code == 500, "the list does ask it"
+
+
 def at(engine, day, hour=12, minute=0, second=0):
     engine.phone.now = dt.datetime.combine(day, dt.time(hour, minute, second), INDIA)
 
