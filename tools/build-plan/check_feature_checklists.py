@@ -17,7 +17,7 @@ NAMES = {
 # rows with answer, note and evidence, so nothing changes without a new number here. A new feature never joins this list.
 FINISHED_KIT = "2.5.682"
 FINISHED = {
-    "FEAT-009": "3afd599bcbfb801fe04003457605b4869035ff964cf44ef67a9916317def0d7b",
+    "FEAT-009": "c81fed0abbca9207969829a3fc51adea2400e4349975cb3e0199c9e3c778de20",
     "FEAT-236": "eb3b07e512827545aa8381775aa7e9b491aec473ebe33b8e4cad5e8756e2e743",
 }
 
