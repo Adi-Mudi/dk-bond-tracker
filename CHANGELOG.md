@@ -4,6 +4,19 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.2.6] - 2026-12-29 — 3.2.6+feat-242-the-start-file
+
+### Changed
+
+- api: FEAT-242 no request loads the big library any more (ac93fa52)
+- build: FEAT-242 the engine goes into the app compiled (427c299a)
+- api: FEAT-242 the first list comes without the big library (72f89082)
+- watchlist: FEAT-242 the list leaves out what it never shows (a4ad298d)
+
+### Fixed
+
+- build: FEAT-242 the start file of the engine stays as source (e388a45a)
+
 ## [3.2.5] - 2026-12-29 — 3.2.5+g-005-allows-deleting-a-branch
 
 ### Changed
