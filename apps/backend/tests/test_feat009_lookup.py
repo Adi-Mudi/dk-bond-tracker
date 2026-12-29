@@ -299,17 +299,36 @@ def test_FEAT009_XC13_TC33_log_lines_and_no_isin(engine):
     assert "?" not in calls[0]["pathTemplate"] and "isin" not in calls[0]["pathTemplate"].lower()
 
 
+def note_time(monkeypatch, owner, name, spent):
+    """Keeps the seconds of the last call, so that a late answer names the part that was late."""
+    work = getattr(owner, name)
+
+    def timed(*args, **more):
+        started = time.monotonic()
+        try:
+            return work(*args, **more)
+        finally:
+            spent[name] = round(time.monotonic() - started, 3)
+
+    monkeypatch.setattr(owner, name, timed)
+
+
 def test_FEAT009_XC14_TC34_the_answer_never_waits_past_the_deadline(engine, monkeypatch):
     """The 30-second deadline at 0.4 s here; the full 30 s is measured on the phone at step 17."""
+    from backend.src.features.sync import service, storing
     from backend.src.features.sync.gateways import client as gateway
 
     monkeypatch.setattr(gateway, "DEADLINE_S", 0.4)
+    spent = {}
+    note_time(monkeypatch, service.Round, "run", spent)
+    note_time(monkeypatch, storing.FetchStore, "keep_run", spent)
     client, headers, sources, _ = engine
     sources.answer = lambda request: (time.sleep(1.0), httpx.Response(502))[1]
-    for _ in range(20):
+    for number in range(20):
         started = time.monotonic()
         assert lookup(client, headers, FOUND).status_code == 502
-        assert time.monotonic() - started < 0.9
+        took = time.monotonic() - started
+        assert took < 0.9, f"lookup {number}: {took:.3f} s, of it the websites and the database {spent}"
 
 
 def test_FEAT009_AC7_edge16_the_31st_lookup_in_a_minute_waits(engine):

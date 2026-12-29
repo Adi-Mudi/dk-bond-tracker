@@ -324,7 +324,7 @@ def test_an_error_never_shows_the_address_the_owner_asked_for(engine):
     client.application.add_url_rule("/facts/<isin>", "facts", lambda isin: 1 / 0)
     for sent, status in ((headers, 500), ({}, 401)):
         r = client.get("/facts/INE002A01018", headers=sent)
-        assert (r.status_code, r.json["instance"]) == (status, "/facts/{isin}")
+        assert (r.status_code, r.json["instance"]) == (status, "/facts/%7Bisin%7D")
         assert "INE002A01018" not in r.text
     assert "INE002A01018" not in client.get("/other/INE002A01018", headers=headers).text
 

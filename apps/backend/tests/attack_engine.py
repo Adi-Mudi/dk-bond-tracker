@@ -1,0 +1,164 @@
+"""The running engine for the attack scan of config/scripts/attack_scan.sh: attack_engine.py <folder> [fault]
+
+It writes the built operations to <folder>/contract.json and the key of the app to <folder>/nonce.txt, then answers on
+127.0.0.1:5000 until it is stopped. All bonds are invented, every website is a saved answer. With "fault" the search of
+the bonds puts its text into the SQL, which the scan must find."""
+
+import json
+import re
+import sqlite3
+import sys
+import threading
+import uuid
+from pathlib import Path
+from urllib.parse import parse_qs
+
+sys.path[:0] = [str(Path(__file__).resolve().parent)]
+import conftest
+import pytest
+from backend.src.features.sync.market import Market
+from contract_help import CONTRACTS, page, whole
+from stored import ISIN, d, rated, whole_bond
+from waitress import serve
+from watchlist_help import running, tap
+
+BOND, REMOVED, ALERT = "BONDTHATISTHERE", "BONDTOREMOVE", "ALERTTHATISTHERE"
+BEFORE = whole_bond("nse", rated("AA", "care", d(1, 1)))
+LOWERED = whole_bond("nse", rated("AA-", "care", d(1, 11)))
+SAVE = {
+    "isin": ISIN,
+    "watchState": "watching",
+    "expectedYieldPercent": 9.6,
+    "confirmedRisk": "high",
+    "broker": "Grip",
+    "sourceNote": "from a friend",
+}
+VALUES = {"bondId": BOND, "alertId": ALERT, "isin": ISIN, "Idempotency-Key": tap(1)}
+GOOD = {
+    "view": "watching",
+    "status": "Danger",
+    "group": "allHoldings",
+    "sort": "company",
+    "q": "Example",
+    "limit": "10",
+    "severity": "Danger",
+    "payoutCycle": "monthly",
+    "maturityDate": "2032-01-19",
+    "creditDay": "19",
+    "couponPercent": "9.5",
+}
+
+
+def contract(engine):
+    file = CONTRACTS / "openapi.yaml"
+    built = {rule.endpoint for rule in engine.app.url_map.iter_rules()}
+    paths = {}
+    for path, item in page(file)["paths"].items():
+        for verb, op in item.items():
+            if isinstance(op, dict) and op.get("operationId") in built:
+                asked = []
+                for one in [*item.get("parameters", []), *op.get("parameters", [])]:
+                    one = whole(file, one)
+                    if one["name"] in ("cursor", "If-Match", "noEndDate"):
+                        continue
+                    if one["name"] in VALUES:
+                        removal = one["name"] == "bondId" and verb == "delete"
+                        one["example"] = REMOVED if removal else VALUES[one["name"]]
+                        one["schema"] = {"type": "string"}
+                    else:
+                        one["schema"] = {"type": "string"}
+                        one["example"] = GOOD[one["name"]]
+                    asked.append(one)
+                made = {
+                    "operationId": op["operationId"],
+                    "parameters": asked,
+                    "responses": {"200": {"description": "ok"}},
+                }
+                if "requestBody" in op:
+                    body = {
+                        "createBond": SAVE,
+                        "updateBond": {"broker": "Grip", "sourceNote": "a note"},
+                        "setWatchSort": {"sort": "company"},
+                    }[op["operationId"]]
+                    made["requestBody"] = {
+                        "content": {"application/json": {"schema": {"type": "object"}, "example": body}}
+                    }
+                paths.setdefault(path, {})[verb] = made
+    return {
+        "openapi": "3.0.3",
+        "info": {"title": "engine", "version": "1"},
+        "servers": [{"url": "http://127.0.0.1:5000"}],
+        "paths": paths,
+    }
+
+
+assert conftest.LOCAL  # its import closes the way to every real website
+
+
+class Ready:
+    """Puts back what an attack has used up, so that each request reaches the code behind it."""
+
+    def __init__(self, engine, folder, fault=False):
+        self.engine, self.folder, self.fault = engine, folder, fault
+        self.guard, self.seen = threading.Lock(), {}
+
+    def __call__(self, environ, start):
+        with self.guard:
+            path = environ["PATH_INFO"]
+            if environ["REQUEST_METHOD"] == "POST" and path == "/bonds":
+                for (bond,) in self.engine.rows("SELECT id FROM bond_position"):
+                    self.engine.remove(bond)
+                self.engine.fetch(LOWERED)
+            elif not self.engine.rows(
+                "SELECT id FROM bond_position WHERE id IN (SELECT bond_position_id FROM watchlist_entry)"
+            ):
+                self.engine.saved(BEFORE)
+                self.engine.phone.now += self.engine.phone.step
+                self.engine.fetch(LOWERED)
+            for word, table in ((BOND, "bond_position"), (REMOVED, "bond_position"), (ALERT, "alert")):
+                if word in path:
+                    found = self.engine.rows(f"SELECT id FROM {table} LIMIT 1")  # noqa: S608 - fixed names
+                    path = path.replace(word, found[0][0] if found else "none")
+            environ["PATH_INFO"] = path
+            if environ.get("HTTP_IDEMPOTENCY_KEY") == VALUES["Idempotency-Key"]:
+                environ["HTTP_IDEMPOTENCY_KEY"] = str(uuid.uuid4())
+
+            def count(status, headers, *more):
+                key = (environ["REQUEST_METHOD"], re.sub("/[0-9A-Z]{26}", "/ID", path)[:30], status[:3])
+                self.seen[key] = self.seen.get(key, 0) + 1
+                return start(status, headers, *more)
+
+            if self.fault and path == "/bonds" and environ["REQUEST_METHOD"] == "GET":
+                asked = parse_qs(environ["QUERY_STRING"]).get("q", [""])[0]
+                try:
+                    self.engine.rows(f"SELECT id FROM bond_position WHERE id = '{asked}'")  # noqa: S608 - the planted fault
+                except sqlite3.Error as e:
+                    start("500 Internal Server Error", [("Content-Type", "application/json")])
+                    return [json.dumps({"detail": f"sqlite3.OperationalError: {e}"}).encode()]
+            answer = list(self.engine.app(environ, count))
+            (self.folder / "seen.json").write_text(json.dumps({" ".join(k): n for k, n in self.seen.items()}))
+            return answer
+
+
+def main():
+    folder = Path(sys.argv[1])
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(Market, "start", lambda market: None)
+        with running(folder, patch) as engine:
+            (folder / "contract.json").write_text(json.dumps(contract(engine)))
+            (folder / "nonce.txt").write_text(engine.nonce["X-DKBT-Nonce"])
+            serve(Ready(engine, folder, sys.argv[2:] == ["fault"]), host="127.0.0.1", port=5000, threads=4)
+
+
+def reached(folder):
+    """Each operation has given its success answer at least once: the attacks came through to its code."""
+    seen = json.loads(Path(folder, "seen.json").read_text(encoding="utf-8"))
+    good = {one.rsplit(" ", 1)[0] for one in seen if one.endswith(("200", "201", "204"))}
+    asked = json.loads(Path(folder, "contract.json").read_text(encoding="utf-8"))["paths"]
+    wanted = {f"{verb.upper()} {re.sub('{[a-zA-Z]+}', 'ID', path)}" for path, item in asked.items() for verb in item}
+    sys.stdout.write(f"{sum(seen.values())} requests, {len(wanted & good)} of {len(wanted)} operations reached\n")
+    return 0 if wanted <= good else 1
+
+
+if __name__ == "__main__":
+    sys.exit(reached(sys.argv[2]) if sys.argv[1] == "reached" else main())
