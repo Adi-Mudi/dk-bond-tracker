@@ -233,6 +233,8 @@ The faults were planted on the test computer only; no commit holds one.
 
 The way of the phone (`journeys.sh` with the installed app) was tried on the emulator of Android 16 before any phone: in run 52365632664 a journey failed, in the runs 52369730995 and 52375704817 all passed. Each time the bonds of the test app had the same checksum before and after, and the same test app came back.
 
+On the Developer's phone (Android 10, letters at 115 %) all four parts passed on 2026-12-29 with the app of commit cd21975f: 26 data files of the test app had the same checksum before and after, the same test app came back, and the original app kept running. There the journeys only say "offline"; the network is really switched off on the emulators.
+
 ### 7.5 Who checks high-risk work
 
 Every test of a high-risk area (TR-01, TR-02, TR-03, TP-01) is read by AGY or Kimi before its feature is closed. The writer of a test never closes its review.
