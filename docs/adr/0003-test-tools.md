@@ -26,6 +26,13 @@ The Test Plan names six test levels. The checklist asks for one tool per level, 
 | Security scans | pip-audit, osv-scanner, a bandit-class static check, a gitleaks-class secret scan | named in the security and runtime designs |
 | App against the contract | a Dart fake from the contract examples (L1, L2) | no extra tool. The separate mock server (Prism suggested) is **open: HO-CT-16**, for the Developer |
 
+### Addition of 2026-12-28 (order of the Developer: automatic tests in place of testing agents)
+
+- L2: the pictures are made and compared on the GitHub runner only, with the pinned Flutter and the real fonts, without a tolerance. A changed approved picture needs the Developer's words (guard G-016).
+- L5: the journeys run on every pull request that changes the app, on an emulator with Android 9 and one with Android 16. The app and its engine are the real ones; only the websites are replaced by saved answers (`apps/backend/tests/journey_engine.py`), which no release holds. `config/scripts/journeys.sh` starts the app once for each part, so that a new start and an app closed during Save are real.
+- L5 on the Developer's phone: the same journeys, only in the test app, only after the Developer's word. They have a data folder and an engine of their own (`files/journeys`, port 5001) and no way to the stored secrets; the journeys say "no internet" by themselves, so the network of the phone stays on. `journeys.sh` compares the bonds and secrets of the test app before and after by checksum, puts the installed test app back at the end, also after a failure, and never uninstalls anything. The Developer signs the build, because Android takes it over the installed app only with the same signature.
+- No new tool and no package of a third party: `integration_test` comes with Flutter, the emulator with the Android tools.
+
 ## Consequences
 
 - One tool per level, one per language at L1. A new tool needs a new decision record; choosing the mock server (HO-CT-16) is the first one expected.

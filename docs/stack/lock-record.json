@@ -1,6 +1,6 @@
 {
  "id": "stack-lock",
- "version": "0.1.10+full-testing-round",
+ "version": "0.1.11-dev.7+journeys-with-saved-answers",
  "date": "2026-12-21",
  "status": "locked, PROVISIONAL",
  "components": [
@@ -780,11 +780,11 @@
   },
   {
    "path": "apps/frontend/pubspec.yaml",
-   "sha256": "583055126d9ad913cdc7fe6eed9e614307cd7d6e5b4bd0d28f6704b98f188d3f"
+   "sha256": "8b2090eef0d19fd881dd6ff37a7200a3b5fce04b202aaf20c475715f51adb194"
   },
   {
    "path": "apps/frontend/pubspec.lock",
-   "sha256": "b2e86eca40320dfee6fd153b6a067800f22e8cda566b1e0cd300ba1a507168ac"
+   "sha256": "8a3389167268d342314156c7e7873c9ed0b647d56c3eb934e13d63885e38f367"
   },
   {
    "path": "apps/frontend/android/app/gradle.lockfile",
@@ -808,7 +808,7 @@
   },
   {
    "path": "config/scripts/build_android.sh",
-   "sha256": "6b3f0a0bcc61168fbc8047a55c73f450bb3fa765c1b2e5c8565a36a4a4bf9944"
+   "sha256": "fc45088cc94d85916164b8f188ffcf90ba31f55c7a51e8812c46ffb5a9f3d356"
   },
   {
    "path": "config/scripts/verify_release.sh",
@@ -820,11 +820,11 @@
   },
   {
    "path": "apps/frontend/android/gradle/verification-metadata.xml",
-   "sha256": "9172c7c2f3a064603dc6dbc53578a3a484a9147062e59908656191f990e27623"
+   "sha256": "d0464e2d03550aa3583f44940a13570d72ffbb0db9023d08c1b7d12af5d770fa"
   },
   {
    "path": "config/scripts/check_supply_chain.py",
-   "sha256": "6651360572ab47aa7ffc9ce549877c3e2c8783f9de94a951947c09d224b55b81"
+   "sha256": "7fe32b6af1a14b579031ddcb41fc45577562331b4928f52ad1d36de78381fb91"
   },
   {
    "path": "config/scripts/complete_sbom.py",
@@ -988,6 +988,36 @@
    "date": "2026-12-25",
    "what": "ST-63 hypothesis 6.177.1 named as a direct test package: it writes the random texts and dates of FEAT-009 TC-166 and TC-169. It was already in requirements-dev.lock through Schemathesis (ST-33); no new package, not in the app",
    "decision": "docs/adr/0017-contract-tests.json",
+   "approved": "Claude (tech lead), PROVISIONAL"
+  },
+  {
+   "date": "2026-12-28",
+   "what": "integration_test of the Flutter SDK is a test package of the app (level L5), with process, sync_http and webdriver behind it; none of them is in a release build. build_android.sh has the word journeys: it builds the test app and tests it on a device. check_supply_chain.py also reads apps/frontend/integration_test",
+   "decision": "docs/adr/0003-test-tools.md; order of the Developer, 2026-12-28",
+   "approved": "Claude (tech lead), PROVISIONAL"
+  },
+  {
+   "date": "2026-12-28",
+   "what": "build_android.sh writes the checksums of new Android packages of the test app with WRITE_LOCKS=1 journeys; they are read before they are added",
+   "decision": "docs/adr/0003-test-tools.md; order of the Developer, 2026-12-28",
+   "approved": "Claude (tech lead), PROVISIONAL"
+  },
+  {
+   "date": "2026-12-28",
+   "what": "verification-metadata.xml has 113 more files: the Android packages behind integration_test (build classpath AGP 8.11.0, androidx.test, espresso, junit, guava). Nothing was changed or removed. Each checksum was compared on 2026-12-28 with Google's Maven or Maven Central",
+   "decision": "docs/adr/0003-test-tools.md; order of the Developer, 2026-12-28",
+   "approved": "Claude (tech lead), PROVISIONAL"
+  },
+  {
+   "date": "2026-12-28",
+   "what": "build_android.sh: a release is built without --no-pub, because Flutter leaves the test packages out only then; the build stops when pubspec.lock changes or a test package is in the release",
+   "decision": "docs/adr/0003-test-tools.md; order of the Developer, 2026-12-28",
+   "approved": "Claude (tech lead), PROVISIONAL"
+  },
+  {
+   "date": "2026-12-28",
+   "what": "build_android.sh journeys: the engine of the journeys with saved website answers in its own folder; journeys.sh starts the app once for each part",
+   "decision": "Order of the Developer 2026-12-28, test plan L5; no new package",
    "approved": "Claude (tech lead), PROVISIONAL"
   }
  ],

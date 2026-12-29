@@ -224,6 +224,17 @@ One tool per level, decided in `docs/adr/0003-test-tools.md`: pytest and flutter
 
 Before a tool's result counts, it runs once on a planted fault and must fail: a wrong TDS sum for pytest (L1), a wrong ISIN check digit accepted for flutter_test (L1 Dart), a removed database trigger for pytest on SQLite (L3), a changed field for Schemathesis (L4), a moved button for the golden files (L2), a missing button on the Dashboard for integration_test (L5), a removed spoken name for the accessibility check, and a planted change that mutmut must report as surviving when its test is removed. The run is written into the test report.
 
+| Tool | Planted fault | Found | Run |
+|---|---|---|---|
+| golden files (L2), FEAT-242 XC-21 | one colour by the smallest step; one gap 4 dp larger; Coupon and Expected Yield swapped; the button Cancel missing; the month of the Rating history in two lines | all five, in 8, 6, 7, 6 and 5 pictures; the unchanged app passed | 2026-12-28, a Codespace, commit 87bc67af |
+| integration_test (L5), FEAT-242 XC-22 | Back does not close the open sort list, it leaves the page | yes, TC-94 failed at that step; the other journeys of that part passed | 2026-12-28, Android 16, run 52355373105 |
+
+The faults were planted on the test computer only; no commit holds one.
+
+The way of the phone (`journeys.sh` with the installed app) was tried on the emulator of Android 16 before any phone: in run 52365632664 a journey failed, in the runs 52369730995 and 52375704817 all passed. Each time the bonds of the test app had the same checksum before and after, and the same test app came back.
+
+On the Developer's phone (Android 10, letters at 115 %) all four parts passed on 2026-12-29 with the app of commit cd21975f: 26 data files of the test app had the same checksum before and after, the same test app came back, and the original app kept running. There the journeys only say "offline"; the network is really switched off on the emulators.
+
 ### 7.5 Who checks high-risk work
 
 Every test of a high-risk area (TR-01, TR-02, TR-03, TP-01) is read by AGY or Kimi before its feature is closed. The writer of a test never closes its review.
@@ -285,7 +296,7 @@ ID, requirement, preconditions, inputs, steps, expected result, priority (P1 to 
 | 9.3 | Accessibility | automatic: touch area and contrast in every widget test; by hand on the phone, following a written list of steps per journey: the five journeys (NFR-UX-007) at 200 % text, and once with Switch Access and Voice Access (FE-B-11). TalkBack is retired (2026-12-28, the Developer: the owner is the only user and does not use it); tests of spoken names that exist keep running | 0 failures of WCAG 2.2 A or AA on the main journeys | L2, L5 |
 | 9.4 | Compatibility | the oldest supported Android (API 28, Android 9) on an emulator with at most 4 GB of memory, the newest Android on the emulator and the Developer's phone; 360 and 412 dp wide (NFR-CMP-001). No browsers: there is no web app | every journey works | L5 |
 | 9.5 | Language | English only, so no right-to-left layout; a pseudo-locale (every text 40 % longer, with accents) in the widget tests; 200 % text on every page (NFR-UX-003) | nothing cut off or overlapping | L2, L5 |
-| 9.6 | Install, update, migration | fresh install; update from every released version still in use (at first: none) with data; migration of the database from every older version | no data lost, signature checked | L3, L5 |
+| 9.6 | Install, update, migration | fresh install; update from every released version still in use (at first: none) with data, until then from the first app that can save bonds, database version 3 (`config/scripts/update_test.sh`, FEAT-242 XC-23, on every pull request that changes the app); migration of the database from every older version | no data lost, signature checked | L3, L5 |
 | 9.7 | Network and interruptions | offline, slow network (the throttled 4G profile of HO-NFR-04), a call during a save, turning the phone, the app in the background, Android closing the app, a permission refused (the Google sign-in cancelled, notifications refused once they exist) | typed text kept (HO-NFR-06), no double save, a message with Retry | L5 |
 | 9.8 | Recovery | the app killed during a save, repeated; restart; a source down | no saved data lost, the database starts cleanly every time (NFR-REL-006), usable again in ≤ 10 s (NFR-REL-005). Backup and restore, with their recovery point and time: the proofs of SEC-P7. No failover: one phone, no server | L3, L5 |
 | 9.9 | Usability | the owner does the five main journeys without help (NFR-UX-007). Five or more users are not possible: one owner | 5 of 5 journeys; the owner says yes | L6 |

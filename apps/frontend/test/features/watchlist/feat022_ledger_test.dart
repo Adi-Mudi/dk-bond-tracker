@@ -87,11 +87,16 @@ FakeWatchlist fourBonds() => FakeWatchlist()
   ..open = [lowered];
 
 /// The first page of Watchlist, without a tap on +.
-Future<void> openLedger(WidgetTester tester, FakeWatchlist list) async {
+Future<void> openLedger(
+  WidgetTester tester,
+  FakeWatchlist list, {
+  DateTime Function()? now,
+}) async {
   await openAddForm(
     tester,
     FakeEngine((_) async => ok(answer(found))),
     watchlist: list,
+    now: now,
   );
   await tapOn(tester, find.text('Watchlist').last);
 }

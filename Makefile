@@ -2,7 +2,7 @@
 # another environment: make test VENV=/path/to/it
 # tests copy large files: use the project disk, not /tmp, and stop after 3 minutes instead of waiting forever
 export TMPDIR := $(CURDIR)/apps/frontend/build/tmp
-APP_TEST := mkdir -p $(TMPDIR) && cd apps/frontend && timeout -k 5 360 flutter test --no-pub
+APP_TEST := mkdir -p $(TMPDIR) && cd apps/frontend && timeout -k 5 360 flutter test --no-pub --exclude-tags pictures   # those run in .github/workflows/journey-tests.yml
 VENV ?= $(CURDIR)/.venv
 PY := $(VENV)/bin/python -B
 export PYTHONDONTWRITEBYTECODE := 1

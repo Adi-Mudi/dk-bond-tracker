@@ -1,0 +1,135 @@
+#!/usr/bin/env bash
+# Runs the journeys of apps/frontend/integration_test/journeys_test.dart on a device, one start of the app for each part.
+# Usage: config/scripts/journeys.sh <apk of the journeys>                    an emulator, with an empty test app
+#        config/scripts/journeys.sh <apk of the journeys> <installed apk>    a phone: the bonds of the test app stay
+#        config/scripts/journeys.sh <apk of the journeys> older <older apk>  an emulator: update of an older app with data
+# DKBT_DEVICE names the device. On a phone the journeys have a data folder of their own, the network stays on, and the
+# installed test app comes back at the end, also after a failure. Nothing is ever uninstalled.
+set -euo pipefail
+APK="${1:?usage: journeys.sh <apk of the journeys> [installed apk]}"
+KEPT="${2:-}"; OLDER=""
+if [ "$KEPT" = older ]; then KEPT=""; OLDER="${3:?name the older apk}"; fi
+PHONE=(adb -s "${DKBT_DEVICE:?DKBT_DEVICE is needed}")
+APP=com.dkbondtracker.app.test   # never the original app
+FOLDER=files; [ -z "$KEPT" ] || FOLDER=files/journeys   # as DKBT_JOURNEYS_FOLDER in build_android.sh
+stop() { echo "STOP: $*"; exit 1; }
+inside() { "${PHONE[@]}" shell "run-as $APP sh -c '$1'"; }
+sum() { sha256sum "$1" | cut -d' ' -f1; }
+installed() { "${PHONE[@]}" shell "sha256sum \$(pm path $APP | sed s/package://)" | cut -d' ' -f1; }
+private() { inside 'sha256sum files/*.db* shared_prefs/* 2>/dev/null; true'; }   # the bonds and the secrets of the test app
+network() { "${PHONE[@]}" shell "svc wifi $1; svc data $1"; }
+
+start() {   # start <part>: the app says in its log how the part ended
+  "${PHONE[@]}" shell am force-stop "$APP"
+  inside "mkdir -p $FOLDER && echo $1 > $FOLDER/journey-part"
+  "${PHONE[@]}" logcat -c
+  "${PHONE[@]}" shell am start -W -n "$APP/com.dkbondtracker.app.MainActivity" >/dev/null
+  PROCESS="$("${PHONE[@]}" shell pidof "$APP" | tr -d '\r')"
+  [[ "$PROCESS" =~ ^[0-9]+$ ]] || stop "part $1 did not start"
+}
+# Only the lines of this start: Android 9 may keep lines of the part before, although the log was cleared.
+log() { "${PHONE[@]}" logcat -d -v raw --pid="$PROCESS" -s flutter:V; }
+running() { [ -n "$("${PHONE[@]}" shell pidof "$APP" | tr -d '\r')" ]; }
+finish() {   # finish <part> passed|closed: waits at most 10 minutes for that end
+  local end=none said=""
+  for _ in $(seq 1 300); do
+    sleep 2
+    said="$(log)"
+    if [[ "$said" == *"All tests passed!"* ]]; then end=passed; break; fi
+    if [[ "$said" == *"Some tests failed"* ]]; then end=failed; break; fi
+    if ! running; then end=closed; said="$(log)"; break; fi
+  done
+  if [ "$end" = closed ] && [[ "$said" != *"JOURNEYS: the app is closed now"* ]]; then end=crashed; fi
+  echo "=== part $1: $end"; echo "$said"
+  [ "$end" = "$2" ] || { echo "part $1 should have $2, but it ended: $end"; exit 1; }
+}
+
+only_an_emulator() {
+  [[ "$("${PHONE[@]}" shell 'getprop ro.kernel.qemu; getprop ro.boot.qemu')" == *1* ]] || stop "$DKBT_DEVICE is no emulator: name the installed apk too"
+}
+on_emulator() {
+  only_an_emulator
+  trap 'network enable' EXIT
+  "${PHONE[@]}" install -r "$APK"
+  inside 'rm -rf files databases shared_prefs'
+}
+
+data() { python3 -B "$(dirname "$0")/../../apps/backend/tests/update_data.py" "$@"; }
+pull() {   # pull <name>: the database of the stopped app, with what it has not yet moved into the main file
+  "${PHONE[@]}" exec-out run-as "$APP" cat "files/$1.db" > "$WORK/$2.db"
+  if inside "test -s files/$1.db-wal"; then "${PHONE[@]}" exec-out run-as "$APP" cat "files/$1.db-wal" > "$WORK/$2.db-wal"; fi
+}
+older_app() {   # the older app with bonds, a second broker, an own value and an alert
+  only_an_emulator
+  WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
+  "${PHONE[@]}" shell am force-stop "$APP"
+  "${PHONE[@]}" install -r "$OLDER"
+  inside 'rm -rf files databases shared_prefs'
+  "${PHONE[@]}" shell am start -W -n "$APP/com.dkbondtracker.app.MainActivity" >/dev/null
+  for _ in $(seq 1 60); do if inside 'test -s files/journey-nonce'; then break; fi; sleep 2; done
+  DKBT_NONCE="$(inside 'cat files/journey-nonce')" || stop "the older app did not start its engine"
+  export DKBT_NONCE
+  "${PHONE[@]}" forward tcp:5055 tcp:5000 >/dev/null
+  data fill 5055
+  inside 'echo "{\"lowered\": [\"INE000X07011\"]}" > files/journey.json'
+  data lower 5055
+  "${PHONE[@]}" forward --remove tcp:5055
+  "${PHONE[@]}" shell am force-stop "$APP"
+  pull bonds before
+}
+update() {
+  local copy
+  older_app
+  "${PHONE[@]}" install -r "$APK"
+  start 5; finish 5 passed
+  "${PHONE[@]}" shell am force-stop "$APP"
+  pull bonds after
+  copy="$(inside 'ls files' | tr -d '\r' | sed -n 's/^\(bonds\.before-v[0-9]*\)\.db$/\1/p')"
+  [ -n "$copy" ] || stop "the update left no safety copy"
+  pull "$copy" copy
+  data compare "$WORK/before.db" "$WORK/after.db" "$WORK/copy.db"
+  start 6; finish 6 passed
+  echo "the update kept everything"
+}
+
+put_back() {
+  local code=$?
+  trap - EXIT
+  "${PHONE[@]}" shell am force-stop "$APP"
+  if [ -n "$READY" ]; then
+    inside "rm -rf $FOLDER" || code=1
+    if [ "$(private)" = "$BEFORE" ]; then echo "the bonds and secrets of the test app are unchanged"; else echo "the bonds or secrets of the test app CHANGED"; code=1; fi
+  fi
+  "${PHONE[@]}" install -r "$KEPT" || code=1
+  if [ "$(installed)" = "$(sum "$KEPT")" ]; then echo "the test app is back, the same file as before"
+  else echo "the test app is NOT back, install $KEPT over it by hand"; code=1; fi
+  exit "$code"
+}
+on_phone() {
+  local aapt one
+  aapt="$(find "${ANDROID_HOME:?ANDROID_HOME is needed}/build-tools" -name aapt2 | sort | tail -1)"
+  for one in "$APK" "$KEPT"; do
+    [[ "$("$aapt" dump badging "$one" | head -1)" == "package: name='$APP' "* ]] || stop "$one is not the test app"
+  done
+  [ "$(installed)" = "$(sum "$KEPT")" ] || stop "$KEPT is not the test app that is installed now"
+  # no key is pressed and no setting is changed: the owner of the phone does both
+  "${PHONE[@]}" shell dumpsys power | grep 'mWakefulness=Awake' >/dev/null || stop "the screen is off"
+  if "${PHONE[@]}" shell dumpsys window | grep -E 'mDreamingLockscreen=true|isKeyguardShowing=true' >/dev/null; then stop "unlock the phone first"; fi
+  [[ "$("${PHONE[@]}" shell settings get global stay_on_while_plugged_in | tr -d '\r')" =~ ^[1-9][0-9]*$ ]] || stop "switch on 'Stay awake' in the developer options"
+  READY=""
+  "${PHONE[@]}" shell am force-stop "$APP"
+  trap put_back EXIT
+  "${PHONE[@]}" install -r "$APK"   # Android refuses another signature or a lower number
+  BEFORE="$(private)"; READY=1
+  echo "files of the test app that must stay: $(grep -c . <<< "$BEFORE" || true)"
+  inside "rm -rf $FOLDER"
+  network() { :; }   # the journeys say "no internet" by themselves
+}
+
+if [ -n "$OLDER" ]; then update; exit 0; fi
+if [ -z "$KEPT" ]; then on_emulator; else on_phone; fi
+start 1; finish 1 passed
+network disable; start 2; finish 2 passed; network enable
+start 3; finish 3 closed
+start 4; finish 4 passed
+echo "all journeys passed"
