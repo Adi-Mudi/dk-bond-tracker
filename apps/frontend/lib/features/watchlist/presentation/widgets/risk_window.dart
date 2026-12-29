@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/widgets/company_name.dart';
 import 'package:app/core/widgets/isin_tag.dart';
 import 'package:app/features/watchlist/domain/usecases/risk_wait.dart';
 import 'package:app/features/watchlist/presentation/state/save_bond.dart';
@@ -104,7 +105,7 @@ class _RiskWindow extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (wait.company case final name?)
-                  Text(name, style: AppText.messageStrong),
+                  CompanyName(name, style: AppText.messageStrong),
                 IsinTag(wait.isin),
                 if (ratingAsks) _Spoken(words._riskFact(wait.rating)),
               ],
