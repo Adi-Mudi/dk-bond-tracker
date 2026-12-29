@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-242 Edit a fetched value |
-| Spec version | 0.12.0 |
+| Spec version | 0.12.1 |
 | Status | In review |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | d5563747d3a20e1907d814e34b254e4446cd8b342ab7c63caf2de56f9071119f |
+| Content hash | d3243febd209b371de0bba59770fc5956ea2bf98c5542a6a40727ff0ab66f785 |
 
 ## 1. Goal and non-goals
 
@@ -957,6 +957,7 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
   16. 0.10.0 · 2026-12-28 · one criterion (XC-21) and three test cases (TC-86 to TC-88) more: every page is compared with its approved picture, also the ledger and Details after a Sync.
   17. 0.11.0 · 2026-12-29 · one criterion (XC-22) and eleven test cases (TC-89 to TC-99) more: the main journeys in the whole app on Android 9 and the newest Android.
   18. 0.12.0 · 2026-12-29 · one criterion (XC-23) and three test cases (TC-100 to TC-102) more: the update of an installed older app keeps every bond.
+  19. 0.12.1 · 2026-12-29 · no criterion and no test case more: an error answer names its address as a correct URI reference, `/bonds/%7BbondId%7D`; the contract said so before, the real number stays hidden (SEC-09).
 
 ### Old and new numbers
 
