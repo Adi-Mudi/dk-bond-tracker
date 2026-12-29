@@ -31,7 +31,9 @@ def contents(folder):
 
 
 def run(folder):
-    return subprocess.run([sys.executable, "-B", folder / "main.pyc"], capture_output=True, text=True, check=False)  # noqa: S603 - this file
+    """As the app does it: the start file is read as text, and its folder is on the path."""
+    start = f"import sys; sys.path.insert(0, {str(folder)!r}); exec(open({str(folder / 'main.py')!r}).read())"
+    return subprocess.run([sys.executable, "-B", "-c", start], capture_output=True, text=True, check=False)  # noqa: S603 - this file
 
 
 def test_FEAT242_XC31_TC142_two_builds_are_the_same_and_no_source_stays(tmp_path):
@@ -39,7 +41,9 @@ def test_FEAT242_XC31_TC142_two_builds_are_the_same_and_no_source_stays(tmp_path
     names = {name for name in contents(one) if name.endswith(".py")}
     assert (compiled(one).returncode, compiled(two).returncode) == (0, 0)
     assert contents(one) == contents(two)
-    assert {name for name in contents(one) if ".py" in name} == {f"{name}c" for name in names}
+    assert {name for name in contents(one) if ".py" in name} == {f"{name}c" for name in names - {"main.py"}} | {
+        "main.py"
+    }
     assert str(tmp_path).encode() not in b"".join(contents(one).values()), "no folder of the computer in the app"
     assert run(one).returncode == 0
     assert len(names) > 100

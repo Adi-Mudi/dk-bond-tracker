@@ -46,7 +46,7 @@ MARK="$PWD/build/site-packages.done"; SUM="$(cat "$LOCK" pubspec.lock | sha256su
 SKIP=(); if [ "$(cat "$MARK" 2>/dev/null)" = "$SUM" ]; then SKIP=(--skip-site-packages); else rm -f "$MARK"; fi   # same package list: keep the packages of the last build
 dart run serious_python:main package "$ENGINE" -p Android --compile-packages --cleanup-packages "${SKIP[@]}" -r -r -r "$LOCK"
 echo "$SUM" > "$MARK"
-# our own code goes into the app compiled, by the Python that compiled the packages; the line above made the folder new
+# our own code, all but the start file main.py, goes into the app compiled, by the Python that compiled the packages; the line above made the folder new
 PYTHON="$(find build -path 'build/build_python_3.13.*/python/bin/python3' | sort -V | tail -1)"
 [ -n "$PYTHON" ] || { rm -f "$MARK"; echo "the Python of the build is missing, start the build again"; exit 1; }
 "$PYTHON" -I -B "$ROOT/config/scripts/compile_engine.py" "$SERIOUS_PYTHON_APP"

@@ -1,7 +1,9 @@
-"""Compiles the engine for the app, and only the compiled files stay: compile_engine.py <folder of this build>
+"""Compiles the engine for the app: compile_engine.py <folder of this build>
+
+Only the compiled files stay, and main.py: the app reads its start file as text and cannot start a compiled one.
 
 Without it the phone compiles every file again at each start (NFR-PERF-004). The folder is made new by every build, and
-no source file stays beside its compiled one, so old code can never run. The names inside are those of the folder and
+no source file stays beside a compiled one, so old code can never run. The names inside are those of the folder and
 the files hold a mark of the source in place of a time, so two builds of one commit are the same."""
 
 import py_compile
@@ -15,8 +17,10 @@ def compile_engine(folder):
     if old:
         raise SystemExit(f"compiled files are there before the compiling: {old[:3]}")
     sources = sorted(folder.rglob("*.py"))
-    if folder / "main.py" not in sources:
+    start = folder / "main.py"
+    if start not in sources:
         raise SystemExit(f"no main.py in {folder}")
+    sources.remove(start)
     for source in sources:
         name = source.relative_to(folder).as_posix()
         mode = py_compile.PycInvalidationMode.CHECKED_HASH

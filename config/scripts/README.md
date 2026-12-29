@@ -2,7 +2,7 @@
 
 - `setup.sh`, `run.sh`: prepare this computer and run the engine; use `make setup` and `make run`.
 - `build_android.sh [release|debug]`: builds the app with the engine inside.
-- `compile_engine.py <folder>`: compiles our own engine code for the app, with the Python of the build; only the compiled files stay. `build_android.sh` calls it, never by hand.
+- `compile_engine.py <folder>`: compiles our own engine code for the app, with the Python of the build; only the compiled files and the start file `main.py` stay. `build_android.sh` calls it, never by hand.
 - `attack_scan.sh [fault]`: OWASP ZAP attacks the engine with invented bonds in a network without a way out; needs docker, takes about 4 minutes the first time. Not for this computer: a Codespace or GitHub.
 - `speed_test.sh [fault]`: speed and memory of the engine with 500 bonds, 10,000 payments, 1,000 alerts and 5,000 cached bonds, in a network without a way out; takes about 2 minutes. Not for this computer: a Codespace.
 - `strength_test.py [fault | pattern]`: mutmut plants small changes in the rules of the engine, and the tests must notice 70 %; takes about 10 minutes. Not for this computer: a Codespace.
