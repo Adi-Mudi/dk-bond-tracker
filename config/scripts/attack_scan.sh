@@ -18,6 +18,7 @@ inside() { docker exec "$RUN-net" "$@"; }
 
 docker run -d --name "$RUN-net" --network none --entrypoint sleep "$IMAGE" 1800 > /dev/null
 [ "$(inside cat /proc/net/dev | tail -n +3 | cut -d: -f1 | tr -d ' \n')" = lo ] || stop "the network has a way out"
+inside curl --version > /dev/null || stop "curl is missing, so nobody can try to reach a website"
 if inside curl -s -m 5 -o /dev/null https://nsdl.com; then stop "a website can be reached"; fi
 PYTHON="$(readlink -f .venv/bin/python)"
 PACKAGES="$(.venv/bin/python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
@@ -28,9 +29,9 @@ for _ in $(seq 1 30); do sleep 1; inside curl -s -o /dev/null http://127.0.0.1:5
 [ -s "$OUT/nonce.txt" ] || { docker logs "$RUN-engine" >&2; stop "the engine did not start"; }
 
 # An empty answer (204) has no content type and no page that a policy could protect: no finding at these four addresses.
-printf '%s\tOUTOFSCOPE\t%s\n' \
-  100001 'http://127.0.0.1:5000/(bonds/B[A-Z]+|watch/bonds/B[A-Z]+/seen|watch/sort|alerts/A[A-Z]+)' \
-  10038 'http://127.0.0.1:5000/(bonds/B[A-Z]+|watch/bonds/B[A-Z]+/seen|watch/sort|alerts/A[A-Z]+)' > "$OUT/rules.conf"
+# ZAP knows only addresses, no methods: so the removal has a bond of its own, and the other answers of /bonds/{bondId} count.
+EMPTY='http://127.0.0.1:5000/(bonds/BONDTOREMOVE|watch/bonds/BONDTHATISTHERE/seen|watch/sort|alerts/ALERTTHATISTHERE)'
+printf '%s\tOUTOFSCOPE\t%s\n' 100001 "$EMPTY" 10038 "$EMPTY" > "$OUT/rules.conf"
 KEY="-config replacer.full_list(0)"
 HEADER="$KEY.description=key $KEY.enabled=true $KEY.matchtype=REQ_HEADER $KEY.matchstr=X-DKBT-Nonce"
 HEADER="$HEADER $KEY.regex=false $KEY.replacement=$(cat "$OUT/nonce.txt")"

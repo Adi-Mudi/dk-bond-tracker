@@ -14,6 +14,7 @@ if [ "${DKBT_CLOSED:-}" != yes ]; then
 fi
 ip link set lo up
 [ "$(tail -n +3 /proc/net/dev | cut -d: -f1 | tr -d ' \n')" = lo ] || { echo "the network has a way out" >&2; exit 1; }
+command -v curl > /dev/null || { echo "curl is missing, so nobody can try to reach a website" >&2; exit 1; }
 if curl -s -m 5 -o /dev/null https://nsdl.com; then echo "a website can be reached" >&2; exit 1; fi
 OUT="$PWD/tmp/speed${FAULT:+-$FAULT}"
 rm -rf "$OUT" && mkdir -p "$OUT"

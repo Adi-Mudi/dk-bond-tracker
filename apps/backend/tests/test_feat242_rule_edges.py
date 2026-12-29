@@ -49,7 +49,7 @@ def test_FEAT242_XC28_TC118_the_old_times_do_not_follow_the_clock_of_the_phone(i
     assert (found, found.date()) == (dt.datetime(2026, 11, 30, 20, 30, tzinfo=dt.UTC), dt.date(2026, 11, 30))
 
 
-def test_FEAT242_XC28_TC119_october_to_december_count_as_months():
+def test_FEAT242_XC28_TC119_september_to_december_count_as_months():
     assert [old.month_no(f"2026-{month}") - 2026 * 12 for month in ("09", "10", "11", "12")] == [9, 10, 11, 12]
 
 

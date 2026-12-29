@@ -1,9 +1,10 @@
 """Speed and memory of the engine with the full data set (test plan 9.1, 9.16): speed_engine.py <folder> [fault]
 
-500 bonds, 10,000 payments, 1,000 alerts and 5,000 cached bonds, all invented. Every operation runs 20 times, then the
-engine gets three times the peak of one owner: 9 reads a second and a write every 2 seconds for 60 seconds, while a Sync
-runs. It ends with 1 when a number is over its limit. With "fault" the engine is slow at one address and keeps too much
-memory, and the test must name these two. config/scripts/speed_test.sh closes every way to a website first."""
+500 bonds, 10,000 payments, 1,000 alerts and 5,000 cached bonds, all invented. Every operation runs 20 times, only
+lookupIsin not: it waits for websites (FEAT-009 TC-34). Then the engine gets three times the peak of one owner: 9 reads
+a second and a write every 2 seconds for 60 seconds, while a Sync runs. It ends with 1 when a number is over its limit.
+With "fault" the engine is slow at one address and keeps too much memory, and the test must name these two.
+config/scripts/speed_test.sh closes every way to a website first."""
 
 import datetime as dt
 import functools
@@ -281,6 +282,7 @@ class Owner:
         return answer
 
 
+SYNC = "refreshWatchlist"
 WRITES = ("createBond", "updateBond", "deleteWatchBond", "setWatchSort", "markChangesSeen", "dismissAlert")
 
 
@@ -288,6 +290,7 @@ def one_by_one(owner):
     for number in range(RUNS + 1):
         for name, path in owner.reads().items():
             owner.timed(name, "GET", path)
+        owner.timed("getHealth", "GET", "/health")
         for name in WRITES:
             owner.write(name)
         if number == 0:
@@ -296,8 +299,8 @@ def one_by_one(owner):
 
 def together(owner, seconds):
     """Each request has its time to start. A request that waits for others counts from that time, as the owner feels it."""
-    status, _ = owner.engine.ask("POST", "/watch/refresh")
-    assert status == 200, status
+    for _ in range(RUNS):  # the first one starts the Sync, the others find it running
+        owner.timed(SYNC, "POST", "/watch/refresh")
     names, writes = itertools.cycle(owner.reads()), itertools.cycle(WRITES)
     zero = time.monotonic()
     with ThreadPoolExecutor(32) as pool:
@@ -318,7 +321,7 @@ def rank(values, percent):
 def judge(title, times):
     over = []
     for name, values in sorted(times.items()):
-        limits = WRITE_MS if name in WRITES else READ_MS
+        limits = WRITE_MS if name in (*WRITES, SYNC) else READ_MS
         found = rank(values, 95), rank(values, 99)
         late = any(one > most for one, most in zip(found, limits, strict=True))
         over += [name] if late else []
