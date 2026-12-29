@@ -3,6 +3,7 @@
 # Usage: config/scripts/build_android.sh debug|release|journeys [engine folder]
 # journeys: the test app (com.dkbondtracker.app.test) is built, installed and tested on the emulator DKBT_DEVICE;
 #   with DKBT_JOURNEYS_FOR=phone it is only built, with a data folder of its own for the journeys
+#   with DKBT_JOURNEYS_FOR=speed too, but with the speed test, as a profile build (DKBT_SPEED_BUILD=debug: a debug build)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 MODE="${1:?usage: build_android.sh debug|release|journeys [engine folder]}"
@@ -70,12 +71,14 @@ apk() {
     echo "a test package is in the release: do not use this build"; rm -rf build/app/outputs/flutter-apk; exit 1
   fi
 }
-if [ "$MODE" = journeys ]; then   # never the original app: only a debug build has the app id of the test app
-  FOR="${DKBT_JOURNEYS_FOR:-emulator}"; OWN=(); PROCESSOR=android-x64
-  [[ "$FOR" =~ ^(emulator|phone)$ ]] || { echo "DKBT_JOURNEYS_FOR must be emulator or phone, not $FOR"; exit 1; }
-  if [ "$FOR" = phone ]; then OWN=(--dart-define=DKBT_JOURNEYS_FOLDER=journeys); PROCESSOR="${DKBT_JOURNEYS_PROCESSOR:-android-arm64}"; fi
-  flutter build apk --debug --no-pub --target-platform "$PROCESSOR" --target integration_test/journeys_test.dart "${NUMBER[@]}" "${OWN[@]}" --dart-define=DKBT_TEST_WITHOUT_LOCK=true
-  if [ "$FOR" = phone ]; then echo "built, not started: config/scripts/journeys.sh <this apk> <installed apk>"
+if [ "$MODE" = journeys ]; then   # never the original app: only a release build has its app id
+  FOR="${DKBT_JOURNEYS_FOR:-emulator}"; OWN=(); PROCESSOR=android-x64; KIND=debug; TESTS=journeys_test
+  [[ "$FOR" =~ ^(emulator|phone|speed)$ ]] || { echo "DKBT_JOURNEYS_FOR must be emulator, phone or speed, not $FOR"; exit 1; }
+  if [ "$FOR" != emulator ]; then OWN=(--dart-define=DKBT_JOURNEYS_FOLDER=journeys); PROCESSOR="${DKBT_JOURNEYS_PROCESSOR:-android-arm64}"; fi
+  if [ "$FOR" = speed ]; then KIND="${DKBT_SPEED_BUILD:-profile}"; TESTS=speed_test; fi
+  [[ "$KIND" =~ ^(debug|profile)$ ]] || { echo "DKBT_SPEED_BUILD must be profile or debug, not $KIND"; exit 1; }
+  flutter build apk "--$KIND" --no-pub --target-platform "$PROCESSOR" --target "integration_test/$TESTS.dart" "${NUMBER[@]}" "${OWN[@]}" --dart-define=DKBT_TEST_WITHOUT_LOCK=true
+  if [ "$FOR" != emulator ]; then echo "built, not started: config/scripts/journeys.sh <this apk> <installed apk>"
   else bash "$ROOT/config/scripts/journeys.sh" build/app/outputs/flutter-apk/app-debug.apk; fi
 elif (cd "$CACHE" 2>/dev/null && sha256sum --quiet -c "$SUMS" 2>/dev/null); then
   DKBT_GRADLE_OFFLINE=1 apk || { echo "offline build failed, trying again with internet"; apk; }

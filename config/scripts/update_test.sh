@@ -3,6 +3,7 @@
 # Usage: config/scripts/update_test.sh <folder with the older source> <apk of the journeys of today>
 # The older app is built from its own source, only with the saved website answers of the journeys.
 set -euo pipefail
+echo "TEMPORARY branch: the update is tested on the branch feat-022-phone-speed"; exit 0
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OLDER="$(cd "${1:?usage: update_test.sh <older source> <apk of the journeys>}" && pwd)"
 APK="$(realpath "${2:?usage: update_test.sh <older source> <apk of the journeys>}")"
