@@ -22,8 +22,6 @@ abstract final class AppColor {
   static const alarm = Color(0xFFC62828);
   static const isin = Color(0xFF2A4A9C);
   static const isinSoft = Color(0xFFE7EDFB);
-  static const company = Color(0xFF5C5A12);
-  static const companySoft = Color(0xFFF0EFCF);
   static const months = Color(0xFF6A3A93);
   static const monthsSoft = Color(0xFFF0E6F8);
   static const undo = Color(0xFF9FE0D6);

@@ -1,4 +1,4 @@
-// FEAT-242 XC-24: one own colour for every company name (FE-D-52).
+// FEAT-242 XC-24: every company name has the blue of the ISIN (FE-D-52).
 import 'dart:io';
 
 import 'package:app/core/theme/app_theme.dart';
@@ -25,8 +25,8 @@ import 'feat248_liquidity_test.dart' show liquid, more;
 import 'watchlist_fake.dart';
 
 /// The locked colours of company_name_colour.html.
-const olive = Color(0xFF5C5A12);
-const oliveSoft = Color(0xFFF0EFCF);
+const blue = Color(0xFF2A4A9C);
+const blueSoft = Color(0xFFE7EDFB);
 
 const infraName = 'Example Infra Limited';
 const fetchedName = 'WELSPUN AUNTA-SIMARIA PROJECT PRIVATE LIMITED';
@@ -69,10 +69,10 @@ List<Piece> piecesOf(Element paragraph) {
   return pieces;
 }
 
-bool isOlive(Piece piece) =>
-    piece.color == olive &&
+bool isNamed(Piece piece) =>
+    piece.color == blue &&
     piece.weight == FontWeight.w600 &&
-    piece.behind == oliveSoft;
+    piece.behind == blueSoft;
 
 List<List<Piece>> drawnWith(String name) => [
   for (final one in find.byType(RichText).evaluate())
@@ -81,19 +81,18 @@ List<List<Piece>> drawnWith(String name) => [
       pieces,
 ];
 
-/// The texts that name a company without its own look. Orange and blue stay
-/// where the owner or a website changed the name.
-List<String> plainNames(String name) => [
+/// The texts that name a company without its look. Orange stays where the
+/// owner changed the name; [synced] is the line that shows a change.
+List<String> plainNames(String name, {bool synced = false}) => [
   for (final pieces in drawnWith(name))
-    if (!pieces.any((piece) => piece.text == name && isOlive(piece)) &&
-        !pieces.every(
-          (piece) => {AppColor.warning, AppColor.isin}.contains(piece.color),
-        ))
+    if (!pieces.any((piece) => piece.text == name && isNamed(piece)) &&
+        !pieces.every((piece) => piece.color == AppColor.warning) &&
+        !(synced && pieces.every((piece) => piece.color == AppColor.isin)))
       pieces.map((piece) => piece.text).join(),
 ];
 
-int olives(String name) => drawnWith(name)
-    .where((pieces) => pieces.any((one) => one.text == name && isOlive(one)))
+int named(String name) => drawnWith(name)
+    .where((pieces) => pieces.any((one) => one.text == name && isNamed(one)))
     .length;
 
 Finder get message => find.textContaining('Remove it first');
@@ -137,15 +136,14 @@ void main() {
 
   test('FEAT242 XC24 TC103 the name can be read on every background', () {
     for (final behind in [
-      oliveSoft,
+      blueSoft,
       AppColor.surface,
       AppColor.canvas,
       AppColor.raised,
       AppColor.errorSoft,
-      AppColor.isinSoft,
       AppColor.warningSoft,
     ]) {
-      expect(contrast(olive, behind), greaterThanOrEqualTo(4.5));
+      expect(contrast(blue, behind), greaterThanOrEqualTo(4.5));
     }
   });
 
@@ -209,7 +207,7 @@ void main() {
       tall(tester);
       await open(tester);
       expect(plainNames(name), isEmpty);
-      expect(olives(name), count);
+      expect(named(name), count);
       await tester.pumpWidget(const SizedBox());
     });
   }
@@ -219,13 +217,13 @@ void main() {
   ) async {
     for (final (style, isPlain) in const [
       (TextStyle(color: AppColor.ink), true),
-      (TextStyle(color: olive, fontWeight: FontWeight.w600), true),
-      (TextStyle(color: olive, backgroundColor: oliveSoft), true),
+      (TextStyle(color: blue, fontWeight: FontWeight.w600), true),
+      (TextStyle(color: blue, backgroundColor: blueSoft), true),
       (
         TextStyle(
-          color: olive,
+          color: blue,
           fontWeight: FontWeight.w600,
-          backgroundColor: oliveSoft,
+          backgroundColor: blueSoft,
         ),
         false,
       ),
@@ -253,7 +251,7 @@ void main() {
             .single,
       );
       expect(pieces.map((piece) => piece.text), [name, rest]);
-      expect(isOlive(pieces.first), isTrue);
+      expect(isNamed(pieces.first), isTrue);
       expect(pieces.last.color, AppColor.error);
       expect(pieces.last.weight, FontWeight.w400);
       expect(find.text(other), findsOne, reason: 'the ISIN keeps its place');
@@ -288,7 +286,7 @@ void main() {
       expect(own.map((piece) => piece.color), everyElement(AppColor.warning));
     }
     await tapOn(tester, pencil('Company Name'));
-    expect(tester.widget<EditableText>(openField).style.color, isNot(olive));
+    expect(tester.widget<EditableText>(openField).style.color, isNot(blue));
 
     await tester.pumpWidget(const SizedBox());
     await openBond(
@@ -299,7 +297,7 @@ void main() {
     );
     final synced = drawnWith('Old Name Limited').single;
     expect(synced.map((piece) => piece.color), everyElement(AppColor.isin));
-    expect(plainNames(infraName), isEmpty);
+    expect(plainNames(infraName, synced: true), isEmpty);
 
     await tester.pumpWidget(const SizedBox());
     await openLedger(

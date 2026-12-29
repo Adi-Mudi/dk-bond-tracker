@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | 2694fe4a01e57256504c8582b54c2b9c942325999514b58904fe31f4723cd8ca |
+| Content hash | 46449cc2066ea2fe1e57429ad2908cdd5f93d26bbf3a223a33bcd33c05d56fd2 |
 
 ## 1. Goal and non-goals
 
@@ -139,7 +139,7 @@ The rows of XC-14. Row 1, 6 and 9 are those of FEAT-240 XC-15: 110 percent of pr
 | FEAT-242.XC-21 | NFR-UX-003, NFR-CMP-001, WL-C45, every page as approved (test plan 9.11) | Given each state of the Watchlist pages at 360 and 412 dp and with letters at 100, 115 and 200 %, when a pull request changes the app, then (1) each page is compared with its approved picture, (2) any difference fails, and (3) a new picture counts only after somebody looked at it and approved it. |
 | FEAT-242.XC-22 | NFR-UX-007, NFR-CMP-001, the main journeys in the whole app (test plan L5) | Given the whole app with its own engine on Android 9 and on the newest Android, and saved answers in place of the websites, when a pull request changes the app, then (1) every journey of TC-89 to TC-98 reaches its end, (2) Back closes only the uppermost thing, (3) without network and without the websites the saved bonds stay on the page, and (4) an app that is closed during Save has the whole bond or nothing after the next start. |
 | FEAT-242.XC-23 | NFR-CMP-002, NFR-FLX-002, the update of an installed older app (test plan 9.6) | Given the first app that can save bonds (database version 3) with a bond at two brokers, a bond with an own value, and an alert, when the app of today is installed over it on Android 9 and on the newest Android, then (1) the Watchlist and Details show every bond, broker, own value and alert, (2) every row and value of the older database is still there and no row of the owner is doubled, (3) the safety copy holds the same rows, and (4) the next Save works. |
-| FEAT-242.XC-24 | AF-A15, one own colour for every company name (FE-D-52) | Given any place of the Watchlist that names a company (card, alert, Details, form, Edit target, windows, share picture, ISIN hint, list of bonds, message), when it shows, then (1) the name stands in #5C5A12, weight 600, on #F0EFCF, with a contrast of at least 4.5:1, (2) in a sentence only the name has this look, whatever signs it holds, the full stop follows it directly, and the spoken text is the one of before, (3) a name the owner changed stays orange, a name a Sync changed stays blue, and "Company name missing", an ISIN in place of the name and the open field keep their look, (4) at 360 and 412 dp and with letters at 200 % a long name wraps and nothing is cut, and (5) a test finds a name without this look. A later page (Portfolio, Goals, Dashboard, Settings) uses the same shared part. |
+| FEAT-242.XC-24 | AF-A15, every company name in the blue of the ISIN (FE-D-52) | Given any place of the Watchlist that names a company (card, alert, Details, form, Edit target, windows, share picture, ISIN hint, list of bonds, message), when it shows, then (1) the name stands in the blue of the ISIN, #2A4A9C, weight 600, on #E7EDFB, with a contrast of at least 4.5:1, (2) in a sentence only the name has this look, whatever signs it holds, the full stop follows it directly, and the spoken text is the one of before, (3) a name the owner changed stays orange, a name a Sync changed stays blue, and "Company name missing", an ISIN in place of the name and the open field keep their look, (4) at 360 and 412 dp and with letters at 200 % a long name wraps and nothing is cut, and (5) a test finds a name without this look. A later page (Portfolio, Goals, Dashboard, Settings) uses the same shared part. |
 
 ### Criteria that do not apply
 
@@ -490,7 +490,7 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-242.TC-100 | XC-23 | positive | the older app with two bonds, three entries, an own value and an alert | 1. Install the app of today over it. 2. Open the Watchlist. 3. Compare the databases. | everything of before shows; every row and value is there, also in the safety copy | integration | feature, regression · automated | critical |
 | FEAT-242.TC-101 | XC-23 | positive | the updated app | 1. Open the Details of the bond with the own value. 2. Fetch and Save one more bond. | the own value stands beside the website's; four entries | integration | feature, regression · automated | critical |
 | FEAT-242.TC-102 | XC-23 | negative | an update that loses, changes or drops something, or an older app without bonds | 1. Compare the databases. | the comparison fails and names the table | integration | feature, regression · automated | critical |
-| FEAT-242.TC-103 | XC-24 | positive | the colour of the name and seven backgrounds | 1. Compare them. | at least 4.5:1 on each | unit | feature, regression · automated | critical |
+| FEAT-242.TC-103 | XC-24 | positive | the colour of the name and six backgrounds | 1. Compare them. | at least 4.5:1 on each | unit | feature, regression · automated | critical |
 | FEAT-242.TC-104 | XC-24 | positive | the 11 states that name a company | 1. Open the state. 2. Look at every text with the name. | each has colour, weight and background | widget | feature, regression · automated | critical |
 | FEAT-242.TC-105 | XC-24 | negative | a name in plain letters, without its weight, without its background | 1. Look at every text with the name. | all three are found | widget | feature, regression · automated | critical |
 | FEAT-242.TC-106 | XC-24 | boundary | the message with a plain name, one with dots, one with the signs of a search pattern, one that is also a word of the sentence | 1. Tap Save. | only the name has the look; the rest stays red, the spoken text is the same | widget | feature, regression · automated | critical |
@@ -582,7 +582,7 @@ None blocking. The four questions of the outline are answered (§13). These poin
 | 2026-12-27 | the Developer | One outer card for the whole app; every page, also a later one, uses it. | FE-D-39 · `Outer box concept is really good ... we need to follow and update in all the pages, the whole app, including details, in upcoming portfolio, goals everywhere ... it should be centralized. We need to update for all the cards.` |
 | 2026-12-27 | the Developer | The Add form and Edit target in five cards, A to D with a grey title. | FE-D-40 · `2. Split, with a grey title ... This theme is really good, locked this.` |
 | 2026-12-28 | the Developer | Changed values are orange, are named above Save, and never block it; new words for a better own rating. | FE-D-43 · `Design locks and complete all the things` |
-| 2026-12-29 | the Developer | Every company name of the app has one own colour with a soft background, like the ISIN; only the look changes. | FE-D-52 · `locked this 3. Olive` |
+| 2026-12-29 | the Developer | Every company name of the app has the blue and the soft background of the ISIN; only the look changes. Olive was looked at and not taken. | FE-D-52 · `OK, we will go for blue itself.` |
 
 ### Assumptions
 
@@ -966,7 +966,7 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
   16. 0.10.0 · 2026-12-28 · one criterion (XC-21) and three test cases (TC-86 to TC-88) more: every page is compared with its approved picture, also the ledger and Details after a Sync.
   17. 0.11.0 · 2026-12-29 · one criterion (XC-22) and eleven test cases (TC-89 to TC-99) more: the main journeys in the whole app on Android 9 and the newest Android.
   18. 0.12.0 · 2026-12-29 · one criterion (XC-23) and three test cases (TC-100 to TC-102) more: the update of an installed older app keeps every bond.
-  19. 0.13.0 · 2026-12-29 · one criterion (XC-24) and six test cases (TC-103 to TC-108) more: one own colour for every company name (FE-D-52); TC-87 has one picture more.
+  19. 0.13.0 · 2026-12-29 · one criterion (XC-24) and six test cases (TC-103 to TC-108) more: every company name in the blue of the ISIN (FE-D-52); TC-87 has one picture more.
 
 ### Old and new numbers
 

@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 
-/// How every company name looks, on every page (FE-D-52).
-const _look = TextStyle(color: AppColor.company, fontWeight: FontWeight.w600);
+/// How every company name looks, on every page: the blue of the ISIN (FE-D-52).
+const _look = TextStyle(color: AppColor.isin, fontWeight: FontWeight.w600);
 
 /// The look inside a sentence or a box.
-final companyStyle = _look.copyWith(backgroundColor: AppColor.companySoft);
+final companyStyle = _look.copyWith(backgroundColor: AppColor.isinSoft);
 
 /// A company name that stands alone; a long one wraps.
 class CompanyName extends StatelessWidget {
@@ -24,7 +24,7 @@ class CompanyName extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s, vertical: 3),
       decoration: BoxDecoration(
-        color: AppColor.companySoft,
+        color: AppColor.isinSoft,
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(name, style: style.merge(_look)),
