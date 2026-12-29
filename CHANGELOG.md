@@ -4,6 +4,21 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.2.4] - 2026-12-29 — 3.2.4+feat-242-the-domain-model-counts
+
+### Changed
+
+- requirements: FEAT-242 the domain model counts 284 attributes (417dc76c)
+- requirements: FEAT-245 threat T-15 in the security requirements (04ea93f9)
+- backend: FEAT-009 the design counts 22 operations with 429 (436c65c0)
+- requirements: FEAT-009 17 websites, 22 operations with 429 (4ad4c6f0)
+
+## [3.2.3] - 2026-12-29 — 3.2.3+only-what-the-owner-keeps-three
+
+### Changed
+
+- agents: only what the owner keeps, three rounds in one part (bb0c095a)
+
 ## [3.2.2] - 2026-12-29 — 3.2.2+feat-242-an-error-answer-names
 
 ### Fixed
