@@ -60,7 +60,6 @@ put_back() {
   "${PHONE[@]}" install -r "$KEPT" || code=1
   if [ "$(installed)" = "$(sum "$KEPT")" ]; then echo "the test app is back, the same file as before"
   else echo "the test app is NOT back, install $KEPT over it by hand"; code=1; fi
-  "${PHONE[@]}" shell "settings put global stay_on_while_plugged_in $AWAKE"
   exit "$code"
 }
 on_phone() {
@@ -70,13 +69,13 @@ on_phone() {
     [[ "$("$aapt" dump badging "$one" | head -1)" == "package: name='$APP' "* ]] || stop "$one is not the test app"
   done
   [ "$(installed)" = "$(sum "$KEPT")" ] || stop "$KEPT is not the test app that is installed now"
-  "${PHONE[@]}" shell input keyevent KEYCODE_WAKEUP
+  # no key is pressed and no setting is changed: the owner of the phone does both
+  "${PHONE[@]}" shell dumpsys power | grep 'mWakefulness=Awake' >/dev/null || stop "the screen is off"
   if "${PHONE[@]}" shell dumpsys window | grep -E 'mDreamingLockscreen=true|isKeyguardShowing=true' >/dev/null; then stop "unlock the phone first"; fi
-  AWAKE="$("${PHONE[@]}" shell settings get global stay_on_while_plugged_in | tr -d '\r')"; [[ "$AWAKE" =~ ^[0-9]+$ ]] || AWAKE=0
+  [[ "$("${PHONE[@]}" shell settings get global stay_on_while_plugged_in | tr -d '\r')" =~ ^[1-9][0-9]*$ ]] || stop "switch on 'Stay awake' in the developer options"
   READY=""
   "${PHONE[@]}" shell am force-stop "$APP"
   trap put_back EXIT
-  "${PHONE[@]}" shell svc power stayon usb
   "${PHONE[@]}" install -r "$APK"   # Android refuses another signature or a lower number
   BEFORE="$(private)"; READY=1
   echo "files of the test app that must stay: $(grep -c . <<< "$BEFORE" || true)"
