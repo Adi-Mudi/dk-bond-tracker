@@ -110,19 +110,19 @@ def refused_by_a_rule(ctx, response, case):
         assert reasons and not [one for one in reasons if "does not meet the rule" in one], reasons
 
 
-def test_FEAT242_XC24_TC103_every_operation_of_the_engine_is_asked(saved):
+def test_FEAT242_XC25_TC109_every_operation_of_the_engine_is_asked(saved):
     assert {rule.endpoint for rule in saved.app.url_map.iter_rules()} == set(BUILT)
 
 
 @CONTRACT.include(operation_id=list(BUILT)).parametrize()
 @settings(max_examples=REQUESTS, deadline=None, database=None, suppress_health_check=list(HealthCheck))
-def test_FEAT242_XC24_TC103_the_answer_is_one_of_the_contract(case, saved):
+def test_FEAT242_XC25_TC109_the_answer_is_one_of_the_contract(case, saved):
     if case.meta.generation.mode.is_positive:
         as_the_app_sends_it(case, saved)
     case.call_and_validate(headers=saved.nonce, additional_checks=[refused_by_a_rule])
 
 
-def test_FEAT242_XC24_TC104_a_changed_field_is_found(saved):
+def test_FEAT242_XC25_TC110_a_changed_field_is_found(saved):
     def changed(environ, start):
         answer = Response.from_app(saved.app, environ)
         body = json.loads(answer.get_data())

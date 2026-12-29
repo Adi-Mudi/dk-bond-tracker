@@ -1,4 +1,4 @@
-"""The strength of the tests (FEAT-242 XC-27): the share of noticed changes, and the edges of the rules that mutmut found."""
+"""The strength of the tests (FEAT-242 XC-28): the share of noticed changes, and the edges of the rules that mutmut found."""
 
 import datetime as dt
 import importlib.util
@@ -30,26 +30,26 @@ def in_india(monkeypatch):
 
 
 @pytest.mark.parametrize(("killed", "timeout", "percent"), [(70, 0, 70), (60, 10, 70), (100, 0, 100)])
-def test_FEAT242_XC27_TC109_the_share_counts_every_noticed_change(killed, timeout, percent):
+def test_FEAT242_XC28_TC115_the_share_counts_every_noticed_change(killed, timeout, percent):
     assert strength.share({"killed": killed, "timeout": timeout, "total": 100}) == percent >= strength.LIMIT
 
 
 @pytest.mark.parametrize(("killed", "total"), [(69, 100), (0, 100), (0, 0)])
-def test_FEAT242_XC27_TC110_weak_or_missing_tests_are_below_the_limit(killed, total):
+def test_FEAT242_XC28_TC116_weak_or_missing_tests_are_below_the_limit(killed, total):
     assert strength.share({"killed": killed, "timeout": 0, "total": total}) < strength.LIMIT
 
 
-def test_FEAT242_XC27_TC111_half_a_paisa_is_rounded_up():
+def test_FEAT242_XC28_TC117_half_a_paisa_is_rounded_up():
     assert (old.paise("0.125"), old.percent("0.00125")) == (13, 13)
 
 
-def test_FEAT242_XC27_TC112_the_old_times_do_not_follow_the_clock_of_the_phone(in_india):
+def test_FEAT242_XC28_TC118_the_old_times_do_not_follow_the_clock_of_the_phone(in_india):
     assert old.instant("1970-01-02 00:00:00", 5) == 86_400_000
     found = web.moment("Tue, 01 Dec 2026 02:00:00 +0530")
     assert (found, found.date()) == (dt.datetime(2026, 11, 30, 20, 30, tzinfo=dt.UTC), dt.date(2026, 11, 30))
 
 
-def test_FEAT242_XC27_TC113_october_to_december_count_as_months():
+def test_FEAT242_XC28_TC119_october_to_december_count_as_months():
     assert [old.month_no(f"2026-{month}") - 2026 * 12 for month in ("09", "10", "11", "12")] == [9, 10, 11, 12]
 
 
@@ -62,21 +62,21 @@ def test_FEAT242_XC27_TC113_october_to_december_count_as_months():
         ("2026-01-11", None),
     ],
 )
-def test_FEAT242_XC27_TC114_an_old_goal_ends_after_it_starts(end, why):
+def test_FEAT242_XC28_TC120_an_old_goal_ends_after_it_starts(end, why):
     goal = {"monthly_amount": 1, "start_date": "2026-01-10", "target_end_date": end}
     assert old.goal_problem(goal, "Car", "2026-01-10", old.day(end)) == why
 
 
-def test_FEAT242_XC27_TC114_an_old_goal_needs_a_real_amount():
+def test_FEAT242_XC28_TC120_an_old_goal_needs_a_real_amount():
     assert old.goal_problem({"monthly_amount": None}, "Car", None, None) == "the monthly amount is missing"
     assert old.goal_problem({"monthly_amount": -1}, "Car", None, None) == 'the monthly amount "-1" is below 0'
 
 
-def test_FEAT242_XC27_TC115_a_refusal_names_only_the_rule():
+def test_FEAT242_XC28_TC121_a_refusal_names_only_the_rule():
     assert old.refused(ValueError("B2: the amount: 5")) == "the new app's rule B2 refuses it"
 
 
-def test_FEAT242_XC27_TC116_a_percent_with_a_second_line_is_read():
+def test_FEAT242_XC28_TC122_a_percent_with_a_second_line_is_read():
     assert web.percent("8.5% p.a.\npaid each month") == web.percent("8.5")
 
 
@@ -89,7 +89,7 @@ def test_FEAT242_XC27_TC116_a_percent_with_a_second_line_is_read():
         ({"left_out": frozenset({"acme"})}, True),
     ],
 )
-def test_FEAT242_XC27_TC117_bonds_without_a_name_are_not_of_one_company(other, same):
+def test_FEAT242_XC28_TC123_bonds_without_a_name_are_not_of_one_company(other, same):
     second = replace(ONE, **{"entry": "2", "isin": "INE002A07AB1", "company": "002A", "name": "", **other})
     assert (ONE.is_of_company(second), second.is_of_company(ONE)) == (same, same)
     assert replace(ONE, name="").is_of_company(replace(second, name="", left_out=frozenset())) == (
@@ -107,27 +107,27 @@ def test_FEAT242_XC27_TC117_bonds_without_a_name_are_not_of_one_company(other, s
         ({"entry": "2"}, None),
     ],
 )
-def test_FEAT242_XC27_TC118_the_reason_why_a_bond_is_refused(active, reason):
+def test_FEAT242_XC28_TC124_the_reason_why_a_bond_is_refused(active, reason):
     stands = replace(ONE, **active)
     assert rules.in_the_way(replace(ONE, entry="2"), [stands]) == (reason and (reason, stands))
 
 
 @pytest.mark.parametrize(("days", "status"), [(-1, "Matured"), (0, "Maturing"), (None, "On-going")])
-def test_FEAT242_XC27_TC119_the_status_on_the_last_days(days, status):
+def test_FEAT242_XC28_TC125_the_status_on_the_last_days(days, status):
     assert rules.status_of(None, days) == status
 
 
-def test_FEAT242_XC27_TC119_maturing_starts_on_its_first_day():
+def test_FEAT242_XC28_TC125_maturing_starts_on_its_first_day():
     found = [rules.status_of(None, rules.SOON_DAYS + more) for more in (0, 1)]
     assert found == ["Maturing", "On-going"]
 
 
 @pytest.mark.parametrize(("grade", "level"), [("A-", "none"), ("BBB+", "raised"), ("BBB-", "raised"), ("BB+", "high")])
-def test_FEAT242_XC27_TC120_the_levels_of_the_risk_and_what_it_keeps(grade, level):
+def test_FEAT242_XC28_TC126_the_levels_of_the_risk_and_what_it_keeps(grade, level):
     assert rules.rated(grade, "other", "Brickwork") == rules.Risk(level, grade, "other", "Brickwork")
 
 
-def test_FEAT242_XC27_TC120_the_worse_rating_counts():
+def test_FEAT242_XC28_TC126_the_worse_rating_counts():
     website = web.BondFacts(web.SourceFacts("nse", ONE.isin), web.Rating("AA", "other", name="Brickwork"), {})
     assert rules.risk_of(website, None) == rules.Risk("none", "AA", "other", "Brickwork")
     assert rules.risk_of(website, OwnRating("BBB", "care")) == rules.Risk("raised", "BBB", "care")
@@ -144,12 +144,12 @@ def test_FEAT242_XC27_TC120_the_worse_rating_counts():
     ("cycle", "of_the_day", "day"),
     [("monthly", "monthly", 15), ("monthly", "yearly", None), ("atMaturity", None, None)],
 )
-def test_FEAT242_XC27_TC121_the_day_of_the_interest_belongs_to_the_cycle(cycle, of_the_day, day):
+def test_FEAT242_XC28_TC127_the_day_of_the_interest_belongs_to_the_cycle(cycle, of_the_day, day):
     first = web.SourceFacts("nse", ONE.isin, payout_cycle=cycle)
     second = web.SourceFacts("nsdl", ONE.isin, payout_cycle=of_the_day, credit_day=15)
     assert web.merge(ONE.isin, [first, second]).facts.credit_day == day
 
 
-def test_FEAT242_XC27_TC122_the_smallest_values_of_the_old_app():
+def test_FEAT242_XC28_TC128_the_smallest_values_of_the_old_app():
     assert (old.whole(1), old.whole(0), old.number_problem(0, "amount")) == (1, None, None)
     assert [old.payment_state(amount, "2026-01") for amount in (0, 0.5, 1)] == [None, "paid", "paid"]

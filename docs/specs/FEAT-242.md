@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-242 Edit a fetched value |
-| Spec version | 0.16.0 |
+| Spec version | 0.17.0 |
 | Status | In review |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | 5209856aaf24416ef23bfc018251653775bfa8d11397588efec6c029bd132882 |
+| Content hash | 201a4cad5549ea71501c8650993ff362bcbf362f23d354bef21f87c543d1ad0d |
 
 ## 1. Goal and non-goals
 
@@ -139,10 +139,11 @@ The rows of XC-14. Row 1, 6 and 9 are those of FEAT-240 XC-15: 110 percent of pr
 | FEAT-242.XC-21 | NFR-UX-003, NFR-CMP-001, WL-C45, every page as approved (test plan 9.11) | Given each state of the Watchlist pages at 360 and 412 dp and with letters at 100, 115 and 200 %, when a pull request changes the app, then (1) each page is compared with its approved picture, (2) any difference fails, and (3) a new picture counts only after somebody looked at it and approved it. |
 | FEAT-242.XC-22 | NFR-UX-007, NFR-CMP-001, the main journeys in the whole app (test plan L5) | Given the whole app with its own engine on Android 9 and on the newest Android, and saved answers in place of the websites, when a pull request changes the app, then (1) every journey of TC-89 to TC-98 reaches its end, (2) Back closes only the uppermost thing, (3) without network and without the websites the saved bonds stay on the page, and (4) an app that is closed during Save has the whole bond or nothing after the next start. |
 | FEAT-242.XC-23 | NFR-CMP-002, NFR-FLX-002, the update of an installed older app (test plan 9.6) | Given the first app that can save bonds (database version 3) with a bond at two brokers, a bond with an own value, and an alert, when the app of today is installed over it on Android 9 and on the newest Android, then (1) the Watchlist and Details show every bond, broker, own value and alert, (2) every row and value of the older database is still there and no row of the owner is doubled, (3) the safety copy holds the same rows, and (4) the next Save works. |
-| FEAT-242.XC-24 | SEC-09, SEC-18, IR-002, the engine and its contract (test plan 8.6) | Given the running engine with saved answers in place of the websites, when 100 requests for each built operation are made from `contracts/openapi.yaml`, right and broken ones, then (1) every answer has a status, a form and headers of the contract, (2) none is an error 500, (3) without the key of the app nothing is answered, and (4) a request that is right by the contract is refused only by a rule between fields. |
-| FEAT-242.XC-25 | SEC-09, SEC-14, SEC-18, the engine under attack (test plan 9.2) | Given the running engine with invented bonds in a network without a way out, when OWASP ZAP attacks every built operation, then (1) it has no finding, (2) each operation gave its success answer at least once, so that the attacks came through to its code, and (3) no website can be reached. |
-| FEAT-242.XC-26 | NFR-CAP-001, NFR-CAP-002, the engine with the full data set (test plan 9.1, 9.16) | Given 500 bonds, 10,000 payments, 1,000 alerts and 5,000 cached bonds, all invented, in a network without a way out, when every operation of the pages runs 20 times and then 9 reads a second and a write every 2 seconds run for 60 seconds beside a Sync, then (1) each operation stays within its limit (reads 200 ms at p95 and 500 ms at p99, writes 300 ms and 800 ms), (2) the engine takes at most 150 MB and starts within 3.5 seconds, and (3) nothing is refused, locked or damaged. |
-| FEAT-242.XC-27 | NFR-MNT-001, the strength of the engine tests (test plan 8.5) | Given the rules of every feature, when mutmut plants one small change after another in them, then (1) the tests notice at least 70 % of the changes, (2) the code of the app itself is not touched, and (3) the script fails under that share. |
+| FEAT-242.XC-24 | AF-A15, every company name in the blue of the ISIN (FE-D-52) | Given any place of the Watchlist that names a company (card, alert, Details, form, Edit target, windows, share picture, ISIN hint, list of bonds, message), when it shows, then (1) the name stands in the blue of the ISIN, #2A4A9C, weight 600, on #E7EDFB, with a contrast of at least 4.5:1, (2) in a sentence only the name has this look, whatever signs it holds, the full stop follows it directly, and the spoken text is the one of before, (3) a name the owner changed stays orange, a name a Sync changed stays blue, and "Company name missing", an ISIN in place of the name and the open field keep their look, (4) at 360 and 412 dp and with letters at 200 % a long name wraps and nothing is cut, and (5) a test finds a name without this look. A later page (Portfolio, Goals, Dashboard, Settings) uses the same shared part. |
+| FEAT-242.XC-25 | SEC-09, SEC-18, IR-002, the engine and its contract (test plan 8.6) | Given the running engine with saved answers in place of the websites, when 100 requests for each built operation are made from `contracts/openapi.yaml`, right and broken ones, then (1) every answer has a status, a form and headers of the contract, (2) none is an error 500, (3) without the key of the app nothing is answered, and (4) a request that is right by the contract is refused only by a rule between fields. |
+| FEAT-242.XC-26 | SEC-09, SEC-14, SEC-18, the engine under attack (test plan 9.2) | Given the running engine with invented bonds in a network without a way out, when OWASP ZAP attacks every built operation, then (1) it has no finding, (2) each operation gave its success answer at least once, so that the attacks came through to its code, and (3) no website can be reached. |
+| FEAT-242.XC-27 | NFR-CAP-001, NFR-CAP-002, the engine with the full data set (test plan 9.1, 9.16) | Given 500 bonds, 10,000 payments, 1,000 alerts and 5,000 cached bonds, all invented, in a network without a way out, when every operation of the pages runs 20 times and then 9 reads a second and a write every 2 seconds run for 60 seconds beside a Sync, then (1) each operation stays within its limit (reads 200 ms at p95 and 500 ms at p99, writes 300 ms and 800 ms), (2) the engine takes at most 150 MB and starts within 3.5 seconds, and (3) nothing is refused, locked or damaged. |
+| FEAT-242.XC-28 | NFR-MNT-001, the strength of the engine tests (test plan 8.5) | Given the rules of every feature, when mutmut plants one small change after another in them, then (1) the tests notice at least 70 % of the changes, (2) the code of the app itself is not touched, and (3) the script fails under that share. |
 
 ### Criteria that do not apply
 
@@ -477,7 +478,7 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-242.TC-84 | XC-20 | positive | the ledger, the Add form empty, found and with red boxes, Details and Edit target; 411 dp with letters at 115 % and 360 dp | 1. Compare every part with the approved places. | nothing moved | widget | feature, regression · automated | critical |
 | FEAT-242.TC-85 | XC-20 | negative | a wider box, and two boxes in another order | 1. Compare them. | both are found and named | unit | feature, regression · automated | critical |
 | FEAT-242.TC-86 | XC-21 | positive | the ledger: full, empty, loading, list of the sort open, after a Sync | 1. Open the state on four phones. 2. Compare. | the same as the approved picture | widget | feature, regression · automated | critical |
-| FEAT-242.TC-87 | XC-21 | positive | the form: empty, found, own values, no Expected Yield after Save, list of agencies, Rating history, risk window at 26 seconds | 1. Open the state on four phones. 2. Compare. | the same as the approved picture | widget | feature, regression · automated | critical |
+| FEAT-242.TC-87 | XC-21 | positive | the form: empty, found, own values, no Expected Yield after Save, another bond of the company watched, list of agencies, Rating history, risk window at 26 seconds | 1. Open the state on four phones. 2. Compare. | the same as the approved picture | widget | feature, regression · automated | critical |
 | FEAT-242.TC-88 | XC-21 | positive | a saved bond: Details, Details after a Sync, Edit target, Remove, share, the months box in six states | 1. Open the state on four phones. 2. Compare. | the same as the approved picture | widget | feature, regression · automated | critical |
 | FEAT-242.TC-89 | XC-22 | positive | an empty app | 1. Fetch a bond. 2. Save without Expected Yield. 3. Fill it in. 4. Save. | the page goes to the empty box; then the bond stands in the ledger | integration | feature, regression · automated | critical |
 | FEAT-242.TC-90 | XC-22 | negative | one saved bond | 1. Save it at a second broker. 2. The same broker again. 3. Another bond of the company. 4. An unknown ISIN. | 2 brokers; then the two refusals; then Not Found | integration | feature, regression · automated | critical |
@@ -493,26 +494,32 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-242.TC-100 | XC-23 | positive | the older app with two bonds, three entries, an own value and an alert | 1. Install the app of today over it. 2. Open the Watchlist. 3. Compare the databases. | everything of before shows; every row and value is there, also in the safety copy | integration | feature, regression · automated | critical |
 | FEAT-242.TC-101 | XC-23 | positive | the updated app | 1. Open the Details of the bond with the own value. 2. Fetch and Save one more bond. | the own value stands beside the website's; four entries | integration | feature, regression · automated | critical |
 | FEAT-242.TC-102 | XC-23 | negative | an update that loses, changes or drops something, or an older app without bonds | 1. Compare the databases. | the comparison fails and names the table | integration | feature, regression · automated | critical |
-| FEAT-242.TC-103 | XC-24 | positive | the engine with a bond and an alert | 1. Ask each built operation 100 times, with requests made from the contract. | every answer is one of the contract; no operation is left out | integration | feature, regression · automated | critical |
-| FEAT-242.TC-104 | XC-24 | negative | an answer of getHealth with a renamed field | 1. Compare it with the contract. | the comparison fails and names the field | integration | feature, regression · automated | critical |
-| FEAT-242.TC-105 | XC-25 | positive | the engine with a bond and an alert | 1. `config/scripts/attack_scan.sh`. | no finding; every operation reached. On every pull request pytest checks only that the scan reaches every operation; the scan runs by command | integration | feature, regression · automated | scheduled |
-| FEAT-242.TC-106 | XC-25 | negative | an engine that puts the search of the bonds into the SQL | 1. `config/scripts/attack_scan.sh fault`. | the scan names SQL Injection at that address. On every pull request pytest checks only that a quote breaks this engine | integration | feature, regression · automated | scheduled |
-| FEAT-242.TC-107 | XC-26 | positive | the full data set | 1. `config/scripts/speed_test.sh`. | every number within its limit, no damaged row. On every pull request pytest checks only a small data set; the full one runs by command | integration | feature, regression · automated | scheduled |
-| FEAT-242.TC-108 | XC-26 | negative | an engine that answers getAlerts 500 ms later and keeps 150 MB more | 1. `config/scripts/speed_test.sh fault`. | the test names both. On every pull request pytest checks only that a number over its limit is named | integration | feature, regression · automated | scheduled |
-| FEAT-242.TC-109 | XC-27 | positive | the rules of every feature | 1. `config/scripts/strength_test.py`. | at least 70 % of the planted changes are noticed. On every pull request pytest checks only how the share is counted | integration | feature, regression · automated | scheduled |
-| FEAT-242.TC-110 | XC-27 | negative | nearly all tests are left out | 1. `config/scripts/strength_test.py fault`. | the share is below 70 % and the script fails. On every pull request pytest checks only that a share under the limit is one | integration | feature, regression · automated | scheduled |
-| FEAT-242.TC-111 | XC-27 | boundary | an old amount of 0.125 rupees and a percent of 0.00125 | 1. read both. | both are rounded up to 13 | unit | feature, regression · automated | every pull request |
-| FEAT-242.TC-112 | XC-27 | boundary | a phone on Indian time | 1. read an old time and the time of a news feed. | both are the same moment as on a computer with UTC | unit | feature, regression · automated | every pull request |
-| FEAT-242.TC-113 | XC-27 | boundary | the months 09 to 12 | 1. count the months. | 9, 10, 11 and 12 | unit | feature, regression · automated | every pull request |
-| FEAT-242.TC-114 | XC-27 | negative | an old goal that ends on its first day, before it, on no date, or without a real amount | 1. check the goal. | each has its own reason; one that ends a day later has none | unit | feature, regression · automated | every pull request |
-| FEAT-242.TC-115 | XC-27 | boundary | a refusal with two colons | 1. read the reason. | only the name of the rule stands in it | unit | feature, regression · automated | every pull request |
-| FEAT-242.TC-116 | XC-27 | boundary | a coupon with a second line of text | 1. read the percent. | 8.5 | unit | feature, regression · automated | every pull request |
-| FEAT-242.TC-117 | XC-27 | boundary | two bonds of different companies, one or both without a name | 1. compare the companies. | they are not of one company; with the same code or name they are | unit | feature, regression · automated | every pull request |
-| FEAT-242.TC-118 | XC-27 | positive | a bond that is watched, watched at another broker, of the same company, or bought | 1. ask for the reason of the refusal. | the reason of the contract for each | unit | feature, regression · automated | every pull request |
-| FEAT-242.TC-119 | XC-27 | boundary | a bond that ended yesterday, ends today, or ends on the first day of Maturing | 1. read the status. | Matured, Maturing, Maturing; a day earlier On-going | unit | feature, regression · automated | every pull request |
-| FEAT-242.TC-120 | XC-27 | boundary | the ratings at the borders of the three levels, and an own rating beside that of the website | 1. read the risk. | the level of each; the weaker rating counts and keeps its agency | unit | feature, regression · automated | every pull request |
-| FEAT-242.TC-121 | XC-27 | boundary | a payment day of a website with another payment cycle | 1. join the facts. | the day is left out, also for a bond that pays at its end | unit | feature, regression · automated | every pull request |
-| FEAT-242.TC-122 | XC-27 | boundary | 0, 0.5 and 1 in the old file | 1. read the quantity and the payment. | 0 is no quantity and no payment, 1 is one | unit | feature, regression · automated | every pull request |
+| FEAT-242.TC-103 | XC-24 | positive | the colour of the name and six backgrounds | 1. Compare them. | at least 4.5:1 on each | unit | feature, regression · automated | critical |
+| FEAT-242.TC-104 | XC-24 | positive | the 11 states that name a company | 1. Open the state. 2. Look at every text with the name. | each has colour, weight and background | widget | feature, regression · automated | critical |
+| FEAT-242.TC-105 | XC-24 | negative | a name in plain letters, without its weight, without its background | 1. Look at every text with the name. | all three are found | widget | feature, regression · automated | critical |
+| FEAT-242.TC-106 | XC-24 | boundary | the message with a plain name, one with dots, one with the signs of a search pattern, one that is also a word of the sentence | 1. Tap Save. | only the name has the look; the rest stays red, the spoken text is the same | widget | feature, regression · automated | critical |
+| FEAT-242.TC-107 | XC-24 | negative | no name, an own name, the open field, a name changed by a Sync, a missing name | 1. Show each. | ISIN look, orange, plain, blue, dark | widget | feature, regression · automated | critical |
+| FEAT-242.TC-108 | XC-24 | boundary | a long name; 360 and 412 dp, letters at 200 % | 1. Open the ledger, Details and the message. | it wraps, nothing is cut | widget | feature, regression · automated | critical |
+| FEAT-242.TC-109 | XC-25 | positive | the engine with a bond and an alert | 1. Ask each built operation 100 times, with requests made from the contract. | every answer is one of the contract; no operation is left out | integration | feature, regression · automated | critical |
+| FEAT-242.TC-110 | XC-25 | negative | an answer of getHealth with a renamed field | 1. Compare it with the contract. | the comparison fails and names the field | integration | feature, regression · automated | critical |
+| FEAT-242.TC-111 | XC-26 | positive | the engine with a bond and an alert | 1. `config/scripts/attack_scan.sh`. | no finding; every operation reached. On every pull request pytest checks only that the scan reaches every operation; the scan runs by command | integration | feature, regression · automated | scheduled |
+| FEAT-242.TC-112 | XC-26 | negative | an engine that puts the search of the bonds into the SQL | 1. `config/scripts/attack_scan.sh fault`. | the scan names SQL Injection at that address. On every pull request pytest checks only that a quote breaks this engine | integration | feature, regression · automated | scheduled |
+| FEAT-242.TC-113 | XC-27 | positive | the full data set | 1. `config/scripts/speed_test.sh`. | every number within its limit, no damaged row. On every pull request pytest checks only a small data set; the full one runs by command | integration | feature, regression · automated | scheduled |
+| FEAT-242.TC-114 | XC-27 | negative | an engine that answers getAlerts 500 ms later and keeps 150 MB more | 1. `config/scripts/speed_test.sh fault`. | the test names both. On every pull request pytest checks only that a number over its limit is named | integration | feature, regression · automated | scheduled |
+| FEAT-242.TC-115 | XC-28 | positive | the rules of every feature | 1. `config/scripts/strength_test.py`. | at least 70 % of the planted changes are noticed. On every pull request pytest checks only how the share is counted | integration | feature, regression · automated | scheduled |
+| FEAT-242.TC-116 | XC-28 | negative | nearly all tests are left out | 1. `config/scripts/strength_test.py fault`. | the share is below 70 % and the script fails. On every pull request pytest checks only that a share under the limit is one | integration | feature, regression · automated | scheduled |
+| FEAT-242.TC-117 | XC-28 | boundary | an old amount of 0.125 rupees and a percent of 0.00125 | 1. read both. | both are rounded up to 13 | unit | feature, regression · automated | every pull request |
+| FEAT-242.TC-118 | XC-28 | boundary | a phone on Indian time | 1. read an old time and the time of a news feed. | both are the same moment as on a computer with UTC | unit | feature, regression · automated | every pull request |
+| FEAT-242.TC-119 | XC-28 | boundary | the months 09 to 12 | 1. count the months. | 9, 10, 11 and 12 | unit | feature, regression · automated | every pull request |
+| FEAT-242.TC-120 | XC-28 | negative | an old goal that ends on its first day, before it, on no date, or without a real amount | 1. check the goal. | each has its own reason; one that ends a day later has none | unit | feature, regression · automated | every pull request |
+| FEAT-242.TC-121 | XC-28 | boundary | a refusal with two colons | 1. read the reason. | only the name of the rule stands in it | unit | feature, regression · automated | every pull request |
+| FEAT-242.TC-122 | XC-28 | boundary | a coupon with a second line of text | 1. read the percent. | 8.5 | unit | feature, regression · automated | every pull request |
+| FEAT-242.TC-123 | XC-28 | boundary | two bonds of different companies, one or both without a name | 1. compare the companies. | they are not of one company; with the same code or name they are | unit | feature, regression · automated | every pull request |
+| FEAT-242.TC-124 | XC-28 | positive | a bond that is watched, watched at another broker, of the same company, or bought | 1. ask for the reason of the refusal. | the reason of the contract for each | unit | feature, regression · automated | every pull request |
+| FEAT-242.TC-125 | XC-28 | boundary | a bond that ended yesterday, ends today, or ends on the first day of Maturing | 1. read the status. | Matured, Maturing, Maturing; a day earlier On-going | unit | feature, regression · automated | every pull request |
+| FEAT-242.TC-126 | XC-28 | boundary | the ratings at the borders of the three levels, and an own rating beside that of the website | 1. read the risk. | the level of each; the weaker rating counts and keeps its agency | unit | feature, regression · automated | every pull request |
+| FEAT-242.TC-127 | XC-28 | boundary | a payment day of a website with another payment cycle | 1. join the facts. | the day is left out, also for a bond that pays at its end | unit | feature, regression · automated | every pull request |
+| FEAT-242.TC-128 | XC-28 | boundary | 0, 0.5 and 1 in the old file | 1. read the quantity and the payment. | 0 is no quantity and no payment, 1 is one | unit | feature, regression · automated | every pull request |
 
 ### Coverage per criterion
 
@@ -549,10 +556,11 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | XC-21 | TC-86, TC-87, TC-88 | not applicable — the case of the other kind proves the criterion | not applicable — the case of the other kind proves the criterion |
 | XC-22 | TC-89, TC-91, TC-92, TC-93, TC-96, TC-99 | TC-90, TC-95 | TC-94, TC-97, TC-98 |
 | XC-23 | TC-100, TC-101 | TC-102 | not applicable — the start and the end of an update are the cases of FEAT-237 AC-8 |
-| XC-24 | TC-103 | TC-104 | not applicable — the requests hold the limits of each field themselves |
-| XC-25 | TC-105 | TC-106 | not applicable — the scan tries the limits of each field itself |
-| XC-26 | TC-107 | TC-108 | TC-108 (exactly at the limit and just over it) |
-| XC-27 | TC-109, TC-118 | TC-110, TC-114 | TC-111, TC-112, TC-113, TC-115, TC-116, TC-117, TC-119, TC-120, TC-121, TC-122 |
+| XC-24 | TC-103, TC-104 | TC-105, TC-107 | TC-106, TC-108 |
+| XC-25 | TC-109 | TC-110 | not applicable — the requests hold the limits of each field themselves |
+| XC-26 | TC-111 | TC-112 | not applicable — the scan tries the limits of each field itself |
+| XC-27 | TC-113 | TC-114 | TC-114 (exactly at the limit and just over it) |
+| XC-28 | TC-115, TC-124 | TC-116, TC-120 | TC-117, TC-118, TC-119, TC-121, TC-122, TC-123, TC-125, TC-126, TC-127, TC-128 |
 
 Known coverage gaps: none — every criterion has at least one case.
 
@@ -602,6 +610,7 @@ None blocking. The four questions of the outline are answered (§13). These poin
 | 2026-12-27 | the Developer | One outer card for the whole app; every page, also a later one, uses it. | FE-D-39 · `Outer box concept is really good ... we need to follow and update in all the pages, the whole app, including details, in upcoming portfolio, goals everywhere ... it should be centralized. We need to update for all the cards.` |
 | 2026-12-27 | the Developer | The Add form and Edit target in five cards, A to D with a grey title. | FE-D-40 · `2. Split, with a grey title ... This theme is really good, locked this.` |
 | 2026-12-28 | the Developer | Changed values are orange, are named above Save, and never block it; new words for a better own rating. | FE-D-43 · `Design locks and complete all the things` |
+| 2026-12-29 | the Developer | Every company name of the app has the blue and the soft background of the ISIN; only the look changes. Olive was looked at and not taken. | FE-D-52 · `OK, we will go for blue itself.` |
 
 ### Assumptions
 
@@ -986,10 +995,11 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
   17. 0.11.0 · 2026-12-29 · one criterion (XC-22) and eleven test cases (TC-89 to TC-99) more: the main journeys in the whole app on Android 9 and the newest Android.
   18. 0.12.0 · 2026-12-29 · one criterion (XC-23) and three test cases (TC-100 to TC-102) more: the update of an installed older app keeps every bond.
   19. 0.12.1 · 2026-12-29 · no criterion and no test case more: an error answer names its address as a correct URI reference, `/bonds/%7BbondId%7D`; the contract said so before, the real number stays hidden (SEC-09).
-  20. 0.13.0 · 2026-12-29 · one criterion (XC-24) and two test cases (TC-103, TC-104) more: requests made from the contract are sent to every built operation.
-  21. 0.14.0 · 2026-12-29 · one criterion (XC-25) and two test cases (TC-105, TC-106) more: the attack scan of the engine.
-  22. 0.15.0 · 2026-12-29 · one criterion (XC-26) and two test cases (TC-107, TC-108) more: speed and memory of the engine with the full data set.
-  23. 0.16.0 · 2026-12-29 · one criterion (XC-27) and 14 test cases (TC-109 to TC-122) more: the share of planted changes that the engine tests notice, and the edges of the rules that no quick test looked at.
+  20. 0.13.0 · 2026-12-29 · one criterion (XC-24) and six test cases (TC-103 to TC-108) more: every company name in the blue of the ISIN (FE-D-52); TC-87 has one picture more.
+  21. 0.14.0 · 2026-12-29 · one criterion (XC-25) and two test cases (TC-109, TC-110) more: requests made from the contract are sent to every built operation.
+  22. 0.15.0 · 2026-12-29 · one criterion (XC-26) and two test cases (TC-111, TC-112) more: the attack scan of the engine.
+  23. 0.16.0 · 2026-12-29 · one criterion (XC-27) and two test cases (TC-113, TC-114) more: speed and memory of the engine with the full data set.
+  24. 0.17.0 · 2026-12-29 · one criterion (XC-28) and 14 test cases (TC-115 to TC-128) more: the share of planted changes that the engine tests notice, and the edges of the rules that no quick test looked at.
 
 ### Old and new numbers
 

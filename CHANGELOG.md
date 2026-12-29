@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-29 — 3.2.0+feat-242-company-names
+
+### Added
+
+- watchlist: FEAT-242 company names in the blue of the ISIN (23187c81)
+- watchlist: FEAT-242 one own colour for every company name (99e51dbe)
+
 ## [3.1.1] - 2026-12-29 — 3.1.1+feat-022-the-moments-stand-beside
 
 ### Changed

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/widgets/company_name.dart';
 import 'package:app/core/widgets/isin_tag.dart';
 import 'package:app/features/watchlist/presentation/widgets/message_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/share_content.dart';
@@ -43,7 +44,9 @@ class SharePicture extends StatelessWidget {
                 ),
               ],
             ),
-            Text(content.company, style: AppText.heading),
+            content.company == words.companyMissing
+                ? Text(content.company, style: AppText.heading)
+                : CompanyName(content.company, style: AppText.heading),
             if (content.companyTyped) Text(words.typedBySender, style: _quiet),
             Align(
               alignment: AlignmentDirectional.centerStart,

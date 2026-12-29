@@ -24,19 +24,19 @@ def ask_all(engine, app):
             )
 
 
-def test_FEAT242_XC25_TC105_the_scan_reaches_every_operation(engine, tmp_path):
+def test_FEAT242_XC26_TC111_the_scan_reaches_every_operation(engine, tmp_path):
     (tmp_path / "contract.json").write_text(json.dumps(contract(engine)), encoding="utf-8")
     ask_all(engine, Ready(engine, tmp_path))
     assert reached(tmp_path) == 0
 
 
-def test_FEAT242_XC25_TC105_an_operation_that_was_not_reached_fails_the_scan(engine, tmp_path):
+def test_FEAT242_XC26_TC111_an_operation_that_was_not_reached_fails_the_scan(engine, tmp_path):
     (tmp_path / "contract.json").write_text(json.dumps(contract(engine)), encoding="utf-8")
     Client(Ready(engine, tmp_path)).get("/health", headers=engine.nonce)
     assert reached(tmp_path) == 1
 
 
-def test_FEAT242_XC25_TC106_a_quote_breaks_only_the_engine_with_the_planted_fault(engine, tmp_path):
+def test_FEAT242_XC26_TC112_a_quote_breaks_only_the_engine_with_the_planted_fault(engine, tmp_path):
     query = {"view": "watching", "q": "'"}
     good, bad = (
         Client(Ready(engine, tmp_path, fault)).get("/bonds", headers=engine.nonce, query_string=query)

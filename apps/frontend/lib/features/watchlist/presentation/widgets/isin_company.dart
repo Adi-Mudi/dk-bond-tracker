@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/app_text_field.dart';
+import 'package:app/core/widgets/company_name.dart';
 import 'package:app/features/watchlist/presentation/state/live_isin.dart';
 import 'package:app/l10n/app_localizations.dart';
 
@@ -24,6 +25,7 @@ class IsinCompany extends StatelessWidget {
                 : words.companyBonds(name, live.bonds.length),
             icon: Icons.business,
             color: AppColor.slate,
+            company: name,
           ),
         if (live.unknownCompany case final code? when warn)
           IsinNote(
@@ -50,6 +52,7 @@ class IsinNote extends StatelessWidget {
     required this.icon,
     required this.color,
     this.signs,
+    this.company,
     super.key,
   });
 
@@ -58,27 +61,30 @@ class IsinNote extends StatelessWidget {
   final Color color;
   final List<FontFeature>? signs;
 
+  /// The company that [text] names.
+  final String? company;
+
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: AppSpace.s),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSpace.xs,
-      children: [
-        Icon(icon, size: AppSize.iconSmall, color: color),
-        Expanded(
-          child: Semantics(
-            liveRegion: true,
-            child: Text(
-              text,
-              style: AppText.caption.copyWith(
-                color: color,
-                fontFeatures: signs,
-              ),
+  Widget build(BuildContext context) {
+    final style = AppText.caption.copyWith(color: color, fontFeatures: signs);
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpace.s),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpace.xs,
+        children: [
+          Icon(icon, size: AppSize.iconSmall, color: color),
+          Expanded(
+            child: Semantics(
+              liveRegion: true,
+              child: switch (company) {
+                final name? => CompanyText(text, name: name, style: style),
+                null => Text(text, style: style),
+              },
             ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }

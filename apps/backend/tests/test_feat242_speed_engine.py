@@ -4,7 +4,7 @@ import pytest
 import speed_engine
 
 
-def test_FEAT242_XC26_TC107_the_data_set_has_its_numbers_and_no_damage(tmp_path, monkeypatch):
+def test_FEAT242_XC27_TC113_the_data_set_has_its_numbers_and_no_damage(tmp_path, monkeypatch):
     for name, number in (("SAVED", 12), ("HELD", 3), ("CACHED", 20), ("ALERTS", 30)):
         monkeypatch.setattr(speed_engine, name, number)
     made = speed_engine.make(tmp_path)
@@ -24,5 +24,5 @@ def test_FEAT242_XC26_TC107_the_data_set_has_its_numbers_and_no_damage(tmp_path,
         ("createBond", [100] * 98 + [801] * 2, ["createBond"]),
     ],
 )
-def test_FEAT242_XC26_TC108_a_number_over_its_limit_is_named(name, values, over):
+def test_FEAT242_XC27_TC114_a_number_over_its_limit_is_named(name, values, over):
     assert speed_engine.judge("test", {name: values}) == over
