@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/utils/formats.dart';
+import 'package:app/core/widgets/company_name.dart';
 import 'package:app/core/widgets/isin_tag.dart';
 import 'package:app/core/widgets/large_letters.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
@@ -39,7 +40,7 @@ class LiquidityWindow extends StatelessWidget {
       spacing: AppSpace.s,
       children: [
         if (facts.company case final name?)
-          Text(name, style: AppText.messageStrong),
+          CompanyName(name, style: AppText.messageStrong),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: IsinTag(facts.isin),

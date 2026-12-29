@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/core/widgets/app_card.dart';
+import 'package:app/core/widgets/company_name.dart';
 import 'package:app/core/widgets/isin_tag.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/presentation/state/edit_drafts.dart';
@@ -146,12 +147,16 @@ class _Head extends StatelessWidget {
                   children: [
                     Semantics(
                       header: true,
-                      child: Text(
-                        known.own.company ??
-                            known.site.company ??
-                            words.companyMissing,
-                        style: AppText.messageStrong,
-                      ),
+                      child: switch (known.own.company ?? known.site.company) {
+                        final name? => CompanyName(
+                          name,
+                          style: AppText.messageStrong,
+                        ),
+                        null => Text(
+                          words.companyMissing,
+                          style: AppText.messageStrong,
+                        ),
+                      },
                     ),
                     IsinRow(
                       known.isin,

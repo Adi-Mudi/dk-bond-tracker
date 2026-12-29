@@ -251,12 +251,17 @@ class _SaveBarState extends ConsumerState<SaveBar> {
   }
 
   Widget? _answer(AppLocalizations words, SaveOutcome? answer) {
-    MessageBox refused(String title, [String? help, String? isin]) =>
-        MessageBox.rows(
-          tone: MessageTone.danger,
-          title: title,
-          rows: [?isin, ?help],
-        );
+    MessageBox refused(
+      String title, [
+      String? help,
+      String? isin,
+      String? company,
+    ]) => MessageBox.rows(
+      tone: MessageTone.danger,
+      title: title,
+      rows: [?isin, ?help],
+      company: company,
+    );
     return switch (answer) {
       AlreadyWatched(:final isin, :final broker) => refused(
         words.refusedSame(isin, broker ?? words.noBroker),
@@ -266,6 +271,7 @@ class _SaveBarState extends ConsumerState<SaveBar> {
         words.refusedCompany,
         words.refusedCompanyHelp(company ?? isin),
         isin,
+        company,
       ),
       CompanyBought() => refused(words.refusedBought),
       InPortfolio() => refused(words.refusedLocked),
