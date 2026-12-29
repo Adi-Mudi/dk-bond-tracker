@@ -43,6 +43,19 @@ Never touch another agent's lane without EXPLICIT developer permission: no commi
 
 ANDROID / MOBILE ONLY. The web application is dropped — no web designs, no web builds, no web docs. The frontend is being rebuilt in Flutter for Android from the confirmed designs in `design/frontend/stitch/confirmed/` (app_frame static layout + locked pages). Backend design work happens in the Open Design MCP (developer 2026-11-25 — Stitch is occupied by the frontend agent); zero direct file edits; HTML-only exports; same-filename in-place updates; imports to the base branch remove the old file first. The backend engine (Python/Flask JSON API) is unchanged and serves the Android app.
 
+## Only What the Owner Keeps (developer ruling 2026-12-26 — CORE)
+
+"What I am not holding, I don't want to keep the data. We should keep clean our applications."
+
+| Bond | What the app keeps |
+|---|---|
+| In the Portfolio | everything, for good, with its full history |
+| On the Watchlist | everything, until its last entry is removed; then all of the bond goes: facts, ratings, history |
+| Only looked up, never saved | nothing after 24 hours |
+| Raw answers of the websites | one day |
+
+The database refuses to delete a bond that is on the Watchlist or in the Portfolio. A new table, file or log is planned with the answer to: who needs it, and when is it deleted? The full rule is DBC-32.
+
 ## IF-P1 Transport Decision (developer query 2026-12-05 — CONFIRMED)
 
 Flutter ↔ Python engine bridge = **HTTP loopback** (`http://127.0.0.1:5000` + OpenAPI REST + LoopbackNonce). Source of truth: `contracts/api_style_selection.json` (FROZEN, Developer SIGNED 2026-12-03) + `contracts/openapi.yaml` + frontend DESIGN.md JSON API adapter — **not** legacy HTML routes. Platform-channel is rejected unless IR.7 re-opens the signed contract. Schema is unchanged either way. DATABASE DESIGN RETIRED 2026-12-08 (developer order: cleaned fully, to be rebuilt from scratch) — rebuild homes: `design/db/` (design) + `db/` (Liquibase). Current stage: folder-standard restructure (issue #348).
@@ -61,6 +74,11 @@ Two independent auditors check every feature: **AGY** (fast) and **Kimi** (slow,
 5. Repairs after an audit are checked again by AGY alone, only the changed places. A repair of a REAL finding by Kimi is also read by one Kimi.
 
 A plan of tier L or with a database change follows steps 2, 4 and 5 before its code.
+
+**Three rounds in one part (Developer 2026-12-26).** Findings in the same part of the code or of a document: rounds 1 and 2 are repaired and audited again in a new session. The third time, repairs stop:
+1. The builder writes a new, simpler design of at most two pages, without code; every case found so far stands in it with its answer.
+2. The auditors read the design, one small question each, before any code is written.
+3. The builder is closed and a new one builds from the design.
 
 Every audit starts in a **new session without memory**: the auditor judges only the documents, the design, the checklists and the code. The terminal tab stays open. What an earlier audit found stands in the brief. Rules: READ-ONLY; separate verdict tags (`TAG-KIMI: …`, `TAG-AGY: …`); only one agent runs tests on this computer at a time; the PM reads both reports and decides.
 

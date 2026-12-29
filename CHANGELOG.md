@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.2.3] - 2026-12-29 — 3.2.3+only-what-the-owner-keeps-three
+
+### Changed
+
+- agents: only what the owner keeps, three rounds in one part (bb0c095a)
+
 ## [3.2.2] - 2026-12-29 — 3.2.2+feat-242-an-error-answer-names
 
 ### Fixed
