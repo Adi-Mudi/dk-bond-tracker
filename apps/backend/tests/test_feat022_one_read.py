@@ -9,7 +9,7 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
-from backend.src.features.sync import market_store
+from backend.src.features.sync import market_store, saved
 from backend.src.features.sync.liquidity import Trade
 from market_help import weekdays
 from stored import INDIA, d, rated, whole_bond
@@ -199,3 +199,18 @@ def test_FEAT022_AC2_TC14_each_bond_of_the_list_is_the_one_of_its_details(hundre
     assert {one["hasNewDetails"] for one in rows} == {True, False}
     assert {one["noEndDate"] for one in rows} == {True, False}
     assert {code(100), code(101)}.isdisjoint(one["isin"] for one in rows)
+
+
+def test_FEAT022_AC2_TC49_only_the_bonds_that_are_sent_are_worked_out_in_full(hundred, monkeypatch):
+    full, work_out = [], saved.worked_out
+
+    def noted(stored, moments):
+        full.append(stored.facts.isin)
+        return work_out(stored, moments)
+
+    monkeypatch.setattr(saved, "worked_out", noted)
+    for asked in ({"limit": 10}, {"limit": 10, "sort": "company"}, {"q": "beta"}, {"q": "no bond has this name"}):
+        full.clear()
+        body = hundred.bonds(**asked).json
+        assert sorted(full) == sorted({one["isin"] for one in body["items"]}), asked
+        assert body["counts"]["watching"] == 110
