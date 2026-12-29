@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.2.5] - 2026-12-29 — 3.2.5+g-005-allows-deleting-a-branch
+
+### Changed
+
+- guards: G-005 allows deleting a branch whose work is in feat (e101cc33)
+
 ## [3.2.4] - 2026-12-29 — 3.2.4+feat-242-the-domain-model-counts
 
 ### Changed
