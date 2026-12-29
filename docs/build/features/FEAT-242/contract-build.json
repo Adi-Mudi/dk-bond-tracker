@@ -1,7 +1,7 @@
 {
  "id": "FEAT-242-contract-build",
  "title": "FEAT-242 — contract build checklist",
- "version": "0.1.0+watchlist-record",
+ "version": "0.1.1-dev.1+list-in-one-read",
  "status": "answered by Claude (Builder 2) for contract 0.7.0; audits by AGY and Kimi pending",
  "owner": "Claude (tech lead); signed by the Developer",
  "date": "2026-12-29",
@@ -20,8 +20,8 @@
  "work_order_step": "8 (Plan)",
  "rule": "one row per point of the named subtabs, each with a reason; pass, partial (the issue that closes it, or adapted: the project decision it follows), pending (the later step, feature or issue that closes it) or n/a (why it does not apply); a point set once for the project points to the project's answer (AGENTS.md Feature sequence)",
  "counts": {
-  "pass": 217,
-  "partial": 84,
+  "pass": 219,
+  "partial": 82,
   "n/a": 30,
   "pending": 4
  },
@@ -2121,11 +2121,11 @@
    "subtab": "Level 3 · Service ↔ Repository",
    "id": "5.2",
    "title": "FIXED QUERY COUNT",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "apps/backend/tests/test_feat022_ledger.py#test_FEAT022_AC2_TC12"
    ],
-   "note": "found N+1: 7 queries for each bond plus 3: 10 with 1 bond, 703 with 100 (147 ms on GitHub, run 52417746113); the test stops a higher number; joining them is open — Full testing step"
+   "note": "joined in FEAT-022: 8 queries for 1, 100 and 500 bonds, the limit of the test; before that 7 for each bond plus 3"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",
@@ -2347,11 +2347,11 @@
    "subtab": "Level 3 · Service ↔ Repository",
    "id": "6.4",
    "title": "N+1 QUERIES",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_feat022_ledger.py#QUERIES_OF_A_BOND"
+    "apps/backend/tests/test_feat022_ledger.py#test_FEAT022_AC2_TC12"
    ],
-   "note": "counted, see 5.2; not joined yet — Full testing step"
+   "note": "joined in FEAT-022, see 5.2"
   },
   {
    "subtab": "Level 3 · Service ↔ Repository",

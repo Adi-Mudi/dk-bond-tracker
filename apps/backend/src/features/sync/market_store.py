@@ -2,6 +2,7 @@
 looked for or watches (DBC-32). Each function runs inside the caller's transaction."""
 
 import datetime as dt
+import json
 import sqlite3
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -44,16 +45,22 @@ def drop_before(conn: sqlite3.Connection, on: dt.date) -> int:
     return conn.execute("DELETE FROM market_day WHERE trade_on < ?", (on.isoformat(),)).rowcount
 
 
-def trades_of(conn: sqlite3.Connection, isin: str, days: Sequence[dt.date]) -> tuple[Trade, ...]:
+def trades_of(conn: sqlite3.Connection, isins: Iterable[str], days: Sequence[dt.date]) -> dict[str, tuple[Trade, ...]]:
+    """The trades of these bonds on these days, by ISIN, the newest first; a bond without a trade is left out.
+
+    CROSS JOIN keeps the order: each trade is found by its key, never by reading every trade of the days."""
     if not days:
-        return ()
+        return {}
     rows = conn.execute(
-        "SELECT t.trade_on, t.bonds_traded, t.value_minor, t.trades, t.last_price_minor FROM market_day d"
-        " JOIN market_trade t ON t.trade_on = d.trade_on AND t.isin = ?"
+        "SELECT t.isin, t.trade_on, t.bonds_traded, t.value_minor, t.trades, t.last_price_minor FROM market_day d"
+        " CROSS JOIN json_each(?) a CROSS JOIN market_trade t ON t.trade_on = d.trade_on AND t.isin = a.value"
         " WHERE d.trade_on BETWEEN ? AND ? ORDER BY d.trade_on DESC",
-        (isin, days[-1].isoformat(), days[0].isoformat()),
+        (json.dumps(list(isins)), days[-1].isoformat(), days[0].isoformat()),
     )
-    return tuple(Trade(dt.date.fromisoformat(on), *values) for on, *values in rows)
+    found: dict[str, list[Trade]] = {}
+    for isin, on, *values in rows:
+        found.setdefault(isin, []).append(Trade(dt.date.fromisoformat(on), *values))
+    return {isin: tuple(trades) for isin, trades in found.items()}
 
 
 @dataclass(frozen=True)

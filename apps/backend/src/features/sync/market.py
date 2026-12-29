@@ -5,7 +5,7 @@ stays here: it never changes another fact and never makes a Sync fail."""
 
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from typing import TYPE_CHECKING
 
 from backend.src.features.sync import market_store, storing
@@ -61,6 +61,10 @@ class Market:
 
     def of_bond(self, conn: "Connection", isin: str) -> Liquidity:
         """From the stored days, for any ISIN: watched, bought or only typed."""
+        return self.of_bonds(conn, [isin])[isin]
+
+    def of_bonds(self, conn: "Connection", isins: Collection[str]) -> dict[str, Liquidity]:
         known = market_store.known_days(conn)
         days = days_that_count({on: outcome for on, (outcome, _) in known.items()})
-        return Liquidity(days, market_store.trades_of(conn, isin, days), self._reading)
+        trades, reading = market_store.trades_of(conn, isins, days), self._reading
+        return {isin: Liquidity(days, trades.get(isin, ()), reading) for isin in isins}

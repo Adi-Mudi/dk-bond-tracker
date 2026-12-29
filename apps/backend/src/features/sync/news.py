@@ -1,14 +1,14 @@
 """What the websites changed at a watched bond since the owner last opened its Details (FE-D-51)."""
 
 import datetime as dt
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
 from backend.src.features.sync import change_store
 from backend.src.features.sync.columns import as_day, as_percent
-from backend.src.features.sync.joining import NO_END
+from backend.src.features.sync.joining import NO_END, Moments
 
 if TYPE_CHECKING:
     from sqlite3 import Connection
@@ -49,15 +49,20 @@ class News:
     fresh: bool = False
 
 
-def of_bond(conn: "Connection", isin: str) -> News:
-    """The changes the owner has not seen, else those of the last Fetch or Sync; never those from before the first Save."""
-    bond, saved_at, seen_at, fetched_at = change_store.moments(conn, isin)
-    rows = list(change_store.changes_after(conn, bond, saved_at)) if bond else []
+def of_bonds(conn: "Connection", moments: Mapping[str, Moments]) -> dict[str, News]:
+    """By the key of each bond in `moments`: only the changes after its first Save count."""
+    rows = change_store.changes_after(conn, {one.bond: one.saved_at for one in moments.values()})
+    return {key: told(rows.get(one.bond, []), one) for key, one in moments.items()}
+
+
+def told(rows: Sequence[change_store.Change], moments: Moments) -> News:
+    """The changes the owner has not seen, else those of the last Fetch or Sync."""
+    seen_at, fetched_at = moments.seen_at, moments.fetched_at or 0
     unseen = changed(row for row in rows if row[3] > seen_at)
     return News(unseen, True) if unseen else News(changed(row for row in rows if fetched_at <= row[3] <= seen_at))
 
 
-def changed(rows: Iterable[tuple[str, str | None, str | None, int]]) -> dict[str, Told]:
+def changed(rows: Iterable[change_store.Change]) -> dict[str, Told]:
     """From the oldest to the newest: a fact that came back, or that was not known before, is no change."""
     first: dict[str, str | None] = {}
     last: dict[str, str | None] = {}

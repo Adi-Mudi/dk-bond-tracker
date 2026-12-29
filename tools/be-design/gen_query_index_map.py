@@ -11,7 +11,7 @@ import contextlib, io, json, os, re, runpy, sqlite3, sys
 W = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 P = lambda *a: os.path.join(W, *a)
 OUT = P("design/backend/data-access/query-index-map.json")
-VER = "1.3.0+sync-shows-what-changed"
+VER = "1.4.0+list-in-one-read"
 
 argv = sys.argv[:]
 sys.argv = ["p3_workload.py", P("design/db/erd/physical_erd.json")]
@@ -107,22 +107,24 @@ Q = [
   "SELECT max(finished_at) FROM fetch_run WHERE trigger_code = 'refreshIcon' AND run_outcome <> 'failed'", {}, "once after a start: scan"),
  ("R33", "market_day.known_days", "getLiquidity, getBonds, the reading of the trading days",
   "SELECT trade_on, day_outcome, read_at FROM market_day", {}, "about 35 rows, all of them needed: scan"),
- ("R34", "market_trade.of_bond", "getLiquidity, lookupIsin, getBonds, getWatchDetail",
-  "SELECT t.trade_on, t.bonds_traded, t.value_minor, t.trades, t.last_price_minor FROM market_day d JOIN market_trade t ON t.trade_on = d.trade_on AND t.isin = :i WHERE d.trade_on BETWEEN :a AND :b ORDER BY d.trade_on DESC",
-  {"i": "INE000A07018", "a": "2026-11-01", "b": "2026-12-18"}, ""),
+ ("R34", "market_trade.of_bonds", "getBonds, getWatchDetail, getLiquidity, lookupIsin: the trades of all asked bonds at once (FEAT-022)",
+  "SELECT t.isin, t.trade_on, t.bonds_traded, t.value_minor, t.trades, t.last_price_minor FROM market_day d CROSS JOIN json_each(:i) a CROSS JOIN market_trade t ON t.trade_on = d.trade_on AND t.isin = a.value WHERE d.trade_on BETWEEN :a AND :b ORDER BY d.trade_on DESC",
+  {"i": '["INE000A07018"]', "a": "2026-11-01", "b": "2026-12-18"}, "the scan is the list of the asked bonds; each trade is found by its key (day, ISIN)"),
  ("R35", "market_day.drop_before", "the reading of the trading days", "DELETE FROM market_day WHERE trade_on < :on", {"on": "2026-11-01"}, ""),
  ("R36", "app_settings.watchlist_sort", "getBonds without a sort: the order the owner chose (FEAT-045)",
   "SELECT watchlist_sort FROM app_settings", {}, "single-row table (trigger ONE)"),
  ("R37", "app_settings.keep_watchlist_sort", "setWatchSort (FEAT-045)",
   "UPDATE app_settings SET watchlist_sort = :s WHERE watchlist_sort <> :s", {"s": "company"}, "single-row table (trigger ONE)"),
- ("R38", "instrument_change.moments", "getBonds, getWatchDetail: first Save, last look and last Fetch of a bond (FEAT-047)",
-  "SELECT b.id, coalesce((SELECT min(p.saved_at) FROM bond_position p WHERE p.bond_instrument_id = b.id), 0), coalesce(b.changes_seen_at, 0), coalesce(b.last_fetched_at, 0) FROM bond_instrument b WHERE b.isin = :i", {"i": "INE002A08534"}, "both by an index"),
- ("R39", "instrument_change.changes_after", "getBonds, getWatchDetail: what the websites changed since (FEAT-047)",
-  "SELECT changed_field, old_value, new_value, changed_at FROM instrument_change WHERE bond_instrument_id = :b AND changed_at > :at ORDER BY changed_at, id", {"b": "0" * 26, "at": 0}, "only the rows of one bond"),
+ ("R38", "bond_instrument.read_bonds", "getBonds, getWatchDetail, createBond, updateBond, getWatchMonths and the merges: facts, first Save, last look and last Fetch of all asked bonds at once (FEAT-022, FEAT-047)",
+  "SELECT b.isin, b.id, b.last_fetched_at, coalesce(b.changes_seen_at, 0), coalesce((SELECT min(p.saved_at) FROM bond_position p WHERE p.bond_instrument_id = b.id), 0), c.company_name, b.field_sources FROM bond_instrument b JOIN issuer_company c ON c.id = b.issuer_company_id WHERE b.isin IN (SELECT value FROM json_each(:i))", {"i": '["INE002A08534"]'}, "the scan is the list of the asked bonds; each bond is found by its ISIN"),
+ ("R39", "instrument_change.changes_after", "getBonds, getWatchDetail: what the websites changed at all asked bonds, each after its own first Save (FEAT-022, FEAT-047)",
+  "SELECT h.bond_instrument_id, h.changed_field, h.old_value, h.new_value, h.changed_at FROM json_each(:m) a JOIN instrument_change h ON h.bond_instrument_id = a.key AND h.changed_at > a.value ORDER BY h.bond_instrument_id, h.changed_at, h.id", {"m": '{"00000000000000000000000000": 0}'}, "the scan is the list of the asked bonds; the rows of each are found by an index"),
  ("R40", "bond_instrument.keep_seen", "markChangesSeen (FEAT-047)",
   "UPDATE bond_instrument SET changes_seen_at = max(:at, coalesce((SELECT max(h.changed_at) FROM instrument_change h WHERE h.bond_instrument_id = bond_instrument.id), 0)) WHERE isin = :i", {"at": 1, "i": "INE002A08534"}, "one row by its ISIN"),
  ("R41", "instrument_change.free_moment", "refreshBondFacts, triggerSync: a moment after the last change, look and Save (FEAT-047)",
   "SELECT max(coalesce((SELECT max(h.changed_at) FROM instrument_change h WHERE h.bond_instrument_id = b.id), 0), coalesce((SELECT min(p.saved_at) FROM bond_position p WHERE p.bond_instrument_id = b.id), 0), coalesce(b.changes_seen_at, 0)) FROM bond_instrument b WHERE b.id = :b", {"b": "0" * 26}, "only the rows of one bond"),
+ ("R42", "instrument_rating.ratings_of", "getBonds, getWatchDetail and the merges: every rating of all asked bonds, as written (FEAT-022, FEAT-237)",
+  "SELECT r.bond_instrument_id, r.id, s.source_code, r.statement_kind, r.first_seen_at, r.last_seen_at, r.grade FROM instrument_rating r LEFT JOIN data_source s ON s.id = r.data_source_id WHERE r.bond_instrument_id IN (SELECT value FROM json_each(:b)) ORDER BY r.bond_instrument_id, r.rowid", {"b": '["00000000000000000000000000"]'}, "the scans are the list of the asked bonds and the 17 websites; the ratings are found by an index"),
 ]
 
 def plan(sql, p):
