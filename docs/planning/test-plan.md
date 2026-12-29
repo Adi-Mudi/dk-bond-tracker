@@ -230,6 +230,7 @@ Before a tool's result counts, it runs once on a planted fault and must fail: a 
 | integration_test (L5), FEAT-242 XC-22 | Back does not close the open sort list, it leaves the page | yes, TC-94 failed at that step; the other journeys of that part passed | 2026-12-28, Android 16, run 52355373105 |
 | the update of an older app (L5), FEAT-242 XC-23 | the update changes the note of one bond, which the ledger does not show | yes, by the comparison of the rows: 1 of 3 rows of bond_position; the page itself looked right | 2026-12-29, Android 16, run 52426822568 |
 | Schemathesis (L4), FEAT-242 XC-24 | a field of an answer has another name | yes, TC-104 plants it in every run and must find it; the first run also found a real difference: `instance` with { } was no URI reference | 2026-12-29, a Codespace, branch feat-242-tests-part-2 |
+| OWASP ZAP (test 9.2), FEAT-242 XC-25 | the search of the bonds puts its text into the SQL | yes, SQL Injection at GET /bonds; the engine of the app had no finding in 3,098 requests, all 15 operations reached | 2026-12-29, a Codespace, network without a way out |
 
 The faults were planted on the test computer only; no commit holds one.
 
