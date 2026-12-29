@@ -175,7 +175,11 @@ void main() {
     tester,
   ) async {
     final calls = <String>[];
-    LocalAuthPlatform.instance = _NoScreenLock();
+    _Phone.says(
+      () => throw const LocalAuthException(
+        code: LocalAuthExceptionCode.noCredentialsSet,
+      ),
+    );
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('dkbt/phone'),
       (call) async {
@@ -188,15 +192,90 @@ void main() {
     expect(await unlock('why', tapped: true), isFalse);
     expect(calls, ['setScreenLock']);
   });
+
+  testWidgets('fingerprint or PIN opens the app, and Android may offer both', (
+    tester,
+  ) async {
+    final phone = _Phone.says(() => true);
+    await tester.pumpWidget(_locked());
+    await tester.pumpAndSettle();
+    expect(find.byType(LockPage), findsNothing);
+    expect(find.byType(AppFrame), findsOneWidget);
+    expect(phone.reasons, ['Unlock to view your bonds']);
+    expect(phone.options.single.biometricOnly, isFalse);
+  });
+
+  // Android itself counts the wrong fingers; the app hears only how it ended.
+  for (final (name, end) in [
+    ('a wrong finger, then closed', LocalAuthExceptionCode.userCanceled),
+    ('too many wrong fingers', LocalAuthExceptionCode.temporaryLockout),
+    ('the sensor is blocked', LocalAuthExceptionCode.biometricLockout),
+    ('no fingerprint is set', LocalAuthExceptionCode.noBiometricsEnrolled),
+    ('no sensor', LocalAuthExceptionCode.noBiometricHardware),
+    ('another app came in front', LocalAuthExceptionCode.systemCanceled),
+  ]) {
+    testWidgets('$name: locked, and the PIN opens it at the next try', (
+      tester,
+    ) async {
+      final calls = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('dkbt/phone'),
+        (call) async {
+          calls.add(call.method);
+          return null;
+        },
+      );
+      var asked = 0;
+      _Phone.says(
+        () => ++asked < 3 ? throw LocalAuthException(code: end) : true,
+      );
+      await tester.pumpWidget(_locked());
+      await tester.pumpAndSettle();
+      expect((asked, find.byType(AppFrame).evaluate().length), (1, 0));
+      await tester.tap(find.text('Unlock'));
+      await tester.pumpAndSettle();
+      expect((asked, find.byType(AppFrame).evaluate().length), (2, 0));
+      expect(find.byType(LockPage), findsOneWidget);
+      expect(calls, isNot(contains('setScreenLock')));
+      await tester.tap(find.text('Unlock'));
+      await tester.pumpAndSettle();
+      expect((asked, find.byType(LockPage).evaluate().length), (3, 0));
+      expect(find.byType(AppFrame), findsOneWidget);
+    });
+  }
+
+  testWidgets('a plain no of the phone keeps the app locked', (tester) async {
+    _Phone.says(() => false);
+    await tester.pumpWidget(_locked());
+    await tester.pumpAndSettle();
+    expect(find.byType(LockPage), findsOneWidget);
+    expect(find.byType(AppFrame), findsNothing);
+  });
 }
 
-class _NoScreenLock extends LocalAuthPlatform {
+/// The app with its real way to the lock of the phone.
+Widget _locked() => ProviderScope(
+  child: DkBondAlertApp(startEngine: () async => '1.0.0', unlock: unlock),
+);
+
+/// Stands in for Android's unlock window and notes what the app asked for.
+class _Phone extends LocalAuthPlatform {
+  _Phone.says(this._answer) {
+    LocalAuthPlatform.instance = this;
+  }
+
+  final bool Function() _answer;
+  final List<String> reasons = [];
+  final List<AuthenticationOptions> options = [];
+
   @override
   Future<bool> authenticate({
     required String localizedReason,
     required Iterable<AuthMessages> authMessages,
     AuthenticationOptions options = const AuthenticationOptions(),
-  }) => throw const LocalAuthException(
-    code: LocalAuthExceptionCode.noCredentialsSet,
-  );
+  }) async {
+    reasons.add(localizedReason);
+    this.options.add(options);
+    return _answer();
+  }
 }
