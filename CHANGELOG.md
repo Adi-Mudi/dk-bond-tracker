@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.2.2] - 2026-12-29 — 3.2.2+feat-242-an-error-answer-names
+
+### Fixed
+
+- api: FEAT-242 an error answer names a correct address (a7d696b0)
+
 ## [3.2.1] - 2026-12-29 — 3.2.1+feat-242-the-record-names
 
 ### Changed
