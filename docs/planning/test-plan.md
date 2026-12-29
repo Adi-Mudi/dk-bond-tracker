@@ -242,7 +242,7 @@ The way of the phone (`journeys.sh` with the installed app) was tried on the emu
 
 On the Developer's phone (Android 10, letters at 115 %) all four parts passed on 2026-12-29 with the app of commit cd21975f: 26 data files of the test app had the same checksum before and after, the same test app came back, and the original app kept running. There the journeys only say "offline"; the network is really switched off on the emulators.
 
-The speed of the Watchlist is measured on the same phone in the TEST app with 100 and 400 invented bonds (`journeys.sh` with `DKBT_SPEED`), as a profile build with the page, the engine and the database of the app. The first run, 2026-12-29, with the app of commit 2dfdfe34: tap on the icon to the first bond 5.6 s (100 bonds) and 6.1 s (400), the list from the engine 566 ms and 879 ms, a new order 0.7 s and 1.0 s, the Details 0.25 s, 99 of 100 pictures of a scroll ready within 35 ms and 24 ms, memory 233 MB and 257 MB. NFR-PERF-004 (3.5 s) is not met there; the repairs are on the branch feat-022-phone-speed.
+The speed of the Watchlist is measured on the same phone in the TEST app with 100 and 400 invented bonds (`journeys.sh` with `DKBT_SPEED`), as a profile build with the page, the engine and the database of the app. The first run, 2026-12-29, with the app of commit 2dfdfe34: tap on the icon to the first bond 5.6 s (100 bonds) and 6.1 s (400), the list from the engine 566 ms and 879 ms, a new order 0.7 s and 1.0 s, the Details 0.25 s, 99 of 100 pictures of a scroll ready within 35 ms and 24 ms, memory 233 MB and 257 MB. NFR-PERF-004 (3.5 s) is not met there; the repairs are in pull request 552.
 
 ### 7.5 Who checks high-risk work
 
