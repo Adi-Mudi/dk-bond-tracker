@@ -4,6 +4,7 @@
 - `build_android.sh [release|debug]`: builds the app with the engine inside.
 - `attack_scan.sh [fault]`: OWASP ZAP attacks the engine with invented bonds in a network without a way out; needs docker, takes about 4 minutes the first time. Not for this computer: a Codespace or GitHub.
 - `speed_test.sh [fault]`: speed and memory of the engine with 500 bonds, 10,000 payments, 1,000 alerts and 5,000 cached bonds, in a network without a way out; takes about 2 minutes. Not for this computer: a Codespace.
+- `strength_test.py [fault | pattern]`: mutmut plants small changes in the rules of the engine, and the tests must notice 70 %; takes about 10 minutes. Not for this computer: a Codespace.
 - `gen_layer_rules.py [--check]`: writes the layer rules for the features that exist. Run it after adding a feature.
 - `check_flutter_imports.sh`: checks the import rules of the app.
 - `check_tracking.py [--base origin/feat]`: every function has its requirement, test case and test numbers, no number stands twice, and no two features or requirements say the same; part of `make check` and of the GitHub check `tracking-check`. Known old gaps: `docs/build/tracking-baseline.json`, which may only get shorter.

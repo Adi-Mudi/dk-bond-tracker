@@ -232,8 +232,9 @@ Before a tool's result counts, it runs once on a planted fault and must fail: a 
 | Schemathesis (L4), FEAT-242 XC-24 | a field of an answer has another name | yes, TC-104 plants it in every run and must find it; the first run also found a real difference: `instance` with { } was no URI reference | 2026-12-29, a Codespace, branch feat-242-tests-part-2 |
 | OWASP ZAP (test 9.2), FEAT-242 XC-25 | the search of the bonds puts its text into the SQL | yes, SQL Injection at GET /bonds; the engine of the app had no finding in 3,098 requests, all 15 operations reached | 2026-12-29, a Codespace, network without a way out |
 | speed test (tests 9.1 and 9.16), FEAT-242 XC-26 | one address waits half a second; the engine keeps 150 MB more | yes, both named. The engine of the app: getBonds with 400 watched bonds is over its limit (p95 346 ms alone, 411 ms at the peak; limit 200 ms), every other operation within it; start 1.9 s, at most 91 MB, no damaged row. The numbers of the phone are still to be measured | 2026-12-29, a Codespace, network without a way out |
+| mutmut (8.5), FEAT-242 XC-27 | nearly all tests are left out | yes, 14.9 % noticed and the script failed; with the tests 95.1 % of 914 changes noticed (85.7 % before TC-111 to TC-122 were written); most of the other 45 change nothing that can be seen | 2026-12-29, a Codespace |
 
-The faults were planted on the test computer only; no commit holds one in the app. The attack scan and the speed test plant theirs in their own test engine when they are asked to.
+The faults were planted on the test computer only; no commit holds one in the app. The attack scan, the speed test and mutmut plant theirs in their own test engine when they are asked to.
 
 The way of the phone (`journeys.sh` with the installed app) was tried on the emulator of Android 16 before any phone: in run 52365632664 a journey failed, in the runs 52369730995 and 52375704817 all passed. Each time the bonds of the test app had the same checksum before and after, and the same test app came back.
 
@@ -277,7 +278,7 @@ The engine is tested against `contracts/openapi.yaml` (L4). The app is tested ag
 
 ### 8.5 Test strength
 
-mutmut runs on the engine services before each release. At least 70 % of the planted changes must make a test fail. A test without an assertion fails the review.
+mutmut runs on the rules of the engine before each release (`config/scripts/strength_test.py`). At least 70 % of the planted changes must make a test fail. Tests longer than 0.1 s are left out of this run; that can only make the share smaller. The services of the engine are not measured yet; the weekly run needs a line in a workflow and waits for the Developer's yes. A test without an assertion fails the review.
 
 ### 8.6 Generated requests
 

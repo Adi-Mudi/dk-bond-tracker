@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-242 Edit a fetched value |
-| Spec version | 0.15.0 |
+| Spec version | 0.16.0 |
 | Status | In review |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | a13985407620331060820c24c11e9724c0ade547b0cb6c351012b57d0538f146 |
+| Content hash | 5209856aaf24416ef23bfc018251653775bfa8d11397588efec6c029bd132882 |
 
 ## 1. Goal and non-goals
 
@@ -142,6 +142,7 @@ The rows of XC-14. Row 1, 6 and 9 are those of FEAT-240 XC-15: 110 percent of pr
 | FEAT-242.XC-24 | SEC-09, SEC-18, IR-002, the engine and its contract (test plan 8.6) | Given the running engine with saved answers in place of the websites, when 100 requests for each built operation are made from `contracts/openapi.yaml`, right and broken ones, then (1) every answer has a status, a form and headers of the contract, (2) none is an error 500, (3) without the key of the app nothing is answered, and (4) a request that is right by the contract is refused only by a rule between fields. |
 | FEAT-242.XC-25 | SEC-09, SEC-14, SEC-18, the engine under attack (test plan 9.2) | Given the running engine with invented bonds in a network without a way out, when OWASP ZAP attacks every built operation, then (1) it has no finding, (2) each operation gave its success answer at least once, so that the attacks came through to its code, and (3) no website can be reached. |
 | FEAT-242.XC-26 | NFR-CAP-001, NFR-CAP-002, the engine with the full data set (test plan 9.1, 9.16) | Given 500 bonds, 10,000 payments, 1,000 alerts and 5,000 cached bonds, all invented, in a network without a way out, when every operation of the pages runs 20 times and then 9 reads a second and a write every 2 seconds run for 60 seconds beside a Sync, then (1) each operation stays within its limit (reads 200 ms at p95 and 500 ms at p99, writes 300 ms and 800 ms), (2) the engine takes at most 150 MB and starts within 3.5 seconds, and (3) nothing is refused, locked or damaged. |
+| FEAT-242.XC-27 | NFR-MNT-001, the strength of the engine tests (test plan 8.5) | Given the rules of every feature, when mutmut plants one small change after another in them, then (1) the tests notice at least 70 % of the changes, (2) the code of the app itself is not touched, and (3) the script fails under that share. |
 
 ### Criteria that do not apply
 
@@ -498,6 +499,20 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-242.TC-106 | XC-25 | negative | an engine that puts the search of the bonds into the SQL | 1. `config/scripts/attack_scan.sh fault`. | the scan names SQL Injection at that address. On every pull request pytest checks only that a quote breaks this engine | integration | feature, regression · automated | scheduled |
 | FEAT-242.TC-107 | XC-26 | positive | the full data set | 1. `config/scripts/speed_test.sh`. | every number within its limit, no damaged row. On every pull request pytest checks only a small data set; the full one runs by command | integration | feature, regression · automated | scheduled |
 | FEAT-242.TC-108 | XC-26 | negative | an engine that answers getAlerts 500 ms later and keeps 150 MB more | 1. `config/scripts/speed_test.sh fault`. | the test names both. On every pull request pytest checks only that a number over its limit is named | integration | feature, regression · automated | scheduled |
+| FEAT-242.TC-109 | XC-27 | positive | the rules of every feature | 1. `config/scripts/strength_test.py`. | at least 70 % of the planted changes are noticed. On every pull request pytest checks only how the share is counted | integration | feature, regression · automated | scheduled |
+| FEAT-242.TC-110 | XC-27 | negative | nearly all tests are left out | 1. `config/scripts/strength_test.py fault`. | the share is below 70 % and the script fails. On every pull request pytest checks only that a share under the limit is one | integration | feature, regression · automated | scheduled |
+| FEAT-242.TC-111 | XC-27 | boundary | an old amount of 0.125 rupees and a percent of 0.00125 | 1. read both. | both are rounded up to 13 | unit | feature, regression · automated | every pull request |
+| FEAT-242.TC-112 | XC-27 | boundary | a phone on Indian time | 1. read an old time and the time of a news feed. | both are the same moment as on a computer with UTC | unit | feature, regression · automated | every pull request |
+| FEAT-242.TC-113 | XC-27 | boundary | the months 09 to 12 | 1. count the months. | 9, 10, 11 and 12 | unit | feature, regression · automated | every pull request |
+| FEAT-242.TC-114 | XC-27 | negative | an old goal that ends on its first day, before it, on no date, or without a real amount | 1. check the goal. | each has its own reason; one that ends a day later has none | unit | feature, regression · automated | every pull request |
+| FEAT-242.TC-115 | XC-27 | boundary | a refusal with two colons | 1. read the reason. | only the name of the rule stands in it | unit | feature, regression · automated | every pull request |
+| FEAT-242.TC-116 | XC-27 | boundary | a coupon with a second line of text | 1. read the percent. | 8.5 | unit | feature, regression · automated | every pull request |
+| FEAT-242.TC-117 | XC-27 | boundary | two bonds of different companies, one or both without a name | 1. compare the companies. | they are not of one company; with the same code or name they are | unit | feature, regression · automated | every pull request |
+| FEAT-242.TC-118 | XC-27 | positive | a bond that is watched, watched at another broker, of the same company, or bought | 1. ask for the reason of the refusal. | the reason of the contract for each | unit | feature, regression · automated | every pull request |
+| FEAT-242.TC-119 | XC-27 | boundary | a bond that ended yesterday, ends today, or ends on the first day of Maturing | 1. read the status. | Matured, Maturing, Maturing; a day earlier On-going | unit | feature, regression · automated | every pull request |
+| FEAT-242.TC-120 | XC-27 | boundary | the ratings at the borders of the three levels, and an own rating beside that of the website | 1. read the risk. | the level of each; the weaker rating counts and keeps its agency | unit | feature, regression · automated | every pull request |
+| FEAT-242.TC-121 | XC-27 | boundary | a payment day of a website with another payment cycle | 1. join the facts. | the day is left out, also for a bond that pays at its end | unit | feature, regression · automated | every pull request |
+| FEAT-242.TC-122 | XC-27 | boundary | 0, 0.5 and 1 in the old file | 1. read the quantity and the payment. | 0 is no quantity and no payment, 1 is one | unit | feature, regression · automated | every pull request |
 
 ### Coverage per criterion
 
@@ -537,6 +552,7 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | XC-24 | TC-103 | TC-104 | not applicable — the requests hold the limits of each field themselves |
 | XC-25 | TC-105 | TC-106 | not applicable — the scan tries the limits of each field itself |
 | XC-26 | TC-107 | TC-108 | TC-108 (exactly at the limit and just over it) |
+| XC-27 | TC-109, TC-118 | TC-110, TC-114 | TC-111, TC-112, TC-113, TC-115, TC-116, TC-117, TC-119, TC-120, TC-121, TC-122 |
 
 Known coverage gaps: none — every criterion has at least one case.
 
@@ -973,6 +989,7 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
   20. 0.13.0 · 2026-12-29 · one criterion (XC-24) and two test cases (TC-103, TC-104) more: requests made from the contract are sent to every built operation.
   21. 0.14.0 · 2026-12-29 · one criterion (XC-25) and two test cases (TC-105, TC-106) more: the attack scan of the engine.
   22. 0.15.0 · 2026-12-29 · one criterion (XC-26) and two test cases (TC-107, TC-108) more: speed and memory of the engine with the full data set.
+  23. 0.16.0 · 2026-12-29 · one criterion (XC-27) and 14 test cases (TC-109 to TC-122) more: the share of planted changes that the engine tests notice, and the edges of the rules that no quick test looked at.
 
 ### Old and new numbers
 
