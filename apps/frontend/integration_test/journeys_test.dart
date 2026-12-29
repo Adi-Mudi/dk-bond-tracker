@@ -480,8 +480,9 @@ void afterUpdate() {
     await openWatchlist(tester);
     await see(tester, 'EXAMPLE FINANCE LIMITED');
     await see(tester, 'EXAMPLE POWER LIMITED');
-    await see(tester, 'All 2');
-    await see(tester, '2 brokers');
+    await see(tester, 'All 3');
+    await see(tester, 'GoldenPi');
+    await see(tester, 'Grip');
     await see(tester, '9.65%');
     await see(tester, '9.75%');
     await see(tester, lowered);
@@ -503,7 +504,7 @@ void savedAfterUpdate() {
     await see(tester, 'Zerodha');
     await back(tester);
     await saveBond(tester, third, rate: '8.85', at: 'Grip');
-    await see(tester, 'All 3');
+    await see(tester, 'All 4');
   });
 }
 
