@@ -33,6 +33,11 @@ The Test Plan names six test levels. The checklist asks for one tool per level, 
 - L5 on the Developer's phone: the same journeys, only in the test app, only after the Developer's word. They have a data folder and an engine of their own (`files/journeys`, port 5001) and no way to the stored secrets; the journeys say "no internet" by themselves, so the network of the phone stays on. `journeys.sh` compares the bonds and secrets of the test app before and after by checksum, puts the installed test app back at the end, also after a failure, and never uninstalls anything. The Developer signs the build, because Android takes it over the installed app only with the same signature.
 - No new tool and no package of a third party: `integration_test` comes with Flutter, the emulator with the Android tools.
 
+### Addition of 2026-12-29 (yes of the PM to the package)
+
+- Test strength: mutmut 3.10.0 (BSD-3-Clause), pinned with checksums in `requirements-dev.lock`. It brings seven packages of its own (libcst, textual, setproctitle, platformdirs, linkify-it-py, mdit-py-plugins, pyyaml-ft), all only for tests; the app holds none of them.
+- It starts with the pure rules (`features/*/rules.py`), because they decide what the owner sees and their tests are quick. `config/scripts/strength_test.py` runs it in `tmp/strength`, never in the code itself.
+
 ## Consequences
 
 - One tool per level, one per language at L1. A new tool needs a new decision record; choosing the mock server (HO-CT-16) is the first one expected.
