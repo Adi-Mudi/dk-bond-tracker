@@ -204,9 +204,9 @@ def test_FEAT022_AC2_TC14_each_bond_of_the_list_is_the_one_of_its_details(hundre
 def test_FEAT022_AC2_TC49_only_the_bonds_that_are_sent_are_worked_out_in_full(hundred, monkeypatch):
     full, work_out = [], saved.worked_out
 
-    def noted(stored, moments):
+    def noted(stored, moments, **more):
         full.append(stored.facts.isin)
-        return work_out(stored, moments)
+        return work_out(stored, moments, **more)
 
     monkeypatch.setattr(saved, "worked_out", noted)
     for asked in ({"limit": 10}, {"limit": 10, "sort": "company"}, {"q": "beta"}, {"q": "no bond has this name"}):

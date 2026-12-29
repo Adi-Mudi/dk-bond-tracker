@@ -12,6 +12,7 @@ import gzip
 import json
 import sqlite3
 import sys
+import threading
 import time
 from contextlib import contextmanager
 from dataclasses import replace
@@ -313,6 +314,26 @@ def note_time(monkeypatch, owner, name, spent):
     monkeypatch.setattr(owner, name, timed)
 
 
+@contextmanager
+def ticking(every=0.01):
+    """The longest gap between ticks: long when the whole computer paused, short when only one call waited."""
+    gap, ended = [0.0], threading.Event()
+
+    def tick():
+        last = time.monotonic()
+        while not ended.wait(every):
+            now = time.monotonic()
+            gap[0], last = max(gap[0], now - last), now
+
+    clock = threading.Thread(target=tick, daemon=True)
+    clock.start()
+    try:
+        yield gap
+    finally:
+        ended.set()
+        clock.join()
+
+
 def test_FEAT009_XC14_TC34_the_answer_never_waits_past_the_deadline(engine, monkeypatch):
     """The 30-second deadline at 0.4 s here; the full 30 s is measured on the phone at step 17."""
     from backend.src.features.sync import service, storing
@@ -324,11 +345,13 @@ def test_FEAT009_XC14_TC34_the_answer_never_waits_past_the_deadline(engine, monk
     note_time(monkeypatch, storing.FetchStore, "keep_run", spent)
     client, headers, sources, _ = engine
     sources.answer = lambda request: (time.sleep(1.0), httpx.Response(502))[1]
-    for number in range(20):
-        started = time.monotonic()
-        assert lookup(client, headers, FOUND).status_code == 502
-        took = time.monotonic() - started
-        assert took < 0.9, f"lookup {number}: {took:.3f} s, of it the websites and the database {spent}"
+    with ticking() as gap:
+        for number in range(20):
+            gap[0], started, worked = 0.0, time.monotonic(), time.process_time()
+            assert lookup(client, headers, FOUND).status_code == 502
+            took, worked = time.monotonic() - started, time.process_time() - worked
+            why = f"processor {worked:.3f} s, longest gap between ticks {gap[0]:.3f} s"
+            assert took < 0.9, f"lookup {number}: {took:.3f} s, of it the websites and the database {spent}; {why}"
 
 
 def test_FEAT009_AC7_edge16_the_31st_lookup_in_a_minute_waits(engine):

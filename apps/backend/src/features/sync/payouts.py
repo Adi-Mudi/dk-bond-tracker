@@ -4,7 +4,7 @@ import calendar
 import datetime as dt
 from dataclasses import dataclass
 
-from backend.src.features.sync.rules import MONTHS, NextInterest, SourceFacts, day_in_month
+from backend.src.features.sync.rules import MONTHS, NextInterest, SourceFacts
 
 SOON_DAYS = 90
 
@@ -65,5 +65,4 @@ def payments_left(facts: SourceFacts, coming: NextInterest | None, end: dt.date)
     if pays is None or coming is None:
         return None
     first, last = (on.year * 12 + on.month - 1 for on in (coming.on, end))
-    steps = range(first, last, MONTHS[pays])
-    return sum(1 for month in steps if day_in_month(month, facts.credit_day or coming.on.day) < end) + 1
+    return len(range(first, last, MONTHS[pays])) + 1  # every month before the month of the end has one, the end too

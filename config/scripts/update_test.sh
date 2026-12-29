@@ -8,6 +8,8 @@ OLDER="$(cd "${1:?usage: update_test.sh <older source> <apk of the journeys>}" &
 APK="$(realpath "${2:?usage: update_test.sh <older source> <apk of the journeys>}")"
 [ "$OLDER" != "$ROOT" ] || { echo "the older source needs a folder of its own"; exit 1; }
 cp "$ROOT/config/scripts/build_android.sh" "$OLDER/config/scripts/build_android.sh"
+# an older app that shipped its source is built with its source, so the update goes from source to compiled code
+[ -f "$OLDER/config/scripts/compile_engine.py" ] || echo 'print("older app: the source stays")' > "$OLDER/config/scripts/compile_engine.py"
 cp "$ROOT/apps/backend/tests/journey_engine.py" "$OLDER/apps/backend/tests/journey_engine.py"
 mkdir -p "$OLDER/apps/frontend/integration_test"
 # The app takes the key of its engine and deletes the file; here it is handed on, so that the bonds can be saved.
