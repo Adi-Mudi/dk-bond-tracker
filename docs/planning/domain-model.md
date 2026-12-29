@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.3.3-dev.2+watchlist-page · 2026-12-26 |
+| Version | 0.3.3-dev.3+true-counts · 2026-12-26 |
 | State | pass 1 (§1–§6) locked 2026-12-18 (PROVISIONAL, `docs/planning/locks/domain-model-pass1-v0.2.0.json`); pass 2 (§7 onward) in progress |
 | Owner | the Developer (data owner); Claude keeps it generated and current |
 | Reviewers | the Developer as product owner, database designer and back-end lead (one person), with AGY (first) and Kimi (last); AGY and OpenCode until 2026-12-22 |
@@ -242,7 +242,7 @@ Lifecycle states and their allowed transitions are in `design/db/coverage/state-
 
 ## 8. Attributes (pass 2)
 
-All 283 attributes of the 20 entities are listed in the data dictionary `design/db/dictionary.md` (generated from the locked diagrams): name, meaning, domain, SQLite type, required or optional (with what NULL means), key role, foreign key with delete behaviour, default, validity rule (CHECK), privacy class and source element. This model does not copy them; it fixes the shared rules.
+All 284 attributes of the 20 entities are listed in the data dictionary `design/db/dictionary.md` (generated from the locked diagrams): name, meaning, domain, SQLite type, required or optional (with what NULL means), key role, foreign key with delete behaviour, default, validity rule (CHECK), privacy class and source element. This model does not copy them; it fixes the shared rules.
 
 **The one shared type list** (`design/db/conventions.md`):
 
@@ -260,7 +260,7 @@ All 283 attributes of the 20 entities are listed in the data dictionary `design/
 | boolean | INTEGER 0 / 1 | — |
 | document | TEXT, JSON (one column only: `bond_instrument.field_sources`) | — |
 
-- **Required or optional:** 152 required, 131 optional; every optional attribute says what NULL means.
+- **Required or optional:** 152 required, 132 optional; every optional attribute says what NULL means.
 - **Size limits:** 37 of the 41 text attributes carry a maximum length in their CHECK; the other one, `issuer_company.normalised_name`, is derived from the company name (which has its limit) by the engine. Lists are not stored as columns; each list in the contract has a maximum page size.
 - **Personal data:** every attribute has a privacy class (public, internal, confidential · personal); the classification and its basis are in `design/db/governance/classification.csv`. Personal data: only `app_settings.email_address` (needed by the e-mail alert copy, FEAT-160 / FEAT-233) and the feedback message in `feedback_outbox` (needed by feedback, FEAT-210 / FEAT-235); OAuth tokens and lock secrets live in the Android Keystore, never in the database.
 - **Enumerations:** every code attribute takes the values of the signed contract's enum; all values with their meaning are in `design/db/coverage/code-lists.csv`. A new value needs a contract change request and a database change request.
@@ -319,7 +319,7 @@ The 43 business rules of the locked database design (`design/db/coverage/busines
 | X-REMOVE | Remove = change log → watchlist entry → position in one transaction + WAL checkpoint | Bond Position aggregate | service (engine) + database | `B6, secure_delete` | test_p5_storage | DBC-22 DBC-43 |
 | X-MOVE | Move = holding + schedule rows + moved_at + log in one transaction | Bond Position aggregate | service (engine) + database | `B2, B4, B9` | test_p2_rules.B4_B5_B6_Move | WL-E4 DBC-16 |
 
-- **Layers:** 11 rules are enforced in both the engine's service layer and the database; the others in one place (the database for 25, the engine for 7). The contract cites the rule it upholds (a B rule or a DBC requirement) on 13 of its 61 operations. Both are open points of this model, not yet closed.
+- **Layers:** 11 rules are enforced in both the engine's service layer and the database; the others in one place (the database for 25, the engine for 7). The contract cites the rule it upholds (a B rule or a DBC requirement) on 13 of its 62 operations. Both are open points of this model, not yet closed.
 
 ## 10. Domain events (pass 2)
 

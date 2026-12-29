@@ -2,7 +2,7 @@
   "id": "backend-errors-detail",
   "kind": "pass2_detail",
   "title": "Stage 7 · Errors & logs — pass 2 detail (subtab 9 groups 4–8)",
-  "version": "1.3.7+password-never-logged",
+  "version": "1.3.8+true-counts",
   "status": "complete — all 92 checkpoints of subtab 9 audited by both auditors; gate PROVISIONAL (pass2-review.json)",
   "stage": 7,
   "pass": 2,
@@ -88,7 +88,7 @@
     "S9-L2-4.10": {
       "title": "Rate-limit headers on 429",
       "status": "done",
-      "design": "Every 429 carries Retry-After and X-RateLimit-Limit / Remaining / Reset: the shared RateLimited response declares the four headers (contract 0.3.2, CR-BE-02 done) and the 11 per-operation 429s declare them inline (layers-detail S3-L3-6.8). The engine sends them on all 20 rate-grouped operations.",
+      "design": "Every 429 carries Retry-After and X-RateLimit-Limit / Remaining / Reset: the shared RateLimited response declares the four headers (contract 0.3.2, CR-BE-02 done) and the 11 per-operation 429s declare them inline (layers-detail S3-L3-6.8). The engine sends them on all 22 rate-grouped operations.",
       "evidence": [
         "contracts/openapi.yaml components.responses.RateLimited",
         "layers-detail › S3-L3-6.8"
@@ -707,6 +707,11 @@
       "date": "2026-12-21",
       "version": "1.3.7+password-never-logged",
       "note": "S9-L4-6.5: password and authorization join the never-logged names (BE-GO-27)"
+    },
+    {
+      "date": "2026-12-29",
+      "version": "1.3.8+true-counts",
+      "note": "S9 rate limits: 22 operations answer 429 in the contract (it said 20)"
     }
   ],
   "field_dictionary": {
