@@ -245,7 +245,7 @@ class WatchlistService:
             stored, told = self._stored(conn, entries)
             listed = [listed_of(one, stored[one.isin], told[one.isin]) for one in entries]
             page = choose(listed, repository.holdings(conn), repository.kept_sort(conn))
-            return page, self._in_full(conn, page.rows, stored, told)
+            return page, self._in_full(conn, page.rows, stored, told, for_list=True)
 
     def _entry(self, conn: Connection, row: str) -> Entry:
         one = repository.entry(conn, row)
@@ -271,10 +271,16 @@ class WatchlistService:
         return stored, news.of_bonds(conn, {isin: moments for isin, (_, moments) in stored.items()})
 
     def _in_full(
-        self, conn: Connection, rows: Sequence[Listed], stored: Mapping[str, Rows], told: Mapping[str, News]
+        self,
+        conn: Connection,
+        rows: Sequence[Listed],
+        stored: Mapping[str, Rows],
+        told: Mapping[str, News],
+        *,
+        for_list: bool = False,
     ) -> list[Watched]:
         names = [one.entry.isin for one in rows]
-        facts = {isin: saved.worked_out(*stored[isin]) for isin in set(names)}
+        facts = {isin: saved.worked_out(*stored[isin], for_list=for_list) for isin in set(names)}
         traded = self._market.of_bonds(conn, set(names))
         return [worked_out(one, facts[isin], traded[isin], told[isin]) for one, isin in zip(rows, names, strict=True)]
 

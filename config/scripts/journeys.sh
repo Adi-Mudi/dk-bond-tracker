@@ -76,13 +76,17 @@ older_app() {   # the older app with bonds, a second broker, an own value and an
   "${PHONE[@]}" forward --remove tcp:5055
   "${PHONE[@]}" shell am force-stop "$APP"
   pull bonds before
+  echo "source files of the engine in the older app: $(inside 'find files/flet/app -name \*.py' | grep -c .)"
 }
 update() {
-  local copy
+  local copy left
   older_app
   "${PHONE[@]}" install -r "$APK"
   start 5; finish 5 passed
   "${PHONE[@]}" shell am force-stop "$APP"
+  inside 'test -f files/flet/app/backend/src/app.pyc' || stop "the engine of today is not in the app"
+  left="$(inside 'find files/flet/app -name \*.py | grep -vx files/flet/app/main.py; true')"
+  [ -z "$left" ] || stop "source files of the older app are left: $left"
   pull bonds after
   copy="$(inside 'ls files' | tr -d '\r' | sed -n 's/^\(bonds\.before-v[0-9]*\)\.db$/\1/p')"
   [ -n "$copy" ] || stop "the update left no safety copy"

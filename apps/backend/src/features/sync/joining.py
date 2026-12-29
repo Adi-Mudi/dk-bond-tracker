@@ -92,7 +92,11 @@ class Joined:
     said_on: Mapping[str, dt.date]
 
 
-def join(stored: Stored, answers: Sequence[SourceFacts], today: dt.date, now_ms: int) -> Joined:
+def join(
+    stored: Stored, answers: Sequence[SourceFacts], today: dt.date, now_ms: int, *, for_list: bool = False
+) -> Joined:
+    """The list shows no story and no change, so with `for_list` only a bond without a rating and without a fact of a
+    website gets its story: its past alone says whether a website knows it."""
     isin = stored.facts.isin or ""
     sent = merge(isin, answers)
     facts, sources, kept = join_facts(stored, sent, answers, today)
@@ -103,10 +107,12 @@ def join(stored: Stored, answers: Sequence[SourceFacts], today: dt.date, now_ms:
     says = {one.unrated for one in answers}
     unrated = True in says or (stored.unrated and False not in says)
     unrated = unrated and not ratings and not evidence.says_ended(heard.rows)
-    changes = fact_changes(stored, facts, sources) if stored.fetched else ()
+    changes = fact_changes(stored, facts, sources) if stored.fetched and not for_list else ()
     if not all(evidence.confirmed(one, heard) for one in ratings) or (unrated and True not in says):
         kept = kept | {"rating"}
-    answer = replace(shown((facts, sources), ratings, answers, today), story=tell(heard.rows, facts.start_on, today))
+    answer = shown((facts, sources), ratings, answers, today)
+    if not (for_list and (answer.rating or answer.given_by)):
+        answer = replace(answer, story=tell(heard.rows, facts.start_on, today))
     answer = replace(answer, said_on=days_of(answer, said_on, ratings))
     answer = replace(
         answer, unrated=False if ratings else unrated or None, older=tuple(name for name in ON_THE_FORM if name in kept)
