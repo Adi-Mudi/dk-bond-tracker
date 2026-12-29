@@ -22,7 +22,7 @@ from stored import ISIN, d, rated, whole_bond
 from waitress import serve
 from watchlist_help import running, tap
 
-BOND, ALERT = "BONDTHATISTHERE", "ALERTTHATISTHERE"
+BOND, REMOVED, ALERT = "BONDTHATISTHERE", "BONDTOREMOVE", "ALERTTHATISTHERE"
 BEFORE = whole_bond("nse", rated("AA", "care", d(1, 1)))
 LOWERED = whole_bond("nse", rated("AA-", "care", d(1, 11)))
 SAVE = {
@@ -62,7 +62,8 @@ def contract(engine):
                     if one["name"] in ("cursor", "If-Match", "noEndDate"):
                         continue
                     if one["name"] in VALUES:
-                        one["example"] = VALUES[one["name"]]
+                        removal = one["name"] == "bondId" and verb == "delete"
+                        one["example"] = REMOVED if removal else VALUES[one["name"]]
                         one["schema"] = {"type": "string"}
                     else:
                         one["schema"] = {"type": "string"}
@@ -114,7 +115,7 @@ class Ready:
                 self.engine.saved(BEFORE)
                 self.engine.phone.now += self.engine.phone.step
                 self.engine.fetch(LOWERED)
-            for word, table in ((BOND, "bond_position"), (ALERT, "alert")):
+            for word, table in ((BOND, "bond_position"), (REMOVED, "bond_position"), (ALERT, "alert")):
                 if word in path:
                     found = self.engine.rows(f"SELECT id FROM {table} LIMIT 1")  # noqa: S608 - fixed names
                     path = path.replace(word, found[0][0] if found else "none")
