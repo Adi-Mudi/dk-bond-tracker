@@ -231,8 +231,9 @@ Before a tool's result counts, it runs once on a planted fault and must fail: a 
 | the update of an older app (L5), FEAT-242 XC-23 | the update changes the note of one bond, which the ledger does not show | yes, by the comparison of the rows: 1 of 3 rows of bond_position; the page itself looked right | 2026-12-29, Android 16, run 52426822568 |
 | Schemathesis (L4), FEAT-242 XC-24 | a field of an answer has another name | yes, TC-104 plants it in every run and must find it; the first run also found a real difference: `instance` with { } was no URI reference | 2026-12-29, a Codespace, branch feat-242-tests-part-2 |
 | OWASP ZAP (test 9.2), FEAT-242 XC-25 | the search of the bonds puts its text into the SQL | yes, SQL Injection at GET /bonds; the engine of the app had no finding in 3,098 requests, all 15 operations reached | 2026-12-29, a Codespace, network without a way out |
+| speed test (tests 9.1 and 9.16), FEAT-242 XC-26 | one address waits half a second; the engine keeps 150 MB more | yes, both named. The engine of the app: getBonds with 400 watched bonds is over its limit (p95 346 ms alone, 411 ms at the peak; limit 200 ms), every other operation within it; start 1.9 s, at most 91 MB, no damaged row. The numbers of the phone are still to be measured | 2026-12-29, a Codespace, network without a way out |
 
-The faults were planted on the test computer only; no commit holds one.
+The faults were planted on the test computer only; no commit holds one in the app. The attack scan and the speed test plant theirs in their own test engine when they are asked to.
 
 The way of the phone (`journeys.sh` with the installed app) was tried on the emulator of Android 16 before any phone: in run 52365632664 a journey failed, in the runs 52369730995 and 52375704817 all passed. Each time the bonds of the test app had the same checksum before and after, and the same test app came back.
 
@@ -405,7 +406,7 @@ Test cases: `docs/specs/FEAT-237.md` §8.
 | Rows made by each test | the test itself | L1, L3 |
 | Saved pages of the sources | `design/integration/fixtures/` | gateways, lookup, sync |
 | The 10-year heavy set (400 bonds, 30,000 monthly payments) | measured in `design/db/physical/P8_measured_baseline.md`, made by `tools/db-physical/p8_measure.py` | database speed |
-| The full data set of NFR-CAP-001 (500 bonds, 10,000 payments, 1,000 alerts, 5,000 cached facts) | **still to be made**: a generator in the same style is written with the first engine code, before the first speed test | speed and volume (9.1, 9.16) |
+| The full data set of NFR-CAP-001 (500 bonds, 10,000 payments, 1,000 alerts, 5,000 cached facts) | `apps/backend/tests/speed_engine.py`, made new for each run (400 bonds watched, 100 bought with 100 payments each) | speed and volume (9.1, 9.16) |
 | Boundary values | per field: empty, longest, Indian and other characters, zero, the highest allowed value; negative amounts must be refused (the contract bounds, `minimum: 0` in `contracts/openapi.yaml`); amounts in whole paise with at most 2 decimals (DBC-17) | L1, L3 |
 
 All test data is made up. The owner's real data is never copied into a test (§2.3). The deployment design would allow a masked copy on the staging app with the owner's written approval (prod_copy); this plan does not use that. Using it would need a change request to §2.3 first. The data lives in git and is loaded again before every automated run.
