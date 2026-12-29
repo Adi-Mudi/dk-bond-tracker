@@ -3,6 +3,8 @@
 # Usage: config/scripts/journeys.sh <apk of the journeys>                    an emulator, with an empty test app
 #        config/scripts/journeys.sh <apk of the journeys> <installed apk>    a phone: the bonds of the test app stay
 #        config/scripts/journeys.sh <apk of the journeys> older <older apk>  an emulator: update of an older app with data
+# With DKBT_SPEED=<folder of phone_data.py> the second way measures the speed of the Watchlist (speed_test.dart) instead
+# and keeps the logs of the app and of the engine in <that folder>/logs.
 # DKBT_DEVICE names the device. On a phone the journeys have a data folder of their own, the network stays on, and the
 # installed test app comes back at the end, also after a failure. Nothing is ever uninstalled.
 set -euo pipefail
@@ -23,7 +25,7 @@ start() {   # start <part>: the app says in its log how the part ended
   "${PHONE[@]}" shell am force-stop "$APP"
   inside "mkdir -p $FOLDER && echo $1 > $FOLDER/journey-part"
   "${PHONE[@]}" logcat -c
-  "${PHONE[@]}" shell am start -W -n "$APP/com.dkbondtracker.app.MainActivity" >/dev/null
+  TAPPED="$("${PHONE[@]}" shell "date +%s%3N; am start -W -n $APP/com.dkbondtracker.app.MainActivity >/dev/null" | tr -d '\r')"
   PROCESS="$("${PHONE[@]}" shell pidof "$APP" | tr -d '\r')"
   [[ "$PROCESS" =~ ^[0-9]+$ ]] || stop "part $1 did not start"
 }
@@ -126,7 +128,39 @@ on_phone() {
   network() { :; }   # the journeys say "no internet" by themselves
 }
 
+ended() { (finish "$1" passed) > "$WORK/said" || { cat "$WORK/said"; exit 1; }; cp "$WORK/said" "$DKBT_SPEED/logs/$2.txt"; }   # what the app said is kept, and shown after a failure
+speed() {   # the bonds go only into the folder of the journeys, which put_back deletes
+  local size file turn at
+  mkdir -p "$DKBT_SPEED/logs"
+  [[ "$("${PHONE[@]}" shell 'date +%s%3N' | tr -d '\r')" =~ ^[0-9]{13}$ ]] || stop "the clock of the phone tells no milliseconds"
+  for size in 100 400; do
+    file="$DKBT_SPEED/bonds-$size.db"
+    "${PHONE[@]}" shell am force-stop "$APP"
+    inside "rm -rf $FOLDER; mkdir -p $FOLDER"
+    "${PHONE[@]}" shell -T "run-as $APP sh -c 'cat > $FOLDER/bonds.db'" < "$file"
+    [ "$(inside "sha256sum $FOLDER/bonds.db" | cut -d' ' -f1)" = "$(sum "$file")" ] || stop "the $size bonds did not arrive whole"
+    for turn in 0 1 2 3; do   # turn 0 warms up and does not count
+      start start; ended start "app-$size-start-$turn"
+      for at in menuAt cardAt; do
+        echo "SPEED $size start $turn $at $(($(sed -n "s/.*SPEED $at //p" "$WORK/said" | tr -d '\r') - TAPPED)) ms after the tap on the icon"
+      done
+    done
+    start "$size"; ended "$size" "app-$size"
+    sed -n "s/.*SPEED /SPEED $size /p" "$WORK/said"
+    "${PHONE[@]}" shell am force-stop "$APP"
+    inside "cat $FOLDER/logs/*" > "$DKBT_SPEED/logs/engine-$size.jsonl"   # only invented bonds are in it
+    [ -s "$DKBT_SPEED/logs/engine-$size.jsonl" ] || stop "the log of the engine is empty"
+  done
+  echo "the speed is measured"
+}
+
 if [ -n "$OLDER" ]; then update; exit 0; fi
+if [ -n "${DKBT_SPEED:-}" ]; then
+  [ -n "$KEPT" ] || stop "name the installed apk too"
+  for one in 100 400; do [ -s "$DKBT_SPEED/bonds-$one.db" ] || stop "$DKBT_SPEED/bonds-$one.db is missing"; done
+  WORK="$(mktemp -d)"
+  on_phone; speed; rm -rf "$WORK"; exit 0
+fi
 if [ -z "$KEPT" ]; then on_emulator; else on_phone; fi
 start 1; finish 1 passed
 network disable; start 2; finish 2 passed; network enable
