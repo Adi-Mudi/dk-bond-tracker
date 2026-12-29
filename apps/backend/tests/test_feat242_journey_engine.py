@@ -3,9 +3,11 @@
 import json
 import sqlite3
 import uuid
+from contextlib import closing as closed
 
 import httpx
 import pytest
+import update_data
 from backend.src.app import build
 from backend.src.shared import logging as log
 from backend.src.shared.config import Settings
@@ -92,3 +94,58 @@ def test_FEAT242_XC22_TC99_closed_during_save_stores_nothing(phone, tmp_path, mo
     with sqlite3.connect(tmp_path / "bonds.db") as conn:
         assert conn.execute("SELECT count(*) FROM watchlist_entry").fetchone() == (0,)
     assert save(phone, FINE).status_code == 201
+
+
+def write(file, *orders):
+    with closed(sqlite3.connect(file)) as conn, conn:
+        for order in orders:
+            conn.execute(order)
+
+
+@pytest.fixture
+def updated(phone, tmp_path):
+    """The database with the bonds of the update test, its safety copy, and the same database one version later."""
+
+    def ask(method, path, body=None):
+        lowered = [FINE] if update_data.LOWERED in seen else []
+        answer = phone(method, path, body, lowered=lowered)
+        assert answer.status_code < 400, answer.get_json()
+        return answer.get_json()
+
+    seen = []
+    update_data.fill(ask)
+    seen.append(update_data.LOWERED)
+    update_data.lower(ask)
+    files = [tmp_path / f"{name}.db" for name in ("before", "after", "copy")]
+    with closed(sqlite3.connect(tmp_path / "bonds.db")) as conn, conn:
+        now = update_data.version(conn)
+        for file in files:
+            with closed(sqlite3.connect(file)) as other:
+                conn.backup(other)
+    write(files[1], f"PRAGMA user_version = {now + 1}", "ALTER TABLE bond_instrument ADD COLUMN later INTEGER")
+    return files
+
+
+def test_FEAT242_XC23_TC102_an_update_that_only_adds_a_column_loses_nothing(updated):
+    assert update_data.compare(*updated) == []
+
+
+@pytest.mark.parametrize(
+    ("place", "fault", "said"),
+    [
+        (1, "UPDATE bond_position SET broker_name = 'Other' WHERE broker_name = 'Grip'", "1 of 3 rows"),
+        (1, "UPDATE bond_position SET own_values = NULL", "1 of 3 rows"),
+        (1, "DROP TABLE alert", "alert: no longer there"),
+        (1, "PRAGMA user_version = 1", "stayed at version"),
+        (2, "UPDATE bond_position SET broker_name = 'Other' WHERE broker_name = 'Grip'", "safety copy, bond_position"),
+    ],
+)
+def test_FEAT242_XC23_TC102_a_planted_fault_of_an_update_is_found(updated, place, fault, said):
+    write(updated[place], fault)
+    assert any(said in one for one in update_data.compare(*updated))
+
+
+def test_FEAT242_XC23_TC102_an_empty_older_app_proves_nothing(phone, tmp_path):
+    found = update_data.compare(*[tmp_path / "bonds.db"] * 3)
+    empty = [one for one in found if one.endswith("nothing in it before the update")]
+    assert len(empty) == len(update_data.OF_THE_OWNER)

@@ -11,6 +11,7 @@ on:
       - config/scripts/build_android.sh
       - config/scripts/emulator.sh
       - config/scripts/journeys.sh
+      - config/scripts/update_test.sh
       - .github/workflows/journey-tests.yml
   workflow_dispatch:
 
@@ -79,6 +80,16 @@ jobs:
           mkdir -p "$RUNNER_TEMP/seen"
           (while sleep 5; do adb exec-out screencap -p > "$RUNNER_TEMP/seen/$(date +%H%M%S).png" || true; done) &
           DKBT_DEVICE=emulator-5554 bash config/scripts/build_android.sh journeys
+      - name: Source of the first app that can save bonds (database version 3)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 3132d631084abf8768a0e42fc11328abe268431c
+          path: tmp/older
+          persist-credentials: false
+      - name: Update of the older app with its bonds
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64" PATH="$ANDROID_HOME/platform-tools:$PATH"
+          DKBT_DEVICE=emulator-5554 bash config/scripts/update_test.sh tmp/older apps/frontend/build/app/outputs/flutter-apk/app-debug.apk
       - name: Checksums of new Android packages, a proposal to be read
         if: failure() && matrix.api == 36 && hashFiles('apps/frontend/android/build/reports/dependency-verification/**') != ''
         run: |

@@ -2,11 +2,13 @@
 # Runs the journeys of apps/frontend/integration_test/journeys_test.dart on a device, one start of the app for each part.
 # Usage: config/scripts/journeys.sh <apk of the journeys>                    an emulator, with an empty test app
 #        config/scripts/journeys.sh <apk of the journeys> <installed apk>    a phone: the bonds of the test app stay
+#        config/scripts/journeys.sh <apk of the journeys> older <older apk>  an emulator: update of an older app with data
 # DKBT_DEVICE names the device. On a phone the journeys have a data folder of their own, the network stays on, and the
 # installed test app comes back at the end, also after a failure. Nothing is ever uninstalled.
 set -euo pipefail
 APK="${1:?usage: journeys.sh <apk of the journeys> [installed apk]}"
-KEPT="${2:-}"
+KEPT="${2:-}"; OLDER=""
+if [ "$KEPT" = older ]; then KEPT=""; OLDER="${3:?name the older apk}"; fi
 PHONE=(adb -s "${DKBT_DEVICE:?DKBT_DEVICE is needed}")
 APP=com.dkbondtracker.app.test   # never the original app
 FOLDER=files; [ -z "$KEPT" ] || FOLDER=files/journeys   # as DKBT_JOURNEYS_FOLDER in build_android.sh
@@ -42,11 +44,52 @@ finish() {   # finish <part> passed|closed: waits at most 10 minutes for that en
   [ "$end" = "$2" ] || { echo "part $1 should have $2, but it ended: $end"; exit 1; }
 }
 
-on_emulator() {
+only_an_emulator() {
   [[ "$("${PHONE[@]}" shell 'getprop ro.kernel.qemu; getprop ro.boot.qemu')" == *1* ]] || stop "$DKBT_DEVICE is no emulator: name the installed apk too"
+}
+on_emulator() {
+  only_an_emulator
   trap 'network enable' EXIT
   "${PHONE[@]}" install -r "$APK"
   inside 'rm -rf files databases shared_prefs'
+}
+
+data() { python3 -B "$(dirname "$0")/../../apps/backend/tests/update_data.py" "$@"; }
+pull() {   # pull <name>: the database of the stopped app, with what it has not yet moved into the main file
+  "${PHONE[@]}" exec-out run-as "$APP" cat "files/$1.db" > "$WORK/$2.db"
+  if inside "test -s files/$1.db-wal"; then "${PHONE[@]}" exec-out run-as "$APP" cat "files/$1.db-wal" > "$WORK/$2.db-wal"; fi
+}
+older_app() {   # the older app with bonds, a second broker, an own value and an alert
+  only_an_emulator
+  WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
+  "${PHONE[@]}" shell am force-stop "$APP"
+  "${PHONE[@]}" install -r "$OLDER"
+  inside 'rm -rf files databases shared_prefs'
+  "${PHONE[@]}" shell am start -W -n "$APP/com.dkbondtracker.app.MainActivity" >/dev/null
+  for _ in $(seq 1 60); do if inside 'test -s files/run/nonce'; then break; fi; sleep 2; done
+  DKBT_NONCE="$(inside 'cat files/run/nonce')" || stop "the older app did not start its engine"
+  export DKBT_NONCE
+  "${PHONE[@]}" forward tcp:5055 tcp:5000 >/dev/null
+  data fill 5055
+  inside 'echo "{\"lowered\": [\"INE000X07011\"]}" > files/journey.json'
+  data lower 5055
+  "${PHONE[@]}" forward --remove tcp:5055
+  "${PHONE[@]}" shell am force-stop "$APP"
+  pull bonds before
+}
+update() {
+  local copy
+  older_app
+  "${PHONE[@]}" install -r "$APK"
+  start 5; finish 5 passed
+  "${PHONE[@]}" shell am force-stop "$APP"
+  pull bonds after
+  copy="$(inside 'ls files' | tr -d '\r' | sed -n 's/^\(bonds\.before-v[0-9]*\)\.db$/\1/p')"
+  [ -n "$copy" ] || stop "the update left no safety copy"
+  pull "$copy" copy
+  data compare "$WORK/before.db" "$WORK/after.db" "$WORK/copy.db"
+  start 6; finish 6 passed
+  echo "the update kept everything"
 }
 
 put_back() {
@@ -83,6 +126,7 @@ on_phone() {
   network() { :; }   # the journeys say "no internet" by themselves
 }
 
+if [ -n "$OLDER" ]; then update; exit 0; fi
 if [ -z "$KEPT" ]; then on_emulator; else on_phone; fi
 start 1; finish 1 passed
 network disable; start 2; finish 2 passed; network enable

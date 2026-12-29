@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-242 Edit a fetched value |
-| Spec version | 0.11.0 |
+| Spec version | 0.12.0 |
 | Status | Draft |
 | Template | 1.0.0 |
 | User story | As the owner, I want to correct or fill in a fetched fact with my own value and still see what the website says, so that my bond is saved with the facts I know to be right. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude, helper Builder 2); the PM checks every section before review |
 | Outline approval | PROVISIONAL — the answers of the Developer and the review of t2cx, 2026-12-26; final signature at step 6.2 |
 | Reviewer | pending |
-| Content hash | dd836fece9251069826d81ff93400438cee1eaeb6640d0bde26c0a21d55ae8b4 |
+| Content hash | 0c96a13e843eb134acf2cc053866951989b3be5889dc28d833b2b3e7f63143a1 |
 
 ## 1. Goal and non-goals
 
@@ -138,6 +138,7 @@ The rows of XC-14. Row 1, 6 and 9 are those of FEAT-240 XC-15: 110 percent of pr
 | FEAT-242.XC-20 | WL-C44, the layout is never touched (FE-D-48) | Given any page of the Watchlist, when a change moves, widens, narrows, adds or removes something on it, then (1) a test fails and names the part with its approved and its new place, and (2) the approved places change only in a commit with the line "Layout-approved: Developer", the date and the Developer's words (guard G-016). |
 | FEAT-242.XC-21 | NFR-UX-003, NFR-CMP-001, WL-C45, every page as approved (test plan 9.11) | Given each state of the Watchlist pages at 360 and 412 dp and with letters at 100, 115 and 200 %, when a pull request changes the app, then (1) each page is compared with its approved picture, (2) any difference fails, and (3) a new picture counts only after somebody looked at it and approved it. |
 | FEAT-242.XC-22 | NFR-UX-007, NFR-CMP-001, the main journeys in the whole app (test plan L5) | Given the whole app with its own engine on Android 9 and on the newest Android, and saved answers in place of the websites, when a pull request changes the app, then (1) every journey of TC-89 to TC-98 reaches its end, (2) Back closes only the uppermost thing, (3) without network and without the websites the saved bonds stay on the page, and (4) an app that is closed during Save has the whole bond or nothing after the next start. |
+| FEAT-242.XC-23 | NFR-CMP-002, NFR-FLX-002, the update of an installed older app (test plan 9.6) | Given the first app that can save bonds (database version 3) with a bond at two brokers, a bond with an own value, and an alert, when the app of today is installed over it on Android 9 and on the newest Android, then (1) the Watchlist and Details show every bond, broker, own value and alert, (2) every row and value of the older database is still there and no row of the owner is doubled, (3) the safety copy holds the same rows, and (4) the next Save works. |
 
 ### Criteria that do not apply
 
@@ -485,6 +486,9 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | FEAT-242.TC-97 | XC-22 | boundary | the websites are down; Wi-Fi and mobile data are off | 1. Fetch. 2. Sync. | No answer; Offline; the saved bonds stay | integration | feature, regression · automated | critical |
 | FEAT-242.TC-98 | XC-22 | boundary | the phone ends the app while the engine writes a Save | 1. Start again. 2. Save again. | every earlier bond is there, nothing half saved, the second Save works | integration | feature, regression · automated | critical |
 | FEAT-242.TC-99 | XC-22 | positive | the saved answers of the journeys | 1. Ask the engine without a phone. | each bond has all facts; a write that is cut stores nothing | integration | feature, regression · automated | critical |
+| FEAT-242.TC-100 | XC-23 | positive | the older app with two bonds, three entries, an own value and an alert | 1. Install the app of today over it. 2. Open the Watchlist and Details. 3. Compare the databases. | everything of before shows; every row and value is there, also in the safety copy | integration | feature, regression · automated | critical |
+| FEAT-242.TC-101 | XC-23 | positive | the updated app | 1. Fetch and Save one more bond. | three bonds | integration | feature, regression · automated | critical |
+| FEAT-242.TC-102 | XC-23 | negative | an update that loses, changes or drops something, or an older app without bonds | 1. Compare the databases. | the comparison fails and names the table | integration | feature, regression · automated | critical |
 
 ### Coverage per criterion
 
@@ -520,6 +524,7 @@ Every case verifies one criterion. Common to all unless a row says otherwise: **
 | XC-19 | TC-76, TC-77, TC-78, TC-80, TC-82 | TC-79 | TC-81, TC-83 |
 | XC-21 | TC-86, TC-87, TC-88 | not applicable — the case of the other kind proves the criterion | not applicable — the case of the other kind proves the criterion |
 | XC-22 | TC-89, TC-91, TC-92, TC-93, TC-96, TC-99 | TC-90, TC-95 | TC-94, TC-97, TC-98 |
+| XC-23 | TC-100, TC-101 | TC-102 | not applicable — the start and the end of an update are the cases of FEAT-237 AC-8 |
 
 Known coverage gaps: none — every criterion has at least one case.
 
@@ -949,6 +954,7 @@ Every decision: Claude for the Developer, 2026-12-26, PROVISIONAL.
   15. 0.10.2 · 2026-12-29 · Details shows its facts without More (FE-D-50): the approved places of the page Details are new; the lines of §4 name markChangesSeen (FE-D-51, FEAT-047).
   16. 0.10.3 · 2026-12-29 · two pictures more, the ledger and Details after a Sync; TC-93 also walks the blue line, New, before and now; no criterion and no test case more.
   17. 0.11.0 · 2026-12-29 · TalkBack is retired by the Developer (the owner is the only user and does not use it): XC-6 (1) to (4), TC-31 and the first two points of "Screen reader" in §11; touch size, contrast and large letters stay; no number is deleted.
+  18. 0.12.0 · 2026-12-29 · one criterion (XC-23) and three test cases (TC-100 to TC-102) more: the update of an installed older app keeps every bond.
 
 ### Old and new numbers
 

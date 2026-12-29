@@ -470,6 +470,38 @@ void afterRestart() {
   });
 }
 
+/// Part 5: the first start after the update of an older app with bonds
+/// (apps/backend/tests/update_data.py). It only looks; then the rows are compared.
+void afterUpdate() {
+  testWidgets('FEAT242 XC23 TC100 an update shows every bond of before', (
+    tester,
+  ) async {
+    await openWatchlist(tester);
+    await see(tester, 'EXAMPLE FINANCE LIMITED');
+    await see(tester, 'EXAMPLE POWER LIMITED');
+    await see(tester, 'All 2');
+    await see(tester, '2 brokers');
+    await see(tester, '9.65%');
+    await see(tester, '9.75%');
+    await see(tester, lowered);
+    await tapText(tester, '8.90%');
+    await until(tester, details);
+    await see(tester, '10.50');
+    await see(tester, 'You typed this. Website: 10.04%');
+    await see(tester, 'Zerodha');
+  });
+}
+
+/// Part 6: the updated app is used further.
+void savedAfterUpdate() {
+  testWidgets('FEAT242 XC23 TC101 a Save after the update', (tester) async {
+    websites();
+    await openWatchlist(tester);
+    await saveBond(tester, third, rate: '8.85', at: 'Grip');
+    await see(tester, 'All 3');
+  });
+}
+
 Future<void> main() async {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   WidgetController.hitTestWarningShouldBeFatal = true;
@@ -485,6 +517,10 @@ Future<void> main() async {
       closedDuringSave();
     case '4':
       afterRestart();
+    case '5':
+      afterUpdate();
+    case '6':
+      savedAfterUpdate();
     default:
       test('no journey', () => fail('unknown part $part'));
   }
