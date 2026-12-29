@@ -25,7 +25,7 @@ TOPBAR = "FR:R AL:R AS:R"
 FETCH = "FR:C SS:C BI:CU IC:CU ICH:C IR:CU DS:R"
 PRD = {
  "AF-A1": "-UI", "AF-A2": "AL:R AS:RU", "AF-A3": "FR:R", "AF-A4": "FR:R", "AF-A5": "FR:R", "AF-A6": "-UI", "AF-A7": "-UI",
- "AF-A8": "-UI", "AF-A9": "-UI", "AF-A10": "-UI", "AF-A11": "-NOEXP", "AF-A12": "-UI", "AF-A13": "-UI", "AF-A14": "-UI",
+ "AF-A8": "-UI", "AF-A9": "-UI", "AF-A10": "-UI", "AF-A11": "-NOEXP", "AF-A12": "-UI", "AF-A13": "-UI", "AF-A14": "-UI", "AF-A15": "-UI",
  "WL-A1": TOPBAR, "WL-A2": "BP:R WE:R", "WL-A3": "WE:R AL:R", "WL-A4": "-UI", "WL-A5": "-UI",
  "WL-B1": "AL:R", "WL-B2": "AL:U", "WL-B3": "AL:U",
  "WL-C1": "-UI", "WL-C2": FETCH, "WL-C3": "FR:R SS:R", "WL-C4": "BP:R WE:R HO:R BI:R IC:R", "WL-C5": "BI:R IC:R",
