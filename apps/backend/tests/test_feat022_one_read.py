@@ -160,7 +160,9 @@ def pages(engine, asked):
 
 
 def whole_answer(engine):
-    """Every page of every question, then every bond once; an id made by chance is told by its bond."""
+    """Every page of every question, then every bond once; an id made by chance is told by its bond.
+
+    The database takes the real time for `updatedAt`, so only TC-14 compares it."""
     names, bonds, lines = {}, {}, []
     for asked in ASKED:
         for body in pages(engine, asked):
@@ -172,7 +174,7 @@ def whole_answer(engine):
                 keys.append(key)
             cursor = body["nextCursor"] and json.loads(base64.urlsafe_b64decode(body["nextCursor"]))
             lines.append({"asked": asked, **body, "items": keys, "nextCursor": cursor})
-    lines += [bonds[key] for key in sorted(bonds)]
+    lines += [bonds[key] | {"updatedAt": "real time"} for key in sorted(bonds)]
     text = "[\n" + ",\n".join(json.dumps(line, ensure_ascii=False, sort_keys=True) for line in lines) + "\n]\n"
     for made, name in names.items():
         text = text.replace(made, name)
