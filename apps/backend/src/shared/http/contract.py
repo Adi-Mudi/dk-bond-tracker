@@ -1,18 +1,16 @@
 """Every request against the rules of the contract (operations.json, made from it by gen_request_checks.py).
 
-A flat request, as every question and the order of the list, is checked here; every other body is checked by the
-library. The library takes a second to load on a phone, so the first list comes without it (NFR-PERF-004)."""
+The rules are checked here, because the library takes more than a second to load on a phone (NFR-PERF-004). It is the
+judge in the tests, and the way out: a request with a kind of rule that is not known here goes to it by itself."""
 
 import json
 import re
-import threading
-import time
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from functools import cache, lru_cache
 from pathlib import Path
+from types import NoneType
 from typing import TYPE_CHECKING, Any
 
-from backend.src.shared import logging as log
 from backend.src.shared.errors import ValidationFailed
 
 if TYPE_CHECKING:
@@ -20,18 +18,48 @@ if TYPE_CHECKING:
 
 FILE = Path(__file__).with_name("operations.json")
 MAX_ERRORS = 50
+Rules = Mapping[str, Any]
 Broken = tuple[str, str]  # the place in the request, and the name of the rule
 TYPES: Mapping[object, type | tuple[type, ...]] = {
     "string": str,
     "integer": int,
     "number": (int, float),
-    "boolean": bool,
+    "object": dict,
+    "null": NoneType,
 }
-NO_RULE = {"default", "format"}  # the library does not refuse for these two either
-OF_A_REQUEST = {"type", "additionalProperties", "properties", "required"}
-OF_A_VALUE = {"type", "enum", "minimum", "maximum", "minLength", "maxLength", "pattern"} | NO_RULE
-LOAD_JOB, LOAD_AFTER_S = "loadRequestChecks", 2.0
-_load_begun = threading.Lock()
+
+
+def is_type(value: object, kind: object) -> bool:
+    if isinstance(value, bool) or kind == "boolean":
+        return isinstance(value, bool) and kind == "boolean"
+    if kind == "integer" and isinstance(value, float):  # 5.0 is a whole number too
+        return value.is_integer()
+    return isinstance(value, TYPES[kind])
+
+
+def kinds_of(rules: Rules) -> Sequence[object]:
+    kinds = rules.get("type", ())
+    return (kinds,) if isinstance(kinds, str) else kinds
+
+
+# Whether a value breaks the rule of this name. A rule for texts says nothing about a number, and the other way round.
+BREAKS: Mapping[str, Callable[[Rules, Any], bool]] = {
+    "additionalProperties": lambda rules, value: (
+        isinstance(value, dict) and not value.keys() <= rules.get("properties", {}).keys()
+    ),
+    "const": lambda rules, value: value != rules["const"],
+    "enum": lambda rules, value: value not in rules["enum"],
+    "maxLength": lambda rules, value: isinstance(value, str) and len(value) > rules["maxLength"],
+    "maximum": lambda rules, value: is_type(value, "number") and value > rules["maximum"],
+    "minLength": lambda rules, value: isinstance(value, str) and len(value) < rules["minLength"],
+    "minProperties": lambda rules, value: isinstance(value, dict) and len(value) < rules["minProperties"],
+    "minimum": lambda rules, value: is_type(value, "number") and value < rules["minimum"],
+    "oneOf": lambda rules, value: sum(not any(broken_here(one, value)) for one in rules["oneOf"]) != 1,
+    "pattern": lambda rules, value: isinstance(value, str) and not re.search(rules["pattern"], value),
+    "type": lambda rules, value: not any(is_type(value, kind) for kind in kinds_of(rules)),
+}
+NO_RULE = {"default", "format", "writeOnly"}  # the library does not refuse for these either
+KNOWN = BREAKS.keys() | NO_RULE | {"properties", "required"}
 
 
 @lru_cache(maxsize=1)
@@ -60,10 +88,8 @@ def check(operation: str, part: str, value: object) -> None:
 
 
 def broken(operation: str, part: str, value: object) -> Iterable[Broken]:
-    rules = operations().get(operation, {}).get(part)
-    if rules and isinstance(value, dict) and is_flat(rules):
-        return broken_here(rules, value)
-    return broken_by_library(operation, part, value)
+    rules = operations().get(operation, {}).get(part, {})
+    return broken_here(rules, value) if is_known(rules) else broken_by_library(operation, part, value)
 
 
 def broken_by_library(operation: str, part: str, value: object) -> list[Broken]:
@@ -76,70 +102,30 @@ def broken_by_library(operation: str, part: str, value: object) -> list[Broken]:
     ]
 
 
-def is_flat(rules: Mapping[str, Any]) -> bool:
-    """Whether every rule of the request is known here. A new kind of rule goes to the library by itself."""
+def is_known(rules: object) -> bool:
+    """Whether every rule, also of the values inside, is of a kind that is checked here."""
     return (
-        rules.keys() <= OF_A_REQUEST
-        and rules.get("additionalProperties") is False
-        and all(
-            one.keys() <= OF_A_VALUE
-            and isinstance(one.get("type"), str)
-            and one["type"] in TYPES
-            and all(isinstance(word, str) for word in one.get("enum", ()))
-            for one in rules.get("properties", {}).values()
-        )
+        isinstance(rules, dict)
+        and rules.keys() <= KNOWN
+        and rules.get("additionalProperties", False) is False
+        and all(kind == "boolean" or kind in TYPES for kind in kinds_of(rules))
+        and all(isinstance(word, str | None) for word in (rules.get("const"), *rules.get("enum", ())))
+        and all(is_known(one) for one in (*rules.get("properties", {}).values(), *rules.get("oneOf", ())))
     )
 
 
-def broken_here(rules: Mapping[str, Any], values: Mapping[str, object]) -> list[Broken]:
-    known = rules.get("properties", {})
-    found = [("", "additionalProperties")] if values.keys() - known.keys() else []
-    found += [("", "required") for name in rules.get("required", ()) if name not in values]
-    found += [
-        (f"/{name}", rule) for name, value in values.items() for rule in broken_by_value(known.get(name, {}), value)
-    ]
-    return found
-
-
-def broken_by_value(rules: Mapping[str, Any], value: object) -> list[str]:
-    """The names of the broken rules. A rule for texts says nothing about a number, and the other way round."""
-    is_flag = isinstance(value, bool)
-    if isinstance(value, float) and value.is_integer():  # 5.0 is a whole number too
-        value = int(value)
-    found = []
-    if "type" in rules and not (isinstance(value, TYPES[rules["type"]]) and is_flag == (rules["type"] == "boolean")):
-        found.append("type")
-    if "enum" in rules and value not in rules["enum"]:
-        found.append("enum")
-    if isinstance(value, str):
-        found += ["minLength"] if len(value) < rules.get("minLength", 0) else []
-        found += ["maxLength"] if len(value) > rules.get("maxLength", len(value)) else []
-        found += ["pattern"] if not re.search(rules.get("pattern", ""), value) else []
-    elif isinstance(value, (int, float)) and not is_flag:
-        found += ["minimum"] if value < rules.get("minimum", value) else []
-        found += ["maximum"] if value > rules.get("maximum", value) else []
-    return found
-
-
-def load_later() -> None:
-    """Loads the library once, a moment after the first list, so that the first Save does not wait for it.
-
-    A write that comes earlier loads it itself, or waits for the rest of this loading."""
-    if _load_begun.acquire(blocking=False):
-        timer = threading.Timer(LOAD_AFTER_S, load_library)
-        timer.daemon = True
-        timer.start()
-
-
-def load_library() -> None:
-    began = time.monotonic()
-    try:
-        for name in operations():
-            checker(name, "body")
-    except Exception as error:  # noqa: BLE001 - the log tells it, and the next write tries again and fails openly
-        log.event("job_failed", jobType=LOAD_JOB, code="internalError", **log.error_fields(error))
-        return
-    log.event("job_finished", jobType=LOAD_JOB, durationMs=int((time.monotonic() - began) * 1000), counts={})
+def broken_here(rules: Rules, value: object, place: str = "") -> Iterator[Broken]:
+    """In the order of the library, which is the order of the rules."""
+    for rule, wanted in rules.items():
+        if rule in BREAKS:
+            if BREAKS[rule](rules, value):
+                yield place, rule
+        elif isinstance(value, dict) and rule == "required":
+            yield from ((place, rule) for name in wanted if name not in value)
+        elif isinstance(value, dict) and rule == "properties":
+            for name, inner in wanted.items():
+                if name in value:
+                    yield from broken_here(inner, value[name], f"{place}/{name}")
 
 
 def check_body(operation: str, body: object) -> None:

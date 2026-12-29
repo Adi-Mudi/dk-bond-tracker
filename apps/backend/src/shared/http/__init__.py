@@ -9,7 +9,7 @@ from werkzeug.exceptions import MethodNotAllowed, NotAcceptable
 
 from backend.src.shared import logging as log
 from backend.src.shared.errors import AuthRequired
-from backend.src.shared.http.contract import check_query, load_later
+from backend.src.shared.http.contract import check_query
 from backend.src.shared.http.errors import add_error_handler
 from backend.src.shared.http.nonce import matches
 
@@ -68,8 +68,6 @@ def create_app(nonce: str) -> Flask:
             code=g.get("error_code"),
             durationMs=round((time.monotonic() - g.started) * 1000),
         )
-        if g.get("query"):  # the first list is answered: the app can use the time until the owner taps
-            response.call_on_close(load_later)
         return response
 
     add_error_handler(app)
